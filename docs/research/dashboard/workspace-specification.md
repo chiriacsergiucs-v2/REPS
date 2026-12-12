@@ -94,6 +94,9 @@ Decision IDs are workspace-local, not repository-governed D IDs. D-WS-02 intenti
 | D-WS-60 | Automatic execution and manual handoff; manual prompt is not a dispatched run |
 | D-WS-61 | Cloud/CI execution; no personal computer required |
 | D-WS-62 | Owner explicitly starts each run; existing review, merge, architecture and deployment gates remain enforced |
+| D-WS-63 | GitHub-hosted runners with existing Supabase control plane |
+| D-WS-64 | One active implementation run globally across providers initially |
+| D-WS-65 | Verify existing entitlements and costs before spending authorization; no paid execution |
 
 ## FLOW 06 — work-package register and test mappings (original planning baseline; extended below)
 
@@ -264,6 +267,97 @@ Existing file inventory above preserved. Additional affected surfaces: .github/w
 | WS-AC-OPS-07 | WS-T-OPS-07 evidence | Agent success/PR/CI/merge/deploy/live states distinct, ledger only changes through authorized repo procedure |
 | WS-AC-OPS-08 | WS-T-OPS-08 regression | Main app, six dashboard pages, planning MVP and existing authorization/CI remain functional; private state never public |
 
-## Revised mandatory approval gate (current)
+## Previous operational approval gate (historical; superseded by contract preparation below)
 
 WS-00 documentation revision PARTIAL at architecture gate. D-WS-01–62 preserved/recorded; D-WS-02 open; six new directions approved. 29 packages, 7 milestones, 26-package operational first release, 15-package planning MVP. Pending owner approval of concrete cloud runtime and trusted execution/publisher credential design, provider entitlements and spend limits, actual GitHub App permissions and provisioning, per-environment owner identity and backend availability, source publication/retention and recovery policy, standalone ADR registration and exact schema/contracts, independent security/architecture review. Recommend existing Supabase control plane plus GitHub-hosted CI; no provisioning or paid run before approval. Do not request credentials in chat or commit them. No production implementation, new workflows, database migrations, CI dispatch, merge or deploy authorized. Full file/symbol-level impact, registered acceptance/test manifest and mechanical verification remain outstanding; existing owner decisions approve direction, not these unverified results. Stop here for mandatory architecture review.
+
+## WS-00 contract preparation — owner decisions 63–65
+
+Owner accepted GitHub-hosted runners, one active run, and entitlement verification before spend on 2026-12-12. Main rechecked identical at ac31e4f69. Existing 62 decisions and 29 package rows preserved. New decisions recorded above. This section controls any conflict with earlier proposed alternatives. No paid calls, credentials, workflow dispatch, environment or production modifications. No implication of permission to execute even a free run. Contract and traceability drafts only.
+
+### Entitlement and infrastructure evidence register
+
+Checked official documentation 2026-12-12:
+- Claude official action setup https://github.com/anthropics/claude-code-action/blob/main/docs/setup.md and legal boundary https://code.claude.com/docs/en/legal-and-compliance : action documents OAuth for eligible subscription users, API key and workload identity federation; verify exact plan, permitted native CLI/action use, quota and additional usage settings. Do not reuse session cookies or unsupported OAuth token extraction. Account not verified.
+- Codex eligibility https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan ; separate API billing https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform ; API credit eligibility https://help.openai.com/en/articles/20001626-api-credits-benefit-for-eligible-chatgpt-subscriptions ; documented GitHub API workload federation https://developers.openai.com/api/docs/guides/workload-identity-federation/github-actions ; CI example https://developers.openai.com/cookbook/examples/codex/autofix-github-actions . Eligible Plus may use signed-in Codex; not proof of subscription-funded unattended CI, no assumption of included API credit. Prefer verified officially supported auth for selected integration; otherwise API spending separately authorized. Manual handoff supported without dashboard dispatch.
+- GitHub standard hosted runners free for public repositories per https://docs.github.com/en/actions/concepts/billing-and-usage ; storage and other resources may incur charges per https://docs.github.com/en/billing/concepts/product-billing/github-actions . Repository visibility and billing account/limits not certified by connector. Do not assume zero total cost.
+- Supabase Edge Functions finite runtime https://supabase.com/docs/guides/functions/limits ; scheduling https://supabase.com/docs/guides/cron ; secrets https://supabase.com/docs/guides/functions/secrets ; auth https://supabase.com/docs/guides/functions/auth . Control plane short requests and durable state, no agent execution there; project plan and usage not verified.
+- Actual repository: .github/workflows/ci.yml, pages.yml, deploy.yml, db-migrate.yml read at pinned main. Ubuntu hosted runner configured; Pages runs on successful CI or manual dispatch; deploy references staging and production environments; migration workflow uses environment-scoped database secret; configuration is not proof of live environment protections or secret presence. supabase/config.toml exposes only public and graphql_public API schemas; private planning schema must not be added to exposed schemas. Branch protection read returned 403; environment and workflow listing endpoint blocked by connector; repo metadata query with trailing slash failed, no conclusion about visibility. Existing successful historical CI proves baseline runner use only. No account-specific entitlements, app installation, billing, quotas or live backend verified.
+
+Owner-only prerequisite evidence (non-secret): Claude plan and usage/extra-usage settings; Codex plan/usage and official unattended auth eligibility, API billing balance if alternative selected; GitHub repository visibility, Actions policies/billing and environment/protection settings, permitted app installation; Supabase staging/production project existence, region, plan/usage and access rights. Collect via provider dashboards or owner attestations with date; never request tokens, passwords or codes in chat. Verify actual scoped credentials later in approved synthetic preflight, not paid inference. Missing evidence => automatic execution disabled.
+
+### Proposed formal interface contract v1 (not implemented)
+
+All private requests use verified owner subject from server auth, not client actor; workspace identity and environment server-bound. JSON schema validation, bounded payloads, typed errors, no raw exception or secret in response/logs. IDs UUID except stable source/package keys and provider references; timestamps UTC server-generated; SHA full 40 hex for current Git revision; digest SHA-256 canonical serialization. Revision integer monotonic. Operation id scope workspace+actor+operation; same ID+same canonical payload returns previous result, changed payload conflict. Commands commit state, audit metadata and receipt together, except external calls use durable intent + reconciliation. Server rejects unknown fields, wrong version or environment. Reads return revision and freshness. Private responses no-store. Public snapshot immutable, signed/verified manifest and atomic pointer. No hard freshness SLA until measured, dispatch always checks live main.
+
+| Contract | Caller | Input | Success / failure |
+| --- | --- | --- | --- |
+| WS-C-01 get_snapshot | public read | schema version, optional revision | validated immutable public snapshot, current pointer and freshness; stale explicitly labelled |
+| WS-C-02 ingest_webhook | GitHub only | raw body, signature, delivery ID, event | durable dedup receipt; invalid signature/repo/event denied; no dispatch side effect |
+| WS-C-03 reconcile | trusted scheduler or owner refresh | operation ID, expected repo/environment | durable sync attempt ID, atomic verified snapshot publication or typed stale/error |
+| WS-C-04 get_planning | owner | source keys, cursor, revision | authorized planning state, revision, timestamps; denied without content |
+| WS-C-05 mutate_planning | owner | operation ID, item key, source SHA, base revision, typed field patch | confirmed revision, or stale/conflict/denied/invalid/source mismatch |
+| WS-C-06 preview_execution | owner | canonical WP/WS key, provider, mode, source SHA | eligibility reasons, approved context digest, exact source revision, budget/policy and gate preview; no execution |
+| WS-C-07 start_execution | owner | operation ID, preview digest, package key, provider, source SHA, approved budget policy and plan reference | durable intent/run ID or denied/stale/locked/budget/entitlement/approval required; revalidate live main |
+| WS-C-08 claim_dispatch | trusted dispatcher | intent ID, fence token, expected revision | one dispatch claim and external correlation; ambiguous result reconciled, no blind retry |
+| WS-C-09 observe_run | trusted reconciler | run ID, provider/GitHub evidence references, expected revision/fence | append validated state event, monotonic transition or rejected stale evidence |
+| WS-C-10 cancel_run | owner | operation ID, run ID, base revision | cancellation requested; terminal only after confirmed external state |
+| WS-C-11 retry_or_resume | owner | operation ID, prior run ID, new preview digest, current SHA, mode | new authorized attempt only after prior terminal; resume conditional on verified provider capability; no silent fresh run |
+| WS-C-12 publish_result | trusted publisher | run ID, exact source SHA, context digest, patch digest, validated test evidence, fence | isolated branch/draft PR reference or review-required/rejected; no direct main write/merge/deploy |
+| WS-C-13 export_planning | owner | selected keys, source SHA, format version | confirmed revision-pinned export; no GitHub write |
+| WS-C-14 get_runs | owner | cursor, filter, revision | authorized sanitized run history, usage unknown when unavailable |
+| WS-C-15 manual_handoff | owner | eligible preview digest | deterministic copy/export context; not a dispatched run; revalidate on actual external execution |
+| WS-C-16 record_gate | authorized human via existing governance | gate identity, exact evidence SHA, decision reference | recorded disposition only after authority validation; no automatic bypass |
+
+Error union: invalid, denied, unauthenticated, stale_source, stale_revision, locked, approval_required, entitlement_unknown, budget_required, budget_exhausted, provider_unavailable, offline, unconfirmed, rate_limited, evidence_invalid, unsupported, conflict. HTTP/SQL mapping selected in implementation review; denied bodies omit content. State-changing commands never accepted by GET. Server-side preflight and publishing check scope/paths, current base, tests and approvals. D-716 execution plan for L packages is part of preview; single active run does not override need for owner choice when required. For each package choose one agent only; no automatic failover to another paid provider.
+
+### Proposed physical contract (logical SQL design, not migration)
+
+Private schema planning_private; expose narrow approved public RPCs only, fixed search_path, explicit qualified references, minimum privileges; no direct grants to anonymous/authenticated for underlying tables; revoke default PUBLIC function execute as applicable, allow intended roles only. RLS defense in depth, extend tests to private schema. Table proposals below, all workspace-scoped where applicable; FK and unique constraints reviewed before implementation.
+| Entity | Key / invariants |
+| --- | --- |
+| workspace | workspace_id; environment unique; configuration revision |
+| owner_binding | workspace_id unique; verified auth subject UUID; provision/revoke outside client |
+| source_snapshot | workspace_id+commit_sha unique; schema+digest; trusted publication only |
+| snapshot_pointer | workspace_id unique; validated snapshot FK; atomic revision |
+| source_registry | workspace_id+stable_key; revision/fingerprint; archival state |
+| item_state | workspace_id+stable_key; priority nullable; monotonic revision |
+| decision | workspace_id+decision_key; outcome/rationale/governance ref; revision |
+| note | UUID; workspace+stable key; content private; revision |
+| saved_view | UUID; workspace; versioned query; revision |
+| webhook_receipt | repo+delivery_id unique; payload digest, event kind; no raw private content in logs |
+| sync_attempt | UUID; snapshot ref, status/error kind, timestamps |
+| execution_intent | UUID; owner+operation unique; package, provider, source SHA, digest, budget ref |
+| execution_run | UUID; intent FK, attempt unique; external reference unique per provider; lifecycle, fence, version |
+| execution_lock | singleton global slot per deployment control plane; active run FK; acquired_at/fence; no expiry-only takeover |
+| operation_receipt | workspace+actor+operation unique; canonical payload digest/result metadata |
+| event | UUID; run/item refs, transition, actor category, timestamp; append only; no note/prompt/secret content |
+| approval_request | UUID; gate and evidence ref, state; disposition requires authorized human |
+| usage_receipt | UUID; run ref, units, observed/estimated/unknown class, currency if known, provenance |
+| budget_policy | UUID; owner-approved version, per-run and aggregate caps, provider/account scope, expiry; disabled until approved |
+
+Global single-run lock must cover all agent providers and all execution-capable environments. Proposed initial control plane only one approved environment may dispatch; other environments execution disabled, synthetic local tests separate and never share live credentials. If multiple live environments later enabled, require central shared lock or explicit new architecture decision; independent database locks are insufficient. Acquire/release transactionally, retain on unconfirmed cancellation or dispatch; fence delayed callbacks, reconcile active external job before releasing. Manual externally launched agent not automatically enforceable by dashboard lock; display this limitation and require owner registration/check of active manual work before starting automatic run, no claim of universal external locking. No data migration of main app; forward-only additive schema once approved.
+
+### Security/runner contract
+
+Use trusted GitHub workflow ref and pinned action/tool versions. Dispatcher only dispatch permission plus read; publisher separately scoped contents/PR write, no admin/merge/deploy or workflow modification; runner read-only checkout with persist-credentials disabled, isolated scratch output, no privileged GitHub token, no database/prod secrets. Provider credential isolated from model-controlled process using supported least-privilege mechanism; if isolation cannot be verified, adapter blocked. Prefer ephemeral identity federation only if permitted and configured; do not assume it eliminates cost. Verify workflow input is opaque run ID, context retrieved from trusted manifest, no raw private prompt in public logs. Separate runner and publisher jobs/environments; trusted publisher never executes agent-generated scripts, validates diff/archive paths, digest, size, source revision, authorized file scope, rejects unexpected binaries/symlinks/workflow/security changes; required independent review before security changes. Existing CI trusted on exact PR sha; test event behavior for installation-token-created PR. Existing deploy workflow may react to main merge; no agent merge permission and independent workspace release requires explicit impact review before any approved merge. No provider credentials or GitHub App private key in browser/Pages/artifacts. Scheduled reconcile may monitor only, never dispatch coding agent. Budget reservations atomic with run lock; hard cap feasibility and provider usage reporting require verification, no claim provider caps are absolute. No usage when policy unknown. D-WS-65 no spending authorization.
+
+### Proposed formal independent traceability manifest
+
+Dedicated namespace per D-WS-57; existing product validators remain unchanged. Candidate registration files to be created after architecture approval: docs/research/dashboard/workspace/work-packages.json, acceptance-matrix.md, test-matrix.md, backlog.md; validator script and negative self-tests integrated into verify. Single canonical package manifest; no duplicated package definitions after registration (this document links to manifest). Stable WS IDs allocated only when approved; candidate acceptance/test IDs below and original tables form initial complete package-level mapping. Formal registration and enforcement not performed at this gate. Contract-to-package/test map:
+| Contract(s) | Package(s) | Existing candidate acceptance/tests | Additional contract test requirement |
+| --- | --- | --- | --- |
+| WS-C-01–03 | WS-20 | WS-AC-20 / WS-T-20; WS-AC-OPS-01 / WS-T-OPS-01 | invalid signature, replay, stale pointer, missed event repair |
+| WS-C-04–05 | WS-02–05, WS-10–11 | package AC/T 02–05, 10–11; SEC-01/02, CMD-01, SYNC-01, MIG-01 | owner/non-owner direct API, idempotency, revisions |
+| WS-C-06–07 | WS-21, WS-23 | package AC/T 21,23; OPS-02/03/06 | stale live source, approval, budget, lock, D-716 plan |
+| WS-C-08–09 | WS-23,24,25,27 | package AC/T 23–25,27; OPS-03/05/07 | dropped dispatch ACK, fencing, exact external evidence |
+| WS-C-10–11 | WS-26,23 | package AC/T 23,26; OPS-06 | cancellation pending, confirmed terminal, fresh eligibility |
+| WS-C-12 | WS-24,25,27,28 | package AC/T 24,25,27,28; OPS-04/07/08 | publisher scope, malicious archive, no privilege escalation |
+| WS-C-13 | WS-13 | WS-AC-13 / WS-T-13; EXPORT-01 | no repository write, confirmed revision |
+| WS-C-14–16 | WS-22,26,28 | package AC/T 22,26,28; OPS-05/07/08 | private history, manual handoff not running, human gate evidence |
+
+All 29 original/revised package rows already each map one candidate acceptance to one candidate test; cross-cutting 12+8 retained. Candidate matrix must be expanded to atomic observable assertions, formal test cases and registered references during approved package preparation; no invented claim of exhaustive formal CI coverage. Test levels unit/SQL/integration/browser/CI per package, negative auth mandatory, existing QG gates preserved. WS-00 documentation review is not an implemented test. No test execution in this documentation revision.
+
+### Current stop gate — 65 decisions, 29 packages
+
+Owner approved runtime/concurrency and verification-only cost direction. Contract drafts and account-verification checklist prepared; 62 previous decision rows and 29 package rows preserved. No new packages or dependency changes. Still blocked: account-specific Claude/Codex entitlements and quota, GitHub admin/environment/app policy and actual repo billing, Supabase live project and owner subject provisioning, exact auth/credential isolation, enforceable budget policy and owner spend decision, formal ADR acceptance and independent security review, complete symbol-level impact and registered traceability validator. No paid calls, agent dispatch, new workflow, migration, production code, credential creation, merge or deployment. Stop at mandatory architecture approval; do not mark WS-00 complete.

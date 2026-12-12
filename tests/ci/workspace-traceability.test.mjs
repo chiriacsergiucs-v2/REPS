@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { analyze, load } from '../../scripts/check-workspace-traceability.mjs';
+
+describe('WS-00 traceability validator (documentation only)', () => {
+  const clean = load();
+  const copy = () => structuredClone(clean);
+
+  it('accepts the current proposed registers', () => {
+    expect(analyze(clean)).toEqual([]);
+  });
+
+  it('rejects duplicate or missing decision identifiers', () => {
+    const data = copy();
+    data.spec = data.spec.replace('| D-WS-65 |', '| D-WS-64 |');
+    expect(analyze(data).join(' ')).toContain('decision');
+  });
+
+  it('rejects unknown dependencies', () => {
+    const data = copy();
+    data.manifest.packages[1].dependsOn = ['WS-99'];
+    expect(analyze(data).join(' ')).toContain('unknown dependency');
+  });
+
+  it('rejects cycles and self-dependencies', () => {
+    const data = copy();
+    data.manifest.packages[0].dependsOn = ['WS-01'];
+    data.manifest.packages[2].dependsOn = ['WS-02'];
+    expect(analyze(data).join(' ')).toContain('cycle');
+  });
+
+  it('rejects a missing acceptance row', () => {
+    const data = copy();
+    data.acceptance = data.acceptance.replace(/^\| WS-AC-00\s+\|.*\n/m, '');
+    expect(analyze(data).join(' ')).toContain('acceptance');
+  });
+
+  it('rejects a mismatched reciprocal test reference', () => {
+    const data = copy();
+    data.tests = data.tests.replace('WS-AC-00 ', 'WS-AC-01 ');
+    expect(analyze(data).join(' ')).toContain('reciprocal');
+  });
+
+  it('rejects an unsupported completion claim', () => {
+    const data = copy();
+    data.backlog = data.backlog.replace('Partially done', 'Done');
+    expect(analyze(data).join(' ')).toContain('Done');
+  });
+
+  it('rejects a changed package objective', () => {
+    const data = copy();
+    data.manifest.packages[0].objective = 'Changed objective';
+    expect(analyze(data).join(' ')).toContain('specification');
+  });
+
+  it('rejects product identifiers in the workspace manifest', () => {
+    const data = copy();
+    data.manifest.packages[0].id = 'WP-001';
+    expect(analyze(data).join(' ')).toContain('package');
+  });
+
+  it('rejects malformed schemas and duplicate assignments', () => {
+    const data = copy();
+    data.manifest.packages[0].acceptance.push(data.manifest.packages[0].acceptance[0]);
+    data.manifest.packages[1].size = 'XL';
+    expect(analyze(data).join(' ')).toContain('duplicate');
+    expect(analyze(data).join(' ')).toContain('size');
+  });
+  it('rejects a rewritten decision with unchanged identity and count', () => {
+    const data = copy();
+    data.spec = data.spec.replace(
+      'One active implementation run globally across providers initially',
+      'Unlimited concurrent implementation runs',
+    );
+    expect(analyze(data).join(' ')).toContain('baseline digest');
+  });
+
+  it('rejects coordinated weakening of an acceptance and its reciprocal test', () => {
+    const data = copy();
+    const before = 'C4 assessment records affected boundaries and risks';
+    data.acceptance = data.acceptance.replace(before, 'No assessment required');
+    data.tests = data.tests.replace(before, 'No assessment required');
+    expect(analyze(data).join(' ')).toContain('baseline digest');
+  });
+
+  it('rejects coordinated renaming of a mapped acceptance and test', () => {
+    const data = copy();
+    const p = data.manifest.packages[0];
+    p.acceptance = p.acceptance.map((id) => (id === 'WS-AC-00-01' ? 'WS-AC-00-99' : id));
+    p.tests = p.tests.map((id) => (id === 'WS-T-00-01' ? 'WS-T-00-99' : id));
+    data.acceptance = data.acceptance.replaceAll('WS-AC-00-01', 'WS-AC-00-99').replaceAll('WS-T-00-01', 'WS-T-00-99');
+    data.tests = data.tests.replaceAll('WS-AC-00-01', 'WS-AC-00-99').replaceAll('WS-T-00-01', 'WS-T-00-99');
+    expect(analyze(data).join(' ')).toContain('baseline digest');
+  });
+
+  it('rejects self-approved manifest status and fabricated evidence references', () => {
+    const data = copy();
+    data.manifest.status = 'accepted';
+    data.backlog = data.backlog.replace(
+      /^\| WS-00\s+\|.*$/m,
+      '| WS-00 | Architecture approval and impact assessment | Done | ' + '0'.repeat(40) + ' run 123 |',
+    );
+    expect(analyze(data).join(' ')).toContain('baseline digest');
+  });
+
+  it('rejects a false source revision', () => {
+    const data = copy();
+    data.manifest.baseRevision = '0'.repeat(40);
+    expect(analyze(data).join(' ')).toContain('baseline digest');
+  });
+
+  it('reports malformed records without throwing', () => {
+    const data = copy();
+    data.manifest.packages[0].id = {};
+    data.manifest.packages[1].acceptance = [null];
+    expect(analyze(data).join(' ')).toContain('invalid');
+    expect(analyze(null).join(' ')).toContain('invalid');
+    expect(analyze({ ...copy(), tests: null }).join(' ')).toContain('invalid');
+  });
+
+  it('rejects a detached table row instead of counting it as visible traceability', () => {
+    const data = copy();
+    data.acceptance = data.acceptance.replace(/^\| WS-AC-00-01\s+\|.*$/m, (row) => '\n' + row);
+    expect(analyze(data).join(' ')).toContain('contiguous');
+  });
+});

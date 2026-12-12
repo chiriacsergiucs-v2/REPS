@@ -11757,6 +11757,10 @@ Count: 12 items; 10 closed, 2 open (BR-037 owner, D-610 into OPEN-301), each rec
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).
 
+#### Proposed independent workspace extension (2026-12-12)
+
+[ADR-023](ADR-023-workspace-execution-control-plane.md) — proposed, pending mandatory C4 approval and independent security review. Separate internal workspace release; no change to the original 22 product decisions or their historical totals. See the [workspace specification](../../research/dashboard/workspace-specification.md). This entry is a review proposal, not implementation authorization.
+
 #### Dependency order
 
 ```mermaid
@@ -13542,6 +13546,37 @@ ADR-001, ADR-003, ADR-004. Specified by `docs/flow-04/domains.md`.
 - **UI kit outside the kernel (RV2-022).** Shared presentational components live in `src/ui-kit`, which may import
   `src/shared` and never a domain; EN-4 allows `model/` files only the kernel files
   `src/shared/{result,errors,ids,time,decimal,categories}`. Status and confidence unchanged.
+
+
+<!-- source: docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md -->
+
+### ADR-023: Workspace execution control plane
+
+Status: Proposed — mandatory C4 human approval and independent security review outstanding. Product direction approved in D-WS-01–65; this ADR does not authorize implementation, spend, merge or deployment. Independent internal release, frozen V1 unchanged.
+
+#### Problem
+Synchronize the existing research dashboard with repository execution truth and allow the owner to launch ready approved work through Claude Code or Codex.
+
+#### Constraints
+Existing Supabase, public Pages, GitHub-hosted CI, owner-only access, one active run, no extra spending, no new product scope. Existing repository acceptance, review and release rules apply. Planning decisions export only. Unknown readiness denies execution.
+
+#### Alternatives
+GitHub-hosted ephemeral runners plus existing Supabase control plane (selected direction); managed provider cloud agents (not selected, different entitlement/visibility); dedicated workers (extra operations); browser/local only (does not meet cloud execution requirement).
+
+#### Decision and rationale
+Separate trusted dispatcher/publisher from untrusted model execution. Private planning schema and explicit verified subject binding; narrow allowlisted commands, no new journal access. Dedicated dashboard network adapter mechanically enforced. GitHub webhooks and periodic reconciliation publish immutable validated snapshots and atomic current pointer. Global transactional execution slot, explicit owner intent, idempotency, fences and reconciliation of ambiguous dispatch. Preview pinned context, revalidate live main and scope at dispatch/publish. Only approved canonical work packages can execute. No agent merge/deploy privilege. Publisher never executes generated scripts; validate patch paths/digest and evidence. Use supported provider authentication only, subscription path preferred where verified, no paid fallback. Manual handoff does not imply active run. Existing review gates and exact CI sha required.
+
+#### Consequences and risks
+Additional private state, security boundaries, trusted workflows, operational maintenance and account prerequisites. Public logs/PRs must not disclose secrets or private notes. Free-tier outages and limits may disable execution. Subscription entitlement, budget and credential isolation unverified. No hard freshness or zero-cost guarantee. Full contracts in ../../research/dashboard/workspace-specification.md; threat assessment and account checklist in its workspace directory.
+
+#### Reversibility
+Disable dispatch, reconcile active runs, revoke execution credentials, retain private history, restore last verified read-only dashboard. Forward-fix migrations only. No weakening product authorization.
+
+#### Verification
+All proposed workspace package and cross-cutting acceptance/test mappings; negative authorization, concurrency, injection, credential leakage, stale evidence, cost limits and regression tests; independent security review. Standalone ADR remains proposed until accepted through governance.
+
+#### Dependencies
+Existing backend, API, authentication, authorization, sync, deployment, backup and repository-boundary ADRs. Review privacy decision before real sensitive data; synthetic only until applicable gates cleared.
 
 
 ## 16. Repository
@@ -19428,7 +19463,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/contracts.md` | `d1a9c7889c0b3642` |
 | `docs/flow-03/decisions.md` | `df4f3284e0a02de0` |
 | `docs/flow-04/reconciliation.md` | `6e2e82d46b1336d9` |
-| `docs/flow-04/adr/ADR-000-index.md` | `5bb72527eb934ed4` |
+| `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
 | `docs/flow-04/adr/ADR-001-modular-monolith.md` | `dec69505f80459c0` |
 | `docs/flow-04/adr/ADR-002-application-platform.md` | `6ad4bdc35b7b1549` |
 | `docs/flow-04/adr/ADR-003-language-and-ui-framework.md` | `4c339ca70c6a8ba1` |
@@ -19451,6 +19486,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/adr/ADR-020-backup-and-recovery.md` | `bc73dc51e10560ae` |
 | `docs/flow-04/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3` |
 | `docs/flow-04/adr/ADR-022-repository-structure-and-boundary-enforcement.md` | `cf01016c7362d026` |
+| `docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md` | `d657590784bf24cf` |
 | `docs/flow-07/operating-model.md` | `d551bdbc696bd96c` |
 | `docs/flow-07/change-management.md` | `0229bc98cd6ea65b` |
 | `docs/flow-07/skills.md` | `2f920a700657fcd6` |

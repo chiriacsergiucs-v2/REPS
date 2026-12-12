@@ -41,6 +41,10 @@
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).
 
+## Proposed independent workspace extension (2026-12-12)
+
+[ADR-023](ADR-023-workspace-execution-control-plane.md) — proposed, pending mandatory C4 approval and independent security review. Separate internal workspace release; no change to the original 22 product decisions or their historical totals. See the [workspace specification](../../research/dashboard/workspace-specification.md). This entry is a review proposal, not implementation authorization.
+
 ## Dependency order
 
 ```mermaid

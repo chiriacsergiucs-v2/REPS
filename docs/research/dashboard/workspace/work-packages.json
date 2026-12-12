@@ -17,50 +17,24 @@
         "WS-AC-00-05",
         "WS-AC-00-06"
       ],
-      "tests": [
-        "WS-T-00",
-        "WS-T-00-01",
-        "WS-T-00-02",
-        "WS-T-00-03",
-        "WS-T-00-04",
-        "WS-T-00-05",
-        "WS-T-00-06"
-      ],
+      "tests": ["WS-T-00", "WS-T-00-01", "WS-T-00-02", "WS-T-00-03", "WS-T-00-04", "WS-T-00-05", "WS-T-00-06"],
       "objective": "C4 approval; separate scope disposition; formal traceability and environment readiness",
       "testLevel": "document review"
     },
     {
       "id": "WS-01",
       "title": "Source normalization and stable identities",
-      "dependsOn": [
-        "WS-00"
-      ],
+      "dependsOn": ["WS-00"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-01",
-        "WS-AC-01-01",
-        "WS-AC-01-02",
-        "WS-AC-01-03",
-        "WS-AC-01-04",
-        "WS-AC-ID-01"
-      ],
-      "tests": [
-        "WS-T-01",
-        "WS-T-01-01",
-        "WS-T-01-02",
-        "WS-T-01-03",
-        "WS-T-01-04",
-        "WS-T-ID-01"
-      ],
+      "acceptance": ["WS-AC-01", "WS-AC-01-01", "WS-AC-01-02", "WS-AC-01-03", "WS-AC-01-04", "WS-AC-ID-01"],
+      "tests": ["WS-T-01", "WS-T-01-01", "WS-T-01-02", "WS-T-01-03", "WS-T-01-04", "WS-T-ID-01"],
       "objective": "Every source entity traceable; queue reorder preserves stable identity; conditional edges and VERIFY retained",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-02",
       "title": "Owner authentication and authorization",
-      "dependsOn": [
-        "WS-00"
-      ],
+      "dependsOn": ["WS-00"],
       "size": "L",
       "acceptance": [
         "WS-AC-02",
@@ -88,10 +62,7 @@
     {
       "id": "WS-03",
       "title": "Planning schema and command contracts",
-      "dependsOn": [
-        "WS-01",
-        "WS-02"
-      ],
+      "dependsOn": ["WS-01", "WS-02"],
       "size": "L",
       "acceptance": [
         "WS-AC-03",
@@ -102,50 +73,24 @@
         "WS-AC-03-05",
         "WS-AC-CMD-01"
       ],
-      "tests": [
-        "WS-T-03",
-        "WS-T-03-01",
-        "WS-T-03-02",
-        "WS-T-03-03",
-        "WS-T-03-04",
-        "WS-T-03-05",
-        "WS-T-CMD-01"
-      ],
+      "tests": ["WS-T-03", "WS-T-03-01", "WS-T-03-02", "WS-T-03-03", "WS-T-03-04", "WS-T-03-05", "WS-T-CMD-01"],
       "objective": "Additive schema, transactional history, operation receipts and revision checks",
       "testLevel": "SQL + integration"
     },
     {
       "id": "WS-04",
       "title": "Planning repository and synchronization",
-      "dependsOn": [
-        "WS-03"
-      ],
+      "dependsOn": ["WS-03"],
       "size": "L",
-      "acceptance": [
-        "WS-AC-04",
-        "WS-AC-04-01",
-        "WS-AC-04-02",
-        "WS-AC-04-03",
-        "WS-AC-04-04",
-        "WS-AC-SYNC-01"
-      ],
-      "tests": [
-        "WS-T-04",
-        "WS-T-04-01",
-        "WS-T-04-02",
-        "WS-T-04-03",
-        "WS-T-04-04",
-        "WS-T-SYNC-01"
-      ],
+      "acceptance": ["WS-AC-04", "WS-AC-04-01", "WS-AC-04-02", "WS-AC-04-03", "WS-AC-04-04", "WS-AC-SYNC-01"],
+      "tests": ["WS-T-04", "WS-T-04-01", "WS-T-04-02", "WS-T-04-03", "WS-T-04-04", "WS-T-SYNC-01"],
       "objective": "Typed server-confirmed saves, stale conflict, retry same operation, focus refresh",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-05",
       "title": "Legacy decision migration",
-      "dependsOn": [
-        "WS-04"
-      ],
+      "dependsOn": ["WS-04"],
       "size": "M",
       "acceptance": [
         "WS-AC-05",
@@ -156,72 +101,34 @@
         "WS-AC-05-05",
         "WS-AC-MIG-01"
       ],
-      "tests": [
-        "WS-T-05",
-        "WS-T-05-01",
-        "WS-T-05-02",
-        "WS-T-05-03",
-        "WS-T-05-04",
-        "WS-T-05-05",
-        "WS-T-MIG-01"
-      ],
+      "tests": ["WS-T-05", "WS-T-05-01", "WS-T-05-02", "WS-T-05-03", "WS-T-05-04", "WS-T-05-05", "WS-T-MIG-01"],
       "objective": "Preview, preserve source data, quarantine ambiguous order keys, explicit import, idempotent retry; one store for both pages",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-06",
       "title": "Workspace shell and responsive navigation",
-      "dependsOn": [
-        "WS-01"
-      ],
+      "dependsOn": ["WS-01"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-06",
-        "WS-AC-06-01",
-        "WS-AC-06-02",
-        "WS-AC-06-03",
-        "WS-AC-06-04"
-      ],
-      "tests": [
-        "WS-T-06",
-        "WS-T-06-01",
-        "WS-T-06-02",
-        "WS-T-06-03",
-        "WS-T-06-04"
-      ],
+      "acceptance": ["WS-AC-06", "WS-AC-06-01", "WS-AC-06-02", "WS-AC-06-03", "WS-AC-06-04"],
+      "tests": ["WS-T-06", "WS-T-06-01", "WS-T-06-02", "WS-T-06-03", "WS-T-06-04"],
       "objective": "Seventh route, six preserved pages, RO/EN, dark/light, responsive shell",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-07",
       "title": "Unified issue list and epic hierarchy",
-      "dependsOn": [
-        "WS-06"
-      ],
+      "dependsOn": ["WS-06"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-07",
-        "WS-AC-07-01",
-        "WS-AC-07-02",
-        "WS-AC-07-03",
-        "WS-AC-07-04"
-      ],
-      "tests": [
-        "WS-T-07",
-        "WS-T-07-01",
-        "WS-T-07-02",
-        "WS-T-07-03",
-        "WS-T-07-04"
-      ],
+      "acceptance": ["WS-AC-07", "WS-AC-07-01", "WS-AC-07-02", "WS-AC-07-03", "WS-AC-07-04"],
+      "tests": ["WS-T-07", "WS-T-07-01", "WS-T-07-02", "WS-T-07-03", "WS-T-07-04"],
       "objective": "Unique counts, domain groups, optional mapped capabilities, PF→PT expansion, unclassified records",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-08",
       "title": "Search, filtering and sorting",
-      "dependsOn": [
-        "WS-07"
-      ],
+      "dependsOn": ["WS-07"],
       "size": "M",
       "acceptance": [
         "WS-AC-08",
@@ -232,151 +139,64 @@
         "WS-AC-08-05",
         "WS-AC-FILTER-01"
       ],
-      "tests": [
-        "WS-T-08",
-        "WS-T-08-01",
-        "WS-T-08-02",
-        "WS-T-08-03",
-        "WS-T-08-04",
-        "WS-T-08-05",
-        "WS-T-FILTER-01"
-      ],
+      "tests": ["WS-T-08", "WS-T-08-01", "WS-T-08-02", "WS-T-08-03", "WS-T-08-04", "WS-T-08-05", "WS-T-FILTER-01"],
       "objective": "Multi-value filters, URL restoration, stable multi-sort, visible suspended filters, reset and counts",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-09",
       "title": "Contextual detail and traceability",
-      "dependsOn": [
-        "WS-07"
-      ],
+      "dependsOn": ["WS-07"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-09",
-        "WS-AC-09-01",
-        "WS-AC-09-02",
-        "WS-AC-09-03",
-        "WS-AC-09-04"
-      ],
-      "tests": [
-        "WS-T-09",
-        "WS-T-09-01",
-        "WS-T-09-02",
-        "WS-T-09-03",
-        "WS-T-09-04"
-      ],
+      "acceptance": ["WS-AC-09", "WS-AC-09-01", "WS-AC-09-02", "WS-AC-09-03", "WS-AC-09-04"],
+      "tests": ["WS-T-09", "WS-T-09-01", "WS-T-09-02", "WS-T-09-03", "WS-T-09-04"],
       "objective": "Drawer, related-item history, source links, full fields, restore focus and list context",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-10",
       "title": "Decision inbox and synchronized editing",
-      "dependsOn": [
-        "WS-05",
-        "WS-08",
-        "WS-09"
-      ],
+      "dependsOn": ["WS-05", "WS-08", "WS-09"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-10",
-        "WS-AC-10-01",
-        "WS-AC-10-02",
-        "WS-AC-10-03",
-        "WS-AC-10-04"
-      ],
-      "tests": [
-        "WS-T-10",
-        "WS-T-10-01",
-        "WS-T-10-02",
-        "WS-T-10-03",
-        "WS-T-10-04"
-      ],
+      "acceptance": ["WS-AC-10", "WS-AC-10-01", "WS-AC-10-02", "WS-AC-10-03", "WS-AC-10-04"],
+      "tests": ["WS-T-10", "WS-T-10-01", "WS-T-10-02", "WS-T-10-03", "WS-T-10-04"],
       "objective": "Ordered decisions, four draft outcomes, rationale, confirmed save distinct from authorization",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-11",
       "title": "Business priorities and planning notes",
-      "dependsOn": [
-        "WS-04",
-        "WS-09"
-      ],
+      "dependsOn": ["WS-04", "WS-09"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-11",
-        "WS-AC-11-01",
-        "WS-AC-11-02",
-        "WS-AC-11-03"
-      ],
-      "tests": [
-        "WS-T-11",
-        "WS-T-11-01",
-        "WS-T-11-02",
-        "WS-T-11-03"
-      ],
+      "acceptance": ["WS-AC-11", "WS-AC-11-01", "WS-AC-11-02", "WS-AC-11-03"],
+      "tests": ["WS-T-11", "WS-T-11-01", "WS-T-11-02", "WS-T-11-03"],
       "objective": "Independent priority and notes, synchronization, no execution-state mutation",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-12",
       "title": "Milestones, dependencies and readiness",
-      "dependsOn": [
-        "WS-01",
-        "WS-08",
-        "WS-09"
-      ],
+      "dependsOn": ["WS-01", "WS-08", "WS-09"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-12",
-        "WS-AC-12-01",
-        "WS-AC-12-02",
-        "WS-AC-12-03",
-        "WS-AC-12-04"
-      ],
-      "tests": [
-        "WS-T-12",
-        "WS-T-12-01",
-        "WS-T-12-02",
-        "WS-T-12-03",
-        "WS-T-12-04"
-      ],
+      "acceptance": ["WS-AC-12", "WS-AC-12-01", "WS-AC-12-02", "WS-AC-12-03", "WS-AC-12-04"],
+      "tests": ["WS-T-12", "WS-T-12-01", "WS-T-12-02", "WS-T-12-03", "WS-T-12-04"],
       "objective": "Ten source milestones, hard/soft/conditional distinction, all blocker reasons, unknown if no evidence",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-13",
       "title": "Revision-pinned decision export",
-      "dependsOn": [
-        "WS-10",
-        "WS-11"
-      ],
+      "dependsOn": ["WS-10", "WS-11"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-13",
-        "WS-AC-13-01",
-        "WS-AC-13-02",
-        "WS-AC-13-03",
-        "WS-AC-13-04",
-        "WS-AC-EXPORT-01"
-      ],
-      "tests": [
-        "WS-T-13",
-        "WS-T-13-01",
-        "WS-T-13-02",
-        "WS-T-13-03",
-        "WS-T-13-04",
-        "WS-T-EXPORT-01"
-      ],
+      "acceptance": ["WS-AC-13", "WS-AC-13-01", "WS-AC-13-02", "WS-AC-13-03", "WS-AC-13-04", "WS-AC-EXPORT-01"],
+      "tests": ["WS-T-13", "WS-T-13-01", "WS-T-13-02", "WS-T-13-03", "WS-T-13-04", "WS-T-EXPORT-01"],
       "objective": "Stable keys, source revision, rationale and governance metadata; no GitHub write",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-14",
       "title": "MVP integration and release verification",
-      "dependsOn": [
-        "WS-12",
-        "WS-13"
-      ],
+      "dependsOn": ["WS-12", "WS-13"],
       "size": "L",
       "acceptance": [
         "WS-AC-14",
@@ -406,105 +226,47 @@
     {
       "id": "WS-15",
       "title": "Saved views and synchronized preferences",
-      "dependsOn": [
-        "WS-14"
-      ],
+      "dependsOn": ["WS-14"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-15",
-        "WS-AC-15-01",
-        "WS-AC-15-02",
-        "WS-AC-15-03"
-      ],
-      "tests": [
-        "WS-T-15",
-        "WS-T-15-01",
-        "WS-T-15-02",
-        "WS-T-15-03"
-      ],
+      "acceptance": ["WS-AC-15", "WS-AC-15-01", "WS-AC-15-02", "WS-AC-15-03"],
+      "tests": ["WS-T-15", "WS-T-15-01", "WS-T-15-02", "WS-T-15-03"],
       "objective": "Versioned filters, grouping, sorts, columns and density restored across devices",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-16",
       "title": "Bulk planning operations",
-      "dependsOn": [
-        "WS-14"
-      ],
+      "dependsOn": ["WS-14"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-16",
-        "WS-AC-16-01",
-        "WS-AC-16-02",
-        "WS-AC-16-03",
-        "WS-AC-16-04"
-      ],
-      "tests": [
-        "WS-T-16",
-        "WS-T-16-01",
-        "WS-T-16-02",
-        "WS-T-16-03",
-        "WS-T-16-04"
-      ],
+      "acceptance": ["WS-AC-16", "WS-AC-16-01", "WS-AC-16-02", "WS-AC-16-03", "WS-AC-16-04"],
+      "tests": ["WS-T-16", "WS-T-16-01", "WS-T-16-02", "WS-T-16-03", "WS-T-16-04"],
       "objective": "Priority updates only, disclose hidden selections, per-record conflicts, selected export",
       "testLevel": "unit + integration + browser"
     },
     {
       "id": "WS-17",
       "title": "Readiness board and dependency explorer",
-      "dependsOn": [
-        "WS-14"
-      ],
+      "dependsOn": ["WS-14"],
       "size": "L",
-      "acceptance": [
-        "WS-AC-17",
-        "WS-AC-17-01",
-        "WS-AC-17-02",
-        "WS-AC-17-03",
-        "WS-AC-17-04"
-      ],
-      "tests": [
-        "WS-T-17",
-        "WS-T-17-01",
-        "WS-T-17-02",
-        "WS-T-17-03",
-        "WS-T-17-04"
-      ],
+      "acceptance": ["WS-AC-17", "WS-AC-17-01", "WS-AC-17-02", "WS-AC-17-03", "WS-AC-17-04"],
+      "tests": ["WS-T-17", "WS-T-17-01", "WS-T-17-02", "WS-T-17-03", "WS-T-17-04"],
       "objective": "Computed lanes, all blocker reasons, typed graph edges; no drag to change execution status",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-18",
       "title": "Validated execution evidence mapping",
-      "dependsOn": [
-        "WS-00",
-        "WS-01"
-      ],
+      "dependsOn": ["WS-00", "WS-01"],
       "size": "L",
-      "acceptance": [
-        "WS-AC-18",
-        "WS-AC-18-01",
-        "WS-AC-18-02",
-        "WS-AC-18-03",
-        "WS-AC-18-04"
-      ],
-      "tests": [
-        "WS-T-18",
-        "WS-T-18-01",
-        "WS-T-18-02",
-        "WS-T-18-03",
-        "WS-T-18-04"
-      ],
+      "acceptance": ["WS-AC-18", "WS-AC-18-01", "WS-AC-18-02", "WS-AC-18-03", "WS-AC-18-04"],
+      "tests": ["WS-T-18", "WS-T-18-01", "WS-T-18-02", "WS-T-18-03", "WS-T-18-04"],
       "objective": "Explicit PT→WP mapping and provenance, never infer from shared F/T references",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-19",
       "title": "Verified progress and implementation views",
-      "dependsOn": [
-        "WS-14",
-        "WS-18"
-      ],
+      "dependsOn": ["WS-14", "WS-18"],
       "size": "L",
       "acceptance": [
         "WS-AC-19",
@@ -515,24 +277,14 @@
         "WS-AC-19-05",
         "WS-AC-PROG-01"
       ],
-      "tests": [
-        "WS-T-19",
-        "WS-T-19-01",
-        "WS-T-19-02",
-        "WS-T-19-03",
-        "WS-T-19-04",
-        "WS-T-19-05",
-        "WS-T-PROG-01"
-      ],
+      "tests": ["WS-T-19", "WS-T-19-01", "WS-T-19-02", "WS-T-19-03", "WS-T-19-04", "WS-T-19-05", "WS-T-PROG-01"],
       "objective": "Separate mapping/evidence/verified completion; milestone exit gates; read-only implementation Kanban",
       "testLevel": "unit + UI"
     },
     {
       "id": "WS-20",
       "title": "Continuous repository synchronization",
-      "dependsOn": [
-        "WS-01"
-      ],
+      "dependsOn": ["WS-01"],
       "size": "L",
       "acceptance": [
         "WS-AC-20",
@@ -543,26 +295,14 @@
         "WS-AC-20-05",
         "WS-AC-OPS-01"
       ],
-      "tests": [
-        "WS-T-20",
-        "WS-T-20-01",
-        "WS-T-20-02",
-        "WS-T-20-03",
-        "WS-T-20-04",
-        "WS-T-20-05",
-        "WS-T-OPS-01"
-      ],
+      "tests": ["WS-T-20", "WS-T-20-01", "WS-T-20-02", "WS-T-20-03", "WS-T-20-04", "WS-T-20-05", "WS-T-OPS-01"],
       "objective": "Verified atomic snapshot at exact main SHA, event deduplication, periodic repair, visible stale state, no private data in public assets",
       "testLevel": "unit + integration + contract"
     },
     {
       "id": "WS-21",
       "title": "Execution-readiness and authorization engine",
-      "dependsOn": [
-        "WS-12",
-        "WS-18",
-        "WS-20"
-      ],
+      "dependsOn": ["WS-12", "WS-18", "WS-20"],
       "size": "L",
       "acceptance": [
         "WS-AC-21",
@@ -590,39 +330,17 @@
     {
       "id": "WS-22",
       "title": "Agent execution context compiler",
-      "dependsOn": [
-        "WS-21"
-      ],
+      "dependsOn": ["WS-21"],
       "size": "M",
-      "acceptance": [
-        "WS-AC-22",
-        "WS-AC-22-01",
-        "WS-AC-22-02",
-        "WS-AC-22-03",
-        "WS-AC-22-04",
-        "WS-AC-22-05"
-      ],
-      "tests": [
-        "WS-T-22",
-        "WS-T-22-01",
-        "WS-T-22-02",
-        "WS-T-22-03",
-        "WS-T-22-04",
-        "WS-T-22-05"
-      ],
+      "acceptance": ["WS-AC-22", "WS-AC-22-01", "WS-AC-22-02", "WS-AC-22-03", "WS-AC-22-04", "WS-AC-22-05"],
+      "tests": ["WS-T-22", "WS-T-22-01", "WS-T-22-02", "WS-T-22-03", "WS-T-22-04", "WS-T-22-05"],
       "objective": "Versioned context manifest with exact SHA, authorized package, paths, AC/tests, applicable skills, forbidden actions and digest; safe manual handoff",
       "testLevel": "unit + contract"
     },
     {
       "id": "WS-23",
       "title": "Execution orchestrator, queue and locking",
-      "dependsOn": [
-        "WS-02",
-        "WS-03",
-        "WS-20",
-        "WS-21",
-        "WS-22"
-      ],
+      "dependsOn": ["WS-02", "WS-03", "WS-20", "WS-21", "WS-22"],
       "size": "L",
       "acceptance": [
         "WS-AC-23",
@@ -652,90 +370,37 @@
     {
       "id": "WS-24",
       "title": "Claude Code integration",
-      "dependsOn": [
-        "WS-23"
-      ],
+      "dependsOn": ["WS-23"],
       "size": "L",
-      "acceptance": [
-        "WS-AC-24",
-        "WS-AC-24-01",
-        "WS-AC-24-02",
-        "WS-AC-24-03",
-        "WS-AC-24-04",
-        "WS-AC-24-05"
-      ],
-      "tests": [
-        "WS-T-24",
-        "WS-T-24-01",
-        "WS-T-24-02",
-        "WS-T-24-03",
-        "WS-T-24-04",
-        "WS-T-24-05"
-      ],
+      "acceptance": ["WS-AC-24", "WS-AC-24-01", "WS-AC-24-02", "WS-AC-24-03", "WS-AC-24-04", "WS-AC-24-05"],
+      "tests": ["WS-T-24", "WS-T-24-01", "WS-T-24-02", "WS-T-24-03", "WS-T-24-04", "WS-T-24-05"],
       "objective": "Trusted pinned cloud workflow, isolated run, structured evidence and no privileged merge/deploy",
       "testLevel": "unit + integration + contract"
     },
     {
       "id": "WS-25",
       "title": "Codex integration",
-      "dependsOn": [
-        "WS-23"
-      ],
+      "dependsOn": ["WS-23"],
       "size": "L",
-      "acceptance": [
-        "WS-AC-25",
-        "WS-AC-25-01",
-        "WS-AC-25-02",
-        "WS-AC-25-03",
-        "WS-AC-25-04",
-        "WS-AC-OPS-05"
-      ],
-      "tests": [
-        "WS-T-25",
-        "WS-T-25-01",
-        "WS-T-25-02",
-        "WS-T-25-03",
-        "WS-T-25-04",
-        "WS-T-OPS-05"
-      ],
+      "acceptance": ["WS-AC-25", "WS-AC-25-01", "WS-AC-25-02", "WS-AC-25-03", "WS-AC-25-04", "WS-AC-OPS-05"],
+      "tests": ["WS-T-25", "WS-T-25-01", "WS-T-25-02", "WS-T-25-03", "WS-T-25-04", "WS-T-OPS-05"],
       "objective": "Equivalent provider-neutral contract, pinned noninteractive runner, isolated run and evidence",
       "testLevel": "unit + integration + contract"
     },
     {
       "id": "WS-26",
       "title": "Execution monitoring and lifecycle controls",
-      "dependsOn": [
-        "WS-14",
-        "WS-23"
-      ],
+      "dependsOn": ["WS-14", "WS-23"],
       "size": "L",
-      "acceptance": [
-        "WS-AC-26",
-        "WS-AC-26-01",
-        "WS-AC-26-02",
-        "WS-AC-26-03",
-        "WS-AC-26-04",
-        "WS-AC-26-05"
-      ],
-      "tests": [
-        "WS-T-26",
-        "WS-T-26-01",
-        "WS-T-26-02",
-        "WS-T-26-03",
-        "WS-T-26-04",
-        "WS-T-26-05"
-      ],
+      "acceptance": ["WS-AC-26", "WS-AC-26-01", "WS-AC-26-02", "WS-AC-26-03", "WS-AC-26-04", "WS-AC-26-05"],
+      "tests": ["WS-T-26", "WS-T-26-01", "WS-T-26-02", "WS-T-26-03", "WS-T-26-04", "WS-T-26-05"],
       "objective": "Owner-only run list, live refresh, approval inbox, cancel/retry/resume semantics and cost reporting; no false terminal state",
       "testLevel": "unit + integration + contract"
     },
     {
       "id": "WS-27",
       "title": "PR, CI and implementation evidence reconciliation",
-      "dependsOn": [
-        "WS-20",
-        "WS-18",
-        "WS-23"
-      ],
+      "dependsOn": ["WS-20", "WS-18", "WS-23"],
       "size": "L",
       "acceptance": [
         "WS-AC-27",
@@ -746,29 +411,14 @@
         "WS-AC-27-05",
         "WS-AC-OPS-07"
       ],
-      "tests": [
-        "WS-T-27",
-        "WS-T-27-01",
-        "WS-T-27-02",
-        "WS-T-27-03",
-        "WS-T-27-04",
-        "WS-T-27-05",
-        "WS-T-OPS-07"
-      ],
+      "tests": ["WS-T-27", "WS-T-27-01", "WS-T-27-02", "WS-T-27-03", "WS-T-27-04", "WS-T-27-05", "WS-T-OPS-07"],
       "objective": "Correlate run, branch, PR, commit and CI evidence, distinguish merged/deployed/live verified; never agent-reported Done",
       "testLevel": "unit + integration + contract"
     },
     {
       "id": "WS-28",
       "title": "End-to-end execution security and verification",
-      "dependsOn": [
-        "WS-14",
-        "WS-19",
-        "WS-24",
-        "WS-25",
-        "WS-26",
-        "WS-27"
-      ],
+      "dependsOn": ["WS-14", "WS-19", "WS-24", "WS-25", "WS-26", "WS-27"],
       "size": "L",
       "acceptance": [
         "WS-AC-28",

@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 // Workspace-only documentation integrity. Does not authorize implementation or certify test execution.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// Pin the owner-preserved records from main 3d4ea9df; update only through reviewed change control.
+// This is an integrity guard, not a signature or proof of human authorization. Ledger evidence remains separate.
+const BASELINE_DIGEST = '2e1b88b9591e3df9ed57c05a5574f8ef7bc91fc92831009224fec9a41563406c';
 const ROOT = 'docs/research/dashboard/workspace';
 const packageId = /^WS-\d{2}$/;
 const acceptanceId = /^WS-AC-(?:\d{2}(?:-\d{2})?|[A-Z]+-\d{2})$/;
@@ -32,7 +36,12 @@ export function load() {
 }
 
 function table(text, header, label, errors) {
-  const lines = text.split('\n').filter((line) => /^\|.*\|\s*$/.test(line));
+  const all = text.split('\n');
+  const lines = all.filter((line) => /^\|.*\|\s*$/.test(line));
+  const start = all.findIndex((line) => /^\|.*\|\s*$/.test(line));
+  if (start < 0 || !same(all.slice(start, start + lines.length), lines)) {
+    errors.push(label + ': expected one contiguous table');
+  }
   if (!same(cells(lines[0] ?? ''), header)) errors.push(label + ': invalid header');
   const separator = cells(lines[1] ?? '');
   if (separator.length !== header.length || separator.some((cell) => !/^:?-{3,}:?$/.test(cell))) {
@@ -58,7 +67,11 @@ function index(rows, pattern, label, errors) {
 
 export function analyze(data) {
   const errors = [];
+  if (!data || typeof data !== 'object') return ['invalid workspace input'];
   const { spec, manifest, acceptance, tests, backlog } = data;
+  if (![spec, acceptance, tests, backlog].every((value) => typeof value === 'string')) {
+    return ['invalid workspace document input'];
+  }
   const expectedPackages = sequence('WS-', 0, 28);
   const expectedDecisions = sequence('D-WS-', 1, 65);
   const decisionRows = spec
@@ -94,8 +107,9 @@ export function analyze(data) {
       errors.push('package: invalid entry');
       continue;
     }
-    if (!packageId.test(p.id) || !same(Object.keys(p).sort(), [...packageKeys].sort())) {
-      errors.push('package: invalid identifier or schema ' + p.id);
+    if (typeof p.id !== 'string' || !packageId.test(p.id) || !same(Object.keys(p).sort(), [...packageKeys].sort())) {
+      errors.push('package: invalid identifier or schema');
+      continue;
     }
     if (packages.has(p.id)) errors.push('duplicate package ' + p.id);
     if (!['M', 'L'].includes(p.size)) errors.push(p.id + ': invalid size');
@@ -107,7 +121,9 @@ export function analyze(data) {
       }
       if (new Set(p[key]).size !== p[key].length) errors.push(p.id + ': duplicate ' + key);
     }
-    if (!Array.isArray(p.dependsOn) || !Array.isArray(p.acceptance) || !Array.isArray(p.tests)) continue;
+    if (['dependsOn', 'acceptance', 'tests'].some((key) => !Array.isArray(p[key]) || !p[key].every(nonempty))) {
+      continue;
+    }
     packages.set(p.id, p);
     const row = baseline.get(p.id);
     const suffix = String(p.id).slice(3);
@@ -150,6 +166,10 @@ export function analyze(data) {
 
   const ar = table(acceptance, ['Acceptance', 'Package', 'Required assertion', 'Test'], 'acceptance', errors);
   const tr = table(tests, ['Test', 'Package', 'Acceptance', 'Level', 'Expected result'], 'test', errors);
+  const digest = createHash('sha256')
+    .update(JSON.stringify({ decisions: decisionRows, packages: packageRows, manifest, acceptance: ar, tests: tr }))
+    .digest('hex');
+  if (digest !== BASELINE_DIGEST) errors.push('baseline digest mismatch: reviewed change control required');
   const am = index(ar, acceptanceId, 'acceptance', errors);
   const tm = index(tr, testId, 'test', errors);
   if (ar.length !== 182 || am.size !== 182 || tr.length !== 182 || tm.size !== 182) {
@@ -216,7 +236,12 @@ export function analyze(data) {
 }
 
 function main() {
-  const errors = analyze(load());
+  let errors;
+  try {
+    errors = analyze(load());
+  } catch (error) {
+    errors = ['invalid or unreadable workspace input: ' + String(error)];
+  }
   if (errors.length) {
     console.error(errors.map((error) => 'FAIL ' + error).join('\n'));
     process.exitCode = 1;

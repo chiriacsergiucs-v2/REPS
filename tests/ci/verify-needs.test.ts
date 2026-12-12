@@ -1,4 +1,4 @@
-// QG-01, D-608: the `verify` aggregate fails when any stage fails, and accepts a skip only for docs-only changes.
+// QG-01, D-608: the aggregate rejects failures, missing jobs and unauthorized impact-based skips.
 import { describe, expect, test } from 'vitest';
 import { evaluate } from '../../scripts/ci/verify-needs.mjs';
 
@@ -54,6 +54,7 @@ describe('verify aggregate', () => {
     delete needs.e2e;
     expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
   });
+
   test('N: a main or release skip never passes', () => {
     const needs = all('success', 'true');
     needs.e2e = { result: 'skipped' };
@@ -66,6 +67,13 @@ describe('verify aggregate', () => {
     needs.changes.outputs = { impact: 'dashboard' };
     needs.sql = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
+    needs.e2e = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
+  });
+
+  test('N: unknown or forged legacy output cannot authorize a skip', () => {
+    const needs = all('success');
+    needs.changes.outputs = { impact: 'unknown', docs_only: 'true' };
     needs.e2e = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
   });

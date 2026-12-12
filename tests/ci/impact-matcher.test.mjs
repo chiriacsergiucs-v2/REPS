@@ -6,7 +6,7 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/workspace-specification.md', 'docs'],
     ['M\tscripts/check-workspace-traceability.mjs', 'docs-tooling'],
     ['M\ttests/ci/workspace-traceability.test.mjs', 'docs-tooling'],
-    ['M\tdocs/research/dashboard/app/src/App.tsx', 'dashboard'],
+    ['M\tdocs/research/dashboard/app/src/App.tsx', 'full'],
     ['M\tdocs/research/competitor-research.md', 'dashboard'],
     ['M\tpackage.json', 'full'],
     ['M\t.github/workflows/ci.yml', 'full'],
@@ -19,6 +19,10 @@ describe('T-218 impact matcher', () => {
     ['D\tREADME.md', 'full'],
     ['M\tREADME.md\tother', 'full'],
     ['M\t../README.md', 'full'],
+    ['M\tREADME.md ', 'full'],
+    ['M\tREADME.md\n\n', 'full'],
+    ['M\tdocs/flow-13/release.md', 'full'],
+    ['M\tdocs/research/dashboard/app/src/auth.ts', 'full'],
     ['', 'full'],
   ])('classifies %s as %s', (input, mode) => {
     expect(classify(input, 'pull_request')).toBe(mode);

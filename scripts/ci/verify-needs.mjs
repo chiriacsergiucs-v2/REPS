@@ -34,11 +34,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
   const { docsOnly, failed, lines } = evaluate(needs, process.env.EVENT, process.env.RELEASE === 'true');
-  console.log(`docs-only change: ${docsOnly}`);
+  console.log(`impact: ${needs.changes?.outputs?.impact ?? 'unknown'}; documentation/tooling exemption: ${docsOnly}`);
   console.log(lines.join('\n'));
   if (failed.length) {
     console.error(`verify: FAIL (${failed.join(', ')})`);
     process.exit(1);
   }
-  console.log('verify: every stage passed');
+  console.log('verify: every required stage passed');
 }

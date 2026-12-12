@@ -64,7 +64,7 @@ describe('verify aggregate', () => {
 
   test('P: dashboard PR skips SQL only', () => {
     const needs = all('success');
-    needs.changes.outputs = { impact: 'dashboard' };
+    needs.changes = { result: 'success', outputs: { impact: 'dashboard' } };
     needs.sql = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
     needs.e2e = { result: 'skipped' };
@@ -73,7 +73,7 @@ describe('verify aggregate', () => {
 
   test('N: unknown or forged legacy output cannot authorize a skip', () => {
     const needs = all('success');
-    needs.changes.outputs = { impact: 'unknown', docs_only: 'true' };
+    needs.changes = { result: 'success', outputs: { impact: 'unknown', docs_only: 'true' } };
     needs.e2e = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
   });

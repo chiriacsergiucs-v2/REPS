@@ -119,10 +119,7 @@ describe('WS-00 traceability validator (documentation only)', () => {
 
   it('rejects a detached table row instead of counting it as visible traceability', () => {
     const data = copy();
-    data.acceptance = data.acceptance.replace(/^\| WS-AC-00-01\s+\|.*$/m, '\n
-});
-');
+    data.acceptance = data.acceptance.replace(/^\| WS-AC-00-01\s+\|.*$/m, (row) => '\n' + row);
     expect(analyze(data).join(' ')).toContain('contiguous');
   });
-
 });

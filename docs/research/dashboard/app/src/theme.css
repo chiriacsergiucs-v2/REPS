@@ -1011,7 +1011,8 @@ details.sec summary {
 .workspace-layout aside .panel + .panel {
   margin-top: 12px;
 }
-.workspace-layout summary {
+.workspace-layout summary,
+.workspace-detail summary {
   display: list-item;
   min-height: 44px;
   align-content: center;
@@ -1061,6 +1062,12 @@ details.sec summary {
 .workspace-controls input[type='search'] {
   width: 100%;
   min-height: 44px;
+}
+/* D-WS-39: every Workspace control, including shared pills and the drawer, keeps a 44px target. */
+.workspace-layout .pill,
+.workspace-detail .pill,
+.workspace-controls select {
+  min-height: var(--target);
 }
 .workspace-options {
   display: flex;

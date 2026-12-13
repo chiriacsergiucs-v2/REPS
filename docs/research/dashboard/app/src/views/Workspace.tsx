@@ -111,7 +111,7 @@ function WorkspaceDetail({
   }, [activeKey]);
   if (!active || !activeRow) return null;
   const { readiness, sort } = activeRow;
-  const compatibleRoute = /^(?:PF|PT|PA|ED|PRK|PM|CAT)-\d+$|^RAW-[A-Z]+-\d+$/.test(active.sourceId);
+  const compatibleRoute = /^(?:PF|PT|PA|PO|ED|PRK|PM|CAT)-\d+$|^RAW-[A-Z]+-\d+$/.test(active.sourceId);
   return (
     <dialog
       ref={dialog}

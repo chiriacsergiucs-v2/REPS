@@ -52,6 +52,15 @@ const text = (value: unknown) =>
     : typeof value === 'number' && Number.isFinite(value)
       ? [String(value)]
       : [];
+// Search indexes source values only, never JSON keys or punctuation (FLOW 04 search).
+const leaves = (value: unknown): string[] =>
+  typeof value === 'string' || typeof value === 'number'
+    ? [String(value)]
+    : Array.isArray(value)
+      ? value.flatMap(leaves)
+      : value && typeof value === 'object'
+        ? Object.values(value).flatMap(leaves)
+        : [];
 const fold = (value: string) =>
   value
     .normalize('NFD')
@@ -171,7 +180,7 @@ export function indexWorkspace(snapshot: SourceSnapshot, evidence?: WorkspaceEvi
       item,
       readiness,
       parent: parent?.kind === 'proposal' ? parent.key : null,
-      search: fold([item.sourceId, item.title, JSON.stringify(item.raw)].join(' ')),
+      search: fold([item.sourceId, item.title ?? '', ...leaves(item.raw)].join(' ')),
       facets,
       sort: {
         id: item.sourceId,

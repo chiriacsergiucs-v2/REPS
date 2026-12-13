@@ -46,8 +46,9 @@ const dashboard = new Set([
   'docs/research/dashboard/e2e/smoke.spec.ts',
   'tests/research/plan-dashboard-data.test.ts',
   'tests/research/workspace-normalization.test.mjs',
-  'tests/ui/workspace-source-audit.test.tsx',
-  'tests/workspace-source-format-diagnostic.test.mjs',
+  'tests/ui/dashboard/workspace-detail.test.tsx',
+  'tests/ui/dashboard/workspace-evidence.test.tsx',
+  'tests/ui/dashboard/workspace-source-audit.test.tsx',
 ]);
 
 const product =

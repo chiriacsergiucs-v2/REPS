@@ -3,14 +3,14 @@ import { afterEach, expect, test, vi } from 'vitest';
 
 const backend = vi.hoisted(() => ({ rpc: vi.fn(), loadSnapshot: vi.fn() }));
 
-vi.mock('../../docs/research/dashboard/app/src/ctx.tsx', () => ({
+vi.mock('../../../docs/research/dashboard/app/src/ctx.tsx', () => ({
   useApp: () => ({ lang: 'en' }),
 }));
-vi.mock('../../docs/research/dashboard/app/src/data.ts', () => ({
+vi.mock('../../../docs/research/dashboard/app/src/data.ts', () => ({
   loadSourceSnapshot: backend.loadSnapshot,
 }));
-vi.mock('../../docs/research/dashboard/app/src/planningGateway.ts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../docs/research/dashboard/app/src/planningGateway.ts')>()),
+vi.mock('../../../docs/research/dashboard/app/src/planningGateway.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../docs/research/dashboard/app/src/planningGateway.ts')>()),
   connectPlanningClient: async () => ({
     rpc: backend.rpc,
     auth: {
@@ -33,7 +33,7 @@ afterEach(() => {
 test('DP-01 shows the latest value and rebases only the fields edited by the owner', async () => {
   vi.stubEnv('VITE_WORKSPACE_API_URL', 'http://localhost:54321');
   vi.stubEnv('VITE_WORKSPACE_PUBLISHABLE_KEY', 'local-test-publishable-key');
-  const { PlanningProvider, PlanningItemEditor } = await import('../../docs/research/dashboard/app/src/planning.tsx');
+  const { PlanningProvider, PlanningItemEditor } = await import('../../../docs/research/dashboard/app/src/planning.tsx');
   const revision = 'a'.repeat(40);
   const key = 'decision:PA-001';
   backend.loadSnapshot.mockResolvedValue({

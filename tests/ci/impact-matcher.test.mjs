@@ -9,7 +9,7 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/app/src/App.tsx', 'dashboard'],
     ['A\tdocs/research/dashboard/app/src/components/SourceAudit.tsx', 'dashboard'],
     ['M\tdocs/research/dashboard/workspace/model/normalize.mjs', 'dashboard'],
-    ['M\ttests/ui/workspace-source-audit.test.tsx', 'dashboard'],
+    ['M\ttests/ui/dashboard/workspace-source-audit.test.tsx', 'dashboard'],
     ['M\tdocs/research/dashboard/e2e/smoke.spec.ts', 'dashboard'],
     ['M\tsrc/domains/food/model/food.ts', 'product'],
     ['M\tsrc/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],

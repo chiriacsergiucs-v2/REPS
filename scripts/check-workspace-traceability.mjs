@@ -69,11 +69,6 @@ function index(rows, pattern, label, errors) {
 
 const deliveryId = /^DP-\d{2}$/;
 const historicalIds = ['WS-00', 'WS-01', 'WS-06'];
-const sequencing = {
-  'DP-05': ['DP-03'],
-  'DP-06': ['DP-01', 'DP-02', 'DP-05'],
-  'DP-08': ['DP-03', 'DP-05', 'DP-06', 'DP-07'],
-};
 
 function checkDelivery(delivery, backlog, originals, historicalLedger, errors) {
   if (
@@ -119,7 +114,7 @@ function checkDelivery(delivery, backlog, originals, historicalLedger, errors) {
   const ledger = index(rows, deliveryId, 'delivery ledger', errors);
   if (!same([...ledger.keys()].sort(), [...units.keys()].sort())) errors.push('delivery ledger coverage');
   for (const [id, unit] of units) {
-    const required = new Set(sequencing[id] ?? []);
+    const required = new Set();
     for (const original of unit.originals) {
       for (const dep of originals.get(original)?.dependsOn ?? []) {
         const projected = owners.get(dep) ?? dep;
@@ -129,6 +124,13 @@ function checkDelivery(delivery, backlog, originals, historicalLedger, errors) {
     if (!same([...unit.dependsOn].sort(), [...required].sort())) errors.push('delivery dependency projection ' + id);
     const [, title, state, evidence] = ledger.get(id) ?? [];
     if (title !== unit.title || !status.includes(state)) errors.push('invalid delivery ledger entry ' + id);
+    if (state === 'Not started') {
+      for (const original of unit.originals) {
+        if (['In progress', 'Partially done', 'Done'].includes(historicalLedger.get(original)?.[2])) {
+          errors.push('delivery status behind original ' + id + ' → ' + original);
+        }
+      }
+    }
     if (state === 'Done') {
       if (!/\bPR #[1-9]\d* — \S/.test(evidence)) errors.push('missing delivery Done evidence ' + id);
       for (const dep of unit.dependsOn) {
@@ -327,7 +329,9 @@ export function analyze(data) {
     }
     if (state === 'Done') {
       if (manifest.status !== 'accepted') errors.push(id + ': Done while manifest is proposed');
-      const historicalEvidence = /\b[0-9a-f]{40}\b/.test(evidence) && /\brun \d+\b/.test(evidence);
+      // A bare sha and CI run is accepted only for the three packages completed before the same-PR rule.
+      const historicalEvidence =
+        historicalIds.includes(id) && /\b[0-9a-f]{40}\b/.test(evidence) && /\brun \d+\b/.test(evidence);
       const implementationPr = /\bPR #[1-9]\d* — \S/.test(evidence);
       if (!historicalEvidence && !implementationPr) {
         errors.push(id + ': Done without implementation PR and evidence or historical sha and CI run');

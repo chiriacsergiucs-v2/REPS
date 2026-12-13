@@ -22,6 +22,11 @@
   The signature and the tested behaviour (T-031 parity vector) are unchanged. Impact: C-ST-26 → AC-F007-02, AC-F007-03 →
   T-031 (unchanged) → SCR-024 (unchanged) → WP-040. "trim" differs in reach: the server `btrim` strips U+0020 only, the
   device `String.prototype.trim` all Unicode white space; G-122 tracks it.
+- **Revision 2026-12-13 (G-041; change class C2, `docs/flow-07/change-management.md`):** as built (WP-042). §3 names
+  the invoker read functions `strength_list_sessions(p_from date, p_to date)` (C-ST-12, own) and
+  `strength_get_session(p_session_id uuid)` (C-ST-13, own; null when absent, deleted or not readable, D-424) from
+  `supabase/migrations/20261210000220_strength_revise.sql`. They return `jsonb` shaped as `WorkoutSession[]` and `WorkoutSession` respectively; no
+  contract type, input, error or authorization changes.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -346,7 +351,8 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `coaching_add_comment`, `coaching_edit_comment`, `coaching_set_comment_deleted`, `coaching_save_prep_note`,
 `coaching_set_prep_note_hidden`, `transfer_import_batch`, `transfer_export_workouts` (no parameter).
 
-Queries: `consent_preview_invitation` (function, records an event), `strength_resume_set`, `transfer_import_candidates`,
+Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
+`strength_get_session` (C-ST-13, own), `strength_resume_set`, `transfer_import_candidates`,
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,
 `consent_my_connections`, `consent_pending_invitations`, `food_day_totals`,
 `strength_calendar_days`, `coaching_session_notes_view`; tables under RLS listed per contract.

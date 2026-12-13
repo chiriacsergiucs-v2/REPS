@@ -3,8 +3,9 @@
 // a transport outcome (`Offline` when the device reports no connection and nothing was sent, `Unconfirmed` when a
 // request was sent and no answer came, D-317), `unauthenticated`, a raised SQLSTATE, or the function's JSON body.
 // No business rule lives here (WP-025 boundaries); authorization is the database's (ADR-009).
-// The SDK is loaded on first use in its own chunk (G-012): its realtime, storage and functions clients, which this app
-// never uses, stay out of the start chunk. It is still imported only here, and it talks only to the backend origin.
+// The SDK is loaded on first use in its own on-demand chunk (G-012), so its realtime, storage and functions clients,
+// which this app never uses, are not in the start chunk (they are still in the SDK chunk). It is still imported only
+// here, and it talks only to the backend origin.
 import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
 import { config } from '../config.ts';
 import { err, ok, type Result } from '../../shared/result.ts';
@@ -112,9 +113,18 @@ export function backendConfigured(): boolean {
   return config.backendUrl !== '' && config.backendKey !== '';
 }
 
+/** Session listeners asked for before the SDK loaded (onSessionChange); registered by the first load that succeeds. */
+const waitingListeners = new Set<(api: SupabaseClient) => void>();
+
 /** The SDK client, built on first use; null without a backend. Rejects when the SDK chunk cannot be loaded. */
 async function sdk(): Promise<SupabaseClient | null> {
   if (!backendConfigured()) return null;
+  const api = await sdkClient();
+  for (const register of [...waitingListeners]) register(api);
+  return api;
+}
+
+async function sdkClient(): Promise<SupabaseClient> {
   const { createClient } = await loadSdk();
   client ??= createClient(config.backendUrl, config.backendKey, {
     auth: {
@@ -131,7 +141,8 @@ async function sdk(): Promise<SupabaseClient | null> {
 
 /**
  * The SDK client, or null when its chunk could not be loaded: nothing was sent to the backend, so a command reports
- * `Offline` (D-317) and may be retried.
+ * `Offline` (D-317) and may be retried. The device itself may still be online (a failed chunk fetch, a stale service
+ * worker): `Offline` here means only that no request left the device.
  */
 async function sdkOrNull(): Promise<SupabaseClient | null> {
   try {
@@ -278,13 +289,20 @@ export function onSessionChange(notify: (session: BackendSession | null) => void
   if (!backendConfigured()) return () => undefined;
   let unsubscribe: (() => void) | null = null;
   let ended = false;
-  void sdkOrNull().then((api) => {
-    if (!api || ended) return;
+  const register = (api: SupabaseClient) => {
+    if (ended || unsubscribe) return;
+    waitingListeners.delete(register);
     const { data } = api.auth.onAuthStateChange((_event, session) => notify(toSession(session)));
     unsubscribe = () => data.subscription.unsubscribe();
+  };
+  // When this load fails, the listener waits for the next load that succeeds (any later call loads again).
+  waitingListeners.add(register);
+  void sdkOrNull().then((api) => {
+    if (api) register(api);
   });
   return () => {
     ended = true;
+    waitingListeners.delete(register);
     unsubscribe?.();
   };
 }
@@ -329,4 +347,5 @@ export function resetBackendForTests(): void {
   client?.auth.stopAutoRefresh().catch(() => undefined);
   client = null;
   launchLink = null;
+  waitingListeners.clear();
 }

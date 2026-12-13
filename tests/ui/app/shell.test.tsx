@@ -94,6 +94,42 @@ describe('CMP-001 AppShell', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })));
   });
 
+  test('a hidden h1 (a screen React keeps while a route suspends) is skipped; focus waits for the visible one', async () => {
+    at('/x');
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const Late = lazyRoute(() => gate.then(() => () => <h1 tabIndex={-1}>Ecran nou</h1>));
+    function Outlet() {
+      const { path, navigate } = useRouter();
+      if (path !== '/late') {
+        return (
+          <button type="button" onClick={() => navigate('/late')}>
+            go
+          </button>
+        );
+      }
+      return (
+        <>
+          <div style={{ display: 'none' }}>
+            <h1 tabIndex={-1}>Ecran vechi</h1>
+          </div>
+          <Suspense fallback={null}>
+            <Late />
+          </Suspense>
+        </>
+      );
+    }
+    withApp(
+      <AppShell>
+        <Outlet />
+      </AppShell>,
+    );
+    await act(async () => screen.getByRole('button', { name: 'go' }).click());
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    await act(async () => release());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Ecran nou' })));
+  });
+
   test('a late h1 does not take focus the user has moved elsewhere', async () => {
     at('/x');
     const { release, Outlet } = lateRoute();

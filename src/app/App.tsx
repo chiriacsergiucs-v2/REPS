@@ -170,8 +170,9 @@ function Outlet(): ReactElement | null {
   }
   return (
     <RouteErrorBoundary resetKey={path}>
-      {/* Keyed by path: each route's guard and local state start fresh. Nothing shows while a route chunk loads. */}
-      <Suspense fallback={null}>
+      {/* Keyed by path: each route's guard and local state start fresh, and a route whose chunk is loading never keeps
+          the previous screen mounted and hidden. Nothing shows while a route chunk loads. */}
+      <Suspense key={path} fallback={null}>
         <Fragment key={path}>{screen}</Fragment>
       </Suspense>
     </RouteErrorBoundary>

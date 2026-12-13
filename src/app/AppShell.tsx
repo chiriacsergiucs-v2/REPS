@@ -12,6 +12,14 @@ import { useOnlineStatus, useServices } from './services.tsx';
 import { StatusBanner } from './StatusBanner.tsx';
 import { TopBar } from './TopBar.tsx';
 
+/** The screen's h1, skipping one that is detached or inside content React has hidden while a route suspends. */
+function visibleHeading(main: HTMLElement): HTMLElement | null {
+  for (const h1 of main.querySelectorAll<HTMLElement>('h1')) {
+    if (h1.isConnected && !h1.closest('[hidden], [style*="display: none"]')) return h1;
+  }
+  return null;
+}
+
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
   const { account, expired } = useServices();
   const { path } = useRouter();
@@ -24,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
     firstPath.current = '';
     const main = mainRef.current;
     if (!main) return;
-    const heading = main.querySelector<HTMLElement>('h1');
+    const heading = visibleHeading(main);
     if (heading) {
       heading.focus();
       return;
@@ -32,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
     main.focus();
     // A route chunk still loading (G-092) brings its h1 later: focus moves to it then, unless the user moved focus.
     const observer = new MutationObserver(() => {
-      const h1 = main.querySelector<HTMLElement>('h1');
+      const h1 = visibleHeading(main);
       if (!h1) return;
       observer.disconnect();
       if (document.activeElement === main) h1.focus();

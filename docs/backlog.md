@@ -30,7 +30,7 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | WP-029 | PWA manifest, service worker and update policy | Partially done | CI run 48245148287 (PR #3, 730f87a); new-version half of T-245 passes; open: G-009 |
 | WP-031 | Food journal entry model | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-027..T-029, T-050, T-053..T-057, T-243, UIAC-SCR014-01..04 pass (food_entries.sql 65/65, vitest); open: G-027 (T-221 session-expiry half) |
 | WP-032 | Manual label entry | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-044..T-049, T-051, T-052, T-229, UIAC-SCR012-01..09 pass at 390 and 1280 px; open: G-027, G-029 |
-| WP-033 | Food day view and totals | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-058..T-065, UIAC-SCR011-01..06 pass at 390 and 1280 px; open: G-026, G-028 |
+| WP-033 | Food day view and totals | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-058..T-065, UIAC-SCR011-01..06 pass at 390 and 1280 px; G-026 paid in PR #61; open: G-028 |
 | WP-034 | Copy a previous entry | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-121..T-125, UIAC-SCR012-05 pass; open: G-029 |
 | WP-035 | Direct energy entry | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-126..T-130, UIAC-SCR013-01..02, UIAC-SCR014-02 pass; open: G-027 |
 | WP-036 | Trainer read of a client food day | Partially done | CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-097 (authorization_four_states.sql 52/52), UIAC-SCR045-01..03 pass (vitest); open: G-050, G-053 |

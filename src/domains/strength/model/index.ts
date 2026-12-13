@@ -15,5 +15,4 @@ export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './loa
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
 export { computePlateBreakdown, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';
-export { EXPORT_COLUMNS, EXPORT_FORMAT, formatExportCsv, type ExportHeaders } from './export-csv.ts';
 export { compare as compareDecimal, toUnits } from './decimal-math.ts';

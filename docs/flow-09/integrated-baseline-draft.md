@@ -2912,7 +2912,7 @@ EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accid
 | --- | --- | --- |
 | identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in `src/shared/categories.ts`; `PilotEventType` is used only by SQL tests, so measurement has no `src` folder in V1) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
-| transfer | strength | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023) |
+| transfer | strength | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060) |
 | `src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
 
 A domain edge that is not a V1 TypeScript edge is added to the matrix by the change that first needs it, with EN-7
@@ -19477,7 +19477,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-01/delivery-trace.md` | `a4e7e69c8a749424` |
 | `docs/flow-02/feature-register.md` | `be73b5033c54d801` |
 | `docs/flow-02/eligibility-method.md` | `850d6c002c6eebd0` |
-| `docs/flow-04/domains.md` | `719236c3700ec72b` |
+| `docs/flow-04/domains.md` | `655dcd930a473057` |
 | `docs/flow-03/business-rules.md` | `616d23c49ac4b94a` |
 | `docs/flow-03/functional-specs.md` | `da319611f771917d` |
 | `docs/flow-03/state-models.md` | `f04088bfabc72e7d` |

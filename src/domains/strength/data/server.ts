@@ -1,4 +1,4 @@
-// strength server surface (C-ST-02, C-ST-03, C-ST-08..C-ST-24, C-TR-07). Writes are one command each through
+// strength server surface (C-ST-02, C-ST-03, C-ST-08..C-ST-24). Writes are one command each through
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
@@ -13,7 +13,6 @@ import type {
   CalendarDay,
   Equipment,
   Exercise,
-  ExportRow,
   LoadUnit,
   PerformedSet,
   PlatePair,
@@ -89,8 +88,6 @@ export interface StrengthServer {
     input: { exerciseId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
   ): StrengthCommandResult<Reminder>;
-  /** C-TR-07: the caller's own rows; no client id is sent (AC-F060-03). One call is one export event. */
-  exportWorkouts(): Promise<Result<ExportRow[], ReadError>>;
 }
 
 // The strength commands of contracts.md §3 (members of the platform's `CommandName` union).
@@ -239,13 +236,5 @@ export const backendServer: StrengthServer = {
       { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_deleted: deleted },
       opts,
     );
-  },
-  async exportWorkouts() {
-    // C-TR-07 takes no parameter and no operation id: it is a read that records one event (contracts.md §3).
-    const outcome = await callFunction('transfer_export_workouts', {});
-    if (outcome.kind !== 'answer') return err(readError(outcome));
-    const body = outcome.body as { ok: boolean; value?: { rows: (Omit<ExportRow, 'load'> & { load: string })[] } };
-    if (!body.ok || !body.value) return err({ kind: 'unauthenticated' });
-    return ok(body.value.rows.map((r) => ({ ...r, load: canonical(r.load) })));
   },
 };

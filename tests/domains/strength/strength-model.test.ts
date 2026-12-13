@@ -1,17 +1,14 @@
-// strength model (WP-040..WP-048, WP-061; S1 unit): set validation, prefill, unit conversion, plates, calendar, rest
-// countdown, volume load, draft integrity, name normalization and the provisional CSV (OPEN-312). Vectors are the
-// TV rows of docs/flow-09/integrated-baseline-draft.md; each test name carries its T id.
+// strength model (WP-040..WP-048; S1 unit): set validation, prefill, unit conversion, plates, calendar, rest countdown,
+// volume load, draft integrity and name normalization; the provisional CSV (WP-061) moved to
+// tests/transfer/export-csv.test.ts (G-038). Vectors are the TV rows of docs/flow-09/integrated-baseline-draft.md; each test name carries its T id.
 import { describe, expect, test } from 'vitest';
 import {
   addSet,
   computePlateBreakdown,
   convertLoadForDisplay,
   deleteSet,
-  EXPORT_COLUMNS,
-  EXPORT_FORMAT,
   finishPayload,
   formatCountdown,
-  formatExportCsv,
   monthGrid,
   newDraft,
   normalizeExerciseName,
@@ -24,7 +21,6 @@ import {
   validateExerciseName,
   validateSet,
   volumeLoad,
-  type ExportHeaders,
   type PlateInput,
   type WorkoutDraft,
 } from '../../../src/domains/strength/index.ts';
@@ -356,43 +352,5 @@ describe('exercise names (C-ST-26)', () => {
   test('T-033 an empty name after trimming is invalid', () => {
     expect(validateExerciseName('   ').ok).toBe(false);
     expect(validateExerciseName(' Fandări ')).toEqual({ ok: true, value: 'Fandări' });
-  });
-});
-
-describe('export CSV (C-TR-08, PROVISIONAL: OPEN-312 comma variant)', () => {
-  const headers = Object.fromEntries(EXPORT_COLUMNS.map((c) => [c, c])) as ExportHeaders;
-
-  test('T-156 one row per set with the BR-037 columns, RFC 4180 quoting, CRLF, ISO dates, decimal point', () => {
-    expect(EXPORT_FORMAT).toEqual({ status: 'provisional', decision: 'OPEN-312', variant: 'comma' });
-    const file = formatExportCsv(
-      [
-        {
-          sessionId: ROW,
-          workoutDate: '2026-12-07' as CivilDate,
-          exercise: 'Ramat, "bară"',
-          setOrder: 1,
-          load: D('37.5'),
-          unit: 'kg',
-          reps: 8,
-        },
-        {
-          sessionId: ROW,
-          workoutDate: '2026-12-07' as CivilDate,
-          exercise: 'Ramat, "bară"',
-          setOrder: 2,
-          load: D('100'),
-          unit: 'lb',
-          reps: 5,
-        },
-      ],
-      headers,
-      '2026-12-09' as CivilDate,
-    );
-    expect(file.fileName).toBe('ritm-antrenamente-2026-12-09.csv');
-    expect(file.text).toBe(
-      'sessionId,workoutDate,exercise,setOrder,load,unit,reps\r\n' +
-        `${ROW},2026-12-07,"Ramat, ""bară""",1,37.5,kg,8\r\n` +
-        `${ROW},2026-12-07,"Ramat, ""bară""",2,100,lb,5\r\n`,
-    );
   });
 });

@@ -1,6 +1,5 @@
 // Mounted strength routes (FLOW 12), each inside its feature constant's branch (T-201). Kept apart so domain work does
-// not collide in routes.ts. navigation.md §4: RT-12..RT-14 (F-018), RT-15 and RT-16 (F-045), RT-31 (F-060, owned by
-// transfer; its screen is in strength until the transfer domain folder exists, FLOW 12 report).
+// not collide in routes.ts. navigation.md §4: RT-12..RT-14 (F-018), RT-15 and RT-16 (F-045).
 import type { RouteDef } from './route-def.ts';
 
 export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
@@ -17,5 +16,4 @@ export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-16', pattern: '/antrenamente/calendar/:luna', auth: 'signedIn' },
       ] as const)
     : []),
-  ...(__FEATURE_F_060__ ? ([{ id: 'RT-31', pattern: '/cont/export', auth: 'signedIn' }] as const) : []),
 ];

@@ -102,12 +102,14 @@ afterEach(async () => {
 export function renderApp(options: RenderAppOptions = {}): RenderResult & { user: UserEvent } {
   unchecked = true;
   const { route = '/', width = 390, account = null, now = '2026-12-08T10:00:00.000Z', theme = 'light' } = options;
+  const strength = options.data?.strength ?? fakeStrength();
   const data: AppData = {
     identity: options.data?.identity ?? fakeIdentity(),
     food: options.data?.food ?? fakeFood(),
     consent: options.data?.consent ?? fakeConsent(),
-    strength: options.data?.strength ?? fakeStrength(),
-    transfer: options.data?.transfer ?? fakeTransfer(),
+    strength,
+    // The default transfer fake reads the same strength state (SCR-055's session list and export, G-038).
+    transfer: options.data?.transfer ?? fakeTransfer(strength),
     coaching: options.data?.coaching ?? fakeCoaching({ me: CLIENT.id, role: 'client' }),
     ...defaultTrainerReads(options.data),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),

@@ -84,7 +84,9 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
               <h3>{t.paths}</h3>
               <ul>
                 {item.provenance.paths.map((path) => (
-                  <li key={path} style={{ overflowWrap: 'anywhere' }}>{path}</li>
+                  <li key={path} style={{ overflowWrap: 'anywhere' }}>
+                    {path}
+                  </li>
                 ))}
               </ul>
               <p>

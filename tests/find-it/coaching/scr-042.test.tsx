@@ -42,6 +42,28 @@ describe.each(WIDTHS)('SCR-042 at %i px', (width) => {
     expectHeadingOutline();
   });
 
+  test('AC-F090-02 CMP-170 workouts shared: "Partajează cu tine: antrenamente" after the note slot, before the sessions', async () => {
+    const world = trainerWorld({ workouts: 'shared', nutrition: 'not_shared' });
+    renderTrainer(world, { route: clientRoute(world), width });
+    const line = await screen.findByText(t('conn.sharedWithYou', { categories: t('category.workouts') }));
+    const email = screen.getByText(ANA.email);
+    const workouts = screen.getByRole('heading', { level: 2, name: t('client.workouts') });
+    expect(email.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(line.compareDocumentPosition(workouts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test('AC-F090-02 CMP-170 both categories shared, then nothing shared: the line follows the confirmed grants', async () => {
+    const world = trainerWorld();
+    renderTrainer(world, { route: clientRoute(world), width });
+    const both = [t('category.workouts'), t('category.food')].join(', ');
+    expect(await screen.findByText(t('conn.sharedWithYou', { categories: both }))).toBeTruthy();
+    revoke(world, 'workouts');
+    revoke(world, 'nutrition');
+    fireEvent.focus(window);
+    expect(await screen.findByText(t('conn.nothingShared'))).toBeTruthy();
+    expect(screen.queryByText(t('conn.sharedWithYou', { categories: both }))).toBeNull();
+  });
+
   test('UIAC-SCR042-08 TV-016: the 8 Dec row is first and shows its date and "Ramat cu haltera"', async () => {
     const world = trainerWorld();
     renderTrainer(world, { route: clientRoute(world), width });

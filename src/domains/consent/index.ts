@@ -23,4 +23,6 @@ export {
   InviteScreen,
   PendingInvitationsScreen,
   SharingScreen,
+  SharingSummary,
+  type SharingPerspective,
 } from './ui/index.ts';

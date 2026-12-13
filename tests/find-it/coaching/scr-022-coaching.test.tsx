@@ -105,6 +105,26 @@ describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
     await waitFor(() => expect(screen.queryByRole('heading', { name: t('session.notes') })).toBeNull());
   });
 
+  test('SCR-022 Partial: notes loaded, comments failed: the comments area alone shows a retry that loads them', async () => {
+    const { coaching, user } = open(width, {
+      connected: true,
+      seed: (c, sessionId) => {
+        c.notes.push(note({ sessionId: sessionId as never }));
+        c.answer.set('listSessionComments', { ok: false, error: { kind: 'offline' } });
+      },
+    });
+    const notes = sectionOf(await screen.findByRole('heading', { level: 2, name: t('session.notes') }));
+    const comments = sectionOf(screen.getByRole('heading', { level: 2, name: t('session.comments') }));
+    const retry = await within(comments).findByRole('button', { name: t('action.retry') });
+    expect(within(notes).queryByRole('button', { name: t('action.retry') })).toBeNull();
+    expect(within(notes).queryByText(t('error.generic'))).toBeNull();
+    const listed = coaching.calls.filter((c) => c.name === 'listSessionNotes').length;
+    await user.click(retry);
+    await waitFor(() => expect(within(comments).queryByRole('button', { name: t('action.retry') })).toBeNull());
+    expect(coaching.calls.filter((c) => c.name === 'listSessionComments')).toHaveLength(2);
+    expect(coaching.calls.filter((c) => c.name === 'listSessionNotes')).toHaveLength(listed);
+  });
+
   test('UIAC-SCR022-08 a comment save that times out: two retries carry the same operation id; one comment listed', async () => {
     const { user, coaching } = open(width, { connected: true });
     await user.click(await screen.findByRole('button', { name: t('comment.add') }));

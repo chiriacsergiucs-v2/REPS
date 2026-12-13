@@ -7,3 +7,4 @@ export { InvitationEntry, type InvitationEntryProps } from './InvitationEntry.ts
 export { InviteScreen, type InviteScreenProps } from './InviteScreen.tsx';
 export { PendingInvitationsScreen, type PendingInvitationsScreenProps } from './PendingInvitationsScreen.tsx';
 export { SharingScreen, type SharingScreenProps } from './SharingScreen.tsx';
+export { SharingSummary, type SharingPerspective } from './SharingSummary.tsx';

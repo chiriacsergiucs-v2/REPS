@@ -182,6 +182,9 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await choose(page, 'Separator de coloane', 'punct și virgulă');
     await choose(page, 'Ordinea datei', 'zi-lună-an');
     await choose(page, 'Separator zecimal', 'virgulă, 37,5');
+    // UIAC-SCR050-03 in the browser: the raw rows scroll in their own region, never the page.
+    await expect(page.getByRole('region', { name: 'Primele rânduri, așa cum sunt în fișier' })).toBeVisible();
+    expect(await overflow(page)).toBe(0);
     await page.getByRole('button', { name: 'Continuă' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Ce conține fiecare coloană' })).toBeVisible();
     const column = (field: string, n: number) =>

@@ -10930,10 +10930,12 @@ a basis; the rest stays open with a bound labelled provisional, which a forward 
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
-- **Revision 2026-12-13 (G-039; change class C1, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
+- **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
-  The signature and the tested behaviour (T-031 parity vector) are unchanged.
+  The signature and the tested behaviour (T-031 parity vector) are unchanged. Impact: C-ST-26 → AC-F007-02, AC-F007-03 →
+  T-031 (unchanged) → SCR-024 (unchanged) → WP-040. "trim" differs in reach: the server `btrim` strips U+0020 only, the
+  device `String.prototype.trim` all Unicode white space; G-122 tracks it.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -19464,7 +19466,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
 | `docs/flow-04/data-model.md` | `ef13b16bc7481a36` |
-| `docs/flow-04/contracts.md` | `3ca2b67bd686e123` |
+| `docs/flow-04/contracts.md` | `7e25ac3683e6b631` |
 | `docs/flow-03/decisions.md` | `df4f3284e0a02de0` |
 | `docs/flow-04/reconciliation.md` | `6e2e82d46b1336d9` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |

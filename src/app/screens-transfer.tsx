@@ -13,6 +13,7 @@ import {
   type TransferContext,
 } from '../domains/transfer/index.ts';
 import { isIanaZone, type IanaZone } from '../shared/time.ts';
+import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -91,4 +92,9 @@ export function transferScreen(routeId: string): ReactElement | null {
     );
   }
   return null;
+}
+
+/** The lazily loaded transfer route (App.tsx, G-092): the screen of a transfer route id, SCR-003 otherwise. */
+export function TransferRoute({ routeId }: { routeId: string }): ReactElement {
+  return transferScreen(routeId) ?? <NotFound />;
 }

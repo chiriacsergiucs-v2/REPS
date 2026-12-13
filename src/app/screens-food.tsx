@@ -2,66 +2,22 @@
 // apart so domain work does not collide in App.tsx. Returns null for a route id this domain does not own. The screens
 // are composed from the food public index (EN-3); their links are built here from the route constants (UI-D02), and
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
-import { useEffect, useMemo, type ReactElement } from 'react';
+// This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
+// the journal (RT-05, in the start chunk) does not pull these screens in.
+import { useEffect, type ReactElement } from 'react';
 import {
   EnergyOnlyScreen,
   FoodDayScreen,
   FoodEntryScreen,
   LabelEntryScreen,
-  type FoodContext,
-  type FoodNav,
   type LabelEntryMode,
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '../shared/ids.ts';
-import { civilDateAt, isIanaZone, parseCivilDate, type CivilDate, type IanaZone } from '../shared/time.ts';
+import { parseCivilDate, type CivilDate } from '../shared/time.ts';
+import { useFoodContext } from './context-food.ts';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
-import { FOOD_PATHS } from './routes-food.ts';
-import { href, useRouter } from './router.tsx';
-import { useOnlineStatus, useServices } from './services.tsx';
-
-/** The device's zone (D-306, D-307: only the default date depends on it; a stored date never does). */
-function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return (isIanaZone(zone) ? zone : 'UTC') as IanaZone;
-}
-
-/** The services and links every food screen needs; null until the account is known (the guard waits for it). */
-export function useFoodContext(): FoodContext | null {
-  const { account, data, now } = useServices();
-  const { navigate } = useRouter();
-  const online = useOnlineStatus();
-  const zone = useMemo(() => deviceZone(), []);
-  // The date when the screen opened (D-306), fixed for the screen's life.
-  const today = useMemo(() => civilDateAt(now(), zone), [now, zone]);
-  const nav = useMemo<FoodNav>(
-    () => ({
-      day: (date) => `${FOOD_PATHS.food}/${date}`,
-      entry: (id) => `${FOOD_PATHS.entry}/${id}`,
-      edit: (id) => `${FOOD_PATHS.entry}/${id}/editeaza`,
-      add: (params = {}) => {
-        const query = new URLSearchParams();
-        if (params.date) query.set('data', params.date);
-        if (params.copy) query.set('copiaza', params.copy);
-        if (params.replace) query.set('inlocuieste', params.replace);
-        const text = query.toString();
-        return text ? `${FOOD_PATHS.add}?${text}` : FOOD_PATHS.add;
-      },
-      energy: (date) => (date ? `${FOOD_PATHS.energy}?data=${date}` : FOOD_PATHS.energy),
-      href,
-      go: (path, options) => navigate(path, options),
-      // UI-D22: back when the previous entry is the parent, otherwise replace with the parent; never push.
-      back: (parent) => {
-        const state = window.history.state as { ritmPrev?: string } | null;
-        if (state?.ritmPrev === parent) window.history.back();
-        else navigate(parent, { replace: true });
-      },
-    }),
-    [navigate],
-  );
-  if (!account) return null;
-  return { data: data.food, accountId: account.id, nav, today, zone, online };
-}
+import { useRouter } from './router.tsx';
 
 const dateParam = (raw: string | null): CivilDate | null => {
   const parsed = parseCivilDate(raw ?? '');
@@ -174,4 +130,9 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
     default:
       return null;
   }
+}
+
+/** The lazily loaded food route (App.tsx, G-092): the screen of a food route id, SCR-003 otherwise. */
+export function FoodRoute({ routeId, params }: { routeId: string; params: Record<string, string> }): ReactElement {
+  return foodScreen(routeId, params) ?? <NotFound />;
 }

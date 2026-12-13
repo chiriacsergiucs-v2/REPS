@@ -1,10 +1,17 @@
 // T-201 (QG-18, G-015): the S4 bundle size report and its comparison with the previous `main` build. Report only: no
 // size budget exists (D-604), so the comparison never fails; these tests prove the keys, the differences and the text.
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { buildReport, compareReports, formatComparison, measure, sizeKey } from '../../scripts/ci/bundle-size.mjs';
+import {
+  buildReport,
+  compareReports,
+  formatComparison,
+  measure,
+  sizeKey,
+  startFiles,
+} from '../../scripts/ci/bundle-size.mjs';
 
 const report = (entries: [string, number, number][]) =>
   buildReport(entries.map(([file, bytes, gzip]) => ({ file, bytes, gzip })));
@@ -71,5 +78,64 @@ describe('bundle size report (T-201)', () => {
     const md = formatComparison(compareReports(now, null), false);
     expect(md).toContain('No size report of a previous `main` build was found');
     expect(md).toContain('| `index.js` | — | 1100 | — | — | 420 | — |');
+  });
+
+  test('P: the files index.html loads at start are its entry script, preloads and style sheet (G-092)', () => {
+    const html = [
+      '<link rel="manifest" href="/RitM/manifest.webmanifest" />',
+      '<script type="module" crossorigin src="/RitM/assets/index-AAAAAAAA.js"></script>',
+      '<link rel="modulepreload" crossorigin href="/RitM/assets/rolldown-runtime-BBBBBBBB.js">',
+      '<link rel="stylesheet" crossorigin href="/RitM/assets/index-CCCCCCCC.css">',
+    ].join('\n');
+    expect(startFiles(html).sort()).toEqual([
+      'index-AAAAAAAA.js',
+      'index-CCCCCCCC.css',
+      'rolldown-runtime-BBBBBBBB.js',
+    ]);
+  });
+
+  test('P: each chunk says whether it loads at start, and the start chunks have their own total (G-092)', () => {
+    const r = buildReport(
+      [
+        { file: 'index-AAAAAAAA.js', bytes: 100, gzip: 40 },
+        { file: 'index-CCCCCCCC.css', bytes: 10, gzip: 5 },
+        { file: 'screens-food-DDDDDDDD.js', bytes: 30, gzip: 12 },
+      ],
+      ['index-AAAAAAAA.js', 'index-CCCCCCCC.css'],
+    );
+    expect(r.chunks['index.js']?.start).toBe(true);
+    expect(r.chunks['screens-food.js']?.start).toBe(false);
+    expect(r.start).toEqual({ bytes: 110, gzip: 45 });
+    expect(r.total).toEqual({ bytes: 140, gzip: 57 });
+  });
+
+  test('P: measure marks the start files from the index.html beside the assets folder (G-092)', () => {
+    const root = mkdtempSync(join(tmpdir(), 'ritm-bundle-'));
+    const dir = join(root, 'assets');
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'index-AAAAAAAA.js'), 'x'.repeat(100));
+    writeFileSync(join(dir, 'screens-food-DDDDDDDD.js'), 'y'.repeat(50));
+    writeFileSync(join(root, 'index.html'), '<script type="module" src="/RitM/assets/index-AAAAAAAA.js"></script>');
+    const r = measure(dir);
+    expect(r.chunks['index.js']?.start).toBe(true);
+    expect(r.chunks['screens-food.js']?.start).toBe(false);
+    expect(r.start.bytes).toBe(100);
+  });
+
+  test('P: the comparison marks start chunks and adds an at-start total; an older report has none (G-092)', () => {
+    // A report written before G-092 has no `start` total.
+    const old = report([['index-AAAAAAAA.js', 1000, 400]]);
+    const before = { chunks: old.chunks, total: old.total };
+    const now = buildReport(
+      [
+        { file: 'index-BBBBBBBB.js', bytes: 600, gzip: 250 },
+        { file: 'screens-food-BBBBBBBB.js', bytes: 300, gzip: 120 },
+      ],
+      ['index-BBBBBBBB.js'],
+    );
+    const md = formatComparison(compareReports(now, before), true);
+    expect(md).toContain('| `index.js` (start) | 1000 | 600 | -400 (-40.0 %) | 400 | 250 | -150 (-37.5 %) |');
+    expect(md).toContain('| `screens-food.js` | — | 300 | — | — | 120 | — |');
+    expect(md).toContain('| **at start** | — | 600 | — | — | 250 | — |');
   });
 });

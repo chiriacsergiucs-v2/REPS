@@ -6,8 +6,8 @@
 import { cleanup, render, screen, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import axe from 'axe-core';
-import { afterEach, expect } from 'vitest';
-import { App } from '../../src/app/App.tsx';
+import { afterEach, beforeAll, expect } from 'vitest';
+import { App, preloadRouteChunks } from '../../src/app/App.tsx';
 import { href } from '../../src/app/router.tsx';
 import type { Account, AppData } from '../../src/app/services.tsx';
 import type { AccountId } from '../../src/shared/ids.ts';
@@ -87,6 +87,11 @@ export async function expectAccessible(): Promise<void> {
   unchecked = false;
   expect(await axeViolations()).toEqual([]);
 }
+
+// The route chunks load on demand in the app (G-092); here they are loaded once per file before the first test, so a
+// screen renders in the same pass as in the tests written before the split. tests/ui/app/shell.test.tsx covers a
+// route whose chunk is still loading.
+beforeAll(() => preloadRouteChunks());
 
 // Registered when a test file imports this harness, so it runs before the setup file's unmount (hooks run in stack
 // order); a file whose own afterEach unmounts calls `expectAccessible` first. A failed check still unmounts, so it

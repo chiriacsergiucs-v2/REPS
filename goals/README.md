@@ -20,6 +20,7 @@ When the owner says `run goals` (or `run goal`, with or without a name), do this
 | Goal | File | State file | Kind |
 | --- | --- | --- | --- |
 | Ritm feature plan from competitor research | `goals/ritm-feature-plan.md` | `goals/ritm-feature-plan.state.json` | Resumable, 34 steps |
+| Implement every open item that needs no owner input | `goals/no-input-chains.md` | `goals/no-input-chains.state.json` | Resumable, 4 steps (S03 expands) |
 | Competitor feature tree | `goals/competitor-features.md` | none | One-off, already run (report in `goals/reports/`) |
 | Ritm V1 flow | `goals/ritm-v1-flow.md` | none | One-off, loop with checks |
 

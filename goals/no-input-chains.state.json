@@ -1,0 +1,53 @@
+{
+  "goal": "goals/no-input-chains.md",
+  "note": "Single source of truth for progress. A step is done only when its output exists, its checks passed and this file was updated in the same commit.",
+  "steps": [
+    {
+      "id": "S01",
+      "step": "Inventory of every open item with source, dependencies, needs-owner and size",
+      "needs": [],
+      "output": "docs/research/work/no-input-chains-items.md",
+      "status": "done",
+      "evidence": "this commit",
+      "date": "2026-12-13",
+      "notes": "140 open items, 72 needs-owner = no; WS rows scheduled via DPs (execution-disposition); DP-02/DP-03 cycle noted; stale PR #17/#18 ledger text noted"
+    },
+    {
+      "id": "S02",
+      "step": "Topological order of the no-input items; blocked-by marks",
+      "needs": [
+        "S01"
+      ],
+      "output": "docs/research/work/no-input-chains-items.md",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S03",
+      "step": "Implement each eligible item through maker, one PR per item (expands into S03.<id>)",
+      "needs": [
+        "S02"
+      ],
+      "output": "one PR per item",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": "",
+      "substeps": []
+    },
+    {
+      "id": "S04",
+      "step": "Final report",
+      "needs": [
+        "S03"
+      ],
+      "output": "goals/reports/no-input-chains-YYYY-MM-DD.md",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    }
+  ]
+}

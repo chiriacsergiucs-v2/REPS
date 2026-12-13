@@ -1,6 +1,6 @@
 # Workspace test matrix
 
-All tests proposed and unexecuted. Each atomic case requires positive or negative fixtures appropriate to its assertion; the aggregate cases are package-level integration gates, not substitutes for atomic tests. Actual test paths, independent review and executable CI binding are required before Done.
+Registered (PR #36); execution status and test paths are recorded in `backlog.md`. Each atomic case requires positive or negative fixtures appropriate to its assertion; the aggregate cases are package-level integration gates, not substitutes for atomic tests. Actual test paths, independent review and executable CI binding are required before Done.
 
 | Test           | Package | Acceptance      | Level                                         | Expected result                                                                                                                                                                          |
 | -------------- | ------- | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

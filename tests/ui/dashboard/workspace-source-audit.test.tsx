@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { SourceAudit } from '../../docs/research/dashboard/app/src/components/SourceAudit.tsx';
-import { decodeSourceSnapshot } from '../../docs/research/dashboard/app/src/sourceSnapshot.ts';
+import { SourceAudit } from '../../../docs/research/dashboard/app/src/components/SourceAudit.tsx';
+import { decodeSourceSnapshot } from '../../../docs/research/dashboard/app/src/sourceSnapshot.ts';
 
 const revision = 'a'.repeat(40);
 const fingerprint = 'b'.repeat(64);

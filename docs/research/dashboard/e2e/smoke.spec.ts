@@ -103,3 +103,23 @@ test('DP-02 shows source decision impact and distinguishes unavailable evidence 
   await page.reload();
   await expect(page.getByText('No confirmed matches in the available evidence.')).toBeVisible();
 });
+
+test('DP-02 keeps every Workspace control at least 44px tall on mobile (D-WS-39)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./#/workspace?item=proposal%3APF-001');
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.getByRole('heading', { name: /^PF-001/ })).toBeFocused();
+  for (const details of await page.locator('details').all())
+    await details.evaluate((el) => el.setAttribute('open', ''));
+  const short = await page.evaluate(() =>
+    [...document.querySelectorAll('main button, main select, main summary, main input, dialog button, dialog summary')]
+      .map((control) => {
+        // A checkbox's target is its whole label.
+        const el = control.matches('[type=checkbox]') ? (control.closest('label') ?? control) : control;
+        return { el, height: el.getBoundingClientRect().height };
+      })
+      .filter(({ el, height }) => height > 0 && height < 44 && el.getClientRects().length > 0)
+      .map(({ el, height }) => `${el.outerHTML.slice(0, 80)} ${height}`),
+  );
+  expect(short).toEqual([]);
+});

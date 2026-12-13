@@ -36,6 +36,63 @@ describe('WS-00 traceability validator (documentation only)', () => {
     expect(analyze(data)).toContain('delivery Done before original WS-02');
   });
 
+  it('rejects delivery completion before a delivery dependency', () => {
+    const data = copy();
+    data.deliveryBacklog = data.deliveryBacklog.replace(
+      /^\| DP-04 \|([^|]+)\|[^|]+\|.*$/m,
+      '| DP-04 |$1| Done | PR #123 — Implementation tested. |',
+    );
+    expect(analyze(data)).toContain('delivery Done before dependency DP-04 → DP-03');
+  });
+
+  it('rejects delivery completion without implementation PR evidence', () => {
+    const data = copy();
+    data.deliveryBacklog = data.deliveryBacklog.replace(
+      /^\| DP-02 \|([^|]+)\|[^|]+\|.*$/m,
+      '| DP-02 |$1| Done | Tested |',
+    );
+    expect(analyze(data)).toContain('missing delivery Done evidence DP-02');
+  });
+
+  it('rejects a delivery ledger that omits a package or uses an unknown status', () => {
+    const missing = copy();
+    missing.deliveryBacklog = missing.deliveryBacklog.replace(/^\| DP-08 \|.*\n/m, '');
+    expect(analyze(missing)).toContain('delivery ledger coverage');
+    const unknown = copy();
+    unknown.deliveryBacklog = unknown.deliveryBacklog.replace(
+      /^\| DP-04 \|([^|]+)\|[^|]+\|(.*)$/m,
+      '| DP-04 |$1| Finished |$2',
+    );
+    expect(analyze(unknown)).toContain('invalid delivery ledger entry DP-04');
+  });
+
+  it('rejects fewer than five delivery packages', () => {
+    const data = copy();
+    data.delivery.packages = data.delivery.packages.slice(0, 4);
+    expect(analyze(data)).toContain('expected 5–10 delivery packages');
+  });
+
+  it('rejects a historical package that is no longer Done', () => {
+    const data = copy();
+    data.backlog = data.backlog.replace(/^\| WS-06 \|([^|]+)\|[^|]+\|(.*)$/m, '| WS-06 |$1| Blocked |$2');
+    expect(analyze(data)).toContain('historical completion missing WS-06');
+  });
+
+  it('rejects an inactive delivery manifest', () => {
+    const data = copy();
+    data.delivery.status = 'proposed';
+    expect(analyze(data)).toContain('invalid active delivery manifest or ledger');
+  });
+
+  it('rejects a delivery package marked Not started while its original work has begun', () => {
+    const data = copy();
+    data.deliveryBacklog = data.deliveryBacklog.replace(
+      /^\| DP-01 \|([^|]+)\|[^|]+\|.*$/m,
+      '| DP-01 |$1| Not started | Prerequisites complete |',
+    );
+    expect(analyze(data)).toContain('delivery status behind original DP-01 → WS-02');
+  });
+
   it('rejects duplicate or missing decision identifiers', () => {
     const data = copy();
     data.spec = data.spec.replace('| D-WS-65 |', '| D-WS-64 |');
@@ -79,10 +136,19 @@ describe('WS-00 traceability validator (documentation only)', () => {
   it('accepts evidence recorded in the implementation PR before its final CI run exists', () => {
     const data = copy();
     data.backlog = data.backlog.replace(
-      /^\| WS-00 \|([^|]+)\|[^|]+\|.*$/m,
-      '| WS-00 |$1| Done | PR #123 — WS-T-00 passed locally. |',
+      /^\| WS-07 \|([^|]+)\|[^|]+\|.*$/m,
+      '| WS-07 |$1| Done | PR #123 — WS-T-07 passed locally. |',
     );
     expect(analyze(data)).toEqual([]);
+  });
+
+  it('accepts a bare sha and CI run only for the historical packages', () => {
+    const data = copy();
+    data.backlog = data.backlog.replace(
+      /^\| WS-07 \|([^|]+)\|[^|]+\|.*$/m,
+      '| WS-07 |$1| Done | ' + 'a'.repeat(40) + ' run 1 |',
+    );
+    expect(analyze(data)).toEqual(['WS-07: Done without implementation PR and evidence or historical sha and CI run']);
   });
 
   it('rejects a changed package objective', () => {

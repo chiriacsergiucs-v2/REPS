@@ -1,0 +1,250 @@
+{
+  "goal": "goals/no-input-chains.md",
+  "note": "Single source of truth for progress. A step is done only when its output exists, its checks passed and this file was updated in the same commit.",
+  "steps": [
+    {
+      "id": "S01",
+      "step": "Inventory of every open item with source, dependencies, needs-owner and size",
+      "needs": [],
+      "output": "docs/research/work/no-input-chains-items.md",
+      "status": "done",
+      "evidence": "af419fb",
+      "date": "2026-12-13",
+      "notes": "140 open items, 72 needs-owner = no; WS rows scheduled via DPs (execution-disposition); DP-02/DP-03 cycle noted; stale PR #17/#18 ledger text noted"
+    },
+    {
+      "id": "S02",
+      "step": "Topological order of the no-input items; blocked-by marks",
+      "needs": [
+        "S01"
+      ],
+      "output": "docs/research/work/no-input-chains-items.md",
+      "status": "done",
+      "evidence": "ed64369",
+      "date": "2026-12-13",
+      "notes": "25 eligible in order; WS scheduled via DP; stale PR #17/#18 ledger fix first"
+    },
+    {
+      "id": "S03",
+      "step": "Implement each eligible item through maker, one PR per item (expands into S03.<id>)",
+      "needs": [
+        "S02"
+      ],
+      "output": "one PR per item",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": "Stopped by the owner 2026-12-13; started items finished and merged; unstarted items stay pending for the next run",
+      "substeps": [
+        {
+          "id": "S03.PR-53",
+          "status": "done",
+          "evidence": "PR #53 merged 1c8d091",
+          "date": "2026-12-13",
+          "notes": "PR #53 merged 1c8d091"
+        },
+        {
+          "id": "S03.G-119",
+          "status": "done",
+          "evidence": "PR #54 merged 5321e96",
+          "date": "2026-12-13",
+          "notes": "PR #54 merged 5321e96"
+        },
+        {
+          "id": "S03.LEDGER-17-18",
+          "status": "done",
+          "evidence": "PR #58 merged 0e51fae",
+          "date": "2026-12-13",
+          "notes": "PR #58 merged 0e51fae"
+        },
+        {
+          "id": "S03.G-007",
+          "status": "done",
+          "evidence": "PR #64 merged 4963333",
+          "date": "2026-12-13",
+          "notes": "PR #64 merged 4963333"
+        },
+        {
+          "id": "S03.G-008",
+          "status": "done",
+          "evidence": "PR #56 merged 46f332a",
+          "date": "2026-12-13",
+          "notes": "PR #56 merged 46f332a"
+        },
+        {
+          "id": "S03.G-029",
+          "status": "done",
+          "evidence": "PR #60 merged 5e29372",
+          "date": "2026-12-13",
+          "notes": "PR #60 merged 5e29372"
+        },
+        {
+          "id": "S03.G-038",
+          "status": "done",
+          "evidence": "PR #63 merged c98f1e2",
+          "date": "2026-12-13",
+          "notes": "PR #63 merged c98f1e2"
+        },
+        {
+          "id": "S03.G-039",
+          "status": "done",
+          "evidence": "PR #59 merged c991b90; review opened G-122 (exercise-name white space)",
+          "date": "2026-12-13",
+          "notes": "PR #59 merged c991b90; review opened G-122 (exercise-name white space)"
+        },
+        {
+          "id": "S03.G-056",
+          "status": "blocked",
+          "evidence": null,
+          "date": "2026-12-13",
+          "notes": "Reclassified from S01 (C1) to C3 when building: the fix changes the meaning of AC-F090-05 or UIAC-SCR042-03. C3: T-241 copies AC-F090-05 (\"Not shared\") while UIAC-SCR042-03, code and e2e show k:error.denied. Owner question: on revocation while the page is open, show (a) \"Nu mai ai acces la aceste date.\" (revise AC-F090-05, F-090 E1, T-241) or (b) \"Antrenamentele nu sunt partajate.\" (revise UIAC-SCR042-03, code, e2e)?"
+        },
+        {
+          "id": "S03.G-041",
+          "status": "done",
+          "evidence": "PR #57 merged b818b3e",
+          "date": "2026-12-13",
+          "notes": "PR #57 merged b818b3e"
+        },
+        {
+          "id": "S03.G-026",
+          "status": "done",
+          "evidence": "PR #61 merged 2f38f87",
+          "date": "2026-12-13",
+          "notes": "PR #61 merged 2f38f87"
+        },
+        {
+          "id": "S03.G-050",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: unblocked by PR #61, needs a design choice (C-FO-06 has no account id); stopped by owner 2026-12-13"
+        },
+        {
+          "id": "S03.G-051",
+          "status": "blocked",
+          "evidence": null,
+          "date": "2026-12-13",
+          "notes": "Copy register owner review: discard-prompt button labels for k:note.discard.title (SCR-044) and k:form.discardText (SCR-043) are not in the register. Owner question: (a) new generic keys form.discard \"Renun\u021b\u0103\" / form.keepEditing \"Continu\u0103 editarea\", (b) reuse food.form.discard / food.form.keepEditing, or (c) other wording?"
+        },
+        {
+          "id": "S03.G-057",
+          "status": "done",
+          "evidence": "PR #62 merged a024d31",
+          "date": "2026-12-13",
+          "notes": "PR #62 merged a024d31"
+        },
+        {
+          "id": "S03.G-076",
+          "status": "done",
+          "evidence": "PR #65 merged 3b44f60",
+          "date": "2026-12-13",
+          "notes": "PR #65 merged 3b44f60"
+        },
+        {
+          "id": "S03.G-015",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.G-012",
+          "status": "done",
+          "evidence": "PR #66 merged 9c6e852",
+          "date": "2026-12-13",
+          "notes": "PR #66 merged 9c6e852"
+        },
+        {
+          "id": "S03.G-092",
+          "status": "done",
+          "evidence": "PR #66 merged 9c6e852; G-123 open (domain screens in start chunk)",
+          "date": "2026-12-13",
+          "notes": "PR #66 merged 9c6e852; G-123 open (domain screens in start chunk)"
+        },
+        {
+          "id": "S03.G-002",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.G-005",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.WP-075",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.WP-022",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.WP-021",
+          "status": "done",
+          "evidence": "Done via PR #58 (merged 0e51fae)",
+          "date": "2026-12-13",
+          "notes": "Done via PR #58 (merged 0e51fae)"
+        },
+        {
+          "id": "S03.DP-02",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.DP-03",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.DP-05",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.G-122",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Opened by the PR #59 review: btrim vs trim white-space key parity; no owner input"
+        },
+        {
+          "id": "S03.G-123",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Opened by PR #66: domain screens in the start chunk; lazy exports in index.ts is C2, changing EN-3 needs an ADR (stop if so)"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "step": "Final report",
+      "needs": [
+        "S03"
+      ],
+      "output": "goals/reports/no-input-chains-YYYY-MM-DD.md",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": "Interim stop report written: goals/reports/no-input-chains-2026-12-13.md; the final report follows when S03 is done"
+    }
+  ]
+}

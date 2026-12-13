@@ -21,3 +21,7 @@ Owner instruction, 2026-12-13: approve the formal workspace manifest and CI enfo
 ## Workspace activation gate
 
 Owner decision, 2026-12-13: move live application owner binding, unattended agent entitlement and credential isolation, and backup and recovery verification from WS-00 acceptance to Workspace activation. Require evidence for all three before live activation. This deferral does not waive existing product backup policy or authorize provisioning, spend, or dispatch.
+
+## WS-00 package acceptance
+
+Owner decision, 2026-12-13: accept WS-00 as Done with the existing bounded impact assessment. No future physical contracts are currently approved. Assess proposed contracts in the packages that introduce them. ADR-023 approval and independent security review remain deferred. The live Workspace activation gate remains in effect.

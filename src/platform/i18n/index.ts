@@ -36,14 +36,17 @@ export function formatQuantity(value: Decimal, unit: MassUnit): string {
   }).format(value as Intl.StringNumericLiteral);
 }
 
-/** A civil date as Romanian text, e.g. "7 dec. 2026"; formatted in UTC so no zone can shift the day (D-307). */
-export function formatCivilDate(date: CivilDate, style: 'short' | 'long' = 'short'): string {
+/**
+ * A civil date as Romanian text: 'short' "7 dec. 2026", 'long' "7 decembrie 2026", 'dayMonth' "7 dec." (no year);
+ * formatted in UTC so no zone can shift the day (D-307).
+ */
+export function formatCivilDate(date: CivilDate, style: 'short' | 'long' | 'dayMonth' = 'short'): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
   return new Intl.DateTimeFormat(LOCALE, {
     timeZone: 'UTC',
     day: 'numeric',
-    month: style === 'short' ? 'short' : 'long',
-    year: 'numeric',
+    month: style === 'long' ? 'long' : 'short',
+    ...(style === 'dayMonth' ? {} : { year: 'numeric' }),
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 

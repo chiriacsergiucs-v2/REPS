@@ -223,8 +223,9 @@ export default defineConfig(
     },
   },
   {
-    // The plan dashboard app: browser code with the same raw-HTML and hook rules; its labels live in its own copy
-    // table (docs/research/dashboard/app/src/copy.ts), so the t() literal rule of QG-07 does not apply to it.
+    // The plan dashboard app: browser code with the same raw-HTML and hook rules; its labels live in its own Romanian
+    // and English copy tables (app/src/copy.ts, app/src/workspaceCopy.ts and the label table of
+    // app/src/components/SourceAudit.tsx), so the t() literal rule of QG-07 does not apply to it.
     files: ['docs/research/dashboard/app/src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },

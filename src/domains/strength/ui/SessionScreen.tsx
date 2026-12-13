@@ -1,7 +1,8 @@
 // SCR-022 Session (F-018 revise, F-045 date; screens.md): one confirmed session of the owner. An edit sends the whole
 // ordered set list with the base revision (C-ST-09, D-344); a stale revision shows the conflict panel (BR-020). The
 // last set cannot be deleted alone (D-347): the session is deleted instead, with Undo until leaving (D-342). Trainer
-// notes and the client's comments arrive with WP-059 through the `coaching` slot.
+// notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
+// right pane (G-057).
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';
@@ -191,40 +192,44 @@ export function SessionScreen({
           }}
         />
       ) : null}
-      {exercises.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
-      {exercises.map(([exerciseId, name]) => (
-        <section key={exerciseId} className="strength__block">
-          <h2>{name}</h2>
-          <ol className="strength__sets">
-            {current.sets
-              .filter((s) => s.exerciseId === exerciseId)
-              .map((s) => (
-                <li key={s.id} className="strength__set">
-                  <span>{setSummary(s)}</span>
-                  <span className="strength__set-actions">
-                    <Button
-                      variant="text"
-                      onPress={() =>
-                        setEditing({
-                          set: s,
-                          values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
-                          problems: [],
-                        })
-                      }
-                    >
-                      {t('active.editSet')}
-                    </Button>
-                    <Button variant="text" onPress={() => removeSet(s)}>
-                      {t('active.deleteSet')}
-                    </Button>
-                  </span>
-                </li>
-              ))}
-          </ol>
-        </section>
-      ))}
-      <Problem text={message} />
-      {coaching}
+      <div className={coaching ? 'strength__session' : 'strength__pane'}>
+        <div className="strength__pane">
+          {exercises.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
+          {exercises.map(([exerciseId, name]) => (
+            <section key={exerciseId} className="strength__block">
+              <h2>{name}</h2>
+              <ol className="strength__sets">
+                {current.sets
+                  .filter((s) => s.exerciseId === exerciseId)
+                  .map((s) => (
+                    <li key={s.id} className="strength__set">
+                      <span>{setSummary(s)}</span>
+                      <span className="strength__set-actions">
+                        <Button
+                          variant="text"
+                          onPress={() =>
+                            setEditing({
+                              set: s,
+                              values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
+                              problems: [],
+                            })
+                          }
+                        >
+                          {t('active.editSet')}
+                        </Button>
+                        <Button variant="text" onPress={() => removeSet(s)}>
+                          {t('active.deleteSet')}
+                        </Button>
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+          ))}
+          <Problem text={message} />
+        </div>
+        {coaching ? <div className="strength__pane">{coaching}</div> : null}
+      </div>
       <Button variant="danger" onPress={() => setConfirmDelete(true)}>
         {t('session.delete')}
       </Button>

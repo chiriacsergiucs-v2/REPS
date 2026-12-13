@@ -18,10 +18,10 @@ export function stackConfigured(): boolean {
 export type Account = { id: string; email: string; db: SupabaseClient };
 
 /** A new synthetic account, signed in on its own client. */
-export async function newAccount(prefix: string): Promise<Account> {
+export async function newAccount(prefix: string, password = `T-${randomUUID()}`): Promise<Account> {
   const db = createClient(API, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const email = `${prefix}-${Date.now().toString(36)}-${randomUUID().slice(0, 8)}@example.test`;
-  const { data, error } = await db.auth.signUp({ email, password: `T-${randomUUID()}` });
+  const { data, error } = await db.auth.signUp({ email, password });
   if (error || !data.session || !data.user) throw new Error(`sign-up refused (${error?.code ?? 'no session'})`);
   return { id: data.user.id, email, db };
 }

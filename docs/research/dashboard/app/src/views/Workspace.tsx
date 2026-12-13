@@ -3,6 +3,7 @@ import { useApp, useLocale, useT } from '../ctx.tsx';
 import { loadSourceSnapshot } from '../data.ts';
 import { isRouteHash, useRoute } from '../router.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
+import { PlanningControls, PlanningItemEditor, usePlanning } from '../planning.tsx';
 import { workspaceCopy } from '../workspaceCopy.ts';
 import {
   dimensions,
@@ -139,6 +140,7 @@ function WorkspaceDetail({
           <a href={`#/${active.sourceId}`}>{label('original')}</a>
         </p>
       )}
+      <PlanningItemEditor key={active.key} itemKey={active.key} kind={active.kind} />
       <h3>{label('source')}</h3>
       <ul>
         {active.provenance.paths.map((path) => (
@@ -479,6 +481,26 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
   const t = useT();
   const [state, setState] = useState<{ head: string; snapshot: SourceSnapshot | null }>();
   const head = data.plan.meta.head;
+  const planning = usePlanning();
+  const authorized = planning?.state.snapshot;
+  const connectedEvidence = useMemo(
+    (): WorkspaceEvidence | undefined =>
+      authorized && {
+        revision: authorized.revision,
+        asOf: authorized.asOf,
+        items: new Map(
+          [...authorized.items].map(([key, item]) => [
+            key,
+            {
+              ...(item.priority ? { priority: item.priority } : {}),
+              updatedAt: item.updatedAt,
+            },
+          ]),
+        ),
+      },
+    [authorized],
+  );
+  const activeEvidence = evidence ?? connectedEvidence;
   useEffect(() => {
     let current = true;
     loadSourceSnapshot()
@@ -499,9 +521,21 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
   return (
     <>
       <h1>{t('navWorkspace')}</h1>
+      <PlanningControls />
+      {data.plan.deliveryEvidence?.map(({ id, title }) => (
+        <a className="workspace-record" key={id} href={`#/workspace/delivery/${id}`}>
+          <code>{id}</code> {title}
+        </a>
+      ))}
       {snapshot === undefined && <p role="status">{workspaceCopy[lang].loading}</p>}
       {snapshot === null && <p role="alert">{workspaceCopy[lang].error}</p>}
-      {snapshot && <WorkspaceContent key={snapshot.revision} snapshot={snapshot} {...(evidence ? { evidence } : {})} />}
+      {snapshot && (
+        <WorkspaceContent
+          key={snapshot.revision}
+          snapshot={snapshot}
+          {...(activeEvidence ? { evidence: activeEvidence } : {})}
+        />
+      )}
     </>
   );
 }

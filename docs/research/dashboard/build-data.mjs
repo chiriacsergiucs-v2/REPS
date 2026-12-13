@@ -461,6 +461,27 @@ const verify = Object.fromEntries(
   }).map(([k, p]) => [k, (read(p).match(/\[VERIFY/g) ?? []).length]),
 );
 const entryList = [...entries.values()];
+const dashboardDir = 'docs/research/dashboard';
+const { packages } = JSON.parse(read(join(dashboardDir, 'workspace/delivery-packages.json')));
+const uiEvidence = JSON.parse(read(join(dashboardDir, 'workspace/ui-evidence.json')));
+const deliveryEvidence = Object.entries(uiEvidence).map(([id, { date, revision, screens }]) => {
+  const item = packages.find((record) => record.id === id);
+  if (!item) throw new Error(`UI evidence references unknown delivery item ${id}`);
+  if (screens.length < 1 || screens.length > 3 || new Set(screens.map((screen) => screen.id)).size !== screens.length)
+    throw new Error(`${id} must have one to three distinct UI screenshots`);
+  const directory = `ui-evidence/${id.toLowerCase()}/${date}-${revision.slice(0, 7)}`;
+  return {
+    id,
+    title: item.title,
+    date,
+    revision,
+    screens: screens.map((screen) => {
+      const path = `${directory}/${screen.id}.png`;
+      readFileSync(join(dashboardDir, 'app/public', path));
+      return { ...screen, path };
+    }),
+  };
+});
 const plan = {
   meta: {
     generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
@@ -505,6 +526,7 @@ const plan = {
   sheet: { order, entries: sheetE, tasks: sheetT },
   checks: { plan: checks('docs/research/work/plan-check.md'), final: checks('docs/research/work/final-check.md') },
   steps: state.steps,
+  deliveryEvidence,
 };
 const research = { head, lines: crl, headings };
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();

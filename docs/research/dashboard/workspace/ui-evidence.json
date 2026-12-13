@@ -1,0 +1,35 @@
+{
+  "DP-01": {
+    "date": "2026-12-13",
+    "revision": "fe627a1160a2537dee8034704e3f564cbbcfeb08",
+    "screens": [
+      {
+        "id": "workspace",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Spațiul de lucru cu detaliile de planificare privată, prioritatea și rezultatul confirmat",
+          "en": "Workspace with private planning details, priority and the confirmed outcome"
+        }
+      },
+      {
+        "id": "decisions",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Lista de decizii cu previzualizarea importului",
+          "en": "Decisions overview with the import preview"
+        }
+      },
+      {
+        "id": "decision-detail",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Detaliile unei decizii cu rezultatul confirmat",
+          "en": "Decision detail with the confirmed outcome"
+        }
+      }
+    ]
+  }
+}

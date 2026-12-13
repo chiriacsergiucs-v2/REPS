@@ -182,6 +182,19 @@ export type CompetitorApp = {
   catalogueIds: string[];
   areas: Record<string, number>;
 };
+export type DeliveryEvidence = {
+  id: string;
+  title: string;
+  date: string;
+  revision: string;
+  screens: {
+    id: string;
+    path: string;
+    width: number;
+    height: number;
+    description: { ro: string; en: string };
+  }[];
+};
 export type Plan = {
   meta: {
     generatedAt: string;
@@ -206,6 +219,7 @@ export type Plan = {
   sheet: { order: OrderRow[]; entries: SheetEntry[]; tasks: SheetTask[] };
   checks: { plan: Check[]; final: Check[] };
   steps: Step[];
+  deliveryEvidence?: DeliveryEvidence[];
 };
 export type Research = { head: string; lines: string[]; headings: { line: number; level: number; text: string }[] };
 

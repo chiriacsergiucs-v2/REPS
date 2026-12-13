@@ -2,10 +2,11 @@
 import { type ReactElement } from 'react';
 import { useApp, useLocale, useT } from '../ctx.tsx';
 import type { Check, Step } from '../data.ts';
+import { SourceAudit } from '../components/SourceAudit.tsx';
 import { BarRow, Chip, Crumbs, Kpi, Linked, Panel, Table, formatNumber } from '../components/ui.tsx';
 
 export function Trust(): ReactElement {
-  const { data } = useApp();
+  const { data, lang } = useApp();
   const t = useT();
   const locale = useLocale();
   const n = (x: number) => formatNumber(locale, x);
@@ -62,6 +63,7 @@ export function Trust(): ReactElement {
           <Table cols={cols} rows={plan.checks.final} rowKey={(r) => r.check} />
         </Panel>
       </section>
+      <SourceAudit key={plan.meta.head} head={plan.meta.head} lang={lang} />
       <Panel title={t('verifyPerDoc')}>
         {Object.entries(v).map(([k, x]) => (
           <BarRow key={k} label={docLabel[k] ?? k} value={x} max={maxV} tone="warn" format={n} />

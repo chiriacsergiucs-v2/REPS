@@ -101,11 +101,10 @@ holds the correction.
 | P-04 exercise library source (KA-063) closed for V1 by D-309 | Closed | `domains.md` open items, KA-063 line |
 | P-05 F-013 A1 preview or bot request not observable | Closed | `functional-specs.md` F-013 Alternatives A1 |
 | P-06 F-063 in transfer | Closed | `features.json` F-063 domain `import` (transfer) |
-| D-610 into OPEN-301 (close as "keep D-302, no kJ↔kcal conversion") | **Open:** not integrated. OPEN-301 in `flow-03/decisions.md` still asks FLOW 06 to verify the factor; D-610 (`flow-06/stage-report.md`) recommends closing it. `decisions.md` is a frozen source of the scope manifest, so the edit goes through `change-management.md` §7 (an answered OPEN item: C2 or C3) | Gap G-007 |
+| D-610 into OPEN-301 (close as "keep D-302, no kJ↔kcal conversion") | Closed: OPEN-301 in `flow-03/decisions.md` is resolved as "keep D-302, no conversion" since its revision 2026-12-13 (G-007), with D-610's evidence (`flow-06/stage-report.md`, LEG-24); class C2, an answered OPEN item (`change-management.md` §7) | `decisions.md` OPEN-301 row and revision line; gap G-007 (archived) |
 | Closure gap: every journal feature needs F-002, F-003 and F-013 (`architecture.md` §6) | Closed by FLOW 09 (RV1-005, RV5-002) | Resolver run over `features.json` in this session: the closure of every v1-standalone and v1-prereq feature contains F-001, F-002, F-003 and F-013 (0 misses); `tests/resolver.test.mjs` asserts F-001, F-003, F-013 |
 | D-318 vs ADR-007 | Closed before this list (D-414, RV5-005) | WP-004 objective, revision 2026-12-09 |
 | RISK-015 | Closed before this list (R-11, D-413, RV5-004) | Same |
 | CMP-132 vs AC-F003-04 | Closed before this list (no trainer set count, RV3-002) | `flow-09/corrections-B.md` RV3-002 |
 
-Count: 12 items; 11 closed, 1 open (D-610 into OPEN-301), recorded in `docs/gaps.md`. BR-037 owner (G-008) closed
-2026-12-13.
+Count: 12 items; 12 closed, 0 open. BR-037 owner (G-008) and D-610 into OPEN-301 (G-007) closed 2026-12-13.

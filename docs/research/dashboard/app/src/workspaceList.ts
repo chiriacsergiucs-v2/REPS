@@ -1,0 +1,228 @@
+import type { SourceSnapshot } from './sourceSnapshot.ts';
+
+type Item = SourceSnapshot['items'][number];
+export const unknown = 'unknown';
+const domains = new Set([
+  'food',
+  'strength',
+  'transfer',
+  'coaching',
+  'discovery',
+  'commerce',
+  'consent',
+  'identity',
+  'measurement',
+]);
+export const dimensions = [
+  'kind',
+  'domain',
+  'capability',
+  'milestone',
+  'scope',
+  'priority',
+  'readiness',
+  'outcome',
+  'governance',
+  'verify',
+  'effort',
+  'layer',
+  'adr',
+  'register',
+  'dependencies',
+  'affected',
+  'evidence',
+] as const;
+export type Dimension = (typeof dimensions)[number];
+export const sortFields = ['id', 'title', 'effort', 'milestone', 'queue', 'dependency'] as const;
+type SortField = (typeof sortFields)[number];
+export type ListRow = {
+  item: Item;
+  parent: string | null;
+  search: string;
+  facets: Record<Dimension, string[]>;
+  sort: Record<SortField, string | number | null>;
+};
+const text = (value: unknown) =>
+  typeof value === 'string' && value.trim()
+    ? [value.trim()]
+    : typeof value === 'number' && Number.isFinite(value)
+      ? [String(value)]
+      : [];
+const fold = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+const contributes = (item: Item) => item.relationships.find((edge) => edge.kind === 'part-of')?.targetKey ?? null;
+
+const readinessChecks = ['authorization', 'decisionsResolved', 'completionMapped', 'stopConditionsCleared'] as const;
+type ReadinessCheck = (typeof readinessChecks)[number];
+export type ReadinessEvidence = Partial<Record<ReadinessCheck, boolean>> & {
+  prerequisites?: Readonly<Record<string, boolean>>;
+};
+
+export function workspaceReadiness(
+  item: Item,
+  evidence?: ReadinessEvidence,
+): { state: 'unknown' | 'blocked' | 'ready'; reasons: { label: string; id?: string; verified: boolean }[] } {
+  const reasons = readinessChecks.flatMap((check) => {
+    const value = evidence?.[check];
+    return value === true ? [] : [{ label: check, verified: value === false }];
+  });
+  const prerequisites = item.relationships.flatMap((edge) => {
+    if (edge.kind !== 'hard' && edge.kind !== 'conditional') return [];
+    const key = edge.targetKey;
+    // Conditional dependencies stay unknown until a trusted source resolves the condition.
+    const value = key ? evidence?.prerequisites?.[key] : undefined;
+    return value === true ? [] : [{ label: edge.kind, id: edge.sourceId, verified: value === false }];
+  });
+  const all = [...reasons, ...prerequisites];
+  return { state: all.some((reason) => reason.verified) ? 'blocked' : all.length ? 'unknown' : 'ready', reasons: all };
+}
+
+export function indexWorkspace(
+  snapshot: SourceSnapshot,
+  readiness?: ReadonlyMap<string, ReadinessEvidence>,
+): ListRow[] {
+  const items = new Map(snapshot.items.map((item) => [item.key, item]));
+  const queue = new Map(snapshot.queue.map((entry) => [entry.key, Number(entry.order)]));
+  const order = new Map<string, number>();
+  const visiting = new Set<string>();
+  function rank(item: Item): number {
+    const known = order.get(item.key);
+    if (known !== undefined) return known;
+    if (visiting.has(item.key)) return 0;
+    visiting.add(item.key);
+    let result = 0;
+    for (const edge of item.relationships) {
+      const target = edge.targetKey && items.get(edge.targetKey);
+      if (edge.kind === 'hard' && target && target.kind === 'task') result = Math.max(result, rank(target) + 1);
+    }
+    visiting.delete(item.key);
+    order.set(item.key, result);
+    return result;
+  }
+
+  return snapshot.items.map((item) => {
+    const parentKey = item.kind === 'task' ? contributes(item) : null;
+    const parent = parentKey ? items.get(parentKey) : undefined;
+    const proposal = item.kind === 'proposal' ? item : parent?.kind === 'proposal' ? parent : undefined;
+    const [domain] = text(proposal?.raw.domain);
+    const milestone = item.kind === 'milestone' ? [item.sourceId] : text(item.raw.milestone);
+    const dependencies = item.relationships.filter((edge) => ['hard', 'soft', 'conditional'].includes(edge.kind));
+    const facets: ListRow['facets'] = {
+      kind: [item.kind],
+      domain: domain && domains.has(domain) ? [domain] : [],
+      capability: [], // No approved capability mapping is published.
+      milestone,
+      scope: text(proposal?.raw.scopeClass),
+      priority: [],
+      readiness: [workspaceReadiness(item, readiness?.get(item.key)).state],
+      outcome: [],
+      governance: [],
+      verify: [item.verificationFlags ? 'yes' : 'no'],
+      effort: text(item.raw.effort),
+      layer: text(proposal?.raw.layer),
+      adr: dependencies.map((edge) => edge.sourceId).filter((id) => /^PA-\d+$/.test(id)),
+      register: text(proposal?.raw.registerStatus),
+      dependencies: [...new Set(dependencies.map((edge) => edge.kind))],
+      affected: item.relationships.filter((edge) => edge.kind === 'affects').map((edge) => edge.sourceId),
+      evidence: item.provenance.paths,
+    };
+    return {
+      item,
+      parent: parent?.kind === 'proposal' ? parent.key : null,
+      search: fold([item.sourceId, item.title, JSON.stringify(item.raw)].join(' ')),
+      facets,
+      sort: {
+        id: item.sourceId,
+        title: item.title,
+        effort: typeof item.raw.effort === 'number' && Number.isFinite(item.raw.effort) ? item.raw.effort : null,
+        milestone: milestone[0] ?? null,
+        queue: queue.get(item.key) ?? null,
+        dependency: item.kind === 'task' ? rank(item) : null,
+      },
+    };
+  });
+}
+
+// Keep incompatible selections in the URL so switching back restores them.
+const compatible: Partial<Record<Dimension, string[]>> = {
+  domain: ['proposal', 'task'],
+  capability: ['proposal', 'task'],
+  layer: ['proposal', 'task'],
+  register: ['proposal', 'task'],
+  scope: ['proposal', 'task'],
+  outcome: ['decision', 'early-decision'],
+  governance: ['decision', 'early-decision'],
+  affected: ['decision', 'early-decision'],
+};
+
+const values = (row: ListRow, dim: Dimension) => (row.facets[dim].length ? row.facets[dim] : [unknown]);
+
+export function workspaceSelection(rows: ListRow[], params: URLSearchParams, locale: string) {
+  const kinds = params.getAll('kind');
+  const suspended = dimensions.filter(
+    (dim) =>
+      params.has(dim) && kinds.length > 0 && compatible[dim] && !kinds.some((kind) => compatible[dim]?.includes(kind)),
+  );
+  const query = fold(params.get('q')?.trim() ?? '');
+  const active = dimensions.filter((dim) => params.has(dim) && !suspended.includes(dim));
+  const options = new Map(active.map((dim) => [dim, new Set(params.getAll(dim))]));
+  const sorts = params
+    .getAll('sort')
+    .map((value) => {
+      const [field, direction = ''] = value.split(':');
+      return sortFields.find((candidate) => candidate === field && ['asc', 'desc'].includes(direction))
+        ? { field: field as SortField, descending: direction === 'desc' }
+        : null;
+    })
+    .filter((sort) => sort !== null);
+  const defaults: SortField[] =
+    kinds.length === 1 && kinds[0] === 'decision'
+      ? ['queue']
+      : kinds.length === 1 && kinds[0] === 'task'
+        ? ['dependency', 'milestone']
+        : [];
+  const order = sorts.length ? sorts : defaults.map((field) => ({ field, descending: false }));
+  const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
+  const result = rows
+    .filter(
+      (row) =>
+        (!query || row.search.includes(query)) &&
+        active.every((dim) => values(row, dim).some((value) => options.get(dim)?.has(value))),
+    )
+    .sort((a, b) => {
+      for (const { field, descending } of order) {
+        const left = a.sort[field];
+        const right = b.sort[field];
+        if (left === null || right === null) {
+          if (left !== right) return left === null ? 1 : -1;
+          continue;
+        }
+        const result =
+          typeof left === 'number' && typeof right === 'number'
+            ? left - right
+            : collator.compare(String(left), String(right));
+        if (result !== 0) return descending ? -result : result;
+      }
+      return collator.compare(a.item.sourceId, b.item.sourceId);
+    });
+  return { rows: result, suspended };
+}
+
+export function workspaceOptions(rows: ListRow[], dim: Dimension): string[] {
+  return [...new Set(rows.flatMap((row) => values(row, dim)))].sort();
+}
+
+export function workspaceGroups(rows: ListRow[], dimension: Dimension | undefined): Map<string, ListRow[]> {
+  const groups = new Map<string, ListRow[]>();
+  for (const row of rows) {
+    // Use one display group so multi-valued facets never duplicate a record.
+    const key = dimension ? values(row, dimension).join(' · ') : '';
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+  return groups;
+}

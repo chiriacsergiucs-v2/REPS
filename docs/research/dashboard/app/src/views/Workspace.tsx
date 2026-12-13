@@ -1,14 +1,482 @@
-import type { ReactElement } from 'react';
-import { SourceAudit } from '../components/SourceAudit.tsx';
-import { useApp, useT } from '../ctx.tsx';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApp, useLocale, useT } from '../ctx.tsx';
+import { loadSourceSnapshot } from '../data.ts';
+import { isRouteHash, useRoute } from '../router.ts';
+import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
+import { workspaceCopy } from '../workspaceCopy.ts';
+import {
+  dimensions,
+  indexWorkspace,
+  sortFields,
+  unknown,
+  workspaceGroups,
+  workspaceOptions,
+  workspaceReadiness,
+  workspaceSelection,
+  type Dimension,
+  type ListRow,
+} from '../workspaceList.ts';
 
-export function Workspace(): ReactElement {
+type Label = (key: string) => string;
+
+function workspaceLink(params: URLSearchParams) {
+  return `#/workspace${params.size ? `?${params}` : ''}`;
+}
+
+const quickViews = [
+  ['all', ''],
+  ['decision', 'kind=decision'],
+  ['task', 'kind=task'],
+  ['early-decision', 'kind=early-decision'],
+  ['proposal', 'kind=proposal'],
+  ['risk', 'kind=risk'],
+  ['selected', 'scope=selected'],
+  ['not selected', 'scope=not+selected'],
+  ['unknownReadiness', 'readiness=unknown'],
+] as const;
+
+function WorkspaceRows({ rows, open, label }: { rows: ListRow[]; open: (key: string) => void; label: Label }) {
+  const keys = new Set(rows.map(({ item }) => item.key));
+  const children = new Map<string, ListRow[]>();
+  for (const row of rows) {
+    if (!row.parent || !keys.has(row.parent)) continue;
+    const siblings = children.get(row.parent);
+    if (siblings) siblings.push(row);
+    else children.set(row.parent, [row]);
+  }
+  const link = ({ item }: ListRow) => (
+    <button type="button" className="workspace-record" onClick={() => open(item.key)}>
+      <code>{item.sourceId}</code>
+      <span>{item.title ?? label(item.kind)}</span>
+    </button>
+  );
+  return (
+    <ul className="workspace-list">
+      {rows
+        .filter((row) => !row.parent || !keys.has(row.parent))
+        .map((row) => {
+          const tasks = children.get(row.item.key);
+          return (
+            <li key={row.item.key}>
+              {link(row)}
+              {tasks && (
+                <details>
+                  <summary>
+                    {label('tasks')} ({tasks.length})
+                  </summary>
+                  <ul className="workspace-list">
+                    {tasks.map((task) => (
+                      <li key={task.item.key}>{link(task)}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </li>
+          );
+        })}
+    </ul>
+  );
+}
+
+function WorkspaceDetail({
+  trail,
+  revision,
+  label,
+  open,
+  close,
+  back,
+}: {
+  trail: ListRow[];
+  revision: string;
+  label: Label;
+  open: (key: string) => void;
+  close: () => void;
+  back: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const active = trail.at(-1)?.item;
+  const activeKey = active?.key;
+  useEffect(() => {
+    if (!activeKey || !dialog.current) return;
+    if (!dialog.current.open) dialog.current.showModal();
+    title.current?.focus();
+  }, [activeKey]);
+  if (!active) return null;
+  const readiness = workspaceReadiness(active);
+  const compatibleRoute = /^(?:PF|PT|PA|ED|PRK|PM|CAT)-\d+$|^RAW-[A-Z]+-\d+$/.test(active.sourceId);
+  return (
+    <dialog
+      ref={dialog}
+      className="workspace-detail panel"
+      aria-labelledby="workspace-record-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <div className="actions">
+        {trail.length > 1 && (
+          <button className="pill" type="button" onClick={back}>
+            {label('back')}
+          </button>
+        )}
+        <button className="pill" type="button" onClick={close}>
+          {label('close')}
+        </button>
+      </div>
+      <h2 ref={title} tabIndex={-1} id="workspace-record-title">
+        {active.sourceId} · {active.title ?? label(active.kind)}
+      </h2>
+      {compatibleRoute && (
+        <p>
+          <a href={`#/${active.sourceId}`}>{label('original')}</a>
+        </p>
+      )}
+      <h3>{label('source')}</h3>
+      <ul>
+        {active.provenance.paths.map((path) => (
+          <li key={path}>
+            {/^(?:docs|goals)\/[\w./-]+$/.test(path) && !path.includes('..') ? (
+              <a href={`https://github.com/chiriacsergiucs-v2/RitM/blob/${revision}/${path}`}>{path}</a>
+            ) : (
+              path
+            )}
+          </li>
+        ))}
+      </ul>
+      <h3>{label('readiness')}</h3>
+      <p>{label(readiness.state)}</p>
+      <ul>
+        {readiness.reasons.map(({ label: reason, id }, index) => (
+          <li key={JSON.stringify([reason, id, index])}>
+            {label(reason)}
+            {id && ` · ${id}`} · {label('unknown')}
+          </li>
+        ))}
+      </ul>
+      <h3>{label('relationships')}</h3>
+      <ul>
+        {active.relationships.map((edge) => (
+          <li key={JSON.stringify([edge.kind, edge.sourceId, edge.sourcePath])}>
+            {label(edge.kind)} ·{' '}
+            {edge.targetKey ? (
+              <button className="pill" type="button" onClick={() => open(edge.targetKey as string)}>
+                {edge.sourceId}
+              </button>
+            ) : (
+              `${edge.sourceId} · ${label('unresolved')}`
+            )}
+          </li>
+        ))}
+      </ul>
+      <details>
+        <summary>{label('fields')}</summary>
+        <pre>{JSON.stringify(active.raw, null, 2)}</pre>
+      </details>
+    </dialog>
+  );
+}
+
+function WorkspaceContent({ snapshot }: { snapshot: SourceSnapshot }) {
+  const { lang } = useApp();
+  const locale = useLocale();
+  const { params } = useRoute();
+  const dictionary: Record<string, string> = workspaceCopy[lang];
+  const label: Label = (key) => (Object.hasOwn(dictionary, key) ? (dictionary[key] ?? key) : key);
+  const indexed = useMemo(() => indexWorkspace(snapshot), [snapshot]);
+  const byKey = useMemo(() => new Map(indexed.map((row) => [row.item.key, row])), [indexed]);
+  const selection = useMemo(() => workspaceSelection(indexed, params, locale), [indexed, params, locale]);
+  const domains = useMemo(() => workspaceGroups(indexed, 'domain'), [indexed]);
+  const milestones = indexed.filter(({ item }) => item.kind === 'milestone');
+  const trail = params.getAll('item').flatMap((key) => byKey.get(key) ?? []);
+  const opener = useRef<HTMLElement | null>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const scrollY = useRef(0);
+  const hadDetail = useRef(false);
+
+  useEffect(() => {
+    if (trail.length) hadDetail.current = true;
+    else if (hadDetail.current) {
+      hadDetail.current = false;
+      const target = opener.current?.isConnected ? opener.current : resultHeading.current;
+      target?.focus({ preventScroll: true });
+      window.scrollTo(0, scrollY.current);
+      opener.current = null;
+    }
+  }, [trail.length]);
+
+  function change(key: string, values: string[], replace = false) {
+    const currentHash = isRouteHash(window.location.hash) ? window.location.hash : '';
+    const next = new URLSearchParams(currentHash.startsWith('#/workspace') ? currentHash.split('?')[1] : params);
+    next.delete(key);
+    values.forEach((value) => next.append(key, value));
+    if (replace) {
+      window.history.replaceState(null, '', workspaceLink(next));
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else window.location.assign(workspaceLink(next));
+  }
+
+  function open(key: string) {
+    if (!trail.length) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      scrollY.current = window.scrollY;
+    }
+    const keys = trail.map((row) => row.item.key);
+    if (keys.at(-1) !== key) change('item', [...keys, key]);
+  }
+
+  const group = dimensions.find((dim) => dim === params.get('group'));
+  const secondary = dimensions.find((dim) => dim === params.get('then') && dim !== group);
+  const displayGroup = (key: string, dimension?: Dimension) =>
+    key === unknown && (dimension === 'domain' || dimension === 'capability') ? label('unclassified') : label(key);
+  const selectedSort = params.getAll('sort');
+  const filters = dimensions.filter((dim) => dim !== 'kind');
+
+  return (
+    <>
+      <p className="muted">
+        {label('revision')} · <code>{snapshot.revision}</code>
+      </p>
+      <div className="workspace-layout">
+        <aside aria-label={label('domains')}>
+          <details className="panel" open>
+            <summary>{label('domains')}</summary>
+            {Array.from(domains, ([key, rows]) => (
+              <button
+                className="workspace-record"
+                type="button"
+                key={key}
+                aria-pressed={params.getAll('domain').includes(key)}
+                onClick={() => change('domain', params.getAll('domain').includes(key) ? [] : [key])}
+              >
+                {displayGroup(key, 'domain')} ({rows.length})
+              </button>
+            ))}
+          </details>
+          <details className="panel">
+            <summary>
+              {label('milestones')} ({milestones.length})
+            </summary>
+            <WorkspaceRows rows={milestones} open={open} label={label} />
+          </details>
+        </aside>
+        <section>
+          <div className="workspace-controls panel">
+            <label>
+              {label('search')}
+              <input
+                type="search"
+                value={params.get('q') ?? ''}
+                onChange={(event) => change('q', event.target.value ? [event.target.value] : [], true)}
+              />
+            </label>
+            <button
+              type="button"
+              className="pill"
+              onClick={() => {
+                window.location.assign('#/workspace');
+              }}
+            >
+              {label('reset')}
+            </button>
+            <details>
+              <summary>{label('quickViews')}</summary>
+              <ul className="workspace-list">
+                {quickViews.map(([name, query]) => (
+                  <li key={name}>
+                    <a className="workspace-record" href={workspaceLink(new URLSearchParams(query))}>
+                      {label(name)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <details open>
+              <summary>{label('kind')}</summary>
+              <Facet dimension="kind" rows={indexed} params={params} label={label} change={change} />
+            </details>
+            <details>
+              <summary>
+                {label('filters')} ({filters.filter((dim) => params.has(dim)).length})
+              </summary>
+              {filters.map((dim) => (
+                <details key={dim}>
+                  <summary>{label(dim)}</summary>
+                  <Facet dimension={dim} rows={indexed} params={params} label={label} change={change} />
+                </details>
+              ))}
+            </details>
+            <details>
+              <summary>{label('sort')}</summary>
+              {[label('firstSort'), label('secondSort')].map((name, position) => (
+                <label key={name}>
+                  {name}
+                  <select
+                    value={selectedSort[position] ?? ''}
+                    onChange={(event) => {
+                      const order = [selectedSort[0] ?? '', selectedSort[1] ?? ''];
+                      order[position] = event.target.value;
+                      change('sort', order.filter(Boolean));
+                    }}
+                  >
+                    <option value="">{label('defaultSort')}</option>
+                    {sortFields.flatMap((field) =>
+                      ['asc', 'desc'].map((direction) => (
+                        <option key={`${field}:${direction}`} value={`${field}:${direction}`}>
+                          {label(field)} · {label(direction === 'asc' ? 'ascending' : 'descending')}
+                        </option>
+                      )),
+                    )}
+                  </select>
+                </label>
+              ))}
+            </details>
+            <details>
+              <summary>{label('groups')}</summary>
+              {(['group', 'then'] as const).map((key) => (
+                <label key={key}>
+                  {label(key === 'group' ? 'grouping' : 'secondGroup')}
+                  <select
+                    value={params.get(key) ?? ''}
+                    onChange={(event) => change(key, event.target.value ? [event.target.value] : [])}
+                  >
+                    <option value="">{label('none')}</option>
+                    {dimensions
+                      .filter((dim) => key === 'group' || dim !== group)
+                      .map((dim) => (
+                        <option key={dim} value={dim}>
+                          {label(dim)}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ))}
+            </details>
+            <div className="actions">
+              {dimensions.flatMap((dim) =>
+                Array.from(new Set(params.getAll(dim)), (value) => (
+                  <button
+                    key={`${dim}:${value}`}
+                    className="pill"
+                    type="button"
+                    onClick={() =>
+                      change(
+                        dim,
+                        params.getAll(dim).filter((entry) => entry !== value),
+                      )
+                    }
+                  >
+                    {label(dim)} · {label(value)}
+                    {selection.suspended.includes(dim) ? ` · ${label('suspended')}` : ''} ×
+                  </button>
+                )),
+              )}
+            </div>
+          </div>
+          <h2 tabIndex={-1} ref={resultHeading} aria-live="polite">
+            {label('results')} {selection.rows.length} / {indexed.length}
+          </h2>
+          {selection.rows.length === 0 && <p>{label('empty')}</p>}
+          {Array.from(workspaceGroups(selection.rows, group), ([name, rows]) => (
+            <section key={name}>
+              {name && (
+                <h3>
+                  {displayGroup(name, group)} ({rows.length})
+                </h3>
+              )}
+              {Array.from(workspaceGroups(rows, secondary), ([subgroup, groupRows]) => (
+                <section key={subgroup}>
+                  {subgroup && (
+                    <h4>
+                      {displayGroup(subgroup, secondary)} ({groupRows.length})
+                    </h4>
+                  )}
+                  <WorkspaceRows rows={groupRows} open={open} label={label} />
+                </section>
+              ))}
+            </section>
+          ))}
+        </section>
+      </div>
+      <WorkspaceDetail
+        trail={trail}
+        revision={snapshot.revision}
+        label={label}
+        open={open}
+        close={() => change('item', [], true)}
+        back={() =>
+          change(
+            'item',
+            trail.slice(0, -1).map((row) => row.item.key),
+            true,
+          )
+        }
+      />
+    </>
+  );
+}
+
+function Facet({
+  dimension,
+  rows,
+  params,
+  label,
+  change,
+}: {
+  dimension: Dimension;
+  rows: ListRow[];
+  params: URLSearchParams;
+  label: Label;
+  change: (key: string, values: string[]) => void;
+}) {
+  const selected = params.getAll(dimension);
+  return (
+    <div className="workspace-options">
+      {workspaceOptions(rows, dimension).map((value) => (
+        <label key={value}>
+          <input
+            type="checkbox"
+            checked={selected.includes(value)}
+            onChange={(event) =>
+              change(dimension, event.target.checked ? [...selected, value] : selected.filter((item) => item !== value))
+            }
+          />
+          {label(value)}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function Workspace() {
   const { data, lang } = useApp();
   const t = useT();
+  const [state, setState] = useState<{ head: string; snapshot: SourceSnapshot | null }>();
+  const head = data.plan.meta.head;
+  useEffect(() => {
+    let current = true;
+    loadSourceSnapshot()
+      .then((source) => decodeSourceSnapshot(source, head))
+      .then(
+        (snapshot) => {
+          if (current) setState({ head, snapshot });
+        },
+        () => {
+          if (current) setState({ head, snapshot: null });
+        },
+      );
+    return () => {
+      current = false;
+    };
+  }, [head]);
+  const snapshot = state?.head === head ? state.snapshot : undefined;
   return (
     <>
       <h1>{t('navWorkspace')}</h1>
-      <SourceAudit key={data.plan.meta.head} head={data.plan.meta.head} lang={lang} />
+      {snapshot === undefined && <p role="status">{workspaceCopy[lang].loading}</p>}
+      {snapshot === null && <p role="alert">{workspaceCopy[lang].error}</p>}
+      {snapshot && <WorkspaceContent key={snapshot.revision} snapshot={snapshot} />}
     </>
   );
 }

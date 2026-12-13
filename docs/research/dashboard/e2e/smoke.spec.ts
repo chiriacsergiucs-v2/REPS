@@ -36,3 +36,42 @@ test('published plan and normalized source snapshot share the same source revisi
   expect(s.items.length).toBeGreaterThan(0);
   expect(s.queue.length).toBeGreaterThan(0);
 });
+
+test('DP-02 restores filters, follows related records, and returns focus on mobile', async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  const response = await request.get('./data/workspace.json');
+  const snapshot = (await response.json()) as { items: { key: string }[] };
+  const total = new Set(snapshot.items.map((item) => item.key)).size;
+  await page.goto('./#/workspace?kind=task&kind=proposal&q=PF-001&sort=id%3Aasc');
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  const search = page.getByRole('searchbox', { name: 'Search source records' });
+  await expect(search).toHaveValue('PF-001');
+  const opener = page.getByRole('button', { name: /^PF-001 / }).first();
+  await opener.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.getByRole('heading', { name: /^PF-001/ })).toBeFocused();
+  await drawer.getByRole('button', { name: 'PF-003', exact: true }).click();
+  await expect(drawer.getByRole('heading', { name: /^PF-003/ })).toBeFocused();
+  await drawer.getByRole('button', { name: 'Previous record' }).click();
+  await expect(drawer.getByRole('heading', { name: /^PF-001/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(search).toHaveValue('PF-001');
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(search).toHaveValue('');
+  await expect(page.getByText('Milestones (10)', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Matching records ${total} / ${total}` })).toBeVisible();
+
+  await page.goto('./#/workspace?item=proposal%3APF-001');
+  await expect(drawer.getByRole('heading', { name: /^PF-001/ })).toBeFocused();
+  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await drawer.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await expect(drawer.getByRole('link', { name: /ritm-feature-proposals/ })).toHaveAttribute(
+    'href',
+    /blob\/[a-f0-9]{40}\//,
+  );
+});

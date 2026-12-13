@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { createBackendClient, type BackendClient } from './network.ts';
 
 export const priorities = ['critical', 'high', 'medium', 'low'] as const;
 export const outcomes = ['approve', 'defer', 'reject', 'discuss'] as const;
@@ -100,7 +100,7 @@ function readItem(value: unknown): PlanningItem {
 export type PlanningGateway = ReturnType<typeof planningGateway>;
 
 /** The one authenticated planning API adapter for both dashboard routes. */
-export function planningGateway(client: Pick<SupabaseClient, 'rpc'>) {
+export function planningGateway(client: Pick<BackendClient, 'rpc'>) {
   async function rpc(name: string, args: Record<string, unknown>) {
     const { data, error, status } = await client.rpc(name, { p_version: 1, ...args });
     if (error || data == null) {
@@ -208,9 +208,5 @@ export async function connectPlanningClient(url: string, publicKey: string) {
   if (api.protocol !== 'https:' && !(api.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(api.hostname))) {
     throw new PlanningError('invalid_request');
   }
-  const { createClient } = await import('@supabase/supabase-js');
-  return createClient(api.href, publicKey, {
-    auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
-    global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
-  });
+  return createBackendClient(api.href, publicKey);
 }

@@ -73,7 +73,9 @@ export function normalizeWorkspace(plan, revision) {
   function edge(item, kind, sourceId, sourcePath) {
     if (!sourceId) return;
     const targetKey = byId.get(sourceId)?.key ?? null;
-    const exists = item.relationships.some((e) => e.kind === kind && e.sourceId === sourceId && e.sourcePath === sourcePath);
+    const exists = item.relationships.some(
+      (e) => e.kind === kind && e.sourceId === sourceId && e.sourcePath === sourcePath,
+    );
     if (exists) {
       return;
     }

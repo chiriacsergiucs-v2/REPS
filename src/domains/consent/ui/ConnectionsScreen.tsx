@@ -7,8 +7,8 @@ import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '../data/index.ts';
 import { sharedCategories } from '../model/sharing.ts';
 import type { Connection } from '../model/types.ts';
-import { categoryList } from './format.ts';
 import { RetryBlock, Title } from './parts.tsx';
+import { sharingSummaryText, type SharingPerspective } from './SharingSummary.tsx';
 import { useLoad } from './useLoad.ts';
 
 export interface ConnectionsScreenProps {
@@ -25,10 +25,9 @@ export interface ConnectionsScreenProps {
 
 const nameOf = (name: string | null, email: string) => name ?? email;
 
-function summary(c: Connection, key: 'conn.sharedWithTrainer' | 'conn.sharedWithYou'): string {
-  const shared = sharedCategories(c.grants);
-  return shared.length === 0 ? t('conn.nothingShared') : t(key, { categories: categoryList(shared) });
-}
+/** CMP-170's text inside the CMP-160 and CMP-161 rows. */
+const summary = (c: Connection, perspective: SharingPerspective): string =>
+  sharingSummaryText(perspective, sharedCategories(c.grants));
 
 export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): ReactElement {
   const [connections, reloadConnections] = useLoad(useCallback(() => data.listMyConnections(), [data]));
@@ -55,7 +54,7 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
                   <ListRow
                     to={hrefs.sharing(c.relationshipId)}
                     title={nameOf(c.trainerName, c.trainerEmail)}
-                    meta={summary(c, 'conn.sharedWithTrainer')}
+                    meta={summary(c, 'client')}
                   />
                 </li>
               ))}
@@ -77,7 +76,7 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
                       <ListRow
                         {...(hrefs.client ? { to: hrefs.client(c.relationshipId) } : {})}
                         title={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
-                        meta={[c.clientEmail, summary(c, 'conn.sharedWithYou')].join(' · ')}
+                        meta={[c.clientEmail, summary(c, 'trainer')].join(' · ')}
                       />
                     </li>
                   ))}

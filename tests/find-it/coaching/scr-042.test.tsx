@@ -42,7 +42,7 @@ describe.each(WIDTHS)('SCR-042 at %i px', (width) => {
     expectHeadingOutline();
   });
 
-  test('AC-F090-02 CMP-170 workouts shared: "Partajează cu tine: antrenamente" after the note slot, before the sessions', async () => {
+  test('SCR-042 CMP-170 workouts shared: "Partajează cu tine: antrenamente" after the note slot, before the sessions', async () => {
     const world = trainerWorld({ workouts: 'shared', nutrition: 'not_shared' });
     renderTrainer(world, { route: clientRoute(world), width });
     const line = await screen.findByText(t('conn.sharedWithYou', { categories: t('category.workouts') }));
@@ -50,9 +50,13 @@ describe.each(WIDTHS)('SCR-042 at %i px', (width) => {
     const workouts = screen.getByRole('heading', { level: 2, name: t('client.workouts') });
     expect(email.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(line.compareDocumentPosition(workouts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // G-057 two panes: the line sits in the first pane and the sessions in the second (the grid is in client.css).
+    const panes = line.closest('.client__panes');
+    expect(panes?.children[0]?.contains(line)).toBe(true);
+    expect(panes?.children[1]?.contains(workouts)).toBe(true);
   });
 
-  test('AC-F090-02 CMP-170 both categories shared, then nothing shared: the line follows the confirmed grants', async () => {
+  test('SCR-042 CMP-170 both categories shared, then nothing shared: the line follows the confirmed grants', async () => {
     const world = trainerWorld();
     renderTrainer(world, { route: clientRoute(world), width });
     const both = [t('category.workouts'), t('category.food')].join(', ');

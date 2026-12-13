@@ -1,6 +1,8 @@
 // G-057 (WP-059; screens.md › Responsive of SCR-022, SCR-042 and SCR-044): the 1280 px two-pane layouts. jsdom runs no
 // layout, so the stylesheet is read: one column by default, and from the 1024 px breakpoint (as SCR-010 and SCR-030)
-// the pane grid with the widths the screens name. The find-it tests prove the content of each pane at 390 and 1280 px.
+// the pane grid with the widths the screens name. The find-it tests (scr-042, scr-044, scr-022-coaching) check that the
+// markup uses these classes with the content in the named pane; the rail and pane-heading checks of ui-tests.md §7
+// are not asserted on any screen yet.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 

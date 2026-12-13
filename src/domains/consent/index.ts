@@ -13,7 +13,14 @@ export type {
   IssuedInvitation,
   PendingInvitation,
 } from './model/index.ts';
-export { CATEGORIES, formatCode, invitationLink, normalizeCode, readInvitationSecret } from './model/index.ts';
+export {
+  CATEGORIES,
+  formatCode,
+  invitationLink,
+  normalizeCode,
+  readInvitationSecret,
+  sharedCategories,
+} from './model/index.ts';
 export { consentData, type ConsentData } from './data/index.ts';
 export {
   clearHeldInvitation,

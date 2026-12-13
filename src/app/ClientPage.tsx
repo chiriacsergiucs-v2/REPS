@@ -6,7 +6,7 @@
 // 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { PreparationNotePanel } from '../domains/coaching/index.ts';
-import { CATEGORIES, SharingSummary, type Connection } from '../domains/consent/index.ts';
+import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '../platform/i18n/index.ts';
 import type { AccountId, Uuid } from '../shared/ids.ts';
@@ -86,7 +86,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
             <PreparationNotePanel data={data.coaching} accountId={account.id} relationshipId={c.relationshipId} />
           ) : null}
           {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
-          <SharingSummary perspective="trainer" shared={CATEGORIES.filter((k) => c.grants[k].state === 'shared')} />
+          <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
         </div>
         <div className="client__pane">
           <Workouts connection={c} online={online} today={today} />

@@ -115,6 +115,8 @@ describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
     });
     const notes = sectionOf(await screen.findByRole('heading', { level: 2, name: t('session.notes') }));
     const comments = sectionOf(screen.getByRole('heading', { level: 2, name: t('session.comments') }));
+    // G-057 two panes: the coaching panel is the second pane of the strength.css grid.
+    expect(notes.closest('.strength__session')?.children[1]?.contains(notes)).toBe(true);
     const retry = await within(comments).findByRole('button', { name: t('action.retry') });
     expect(within(notes).queryByRole('button', { name: t('action.retry') })).toBeNull();
     expect(within(notes).queryByText(t('error.generic'))).toBeNull();

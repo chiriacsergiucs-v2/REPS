@@ -19,6 +19,12 @@
 - **Revision 2026-12-13 (G-026; change class C2, query shape inside a contract):** C-FO-06 asks for the one
   `journal_date` on both reads through an optional equality filter of the backend door's `query`; input, output,
   errors and authorization are unchanged and row-level security still decides the rows (ADR-009).
+- **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
+  D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
+  `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
+  The signature and the tested behaviour (T-031 parity vector) are unchanged. Impact: C-ST-26 → AC-F007-02, AC-F007-03 →
+  T-031 (unchanged) → SCR-024 (unchanged) → WP-040. "trim" differs in reach: the server `btrim` strips U+0020 only, the
+  device `String.prototype.trim` all Unicode white space; G-122 tracks it.
 - **Revision 2026-12-13 (G-041; change class C2, `docs/flow-07/change-management.md`):** as built (WP-042). §3 names
   the invoker read functions `strength_list_sessions(p_from date, p_to date)` (C-ST-12, own) and
   `strength_get_session(p_session_id uuid)` (C-ST-13, own; null when absent, deleted or not readable, D-424) from
@@ -274,7 +280,7 @@ export type Reminder = { exerciseId: Uuid; body: string; revision: number; delet
 | C-ST-23 | `getExerciseReminders` | query | client | `()` → `Reminder[]` | `Unauthenticated` | Owner only; never in trainer responses | — | table `strength_exercise_reminders` | AC-F056-01, AC-F056-02 |
 | C-ST-24 | `convertLoadForDisplay` | model | device | `{ value: Decimal; from: LoadUnit; to: LoadUnit }` → `Decimal` (1 lb = 0.45359237 kg, 2 dp display) | — | — | Pure; never rewrites stored values (BR-015) | `strength/model` | AC-F018-04 |
 | C-ST-25 | `setDraftSessionDate` | device | client | `{ sessionDate: CivilDate }` → `Result<WorkoutDraft, Invalid<'sessionDate'> \| DraftError>`; refused while the draft is `unconfirmed` (D-426) | as typed | Signed-in account key | Full replace of the draft record | `strength/data` over C-PL-03 | AC-F008-01 |
-| C-ST-26 | `normalizeExerciseName` | model | device | `(name: string)` → `string` (trim, collapse spaces, lower-case; the same key as the server `name_key`, D-416) | — | — | Pure; parity vectors with SQL (EN-11) | `strength/model` | AC-F007-02, AC-F007-03 |
+| C-ST-26 | `normalizeExerciseName` | model | device | `(name: string)` → `string` (`lower(NFC(trim(name)))`: trim, NFC, lower-case; inner spaces are kept; the same key as the server `name_key`, D-416) | — | — | Pure; parity vectors with SQL (EN-11) | `strength/model` | AC-F007-02, AC-F007-03 |
 
 ### 2.6 coaching (F-022, F-068, F-069)
 

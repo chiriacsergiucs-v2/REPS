@@ -3,9 +3,10 @@
 // read passes `private.can_read` on the server (ADR-009, BR-023); this page only decides which read to send from the
 // server-confirmed grants (C-CO-12). Session rows show the date and the exercise names, never a count (BR-025, D-353).
 // Offline, no client data is shown from cache (ADR-011); a revocation seen on refetch removes the rows (BR-024).
+// 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { PreparationNotePanel } from '../domains/coaching/index.ts';
-import type { Connection } from '../domains/consent/index.ts';
+import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '../platform/i18n/index.ts';
 import type { AccountId, Uuid } from '../shared/ids.ts';
@@ -13,6 +14,7 @@ import { civilDateAt, type CivilDate } from '../shared/time.ts';
 import { Button, DeniedState, EmptyState, ListRow, LoadingState } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
+import './client.css';
 import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
 
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
@@ -78,22 +80,30 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
         </h1>
         <p>{c.clientEmail}</p>
       </header>
-      {switches.prep ? (
-        <PreparationNotePanel data={data.coaching} accountId={account.id} relationshipId={c.relationshipId} />
-      ) : null}
-      <Workouts connection={c} online={online} today={today} />
-      <section className="client__section" aria-labelledby="client-food">
-        <h2 id="client-food">{t('client.food')}</h2>
-        {!online ? (
-          <p>{t('client.offline')}</p>
-        ) : c.grants.nutrition.state !== 'shared' ? (
-          <p>{t('client.foodNotShared')}</p>
-        ) : __FEATURE_F_017__ ? (
-          <a className="link" href={href(`${clientPath(c.relationshipId)}/mancare/${today}`)}>
-            {t('client.foodToday')}
-          </a>
-        ) : null}
-      </section>
+      <div className="client__panes">
+        <div className="client__pane">
+          {switches.prep ? (
+            <PreparationNotePanel data={data.coaching} accountId={account.id} relationshipId={c.relationshipId} />
+          ) : null}
+          {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
+          <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
+        </div>
+        <div className="client__pane">
+          <Workouts connection={c} online={online} today={today} />
+          <section className="client__section" aria-labelledby="client-food">
+            <h2 id="client-food">{t('client.food')}</h2>
+            {!online ? (
+              <p>{t('client.offline')}</p>
+            ) : c.grants.nutrition.state !== 'shared' ? (
+              <p>{t('client.foodNotShared')}</p>
+            ) : __FEATURE_F_017__ ? (
+              <a className="link" href={href(`${clientPath(c.relationshipId)}/mancare/${today}`)}>
+                {t('client.foodToday')}
+              </a>
+            ) : null}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

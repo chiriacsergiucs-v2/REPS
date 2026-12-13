@@ -116,3 +116,20 @@
   border-radius: 50%;
   background: currentColor;
 }
+
+/* SCR-022 with a coaching slot: 390 px one column; from 1024 px sets left (360 px), coaching panel right (344 px)
+   (screens.md SCR-022 Responsive; G-057). */
+.strength__session,
+.strength__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+@media (min-width: 1024px) {
+  .strength__session {
+    display: grid;
+    grid-template-columns: 360px 344px;
+    align-items: start;
+  }
+}

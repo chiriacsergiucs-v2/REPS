@@ -40,6 +40,10 @@ Owner decision, 2026-12-13: criteria that need evidence only available after mer
 
 Owner decision, 2026-12-13: for the first operational release, the manual Codex handoff satisfies WS-25 (D-WS-60). DP-07 delivers unattended Claude Code and the manual Codex handoff. Unattended Codex stays disabled until its entitlement and billing are verified under the existing no-paid-execution policy; until then it is an open item, not a release blocker.
 
+## Drawer close and browser Back
+
+Owner decision, 2026-12-13 (G-120): WS-AC-09-04 "close restores" means Close and Escape return through browser history. Opening a record from the list adds one history entry; related records and Previous record replace it; Close and Escape go back one entry, so a later browser Back leaves the list as on any page and Forward reopens the last record. A drawer opened from a shared link has no entry of its own to return to, so Close there removes the record from the address without leaving the Workspace.
+
 ## Matrix revision 1: dashboard network adapter
 
 Owner approval, 2026-12-13 (G-119), in this session's decision prompt "G-119: the D-WS-59 dashboard network adapter has no acceptance criterion or test. Fixing it means adding new ids to the digest-pinned matrices, which needs your approval. Approve that matrix revision?", answered "Approve": D-WS-59 (dedicated dashboard network adapter with equivalent mechanical enforcement) had no mapped acceptance or test. Revision 1 adds WS-AC-04-05 and WS-T-04-05 to WS-04, raising the reciprocal mappings from 182 to 183, and re-pins the validator digest (`scripts/check-workspace-traceability.mjs` keeps the original digest in a comment). This is reviewed change control, not a bypass of the preserved baseline: every earlier row is unchanged. The adapter is `docs/research/dashboard/app/src/network.ts`; ESLint and `tests/architecture/dashboard-network.test.ts` confine every request and the backend SDK to it, as EN-5 does for `src/platform/backend`.

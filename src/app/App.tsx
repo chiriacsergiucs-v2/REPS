@@ -1,20 +1,23 @@
 // The composition root: services, router, shell and the mounted routes (ADR-015). An unmatched path renders SCR-003.
 // Screens are composed here from each domain's public index (EN-3); links between domains are built from the route
-// constants (UI-D02).
-import { Fragment, useEffect, type ReactElement } from 'react';
+// constants (UI-D02). Each domain's screens load on demand in their own route chunk (G-092); the start chunk holds the
+// shell, sign-in, the account screen and the journal.
+import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import { AccountScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import type { MessageKey } from '../platform/i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
+import { lazyRoute } from './lazy-route.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { JournalToday } from './routes/JournalToday.tsx';
 import { matchRoute, PATHS, safeNext } from './routes.ts';
-import { coachingScreen } from './screens-coaching.tsx';
-import { foodScreen } from './screens-food.tsx';
-import { strengthScreen } from './screens-strength.tsx';
-import { transferScreen } from './screens-transfer.tsx';
+import { COACHING_ROUTES } from './routes-coaching.ts';
+import { FOOD_ROUTES } from './routes-food.ts';
+import { STRENGTH_ROUTES } from './routes-strength.ts';
+import { TRANSFER_ROUTES } from './routes-transfer.ts';
+import type { RouteDef } from './route-def.ts';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
 
@@ -30,6 +33,28 @@ function JournalBanner(): ReactElement {
       }
     />
   );
+}
+
+// The route chunks (G-092). A chunk that fails to load throws to RouteErrorBoundary, which offers a retry.
+const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.FoodRoute));
+const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
+const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
+const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
+
+/** Loads every route chunk now (tests render routes synchronously after it). */
+export function preloadRouteChunks(): Promise<unknown> {
+  return Promise.all([FoodRoute, StrengthRoute, CoachingRoute, TransferRoute].map((route) => route.preload()));
+}
+
+const owns = (routes: ReadonlyArray<RouteDef>, id: string) => routes.some((r) => r.id === id);
+
+/** The screen of a route a domain owns, from its route chunk; SCR-003 for an id no domain owns. */
+function domainScreen(id: string, params: Record<string, string>): ReactElement {
+  if (owns(FOOD_ROUTES, id)) return <FoodRoute routeId={id} params={params} />;
+  if (owns(STRENGTH_ROUTES, id)) return <StrengthRoute routeId={id} params={params} />;
+  if (owns(COACHING_ROUTES, id)) return <CoachingRoute routeId={id} params={params} />;
+  if (owns(TRANSFER_ROUTES, id)) return <TransferRoute routeId={id} />;
+  return <NotFound />;
 }
 
 /**
@@ -141,16 +166,14 @@ function Outlet(): ReactElement | null {
       );
       break;
     default:
-      screen = (match &&
-        (foodScreen(match.route.id, match.params) ??
-          strengthScreen(match.route.id, match.params) ??
-          coachingScreen(match.route.id, match.params) ??
-          transferScreen(match.route.id))) ?? <NotFound />;
+      screen = match ? domainScreen(match.route.id, match.params) : <NotFound />;
   }
   return (
     <RouteErrorBoundary resetKey={path}>
-      {/* Keyed by path: each route's guard and local state start fresh. */}
-      <Fragment key={path}>{screen}</Fragment>
+      {/* Keyed by path: each route's guard and local state start fresh. Nothing shows while a route chunk loads. */}
+      <Suspense fallback={null}>
+        <Fragment key={path}>{screen}</Fragment>
+      </Suspense>
     </RouteErrorBoundary>
   );
 }

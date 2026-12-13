@@ -1,11 +1,12 @@
 // Component tests of the app shell (components.md CMP-001..CMP-006), the "Înapoi" rule (UI-D22) and the update
 // prompt (D-428).
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { AppShell } from '../../../src/app/AppShell.tsx';
 import { BackButton } from '../../../src/app/BackButton.tsx';
+import { lazyRoute } from '../../../src/app/lazy-route.tsx';
 import { PrimaryNav } from '../../../src/app/PrimaryNav.tsx';
 import { updateStore } from '../../../src/app/pwa/update.ts';
 import { UpdatePrompt } from '../../../src/app/pwa/UpdatePrompt.tsx';
@@ -56,6 +57,96 @@ describe('CMP-001 AppShell', () => {
     withApp(<AppShell>{null}</AppShell>, ACCOUNT);
     expect(within(screen.getByRole('navigation')).getAllByRole('link')).toHaveLength(4);
     expect(screen.getByRole('link', { name: t('nav.account') })).toBeTruthy();
+  });
+
+  /** A screen whose route chunk is still loading (G-092): its h1 appears after `release` is called. */
+  function lateRoute() {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const Late = lazyRoute(() => gate.then(() => () => <h1 tabIndex={-1}>Ecran încărcat</h1>));
+    function Outlet() {
+      const { path, navigate } = useRouter();
+      return path === '/late' ? (
+        <Suspense fallback={null}>
+          <Late />
+        </Suspense>
+      ) : (
+        <button type="button" onClick={() => navigate('/late')}>
+          go
+        </button>
+      );
+    }
+    return { release, Outlet };
+  }
+
+  test('design-system §11: after a route change, focus moves to the h1 of a route chunk once it has loaded', async () => {
+    at('/x');
+    const { release, Outlet } = lateRoute();
+    withApp(
+      <AppShell>
+        <Outlet />
+      </AppShell>,
+    );
+    // Awaited act: React retries a suspended render inside the act scope that started it.
+    await act(async () => screen.getByRole('button', { name: 'go' }).click());
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    await act(async () => release());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })));
+  });
+
+  test('a late h1 does not take focus the user has moved elsewhere', async () => {
+    at('/x');
+    const { release, Outlet } = lateRoute();
+    withApp(
+      <AppShell>
+        <Outlet />
+      </AppShell>,
+    );
+    // Awaited act: React retries a suspended render inside the act scope that started it.
+    await act(async () => screen.getByRole('button', { name: 'go' }).click());
+    const skip = screen.getByRole('link', { name: t('shell.skip') });
+    skip.focus();
+    await act(async () => release());
+    await screen.findByRole('heading', { level: 1 });
+    expect(document.activeElement).toBe(skip);
+  });
+});
+
+describe('G-092 lazyRoute', () => {
+  test('suspends until its chunk loads; after preload it renders in the same pass', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const Route = lazyRoute(() => gate.then(() => ({ label }: { label: string }) => <p>{label}</p>));
+    await act(async () => {
+      render(
+        <Suspense fallback={<p>loading</p>}>
+          <Route label="first" />
+        </Suspense>,
+      );
+    });
+    expect(screen.getByText('loading')).toBeTruthy();
+    await act(async () => release());
+    expect(screen.getByText('first')).toBeTruthy();
+    const Preloaded = lazyRoute(async () => () => <p>ready</p>);
+    await Preloaded.preload();
+    render(
+      <Suspense fallback={<p>waiting</p>}>
+        <Preloaded />
+      </Suspense>,
+    );
+    expect(screen.getByText('ready')).toBeTruthy();
+  });
+
+  test('N: a chunk that fails to load is tried again on the next load', async () => {
+    let calls = 0;
+    const Route = lazyRoute(async () => {
+      calls += 1;
+      if (calls === 1) throw new Error('chunk not loaded');
+      return () => <p>loaded</p>;
+    });
+    await expect(Route.preload()).rejects.toThrow('chunk not loaded');
+    await Route.preload();
+    expect(calls).toBe(2);
   });
 });
 

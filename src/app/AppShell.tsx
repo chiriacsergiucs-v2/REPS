@@ -22,8 +22,23 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
   useEffect(() => {
     if (path === firstPath.current) return;
     firstPath.current = '';
-    const heading = mainRef.current?.querySelector<HTMLElement>('h1');
-    (heading ?? mainRef.current)?.focus();
+    const main = mainRef.current;
+    if (!main) return;
+    const heading = main.querySelector<HTMLElement>('h1');
+    if (heading) {
+      heading.focus();
+      return;
+    }
+    main.focus();
+    // A route chunk still loading (G-092) brings its h1 later: focus moves to it then, unless the user moved focus.
+    const observer = new MutationObserver(() => {
+      const h1 = main.querySelector<HTMLElement>('h1');
+      if (!h1) return;
+      observer.disconnect();
+      if (document.activeElement === main) h1.focus();
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [path]);
 
   const signedIn = account !== null;

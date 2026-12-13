@@ -44,3 +44,14 @@ export const scripts = (built: Built): string =>
     .filter(([name]) => name.startsWith('assets/') && name.endsWith('.js'))
     .map(([, text]) => text)
     .join('\n');
+
+/** The asset files index.html loads at start (the entry script, its preloads and the style sheet), e.g. `assets/index-X.js`. */
+export const startFiles = (built: Built): string[] =>
+  [...(built.files['index.html'] ?? '').matchAll(/(?:src|href)="[^"]*\/(assets\/[^"]+)"/g)].map((m) => m[1] ?? '');
+
+/** The JavaScript index.html loads at start, concatenated. */
+export const startScripts = (built: Built): string =>
+  startFiles(built)
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => built.files[name] ?? '')
+    .join('\n');

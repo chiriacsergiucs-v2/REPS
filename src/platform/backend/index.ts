@@ -3,7 +3,9 @@
 // a transport outcome (`Offline` when the device reports no connection and nothing was sent, `Unconfirmed` when a
 // request was sent and no answer came, D-317), `unauthenticated`, a raised SQLSTATE, or the function's JSON body.
 // No business rule lives here (WP-025 boundaries); authorization is the database's (ADR-009).
-import { createClient, isAuthApiError, type Session as SdkSession, type SupabaseClient } from '@supabase/supabase-js';
+// The SDK is loaded on first use in its own chunk (G-012): its realtime, storage and functions clients, which this app
+// never uses, stay out of the start chunk. It is still imported only here, and it talks only to the backend origin.
+import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
 import { config } from '../config.ts';
 import { err, ok, type Result } from '../../shared/result.ts';
 import type { Offline, Transport, Unauthenticated } from '../../shared/errors.ts';
@@ -23,7 +25,25 @@ export type RpcOutcome =
 /** The SDK's storage key for the session on this device (localStorage, ADR-007). */
 export const SESSION_STORAGE_KEY = 'ritm-auth';
 
+type Sdk = Pick<typeof import('@supabase/supabase-js'), 'createClient' | 'isAuthApiError'>;
+
 let client: SupabaseClient | null = null;
+/** The SDK functions once loaded; `isAuthApiError` is read from them (refusal). */
+let sdkModule: Sdk | null = null;
+let loading: Promise<Sdk> | null = null;
+
+/** Loads the SDK chunk once, naming only what is used so the rest is left out; a failed load is retried next call. */
+function loadSdk(): Promise<Sdk> {
+  loading ??= (async () => {
+    const { createClient, isAuthApiError } = await import('@supabase/supabase-js');
+    sdkModule = { createClient, isAuthApiError };
+    return sdkModule;
+  })().catch((error: unknown) => {
+    loading = null;
+    throw error;
+  });
+  return loading;
+}
 
 /** The session tokens an email sign-in link puts in the URL fragment (ADR-007 R-03); null when there are none. */
 export function linkTokens(hash: string): { access_token: string; refresh_token: string } | null {
@@ -92,8 +112,10 @@ export function backendConfigured(): boolean {
   return config.backendUrl !== '' && config.backendKey !== '';
 }
 
-function sdk(): SupabaseClient | null {
+/** The SDK client, built on first use; null without a backend. Rejects when the SDK chunk cannot be loaded. */
+async function sdk(): Promise<SupabaseClient | null> {
   if (!backendConfigured()) return null;
+  const { createClient } = await loadSdk();
   client ??= createClient(config.backendUrl, config.backendKey, {
     auth: {
       storageKey: SESSION_STORAGE_KEY,
@@ -105,6 +127,18 @@ function sdk(): SupabaseClient | null {
     },
   });
   return client;
+}
+
+/**
+ * The SDK client, or null when its chunk could not be loaded: nothing was sent to the backend, so a command reports
+ * `Offline` (D-317) and may be retried.
+ */
+async function sdkOrNull(): Promise<SupabaseClient | null> {
+  try {
+    return await sdk();
+  } catch {
+    return null;
+  }
 }
 
 const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -129,7 +163,7 @@ function isTransportFailure(
 }
 
 function refusal(error: unknown): AuthRefusal | Transport {
-  if (isAuthApiError(error)) {
+  if (sdkModule?.isAuthApiError(error)) {
     if (error.status === 429) return { kind: 'rate_limited' };
     if (error.status >= 500) return { kind: 'unconfirmed' };
     return { kind: 'code_invalid_or_expired' };
@@ -143,8 +177,9 @@ function refusal(error: unknown): AuthRefusal | Transport {
  * free plan's email carries only the link); the account is created on first sign-in.
  */
 export async function requestEmailCode(email: string): Promise<Result<void, AuthRefusal | Transport>> {
-  const api = sdk();
-  if (!api || offline()) return err<Offline>({ kind: 'offline' });
+  if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
+  const api = await sdkOrNull();
+  if (!api) return err<Offline>({ kind: 'offline' });
   try {
     const { error } = await api.auth.signInWithOtp({
       email,
@@ -161,8 +196,9 @@ export async function verifyEmailCode(
   email: string,
   code: string,
 ): Promise<Result<BackendSession, AuthRefusal | Transport>> {
-  const api = sdk();
-  if (!api || offline()) return err<Offline>({ kind: 'offline' });
+  if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
+  const api = await sdkOrNull();
+  if (!api) return err<Offline>({ kind: 'offline' });
   try {
     const { data, error } = await api.auth.verifyOtp({ email, token: code, type: 'email' });
     if (error) return err(refusal(error));
@@ -196,8 +232,9 @@ export function storedSession(): BackendSession | null {
  * silently when its access token has expired. A refused link falls back to the stored session.
  */
 export async function currentSession(): Promise<Result<BackendSession | null, Transport>> {
-  const api = sdk();
-  if (!api) return ok(null);
+  if (!backendConfigured()) return ok(null);
+  const api = await sdkOrNull();
+  if (!api) return err({ kind: 'unconfirmed' });
   try {
     const link = launchLink;
     launchLink = null;
@@ -219,10 +256,10 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
  * this device's session only). Signing out never depends on the network (SCR-002 Offline state).
  */
 export async function endSession(): Promise<void> {
-  const api = sdk();
-  if (!api) return;
+  if (!backendConfigured()) return;
   try {
-    await api.auth.signOut({ scope: 'local' });
+    const api = await sdk();
+    await api?.auth.signOut({ scope: 'local' });
   } catch {
     // The SDK removed the local session before sending; a lost revocation request changes nothing on this device.
   }
@@ -238,16 +275,25 @@ export async function endSession(): Promise<void> {
  * starts or changes. Returns the unsubscribe function.
  */
 export function onSessionChange(notify: (session: BackendSession | null) => void): () => void {
-  const api = sdk();
-  if (!api) return () => undefined;
-  const { data } = api.auth.onAuthStateChange((_event, session) => notify(toSession(session)));
-  return () => data.subscription.unsubscribe();
+  if (!backendConfigured()) return () => undefined;
+  let unsubscribe: (() => void) | null = null;
+  let ended = false;
+  void sdkOrNull().then((api) => {
+    if (!api || ended) return;
+    const { data } = api.auth.onAuthStateChange((_event, session) => notify(toSession(session)));
+    unsubscribe = () => data.subscription.unsubscribe();
+  });
+  return () => {
+    ended = true;
+    unsubscribe?.();
+  };
 }
 
 /** Calls one SQL function in `public` with named arguments (ADR-006: every write is one function call). */
 export async function callFunction(name: string, args: Record<string, unknown>): Promise<RpcOutcome> {
-  const api = sdk();
-  if (!api || offline()) return { kind: 'offline' };
+  if (!backendConfigured() || offline()) return { kind: 'offline' };
+  const api = await sdkOrNull();
+  if (!api) return { kind: 'offline' };
   try {
     const { data, error, status } = await api.rpc(name, args);
     if (!error) return { kind: 'answer', body: data };
@@ -264,8 +310,9 @@ export async function query<Row>(
   table: string,
   columns: string,
 ): Promise<Result<Row[], Unauthenticated | Transport | { kind: 'sql_error'; sqlstate: string }>> {
-  const api = sdk();
-  if (!api || offline()) return err<Offline>({ kind: 'offline' });
+  if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
+  const api = await sdkOrNull();
+  if (!api) return err<Offline>({ kind: 'offline' });
   try {
     const { data, error, status } = await api.from(table).select(columns);
     if (!error) return ok((data ?? []) as Row[]);

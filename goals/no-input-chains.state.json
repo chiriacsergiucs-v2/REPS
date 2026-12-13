@@ -45,10 +45,10 @@
         },
         {
           "id": "S03.G-119",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #54: reviewed, fixes pushed, waiting on CI"
+          "status": "done",
+          "evidence": "PR #54 merged 5321e96",
+          "date": "2026-12-13",
+          "notes": "PR #54 merged 5321e96"
         },
         {
           "id": "S03.LEDGER-17-18",
@@ -62,35 +62,35 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #64 reviewed, fixes applied; waiting on CI"
         },
         {
           "id": "S03.G-008",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #56: reviewed, no blockers, waiting on CI"
+          "status": "done",
+          "evidence": "PR #56 merged 46f332a",
+          "date": "2026-12-13",
+          "notes": "PR #56 merged 46f332a"
         },
         {
           "id": "S03.G-029",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #60 in review"
+          "status": "done",
+          "evidence": "PR #60 merged 5e29372",
+          "date": "2026-12-13",
+          "notes": "PR #60 merged 5e29372"
         },
         {
           "id": "S03.G-038",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #63 reviewed, fixes applied; waiting on CI"
         },
         {
           "id": "S03.G-039",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #59 in review"
+          "status": "done",
+          "evidence": "PR #59 merged c991b90; review opened G-122 (exercise-name white space)",
+          "date": "2026-12-13",
+          "notes": "PR #59 merged c991b90; review opened G-122 (exercise-name white space)"
         },
         {
           "id": "S03.G-056",
@@ -101,24 +101,24 @@
         },
         {
           "id": "S03.G-041",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #57: reviewed, fixes pushed (C2, WP-042 Done)"
+          "status": "done",
+          "evidence": "PR #57 merged b818b3e",
+          "date": "2026-12-13",
+          "notes": "PR #57 merged b818b3e"
         },
         {
           "id": "S03.G-026",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #61 in review; G-050 then needs a design choice (account id source)"
+          "status": "done",
+          "evidence": "PR #61 merged 2f38f87",
+          "date": "2026-12-13",
+          "notes": "PR #61 merged 2f38f87"
         },
         {
           "id": "S03.G-050",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: unblocked by PR #61, needs a design choice (C-FO-06 has no account id); stopped by owner 2026-12-13"
         },
         {
           "id": "S03.G-051",
@@ -129,94 +129,94 @@
         },
         {
           "id": "S03.G-057",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": ""
+          "status": "done",
+          "evidence": "PR #62 merged a024d31",
+          "date": "2026-12-13",
+          "notes": "PR #62 merged a024d31"
         },
         {
           "id": "S03.G-076",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": ""
+          "status": "done",
+          "evidence": "PR #65 merged 3b44f60",
+          "date": "2026-12-13",
+          "notes": "PR #65 merged 3b44f60"
         },
         {
           "id": "S03.G-015",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.G-012",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #66 reviewed (blocker fixed, re-checked); waiting on CI"
         },
         {
           "id": "S03.G-092",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #66 with G-012; route chunks hold composition only, G-123 open"
         },
         {
           "id": "S03.G-002",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.G-005",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.WP-075",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.WP-022",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.WP-021",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": ""
+          "status": "done",
+          "evidence": "Done via PR #58 (merged 0e51fae)",
+          "date": "2026-12-13",
+          "notes": "Done via PR #58 (merged 0e51fae)"
         },
         {
           "id": "S03.DP-02",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.DP-03",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         },
         {
           "id": "S03.DP-05",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
         }
       ]
     },

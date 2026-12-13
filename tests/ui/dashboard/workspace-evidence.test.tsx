@@ -1,11 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Workspace } from '../../docs/research/dashboard/app/src/views/Workspace.tsx';
-import type { SourceSnapshot } from '../../docs/research/dashboard/app/src/sourceSnapshot.ts';
-import type { WorkspaceEvidence } from '../../docs/research/dashboard/app/src/workspaceList.ts';
+import { Workspace } from '../../../docs/research/dashboard/app/src/views/Workspace.tsx';
+import type { SourceSnapshot } from '../../../docs/research/dashboard/app/src/sourceSnapshot.ts';
+import type { WorkspaceEvidence } from '../../../docs/research/dashboard/app/src/workspaceList.ts';
 
 const revision = 'a'.repeat(40);
-vi.mock('../../docs/research/dashboard/app/src/ctx.tsx', () => ({
+vi.mock('../../../docs/research/dashboard/app/src/ctx.tsx', () => ({
   useApp: () => ({ lang: 'en', data: { plan: { meta: { head: 'a'.repeat(7) } } } }),
   useLocale: () => 'en-US',
   useT: () => () => 'Workspace',

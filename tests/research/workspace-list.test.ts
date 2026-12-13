@@ -68,6 +68,12 @@ describe('DP-02 public Workspace list', () => {
     expect(ids(select('q=alimentatie').rows)).toEqual(['PF-001']);
   });
 
+  it('WS-T-08-01 searches source values, not JSON keys or punctuation', () => {
+    expect(ids(select('q=scopeclass').rows)).toEqual([]);
+    expect(ids(select('q=%22').rows)).toEqual([]);
+    expect(ids(select('q=PM-02').rows)).toEqual(['PT-002']);
+  });
+
   it('WS-T-08-02 and WS-T-08-03 restore URL selections and report suspended facets', () => {
     const result = select('kind=risk&scope=selected');
     expect(result.suspended).toEqual(['scope']);

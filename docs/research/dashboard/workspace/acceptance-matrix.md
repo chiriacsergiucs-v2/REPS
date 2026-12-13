@@ -1,6 +1,6 @@
 # Workspace acceptance matrix
 
-Proposed registration; no implementation or approval. Every original aggregate acceptance is retained, refined into individually addressable assertions. Cross-cutting criteria remain mandatory for affected packages regardless of primary test owner.
+Registered (PR #36); acceptance status is recorded in `backlog.md` and `delivery-backlog.md`. Every original aggregate acceptance is retained, refined into individually addressable assertions. Cross-cutting criteria remain mandatory for affected packages regardless of primary test owner.
 
 | Acceptance      | Package | Required assertion                                                                                                                                                                       | Test           |
 | --------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |

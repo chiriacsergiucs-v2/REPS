@@ -2,7 +2,7 @@
 
 
 Use the [active delivery manifest](workspace/delivery-packages.json) and [delivery ledger](workspace/delivery-backlog.md) for scheduling. The original WS packages record requirements and acceptance evidence. Execute delivery work by DP ID.
-Status: PROPOSED architecture; owner accepted FLOW 02–07, independent internal release and operational dashboard extension (D-WS-57–62). Not authorized for implementation or merge. Source revision `ac31e4f69e69ba0515c6acf19eeb0f9866d03342` (main identical at preparation). Prepared 2026-12-12. This document consolidates the conversation's design specification; it is not a replacement for the frozen product baseline. No code, schema, deployment or existing authoritative ledger changes in this draft.
+Status: PROPOSED architecture; owner accepted FLOW 02–07, independent internal release and operational dashboard extension (D-WS-57–62). Update 2026-12-13: implementation proceeds under the owner execution disposition (ADR-023 approval and independent security review deferred, not passed); manifest registered and accepted (PR #36); delivery by DP ID (PR #47). The preparation history below is kept as written. Source revision `ac31e4f69e69ba0515c6acf19eeb0f9866d03342` (main identical at preparation). Prepared 2026-12-12. This document consolidates the conversation's design specification; it is not a replacement for the frozen product baseline. No code, schema, deployment or existing authoritative ledger changes in this draft.
 
 ## FLOW 01 — evidence and limitations
 

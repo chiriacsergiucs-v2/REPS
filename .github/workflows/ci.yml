@@ -128,9 +128,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - if: needs.changes.outputs.impact == 'dashboard'
-        run: pnpm test:ui tests/ui/workspace-source-audit.test.tsx --reporter=default --reporter=json --outputFile.json=reports/ui.json
+        run: pnpm test:ui tests/ui/dashboard --reporter=default --reporter=json --outputFile.json=reports/ui.json
       - if: needs.changes.outputs.impact == 'product'
-        run: pnpm test:ui --exclude tests/ui/workspace-source-audit.test.tsx --reporter=default --reporter=json --outputFile.json=reports/ui.json
+        run: pnpm test:ui --exclude 'tests/ui/dashboard/**' --reporter=default --reporter=json --outputFile.json=reports/ui.json
       - if: needs.changes.outputs.impact == 'full'
         run: pnpm test:ui --reporter=default --reporter=json --outputFile.json=reports/ui.json
       - if: always()

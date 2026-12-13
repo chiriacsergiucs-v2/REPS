@@ -5,7 +5,7 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 | ID    | Item                                              | Status         | Evidence / blocker                                                                                                          |
 | ----- | ------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | WS-00 | Architecture approval and impact assessment       | Partially done | Validator merged (PR #24, run 49035106596); ADR-023 approval and security review deferred; account verification outstanding |
-| WS-01 | Source normalization and stable identities        | Partially done | PRs #27, #29, #31 merged; source, UI and dashboard regression evidence recorded below; formal acceptance outstanding       |
+| WS-01 | Source normalization and stable identities        | Partially done | PRs #27, #29, #31 merged; source, UI and dashboard regression evidence recorded below; formal acceptance outstanding        |
 | WS-02 | Owner authentication and authorization            | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
 | WS-03 | Planning schema and command contracts             | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
 | WS-04 | Planning repository and synchronization           | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |

@@ -22,7 +22,7 @@
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
-      "sha256": "df4f3284e0a02de07b63549e0c405095eeade6b4c1c58e3eec4513e1ac36f3c2"
+      "sha256": "475fbc7eb22e3806d400aea03d31a79df5e0b0a67639a9dbc7e7a80c84ce8697"
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",

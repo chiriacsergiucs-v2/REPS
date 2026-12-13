@@ -11,7 +11,6 @@ import type {
   CalendarDay,
   Equipment,
   Exercise,
-  ExportRow,
   PerformedSet,
   Reminder,
   RestTimer,
@@ -33,7 +32,6 @@ export type FakeStrength = StrengthData & {
   /** The next finish call fails this way (`lose_answer`: the server commits, the answer is lost). */
   finishFault: FinishFault;
   finishCalls: { operationId: OperationId; payload: Record<string, unknown> }[];
-  exportCalls: number;
   reminderList: Reminder[];
   timerList: RestTimer[];
   saved: Equipment | null;
@@ -55,7 +53,6 @@ export function fakeStrength(accountId: AccountId = '0b6a1e1c-6d1f-4b8e-9a51-3f3
     draft: null as WorkoutDraft | null,
     finishFault: null as FinishFault,
     finishCalls: [] as { operationId: OperationId; payload: Record<string, unknown> }[],
-    exportCalls: 0,
     reminderList: [] as Reminder[],
     timerList: [] as RestTimer[],
     saved: null as Equipment | null,
@@ -218,23 +215,6 @@ export function fakeStrength(accountId: AccountId = '0b6a1e1c-6d1f-4b8e-9a51-3f3
       };
       state.reminderList = [...state.reminderList.filter((r) => r.exerciseId !== exerciseId), next];
       return ok(next);
-    },
-    async exportWorkouts() {
-      state.exportCalls += 1;
-      const rows: ExportRow[] = live()
-        .sort((a, b) => a.sessionDate.localeCompare(b.sessionDate))
-        .flatMap((s) =>
-          s.sets.map((x) => ({
-            sessionId: s.id,
-            workoutDate: s.sessionDate,
-            exercise: nameOf(x.exerciseId),
-            setOrder: x.position,
-            load: x.loadValue,
-            unit: x.loadUnit,
-            reps: x.reps,
-          })),
-        );
-      return ok(rows);
     },
   };
 

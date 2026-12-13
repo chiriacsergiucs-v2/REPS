@@ -1,10 +1,12 @@
-// The transfer screens mounted by route id (FLOW 12 wave B): the import wizard RT-26..RT-30 (F-023). Each case wraps
+// The transfer screens mounted by route id (FLOW 12 wave B): the import wizard RT-26..RT-30 (F-023) and the workout
+// export RT-31 (F-060). Each case wraps
 // its screen in a RouteGuard with its feature; kept apart so domain work does not collide in App.tsx. Returns null for
 // a route id this domain does not own. Each case is inside its feature constant's branch (T-201).
 import { useMemo, type ReactElement } from 'react';
 import {
   ColumnsScreen,
   ExercisesScreen,
+  ExportScreen,
   FileScreen,
   PreviewScreen,
   ResultScreen,
@@ -24,7 +26,7 @@ function deviceZone(): IanaZone {
 const BASE = __FEATURE_F_023__ ? '/cont/import' : '';
 
 function useTransferContext(): TransferContext | null {
-  const { account, data } = useServices();
+  const { account, now, data } = useServices();
   const { navigate } = useRouter();
   const online = useOnlineStatus();
   return useMemo(() => {
@@ -34,6 +36,7 @@ function useTransferContext(): TransferContext | null {
       accountId: account.id,
       online,
       zone: data.zone ?? deviceZone(),
+      now,
       nav: {
         file: BASE,
         columns: `${BASE}/coloane`,
@@ -46,12 +49,21 @@ function useTransferContext(): TransferContext | null {
         go: navigate,
       },
     };
-  }, [account, data, online, navigate]);
+  }, [account, now, data, online, navigate]);
 }
 
 function Screen({ render }: { render: (ctx: TransferContext) => ReactElement | null }): ReactElement | null {
   const ctx = useTransferContext();
   return ctx ? render(ctx) : null;
+}
+
+function ExportRoute(): ReactElement | null {
+  const { data } = useServices();
+  return (
+    <Screen
+      render={(ctx) => (data.saveFile ? <ExportScreen ctx={ctx} save={data.saveFile} /> : <ExportScreen ctx={ctx} />)}
+    />
+  );
 }
 
 export function transferScreen(routeId: string): ReactElement | null {
@@ -71,6 +83,13 @@ export function transferScreen(routeId: string): ReactElement | null {
         </RouteGuard>
       );
     }
+  }
+  if (__FEATURE_F_060__ && routeId === 'RT-31') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-060']}>
+        <ExportRoute />
+      </RouteGuard>
+    );
   }
   return null;
 }

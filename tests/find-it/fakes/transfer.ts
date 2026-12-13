@@ -1,8 +1,15 @@
 // In-memory transfer `data/` fake (ui-tests.md §2 rule 1) with the same answers as the SQL functions
-// transfer_import_candidates and transfer_import_batch: an operation id answers once and replays its first answer
-// (BR-019), already imported fingerprints come back as duplicates, and a fault can drop the next answer.
-import type { ImportBatchPayload, ImportSummary, TransferData } from '../../../src/domains/transfer/index.ts';
-import type { Exercise } from '../../../src/domains/strength/index.ts';
+// transfer_import_candidates, transfer_import_batch and transfer_export_workouts: an operation id answers once and
+// replays its first answer (BR-019), already imported fingerprints come back as duplicates, and a fault can drop the
+// next answer. The session list and the export read the strength fake passed in (the database's one strength state);
+// with none, the account has no session.
+import type {
+  ExportRow,
+  ImportBatchPayload,
+  ImportSummary,
+  TransferData,
+} from '../../../src/domains/transfer/index.ts';
+import type { Exercise, StrengthData } from '../../../src/domains/strength/index.ts';
 import type { OperationId, Uuid } from '../../../src/shared/ids.ts';
 import { err, ok } from '../../../src/shared/result.ts';
 import type { CivilDate } from '../../../src/shared/time.ts';
@@ -22,13 +29,15 @@ export type FakeTransfer = TransferData & {
   staleCandidates: boolean;
   /** Sets stored by committed batches (one per operation id). */
   storedSets: number;
+  /** C-TR-07 calls (each is one export event). */
+  exportCalls: number;
   seedExercise(name: string): Exercise;
 };
 
 let counter = 0;
 const id = (): Uuid => `eeeeeeee-0000-4000-8000-${String(++counter).padStart(12, '0')}` as Uuid;
 
-export function fakeTransfer(): FakeTransfer {
+export function fakeTransfer(strength?: Pick<StrengthData, 'listSessions'>): FakeTransfer {
   const answers = new Map<OperationId, ImportSummary>();
   const fake: FakeTransfer = {
     exercises: [],
@@ -39,6 +48,7 @@ export function fakeTransfer(): FakeTransfer {
     importGate: null,
     staleCandidates: false,
     storedSets: 0,
+    exportCalls: 0,
     seedExercise(name) {
       const exercise = { id: id(), name, revision: 1 };
       fake.exercises.push(exercise);
@@ -97,6 +107,34 @@ export function fakeTransfer(): FakeTransfer {
       answers.set(operationId, summary);
       if (fault === 'lose_answer') return err({ kind: 'unconfirmed' });
       return ok(summary);
+    },
+    listSessions: (from, to) => (strength ? strength.listSessions(from, to) : Promise.resolve(ok([]))),
+    async exportWorkouts() {
+      fake.exportCalls += 1;
+      const found = await fake.listSessions(null, null);
+      if (!found.ok) return found;
+      // transfer_export_workouts order: session date, confirmation time, id, set position.
+      const rows: ExportRow[] = [...found.value]
+        .sort(
+          (a, b) =>
+            a.sessionDate.localeCompare(b.sessionDate) ||
+            a.confirmedAt.localeCompare(b.confirmedAt) ||
+            a.id.localeCompare(b.id),
+        )
+        .flatMap((s) =>
+          [...s.sets]
+            .sort((x, y) => x.position - y.position)
+            .map((x) => ({
+              sessionId: s.id,
+              workoutDate: s.sessionDate,
+              exercise: x.exerciseName,
+              setOrder: x.position,
+              load: x.loadValue,
+              unit: x.loadUnit,
+              reps: x.reps,
+            })),
+        );
+      return ok(rows);
     },
   };
   return fake;

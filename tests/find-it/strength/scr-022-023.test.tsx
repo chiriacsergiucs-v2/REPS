@@ -1,10 +1,10 @@
-// SCR-022 Session, SCR-023 Calendar and SCR-055 Export (screens.md; ui-tests.md §3) at 390 and 1280 px with the
-// in-memory strength fake: revise with the base revision and the conflict panel (BR-020), the last-set rule (D-347),
-// delete with Undo (D-342), the calendar marks (T-131, T-132, T-134) and the provisional CSV export (OPEN-312).
+// SCR-022 Session and SCR-023 Calendar (screens.md; ui-tests.md §3) at 390 and 1280 px with the in-memory strength
+// fake: revise with the base revision and the conflict panel (BR-020), the last-set rule (D-347), delete with Undo
+// (D-342) and the calendar marks (T-131, T-132, T-134). SCR-055 Export is in tests/find-it/transfer/scr-055.test.tsx.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../src/app/router.tsx';
-import { newDraft, type SaveFile } from '../../../src/domains/strength/index.ts';
+import { newDraft } from '../../../src/domains/strength/index.ts';
 import { t } from '../../../src/platform/i18n/index.ts';
 import type { Uuid } from '../../../src/shared/ids.ts';
 import type { IanaZone, Instant } from '../../../src/shared/time.ts';
@@ -181,52 +181,5 @@ describe.each(WIDTHS)('SCR-023 at %i px', (width) => {
     renderStrength({ route: '/antrenamente/calendar', width, strength: fakeStrength() });
     await waitFor(() => expect(appPath()).toBe(href('/antrenamente/calendar/2026-12')));
     expect(await screen.findByRole('heading', { level: 1, name: t('calendar.title') })).toBeTruthy();
-  });
-});
-
-describe.each(WIDTHS)('SCR-055 at %i px', (width) => {
-  test('UIAC-SCR055-01 T-156 the scope and the "leaves Ritm" notice come before the download; one row per set', async () => {
-    const strength = fakeStrength();
-    const row = strength.seedExercise('Ramat cu bara');
-    strength.seedSession({
-      date: '2026-12-07',
-      sets: [
-        { exercise: row, load: '37.5', unit: 'kg', reps: 8 },
-        { exercise: row, load: '100', unit: 'lb', reps: 5 },
-      ],
-    });
-    const files: Parameters<SaveFile>[0][] = [];
-    const { user } = renderStrength({ route: '/cont/export', width, strength, save: (file) => files.push(file) });
-    expect(await screen.findByText(t('export.scope'))).toBeTruthy();
-    expect(screen.getByText(t('export.leaves'))).toBeTruthy();
-    expectHeadingOutline();
-    await user.click(screen.getByRole('button', { name: t('export.download') }));
-    await waitFor(() => expect(files).toHaveLength(1));
-    expect(files[0]?.fileName).toBe('ritm-antrenamente-2026-12-08.csv');
-    const lines = files[0]?.text.split('\r\n').filter(Boolean) ?? [];
-    expect(lines).toHaveLength(3);
-    expect(lines[1]).toMatch(/,2026-12-07,Ramat cu bara,1,37\.5,kg,8$/);
-    expect(lines[2]).toMatch(/,2026-12-07,Ramat cu bara,2,100,lb,5$/);
-    expect(strength.exportCalls).toBe(1);
-  });
-
-  test('UIAC-SCR055-02 no confirmed session: "Niciun antrenament de exportat" and no download button', async () => {
-    const strength = fakeStrength();
-    renderStrength({ route: '/cont/export', width, strength });
-    expect(await screen.findByText(t('export.none'))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t('export.download') })).toBeNull();
-    expect(strength.exportCalls).toBe(0);
-  });
-
-  test('offline the download explains that export needs a connection', async () => {
-    setOnline(false);
-    const strength = fakeStrength();
-    const row = strength.seedExercise('Ramat cu bara');
-    strength.seedSession({ date: '2026-12-07', sets: [{ exercise: row, load: '30', unit: 'kg', reps: 8 }] });
-    const { user } = renderStrength({ route: '/cont/export', width, strength });
-    const button = await screen.findByRole('button', { name: t('export.download') });
-    expect(button.getAttribute('aria-disabled')).toBe('true');
-    await user.click(button);
-    expect(strength.exportCalls).toBe(0);
   });
 });

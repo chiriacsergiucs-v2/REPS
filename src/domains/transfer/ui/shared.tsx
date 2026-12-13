@@ -5,7 +5,7 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
-import type { IanaZone } from '../../../shared/time.ts';
+import type { IanaZone, Instant } from '../../../shared/time.ts';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { TransferData } from '../data/index.ts';
 import { resetWizard, type WizardState } from './wizard.ts';
@@ -28,6 +28,8 @@ export interface TransferContext {
   accountId: AccountId;
   online: boolean;
   zone: IanaZone;
+  /** The clock (ADR-013); SCR-055 names the file by today's civil date. */
+  now: () => Instant;
   nav: TransferNav;
 }
 

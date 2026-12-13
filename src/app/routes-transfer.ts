@@ -1,6 +1,6 @@
 // Mounted transfer routes (FLOW 12 wave B), each inside its feature constant's branch (T-201). Kept apart so domain
-// work does not collide in routes.ts. navigation.md §4: RT-26..RT-30 (F-023, the import wizard SCR-050..SCR-054).
-// RT-31 (F-060) is listed in routes-strength.ts while its screen lives in strength (G-038).
+// work does not collide in routes.ts. navigation.md §4: RT-26..RT-30 (F-023, the import wizard SCR-050..SCR-054) and
+// RT-31 (F-060, the workout export SCR-055).
 import type { RouteDef } from './route-def.ts';
 
 export const TRANSFER_ROUTES: ReadonlyArray<RouteDef> = [
@@ -13,4 +13,5 @@ export const TRANSFER_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-30', pattern: '/cont/import/rezultat', auth: 'signedIn' },
       ] as const)
     : []),
+  ...(__FEATURE_F_060__ ? ([{ id: 'RT-31', pattern: '/cont/export', auth: 'signedIn' }] as const) : []),
 ];

@@ -36,6 +36,8 @@ describe.each(WIDTHS)('SCR-044 at %i px', (width) => {
     const block = sectionOf(screen.getByRole('heading', { level: 2, name: 'Ramat cu haltera' }));
     expect(within(block).getByText('30 kg × 10')).toBeTruthy();
     expect(within(block).getByText(`${t('trainer.previousSession', { date: '7 dec.' })} 30 kg × 8`)).toBeTruthy();
+    // G-057 two panes: the sets sit in the first pane of the client.css grid.
+    expect(block.closest('.client__session')?.children[0]?.contains(block)).toBe(true);
   });
 
   test('UIAC-SCR044-05 UIAC-SCR044-03 read only: no set edit or delete control, no rest, timer or reminder text', async () => {

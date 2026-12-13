@@ -126,7 +126,7 @@ describe.each(WIDTHS)('SCR-014 at %i px', (width) => {
     expect(screen.queryByText(t('food.detail.copiedFrom'))).toBeNull();
   });
 
-  test('UIAC-SCR014-03 G-029 an entry of an earlier year keeps the year in the day link: "Mergi la ziua 7 dec. 2025"', async () => {
+  test('SCR-014 G-029 (screens.md date year rule) an entry of an earlier year keeps the year in the day link: "Mergi la ziua 7 dec. 2025"', async () => {
     const food = fakeFood();
     const entry = food.seed({ journalDate: '2025-12-07', energyValue: '90', foodName: 'Măr' });
     const { user } = renderApp({ route: `/mancare/intrare/${entry.id}`, width, account: CLIENT, data: { food } });

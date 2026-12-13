@@ -74,7 +74,7 @@ export function entriesText(count: number): string {
   return category === 'one' ? one : category === 'few' ? few : other;
 }
 
-/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (screens.md; G-029). */
+/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (screens.md formatting bullet and Revision 2026-12-13; G-029). */
 export const shortDate = (date: CivilDate, today: CivilDate): string =>
   formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 

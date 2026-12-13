@@ -20,11 +20,14 @@ describe('verify aggregate', () => {
     expect(evaluate(all('success')).failed).toEqual([]);
   });
 
-  test.each(['static', 'unit', 'ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e'])('N: a failure in %s fails verify', (job) => {
-    const needs = all('success');
-    needs[job] = { result: 'failure' };
-    expect(evaluate(needs, 'pull_request').failed).toEqual([job]);
-  });
+  test.each(['static', 'unit', 'ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e'])(
+    'N: a failure in %s fails verify',
+    (job) => {
+      const needs = all('success');
+      needs[job] = { result: 'failure' };
+      expect(evaluate(needs, 'pull_request').failed).toEqual([job]);
+    },
+  );
 
   test('N: a cancelled stage fails verify', () => {
     const needs = all('success');

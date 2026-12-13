@@ -42,4 +42,13 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 - WS-T-01-01 through WS-T-01-04 and WS-T-ID-01 have normalization regression coverage. UI coverage exercises provenance, conditional relationships, VERIFY flags and invalid or stale snapshots. Full acceptance against an approved manifest remains outstanding; no Done claim or downstream dependency clearance.
 - WS-00 account/environment verification remains outstanding. ADR-023 approval and independent security review remain deferred per execution disposition.
 
-- PR #35 consolidates source validation, original-field and queue inspection, decision reference coverage and regression tests. Acceptance evidence requires successful CI on the final revision; the package remains partially done.
+- PR #35 consolidates source validation, original-field and queue inspection, decision reference coverage and regression tests. Final head 46d508147bd032b7628e83c2f99abbd2fbdeaa60 passed CI run 49056464366; merge ba0edf26323d286e35b9f7ccd2085202f3c90bcf. Technical WS-01 criteria passed; WS-00 dependency remains incomplete.
+
+## Joint WS-00 and WS-01 acceptance disposition
+
+- WS-AC-00-01: bounded C4 assessment exists; full impact coverage remains open.
+- WS-AC-00-02: separate internal release recorded.
+- WS-AC-00-03 and WS-AC-00-04: deferred, not passed.
+- WS-AC-00-05: live staging connectivity and Free plan verified; remaining account, owner binding, recovery and credential prerequisites open.
+- WS-AC-00-06: owner approved formal manifest and CI enforcement on 2026-12-13; registration implementation requires successful CI.
+- WS-AC-01, WS-AC-01-01 through WS-AC-01-04, WS-AC-ID-01: technical evidence in PRs #27, #29, #31 and #35; final dashboard CI passed. Formal Done remains blocked by WS-00 dependency.

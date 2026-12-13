@@ -13,3 +13,7 @@ Separate internal release: no product feature or package is added to the frozen 
 ## Implementation batching
 
 Owner instruction: consolidate coherent deliverables into a single PR with implementation, regression coverage and ledger updates. Audit affected modules before pushing; run Prettier, lint and applicable tests, and resolve failures within the same PR. Parallelize up to five independent workstreams, not dependent changes. Keep required CI and release gates intact. Report PR and CI links together; do not require owner intervention for routine corrections or eligible merges.
+
+## Formal manifest registration
+
+Owner instruction, 2026-12-13: approve the formal workspace manifest and CI enforcement. Register the existing 29 packages and 182 acceptance/test mappings without changing their content or dependencies. The validator retains the original content digest and enforces the approved status separately. Registration does not certify unresolved acceptance criteria, approve ADR-023 or authorize live provisioning, spend or dispatch.

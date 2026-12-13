@@ -5,7 +5,7 @@ describe('WS-00 traceability validator (documentation only)', () => {
   const clean = load();
   const copy = () => structuredClone(clean);
 
-  it('accepts the current proposed registers', () => {
+  it('accepts the current owner-approved registers', () => {
     expect(analyze(clean)).toEqual([]);
   });
 
@@ -92,14 +92,14 @@ describe('WS-00 traceability validator (documentation only)', () => {
     expect(analyze(data).join(' ')).toContain('baseline digest');
   });
 
-  it('rejects self-approved manifest status and fabricated evidence references', () => {
+  it('rejects a manifest status regression', () => {
     const data = copy();
-    data.manifest.status = 'accepted';
+    data.manifest.status = 'proposed';
     data.backlog = data.backlog.replace(
       /^\| WS-00\s+\|.*$/m,
       '| WS-00 | Architecture approval and impact assessment | Done | ' + '0'.repeat(40) + ' run 123 |',
     );
-    expect(analyze(data).join(' ')).toContain('baseline digest');
+    expect(analyze(data).join(' ')).toContain('manifest status');
   });
 
   it('rejects a false source revision', () => {

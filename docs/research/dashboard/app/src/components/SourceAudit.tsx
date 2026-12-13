@@ -119,7 +119,9 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
               )}
               <details>
                 <summary>{t.raw}</summary>
-                <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(item.raw, null, 2)}</pre>
+                <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                  {JSON.stringify(item.raw, null, 2)}
+                </pre>
               </details>
               <h3>{t.edges}</h3>
               <ul>

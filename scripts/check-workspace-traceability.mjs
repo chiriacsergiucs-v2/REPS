@@ -171,7 +171,13 @@ export function analyze(data) {
   const baselineManifest = { ...manifest, status: 'proposed' };
   const digest = createHash('sha256')
     .update(
-      JSON.stringify({ decisions: decisionRows, packages: packageRows, manifest: baselineManifest, acceptance: ar, tests: tr }),
+      JSON.stringify({
+        decisions: decisionRows,
+        packages: packageRows,
+        manifest: baselineManifest,
+        acceptance: ar,
+        tests: tr,
+      }),
     )
     .digest('hex');
   if (digest !== BASELINE_DIGEST) errors.push('baseline digest mismatch: reviewed change control required');

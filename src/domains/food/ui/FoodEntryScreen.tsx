@@ -2,7 +2,7 @@
 // its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, replace and delete actions.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
 import { Fragment, useEffect, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { formatCivilDate, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';
 import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
@@ -87,7 +87,7 @@ function FoodEntryDetails({
         </>
       ) : null}
       <dt>{t('food.form.date')}</dt>
-      <dd>{shortDate(entry.journalDate)}</dd>
+      <dd>{formatCivilDate(entry.journalDate, 'short')}</dd>
       <dt>{t('food.detail.savedAt')}</dt>
       <dd>{instantText(entry.recordedAt, entry.entryZone)}</dd>
       <dt>{t('food.detail.route')}</dt>
@@ -97,7 +97,7 @@ function FoodEntryDetails({
           <dt>{t('food.detail.copiedFrom')}</dt>
           <dd>
             <a className="link" href={ctx.nav.href(ctx.nav.entry(copiedFrom.id))}>
-              {shortDate(copiedFrom.journalDate)}
+              {shortDate(copiedFrom.journalDate, ctx.today)}
             </a>
           </dd>
         </>
@@ -204,7 +204,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
               {t('action.undoDelete')}
             </Button>
             <a className="link" href={nav.href(nav.day(entry.journalDate))}>
-              {t('food.detail.goToDay', { date: shortDate(entry.journalDate) })}
+              {t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}
             </a>
           </div>
         </div>

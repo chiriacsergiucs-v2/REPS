@@ -4,6 +4,7 @@
 // selectComparisonSets, C-CH-12). The coaching slot is filled with the trainer-mode panel when F-022 or F-069 is on
 // (RV2-016). The database decides what is readable (ADR-009); not readable and absent look alike (D-424), so both show
 // the denied state with a link back to SCR-042. A denied publish clears the session from the screen (F-022 E1).
+// 390 px single column; 1280 px two panes: sets left, notes and comments right (G-057).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { selectComparisonSets, SessionCoachingPanel, type ComparisonSets } from '../domains/coaching/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
@@ -14,6 +15,7 @@ import { Button, DeniedState, LoadingState } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
+import './client.css';
 import { clientLabel, coachingSwitches, dayText, deviceZone, setText } from './trainer-shared.ts';
 
 type Read =
@@ -104,37 +106,43 @@ export function ClientSession({
       <h1 tabIndex={-1} className="screen__title">
         {t('tsession.title', { label, date: dayText(session.sessionDate, today) })}
       </h1>
-      {(cleared ? [] : exercises).map(([exerciseId, name]) => {
-        const before = previous[exerciseId] ?? null;
-        return (
-          <section key={exerciseId} className="client__section">
-            <h2>{name}</h2>
-            <ol>
-              {session.sets
-                .filter((s) => s.exerciseId === exerciseId)
-                .map((s) => (
-                  <li key={s.id}>{setText(s)}</li>
-                ))}
-            </ol>
-            {before ? (
-              <p>
-                {t('trainer.previousSession', { date: dayText(before.sessionDate, today) })}{' '}
-                {before.sets.map(setText).join(', ')}
-              </p>
-            ) : null}
-          </section>
-        );
-      })}
-      <SessionCoachingPanel
-        mode="trainer"
-        data={data.coaching}
-        accountId={account.id}
-        sessionId={session.id}
-        features={{ notes: switches.notes, comments: switches.comments }}
-        sessionRevision={session.revision}
-        clientAuthor={t('comment.authorTrainerView', { label, email: conn.value.clientEmail })}
-        onDenied={onDenied}
-      />
+      <div className="client__session">
+        <div className="client__pane">
+          {(cleared ? [] : exercises).map(([exerciseId, name]) => {
+            const before = previous[exerciseId] ?? null;
+            return (
+              <section key={exerciseId} className="client__section">
+                <h2>{name}</h2>
+                <ol>
+                  {session.sets
+                    .filter((s) => s.exerciseId === exerciseId)
+                    .map((s) => (
+                      <li key={s.id}>{setText(s)}</li>
+                    ))}
+                </ol>
+                {before ? (
+                  <p>
+                    {t('trainer.previousSession', { date: dayText(before.sessionDate, today) })}{' '}
+                    {before.sets.map(setText).join(', ')}
+                  </p>
+                ) : null}
+              </section>
+            );
+          })}
+        </div>
+        <div className="client__pane">
+          <SessionCoachingPanel
+            mode="trainer"
+            data={data.coaching}
+            accountId={account.id}
+            sessionId={session.id}
+            features={{ notes: switches.notes, comments: switches.comments }}
+            sessionRevision={session.revision}
+            clientAuthor={t('comment.authorTrainerView', { label, email: conn.value.clientEmail })}
+            onDenied={onDenied}
+          />
+        </div>
+      </div>
     </div>
   );
 }

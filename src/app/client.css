@@ -1,0 +1,25 @@
+/* SCR-042 Client page and SCR-044 Client session (trainer): layout only; colours and sizes come from the tokens
+   (T-198). 390 px one column; from 1024 px two panes (screens.md SCR-042 and SCR-044 Responsive; G-057): SCR-042 the
+   note and the sharing line on the left (320 px), the sessions on the right; SCR-044 the sets on the left (360 px), the
+   notes and comments on the right (344 px, as SCR-022). */
+.client__panes,
+.client__session,
+.client__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+@media (min-width: 1024px) {
+  .client__panes {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .client__session {
+    display: grid;
+    grid-template-columns: 360px 344px;
+    align-items: start;
+  }
+}

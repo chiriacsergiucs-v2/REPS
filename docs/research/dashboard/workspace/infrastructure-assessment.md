@@ -15,3 +15,7 @@ Owner disposition, 2026-12-13: defer GitHub branch protection configuration unti
 ## Live staging verification (2026-12-13)
 
 Authenticated Supabase management access confirmed `ritm-staging` is active and healthy, in eu-west-1, on the Free organization plan. Read-only SQL confirmed PostgreSQL 17.12, database size 13,055,667 bytes and administrative connection access. Migration inventory returned 22 applied migrations. No production RitM project appeared in the connected project inventory. No database changes, secret reads or user-data queries performed. Management access does not establish application owner-subject binding or agent credential isolation. Actual usage quotas, recovery and backup capability, provider entitlement and GitHub environment settings remain unverified; paid dispatch remains disabled.
+
+## GitHub environment verification
+
+Read-only GitHub API queries confirmed repository administration access for the current session, an unprotected `main` branch, a `github-pages` environment restricted to the `main` branch, and a `staging` environment without protection rules or deployment branch restrictions. This verifies repository access and environment policy. Application owner binding, agent credential isolation, usage limits and backup recovery remain open.

@@ -4,7 +4,7 @@
 // half), and no cancel or Back while sending or unconfirmed, with one retry on the same operation id (UIAC-SCR053-04,
 // RV3-006, T-118 client half). Below 600 px (`--bp-sm`) each row is a list item card with the table's labels; from
 // 600 px it is the table (screens.md SCR-053 Accessibility; ui-tests.md §7; G-076).
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';
 import type { CivilDate } from '../../../src/shared/time.ts';
@@ -162,4 +162,34 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     expect(screen.getAllByText(t('import.needsOnline')).length).toBeGreaterThan(0);
     expect(transfer.importCalls).toHaveLength(0);
   });
+});
+
+test('WCAG 2.4.3 G-076 a focused row action removed when the width crosses 600 px leaves focus on the preview rows', async () => {
+  const transfer = fakeTransfer();
+  transfer.seedExercise('Genuflexiuni');
+  const { user } = renderTransfer({ width: 1280, transfer });
+  // A window the test resizes: the media query answers for `width` and tells its listeners when it changes.
+  let width = 1280;
+  const listeners = new Set<() => void>();
+  window.matchMedia = (query: string) =>
+    ({
+      get matches() {
+        return width >= Number.parseFloat(/min-width:\s*(\d+)/.exec(query)?.[1] ?? '0');
+      },
+      media: query,
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }) as unknown as MediaQueryList;
+  await toPreview(user, '03/04/2026;Genuflexiuni;60;kgs?;5\n', {
+    Genuflexiuni: t('import.exSuggested', { name: 'Genuflexiuni' }),
+  });
+  const action = within(screen.getByRole('table')).getByRole('button', { name: t('import.confirmRow') });
+  action.focus();
+  expect(document.activeElement).toBe(action);
+  act(() => {
+    width = 390;
+    for (const listener of listeners) listener();
+  });
+  expect(screen.queryByRole('table')).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole('list', { name: t('import.previewTitle') }));
 });

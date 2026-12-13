@@ -50,7 +50,8 @@
   border-radius: var(--r-sm);
 }
 
-.import__scroll:focus-visible {
+.import__scroll:focus-visible,
+.import__cards:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -90,12 +91,14 @@
   gap: var(--s-3);
 }
 
-/* SCR-053 below --bp-sm (600 px): one card per row with the table's labels; long cells wrap inside the card. */
+/* SCR-053 below --bp-sm (600 px): one card per row with the table's labels; long cells wrap inside the card. Card per
+   design-system.md §7: 16 px padding, the shadow in light, the 1 px border in dark (both from the theme tokens). */
 .import__card {
-  padding: var(--s-3);
+  padding: var(--s-4);
   border: 1px solid var(--card-border);
   border-radius: var(--r);
   background: var(--surface);
+  box-shadow: var(--shadow-1);
   min-width: 0;
 }
 

@@ -5,7 +5,15 @@
 // UIAC-SCR053-04). A definitive refusal returns to the preview with nothing stored (SM-5 row 20). From `--bp-sm`
 // (600 px) the rows are a table with headers; below it each row is a list item card with the same labels, so the page
 // never scrolls sideways (screens.md SCR-053 Accessibility and Responsive; G-076).
-import { useEffect, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { newOperationId } from '../../../platform/commands/index.ts';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { parseDecimalRo } from '../../../shared/decimal.ts';
@@ -46,17 +54,21 @@ const STATUS_TONE = {
 /** `--bp-sm` (design-system.md §3): CSS custom properties cannot appear in a media query, so the value is repeated. */
 const BP_SM = '(min-width: 600px)';
 
-/** Whether the viewport is at least `--bp-sm` wide; follows the media query as the window is resized. */
-function useAtLeastSmall(): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(BP_SM);
-      query.addEventListener('change', onChange);
-      return () => query.removeEventListener('change', onChange);
-    },
-    () => window.matchMedia(BP_SM).matches,
-  );
-}
+/** The focused element when the width last crossed `--bp-sm`, read once after the layouts swap (WCAG 2.4.3). */
+let focusBeforeSwap: Element | null = null;
+
+const subscribeSmall = (onChange: () => void): (() => void) => {
+  const query = window.matchMedia(BP_SM);
+  const listener = () => {
+    focusBeforeSwap = document.activeElement;
+    onChange();
+  };
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+};
+const smallSnapshot = (): boolean => window.matchMedia(BP_SM).matches;
+/** Phone first: without a window the cards are rendered. */
+const smallServerSnapshot = (): boolean => false;
 
 /** CMP-207 RowResolutionDialog: set the date, unit, load and repetitions of one row (reps ≥ 1, load ≥ 0, D-352). */
 function RowDialog({
@@ -171,7 +183,18 @@ function OriginalCells({ row }: { row: PreviewRow }): ReactElement {
 
 export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
-  const wide = useAtLeastSmall();
+  // From `--bp-sm` the table, below it the cards; the DOM swaps because the two need different semantics.
+  const wide = useSyncExternalStore(subscribeSmall, smallSnapshot, smallServerSnapshot);
+  const rowsRef = useRef<HTMLElement | null>(null);
+  const setRows = (element: HTMLElement | null) => {
+    rowsRef.current = element;
+  };
+  // A focused row action that the swap removed would leave focus on the body: it moves to the rows instead.
+  useLayoutEffect(() => {
+    const before = focusBeforeSwap;
+    focusBeforeSwap = null;
+    if (before && !before.isConnected && document.activeElement === document.body) rowsRef.current?.focus();
+  }, [wide]);
   const ready = stepReady(state, 4);
   const [candidates, setCandidates] = useState<{ key: string; value: ImportCandidates | 'failed' } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -321,7 +344,13 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
             onChange={setFilter}
           />
           {wide ? (
-            <div className="import__scroll" role="region" aria-label={t('import.previewTitle')} tabIndex={0}>
+            <div
+              ref={setRows}
+              className="import__scroll"
+              role="region"
+              aria-label={t('import.previewTitle')}
+              tabIndex={0}
+            >
               <table className="import__table import__preview">
                 <thead>
                   <tr>
@@ -348,7 +377,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
               </table>
             </div>
           ) : (
-            <ul className="import__cards" aria-label={t('import.previewTitle')}>
+            <ul ref={setRows} className="import__cards" aria-label={t('import.previewTitle')} tabIndex={-1}>
               {shown.map((row) => (
                 <li key={row.rowNumber} className="import__card">
                   <dl>

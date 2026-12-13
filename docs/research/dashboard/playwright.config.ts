@@ -10,7 +10,8 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4174/RitM/dashboard/plan/', browserName: 'chromium', trace: 'off' },
   webServer: {
     cwd: fileURLToPath(new URL('../../../', import.meta.url)),
-    command: 'pnpm exec vite preview docs/research/dashboard/app --config docs/research/dashboard/app/vite.config.ts --port 4174 --strictPort',
+    command:
+      'pnpm exec vite preview docs/research/dashboard/app --config docs/research/dashboard/app/vite.config.ts --port 4174 --strictPort',
     url: 'http://localhost:4174/RitM/dashboard/plan/',
     reuseExistingServer: false,
     timeout: 60_000,

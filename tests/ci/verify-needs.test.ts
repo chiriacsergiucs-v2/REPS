@@ -37,7 +37,9 @@ describe('verify aggregate', () => {
 
   test('P: docs-only change may skip runtime jobs', () => {
     const needs = all('success', 'true');
-    for (const job of ['ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e']) needs[job] = { result: 'skipped' };
+    for (const job of ['ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e']) {
+      needs[job] = { result: 'skipped' };
+    }
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
   });
 

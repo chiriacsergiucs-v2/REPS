@@ -95,5 +95,7 @@ export function classify(input, event, release = false, mainSafe = false) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(classify(readFileSync(0, 'utf8'), process.argv[2], process.argv[3] === 'true', process.argv[4] === 'true'));
+  console.log(
+    classify(readFileSync(0, 'utf8'), process.argv[2], process.argv[3] === 'true', process.argv[4] === 'true'),
+  );
 }

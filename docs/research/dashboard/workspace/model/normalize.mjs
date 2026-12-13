@@ -32,7 +32,10 @@ function canonical(value) {
   return value;
 }
 
-const fingerprint = (value) => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+const fingerprint = (value) =>
+  createHash('sha256')
+    .update(JSON.stringify(canonical(value)))
+    .digest('hex');
 const flags = (value) => (JSON.stringify(value).match(/\[VERIFY/g) ?? []).length;
 
 export function normalizeWorkspace(plan, revision) {

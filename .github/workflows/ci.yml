@@ -54,11 +54,6 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm format:check
-      - name: Temporary WS-01 formatter diagnostics (remove before merge)
-        if: failure()
-        run: |
-          pnpm exec prettier --write docs/research/dashboard/workspace/model/normalize.mjs
-          git --no-pager diff -- docs/research/dashboard/workspace/model/normalize.mjs
       - run: pnpm typecheck
       - name: Docs, features, refs, dashboard, integrated and scope checks
         run: pnpm docs:check

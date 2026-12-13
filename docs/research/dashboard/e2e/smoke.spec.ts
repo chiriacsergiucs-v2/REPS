@@ -5,15 +5,19 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('./#/');
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Spațiu de lucru', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Switch to English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     const nav = page.getByRole('navigation', { name: 'Sections' });
-    for (const name of ['Competitors', 'Proposals', 'Roadmap', 'Decisions', 'Trust', 'Home']) {
+    for (const name of ['Competitors', 'Proposals', 'Roadmap', 'Decisions', 'Trust', 'Workspace', 'Home']) {
       const link = nav.getByRole('link', { name, exact: true });
       await link.click();
       await expect(link).toHaveAttribute('aria-current', 'page');
       await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
     }
+    await page.goto('./#/workspace');
+    await expect(page.getByRole('heading', { name: 'Workspace', level: 1 })).toBeVisible();
+    expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(width);
     const before = await page.locator('html').getAttribute('data-theme');
     await page.getByRole('button', { name: /^Theme:/ }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark');

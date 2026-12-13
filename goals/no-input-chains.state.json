@@ -38,24 +38,24 @@
       "substeps": [
         {
           "id": "S03.PR-53",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #53 open"
+          "status": "done",
+          "evidence": "PR #53 merged 1c8d091",
+          "date": "2026-12-13",
+          "notes": "PR #53 merged 1c8d091"
         },
         {
           "id": "S03.G-119",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "PR #54 open"
+          "notes": "PR #54: reviewed, fixes pushed, waiting on CI"
         },
         {
           "id": "S03.LEDGER-17-18",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #58 open"
+          "status": "done",
+          "evidence": "PR #58 merged 0e51fae",
+          "date": "2026-12-13",
+          "notes": "PR #58 merged 0e51fae"
         },
         {
           "id": "S03.G-007",
@@ -69,14 +69,14 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "PR #56 open"
+          "notes": "PR #56: reviewed, no blockers, waiting on CI"
         },
         {
           "id": "S03.G-029",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #60 in review"
         },
         {
           "id": "S03.G-038",
@@ -90,7 +90,7 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #59 in review"
         },
         {
           "id": "S03.G-056",
@@ -104,14 +104,14 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "PR #57 open"
+          "notes": "PR #57: reviewed, fixes pushed (C2, WP-042 Done)"
         },
         {
           "id": "S03.G-026",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #61 in review; G-050 then needs a design choice (account id source)"
         },
         {
           "id": "S03.G-050",

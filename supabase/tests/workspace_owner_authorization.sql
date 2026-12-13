@@ -13,7 +13,8 @@ select is_empty(
      from pg_class c join pg_namespace n on n.oid = c.relnamespace
      cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE')) v(p)
      where n.nspname in ('public', 'private') and c.relkind in ('r', 'p', 'v', 'm')
-       and has_table_privilege('workspace_executor', c.oid, v.p) $$,
+       and (has_table_privilege('workspace_executor', c.oid, v.p)
+            or (v.p <> 'DELETE' and has_any_column_privilege('workspace_executor', c.oid, v.p))) $$,
   'WS-T-02-05 executor holds no journal table privilege');
 select is_empty(
   $$ select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace

@@ -10,13 +10,16 @@ const files = (dir) =>
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 
 describe('T-218 dashboard UI isolation', () => {
-  test('every UI test that imports the research dashboard lives in tests/ui/dashboard', () => {
-    const outside = files('tests/ui').filter(
-      (path) =>
-        /\.test\.tsx?$/.test(path) &&
-        !path.startsWith('tests/ui/dashboard/') &&
-        readFileSync(path, 'utf8').includes('docs/research/dashboard'),
-    );
+  test('every UI-project test that imports the research dashboard lives in tests/ui/dashboard', () => {
+    // The roots of the vitest ui project (vitest.config.ts); a dashboard test elsewhere would skip dashboard-only runs.
+    const outside = ['tests/ui', 'tests/find-it', 'tests/security']
+      .flatMap(files)
+      .filter(
+        (path) =>
+          /\.test\.tsx?$/.test(path) &&
+          !path.startsWith('tests/ui/dashboard/') &&
+          readFileSync(path, 'utf8').includes('docs/research/dashboard'),
+      );
     expect(outside).toEqual([]);
   });
 

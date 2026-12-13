@@ -47,9 +47,9 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 ## WS-06 implementation evidence
 
 - PR #40: seventh route, reused source audit, bilingual navigation and theme; merge 2454131b9b9743c6fb523c4a9529591044624fdd, CI run 49076680903.
-- WS-T-06-01 and WS-T-06-02: `tests/research/workspace-shell.test.ts` (route table, Romanian and English Workspace labels) and the seven-section navigation in `docs/research/dashboard/e2e/smoke.spec.ts`.
+- WS-T-06-01 and WS-T-06-02: the seven-section navigation and language switch in `docs/research/dashboard/e2e/smoke.spec.ts` (PR #40). Added after the WS-06 merge, in the Workspace review PR: `tests/research/workspace-shell.test.ts` (route table, Romanian Workspace label, Romanian and English key parity).
 - WS-T-06-03: theme toggle in `docs/research/dashboard/e2e/smoke.spec.ts`; Workspace rules use the shared runtime tokens, except the drawer backdrop colour.
-- WS-T-06-04: overflow checks at 320 to 1440 px and the 44 px target check in `docs/research/dashboard/e2e/smoke.spec.ts`.
+- WS-T-06-04: overflow checks at 390 and 1280 px in `docs/research/dashboard/e2e/smoke.spec.ts` (PR #40). Added later: overflow at 320 to 1440 px (PR #48) and the 44 px target check (Workspace review PR).
 
 ## Joint WS-00 and WS-01 acceptance disposition
 

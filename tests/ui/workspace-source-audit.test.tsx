@@ -15,6 +15,7 @@ const snapshot = () => ({
       sourceId: 'PF-001',
       kind: 'proposal',
       title: 'Source proposal',
+      raw: { id: 'PF-001', effort: null },
       provenance: { sourceId: 'PF-001', revision, paths: [path], fingerprint },
       verificationFlags: 2,
       relationships: [{ kind: 'conditional', sourceId: 'OD-1', targetKey: null, sourcePath: path }],
@@ -93,6 +94,23 @@ describe('WS-T-01 public source identity inspection', () => {
     expect(decodeSourceSnapshot({ ...invalid, queue: [row] }, revision).queue).toEqual([row]);
     row.order = 'first';
     expect(() => decodeSourceSnapshot({ ...invalid, queue: [row] }, revision)).toThrow('queue');
+  });
+
+  test('exposes original unknown fields and queue identity on inspection', async () => {
+    const data = snapshot();
+    const [item] = data.items;
+    if (!item) throw new Error('Missing fixture item');
+    item.kind = 'decision';
+    item.key = 'decision:PF-001';
+    const queue = [{ order: '7', key: item.key, fingerprint: 'c'.repeat(64), sourcePath: path }];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ...data, queue }) }));
+    render(<SourceAudit head={revision} lang="en" />);
+    await screen.findByText(revision);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Source ID' }), { target: { value: 'PF-001' } });
+    expect(screen.getByText('Queue position: 7')).toBeTruthy();
+    expect(screen.getByText('c'.repeat(64))).toBeTruthy();
+    expect(screen.getByText('Original source fields')).toBeTruthy();
+    expect(screen.getByText(/"effort": null/)).toBeTruthy();
   });
 
   test('rejects inconsistent provenance and negative verification flags', () => {

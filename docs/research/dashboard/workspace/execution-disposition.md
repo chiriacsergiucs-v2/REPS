@@ -9,3 +9,7 @@ WS-00 evidence: traceability validator merged in PR #24 (d70f6109bdb25a5091bd06a
 Implementation may proceed for reversible, non-production source normalization under the owner exception. WS-00 remains partially done; acceptance and dependency evidence are not fabricated. Owner authentication, live provisioning, credential use, migrations and dispatch remain subject to their own non-deferred authorization and technical prerequisites. The five-workstream development limit does not alter the proposed single active live agent-run lock in D-WS-64.
 
 Separate internal release: no product feature or package is added to the frozen V1 scope. Record actual implementation and test evidence in the ledger without claiming Done prematurely.
+
+## Implementation batching
+
+Owner instruction: consolidate coherent deliverables into a single PR with implementation, regression coverage and ledger updates. Audit affected modules before pushing; run Prettier, lint and applicable tests, and resolve failures within the same PR. Parallelize up to five independent workstreams, not dependent changes. Keep required CI and release gates intact. Report PR and CI links together; do not require owner intervention for routine corrections or eligible merges.

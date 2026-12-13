@@ -19,6 +19,9 @@ const labels = {
     flags: 'VERIFY flags',
     edges: 'Relationships',
     unresolved: 'Unresolved target',
+    raw: 'Original source fields',
+    position: 'Queue position',
+    queueFingerprint: 'Queue semantic fingerprint',
   },
   ro: {
     title: 'Auditul identităților sursă',
@@ -35,10 +38,16 @@ const labels = {
     flags: 'Marcaje VERIFY',
     edges: 'Relații',
     unresolved: 'Destinație nerezolvată',
+    raw: 'Câmpuri sursă originale',
+    position: 'Poziție în coadă',
+    queueFingerprint: 'Amprenta semantică a cozii',
   },
 };
 
-type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; snapshot: SourceSnapshot };
+type State =
+  | { status: 'loading' }
+  | { status: 'error'; head: string }
+  | { status: 'ready'; head: string; snapshot: SourceSnapshot };
 
 export function SourceAudit({ head, lang }: { head: string; lang: Lang }): ReactElement {
   const t = labels[lang];
@@ -49,18 +58,20 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
     loadSourceSnapshot()
       .then((value) => decodeSourceSnapshot(value, head))
       .then((snapshot) => {
-        if (live) setState({ status: 'ready', snapshot });
+        if (live) setState({ status: 'ready', head, snapshot });
       })
       .catch(() => {
-        if (live) setState({ status: 'error' });
+        if (live) setState({ status: 'error', head });
       });
     return () => {
       live = false;
     };
   }, [head]);
-  const current = state.status === 'ready' && !state.snapshot.revision.startsWith(head) ? null : state;
+  const current = state.status !== 'loading' && state.head !== head ? null : state;
   const items = current?.status === 'ready' ? current.snapshot.items : [];
   const item = items.find((row) => row.sourceId.toLowerCase() === query.trim().toLowerCase());
+  const queueRow =
+    current?.status === 'ready' && item ? current.snapshot.queue.find((row) => row.key === item.key) : undefined;
   return (
     <section className="panel" aria-labelledby="source-audit-title">
       <h2 id="source-audit-title">{t.title}</h2>
@@ -96,6 +107,20 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
               <p>
                 {t.flags}: {item.verificationFlags}
               </p>
+              {queueRow && (
+                <>
+                  <p>
+                    {t.position}: {queueRow.order}
+                  </p>
+                  <p>
+                    {t.queueFingerprint}: <code style={{ overflowWrap: 'anywhere' }}>{queueRow.fingerprint}</code>
+                  </p>
+                </>
+              )}
+              <details>
+                <summary>{t.raw}</summary>
+                <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(item.raw, null, 2)}</pre>
+              </details>
               <h3>{t.edges}</h3>
               <ul>
                 {item.relationships.map((edge) => (

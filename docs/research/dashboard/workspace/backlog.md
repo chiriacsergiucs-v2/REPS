@@ -41,3 +41,5 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 - PR #31: structured task dependencies and stale snapshot suppression; CI 49054763348 passed; merge 32a153cb77677497d14b2dd25bc2a35001b97c55. Prettier, lint, unit, UI, dashboard build and dashboard E2E passed; product runtime stages intentionally skipped.
 - WS-T-01-01 through WS-T-01-04 and WS-T-ID-01 have normalization regression coverage. UI coverage exercises provenance, conditional relationships, VERIFY flags and invalid or stale snapshots. Full acceptance against an approved manifest remains outstanding; no Done claim or downstream dependency clearance.
 - WS-00 account/environment verification remains outstanding. ADR-023 approval and independent security review remain deferred per execution disposition.
+
+- PR #35 consolidates source validation, original-field and queue inspection, decision reference coverage and regression tests. Acceptance evidence requires successful CI on the final revision; the package remains partially done.

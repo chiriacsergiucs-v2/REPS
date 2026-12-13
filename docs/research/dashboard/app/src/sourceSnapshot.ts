@@ -4,6 +4,7 @@ type SourceItem = {
   sourceId: string;
   kind: string;
   title: string | null;
+  raw: Record<string, unknown>;
   provenance: { sourceId: string; paths: string[]; revision: string; fingerprint: string };
   verificationFlags: number;
   relationships: { kind: string; sourceId: string; targetKey: string | null; sourcePath: string }[];
@@ -37,6 +38,8 @@ function validItem(value: unknown, revision: string): value is SourceItem {
     text(value.kind) &&
     value.key === `${value.kind}:${value.sourceId}` &&
     (value.title === null || typeof value.title === 'string') &&
+    record(value.raw) &&
+    value.raw.id === value.sourceId &&
     p.sourceId === value.sourceId &&
     p.revision === revision &&
     fingerprint(p.fingerprint) &&

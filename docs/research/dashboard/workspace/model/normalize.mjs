@@ -48,6 +48,10 @@ export function normalizeWorkspace(plan, revision) {
   function add(raw, kind, paths) {
     const sourceId = raw.id;
     if (byId.has(sourceId)) throw new Error('duplicate source id ' + sourceId);
+    const verificationFlags = typeof raw.verify === 'number' ? raw.verify : flags(raw);
+    if (!Number.isSafeInteger(verificationFlags) || verificationFlags < 0) {
+      throw new Error('invalid verification flags ' + sourceId);
+    }
     const record = {
       key: kind + ':' + sourceId,
       sourceId,
@@ -55,7 +59,7 @@ export function normalizeWorkspace(plan, revision) {
       title: raw.name ?? raw.title ?? raw.question ?? raw.risk ?? raw.feature ?? null,
       raw,
       provenance: { sourceId, paths, revision, fingerprint: fingerprint(raw) },
-      verificationFlags: typeof raw.verify === 'number' ? raw.verify : flags(raw),
+      verificationFlags,
       relationships: [],
     };
     byId.set(sourceId, record);
@@ -128,6 +132,9 @@ export function normalizeWorkspace(plan, revision) {
     }
     if (item.kind === 'decision' || item.kind === 'early-decision') {
       for (const id of raw.entries ?? raw.refs?.pf ?? []) edge(item, 'affects', id, PLAN);
+      for (const id of [...(raw.refs?.pt ?? []), ...(raw.refs?.pa ?? []), ...(raw.refs?.pm ?? [])]) {
+        edge(item, 'affects', id, PLAN);
+      }
     }
   }
 

@@ -67,9 +67,15 @@ test('G-120 closing a drawer opened from the list goes back one history entry', 
   fireEvent.click(row);
   expect(window.location.hash).toContain('item=decision%3APO-001');
   expect(window.history.length).toBe(before + 1);
-  fireEvent.click(await screen.findByRole('button', { name: 'Close record', hidden: true }));
-  expect(back).toHaveBeenCalledTimes(1);
-  back.mockRestore();
+  const close = await screen.findByRole('button', { name: 'Close record', hidden: true });
+  fireEvent.click(close);
+  fireEvent.click(close);
+  try {
+    // A second Close before the route changes must not go back a second entry.
+    expect(back).toHaveBeenCalledTimes(1);
+  } finally {
+    back.mockRestore();
+  }
 });
 
 test('G-120 closing a deep-linked drawer replaces the entry instead of leaving the page', async () => {
@@ -79,8 +85,12 @@ test('G-120 closing a deep-linked drawer replaces the entry instead of leaving t
   const before = window.history.length;
   render(<Workspace />);
   fireEvent.click(await screen.findByRole('button', { name: 'Close record', hidden: true }));
-  expect(back).not.toHaveBeenCalled();
-  expect(window.location.hash).not.toContain('item=');
-  expect(window.history.length).toBe(before);
-  back.mockRestore();
+  try {
+    expect(back).not.toHaveBeenCalled();
+    expect(window.location.hash).not.toContain('item=');
+    expect(window.history.length).toBe(before);
+    expect(window.history.state).toBeNull();
+  } finally {
+    back.mockRestore();
+  }
 });

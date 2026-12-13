@@ -215,8 +215,11 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const scrollY = useRef(0);
   const hadDetail = useRef(false);
+  // history.back is asynchronous: a second Close before the route changes would go back twice.
+  const closing = useRef(false);
 
   useEffect(() => {
+    closing.current = false;
     if (trail.length) hadDetail.current = true;
     else if (hadDetail.current) {
       hadDetail.current = false;
@@ -238,13 +241,17 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
       return;
     }
     if (mode === 'drawer') window.history.pushState(drawerState, '', workspaceLink(next));
-    else window.history.replaceState(window.history.state, '', workspaceLink(next));
+    // Keep the drawer's history state only while the entry still shows a record.
+    else window.history.replaceState(next.has('item') ? window.history.state : null, '', workspaceLink(next));
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
 
   function close() {
-    if (isDrawerState(window.history.state)) window.history.back();
-    else change('item', [], 'replace');
+    if (closing.current) return;
+    if (isDrawerState(window.history.state)) {
+      closing.current = true;
+      window.history.back();
+    } else change('item', [], 'replace');
   }
 
   function open(key: string) {

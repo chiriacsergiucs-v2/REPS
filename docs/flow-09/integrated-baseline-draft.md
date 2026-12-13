@@ -11536,6 +11536,11 @@ None: all 137 ACs map to at least one contract. Three are covered but cannot pas
   validation bounds, RV1-019), D-353 (trainer journal read scope, RV1-001). Added OPEN-322 (food catalog provider,
   RV1-002), OPEN-323 (per-comment privacy, RV1-020), OPEN-324 (declined invitations, RV1-018), OPEN-326 (launch market, RV5-017), OPEN-325 (trainer-side
   removal of a client, RV1-010). Updated OPEN-304 (RV1-003), OPEN-305 (RV1-008) and OPEN-318 (RV1-010). Stable ids kept.
+- **Revision 2026-12-13 (G-007):** OPEN-301 resolved as "keep D-302, no kJ↔kcal conversion", integrating FLOW 06
+  D-610 (`flow-06/stage-report.md`) and LEG-24 (`flow-06/legal-and-privacy.md`). Change class C2
+  (`flow-07/change-management.md` §3 and §7, an answered OPEN item): D-302, BR-003 and every AC and TV keep their
+  meaning; no owner decision is needed: the owner is the team, and LEG-24 names the owner only if
+  a combined total is wanted, which would be a new request. Stable ids kept.
 
 #### Decisions taken
 
@@ -11598,7 +11603,7 @@ OPEN-313 and OPEN-314. D-339 was not assigned. The numbers are not reused.
 
 | ID | Open item | Affects | Why open | Alternatives | Recommended resolution | Confidence in recommendation | Owner | Blocks |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OPEN-301 | kJ↔kcal conversion for a combined daily total. | F-014, F-017, F-033 | The baseline states no factor [B:81]; the external factor (1 kcal = 4.184 kJ, NIST SP 811) was not verified against a primary source in this session. | Keep separate subtotals (current D-302); convert with 4.184; kcal only. | Verify the factor in FLOW 06 against the primary source, then show a combined kcal total with converted entries marked. | 75% | Team (FLOW 06) | Nothing; D-302 covers V1. |
+| OPEN-301 | kJ↔kcal conversion for a combined daily total. **Resolved 2026-12-13 (D-610, G-007): keep D-302, no conversion.** | F-014, F-017, F-033 | The baseline states no factor [B:81]. FLOW 06 read the primary sources (D-610, LEG-24): NIST SP 811 Appendix B.9 lists two kilocalories (4.1868 kJ IT and 4.184 kJ thermochemical) and Regulation 1169/2011 Annex XIV gives per-nutrient factors only, so no single authoritative factor is given by these sources. | Keep separate subtotals (current D-302); convert with 4.184; kcal only. | Resolved: keep D-302 (kcal and kJ shown as separate subtotals, no conversion). A combined total would be a new owner request that picks a factor (LEG-24). The earlier recommendation (verify 4.184 in FLOW 06, then a combined kcal total) is withdrawn by D-610. | 85% (D-610) | Team (FLOW 06) | Nothing; D-302 covers V1. |
 | OPEN-302 | Late-entry journal-date prompt. | F-017, F-014 | Baseline open [B:843]; a time threshold would be invented. | No prompt (D-306); prompt in a fixed window; always ask. | Keep D-306 and use pilot examples [B:645] to decide. | 70% | Pilot | Nothing. |
 | OPEN-303 | Client-confirmed day completeness. | F-017 | Baseline open [B:657], [B:848]; F-039 is conditional. | None (D-308); a complete/partial toggle. | Decide with F-039. | 70% | Owner (scope) | Nothing. |
 | OPEN-304 | Sharing history depth and access duration. | F-002, F-021, F-022, F-069, F-090 | Baseline open [B:47], [B:807], [B:854]; a material consent choice. Disclosure to a trainer cannot be undone, so the choice is the owner's (FLOW 09 RV1-003). | All history until revoked, disclosed at acceptance; only entries dated from acceptance; a time-bounded window. | Ask the pilot pairs as [B:807] says. Recommendation (not adopted, 65%): all history until revoked with the scope stated on the acceptance screen, because session comparison is the core value [B:472]. **Provisional build behaviour, stated explicitly:** the access check has a window parameter per grant version (FLOW 04 D-412: `entries_from`, `entries_until`, `access_from`, `access_until`); until this item is decided the window is empty, so the build serves the full history of a shared category. That behaviour is allowed only with team and synthetic test accounts. The acceptance screen states the scope in force for each category (AC-F020-09). | 65% | Owner (pilot-gating) | **Any use with real pairs** (pilot start). The build is not blocked: the decision fills the window parameter by one migration. |
@@ -11655,7 +11660,7 @@ OPEN-313 and OPEN-314. D-339 was not assigned. The numbers are not reused.
 | R-05 | D-306: a food entry's journal date defaults to the device date **when the entry screen opens**, shown beside Save; no late-entry prompt. ADR-013: default = device date **at save**; prompt left Open. | D-306; OPEN-302; ADR-013 Decision | D-306 wins (the date the client sees before Save is the date stored). The late-entry prompt moves from "Open in ADR-013" to OPEN-302 (FLOW 03), whose interim behaviour is "no prompt". | 85% | `adr/ADR-013-dates-and-time-zones.md` |
 | R-06 | D-307: journal and session dates are calendar dates without a time zone. ADR-013 stores `entry_zone` with every entry. | D-307; ADR-013 | Compatible: the date is stored without a zone and never recomputed; `entry_zone` is context only and never derives a date (`data-model.md` §2, §6.7). The FLOW 04 brief lists the zone among food-entry fields. | 85% | `adr/ADR-013-dates-and-time-zones.md` |
 | R-07 | D-334: session date = device local date at session start, editable; weeks start Monday. ADR-013: "workout sessions use the same fields". | D-334; BR-045; ADR-013 | Compatible; ADR-013 now names "at session start" for workouts. Week start is display only. | 90% | `adr/ADR-013-dates-and-time-zones.md` |
-| R-08 | D-302 and BR-003: energy kept in the entered unit (kcal or kJ), no conversion, per-unit subtotals. ADRs 012 and 014 discuss validation and formatting but no unit rule. | D-302; OPEN-301; ADR-012; ADR-014 | No conflict. The model stores `energy_unit` as entered, totals group by unit (`food_day_totals`), and formatting uses `ro-RO` per value. OPEN-301 stays open. | 90% | none |
+| R-08 | D-302 and BR-003: energy kept in the entered unit (kcal or kJ), no conversion, per-unit subtotals. ADRs 012 and 014 discuss validation and formatting but no unit rule. | D-302; OPEN-301; ADR-012; ADR-014 | No conflict. The model stores `energy_unit` as entered, totals group by unit (`food_day_totals`), and formatting uses `ro-RO` per value. OPEN-301 resolved 2026-12-13 (keep D-302, G-007). | 90% | none |
 | R-09 | D-309: the exercise library starts empty and is client-owned; `domains.md` listed the library source (KA-063) as open for this pass. | D-309; OPEN-315; `domains.md` open items | No conflict; the second-pass item is closed for V1: `strength_exercises` rows owned by the client, unique name key per client (D-416). A seed list stays OPEN-315 (owner). | 90% | none (proposal P-04) |
 | R-10 | ADR-009 grant state `none → granted → revoked`, with a new grant record per re-grant. F-002, SM-2: two grants created at acceptance, each `shared` or `not shared`, every change a new append-only version, the latest confirmed version current. | ADR-009 Decision; F-002; SM-2; D-321; D-322 | FLOW 03's model wins (it is the specified behaviour and it keeps history, AC-F002-02): `consent_grant_versions` with `state ∈ {shared, not_shared}`, version 1 at acceptance. The server never stores a "requested" state (D-322). | 90% | `adr/ADR-009-authorization-model.md` |
 | R-11 | BR-044: if an event write fails, the user action still completes. ADR-016: events are written in the same transaction as the command (a failing insert would roll the command back). ADR-016 also excluded client-measured timings unless FLOW 03 stated a purpose; F-013 lists "food entry first saved … elapsed seconds measured on the device" and "note first displayed in the recipient's foreground view" [B:706]. | BR-044; F-013; ADR-016 | Both hold with a subtransaction: `private.record_event` inserts inside a PL/pgSQL exception block, so a successful event commits atomically with the action and a failed insert is dropped without undoing it; the gap is visible as a missing event [B:724]. The two client-sourced facts are accepted as stated purposes: `elapsedMs` as an optional command input (excluded from the idempotency hash) and an explicit `coaching_record_note_displayed` call (D-421). | 82% | `adr/ADR-016-logs-monitoring-and-pilot-measurement.md` |
@@ -11731,14 +11736,13 @@ holds the correction.
 | P-04 exercise library source (KA-063) closed for V1 by D-309 | Closed | `domains.md` open items, KA-063 line |
 | P-05 F-013 A1 preview or bot request not observable | Closed | `functional-specs.md` F-013 Alternatives A1 |
 | P-06 F-063 in transfer | Closed | `features.json` F-063 domain `import` (transfer) |
-| D-610 into OPEN-301 (close as "keep D-302, no kJ↔kcal conversion") | **Open:** not integrated. OPEN-301 in `flow-03/decisions.md` still asks FLOW 06 to verify the factor; D-610 (`flow-06/stage-report.md`) recommends closing it. `decisions.md` is a frozen source of the scope manifest, so the edit goes through `change-management.md` §7 (an answered OPEN item: C2 or C3) | Gap G-007 |
+| D-610 into OPEN-301 (close as "keep D-302, no kJ↔kcal conversion") | Closed: OPEN-301 in `flow-03/decisions.md` is resolved as "keep D-302, no conversion" since its revision 2026-12-13 (G-007), with D-610's evidence (`flow-06/stage-report.md`, LEG-24); class C2, an answered OPEN item (`change-management.md` §7) | `decisions.md` OPEN-301 row and revision line; gap G-007 (archived) |
 | Closure gap: every journal feature needs F-002, F-003 and F-013 (`architecture.md` §6) | Closed by FLOW 09 (RV1-005, RV5-002) | Resolver run over `features.json` in this session: the closure of every v1-standalone and v1-prereq feature contains F-001, F-002, F-003 and F-013 (0 misses); `tests/resolver.test.mjs` asserts F-001, F-003, F-013 |
 | D-318 vs ADR-007 | Closed before this list (D-414, RV5-005) | WP-004 objective, revision 2026-12-09 |
 | RISK-015 | Closed before this list (R-11, D-413, RV5-004) | Same |
 | CMP-132 vs AC-F003-04 | Closed before this list (no trainer set count, RV3-002) | `flow-09/corrections-B.md` RV3-002 |
 
-Count: 12 items; 11 closed, 1 open (D-610 into OPEN-301), recorded in `docs/gaps.md`. BR-037 owner (G-008) closed
-2026-12-13.
+Count: 12 items; 12 closed, 0 open. BR-037 owner (G-008) and D-610 into OPEN-301 (G-007) closed 2026-12-13.
 
 
 <!-- source: docs/flow-04/adr/ADR-000-index.md -->
@@ -19490,8 +19494,8 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
 | `docs/flow-04/data-model.md` | `ef13b16bc7481a36` |
 | `docs/flow-04/contracts.md` | `5f6ee6a94c22d1aa` |
-| `docs/flow-03/decisions.md` | `df4f3284e0a02de0` |
-| `docs/flow-04/reconciliation.md` | `d7b42ef210556ec3` |
+| `docs/flow-03/decisions.md` | `475fbc7eb22e3806` |
+| `docs/flow-04/reconciliation.md` | `6463d5b9bd11f641` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
 | `docs/flow-04/adr/ADR-001-modular-monolith.md` | `dec69505f80459c0` |
 | `docs/flow-04/adr/ADR-002-application-platform.md` | `6ad4bdc35b7b1549` |

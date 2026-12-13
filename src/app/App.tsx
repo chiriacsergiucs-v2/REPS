@@ -2,7 +2,7 @@
 // Screens are composed here from each domain's public index (EN-3); links between domains are built from the route
 // constants (UI-D02).
 import { Fragment, useEffect, type ReactElement } from 'react';
-import { clearHeldInvitation } from '../domains/consent/index.ts';
+import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import { AccountScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import type { MessageKey } from '../platform/i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
@@ -17,6 +17,20 @@ import { strengthScreen } from './screens-strength.tsx';
 import { transferScreen } from './screens-transfer.tsx';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
+
+/**
+ * SCR-010's banner slot (RV4-018): consent's CMP-169 after an acceptance in this tab (WP-058, UIAC-SCR010-03). Its link
+ * opens SCR-033 for that trainer, or SCR-030 when F-021 is off and SCR-033 is not mounted (UI-D02).
+ */
+function JournalBanner(): ReactElement {
+  return (
+    <ConnectionBanner
+      sharingHref={(id) =>
+        __FEATURE_F_021__ ? href(`/conexiuni/antrenor/${encodeURIComponent(id)}`) : href('/conexiuni')
+      }
+    />
+  );
+}
 
 /**
  * RT-01: `/` opens the journal when signed in, sign-in otherwise. With a workout draft of the account on the device it
@@ -122,7 +136,7 @@ function Outlet(): ReactElement | null {
     case 'RT-05':
       screen = (
         <RouteGuard auth="signedIn" features={__FEATURE_F_017__ ? ['F-017'] : ['F-018']}>
-          <JournalToday />
+          <JournalToday banner={__FEATURE_F_020__ ? <JournalBanner /> : null} />
         </RouteGuard>
       );
       break;

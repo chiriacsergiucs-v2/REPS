@@ -140,6 +140,9 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     expect(consent.calls.map((c) => c.name)).toEqual(['previewInvitation']);
     expect(window.sessionStorage.getItem('ritm.invitation')).toBeNull();
     expect(consent.invitations[0]?.status).toBe('pending');
+    // G-019: "Invitație refuzată" shows on SCR-010 itself, not on the route after it.
+    expect(await screen.findByRole('heading', { level: 1, name: t('journal.title') })).toBeTruthy();
+    expect(await screen.findByText(t('inv.declined'))).toBeTruthy();
   });
 
   test('SCR-032 T-008 an existing pair shows "already connected" with a link to its sharing screen', async () => {

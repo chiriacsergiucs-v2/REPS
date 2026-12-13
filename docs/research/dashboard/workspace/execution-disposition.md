@@ -17,3 +17,7 @@ Owner instruction: consolidate coherent deliverables into a single PR with imple
 ## Formal manifest registration
 
 Owner instruction, 2026-12-13: approve the formal workspace manifest and CI enforcement. Register the existing 29 packages and 182 acceptance/test mappings without changing their content or dependencies. The validator retains the original content digest and enforces the approved status separately. Registration does not certify unresolved acceptance criteria, approve ADR-023 or authorize live provisioning, spend or dispatch.
+
+## Workspace activation gate
+
+Owner decision, 2026-12-13: move live application owner binding, unattended agent entitlement and credential isolation, and backup and recovery verification from WS-00 acceptance to Workspace activation. Require evidence for all three before live activation. This deferral does not waive existing product backup policy or authorize provisioning, spend, or dispatch.

@@ -71,9 +71,9 @@ function InvitationRoute(): ReactElement | null {
       onSignInNeeded={onSignInNeeded}
       onAccepted={() => navigate(PATHS.journal, { replace: true })}
       onDeclined={() => {
+        // The toast belongs to SCR-010: it survives the one route change that follows (CMP-015, G-019).
+        toast.show({ text: t('inv.declined'), tone: 'info' }, { afterNavigation: true });
         navigate(PATHS.journal, { replace: true });
-        // After the route change, which dismisses earlier toasts (CMP-015).
-        setTimeout(() => toast.show({ text: t('inv.declined'), tone: 'info' }), 0);
       }}
       sharingHrefFor={sharingHrefFor}
     />

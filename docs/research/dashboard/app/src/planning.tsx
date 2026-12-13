@@ -1,0 +1,434 @@
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { readStored, useApp } from './ctx.tsx';
+import { loadSourceSnapshot } from './data.ts';
+import { decodeSourceSnapshot, type SourceSnapshot } from './sourceSnapshot.ts';
+import {
+  connectPlanningClient,
+  outcomes,
+  planningGateway,
+  priorities,
+  type Outcome,
+  type PlanningPatch,
+  type Priority,
+} from './planningGateway.ts';
+import { PlanningStore } from './planningStore.ts';
+import { planningCopy } from './planningCopy.ts';
+
+const url = typeof import.meta.env.VITE_WORKSPACE_API_URL === 'string' ? import.meta.env.VITE_WORKSPACE_API_URL : '';
+const publicKey =
+  typeof import.meta.env.VITE_WORKSPACE_PUBLISHABLE_KEY === 'string'
+    ? import.meta.env.VITE_WORKSPACE_PUBLISHABLE_KEY
+    : '';
+
+type WorkspaceClient = Awaited<ReturnType<typeof connectPlanningClient>>;
+type Connection = { client: WorkspaceClient; store: PlanningStore; source: SourceSnapshot };
+const PlanningContext = createContext<Connection | null>(null);
+const empty: ReturnType<PlanningStore['getSnapshot']> = { phase: 'signed-out' };
+const noSubscribe = () => () => undefined;
+const noSnapshot = () => empty;
+
+export const planningConfigured = Boolean(url && publicKey);
+
+export function usePlanning() {
+  const connection = useContext(PlanningContext);
+  const state = useSyncExternalStore(
+    connection?.store.subscribe ?? noSubscribe,
+    connection?.store.getSnapshot ?? noSnapshot,
+  );
+  return connection ? { ...connection, state } : null;
+}
+
+export function PlanningProvider({ head, children }: { head: string; children: ReactNode }) {
+  const [connected, setConnected] = useState<{ head: string; connection: Connection }>();
+  useEffect(() => {
+    if (!planningConfigured) return;
+    let active = true;
+    let dispose: (() => void) | undefined;
+    async function connect() {
+      const source = decodeSourceSnapshot(await loadSourceSnapshot(), head);
+      if (!active) return;
+      const client = await connectPlanningClient(url, publicKey);
+      if (!active) return;
+      const store = new PlanningStore(planningGateway(client));
+      const keys = source.items.map(({ key }) => key);
+      const {
+        data: { subscription },
+      } = client.auth.onAuthStateChange((_event, session) => {
+        if (!active) return;
+        store.setScope(session ? { subject: session.user.id, revision: source.revision, keys } : undefined);
+      });
+      const refresh = () => void store.refresh();
+      window.addEventListener('focus', refresh);
+      window.addEventListener('offline', refresh);
+      dispose = () => {
+        window.removeEventListener('focus', refresh);
+        window.removeEventListener('offline', refresh);
+        subscription.unsubscribe();
+        store.setScope();
+        void client.auth.stopAutoRefresh();
+      };
+      setConnected({ head, connection: { client, store, source } });
+    }
+    void connect().catch(() => undefined);
+    return () => {
+      active = false;
+      dispose?.();
+    };
+  }, [head]);
+  return (
+    <PlanningContext.Provider value={connected?.head === head ? connected.connection : null}>
+      {children}
+    </PlanningContext.Provider>
+  );
+}
+
+export function PlanningControls() {
+  const { lang } = useApp();
+  const labels = planningCopy[lang];
+  const planning = usePlanning();
+  const [email, setEmail] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [code, setCode] = useState('');
+  const [authFailed, setAuthFailed] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  if (!planningConfigured) return null;
+  if (!planning) return <p role="status">{labels.notConnected}</p>;
+  const { client, state, store } = planning;
+
+  if (state.phase === 'signed-out') {
+    return (
+      <section className="panel" aria-label={labels.title}>
+        <h2>{labels.title}</h2>
+        <form
+          className="story"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setAuthFailed(false);
+            setAuthBusy(true);
+            const target = sentTo || email.trim();
+            const action = sentTo
+              ? client.auth.verifyOtp({ email: target, token: code.trim(), type: 'email' })
+              : client.auth.signInWithOtp({ email: target, options: { shouldCreateUser: false } });
+            void action
+              .then(
+                ({ error }) => {
+                  if (error) setAuthFailed(true);
+                  else if (!sentTo) setSentTo(target);
+                },
+                () => setAuthFailed(true),
+              )
+              .finally(() => setAuthBusy(false));
+          }}
+        >
+          {sentTo ? (
+            <label>
+              {labels.code}
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                required
+              />
+            </label>
+          ) : (
+            <label>
+              {labels.email}
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </label>
+          )}
+          <div className="actions">
+            <button type="submit" className="pill" disabled={authBusy}>
+              {sentTo ? labels.signIn : labels.sendCode}
+            </button>
+            {sentTo && (
+              <button
+                type="button"
+                className="pill"
+                disabled={authBusy}
+                onClick={() => {
+                  setSentTo('');
+                  setCode('');
+                  setAuthFailed(false);
+                }}
+              >
+                {labels.changeEmail}
+              </button>
+            )}
+          </div>
+          {authFailed && <p role="status">{labels.authFailed}</p>}
+        </form>
+      </section>
+    );
+  }
+
+  return (
+    <section className="panel" aria-label={labels.title}>
+      <h2>{labels.title}</h2>
+      <p role="status">{state.issue ? labels[state.issue] : labels[state.busy ? 'busy' : state.phase]}</p>
+      <div className="actions">
+        {state.retry && (
+          <button className="pill" type="button" disabled={state.busy} onClick={() => void store.runPending()}>
+            {labels.retry}
+          </button>
+        )}
+        <button className="pill" type="button" disabled={state.busy} onClick={() => void store.refresh()}>
+          {labels.refresh}
+        </button>
+        <button
+          className="pill"
+          type="button"
+          onClick={() => {
+            store.setScope();
+            setCode('');
+            setSentTo('');
+            void client.auth.signOut({ scope: 'local' });
+          }}
+        >
+          {labels.signOut}
+        </button>
+      </div>
+      {state.phase === 'ready' && <LegacyImport />}
+    </section>
+  );
+}
+
+function LegacyImport() {
+  const { lang } = useApp();
+  const labels = planningCopy[lang];
+  const planning = usePlanning();
+  const [unreadable, setUnreadable] = useState(false);
+  if (!planning?.state.snapshot) return null;
+  const { store, state } = planning;
+  return (
+    <details>
+      <summary>{labels.legacy}</summary>
+      <label>
+        {labels.file}
+        <input
+          type="file"
+          accept=".json,application/json"
+          disabled={state.busy || state.retry}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            setUnreadable(false);
+            if (file) void store.previewFile(file);
+          }}
+        />
+      </label>
+      <button
+        type="button"
+        className="pill"
+        disabled={state.busy || state.retry}
+        onClick={() => {
+          const original = readStored('ritm-plan-decisions');
+          setUnreadable(!original);
+          if (original) void store.preview(original);
+        }}
+      >
+        {labels.localPreview}
+      </button>
+      {unreadable && <p role="status">{labels.invalid_request}</p>}
+      {state.preview && (
+        <>
+          <ul>
+            {state.preview.records.map((row, index) => (
+              <li key={JSON.stringify([row.legacyKey, index])}>
+                <code>{row.legacyKey}</code> ·{' '}
+                {row.reason
+                  ? (labels.reasons[row.reason as keyof typeof labels.reasons] ?? labels.invalid_request)
+                  : row.key}
+                {row.outcome && (
+                  <p>
+                    {labels.outcome} · {row.outcome}
+                  </p>
+                )}
+                {row.rationale && (
+                  <p>
+                    {labels.rationale} · {row.rationale}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="pill"
+            disabled={state.busy || state.retry}
+            onClick={() => void store.confirmImport()}
+          >
+            {labels.confirm}
+          </button>
+        </>
+      )}
+      {state.imported && (
+        <p role="status">
+          {labels.imported} {state.imported.imported} · {labels.quarantined} {state.imported.quarantined}
+        </p>
+      )}
+    </details>
+  );
+}
+
+export function PlanningItemEditor({ itemKey, kind }: { itemKey: string; kind: string }) {
+  const { lang } = useApp();
+  const labels = planningCopy[lang];
+  const planning = usePlanning();
+  if (!planning) return null;
+  if (!planning.state.snapshot) {
+    return planning.state.issue ? (
+      <div>
+        <p role="status">{labels[planning.state.issue]}</p>
+        {planning.state.retry && (
+          <button
+            type="button"
+            className="pill"
+            disabled={planning.state.busy}
+            onClick={() => void planning.store.runPending()}
+          >
+            {labels.retry}
+          </button>
+        )}
+      </div>
+    ) : null;
+  }
+  if (planning.state.archived?.has(itemKey)) return <p>{labels.archived}</p>;
+  if (planning.state.snapshot.reconciliationKeys.has(itemKey)) {
+    return (
+      <div>
+        <p>{labels.stale_source}</p>
+        <button
+          type="button"
+          className="pill"
+          disabled={planning.state.busy || planning.state.retry}
+          onClick={() => void planning.store.reconcile(itemKey)}
+        >
+          {labels.reconcile}
+        </button>
+      </div>
+    );
+  }
+  return <PlanningItemForm itemKey={itemKey} kind={kind} planning={planning} />;
+}
+
+function PlanningItemForm({
+  itemKey,
+  kind,
+  planning,
+}: {
+  itemKey: string;
+  kind: string;
+  planning: NonNullable<ReturnType<typeof usePlanning>>;
+}) {
+  const { lang } = useApp();
+  const labels = planningCopy[lang];
+  const row = planning.state.snapshot?.items.get(itemKey);
+  const base = row?.revision ?? 0;
+  const initial = {
+    priority: row?.priority ?? '',
+    outcome: row?.outcome ?? '',
+    rationale: row?.rationale ?? '',
+    note: row?.note ?? '',
+  };
+  type Values = typeof initial;
+  type Field = keyof Values;
+  const [draft, setDraft] = useState<{ values: Partial<Record<Field, string>>; base: number }>();
+  const form = { ...initial, ...draft?.values };
+  const stale = draft !== undefined && draft.base !== base;
+  const blocked = Boolean(planning.state.busy || planning.state.retry);
+  function set(key: Field, value: string) {
+    setDraft({ values: { ...draft?.values, [key]: value }, base: draft?.base ?? base });
+  }
+  return (
+    <form
+      className="story"
+      aria-label={labels.title}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (blocked || stale || !draft) return;
+        const { priority, outcome, rationale, note } = draft.values;
+        const patch: PlanningPatch = {
+          ...(priority === undefined ? {} : { priority: (priority || null) as Priority | null }),
+          ...(outcome === undefined ? {} : { outcome: (outcome || null) as Outcome | null }),
+          ...(rationale === undefined ? {} : { rationale: rationale || null }),
+          ...(note === undefined ? {} : { note: note || null }),
+        };
+        void planning.store.save(itemKey, patch, draft.base).then((saved) => {
+          if (saved) setDraft((current) => (current === draft ? undefined : current));
+        });
+      }}
+    >
+      <label>
+        {labels.priority}
+        <select value={form.priority} onChange={(event) => set('priority', event.target.value)}>
+          <option value="">{labels.none}</option>
+          {priorities.map((value) => (
+            <option key={value} value={value}>
+              {labels[value]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {kind === 'decision' && (
+        <>
+          <label>
+            {labels.outcome}
+            <select value={form.outcome} onChange={(event) => set('outcome', event.target.value)}>
+              <option value="">{labels.none}</option>
+              {outcomes.map((value) => (
+                <option key={value} value={value}>
+                  {labels[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {labels.rationale}
+            <textarea
+              maxLength={4000}
+              value={form.rationale}
+              onChange={(event) => set('rationale', event.target.value)}
+            />
+          </label>
+        </>
+      )}
+      <label>
+        {labels.note}
+        <textarea maxLength={4000} value={form.note} onChange={(event) => set('note', event.target.value)} />
+      </label>
+      <p role="status">
+        {planning.state.issue ? labels[planning.state.issue] : labels[planning.state.busy ? 'busy' : 'ready']}
+      </p>
+      {stale && draft && (
+        <div>
+          <p>{labels.latest}</p>
+          <ul>
+            {Object.keys(draft.values).map((field) => (
+              <li key={field}>
+                {labels[field as Field]} · {initial[field as Field] || labels.none}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="pill" disabled={blocked} onClick={() => setDraft({ ...draft, base })}>
+            {labels.rebaseDraft}
+          </button>
+        </div>
+      )}
+      <button type="button" className="pill" disabled={blocked || !draft} onClick={() => setDraft(undefined)}>
+        {labels.resetDraft}
+      </button>
+      <button type="submit" className="pill" disabled={blocked || stale || !draft}>
+        {labels.save}
+      </button>
+    </form>
+  );
+}

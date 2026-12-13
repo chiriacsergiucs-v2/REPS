@@ -2,9 +2,13 @@
 
 This ledger tracks active delivery packages. The original WS ledger preserves requirement-level evidence.
 
+For work that changes the UI, attach one screenshot per changed screen, up to three per item. Record the capture date and
+revision in [the screenshot manifest](ui-evidence.json), and use the same files on the Workspace delivery item and in its
+pull request. Use synthetic data for private screens.
+
 | ID    | Item                                                                | Status      | Evidence / blocker                                                                                                                                                                                                                                         |
 | ----- | ------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DP-01 | Private planning foundation and shared store                        | In progress | WS-02 owner guard and API boundary merged (PR #43, PR #45; WS-02 Partially done). Remaining WS-02 to WS-05 scope: open PR #49.                                                                                                                             |
+| DP-01 | Private planning foundation and shared store                        | Done        | PR #49 — Approved local contract, 664 fresh SQL assertions, 11 direct integration tests, and configured Chromium proof. [UI screenshots](../app/public/ui-evidence/dp-01/2026-12-13-fe627a1/). Live activation remains separate.                           |
 | DP-02 | Unified read-only Workspace and readiness                           | In progress | PR #48: public hierarchy, URL filters, sorting, source detail, milestones, decision impact and evidence-aware quick views. Open: validated capability groups, history where available, and private evidence on the deployed route (needs DP-01 and DP-03). |
 | DP-03 | Complete planning MVP and owner journeys                            | Blocked     | Awaiting DP-01, DP-02                                                                                                                                                                                                                                      |
 | DP-04 | Planning productivity and dependency exploration                    | Blocked     | Awaiting DP-03                                                                                                                                                                                                                                             |

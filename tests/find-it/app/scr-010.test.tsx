@@ -2,8 +2,8 @@
 // fakes: UIAC-SCR010-01 (new account: the two first actions, no "0 kcal"), UIAC-SCR010-02 (a draft: continue, no
 // start), UIAC-SCR010-04 (an unconfirmed finish: "Antrenament neconfirmat" and Retry with the same operation id, neither
 // start nor continue, RV3-003), and the composed states: today's totals, the last session line, the food section
-// failing alone, and start opening SCR-021. UIAC-SCR010-03 (the connection banner) belongs to WP-058, which fills the
-// banner slot.
+// failing alone, and start opening SCR-021. UIAC-SCR010-03: the slot holds consent's connection banner (CMP-169,
+// WP-058; G-019), whose own states are in `tests/ui/consent-banner.test.tsx`.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../src/app/router.tsx';
@@ -96,6 +96,27 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     journal(width, fakeStrength());
     expect(await screen.findByRole('heading', { level: 1, name: t('journal.title') })).toBeTruthy();
     expect(appPath()).toBe(href('/jurnal'));
+  });
+
+  test('UIAC-SCR010-03 T-006 after an acceptance with workouts for Alex, "Conexiune cu Alex · Partajat: antrenamente" is a status linking to SCR-033', async () => {
+    // The note SCR-032 leaves in the tab session on acceptance; set after render, which starts a fresh tab.
+    const { user } = renderStrength({ route: '/cont', width, strength: fakeStrength(), data: { food: fakeFood() } });
+    window.sessionStorage.setItem(
+      'ritm.invitation.accepted',
+      JSON.stringify({ relationshipId: 'r1', trainer: 'Alex', workouts: 'shared', nutrition: 'not_shared' }),
+    );
+    await user.click(await screen.findByRole('link', { name: t('shell.homeLink') }));
+    const text = t('journal.connected', { trainer: 'Alex', categories: t('category.workouts') });
+    const link = await screen.findByRole('link', { name: text });
+    expect(link.closest('[role="status"]')).toBeTruthy();
+    expect(link.getAttribute('href')).toBe(href('/conexiuni/antrenor/r1'));
+    expectHeadingOutline();
+  });
+
+  test('UIAC-SCR010-03 with no acceptance in this tab the banner slot is empty', async () => {
+    journal(width, fakeStrength());
+    expect(await screen.findByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();
+    expect(screen.queryByText(/^Conexiune cu/)).toBeNull();
   });
 
   test('UIAC-SCR010-04 an unconfirmed finish shows "Antrenament neconfirmat" and "Încearcă din nou", no start or continue', async () => {

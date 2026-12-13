@@ -1045,6 +1045,15 @@ details.sec summary {
   color: var(--accent);
   flex-shrink: 0;
 }
+.delivery-screenshot {
+  margin-inline: 0;
+}
+.delivery-screenshot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
 .workspace-controls > label {
   display: grid;
   gap: 4px;

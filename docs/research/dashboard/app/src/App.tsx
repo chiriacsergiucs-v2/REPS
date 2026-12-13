@@ -12,6 +12,8 @@ import { Home } from './views/Home.tsx';
 import { Proposals, EntryDetail, TaskDetail } from './views/Proposals.tsx';
 import { ChapterView, LineView } from './views/Research.tsx';
 import { Roadmap, MilestoneDetail, EarlyDecisionDetail } from './views/Roadmap.tsx';
+import { PlanningProvider } from './planning.tsx';
+import { DeliveryItem } from './views/DeliveryItem.tsx';
 import { Workspace } from './views/Workspace.tsx';
 import { Trust } from './views/Trust.tsx';
 
@@ -26,7 +28,8 @@ const NAV = [
 ] as const;
 
 function sectionOf(path: string): string {
-  if (path === '/' || path === '/workspace') return path;
+  if (path === '/') return path;
+  if (path === '/workspace' || path.startsWith('/workspace/delivery/')) return '/workspace';
   if (/^\/(competitori|CAT-|RAW-|linie|capitol)/.test(path)) return '/competitori';
   if (/^\/(propuneri|PF-|PT-)/.test(path)) return '/propuneri';
   if (/^\/(drum|PM-|ED-)/.test(path)) return '/drum';
@@ -55,6 +58,8 @@ function Outlet(): ReactElement {
   else if (path.startsWith('/decizii/')) view = <DecisionDetail order={path.slice(9)} />;
   else if (path === '/incredere') view = <Trust />;
   else if (path === '/workspace') view = <Workspace />;
+  else if (path.startsWith('/workspace/delivery/'))
+    view = <DeliveryItem id={path.slice('/workspace/delivery/'.length)} />;
   else if (path.startsWith('/linie/')) view = <LineView line={Number(path.slice(7))} />;
   else if (path.startsWith('/capitol/')) view = <ChapterView n={Number(path.slice(9))} />;
   else if (/^CAT-\d+$/.test(id)) view = <CatalogueDetail id={id} />;
@@ -201,7 +206,9 @@ export function App(): ReactElement {
   if (!value) return <Empty aria-live="polite">{copy(lang, 'loading')}</Empty>;
   return (
     <AppContext.Provider value={value}>
-      <Shell />
+      <PlanningProvider head={value.data.plan.meta.head}>
+        <Shell />
+      </PlanningProvider>
     </AppContext.Provider>
   );
 }

@@ -195,6 +195,10 @@ function WorkspaceDetail({
   );
 }
 
+const drawerState = { workspaceDrawer: true } as const;
+const isDrawerState = (state: unknown) =>
+  typeof state === 'object' && state !== null && (state as { workspaceDrawer?: unknown }).workspaceDrawer === true;
+
 function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; evidence?: WorkspaceEvidence }) {
   const { lang } = useApp();
   const locale = useLocale();
@@ -223,15 +227,24 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
     }
   }, [trail.length]);
 
-  function change(key: string, values: string[], replace = false) {
+  // `drawer` pushes the entry the drawer owns, so Close can return with history.back (G-120).
+  function change(key: string, values: string[], mode: 'push' | 'replace' | 'drawer' = 'push') {
     const currentHash = isRouteHash(window.location.hash) ? window.location.hash : '';
     const next = new URLSearchParams(currentHash.startsWith('#/workspace') ? currentHash.split('?')[1] : params);
     next.delete(key);
     values.forEach((value) => next.append(key, value));
-    if (replace) {
-      window.history.replaceState(null, '', workspaceLink(next));
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-    } else window.location.assign(workspaceLink(next));
+    if (mode === 'push') {
+      window.location.assign(workspaceLink(next));
+      return;
+    }
+    if (mode === 'drawer') window.history.pushState(drawerState, '', workspaceLink(next));
+    else window.history.replaceState(window.history.state, '', workspaceLink(next));
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
+
+  function close() {
+    if (isDrawerState(window.history.state)) window.history.back();
+    else change('item', [], 'replace');
   }
 
   function open(key: string) {
@@ -240,7 +253,7 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
       scrollY.current = window.scrollY;
     }
     const keys = trail.map((row) => row.item.key);
-    if (keys.at(-1) !== key) change('item', [...keys, key], keys.length > 0);
+    if (keys.at(-1) !== key) change('item', [...keys, key], keys.length ? 'replace' : 'drawer');
   }
 
   const group = dimensions.find((dim) => dim === params.get('group'));
@@ -285,7 +298,7 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
               <input
                 type="search"
                 value={params.get('q') ?? ''}
-                onChange={(event) => change('q', event.target.value ? [event.target.value] : [], true)}
+                onChange={(event) => change('q', event.target.value ? [event.target.value] : [], 'replace')}
               />
             </label>
             <button
@@ -432,12 +445,12 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
         revision={snapshot.revision}
         label={label}
         open={open}
-        close={() => change('item', [], true)}
+        close={close}
         back={() =>
           change(
             'item',
             trail.slice(0, -1).map((row) => row.item.key),
-            true,
+            'replace',
           )
         }
       />
@@ -489,6 +502,7 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
       authorized && {
         revision: authorized.revision,
         asOf: authorized.asOf,
+        priorityComplete: { unknown: authorized.reconciliationKeys },
         items: new Map(
           [...authorized.items].map(([key, item]) => [
             key,

@@ -106,6 +106,9 @@ export type WorkspaceEvidence = {
   revision: string;
   asOf: number;
   items: ReadonlyMap<string, ItemEvidence>;
+  // Set when the source holds every saved priority: an absent one is unassigned (no default
+  // assigned), except the listed keys, whose priority waits on reconciliation and stays unknown.
+  priorityComplete?: { unknown: ReadonlySet<string> };
 };
 
 const week = 7 * 24 * 60 * 60 * 1000;
@@ -160,7 +163,11 @@ export function indexWorkspace(snapshot: SourceSnapshot, evidence?: WorkspaceEvi
       capability: [], // No approved capability mapping is published.
       milestone,
       scope: text(proposal?.raw.scopeClass),
-      priority: known?.priority ? [known.priority] : [],
+      priority: known?.priority
+        ? [known.priority]
+        : currentEvidence?.priorityComplete && !currentEvidence.priorityComplete.unknown.has(item.key)
+          ? ['unassigned']
+          : [],
       readiness: [readiness.state],
       outcome: [],
       governance: [],

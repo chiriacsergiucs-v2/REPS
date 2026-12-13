@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Workspace } from '../../../docs/research/dashboard/app/src/views/Workspace.tsx';
 import type { SourceSnapshot } from '../../../docs/research/dashboard/app/src/sourceSnapshot.ts';
@@ -54,4 +54,33 @@ test('the outside-scope quick view covers every scope class except selected (own
   const link = await screen.findByRole('link', { name: 'Outside scope', hidden: true });
   const scopes = new URLSearchParams(link.getAttribute('href')?.split('?')[1]).getAll('scope');
   expect(scopes.sort()).toEqual(['mixed', 'nearest selected', 'not in register', 'not selected']);
+});
+
+test('G-120 closing a drawer opened from the list goes back one history entry', async () => {
+  window.history.replaceState(null, '', '#/workspace');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
+  const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+  const before = window.history.length;
+  render(<Workspace />);
+  const [row] = await screen.findAllByRole('button', { name: /^PO-001/ });
+  if (!row) throw new Error('row missing');
+  fireEvent.click(row);
+  expect(window.location.hash).toContain('item=decision%3APO-001');
+  expect(window.history.length).toBe(before + 1);
+  fireEvent.click(await screen.findByRole('button', { name: 'Close record', hidden: true }));
+  expect(back).toHaveBeenCalledTimes(1);
+  back.mockRestore();
+});
+
+test('G-120 closing a deep-linked drawer replaces the entry instead of leaving the page', async () => {
+  window.history.replaceState(null, '', '#/workspace?item=decision%3APO-001');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
+  const back = vi.spyOn(window.history, 'back');
+  const before = window.history.length;
+  render(<Workspace />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Close record', hidden: true }));
+  expect(back).not.toHaveBeenCalled();
+  expect(window.location.hash).not.toContain('item=');
+  expect(window.history.length).toBe(before);
+  back.mockRestore();
 });

@@ -3118,6 +3118,8 @@ Checked by a script run in this session over this file and `features.json`:
   after revocation (RV1-003, RV1-017, D-349); BR-025 and new BR-048 for the trainer read path (RV1-001, D-353); BR-020
   base revision mandatory (RV2-003); BR-035 restricted to reconstructed totals and comparisons (RV1-004, D-346); domain
   owner names `import` → `transfer` and `platform` → `identity` (RV2 name reconciliation); new TV-034..TV-038.
+- **Revision 2026-12-13 (G-008):** BR-037's domain owner `strength` → `transfer`, following the F-060 reassignment
+  (FLOW 04 `domains.md`, reconciliation P-01; contract C-TR-07); the rule's text and verification are unchanged.
 - "Display" means what the screen shows; "stored" means the persisted value. No rule invents a user value, threshold,
   provider or legal requirement.
 
@@ -3161,7 +3163,7 @@ Checked by a script run in this session over this file and `features.json`:
 | BR-034 | Plate breakdown per side. | Target `T`, bar mass `B`, collar convention (counted with mass `c` per collar, or not counted), plate pairs `{(m_i, n_i)}`, one unit. | All inputs in the same unit; `T`, `B` > 0. | Per-side mass `S = (T − B − K) / 2`, `K = 2c` if collars counted else 0. Feasible iff `S ≥ 0` and `S = Σ k_i·m_i` with `0 ≤ k_i ≤ n_i`. Output: plates per side, fewest plates; ties broken by larger plates first. Infeasible: say so and give the nearest achievable totals below and above (if any). | Exact arithmetic in thousandths of the unit. Bar mass and plates are user inputs; no default. | Mixed units: refused. `S < 0`: "Target is below the bar and collars." | strength | 35 kg, bar 20, collars 2 × 2.5 counted, pairs {5 kg × 1}: 5 kg per side. | TV-017..020, TV-030, TV-031 | Baseline [B:330], [B:336]; Decision D-331 |
 | BR-035 | Reconstruct a barbell total only under a confirmed convention. | Source value, convention. | Import with "plates per side" confirmed. | `total = B + 2 × S + K`. Unknown components: the set is kept and shown as recorded, feeds resume-last-set (D-346), and is excluded only from reconstructed totals and comparisons across load conventions [B:330]. | — | — | transfer | 20 + 2 × 5 + 2 × 2.5 = 35 kg; on a 15 kg bar: 30 kg. | TV-017, TV-018, TV-034 | Baseline [B:328-330]; Decision D-346; capture OPEN-306 |
 | BR-036 | Volume-load definition (defined, not displayed in V1). | Sets of one exercise, same load convention. | Only if a later feature shows it. | `VL = Σ (reps × load)` over the stated set scope, unit kg·reps. | No V1 screen shows it (OPEN [B:857]). | Unknown convention: excluded and listed. | strength | 20×8 + 30×8 + 30×10 = 700 kg·reps; working sets only 540. | TV-021 | Baseline [B:286-288], [B:857] |
-| BR-037 | Personal workout CSV export. | Signed-in client. | Export request. | Only the client's own confirmed strength sessions; columns: session id, workout date, exercise, set order, original load, original unit, repetitions. | No trainer notes, comments or nutrition. Authenticated request only. File format: OPEN-312. | — | strength | — | AC-F060-02 | Baseline [B:438] |
+| BR-037 | Personal workout CSV export. | Signed-in client. | Export request. | Only the client's own confirmed strength sessions; columns: session id, workout date, exercise, set order, original load, original unit, repetitions. | No trainer notes, comments or nutrition. Authenticated request only. File format: OPEN-312. | — | transfer | — | AC-F060-02 | Baseline [B:438] |
 | BR-038 | Import format confirmation. | CSV bytes, delimiter, date format, decimal notation. | Before preview rows enter history. | Each of the three is confirmed separately by the client. Rows whose date or number cannot be read unambiguously under the confirmed formats are "needs confirmation" and stay out of history and prefill. | Supported choices: delimiter comma, semicolon or tab; date order day-month-year, month-day-year or year-month-day; decimal point or comma (Decision D-333). | — | transfer | `03/04/2026` under day-first = 3 April 2026; `"37,5"` with decimal comma and kg = 37.5 kg. | TV-024, TV-025 | Baseline [B:352-354]; Decision D-333 |
 | BR-039 | Import units. | Unit column or per-column unit choice. | Each row. | Original cell and mapped unit stored. A row with an unknown or conflicting unit is "needs confirmation". | Never rewritten by display preferences. | — | transfer | — | AC-F023-04 | Baseline [B:324] |
 | BR-040 | Import exercise identity. | Source label. | Each row. | Original label kept. The client links a label to an existing or new exercise. An unlinked label stays visible and its sets are excluded from prefill. | Suggestions: exact case-insensitive trimmed name match only (Decision D-333); other matching OPEN-310. | — | transfer | "Ramat cu haltera" stays unlinked until the client links it. | AC-F023-05 | Baseline [B:358-360] |
@@ -11700,7 +11702,7 @@ holds the correction.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | FLOW 05 → `contracts.md` name drifts (C-FO-04 `undoDeleteFoodEntry`, C-ST-09 `reviseWorkoutSession`, C-ST-11 `getResumePrefill`, C-CO-04 `previewInvitation`, C-CO-07 `listMyConnections`, C-TR-07 `exportWorkouts`) | Closed by FLOW 09 part B (RV3-010, RV2-027, RV2-028) | Every backticked call `name(` in `flow-05/screens.md`, `components.md`, `navigation.md` and `ui-tests.md` that is not a hook or test helper is a contract name in `contracts.md` (85 names; script over the four files, 0 unknown); hooks are `use` + the contract name; each of the six names occurs in `contracts.md` and `screens.md` |
-| P-01 F-060 in transfer | Partly closed: `features.json` F-060 has domain `import`, the FLOW 02 name of transfer (alias used by `tests/resolver.test.mjs`); **open:** BR-037's domain owner in `flow-03/business-rules.md` is still `strength`, while its contract C-TR-07 is in transfer | `business-rules.md` BR-037 row, Domain owner column; gap G-008 |
+| P-01 F-060 in transfer | Closed: `features.json` F-060 has domain `import`, the FLOW 02 name of transfer (alias used by `tests/resolver.test.mjs`); BR-037's domain owner in `flow-03/business-rules.md` is `transfer` since its revision 2026-12-13 (G-008), beside its contract C-TR-07 | `business-rules.md` BR-037 row, Domain owner column; gap G-008 (archived) |
 | P-02 rule owners renamed to FLOW 04 domains | Closed | `business-rules.md` header names the FLOW 04 domains; the Domain owner column holds only coaching, consent, food, identity, measurement, strength, transfer (no `import`, no `platform`) |
 | P-03 no `TrainerCapability` or `SharingWindow` in `domains.md` | Closed (FLOW 09 RV5-005) | `grep -c` over `domains.md`: 0 |
 | P-04 exercise library source (KA-063) closed for V1 by D-309 | Closed | `domains.md` open items, KA-063 line |
@@ -11712,7 +11714,8 @@ holds the correction.
 | RISK-015 | Closed before this list (R-11, D-413, RV5-004) | Same |
 | CMP-132 vs AC-F003-04 | Closed before this list (no trainer set count, RV3-002) | `flow-09/corrections-B.md` RV3-002 |
 
-Count: 12 items; 10 closed, 2 open (BR-037 owner, D-610 into OPEN-301), each recorded in `docs/gaps.md`.
+Count: 12 items; 11 closed, 1 open (D-610 into OPEN-301), recorded in `docs/gaps.md`. BR-037 owner (G-008) closed
+2026-12-13.
 
 
 <!-- source: docs/flow-04/adr/ADR-000-index.md -->
@@ -19452,7 +19455,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-02/feature-register.md` | `be73b5033c54d801` |
 | `docs/flow-02/eligibility-method.md` | `850d6c002c6eebd0` |
 | `docs/flow-04/domains.md` | `719236c3700ec72b` |
-| `docs/flow-03/business-rules.md` | `8660fb87a611895e` |
+| `docs/flow-03/business-rules.md` | `616d23c49ac4b94a` |
 | `docs/flow-03/functional-specs.md` | `da319611f771917d` |
 | `docs/flow-03/state-models.md` | `f04088bfabc72e7d` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
@@ -19465,7 +19468,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/data-model.md` | `ef13b16bc7481a36` |
 | `docs/flow-04/contracts.md` | `c84aeb4b74412b22` |
 | `docs/flow-03/decisions.md` | `df4f3284e0a02de0` |
-| `docs/flow-04/reconciliation.md` | `6e2e82d46b1336d9` |
+| `docs/flow-04/reconciliation.md` | `d7b42ef210556ec3` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
 | `docs/flow-04/adr/ADR-001-modular-monolith.md` | `dec69505f80459c0` |
 | `docs/flow-04/adr/ADR-002-application-platform.md` | `6ad4bdc35b7b1549` |

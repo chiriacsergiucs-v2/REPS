@@ -6,7 +6,10 @@ import { pathToFileURL } from 'node:url';
 
 // Pin the owner-preserved records from main 3d4ea9df; update only through reviewed change control.
 // This is an integrity guard, not a signature or proof of human authorization. Ledger evidence remains separate.
-const BASELINE_DIGEST = '2e1b88b9591e3df9ed57c05a5574f8ef7bc91fc92831009224fec9a41563406c';
+// Revision 1, owner approval 2026-12-13 (G-119): WS-AC-04-05 and WS-T-04-05 added for D-WS-59; the original
+// baseline digest was 2e1b88b9591e3df9ed57c05a5574f8ef7bc91fc92831009224fec9a41563406c with 182 mappings.
+const BASELINE_DIGEST = '48460b57d5b9ca6578494c86723716197466069bf72ac54441e89a32f488ab81';
+const MAPPINGS = 183;
 const ROOT = 'docs/research/dashboard/workspace';
 const packageId = /^WS-\d{2}$/;
 const acceptanceId = /^WS-AC-(?:\d{2}(?:-\d{2})?|[A-Z]+-\d{2})$/;
@@ -277,8 +280,8 @@ export function analyze(data) {
   if (digest !== BASELINE_DIGEST) errors.push('baseline digest mismatch: reviewed change control required');
   const am = index(ar, acceptanceId, 'acceptance', errors);
   const tm = index(tr, testId, 'test', errors);
-  if (ar.length !== 182 || am.size !== 182 || tr.length !== 182 || tm.size !== 182) {
-    errors.push('acceptance and test registers must each contain 182 unique baseline mappings');
+  if (ar.length !== MAPPINGS || am.size !== MAPPINGS || tr.length !== MAPPINGS || tm.size !== MAPPINGS) {
+    errors.push(`acceptance and test registers must each contain ${MAPPINGS} unique baseline mappings`);
   }
   const assignedA = new Set();
   const assignedT = new Set();
@@ -356,7 +359,7 @@ function main() {
     console.error(errors.map((error) => 'FAIL ' + error).join('\n'));
     process.exitCode = 1;
   } else {
-    console.log('workspace traceability: 65 decisions, 29 packages, 182 reciprocal acceptance/test mappings');
+    console.log(`workspace traceability: 65 decisions, 29 packages, ${MAPPINGS} reciprocal acceptance/test mappings`);
   }
 }
 

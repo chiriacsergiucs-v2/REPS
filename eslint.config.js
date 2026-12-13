@@ -165,6 +165,13 @@ const NETWORK = [
   },
 ];
 
+// D-WS-59: network APIs in the plan dashboard only in its adapter (also checked by
+// tests/architecture/dashboard-network.test.ts).
+const DASHBOARD_NETWORK = NETWORK.map((rule) => ({
+  ...rule,
+  message: 'D-WS-59: dashboard requests go through docs/research/dashboard/app/src/network.ts.',
+}));
+
 export default defineConfig(
   {
     ignores: [
@@ -229,7 +236,14 @@ export default defineConfig(
     files: ['docs/research/dashboard/app/src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
-    rules: { ...reactHooks.configs.recommended.rules, 'no-restricted-syntax': ['error', ...RAW_HTML] },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'no-restricted-syntax': ['error', ...RAW_HTML, ...DASHBOARD_NETWORK],
+    },
+  },
+  {
+    files: ['docs/research/dashboard/app/src/network.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML] },
   },
   {
     files: ['docs/research/dashboard/build-data.mjs', 'docs/research/dashboard/app/vite.config.ts'],

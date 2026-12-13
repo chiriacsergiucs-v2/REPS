@@ -122,10 +122,10 @@
         },
         {
           "id": "S03.G-051",
-          "status": "pending",
+          "status": "blocked",
           "evidence": null,
-          "date": null,
-          "notes": ""
+          "date": "2026-12-13",
+          "notes": "Copy register owner review: discard-prompt button labels for k:note.discard.title (SCR-044) and k:form.discardText (SCR-043) are not in the register. Owner question: (a) new generic keys form.discard \"Renun\u021b\u0103\" / form.keepEditing \"Continu\u0103 editarea\", (b) reuse food.form.discard / food.form.keepEditing, or (c) other wording?"
         },
         {
           "id": "S03.G-057",

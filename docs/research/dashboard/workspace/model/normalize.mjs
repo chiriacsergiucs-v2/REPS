@@ -36,7 +36,9 @@ const fingerprint = (value) => createHash('sha256').update(JSON.stringify(canoni
 const flags = (value) => (JSON.stringify(value).match(/\[VERIFY/g) ?? []).length;
 
 export function normalizeWorkspace(plan, revision) {
-  if (typeof revision !== 'string' || !/^[a-f0-9]{40}$/.test(revision)) throw new Error('invalid source revision');
+  if (typeof revision !== 'string' || !/^[a-f0-9]{40}$/.test(revision)) {
+    throw new Error('invalid source revision');
+  }
   const items = [];
   const byId = new Map();
 
@@ -71,7 +73,8 @@ export function normalizeWorkspace(plan, revision) {
   function edge(item, kind, sourceId, sourcePath) {
     if (!sourceId) return;
     const targetKey = byId.get(sourceId)?.key ?? null;
-    if (item.relationships.some((e) => e.kind === kind && e.sourceId === sourceId && e.sourcePath === sourcePath)) {
+    const exists = item.relationships.some((e) => e.kind === kind && e.sourceId === sourceId && e.sourcePath === sourcePath);
+    if (exists) {
       return;
     }
     item.relationships.push({ kind, sourceId, targetKey, sourcePath });
@@ -80,14 +83,17 @@ export function normalizeWorkspace(plan, revision) {
   const sheet = new Map();
   for (const row of [...plan.sheet.entries, ...plan.sheet.tasks]) {
     const id = row.task ?? row.entry;
-    if (sheet.has(id) || !byId.has(id)) throw new Error('invalid or duplicate approval sheet source ' + id);
+    if (sheet.has(id) || !byId.has(id)) {
+      throw new Error('invalid or duplicate approval sheet source ' + id);
+    }
     sheet.set(id, row);
   }
 
   for (const item of items) {
     const raw = item.raw;
     const sheetRow = sheet.get(item.sourceId);
-    const prerequisites = [...(sheetRow?.needsFirst ?? '').matchAll(/\b((?:PF|PT|PA|PO|OD|OPEN|OA)-\d+)(\*)?/g)];
+    const needsFirst = sheetRow?.needsFirst ?? '';
+    const prerequisites = [...needsFirst.matchAll(/\b((?:PF|PT|PA|PO|OD|OPEN|OA)-\d+)(\*)?/g)];
     const conditional = new Set(prerequisites.filter((m) => m[2]).map((m) => m[1]));
     for (const id of raw.hard ?? []) {
       edge(item, conditional.has(id) ? 'conditional' : 'hard', id, PLAN);

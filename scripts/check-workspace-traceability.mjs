@@ -32,6 +32,8 @@ export function load() {
     acceptance: read(ROOT + '/acceptance-matrix.md'),
     tests: read(ROOT + '/test-matrix.md'),
     backlog: read(ROOT + '/backlog.md'),
+    delivery: JSON.parse(read(ROOT + '/delivery-packages.json')),
+    deliveryBacklog: read(ROOT + '/delivery-backlog.md'),
   };
 }
 
@@ -63,6 +65,96 @@ function index(rows, pattern, label, errors) {
     map.set(id, row);
   }
   return map;
+}
+
+const deliveryId = /^DP-\d{2}$/;
+const historicalIds = ['WS-00', 'WS-01', 'WS-06'];
+const sequencing = {
+  'DP-05': ['DP-03'],
+  'DP-06': ['DP-01', 'DP-02', 'DP-05'],
+  'DP-08': ['DP-03', 'DP-05', 'DP-06', 'DP-07'],
+};
+
+function checkDelivery(delivery, backlog, originals, historicalLedger, errors) {
+  if (
+    delivery?.schemaVersion !== 1 ||
+    delivery.status !== 'active' ||
+    !same(delivery.historical, historicalIds) ||
+    !Array.isArray(delivery.packages) ||
+    typeof backlog !== 'string'
+  ) {
+    errors.push('invalid active delivery manifest or ledger');
+    return;
+  }
+  const units = new Map();
+  const owners = new Map();
+  for (const unit of delivery.packages) {
+    if (
+      !deliveryId.test(unit?.id) ||
+      !nonempty(unit.title) ||
+      !Array.isArray(unit.originals) ||
+      !unit.originals.length ||
+      !Array.isArray(unit.dependsOn)
+    ) {
+      errors.push('invalid delivery package');
+      continue;
+    }
+    if (units.has(unit.id)) errors.push('duplicate delivery package ' + unit.id);
+    units.set(unit.id, unit);
+    for (const id of unit.originals) {
+      if (!originals.has(id) || historicalIds.includes(id) || owners.has(id)) {
+        errors.push('invalid or duplicate delivery ownership ' + id);
+      }
+      owners.set(id, unit.id);
+    }
+  }
+  if (units.size < 5 || units.size > 10) errors.push('expected 5–10 delivery packages');
+  for (const id of sequence('WS-', 0, 28)) {
+    if (historicalIds.includes(id)) {
+      if (historicalLedger.get(id)?.[2] !== 'Done') errors.push('historical completion missing ' + id);
+    } else if (!owners.has(id)) errors.push('missing delivery ownership ' + id);
+  }
+
+  const rows = table(backlog, ['ID', 'Item', 'Status', 'Evidence / blocker'], 'delivery ledger', errors);
+  const ledger = index(rows, deliveryId, 'delivery ledger', errors);
+  if (!same([...ledger.keys()].sort(), [...units.keys()].sort())) errors.push('delivery ledger coverage');
+  for (const [id, unit] of units) {
+    const required = new Set(sequencing[id] ?? []);
+    for (const original of unit.originals) {
+      for (const dep of originals.get(original)?.dependsOn ?? []) {
+        const projected = owners.get(dep) ?? dep;
+        if (projected !== id) required.add(projected);
+      }
+    }
+    if (!same([...unit.dependsOn].sort(), [...required].sort())) errors.push('delivery dependency projection ' + id);
+    const [, title, state, evidence] = ledger.get(id) ?? [];
+    if (title !== unit.title || !status.includes(state)) errors.push('invalid delivery ledger entry ' + id);
+    if (state === 'Done') {
+      if (!/\bPR #[1-9]\d* — \S/.test(evidence)) errors.push('missing delivery Done evidence ' + id);
+      for (const dep of unit.dependsOn) {
+        if ((ledger.get(dep) ?? historicalLedger.get(dep))?.[2] !== 'Done') {
+          errors.push('delivery Done before dependency ' + id + ' → ' + dep);
+        }
+      }
+      for (const original of unit.originals) {
+        if (historicalLedger.get(original)?.[2] !== 'Done') errors.push('delivery Done before original ' + original);
+      }
+    }
+  }
+  const visiting = new Set();
+  const checked = new Set();
+  function visit(id) {
+    if (visiting.has(id)) {
+      errors.push('delivery dependency cycle ' + id);
+      return;
+    }
+    if (checked.has(id) || !units.has(id)) return;
+    visiting.add(id);
+    for (const dep of units.get(id).dependsOn) visit(dep);
+    visiting.delete(id);
+    checked.add(id);
+  }
+  for (const id of units.keys()) visit(id);
 }
 
 export function analyze(data) {
@@ -245,6 +337,7 @@ export function analyze(data) {
       }
     }
   }
+  checkDelivery(data.delivery, data.deliveryBacklog, packages, ledger, errors);
   return errors;
 }
 

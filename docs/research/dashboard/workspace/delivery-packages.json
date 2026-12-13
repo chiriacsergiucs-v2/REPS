@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "active",
+  "historical": ["WS-00", "WS-01", "WS-06"],
+  "packages": [
+    {
+      "id": "DP-01",
+      "title": "Private planning foundation and shared store",
+      "originals": ["WS-02", "WS-03", "WS-04", "WS-05"],
+      "dependsOn": ["WS-00", "WS-01"]
+    },
+    {
+      "id": "DP-02",
+      "title": "Unified read-only Workspace and readiness",
+      "originals": ["WS-07", "WS-08", "WS-09", "WS-12"],
+      "dependsOn": ["WS-01", "WS-06"]
+    },
+    {
+      "id": "DP-03",
+      "title": "Complete planning MVP and owner journeys",
+      "originals": ["WS-10", "WS-11", "WS-13", "WS-14"],
+      "dependsOn": ["DP-01", "DP-02"]
+    },
+    {
+      "id": "DP-04",
+      "title": "Planning productivity and dependency exploration",
+      "originals": ["WS-15", "WS-16", "WS-17"],
+      "dependsOn": ["DP-03"]
+    },
+    {
+      "id": "DP-05",
+      "title": "Repository synchronization and verified progress",
+      "originals": ["WS-18", "WS-19", "WS-20"],
+      "dependsOn": ["DP-03", "WS-00", "WS-01"]
+    },
+    {
+      "id": "DP-06",
+      "title": "Authorized execution control plane and manual handoff",
+      "originals": ["WS-21", "WS-22", "WS-23"],
+      "dependsOn": ["DP-01", "DP-02", "DP-05"]
+    },
+    {
+      "id": "DP-07",
+      "title": "Both isolated agent provider integrations",
+      "originals": ["WS-24", "WS-25"],
+      "dependsOn": ["DP-06"]
+    },
+    {
+      "id": "DP-08",
+      "title": "Run lifecycle, evidence reconciliation and operational verification",
+      "originals": ["WS-26", "WS-27", "WS-28"],
+      "dependsOn": ["DP-03", "DP-05", "DP-06", "DP-07"]
+    }
+  ]
+}

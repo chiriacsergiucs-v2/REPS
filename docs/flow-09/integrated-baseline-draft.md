@@ -18647,7 +18647,7 @@ sha256 prefixes (16 hex characters) of the inputs at the time of this run.
 | `docs/flow-05/screens.md` | `56b5cc807d3bcb0d` |
 | `docs/flow-05/components.md` | `8a4ab5c767cf8fbd` |
 | `docs/flow-06/test-matrix.md` | `39cc27ddd846bfab` |
-| `docs/flow-06/quality-gates.md` | `e7e94399ceb41b32` |
+| `docs/flow-06/quality-gates.md` | `1a9035cf9035b694` |
 | `docs/flow-06/environments-and-operations.md` | `606f0ff4e046b114` |
 | `docs/flow-06/risk-register.md` | `30c4b7a69a9b68fc` |
 

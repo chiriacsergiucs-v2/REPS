@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { normalizeWorkspace } from './workspace/model/normalize.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 // Table cells: split on unescaped pipes; an escaped `\|` inside a cell is a literal pipe.
@@ -506,9 +507,12 @@ const plan = {
   steps: state.steps,
 };
 const research = { head, lines: crl, headings };
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const workspace = normalizeWorkspace(plan, revision);
 const outDir = process.argv[2] ?? 'docs/research/dashboard/app/public/data';
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'plan.json'), JSON.stringify(plan));
 writeFileSync(join(outDir, 'research.json'), JSON.stringify(research));
+writeFileSync(join(outDir, 'workspace.json'), JSON.stringify(workspace));
 console.log(JSON.stringify(plan.meta.counts));
 console.log(`apps ${apps.map((a) => `${a.id}:${a.rawCount}/${a.pricing.length}`).join(' ')}; written to ${outDir}`);

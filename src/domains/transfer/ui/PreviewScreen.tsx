@@ -2,8 +2,18 @@
 // shows its original cells, its interpretation and one status (C-TR-05). The duplicate check (C-TR-04) is a read that
 // stores nothing. "Importă" sends one command (C-TR-06) with an operation id kept across retries; while it is sending
 // or unconfirmed, "Anulează importul" and "Înapoi" are not rendered and "Încearcă din nou" is the only action (RV3-006,
-// UIAC-SCR053-04). A definitive refusal returns to the preview with nothing stored (SM-5 row 20).
-import { useEffect, useState, type ReactElement } from 'react';
+// UIAC-SCR053-04). A definitive refusal returns to the preview with nothing stored (SM-5 row 20). From `--bp-sm`
+// (600 px) the rows are a table with headers; below it each row is a list item card with the same labels, so the page
+// never scrolls sideways (screens.md SCR-053 Accessibility and Responsive; G-076).
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { newOperationId } from '../../../platform/commands/index.ts';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { parseDecimalRo } from '../../../shared/decimal.ts';
@@ -40,6 +50,25 @@ const STATUS_TONE = {
   possible_duplicate: 'warn',
   unresolved_exercise: 'neutral',
 } as const;
+
+/** `--bp-sm` (design-system.md §3): CSS custom properties cannot appear in a media query, so the value is repeated. */
+const BP_SM = '(min-width: 600px)';
+
+/** The focused element when the width last crossed `--bp-sm`, read once after the layouts swap (WCAG 2.4.3). */
+let focusBeforeSwap: Element | null = null;
+
+const subscribeSmall = (onChange: () => void): (() => void) => {
+  const query = window.matchMedia(BP_SM);
+  const listener = () => {
+    focusBeforeSwap = document.activeElement;
+    onChange();
+  };
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+};
+const smallSnapshot = (): boolean => window.matchMedia(BP_SM).matches;
+/** Phone first: without a window the cards are rendered. */
+const smallServerSnapshot = (): boolean => false;
 
 /** CMP-207 RowResolutionDialog: set the date, unit, load and repetitions of one row (reps ≥ 1, load ≥ 0, D-352). */
 function RowDialog({
@@ -141,8 +170,31 @@ function Interpretation({ row }: { row: PreviewRow }): ReactElement {
   );
 }
 
+/** The row's cells exactly as the file holds them. */
+function OriginalCells({ row }: { row: PreviewRow }): ReactElement {
+  return (
+    <ul className="import__cells">
+      {row.cells.map((cell, i) => (
+        <li key={i}>{cell}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
+  // From `--bp-sm` the table, below it the cards; the DOM swaps because the two need different semantics.
+  const wide = useSyncExternalStore(subscribeSmall, smallSnapshot, smallServerSnapshot);
+  const rowsRef = useRef<HTMLElement | null>(null);
+  const setRows = (element: HTMLElement | null) => {
+    rowsRef.current = element;
+  };
+  // A focused row action that the swap removed would leave focus on the body: it moves to the rows instead.
+  useLayoutEffect(() => {
+    const before = focusBeforeSwap;
+    focusBeforeSwap = null;
+    if (before && !before.isConnected && document.activeElement === document.body) rowsRef.current?.focus();
+  }, [wide]);
   const ready = stepReady(state, 4);
   const [candidates, setCandidates] = useState<{ key: string; value: ImportCandidates | 'failed' } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -229,6 +281,30 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     void send();
   };
 
+  /** Status text plus icon (never colour only) and the one action the row offers, if any. */
+  const statusOf = (row: PreviewRow): ReactNode => (
+    <>
+      <StatusTag
+        tone={STATUS_TONE[row.status]}
+        {...(row.status === 'ready' ? { icon: 'check' as const } : {})}
+        text={t(STATUS_TEXT[row.status])}
+      />
+      {busy ? null : row.status === 'needs_confirmation' ? (
+        <Button variant="text" onPress={() => setOpen(row.rowNumber)}>
+          {t('import.confirmRow')}
+        </Button>
+      ) : row.status === 'possible_duplicate' ? (
+        <Button variant="text" onPress={() => fix(row.rowNumber, { importAnyway: true })}>
+          {t('import.importAnyway')}
+        </Button>
+      ) : row.duplicateConfirmed ? (
+        <Button variant="text" onPress={() => fix(row.rowNumber, { importAnyway: false })}>
+          {t('import.leave')}
+        </Button>
+      ) : null}
+    </>
+  );
+
   const shown = preview ? preview.filter((r) => filter === 'all' || r.status === filter) : [];
   const dialogRow = open === null ? null : (preview?.find((r) => r.rowNumber === open) ?? null);
   const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
@@ -267,55 +343,61 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
             ]}
             onChange={setFilter}
           />
-          <div className="import__scroll" role="region" aria-label={t('import.previewTitle')} tabIndex={0}>
-            <table className="import__table import__preview">
-              <thead>
-                <tr>
-                  <th scope="col">{t('import.rowHeader')}</th>
-                  <th scope="col">{t('import.original')}</th>
-                  <th scope="col">{t('import.interpreted')}</th>
-                  <th scope="col">{t('import.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((row) => (
-                  <tr key={row.rowNumber}>
-                    <th scope="row">{row.rowNumber}</th>
-                    <td>
-                      <ul className="import__cells">
-                        {row.cells.map((cell, i) => (
-                          <li key={i}>{cell}</li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td>
-                      <Interpretation row={row} />
-                    </td>
-                    <td>
-                      <StatusTag
-                        tone={STATUS_TONE[row.status]}
-                        {...(row.status === 'ready' ? { icon: 'check' as const } : {})}
-                        text={t(STATUS_TEXT[row.status])}
-                      />
-                      {busy ? null : row.status === 'needs_confirmation' ? (
-                        <Button variant="text" onPress={() => setOpen(row.rowNumber)}>
-                          {t('import.confirmRow')}
-                        </Button>
-                      ) : row.status === 'possible_duplicate' ? (
-                        <Button variant="text" onPress={() => fix(row.rowNumber, { importAnyway: true })}>
-                          {t('import.importAnyway')}
-                        </Button>
-                      ) : row.duplicateConfirmed ? (
-                        <Button variant="text" onPress={() => fix(row.rowNumber, { importAnyway: false })}>
-                          {t('import.leave')}
-                        </Button>
-                      ) : null}
-                    </td>
+          {wide ? (
+            <div
+              ref={setRows}
+              className="import__scroll"
+              role="region"
+              aria-label={t('import.previewTitle')}
+              tabIndex={0}
+            >
+              <table className="import__table import__preview">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('import.rowHeader')}</th>
+                    <th scope="col">{t('import.original')}</th>
+                    <th scope="col">{t('import.interpreted')}</th>
+                    <th scope="col">{t('import.status')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {shown.map((row) => (
+                    <tr key={row.rowNumber}>
+                      <th scope="row">{row.rowNumber}</th>
+                      <td>
+                        <OriginalCells row={row} />
+                      </td>
+                      <td>
+                        <Interpretation row={row} />
+                      </td>
+                      <td>{statusOf(row)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <ul ref={setRows} className="import__cards" aria-label={t('import.previewTitle')} tabIndex={-1}>
+              {shown.map((row) => (
+                <li key={row.rowNumber} className="import__card">
+                  <dl>
+                    <dt>{t('import.rowHeader')}</dt>
+                    <dd>{row.rowNumber}</dd>
+                    <dt>{t('import.original')}</dt>
+                    <dd>
+                      <OriginalCells row={row} />
+                    </dd>
+                    <dt>{t('import.interpreted')}</dt>
+                    <dd>
+                      <Interpretation row={row} />
+                    </dd>
+                    <dt>{t('import.status')}</dt>
+                    <dd>{statusOf(row)}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       ) : null}
       <div role="status">

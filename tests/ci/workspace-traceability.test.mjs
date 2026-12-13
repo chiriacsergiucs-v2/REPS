@@ -46,7 +46,16 @@ describe('WS-00 traceability validator (documentation only)', () => {
       /^\| WS-00 \|([^|]+)\|[^|]+\|.*$/m,
       '| WS-00 |$1| Done | No completion evidence |',
     );
-    expect(analyze(data)).toContain('WS-00: Done without exact sha and CI run reference');
+    expect(analyze(data)).toContain('WS-00: Done without implementation PR and evidence or historical sha and CI run');
+  });
+
+  it('accepts evidence recorded in the implementation PR before its final CI run exists', () => {
+    const data = copy();
+    data.backlog = data.backlog.replace(
+      /^\| WS-00 \|([^|]+)\|[^|]+\|.*$/m,
+      '| WS-00 |$1| Done | PR #123 — WS-T-00 passed locally. |',
+    );
+    expect(analyze(data)).toEqual([]);
   });
 
   it('rejects a changed package objective', () => {

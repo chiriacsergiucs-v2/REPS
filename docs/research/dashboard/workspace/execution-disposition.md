@@ -25,3 +25,9 @@ Owner decision, 2026-12-13: move live application owner binding, unattended agen
 ## WS-00 package acceptance
 
 Owner decision, 2026-12-13: accept WS-00 as Done with the existing bounded impact assessment. No future physical contracts are currently approved. Assess proposed contracts in the packages that introduce them. ADR-023 approval and independent security review remain deferred. The live Workspace activation gate remains in effect.
+
+## Acceptance in the implementation PR
+
+Owner decision, 2026-12-13. Accept a complete Workspace package in its implementation PR. Include the acceptance criteria, test results, and any applicable approvals in that PR. Once the package is complete, update the ledger to Done in the same diff. Use `PR #123 — <evidence summary>` in the ledger to link the implementation PR and summarize the evidence. Open the PR before the final ledger commit if its number is needed. Existing SHA and CI run references remain valid historical evidence.
+
+Require green `verify` on the final PR head before merge. The PR checks provide the final CI evidence, and Done takes effect on `main` when the PR merges. A separate acceptance PR or routine owner sign-off is unnecessary. Existing mandatory approvals, dependency checks and activation requirements still apply. Keep incomplete packages open and record what remains in the implementation PR. Never claim planned or skipped checks passed.

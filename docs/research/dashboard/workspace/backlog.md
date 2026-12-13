@@ -1,6 +1,6 @@
 # Workspace execution ledger (proposed)
 
-Separate internal release, not the frozen product ledger. Execution is governed by the owner disposition in `execution-disposition.md`. Done requires accepted criteria, exact evidence, and applicable review/merge gates.
+Separate internal release, not the frozen product ledger. Execution is governed by the owner disposition in `execution-disposition.md`. Record Done and supporting evidence in the implementation PR once all package criteria are met. Done takes effect on merge after green final-head CI and applicable reviews.
 
 | ID    | Item                                              | Status  | Evidence / blocker                                                                                                                                                |
 | ----- | ------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |

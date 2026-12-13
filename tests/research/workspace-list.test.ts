@@ -113,3 +113,76 @@ describe('DP-02 public Workspace list', () => {
     });
   });
 });
+
+describe('DP-02 evidence-dependent quick views', () => {
+  const snapshot: SourceSnapshot = {
+    schemaVersion: 1,
+    revision,
+    items: rows.map((row) => row.item),
+    queue: [],
+  };
+  const day = 24 * 60 * 60 * 1000;
+  const asOf = Date.UTC(2026, 11, 13);
+  const evidence: import('../../docs/research/dashboard/app/src/workspaceList.ts').WorkspaceEvidence = {
+    revision,
+    asOf,
+    items: new Map([
+      ['proposal:PF-001', { needsApproval: true, priority: 'critical', updatedAt: asOf - 7 * day }],
+      ['proposal:PF-002', { needsApproval: false, priority: 'medium', updatedAt: asOf - 8 * day }],
+      ['proposal:PF-003', { updatedAt: asOf + day }],
+      ['task:PT-001', { priority: 'high', readiness: { authorization: false }, updatedAt: asOf }],
+    ]),
+  };
+  const query = (params: string, input = evidence) =>
+    workspaceSelection(indexWorkspace(snapshot, input), new URLSearchParams(params), 'en');
+
+  it('uses explicit approval, priority and verified blockers and reports partial evidence', () => {
+    expect(ids(query('approval=required').rows)).toEqual(['PF-001']);
+    expect(ids(query('priority=critical&priority=high').rows)).toEqual(['PF-001', 'PT-001']);
+    const blocked = query('readiness=blocked');
+    expect(ids(blocked.rows)).toEqual(['PT-001']);
+    expect(blocked.rows[0]?.readiness.reasons).toContainEqual({ label: 'authorization', verified: true });
+    expect(blocked.missingEvidence).toEqual([{ dimension: 'readiness', partial: true }]);
+  });
+
+  it('uses a bounded update window and sorts confirmed updates newest first', () => {
+    expect(ids(query('activity=recent&sort=updated:desc').rows)).toEqual(['PT-001', 'PF-001']);
+    expect(ids(query('activity=older').rows)).toEqual(['PF-002']);
+    expect(ids(query('activity=unknown').rows)).toContain('PF-003');
+  });
+
+  it('distinguishes confirmed empty, unknown and stale evidence', () => {
+    const confirmedEmpty = query('q=PF-002&priority=high');
+    expect(confirmedEmpty.rows).toEqual([]);
+    expect(confirmedEmpty.missingEvidence).toEqual([]);
+    const stale = query('priority=high', { ...evidence, revision: 'c'.repeat(40) });
+    expect(stale.rows).toEqual([]);
+    expect(stale.missingEvidence).toEqual([{ dimension: 'priority', partial: false }]);
+    expect(query('priority=unknown', { ...evidence, revision: 'c'.repeat(40) }).rows).toHaveLength(rows.length);
+  });
+});
+
+describe('DP-02 decision impact', () => {
+  const proposal = (id: string) => link('affects', id, `proposal:${id}`);
+  const decision = (id: string, edges: Item['relationships']) => item('decision', id, {}, edges);
+  const decisions = indexWorkspace({
+    schemaVersion: 1,
+    revision,
+    items: [
+      ...rows.map((row) => row.item),
+      decision('PA-001', [proposal('PF-001')]),
+      decision('PA-002', [proposal('PF-001'), proposal('PF-001'), proposal('PF-002')]),
+      decision('PA-003', [{ ...proposal('PF-099'), targetKey: null }, link('soft', 'PF-001', 'proposal:PF-001')]),
+      decision('PA-004', []),
+    ],
+    queue: [{ order: '1', key: 'decision:PA-004', fingerprint: 'b'.repeat(64), sourcePath: 'docs/source.md' }],
+  });
+  const query = (params: string) => workspaceSelection(decisions, new URLSearchParams(params), 'en');
+
+  it('uses queue order, then distinct resolved impact, then ID with unknown last', () => {
+    expect(ids(query('kind=decision').rows)).toEqual(['PA-004', 'PA-002', 'PA-001', 'PA-003']);
+    expect(ids(query('kind=decision&sort=impact:asc').rows)).toEqual(['PA-001', 'PA-002', 'PA-003', 'PA-004']);
+    expect(ids(query('kind=decision&impact=multiple&sort=impact:desc').rows)).toEqual(['PA-002']);
+    expect(decisions.find((row) => row.item.sourceId === 'PA-002')?.sort.impact).toBe(2);
+  });
+});

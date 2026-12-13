@@ -77,3 +77,29 @@ test('DP-02 restores filters, follows related records, and returns focus on mobi
     /blob\/[a-f0-9]{40}\//,
   );
 });
+
+test('DP-02 shows source decision impact and distinguishes unavailable evidence from empty results', async ({
+  page,
+}) => {
+  await page.goto('./#/workspace');
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await page.getByText('Quick views', { exact: true }).click();
+  await page.getByRole('link', { name: 'High decision impact' }).click();
+  await expect(page).toHaveURL(/impact=multiple/);
+  const decision = page
+    .getByRole('main')
+    .getByRole('button', { name: /^PA-\d+ / })
+    .first();
+  await decision.click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.getByText(/Distinct linked source items · \d+/)).toBeVisible();
+  await drawer.getByRole('button', { name: 'Close record' }).click();
+
+  for (const name of ['Needs approval', 'Blocked', 'High priority', 'Recently updated']) {
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByText('No confirmed matches in the available evidence.')).toBeVisible();
+    await expect(page.getByText(/Evidence unavailable for this view/)).toBeVisible();
+  }
+  await page.reload();
+  await expect(page.getByText('No confirmed matches in the available evidence.')).toBeVisible();
+});

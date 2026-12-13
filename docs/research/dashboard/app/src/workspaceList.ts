@@ -31,15 +31,19 @@ export const dimensions = [
   'dependencies',
   'affected',
   'evidence',
+  'approval',
+  'impact',
+  'activity',
 ] as const;
 export type Dimension = (typeof dimensions)[number];
-export const sortFields = ['id', 'title', 'effort', 'milestone', 'queue', 'dependency'] as const;
+export const sortFields = ['id', 'title', 'effort', 'milestone', 'queue', 'dependency', 'impact', 'updated'] as const;
 type SortField = (typeof sortFields)[number];
 export type ListRow = {
   item: Item;
   parent: string | null;
   search: string;
   facets: Record<Dimension, string[]>;
+  readiness: ReturnType<typeof workspaceReadiness>;
   sort: Record<SortField, string | number | null>;
 };
 const text = (value: unknown) =>
@@ -80,10 +84,34 @@ export function workspaceReadiness(
   return { state: all.some((reason) => reason.verified) ? 'blocked' : all.length ? 'unknown' : 'ready', reasons: all };
 }
 
-export function indexWorkspace(
-  snapshot: SourceSnapshot,
-  readiness?: ReadonlyMap<string, ReadinessEvidence>,
-): ListRow[] {
+type ItemEvidence = {
+  needsApproval?: boolean;
+  priority?: 'critical' | 'high' | 'medium' | 'low';
+  updatedAt?: number;
+  readiness?: ReadinessEvidence;
+};
+
+// Callers may supply authorized evidence for the exact snapshot revision. The public route
+// does not read or persist private evidence. The time anchor lets cached and test views agree.
+export type WorkspaceEvidence = {
+  revision: string;
+  asOf: number;
+  items: ReadonlyMap<string, ItemEvidence>;
+};
+
+const week = 7 * 24 * 60 * 60 * 1000;
+const highImpact = 2;
+
+function decisionImpact(item: Item): number | null {
+  if (item.kind !== 'decision' && item.kind !== 'early-decision') return null;
+  const targets = new Set(
+    item.relationships.flatMap((edge) => (edge.kind === 'affects' && edge.targetKey ? [edge.targetKey] : [])),
+  );
+  return targets.size || null;
+}
+
+export function indexWorkspace(snapshot: SourceSnapshot, evidence?: WorkspaceEvidence): ListRow[] {
+  const currentEvidence = evidence?.revision === snapshot.revision ? evidence : undefined;
   const items = new Map(snapshot.items.map((item) => [item.key, item]));
   const queue = new Map(snapshot.queue.map((entry) => [entry.key, Number(entry.order)]));
   const order = new Map<string, number>();
@@ -110,14 +138,21 @@ export function indexWorkspace(
     const [domain] = text(proposal?.raw.domain);
     const milestone = item.kind === 'milestone' ? [item.sourceId] : text(item.raw.milestone);
     const dependencies = item.relationships.filter((edge) => ['hard', 'soft', 'conditional'].includes(edge.kind));
+    const known = currentEvidence?.items.get(item.key);
+    const readiness = workspaceReadiness(item, known?.readiness);
+    const impact = decisionImpact(item);
+    const asOf = currentEvidence?.asOf;
+    const updated = known?.updatedAt;
+    const age = asOf !== undefined && updated !== undefined ? asOf - updated : NaN;
+    const hasUpdate = Number.isFinite(age) && age >= 0;
     const facets: ListRow['facets'] = {
       kind: [item.kind],
       domain: domain && domains.has(domain) ? [domain] : [],
       capability: [], // No approved capability mapping is published.
       milestone,
       scope: text(proposal?.raw.scopeClass),
-      priority: [],
-      readiness: [workspaceReadiness(item, readiness?.get(item.key)).state],
+      priority: known?.priority ? [known.priority] : [],
+      readiness: [readiness.state],
       outcome: [],
       governance: [],
       verify: [item.verificationFlags ? 'yes' : 'no'],
@@ -128,9 +163,13 @@ export function indexWorkspace(
       dependencies: [...new Set(dependencies.map((edge) => edge.kind))],
       affected: item.relationships.filter((edge) => edge.kind === 'affects').map((edge) => edge.sourceId),
       evidence: item.provenance.paths,
+      approval: known?.needsApproval === undefined ? [] : [known.needsApproval ? 'required' : 'clear'],
+      impact: impact === null ? [] : [impact >= highImpact ? 'multiple' : 'single'],
+      activity: hasUpdate ? [age <= week ? 'recent' : 'older'] : [],
     };
     return {
       item,
+      readiness,
       parent: parent?.kind === 'proposal' ? parent.key : null,
       search: fold([item.sourceId, item.title, JSON.stringify(item.raw)].join(' ')),
       facets,
@@ -141,6 +180,8 @@ export function indexWorkspace(
         milestone: milestone[0] ?? null,
         queue: queue.get(item.key) ?? null,
         dependency: item.kind === 'task' ? rank(item) : null,
+        impact,
+        updated: hasUpdate ? (updated ?? null) : null,
       },
     };
   });
@@ -156,7 +197,10 @@ const compatible: Partial<Record<Dimension, string[]>> = {
   outcome: ['decision', 'early-decision'],
   governance: ['decision', 'early-decision'],
   affected: ['decision', 'early-decision'],
+  impact: ['decision', 'early-decision'],
 };
+
+const evidenceDimensions = new Set<Dimension>(['priority', 'readiness', 'approval', 'impact', 'activity']);
 
 const values = (row: ListRow, dim: Dimension) => (row.facets[dim].length ? row.facets[dim] : [unknown]);
 
@@ -178,20 +222,33 @@ export function workspaceSelection(rows: ListRow[], params: URLSearchParams, loc
         : null;
     })
     .filter((sort) => sort !== null);
-  const defaults: SortField[] =
+  const defaults: { field: SortField; descending: boolean }[] =
     kinds.length === 1 && kinds[0] === 'decision'
-      ? ['queue']
+      ? [
+          { field: 'queue', descending: false },
+          { field: 'impact', descending: true },
+        ]
       : kinds.length === 1 && kinds[0] === 'task'
-        ? ['dependency', 'milestone']
+        ? [
+            { field: 'dependency', descending: false },
+            { field: 'milestone', descending: false },
+          ]
         : [];
-  const order = sorts.length ? sorts : defaults.map((field) => ({ field, descending: false }));
+  const order = sorts.length ? sorts : defaults;
   const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
-  const result = rows
-    .filter(
-      (row) =>
-        (!query || row.search.includes(query)) &&
-        active.every((dim) => values(row, dim).some((value) => options.get(dim)?.has(value))),
-    )
+  const matches = (row: ListRow, dim: Dimension) => values(row, dim).some((value) => options.get(dim)?.has(value));
+  const context = rows.filter(
+    (row) =>
+      (!query || row.search.includes(query)) && active.every((dim) => evidenceDimensions.has(dim) || matches(row, dim)),
+  );
+  const missingEvidence = active.flatMap((dim) => {
+    if (!evidenceDimensions.has(dim) || options.get(dim)?.has(unknown)) return [];
+    const applicable = context.filter(({ item }) => !compatible[dim] || compatible[dim]?.includes(item.kind));
+    const known = applicable.filter((row) => !values(row, dim).includes(unknown)).length;
+    return known < applicable.length ? [{ dimension: dim, partial: known > 0 }] : [];
+  });
+  const result = context
+    .filter((row) => active.every((dim) => !evidenceDimensions.has(dim) || matches(row, dim)))
     .sort((a, b) => {
       for (const { field, descending } of order) {
         const left = a.sort[field];
@@ -208,7 +265,7 @@ export function workspaceSelection(rows: ListRow[], params: URLSearchParams, loc
       }
       return collator.compare(a.item.sourceId, b.item.sourceId);
     });
-  return { rows: result, suspended };
+  return { rows: result, suspended, missingEvidence };
 }
 
 export function workspaceOptions(rows: ListRow[], dim: Dimension): string[] {

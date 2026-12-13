@@ -11,10 +11,10 @@ import {
   unknown,
   workspaceGroups,
   workspaceOptions,
-  workspaceReadiness,
   workspaceSelection,
   type Dimension,
   type ListRow,
+  type WorkspaceEvidence,
 } from '../workspaceList.ts';
 
 type Label = (key: string) => string;
@@ -32,6 +32,11 @@ const quickViews = [
   ['risk', 'kind=risk'],
   ['selected', 'scope=selected'],
   ['not selected', 'scope=not+selected'],
+  ['needsApproval', 'approval=required'],
+  ['blocked', 'readiness=blocked'],
+  ['highPriority', 'priority=critical&priority=high'],
+  ['highImpact', 'impact=multiple&sort=impact%3Adesc'],
+  ['recentlyUpdated', 'activity=recent&sort=updated%3Adesc'],
   ['unknownReadiness', 'readiness=unknown'],
 ] as const;
 
@@ -95,15 +100,16 @@ function WorkspaceDetail({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const active = trail.at(-1)?.item;
+  const activeRow = trail.at(-1);
+  const active = activeRow?.item;
   const activeKey = active?.key;
   useEffect(() => {
     if (!activeKey || !dialog.current) return;
     if (!dialog.current.open) dialog.current.showModal();
     title.current?.focus();
   }, [activeKey]);
-  if (!active) return null;
-  const readiness = workspaceReadiness(active);
+  if (!active || !activeRow) return null;
+  const { readiness, sort } = activeRow;
   const compatibleRoute = /^(?:PF|PT|PA|ED|PRK|PM|CAT)-\d+$|^RAW-[A-Z]+-\d+$/.test(active.sourceId);
   return (
     <dialog
@@ -145,13 +151,21 @@ function WorkspaceDetail({
           </li>
         ))}
       </ul>
+      {(active.kind === 'decision' || active.kind === 'early-decision') && (
+        <>
+          <h3>{label('impact')}</h3>
+          <p>
+            {label('linkedItems')} · {sort.impact ?? label('unknown')}
+          </p>
+        </>
+      )}
       <h3>{label('readiness')}</h3>
       <p>{label(readiness.state)}</p>
       <ul>
-        {readiness.reasons.map(({ label: reason, id }, index) => (
+        {readiness.reasons.map(({ label: reason, id, verified }, index) => (
           <li key={JSON.stringify([reason, id, index])}>
             {label(reason)}
-            {id && ` · ${id}`} · {label('unknown')}
+            {id && ` · ${id}`} · {label(verified ? 'blocked' : 'unknown')}
           </li>
         ))}
       </ul>
@@ -178,13 +192,13 @@ function WorkspaceDetail({
   );
 }
 
-function WorkspaceContent({ snapshot }: { snapshot: SourceSnapshot }) {
+function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; evidence?: WorkspaceEvidence }) {
   const { lang } = useApp();
   const locale = useLocale();
   const { params } = useRoute();
   const dictionary: Record<string, string> = workspaceCopy[lang];
   const label: Label = (key) => (Object.hasOwn(dictionary, key) ? (dictionary[key] ?? key) : key);
-  const indexed = useMemo(() => indexWorkspace(snapshot), [snapshot]);
+  const indexed = useMemo(() => indexWorkspace(snapshot, evidence), [snapshot, evidence]);
   const byKey = useMemo(() => new Map(indexed.map((row) => [row.item.key, row])), [indexed]);
   const selection = useMemo(() => workspaceSelection(indexed, params, locale), [indexed, params, locale]);
   const domains = useMemo(() => workspaceGroups(indexed, 'domain'), [indexed]);
@@ -377,7 +391,18 @@ function WorkspaceContent({ snapshot }: { snapshot: SourceSnapshot }) {
           <h2 tabIndex={-1} ref={resultHeading} aria-live="polite">
             {label('results')} {selection.rows.length} / {indexed.length}
           </h2>
-          {selection.rows.length === 0 && <p>{label('empty')}</p>}
+          {selection.missingEvidence.length > 0 && (
+            <ul aria-live="polite">
+              {selection.missingEvidence.map(({ dimension, partial }) => (
+                <li key={dimension}>
+                  {label(dimension)} · {label(partial ? 'partialEvidence' : 'unavailableEvidence')}
+                </li>
+              ))}
+            </ul>
+          )}
+          {selection.rows.length === 0 && (
+            <p>{label(selection.missingEvidence.length ? 'noConfirmedMatches' : 'empty')}</p>
+          )}
           {Array.from(workspaceGroups(selection.rows, group), ([name, rows]) => (
             <section key={name}>
               {name && (
@@ -449,7 +474,7 @@ function Facet({
   );
 }
 
-export function Workspace() {
+export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
   const { data, lang } = useApp();
   const t = useT();
   const [state, setState] = useState<{ head: string; snapshot: SourceSnapshot | null }>();
@@ -476,7 +501,7 @@ export function Workspace() {
       <h1>{t('navWorkspace')}</h1>
       {snapshot === undefined && <p role="status">{workspaceCopy[lang].loading}</p>}
       {snapshot === null && <p role="alert">{workspaceCopy[lang].error}</p>}
-      {snapshot && <WorkspaceContent key={snapshot.revision} snapshot={snapshot} />}
+      {snapshot && <WorkspaceContent key={snapshot.revision} snapshot={snapshot} {...(evidence ? { evidence } : {})} />}
     </>
   );
 }

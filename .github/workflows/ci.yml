@@ -3,6 +3,8 @@ name: CI
 # (QG-01, D-608). Least privilege, SHA-pinned actions, no pull_request_target, no secrets (QG-08, QG-14).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
@@ -13,33 +15,31 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
-    name: S0 changes (docs-only matcher)
+    name: S0 changes (impact matcher)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      docs_only: ${{ steps.match.outputs.docs_only }}
+      impact: ${{ steps.match.outputs.impact }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - id: match
-        name: Classify the change (scripts/ci/docs-only-matcher.sh, T-218)
+        name: Classify the change (scripts/ci/impact-matcher.mjs, T-218)
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
+          RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'release-candidate') || startsWith(github.head_ref, 'release/') }}
         run: |
-          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"; else base="$PUSH_BEFORE"; fi
-          docs_only=false
-          if [ -n "$base" ] && ! [[ "$base" =~ ^0+$ ]] && changed=$(git diff --name-status -M "$base" HEAD); then
-            docs_only=$(printf '%s\n' "$changed" | bash scripts/ci/docs-only-matcher.sh)
+          impact=full
+          if [ "$EVENT" = pull_request ] && [[ "$PR_BASE" =~ ^[0-9a-f]{40}$ ]] && changed=$(git diff --name-status -M "$PR_BASE" HEAD); then
+            impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE")
             printf '%s\n' "$changed"
-          else
-            echo "No usable base ($base): full run"
           fi
-          echo "docs_only=$docs_only"
-          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          case "$impact" in docs|docs-tooling|dashboard|full) ;; *) impact=full ;; esac
+          echo "impact=$impact"
+          echo "impact=$impact" >> "$GITHUB_OUTPUT"
 
   static:
     name: S0 static
@@ -67,7 +67,7 @@ jobs:
         run: pnpm check:workflows
       - name: Quarantine list (QG-20)
         run: pnpm check:quarantine
-      - name: Docs-only matcher tests (T-218)
+      - name: Impact and legacy matcher tests (T-218)
         run: pnpm test:ci-matchers
 
   unit:
@@ -90,8 +90,8 @@ jobs:
 
   ui:
     name: S2 ui
-    needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, static, unit]
+    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -110,8 +110,8 @@ jobs:
 
   sql:
     name: S3 sql
-    needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, static, unit]
+    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
     runs-on: ubuntu-latest
     # First run pulls the local stack's images (several hundred MB); later steps take about a minute.
     timeout-minutes: 20
@@ -162,8 +162,8 @@ jobs:
 
   build:
     name: S4 build
-    needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, static, unit]
+    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -220,8 +220,8 @@ jobs:
 
   e2e:
     name: S5 e2e
-    needs: [changes, build]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, static, unit, build]
+    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -231,6 +231,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - name: Cache pinned Playwright browser binaries
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install the Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
       # The sign-in journey needs the backend (WP-026): the build gets the stack's public URL and publishable key only
@@ -276,4 +281,6 @@ jobs:
       - name: Aggregate (QG-01)
         env:
           NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+          RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'release-candidate') || startsWith(github.head_ref, 'release/') }}
         run: node scripts/ci/verify-needs.mjs

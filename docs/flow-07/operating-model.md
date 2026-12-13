@@ -96,7 +96,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 | 10 | Browser and platform validation | Find-it at 390 and 1280 px in jsdom for every visible change; the Playwright smoke on the production build in S5; device checks (S8) at release | Test author; orchestrator | Find-it and S5 results; device record at release | Find-it by role and text at 390 and 1280 px (FB `tests/find-it/setup.tsx:1-28`, ER §K): Configured; browser scripts: Configured and Demonstrated but went stale outside CI (ER §Q8) | Adapted: the browser layer is small and runs in CI (QG-17, ADR-017) |
 | 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Ritm adds a template (WP-012) |
 | 12 | Independent review | A separate reviewer agent reviews the diff; changes under `supabase/` and `src/platform/backend` always get this pass (QG-25) | Reviewer (`review`, `architecture-validation`) | Review findings list and their resolution in the pull request | Review by an agent other than the writer (FB `goal-runner/SKILL.md:56-77`, ER §J): Documented and Demonstrated (goal reports) | Adopted |
-| 13 | Regression | CI runs the full suite (S0-S5); a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
+| 13 | Regression | CI runs S0-S5 subject only to QG-01 PR exemptions; a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
 | 14 | Docs synchronization | Same pull request: backlog row, test-matrix status, contract or screen change through change-management.md, ADR when required | Implementer (`documentation`) | Docs diff; `check-refs` and coverage script green | Backlog row per change; ADR built and shipped in the same pull request (DT #403): Demonstrated | Adopted |
 | 15 | Pull request | Opened when local checks pass; title `WP-0NN: <summary>`; body lists ACs, tests, QG checklist, exceptions with ids, evidence | Orchestrator | Pull request number | Pull request for every change to `main`: Demonstrated (DT: 30 of 30) | Adopted |
 | 16 | CI | Stages S0-S5 aggregate into the single required check `verify` (QG-01); no skip by commit message | GitHub Actions | `verify` run id on the head sha | Single `verify` aggregator: Configured (FB `ci.yml:248-267`) and Demonstrated; ship-commit skip caused red `main` (ER §Q3) | Adopted without the ship skip |
@@ -143,7 +143,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 The gates are defined once in `quality-gates.md`; the CI stages in `test-matrix.md` › CI stages; the diagram in
 `roadmap.md` › CI/CD. This file adds only the operating rules:
 
-- S0-S5 run on every pull request and every push to `main`; all of them feed `verify`.
+- S0-S5 are mandatory on every push to `main`, manual CI run and release candidate. On other pull requests, only the tested QG-01 impact classifier can authorize runtime skips. S0 and S1 always run; runtime stages wait for both. All stages feed `verify`.
 - A failing check is fixed at its cause; the check is never weakened (FB `verify/SKILL.md:27-29`, Documented). An
   exception follows the QG common exception policy with an id that removes it.
 - The quarantine list (QG-20) is a checked-in file; authorization tests are never on it (QG-13).
@@ -205,7 +205,7 @@ without a building package are review or authoring gates, applied by a skill on 
 
 | Mode | When | Questions | Checks | Landing |
 | --- | --- | --- | --- | --- |
-| normal (default) | Every request without a mode word | One batch, only when confidence is low | All local checks of the Commands table; full suite in CI | Pull request; merge per §4.3 |
+| normal (default) | Every request without a mode word | One batch, only when confidence is low | All local checks of the Commands table; full suite in CI except QG-01 PR exemptions | Pull request; merge per §4.3 |
 | `auto` | The owner writes `auto` for that request | None; a stop condition instead | Same as normal | Same as normal (auto-merge only where §4.3 allows) |
 
 Furniture Builder's `ff` mode and burst-as-default are not adopted: burst contradicted four other rules (ER §Q2) and
@@ -267,7 +267,7 @@ Every Furniture Builder practice group of ER §0.1, with its evidence and the Ri
 | B | Pull request template | Not found in FB (ER §Q15) | Added (deviation) | WP-012 |
 | B | Branch protection on `main` | Not in place in FB (DT) | Deviation: requested from the owner | §4.3, RISK-017 |
 | C | Single `verify` aggregator, SHA-pinned actions, `contents: read`, concurrency | Configured and Demonstrated | Adopted | WP-012; QG-01, QG-14 |
-| C | Path filters with tested matchers | Configured (`ci.yml:55-93`, `test_ci_docs_only.py`) | Adopted for documentation-only changes only | QG-01; T-218 |
+| C | Path filters with tested matchers | Configured (`ci.yml:55-93`, `test_ci_docs_only.py`) | Adopted with the owner-approved QG-01 PR impact policy | QG-01; T-218 |
 | C | Id-collision check in CI | Configured and Demonstrated (id-check runs in DT) | Adopted | WP-013; T-219 |
 | C | Test sharding | Configured (`ci.yml:177-208`) | Not adopted now: no suite size measured; revisit when S1-S3 duration is measured (no invented threshold) | — |
 | C | Bundle budget tests | Configured (`ci.yml:224-246`) | Deferred until a baseline is measured (D-604) | QG-18; WP-073 |

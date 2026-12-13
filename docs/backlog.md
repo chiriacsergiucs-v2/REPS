@@ -15,7 +15,7 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | WP-005 | Gate E: scope approval and freeze | Done | PR #2 merged c3bb664 (FLOW 10 scope approval, Gate E) |
 | WP-010 | Agent instructions and skills | Done | CI run 48245148287 (PR #3, 730f87a); CLAUDE.md, AGENTS.md, 7 skills, check-agent-files |
 | WP-011 | Toolchain | Done | CI run 48245148287 (PR #3, 730f87a) |
-| WP-012 | CI with the single `verify` check | Done | CI run 48245148287 (PR #3, 730f87a); S0-S5 and verify |
+| WP-012 | CI with the single `verify` check | Done | CI run 48245148287 (PR #3, 730f87a); S0-S5 and verify; C5 impact-policy revision pending verification in the CI optimization PR |
 | WP-013 | Documentation and id integrity checks | Done | CI run 48245148287 (PR #3, 730f87a) |
 | WP-014 | Ledgers and ADR process | Done | CI run 48245148287 (PR #3, 730f87a) |
 | WP-020 | Shared kernel, i18n, configuration | Done | CI run 48245148287 (PR #3, 730f87a); T-216, T-217 |

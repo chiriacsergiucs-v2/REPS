@@ -13702,7 +13702,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 | 10 | Browser and platform validation | Find-it at 390 and 1280 px in jsdom for every visible change; the Playwright smoke on the production build in S5; device checks (S8) at release | Test author; orchestrator | Find-it and S5 results; device record at release | Find-it by role and text at 390 and 1280 px (FB `tests/find-it/setup.tsx:1-28`, ER §K): Configured; browser scripts: Configured and Demonstrated but went stale outside CI (ER §Q8) | Adapted: the browser layer is small and runs in CI (QG-17, ADR-017) |
 | 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Ritm adds a template (WP-012) |
 | 12 | Independent review | A separate reviewer agent reviews the diff; changes under `supabase/` and `src/platform/backend` always get this pass (QG-25) | Reviewer (`review`, `architecture-validation`) | Review findings list and their resolution in the pull request | Review by an agent other than the writer (FB `goal-runner/SKILL.md:56-77`, ER §J): Documented and Demonstrated (goal reports) | Adopted |
-| 13 | Regression | CI runs the full suite (S0-S5); a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
+| 13 | Regression | CI runs S0-S5 subject only to QG-01 PR exemptions; a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
 | 14 | Docs synchronization | Same pull request: backlog row, test-matrix status, contract or screen change through change-management.md, ADR when required | Implementer (`documentation`) | Docs diff; `check-refs` and coverage script green | Backlog row per change; ADR built and shipped in the same pull request (DT #403): Demonstrated | Adopted |
 | 15 | Pull request | Opened when local checks pass; title `WP-0NN: <summary>`; body lists ACs, tests, QG checklist, exceptions with ids, evidence | Orchestrator | Pull request number | Pull request for every change to `main`: Demonstrated (DT: 30 of 30) | Adopted |
 | 16 | CI | Stages S0-S5 aggregate into the single required check `verify` (QG-01); no skip by commit message | GitHub Actions | `verify` run id on the head sha | Single `verify` aggregator: Configured (FB `ci.yml:248-267`) and Demonstrated; ship-commit skip caused red `main` (ER §Q3) | Adopted without the ship skip |
@@ -13749,7 +13749,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 The gates are defined once in `quality-gates.md`; the CI stages in `test-matrix.md` › CI stages; the diagram in
 `roadmap.md` › CI/CD. This file adds only the operating rules:
 
-- S0-S5 run on every pull request and every push to `main`; all of them feed `verify`.
+- S0-S5 are mandatory on every push to `main`, manual CI run and release candidate. On other pull requests, only the tested QG-01 impact classifier can authorize runtime skips. S0 and S1 always run; runtime stages wait for both. All stages feed `verify`.
 - A failing check is fixed at its cause; the check is never weakened (FB `verify/SKILL.md:27-29`, Documented). An
   exception follows the QG common exception policy with an id that removes it.
 - The quarantine list (QG-20) is a checked-in file; authorization tests are never on it (QG-13).
@@ -13811,7 +13811,7 @@ without a building package are review or authoring gates, applied by a skill on 
 
 | Mode | When | Questions | Checks | Landing |
 | --- | --- | --- | --- | --- |
-| normal (default) | Every request without a mode word | One batch, only when confidence is low | All local checks of the Commands table; full suite in CI | Pull request; merge per §4.3 |
+| normal (default) | Every request without a mode word | One batch, only when confidence is low | All local checks of the Commands table; full suite in CI except QG-01 PR exemptions | Pull request; merge per §4.3 |
 | `auto` | The owner writes `auto` for that request | None; a stop condition instead | Same as normal | Same as normal (auto-merge only where §4.3 allows) |
 
 Furniture Builder's `ff` mode and burst-as-default are not adopted: burst contradicted four other rules (ER §Q2) and
@@ -13873,7 +13873,7 @@ Every Furniture Builder practice group of ER §0.1, with its evidence and the Ri
 | B | Pull request template | Not found in FB (ER §Q15) | Added (deviation) | WP-012 |
 | B | Branch protection on `main` | Not in place in FB (DT) | Deviation: requested from the owner | §4.3, RISK-017 |
 | C | Single `verify` aggregator, SHA-pinned actions, `contents: read`, concurrency | Configured and Demonstrated | Adopted | WP-012; QG-01, QG-14 |
-| C | Path filters with tested matchers | Configured (`ci.yml:55-93`, `test_ci_docs_only.py`) | Adopted for documentation-only changes only | QG-01; T-218 |
+| C | Path filters with tested matchers | Configured (`ci.yml:55-93`, `test_ci_docs_only.py`) | Adopted with the owner-approved QG-01 PR impact policy | QG-01; T-218 |
 | C | Id-collision check in CI | Configured and Demonstrated (id-check runs in DT) | Adopted | WP-013; T-219 |
 | C | Test sharding | Configured (`ci.yml:177-208`) | Not adopted now: no suite size measured; revisit when S1-S3 duration is measured (no invented threshold) | — |
 | C | Bundle budget tests | Configured (`ci.yml:224-246`) | Deferred until a baseline is measured (D-604) | QG-18; WP-073 |
@@ -15926,7 +15926,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 | Q4 | Legacy exemptions frozen in code | Common exception policy: every exception has an id that removes it |
 | Q5 | Ledgers growing and drifting | QG-11 checks referential integrity of ids; QG-24 keeps traceability in the same pull request |
 | Q6 | Hooks fail open | Hard checks live in CI (QG-11 id check), not only in local hooks |
-| Q8 | Browser scripts outside CI went stale (38 of 77 failing) | The browser suite is small and runs in CI on every pull request (S5); no browser test lives outside CI |
+| Q8 | Browser scripts outside CI went stale (38 of 77 failing) | The browser suite is small and runs in CI whenever required by QG-01 (S5); no browser test lives outside CI |
 | Q11 | "Done" without evidence | QG-19: release claims need run ids; pushed ≠ merged ≠ deployed ≠ live-verified |
 | Q14 | A flaky timing test was skipped | QG-20 flaky policy; QG-26 forbids wall-clock thresholds in unit tests |
 | Q15 | No pull request template, no update bot | A pull request template carries the QG checklist (FLOW 07/11); update automation is decided explicitly in QG-08 |
@@ -15935,7 +15935,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 | ID | Rule | Rationale | Enforcement (tool, CI step) | Metric and threshold | Exception policy | Failure consequence |
 | --- | --- | --- | --- | --- | --- | --- |
-| QG-01 | One required status check, `verify`, aggregates every CI job; path filters may skip `ui`, `sql`, `build` and `e2e` only for documentation-only changes and only through a matcher that has its own tests; no skip by commit message | FB's single `verify` aggregator is demonstrated (ER §C, delivery trace); its ship-skip caused red `main` (§Q3) | GitHub Actions job `verify` with `if: always()`; matcher tests T-218 in S0 | Pass/fail; no numeric metric | Path-filter changes need their matcher test updated in the same pull request; otherwise **no exceptions** | Merge blocked |
+| QG-01 | One required status check, `verify`, aggregates every CI job; PR-only tested impact classification permits `ui`, `sql`, `build` and `e2e` skips for recognized documentation or allowlisted documentation tooling; isolated research data may skip `sql` only; main, manual and release runs require every stage; no skip by commit message | FB's single `verify` aggregator is demonstrated (ER §C, delivery trace); its ship-skip caused red `main` (§Q3) | GitHub Actions job `verify` with `if: always()`; matcher tests T-218 in S0 | Pass/fail; no numeric metric | Path-filter changes need their matcher test updated in the same pull request; otherwise **no exceptions** | Merge blocked |
 | QG-02 | TypeScript `strict: true` for all shipped code; no `any` without a typed reason; no `@ts-ignore` (use `@ts-expect-error` with the rule id) | Typed contracts and typed i18n keys are the main static guarantee (ADR-003, ADR-014) | `pnpm typecheck` in S0; ESLint `@typescript-eslint/no-explicit-any`, `ban-ts-comment` | 0 type errors; 0 unexplained `any` | Common policy (inline comment with id) | Merge blocked |
 | QG-03 | Architecture boundaries EN-1 to EN-8 (`domains.md`): domain matrix, public index only, pure model, one network door, acyclic graph, docs equal code, RLS everywhere; no `utils`/`helpers` dumping folders; no test code in `src/` or migrations | Boundaries are logical and must be mechanical (ADR-001, ADR-022); FB duplicates lint rules as tests (ER §K) | ESLint `no-restricted-imports` (S0); T-174, T-175, T-176 (S1); T-017 (S3) | 0 violations | Changing the matrix needs a `domains.md` and code change in the same pull request (EN-7); otherwise **no exceptions** | Merge blocked |
 | QG-04 | ESLint passes with zero warnings | A warning that does not fail is ignored over time; FB treats lint as a hard step (ER §C) | `pnpm lint --max-warnings 0` in S0 | 0 errors, 0 warnings | Common policy | Merge blocked |
@@ -15943,7 +15943,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 | QG-06 | Prettier formatting | Removes style diffs from review; FB runs `format:check` in CI (ER §C) | `pnpm format:check` in S0 | 0 unformatted files | Generated files listed in `.prettierignore` with a reason | Merge blocked |
 | QG-07 | Every visible string and error message goes through `t()` with a typed Romanian key; numbers, dates and units formatted with `Intl` `ro-RO` | ADR-014; a missing key must fail typecheck (FB technique, ER §L) | `pnpm typecheck` (S0); lint rule against JSX text literals (S0); T-216 (S1) | 0 unknown keys, 0 literal JSX strings outside the key table | Test fixtures and developer-only error text | Merge blocked |
 | QG-08 | Dependencies: exact versions, committed lockfile, frozen install, install-script allowlist, GitHub Actions pinned by commit SHA; every new dependency states purpose, licence and telemetry check in the pull request; licence on an allowlist; no analytics or telemetry package; audit has no unresolved high or critical advisory; update automation is decided by the owner (FB had none, §Q15) | Supply chain (TH-024, TH-025); FB practice (ER §M) | `pnpm install --frozen-lockfile` (S0); `pnpm audit` (S0, T-179); licence check script (S0, T-179); denylist (T-180); review of new dependency lines | Severity levels "high" and "critical" are the advisory database's own labels, not a Ritm number | An advisory with no fix may be accepted for a dev-only package with a recorded reason and a review date set by the owner; **no exceptions** for runtime telemetry | Merge blocked |
-| QG-09 | Tests with the change: each changed behaviour updates or adds the tests mapped to its AC/BR/TV/TH in `test-matrix.md`; locally run related tests; the full suite runs in CI; a bug fix adds a test that failed before the fix | Traceability (APF line 104); FB "related tests locally, full suite in CI" (ER §K) | Review checklist in the pull request template; `vitest related` locally; S1-S5 in CI; coverage script (QG-24) | No line or branch coverage percentage: a percentage would be an arbitrary target and does not prove requirement coverage; requirement coverage (every AC, BR, TV mapped) is the metric | A test that cannot be written yet is listed in the matrix as blocked with the open item that blocks it | Merge blocked when the coverage script fails; review rejects untested behaviour |
+| QG-09 | Tests with the change: each changed behaviour updates or adds the tests mapped to its AC/BR/TV/TH in `test-matrix.md`; locally run related tests; the full suite runs on main and release candidates; PR exemptions follow QG-01; a bug fix adds a test that failed before the fix | Traceability (APF line 104); FB "related tests locally, full suite in CI" (ER §K) | Review checklist in the pull request template; `vitest related` locally; S1-S5 in CI; coverage script (QG-24) | No line or branch coverage percentage: a percentage would be an arbitrary target and does not prove requirement coverage; requirement coverage (every AC, BR, TV mapped) is the metric | A test that cannot be written yet is listed in the matrix as blocked with the open item that blocks it | Merge blocked when the coverage script fails; review rejects untested behaviour |
 | QG-10 | Migrations are forward-only SQL files; a file applied to staging or production is never edited; each migration keeps the previous client working for one release; a destructive migration needs an ADR and a backup first; no test-only code in migrations | ADR-019, ADR-020; FB never edits shipped storage versions (ER §P) | T-203 compares migration files on `main` byte for byte and applies them from empty (S3); T-204 previous-release contract tests (S3); release checklist | Pass/fail | **No exceptions** for editing an applied migration; a destructive migration's exception is its ADR | Merge blocked; production approval withheld |
 | QG-11 | Documentation and id integrity: every cited id (F, AC, BR, TV, OPEN, T, TH, QG, RISK, ADR, LEG) resolves; new ids are unique against `main`; stage artifacts keep their required headings | FB id collisions and stale references (§Q10, ER §N); RitM already has `scripts/check-docs.mjs` and `scripts/check-refs.mjs` | `node scripts/check-docs.mjs`, `node scripts/check-refs.mjs` in S0; id check against `origin/main` in S0 (T-219) | 0 unresolved ids, 0 duplicates | **No exceptions** (FB's frozen duplicate allowlist is not copied) | Merge blocked |
 | QG-12 | No secret in the repository, the build output or CI logs; only the publishable key and URL are public settings | ADR-015, ADR-021; TH-039 | T-177 secret-pattern scan of `src/` and `dist/` (S4); review of workflow diffs | 0 matches | **No exceptions**; a committed secret is rotated, not just deleted | Merge blocked; exposure is an incident |
@@ -16035,10 +16035,10 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 | --- | --- | --- | --- | --- |
 | S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), lint, format check, typecheck, docs and id checks, dependency audit and licence check |
 | S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture |
-| S2 | ui | Same | Yes | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
-| S3 | sql | Same | Yes | Local backend in Docker; integration, security, contract, migration from empty, log scan |
-| S4 | build | Same | Yes | Production build; secret scan, CSP and origin scan, bundle composition report |
-| S5 | e2e | Same | Yes | Playwright on the S4 build against the S3 backend; small suite (ADR-017, ER §Q8) |
+| S2 | ui | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
+| S3 | sql | Full verification or PR with backend/unknown impact (QG-01) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
+| S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Production build; secret scan, CSP and origin scan, bundle composition report |
+| S5 | e2e | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Playwright on a separately configured build against its own local backend; small suite (ADR-017, ER §Q8) |
 | S6 | staging | After CI succeeds on the `main` tip and staging deploys | Blocks production approval | Four states on a real project [B:47], migration rehearsal, restore and rollback rehearsals (before the pilot and before releases with migrations) |
 | S7 | production smoke | After an owner-approved production deploy | Failure triggers rollback (`environments-and-operations.md` §8) | Synthetic production accounts only |
 | S8 | device checks | FLOW 13, on real phones | Blocks Gate F | Draft recovery on iPhone and Android [B:390] |
@@ -16515,7 +16515,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-216 | Romanian formatting: 37.5 renders as "37,5 kg"; unknown i18n key fails typecheck | unit | P,N | QG-07 | — | — | D1 | S0,S1 | platform | ready |
 | T-217 | DST pair and late-entry vectors: civil dates stay stable, instants unambiguous with an IANA zone [B:567], [B:645] | unit | B | BR-010, BR-045, TH-046 | FX-08 | M-clock | D2,D3 | S1 | platform | ready |
-| T-218 | CI path-filter matcher classifies docs-only and code changes correctly (if path filters are adopted) | unit | P,N | QG-01 | fixture path lists | — | D1 | S0 | platform | ready |
+| T-218 | CI impact matcher and aggregate classify recognized PR exemptions, reject unknown impact and unauthorized skips, and require full main/manual/release verification | unit | P,N | QG-01 | fixture path lists | — | D1 | S0 | platform | ready |
 | T-219 | Docs and id check: every cited id resolves and new ids are unique against main | unit | N | QG-11 | — | — | D1 | S0 | platform | ready |
 
 ##### FLOW 09 corrections (2026-12-09)
@@ -19487,14 +19487,14 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3` |
 | `docs/flow-04/adr/ADR-022-repository-structure-and-boundary-enforcement.md` | `cf01016c7362d026` |
 | `docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md` | `d657590784bf24cf` |
-| `docs/flow-07/operating-model.md` | `d551bdbc696bd96c` |
+| `docs/flow-07/operating-model.md` | `be5b9a1e374df45b` |
 | `docs/flow-07/change-management.md` | `0229bc98cd6ea65b` |
 | `docs/flow-07/skills.md` | `2f920a700657fcd6` |
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `32876c12f26e4a52` |
-| `docs/flow-06/quality-gates.md` | `1a9035cf9035b694` |
-| `docs/flow-06/test-matrix.md` | `9b223eca83f31b79` |
+| `docs/flow-06/quality-gates.md` | `e7e94399ceb41b32` |
+| `docs/flow-06/test-matrix.md` | `1dd8f0aa2d3cea75` |
 | `docs/flow-06/threat-model.md` | `97f4fe869400980d` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
 | `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |

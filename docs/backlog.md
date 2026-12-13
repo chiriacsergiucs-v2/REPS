@@ -11,7 +11,7 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | WP-001 | Owner decisions OD-1..OD-5 | Blocked | Blocked by OD-5 (OD-1..OD-4 accepted by the owner 2026-12-09) |
 | WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 (owner answers) |
 | WP-003 | Team security parameters | Done | CI run 48245148287 (PR #3, 730f87a); D-439..D-441; OPEN-401/402/403 stay open with provisional bounds per the WP boundary |
-| WP-004 | Reconciliation list for FLOW 09 | Done | CI run 48245148287 (PR #3, 730f87a); reconciliation.md §5, open remainder G-007; G-008 closed in PR #56 |
+| WP-004 | Reconciliation list for FLOW 09 | Done | CI run 48245148287 (PR #3, 730f87a); reconciliation.md §5, no open remainder; G-008 closed in PR #56, G-007 in PR #64 |
 | WP-005 | Gate E: scope approval and freeze | Done | PR #2 merged c3bb664 (FLOW 10 scope approval, Gate E) |
 | WP-010 | Agent instructions and skills | Done | CI run 48245148287 (PR #3, 730f87a); CLAUDE.md, AGENTS.md, 7 skills, check-agent-files |
 | WP-011 | Toolchain | Done | CI run 48245148287 (PR #3, 730f87a) |

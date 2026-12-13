@@ -42,8 +42,11 @@ describe('WS-00 traceability validator (documentation only)', () => {
 
   it('rejects an unsupported completion claim', () => {
     const data = copy();
-    data.backlog = data.backlog.replace('Partially done', 'Done');
-    expect(analyze(data).join(' ')).toContain('Done');
+    data.backlog = data.backlog.replace(
+      /^\| WS-00 \|([^|]+)\|[^|]+\|.*$/m,
+      '| WS-00 |$1| Done | No completion evidence |',
+    );
+    expect(analyze(data)).toContain('WS-00: Done without exact sha and CI run reference');
   });
 
   it('rejects a changed package objective', () => {

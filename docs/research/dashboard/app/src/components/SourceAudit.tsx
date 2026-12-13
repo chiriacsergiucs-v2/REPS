@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { type Lang } from '../copy.ts';
+import type { Lang } from '../copy.ts';
 import { loadSourceSnapshot } from '../data.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
 
@@ -58,10 +58,8 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
       live = false;
     };
   }, [head]);
-  const item =
-    state.status === 'ready'
-      ? state.snapshot.items.find((row) => row.sourceId.toLowerCase() === query.trim().toLowerCase())
-      : undefined;
+  const items = state.status === 'ready' ? state.snapshot.items : [];
+  const item = items.find((row) => row.sourceId.toLowerCase() === query.trim().toLowerCase());
   return (
     <section className="panel" aria-labelledby="source-audit-title">
       <h2 id="source-audit-title">{t.title}</h2>
@@ -76,10 +74,8 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
           <p>
             {t.count}: {state.snapshot.items.length} · {t.queue}: {state.snapshot.queue.length}
           </p>
-          <label>
-            {t.lookup}{' '}
-            <input value={query} onChange={(event) => setQuery(event.target.value)} />
-          </label>
+          <label htmlFor="source-audit-query">{t.lookup}</label>
+          <input id="source-audit-query" value={query} onChange={(event) => setQuery(event.target.value)} />
           {query.trim() && !item && <p role="status">{t.missing}</p>}
           {item && (
             <div className="story">
@@ -88,9 +84,7 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
               <h3>{t.paths}</h3>
               <ul>
                 {item.provenance.paths.map((path) => (
-                  <li key={path} style={{ overflowWrap: 'anywhere' }}>
-                    {path}
-                  </li>
+                  <li key={path} style={{ overflowWrap: 'anywhere' }}>{path}</li>
                 ))}
               </ul>
               <p>

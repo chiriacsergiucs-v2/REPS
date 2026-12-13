@@ -16,10 +16,10 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
-- **Revision 2026-12-13 (G-041; change class C1, `docs/flow-07/change-management.md`):** as built (WP-042). §3 names
+- **Revision 2026-12-13 (G-041; change class C2, `docs/flow-07/change-management.md`):** as built (WP-042). §3 names
   the invoker read functions `strength_list_sessions(p_from date, p_to date)` (C-ST-12, own) and
   `strength_get_session(p_session_id uuid)` (C-ST-13, own; null when absent, deleted or not readable, D-424) from
-  `supabase/migrations/20261210000220_strength_revise.sql`. Both return `jsonb` shaped as `WorkoutSession`; no
+  `supabase/migrations/20261210000220_strength_revise.sql`. They return `jsonb` shaped as `WorkoutSession[]` and `WorkoutSession` respectively; no
   contract type, input, error or authorization changes.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).

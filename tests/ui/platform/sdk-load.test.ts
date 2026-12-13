@@ -89,4 +89,15 @@ describe('G-012 the SDK chunk fails to load', () => {
     stop();
     expect(unsubscribed).toHaveBeenCalledTimes(1);
   });
+
+  test('N: a waiting listener whose registration throws does not turn a loaded SDK into offline', async () => {
+    backend.onSessionChange(vi.fn());
+    await settle();
+    auth.onAuthStateChange.mockImplementationOnce(() => {
+      throw new Error('listener refused');
+    });
+    state.failLoad = false;
+    expect(await backend.callFunction('f', {})).toEqual({ kind: 'answer', body: 1 });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
 });

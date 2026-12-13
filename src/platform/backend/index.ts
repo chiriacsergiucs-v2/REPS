@@ -120,7 +120,13 @@ const waitingListeners = new Set<(api: SupabaseClient) => void>();
 async function sdk(): Promise<SupabaseClient | null> {
   if (!backendConfigured()) return null;
   const api = await sdkClient();
-  for (const register of [...waitingListeners]) register(api);
+  for (const register of [...waitingListeners]) {
+    try {
+      register(api);
+    } catch {
+      // A listener the SDK refused stays waiting for the next load; the SDK itself is loaded, so this call goes on.
+    }
+  }
   return api;
 }
 
@@ -291,14 +297,18 @@ export function onSessionChange(notify: (session: BackendSession | null) => void
   let ended = false;
   const register = (api: SupabaseClient) => {
     if (ended || unsubscribe) return;
-    waitingListeners.delete(register);
     const { data } = api.auth.onAuthStateChange((_event, session) => notify(toSession(session)));
+    waitingListeners.delete(register);
     unsubscribe = () => data.subscription.unsubscribe();
   };
   // When this load fails, the listener waits for the next load that succeeds (any later call loads again).
   waitingListeners.add(register);
   void sdkOrNull().then((api) => {
-    if (api) register(api);
+    try {
+      if (api) register(api);
+    } catch {
+      // Refused by the SDK: the listener stays waiting for the next load.
+    }
   });
   return () => {
     ended = true;

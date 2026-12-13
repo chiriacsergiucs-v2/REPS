@@ -19,10 +19,10 @@
         "S01"
       ],
       "output": "docs/research/work/no-input-chains-items.md",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "this commit",
+      "date": "2026-12-13",
+      "notes": "25 eligible in order, 41 blocked by owner items; WS scheduled via DP; stale PR #17/#18 ledger fix first"
     },
     {
       "id": "S03",
@@ -35,7 +35,190 @@
       "evidence": null,
       "date": null,
       "notes": "",
-      "substeps": []
+      "substeps": [
+        {
+          "id": "S03.PR-53",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "PR #53 open"
+        },
+        {
+          "id": "S03.G-119",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "PR #54 open"
+        },
+        {
+          "id": "S03.LEDGER-17-18",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-007",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-008",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-029",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-038",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-039",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-056",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-041",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-026",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-050",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-051",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-057",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-076",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-015",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-012",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-092",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-002",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.G-005",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.WP-075",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.WP-022",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.WP-021",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.DP-02",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.DP-03",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        },
+        {
+          "id": "S03.DP-05",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": ""
+        }
+      ]
     },
     {
       "id": "S04",

@@ -172,3 +172,50 @@ Totals: 140 rows, 72 with needs owner = no.
 | DP-07 | docs/research/dashboard/workspace/delivery-backlog.md:17; docs/research/dashboard/workspace/delivery-packages.json:43 | Both isolated agent provider integrations (Blocked) | DP-06; originals WS-24, WS-25 | yes | Unattended Claude Code needs entitlement and credential isolation (activation gate, `docs/research/dashboard/workspace/execution-disposition.md`:23, G-117); Codex needs entitlement and billing (`docs/research/dashboard/workspace/execution-disposition.md`:41). Owner question: as G-117 and WS-25. | unknown | none |
 | DP-08 | docs/research/dashboard/workspace/delivery-backlog.md:18; docs/research/dashboard/workspace/delivery-packages.json:49 | Run lifecycle, evidence reconciliation and operational verification (Blocked) | DP-03, DP-05, DP-06, DP-07; originals WS-26, WS-27, WS-28 | yes | "Require non-deferred owner release approval"; "Preserve WS-28 independent security review as deferred" (`docs/research/dashboard/workspace/delivery-restructure.md`:50). Owner question: as WS-28. | unknown | none |
 | PR-53 | `goals/no-input-chains.md`:77-78 | In-flight: drawer Close/Escape through `history.back` (G-120) and P4/P5 (never-saved priority reads as unassigned; key waiting on reconcile stays unknown) | none found | no | Owner-approved in-flight work placed first in S03 (`goals/no-input-chains.md`:76-78). PR #53 is open and draft (GitHub API, 2026-12-13), covers WS-09 and WS-11 and archives G-120. | unknown | #53 |
+
+## S02 order (2026-12-13)
+
+Computed from the table above: an item is eligible when it needs no owner and every item it depends on that is still
+open is itself eligible. Workspace WS rows run only through their delivery package (`execution-disposition.md`), so
+they are scheduled by DP. Every sub-step re-checks needs-owner against its sources before any change and stops as
+`blocked` if the check turns to yes.
+
+### Eligible, in order
+
+| # | Item | Size | After | Why this position |
+| --- | --- | --- | --- | --- |
+| 1 | PR-53 (G-120, P4/P5) | S | none | in flight, owner-approved |
+| 2 | G-119 (PR #54) | S | none | in flight, owner-approved |
+| 3 | G-007 | S | none | docs-only |
+| 4 | G-008 | S | none | docs-only |
+| 5 | G-029 | S | none | docs-only |
+| 6 | G-038 | S | none | docs-only |
+| 7 | G-039 | S | none | docs-only |
+| 8 | G-056 | S | none | docs-only |
+| 9 | G-041 | S | none | small code |
+| 10 | G-026 | S | none | small code |
+| 11 | G-050 | S | G-026 | depends on G-026 |
+| 12 | G-051 | S | none | small code |
+| 13 | G-057 | S | none | small code |
+| 14 | G-076 | M | none | UI |
+| 15 | G-015 | S | none | unblocks WP-022 |
+| 16 | G-012 | M | none | unblocks G-092 |
+| 17 | G-092 | M | G-012 | depends on G-012 |
+| 18 | G-002 | M | none | tooling |
+| 19 | G-005 | M | none | checks |
+| 20 | WP-075 | S | none | what remains is unknown (S01); first step finds it |
+| 21 | WP-022 | M | G-015 | partially done |
+| 22 | WP-021 | L | none | size L: operating-model §7.3 choice before work |
+| 23 | DP-02 remainder (WS-07, WS-08, WS-09, WS-12) | M | none | public parts only; private evidence waits on DP-03 |
+| 24 | DP-03 no-input part (WS-10, WS-11, WS-13) | M | DP-01, DP-02 | DP-03 stays open for WS-14 release approval |
+| 25 | DP-05 no-input part (WS-18) | L | DP-03 | size L: §7.3 choice before work |
+
+Stale ledger rows (S01): WP-041, WP-043, WP-044, WP-045, WP-046, WP-047, WP-048 and WP-051 cite PR #17 and #18 as not
+merged, while the GitHub API shows both merged. Their ledger correction goes in one docs PR before item 3, with the
+merge shas as evidence; it changes no status without that evidence.
+
+### Blocked (by a needs-owner item)
+
+The product chain WP-025 → WP-026 → WP-031 … WP-072 waits on G-009, G-010, G-021, G-022, G-027, G-028, G-040, G-052,
+G-053, G-070, G-072 to G-075, G-080 to G-082 and G-091 (owner questions in the table). WS-15, WS-16, WS-17, WS-19,
+WS-26, WS-27 and DP-04 wait on WS-14, WS-20 and WS-23. DP-02's private-evidence part waits on DP-03.

@@ -17,6 +17,7 @@ type State = {
   retry?: boolean | undefined;
   preview?: Preview | undefined;
   imported?: ImportSummary | undefined;
+  archived?: ReadonlySet<string> | undefined;
 };
 type Pending = () => Promise<ImportSummary | undefined>;
 
@@ -94,6 +95,28 @@ export class PlanningStore {
     const expected = expectedRevision ?? snapshot.items.get(key)?.revision ?? 0;
     this.pending = async () => {
       await this.gateway.save(snapshot.revision, operation, key, expected, patch);
+      return undefined;
+    };
+    return this.runPending();
+  }
+
+  async reconcile(key: string) {
+    const snapshot = this.state.snapshot;
+    if (!snapshot || this.state.busy || this.pending || !snapshot.reconciliationKeys.has(key)) return false;
+    if (!this.online()) {
+      this.fail(new PlanningError('offline'), false);
+      return false;
+    }
+    const operation = crypto.randomUUID();
+    this.pending = async () => {
+      try {
+        await this.gateway.reconcile(snapshot.revision, operation, key);
+      } catch (error) {
+        if (error instanceof PlanningError && error.issue === 'archived') {
+          this.replace({ ...this.state, archived: new Set([...(this.state.archived ?? []), key]) });
+        }
+        throw error;
+      }
       return undefined;
     };
     return this.runPending();

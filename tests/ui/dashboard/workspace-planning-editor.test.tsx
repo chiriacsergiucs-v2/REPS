@@ -33,7 +33,8 @@ afterEach(() => {
 test('DP-01 shows the latest value and rebases only the fields edited by the owner', async () => {
   vi.stubEnv('VITE_WORKSPACE_API_URL', 'http://localhost:54321');
   vi.stubEnv('VITE_WORKSPACE_PUBLISHABLE_KEY', 'local-test-publishable-key');
-  const { PlanningProvider, PlanningItemEditor } = await import('../../../docs/research/dashboard/app/src/planning.tsx');
+  const { PlanningProvider, PlanningItemEditor } =
+    await import('../../../docs/research/dashboard/app/src/planning.tsx');
   const revision = 'a'.repeat(40);
   const key = 'decision:PA-001';
   backend.loadSnapshot.mockResolvedValue({
@@ -106,4 +107,69 @@ test('DP-01 shows the latest value and rebases only the fields edited by the own
   );
   await waitFor(() => expect(save.disabled).toBe(true));
   expect((screen.getByRole('combobox', { name: 'Business priority' }) as HTMLSelectElement).value).toBe('high');
+});
+
+test('DP-01 offers reconciliation for a record whose source changed, then shows its saved values', async () => {
+  vi.stubEnv('VITE_WORKSPACE_API_URL', 'http://localhost:54321');
+  vi.stubEnv('VITE_WORKSPACE_PUBLISHABLE_KEY', 'local-test-publishable-key');
+  const { PlanningProvider, PlanningItemEditor } =
+    await import('../../../docs/research/dashboard/app/src/planning.tsx');
+  const revision = 'a'.repeat(40);
+  const key = 'decision:PA-001';
+  backend.loadSnapshot.mockResolvedValue({
+    schemaVersion: 1,
+    revision,
+    items: [
+      {
+        key,
+        sourceId: 'PA-001',
+        kind: 'decision',
+        title: 'Decision',
+        raw: { id: 'PA-001' },
+        provenance: { sourceId: 'PA-001', revision, paths: ['docs/source.md'], fingerprint: 'b'.repeat(64) },
+        verificationFlags: 0,
+        relationships: [],
+      },
+    ],
+    queue: [],
+  });
+  const timestamp = '2026-12-13T00:00:00Z';
+  const row = {
+    key,
+    revision: 4,
+    priority: 'high',
+    outcome: 'discuss',
+    rationale: 'Kept rationale',
+    note: null,
+    updatedAt: timestamp,
+  };
+  let reconciled = false;
+  backend.rpc.mockImplementation(async (name: string) => {
+    if (name === 'workspace_reconcile_planning') {
+      reconciled = true;
+      return { data: { revision, planningRevision: 4, item: row }, status: 200, error: null };
+    }
+    return {
+      data: reconciled
+        ? { revision, planningRevision: 4, asOf: timestamp, items: [row], reconciliationKeys: [] }
+        : { revision, planningRevision: 3, asOf: timestamp, items: [], reconciliationKeys: [key] },
+      status: 200,
+      error: null,
+    };
+  });
+
+  render(
+    <PlanningProvider head={revision.slice(0, 7)}>
+      <PlanningItemEditor itemKey={key} kind="decision" />
+    </PlanningProvider>,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Keep my planning for the updated source' }));
+  await waitFor(() =>
+    expect(backend.rpc).toHaveBeenCalledWith(
+      'workspace_reconcile_planning',
+      expect.objectContaining({ p_version: 1, p_source_sha: revision, p_key: key }),
+    ),
+  );
+  const field = await screen.findByRole('textbox', { name: 'Draft rationale' });
+  expect((field as HTMLTextAreaElement).value).toBe('Kept rationale');
 });

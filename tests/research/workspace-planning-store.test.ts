@@ -23,6 +23,7 @@ function setup(read = vi.fn<PlanningGateway['read']>().mockResolvedValue(empty))
   const gateway = {
     read,
     save: vi.fn<PlanningGateway['save']>().mockResolvedValue(undefined),
+    reconcile: vi.fn<PlanningGateway['reconcile']>().mockResolvedValue(undefined),
     preview: vi.fn<PlanningGateway['preview']>().mockResolvedValue({ confirmation: 'c'.repeat(64), records: [] }),
     import: vi.fn<PlanningGateway['import']>().mockResolvedValue({ imported: 1, quarantined: 1 }),
   };
@@ -142,5 +143,28 @@ describe('DP-01 shared planning store', () => {
     await store.confirmImport();
     expect(gateway.import).toHaveBeenCalledWith(revision, expect.any(String), original, 'c'.repeat(64));
     expect(store.getSnapshot().imported).toEqual({ imported: 1, quarantined: 1 });
+  });
+
+  it('WS-T-03 reconciles a changed item once, then refreshes to its confirmed values', async () => {
+    const changed: PlanningSnapshot = { ...empty, reconciliationKeys: new Set([key]) };
+    const { gateway, store } = setup(vi.fn<PlanningGateway['read']>().mockResolvedValue(changed));
+    await allow(store);
+    expect(await store.save(key, { priority: 'low' })).toBe(false);
+    expect(gateway.save).not.toHaveBeenCalled();
+    gateway.read.mockResolvedValue(saved);
+    expect(await store.reconcile(key)).toBe(true);
+    expect(gateway.reconcile).toHaveBeenCalledWith(revision, expect.any(String), key);
+    expect(store.getSnapshot().snapshot?.items.get(key)).toEqual(row);
+    expect(await store.reconcile(key)).toBe(false);
+    expect(gateway.reconcile).toHaveBeenCalledTimes(1);
+  });
+
+  it('WS-T-03 marks a record removed from the active source as archived and stays usable', async () => {
+    const changed: PlanningSnapshot = { ...empty, reconciliationKeys: new Set([key]) };
+    const { gateway, store } = setup(vi.fn<PlanningGateway['read']>().mockResolvedValue(changed));
+    await allow(store);
+    gateway.reconcile.mockRejectedValueOnce(new PlanningError('archived'));
+    expect(await store.reconcile(key)).toBe(false);
+    expect(store.getSnapshot()).toMatchObject({ phase: 'ready', issue: 'archived', archived: new Set([key]) });
   });
 });

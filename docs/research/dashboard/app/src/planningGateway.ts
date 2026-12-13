@@ -33,6 +33,7 @@ export type ImportSummary = { imported: number; quarantined: number };
 export type PlanningIssue =
   | 'denied'
   | 'stale_source'
+  | 'archived'
   | 'stale_revision'
   | 'stale_preview'
   | 'operation_conflict'
@@ -104,6 +105,10 @@ export function planningGateway(client: Pick<SupabaseClient, 'rpc'>) {
     const { data, error, status } = await client.rpc(name, { p_version: 1, ...args });
     if (error || data == null) {
       if (status === 401 || status === 403 || error?.code === '42501') throw new PlanningError('denied');
+      // A reconcile of a key the active source no longer has: the record stays archived (no retry can help).
+      if (error?.code === '22023' && error.message === 'invalid_key' && name === 'workspace_reconcile_planning') {
+        throw new PlanningError('archived');
+      }
       if (error?.code === '22023' && errors.has(error.message)) {
         const message = error.message.startsWith('invalid') ? 'invalid_request' : error.message;
         throw new PlanningError(message as PlanningIssue);
@@ -158,6 +163,15 @@ export function planningGateway(client: Pick<SupabaseClient, 'rpc'>) {
         p_expected_revision: expectedRevision,
         p_patch: patch,
       });
+    },
+    /** Rebinds a saved item whose source changed to the active source, keeping its values. */
+    async reconcile(source: string, operation: string, key: string) {
+      const value = await rpc('workspace_reconcile_planning', {
+        p_source_sha: source,
+        p_operation_id: operation,
+        p_key: key,
+      });
+      if (value.revision !== source) throw new PlanningError('stale_source');
     },
     async preview(source: string, original: string): Promise<Preview> {
       const value = await rpc('workspace_preview_legacy', { p_source_sha: source, p_original: original });

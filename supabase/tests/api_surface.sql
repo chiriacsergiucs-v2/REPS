@@ -61,7 +61,8 @@ insert into tap.exposed_function values
   ('public.workspace_get_planning(smallint,text,text[],bigint)'),
   ('public.workspace_mutate_planning(smallint,uuid,text,text,bigint,jsonb)'),
   ('public.workspace_preview_legacy(smallint,text,text)'),
-  ('public.workspace_import_legacy(smallint,uuid,text,text,text)');
+  ('public.workspace_import_legacy(smallint,uuid,text,text,text)'),
+  ('public.workspace_reconcile_planning(smallint,uuid,text,text)');
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,
@@ -126,7 +127,8 @@ select is_empty(
 select is_empty(
   $$ select sig from tap.funcs where nspname = 'public' and prosecdef and prosrc !~ 'auth\.uid\(\)'
        and not (
-         proname in ('workspace_get_planning', 'workspace_mutate_planning', 'workspace_preview_legacy', 'workspace_import_legacy')
+         proname in ('workspace_get_planning', 'workspace_mutate_planning', 'workspace_preview_legacy', 'workspace_import_legacy',
+                     'workspace_reconcile_planning')
          and prosrc ~ 'begin\s+perform workspace_private\.require_owner\(\);'
        ) $$,
   'T-186 public security definers derive the actor from auth.uid() directly or via the Workspace owner guard');

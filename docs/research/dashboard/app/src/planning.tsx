@@ -301,7 +301,22 @@ export function PlanningItemEditor({ itemKey, kind }: { itemKey: string; kind: s
       </div>
     ) : null;
   }
-  if (planning.state.snapshot.reconciliationKeys.has(itemKey)) return <p>{labels.stale_source}</p>;
+  if (planning.state.archived?.has(itemKey)) return <p>{labels.archived}</p>;
+  if (planning.state.snapshot.reconciliationKeys.has(itemKey)) {
+    return (
+      <div>
+        <p>{labels.stale_source}</p>
+        <button
+          type="button"
+          className="pill"
+          disabled={planning.state.busy || planning.state.retry}
+          onClick={() => void planning.store.reconcile(itemKey)}
+        >
+          {labels.reconcile}
+        </button>
+      </div>
+    );
+  }
   return <PlanningItemForm itemKey={itemKey} kind={kind} planning={planning} />;
 }
 

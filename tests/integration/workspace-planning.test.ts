@@ -222,20 +222,53 @@ test('DP-01 owner-only planning, synchronized revisions, idempotency and legacy 
       p_operation_id: randomUUID(),
     });
     expect(restoreOldDecision.error?.message).toBe('stale_source');
+    const reconcile = { p_version: 1, p_source_sha: nextSha, p_key: first };
+    expect(
+      (await other.db.rpc('workspace_reconcile_planning', { ...reconcile, p_operation_id: randomUUID() })).error?.code,
+    ).toBe('42501');
+    const removed = await owner.db.rpc('workspace_reconcile_planning', {
+      ...reconcile,
+      p_key: second,
+      p_operation_id: randomUUID(),
+    });
+    expect(removed.error?.message).toBe('invalid_key');
+    const rebound = await owner.db.rpc('workspace_reconcile_planning', { ...reconcile, p_operation_id: randomUUID() });
+    expect(rebound.error).toBeNull();
+    expect(rebound.data).toMatchObject({
+      revision: nextSha,
+      planningRevision: 4,
+      item: { key: first, revision: 4, priority: 'high', rationale: 'Synthetic rationale' },
+    });
+    const edited = await owner.db.rpc('workspace_mutate_planning', {
+      ...change,
+      p_source_sha: nextSha,
+      p_expected_revision: 4,
+      p_operation_id: randomUUID(),
+      p_patch: { priority: 'low' },
+    });
+    expect(edited.data).toMatchObject({ planningRevision: 5, item: { key: first, priority: 'low' } });
+    expect(
+      sql(`select string_agg(coalesce(priority, '-'), ',' order by item_revision) from workspace_private.planning_item_version
+           where stable_key = '${first}'`),
+    ).toBe('high,high,low');
 
     sql(`update workspace_private.owner_binding set revoked_at = clock_timestamp() where subject = '${owner.id}'`);
-    for (const [rpc, args] of operations) {
+    for (const [rpc, args] of [
+      ...operations,
+      ['workspace_reconcile_planning', { ...reconcile, p_operation_id: randomUUID() }] as const,
+    ]) {
       expect((await owner.db.rpc(rpc, args)).error?.code).toBe('42501');
     }
-    expect(sql('select planning_revision from workspace_private.planning_head')).toBe('3');
+    expect(sql('select planning_revision from workspace_private.planning_head')).toBe('5');
   } finally {
     if (installed) {
       sql(`
         begin;
         delete from workspace_private.legacy_import where source_sha = '${sha}';
-        delete from workspace_private.planning_history where source_sha = '${sha}';
+        delete from workspace_private.planning_history where source_sha in ('${sha}', repeat('f', 40));
         delete from workspace_private.planning_receipt where actor_subject = '${owner.id}';
-        delete from workspace_private.planning_item where source_sha = '${sha}';
+        delete from workspace_private.planning_item where source_sha in ('${sha}', repeat('f', 40));
+        delete from workspace_private.planning_item_version where source_sha in ('${sha}', repeat('f', 40));
         delete from workspace_private.planning_head where source_sha in ('${sha}', repeat('f', 40));
         delete from workspace_private.source_registry where source_sha in ('${sha}', repeat('f', 40));
         delete from workspace_private.source_revision where source_sha in ('${sha}', repeat('f', 40));

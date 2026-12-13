@@ -2,37 +2,37 @@
 
 Separate internal release, not the frozen product ledger. Execution is governed by the owner disposition in `execution-disposition.md`. Done requires accepted criteria, exact evidence, and applicable review/merge gates.
 
-| ID    | Item                                              | Status         | Evidence / blocker                                                                                                                    |
-| ----- | ------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| WS-00 | Architecture approval and impact assessment       | Partially done | Validator merged (PR #24, run 49035106596); ADR-023 approval and security review deferred; live account checks deferred to activation |
-| WS-01 | Source normalization and stable identities        | Partially done | PRs #27, #29, #31 merged; source, UI and dashboard regression evidence recorded below; formal acceptance outstanding                  |
-| WS-02 | Owner authentication and authorization            | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-03 | Planning schema and command contracts             | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-04 | Planning repository and synchronization           | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-05 | Legacy decision migration                         | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-06 | Workspace shell and responsive navigation         | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-07 | Unified issue list and epic hierarchy             | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-08 | Search, filtering and sorting                     | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-09 | Contextual detail and traceability                | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-10 | Decision inbox and synchronized editing           | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-11 | Business priorities and planning notes            | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-12 | Milestones, dependencies and readiness            | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-13 | Revision-pinned decision export                   | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-14 | MVP integration and release verification          | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-15 | Saved views and synchronized preferences          | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-16 | Bulk planning operations                          | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-17 | Readiness board and dependency explorer           | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-18 | Validated execution evidence mapping              | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-19 | Verified progress and implementation views        | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-20 | Continuous repository synchronization             | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-21 | Execution-readiness and authorization engine      | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-22 | Agent execution context compiler                  | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-23 | Execution orchestrator, queue and locking         | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-24 | Claude Code integration                           | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-25 | Codex integration                                 | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-26 | Execution monitoring and lifecycle controls       | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-27 | PR, CI and implementation evidence reconciliation | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
-| WS-28 | End-to-end execution security and verification    | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                                        |
+| ID    | Item                                              | Status         | Evidence / blocker                                                                                                                                                |
+| ----- | ------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WS-00 | Architecture approval and impact assessment       | Done           | Owner accepted WS-00 on 2026-12-13. Manifest registration and staging evidence: ced7e3566eb61558488cd8cbc9fc91c2a1f4c4d6, run 49073773847. See disposition below. |
+| WS-01 | Source normalization and stable identities        | Partially done | PRs #27, #29, #31 merged; source, UI and dashboard regression evidence recorded below; formal acceptance outstanding                                              |
+| WS-02 | Owner authentication and authorization            | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-03 | Planning schema and command contracts             | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-04 | Planning repository and synchronization           | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-05 | Legacy decision migration                         | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-06 | Workspace shell and responsive navigation         | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-07 | Unified issue list and epic hierarchy             | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-08 | Search, filtering and sorting                     | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-09 | Contextual detail and traceability                | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-10 | Decision inbox and synchronized editing           | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-11 | Business priorities and planning notes            | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-12 | Milestones, dependencies and readiness            | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-13 | Revision-pinned decision export                   | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-14 | MVP integration and release verification          | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-15 | Saved views and synchronized preferences          | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-16 | Bulk planning operations                          | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-17 | Readiness board and dependency explorer           | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-18 | Validated execution evidence mapping              | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-19 | Verified progress and implementation views        | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-20 | Continuous repository synchronization             | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-21 | Execution-readiness and authorization engine      | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-22 | Agent execution context compiler                  | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-23 | Execution orchestrator, queue and locking         | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-24 | Claude Code integration                           | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-25 | Codex integration                                 | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-26 | Execution monitoring and lifecycle controls       | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-27 | PR, CI and implementation evidence reconciliation | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
+| WS-28 | End-to-end execution security and verification    | Blocked        | Awaiting package authorization and applicable dependencies                                                                                                        |
 
 ## WS-01 implementation evidence
 
@@ -46,9 +46,9 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 
 ## Joint WS-00 and WS-01 acceptance disposition
 
-- WS-AC-00-01: bounded C4 assessment exists; full impact coverage remains open.
+- WS-AC-00-01: owner accepted the bounded C4 assessment for WS-00. No future physical contracts are currently approved. Assess each contract in the package that introduces it.
 - WS-AC-00-02: separate internal release recorded.
 - WS-AC-00-03 and WS-AC-00-04: deferred, not passed.
 - WS-AC-00-05: live staging connectivity, Free plan, GitHub repository access and deployment environment policies verified; live owner binding, unattended agent entitlement and credential isolation, and backup and recovery verification are deferred to the Workspace activation gate.
 - WS-AC-00-06: owner approved formal manifest and CI enforcement on 2026-12-13; registration merged in PR #36 after [CI 49073284158](https://github.com/chiriacsergiucs-v2/RitM/actions/runs/49073284158) passed.
-- WS-AC-01, WS-AC-01-01 through WS-AC-01-04, WS-AC-ID-01: technical evidence in PRs #27, #29, #31 and #35; final dashboard CI passed. Formal Done remains blocked by WS-00 dependency.
+- WS-AC-01, WS-AC-01-01 through WS-AC-01-04, WS-AC-ID-01: technical evidence in PRs #27, #29, #31 and #35; final dashboard CI passed. WS-00 is accepted. WS-01 formal acceptance remains pending.

@@ -18,8 +18,13 @@ jobs:
     name: S0 changes (impact matcher)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
       impact: ${{ steps.match.outputs.impact }}
+      main_safe: ${{ steps.match.outputs.main_safe }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,16 +35,36 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_FORCED: ${{ github.event.forced }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'release-candidate') || startsWith(github.head_ref, 'release/') }}
         run: |
           impact=full
-          if [ "$EVENT" = pull_request ] && [[ "$PR_BASE" =~ ^[0-9a-f]{40}$ ]] && changed=$(git diff --name-status -M "$PR_BASE" HEAD); then
-            impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE")
+          main_safe=false
+          base=""
+          if [ "$EVENT" = pull_request ]; then
+            base="$PR_BASE"
+          elif [ "$EVENT" = push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ "$PUSH_FORCED" = false ] &&
+               [[ "$PUSH_BEFORE" =~ ^[0-9a-f]{40}$ ]] &&
+               git merge-base --is-ancestor "$PUSH_BEFORE" HEAD; then
+            # A failed, pending or missing predecessor must not let an unverified product change inherit an exemption.
+            previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$PUSH_BEFORE&branch=main&event=push&per_page=1" --jq '.workflow_runs[0].conclusion == "success"') || previous=false
+            # A release merge or ambiguous association must be fully verified, even if the files look isolated.
+            ordinary=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq 'length == 1 and (.[0] | .merged_at != null and .base.ref == "main" and (.head.ref | startswith("release/") | not) and ([.labels[].name] | any(. == "release" or . == "release-candidate") | not))') || ordinary=false
+            if [ "$previous" = true ] && [ "$ordinary" = true ]; then
+              base="$PUSH_BEFORE"
+              main_safe=true
+            fi
+          fi
+          if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && changed=$(git diff --name-status -M "$base" HEAD); then
+            impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE" "$main_safe")
             printf '%s\n' "$changed"
           fi
-          case "$impact" in docs|docs-tooling|dashboard|full) ;; *) impact=full ;; esac
+          case "$impact" in docs|docs-tooling|dashboard|product|full) ;; *) impact=full ;; esac
           echo "impact=$impact"
           echo "impact=$impact" >> "$GITHUB_OUTPUT"
+          echo "main_safe=$main_safe" >> "$GITHUB_OUTPUT"
 
   static:
     name: S0 static
@@ -51,9 +76,12 @@ jobs:
           persist-credentials: false
           # check-ids needs the merge base with origin/main.
           fetch-depth: 0
-      - uses: ./.github/actions/setup
-      - run: pnpm lint
+      - id: setup
+        uses: ./.github/actions/setup
       - run: pnpm format:check
+        if: steps.setup.outcome == 'success' && !cancelled()
+      - run: pnpm lint
+        if: steps.setup.outcome == 'success' && !cancelled()
       - run: pnpm typecheck
       - name: Docs, features, refs, dashboard, integrated and scope checks
         run: pnpm docs:check
@@ -99,7 +127,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm test:ui --reporter=default --reporter=json --outputFile.json=reports/ui.json
+      - if: needs.changes.outputs.impact == 'dashboard'
+        run: pnpm test:ui tests/ui/workspace-source-audit.test.tsx --reporter=default --reporter=json --outputFile.json=reports/ui.json
+      - if: needs.changes.outputs.impact == 'product'
+        run: pnpm test:ui --exclude tests/ui/workspace-source-audit.test.tsx --reporter=default --reporter=json --outputFile.json=reports/ui.json
+      - if: needs.changes.outputs.impact == 'full'
+        run: pnpm test:ui --reporter=default --reporter=json --outputFile.json=reports/ui.json
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -111,7 +144,7 @@ jobs:
   sql:
     name: S3 sql
     needs: [changes, static, unit]
-    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling' && needs.changes.outputs.impact != 'dashboard'
+    if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
     runs-on: ubuntu-latest
     # First run pulls the local stack's images (several hundred MB); later steps take about a minute.
     timeout-minutes: 20
@@ -163,7 +196,7 @@ jobs:
   build:
     name: S4 build
     needs: [changes, static, unit]
-    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
+    if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -178,8 +211,6 @@ jobs:
       - run: pnpm build
         env:
           VITE_BUILD_SHA: ${{ github.sha }}
-      - name: Plan dashboard build (docs/research/dashboard; published by pages.yml)
-        run: pnpm plan:build
       - name: Bundle size report of this build (T-201, QG-18)
         run: node scripts/ci/bundle-size.mjs report dist/assets bundle-size/bundle-size.json
       - name: Secret scan of src/ and dist/ (T-177)
@@ -221,7 +252,7 @@ jobs:
   e2e:
     name: S5 e2e
     needs: [changes, static, unit, build]
-    if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
+    if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -258,9 +289,52 @@ jobs:
         if: always()
         run: pnpm exec supabase stop --no-backup
 
+  dashboard_build:
+    name: S4 dashboard build
+    needs: [changes, static, unit]
+    if: needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm plan:build
+      - name: Scan dashboard source and bundle
+        run: pnpm scan:secrets docs/research/dashboard/app/src docs/research/dashboard/app/dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard-build
+          path: docs/research/dashboard/app/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  dashboard_e2e:
+    name: S5 dashboard e2e
+    needs: [changes, static, unit, dashboard_build]
+    if: needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dashboard-build
+          path: docs/research/dashboard/app/dist/
+      - uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --config docs/research/dashboard/playwright.config.ts
+
   verify:
     name: verify
-    needs: [changes, static, unit, ui, sql, build, e2e]
+    needs: [changes, static, unit, ui, sql, build, dashboard_build, e2e, dashboard_e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

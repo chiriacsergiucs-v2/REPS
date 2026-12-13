@@ -52,10 +52,10 @@
 | --- | --- | --- | --- | --- |
 | S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), lint, format check, typecheck, docs and id checks, dependency audit and licence check |
 | S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture |
-| S2 | ui | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
-| S3 | sql | Full verification or PR with backend/unknown impact (QG-01) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
-| S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Production build; secret scan, CSP and origin scan, bundle composition report |
-| S5 | e2e | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Playwright on a separately configured build against its own local backend; small suite (ADR-017, ER §Q8) |
+| S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
+| S3 | sql | Full verification or isolated product-domain change (QG-01) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
+| S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected |
+| S5 | e2e | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
 | S6 | staging | After CI succeeds on the `main` tip and staging deploys | Blocks production approval | Four states on a real project [B:47], migration rehearsal, restore and rollback rehearsals (before the pilot and before releases with migrations) |
 | S7 | production smoke | After an owner-approved production deploy | Failure triggers rollback (`environments-and-operations.md` §8) | Synthetic production accounts only |
 | S8 | device checks | FLOW 13, on real phones | Blocks Gate F | Draft recovery on iPhone and Android [B:390] |
@@ -532,7 +532,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-216 | Romanian formatting: 37.5 renders as "37,5 kg"; unknown i18n key fails typecheck | unit | P,N | QG-07 | — | — | D1 | S0,S1 | platform | ready |
 | T-217 | DST pair and late-entry vectors: civil dates stay stable, instants unambiguous with an IANA zone [B:567], [B:645] | unit | B | BR-010, BR-045, TH-046 | FX-08 | M-clock | D2,D3 | S1 | platform | ready |
-| T-218 | CI impact matcher and aggregate classify recognized PR exemptions, reject unknown impact and unauthorized skips, and require full main/manual/release verification | unit | P,N | QG-01 | fixture path lists | — | D1 | S0 | platform | ready |
+| T-218 | CI impact matcher and aggregate classify isolated dashboard/product/docs changes, reject unknown impact and unauthorized skips, and require full manual/release or unverified-main runs | unit | P,N | QG-01 | fixture path lists | — | D1 | S0 | platform | ready |
 | T-219 | Docs and id check: every cited id resolves and new ids are unique against main | unit | N | QG-11 | — | — | D1 | S0 | platform | ready |
 
 ### FLOW 09 corrections (2026-12-09)

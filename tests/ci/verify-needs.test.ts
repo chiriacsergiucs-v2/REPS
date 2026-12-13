@@ -10,7 +10,9 @@ const all = (result: string, docsOnly = 'false'): Needs => ({
   ui: { result },
   sql: { result },
   build: { result },
+  dashboard_build: { result },
   e2e: { result },
+  dashboard_e2e: { result },
 });
 
 describe('verify aggregate', () => {
@@ -18,11 +20,14 @@ describe('verify aggregate', () => {
     expect(evaluate(all('success')).failed).toEqual([]);
   });
 
-  test.each(['static', 'unit', 'ui', 'sql', 'build', 'e2e'])('N: a failure in %s fails verify', (job) => {
-    const needs = all('success');
-    needs[job] = { result: 'failure' };
-    expect(evaluate(needs, 'pull_request').failed).toEqual([job]);
-  });
+  test.each(['static', 'unit', 'ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e'])(
+    'N: a failure in %s fails verify',
+    (job) => {
+      const needs = all('success');
+      needs[job] = { result: 'failure' };
+      expect(evaluate(needs, 'pull_request').failed).toEqual([job]);
+    },
+  );
 
   test('N: a cancelled stage fails verify', () => {
     const needs = all('success');
@@ -30,9 +35,11 @@ describe('verify aggregate', () => {
     expect(evaluate(needs, 'pull_request').failed).toEqual(['unit']);
   });
 
-  test('P: docs-only change may skip ui, sql, build and e2e', () => {
+  test('P: docs-only change may skip runtime jobs', () => {
     const needs = all('success', 'true');
-    for (const job of ['ui', 'sql', 'build', 'e2e']) needs[job] = { result: 'skipped' };
+    for (const job of ['ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e']) {
+      needs[job] = { result: 'skipped' };
+    }
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
   });
 
@@ -55,17 +62,34 @@ describe('verify aggregate', () => {
     expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
   });
 
-  test('N: a main or release skip never passes', () => {
+  test('N: an unverified main, manual or release skip never passes', () => {
     const needs = all('success', 'true');
     needs.e2e = { result: 'skipped' };
     expect(evaluate(needs, 'push').failed).toEqual(['e2e']);
+    needs.changes = { result: 'success', outputs: { impact: 'docs', main_safe: 'true' } };
+    expect(evaluate(needs, 'push').failed).toEqual([]);
+    expect(evaluate(needs, 'push', true).failed).toEqual(['e2e']);
+    expect(evaluate(needs, 'workflow_dispatch').failed).toEqual(['e2e']);
     expect(evaluate(needs, 'pull_request', true).failed).toEqual(['e2e']);
   });
 
-  test('P: dashboard PR skips SQL only', () => {
+  test('P/N: dashboard-only changes skip product runtime, not dashboard runtime', () => {
     const needs = all('success');
     needs.changes = { result: 'success', outputs: { impact: 'dashboard' } };
-    needs.sql = { result: 'skipped' };
+    for (const job of ['sql', 'build', 'e2e']) needs[job] = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual([]);
+    expect(evaluate(needs, 'push').failed).toEqual(['sql', 'build', 'e2e']);
+    needs.changes = { result: 'success', outputs: { impact: 'dashboard', main_safe: 'true' } };
+    expect(evaluate(needs, 'push').failed).toEqual([]);
+    needs.dashboard_e2e = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['dashboard_e2e']);
+  });
+
+  test('P/N: isolated product domain changes may skip dashboard runtime only', () => {
+    const needs = all('success');
+    needs.changes = { result: 'success', outputs: { impact: 'product' } };
+    needs.dashboard_build = { result: 'skipped' };
+    needs.dashboard_e2e = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
     needs.e2e = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);

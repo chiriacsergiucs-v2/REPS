@@ -115,6 +115,23 @@ describe('WS-T-01 source normalization', () => {
     expect(record.verificationFlags).toBe(3);
   });
 
+  test('reject invalid verification counts and preserve structured decision references', () => {
+    const changed = structuredClone(plan);
+    changed.entries[0].verify = -1;
+    expect(() => normalizeWorkspace(changed, revision)).toThrow('verification');
+    changed.entries[0].verify = 0;
+    const question = changed.questions[0];
+    const task = changed.tasks[0];
+    question.refs.pt = [task.id];
+    const result = normalizeWorkspace(changed, revision);
+    expect(result.items.find((item) => item.sourceId === question.id).relationships).toContainEqual({
+      kind: 'affects',
+      sourceId: task.id,
+      targetKey: 'task:' + task.id,
+      sourcePath: 'docs/research/ritm-implementation-plan.md',
+    });
+  });
+
   test('reject duplicate keys, unknown queue targets and ambiguous queue rows', () => {
     const duplicate = structuredClone(plan);
     duplicate.entries.push(duplicate.entries[0]);

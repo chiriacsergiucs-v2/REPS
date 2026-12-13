@@ -12,6 +12,7 @@ import { Home } from './views/Home.tsx';
 import { Proposals, EntryDetail, TaskDetail } from './views/Proposals.tsx';
 import { ChapterView, LineView } from './views/Research.tsx';
 import { Roadmap, MilestoneDetail, EarlyDecisionDetail } from './views/Roadmap.tsx';
+import { PlanningProvider } from './planning.tsx';
 import { Workspace } from './views/Workspace.tsx';
 import { Trust } from './views/Trust.tsx';
 
@@ -201,7 +202,9 @@ export function App(): ReactElement {
   if (!value) return <Empty aria-live="polite">{copy(lang, 'loading')}</Empty>;
   return (
     <AppContext.Provider value={value}>
-      <Shell />
+      <PlanningProvider head={value.data.plan.meta.head}>
+        <Shell />
+      </PlanningProvider>
     </AppContext.Provider>
   );
 }

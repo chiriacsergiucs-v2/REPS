@@ -22,6 +22,8 @@ import {
   useSort,
   type Tone,
 } from '../components/ui.tsx';
+import { PlanningControls, PlanningItemEditor, planningConfigured, usePlanning } from '../planning.tsx';
+import { planningCopy } from '../planningCopy.ts';
 import { useDecisions, type Decision } from './decisions-store.ts';
 
 const KINDS = ['approve', 'defer', 'reject', 'discuss'] as const;
@@ -74,6 +76,7 @@ function DecideBar({
   set: (key: string, patch: Decision) => void;
 }): ReactElement {
   const t = useT();
+  const planning = usePlanning();
   const d = decisions[k];
   const labels: Record<Kind, string> = {
     approve: t('dApprove'),
@@ -81,6 +84,10 @@ function DecideBar({
     reject: t('dReject'),
     discuss: t('dDiscuss'),
   };
+  if (planningConfigured) {
+    const source = planning?.source.queue.find(({ order }) => `order:${order}` === k);
+    return source ? <PlanningItemEditor key={source.key} itemKey={source.key} kind="decision" /> : <></>;
+  }
   return (
     <div className="decide" role="group" aria-label={t('decisionLabel')}>
       {KINDS.map((kind) => (
@@ -143,12 +150,13 @@ function Progress(): ReactElement {
       </div>
       <Bar value={done} max={total} tone="warn" label={`${done} / ${total}`} />
       <div className="actions">
-        <button type="button" className="btn pri" onClick={exportAll}>
+        <button type="button" className="btn pri" onClick={exportAll} disabled={planningConfigured}>
           {t('exportBtn')}
         </button>
         <button
           type="button"
           className="btn"
+          disabled={planningConfigured}
           onClick={() => {
             if (window.confirm(t('clearConfirm'))) clear();
           }}
@@ -192,7 +200,7 @@ function Queue({ current, limit }: { current?: string | undefined; limit?: numbe
 }
 
 export function Decisions({ params }: { params: URLSearchParams }): ReactElement {
-  const { data } = useApp();
+  const { data, lang } = useApp();
   const t = useT();
   const locale = useLocale();
   const n = (x: number) => formatNumber(locale, x);
@@ -333,28 +341,31 @@ export function Decisions({ params }: { params: URLSearchParams }): ReactElement
       key: 'dec',
       label: t('decisionLabel'),
       sort: (r: SheetEntry) => decisions[r.entry]?.d ?? '',
-      render: (r: SheetEntry) => (
-        <select
-          aria-label={`${t('decisionLabel')} ${r.entry}`}
-          value={decisions[r.entry]?.d ?? ''}
-          onChange={(e) => set(r.entry, { d: (e.target.value || undefined) as Kind | undefined })}
-          style={{
-            minHeight: 36,
-            border: '1px solid var(--line-strong)',
-            borderRadius: 8,
-            background: 'var(--raised)',
-            color: 'var(--text)',
-            font: '12px var(--font)',
-          }}
-        >
-          <option value="">—</option>
-          {KINDS.map((k) => (
-            <option key={k} value={k}>
-              {kindLabel(t, { d: k }).label}
-            </option>
-          ))}
-        </select>
-      ),
+      render: (r: SheetEntry) =>
+        planningConfigured ? (
+          <span className="muted">{planningCopy[lang].approvalSheetReadOnly}</span>
+        ) : (
+          <select
+            aria-label={`${t('decisionLabel')} ${r.entry}`}
+            value={decisions[r.entry]?.d ?? ''}
+            onChange={(e) => set(r.entry, { d: (e.target.value || undefined) as Kind | undefined })}
+            style={{
+              minHeight: 36,
+              border: '1px solid var(--line-strong)',
+              borderRadius: 8,
+              background: 'var(--raised)',
+              color: 'var(--text)',
+              font: '12px var(--font)',
+            }}
+          >
+            <option value="">—</option>
+            {KINDS.map((k) => (
+              <option key={k} value={k}>
+                {kindLabel(t, { d: k }).label}
+              </option>
+            ))}
+          </select>
+        ),
     },
   ];
   return (
@@ -365,6 +376,7 @@ export function Decisions({ params }: { params: URLSearchParams }): ReactElement
           <h1>{t('decTitle', { n: data.plan.sheet.order.length })}</h1>
           <p className="lead">{t('decLead')}</p>
         </div>
+        <PlanningControls />
         <Progress />
       </div>
       <Panel title={t('queue')}>
@@ -493,6 +505,7 @@ export function DecisionDetail({ order }: { order: string }): ReactElement {
           <Field label={t('source')}>
             <Linked text={row.source} known={known} /> · {t('neededByMs', { ms: row.neededBy })}
           </Field>
+          <PlanningControls />
           <DecideBar k={`order:${order}`} decisions={decisions} set={set} />
           <div className="pager">
             {prev ? <a href={to(`/decizii/${prev.order}`)}>← #{prev.order}</a> : null}

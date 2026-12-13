@@ -2,7 +2,7 @@
 -- functions"). docs/flow-04/data-model.md §4.8, D-436, D-438; contracts.md §3.
 begin;
 \ir _helpers.psql
-select plan(12);
+select plan(13);
 
 -- Exposed functions of the feature groups in the series (contracts.md §3, data-model.md §6.3). A package that adds a
 -- group adds its functions here in the same pull request.
@@ -56,13 +56,20 @@ insert into tap.exposed_function values
   ('public.coaching_edit_comment(uuid,uuid,integer,text)'),         -- C-CH-06 (WP-057)
   ('public.coaching_set_comment_deleted(uuid,uuid,integer,boolean)'); -- C-CH-07 (WP-057)
 
+-- DP-01 private Workspace planning RPC boundary.
+insert into tap.exposed_function values
+  ('public.workspace_get_planning(smallint,text,text[],bigint)'),
+  ('public.workspace_mutate_planning(smallint,uuid,text,text,bigint,jsonb)'),
+  ('public.workspace_preview_legacy(smallint,text,text)'),
+  ('public.workspace_import_legacy(smallint,uuid,text,text,text)');
+
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,
          n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as sig,
          regexp_replace(n.nspname || '.' || p.proname || '(' ||
            pg_catalog.oidvectortypes(p.proargtypes) || ')', ',\s+', ',', 'g') as plain_sig
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname in ('public', 'private') and p.prokind in ('f', 'p');
+  where n.nspname in ('public', 'private', 'workspace_private') and p.prokind in ('f', 'p');
 
 -- T-226 (D-436, sql-checks.sql C1).
 select is_empty(
@@ -117,8 +124,19 @@ select is_empty(
        and not exists (select 1 from unnest(coalesce(proconfig, '{}')) c where c like 'search_path=%') $$,
   'T-186 every security definer function sets a fixed search_path');
 select is_empty(
-  $$ select sig from tap.funcs where nspname = 'public' and prosecdef and prosrc !~ 'auth\.uid\(\)' $$,
-  'T-186 every public security definer function derives the actor from auth.uid()');
+  $$ select sig from tap.funcs where nspname = 'public' and prosecdef and prosrc !~ 'auth\.uid\(\)'
+       and not (
+         proname in ('workspace_get_planning', 'workspace_mutate_planning', 'workspace_preview_legacy', 'workspace_import_legacy')
+         and prosrc ~ 'begin\s+perform workspace_private\.require_owner\(\);'
+       ) $$,
+  'T-186 public security definers derive the actor from auth.uid() directly or via the Workspace owner guard');
+select ok(
+  (select btrim(prosrc, E'\n ') = 'select auth.uid()' and prosecdef
+     from tap.funcs where plain_sig = 'workspace_private.planning_actor()')
+  and (select prosrc ~ 'caller_subject uuid := workspace_private\.planning_actor\(\)'
+     from tap.funcs where plain_sig = 'workspace_private.require_owner()')
+  and not has_schema_privilege('workspace_executor', 'auth', 'USAGE'),
+  'T-186 Workspace uses a narrow native session bridge with no auth schema privilege for its executor');
 select is_empty(
   $$ select f.sig from tap.funcs f, pg_proc p, unnest(coalesce(p.proargnames, '{}')) a
      where p.oid = f.oid and f.nspname = 'public'

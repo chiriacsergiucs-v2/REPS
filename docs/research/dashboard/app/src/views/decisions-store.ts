@@ -3,6 +3,7 @@
 // it, and then the choices live for this page only). Other tabs sync through the storage event. They never reach the
 // repository: the export file is what the team carries over.
 import { useCallback, useEffect, useState } from 'react';
+import { planningConfigured, usePlanning } from '../planning.tsx';
 import { readStored, writeStored } from '../ctx.tsx';
 
 export type Decision = { d?: 'approve' | 'defer' | 'reject' | 'discuss' | undefined; n?: string | undefined };
@@ -33,6 +34,7 @@ function commit(next: Decisions): void {
 }
 
 export function useDecisions(): [Decisions, (key: string, patch: Decision) => void, () => void] {
+  const planning = usePlanning();
   const [state, setState] = useState<Decisions>(cache);
   useEffect(() => {
     const local = () => setState(cache);
@@ -55,5 +57,13 @@ export function useDecisions(): [Decisions, (key: string, patch: Decision) => vo
     commit(merged.d || merged.n ? { ...rest, [key]: merged } : rest);
   }, []);
   const clear = useCallback(() => commit({}), []);
+  if (planningConfigured) {
+    const confirmed: Decisions = {};
+    for (const { order, key } of planning?.source.queue ?? []) {
+      const row = planning?.state.snapshot?.items.get(key);
+      if (row) confirmed[`order:${order}`] = { d: row.outcome ?? undefined, n: row.rationale ?? undefined };
+    }
+    return [confirmed, () => undefined, () => undefined];
+  }
   return [state, set, clear];
 }

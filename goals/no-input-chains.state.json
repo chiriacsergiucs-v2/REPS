@@ -8,7 +8,7 @@
       "needs": [],
       "output": "docs/research/work/no-input-chains-items.md",
       "status": "done",
-      "evidence": "this commit",
+      "evidence": "af419fb",
       "date": "2026-12-13",
       "notes": "140 open items, 72 needs-owner = no; WS rows scheduled via DPs (execution-disposition); DP-02/DP-03 cycle noted; stale PR #17/#18 ledger text noted"
     },
@@ -20,9 +20,9 @@
       ],
       "output": "docs/research/work/no-input-chains-items.md",
       "status": "done",
-      "evidence": "this commit",
+      "evidence": "ed64369",
       "date": "2026-12-13",
-      "notes": "25 eligible in order, 41 blocked by owner items; WS scheduled via DP; stale PR #17/#18 ledger fix first"
+      "notes": "25 eligible in order; WS scheduled via DP; stale PR #17/#18 ledger fix first"
     },
     {
       "id": "S03",
@@ -97,7 +97,7 @@
           "status": "blocked",
           "evidence": null,
           "date": "2026-12-13",
-          "notes": "C3: T-241 copies AC-F090-05 (\"Not shared\") while UIAC-SCR042-03, code and e2e show k:error.denied. Owner question: on revocation while the page is open, show (a) \"Nu mai ai acces la aceste date.\" (revise AC-F090-05, F-090 E1, T-241) or (b) \"Antrenamentele nu sunt partajate.\" (revise UIAC-SCR042-03, code, e2e)?"
+          "notes": "Reclassified from S01 (C1) to C3 when building: the fix changes the meaning of AC-F090-05 or UIAC-SCR042-03. C3: T-241 copies AC-F090-05 (\"Not shared\") while UIAC-SCR042-03, code and e2e show k:error.denied. Owner question: on revocation while the page is open, show (a) \"Nu mai ai acces la aceste date.\" (revise AC-F090-05, F-090 E1, T-241) or (b) \"Antrenamentele nu sunt partajate.\" (revise UIAC-SCR042-03, code, e2e)?"
         },
         {
           "id": "S03.G-041",
@@ -217,6 +217,20 @@
           "evidence": null,
           "date": null,
           "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+        },
+        {
+          "id": "S03.G-122",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Opened by the PR #59 review: btrim vs trim white-space key parity; no owner input"
+        },
+        {
+          "id": "S03.G-123",
+          "status": "pending",
+          "evidence": null,
+          "date": null,
+          "notes": "Opened by PR #66: domain screens in the start chunk; lazy exports in index.ts is C2, changing EN-3 needs an ADR (stop if so)"
         }
       ]
     },
@@ -227,10 +241,10 @@
         "S03"
       ],
       "output": "goals/reports/no-input-chains-YYYY-MM-DD.md",
-      "status": "done",
-      "evidence": "goals/reports/no-input-chains-2026-12-13.md",
-      "date": "2026-12-13",
-      "notes": "Report written"
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": "Interim stop report written: goals/reports/no-input-chains-2026-12-13.md; the final report follows when S03 is done"
     }
   ]
 }

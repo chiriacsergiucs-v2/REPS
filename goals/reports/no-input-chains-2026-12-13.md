@@ -9,8 +9,14 @@ stay `pending` in the state file, and the next run picks them up. The S01 invent
 
 ## Done: merged into `main`
 
-Each pull request was squash-merged with `verify` green on its head sha, after an independent review that found no
-blocker (or after its blocker was fixed and checked again).
+Each pull request was squash-merged with `verify` green on its head sha. A separate review agent read every one of
+them in this session before it merged. Where the result is recorded:
+
+- **In the PR body's Review section:** #59, #60, #61, #62, #64, #65 and #66. #66 had a blocker (a route chunk lost
+  focus), which was fixed and checked again.
+- **Only in this session's transcript:** #53, #54, #56, #57, #58 and #63. Their PR bodies still describe the author's
+  own in-context pass (#57 and #63) or give no review record (#53, #54, #56, #58). #54 had a conditional blocker
+  (quote the owner's approval), resolved before merge.
 
 | Item | PR | Merge sha | Class | What it did |
 | --- | --- | --- | --- | --- |
@@ -23,7 +29,7 @@ blocker (or after its blocker was fixed and checked again).
 | G-029 | #60 | 5e29372 | C2 | `dayMonth` date style; the rule for showing the year is stated in screens.md |
 | G-026 | #61 | 2f38f87 | C2 | Equality filter on the backend door's `query`; food day reads filter on `journal_date` |
 | G-057 | #62 | a024d31 | C2 | CMP-170 SharingSummary on SCR-030 and SCR-042; two panes from 1024 px on SCR-042, SCR-044 and SCR-022 |
-| G-076 | #65 | 3b44f60 | C2 | SCR-053 preview is shown as cards below 600 px; Playwright check at 390 px (S5 run 49156973214) |
+| G-076 | #65 | 3b44f60 | C2 | SCR-053 preview is shown as cards below 600 px; Playwright check at 390 px (workflow run 49156973214 on 6d8fc50; the merged head 0e73f4b passed S5 again) |
 | G-038 | #63 | c98f1e2 | C2 | CSV export (C-TR-07, C-TR-08, SCR-055, RT-31) moves to the transfer domain |
 | G-007 | #64 | 4963333 | C2 | OPEN-301 resolved: keep D-302, no kJ↔kcal conversion (D-610 evidence) |
 | G-012, G-092 | #66 | 9c6e852 | C2 | Backend SDK loads on first use; route modules load lazily; the bundle report marks start-up files; opened G-123 |
@@ -60,13 +66,17 @@ These items still need no owner input:
 
 - **SQL and Playwright tests were not run locally**, because there is no Docker daemon and no Playwright browsers.
   They ran in CI stages S3 and S5 on each merged head.
-- **Some CI failures were infrastructure, not code**, so the jobs were re-run:
+- **Some CI failures were infrastructure, not code**, so they were not re-run: new pushes produced fresh runs:
   - Port 54322 was already in use on the runner (PR #59 and PR #64).
   - The Playwright browser install got a 403 from packages.microsoft.com (PR #66, twice).
   - A one-off T-04 e2e failure on PR #62 at 5512209 did not reproduce on the next head.
 - **Research snapshots are stale.** `docs/research/work/ritm-current-state.md` still lists G-007, G-038, G-039, G-057
   and G-076 as open. It is generated, so it was left as is.
-- **Minor review findings not applied**, all recorded in each PR's Review section:
+- **The G-029 archive row** in `docs/gaps-archive.md` still read "PR #60 (not merged; …)"; this PR corrects it to
+  the merge sha.
+- **This is an interim stop report.** S03 still has pending sub-steps, so S04 stays `pending`. The next run writes
+  the final report.
+- **Minor review findings not applied**, all recorded in the PR's Review section where it has one:
   - PR #61: narrow the `equals` key type.
   - PR #62: add a `CategorySet` alias and a CMP-170 component test.
   - PR #64: the TV-009 row in business-rules.md still says "not re-verified".

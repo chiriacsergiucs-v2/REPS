@@ -107,7 +107,12 @@ export function normalizeWorkspace(plan, revision) {
     for (const match of prerequisites) {
       edge(item, conditional.has(match[1]) ? 'conditional' : 'hard', match[1], TRACE);
     }
-    if (item.kind === 'task') edge(item, 'part-of', raw.entry, PLAN);
+    if (item.kind === 'task') {
+      edge(item, 'part-of', raw.entry, PLAN);
+      for (const id of [...(raw.depsPt ?? []), ...(raw.depsPa ?? []), ...(raw.owner ?? [])]) {
+        edge(item, conditional.has(id) ? 'conditional' : 'hard', id, PLAN);
+      }
+    }
     if (item.kind === 'proposal' || item.kind === 'task') {
       edge(item, 'milestone', raw.milestone, PLAN);
     }

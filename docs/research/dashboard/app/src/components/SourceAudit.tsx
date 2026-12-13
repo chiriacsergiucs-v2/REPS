@@ -58,21 +58,22 @@ export function SourceAudit({ head, lang }: { head: string; lang: Lang }): React
       live = false;
     };
   }, [head]);
-  const items = state.status === 'ready' ? state.snapshot.items : [];
+  const current = state.status === 'ready' && !state.snapshot.revision.startsWith(head) ? null : state;
+  const items = current?.status === 'ready' ? current.snapshot.items : [];
   const item = items.find((row) => row.sourceId.toLowerCase() === query.trim().toLowerCase());
   return (
     <section className="panel" aria-labelledby="source-audit-title">
       <h2 id="source-audit-title">{t.title}</h2>
       <p className="muted">{t.lead}</p>
-      {state.status === 'loading' && <p role="status">{t.loading}</p>}
-      {state.status === 'error' && <p role="alert">{t.error}</p>}
-      {state.status === 'ready' && (
+      {(!current || current.status === 'loading') && <p role="status">{t.loading}</p>}
+      {current?.status === 'error' && <p role="alert">{t.error}</p>}
+      {current?.status === 'ready' && (
         <>
           <p>
-            {t.revision}: <code style={{ overflowWrap: 'anywhere' }}>{state.snapshot.revision}</code>
+            {t.revision}: <code style={{ overflowWrap: 'anywhere' }}>{current.snapshot.revision}</code>
           </p>
           <p>
-            {t.count}: {state.snapshot.items.length} · {t.queue}: {state.snapshot.queue.length}
+            {t.count}: {current.snapshot.items.length} · {t.queue}: {current.snapshot.queue.length}
           </p>
           <label htmlFor="source-audit-query">{t.lookup}</label>
           <input id="source-audit-query" value={query} onChange={(event) => setQuery(event.target.value)} />

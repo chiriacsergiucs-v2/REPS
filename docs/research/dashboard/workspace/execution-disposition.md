@@ -1,11 +1,11 @@
 # Temporary workspace execution disposition
 
-Owner instructions, 2026-12-13: AUTO mode activated for authorized implementation, corrections, testing, commits, pull requests and eligible merging. ADR-023 approval and independent security review are deferred as execution prerequisites until explicitly reinstated. Up to three independent workstreams may execute concurrently; dependencies and non-deferred gates remain mandatory.
+Owner instructions, 2026-12-13: AUTO mode activated for authorized implementation, corrections, testing, commits, pull requests and eligible merging. ADR-023 approval and independent security review are deferred as execution prerequisites until explicitly reinstated. Up to five independent workstreams may execute concurrently; dependencies and non-deferred gates remain mandatory.
 
 This record does not approve ADR-023, certify security review, accept unverified criteria or change the 65 decisions, 29 packages, 182 mappings, or frozen V1 scope. The workspace manifest stays proposed and the validator continues to reject Done claims against it.
 
 WS-00 evidence: traceability validator merged in PR #24 (d70f6109bdb25a5091bd06a84f25c4c73cb1cb28); successful main CI run 49035106596. CI optimization PR #25 merged at 8a23188597962c61881b1dc98e1bac739a634581; main CI run 49048352022 succeeded. Account/environment prerequisites remain unresolved. No additional spending or production release authorized by this disposition.
 
-Implementation may proceed for reversible, non-production source normalization under the owner exception. WS-00 remains partially done; acceptance and dependency evidence are not fabricated. Owner authentication, live provisioning, credential use, migrations and dispatch remain subject to their own non-deferred authorization and technical prerequisites. The three-workstream development limit does not alter the proposed single active live agent-run lock in D-WS-64.
+Implementation may proceed for reversible, non-production source normalization under the owner exception. WS-00 remains partially done; acceptance and dependency evidence are not fabricated. Owner authentication, live provisioning, credential use, migrations and dispatch remain subject to their own non-deferred authorization and technical prerequisites. The five-workstream development limit does not alter the proposed single active live agent-run lock in D-WS-64.
 
 Separate internal release: no product feature or package is added to the frozen V1 scope. Record actual implementation and test evidence in the ledger without claiming Done prematurely.

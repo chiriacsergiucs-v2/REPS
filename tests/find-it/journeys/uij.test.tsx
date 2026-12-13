@@ -9,8 +9,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../src/app/router.tsx';
-import type { SaveFile } from '../../../src/domains/strength/index.ts';
-import { resetWizard } from '../../../src/domains/transfer/index.ts';
+import { resetWizard, type SaveFile } from '../../../src/domains/transfer/index.ts';
 import { t } from '../../../src/platform/i18n/index.ts';
 import type { OperationId, Uuid } from '../../../src/shared/ids.ts';
 import type { CivilDate, Instant } from '../../../src/shared/time.ts';

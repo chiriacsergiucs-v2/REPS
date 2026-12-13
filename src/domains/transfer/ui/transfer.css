@@ -169,3 +169,11 @@
     column-gap: var(--s-5);
   }
 }
+
+/* SCR-055 export (F-060): the same column as the strength screens it moved from (G-038). */
+.export {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  max-width: 720px;
+}

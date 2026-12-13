@@ -1,14 +1,15 @@
 // SCR-055 Export workouts, CSV (F-060, WP-061; screens.md). The scope and the "leaves Ritm" notice are shown before the
 // download (AC-F060-02). The server returns only the caller's own rows (C-TR-07, AC-F060-03); the file is built on the
 // device. PROVISIONAL FORMAT: OPEN-312 is open (WP-062 blocked); the comma variant of docs/flow-10/owner-decisions.md is
-// used (model/export-csv.ts, EXPORT_FORMAT). Online only.
+// used (model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
+// behaviour (the root class is now `export`, with the same rules in transfer.css).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { civilDateAt } from '../../../shared/time.ts';
 import { Button } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '../model/index.ts';
-import { Problem, type StrengthContext } from './shared.tsx';
-import './strength.css';
+import type { TransferContext } from './shared.tsx';
+import './transfer.css';
 
 export const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
@@ -32,7 +33,7 @@ export const browserSave: SaveFile = ({ fileName, text }) => {
   URL.revokeObjectURL(url);
 };
 
-export function ExportScreen({ ctx, save = browserSave }: { ctx: StrengthContext; save?: SaveFile }): ReactElement {
+export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext; save?: SaveFile }): ReactElement {
   const [state, setState] = useState<'checking' | 'idle' | 'preparing' | 'none' | 'failed' | 'done'>('checking');
 
   // UIAC-SCR055-02: with no confirmed session there is nothing to download (a read, not an export event).
@@ -56,7 +57,7 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: StrengthContext
   };
 
   return (
-    <section className="strength">
+    <section className="export">
       <h1 tabIndex={-1} className="screen__title">
         {t('export.title')}
       </h1>
@@ -76,7 +77,11 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: StrengthContext
         {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
         {state === 'none' ? <p>{t('export.none')}</p> : null}
       </div>
-      <Problem text={state === 'failed' ? t('export.failed') : null} />
+      {state === 'failed' ? (
+        <p className="field__error" role="alert">
+          {t('export.failed')}
+        </p>
+      ) : null}
     </section>
   );
 }

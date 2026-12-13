@@ -6,8 +6,8 @@
 import { cleanup, render, screen, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import axe from 'axe-core';
-import { afterEach, expect } from 'vitest';
-import { App } from '../../src/app/App.tsx';
+import { afterEach, beforeAll, expect } from 'vitest';
+import { App, preloadRouteChunks } from '../../src/app/App.tsx';
 import { href } from '../../src/app/router.tsx';
 import type { Account, AppData } from '../../src/app/services.tsx';
 import type { AccountId } from '../../src/shared/ids.ts';
@@ -88,6 +88,11 @@ export async function expectAccessible(): Promise<void> {
   expect(await axeViolations()).toEqual([]);
 }
 
+// The route chunks load on demand in the app (G-092); here they are loaded once per file before the first test, so a
+// screen renders in the same pass as in the tests written before the split. tests/ui/app/shell.test.tsx covers a
+// route whose chunk is still loading.
+beforeAll(() => preloadRouteChunks());
+
 // Registered when a test file imports this harness, so it runs before the setup file's unmount (hooks run in stack
 // order); a file whose own afterEach unmounts calls `expectAccessible` first. A failed check still unmounts, so it
 // never leaks into the next test.
@@ -102,12 +107,14 @@ afterEach(async () => {
 export function renderApp(options: RenderAppOptions = {}): RenderResult & { user: UserEvent } {
   unchecked = true;
   const { route = '/', width = 390, account = null, now = '2026-12-08T10:00:00.000Z', theme = 'light' } = options;
+  const strength = options.data?.strength ?? fakeStrength();
   const data: AppData = {
     identity: options.data?.identity ?? fakeIdentity(),
     food: options.data?.food ?? fakeFood(),
     consent: options.data?.consent ?? fakeConsent(),
-    strength: options.data?.strength ?? fakeStrength(),
-    transfer: options.data?.transfer ?? fakeTransfer(),
+    strength,
+    // The default transfer fake reads the same strength state (SCR-055's session list and export, G-038).
+    transfer: options.data?.transfer ?? fakeTransfer(strength),
     coaching: options.data?.coaching ?? fakeCoaching({ me: CLIENT.id, role: 'client' }),
     ...defaultTrainerReads(options.data),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),

@@ -262,3 +262,8 @@ export function coachingScreen(routeId: string, params: Record<string, string>):
       return null;
   }
 }
+
+/** The lazily loaded coaching route (App.tsx, G-092): the screen of a coaching route id, SCR-003 otherwise. */
+export function CoachingRoute({ routeId, params }: { routeId: string; params: Record<string, string> }): ReactElement {
+  return coachingScreen(routeId, params) ?? <NotFound />;
+}

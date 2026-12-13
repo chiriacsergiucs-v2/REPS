@@ -87,6 +87,16 @@ export type ImportSummary = {
   sessionIds: Uuid[];
   unresolvedLabels: string[];
 };
+/** One CSV row (C-TR-07, BR-037): the original load string and unit. */
+export type ExportRow = {
+  sessionId: Uuid;
+  workoutDate: CivilDate;
+  exercise: string;
+  setOrder: number;
+  load: Decimal;
+  unit: LoadUnit;
+  reps: number;
+};
 export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | Denied | CommonCommandError;
 /** BR-035 inputs in one unit: bar mass B, plates per side S, and K, the mass of both collars together. */
 export type BarbellConvention = { bar: Decimal; perSide: Decimal; collars: Decimal };

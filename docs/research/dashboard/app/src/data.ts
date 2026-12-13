@@ -291,6 +291,12 @@ export function index(plan: Plan): Data {
 
 const dataUrl = (file: string) => `${import.meta.env.BASE_URL}data/${file}`;
 
+export async function loadSourceSnapshot(): Promise<unknown> {
+  const res = await fetch(dataUrl('workspace.json'));
+  if (!res.ok) throw new Error(`workspace.json ${res.status}`);
+  return res.json() as Promise<unknown>;
+}
+
 export async function loadPlan(): Promise<Plan> {
   const res = await fetch(dataUrl('plan.json'));
   if (!res.ok) throw new Error(`plan.json ${res.status}`);

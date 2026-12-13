@@ -34,7 +34,7 @@
       "status": "pending",
       "evidence": null,
       "date": null,
-      "notes": "",
+      "notes": "Stopped by the owner 2026-12-13; started items finished and merged; unstarted items stay pending for the next run",
       "substeps": [
         {
           "id": "S03.PR-53",
@@ -59,10 +59,10 @@
         },
         {
           "id": "S03.G-007",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #64 reviewed, fixes applied; waiting on CI"
+          "status": "done",
+          "evidence": "PR #64 merged 4963333",
+          "date": "2026-12-13",
+          "notes": "PR #64 merged 4963333"
         },
         {
           "id": "S03.G-008",
@@ -80,10 +80,10 @@
         },
         {
           "id": "S03.G-038",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #63 reviewed, fixes applied; waiting on CI"
+          "status": "done",
+          "evidence": "PR #63 merged c98f1e2",
+          "date": "2026-12-13",
+          "notes": "PR #63 merged c98f1e2"
         },
         {
           "id": "S03.G-039",
@@ -150,17 +150,17 @@
         },
         {
           "id": "S03.G-012",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #66 reviewed (blocker fixed, re-checked); waiting on CI"
+          "status": "done",
+          "evidence": "PR #66 merged 9c6e852",
+          "date": "2026-12-13",
+          "notes": "PR #66 merged 9c6e852"
         },
         {
           "id": "S03.G-092",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "PR #66 with G-012; route chunks hold composition only, G-123 open"
+          "status": "done",
+          "evidence": "PR #66 merged 9c6e852; G-123 open (domain screens in start chunk)",
+          "date": "2026-12-13",
+          "notes": "PR #66 merged 9c6e852; G-123 open (domain screens in start chunk)"
         },
         {
           "id": "S03.G-002",
@@ -227,10 +227,10 @@
         "S03"
       ],
       "output": "goals/reports/no-input-chains-YYYY-MM-DD.md",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "goals/reports/no-input-chains-2026-12-13.md",
+      "date": "2026-12-13",
+      "notes": "Report written"
     }
   ]
 }

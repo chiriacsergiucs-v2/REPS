@@ -82,8 +82,16 @@
       "title": "Planning repository and synchronization",
       "dependsOn": ["WS-03"],
       "size": "L",
-      "acceptance": ["WS-AC-04", "WS-AC-04-01", "WS-AC-04-02", "WS-AC-04-03", "WS-AC-04-04", "WS-AC-SYNC-01"],
-      "tests": ["WS-T-04", "WS-T-04-01", "WS-T-04-02", "WS-T-04-03", "WS-T-04-04", "WS-T-SYNC-01"],
+      "acceptance": [
+        "WS-AC-04",
+        "WS-AC-04-01",
+        "WS-AC-04-02",
+        "WS-AC-04-03",
+        "WS-AC-04-04",
+        "WS-AC-04-05",
+        "WS-AC-SYNC-01"
+      ],
+      "tests": ["WS-T-04", "WS-T-04-01", "WS-T-04-02", "WS-T-04-03", "WS-T-04-04", "WS-T-04-05", "WS-T-SYNC-01"],
       "objective": "Typed server-confirmed saves, stale conflict, retry same operation, focus refresh",
       "testLevel": "unit + integration + browser"
     },

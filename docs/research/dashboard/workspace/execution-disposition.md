@@ -2,7 +2,7 @@
 
 Owner instructions, 2026-12-13: AUTO mode activated for authorized implementation, corrections, testing, commits, pull requests and eligible merging. ADR-023 approval and independent security review are deferred as execution prerequisites until explicitly reinstated. Up to five independent workstreams may execute concurrently; dependencies and non-deferred gates remain mandatory.
 
-This record does not approve ADR-023, certify security review, accept unverified criteria or change the 65 decisions, 29 packages, 182 mappings, or frozen V1 scope. The workspace manifest stayed proposed until the formal registration below (PR #36); the validator now accepts Done only with recorded evidence.
+This record does not approve ADR-023, certify security review, accept unverified criteria or change the 65 decisions, 29 packages, 182 mappings, or frozen V1 scope; the only mapping change is the owner-approved revision 1 below. The workspace manifest stayed proposed until the formal registration below (PR #36); the validator now accepts Done only with recorded evidence.
 
 WS-00 evidence: traceability validator merged in PR #24 (d70f6109bdb25a5091bd06a84f25c4c73cb1cb28); successful main CI run 49035106596. CI optimization PR #25 merged at 8a23188597962c61881b1dc98e1bac739a634581; main CI run 49048352022 succeeded. Account/environment prerequisites remain unresolved. No additional spending or production release authorized by this disposition.
 
@@ -43,6 +43,10 @@ Owner decision, 2026-12-13: for the first operational release, the manual Codex 
 ## Drawer close and browser Back
 
 Owner decision, 2026-12-13 (G-120): WS-AC-09-04 "close restores" means Close and Escape return through browser history. Opening a record from the list adds one history entry; related records and Previous record replace it; Close and Escape go back one entry, so a later browser Back leaves the list as on any page and Forward reopens the last record. A drawer opened from a shared link has no entry of its own to return to, so Close there removes the record from the address without leaving the Workspace.
+
+## Matrix revision 1: dashboard network adapter
+
+Owner approval, 2026-12-13 (G-119), in this session's decision prompt "G-119: the D-WS-59 dashboard network adapter has no acceptance criterion or test. Fixing it means adding new ids to the digest-pinned matrices, which needs your approval. Approve that matrix revision?", answered "Approve": D-WS-59 (dedicated dashboard network adapter with equivalent mechanical enforcement) had no mapped acceptance or test. Revision 1 adds WS-AC-04-05 and WS-T-04-05 to WS-04, raising the reciprocal mappings from 182 to 183, and re-pins the validator digest (`scripts/check-workspace-traceability.mjs` keeps the original digest in a comment). This is reviewed change control, not a bypass of the preserved baseline: every earlier row is unchanged. The adapter is `docs/research/dashboard/app/src/network.ts`; ESLint and `tests/architecture/dashboard-network.test.ts` confine every request and the backend SDK to it, as EN-5 does for `src/platform/backend`.
 
 ## Active delivery packages
 

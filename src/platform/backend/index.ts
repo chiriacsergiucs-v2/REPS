@@ -259,15 +259,22 @@ export async function callFunction(name: string, args: Record<string, unknown>):
   }
 }
 
-/** A read of rows the database lets this session see (row-level security decides, ADR-009). */
+/**
+ * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
+ * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
+ * than row-level security admits.
+ */
 export async function query<Row>(
   table: string,
   columns: string,
+  equals: Readonly<Record<string, string>> = {},
 ): Promise<Result<Row[], Unauthenticated | Transport | { kind: 'sql_error'; sqlstate: string }>> {
   const api = sdk();
   if (!api || offline()) return err<Offline>({ kind: 'offline' });
   try {
-    const { data, error, status } = await api.from(table).select(columns);
+    let request = api.from(table).select(columns);
+    for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
+    const { data, error, status } = await request;
     if (!error) return ok((data ?? []) as Row[]);
     if (status === 401) return err({ kind: 'unauthenticated' });
     if (status === 0 || !error.code) return err({ kind: 'unconfirmed' });

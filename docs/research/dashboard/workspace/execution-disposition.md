@@ -40,6 +40,10 @@ Owner decision, 2026-12-13: criteria that need evidence only available after mer
 
 Owner decision, 2026-12-13: for the first operational release, the manual Codex handoff satisfies WS-25 (D-WS-60). DP-07 delivers unattended Claude Code and the manual Codex handoff. Unattended Codex stays disabled until its entitlement and billing are verified under the existing no-paid-execution policy; until then it is an open item, not a release blocker.
 
+## Drawer close and browser Back
+
+Owner decision, 2026-12-13 (G-120): WS-AC-09-04 "close restores" means Close and Escape return through browser history. Opening a record from the list adds one history entry; related records and Previous record replace it; Close and Escape go back one entry, so a later browser Back leaves the list as on any page and Forward reopens the last record. A drawer opened from a shared link has no entry of its own to return to, so Close there removes the record from the address without leaving the Workspace.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

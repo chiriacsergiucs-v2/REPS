@@ -80,8 +80,17 @@ test('DP-02 restores filters, follows related records, and returns focus on mobi
   await expect(drawer).toHaveCount(0);
   await expect(opener).toBeFocused();
   await expect(search).toHaveValue('PF-001');
+  // G-120: Close returned with history.back, so Forward reopens the last record and Back leaves it again.
+  await page.goForward();
+  await expect(drawer.getByRole('heading', { name: /^PF-001/ })).toBeVisible();
   await page.goBack();
   await expect(drawer).toHaveCount(0);
+  await expect(search).toHaveValue('PF-001');
+  await page.goForward();
+  await drawer.getByRole('button', { name: 'Close record' }).click();
+  await expect(drawer).toHaveCount(0);
+  await expect(page).toHaveURL(/q=PF-001/);
+  await expect(page).not.toHaveURL(/item=/);
   await page.getByRole('button', { name: 'Reset filters' }).click();
   await expect(search).toHaveValue('');
   await expect(page.getByText('Milestones (10)', { exact: true })).toBeVisible();

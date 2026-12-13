@@ -55,7 +55,7 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #58 open"
         },
         {
           "id": "S03.G-007",
@@ -69,7 +69,7 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #56 open"
         },
         {
           "id": "S03.G-029",
@@ -94,17 +94,17 @@
         },
         {
           "id": "S03.G-056",
-          "status": "pending",
+          "status": "blocked",
           "evidence": null,
-          "date": null,
-          "notes": ""
+          "date": "2026-12-13",
+          "notes": "C3: T-241 copies AC-F090-05 (\"Not shared\") while UIAC-SCR042-03, code and e2e show k:error.denied. Owner question: on revocation while the page is open, show (a) \"Nu mai ai acces la aceste date.\" (revise AC-F090-05, F-090 E1, T-241) or (b) \"Antrenamentele nu sunt partajate.\" (revise UIAC-SCR042-03, code, e2e)?"
         },
         {
           "id": "S03.G-041",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": ""
+          "notes": "PR #57 open"
         },
         {
           "id": "S03.G-026",

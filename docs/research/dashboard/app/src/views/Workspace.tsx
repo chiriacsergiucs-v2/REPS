@@ -522,6 +522,11 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
     <>
       <h1>{t('navWorkspace')}</h1>
       <PlanningControls />
+      {data.plan.deliveryEvidence?.map(({ id, title }) => (
+        <a className="workspace-record" key={id} href={`#/workspace/delivery/${id}`}>
+          <code>{id}</code> {title}
+        </a>
+      ))}
       {snapshot === undefined && <p role="status">{workspaceCopy[lang].loading}</p>}
       {snapshot === null && <p role="alert">{workspaceCopy[lang].error}</p>}
       {snapshot && (

@@ -37,6 +37,28 @@ test('published plan and normalized source snapshot share the same source revisi
   expect(s.queue.length).toBeGreaterThan(0);
 });
 
+test('DP-01 shows its dated UI screenshots on the delivery item', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./#/workspace');
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await page.getByRole('link', { name: 'DP-01 Private planning foundation and shared store' }).click();
+  await expect(page).toHaveURL(/#\/workspace\/delivery\/DP-01$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: /^DP-01 / })).toBeVisible();
+  const evidence = page.getByRole('region', { name: 'Screenshots' });
+  await expect(evidence.locator('time')).toHaveAttribute('datetime', '2026-12-13');
+  await expect(evidence.getByRole('link', { name: 'fe627a1' })).toHaveAttribute('href', /\/commit\/fe627a1[a-f0-9]+$/);
+  const images = evidence.getByRole('img');
+  await expect(images).toHaveCount(3);
+  for (const [index, screen] of ['workspace', 'decisions', 'decision-detail'].entries()) {
+    const image = images.nth(index);
+    await expect(image).toHaveAttribute('src', new RegExp(`/2026-12-13-fe627a1/${screen}\\.png$`));
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1440);
+  }
+  expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test('DP-02 restores filters, follows related records, and returns focus on mobile', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const response = await request.get('./data/workspace.json');

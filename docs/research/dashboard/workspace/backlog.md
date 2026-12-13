@@ -5,7 +5,7 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 | ID    | Item                                              | Status         | Evidence / blocker                                                                                                          |
 | ----- | ------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | WS-00 | Architecture approval and impact assessment       | Partially done | Validator merged (PR #24, run 49035106596); ADR-023 approval and security review deferred; account verification outstanding |
-| WS-01 | Source normalization and stable identities        | Partially done | PR #27 merged (95badc016e346ef31cd49f90e9a75415529cf5f0), main CI run 49050833985 passed; UI and full acceptance pending    |
+| WS-01 | Source normalization and stable identities        | Partially done | PRs #27, #29, #31 merged; source, UI and dashboard regression evidence recorded below; formal acceptance outstanding       |
 | WS-02 | Owner authentication and authorization            | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
 | WS-03 | Planning schema and command contracts             | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
 | WS-04 | Planning repository and synchronization           | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
@@ -33,3 +33,11 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 | WS-26 | Execution monitoring and lifecycle controls       | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
 | WS-27 | PR, CI and implementation evidence reconciliation | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
 | WS-28 | End-to-end execution security and verification    | Blocked        | Awaiting WS-00 architecture approval and package authorization                                                              |
+
+## WS-01 implementation evidence
+
+- PR #27: source normalization; main CI 49050833985 passed.
+- PR #29: read-only identity audit and snapshot decoder; CI 49052895644 passed; merge 88b0032b4aa02a147fbb0d458e6de1a610d8f3a4.
+- PR #31: structured task dependencies and stale snapshot suppression; CI 49054763348 passed; merge 32a153cb77677497d14b2dd25bc2a35001b97c55. Prettier, lint, unit, UI, dashboard build and dashboard E2E passed; product runtime stages intentionally skipped.
+- WS-T-01-01 through WS-T-01-04 and WS-T-ID-01 have normalization regression coverage. UI coverage exercises provenance, conditional relationships, VERIFY flags and invalid or stale snapshots. Full acceptance against an approved manifest remains outstanding; no Done claim or downstream dependency clearance.
+- WS-00 account/environment verification remains outstanding. ADR-023 approval and independent security review remain deferred per execution disposition.

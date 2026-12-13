@@ -166,8 +166,19 @@ export function analyze(data) {
 
   const ar = table(acceptance, ['Acceptance', 'Package', 'Required assertion', 'Test'], 'acceptance', errors);
   const tr = table(tests, ['Test', 'Package', 'Acceptance', 'Level', 'Expected result'], 'test', errors);
+  if (manifest.status !== 'accepted') errors.push('manifest status differs from owner-approved registration');
+  // The original digest pins the proposed baseline content; the owner approved the status transition only.
+  const baselineManifest = { ...manifest, status: 'proposed' };
   const digest = createHash('sha256')
-    .update(JSON.stringify({ decisions: decisionRows, packages: packageRows, manifest, acceptance: ar, tests: tr }))
+    .update(
+      JSON.stringify({
+        decisions: decisionRows,
+        packages: packageRows,
+        manifest: baselineManifest,
+        acceptance: ar,
+        tests: tr,
+      }),
+    )
     .digest('hex');
   if (digest !== BASELINE_DIGEST) errors.push('baseline digest mismatch: reviewed change control required');
   const am = index(ar, acceptanceId, 'acceptance', errors);

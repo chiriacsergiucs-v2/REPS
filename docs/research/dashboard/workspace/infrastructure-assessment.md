@@ -11,3 +11,7 @@ Repository evidence: baseline CI successful; Pages builds against staging; local
 ## Acknowledged release prerequisite
 
 Owner disposition, 2026-12-13: defer GitHub branch protection configuration until before release. Main is unprotected and has no enforced required status checks. The owner acknowledges this risk; it does not block current authorized development. Before release, configure protection for main, require the `verify` status check, and verify enforcement. Until then, check CI before merging; this deferral does not waive Prettier, lint, tests or the `verify` gate. Do not mark the release prerequisite complete until enforcement is verified.
+
+## Live staging verification (2026-12-13)
+
+Authenticated Supabase management access confirmed `ritm-staging` is active and healthy, in eu-west-1, on the Free organization plan. Read-only SQL confirmed PostgreSQL 17.12, database size 13,055,667 bytes and administrative connection access. Migration inventory returned 22 applied migrations. No production RitM project appeared in the connected project inventory. No database changes, secret reads or user-data queries performed. Management access does not establish application owner-subject binding or agent credential isolation. Actual usage quotas, recovery and backup capability, provider entitlement and GitHub environment settings remain unverified; paid dispatch remains disabled.

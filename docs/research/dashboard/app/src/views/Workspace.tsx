@@ -31,7 +31,8 @@ const quickViews = [
   ['proposal', 'kind=proposal'],
   ['risk', 'kind=risk'],
   ['selected', 'scope=selected'],
-  ['not selected', 'scope=not+selected'],
+  // Owner decision 2026-12-13: outside scope is every scope class except selected.
+  ['outside', 'scope=not+selected&scope=not+in+register&scope=nearest+selected&scope=mixed'],
   ['needsApproval', 'approval=required'],
   ['blocked', 'readiness=blocked'],
   ['highPriority', 'priority=critical&priority=high'],

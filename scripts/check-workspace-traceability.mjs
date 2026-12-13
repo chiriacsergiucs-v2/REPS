@@ -170,7 +170,9 @@ export function analyze(data) {
   // The original digest pins the proposed baseline content; the owner approved the status transition only.
   const baselineManifest = { ...manifest, status: 'proposed' };
   const digest = createHash('sha256')
-    .update(JSON.stringify({ decisions: decisionRows, packages: packageRows, manifest: baselineManifest, acceptance: ar, tests: tr }))
+    .update(
+      JSON.stringify({ decisions: decisionRows, packages: packageRows, manifest: baselineManifest, acceptance: ar, tests: tr }),
+    )
     .digest('hex');
   if (digest !== BASELINE_DIGEST) errors.push('baseline digest mismatch: reviewed change control required');
   const am = index(ar, acceptanceId, 'acceptance', errors);

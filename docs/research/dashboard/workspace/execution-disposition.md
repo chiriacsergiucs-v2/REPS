@@ -31,3 +31,9 @@ Owner decision, 2026-12-13: accept WS-00 as Done with the existing bounded impac
 Owner decision, 2026-12-13. Accept a complete Workspace package in its implementation PR. Include the acceptance criteria, test results, and any applicable approvals in that PR. Once the package is complete, update the ledger to Done in the same diff. Use `PR #123 — <evidence summary>` in the ledger to link the implementation PR and summarize the evidence. Open the PR before the final ledger commit if its number is needed. Existing SHA and CI run references remain valid historical evidence.
 
 Require green `verify` on the final PR head before merge. The PR checks provide the final CI evidence, and Done takes effect on `main` when the PR merges. A separate acceptance PR or routine owner sign-off is unnecessary. Existing mandatory approvals, dependency checks and activation requirements still apply. Keep incomplete packages open and record what remains in the implementation PR. Never claim planned or skipped checks passed.
+
+## Active delivery packages
+
+The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.
+
+Complete each delivery package in one implementation PR with tests and updates to both ledgers. Apply the same-PR acceptance rule and final-head CI gate above. Begin DP-01 and DP-02 after registration merges, subject to their own architecture and authorization requirements.

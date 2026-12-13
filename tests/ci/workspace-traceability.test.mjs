@@ -9,6 +9,33 @@ describe('WS-00 traceability validator (documentation only)', () => {
     expect(analyze(clean)).toEqual([]);
   });
 
+  it('rejects missing, duplicate, or historical delivery ownership', () => {
+    const data = copy();
+    data.delivery.packages[0].originals[0] = 'WS-00';
+    data.delivery.packages[1].originals.push('WS-03');
+    const errors = analyze(data);
+    expect(errors).toContain('invalid or duplicate delivery ownership WS-00');
+    expect(errors).toContain('invalid or duplicate delivery ownership WS-03');
+    expect(errors).toContain('missing delivery ownership WS-02');
+  });
+
+  it('rejects dropped delivery prerequisites and dependency cycles', () => {
+    const data = copy();
+    data.delivery.packages[0].dependsOn = ['DP-03'];
+    expect(analyze(data)).toEqual(
+      expect.arrayContaining(['delivery dependency projection DP-01', 'delivery dependency cycle DP-01']),
+    );
+  });
+
+  it('rejects delivery completion while the original requirements remain open', () => {
+    const data = copy();
+    data.deliveryBacklog = data.deliveryBacklog.replace(
+      /^\| DP-01 \|([^|]+)\|[^|]+\|.*$/m,
+      '| DP-01 |$1| Done | PR #123 — Implementation tested. |',
+    );
+    expect(analyze(data)).toContain('delivery Done before original WS-02');
+  });
+
   it('rejects duplicate or missing decision identifiers', () => {
     const data = copy();
     data.spec = data.spec.replace('| D-WS-65 |', '| D-WS-64 |');

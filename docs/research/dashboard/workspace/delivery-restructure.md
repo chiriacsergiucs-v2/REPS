@@ -1,6 +1,6 @@
 # RitM Workspace execution restructure
 
-Status: owner-directed planning proposal; pending mechanical registration and final-head CI. This document does not activate the replacement manifest. Owner delegated grouping on 2026-12-13; no separate grouping approval required. Do not start legacy WS execution. Apply this plan through the planning-registration change before resuming feature implementation.
+This record describes the owner-directed delivery restructure. The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern active registration and scheduling. Owner delegated grouping on 2026-12-13; no separate grouping approval required. Do not start legacy WS execution. Apply this plan through the planning-registration change before resuming feature implementation.
 
 Audited main: `f739d5141f5c7a381a3d372fbd2ef68a7b4acf06`.
 

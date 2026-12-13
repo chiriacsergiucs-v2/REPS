@@ -166,6 +166,18 @@ describe('DP-02 evidence-dependent quick views', () => {
     expect(stale.missingEvidence).toEqual([{ dimension: 'priority', partial: false }]);
     expect(query('priority=unknown', { ...evidence, revision: 'c'.repeat(40) }).rows).toHaveLength(rows.length);
   });
+
+  it('reads a never-saved priority as unassigned when the evidence covers every priority (no default assigned)', () => {
+    const complete = { ...evidence, priorityComplete: { unknown: new Set(['proposal:PF-003']) } };
+    expect(ids(query('priority=unassigned', complete).rows)).toEqual(
+      ids(query('').rows).filter((id) => !['PF-001', 'PF-002', 'PF-003', 'PT-001'].includes(id)),
+    );
+    expect(ids(query('priority=unknown', complete).rows)).toEqual(['PF-003']);
+    expect(query('priority=high', complete).missingEvidence).toEqual([{ dimension: 'priority', partial: true }]);
+    const settled = { ...evidence, priorityComplete: { unknown: new Set<string>() } };
+    expect(query('priority=high', settled).missingEvidence).toEqual([]);
+    expect(query('priority=high').missingEvidence).toEqual([{ dimension: 'priority', partial: true }]);
+  });
 });
 
 describe('DP-02 decision impact', () => {

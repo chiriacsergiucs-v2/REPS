@@ -1,0 +1,116 @@
+import { useEffect, useState, type ReactElement } from 'react';
+import { type Lang } from '../copy.ts';
+import { loadSourceSnapshot } from '../data.ts';
+import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
+
+const labels = {
+  en: {
+    title: 'Source identity audit',
+    lead: 'Read-only source records, not planning or execution status.',
+    loading: 'Loading source identities…',
+    error: 'Source identities unavailable or invalid for this plan revision.',
+    revision: 'Source revision',
+    count: 'Unique source records',
+    queue: 'Decision queue rows',
+    lookup: 'Source ID',
+    missing: 'No matching source record.',
+    paths: 'Source paths',
+    fingerprint: 'Semantic fingerprint',
+    flags: 'VERIFY flags',
+    edges: 'Relationships',
+    unresolved: 'Unresolved target',
+  },
+  ro: {
+    title: 'Auditul identităților sursă',
+    lead: 'Înregistrări sursă doar pentru citire, nu stări de planificare sau execuție.',
+    loading: 'Se încarcă identitățile sursă…',
+    error: 'Identitățile sursă sunt indisponibile sau invalide pentru această revizie.',
+    revision: 'Revizia sursă',
+    count: 'Înregistrări sursă unice',
+    queue: 'Rânduri în coada de decizii',
+    lookup: 'ID sursă',
+    missing: 'Nicio înregistrare sursă corespunzătoare.',
+    paths: 'Căi sursă',
+    fingerprint: 'Amprentă semantică',
+    flags: 'Marcaje VERIFY',
+    edges: 'Relații',
+    unresolved: 'Destinație nerezolvată',
+  },
+};
+
+type State = { status: 'loading' } | { status: 'error' } | { status: 'ready'; snapshot: SourceSnapshot };
+
+export function SourceAudit({ head, lang }: { head: string; lang: Lang }): ReactElement {
+  const t = labels[lang];
+  const [state, setState] = useState<State>({ status: 'loading' });
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    let live = true;
+    loadSourceSnapshot()
+      .then((value) => decodeSourceSnapshot(value, head))
+      .then((snapshot) => {
+        if (live) setState({ status: 'ready', snapshot });
+      })
+      .catch(() => {
+        if (live) setState({ status: 'error' });
+      });
+    return () => {
+      live = false;
+    };
+  }, [head]);
+  const item =
+    state.status === 'ready'
+      ? state.snapshot.items.find((row) => row.sourceId.toLowerCase() === query.trim().toLowerCase())
+      : undefined;
+  return (
+    <section className="panel" aria-labelledby="source-audit-title">
+      <h2 id="source-audit-title">{t.title}</h2>
+      <p className="muted">{t.lead}</p>
+      {state.status === 'loading' && <p role="status">{t.loading}</p>}
+      {state.status === 'error' && <p role="alert">{t.error}</p>}
+      {state.status === 'ready' && (
+        <>
+          <p>
+            {t.revision}: <code style={{ overflowWrap: 'anywhere' }}>{state.snapshot.revision}</code>
+          </p>
+          <p>
+            {t.count}: {state.snapshot.items.length} · {t.queue}: {state.snapshot.queue.length}
+          </p>
+          <label>
+            {t.lookup}{' '}
+            <input value={query} onChange={(event) => setQuery(event.target.value)} />
+          </label>
+          {query.trim() && !item && <p role="status">{t.missing}</p>}
+          {item && (
+            <div className="story">
+              <h3>{item.title ?? item.sourceId}</h3>
+              <code>{item.key}</code>
+              <h3>{t.paths}</h3>
+              <ul>
+                {item.provenance.paths.map((path) => (
+                  <li key={path} style={{ overflowWrap: 'anywhere' }}>
+                    {path}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                {t.fingerprint}: <code style={{ overflowWrap: 'anywhere' }}>{item.provenance.fingerprint}</code>
+              </p>
+              <p>
+                {t.flags}: {item.verificationFlags}
+              </p>
+              <h3>{t.edges}</h3>
+              <ul>
+                {item.relationships.map((edge) => (
+                  <li key={JSON.stringify([edge.kind, edge.sourceId, edge.sourcePath])}>
+                    {edge.kind}: {edge.sourceId} · {edge.targetKey ?? t.unresolved}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

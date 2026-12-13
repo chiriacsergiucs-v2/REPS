@@ -267,7 +267,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const measure = draft.portionMeasure ?? (draft.basis ? BASIS_MEASURE[draft.basis] : null);
   const copiedMarker =
     mode.kind === 'copy' && copiedFromDate ? (
-      <p className="food__marker">{t('food.form.copiedFrom', { date: shortDate(copiedFromDate) })}</p>
+      <p className="food__marker">{t('food.form.copiedFrom', { date: shortDate(copiedFromDate, today) })}</p>
     ) : null;
   const blockedReason = firstProblem ? t(problems[firstProblem] ?? 'error.generic') : undefined;
   const sourceMissing = source.kind === 'missing';
@@ -286,7 +286,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
         {t(TITLE[mode.kind])}
       </h1>
       {mode.kind === 'replace' && source.kind === 'ready' ? (
-        <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate) })}</p>
+        <p className="food__notice">{t('food.form.replaces', { date: shortDate(source.entry.journalDate, today) })}</p>
       ) : null}
       {sourceDeleted ? <p className="food__notice">{t('food.form.sourceDeleted')}</p> : null}
       {sourceMissing ? (

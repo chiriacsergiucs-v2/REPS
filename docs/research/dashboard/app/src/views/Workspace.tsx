@@ -223,7 +223,7 @@ function WorkspaceContent({ snapshot }: { snapshot: SourceSnapshot }) {
       scrollY.current = window.scrollY;
     }
     const keys = trail.map((row) => row.item.key);
-    if (keys.at(-1) !== key) change('item', [...keys, key]);
+    if (keys.at(-1) !== key) change('item', [...keys, key], keys.length > 0);
   }
 
   const group = dimensions.find((dim) => dim === params.get('group'));

@@ -146,21 +146,22 @@ export function checkCycles(tree: SourceTree, matrix: Record<string, readonly st
 }
 
 /** EN-5: network APIs and the backend SDK only under src/platform/backend. */
-export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR): Violation[] {
+export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5'): Violation[] {
+  const inDoor = (path: string) => (door.endsWith('/') ? path.startsWith(door) : path === door);
   const out: Violation[] = [];
   for (const [path, text] of Object.entries(tree)) {
-    if (path.startsWith(door) || path.endsWith('.css')) continue;
+    if (inDoor(path) || path.endsWith('.css')) continue;
     const code = text
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '')
       .replace(/\s\/\/.*$/gm, '');
     code.split('\n').forEach((line, n) => {
-      if (NETWORK_APIS.test(line)) out.push({ rule: 'EN-5', detail: `${path}:${n + 1}: network API outside ${door}` });
+      if (NETWORK_APIS.test(line)) out.push({ rule, detail: `${path}:${n + 1}: network API outside ${door}` });
     });
   }
   for (const i of imports(tree)) {
-    if (i.external && BACKEND_SDK.test(i.external) && !i.from.startsWith(door)) {
-      out.push({ rule: 'EN-5', detail: `${describe(i)}: the backend SDK is imported only under ${door}` });
+    if (i.external && BACKEND_SDK.test(i.external) && !inDoor(i.from)) {
+      out.push({ rule, detail: `${describe(i)}: the backend SDK is imported only under ${door}` });
     }
   }
   return out;

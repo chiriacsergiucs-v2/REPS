@@ -86,6 +86,25 @@ describe('WS-T-01 source normalization', () => {
     }
   });
 
+  test('WS-T-01-03: structured task prerequisites survive even without a sheet reference', () => {
+    const changed = structuredClone(plan);
+    const task = changed.tasks[0];
+    const dependency = changed.tasks[1].id;
+    task.depsPt = [dependency];
+    task.depsPa = [];
+    task.owner = [];
+    const row = changed.sheet.tasks.find((item) => item.task === task.id);
+    row.needsFirst = '';
+    const result = normalizeWorkspace(changed, revision);
+    const record = result.items.find((item) => item.sourceId === task.id);
+    expect(record.relationships).toContainEqual({
+      kind: 'hard',
+      sourceId: dependency,
+      targetKey: 'task:' + dependency,
+      sourcePath: 'docs/research/ritm-implementation-plan.md',
+    });
+  });
+
   test('WS-T-01-04: missing fields and verification markers are not promoted to known values', () => {
     const changed = structuredClone(plan);
     changed.entries[0].effort = null;

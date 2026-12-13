@@ -48,6 +48,18 @@ describe('WS-T-01 public source identity inspection', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
+  test('hides the previous revision while a new snapshot is pending', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => snapshot() });
+    fetch.mockImplementation(() => new Promise(() => undefined));
+    vi.stubGlobal('fetch', fetch);
+    const { rerender } = render(<SourceAudit head={revision.slice(0, 7)} lang="en" />);
+    await screen.findByText(revision);
+    rerender(<SourceAudit head="1234567" lang="en" />);
+    expect(screen.queryByText(revision)).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByRole('status')).toBeTruthy();
+  });
+
   test('rejects duplicate source identities and invalid relationship targets', () => {
     const duplicate = snapshot();
     const [item] = duplicate.items;

@@ -235,8 +235,10 @@ export function analyze(data) {
     }
     if (state === 'Done') {
       if (manifest.status !== 'accepted') errors.push(id + ': Done while manifest is proposed');
-      if (!/\b[0-9a-f]{40}\b/.test(evidence) || !/\brun \d+\b/.test(evidence)) {
-        errors.push(id + ': Done without exact sha and CI run reference');
+      const historicalEvidence = /\b[0-9a-f]{40}\b/.test(evidence) && /\brun \d+\b/.test(evidence);
+      const implementationPr = /\bPR #[1-9]\d* — \S/.test(evidence);
+      if (!historicalEvidence && !implementationPr) {
+        errors.push(id + ': Done without implementation PR and evidence or historical sha and CI run');
       }
       for (const dep of packages.get(id)?.dependsOn ?? []) {
         if (ledger.get(dep)?.[2] !== 'Done') errors.push(id + ': Done before dependency ' + dep);

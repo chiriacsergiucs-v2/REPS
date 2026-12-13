@@ -19493,7 +19493,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `32876c12f26e4a52` |
-| `docs/flow-06/quality-gates.md` | `1a9035cf9035b694` |
+| `docs/flow-06/quality-gates.md` | `e7e94399ceb41b32` |
 | `docs/flow-06/test-matrix.md` | `1dd8f0aa2d3cea75` |
 | `docs/flow-06/threat-model.md` | `97f4fe869400980d` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |

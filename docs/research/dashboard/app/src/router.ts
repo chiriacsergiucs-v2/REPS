@@ -22,8 +22,13 @@ export function useRoute(): Route {
     const onHash = () => {
       if (isRouteHash(window.location.hash)) setRoute(parseHash(window.location.hash));
     };
+    // Back and Forward between pushState entries fire popstate; hashchange alone is not guaranteed there.
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
   }, []);
   return route;
 }

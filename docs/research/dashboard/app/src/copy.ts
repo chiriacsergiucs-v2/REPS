@@ -34,6 +34,7 @@ const table = {
   navProposals: ['Propuneri', 'Proposals'],
   navRoadmap: ['Drum', 'Roadmap'],
   navDecisions: ['Decizii', 'Decisions'],
+  navWorkspace: ['Spațiu de lucru', 'Workspace'],
   navTrust: ['Încredere', 'Trust'],
   // home
   homeKicker: ['Planul de funcții pentru Ritm · stare la {date}', 'The feature plan for Ritm · as of {date}'],

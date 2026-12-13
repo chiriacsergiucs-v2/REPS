@@ -46,3 +46,12 @@ test('WS-T-09-01 links an open question (PO) record to its original dashboard pa
   const link = await screen.findByRole('link', { name: 'Open original dashboard view', hidden: true });
   expect(link.getAttribute('href')).toBe('#/PO-001');
 });
+
+test('the outside-scope quick view covers every scope class except selected (owner decision 2026-12-13)', async () => {
+  window.history.replaceState(null, '', '#/workspace');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
+  render(<Workspace />);
+  const link = await screen.findByRole('link', { name: 'Outside scope', hidden: true });
+  const scopes = new URLSearchParams(link.getAttribute('href')?.split('?')[1]).getAll('scope');
+  expect(scopes.sort()).toEqual(['mixed', 'nearest selected', 'not in register', 'not selected']);
+});

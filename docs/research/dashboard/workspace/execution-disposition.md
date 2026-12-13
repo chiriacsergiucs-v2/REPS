@@ -32,6 +32,14 @@ Owner decision, 2026-12-13. Accept a complete Workspace package in its implement
 
 Require green `verify` on the final PR head before merge. The PR checks provide the final CI evidence, and Done takes effect on `main` when the PR merges. A separate acceptance PR or routine owner sign-off is unnecessary. Existing mandatory approvals, dependency checks and activation requirements still apply. Keep incomplete packages open and record what remains in the implementation PR. Never claim planned or skipped checks passed.
 
+## Post-merge evidence
+
+Owner decision, 2026-12-13: criteria that need evidence only available after merge (deploy, smoke or live checks, such as WS-AC-14-05, WS-AC-REL-01 and the WS-28 release criteria) are recorded in a documentation-only evidence PR after deployment. The implementation PR keeps the package In progress and lists the post-merge criteria still open. The evidence PR cites the run ids, marks the package Done in both ledgers and needs green `verify` like any other PR.
+
+## First operational release providers
+
+Owner decision, 2026-12-13: for the first operational release, the manual Codex handoff satisfies WS-25 (D-WS-60). DP-07 delivers unattended Claude Code and the manual Codex handoff. Unattended Codex stays disabled until its entitlement and billing are verified under the existing no-paid-execution policy; until then it is an open item, not a release blocker.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

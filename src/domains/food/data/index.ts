@@ -147,11 +147,11 @@ export const foodData: FoodData = {
       : done;
   },
   async getFoodDay({ date }) {
-    // The backend door reads a whole table or view (no filter parameter yet, G-026): the rows are the owner's only,
-    // and the day is selected here.
+    // Both reads ask for the one journal date (G-026); row-level security still decides which rows are readable.
+    const day = { journal_date: date };
     const [rows, totals] = await Promise.all([
-      query<EntryRow>('food_entries', ENTRY_COLUMNS),
-      query<TotalRow>('food_day_totals', TOTAL_COLUMNS),
+      query<EntryRow>('food_entries', ENTRY_COLUMNS, day),
+      query<TotalRow>('food_day_totals', TOTAL_COLUMNS, day),
     ]);
     if (!rows.ok) return err(readError(rows.error));
     if (!totals.ok) return err(readError(totals.error));

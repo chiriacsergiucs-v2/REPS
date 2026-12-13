@@ -6871,7 +6871,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Accessibility:** at 1280 px a `table` with headers (Rând, Celule originale, Interpretare, Stare); at 390 px each row
   is a list item card with the same labels; status is text plus icon, never colour only.
-- **Responsive:** as above; no page-level horizontal scroll.
+- **Responsive:** below 600 px (`--bp-sm`) the cards, from 600 px the table; the DOM swaps rather than restyling one
+  structure because the two layouts need different semantics (a `table` with headers, a list of cards with labels); a
+  focused row action removed by the swap leaves focus on the rows; no page-level horizontal scroll (C2 note 2026-12-13,
+  G-076).
 - **Proves:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, AC-F023-07 (duplicate count), AC-F023-08.
 - **UIAC:**
   - UIAC-SCR053-01: Given TV-024 with day-first confirmed, When previewed, Then the row shows original "03/04/2026" and
@@ -10940,6 +10943,9 @@ a basis; the rest stays open with a bound labelled provisional, which a forward 
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-13 (G-026; change class C2, query shape inside a contract):** C-FO-06 asks for the one
+  `journal_date` on both reads through an optional equality filter of the backend door's `query`; input, output,
+  errors and authorization are unchanged and row-level security still decides the rows (ADR-009).
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
@@ -11133,7 +11139,7 @@ export type DayTotalLine = { unit: EnergyUnit; displayTotal: string; entryCount:
 | C-FO-03 | `deleteFoodEntry` | command | client | `{ entryId; baseRevision }` → `FoodEntry` (with `deletedAt`) | `FoodError` | Owner only | `operationId` + `baseRevision` | `food_set_entry_deleted` (`p_deleted = true`) | AC-F017-06 |
 | C-FO-04 | `undoDeleteFoodEntry` | command | client | `{ entryId; baseRevision }` → `FoodEntry` | `FoodError` (`invalid/replaced` for replaced entries) | Owner only | `operationId` + `baseRevision` | `food_set_entry_deleted` (`p_deleted = false`) | AC-F017-06 |
 | C-FO-05 | `replaceEnergyOnlyEntry` | command | client | `{ entryId; baseRevision; input: LabelEntryInput }` → `{ replacement: FoodEntry; replacedId: Uuid }` | `FoodError` | Owner only | `operationId` + `baseRevision`; atomic (BR-013) | `food_replace_energy_only` | AC-F033-04 |
-| C-FO-06 | `getFoodDay` | query | client | `{ date: CivilDate }` → `{ entries: FoodEntry[]; totals: DayTotals }` | `Unauthenticated` | Own rows; totals owner-only (BR-025) | — | table `food_entries` + view `food_day_totals` | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-07, AC-F003-04 |
+| C-FO-06 | `getFoodDay` | query | client | `{ date: CivilDate }` → `{ entries: FoodEntry[]; totals: DayTotals }` | `Unauthenticated` | Own rows; totals owner-only (BR-025) | — | table `food_entries` + view `food_day_totals`, each read filtered on `journal_date` (G-026) | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-07, AC-F003-04 |
 | C-FO-07 | `getFoodEntry` | query | client | `{ entryId }` → `Result<FoodEntry, NotFound>` | as typed | Own row (or granted trainer, read only) | — | table `food_entries` | AC-F001-03, AC-F006-01, AC-F006-03, AC-F014-03, AC-F033-03 |
 | C-FO-08 | `getClientFoodDay` | query | trainer | `{ clientId; date }` → `FoodEntry[]` (no totals) | `Unauthenticated` | `canRead(nutrition, journal_date)` (BR-023); deleted rows hidden | — | table `food_entries` | AC-F003-01, AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 |
 | C-FO-09 | `computePortionEnergy` | model | device | `{ labelEnergyValue; basis; portionQuantity }` → `Result<Decimal, Invalid<FoodField>>` (`E = V × P × f`) | as typed | — | Pure | `food/model` (scaled BigInt, D-408) | AC-F006-02, AC-F014-01 |
@@ -19477,13 +19483,13 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-03/state-models.md` | `f04088bfabc72e7d` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
 | `docs/flow-05/navigation.md` | `696a0db9198b9d1c` |
-| `docs/flow-05/screens.md` | `4ee93b654be6dc7c` |
+| `docs/flow-05/screens.md` | `a25f67a6803cd6d7` |
 | `docs/flow-05/components.md` | `d256028f4381e7cc` |
 | `docs/flow-05/ui-tests.md` | `5d91e309a171cf84` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
 | `docs/flow-04/data-model.md` | `ef13b16bc7481a36` |
-| `docs/flow-04/contracts.md` | `287ac2dd6732721e` |
+| `docs/flow-04/contracts.md` | `5f6ee6a94c22d1aa` |
 | `docs/flow-03/decisions.md` | `df4f3284e0a02de0` |
 | `docs/flow-04/reconciliation.md` | `d7b42ef210556ec3` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |

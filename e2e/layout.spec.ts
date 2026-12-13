@@ -6,7 +6,8 @@
 // signed in with the local stack: A-10 targets of 44 × 44 px under `pointer: coarse` at 390 px, A-11 200 % zoom at
 // 1280 px (a 640 × 400 CSS px viewport at device scale 2) with no horizontal scroll, A-12 reduced motion (every
 // computed transition and animation lasts 0 s, the dialog and the toast included), and T-04 screenshots of seven
-// screens in light and dark at 390 and 1280 px, saved as files for the CI artifact (nothing is compared).
+// screens in light and dark at 390 and 1280 px, saved as files for the CI artifact (nothing is compared). G-076: the
+// import preview SCR-053 at 390 px is one card per row and the page does not scroll sideways (local stack).
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { MAILPIT, movingElements, overflow, signInByKeyboard, smallTargets } from './support/a11y.ts';
@@ -164,6 +165,49 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await expect(page.getByRole('status').getByText('Set șters')).toBeVisible();
     problems.push(...(await motionCheck(page)('toast')));
     expect(problems).toEqual([]);
+  });
+
+  test('G-076 B5 SCR-053 import preview at 390 px: one card per row with the table labels, no horizontal scroll', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, freshEmail('g076'));
+    await page.goto('cont/import');
+    // A long unbroken sixth cell: the card wraps it instead of widening the page (design-system.md §3).
+    const csv = `03/04/2026;Genuflexiuni;60;kg;5;${'x'.repeat(120)}\n04/04/2026;Genuflexiuni;62,5;kgs?;5;nota\n`;
+    await page
+      .getByLabel('Alege fișierul CSV')
+      .setInputFiles({ name: 'antrenamente.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await choose(page, 'Separator de coloane', 'punct și virgulă');
+    await choose(page, 'Ordinea datei', 'zi-lună-an');
+    await choose(page, 'Separator zecimal', 'virgulă, 37,5');
+    // UIAC-SCR050-03 in the browser: the raw rows scroll in their own region, never the page.
+    await expect(page.getByRole('region', { name: 'Primele rânduri, așa cum sunt în fișier' })).toBeVisible();
+    expect(await overflow(page)).toBe(0);
+    await page.getByRole('button', { name: 'Continuă' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Ce conține fiecare coloană' })).toBeVisible();
+    const column = (field: string, n: number) =>
+      page.getByRole('combobox', { name: field, exact: true }).selectOption({ label: `Coloana ${n}` });
+    await column('Data', 1);
+    await column('Exercițiul', 2);
+    await column('Greutatea', 3);
+    await choose(page, 'Unitatea', 'dintr-o coloană');
+    await column('Unitatea', 4);
+    await column('Repetările', 5);
+    await page.getByRole('button', { name: 'Continuă' }).click();
+    await choose(page, 'Genuflexiuni', 'Exercițiu nou „Genuflexiuni”');
+    await page.getByRole('button', { name: 'Continuă' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Previzualizare' })).toBeVisible();
+    const cards = page.getByRole('list', { name: 'Previzualizare' }).locator(':scope > li');
+    await expect(cards).toHaveCount(2);
+    await expect(page.getByRole('table')).toHaveCount(0);
+    for (const label of ['Rând', 'Celule originale', 'Interpretare', 'Stare'])
+      await expect(cards.first().getByText(label, { exact: true })).toBeVisible();
+    // Each card fits the viewport and the page does not scroll sideways.
+    for (const box of await cards.evaluateAll((items) => items.map((i) => i.getBoundingClientRect().right)))
+      expect(box).toBeLessThanOrEqual(390);
+    expect(await overflow(page)).toBe(0);
   });
 
   test('T-04 seven screens in light and dark at 390 and 1280 px are saved as screenshots', async ({ browser }) => {

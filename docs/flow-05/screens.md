@@ -1977,7 +1977,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Accessibility:** at 1280 px a `table` with headers (Rând, Celule originale, Interpretare, Stare); at 390 px each row
   is a list item card with the same labels; status is text plus icon, never colour only.
-- **Responsive:** as above; no page-level horizontal scroll.
+- **Responsive:** below 600 px (`--bp-sm`) the cards, from 600 px the table; the DOM swaps rather than restyling one
+  structure because the two layouts need different semantics (a `table` with headers, a list of cards with labels); a
+  focused row action removed by the swap leaves focus on the rows; no page-level horizontal scroll (C2 note 2026-12-13,
+  G-076).
 - **Proves:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, AC-F023-07 (duplicate count), AC-F023-08.
 - **UIAC:**
   - UIAC-SCR053-01: Given TV-024 with day-first confirmed, When previewed, Then the row shows original "03/04/2026" and

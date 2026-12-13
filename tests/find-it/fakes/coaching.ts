@@ -229,6 +229,8 @@ export function fakeCoaching(options: {
     },
     async listSessionComments({ sessionId }) {
       fake.calls.push({ name: 'listSessionComments', args: { sessionId } });
+      const failed = take('listSessionComments');
+      if (failed) return failed as never;
       const rows = fake.comments.filter((c) => c.sessionId === sessionId);
       if (fake.role === 'client') return ok(rows.map((c) => ({ ...c })));
       return ok(fake.readable() ? rows.filter((c) => c.deletedAt === null).map((c) => ({ ...c })) : []);

@@ -1,8 +1,8 @@
 // coaching data (C-CH-01..C-CH-11). Commands go through the command layer (C-PL-01: operation id, pending record, typed
 // errors); reads go through the backend door under row-level security, so the database decides what each account
 // reads (ADR-009): a note's client always, its author only while the session is readable (D-349, D-415); comments for
-// a trainer only while the session is readable (BR-030); the cue for the pair's trainer only (BR-031). The door has no
-// filter parameter yet (G-026), so a read keeps the asked session or pair on the device. Screens receive this
+// a trainer only while the session is readable (BR-030); the cue for the pair's trainer only (BR-031). These reads do not
+// pass the door's equality filter (added for food in G-026), so a read keeps the asked session or pair on the device. Screens receive this
 // interface; the find-it harness passes an in-memory implementation (ui-tests.md §2).
 import { callFunction, query } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError, type RunOptions } from '../../../platform/commands/index.ts';

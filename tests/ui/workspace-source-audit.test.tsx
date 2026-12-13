@@ -50,19 +50,27 @@ describe('WS-T-01 public source identity inspection', () => {
 
   test('rejects duplicate source identities and invalid relationship targets', () => {
     const duplicate = snapshot();
-    duplicate.items.push(duplicate.items[0]!);
+    const [item] = duplicate.items;
+    if (!item) throw new Error('Missing fixture item');
+    duplicate.items.push(item);
     expect(() => decodeSourceSnapshot(duplicate, revision)).toThrow('duplicate');
     const invalid = snapshot();
-    Object.assign(invalid.items[0]!.relationships[0]!, { targetKey: 'proposal:PF-001' });
+    const [edge] = invalid.items[0]?.relationships ?? [];
+    if (!edge) throw new Error('Missing fixture edge');
+    Object.assign(edge, { targetKey: 'proposal:PF-001' });
     expect(() => decodeSourceSnapshot(invalid, revision)).toThrow('relationship');
   });
 
   test('rejects inconsistent provenance and negative verification flags', () => {
     const mismatch = snapshot();
-    mismatch.items[0]!.provenance.revision = 'c'.repeat(40);
+    const [item] = mismatch.items;
+    if (!item) throw new Error('Missing fixture item');
+    item.provenance.revision = 'c'.repeat(40);
     expect(() => decodeSourceSnapshot(mismatch, revision)).toThrow('item');
     const invalid = snapshot();
-    invalid.items[0]!.verificationFlags = -1;
+    const [invalidItem] = invalid.items;
+    if (!invalidItem) throw new Error('Missing fixture item');
+    invalidItem.verificationFlags = -1;
     expect(() => decodeSourceSnapshot(invalid, revision)).toThrow('item');
   });
 

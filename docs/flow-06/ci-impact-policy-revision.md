@@ -17,3 +17,11 @@ Owner instruction: "Update, make them" in response to the proposed dashboard/pro
 S0 format and lint both run after successful dependency setup, with typechecking and document validation; S1 always runs. Dashboard-only changes run dashboard UI, build, secret scan and browser smoke against the exact built artifact, without the product build, SQL stack or product E2E. Isolated product-domain code runs product UI, SQL, build and E2E; dashboard runtime is not required. Docs/tooling can skip runtime stages. Unknown, mixed, shared infrastructure, manual and release changes run both surfaces. Dashboard paths use an explicit allowlist; new auth/network files and unclassified paths require full CI. Existing release labels and branch conventions remain. Main exemptions require an ancestor diff, no force push, a green latest CI run on the predecessor and an unambiguous ordinary merged PR; API errors, pending predecessors or ambiguous history run full CI. The aggregate rejects missing jobs, unexpected skips and failed prerequisites.
 
 No local repository clone or pinned Node 24/Prettier installation is available in this session; remote CI runs the pinned formatter, lint, matcher tests and both browser suites. No measured latency reduction or successful deployment is claimed until observed.
+
+## Correction — dashboard UI selection
+
+Revision 2 says dashboard-only changes run dashboard UI. The `ui` step ran one hardcoded file, so a dashboard-only change
+skipped `tests/ui/workspace-evidence.test.tsx`, which renders the Workspace. Dashboard jsdom tests now live in
+`tests/ui/dashboard/`; the dashboard step runs that folder, the product step excludes it, and the T-218 test
+`tests/ci/dashboard-ui-isolation.test.mjs` fails when a UI test that imports the dashboard sits outside it. This
+implements the existing policy and changes no gate.

@@ -49,6 +49,6 @@ Separate internal release, not the frozen product ledger. Execution is governed 
 - WS-AC-00-01: bounded C4 assessment exists; full impact coverage remains open.
 - WS-AC-00-02: separate internal release recorded.
 - WS-AC-00-03 and WS-AC-00-04: deferred, not passed.
-- WS-AC-00-05: live staging connectivity and Free plan verified; remaining account, owner binding, recovery and credential prerequisites open.
-- WS-AC-00-06: owner approved formal manifest and CI enforcement on 2026-12-13; registration implementation requires successful CI.
+- WS-AC-00-05: live staging connectivity, Free plan, GitHub repository access and deployment environment policies verified; remaining account entitlement, owner binding, recovery and credential isolation prerequisites open.
+- WS-AC-00-06: owner approved formal manifest and CI enforcement on 2026-12-13; registration merged in PR #36 after [CI 49073284158](https://github.com/chiriacsergiucs-v2/RitM/actions/runs/49073284158) passed.
 - WS-AC-01, WS-AC-01-01 through WS-AC-01-04, WS-AC-ID-01: technical evidence in PRs #27, #29, #31 and #35; final dashboard CI passed. Formal Done remains blocked by WS-00 dependency.

@@ -1,7 +1,8 @@
 // SCR-055 Export workouts, CSV (F-060, WP-061; screens.md). The scope and the "leaves Ritm" notice are shown before the
 // download (AC-F060-02). The server returns only the caller's own rows (C-TR-07, AC-F060-03); the file is built on the
 // device. PROVISIONAL FORMAT: OPEN-312 is open (WP-062 blocked); the comma variant of docs/flow-10/owner-decisions.md is
-// used (model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged behaviour.
+// used (model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
+// behaviour (the root class is now `export`, with the same rules in transfer.css).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { civilDateAt } from '../../../shared/time.ts';

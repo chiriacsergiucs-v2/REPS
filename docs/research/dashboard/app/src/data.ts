@@ -1,4 +1,6 @@
 // Types of the data files written by docs/research/dashboard/build-data.mjs, the loader, and the derived indexes.
+import { getDataset } from './network.ts';
+
 export type Chapter = { n: number; name: string; line: number; end: number };
 export type RawRow = {
   id: string;
@@ -303,28 +305,19 @@ export function index(plan: Plan): Data {
   };
 }
 
-const dataUrl = (file: string) => `${import.meta.env.BASE_URL}data/${file}`;
-
-export async function loadSourceSnapshot(): Promise<unknown> {
-  const res = await fetch(dataUrl('workspace.json'));
-  if (!res.ok) throw new Error(`workspace.json ${res.status}`);
-  return res.json() as Promise<unknown>;
+export function loadSourceSnapshot(): Promise<unknown> {
+  return getDataset('workspace.json');
 }
 
 export async function loadPlan(): Promise<Plan> {
-  const res = await fetch(dataUrl('plan.json'));
-  if (!res.ok) throw new Error(`plan.json ${res.status}`);
-  return (await res.json()) as Plan;
+  return (await getDataset('plan.json')) as Plan;
 }
 
 let researchPromise: Promise<Research> | null = null;
 /** The research document is 450 KB and only the source views need it, so it loads on first use. */
 export function loadResearch(): Promise<Research> {
-  researchPromise ??= fetch(dataUrl('research.json'))
-    .then((res) => {
-      if (!res.ok) throw new Error(`research.json ${res.status}`);
-      return res.json() as Promise<Research>;
-    })
+  researchPromise ??= getDataset('research.json')
+    .then((value) => value as Research)
     .catch((e: unknown) => {
       researchPromise = null;
       throw e;

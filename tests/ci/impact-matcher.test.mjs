@@ -6,7 +6,15 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/workspace-specification.md', 'docs'],
     ['M\tscripts/check-workspace-traceability.mjs', 'docs-tooling'],
     ['M\ttests/ci/workspace-traceability.test.mjs', 'docs-tooling'],
-    ['M\tdocs/research/dashboard/app/src/App.tsx', 'full'],
+    ['M\tdocs/research/dashboard/app/src/App.tsx', 'dashboard'],
+    ['A\tdocs/research/dashboard/app/src/components/SourceAudit.tsx', 'dashboard'],
+    ['M\tdocs/research/dashboard/workspace/model/normalize.mjs', 'dashboard'],
+    ['M\ttests/ui/workspace-source-audit.test.tsx', 'dashboard'],
+    ['M\tdocs/research/dashboard/e2e/smoke.spec.ts', 'dashboard'],
+    ['M\tsrc/domains/food/model/food.ts', 'product'],
+    ['M\tsrc/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
+    ['M\tdocs/research/dashboard/app/vite.config.ts', 'full'],
+    ['M\tdocs/research/dashboard/app/src/components/Unclassified.tsx', 'full'],
     ['M\tdocs/research/competitor-research.md', 'dashboard'],
     ['M\tpackage.json', 'full'],
     ['M\t.github/workflows/ci.yml', 'full'],
@@ -28,10 +36,15 @@ describe('T-218 impact matcher', () => {
     expect(classify(input, 'pull_request')).toBe(mode);
   });
 
-  test('main and releases never skip', () => {
+  test('main without verified predecessor, manual and releases never skip', () => {
     expect(classify('M\tREADME.md', 'push')).toBe('full');
     expect(classify('M\tREADME.md', 'pull_request', true)).toBe('full');
     expect(classify('M\tREADME.md', 'workflow_dispatch')).toBe('full');
+    expect(classify('M\tREADME.md', 'workflow_dispatch', false, true)).toBe('full');
+    expect(classify('M\tREADME.md', 'push', true, true)).toBe('full');
+    expect(classify('M\tREADME.md', 'push', false, true)).toBe('docs');
+    expect(classify('M\tdocs/research/dashboard/app/src/App.tsx', 'push', false, true)).toBe('dashboard');
+    expect(classify('M\t.github/workflows/ci.yml', 'push', false, true)).toBe('full');
   });
 
   test('large diffs run everything', () => {

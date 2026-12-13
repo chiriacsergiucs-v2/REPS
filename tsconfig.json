@@ -31,6 +31,8 @@
     "playwright.config.ts",
     "eslint.config.js",
     "docs/research/dashboard/app/src",
-    "docs/research/dashboard/app/vite.config.ts"
+    "docs/research/dashboard/app/vite.config.ts",
+    "docs/research/dashboard/playwright.config.ts",
+    "docs/research/dashboard/e2e"
   ]
 }

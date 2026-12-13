@@ -2,7 +2,8 @@
 // original cells next to the interpretation (UIAC-SCR053-01, TV-024), an unknown unit needs confirmation
 // (UIAC-SCR053-02), a manual set on the same date and exercise is a possible duplicate (UIAC-SCR053-03, T-222 UI
 // half), and no cancel or Back while sending or unconfirmed, with one retry on the same operation id (UIAC-SCR053-04,
-// RV3-006, T-118 client half).
+// RV3-006, T-118 client half). Below 600 px (`--bp-sm`) each row is a list item card with the table's labels; from
+// 600 px it is the table (screens.md SCR-053 Accessibility; ui-tests.md §7; G-076).
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';
@@ -16,8 +17,18 @@ afterEach(async () => {
   await resetTransfer();
 });
 
+/** The preview rows: the table's body rows from 600 px, the cards of the preview list below it. */
+const previewRows = (): HTMLElement[] => {
+  const table = screen.queryByRole('table');
+  if (table) return within(table).getAllByRole('row').slice(1);
+  const list = screen.getByRole('list', { name: t('import.previewTitle') });
+  return within(list)
+    .getAllByRole('listitem')
+    .filter((item) => item.parentElement === list);
+};
+
 const rowOf = (cell: string): HTMLElement => {
-  const found = screen.getAllByText(cell)[0]?.closest('tr');
+  const found = previewRows().find((row) => within(row).queryAllByText(cell).length > 0);
   if (!found) throw new Error(`no preview row holds ${cell}`);
   return found;
 };
@@ -100,7 +111,7 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     expect(screen.queryByRole('link', { name: t('action.back') })).toBeNull();
     const actions = screen
       .getAllByRole('button')
-      .filter((b) => b.closest('dialog') === null && b.closest('table') === null);
+      .filter((b) => b.closest('dialog') === null && !previewRows().some((row) => row.contains(b)));
     expect(actions.map((b) => b.textContent)).toEqual([t('action.retry')]);
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
     expect(await screen.findByRole('heading', { level: 2, name: t('import.doneTitle') })).toBeTruthy();
@@ -108,6 +119,35 @@ describe.each(WIDTHS)('SCR-053 at %i px', (width) => {
     expect(transfer.importCalls[1]?.operationId).toBe(transfer.importCalls[0]?.operationId);
     expect(transfer.importCalls[1]?.payload).toEqual(transfer.importCalls[0]?.payload);
     expect(transfer.storedSets).toBe(1);
+  });
+
+  test(`ui-tests.md §7 G-076 at ${width} px the preview is ${width < 600 ? 'a list of cards' : 'a table'} with the same labels`, async () => {
+    const transfer = fakeTransfer();
+    transfer.seedExercise('Genuflexiuni');
+    const { user } = renderTransfer({ width, transfer });
+    await toPreview(user, '03/04/2026;Genuflexiuni;60;kg;5\n04/04/2026;Genuflexiuni;62,5;kgs?;5\n', {
+      Genuflexiuni: t('import.exSuggested', { name: 'Genuflexiuni' }),
+    });
+    const labels = [t('import.rowHeader'), t('import.original'), t('import.interpreted'), t('import.status')];
+    if (width < 600) {
+      expect(screen.queryByRole('table')).toBeNull();
+      const cards = previewRows();
+      expect(cards).toHaveLength(2);
+      for (const card of cards) {
+        expect(card.tagName).toBe('LI');
+        for (const label of labels) expect(within(card).getByText(label)).toBeTruthy();
+      }
+      expect(within(rowOf('kgs?')).getByText(t('import.status.confirm'))).toBeTruthy();
+    } else {
+      const table = screen.getByRole('table');
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map((h) => h.textContent),
+      ).toEqual(labels);
+      expect(previewRows()).toHaveLength(2);
+      expect(screen.queryByRole('list', { name: t('import.previewTitle') })).toBeNull();
+    }
   });
 
   test('offline: the preview says it needs a connection and "Importă" stays blocked', async () => {

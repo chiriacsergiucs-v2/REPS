@@ -3,13 +3,11 @@
 // AC-F033-04). A nutrient the person did not enter is "necunoscut", never 0 (BR-008).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { formatCivilDate, t } from '../../../src/platform/i18n/index.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+import { t } from '../../../src/platform/i18n/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
-const short = (date: string) => formatCivilDate(date as CivilDate);
 const nextTo = (term: string) => screen.getByText(term, { selector: 'dt' }).nextElementSibling?.textContent;
 
 afterEach(() => {
@@ -59,7 +57,7 @@ describe.each(WIDTHS)('SCR-014 at %i px', (width) => {
     });
     const { user } = renderApp({ route: `/mancare/intrare/${entry.id}`, width, account: CLIENT, data: { food } });
     await user.click(await screen.findByRole('link', { name: t('food.detail.replace') }));
-    expect(await screen.findByText(t('food.form.replaces', { date: short('2026-12-07') }))).toBeTruthy();
+    expect(await screen.findByText(t('food.form.replaces', { date: '7 dec.' }))).toBeTruthy();
     await user.type(screen.getByRole('textbox', { name: t('food.form.value') }), '250');
     await user.click(screen.getByRole('radio', { name: t('food.unit.kcal') }));
     await user.click(screen.getByRole('radio', { name: t('food.basis.per100g') }));
@@ -88,7 +86,8 @@ describe.each(WIDTHS)('SCR-014 at %i px', (width) => {
     await user.click(within(dialog).getByRole('button', { name: t('action.delete') }));
     expect(await screen.findByText(t('food.detail.deleted'))).toBeTruthy();
     expect(appPath()).toBe(`/mancare/intrare/${entry.id}`);
-    const dayLink = screen.getByRole('link', { name: t('food.detail.goToDay', { date: short('2026-12-07') }) });
+    // UIAC-SCR014-03 names "Mergi la ziua 7 dec." without the year: the entry is in the current year (G-029).
+    const dayLink = screen.getByRole('link', { name: 'Mergi la ziua 7 dec.' });
     expect(dayLink.getAttribute('href')).toContain('/mancare/2026-12-07');
     expect(food.entries.get(entry.id)?.deletedAt).not.toBeNull();
     await user.click(screen.getByRole('button', { name: t('action.undoDelete') }));
@@ -116,13 +115,25 @@ describe.each(WIDTHS)('SCR-014 at %i px', (width) => {
     const source = food.seed({ journalDate: '2026-12-06', energyValue: '90' });
     const copy = food.seed({ journalDate: '2026-12-07', energyValue: '90', route: 'copy', copiedFrom: source.id });
     const first = renderApp({ route: `/mancare/intrare/${copy.id}`, width, account: CLIENT, data: { food } });
-    const link = await screen.findByRole('link', { name: short('2026-12-06') });
+    // The wireframe's "Copiat din  6 dec. (link)"; "Data în jurnal" keeps the year ("7 dec. 2026").
+    const link = await screen.findByRole('link', { name: '6 dec.' });
+    expect(nextTo(t('food.form.date'))).toBe('7 dec. 2026');
     expect(link.getAttribute('href')).toContain(`/mancare/intrare/${source.id}`);
     first.unmount();
     food.entries.set(source.id, { ...source, deletedAt: '2026-12-08T09:00:00.000Z' as never });
     renderApp({ route: `/mancare/intrare/${copy.id}`, width, account: CLIENT, data: { food } });
     await screen.findByText(t('food.route.copy'));
     expect(screen.queryByText(t('food.detail.copiedFrom'))).toBeNull();
+  });
+
+  test('UIAC-SCR014-03 G-029 an entry of an earlier year keeps the year in the day link: "Mergi la ziua 7 dec. 2025"', async () => {
+    const food = fakeFood();
+    const entry = food.seed({ journalDate: '2025-12-07', energyValue: '90', foodName: 'Măr' });
+    const { user } = renderApp({ route: `/mancare/intrare/${entry.id}`, width, account: CLIENT, data: { food } });
+    await user.click(await screen.findByRole('button', { name: t('action.delete') }));
+    const dialog = await screen.findByRole('alertdialog', { name: t('food.delete.title') });
+    await user.click(within(dialog).getByRole('button', { name: t('action.delete') }));
+    expect(await screen.findByRole('link', { name: 'Mergi la ziua 7 dec. 2025' })).toBeTruthy();
   });
 
   test('an absent entry says "Intrarea nu mai există."', async () => {

@@ -31,6 +31,12 @@ describe('T-216 Romanian formatting and typed keys', () => {
     expect(formatCivilDate('2026-10-25' as CivilDate, 'long')).toBe('25 octombrie 2026');
   });
 
+  test('T-216 G-029 the day-and-month style is "7 dec." without the year (screens.md dates as `7 dec.`)', () => {
+    expect(formatCivilDate('2026-12-07' as CivilDate, 'dayMonth')).toBe('7 dec.');
+    expect(formatCivilDate('2027-01-01' as CivilDate, 'dayMonth')).toBe('1 ian.');
+    expect(formatCivilDate('2026-12-07' as CivilDate)).toBe('7 dec. 2026');
+  });
+
   test('T-216 Romanian plural forms: one, few and the "de" form from 20', () => {
     const forms = { one: '1 set', few: 'seturi', other: 'de seturi' };
     expect(plural(1, forms)).toBe('1 set');

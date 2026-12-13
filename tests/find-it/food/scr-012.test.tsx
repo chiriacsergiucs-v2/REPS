@@ -4,8 +4,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { formatCivilDate, t } from '../../../src/platform/i18n/index.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+import { t } from '../../../src/platform/i18n/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 
@@ -100,10 +99,8 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
       data: { food },
     });
     expect(await screen.findByRole('heading', { level: 1, name: t('food.form.title.copy') })).toBeTruthy();
-    // The register's short date is "7 dec. 2026" (formatCivilDate 'short' carries the year).
-    expect(
-      await screen.findAllByText(t('food.form.copiedFrom', { date: formatCivilDate('2026-12-07' as CivilDate) })),
-    ).toHaveLength(2);
+    // UIAC-SCR012-05 names "7 dec." without the year: the source is in the current year (G-029).
+    expect(await screen.findAllByText('Copiat din 7 dec.')).toHaveLength(2);
     expect((screen.getByLabelText(t('food.form.date')) as HTMLInputElement).value).toBe('2026-12-08');
     expect((screen.getByRole('textbox', { name: t('food.form.value') }) as HTMLInputElement).value).toBe('60');
     expect(preview().textContent).toBe('90 kcal');

@@ -59,11 +59,7 @@ export const setsText = (count: number): string => pluralText(t('workouts.sets',
 
 /** "7 dec." without the year when the date is in the current year (screens.md SCR-020). */
 export function shortDate(date: CivilDate, today: CivilDate): string {
-  if (date.slice(0, 4) !== today.slice(0, 4)) return formatCivilDate(date, 'short');
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  );
+  return formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 }
 
 /** The message of a set field problem (F-018 E1..E3). */

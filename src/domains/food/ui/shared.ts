@@ -74,7 +74,9 @@ export function entriesText(count: number): string {
   return category === 'one' ? one : category === 'few' ? few : other;
 }
 
-export const shortDate = (date: CivilDate): string => formatCivilDate(date, 'short');
+/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (screens.md formatting bullet and Revision 2026-12-13; G-029). */
+export const shortDate = (date: CivilDate, today: CivilDate): string =>
+  formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 
 /** A server instant as local date and time in the entry's zone, e.g. "8 dec. 2026, 00:15". */
 export const instantText = (instant: Instant, zone: IanaZone): string =>

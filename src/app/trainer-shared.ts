@@ -3,7 +3,7 @@
 // (`coaching`, `strengthTrainer`, `foodTrainer`; G-054).
 import type { Connection } from '../domains/consent/index.ts';
 import type { PerformedSet } from '../domains/strength/index.ts';
-import { formatCivilDate, formatDecimal, LOCALE, t } from '../platform/i18n/index.ts';
+import { formatCivilDate, formatDecimal, t } from '../platform/i18n/index.ts';
 import type { CivilDate, IanaZone } from '../shared/time.ts';
 import { isIanaZone } from '../shared/time.ts';
 
@@ -29,11 +29,7 @@ export const clientLabel = (c: Connection): string => c.clientLabel ?? c.clientN
 
 /** "7 dec." without the year when the date is in the current year (as SCR-020). */
 export function dayText(date: CivilDate, today: CivilDate): string {
-  if (date.slice(0, 4) !== today.slice(0, 4)) return formatCivilDate(date, 'short');
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  );
+  return formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 }
 
 /** "30 kg × 8": the stored value and unit, never converted (BR-015). */

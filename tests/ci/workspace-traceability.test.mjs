@@ -29,6 +29,10 @@ describe('WS-00 traceability validator (documentation only)', () => {
 
   it('rejects delivery completion while the original requirements remain open', () => {
     const data = copy();
+    data.backlog = data.backlog.replace(
+      /^\| WS-02 \|([^|]+)\|[^|]+\|.*$/m,
+      '| WS-02 |$1| In progress | Owner boundary checks are pending. |',
+    );
     data.deliveryBacklog = data.deliveryBacklog.replace(
       /^\| DP-01 \|([^|]+)\|[^|]+\|.*$/m,
       '| DP-01 |$1| Done | PR #123 — Implementation tested. |',

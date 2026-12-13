@@ -73,6 +73,28 @@ describe('WS-T-01 public source identity inspection', () => {
     expect(() => decodeSourceSnapshot(invalid, revision)).toThrow('relationship');
   });
 
+  test('rejects an unresolved relationship when its source exists', () => {
+    const invalid = snapshot();
+    const [edge] = invalid.items[0]?.relationships ?? [];
+    if (!edge) throw new Error('Missing fixture edge');
+    edge.sourceId = 'PF-001';
+    expect(() => decodeSourceSnapshot(invalid, revision)).toThrow('relationship');
+  });
+
+  test('rejects non-decision queue targets and non-numeric positions', () => {
+    const invalid = snapshot();
+    const row = { order: '1', key: 'proposal:PF-001', fingerprint, sourcePath: path };
+    expect(() => decodeSourceSnapshot({ ...invalid, queue: [row] }, revision)).toThrow('queue');
+    const [item] = invalid.items;
+    if (!item) throw new Error('Missing fixture item');
+    item.kind = 'decision';
+    item.key = 'decision:PF-001';
+    row.key = item.key;
+    expect(decodeSourceSnapshot({ ...invalid, queue: [row] }, revision).queue).toEqual([row]);
+    row.order = 'first';
+    expect(() => decodeSourceSnapshot({ ...invalid, queue: [row] }, revision)).toThrow('queue');
+  });
+
   test('rejects inconsistent provenance and negative verification flags', () => {
     const mismatch = snapshot();
     const [item] = mismatch.items;

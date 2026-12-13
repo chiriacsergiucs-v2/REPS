@@ -74,16 +74,18 @@ export function decodeSourceSnapshot(value: unknown, head: string): SourceSnapsh
   const revision = value.revision;
   const keys = new Map<string, string>();
   const ids = new Set<string>();
+  const decisionKeys = new Set<string>();
   for (const item of value.items as unknown[]) {
     if (!validItem(item, revision) || keys.has(item.key) || ids.has(item.sourceId)) {
       throw new Error('Invalid or duplicate workspace item');
     }
     keys.set(item.key, item.sourceId);
     ids.add(item.sourceId);
+    if (item.kind === 'decision') decisionKeys.add(item.key);
   }
   for (const item of value.items as SourceItem[]) {
     for (const edge of item.relationships) {
-      if (edge.targetKey !== null && keys.get(edge.targetKey) !== edge.sourceId) {
+      if (edge.targetKey === null ? ids.has(edge.sourceId) : keys.get(edge.targetKey) !== edge.sourceId) {
         throw new Error('Invalid workspace relationship');
       }
     }
@@ -94,8 +96,9 @@ export function decodeSourceSnapshot(value: unknown, head: string): SourceSnapsh
     if (
       !record(row) ||
       !text(row.order) ||
+      !/^\d+$/.test(row.order) ||
       !text(row.key) ||
-      !keys.has(row.key) ||
+      !decisionKeys.has(row.key) ||
       !fingerprint(row.fingerprint) ||
       !text(row.sourcePath) ||
       queueKeys.has(row.key) ||

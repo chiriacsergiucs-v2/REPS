@@ -5,7 +5,6 @@ import { useEffect, useMemo, type ReactElement } from 'react';
 import {
   ActiveWorkoutScreen,
   CalendarScreen,
-  ExportScreen,
   SessionScreen,
   WorkoutsScreen,
   type StrengthContext,
@@ -74,15 +73,6 @@ function CurrentMonth(): null {
   return null;
 }
 
-function ExportRoute(): ReactElement | null {
-  const { data } = useServices();
-  return (
-    <Screen
-      render={(ctx) => (data.saveFile ? <ExportScreen ctx={ctx} save={data.saveFile} /> : <ExportScreen ctx={ctx} />)}
-    />
-  );
-}
-
 export function strengthScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   if (__FEATURE_F_018__) {
     switch (routeId) {
@@ -138,13 +128,6 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         );
       }
     }
-  }
-  if (__FEATURE_F_060__ && routeId === 'RT-31') {
-    return (
-      <RouteGuard auth="signedIn" features={['F-060']}>
-        <ExportRoute />
-      </RouteGuard>
-    );
   }
   return null;
 }

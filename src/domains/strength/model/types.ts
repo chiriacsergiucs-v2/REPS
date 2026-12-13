@@ -83,13 +83,3 @@ export type PlateResult =
 export type PlateError = Invalid<'unit' | 'barMass' | 'collarMass' | 'platePairs' | 'target'>;
 export type Reminder = { exerciseId: Uuid; body: string; revision: number; deletedAt: Instant | null };
 export type CalendarDay = { date: CivilDate; sessionCount: number };
-/** One CSV row (C-TR-07, BR-037): the original load string and unit. */
-export type ExportRow = {
-  sessionId: Uuid;
-  workoutDate: CivilDate;
-  exercise: string;
-  setOrder: number;
-  load: Decimal;
-  unit: LoadUnit;
-  reps: number;
-};

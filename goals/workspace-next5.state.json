@@ -55,10 +55,10 @@
         "S04"
       ],
       "output": "PR",
-      "status": "in_progress",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #105 merged 3624b52",
+      "date": "2026-12-14",
+      "notes": "WS-22 Partially done (G-140): safe manual handoff UI and confirmation, per-package rule sources and contract-level tests open; review: 0 blockers, 2 majors (unbound authorization, unchecked handoff fields) and 5 minors fixed before merge"
     },
     {
       "id": "S06",
@@ -67,7 +67,7 @@
         "S05"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": null,
       "date": null,
       "notes": ""

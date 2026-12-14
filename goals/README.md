@@ -12,6 +12,8 @@ When the owner says `run goals` (or `run goal`, with or without a name), do this
    (for example "12 of 30 done").
 5. If none has pending steps, say so and show the progress of each goal. Do nothing else.
 6. If a goal has a step marked `invalid` or `blocked`, report it first and stop for the owner before running that goal.
+   Exception (owner decision 2026-12-14, PR #104): a step whose `notes` name an unresolved owner item (OD, OA or OPEN
+   id) is reported, then skipped, and the goal's pending steps run.
 
 `run goals status` only reports progress (step 2) and runs nothing.
 
@@ -22,6 +24,7 @@ When the owner says `run goals` (or `run goal`, with or without a name), do this
 | Ritm feature plan from competitor research | `goals/ritm-feature-plan.md` | `goals/ritm-feature-plan.state.json` | Resumable, 34 steps |
 | Implement every open item that needs no owner input | `goals/no-input-chains.md` | `goals/no-input-chains.state.json` | Resumable, 4 steps (S03 expands) |
 | Workspace (command center): WS-15, WS-16, WS-17, WS-21, WS-22, G-127, G-126, WS-23, WS-20 | `goals/workspace-next5.md` | `goals/workspace-next5.state.json` | Resumable, 10 steps |
+| Ritm main app: every in-scope work package not yet Done | `goals/ritm-app.md` | `goals/ritm-app.state.json` | Resumable, 49 steps (12 blocked by owner items) |
 | Competitor feature tree | `goals/competitor-features.md` | none | One-off, already run (report in `goals/reports/`) |
 | Ritm V1 flow | `goals/ritm-v1-flow.md` | none | One-off, loop with checks |
 

@@ -1,6 +1,7 @@
 // BR-035 barbell total under a confirmed convention: total = B + 2 × S + K (TV-017, TV-018; T-150). Exact decimal
-// arithmetic on canonical strings (D-408), never through a float. The import does not capture a convention yet
-// (OPEN-306, G-073): no screen calls this, and imported loads are kept as recorded (D-346).
+// arithmetic on canonical strings (D-408), never through a float. SCR-051 offers "total" or "plates per side"
+// (G-073, owner decision 2026-12-14); `applyLoadInterpretation` calls this per row. Without a choice imported loads are
+// kept as recorded (D-346).
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { Invalid } from '../../../shared/errors.ts';
 import type { Decimal } from '../../../shared/decimal.ts';

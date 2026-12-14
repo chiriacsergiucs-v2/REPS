@@ -76,7 +76,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-044 Client session (trainer) | `tests/find-it/app/scr-044.test.tsx` (F-090) | UIAC-SCR044-01, UIAC-SCR044-02, UIAC-SCR044-03, UIAC-SCR044-04, UIAC-SCR044-05, UIAC-SCR044-06, UIAC-SCR044-07, UIAC-SCR044-08 | AC-F021-01, AC-F022-01, AC-F022-02, AC-F022-03, AC-F022-05, AC-F022-06, AC-F022-07, AC-F048-03, AC-F056-02, AC-F069-01, AC-F069-02, AC-F069-03, AC-F090-02, AC-F090-03, AC-F090-04 | — |
 | SCR-045 Client food day (trainer) | `tests/find-it/food/scr-045.test.tsx` | UIAC-SCR045-01, UIAC-SCR045-02, UIAC-SCR045-03 | AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 | — |
 | SCR-050 Import 1/5 file and format | `tests/find-it/transfer/scr-050.test.tsx` | UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03 | AC-F023-01, AC-F023-02 | B5 raw table region, no page overflow at 390 px |
-| SCR-051 Import 2/5 columns | `tests/find-it/transfer/scr-051.test.tsx` | UIAC-SCR051-01 | AC-F023-01, AC-F023-02, AC-F023-04 | — |
+| SCR-051 Import 2/5 columns | `tests/find-it/transfer/scr-051.test.tsx` | UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03 | AC-F023-01, AC-F023-02, AC-F023-04 | — |
 | SCR-052 Import 3/5 exercises | `tests/find-it/transfer/scr-052.test.tsx` | UIAC-SCR052-01, UIAC-SCR052-02 | AC-F023-05 | — |
 | SCR-053 Import 4/5 preview | `tests/find-it/transfer/scr-053.test.tsx` | UIAC-SCR053-01, UIAC-SCR053-02, UIAC-SCR053-03, UIAC-SCR053-04 | AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, AC-F023-07, AC-F023-08 | B5 preview cards at 390 px |
 | SCR-054 Import 5/5 result | `tests/find-it/transfer/scr-054.test.tsx` | UIAC-SCR054-01 | AC-F023-05, AC-F023-06, AC-F023-07 | — |

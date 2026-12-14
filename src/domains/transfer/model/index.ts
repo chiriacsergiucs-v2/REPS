@@ -3,6 +3,7 @@ export type * from './types.ts';
 export { ROW_STATUSES } from './types.ts';
 export { decodeCsvText, parseCsv, parseCsvText, rawLines } from './csv.ts';
 export {
+  applyLoadInterpretation,
   applyRowFix,
   cleanLabel,
   exerciseNameKey,

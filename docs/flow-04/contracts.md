@@ -24,6 +24,13 @@
   and the device drops any other client's row. Output, errors and authorization are unchanged: row-level security
   still decides the rows (ADR-009), and a trainer who also keeps a journal no longer sees a client's shared entries
   in it.
+- **Revision 2026-12-14 (G-073, OPEN-306 import reconstruction; change class C4, owner-approved in the 2026-12-14
+  session):** §2.7 adds the type `LoadInterpretation = { kind: 'total' } | { kind: 'perSide'; bar: Decimal; collars:
+  Decimal }` and the device-side pure function `applyLoadInterpretation(rows, interpretation | null) → PreviewRow[]`,
+  which C-TR-02's output passes through before C-TR-03 (fingerprints are recomputed from the reconstructed load, BR-035:
+  `B + 2 × S + K` in each row's unit, `reconstructBarbellTotal`). Additive: no existing type, input, output, error,
+  `ImportBatchPayload` field or SQL changes; the sent `loadValue` is the reconstructed total. Bar and collar masses have
+  no default; the client types them (BR-038). Unchanged: `excludedFromComparison` stays true (D-346).
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.

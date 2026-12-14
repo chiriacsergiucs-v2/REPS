@@ -600,6 +600,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F048-02 | C-ST-15, C-ST-17 | |
 | AC-F048-03 | C-ST-13, C-ST-16 | |
 | AC-F048-04 | C-ST-17 | |
+| AC-F048-05 | C-ST-17 | |
 | AC-F051-01 | C-ST-18 | |
 | AC-F051-02 | C-ST-18 | |
 | AC-F051-03 | C-ST-18 | |

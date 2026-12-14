@@ -13,8 +13,8 @@
 - By phase: 0: 5, 1: 5, 2: 10, 3: 30, 4: 7, 5: 7, 6: 2
 - Sizes: S 27, M 32, L 7
 - Eligible features covered: 27 of 27
-- Acceptance ids assigned: 137 FLOW 03 acceptance criteria (of 137) and 135 UI criteria (of 135 live; UIAC-SCR003-01 is retired)
-- Test assignments: 244 distinct tests (the 244 active of 245 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
+- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 135 UI criteria (of 135 live; UIAC-SCR003-01 is retired)
+- Test assignments: 245 distinct tests (the 245 active of 246 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 139; packages with a direct blocker: 14; parallelizable: 58
 
 ## Register
@@ -688,8 +688,8 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Boundaries:** strength domain; countdown on the device only.
 - **Expected modules:** `src/domains/strength/model/rest-countdown.ts` (to be created), `src/domains/strength/ui/RestTimerDialog.tsx` (to be created), `tests/find-it/strength/scr-026.test.tsx` (to be created)
 - **Contracts:** C-ST-15 setRestTimer, C-ST-16 getRestTimers, C-ST-17 restCountdown
-- **Tests:** T-137, T-138, T-139, T-140
-- **Acceptance:** AC-F048-01, AC-F048-02, AC-F048-03, AC-F048-04, UIAC-SCR026-01, UIAC-SCR026-02, UIAC-SCR021-05, UIAC-SCR021-06
+- **Tests:** T-137, T-138, T-139, T-140, T-246
+- **Acceptance:** AC-F048-01, AC-F048-02, AC-F048-03, AC-F048-04, AC-F048-05, UIAC-SCR026-01, UIAC-SCR026-02, UIAC-SCR021-05, UIAC-SCR021-06
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** —
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).

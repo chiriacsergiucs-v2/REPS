@@ -110,7 +110,14 @@ afterEach(async () => {
 export function renderApp(options: RenderAppOptions = {}): RenderResult & { user: UserEvent } {
   unchecked = true;
   clearPendingStore(); // the per-tab store is module state: every render is a new tab
-  const { route = '/', width = 390, account = null, now = '2026-12-08T10:00:00.000Z', theme = 'light', clock } = options;
+  const {
+    route = '/',
+    width = 390,
+    account = null,
+    now = '2026-12-08T10:00:00.000Z',
+    theme = 'light',
+    clock,
+  } = options;
   const strength = options.data?.strength ?? fakeStrength();
   const data: AppData = {
     identity: options.data?.identity ?? fakeIdentity(),

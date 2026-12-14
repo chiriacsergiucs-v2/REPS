@@ -14,8 +14,11 @@ const table = {
   navLabel: ['Secțiuni', 'Sections'],
   breadcrumb: ['Unde ești', 'Where you are'],
   tableRegion: ['Tabel derulabil', 'Scrollable table'],
-  toEnglish: ['Switch to English', 'Switch to English'],
-  toRomanian: ['Schimbă în română', 'Schimbă în română'],
+  tableEmpty: ['Niciun rând de afișat.', 'No rows to show.'],
+  // The language pill names itself with its visible text first (WCAG 2.5.3, label in name; G-126).
+  langPill: ['RO · en', 'ro · EN'],
+  toEnglish: ['RO · en: Switch to English', 'RO · en: Switch to English'],
+  toRomanian: ['ro · EN: Schimbă în română', 'ro · EN: Schimbă în română'],
   andMore: ['și încă {n}', 'and {n} more'],
   tiers: ['{n} nivel de preț', '{n} price tier'],
   tiersMany: ['{n} niveluri de preț', '{n} price tiers'],

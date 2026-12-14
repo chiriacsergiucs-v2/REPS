@@ -79,10 +79,10 @@
         "S06"
       ],
       "output": "PR",
-      "status": "in_progress",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #116 (follow-up to PR #113, merged with the state change only)",
+      "date": "2026-12-14",
+      "notes": "Every dashboard view and state that renders in jsdom passes toBeAccessible(); three defects fixed (language pill name, card heading order, empty tables). G-126 stays Open: in-browser axe scan, screen-reader pass, green S3 citation. Review: 0 blockers, 0 majors; minors fixed"
     },
     {
       "id": "S08",
@@ -94,7 +94,7 @@
       "status": "pending",
       "evidence": null,
       "date": null,
-      "notes": ""
+      "notes": "Paused by the owner after G-126 (2026-12-14): do not start until the owner resumes the goal"
     },
     {
       "id": "S09",

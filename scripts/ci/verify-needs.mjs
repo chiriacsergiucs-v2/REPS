@@ -30,6 +30,8 @@ export function evaluate(needs, event = 'push', release = false) {
   const docsOnly = eligible && ['docs', 'docs-tooling'].includes(impact);
   const dashboard = eligible && impact === 'dashboard';
   const product = eligible && impact === 'product';
+  // D-722: the matcher found no changed path that reaches the SQL or local-stack integration tests.
+  const noSql = eligible && needs.changes?.outputs?.sql === 'false';
   const lines = [];
   const failed = [];
   for (const [job, stage] of Object.entries(STAGES)) {
@@ -39,6 +41,7 @@ export function evaluate(needs, event = 'push', release = false) {
       (docsOnly && SKIPPABLE_WHEN_DOCS_ONLY.has(job)) ||
       (dashboard && ['sql', 'build', 'e2e'].includes(job)) ||
       (product && ['dashboard_build', 'dashboard_e2e'].includes(job)) ||
+      (noSql && job === 'sql') ||
       (E2E_PAUSED && !release && E2E_JOBS.has(job));
     const ok = result === 'success' || (result === 'skipped' && prerequisites && permitted);
     lines.push(`${ok ? 'ok  ' : 'FAIL'} ${stage} ${job}: ${result}`);

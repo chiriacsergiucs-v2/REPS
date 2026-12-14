@@ -19,7 +19,7 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | features | `docs/flow-02/features.json` | `f6a63f38321aaf36` |
 | specs | `docs/flow-03/functional-specs.md` | `934da97825646561` |
 | decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
-| tests | `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
+| tests | `docs/flow-06/test-matrix.md` | `9226a4f9d5f6e3ce` |
 | workPackages | `docs/flow-07/work-packages.json` | `4a7ae49c49e192e7` |
 
 A change to any frozen source after this point goes through impact analysis

@@ -13923,6 +13923,8 @@ The application layout after Gate E is defined in Architecture (components) and 
   narrows D-717's "copied unchanged").
 - Revision 2026-12-14 (owner instruction): §6 adds the reply-reference rule: chat replies name work by pull request
   number and title or by gap id, never by commit id or sha (D-721).
+- Revision 2026-12-14 (owner instruction): §5 lets the QG-01 matcher skip S3 when no changed path reaches the SQL or
+  local-stack integration tests (D-722).
 
 #### 1. Instruction precedence and the one-source rule
 
@@ -14047,7 +14049,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 The gates are defined once in `quality-gates.md`; the CI stages in `test-matrix.md` › CI stages; the diagram in
 `roadmap.md` › CI/CD. This file adds only the operating rules:
 
-- S0-S5 are mandatory on manual CI runs, release candidates and shared or unclassified changes. The tested QG-01 impact classifier can authorize isolated runtime skips on pull requests and on ordinary main merges only when the previous main commit has successful CI and the diff and PR association are verified. S0 and S1 always run; runtime stages wait for both. Product and dashboard build/browser jobs are separate. All stages feed `verify`.
+- S0-S5 are mandatory on manual CI runs, release candidates and shared or unclassified changes. The tested QG-01 impact classifier can authorize isolated runtime skips on pull requests and on ordinary main merges only when the previous main commit has successful CI and the diff and PR association are verified. S0 and S1 always run; runtime stages wait for both. S3 also needs a changed path that reaches `supabase/`, the integration tests or a file they import (D-722). Product and dashboard build/browser jobs are separate. All stages feed `verify`.
 - A failing check is fixed at its cause; the check is never weakened (FB `verify/SKILL.md:27-29`, Documented). An
   exception follows the QG common exception policy with an id that removes it.
 - The quarantine list (QG-20) is a checked-in file; authorization tests are never on it (QG-13).
@@ -14223,6 +14225,7 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-719 | The `caveman` skill is vendored from the owner's account-synced plugin (no public source; content sha256 and owner licence recorded in `.claude/vendored-skills.json`) with one edit, a 70% word cut in place of 83%, and is on by default through a SessionStart hook in `.claude/settings.json`; replies only, so code, comments, commits, docs and pull requests stay plain (the skill's own exemption) | Install per session with `/caveman`; or a `CLAUDE.md` pointer line | Owner instruction 2026-12-14 "Install caveman, enable by default in repo, set verbosity reduced by 70%"; the hook is the only mechanism that applies on every session; narrows D-717 (copied unchanged) and `skills.md` §1.1 (no style hooks, ER §Q12) | Owner | Yes (delete the folder, the manifest entry and the hook) |
 | D-720 | The independent review (step 12, QG-25) starts when the pull request opens and runs in parallel with CI; the merge rule of §4.3 waits for both `verify` green on the head sha and every blocking finding resolved. A fix pushed for a finding re-runs `verify` as usual | Review before the pull request opens, then CI (sequential) | Owner instruction 2026-12-14: the reviewer agent run felt slow; running it alongside CI removes its time from the critical path without dropping the gate on `supabase/` and `src/platform/backend` (DT #403) | Owner | Yes (return the review to before step 15) |
 | D-721 | Chat replies name work by pull request number and title or by gap or package id, never by commit id or sha, and never by a subagent's name or label; ledgers, checklists and commit messages keep shas and run ids | Allow shas in replies | Owner instruction 2026-12-14: ids are unreadable in a terminal; PR number and title are enough to find the work | Owner | Yes (delete the bullet) |
+| D-722 | S3 runs only when a changed path can reach it: anything under `supabase/`, `tests/integration/`, a file the integration tests or `vitest.config.ts` import (computed by `scripts/ci/impact-matcher.mjs` on every run), or any path outside the known SQL-free set (documentation, goals, `.claude/`, `e2e/`, `src/app`, `src/ui-kit`, domain `model` and `ui`, tests outside `tests/integration`). Manual, release, unverified-main, renamed, deleted and large diffs always run S3 | Path list kept by hand; or S3 on every product or full change | Owner instruction 2026-12-14 "Optimize s3 conditional trigger": 14 of the last 20 merged pull requests ran S3 (about 90 s, the longest stage) without touching a path it tests. The import closure keeps the list from going stale; an unresolved import fails closed | Owner | Yes (drop the `sql` output and its condition) |
 
 
 <!-- source: docs/flow-07/change-management.md -->
@@ -16257,7 +16260,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 | ID | Rule | Rationale | Enforcement (tool, CI step) | Metric and threshold | Exception policy | Failure consequence |
 | --- | --- | --- | --- | --- | --- | --- |
-| QG-01 | One required status check, `verify`, aggregates every CI job; tested impact classification permits runtime skips for recognized documentation/tooling, skips product SQL/build/E2E for isolated public-dashboard changes, and skips dashboard build/E2E for isolated product domains; main skips require a verified predecessor and ordinary merged PR; manual, release, shared and unknown changes require every stage; no skip by commit message | FB's single `verify` aggregator is demonstrated (ER §C, delivery trace); its ship-skip caused red `main` (§Q3) | GitHub Actions job `verify` with `if: always()`; matcher tests T-218 in S0 | Pass/fail; no numeric metric | Path-filter changes need their matcher test updated in the same pull request; otherwise **no exceptions** | Merge blocked |
+| QG-01 | One required status check, `verify`, aggregates every CI job; tested impact classification permits runtime skips for recognized documentation/tooling, skips product SQL/build/E2E for isolated public-dashboard changes, skips dashboard build/E2E for isolated product domains, and skips S3 when no changed path reaches the SQL or local-stack integration tests (D-722); main skips require a verified predecessor and ordinary merged PR; manual, release, shared and unknown changes require every stage; no skip by commit message | FB's single `verify` aggregator is demonstrated (ER §C, delivery trace); its ship-skip caused red `main` (§Q3) | GitHub Actions job `verify` with `if: always()`; matcher tests T-218 in S0 | Pass/fail; no numeric metric | Path-filter changes need their matcher test updated in the same pull request; otherwise **no exceptions** | Merge blocked |
 | QG-02 | TypeScript `strict: true` for all shipped code; no `any` without a typed reason; no `@ts-ignore` (use `@ts-expect-error` with the rule id) | Typed contracts and typed i18n keys are the main static guarantee (ADR-003, ADR-014) | `pnpm typecheck` in S0; ESLint `@typescript-eslint/no-explicit-any`, `ban-ts-comment` | 0 type errors; 0 unexplained `any` | Common policy (inline comment with id) | Merge blocked |
 | QG-03 | Architecture boundaries EN-1 to EN-8 (`domains.md`): domain matrix, public index only, pure model, one network door, acyclic graph, docs equal code, RLS everywhere; no `utils`/`helpers` dumping folders; no test code in `src/` or migrations | Boundaries are logical and must be mechanical (ADR-001, ADR-022); FB duplicates lint rules as tests (ER §K) | ESLint `no-restricted-imports` (S0); T-174, T-175, T-176 (S1); T-017 (S3) | 0 violations | Changing the matrix needs a `domains.md` and code change in the same pull request (EN-7); otherwise **no exceptions** | Merge blocked |
 | QG-04 | ESLint passes with zero warnings | A warning that does not fail is ignored over time; FB treats lint as a hard step (ER §C) | `pnpm lint --max-warnings 0` in S0 | 0 errors, 0 warnings | Common policy | Merge blocked |
@@ -16360,7 +16363,7 @@ QG-01, owner decision 2026-12-14 (G-124): "Due to the multitude of changes incom
 | S0 | static | Every pull request and push to `main` | Yes (part of `verify`, QG-01) | install (frozen), lint, format check, typecheck, docs and id checks, dependency audit and licence check |
 | S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture |
 | S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
-| S3 | sql | Full verification or isolated product-domain change (QG-01) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
+| S3 | sql | Full verification or isolated product-domain change, and a changed path that reaches `supabase/`, the integration tests or their imports (QG-01, D-722) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
 | S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected |
 | S5 | e2e | Paused in CI until the first production release (owner decision 2026-12-14, G-124); runs for a release pull request or a manual run, otherwise full verification or non-documentation PR (QG-01) | Yes for a release; skipped otherwise while paused (G-124) | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
 | S6 | staging | After CI succeeds on the `main` tip and staging deploys | Blocks production approval | Four states on a real project [B:47], migration rehearsal, restore and rollback rehearsals (before the pilot and before releases with migrations) |
@@ -19818,14 +19821,14 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3` |
 | `docs/flow-04/adr/ADR-022-repository-structure-and-boundary-enforcement.md` | `cf01016c7362d026` |
 | `docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md` | `d657590784bf24cf` |
-| `docs/flow-07/operating-model.md` | `94c5b1db1dbba54d` |
+| `docs/flow-07/operating-model.md` | `aa4571fa3764082a` |
 | `docs/flow-07/change-management.md` | `0229bc98cd6ea65b` |
 | `docs/flow-07/skills.md` | `880e87e4d650e4b0` |
 | `docs/flow-07/roadmap.md` | `d0fd9f7db74a0220` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `59159298e594daea` |
-| `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
-| `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
+| `docs/flow-06/quality-gates.md` | `b1bf2af1baf7de5c` |
+| `docs/flow-06/test-matrix.md` | `9226a4f9d5f6e3ce` |
 | `docs/flow-06/threat-model.md` | `c082d1b204fb4194` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
 | `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |

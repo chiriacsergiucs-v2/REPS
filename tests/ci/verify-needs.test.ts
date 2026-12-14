@@ -43,6 +43,31 @@ describe('verify aggregate', () => {
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
   });
 
+  test('P: S3 may skip when the matcher found no SQL-reaching path (D-722)', () => {
+    const needs = all('success');
+    needs.changes = { result: 'success', outputs: { impact: 'full', sql: 'false' } };
+    needs.sql = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual([]);
+  });
+
+  test('N: S3 skip fails without the sql verdict, on a release or on an unverified main push', () => {
+    const needs = all('success');
+    needs.sql = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['sql']);
+    needs.changes = { result: 'success', outputs: { impact: 'full', sql: 'false' } };
+    expect(evaluate(needs, 'pull_request', true).failed).toEqual(['sql']);
+    expect(evaluate(needs, 'push').failed).toEqual(['sql']);
+    expect(evaluate(needs, 'workflow_dispatch').failed).toEqual(['sql']);
+  });
+
+  test('N: the sql verdict never exempts another stage', () => {
+    const needs = all('success');
+    needs.changes = { result: 'success', outputs: { impact: 'full', sql: 'false' } };
+    needs.ui = { result: 'skipped' };
+    needs.build = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['ui', 'build']);
+  });
+
   test('N: a skip without the docs-only verdict fails', () => {
     const needs = all('success');
     needs.build = { result: 'skipped' };

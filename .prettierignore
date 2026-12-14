@@ -35,3 +35,5 @@ goals/
 # Vendored third-party agents (D-717, .claude/vendored-agents.json): copied unchanged, same reason.
 .claude/agents/
 .claude/skills/supabase-postgres-best-practices/
+.claude/skills/supabase/
+.claude/skills/playwright-cli/

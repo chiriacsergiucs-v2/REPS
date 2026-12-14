@@ -35,6 +35,8 @@ const table = {
   navRoadmap: ['Drum', 'Roadmap'],
   navDecisions: ['Decizii', 'Decisions'],
   navWorkspace: ['Spațiu de lucru', 'Workspace'],
+  navStart: ['Start', 'Start'],
+  startHome: ['Cum începe execuția', 'How execution starts'],
   navTrust: ['Încredere', 'Trust'],
   // home
   homeKicker: ['Planul de funcții pentru Ritm · stare la {date}', 'The feature plan for Ritm · as of {date}'],

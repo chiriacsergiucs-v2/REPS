@@ -31,7 +31,7 @@
       "needs": [],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B1)",
+      "evidence": "PR #109",
       "date": "2026-12-14",
       "notes": "WP-022 Partially done: signed-in T-191/T-195 pass locally; only G-124 (owner pause of S5 in CI) open"
     },
@@ -42,7 +42,7 @@
       "needs": [],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B1)",
+      "evidence": "PR #109",
       "date": "2026-12-14",
       "notes": "WP-025 Done: G-010 paid in PR #93"
     },
@@ -56,7 +56,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B1)",
+      "evidence": "PR #109",
       "date": "2026-12-14",
       "notes": "WP-026 Done: G-009 paid in PR #93; T-002, T-184 pass locally"
     },
@@ -69,9 +69,9 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B1)",
+      "evidence": "PR #109",
       "date": "2026-12-14",
-      "notes": "WP-029 Done: both halves of T-245 proven"
+      "notes": "WP-029 Done: T-245 new-version half local (S5 paused), Update-required half jsdom in CI and SQL case local"
     },
     {
       "id": "S07",

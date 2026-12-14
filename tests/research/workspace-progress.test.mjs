@@ -1,10 +1,11 @@
 // DP-05 (WS-18, WS-19): the explicit PT→WP mapping validator and the verified-progress projection.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { checkMapping } from '../../scripts/check-workspace-traceability.mjs';
+import { checkMapping, readGitRevision } from '../../scripts/check-workspace-traceability.mjs';
 import { MAPPING_PATH, planTaskIds, validateMapping } from '../../docs/research/dashboard/workspace/model/mapping.mjs';
 import { planMilestoneGates } from '../../docs/research/dashboard/workspace/model/milestone-evidence.mjs';
 import {
@@ -24,6 +25,9 @@ const known = {
   tasks: new Set(['PT-001', 'PT-002', 'PT-003']),
   packages: new Set(['WP-010', 'WP-011', 'WP-012']),
   readSource: (path) => sources[path] ?? null,
+  // G-127: the cited revision is read from history; only `sha` is a commit in this fixture history.
+  readRevision: (revision, path) =>
+    revision === sha ? { commit: true, text: sources[path] ?? null } : { commit: false, shallow: false },
 };
 const entry = (task, pkg, quote, extra = {}) => ({
   task,
@@ -53,7 +57,7 @@ describe('WS-18 explicit PT→WP mapping', () => {
     const tasks = planTaskIds(readFileSync('docs/research/ritm-implementation-plan.md', 'utf8'));
     const packages = new Set(JSON.parse(readFileSync('docs/flow-07/work-packages.json', 'utf8')).map((p) => p.id));
     const readSource = (path) => readFileSync(path, 'utf8');
-    expect(validateMapping(broken, { tasks, packages, readSource })).toEqual(
+    expect(validateMapping(broken, { tasks, packages, readSource, readRevision: readGitRevision })).toEqual(
       expect.arrayContaining([
         `mapping 1: source quote does not name ${mapping.mappings[0].task} and ${mapping.mappings[0].package}`,
         'mapping 1: source quote not found in docs/research/ritm-execution-traceability.md',
@@ -112,6 +116,96 @@ describe('WS-18 explicit PT→WP mapping', () => {
         readSource: (path) => sourcesTwo[path] ?? null,
       }),
     ).toContain('mapping 1: ambiguous source quote names several packages');
+  });
+
+  test('G-127 the cited source revision is a commit in history that holds the file and the quote', () => {
+    const calls = [];
+    const spy = {
+      ...known,
+      readRevision: (revision, path) => {
+        calls.push(revision);
+        return known.readRevision(revision, path);
+      },
+    };
+    const at = (revision) => {
+      const item = entry('PT-001', 'WP-010', 'PT-001 to WP-010');
+      item.source = { ...item.source, revision };
+      return doc(item);
+    };
+    expect(validateMapping(at(sha), spy)).toEqual([]);
+    // Unknown sha: a well-formed sha that names no commit in history.
+    expect(validateMapping(at('d'.repeat(40)), spy)).toContain(
+      `mapping 1: source revision ${'d'.repeat(40)} is not a commit in the repository history`,
+    );
+    // Malformed sha: rejected before git is asked.
+    calls.length = 0;
+    expect(validateMapping(at('C'.repeat(40)), spy)).toContain(
+      'mapping 1: source revision must be a 40-character commit sha',
+    );
+    expect(calls).toEqual([]);
+    // A shallow history cannot prove the revision: a typed failure, never a pass.
+    expect(
+      validateMapping(at('d'.repeat(40)), { ...known, readRevision: () => ({ commit: false, shallow: true }) }),
+    ).toContain(`mapping 1: source revision ${'d'.repeat(40)} unavailable (shallow history; fetch full history)`);
+    // The file must exist at the revision and hold the quote there.
+    expect(validateMapping(at(sha), { ...known, readRevision: () => ({ commit: true, text: null }) })).toContain(
+      `mapping 1: source docs/source.md absent at revision ${sha}`,
+    );
+    expect(
+      validateMapping(at(sha), { ...known, readRevision: () => ({ commit: true, text: 'PT-001 only' }) }),
+    ).toContain(`mapping 1: source quote not found in docs/source.md at revision ${sha}`);
+    // Without a revision reader the check fails instead of being skipped.
+    const noReader = { ...known, readRevision: undefined };
+    expect(validateMapping(at(sha), noReader)).toContain(
+      'mapping 1: source revision cannot be checked (no history reader)',
+    );
+  });
+
+  test('G-127 the git revision reader checks commits and files in the real history', () => {
+    const mapping = JSON.parse(readFileSync(MAPPING_PATH, 'utf8'));
+    for (const { source } of mapping.mappings) {
+      const found = readGitRevision(source.revision, source.path);
+      expect(found.commit).toBe(true);
+      expect(found.text.replace(/\s+/g, ' ')).toContain(source.quote);
+    }
+    expect(readGitRevision('0'.repeat(40), 'docs/gaps.md').commit).toBe(false);
+    expect(() => readGitRevision('HEAD', 'docs/gaps.md')).toThrow('not a 40-character commit sha');
+    expect(() => readGitRevision('0'.repeat(39) + ';', 'docs/gaps.md')).toThrow('not a 40-character commit sha');
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    expect(readGitRevision(head, 'docs/no-such-file.md')).toEqual({ commit: true, text: null });
+  });
+
+  test('G-127 the git reader takes only commits in the history of HEAD; a shallow clone fails as unavailable', () => {
+    const origin = mkdtempSync(join(tmpdir(), 'g127-origin-'));
+    const clone = mkdtempSync(join(tmpdir(), 'g127-clone-'));
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_NAME: 'fixture',
+      GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
+      GIT_COMMITTER_NAME: 'fixture',
+      GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
+    };
+    const git = (cwd, args) =>
+      execFileSync('git', ['-c', 'commit.gpgsign=false', ...args], { cwd, env, encoding: 'utf8' }).trim();
+    try {
+      git(origin, ['init', '-q']);
+      writeFileSync(join(origin, 'a.md'), 'PT-001 to WP-010\n');
+      git(origin, ['add', 'a.md']);
+      git(origin, ['commit', '-qm', 'one']);
+      const first = git(origin, ['rev-parse', 'HEAD']);
+      writeFileSync(join(origin, 'a.md'), 'changed\n');
+      git(origin, ['commit', '-qam', 'two']);
+      // A commit object that exists in the store but is in no history (dangling): not accepted.
+      const dangling = git(origin, ['commit-tree', git(origin, ['rev-parse', 'HEAD^{tree}']), '-m', 'dangling']);
+      expect(readGitRevision(first, 'a.md', { cwd: origin })).toEqual({ commit: true, text: 'PT-001 to WP-010\n' });
+      expect(readGitRevision(dangling, 'a.md', { cwd: origin })).toEqual({ commit: false, shallow: false });
+      // A shallow clone cannot prove an older revision: unavailable, never a pass.
+      git(clone, ['clone', '-q', '--depth', '1', pathToFileURL(origin).href, '.']);
+      expect(readGitRevision(first, 'a.md', { cwd: clone })).toEqual({ commit: false, shallow: true });
+    } finally {
+      rmSync(origin, { recursive: true, force: true });
+      rmSync(clone, { recursive: true, force: true });
+    }
   });
 
   test('WS-T-18-04 mapping coverage is computed from the mapping alone, independent of evidence and completion', () => {

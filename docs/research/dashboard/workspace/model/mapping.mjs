@@ -19,9 +19,12 @@ const idsIn = (value, prefix) => [...new Set(value.match(new RegExp(`\\b${prefix
 
 /**
  * Errors of a mapping document. `tasks` and `packages` are the known PT and WP ids; `readSource(path)` returns the
- * current text of a repository file or null when it is missing.
+ * current text of a repository file or null when it is missing. `readRevision(sha, path)` reads the repository
+ * history (G-127): `{ commit: false, shallow }` when the sha names no commit in the history of HEAD (`shallow` when the
+ * history is truncated and cannot prove it), else `{ commit: true, text }` with the file's text at that commit or null when the
+ * file is absent there. It is called only with a 40-hex sha and a safe path; this module stays pure.
  */
-export function validateMapping(mapping, { tasks, packages, readSource }) {
+export function validateMapping(mapping, { tasks, packages, readSource, readRevision }) {
   const errors = [];
   if (!same(keys(mapping), TOP_KEYS) || mapping.schemaVersion !== 1) return ['mapping: invalid schema'];
   if (!Number.isInteger(mapping.revision) || mapping.revision < 1) errors.push('mapping: invalid revision');
@@ -53,15 +56,35 @@ export function validateMapping(mapping, { tasks, packages, readSource }) {
       errors.push(`${at}: invalid source provenance`);
     } else {
       const { path, revision, quote } = source;
-      if (typeof revision !== 'string' || !/^[0-9a-f]{40}$/.test(revision)) {
-        errors.push(`${at}: source revision must be a 40-character commit sha`);
-      }
+      const validRevision = typeof revision === 'string' && /^[0-9a-f]{40}$/.test(revision);
+      if (!validRevision) errors.push(`${at}: source revision must be a 40-character commit sha`);
       const safePath =
         typeof path === 'string' &&
         /^[\w.-]+(?:\/[\w.-]+)*\.(?:md|json)$/.test(path) &&
         !path.split('/').some((part) => part === '..' || part === '.');
       const body = safePath ? readSource(path) : null;
       if (body === null) errors.push(`${at}: unreadable source ${String(path)}`);
+      // G-127: the cited revision must be a commit in history that holds the file; the quote is checked there below.
+      // A missing reader or a truncated history is a typed failure, never a pass or a skip.
+      let atRevision = null;
+      if (validRevision && safePath) {
+        if (typeof readRevision !== 'function') {
+          errors.push(`${at}: source revision cannot be checked (no history reader)`);
+        } else {
+          const found = readRevision(revision, path);
+          if (!found?.commit) {
+            errors.push(
+              found?.shallow
+                ? `${at}: source revision ${revision} unavailable (shallow history; fetch full history)`
+                : `${at}: source revision ${revision} is not a commit in the repository history`,
+            );
+          } else if (typeof found.text !== 'string') {
+            errors.push(`${at}: source ${path} absent at revision ${revision}`);
+          } else {
+            atRevision = found.text;
+          }
+        }
+      }
       if (!text(quote) || quote.length > MAX_QUOTE) {
         errors.push(`${at}: source quote must be 1–${MAX_QUOTE} characters`);
       } else {
@@ -73,6 +96,9 @@ export function validateMapping(mapping, { tasks, packages, readSource }) {
         if (idsIn(quote, 'WP').length !== 1) errors.push(`${at}: ambiguous source quote names several packages`);
         if (body !== null && !squash(body).includes(squash(quote))) {
           errors.push(`${at}: source quote not found in ${path}`);
+        }
+        if (atRevision !== null && !squash(atRevision).includes(squash(quote))) {
+          errors.push(`${at}: source quote not found in ${path} at revision ${revision}`);
         }
       }
     }

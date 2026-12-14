@@ -37,6 +37,8 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
+          # plan:build validates the PT→WP mapping at its cited revisions (G-127); a shallow clone fails it.
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: node scripts/build-dashboard.mjs --check
       - run: pnpm build

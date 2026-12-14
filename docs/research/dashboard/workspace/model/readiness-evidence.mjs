@@ -8,9 +8,10 @@
 // What the repository supplies (and what it does not):
 // - authorization: a proposal (PF) only, from its Scope cell in the proposal table, checked against the approved scope
 //   manifest. "selected" on an entry that is wholly one register row ("in register") whose rows the manifest selects is
-//   a pass; a cell that starts "not selected" is a fail, unless the manifest selects every register row of a plain
-//   "not selected" entry (the sources disagree: unknown). Partly covered, mixed and not-in-register entries, and every
-//   other kind, stay unknown.
+//   a pass; a cell that starts "not selected" is a fail whatever the entry's register status (partly covered, mixed
+//   and not-in-register entries included), unless the cell is exactly "not selected" and the manifest selects every
+//   register row of the entry (the sources disagree: unknown). A "selected" entry that is not wholly in register, and
+//   every other kind, stays unknown.
 // - decisionsResolved: a decision record (PA, PO, the scope gate) that the owner approval sheet lists in its "Order of
 //   owner decisions" is an unresolved decision (fail). No source states that all decisions of any record are resolved.
 // - hard and conditional prerequisites, keyed by the target record: a decision in that queue is unresolved (fail); a

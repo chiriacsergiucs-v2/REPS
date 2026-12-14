@@ -7,8 +7,27 @@ import {
   type PlanningSnapshot,
   type Preview,
 } from './planningGateway.ts';
+import {
+  bulkEligibility,
+  bulkPatch,
+  bulkStatus,
+  type BulkPriority,
+  type BulkResult,
+  type BulkSkip,
+} from './bulkPlanning.ts';
 
 type Scope = { subject: string; revision: string; keys: readonly string[] };
+/** WS-16: the last bulk priority change, its per-record results and the records it skipped. */
+export type BulkRun = {
+  value: BulkPriority;
+  results: readonly BulkResult[];
+  skipped: readonly BulkSkip[];
+  /** Commands sent so far while the run is in progress. */
+  progress?: { done: number; total: number } | undefined;
+  /** Set when the change (or its retry) was refused before anything was sent. */
+  refused?: 'offline' | undefined;
+};
+type BulkCommand = { key: string; operation: string; expected: number };
 type State = {
   phase: 'signed-out' | 'loading' | 'ready' | 'unavailable';
   snapshot?: PlanningSnapshot | undefined;
@@ -18,6 +37,7 @@ type State = {
   preview?: Preview | undefined;
   imported?: ImportSummary | undefined;
   archived?: ReadonlySet<string> | undefined;
+  bulk?: BulkRun | undefined;
 };
 type Pending = () => Promise<ImportSummary | undefined>;
 
@@ -28,6 +48,8 @@ export class PlanningStore {
   private listeners = new Set<() => void>();
   private pending?: Pending | undefined;
   private previewOriginal?: string | undefined;
+  // WS-16: the exact commands of the last bulk run, kept so a retry repeats the same operations.
+  private bulkCommands = new Map<string, BulkCommand & { source: string; value: BulkPriority }>();
 
   constructor(
     private readonly gateway: PlanningGateway,
@@ -52,6 +74,7 @@ export class PlanningStore {
     this.generation += 1;
     this.pending = undefined;
     this.previewOriginal = undefined;
+    this.bulkCommands.clear();
     this.replace({ phase: scope ? 'loading' : 'signed-out' });
     if (scope) void this.refresh();
   }
@@ -61,7 +84,8 @@ export class PlanningStore {
     if (issue === 'denied' || issue === 'stale_source' || issue === 'unconfirmed' || issue === 'offline' || !retain) {
       if (issue !== 'unconfirmed' && issue !== 'offline') this.pending = undefined;
       this.previewOriginal = undefined;
-      this.replace({ phase: 'unavailable', issue, retry: Boolean(this.pending) });
+      // A bulk run's results stay visible when planning becomes unavailable, so an unconfirmed record can be retried.
+      this.replace({ phase: 'unavailable', issue, retry: Boolean(this.pending), bulk: this.state.bulk });
       return;
     }
     this.replace({ ...this.state, busy: false, issue, retry: Boolean(this.pending) });
@@ -120,6 +144,106 @@ export class PlanningStore {
       return undefined;
     };
     return this.runPending();
+  }
+
+  /**
+   * WS-16: set (or clear to unassigned) the business priority of the selected records, one receipt-backed command per
+   * eligible record through the existing planning mutation. Offline refuses before anything is sent; each record ends
+   * confirmed, in conflict (with the latest value), failed or unconfirmed (retry repeats the same operation).
+   */
+  async bulkPriority(keys: Iterable<string>, value: BulkPriority) {
+    const scope = this.scope;
+    const snapshot = this.state.snapshot;
+    if (!scope || !snapshot || this.state.busy || this.pending || this.state.phase !== 'ready') return false;
+    const { eligible, skipped } = bulkEligibility(keys, scope.keys, snapshot, scope.revision, this.state.archived);
+    if (!this.online()) {
+      this.replace({ ...this.state, bulk: { value, results: [], skipped, refused: 'offline' } });
+      return false;
+    }
+    if (!eligible.length) {
+      this.replace({ ...this.state, bulk: { value, results: [], skipped } });
+      return false;
+    }
+    this.bulkCommands.clear();
+    const commands = eligible.map((key) => ({
+      key,
+      operation: crypto.randomUUID(),
+      expected: snapshot.items.get(key)?.revision ?? 0,
+      source: snapshot.revision,
+      value,
+    }));
+    for (const command of commands) this.bulkCommands.set(command.key, command);
+    return this.runBulk({ value, results: [], skipped }, commands);
+  }
+
+  /** WS-16: repeat the unconfirmed commands of the last bulk run with their original operation ids and bases. */
+  async retryBulk() {
+    const bulk = this.state.bulk;
+    if (!this.scope || !bulk || this.state.busy || this.pending) return false;
+    const commands = bulk.results.flatMap((result) => {
+      const command = result.status === 'unconfirmed' ? this.bulkCommands.get(result.key) : undefined;
+      return command ? [command] : [];
+    });
+    if (!commands.length) return false;
+    if (!this.online()) {
+      this.replace({ ...this.state, bulk: { ...bulk, refused: 'offline' } });
+      return false;
+    }
+    return this.runBulk({ ...bulk, refused: undefined }, commands);
+  }
+
+  /** Dismisses the last bulk run's results. */
+  clearBulk() {
+    if (this.state.busy) return;
+    this.bulkCommands.clear();
+    this.replace({ ...this.state, bulk: undefined });
+  }
+
+  private async runBulk(base: BulkRun, commands: (BulkCommand & { source: string; value: BulkPriority })[]) {
+    const scope = this.scope;
+    const generation = ++this.generation;
+    const results = new Map(base.results.map((result) => [result.key, result]));
+    const publish = (progress?: BulkRun['progress']) => ({ ...base, results: [...results.values()], progress });
+    this.replace({ ...this.state, busy: true, issue: undefined, bulk: publish({ done: 0, total: commands.length }) });
+    let done = 0;
+    for (const command of commands) {
+      if (scope !== this.scope || generation !== this.generation) return false;
+      let result: BulkResult;
+      if (!this.online()) result = { key: command.key, status: 'unconfirmed', issue: 'offline' };
+      else {
+        try {
+          await this.gateway.save(
+            command.source,
+            command.operation,
+            command.key,
+            command.expected,
+            bulkPatch(command.value),
+          );
+          result = { key: command.key, status: 'confirmed' };
+        } catch (error) {
+          const issue = error instanceof PlanningError ? error.issue : 'unconfirmed';
+          result = { key: command.key, status: bulkStatus(issue), issue };
+        }
+      }
+      if (scope !== this.scope || generation !== this.generation) return false;
+      if (result.status !== 'unconfirmed') this.bulkCommands.delete(command.key);
+      results.set(command.key, result);
+      done += 1;
+      this.replace({ ...this.state, bulk: publish({ done, total: commands.length }) });
+    }
+    this.replace({ ...this.state, busy: false, bulk: publish() });
+    // refresh() takes one generation of its own; any further one is a newer action whose results must not be overwritten.
+    const settled = this.generation;
+    await this.refresh();
+    if (scope !== this.scope || this.generation > settled + 1) return false;
+    // A conflict shows the latest server-confirmed value from the fresh read (unknown when the read failed).
+    const latest = this.state.snapshot;
+    for (const [key, result] of results) {
+      if (result.status === 'conflict' && latest)
+        results.set(key, { ...result, latest: latest.items.get(key)?.priority ?? null });
+    }
+    this.replace({ ...this.state, bulk: publish() });
+    return [...results.values()].every((result) => result.status === 'confirmed');
   }
 
   async previewFile(file: { size: number; arrayBuffer(): Promise<ArrayBuffer> }) {

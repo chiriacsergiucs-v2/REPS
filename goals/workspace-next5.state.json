@@ -7,10 +7,10 @@
       "step": "WS-15 saved views and synchronized preferences",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #85 merged e39dc4a",
+      "date": "2026-12-14",
+      "notes": "WS-15 Partially done: browser run (G-124), live cross-device (G-117), WS-14 (G-125) and filter-value check open in G-130; review: no blockers"
     },
     {
       "id": "S02",

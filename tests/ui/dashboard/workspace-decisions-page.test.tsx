@@ -47,12 +47,46 @@ function data(): Data {
           entries: '1',
           source: 'docs/q.md',
         })),
-        entries: [],
+        // One row in every table, so the scan below sees data cells (a header with no rows is reported by the scan).
+        entries: [
+          {
+            entry: 'PA-001',
+            name: 'Entry',
+            milestone: 'M1',
+            effort: '1',
+            scope: 'in',
+            needsFirst: 'PO-001',
+            unblocks: 'PA-002',
+            decision: 'ADR-900',
+          },
+        ],
         tasks: [],
       },
-      adrCandidates: [],
-      risks: [],
-      questions: [],
+      adrCandidates: [{ id: 'ADR-900', question: 'Which option?', entries: ['PA-001'], milestone: 'M1' }],
+      risks: [
+        {
+          id: 'RISK-900',
+          risk: 'A risk',
+          cause: 'c',
+          effect: 'e',
+          likelihood: 'low',
+          mitigation: 'none',
+          owner: 'Owner',
+          existing: '',
+        },
+      ],
+      questions: [
+        {
+          id: 'OD-900',
+          question: 'Decide?',
+          why: 'w',
+          options: 'o',
+          owner: 'Owner',
+          existing: '',
+          neededBy: 'M1',
+          refs: { pf: [], pa: [], pt: [], pm: [] },
+        },
+      ],
       milestones: [],
     },
     byId: new Map(),
@@ -109,6 +143,8 @@ test('DP-03 WS-T-10-01 the rendered Decisions page lists the queue in numeric so
   expect(screen.getByText(copy('en', 'decLead'))).toBeTruthy();
   expect(screen.queryByText(copy('en', 'decLeadPlanning'))).toBeNull();
   expect(screen.getByRole<HTMLButtonElement>('button', { name: copy('en', 'exportBtn') }).disabled).toBe(false);
+  // G-126: the page has no WCAG 2.2 A or AA violation AccessLint finds in jsdom.
+  expect(document.body).toBeAccessible();
 });
 
 test('DP-03 WS-T-10-01 with private planning configured the page keeps the order and says where saves go', async () => {

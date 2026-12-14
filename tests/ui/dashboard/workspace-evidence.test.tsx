@@ -46,6 +46,8 @@ test('DP-02 renders confirmed matches and clears them when evidence is withdrawn
   expect(await screen.findByText('Proposal PF-001')).toBeTruthy();
   expect(screen.queryByText('Proposal PF-002')).toBeNull();
   expect(screen.getByText('Approval requirement · Some records lack evidence')).toBeTruthy();
+  // G-126: the evidence view has no WCAG 2.2 A or AA violation AccessLint finds in jsdom.
+  expect(document.body).toBeAccessible();
 
   rerender(<Workspace />);
   expect(screen.queryByText('Proposal PF-001')).toBeNull();

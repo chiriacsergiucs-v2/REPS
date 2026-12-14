@@ -13703,6 +13703,8 @@ The application layout after Gate E is defined in Architecture (components) and 
 - Revision 2026-12-10 (owner instruction): §7.3 adds the execution-plan choice for size L requests (D-716).
 - Revision 2026-12-12 (owner instruction): vendored third-party skills are allowed beside the seven (D-717, narrows
   D-705). The `feature` and `review` skills apply named vendored skills (D-718).
+- Revision 2026-12-14 (owner instruction): the `caveman` reply voice is vendored with one edit and on by default (D-719,
+  narrows D-717's "copied unchanged").
 
 #### 1. Instruction precedence and the one-source rule
 
@@ -13997,6 +13999,7 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-716 | Size L requests: the orchestrator compares sequential, parallel, batched and both by estimated tokens and cost and, when splitting saves, lets the owner pick A, B or C before starting, or in `auto` picks the cheapest and records it (§7.3) | Always sequential; or the orchestrator picks the plan | Owner instruction 2026-12-10 (§7.3 quote); the plan changes cost, which is the owner's call | 85% | Yes |
 | D-717 | Vendored third-party skills are allowed in `.claude/skills/` beside the seven of D-705, each listed in `.claude/vendored-skills.json` with source, sha and licence and copied unchanged (parts may be omitted and named); they rank below code and tests in §1.1, and the agent-file check enforces the list. First set: `Leonxlnx/taste-skill` (text only) and the nine skills of `vercel-labs/agent-skills` | Keep D-705's ban on imported packs; or install per session only | Owner instruction 2026-12-12 overrides D-705's "no imported third-party agent packs" for skills; the manifest and check keep each import traceable, addressing ER §Q7 (imported files needing absent tools) by recording what was left out | Owner | Yes (delete the folders and the manifest entries) |
 | D-718 | `feature` step 5 applies `react-best-practices` and `composition-patterns` (and `react-view-transitions` for a named transition); `review` adds a UI pass with `web-design-guidelines` and `react-best-practices` when the diff touches UI, where a finding is blocking only if it also breaks a QG id. Repository sources win over a vendored rule (D-717) | Leave vendored skills to model-chosen triggering | Owner instruction 2026-12-12: the skills should apply reliably on Ritm UI work, not only when their descriptions happen to match | Owner | Yes (remove the steps) |
+| D-719 | The `caveman` skill is vendored from the owner's account-synced plugin (no public source; content sha256 and owner licence recorded in `.claude/vendored-skills.json`) with one edit, a 70% word cut in place of 83%, and is on by default through a SessionStart hook in `.claude/settings.json`; replies only, so code, comments, commits, docs and pull requests stay plain (the skill's own exemption) | Install per session with `/caveman`; or a `CLAUDE.md` pointer line | Owner instruction 2026-12-14 "Install caveman, enable by default in repo, set verbosity reduced by 70%"; the hook is the only mechanism that applies on every session; narrows D-717 (copied unchanged) and `skills.md` §1.1 (no style hooks, ER §Q12) | Owner | Yes (delete the folder, the manifest entry and the hook) |
 
 
 <!-- source: docs/flow-07/change-management.md -->
@@ -14143,6 +14146,9 @@ Rules after the freeze:
   `playwright-cli` (microsoft/playwright-cli, Apache-2.0) join the vendored skills, and `a11y-architect`
   (everything-claude-code, MIT) joins the vendored agents. All are copied unchanged; where they differ from a repository
   rule, the rule named in the list's "repository rules win" entry applies.
+- Revision 2026-12-14 (owner instruction, "Install caveman, enable by default in repo, set verbosity reduced by 70%"):
+  the `caveman` skill is vendored from the owner's synced plugin with one edit (83% cut to 70%) and turned on by a
+  SessionStart hook in `.claude/settings.json` (D-719). §1.1's "no style or reply-length hooks" is narrowed to this hook.
 
 #### 1. Root agent instruction file
 
@@ -14154,7 +14160,7 @@ Rules after the freeze:
 | `AGENTS.md` (to be created) | For other agent tools | One line that points to `CLAUDE.md`; no rule text, so the two files cannot drift (ER §Q2 shows the cost of two sources) |
 | `.claude/skills/<name>/SKILL.md` (to be created, seven files) | One per skill of §2 | Procedure only |
 | `.claude/skills/<name>/` (vendored) | Third-party skills listed in `.claude/vendored-skills.json` with source, sha and licence (D-717) | Copied unchanged; below code and tests in precedence |
-| `.claude/settings.json` (to be created) | Permission allowlist for the Commands table; no style or reply-length hooks (ER §Q12) | Configuration |
+| `.claude/settings.json` (to be created) | Permission allowlist for the Commands table, and one SessionStart hook that turns the vendored `caveman` reply voice on (D-719; owner instruction 2026-12-14 overrides ER §Q12's no style hooks) | Configuration |
 | `.claude/agents/` (to be created) | A small curated set: an implementer, a test author and two read-only reviewers (code and architecture/security) | Briefs; third-party agents only as the curated subset in `.claude/vendored-agents.json`, no wholesale import (ER §Q7, D-705; owner instruction 2026-12-14) |
 
 ##### 1.2 Required sections of `CLAUDE.md`
@@ -19581,9 +19587,9 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3` |
 | `docs/flow-04/adr/ADR-022-repository-structure-and-boundary-enforcement.md` | `cf01016c7362d026` |
 | `docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md` | `d657590784bf24cf` |
-| `docs/flow-07/operating-model.md` | `2fb30eefeaec3543` |
+| `docs/flow-07/operating-model.md` | `3fd4218012d58469` |
 | `docs/flow-07/change-management.md` | `0229bc98cd6ea65b` |
-| `docs/flow-07/skills.md` | `3bfe629205bc7d52` |
+| `docs/flow-07/skills.md` | `93af17e0060d411e` |
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `678ddf2e5c473537` |

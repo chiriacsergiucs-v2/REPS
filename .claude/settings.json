@@ -17,5 +17,17 @@
       "Bash(node .claude/scripts/check-agent-files.mjs)",
       "Bash(node .claude/scripts/check-agent-files.mjs:*)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Caveman mode: caveman (on by default in this repository, D-719). Follow .claude/skills/caveman/SKILL.md for every reply until the user says \"stop caveman\" or \"normal mode\".'"
+          }
+        ]
+      }
+    ]
   }
 }

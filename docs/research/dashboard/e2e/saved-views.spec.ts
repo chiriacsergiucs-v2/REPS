@@ -99,7 +99,9 @@ test('DP-04 WS-T-15 WS-T-15-01 WS-T-15-02 saved views and density restore on a s
   await toolbar.getByRole('textbox', { name: 'New view name' }).fill('Decisions by readiness');
   await toolbar.getByRole('button', { name: 'Save as new view' }).click();
   await expect(toolbar.getByText('The server saved the view.')).toBeVisible();
-  await toolbar.getByRole('radio', { name: 'Compact' }).check();
+  // Density is applied after the server confirms it, so the radio does not flip on click: click, then wait for the
+  // confirmation below.
+  await toolbar.getByRole('radio', { name: 'Compact' }).click();
   await expect(toolbar.getByText('The server saved the density for all your sessions.')).toBeVisible();
   // D-WS-39: the saved-view controls keep a 44px target at the narrowest supported width.
   for (const control of await toolbar.locator('button, select, input:not([type="radio"])').all()) {

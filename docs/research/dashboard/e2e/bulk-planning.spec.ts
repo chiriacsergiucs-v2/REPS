@@ -185,7 +185,9 @@ test('DP-04 WS-T-16 WS-T-16-01 WS-T-16-03 bulk priority with per-record results,
   expect(retried).toEqual(backend.state.mutations.filter((call) => call.p_key === second.key).slice(0, 1));
 
   await panel.getByRole('button', { name: 'Dismiss results' }).click();
-  await context.setOffline(true);
+  // The browser reports offline without the `offline` event, which would make planning unavailable and hide the panel
+  // before the refusal can be asked for; the store reads navigator.onLine at the moment of the action.
+  await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }));
   const before = backend.state.mutations.length;
   await panel.getByRole('combobox', { name: 'New business priority' }).selectOption({ label: 'Clear (unassigned)' });
   await panel.getByRole('button', { name: 'Review bulk change' }).click();

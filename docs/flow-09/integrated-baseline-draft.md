@@ -9789,7 +9789,17 @@ create trigger consent_grant_versions_append_only before update on public.consen
   for each row execute function private.forbid_change();
 -- Rows are removed only by the cascade of an account deletion (OPEN-314); no client role can delete (§4.8).
 
+-- D-441: one row per failed preview or acceptance (an unknown, used, cancelled or replaced secret); ids and time only,
+-- never the secret. No client policy: no client role reads it. Built by migration 20261210000300 (G-021).
+create table public.consent_invitation_attempts (
+  id           bigint generated always as identity primary key,
+  actor_id     uuid not null references public.identity_profiles (id) on delete cascade,
+  attempted_at timestamptz not null default now()
+);
+create index consent_invitation_attempts_actor_time on public.consent_invitation_attempts (actor_id, attempted_at);
+
 alter table public.consent_invitations     enable row level security;
+alter table public.consent_invitation_attempts enable row level security;
 alter table public.consent_relationships   enable row level security;
 alter table public.consent_grant_versions  enable row level security;
 
@@ -9850,17 +9860,22 @@ create view public.consent_my_connections with (security_invoker = true) as
          case when r.client_id = auth.uid() then 'client' else 'trainer' end as my_position,
          cp.display_name as client_display_name, cp.email as client_email,
          tp.display_name as trainer_display_name, tp.email as trainer_email,
+         i.label as client_label,   -- the issuer's private label (D-318): the invitation row is readable by its issuer only
          w.state as workouts_state, w.version as workouts_version,
          n.state as nutrition_state, n.version as nutrition_version
   from public.consent_relationships r
   join public.consent_counterpart_profiles cp on cp.id = r.client_id
   join public.consent_counterpart_profiles tp on tp.id = r.trainer_id
   join public.consent_current_grants w on w.relationship_id = r.id and w.category = 'workouts'
-  join public.consent_current_grants n on n.relationship_id = r.id and n.category = 'nutrition';
+  join public.consent_current_grants n on n.relationship_id = r.id and n.category = 'nutrition'
+  left join public.consent_invitations i on i.id = r.invitation_id
+  where r.state = 'accepted';
 
+-- As built (migration 20261210000300, G-021): `revision` is the base of reissue and cancel (D-431); the `expires_at`
+-- and `validity` columns are not added until OPEN-305 (WP-053), which would add them here:
+--   expires_at, case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
 create view public.consent_pending_invitations with (security_invoker = true) as
-  select id, label, issued_at, reissue_count, expires_at,
-         case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
+  select id, label, issued_at, reissue_count, revision
   from public.consent_invitations
   where status = 'pending';                                -- BR-043; issuer-only through the table policy
 grant select on public.consent_current_grants, public.consent_my_connections, public.consent_pending_invitations
@@ -10581,16 +10596,22 @@ create policy transfer_import_rows_owner on public.transfer_import_rows for sele
 
 -- Preview support (owner): which fingerprints are already imported, and which dates/exercises have logged sets.
 create function public.transfer_import_candidates(p_fingerprints text[], p_dates date[])
-returns table (kind text, fingerprint text, session_date date, exercise_id uuid)
-language sql stable security invoker set search_path = '' as $$
-  select 'imported', r.fingerprint, null::date, null::uuid
-  from public.transfer_import_rows r
-  where r.client_id = auth.uid() and r.outcome = 'imported' and r.fingerprint = any (p_fingerprints)
-  union all
-  select distinct 'logged', null, s.session_date, t.exercise_id
-  from public.strength_sessions s join public.strength_sets t on t.session_id = s.id
-  where s.client_id = auth.uid() and s.deleted_at is null and s.source = 'logged'
-    and s.session_date = any (p_dates);                                            -- AC-F023-08
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  -- As built (migration 20261211000500, G-070): the C-TR-04 shape,
+  -- { importedFingerprints: text[], loggedOn: [{ date, exerciseId }] }, instead of a row set.
+  select jsonb_build_object(
+    'importedFingerprints', coalesce((
+      select jsonb_agg(distinct r.fingerprint)
+      from public.transfer_import_rows r
+      where r.client_id = (select auth.uid()) and r.outcome = 'imported'
+        and r.fingerprint = any (coalesce(p_fingerprints, '{}'))), '[]'::jsonb),
+    'loggedOn', coalesce((
+      select jsonb_agg(jsonb_build_object('date', x.session_date, 'exerciseId', x.exercise_id)
+                       order by x.session_date, x.exercise_id)
+      from (select distinct s.session_date, t.exercise_id
+            from public.strength_sessions s join public.strength_sets t on t.session_id = s.id
+            where s.client_id = (select auth.uid()) and s.deleted_at is null and s.source = 'logged'
+              and s.session_date = any (coalesce(p_dates, '{}'))) x), '[]'::jsonb));   -- AC-F023-08
 $$;
 
 create function public.transfer_import_batch(p_operation_id uuid, p_batch jsonb) returns jsonb ...;
@@ -10957,6 +10978,13 @@ a basis; the rest stays open with a bound labelled provisional, which a forward 
   `strength_get_session(p_session_id uuid)` (C-ST-13, own; null when absent, deleted or not readable, D-424) from
   `supabase/migrations/20261210000220_strength_revise.sql`. They return `jsonb` shaped as `WorkoutSession[]` and `WorkoutSession` respectively; no
   contract type, input, error or authorization changes.
+- **Revision 2026-12-14 (G-021, G-053, G-070; change class C4, owner-approved in the 2026-12-14 session):** the
+  contracts record what the merged code and migrations do; no behaviour changes. §2.3: `InvitationError` adds
+  `rate_limited` (D-441 cap, migration `20261210000300`); `PendingInvitation` carries `revision` (the base of reissue
+  and cancel, D-431) and no `validity` until OPEN-305 sets `expires_at`; `Connection` carries `clientLabel` (the
+  issuer's private label, D-318; null on the client side). §2.6: `PreparationNote` carries `hidden` (the unpin answer,
+  D-348) and `CoachingError` adds `Invalid<'baseRevision'>` (D-431). §2.7: the additive transfer types and the jsonb
+  return of `transfer_import_candidates`. §3 names the invoker reads and views built by WP-059 and WP-036.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -11068,12 +11096,12 @@ export type IssuedInvitation = { invitationId: Uuid; token: string; code: string
 export type InvitationPreview = { trainerDisplayName: string | null; trainerEmail: string; alreadyConnected: boolean };
 export type InvitationError =
   | { kind: 'invitation_invalid' } | { kind: 'invitation_expired' } | { kind: 'own_invitation' }
-  | { kind: 'already_connected' };
+  | { kind: 'already_connected' } | { kind: 'rate_limited' };       // D-441: 100 failed attempts per account per hour
 export type PendingInvitation = { id: Uuid; label: string; issuedAt: Instant; reissueCount: number;
-  validity: 'valid' | 'expired' };                       // 'expired' only once OPEN-305 sets expires_at
+  revision: number };                                     // the base of reissue and cancel (D-431); `validity` waits for OPEN-305
 export type Connection = { relationshipId: Uuid; myPosition: 'client' | 'trainer'; clientId: AccountId;
   trainerId: AccountId; clientName: string | null; clientEmail: string; trainerName: string | null;
-  trainerEmail: string; acceptedAt: Instant;
+  trainerEmail: string; clientLabel: string | null; acceptedAt: Instant;   // clientLabel: the issuer's private label (D-318)
   grants: Record<Category, { state: GrantState; version: number }> };   // server-confirmed (D-322)
 export type GrantVersion = { id: Uuid; category: Category; version: number; state: GrantState; changedAt: Instant };
 export type GrantChangeError = Denied | StaleRevision<{ version: number; state: GrantState }> | Invalid<'category_or_state'>;
@@ -11217,8 +11245,9 @@ export type SessionNote = { id: Uuid; sessionId: Uuid; trainerId: AccountId; aut
   workoutChangedAfterNote: boolean; firstPublishedAt: Instant; editedAt: Instant | null; revision: number };
 export type SessionComment = { id: Uuid; sessionId: Uuid; clientId: AccountId; body: string; createdAt: Instant;
   editedAt: Instant | null; deletedAt: Instant | null; revision: number };
-export type PreparationNote = { relationshipId: Uuid; body: string; updatedAt: Instant; revision: number };
-export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevision'> | StaleRevision<unknown>
+export type PreparationNote = { relationshipId: Uuid; body: string; updatedAt: Instant; revision: number;
+  hidden: boolean };                                      // the unpin answer (D-348)
+export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevision' | 'baseRevision'> | StaleRevision<unknown>
   | CommonCommandError;
 ```
 
@@ -11246,13 +11275,19 @@ export type DecimalMark = 'point' | 'comma';
 export type CsvFormat = { delimiter: Delimiter; dateOrder: DateOrder; decimalMark: DecimalMark };
 export type ColumnMapping = { date: number; exercise: number; load: number;
   unit: { column: number } | { fixed: 'kg' | 'lb' }; reps: number; setOrder?: number; session?: number };
-export type RawTable = { rows: string[][] };
+export type FormatChoices = { delimiter: Delimiter | null; dateOrder: DateOrder | null; decimalMark: DecimalMark | null };
+export type RawTable = { rows: string[][]; lines: number[] };   // lines: the 1-based line each record starts on
 export type RowStatus = 'ready' | 'needs_confirmation' | 'duplicate' | 'possible_duplicate' | 'unresolved_exercise';
+export type RowProblem = 'date' | 'load' | 'unit' | 'reps' | 'exercise' | 'setOrder';
 export type PreviewRow = { rowNumber: number; cells: string[]; date: CivilDate | null; load: Decimal | null;
-  unit: 'kg' | 'lb' | null; reps: number | null; exerciseLabel: string; exerciseRef: Uuid | string | null;
-  fingerprint: string; status: RowStatus; confirmedByClient: boolean };
+  unit: 'kg' | 'lb' | null; reps: number | null; setOrder: number | null; sessionLabel: string;
+  exerciseLabel: string; exerciseRef: Uuid | string | null; fingerprint: string; status: RowStatus;
+  problems: RowProblem[]; confirmedByClient: boolean; duplicateConfirmed: boolean };
+export type ExerciseLink = { kind: 'existing'; exerciseId: Uuid } | { kind: 'new' } | { kind: 'unlinked' };
+export type RowFix = { date?: CivilDate; unit?: 'kg' | 'lb'; load?: Decimal; reps?: number; importAnyway?: boolean };
 export type ImportSummary = { batchId: Uuid; rowCount: number; importedCount: number; duplicateCount: number;
-  possibleDuplicateSkippedCount: number; unresolvedCount: number; needsConfirmationCount: number; sessionIds: Uuid[] };
+  possibleDuplicateSkippedCount: number; unresolvedCount: number; needsConfirmationCount: number; sessionIds: Uuid[];
+  unresolvedLabels: string[] };
 export type ExportRow = { sessionId: Uuid; workoutDate: CivilDate; exercise: string; setOrder: number;
   load: Decimal; unit: 'kg' | 'lb'; reps: number };
 export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | Denied | CommonCommandError;
@@ -11282,10 +11317,12 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `coaching_set_prep_note_hidden`, `transfer_import_batch`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
-`strength_get_session` (C-ST-13, own), `strength_resume_set`, `transfer_import_candidates`,
+`strength_get_session` (C-ST-13, own), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
+(C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `strength_resume_set`, `transfer_import_candidates`
+(returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,
 `consent_my_connections`, `consent_pending_invitations`, `food_day_totals`,
-`strength_calendar_days`, `coaching_session_notes_view`; tables under RLS listed per contract.
+`strength_calendar_days`, `strength_my_exercises`, `coaching_session_notes_view`; tables under RLS listed per contract.
 
 Internal (schema `private`; no API role can execute them except `can_read`, D-436): `op_begin`, `op_finish`, `ok`,
 `err`, `valid_zone`, `can_read`, `record_event`, `forbid_change`, `forbid_after_freeze`, `on_auth_user_created`,
@@ -19508,8 +19545,8 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-05/ui-tests.md` | `5d91e309a171cf84` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
-| `docs/flow-04/data-model.md` | `ef13b16bc7481a36` |
-| `docs/flow-04/contracts.md` | `5f6ee6a94c22d1aa` |
+| `docs/flow-04/data-model.md` | `d4bb34487f047a87` |
+| `docs/flow-04/contracts.md` | `0f74951e8b824562` |
 | `docs/flow-03/decisions.md` | `475fbc7eb22e3806` |
 | `docs/flow-04/reconciliation.md` | `6463d5b9bd11f641` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |

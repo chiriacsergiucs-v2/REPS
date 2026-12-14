@@ -35,6 +35,13 @@
   and the device drops any other client's row. Output, errors and authorization are unchanged: row-level security
   still decides the rows (ADR-009), and a trainer who also keeps a journal no longer sees a client's shared entries
   in it.
+- **Revision 2026-12-14 (G-027; change class C2, `docs/flow-07/change-management.md`; owner-approved in the 2026-12-14
+  session):** C-PL-02's one id per intended action also holds across a closed and reopened form: `src/platform/commands`
+  keeps a per-tab, in-memory pending-command store (`runWithPending`, `pendingKey`; not persisted, C-PL-04 stays the
+  persisted record). A command answered `Unconfirmed` or `unauthenticated` keeps its operation id with a fingerprint of
+  its payload; a retry of the same intent resends the same id, a definitive answer or another payload gets a new one.
+  The food forms (SCR-011 delete, SCR-012, SCR-013, SCR-014) send through it. Signatures, errors and authorization of
+  C-PL-01 and C-PL-02 are unchanged. Impact: C-PL-01, C-PL-02 → AC-F004-01, AC-F032-04, T-221.
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.

@@ -146,10 +146,10 @@
         "S05"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done; open gaps: G-122"
+      "status": "done",
+      "evidence": "PR pending (batch B4)",
+      "date": "2026-12-14",
+      "notes": "WP-040 Done: G-122 parity holds (no side differs), vector pinned on both sides; G-040 paid in PR #93"
     },
     {
       "id": "S13",

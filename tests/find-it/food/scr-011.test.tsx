@@ -84,6 +84,26 @@ describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
     expect(screen.queryByRole('button', { name: t('action.undoDelete') })).toBeNull();
   });
 
+  test('G-027 a delete with a lost answer: pressing "Șterge" again resends the same operation id', async () => {
+    const food = fakeFood();
+    food.seed({ journalDate: '2026-12-08', energyValue: '60', foodName: 'Măr' });
+    const { user } = renderApp({ route: '/mancare/2026-12-08', width, account: CLIENT, data: { food } });
+    await screen.findByText(total('60', '1 intrare'));
+    food.dropAcks = 1;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      await user.click(screen.getByRole('button', { name: t('food.entry.menu', { name: 'Măr' }) }));
+      await user.click(screen.getByRole('menuitem', { name: t('action.delete') }));
+      await user.click(
+        within(await screen.findByRole('alertdialog')).getByRole('button', { name: t('action.delete') }),
+      );
+      if (attempt === 0) await screen.findByRole('alert');
+    }
+    expect(await screen.findByText(t('food.deleted'))).toBeTruthy();
+    const deletes = food.calls.filter((c) => c.name === 'deleteFoodEntry');
+    expect(deletes).toHaveLength(2);
+    expect(new Set(deletes.map((c) => c.operationId)).size).toBe(1);
+  });
+
   test('UIAC-SCR011-05 T-065 offline: the loaded day stays under the banner; "Șterge" shows the offline message', async () => {
     const food = fakeFood();
     food.seed({ journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' });

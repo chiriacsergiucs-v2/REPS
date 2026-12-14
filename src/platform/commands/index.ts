@@ -183,3 +183,14 @@ export async function resendPendingCommands(
   }
   return ok(report);
 }
+
+// Per-tab pending-command store (G-027): the same operation id on a retry of an unconfirmed command.
+export {
+  clearPendingStore,
+  fingerprintOf,
+  hasPending,
+  operationIdFor,
+  pendingKey,
+  runWithPending,
+  settlePending,
+} from './pending-store.ts';

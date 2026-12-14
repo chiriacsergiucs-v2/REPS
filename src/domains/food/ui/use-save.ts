@@ -1,15 +1,21 @@
 // The save cycle of a food form (SM-4 Editing → Saving → Saved; BR-019, D-317, D-345, RV3-005). One operation id per
-// intended save, kept with its payload across retries until a definitive answer; an unconfirmed save keeps the form
+// intended save, kept in the per-tab pending store (platform/commands) until a definitive answer; an unconfirmed save keeps the form
 // read-only and offers Retry with the same id and payload; offline sends nothing and keeps the values.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SaveState } from '../../../ui-kit/index.ts';
-import { newOperationId, type CommandError } from '../../../platform/commands/index.ts';
+import { runWithPending, type CommandError } from '../../../platform/commands/index.ts';
 import type { OperationId } from '../../../shared/ids.ts';
 import type { Result } from '../../../shared/result.ts';
 import type { FoodEntry, FoodError } from '../model/types.ts';
 import { commandMessage } from './shared.ts';
 
 type Send<T> = (operationId: OperationId) => Promise<Result<T, CommandError<FoodError>>>;
+
+/** The intended action: its pending-store key and its payload (G-027); the same intent resends the same id. */
+export interface SaveIntent {
+  key: string;
+  payload: unknown;
+}
 
 export interface SaveCycle<T> {
   state: SaveState;
@@ -18,14 +24,14 @@ export interface SaveCycle<T> {
   /** Set when the server answered stale_revision (BR-020): the current record for CMP-024. */
   conflict: FoodEntry | null;
   /** Starts a new intended save, or retries the pending one with its id and payload. */
-  save(send: Send<T>): void;
+  save(send: Send<T>, intent: SaveIntent): void;
   clearConflict(): void;
 }
 
 export function useSave<T>(onSaved: (value: T) => void): SaveCycle<T> {
   const [state, setState] = useState<SaveState>({ kind: 'idle' });
   const [conflict, setConflict] = useState<FoodEntry | null>(null);
-  const pending = useRef<{ id: OperationId; send: Send<T> } | null>(null);
+  const pending = useRef<{ intent: SaveIntent; send: Send<T> } | null>(null);
   const live = useRef(true);
   const saved = useRef(onSaved);
   const retry = useRef<() => void>(() => undefined);
@@ -43,7 +49,7 @@ export function useSave<T>(onSaved: (value: T) => void): SaveCycle<T> {
     const op = pending.current;
     if (!op) return;
     setState({ kind: 'saving' });
-    const result = await op.send(op.id);
+    const result = await runWithPending(op.intent.key, op.intent.payload, op.send);
     if (!live.current) return;
     if (result.ok) {
       pending.current = null;
@@ -72,8 +78,8 @@ export function useSave<T>(onSaved: (value: T) => void): SaveCycle<T> {
   }, [attempt]);
 
   const save = useCallback(
-    (send: Send<T>) => {
-      pending.current ??= { id: newOperationId(), send };
+    (send: Send<T>, intent: SaveIntent) => {
+      pending.current ??= { intent, send };
       void attempt();
     },
     [attempt],

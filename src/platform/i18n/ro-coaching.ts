@@ -104,6 +104,10 @@ export const roCoaching = {
   // Proposed here (SCR-044 layout "Ana – luni/joi · antrenament din 8 dec.").
   'tsession.title': '{label} · antrenament din {date}',
   'trainer.previousSession': 'Data trecută ({date}):',
+  'note.discard.title': 'Renunți la notiță?',
+  'note.discardAction': 'Renunță',
+  'note.keepEditing': 'Continuă editarea',
+  'form.discardText': 'Renunți la textul scris?',
   'note.mine': 'Notițele tale',
   'note.label': 'Notița ta',
   'note.publish': 'Adaugă',

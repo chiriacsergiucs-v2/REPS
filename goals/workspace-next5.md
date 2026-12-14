@@ -11,7 +11,7 @@ Start it from any session on this repository with `Run goals/workspace-next5.md`
    id) and a one-line note. Commit the state file on the step's branch and push.
 4. Go on to the next step. Stop when the owner says stop, when the loop limit is hit, when a stop condition in
    `docs/flow-07/operating-model.md` §7.2 fires, when a question arises that the owner answers below do not cover, or
-   when S09 is done.
+   when S10 is done.
 5. To run one step only, say `Run goals/workspace-next5.md, step SNN`. It runs only if its `needs` are done.
 
 Status values are `pending`, `done`, `blocked` (reason in `notes`) and `invalid`. If a `done` step's output is missing
@@ -28,8 +28,8 @@ DP-06 = WS-21/22/23), `workspace-specification.md` (FLOW 02–05 and the decisio
 
 ### Owner answers (2026-12-14). These are recorded decisions: do not ask them again
 
-- Scope: the items are WS-15, WS-16, WS-17, WS-21 and WS-22, then (added by the owner 2026-12-14) G-127, G-126 and
-  WS-23, in that order. WS-20 (webhook sync) is skipped because
+- Scope: the items are WS-15, WS-16, WS-17, WS-21 and WS-22, then (added by the owner 2026-12-14) G-127, G-126,
+  WS-23 and WS-20, in that order. WS-20 (webhook sync) is skipped because
   it needs secrets and live activation (G-129).
 - DP-04 gate: owner exception, the same as DP-05, "exception to merge". Build and merge DP-04 although DP-03 is only
   Partially done (G-125). Criteria that need production, deployment or live activation stay open.
@@ -49,6 +49,12 @@ DP-06 = WS-21/22/23), `workspace-specification.md` (FLOW 02–05 and the decisio
   `source.revision` sha exists in the repository history. It adds no mapping and infers no link (D-WS-17).
 - G-126 (added 2026-12-14): extend the existing AccessLint `toBeAccessible()` jsdom scan to every dashboard view and
   state that renders. No new dependency. The in-browser axe scan and the manual screen-reader pass stay open in G-126.
+- WS-20 (added 2026-12-14): build it as logic only. Signature check with a test secret, delivery de-duplication,
+  delayed and out-of-order events, force-push reconciliation, periodic repair over sample data, immutable snapshots
+  and an atomic current pointer that never moves backwards. An additive, forward-only migration is approved for
+  source snapshots, webhook receipts, sync attempts and the current pointer, with owner-only or service-only access and
+  SQL tests. No live webhook, no GitHub App, no real secret, no deployed function. The live criteria stay open in
+  G-129.
 - WS-23 (added 2026-12-14): build it as pure logic, the same as WS-21 and WS-22. An additive, forward-only migration is
   approved for owner intent receipts, the unique active package lock and lease/fence records, with owner-only RLS and
   SQL tests. This is an owner exception to G-116 for this build only: no dispatch, no workflow trigger, no provider
@@ -86,9 +92,10 @@ DP-06 = WS-21/22/23), `workspace-specification.md` (FLOW 02–05 and the decisio
 | S06 | G-127 | S05 | PR: validator checks the cited source revision; negative self-test |
 | S07 | G-126 | S06 | PR: AccessLint scan on every dashboard view; G-126 row narrowed to what stays open |
 | S08 | WS-23 | S07 | PR: migration, SQL tests, intent receipts, lock and lease logic, WS-T-23 to WS-T-23-06, WS-T-OPS-03 and WS-T-OPS-06 as far as provable |
-| S09 | Report | S08 | `goals/reports/workspace-next5-YYYY-MM-DD.md` |
+| S09 | WS-20 | S08 | PR: migration, SQL tests, sync logic, WS-T-20 to WS-T-20-05 and WS-T-OPS-01 as far as provable |
+| S10 | Report | S09 | `goals/reports/workspace-next5-YYYY-MM-DD.md` |
 
-Each of S01–S08 follows the same order: brief maker (pick the agent, give it the item's rows, the exact files and the
+Each of S01–S09 follows the same order: brief maker (pick the agent, give it the item's rows, the exact files and the
 checks), write a failing test first, implement, run the checks, get a review from a fresh agent given the diff and the
 item rows, update the ledgers (`workspace/backlog.md`, `delivery-backlog.md`, matrix status, `docs/gaps.md` for open
 criteria) in the same PR, open a draft PR, get CI `verify` green, then squash-merge.
@@ -105,7 +112,7 @@ criteria) in the same PR, open a draft PR, get CI `verify` green, then squash-me
   as in DP-03 and DP-05.
 - DP-06 stays Partially done after S08: WS-23 dispatch criteria stay open until G-116 and G-117 are met.
 - Branch names for the added items: `claude/g-127-mapping-revision`, `claude/g-126-scan-all-views`,
-  `claude/ws-23-orchestrator-logic`.
+  `claude/ws-23-orchestrator-logic`, `claude/ws-20-sync-logic`.
 - Loop limit: two attempts with the same failure cause, then `blocked` with the cause.
 - If `.claude/agents/` is missing, maker falls back to the build skill and the step's notes say so.
 
@@ -122,7 +129,7 @@ Run before each PR (CLAUDE.md › Commands). SQL tests need Docker. Without it t
 7. `node .claude/scripts/check-agent-files.mjs`
 8. CI `verify` green on the PR head sha
 
-## Report (S09)
+## Report (S10)
 
 `goals/reports/workspace-next5-YYYY-MM-DD.md` lists:
 
@@ -131,4 +138,4 @@ Run before each PR (CLAUDE.md › Commands). SQL tests need Docker. Without it t
 - the owner questions raised
 - the E2E specs written but not run (G-124)
 
-Done when S09 is committed and every step from S01 to S08 is `done` or `blocked` with a reason.
+Done when S10 is committed and every step from S01 to S09 is `done` or `blocked` with a reason.

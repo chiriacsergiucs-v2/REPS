@@ -132,7 +132,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
 
   useEffect(() => {
     let live = true;
-    void data.getFoodDay({ date }).then((day) => {
+    void data.getFoodDay({ date, accountId }).then((day) => {
       if (!live) return;
       if (day.ok) setLoad({ kind: 'ready', day: day.value });
       // The last loaded day stays visible offline (F-017 E2); a day never loaded says so.
@@ -142,7 +142,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
     return () => {
       live = false;
     };
-  }, [data, date, attempt]);
+  }, [data, accountId, date, attempt]);
 
   const undo = useCallback(
     async (deleted: FoodEntry) => {

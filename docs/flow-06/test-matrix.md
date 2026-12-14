@@ -562,7 +562,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-238 | Trainer reads under each TV-026 state on client page, session list, session and nutrition day return exactly what the state allows; an unconnected trainer gets nothing by id | integration | P,N | AC-F090-02, AC-F090-06, TV-026, BR-023 | FX-01,FX-02 | — | D4 | S3 | coaching | ready |
 | T-239 | Trainer reads show no count, total or average; a day with 90 kcal and 375 kJ lists both entries with their own units and no total | component | N | AC-F090-03, AC-F090-07, BR-025, BR-048 | FX-02,FX-04 | M-backend | D1 | S2 | coaching | ready |
 | T-240 | Comparison with the previous readable session: TV-016 shows 7 Dec 30 kg × 8 beside 8 Dec; excluded sets are skipped | unit | P,B | AC-F090-04, TV-016, BR-016 | FX-04 | — | D1 | S1 | coaching | ready |
-| T-241 | With the client page open, a confirmed revocation makes the next session request return no content and the section shows "Not shared" | end-to-end | N | AC-F090-05, BR-024 | FX-02 | — | D4 | S5 | coaching | ready |
+| T-241 | With the client page open, a confirmed revocation makes the next session request return no content and the section shows `k:error.denied` "Nu mai ai acces la aceste date." | end-to-end | N | AC-F090-08, BR-024, BR-048 | FX-02 | — | D4 | S5 | coaching | ready |
 | T-242 | A missing base revision is `invalid` and stores nothing; a same-state grant change returns `ok` with the current version and stores no version or event (`sql-checks.sql` C3) | integration | N,B | TV-037, TV-038, BR-020, D-431 | FX-02 | — | D4 | S3 | consent | ready |
 | T-243 | Invalid inputs are values: an unknown route or a negative macro returns `invalid` with its field, never an exception; each mapped SQLSTATE has one vector (`sql-checks.sql` C4) | integration | N | D-437, BR-001 | FX-04 | — | D4 | S3 | food | ready |
 | T-244 | A pending command survives a reload: the stored operation id is resent at launch and one record exists | persistence | P,B | BR-019, D-427 | FX-04 | M-idb, M-net | D1 | S2,S5 | platform | ready |
@@ -706,7 +706,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F090-02 | T-238 |
 | AC-F090-03 | T-239 |
 | AC-F090-04 | T-240 |
-| AC-F090-05 | T-241 |
+| AC-F090-08 | T-241 |
 | AC-F090-06 | T-238 |
 | AC-F090-07 | T-239 |
 
@@ -761,7 +761,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | BR-045 | T-133, T-136, T-217 |
 | BR-046 | T-014 |
 | BR-047 | T-001, T-003, T-120 |
-| BR-048 | T-237, T-239 |
+| BR-048 | T-237, T-239, T-241 |
 
 ## Reverse index: test vectors → tests
 

@@ -1,5 +1,5 @@
 // Component tests of the overlays (components.md CMP-012, CMP-013, CMP-015, CMP-026).
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
@@ -51,10 +51,40 @@ describe('CMP-012 Dialog', () => {
     render(<DialogHost />);
     await userEvent.click(screen.getByRole('button', { name: 'Deschide' }));
     expect(window.history.state).toMatchObject({ ritmDialog: true });
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => window.history.back()); // a real step below the dialog's own entry
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  test('a dialog opened above a dirty one closes without asking the one below to close (G-051)', async () => {
+    const onDiscardRequest = vi.fn();
+    function Nested() {
+      const [outer, setOuter] = useState(false);
+      const [inner, setInner] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOuter(true)}>
+            Deschide
+          </button>
+          <Dialog title="Nota" open={outer} onClose={() => setOuter(false)} dirty onDiscardRequest={onDiscardRequest}>
+            <button type="button" onClick={() => setInner(true)}>
+              Renunț
+            </button>
+          </Dialog>
+          <Dialog title="Sigur" open={inner} onClose={() => setInner(false)}>
+            <p>?</p>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Nested />);
+    await userEvent.click(screen.getByRole('button', { name: 'Deschide' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Renunț' }));
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'Sigur' })).getByRole('button', { name: t('action.close') }),
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onDiscardRequest).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Nota' })).toBeTruthy();
   });
 
   test('a dirty dialog asks before closing', async () => {

@@ -38,7 +38,8 @@ creates it.
 - `supabase/` migrations and SQL tests; `tests/` Vitest; `e2e/` Playwright smoke
 - `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` goal files (`run goals` follows
   `goals/README.md`)
-- `.claude/skills/` the seven skills; `.claude/settings.json` permissions for the Commands table only
+- `.claude/skills/` the seven skills; `.claude/settings.json` permissions for the Commands table
+  and the caveman SessionStart hook (D-719)
 
 ## Commands
 
@@ -122,5 +123,7 @@ to `docs/gaps.md`; status changes in `docs/backlog.md` need evidence.
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
   and tests in Precedence (D-717)
+- `caveman` — terse reply voice, on by default through the SessionStart hook, 70% cut; code, commits and docs stay plain
+  (D-719)
 - Vendored third-party agents (curated subset): `.claude/agents/`, listed with source and licence in
   `.claude/vendored-agents.json`; same rank as vendored skills (D-717)

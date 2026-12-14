@@ -40,6 +40,13 @@ export function useStrengthContext(): StrengthContext | null {
         href,
         go: navigate,
       },
+      // C-CH-13 (D-463): the client's unread trainer notes by session; a failed read shows no indicator.
+      unreadNotes: __FEATURE_F_022__
+        ? async () => {
+            const found = await data.coaching.listUnreadNotes();
+            return new Map(found.ok ? found.value.map((u) => [u.sessionId, u.unreadCount] as const) : []);
+          }
+        : undefined,
       features: {
         plates: __FEATURE_F_051__,
         restTimer: __FEATURE_F_048__,

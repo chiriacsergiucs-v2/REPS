@@ -10,7 +10,7 @@ import type { Denied, Transport, Unauthenticated } from '../../../shared/errors.
 import type { AccountId, Uuid } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { Instant } from '../../../shared/time.ts';
-import type { CoachingError, PreparationNote, SessionComment, SessionNote } from '../model/types.ts';
+import type { CoachingError, PreparationNote, SessionComment, SessionNote, UnreadNoteCount } from '../model/types.ts';
 
 export type ReadError = Unauthenticated | Transport;
 export type CommandOpts = Pick<RunOptions, 'operationId' | 'accountId'>;
@@ -26,6 +26,8 @@ export interface CoachingData {
   ): Answer<SessionNote>;
   /** C-CH-02. */
   editSessionNote(input: { noteId: Uuid; baseRevision: number; body: string }, opts: CommandOpts): Answer<SessionNote>;
+  /** C-CH-13: the client's unread trainer notes per session (a note is unread until its display is recorded, D-463). */
+  listUnreadNotes(): Promise<Result<UnreadNoteCount[], ReadError>>;
   /** C-CH-04: one event per note on the server; no operation id. */
   recordNoteDisplayed(input: { noteId: Uuid }): Promise<Result<void, Denied | ReadError>>;
   /** C-CH-08: oldest first; empty when not readable. The client also receives her deleted comments (Undo). */
@@ -123,6 +125,12 @@ export const coachingData: CoachingData = {
       { p_note_id: noteId, p_base_revision: baseRevision, p_body: body },
       opts,
     );
+  },
+  async listUnreadNotes() {
+    const outcome = await callFunction('coaching_unread_note_counts', {});
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok?: boolean; value?: UnreadNoteCount[] } | null;
+    return body?.ok === true && Array.isArray(body.value) ? ok(body.value) : err({ kind: 'unauthenticated' });
   },
   async recordNoteDisplayed({ noteId }) {
     const outcome = await callFunction('coaching_record_note_displayed', { p_note_id: noteId });

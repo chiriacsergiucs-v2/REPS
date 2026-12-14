@@ -92,7 +92,15 @@ const CONNECTION_COLUMNS =
   'trainer_display_name, trainer_email, client_label, workouts_state, workouts_version, nutrition_state, ' +
   'nutrition_version';
 
-type PendingRow = { id: string; label: string; issued_at: string; reissue_count: number; revision: number };
+type PendingRow = {
+  id: string;
+  label: string;
+  issued_at: string;
+  reissue_count: number;
+  revision: number;
+  expires_at: string | null;
+  validity: 'valid' | 'expired';
+};
 type GrantRow = { id: string; relationship_id: string; category: Category; version: number; state: GrantState };
 type GrantRowFull = GrantRow & { changed_at: string };
 
@@ -169,7 +177,7 @@ export const consentData: ConsentData = {
   async listPendingInvitations() {
     const rows = await query<PendingRow>(
       'consent_pending_invitations',
-      'id, label, issued_at, reissue_count, revision',
+      'id, label, issued_at, reissue_count, revision, expires_at, validity',
     );
     if (!rows.ok) return err(readError(rows.error));
     return ok(
@@ -180,6 +188,8 @@ export const consentData: ConsentData = {
           issuedAt: r.issued_at as Instant,
           reissueCount: r.reissue_count,
           revision: r.revision,
+          expiresAt: r.expires_at as Instant | null,
+          validity: r.validity,
         }))
         .sort((a, b) => (a.issuedAt < b.issuedAt ? 1 : a.issuedAt > b.issuedAt ? -1 : 0)),
     );

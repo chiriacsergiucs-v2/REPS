@@ -6,7 +6,7 @@ import { civilDateAt } from '../../../shared/time.ts';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
 import { ResumeOrDiscardDialog } from './dialogs.tsx';
-import { Problem, setsText, shortDate, type StrengthContext } from './shared.tsx';
+import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
 const PAGE = 20;
@@ -39,6 +39,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
   const [offerShown, setOfferShown] = useState(() => !importOfferDismissed(accountId));
   const historyRef = useRef<HTMLHeadingElement>(null);
   const today = civilDateAt(now(), zone);
+  const unread = useUnreadNotes(ctx);
 
   useEffect(() => {
     let live = true;
@@ -154,6 +155,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
                 to={nav.href(nav.session(s.id))}
                 title={shortDate(s.sessionDate, today)}
                 meta={[[...new Set(s.sets.map((x) => x.exerciseName))].join(', '), setsText(s.sets.length)].join(' · ')}
+                trailing={unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : undefined}
               />
             </li>
           ))}

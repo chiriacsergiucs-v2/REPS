@@ -3,6 +3,7 @@
 // fakes join the services as each domain lands (no domain data interface exists yet). Queries are by role, label and
 // visible text only (ESLint refuses selectors in tests/find-it). Every find-it test ends with the automated
 // accessibility check of the rendered screen (layer A, ui-tests.md §3 rule 5 and §4 A-01; T-191 in jsdom).
+import { clearPendingStore } from '../../src/platform/commands/index.ts';
 import { cleanup, render, screen, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import axe from 'axe-core';
@@ -34,6 +35,8 @@ export interface RenderAppOptions {
   data?: Partial<AppData>;
   /** ISO instant; ADR-013 tests use 2026-12-07 and 2026-12-08 (TV vectors). */
   now?: string;
+  /** A moving clock for tests that watch time pass; when given it replaces the fixed `now`. */
+  clock?: () => string;
   theme?: 'light' | 'dark';
 }
 
@@ -106,7 +109,15 @@ afterEach(async () => {
 
 export function renderApp(options: RenderAppOptions = {}): RenderResult & { user: UserEvent } {
   unchecked = true;
-  const { route = '/', width = 390, account = null, now = '2026-12-08T10:00:00.000Z', theme = 'light' } = options;
+  clearPendingStore(); // the per-tab store is module state: every render is a new tab
+  const {
+    route = '/',
+    width = 390,
+    account = null,
+    now = '2026-12-08T10:00:00.000Z',
+    theme = 'light',
+    clock,
+  } = options;
   const strength = options.data?.strength ?? fakeStrength();
   const data: AppData = {
     identity: options.data?.identity ?? fakeIdentity(),
@@ -119,6 +130,7 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
     ...defaultTrainerReads(options.data),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),
     ...(options.data?.saveFile ? { saveFile: options.data.saveFile } : {}),
+    ...(options.data?.checkClientVersion ? { checkClientVersion: options.data.checkClientVersion } : {}),
     resendPending: options.data?.resendPending ?? (async () => undefined),
   };
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
@@ -139,7 +151,7 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
   window.history.replaceState(null, '', href(route));
   const user = userEvent.setup();
   const services = {
-    now: () => now as Instant,
+    now: () => (clock ? clock() : now) as Instant,
     data,
     ...(account === 'restore' ? {} : { account }),
   };

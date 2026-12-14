@@ -434,6 +434,7 @@ interface SessionListProps {
   >;
   hrefFor(id: string): string;                  // supplied by the container (client or trainer route)
   pending?: { onRetry(): void } | null;         // unconfirmed finish row (client only)
+  unreadNotes?: ReadonlySet<string>;            // client only (G-001, C-CH-13): ids of sessions with an unread trainer note; row shows `k:note.new`
 }
 ```
 `setCount` is shown only in the client variant (the client's own sessions). The trainer variant shows the date and the
@@ -522,7 +523,7 @@ Tests: C; F — UIAC-SCR040-03 (no overflow, browser smoke).
 ```ts
 interface PendingInvitationListProps {
   items: ReadonlyArray<{ id: string; label: string; createdOn: CivilDate; reissueCount: number;
-    validity: 'unknown' | 'valid' | 'expired' }>;  // 'unknown' until OPEN-305
+    validity: 'valid' | 'expired' }>;  // derived by the server (D-462)
   onReissue(id: string): void; onCancel(id: string): void;
 }
 ```

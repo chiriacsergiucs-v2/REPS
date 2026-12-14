@@ -4,7 +4,7 @@
 // only, never as markup or formulas (T-117). The raw table scrolls inside its own labelled region (UIAC-SCR050-03).
 import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
-import { ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
+import { Checkbox, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
 import {
   decodeCsvText,
   parseCsvText,
@@ -13,15 +13,25 @@ import {
   type DecimalMark,
   type Delimiter,
 } from '../model/index.ts';
-import { columnLabel, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
+import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
+import { columnName, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { EMPTY_MAPPING, updateWizard, useWizard } from './wizard.ts';
 import './transfer.css';
 
 const PREVIEW_ROWS = 10; // display only (screens.md SCR-050)
 
 /** CMP-202 RawRowsTable: the cells as they are in the file, in a keyboard-scrollable region. */
-export function RawRowsTable({ rows, caption }: { rows: ReadonlyArray<ReadonlyArray<string>>; caption: string }) {
-  const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
+export function RawRowsTable({
+  rows,
+  caption,
+  header = null,
+}: {
+  rows: ReadonlyArray<ReadonlyArray<string>>;
+  caption: string;
+  /** Row 1 of the file when "Prima linie este antet" is chosen: its cells name the columns (G-074). */
+  header?: ReadonlyArray<string> | null;
+}) {
+  const width = rows.reduce((max, row) => Math.max(max, row.length, header?.length ?? 0), 0);
   return (
     <div className="import__scroll" role="region" aria-label={caption} tabIndex={0}>
       <table className="import__table">
@@ -30,7 +40,7 @@ export function RawRowsTable({ rows, caption }: { rows: ReadonlyArray<ReadonlyAr
           <tr>
             {Array.from({ length: width }, (_, i) => (
               <th key={i} scope="col">
-                {columnLabel(i)}
+                {columnName(i, header)}
               </th>
             ))}
           </tr>
@@ -78,9 +88,11 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
 
   const table = file && format.delimiter ? parseCsvText(file.text, format.delimiter) : null;
   const unreadable = state.unreadable || (table !== null && !table.ok);
+  const headerRow = format.headerRow === true;
+  const header = headerRow && table?.ok ? (table.value.rows[0] ?? null) : null;
   const rows = file
     ? table?.ok
-      ? table.value.rows.slice(0, PREVIEW_ROWS)
+      ? table.value.rows.slice(headerRow ? 1 : 0, (headerRow ? 1 : 0) + PREVIEW_ROWS)
       : rawLines(file.text)
           .slice(0, PREVIEW_ROWS)
           .map((line) => [line])
@@ -89,6 +101,8 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
 
   return (
     <WizardPage step={1}>
+      <ResumePanel ctx={ctx} />
+      <SentImportNotice ctx={ctx} />
       <div className="import__file">
         <label htmlFor={inputId} className="field__label">
           {t('import.chooseFile')}
@@ -103,6 +117,7 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
         {file ? <p>{file.name}</p> : null}
       </div>
       <p>{t('import.localNote')}</p>
+      <p>{t('import.draftNote')}</p>
       {reading ? <LoadingState rows={1} /> : null}
       {unreadable ? <p role="alert">{t('import.unreadable')}</p> : null}
       {file ? (
@@ -139,7 +154,14 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
             ]}
             onChange={(decimalMark) => updateWizard((s) => ({ format: { ...s.format, decimalMark }, fixes: {} }))}
           />
-          {rows.length > 0 ? <RawRowsTable rows={rows} caption={t('import.rawRows')} /> : null}
+          <Checkbox
+            label={t('import.hasHeader')}
+            checked={headerRow}
+            onChange={(checked) => updateWizard((s) => ({ format: { ...s.format, headerRow: checked }, fixes: {} }))}
+          />
+          {rows.length > 0 || header ? (
+            <RawRowsTable rows={rows} caption={t('import.rawRows')} header={header} />
+          ) : null}
           <WizardActions
             ctx={ctx}
             state={state}

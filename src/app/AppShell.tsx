@@ -6,6 +6,7 @@ import { t } from '../platform/i18n/index.ts';
 import { ToastProvider, ToastRegion } from '../ui-kit/index.ts';
 import { PrimaryNav } from './PrimaryNav.tsx';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';
+import { UpdateRequired } from './pwa/UpdateRequired.tsx';
 import { NAV_ITEMS } from './routes.ts';
 import { useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -21,7 +22,7 @@ function visibleHeading(main: HTMLElement): HTMLElement | null {
 }
 
 export function AppShell({ children }: { children: ReactNode }): ReactElement {
-  const { account, expired } = useServices();
+  const { account, expired, updateRequired } = useServices();
   const { path } = useRouter();
   const online = useOnlineStatus();
   const mainRef = useRef<HTMLElement>(null);
@@ -62,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactElement {
           <StatusBanner status={online ? (expired ? 'expired' : null) : 'offline'} />
           <UpdatePrompt />
           <main id="main" ref={mainRef} tabIndex={-1} className="main">
-            {children}
+            {updateRequired ? <UpdateRequired /> : children}
           </main>
         </div>
         <ToastRegion />

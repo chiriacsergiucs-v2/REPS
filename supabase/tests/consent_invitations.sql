@@ -1,10 +1,10 @@
 -- Consent invitations (WP-050, WP-058, WP-051, WP-052): create, preview, accept, reissue, cancel, the pending list, the
 -- connection views and the next read after a revocation. T-041, T-085, T-091, T-006, T-008, T-089, T-092, T-094 (the
--- predicate part), T-242, T-162, T-164, T-087, T-093. Synthetic accounts only (FX-01, FX-02). Expiry (T-088, T-163)
--- waits for OPEN-305 (WP-053).
+-- predicate part), T-242, T-162, T-164, T-087, T-093, and expiry (T-088, T-163; WP-053, D-462: seven days). Synthetic
+-- accounts only (FX-01, FX-02).
 begin;
 \ir _helpers.psql
-select plan(69);
+select plan(81);
 
 select tap.new_account('11111111-1111-4111-8111-111111111111', 'client@example.test');
 select tap.new_account('22222222-2222-4222-8222-222222222222', 'alex@example.test');
@@ -208,6 +208,43 @@ select is(tap.call(:c, $$ select to_jsonb(array_agg(category || ':' || version |
                           from public.consent_grant_versions $$),
   '["nutrition:1:not_shared", "workouts:1:shared", "workouts:2:not_shared"]',
   'T-094 AC-F002-02 the client reads the full grant history');
+
+-- T-088 / T-163 (WP-053, D-462, AC-F020-06, AC-F067-02): invitations last seven days; an expired one stays pending, is
+-- labelled expired, answers invitation_expired to preview and accept without counting a failed attempt, and can be
+-- reissued. The test moves `expires_at` as the table owner (the clock is the transaction time, M-clock).
+create temp table inv4 as select tap.create_inv(:t, 'a4000000-0000-4000-8000-000000000001', 'Expiry A') as r;
+create temp table inv4_attempts as select count(*) as n from public.consent_invitation_attempts where actor_id = :c2;
+select ok((select expires_at = now() + interval '7 days' from public.consent_invitations
+           where id = (select (r #>> '{value,invitationId}')::uuid from inv4)),
+  'T-088 D-462 a created invitation expires seven days after it is issued');
+select is(tap.call(:t, $$ select to_jsonb(validity) from public.consent_pending_invitations where label = 'Expiry A' $$),
+  '"valid"', 'T-163 AC-F067-02 an unexpired pending invitation is labelled valid');
+select is(tap.preview(:c2, (select r #>> '{value,token}' from inv4)) #>> '{ok}', 'true',
+  'T-088 an invitation before its expiry previews');
+update public.consent_invitations set expires_at = now() - interval '1 second'
+ where id = (select (r #>> '{value,invitationId}')::uuid from inv4);
+select is(tap.call(:t, $$ select to_jsonb(validity) from public.consent_pending_invitations where label = 'Expiry A' $$),
+  '"expired"', 'T-163 AC-F067-02 BR-043 an expired invitation stays in the pending list, labelled expired');
+select is(tap.preview(:c2, (select r #>> '{value,token}' from inv4)) #>> '{error,kind}', 'invitation_expired',
+  'T-088 AC-F020-06 an expired invitation previews as expired');
+select is(tap.accept(:c2, 'a4000000-0000-4000-8000-000000000002', (select r #>> '{value,token}' from inv4), null, true, true)
+          #>> '{error,kind}', 'invitation_expired', 'T-088 an expired invitation cannot be accepted');
+select is((select count(*) from public.consent_invitation_attempts where actor_id = :c2), (select n from inv4_attempts),
+  'T-088 D-441 an expired answer is not counted as a failed attempt (the secret was right)');
+create temp table re4 as select tap.call(:t, format(
+  'select public.consent_reissue_invitation(%L::uuid, %L::uuid, 1)', 'a4000000-0000-4000-8000-000000000003',
+  (select r #>> '{value,invitationId}' from inv4))) as r;
+select is((select r #>> '{ok}' from re4), 'true', 'T-088 AC-F020-06 the issuer reissues an expired invitation');
+select ok((select expires_at = now() + interval '7 days' from public.consent_invitations
+           where id = (select (r #>> '{value,invitationId}')::uuid from re4)),
+  'T-088 D-462 a reissue starts a new seven-day period');
+select is(tap.preview(:c2, (select r #>> '{value,token}' from inv4)) #>> '{error,kind}', 'invitation_invalid',
+  'T-088 the expired link stays dead after the reissue (replaced)');
+select is(tap.preview(:c2, (select r #>> '{value,token}' from re4)) #>> '{ok}', 'true', 'T-088 the new link is valid');
+update public.consent_invitations set expires_at = null
+ where id = (select (r #>> '{value,invitationId}')::uuid from re4);
+select is(tap.call(:t, $$ select to_jsonb(validity) from public.consent_pending_invitations where label = 'Expiry A' $$),
+  '"valid"', 'T-163 an invitation issued before expiry existed (null expires_at) never expires and is labelled valid');
 
 -- T-091 D-441: failed attempts per account are capped at 100 per hour.
 insert into public.consent_invitation_attempts (actor_id) select :c2 from generate_series(1, 100);

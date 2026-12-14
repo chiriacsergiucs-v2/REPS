@@ -16,11 +16,11 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | --- | --- | --- |
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
-| features | `docs/flow-02/features.json` | `8638178acd51751d` |
-| specs | `docs/flow-03/functional-specs.md` | `0ac18ce04371b7d6` |
-| decisions | `docs/flow-03/decisions.md` | `475fbc7eb22e3806` |
-| tests | `docs/flow-06/test-matrix.md` | `21e349f23ed14b79` |
-| workPackages | `docs/flow-07/work-packages.json` | `2cc1f72ee16047c5` |
+| features | `docs/flow-02/features.json` | `f6a63f38321aaf36` |
+| specs | `docs/flow-03/functional-specs.md` | `934da97825646561` |
+| decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
+| tests | `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
+| workPackages | `docs/flow-07/work-packages.json` | `4a7ae49c49e192e7` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -48,7 +48,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-032 | Copy a previous diary entry | food | v1-prereq | 4 |
 | F-033 | Direct energy entry | food | v1-prereq | 4 |
 | F-045 | Completed workout calendar | strength | v1-prereq | 4 |
-| F-048 | Set-triggered rest timer | strength | v1-prereq | 4 |
+| F-048 | Set-triggered rest timer | strength | v1-prereq | 5 |
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 5 |
 | F-056 | Personal exercise reminder | strength | v1-prereq | 3 |
 | F-060 | Export a personal workout history CSV | import | v1-prereq | 4 |
@@ -108,6 +108,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-137 acceptance criteria across 27 features (per-feature list in the
-JSON) and 244 tests (T-001…T-245), frozen with the sources above.
+138 acceptance criteria across 27 features (per-feature list in the
+JSON) and 245 tests (T-001…T-246), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

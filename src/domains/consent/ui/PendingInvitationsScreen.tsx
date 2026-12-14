@@ -1,4 +1,4 @@
-// SCR-041 Pending invitations (F-067, BR-043; reduced scope until OPEN-305: no valid/expired label). The list is the
+// SCR-041 Pending invitations (F-067, BR-043; D-462: each row is labelled Valabilă or Expirată). The list is the
 // issuer's own pending rows as the database returns them; "În așteptare" means not yet accepted, never delivered or
 // seen (AC-F067-04). Reissue shows the new link once; a row accepted or cancelled elsewhere is removed with
 // "Invitația nu mai este în așteptare."; a stale revision refetches the list (RV3-011).
@@ -84,6 +84,10 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
                   : t('pending.meta', { date: formatDay(row.issuedAt) })}
               </p>
               <StatusTag tone="neutral" text={t('pending.status')} />
+              <StatusTag
+                tone={row.validity === 'expired' ? 'warn' : 'ok'}
+                text={row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}
+              />
               <div className="consent__actions">
                 <button
                   type="button"

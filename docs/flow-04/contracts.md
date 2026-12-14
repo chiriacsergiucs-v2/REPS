@@ -16,6 +16,17 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-14 (G-009, G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session; D-450..D-453):**
+  C-PL-05 is built and signed-in only: `checkClientVersion` runs after sign-in, its server function is executable by
+  `authenticated` and not by `anon` (D-450 revises D-428; the earlier "not built" sentence above is closed). It answers
+  `Result<{ supported: boolean }, Transport | Unauthenticated | Invalid>`: a failed or malformed answer is an error, never
+  "unsupported". C-PL-01 and sign-in transport end a request with no answer after 30 seconds as `Unconfirmed` (D-451); the
+  `Send` transport takes an optional abort signal, and `resendPendingCommands` reports the definitive answers
+  (`ResendReport.answers`). The device store is IndexedDB version 2: C-PL-03's reader and owner pattern also serves
+  `importDraftStore` (`importDrafts`, one import wizard draft per account, owned by `transfer`: `parseImportDraft`;
+  removed when the import is sent, on cancel and at sign-out; D-453), a device-store change the owner approved. A new
+  `platform/read-cache` holds the last-loaded journal reads in memory for the session (D-452). Impact: C-PL-01, C-PL-03,
+  C-PL-05, C-FO-06 (SCR-011 offline) → T-065, T-082, T-202, T-244, T-245, T-020 → WP-025, WP-026, WP-064.
 - **Revision 2026-12-13 (G-026; change class C2, query shape inside a contract):** C-FO-06 asks for the one
   `journal_date` on both reads through an optional equality filter of the backend door's `query`; input, output,
   errors and authorization are unchanged and row-level security still decides the rows (ADR-009).
@@ -24,6 +35,20 @@
   and the device drops any other client's row. Output, errors and authorization are unchanged: row-level security
   still decides the rows (ADR-009), and a trainer who also keeps a journal no longer sees a client's shared entries
   in it.
+- **Revision 2026-12-14 (G-027; change class C2, `docs/flow-07/change-management.md`; owner-approved in the 2026-12-14
+  session):** C-PL-02's one id per intended action also holds across a closed and reopened form: `src/platform/commands`
+  keeps a per-tab, in-memory pending-command store (`runWithPending`, `pendingKey`; not persisted, C-PL-04 stays the
+  persisted record). A command answered `Unconfirmed` or `unauthenticated` keeps its operation id with a fingerprint of
+  its payload; a retry of the same intent resends the same id, a definitive answer or another payload gets a new one.
+  The food forms (SCR-011 delete, SCR-012, SCR-013, SCR-014) send through it. Signatures, errors and authorization of
+  C-PL-01 and C-PL-02 are unchanged. Impact: C-PL-01, C-PL-02 → AC-F004-01, AC-F032-04, T-221.
+- **Revision 2026-12-14 (G-073, OPEN-306 import reconstruction; change class C4, owner-approved in the 2026-12-14
+  session):** §2.7 adds the type `LoadInterpretation = { kind: 'total' } | { kind: 'perSide'; bar: Decimal; collars:
+  Decimal }` and the device-side pure function `applyLoadInterpretation(rows, interpretation | null) → PreviewRow[]`,
+  which C-TR-02's output passes through before C-TR-03 (fingerprints are recomputed from the reconstructed load, BR-035:
+  `B + 2 × S + K` in each row's unit, `reconstructBarbellTotal`). Additive: no existing type, input, output, error,
+  `ImportBatchPayload` field or SQL changes; the sent `loadValue` is the reconstructed total. Bar and collar masses have
+  no default; the client types them (BR-038). Unchanged: `excludedFromComparison` stays true (D-346).
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
@@ -42,6 +67,19 @@
   issuer's private label, D-318; null on the client side). §2.6: `PreparationNote` carries `hidden` (the unpin answer,
   D-348) and `CoachingError` adds `Invalid<'baseRevision'>` (D-431). §2.7: the additive transfer types and the jsonb
   return of `transfer_import_candidates`. §3 names the invoker reads and views built by WP-059 and WP-036.
+- **Revision 2026-12-14 (G-025; change class C4, owner-approved in the 2026-12-14 session):** §2.3 `PendingInvitation`
+  restores `validity: 'valid' | 'expired'` and carries `expiresAt` (OPEN-305 answered: seven days, D-462); `revision`
+  stays. C-CO-01 and C-CO-02 set the expiry; C-CO-04 and C-CO-05 answer `invitation_expired` after it.
+- **Revision 2026-12-14 (G-001; change class C4, owner-approved in the 2026-12-14 session):** §2.6 adds C-CH-13
+  `listUnreadNotes` and the type `UnreadNoteCount` (RV3-014, D-463): the client's count of trainer notes not yet
+  displayed, per session. A note is unread until its `note_displayed` event (C-CH-04) exists. §3 names
+  `coaching_unread_note_counts`. No existing contract changes.
+- **Revision 2026-12-14 (G-037, G-074; change class C2, owner-approved in the 2026-12-14 session):** C-TR-08 writes a
+  text cell (the exercise name and the header names) whose first character is `=`, `+`, `-` or `@` with a leading
+  apostrophe `'` (OWASP CSV-injection guidance, D-470); numeric, id, date and unit cells are unchanged, and the
+  signature is unchanged. §2.7 `FormatChoices` gains the optional `headerRow` ("Prima linie este antet", never
+  preselected, BR-038, D-471): C-TR-02 `interpretRows` takes it and, when true, does not interpret record 1 as data
+  (row numbers stay the file's lines). Additive: callers that omit it behave as before.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -92,11 +130,11 @@ export type PendingCommand = { accountId: AccountId; operationId: OperationId; n
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-PL-01 | `runCommand` | platform | any signed-in account | `(name: CommandName, input: I, opts: { operationId: OperationId })` → `Result<T, E \| CommonCommandError>` | `Transport` added by the client; server errors passed through; raised SQLSTATEs mapped (D-437): `22P02`, `22007`, `22008`, `23502`, `23514` → `Invalid`, `23505` → `OperationConflict`, any other → `Invalid` with a payload-free log entry | Server function decides | Reuses `operationId`; the id, command name and payload are written to C-PL-04 before sending and removed on a definitive answer (confirmed, invalid, denied, conflict) (D-427) | `src/platform/commands`; server `private.op_begin`, `private.op_finish`, table `platform_operations` | AC-F004-01, AC-F004-02, AC-F004-04, AC-F032-04 |
+| C-PL-01 | `runCommand` | platform | any signed-in account | `(name: CommandName, input: I, opts: { operationId: OperationId })` → `Result<T, E \| CommonCommandError>` | `Transport` added by the client; server errors passed through; raised SQLSTATEs mapped (D-437): `22P02`, `22007`, `22008`, `23502`, `23514` → `Invalid`, `23505` → `OperationConflict`, any other → `Invalid` with a payload-free log entry | Server function decides | Reuses `operationId`; the id, command name and payload are written to C-PL-04 before sending and removed on a definitive answer (confirmed, invalid, denied, conflict) (D-427); no answer within 30 seconds aborts the request and answers `Unconfirmed` (D-451) | `src/platform/commands`; server `private.op_begin`, `private.op_finish`, table `platform_operations` | AC-F004-01, AC-F004-02, AC-F004-04, AC-F032-04 |
 | C-PL-02 | `newOperationId` | platform | device | `()` → `OperationId` (`crypto.randomUUID()`) | — | — | One per intended action | `src/platform/commands` | AC-F004-03 |
-| C-PL-03 | `draftStore` | device | device | `get(accountId)`, `put(draft)`, `remove(accountId)` → `Result<WorkoutDraft \| null, DraftStoreError>` | `{ kind: 'unreadable'; raw: unknown }`, `{ kind: 'storage_unavailable' }` | Account-scoped key (F-019 E2) | `put` is a full replace of the account's record | `src/platform/device-store`, IndexedDB `ritm` / `workoutDrafts` (D-419) | AC-F019-01, AC-F019-02 |
+| C-PL-03 | `draftStore` | device | device | `get(accountId)`, `put(draft)`, `remove(accountId)` → `Result<WorkoutDraft \| null, DraftStoreError>` | `{ kind: 'unreadable'; raw: unknown }`, `{ kind: 'storage_unavailable' }` | Account-scoped key (F-019 E2) | `put` is a full replace of the account's record | `src/platform/device-store`, IndexedDB `ritm` / `workoutDrafts` (D-419); the same pattern keeps the import wizard draft in `importDrafts` (D-453) | AC-F019-01, AC-F019-02 |
 | C-PL-04 | `pendingCommands` | device | device | `put({ accountId; operationId; name; input })`, `remove(operationId)`, `list(accountId)` → `Result<PendingCommand[], DraftStoreError>`; at launch the app resends each listed command with its stored id | `{ kind: 'storage_unavailable' }` (the command is then not sent and the screen says so) | Account-scoped key | `put` before send; `remove` on a definitive answer (D-427, BR-019) | `src/platform/device-store`, IndexedDB `ritm` / `pendingCommands`; `navigator.storage.persist()` requested on the first write (D-429) | AC-F004-01, AC-F004-03 |
-| C-PL-05 | `checkClientVersion` | query | any (signed in or not) | `()` → `{ supported: boolean }` (this build ≥ `platform_min_client_version()`) | `Transport` | — | — | `platform_min_client_version` (§4.1); an unsupported build shows "Update required" and sends no command (D-428) | — (ADR-019 rollback) |
+| C-PL-05 | `checkClientVersion` | query | any signed-in account (never `anon`, D-450) | `()` → `{ supported: boolean }` (this build ≥ `platform_min_client_version()`) | `Transport`, `Unauthenticated`, `Invalid` | — | — | `platform_min_client_version` (§4.1, `authenticated` only); checked after sign-in; an unsupported build shows "Update required" and sends no command (D-450) | — (ADR-019 rollback) |
 
 `CommandName` is the union of the SQL function names in §3; the platform maps `name` to `rpc(name, args)` and is the
 only module that imports the backend SDK (EN-5).
@@ -155,7 +193,9 @@ export type InvitationError =
   | { kind: 'invitation_invalid' } | { kind: 'invitation_expired' } | { kind: 'own_invitation' }
   | { kind: 'already_connected' } | { kind: 'rate_limited' };       // D-441: 100 failed attempts per account per hour
 export type PendingInvitation = { id: Uuid; label: string; issuedAt: Instant; reissueCount: number;
-  revision: number };                                     // the base of reissue and cancel (D-431); `validity` waits for OPEN-305
+  revision: number;                                       // the base of reissue and cancel (D-431)
+  expiresAt: Instant | null;                              // issue + 7 days (D-462); null = issued before expiry, never expires
+  validity: 'valid' | 'expired' };                        // derived by the server at read time; expired stays pending
 export type Connection = { relationshipId: Uuid; myPosition: 'client' | 'trainer'; clientId: AccountId;
   trainerId: AccountId; clientName: string | null; clientEmail: string; trainerName: string | null;
   trainerEmail: string; clientLabel: string | null; acceptedAt: Instant;   // clientLabel: the issuer's private label (D-318)
@@ -302,6 +342,7 @@ export type SessionNote = { id: Uuid; sessionId: Uuid; trainerId: AccountId; aut
   workoutChangedAfterNote: boolean; firstPublishedAt: Instant; editedAt: Instant | null; revision: number };
 export type SessionComment = { id: Uuid; sessionId: Uuid; clientId: AccountId; body: string; createdAt: Instant;
   editedAt: Instant | null; deletedAt: Instant | null; revision: number };
+export type UnreadNoteCount = { sessionId: Uuid; unreadCount: number };   // C-CH-13: only sessions with unreadCount >= 1
 export type PreparationNote = { relationshipId: Uuid; body: string; updatedAt: Instant; revision: number;
   hidden: boolean };                                      // the unpin answer (D-348)
 export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevision' | 'baseRevision'> | StaleRevision<unknown>
@@ -314,6 +355,7 @@ export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevisi
 | C-CH-02 | `editSessionNote` | command | author trainer | `{ noteId; baseRevision; body }` → `SessionNote` | `CoachingError` | Author and current workouts grant (BR-024) | `operationId` + `baseRevision` | `coaching_edit_note` | AC-F013-03, AC-F022-06 |
 | C-CH-03 | `listSessionNotes` | query | client or author trainer | `{ sessionId }` → `SessionNote[]` | `Unauthenticated` | Client always; author while the session is readable (D-415); after revocation the author gets no rows (D-349) | — | view `coaching_session_notes_view` | AC-F022-01, AC-F022-04, AC-F022-06, AC-F022-07 |
 | C-CH-04 | `recordNoteDisplayed` | command (event only) | client (recipient) | `{ noteId }` → `void` | `Denied`, `Unauthenticated` | Note's client only | Once per note (unique index) | `coaching_record_note_displayed` | AC-F013-02 |
+| C-CH-13 | `listUnreadNotes` | query | client (the note's recipient) | `()` → `UnreadNoteCount[]` | `Unauthenticated` | Only notes whose `client_id` is the caller; the author trainer and every other account get nothing (D-463). Unread = no `note_displayed` event for the note yet (C-CH-04, B:706); the function runs with its owner's rights because `measurement_events` has no client grant (ADR-016) and returns only this projection | — (a read) | `coaching_unread_note_counts` | AC-F022-01 (RV3-014) |
 | C-CH-05 | `addSessionComment` | command | client | `{ sessionId; body }` → `SessionComment` | `CoachingError` | Session owner; confirmed sessions only (drafts are not on the server) | `operationId` | `coaching_add_comment` | AC-F069-01, AC-F069-04 |
 | C-CH-06 | `editSessionComment` | command | client | `{ commentId; baseRevision; body }` → `SessionComment` | `CoachingError` | Author only | `operationId` + `baseRevision` | `coaching_edit_comment` | AC-F069-01 |
 | C-CH-07 | `deleteSessionComment` / `undoDeleteSessionComment` | command | client | `{ commentId; baseRevision }` → `SessionComment` | `CoachingError` | Author only | `operationId` + `baseRevision` | `coaching_set_comment_deleted` | AC-F069-03 |
@@ -332,7 +374,8 @@ export type DecimalMark = 'point' | 'comma';
 export type CsvFormat = { delimiter: Delimiter; dateOrder: DateOrder; decimalMark: DecimalMark };
 export type ColumnMapping = { date: number; exercise: number; load: number;
   unit: { column: number } | { fixed: 'kg' | 'lb' }; reps: number; setOrder?: number; session?: number };
-export type FormatChoices = { delimiter: Delimiter | null; dateOrder: DateOrder | null; decimalMark: DecimalMark | null };
+export type FormatChoices = { delimiter: Delimiter | null; dateOrder: DateOrder | null; decimalMark: DecimalMark | null;
+  headerRow?: boolean };   // G-074: true = record 1 names the columns and is not data; never preselected (BR-038)
 export type RawTable = { rows: string[][]; lines: number[] };   // lines: the 1-based line each record starts on
 export type RowStatus = 'ready' | 'needs_confirmation' | 'duplicate' | 'possible_duplicate' | 'unresolved_exercise';
 export type RowProblem = 'date' | 'load' | 'unit' | 'reps' | 'exercise' | 'setOrder';
@@ -359,7 +402,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-05 | `buildImportPreview` | model | device | `(rows, candidates, exerciseLinks)` → `PreviewRow[]` with statuses; unlinked labels → `unresolved_exercise` (BR-040) | — | — | Pure | `transfer/model` | AC-F023-03, AC-F023-04, AC-F023-05, AC-F023-08 |
 | C-TR-06 | `importWorkouts` | command | client | `{ fileFingerprint; format; mapping; newExercises; rows: PreviewRow[] }` → `ImportSummary` (sessions grouped by date and session column, D-333) | `TransferError` | Owner = actor | `operationId`; server re-checks fingerprints (BR-041) | `transfer_import_batch` | AC-F023-05, AC-F023-06, AC-F023-07 |
 | C-TR-07 | `exportWorkouts` | command (read + event) | client | `()` → `ExportRow[]` (the caller's own sessions; no client id is sent, so another account's data cannot be named, AC-F060-03) | `Unauthenticated`, `Transport` | Owner only (BR-037) | Each call is one export (one event) | `transfer_export_workouts` | AC-F060-01, AC-F060-02, AC-F060-03 |
-| C-TR-08 | `formatExportCsv` | model | device | `ExportRow[]` → `{ fileName: string; text: string }` per OPEN-312 (recommended UTF-8, comma, ISO dates, decimal point) | — | — | Pure | `transfer/model` | AC-F060-01, AC-F060-04 |
+| C-TR-08 | `formatExportCsv` | model | device | `ExportRow[]` → `{ fileName: string; text: string }` per OPEN-312 (recommended UTF-8, comma, ISO dates, decimal point); a text cell starting `=`, `+`, `-` or `@` gets a leading `'` (G-037, D-470) | — | — | Pure | `transfer/model` | AC-F060-01, AC-F060-04 |
 | C-TR-09 | `suggestExactMatches` | model | device | `(labels: string[], exercises: Exercise[])` → `Record<label, Uuid \| null>` (equal C-ST-26 keys only; no fuzzy match, BR-040) | — | — | Pure; produces `exerciseLinks` for C-TR-05 | `transfer/model` | AC-F023-05 |
 
 ## 3. SQL surface (name index)
@@ -375,7 +418,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
-(C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `strength_resume_set`, `transfer_import_candidates`
+(C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `coaching_unread_note_counts` (C-CH-13, client, G-001), `strength_resume_set`, `transfer_import_candidates`
 (returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,
 `consent_my_connections`, `consent_pending_invitations`, `food_day_totals`,
@@ -433,8 +476,8 @@ export { searchExercises, createExercise, renameExercise, startWorkout, saveDraf
 export { strengthRoutes, SessionView } from './ui';   // SessionView is composed with coaching panels by src/app
 
 // src/domains/coaching/index.ts           (deps: strength, food, consent, measurement, identity; F-090 composes their reads)
-export type { SessionNote, SessionComment, PreparationNote, CoachingError } from './model/types';
-export { publishSessionNote, editSessionNote, listSessionNotes, recordNoteDisplayed, addSessionComment,
+export type { SessionNote, SessionComment, PreparationNote, UnreadNoteCount, CoachingError } from './model/types';
+export { publishSessionNote, editSessionNote, listSessionNotes, listUnreadNotes, recordNoteDisplayed, addSessionComment,
   editSessionComment, deleteSessionComment, undoDeleteSessionComment, listSessionComments, savePreparationNote,
   unpinPreparationNote, undoUnpinPreparationNote, getPreparationNote } from './data';
 export { selectComparisonSets } from './model';                                        // F-090
@@ -531,7 +574,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F020-03 | C-CO-04, C-CO-05 | |
 | AC-F020-04 | C-CO-05, C-CO-10 | |
 | AC-F020-05 | C-CO-02, C-CO-04 | |
-| AC-F020-06 | C-CO-02, C-CO-04 | **Blocked by OPEN-305** (expiry duration) |
+| AC-F020-06 | C-CO-02, C-CO-04 | Expiry is 7 days (OPEN-305 answered, D-462); T-088 |
 | AC-F020-07 | C-CO-04, C-CO-05 | |
 | AC-F020-08 | C-CO-05 | No payment input exists |
 | AC-F020-09 | C-CO-04 | Scope text from the provisional rule (OPEN-304); screen text is FLOW 05 |
@@ -571,6 +614,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F048-02 | C-ST-15, C-ST-17 | |
 | AC-F048-03 | C-ST-13, C-ST-16 | |
 | AC-F048-04 | C-ST-17 | |
+| AC-F048-05 | C-ST-17 | |
 | AC-F051-01 | C-ST-18 | |
 | AC-F051-02 | C-ST-18 | |
 | AC-F051-03 | C-ST-18 | |
@@ -584,7 +628,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F060-03 | C-TR-07 | |
 | AC-F060-04 | C-TR-08 | **Blocked by OPEN-312** (file format vs participants' tools) |
 | AC-F067-01 | C-CO-01, C-CO-06 | |
-| AC-F067-02 | C-CO-06 | **Blocked by OPEN-305** |
+| AC-F067-02 | C-CO-06 | `validity` (D-462); T-163 |
 | AC-F067-03 | C-CO-03, C-CO-06 | |
 | AC-F067-04 | C-CO-06 | No "delivered" status exists |
 | AC-F068-01 | C-CH-09, C-CH-11 | |
@@ -607,6 +651,6 @@ or layout are FLOW 05 work on top of the listed contract.
 
 ### Uncovered acceptance criteria
 
-None: all 137 ACs map to at least one contract. Three are covered but cannot pass until an open item is resolved
-(AC-F020-06 and AC-F067-02: OPEN-305; AC-F060-04: OPEN-312). Two are measurement tests rather than pass/fail behaviour
+None: all 137 ACs map to at least one contract. One is covered but cannot pass until an open item is resolved
+(AC-F060-04: OPEN-312; AC-F020-06 and AC-F067-02 were blocked by OPEN-305, answered 2026-12-14, D-462). Two are measurement tests rather than pass/fail behaviour
 (AC-F014-07, AC-F018-07), as FLOW 03 recorded.

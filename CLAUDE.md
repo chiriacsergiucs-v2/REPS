@@ -114,7 +114,7 @@ to `docs/gaps.md`; status changes in `docs/backlog.md` need evidence.
 
 ## Replies
 
-Name work by pull request number and title or by gap id, never by commit id or sha or subagent label (D-720,
+Name work by pull request number and title or by gap id, never by commit id or sha or subagent label (D-721,
 `docs/flow-07/operating-model.md` §6).
 
 ## Skills

@@ -27,6 +27,7 @@ type View =
   | { kind: 'offline' }
   | { kind: 'failed' }
   | { kind: 'invalid' }
+  | { kind: 'expired' }
   | { kind: 'own' }
   | { kind: 'tooMany' }
   | { kind: 'preview'; preview: InvitationPreview };
@@ -34,8 +35,9 @@ type View =
 function viewOf(error: InvitationError | { kind: string }): View {
   switch (error.kind) {
     case 'invitation_invalid':
-    case 'invitation_expired': // OPEN-305: no expiry exists yet; an expired answer reads as no longer valid
       return { kind: 'invalid' };
+    case 'invitation_expired': // D-462: seven days after issue
+      return { kind: 'expired' };
     case 'own_invitation':
       return { kind: 'own' };
     case 'rate_limited':
@@ -122,7 +124,12 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     setOperationId(null);
     if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
     else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
-    else if (e.kind === 'invitation_invalid' || e.kind === 'own_invitation' || e.kind === 'rate_limited')
+    else if (
+      e.kind === 'invitation_invalid' ||
+      e.kind === 'invitation_expired' ||
+      e.kind === 'own_invitation' ||
+      e.kind === 'rate_limited'
+    )
       setView(viewOf(e));
     else setAcceptError(t('error.generic'));
   };
@@ -152,13 +159,15 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     const text =
       view.kind === 'invalid'
         ? t('inv.noLongerValid')
-        : view.kind === 'own'
-          ? t('inv.own')
-          : view.kind === 'tooMany'
-            ? t('auth.tooMany')
-            : view.kind === 'offline'
-              ? t('inv.offline')
-              : null;
+        : view.kind === 'expired'
+          ? t('inv.expired')
+          : view.kind === 'own'
+            ? t('inv.own')
+            : view.kind === 'tooMany'
+              ? t('auth.tooMany')
+              : view.kind === 'offline'
+                ? t('inv.offline')
+                : null;
     return (
       <div className="screen consent consent--card">
         <Title>{t('code.title')}</Title>

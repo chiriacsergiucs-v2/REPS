@@ -22,6 +22,14 @@ export const roTransfer = {
 
   'import.chooseFile': 'Alege fișierul CSV',
   'import.localNote': 'Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”.',
+  /** proposed here (G-075, D-453): resume the same-device import draft and the result of a resent import. */
+  'import.draftNote': 'Ce ai ales rămâne ca ciornă pe acest dispozitiv, ca să poți continua mai târziu.',
+  'import.resume.title': 'Ai un import început pe acest dispozitiv.',
+  'import.resume.file': 'Fișier: {name}',
+  'import.resume.continue': 'Reia importul',
+  'import.resume.discard': 'Renunță la import',
+  'import.sentResult': 'Importul trimis înainte a fost încheiat.',
+  'import.sentResult.see': 'Vezi rezultatul',
   'import.unreadable': 'Acest fișier nu poate fi citit ca CSV.',
   'import.delimiter': 'Separator de coloane',
   'import.delimiter.comma': 'virgulă',
@@ -37,6 +45,8 @@ export const roTransfer = {
   'import.rawRows': 'Primele rânduri, așa cum sunt în fișier',
   'import.formatHint': 'Confirmă fiecare alegere separat.',
   'import.columnN': 'Coloana {n}',
+  'import.columnNamed': 'Coloana {n}: {name}',
+  'import.hasHeader': 'Prima linie este antet',
 
   'import.mapTitle': 'Ce conține fiecare coloană',
   'import.field.date': 'Data',
@@ -51,6 +61,13 @@ export const roTransfer = {
   'import.unitFixed': 'aceeași pentru toate rândurile',
   'import.sample': 'Exemplu: {value}',
   'import.requiredMissing': 'Alege coloanele obligatorii: {fields}.',
+  'import.loadReading': 'Cum este scrisă greutatea în fișier',
+  'import.loadTotal': 'Total pe bară',
+  'import.loadPerSide': 'Plăci pe o parte',
+  'import.barMass': 'Greutatea barei',
+  'import.collarsMass': 'Greutatea celor două cleme la un loc',
+  'import.loadReadingMissing': 'Completează greutatea barei și a clemelor.',
+  'import.loadReadingHint': 'Greutățile se importă așa cum sunt scrise până alegi.',
 
   'import.exTitle': 'Leagă fiecare denumire din fișier de un exercițiu',
   'import.exSuggested': 'Potrivire exactă: {name}',

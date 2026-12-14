@@ -76,6 +76,9 @@ export function Home(): ReactElement {
             <a className="btn" href={to('/drum')}>
               {t('seeRoadmap', { n: c.milestones ?? 0 })}
             </a>
+            <a className="btn" href={to('/start')}>
+              {t('startHome')}
+            </a>
           </div>
         </div>
         <Panel title={t('youDecide')}>

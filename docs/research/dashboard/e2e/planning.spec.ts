@@ -212,7 +212,10 @@ test('DP-03 WS-T-14 WS-T-14-01 WS-T-14-02 WS-T-10-01 WS-T-10-02 WS-T-10-03 WS-T-
   expect(readFileSync(file, 'utf8')).not.toContain('Synthetic private journey note');
   await expect(page.getByText(`Exported confirmed records 1 ·`, { exact: false })).toBeVisible();
   // WS-T-13-04: the only requests to the planning origin were reads and saves; nothing reached GitHub.
-  expect(new Set(backend.state.rpc)).toEqual(new Set(['workspace_get_planning', 'workspace_mutate_planning']));
+  // WS-15: signing in also reads the owner's saved views (workspace_list_views).
+  expect(new Set(backend.state.rpc)).toEqual(
+    new Set(['workspace_get_planning', 'workspace_mutate_planning', 'workspace_list_views']),
+  );
   expect(github).toEqual([]);
   await context.close();
 });

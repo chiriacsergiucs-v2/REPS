@@ -6,11 +6,13 @@
 // rounded or clamped (ADR-012). Pure: no I/O, no clock.
 import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
+import { reconstructBarbellTotal } from './barbell.ts';
 import type {
   ColumnMapping,
   DateOrder,
   DecimalMark,
   FormatChoices,
+  LoadInterpretation,
   LoadUnit,
   PreviewRow,
   RawTable,
@@ -106,14 +108,17 @@ function finish(base: Omit<PreviewRow, 'problems' | 'status' | 'fingerprint'>): 
   return { ...row, fingerprint: fingerprintRow(row) };
 }
 
-/** C-TR-02: every record of the table becomes one row; statuses here are `ready` or `needs_confirmation`. */
+/** C-TR-02: every record of the table (but a chosen header record) becomes one row; statuses here are `ready` or `needs_confirmation`. */
 export function interpretRows(
   table: RawTable,
-  format: Pick<FormatChoices, 'dateOrder' | 'decimalMark'>,
+  format: Pick<FormatChoices, 'dateOrder' | 'decimalMark' | 'headerRow'>,
   mapping: ColumnMapping,
 ): PreviewRow[] {
   const seen = new Map<string, number>();
-  return table.rows.map((cells, index) => {
+  // G-074: with "Prima linie este antet" record 1 holds column names, not data; row numbers stay the file's lines.
+  const skip = format.headerRow === true ? 1 : 0;
+  return table.rows.slice(skip).map((cells, at) => {
+    const index = at + skip;
     const dateCell = cellAt(cells, mapping.date);
     const date = parseDateCell(dateCell, format.dateOrder);
     const exerciseLabel = cleanLabel(cellAt(cells, mapping.exercise));
@@ -169,4 +174,38 @@ export function applyRowFix(row: PreviewRow, fix: RowFix): PreviewRow {
     duplicateConfirmed: fix.importAnyway === true,
   });
   return { ...next, confirmedByClient: corrected && next.problems.length === 0 };
+}
+
+/**
+ * G-073, BR-035: the rows under the client's reading of the load column. `perSide` replaces each read load S by
+ * B + 2 × S + K in the row's own unit (the fingerprint is recomputed from it); a load that cannot be reconstructed
+ * becomes unread (`load` problem), never a guess. `total`, or no choice, returns the rows as recorded (D-346).
+ */
+export function applyLoadInterpretation(
+  rows: ReadonlyArray<PreviewRow>,
+  interpretation: LoadInterpretation | null,
+): PreviewRow[] {
+  if (interpretation === null || interpretation.kind === 'total') return [...rows];
+  return rows.map((row) => {
+    if (row.load === null) return row;
+    const total = reconstructBarbellTotal({
+      bar: interpretation.bar,
+      perSide: row.load,
+      collars: interpretation.collars,
+    });
+    return finish({
+      rowNumber: row.rowNumber,
+      cells: row.cells,
+      date: row.date,
+      load: total.ok ? total.value : null,
+      unit: row.unit,
+      reps: row.reps,
+      setOrder: row.setOrder,
+      sessionLabel: row.sessionLabel,
+      exerciseLabel: row.exerciseLabel,
+      exerciseRef: row.exerciseRef,
+      confirmedByClient: row.confirmedByClient,
+      duplicateConfirmed: row.duplicateConfirmed,
+    });
+  });
 }

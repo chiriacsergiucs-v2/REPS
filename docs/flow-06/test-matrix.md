@@ -128,13 +128,14 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 
 | Family | Defined in FLOW 03 | Mapped to ≥ 1 test | Unmapped | Mapped only to blocked tests |
 | --- | --- | --- | --- | --- |
-| Acceptance criteria (AC) | 137 | 137 / 137 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
+| Acceptance criteria (AC) | 138 | 138 / 138 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 245 ids (T-001..T-245), of which T-185 is retired;
-244 active: ready 235, blocked 9 (T-088: OPEN-305; T-159: OPEN-312; T-160: OPEN-312; T-163: OPEN-305; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
-is no longer blocked. Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 246 ids (T-001..T-246), of which T-185 is retired;
+245 active: ready 238, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock).
+Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
 theme 2, performance 2.
@@ -299,7 +300,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-085 | GET and preview fetches of the link leave the invitation pending with no grant | security | N | AC-F020-03, BR-026, TH-028 | FX-02 | — | D4 | S3,S5 | consent | ready |
 | T-086 | Accept with both categories unticked: nothing readable by the trainer | integration | N | AC-F020-04, BR-027, TH-029 | FX-02 | — | D4 | S3 | consent | ready |
 | T-087 | Reissue invalidates the old token: "no longer valid" | integration | N | AC-F020-05, BR-026 | FX-02 | — | D4 | S3 | consent | ready |
-| T-088 | Expired invitation shows "expired" and can be reissued | integration | N,B | AC-F020-06 | FX-02 | M-clock | D2,D4 | S3 | consent | blocked: OPEN-305 |
+| T-088 | Expired invitation shows "expired" and can be reissued | integration | N,B | AC-F020-06 | FX-02 | M-clock | D2,D4 | S3 | consent | ready |
 | T-089 | Trainer opening own invitation cannot accept it | integration | N | AC-F020-07 | FX-02 | — | D4 | S3 | consent | ready |
 | T-090 | Full invitation flow contains no purchase or payment step | component | N | AC-F020-08 | FX-02 | M-backend | D1 | S2 | consent | ready |
 | T-091 | Tokens are opaque and single-use; repeated wrong codes are limited (limit value from FLOW 04b) | security | N,B | BR-026, TH-030 | FX-02 | — | D4 | S3 | consent | ready |
@@ -429,7 +430,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-162 | Trainer T1 sees only T1's pending invitations | security | N | AC-F067-01, BR-043 | FX-02 | — | D4 | S3 | consent | ready |
-| T-163 | Pending items labelled valid or expired | integration | B | AC-F067-02, BR-043 | FX-02 | M-clock | D2,D4 | S3 | consent | blocked: OPEN-305 |
+| T-163 | Pending items labelled valid or expired | integration | B | AC-F067-02, BR-043 | FX-02 | M-clock | D2,D4 | S3 | consent | ready |
 | T-164 | Accepted invitation is absent from the pending list | integration | N | AC-F067-03, BR-043 | FX-02 | — | D4 | S3 | consent | ready |
 | T-165 | Pending items carry no text implying delivery or reading | component | N | AC-F067-04, BR-043 | FX-02 | M-backend | D1 | S2 | consent | ready |
 
@@ -567,6 +568,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-243 | Invalid inputs are values: an unknown route or a negative macro returns `invalid` with its field, never an exception; each mapped SQLSTATE has one vector (`sql-checks.sql` C4) | integration | N | D-437, BR-001 | FX-04 | — | D4 | S3 | food | ready |
 | T-244 | A pending command survives a reload: the stored operation id is resent at launch and one record exists | persistence | P,B | BR-019, D-427 | FX-04 | M-idb, M-net | D1 | S2,S5 | platform | ready |
 | T-245 | An installed client older than `platform_min_client_version()` shows "Update required" and sends no command; a new build shows "A new version is ready — Reload" | end-to-end | N | D-428 | — | — | D1 | S5 | platform | ready |
+| T-246 | Screen Wake Lock: held while a countdown runs, released at its end, on Stop and while the page is hidden, requested again on return; a missing or refused lock leaves the remaining time correct | component | P,N | AC-F048-05 | FX-04 | M-clock | D2 | S2 | strength | ready |
 
 ## Reverse index: acceptance criteria → tests
 
@@ -676,6 +678,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F048-02 | T-138, T-193 |
 | AC-F048-03 | T-139 |
 | AC-F048-04 | T-140 |
+| AC-F048-05 | T-246 |
 | AC-F051-01 | T-141 |
 | AC-F051-02 | T-143 |
 | AC-F051-03 | T-144 |

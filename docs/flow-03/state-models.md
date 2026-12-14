@@ -10,8 +10,9 @@
 
 ## SM-1 Pair connection and invitation
 
-Used by F-002, F-020, F-067. Expiry depends on OPEN-305: the `Expired` state exists in the model; until OPEN-305 is
-resolved no timer moves an invitation into it.
+Used by F-002, F-020, F-067. Expiry: OPEN-305 was answered on 2026-12-14 (seven days from issue, D-462). `Expired` is
+derived at read time from `expires_at`; no timer moves an invitation into it, and an expired invitation can still be
+reissued or cancelled.
 
 ```mermaid
 stateDiagram-v2
@@ -34,7 +35,7 @@ stateDiagram-v2
 | 2 | Pending | Pending | link preview or open without accept | — | None; "link request" event only | [B:585-587]; BR-026 |
 | 3 | Pending | Replaced | trainer reissues | Issuing trainer | New invitation in Pending (row 1) for the same label; old token invalid | [B:472], [B:540]; BR-026 |
 | 4 | Pending | Cancelled | trainer cancels | Issuing trainer | Token invalid | D-319 |
-| 5 | Pending | Expired | expiry reached | OPEN-305 resolved | Token invalid; shown "expired" | [B:472]; OPEN-305 |
+| 5 | Pending | Expired | expiry reached | `expires_at` reached (7 days after issue, D-462) | Token invalid; shown "expired" | [B:472]; OPEN-305 |
 | 6 | Pending | Accepted | client accepts | Signed-in client; not the issuer; no accepted pair already (D-320) | Relationship accepted; two grants created per choices (SM-2) | [B:472], [B:874]; BR-027 |
 | 7 | Pending | Pending | client declines | — | No relationship; invitation stays pending | D-319 |
 | 8 | Expired | Replaced | trainer reissues | Issuing trainer | New Pending invitation | [B:472] |

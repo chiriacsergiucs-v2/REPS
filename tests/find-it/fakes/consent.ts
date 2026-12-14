@@ -38,6 +38,8 @@ export type FakeInvitation = {
   issuedAt: Instant;
   reissueCount: number;
   revision: number;
+  /** Seven days after issue (D-462); null never expires. */
+  expiresAt: Instant | null;
 };
 
 export type Call = { name: string; args: unknown };
@@ -55,6 +57,8 @@ export interface FakeConsent extends ConsentData {
   answer: Map<string, Result<unknown, unknown>>;
   /** Every request answers `offline`. */
   offline: boolean;
+  /** The server clock the fake derives validity and expiry from (M-clock). */
+  now: Instant;
 }
 
 let seq = 0;
@@ -73,6 +77,7 @@ export function invitation(over: Partial<FakeInvitation> = {}): FakeInvitation {
     issuedAt: '2026-12-06T09:00:00.000Z' as Instant,
     reissueCount: 0,
     revision: 1,
+    expiresAt: null,
     ...over,
   };
 }
@@ -104,6 +109,7 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
     gate: null,
     answer: new Map(),
     offline: false,
+    now: '2026-12-08T10:00:00.000Z' as Instant,
     async createInvitation(input, opts) {
       fake.calls.push({ name: 'createInvitation', args: input });
       const override = take('createInvitation');
@@ -115,6 +121,8 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
         label: input.label.trim(),
         token: newToken(),
         code: newCode(),
+        issuedAt: fake.now,
+        expiresAt: afterSevenDays(fake.now),
       });
       fake.invitations.push(row);
       return ok({ invitationId: row.id, token: row.token, code: row.code });
@@ -133,6 +141,8 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
       const next = invitation({ ...row, id: uuid(), token: newToken(), code: newCode(), status: 'pending' });
       next.reissueCount = row.reissueCount + 1;
       next.revision = 1;
+      next.issuedAt = fake.now;
+      next.expiresAt = afterSevenDays(fake.now);
       fake.invitations.push(next);
       return ok({ invitationId: next.id, token: next.token, code: next.code });
     },
@@ -151,6 +161,7 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
       if (fake.offline) return err({ kind: 'offline' });
       const row = find(secret);
       if (!row || row.status !== 'pending') return err({ kind: 'invitation_invalid' });
+      if (expired(row)) return err({ kind: 'invitation_expired' });
       if (row.trainerId === fake.me) return err({ kind: 'own_invitation' });
       return ok({
         trainerDisplayName: row.trainerName,
@@ -165,6 +176,7 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
       if (fake.offline) return err({ kind: 'offline' });
       const row = find(input.secret);
       if (!row || row.status !== 'pending') return err({ kind: 'invitation_invalid' });
+      if (expired(row)) return err({ kind: 'invitation_expired' });
       if (row.trainerId === fake.me) return err({ kind: 'own_invitation' });
       if (fake.connections.some((c) => c.clientId === fake.me && c.trainerId === row.trainerId)) {
         return err({ kind: 'already_connected' });
@@ -199,6 +211,8 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
             issuedAt: i.issuedAt,
             reissueCount: i.reissueCount,
             revision: i.revision,
+            expiresAt: i.expiresAt,
+            validity: expired(i) ? 'expired' : 'valid',
           })),
       );
     },
@@ -245,6 +259,9 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
     },
   };
 
+  function expired(row: FakeInvitation): boolean {
+    return row.expiresAt !== null && row.expiresAt <= fake.now;
+  }
   function take(name: string): Result<unknown, unknown> | undefined {
     const a = fake.answer.get(name);
     fake.answer.delete(name);
@@ -284,4 +301,9 @@ export function seedHistory(fake: FakeConsent, c: Connection): void {
       changedAt: '2026-12-07T09:00:00.000Z' as Instant,
     });
   }
+}
+
+/** D-462: an invitation lasts seven days from issue. */
+export function afterSevenDays(from: Instant): Instant {
+  return new Date(new Date(from).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() as Instant;
 }

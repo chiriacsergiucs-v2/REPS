@@ -1,10 +1,17 @@
 // Device store (WP-025; C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429) with a fake IndexedDB (M-idb, S2).
 // T-082 (BR-021): a draft write resolves only once it is durably on the device, so "Salvat pe acest dispozitiv" never
-// precedes the write. T-202 (D-715): passes vacuously with its recorded reason while version 1 is the only version.
+// precedes the write. T-202 (D-715): the version-1 to version-2 upgrade keeps a draft and a pending command (D-453).
 // An unreadable record is returned with its raw value and kept.
 import { IDBDatabase as FakeIDBDatabase, IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { closeDeviceStore, DB_NAME, DB_VERSION, draftStore, STORES } from '../../../src/platform/device-store/index.ts';
+import {
+  closeDeviceStore,
+  DB_NAME,
+  DB_VERSION,
+  draftStore,
+  importDraftStore,
+  STORES,
+} from '../../../src/platform/device-store/index.ts';
 import type { AccountId, OperationId } from '../../../src/shared/ids.ts';
 import type { Instant } from '../../../src/shared/time.ts';
 
@@ -131,17 +138,68 @@ describe('C-PL-03 account scoping and unreadable records', () => {
 });
 
 describe('T-202 device-storage schema upgrade', () => {
-  test('T-202 passes vacuously: version 1 is the first device-store version, so no earlier draft exists to upgrade (D-715, RV4-022)', async () => {
-    // Recorded reason (D-715): the test is wired now and becomes a real upgrade test with the first version 2. When
-    // DB_VERSION changes, this assertion fails until the test writes a version-1 draft and reads it after the upgrade.
-    expect(DB_VERSION).toBe(1);
-    await draftStore.put<Draft>({ accountId: A, sets: [] });
+  test('T-202 a version-1 database with a workout draft and a pending command opens at version 2 with both intact (D-715, D-453)', async () => {
+    expect(DB_VERSION).toBe(2);
+    // The version-1 layout as WP-025 created it, written by a separate connection (the app before this update).
+    const v1 = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(STORES.drafts, { keyPath: 'accountId' });
+        const pending = request.result.createObjectStore(STORES.pending, { keyPath: 'operationId' });
+        pending.createIndex('accountId', 'accountId', { unique: false });
+      };
+      request.onsuccess = () => resolve(request.result);
+    });
+    await new Promise<void>((resolve) => {
+      const tx = v1.transaction([STORES.drafts, STORES.pending], 'readwrite');
+      tx.objectStore(STORES.drafts).put({ accountId: A, sets: [] });
+      tx.objectStore(STORES.pending).put({ accountId: A, operationId: 'op-1', name: 'x', input: {}, createdAt: 't' });
+      tx.oncomplete = () => resolve();
+    });
+    v1.close();
+    expect(await draftStore.get<Draft>(A)).toEqual({ ok: true, value: { accountId: A, sets: [] } });
     const db = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open(DB_NAME);
       request.onsuccess = () => resolve(request.result);
     });
-    expect(db.version).toBe(1);
-    expect([...db.objectStoreNames].sort()).toEqual([STORES.pending, STORES.drafts].sort());
+    expect(db.version).toBe(2);
+    expect([...db.objectStoreNames].sort()).toEqual([STORES.pending, STORES.drafts, STORES.importDrafts].sort());
     db.close();
+    expect(await importDraftStore.get(A)).toEqual({ ok: true, value: null });
+  });
+});
+
+describe('G-075 import draft store (D-453)', () => {
+  type ImportDraftRecord = { accountId: AccountId; file: string };
+
+  test('one record per account, a full replace, removed on request, and not mixed with the workout draft', async () => {
+    await importDraftStore.put<ImportDraftRecord>({ accountId: A, file: 'one' });
+    await importDraftStore.put<ImportDraftRecord>({ accountId: A, file: 'two' });
+    await importDraftStore.put<ImportDraftRecord>({ accountId: B, file: 'b' });
+    expect(await importDraftStore.get<ImportDraftRecord>(A)).toEqual({
+      ok: true,
+      value: { accountId: A, file: 'two' },
+    });
+    expect(await draftStore.get(A)).toEqual({ ok: true, value: null });
+    expect(await importDraftStore.remove(A)).toEqual({ ok: true, value: null });
+    expect(await importDraftStore.get(A)).toEqual({ ok: true, value: null });
+    expect((await importDraftStore.get(B)).ok).toBe(true);
+  });
+
+  test("a record the owner's reader cannot read is returned as unreadable and kept", async () => {
+    await importDraftStore.put({ accountId: A, file: 7 } as never);
+    const parse = (raw: Record<string, unknown>) =>
+      typeof raw.file === 'string' ? ({ accountId: A, file: raw.file } as ImportDraftRecord) : null;
+    expect(await importDraftStore.get<ImportDraftRecord>(A, parse)).toEqual({
+      ok: false,
+      error: { kind: 'unreadable', raw: { accountId: A, file: 7 } },
+    });
+    expect(await readRaw(STORES.importDrafts, A)).toEqual({ accountId: A, file: 7 });
+  });
+
+  test('without IndexedDB a write is storage_unavailable', async () => {
+    Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: undefined });
+    await closeDeviceStore();
+    expect(await importDraftStore.put({ accountId: A })).toEqual({ ok: false, error: { kind: 'storage_unavailable' } });
   });
 });

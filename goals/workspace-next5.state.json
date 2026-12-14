@@ -19,10 +19,10 @@
         "S01"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #86 merged 3eb9724",
+      "date": "2026-12-14",
+      "notes": "WS-16 Partially done: browser run (G-124), deployed backend (G-117), WS-14 (G-125) open in G-131; review: no blockers, run-overlap and focus findings fixed"
     },
     {
       "id": "S03",
@@ -98,9 +98,21 @@
     },
     {
       "id": "S09",
-      "step": "Report",
+      "step": "WS-20 continuous repository synchronization (logic only)",
       "needs": [
         "S08"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S10",
+      "step": "Report",
+      "needs": [
+        "S09"
       ],
       "output": "goals/reports/workspace-next5-YYYY-MM-DD.md",
       "status": "pending",

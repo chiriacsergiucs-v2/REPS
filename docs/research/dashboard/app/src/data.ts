@@ -1,5 +1,6 @@
 // Types of the data files written by docs/research/dashboard/build-data.mjs, the loader, and the derived indexes.
 import { getDataset } from './network.ts';
+import type { RepositoryReadiness } from './workspaceList.ts';
 
 export type Chapter = { n: number; name: string; line: number; end: number };
 export type RawRow = {
@@ -272,6 +273,8 @@ export type Plan = {
   steps: Step[];
   deliveryEvidence?: DeliveryEvidence[];
   progress?: Progress;
+  /** WS-17 / G-138: readiness evidence that repository files state at the snapshot revision (build-data.mjs). */
+  readiness?: RepositoryReadiness;
 };
 export type Research = { head: string; lines: string[]; headings: { line: number; level: number; text: string }[] };
 

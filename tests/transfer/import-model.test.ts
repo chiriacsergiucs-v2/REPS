@@ -5,6 +5,7 @@
 import { describe, expect, test } from 'vitest';
 import { normalizeExerciseName, type Exercise } from '../../src/domains/strength/index.ts';
 import {
+  applyLoadInterpretation,
   applyRowFix,
   buildImportPayload,
   buildImportPreview,
@@ -25,6 +26,13 @@ import {
   type PreviewRow,
   type RawTable,
 } from '../../src/domains/transfer/index.ts';
+import {
+  EMPTY_LOAD_DRAFT,
+  resetWizard,
+  stepReady,
+  updateWizard,
+  wizardState,
+} from '../../src/domains/transfer/ui/wizard.ts';
 import type { Decimal } from '../../src/shared/decimal.ts';
 import type { Uuid } from '../../src/shared/ids.ts';
 import type { CivilDate, IanaZone } from '../../src/shared/time.ts';
@@ -92,6 +100,19 @@ describe('C-TR-02 interpretRows under the confirmed format (BR-038, BR-039)', ()
     expect(parseDateCell('2026-03-04', 'ymd')).toBe('2026-03-04');
     expect(parseDateCell('2026-02-30', 'ymd')).toBeNull();
     expect(parseDateCell('3 aprilie 2026', 'dmy')).toBeNull(); // text month names go to confirmation (D-333)
+  });
+
+  test('G-074 BR-038 "Prima linie este antet": record 1 is not data; rows keep the file line numbers; unchosen, it is a row', () => {
+    const text = 'Data;Exercițiul;Greutatea;Unitatea;Repetările\n03/04/2026;Ramat cu bara;"37,5";kg;8';
+    const raw = table(text, 'semicolon');
+    const withHeader = interpretRows(raw, { ...DAY_FIRST, headerRow: true }, MAP);
+    expect(withHeader).toHaveLength(1);
+    expect(withHeader[0]).toMatchObject({ rowNumber: 2, date: '2026-04-03', load: '37.5', status: 'ready' });
+    for (const format of [DAY_FIRST, { ...DAY_FIRST, headerRow: false }]) {
+      const rows = interpretRows(raw, format, MAP);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({ rowNumber: 1, status: 'needs_confirmation' });
+    }
   });
 
   test('T-111 AC-F023-03 TV-024c with no confirmed date order every row needs confirmation and none is imported', () => {
@@ -292,6 +313,83 @@ describe('T-150 BR-035 barbell total B + 2S + K under a confirmed convention', (
       ok: false,
       error: { kind: 'invalid', field: 'perSide', code: 'not_a_mass' },
     });
+  });
+});
+
+describe('G-073 applyLoadInterpretation: "total" or "plates per side" for imported barbell loads (BR-035)', () => {
+  const d = (v: string) => v as Decimal;
+  const text = [
+    '01/12/2026;Ramat cu bara;5;kg;8',
+    '02/12/2026;Ramat cu bara;2,5;lb;8',
+    '03/12/2026;Ramat cu bara;x;kg;8',
+  ].join('\n');
+  const rows = interpretRows(table(text, 'semicolon'), DAY_FIRST, MAP);
+  const perSide = { kind: 'perSide', bar: d('20'), collars: d('5') } as const;
+
+  test('G-073 no choice and "total" keep every row exactly as recorded (D-346)', () => {
+    expect(applyLoadInterpretation(rows, null)).toEqual(rows);
+    expect(applyLoadInterpretation(rows, { kind: 'total' })).toEqual(rows);
+  });
+
+  test('G-073 "plates per side" replaces each load S by B + 2 × S + K in the row unit and re-fingerprints it', () => {
+    const out = applyLoadInterpretation(rows, perSide);
+    expect(out.map((r) => [r.load, r.unit])).toEqual([
+      ['35', 'kg'], // 20 + 2 × 5 + 5 (TV-017)
+      ['30', 'lb'], // 20 + 2 × 2.5 + 5, the row's own unit; no conversion
+      [null, 'kg'], // an unread load is not invented
+    ]);
+    expect(out[0]?.fingerprint).not.toBe(rows[0]?.fingerprint);
+    expect(out[0]?.fingerprint).toBe(fingerprintRow(out[0] as PreviewRow));
+    expect(out[0]?.status).toBe('ready');
+    expect(out[2]?.status).toBe('needs_confirmation');
+    expect(out[2]?.problems).toContain('load');
+  });
+
+  test('G-073 a load that cannot be reconstructed becomes unread, never a guess (ADR-012)', () => {
+    const bad = applyLoadInterpretation(rows.slice(0, 1), { kind: 'perSide', bar: d('-20'), collars: d('5') });
+    expect(bad[0]?.load).toBeNull();
+    expect(bad[0]?.status).toBe('needs_confirmation');
+  });
+
+  test('G-073 the sent batch holds the chosen interpretation, not the file value', () => {
+    const links: ExerciseLinks = { 'Ramat cu bara': { kind: 'existing', exerciseId: ROW_ID } };
+    const sent = (interpretation: Parameters<typeof applyLoadInterpretation>[1]) =>
+      buildImportPayload({
+        rows: buildImportPreview(applyLoadInterpretation(rows, interpretation), null, links),
+        links,
+        format: DAY_FIRST,
+        mapping: MAP,
+        fileFingerprint: 'a'.repeat(64),
+        zone: 'Europe/Bucharest' as IanaZone,
+        newId: () => ROW_ID,
+      }).sessions.flatMap((x) => x.sets.map((y) => y.loadValue));
+    expect(sent(perSide)).toEqual(['35', '30']);
+    expect(sent({ kind: 'total' })).toEqual(['5', '2.5']);
+  });
+});
+
+describe('G-073 a deep link to a later step needs a complete load reading', () => {
+  test('G-073 "plates per side" without bar and collar masses is not ready for the exercises and preview steps', () => {
+    resetWizard();
+    updateWizard({
+      file: { name: 'a.csv', text: '03/04/2026;Ramat cu bara;5;kg;8\n', fingerprint: 'f' },
+      format: { delimiter: 'semicolon', dateOrder: 'dmy', decimalMark: 'comma' },
+      mapping: {
+        ...wizardState().mapping,
+        date: 0,
+        exercise: 1,
+        load: 2,
+        reps: 4,
+        unitSource: 'column',
+        unitColumn: 3,
+      },
+    });
+    expect([stepReady(wizardState(), 3), stepReady(wizardState(), 4)]).toEqual([true, true]);
+    updateWizard({ loadReading: { ...EMPTY_LOAD_DRAFT, kind: 'perSide' } });
+    expect([stepReady(wizardState(), 3), stepReady(wizardState(), 4)]).toEqual([false, false]);
+    updateWizard({ loadReading: { kind: 'perSide', bar: '20', collars: '5' } });
+    expect([stepReady(wizardState(), 3), stepReady(wizardState(), 4)]).toEqual([true, true]);
+    resetWizard();
   });
 });
 

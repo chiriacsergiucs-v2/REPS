@@ -76,6 +76,9 @@ export function projectProgress({ tasks, milestones, mapping, app, workspace, de
     if (!entry) return { id, title, milestone, mapping: 'unmapped', evidence: 'none', completion: 'unknown' };
     const record = packageById.get(entry.package);
     const sufficient = Boolean(record && record.status !== 'Unknown' && hasReference(record.evidence));
+    // A completion claim rests on the mapping as much as on the evidence: until the owner approves the mapping
+    // (G-127) the task's completion stays unknown, whatever its package's status (WS-AC-19-02, D-WS-17).
+    const approved = entry.approval.state === 'owner-approved';
     return {
       id,
       title,
@@ -85,7 +88,7 @@ export function projectProgress({ tasks, milestones, mapping, app, workspace, de
       approval: entry.approval.state,
       source: entry.source,
       evidence: sufficient ? 'sufficient' : 'insufficient',
-      completion: !sufficient ? 'unknown' : record.status === 'Done' ? 'verified' : 'not-complete',
+      completion: !sufficient || !approved ? 'unknown' : record.status === 'Done' ? 'verified' : 'not-complete',
       packageStatus: record?.lane ?? 'Unknown',
     };
   });

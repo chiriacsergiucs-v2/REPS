@@ -15,13 +15,14 @@ vi.mock('../../../docs/research/dashboard/app/src/ctx.tsx', () => ({
 const { Progress } = await import('../../../docs/research/dashboard/app/src/views/Progress.tsx');
 
 const sha = 'd'.repeat(40);
-const entry = (task: string, pkg: string) => ({
+const approved = { state: 'owner-approved', date: '2026-12-14' };
+const entry = (task: string, pkg: string, approval: Record<string, string> = approved) => ({
   task,
   package: pkg,
   basis: 'explicit-source-statement',
   source: { path: 'docs/source.md', revision: sha, quote: `${task} to ${pkg}` },
   recordedBy: 'fixture',
-  approval: { state: 'pending' },
+  approval,
 });
 type Row = { id: string; title: string; status: string; evidence: string };
 function fixture(rows: Row[], mappings = [entry('PT-001', 'WP-010'), entry('PT-002', 'WP-011')]) {
@@ -65,7 +66,19 @@ test('WS-T-18 WS-T-18-01 shows each mapping with its source path, revision and q
   const link = within(mapping).getAllByRole('link', { name: `docs/source.md@${sha.slice(0, 7)}` })[0];
   expect(link?.getAttribute('href')).toBe(`https://github.com/chiriacsergiucs-v2/RitM/blob/${sha}/docs/source.md`);
   expect(within(mapping).getByText(/“PT-001 to WP-010”/)).toBeTruthy();
-  expect(within(mapping).getAllByText('Awaiting the owner')).toHaveLength(2);
+  expect(within(mapping).getAllByText('Owner-approved')).toHaveLength(2);
+});
+
+test('WS-T-19-02 a pending mapping shows as awaiting the owner and its completion stays unknown', () => {
+  app.progress = fixture(
+    [{ id: 'WP-010', title: 'A', status: 'Done', evidence: 'PR #1' }],
+    [entry('PT-001', 'WP-010', { state: 'pending' })],
+  );
+  render(<Progress />);
+  const mapping = screen.getByRole('region', { name: 'PT→WP mapping' });
+  expect(within(mapping).getByText('Awaiting the owner')).toBeTruthy();
+  expect(within(mapping).queryByText('Verified')).toBeNull();
+  expect(within(metric('Verified completion (lower bound)')).getByText(/^0 of 3\./)).toBeTruthy();
 });
 
 test('WS-T-18-02 a task that only shares a test id with a Done package is counted unmapped, never complete', () => {

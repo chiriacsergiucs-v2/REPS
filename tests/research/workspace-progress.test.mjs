@@ -34,6 +34,7 @@ const entry = (task, pkg, quote, extra = {}) => ({
   ...extra,
 });
 const doc = (...mappings) => ({ schemaVersion: 1, revision: 1, mappings });
+const approvedBy = { approval: { state: 'owner-approved', date: '2026-12-14' } };
 
 describe('WS-18 explicit PT→WP mapping', () => {
   test('WS-T-18 the repository mapping is explicit, provenance-bearing and valid; the check runs it', () => {
@@ -114,7 +115,10 @@ describe('WS-18 explicit PT→WP mapping', () => {
 
   test('WS-T-18-04 mapping coverage is computed from the mapping alone, independent of evidence and completion', () => {
     const tasks = ['PT-001', 'PT-002', 'PT-003'].map((id) => ({ id, title: id, milestone: 'PM-01' }));
-    const mapping = doc(entry('PT-001', 'WP-010', 'PT-001 to WP-010'), entry('PT-002', 'WP-011', 'PT-002 to WP-011'));
+    const mapping = doc(
+      entry('PT-001', 'WP-010', 'PT-001 to WP-010', approvedBy),
+      entry('PT-002', 'WP-011', 'PT-002 to WP-011', approvedBy),
+    );
     const base = { tasks, milestones: [], mapping, workspace: { rows: [] }, delivery: { rows: [] } };
     const withEvidence = projectProgress({
       ...base,
@@ -135,9 +139,9 @@ const tasks = ['PT-001', 'PT-002', 'PT-003', 'PT-004'].map((id, i) => ({
   milestone: i < 2 ? 'PM-01' : 'PM-02',
 }));
 const fourMapping = doc(
-  entry('PT-001', 'WP-010', 'PT-001 to WP-010'),
-  entry('PT-002', 'WP-011', 'PT-002 to WP-011'),
-  entry('PT-003', 'WP-012', 'PT-003 to WP-012'),
+  entry('PT-001', 'WP-010', 'PT-001 to WP-010', approvedBy),
+  entry('PT-002', 'WP-011', 'PT-002 to WP-011', approvedBy),
+  entry('PT-003', 'WP-012', 'PT-003 to WP-012', approvedBy),
 );
 const project = (rows, extra = {}) =>
   projectProgress({
@@ -203,6 +207,25 @@ describe('WS-19 verified progress', () => {
       status: 'Unknown',
       lane: 'Unknown',
     });
+  });
+
+  test('WS-T-19-02 a pending mapping never yields a completion claim, even when its package is verified Done', () => {
+    const pending = doc(
+      entry('PT-001', 'WP-010', 'PT-001 to WP-010'),
+      entry('PT-002', 'WP-011', 'PT-002 to WP-011', approvedBy),
+    );
+    const result = project(
+      [
+        { id: 'WP-010', title: 'A', status: 'Done', evidence: 'PR #1' },
+        { id: 'WP-011', title: 'B', status: 'In progress', evidence: 'PR #2' },
+      ],
+      { mapping: pending },
+    );
+    const byId = Object.fromEntries(result.mappedTasks.map((task) => [task.id, task]));
+    expect(byId['PT-001']).toMatchObject({ approval: 'pending', evidence: 'sufficient', completion: 'unknown' });
+    expect(byId['PT-002']).toMatchObject({ approval: 'owner-approved', completion: 'not-complete' });
+    expect(result.metrics.verifiedCompletion.numerator).toBe(0);
+    expect(result.metrics.mappingCoverage.numerator).toBe(2);
   });
 
   test('WS-T-19-04 a milestone is complete only when every task is verified and its exit gates have evidence', () => {

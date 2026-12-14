@@ -82,7 +82,7 @@ Owner decisions, 2026-12-14, relayed to the session that built DP-05:
 Agent readings, not owner decisions (open to owner correction):
 
 - The four mapping entries come from the one repository statement that names a PT and a WP as the same work (`docs/research/ritm-execution-traceability.md`, "PT-046 to WP-044, PT-047 and PT-048 to WP-046, PT-050 to WP-047"). That statement is itself a proposal to the owner (its Q16), so each entry carries `approval: pending`; mapping coverage counts them, and owner-approved mappings are shown as a separate measure (0). A WP named only in a task's Dependencies line is not a mapping (G-127).
-- Sufficient evidence for a mapped task: its package's ledger row has a known status and evidence with a verifiable reference (pull request number, commit sha or CI run id). Verified completion: that row is Done with such a reference. A ledger row marked Done without one is shown as "Done, unverified", never as Done.
+- Sufficient evidence for a mapped task: its package's ledger row has a known status and evidence with a verifiable reference (pull request number, commit sha or CI run id). Verified completion: that row is Done with such a reference and the task's mapping is owner-approved; while a mapping is pending, the task's completion is unknown (independent review of PR #71). A ledger row marked Done without one is shown as "Done, unverified", never as Done.
 - Milestone exit gates: a plan milestone is complete only when every task is verified and its exit-gate evidence exists; the repository holds no such evidence, so milestones are unknown or not complete (G-128).
 - WS-19 stays Partially done although its criteria pass: the validator forbids Done before its dependency WS-14 (G-125).
 

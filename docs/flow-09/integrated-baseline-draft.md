@@ -6814,7 +6814,17 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (opțional)" (Session, optional) [P]; `k:import.chooseColumn` "Alege coloana" (Choose the column) [P];
   `k:import.unitFromColumn` "dintr-o coloană" (from a column) [P]; `k:import.unitFixed` "aceeași pentru toate rândurile"
   (the same for all rows) [P]; `k:import.sample` "Exemplu: {value}" (Example: {value}) [P] (first non-empty cell of the
-  chosen column, original text).
+  chosen column, original text). G-073 (owner decision 2026-12-14): `k:import.loadReading` "Cum este scrisă greutatea în
+  fișier" (How the load is written in the file) [P]; `k:import.loadTotal` "Total pe bară" (Total on the bar) [P];
+  `k:import.loadPerSide` "Plăci pe o parte" (Plates per side) [P]; `k:import.barMass` "Greutatea barei" (Bar mass) [P];
+  `k:import.collarsMass` "Greutatea celor două cleme la un loc" (Mass of both collars together) [P];
+  `k:import.loadReadingMissing` "Completează greutatea barei și a clemelor." (Fill in the bar and collar masses.) [P];
+  `k:import.loadReadingHint` "Greutățile se importă așa cum sunt scrise până alegi." (Loads are imported as written until
+  you choose.) [P].
+- **Load reading (G-073, BR-035, BR-038):** a radio group "total / plates per side" below the load column, nothing
+  checked at first (loads as recorded, D-346). "Plăci pe o parte" shows two number fields (bar, both collars; ro-RO
+  decimals, ≥ 0, no default); the preview rows and the sent `loadValue` hold `B + 2 × S + K` in each row's unit
+  (`reconstructBarbellTotal`); invalid masses block "Continuă" with `k:import.loadReadingMissing`.
 - **States:** Loading — n/a; Empty — all selects "Alege coloana"; Error — required missing; Partial — some mapped;
   Offline — works.
 - **Accessibility:** each field is a labelled `select`; the example is linked by `aria-describedby`.
@@ -6823,6 +6833,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR051-01: Given no reps column chosen, When "Continuă" is pressed, Then "Alege coloanele obligatorii:
     Repetările." is announced.
+  - UIAC-SCR051-02: Given the load column is mapped, When the step opens, Then neither "Total pe bară" nor "Plăci pe o
+    parte" is checked; when "Plăci pe o parte" is chosen, the bar and collar fields are empty and "Continuă" is
+    blocked until both are filled.
+  - UIAC-SCR051-03: Given "Plăci pe o parte" with bar 20 and collars 5, When the preview opens, Then a load of 5 shows
+    "35 kg" and the sent batch holds 35; with "Total pe bară" it shows and sends 5.
 
 #### SCR-052 Import 3/5 — exercises
 
@@ -7428,11 +7443,13 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `form.discardText` | Renunți la textul scris? | Discard the text you wrote? | proposed copy |
 | `form.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative. | proposed copy |
 | `form.number` | Introdu un număr. | Enter a number. | proposed copy |
+| `import.barMass` | Greutatea barei | Bar mass | proposed copy |
 | `import.cancel` | Anulează importul | Cancel the import | proposed copy |
 | `import.cancel.keep` | Continuă importul | Continue the import | approved (owner, 2026-12-14) |
 | `import.cancel.title` | Anulezi importul? Nu s-a salvat nimic. | Cancel the import? Nothing was saved. | proposed copy (defined in navigation.md) |
 | `import.chooseColumn` | Alege coloana | Choose the column | proposed copy |
 | `import.chooseFile` | Alege fișierul CSV | Choose the CSV file | proposed copy |
+| `import.collarsMass` | Greutatea celor două cleme la un loc | Mass of both collars together | proposed copy |
 | `import.columnN` | Coloana {n} | Column {n} | proposed copy |
 | `import.columnNamed` | Coloana {n}: {name} | Column {n}: {name} | proposed copy |
 | `import.confirmRow` | Confirmă rândul | Confirm the row | proposed copy |
@@ -7477,6 +7494,11 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.importN` | Importă {n} rând \| Importă {n} rânduri \| Importă {n} de rânduri | Import n rows, plural forms one, few, other | proposed copy |
 | `import.interpreted` | Interpretare | Interpretation | proposed copy |
 | `import.leave` | Lasă deoparte | Leave aside | proposed copy |
+| `import.loadPerSide` | Plăci pe o parte | Plates per side | proposed copy |
+| `import.loadReading` | Cum este scrisă greutatea în fișier | How the load is written in the file | proposed copy |
+| `import.loadReadingHint` | Greutățile se importă așa cum sunt scrise până alegi. | Loads are imported as written until you choose. | proposed copy |
+| `import.loadReadingMissing` | Completează greutatea barei și a clemelor. | Fill in the bar and collar masses. | proposed copy |
+| `import.loadTotal` | Total pe bară | Total on the bar | proposed copy |
 | `import.localNote` | Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”. | The file is read on this device. Nothing is saved until you press Import. | proposed copy |
 | `import.mapTitle` | Ce conține fiecare coloană | What each column contains | proposed copy |
 | `import.needsOnline` | Previzualizarea și importul au nevoie de conexiune. | Preview and import need a connection. | proposed copy |
@@ -7710,7 +7732,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 490 keys; 442 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 497 keys; 449 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 
@@ -8443,7 +8465,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-044 Client session (trainer) | `tests/find-it/app/scr-044.test.tsx` (F-090) | UIAC-SCR044-01, UIAC-SCR044-02, UIAC-SCR044-03, UIAC-SCR044-04, UIAC-SCR044-05, UIAC-SCR044-06, UIAC-SCR044-07, UIAC-SCR044-08 | AC-F021-01, AC-F022-01, AC-F022-02, AC-F022-03, AC-F022-05, AC-F022-06, AC-F022-07, AC-F048-03, AC-F056-02, AC-F069-01, AC-F069-02, AC-F069-03, AC-F090-02, AC-F090-03, AC-F090-04 | — |
 | SCR-045 Client food day (trainer) | `tests/find-it/food/scr-045.test.tsx` | UIAC-SCR045-01, UIAC-SCR045-02, UIAC-SCR045-03 | AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 | — |
 | SCR-050 Import 1/5 file and format | `tests/find-it/transfer/scr-050.test.tsx` | UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03 | AC-F023-01, AC-F023-02 | B5 raw table region, no page overflow at 390 px |
-| SCR-051 Import 2/5 columns | `tests/find-it/transfer/scr-051.test.tsx` | UIAC-SCR051-01 | AC-F023-01, AC-F023-02, AC-F023-04 | — |
+| SCR-051 Import 2/5 columns | `tests/find-it/transfer/scr-051.test.tsx` | UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03 | AC-F023-01, AC-F023-02, AC-F023-04 | — |
 | SCR-052 Import 3/5 exercises | `tests/find-it/transfer/scr-052.test.tsx` | UIAC-SCR052-01, UIAC-SCR052-02 | AC-F023-05 | — |
 | SCR-053 Import 4/5 preview | `tests/find-it/transfer/scr-053.test.tsx` | UIAC-SCR053-01, UIAC-SCR053-02, UIAC-SCR053-03, UIAC-SCR053-04 | AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, AC-F023-07, AC-F023-08 | B5 preview cards at 390 px |
 | SCR-054 Import 5/5 result | `tests/find-it/transfer/scr-054.test.tsx` | UIAC-SCR054-01 | AC-F023-05, AC-F023-06, AC-F023-07 | — |
@@ -11133,6 +11155,20 @@ a basis; the rest stays open with a bound labelled provisional, which a forward 
   and the device drops any other client's row. Output, errors and authorization are unchanged: row-level security
   still decides the rows (ADR-009), and a trainer who also keeps a journal no longer sees a client's shared entries
   in it.
+- **Revision 2026-12-14 (G-027; change class C2, `docs/flow-07/change-management.md`; owner-approved in the 2026-12-14
+  session):** C-PL-02's one id per intended action also holds across a closed and reopened form: `src/platform/commands`
+  keeps a per-tab, in-memory pending-command store (`runWithPending`, `pendingKey`; not persisted, C-PL-04 stays the
+  persisted record). A command answered `Unconfirmed` or `unauthenticated` keeps its operation id with a fingerprint of
+  its payload; a retry of the same intent resends the same id, a definitive answer or another payload gets a new one.
+  The food forms (SCR-011 delete, SCR-012, SCR-013, SCR-014) send through it. Signatures, errors and authorization of
+  C-PL-01 and C-PL-02 are unchanged. Impact: C-PL-01, C-PL-02 → AC-F004-01, AC-F032-04, T-221.
+- **Revision 2026-12-14 (G-073, OPEN-306 import reconstruction; change class C4, owner-approved in the 2026-12-14
+  session):** §2.7 adds the type `LoadInterpretation = { kind: 'total' } | { kind: 'perSide'; bar: Decimal; collars:
+  Decimal }` and the device-side pure function `applyLoadInterpretation(rows, interpretation | null) → PreviewRow[]`,
+  which C-TR-02's output passes through before C-TR-03 (fingerprints are recomputed from the reconstructed load, BR-035:
+  `B + 2 × S + K` in each row's unit, `reconstructBarbellTotal`). Additive: no existing type, input, output, error,
+  `ImportBatchPayload` field or SQL changes; the sent `loadValue` is the reconstructed total. Bar and collar masses have
+  no default; the client types them (BR-038). Unchanged: `excludedFromComparison` stays true (D-346).
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
@@ -14957,7 +14993,7 @@ The earlier statement that F-013 is not a functional prerequisite was wrong.
 - By phase: 0: 5, 1: 5, 2: 10, 3: 30, 4: 7, 5: 7, 6: 2
 - Sizes: S 27, M 32, L 7
 - Eligible features covered: 27 of 27
-- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 135 UI criteria (of 135 live; UIAC-SCR003-01 is retired)
+- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 137 UI criteria (of 137 live; UIAC-SCR003-01 is retired)
 - Test assignments: 245 distinct tests (the 245 active of 246 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 139; packages with a direct blocker: 14; parallelizable: 58
 
@@ -15825,7 +15861,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Expected modules:** `src/domains/transfer/model/` (to be created), `src/domains/transfer/ui/` (to be created), `src/domains/transfer/index.ts` (to be created), `tests/transfer/` (to be created), `tests/find-it/transfer/scr-050.test.tsx` (to be created), `tests/find-it/transfer/scr-051.test.tsx` (to be created), `tests/find-it/transfer/scr-052.test.tsx` (to be created)
 - **Contracts:** C-TR-01 parseCsv, C-TR-02 interpretRows, C-TR-09 suggestExactMatches
 - **Tests:** T-109, T-110, T-111, T-112, T-117, T-119, T-150
-- **Acceptance:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR051-01, UIAC-SCR052-01, UIAC-SCR052-02, UIAC-SCR020-03
+- **Acceptance:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03, UIAC-SCR052-01, UIAC-SCR052-02, UIAC-SCR020-03
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** RISK-019
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).
@@ -19739,13 +19775,13 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-03/state-models.md` | `aacc2fc96429bfd4` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
 | `docs/flow-05/navigation.md` | `696a0db9198b9d1c` |
-| `docs/flow-05/screens.md` | `40f8281f16b720a1` |
+| `docs/flow-05/screens.md` | `003cd58464a8c369` |
 | `docs/flow-05/components.md` | `ffb69c74d77fb432` |
-| `docs/flow-05/ui-tests.md` | `c33dffa627d829fb` |
+| `docs/flow-05/ui-tests.md` | `a5c9f56c5603f765` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
 | `docs/flow-04/data-model.md` | `dce3a746d82ab06f` |
-| `docs/flow-04/contracts.md` | `0869781b02e5700c` |
+| `docs/flow-04/contracts.md` | `a3d4d6d9a3cd9857` |
 | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
 | `docs/flow-04/reconciliation.md` | `6463d5b9bd11f641` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
@@ -19777,7 +19813,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-07/skills.md` | `93af17e0060d411e` |
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
-| `docs/flow-07/work-packages.md` | `e960df733b121a82` |
+| `docs/flow-07/work-packages.md` | `59159298e594daea` |
 | `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
 | `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
 | `docs/flow-06/threat-model.md` | `c082d1b204fb4194` |

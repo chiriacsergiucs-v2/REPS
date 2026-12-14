@@ -3,6 +3,7 @@
 // fakes join the services as each domain lands (no domain data interface exists yet). Queries are by role, label and
 // visible text only (ESLint refuses selectors in tests/find-it). Every find-it test ends with the automated
 // accessibility check of the rendered screen (layer A, ui-tests.md §3 rule 5 and §4 A-01; T-191 in jsdom).
+import { clearPendingStore } from '../../src/platform/commands/index.ts';
 import { cleanup, render, screen, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import axe from 'axe-core';
@@ -108,14 +109,8 @@ afterEach(async () => {
 
 export function renderApp(options: RenderAppOptions = {}): RenderResult & { user: UserEvent } {
   unchecked = true;
-  const {
-    route = '/',
-    width = 390,
-    account = null,
-    now = '2026-12-08T10:00:00.000Z',
-    theme = 'light',
-    clock,
-  } = options;
+  clearPendingStore(); // the per-tab store is module state: every render is a new tab
+  const { route = '/', width = 390, account = null, now = '2026-12-08T10:00:00.000Z', theme = 'light', clock } = options;
   const strength = options.data?.strength ?? fakeStrength();
   const data: AppData = {
     identity: options.data?.identity ?? fakeIdentity(),

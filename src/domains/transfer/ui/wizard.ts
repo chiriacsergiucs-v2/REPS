@@ -5,8 +5,10 @@
 // `WizardDraftKeeper` writes it, FileScreen offers to resume it), so leaving or reloading does not lose it. The import command itself is recorded by the platform's pending-command store
 // (C-PL-04), so an import left unconfirmed is still resent with its id at the next launch (D-427).
 import { useEffect, useSyncExternalStore } from 'react';
+import { parseDecimalRo, type Decimal } from '../../../shared/decimal.ts';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
 import {
+  applyLoadInterpretation,
   applyRowFix,
   interpretRows,
   parseCsvText,
@@ -17,6 +19,7 @@ import {
   type ImportDraft,
   type MappingDraft,
   type ImportSummary,
+  type LoadInterpretation,
   type PreviewRow,
   type RawTable,
   type RowFix,
@@ -24,12 +27,17 @@ import {
 
 export type { MappingDraft };
 
+/** SCR-051 load reading as typed (G-073): `kind` null until chosen (BR-038); bar and collars are text as typed. */
+export type LoadDraft = { kind: 'total' | 'perSide' | null; bar: string; collars: string };
+export const EMPTY_LOAD_DRAFT: LoadDraft = { kind: null, bar: '', collars: '' };
+
 export type WizardState = {
   accountId: AccountId | null;
   file: { name: string; text: string; fingerprint: string } | null;
   unreadable: boolean;
   format: FormatChoices;
   mapping: MappingDraft;
+  loadReading: LoadDraft;
   links: ExerciseLinks;
   fixes: Readonly<Record<number, RowFix>>;
   /** SM-5: editing (FileSelected..Previewed), sending (Importing), unconfirmed (ImportUnconfirmed). */
@@ -57,6 +65,7 @@ const initial = (accountId: AccountId | null): WizardState => ({
   unreadable: false,
   format: { delimiter: null, dateOrder: null, decimalMark: null, headerRow: false },
   mapping: EMPTY_MAPPING,
+  loadReading: EMPTY_LOAD_DRAFT,
   links: {},
   fixes: {},
   phase: 'editing',
@@ -213,12 +222,39 @@ export function mappingOf(m: MappingDraft): ColumnMapping | null {
   };
 }
 
+type MassError = 'not_a_number' | 'negative';
+/** A bar or collar mass as typed: a non-negative number, else why not. */
+function massOf(raw: string): { value: Decimal } | { error: MassError } {
+  const parsed = parseDecimalRo(raw);
+  if (!parsed.ok) return { error: 'not_a_number' };
+  return parsed.value.startsWith('-') ? { error: 'negative' } : { value: parsed.value };
+}
+
+/** The typed load reading: the interpretation (null = as recorded) or the field errors of "plates per side". */
+export function loadInterpretationOf(
+  d: LoadDraft,
+): { ok: true; value: LoadInterpretation | null } | { ok: false; bar: MassError | null; collars: MassError | null } {
+  if (d.kind === null) return { ok: true, value: null };
+  if (d.kind === 'total') return { ok: true, value: { kind: 'total' } };
+  const bar = massOf(d.bar);
+  const collars = massOf(d.collars);
+  if ('value' in bar && 'value' in collars)
+    return { ok: true, value: { kind: 'perSide', bar: bar.value, collars: collars.value } };
+  return {
+    ok: false,
+    bar: 'error' in bar ? bar.error : null,
+    collars: 'error' in collars ? collars.error : null,
+  };
+}
+
 /** The interpreted rows with the client's row corrections applied (C-TR-02, SM-5 row 7). */
 export function rowsOf(s: WizardState): PreviewRow[] | null {
   const table = tableOf(s);
   const mapping = mappingOf(s.mapping);
   if (!table || !mapping) return null;
-  return interpretRows(table, s.format, mapping).map((row) => {
+  const reading = loadInterpretationOf(s.loadReading);
+  if (!reading.ok) return null;
+  return applyLoadInterpretation(interpretRows(table, s.format, mapping), reading.value).map((row) => {
     const fix = s.fixes[row.rowNumber];
     return fix ? applyRowFix(row, fix) : row;
   });
@@ -229,5 +265,5 @@ export function stepReady(s: WizardState, step: 2 | 3 | 4 | 5): boolean {
   if (step === 5) return s.result !== null;
   const formatDone = s.file !== null && s.format.delimiter && s.format.dateOrder && s.format.decimalMark;
   if (!formatDone || tableOf(s) === null) return false;
-  return step === 2 ? true : mappingOf(s.mapping) !== null;
+  return step === 2 ? true : mappingOf(s.mapping) !== null && loadInterpretationOf(s.loadReading).ok;
 }

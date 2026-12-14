@@ -4,10 +4,20 @@
 // are mapped; pressing it then announces which are missing (UIAC-SCR051-01).
 import { useEffect, useId, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { ChoiceGroup } from '../../../ui-kit/index.ts';
+import { ChoiceGroup, TextField } from '../../../ui-kit/index.ts';
 import type { LoadUnit } from '../model/index.ts';
 import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { headerOf, missingFields, stepReady, tableOf, updateWizard, useWizard, type MappingDraft } from './wizard.ts';
+import {
+  headerOf,
+  loadInterpretationOf,
+  missingFields,
+  stepReady,
+  tableOf,
+  updateWizard,
+  useWizard,
+  type LoadDraft,
+  type MappingDraft,
+} from './wizard.ts';
 import './transfer.css';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
@@ -95,10 +105,23 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
       onChange={(column) => set({ [field]: column })}
     />
   );
+  const setReading = (change: Partial<LoadDraft>) => {
+    setAnnounce(false);
+    updateWizard((s) => ({ loadReading: { ...s.loadReading, ...change }, fixes: {} }));
+  };
+  const reading = loadInterpretationOf(state.loadReading);
   const missing = missingFields(m);
   const message = missing.length
     ? t('import.requiredMissing', { fields: missing.map((f) => t(FIELD_TEXT[f])).join(', ') })
-    : undefined;
+    : reading.ok
+      ? undefined
+      : t('import.loadReadingMissing');
+  const massError = (field: 'bar' | 'collars') => {
+    const code = reading.ok ? null : reading[field];
+    // Shown once the field has been typed in; an empty field is announced by "Continuă" (the alert above).
+    if (code === null || (code === 'not_a_number' && state.loadReading[field].trim() === '')) return {};
+    return { error: t(code === 'negative' ? 'form.notNegative' : 'form.number') };
+  };
 
   return (
     <WizardPage step={2} heading={t('import.mapTitle')}>
@@ -128,6 +151,37 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
               ]}
               onChange={(unitFixed) => set({ unitFixed })}
             />
+          ) : null}
+        </div>
+        <div className="field">
+          <ChoiceGroup<'total' | 'perSide'>
+            legend={t('import.loadReading')}
+            appearance="radios"
+            value={state.loadReading.kind}
+            options={[
+              { value: 'total', label: t('import.loadTotal') },
+              { value: 'perSide', label: t('import.loadPerSide') },
+            ]}
+            onChange={(kind) => setReading({ kind })}
+          />
+          {state.loadReading.kind === null ? <p className="field__hint">{t('import.loadReadingHint')}</p> : null}
+          {state.loadReading.kind === 'perSide' ? (
+            <>
+              <TextField
+                label={t('import.barMass')}
+                inputMode="decimal"
+                value={state.loadReading.bar}
+                onChange={(bar) => setReading({ bar })}
+                {...massError('bar')}
+              />
+              <TextField
+                label={t('import.collarsMass')}
+                inputMode="decimal"
+                value={state.loadReading.collars}
+                onChange={(collars) => setReading({ collars })}
+                {...massError('collars')}
+              />
+            </>
           ) : null}
         </div>
         {select('reps', 'import.field.reps')}

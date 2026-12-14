@@ -7,13 +7,7 @@ import { config } from '../config.ts';
 import { logUnexpected } from '../logger.ts';
 import { pendingCommands, type DeviceStoreError } from '../device-store/index.ts';
 import { err, ok, type Result } from '../../shared/result.ts';
-import type {
-  CommonCommandError,
-  Invalid,
-  OperationConflict,
-  Transport,
-  Unauthenticated,
-} from '../../shared/errors.ts';
+import type { Invalid, OperationConflict, Transport, Unauthenticated } from '../../shared/errors.ts';
 import type { AccountId, OperationId } from '../../shared/ids.ts';
 import type { Instant } from '../../shared/time.ts';
 
@@ -55,12 +49,8 @@ export type CommandName =
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;
 
-/**
- * Everything a command can answer: the server's own errors `E`, the common kinds, a mapped SQLSTATE (`Invalid` with an
- * unknown field, D-437), and `storage_unavailable` when the command could not be recorded on the device and so was not
- * sent (C-PL-04; the screen says so).
- */
-export type CommandError<E> = E | CommonCommandError | Invalid | DeviceStoreError;
+export type { CommandError } from './operation-id.ts';
+import type { CommandError } from './operation-id.ts';
 
 export interface RunOptions {
   operationId: OperationId;
@@ -72,10 +62,7 @@ export interface RunOptions {
   now?: () => Instant;
 }
 
-/** C-PL-02: one id per intended action (BR-019). */
-export function newOperationId(): OperationId {
-  return crypto.randomUUID() as OperationId;
-}
+export { newOperationId } from './operation-id.ts';
 
 /** Diagnostics without payload (QG-05): the command name and the SQLSTATE only. */
 export type CommandLog = (entry: { command: string; sqlstate: string }) => void;
@@ -233,3 +220,14 @@ export async function checkClientVersion(
     }
   }
 }
+
+// Per-tab pending-command store (G-027): the same operation id on a retry of an unconfirmed command.
+export {
+  clearPendingStore,
+  fingerprintOf,
+  hasPending,
+  operationIdFor,
+  pendingKey,
+  runWithPending,
+  settlePending,
+} from './pending-store.ts';

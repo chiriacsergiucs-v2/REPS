@@ -118,6 +118,7 @@ to `docs/gaps.md`; status changes in `docs/backlog.md` need evidence.
 
 Name work by pull request number and title or by gap id, never by commit id or sha or subagent label (D-721,
 `docs/flow-07/operating-model.md` §6).
+A feature id in a reply is followed by its name, for example "F-017 Food journal day view and daily totals" (D-727, same section).
 
 ## Skills
 

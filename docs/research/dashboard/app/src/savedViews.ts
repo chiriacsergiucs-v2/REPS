@@ -49,16 +49,20 @@ export type SuspendedField = {
   reason: 'unknownField' | 'unknownValue' | 'unsupportedVersion';
 };
 
-// The drawer trail is navigation, not a view setting.
-const transient = new Set(['item']);
-const single = new Set(['q', 'group', 'then']);
-const known = new Set<string>(['q', 'sort', 'group', 'then', 'col', ...dimensions]);
+// The drawer trail and the graph's centred record are navigation, not view settings.
+const transient = new Set(['item', 'focus']);
+const single = new Set(['q', 'group', 'then', 'layout']);
+const known = new Set<string>(['q', 'sort', 'group', 'then', 'col', 'layout', ...dimensions]);
 const isDimension = (value: string) => (dimensions as readonly string[]).includes(value);
 const isSort = (value: string) => {
   const [field = '', direction = '', ...rest] = value.split(':');
   return rest.length === 0 && (sortFields as readonly string[]).includes(field) && ['asc', 'desc'].includes(direction);
 };
 const isColumn = (value: string) => (columns as readonly string[]).includes(value);
+/** WS-17: how the Workspace shows the matching records. The list is the default and is not written to the URL. */
+export const layouts = ['list', 'board', 'graph'] as const;
+export type Layout = (typeof layouts)[number];
+const isLayout = (value: string) => (layouts as readonly string[]).includes(value);
 
 /** The current Workspace URL state as a versioned view query. */
 export function captureView(params: URLSearchParams): { queryVersion: number; query: ViewQuery } {
@@ -93,7 +97,9 @@ export function restoreView(view: Pick<SavedView, 'queryVersion' | 'query'>): {
           ? isDimension(value)
           : key === 'col'
             ? isColumn(value)
-            : true;
+            : key === 'layout'
+              ? isLayout(value)
+              : true;
     const accepted = values.filter(valid).slice(0, single.has(key) ? 1 : undefined);
     const rejected = values.filter((value, index) => !valid(value) || (single.has(key) && index > 0));
     accepted.forEach((value) => params.append(key, value));

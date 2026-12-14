@@ -116,7 +116,7 @@ describe('WS-16 bulk planning operations', () => {
       skipped: [{ key: a, reason: 'stale_source' }],
     });
 
-    // A session the server denies gets a failed result per record, never a success.
+    // A session the server denies never reports success (the per-record failed result is checked in WS-T-16-03).
     backend.state.owner = false;
     expect(await store.bulkPriority([a], 'low')).toBe(false);
   });

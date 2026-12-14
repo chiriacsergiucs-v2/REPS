@@ -237,8 +237,11 @@ export function BulkPlanning({
               onClick={() => {
                 const chosen = confirming;
                 setConfirming(undefined);
+                const before = store.getSnapshot().bulk;
                 focusResults.current = true;
                 void store.bulkPriority(plan.eligible, chosen);
+                // A refused call changes nothing: leave no pending focus for a later, unrelated update.
+                if (store.getSnapshot().bulk === before) focusResults.current = false;
               }}
             >
               {label('confirmBulk')}
@@ -279,8 +282,11 @@ export function BulkPlanning({
               className="pill"
               disabled={busy}
               onClick={() => {
+                const before = store.getSnapshot().bulk;
                 focusResults.current = true;
                 void store.retryBulk();
+                // A refused call changes nothing: leave no pending focus for a later, unrelated update.
+                if (store.getSnapshot().bulk === before) focusResults.current = false;
               }}
             >
               {label('retryBulk')}

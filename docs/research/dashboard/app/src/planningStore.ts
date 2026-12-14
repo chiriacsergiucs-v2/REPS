@@ -232,8 +232,10 @@ export class PlanningStore {
       this.replace({ ...this.state, bulk: publish({ done, total: commands.length }) });
     }
     this.replace({ ...this.state, busy: false, bulk: publish() });
+    // refresh() takes one generation of its own; any further one is a newer action whose results must not be overwritten.
+    const settled = this.generation;
     await this.refresh();
-    if (scope !== this.scope) return false;
+    if (scope !== this.scope || this.generation > settled + 1) return false;
     // A conflict shows the latest server-confirmed value from the fresh read (unknown when the read failed).
     const latest = this.state.snapshot;
     for (const [key, result] of results) {

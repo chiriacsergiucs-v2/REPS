@@ -59,7 +59,10 @@ test('DP-01 shows its dated UI screenshots on the delivery item', async ({ page 
   expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('DP-02 restores filters, follows related records, and returns focus on mobile', async ({ page, request }) => {
+test('DP-02 WS-T-09-01/02/04, WS-T-08-05 and WS-T-12-01 restore filters, follow related records, return focus, reset counts', async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const response = await request.get('./data/workspace.json');
   const snapshot = (await response.json()) as { items: { key: string }[] };
@@ -95,6 +98,20 @@ test('DP-02 restores filters, follows related records, and returns focus on mobi
   await expect(search).toHaveValue('');
   await expect(page.getByText('Milestones (10)', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: `Matching records ${total} / ${total}` })).toBeVisible();
+  // WS-T-09-04: closing a record opened far down the list returns to the same scroll position.
+  const deep = page
+    .getByRole('main')
+    .getByRole('button', { name: /^CAT-\d+ / })
+    .nth(40);
+  await deep.scrollIntoViewIfNeeded();
+  const scrolled = await page.evaluate(() => window.scrollY);
+  expect(scrolled).toBeGreaterThan(0);
+  await deep.click();
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(deep).toBeFocused();
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThanOrEqual(2);
 
   await page.goto('./#/workspace?item=proposal%3APF-001');
   await expect(drawer.getByRole('heading', { name: /^PF-001/ })).toBeFocused();

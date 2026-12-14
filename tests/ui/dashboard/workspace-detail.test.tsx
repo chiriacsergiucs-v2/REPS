@@ -39,7 +39,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '#/');
 });
 
-test('WS-T-09-01 links an open question (PO) record to its original dashboard page', async () => {
+test('WS-T-09-03 links an open question (PO) record to its original dashboard page', async () => {
   window.history.replaceState(null, '', '#/workspace?item=decision%3APO-001');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
   render(<Workspace />);
@@ -56,7 +56,7 @@ test('the outside-scope quick view covers every scope class except selected (own
   expect(scopes.sort()).toEqual(['mixed', 'nearest selected', 'not in register', 'not selected']);
 });
 
-test('G-120 closing a drawer opened from the list goes back one history entry', async () => {
+test('WS-T-09-01 and G-120 a drawer opened from the list keeps the list and closes with one history entry back', async () => {
   window.history.replaceState(null, '', '#/workspace');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
   const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
@@ -92,5 +92,37 @@ test('G-120 closing a deep-linked drawer replaces the entry instead of leaving t
     expect(window.history.state).toBeNull();
   } finally {
     back.mockRestore();
+  }
+});
+
+test('WS-T-12-02 labels hard, soft and conditional relationships differently in the drawer', async () => {
+  const edge = (kind: string, sourceId: string) => ({ kind, sourceId, targetKey: null, sourcePath: 'docs/source.md' });
+  const [base] = snapshot.items;
+  if (!base) throw new Error('missing fixture');
+  const typed: SourceSnapshot = {
+    ...snapshot,
+    items: [
+      {
+        ...base,
+        key: 'task:PT-001',
+        sourceId: 'PT-001',
+        kind: 'task',
+        title: 'Task',
+        raw: { id: 'PT-001', title: 'Task' },
+        provenance: { ...base.provenance, sourceId: 'PT-001' },
+        relationships: [edge('hard', 'PT-002'), edge('soft', 'PT-003'), edge('conditional', 'PT-004')],
+      },
+    ],
+  };
+  window.history.replaceState(null, '', '#/workspace?item=task%3APT-001');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => typed }));
+  render(<Workspace />);
+  const dialog = await screen.findByRole('dialog', { hidden: true });
+  for (const [text, id] of [
+    ['Hard prerequisite', 'PT-002'],
+    ['Soft relationship', 'PT-003'],
+    ['Conditional prerequisite', 'PT-004'],
+  ]) {
+    expect(dialog.textContent).toContain(`${text} · ${id}`);
   }
 });

@@ -10,7 +10,6 @@ export const CHECKS = [
   ['scripts/check-feature-defaults.mjs'],
   ['scripts/check-refs.mjs'],
   ['scripts/build-dashboard.mjs', '--check'],
-  ['scripts/build-integrated.mjs', '--check'],
   ['scripts/build-scope.mjs', '--check'],
   ['scripts/check-coverage.mjs'],
   ['scripts/check-work-packages.mjs'],

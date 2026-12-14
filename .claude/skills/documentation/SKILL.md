@@ -39,7 +39,7 @@ The change class is known (`docs/flow-07/change-management.md` §3).
 
 ## Checks
 
-`pnpm docs:check` (docs, features, refs, dashboard, integrated, scope, coverage, work packages, ledgers),
+`pnpm docs:check` (docs, features, refs, dashboard, scope, coverage, work packages, ledgers),
 `pnpm check:ids`, and `node .claude/scripts/check-agent-files.mjs` when `CLAUDE.md`, `AGENTS.md` or `.claude/`
 changed.
 

@@ -65,6 +65,39 @@
       }
     ]
   },
+  "DP-04": {
+    "date": "2026-12-14",
+    "revision": "3eb9724e74ac7f80705bff3bfa04177bb537a38e",
+    "screens": [
+      {
+        "id": "bulk-planning",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Planificarea în bloc: două decizii selectate, prioritatea de afaceri setată și rezultatul confirmat de server pentru fiecare înregistrare",
+          "en": "Bulk planning: two selected decisions, the business priority set and the server-confirmed result for each record"
+        }
+      },
+      {
+        "id": "board",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Tabla de pregătire, doar citire, cu cele patru coloane calculate și toate motivele de blocare; fără dovezi, fiecare sarcină rămâne necunoscută",
+          "en": "Read-only readiness board with the four computed lanes and every blocker reason; without evidence every task stays unknown"
+        }
+      },
+      {
+        "id": "graph",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Graful dependențelor pentru PF-022: legături obligatorii, neobligatorii și condiționate desenate diferit, cu tabelul legăturilor",
+          "en": "Dependency graph of PF-022: hard, soft and conditional edges drawn differently, with the edge table"
+        }
+      }
+    ]
+  },
   "DP-05": {
     "date": "2026-12-14",
     "revision": "b70ca3bdf8034506a234ee44b5447fd264210faa",

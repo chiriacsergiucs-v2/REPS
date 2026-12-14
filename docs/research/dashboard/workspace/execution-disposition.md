@@ -125,6 +125,19 @@ WS-16 agent readings, not owner decisions (open to owner correction):
 - "Select all matching" replaces the selection with every record the current filters match, collapsed tasks included.
 - Selected export (WS-AC-16-04) passes the selected keys that are server-confirmed and not waiting on reconciliation to the WS-13 export (`buildPlanningExport`, WS-C-13 "selected keys"); selected records without a confirmed record are counted as not exported.
 
+WS-17 owner decisions, 2026-12-14 (`goals/workspace-next5.md` › Owner answers): four computed lanes, Ready, Blocked, Needs decision and Unknown; every item lists all of its blocker reasons; the dependency graph is hand-written SVG with typed hard, soft and conditional edges; no new dependency; dragging never changes status. Execution plan for this size L item (operating model §7.3): "B: Batched", one branch (`claude/ws-17-readiness-board`). No migration, SQL change or ADR was approved for WS-17, and none is added.
+
+WS-17 is built and stays Partially done: the browser half is written and not run (G-124), no source supplies real readiness evidence yet, so every record is Unknown on both routes, and WS-17 cannot be Done before WS-14 (G-125); together G-132.
+
+WS-17 agent readings, not owner decisions (open to owner correction):
+
+- Lanes reuse the WS-12 readiness result (`workspaceReadiness`) unchanged: Ready and Unknown are its `ready` and `unknown` states, so unknown is never counted as ready. A WS-12 `blocked` record is Needs decision when every verified blocker is an unresolved decision, and Blocked when at least one verified blocker is something else. A blocker is a decision when it is the "required decisions" check or a hard or conditional prerequisite whose register edge targets a decision or early-decision record (by target key, never by a text match).
+- An item with a verified decision blocker and other unknown reasons is Needs decision; its unknown reasons stay on the card.
+- The board and graph are layouts of the same Workspace query (`layout=board`, `layout=graph`), not separate routes, so filters, search and quick views apply to them. A saved view keeps `layout`; the graph's centred record (`focus`) is navigation, like the drawer trail, and is not saved.
+- The graph shows one record's direct neighbourhood: the records it depends on (its own hard, soft and conditional register edges) and the records whose edges point at it ("depended on by — may unblock, not guaranteed", FLOW 04). Part-of, milestone, affects and catalogue relationships are not dependencies. The same typed edge recorded in two register sources is drawn once and lists both sources in the edge table; the card keeps the WS-12 reasons as they are, so such an edge appears twice there.
+- The board is read-only: no card is draggable and no key moves one; execution status is not shown or held anywhere on it (D-WS-23, D-WS-33).
+- Each lane draws 25 cards at a time and each graph side 12 nodes until "Show all"; the lane count and the edge table are always complete.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

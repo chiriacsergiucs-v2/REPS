@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, useLocale, useT } from '../ctx.tsx';
 import { loadSourceSnapshot } from '../data.ts';
 import { isRouteHash, useRoute } from '../router.ts';
@@ -6,14 +6,19 @@ import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts'
 import { PlanningControls, PlanningItemEditor, usePlanning, useSavedViews } from '../planning.tsx';
 import { SavedViews, SuspendedNotice, type AppliedView } from '../components/SavedViews.tsx';
 import { BulkPlanning } from '../components/BulkPlanning.tsx';
+import { DependencyGraph } from '../components/DependencyGraph.tsx';
+import { ReadinessBoard } from '../components/ReadinessBoard.tsx';
+import { graphIndex, hasEdges, neighbourhood } from '../dependencyGraph.ts';
 import { visibleKeys } from '../bulkPlanning.ts';
 import {
   columns,
   defaultDensity,
+  layouts,
   restoreView,
   viewColumns,
   type Column,
   type Density,
+  type Layout,
   type SavedView,
 } from '../savedViews.ts';
 import { planningEvidence } from '../planningRecords.ts';
@@ -149,6 +154,7 @@ function WorkspaceDetail({
   open,
   close,
   back,
+  showGraph,
 }: {
   trail: ListRow[];
   revision: string;
@@ -156,6 +162,8 @@ function WorkspaceDetail({
   open: (key: string) => void;
   close: () => void;
   back: () => void;
+  /** WS-17: centre the dependency graph on this record. */
+  showGraph: (key: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -198,6 +206,11 @@ function WorkspaceDetail({
           <a href={`#/${active.sourceId}`}>{label('original')}</a>
         </p>
       )}
+      <p>
+        <button className="pill" type="button" onClick={() => showGraph(active.key)}>
+          {label('showGraph')}
+        </button>
+      </p>
       <PlanningItemEditor key={active.key} itemKey={active.key} kind={active.kind} />
       <h3>{label('source')}</h3>
       <ul>
@@ -326,6 +339,22 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
     key === unknown && (dimension === 'domain' || dimension === 'capability') ? label('unclassified') : label(key);
   const selectedSort = params.getAll('sort');
   const filters = dimensions.filter((dim) => dim !== 'kind');
+  // WS-17: the list, the readiness board or the dependency graph of the same matching records.
+  const layout: Layout = layouts.find((entry) => entry === params.get('layout')) ?? 'list';
+  const graph = useMemo(() => graphIndex(snapshot.items), [snapshot]);
+  const kindOf = useCallback((key: string) => graph.items.get(key)?.kind, [graph]);
+  const focusGraph = useRef(false);
+  const requested = params.get('focus');
+  const graphCentre =
+    layout !== 'graph'
+      ? undefined
+      : requested && graph.items.has(requested)
+        ? { key: requested, fallback: false }
+        : (() => {
+            const first = selection.rows.find((row) => hasEdges(graph, row.item.key));
+            return first ? { key: first.item.key, fallback: true } : undefined;
+          })();
+  const centred = graphCentre && neighbourhood(graph, graphCentre.key);
   // WS-15: density is the owner's synchronized preference; applying a saved view shows its density in this session,
   // and without the private backend a choice applies to this device only.
   const savedViews = useSavedViews();
@@ -381,6 +410,27 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
       }),
   };
 
+  function layoutLink(next: Layout) {
+    const query = new URLSearchParams(params);
+    query.delete('item');
+    if (next === 'list') query.delete('layout');
+    else query.set('layout', next);
+    return workspaceLink(query);
+  }
+
+  function showGraph(key: string) {
+    // The graph takes focus, so closing the drawer this way does not return focus to the list.
+    hadDetail.current = false;
+    opener.current = null;
+    focusGraph.current = true;
+    const currentHash = isRouteHash(window.location.hash) ? window.location.hash : '';
+    const next = new URLSearchParams(currentHash.startsWith('#/workspace') ? currentHash.split('?')[1] : params);
+    next.delete('item');
+    next.set('layout', 'graph');
+    next.set('focus', key);
+    window.location.assign(workspaceLink(next));
+  }
+
   function applyView(view: SavedView) {
     const restored = restoreView(view);
     setApplied({ name: view.name, suspended: restored.suspended });
@@ -427,6 +477,18 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
           </details>
         </aside>
         <section>
+          <nav className="workspace-layouts actions" aria-label={label('layout')}>
+            {layouts.map((entry) => (
+              <a
+                key={entry}
+                className="pill"
+                href={layoutLink(entry)}
+                aria-current={layout === entry ? 'page' : undefined}
+              >
+                {label(`layout_${entry}`)}
+              </a>
+            ))}
+          </nav>
           <div className="workspace-controls panel">
             <SavedViews
               params={params}
@@ -569,7 +631,7 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
             </div>
           </div>
           {applied && <SuspendedNotice applied={applied} label={label} dismiss={() => setApplied(undefined)} />}
-          {(bulkReady || planning?.state.bulk) && (
+          {layout === 'list' && (bulkReady || planning?.state.bulk) && (
             <BulkPlanning
               label={label}
               records={byKey}
@@ -595,32 +657,52 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
           {selection.rows.length === 0 && (
             <p>{label(selection.missingEvidence.length ? 'noConfirmedMatches' : 'empty')}</p>
           )}
-          {grouped.map(({ name, subgroups }) => (
-            <section key={name}>
-              {name && (
-                <h3>
-                  {displayGroup(name, group)} ({subgroups.reduce((count, entry) => count + entry.groupRows.length, 0)})
-                </h3>
-              )}
-              {subgroups.map(({ subgroup, groupRows }) => (
-                <section key={subgroup}>
-                  {subgroup && (
-                    <h4>
-                      {displayGroup(subgroup, secondary)} ({groupRows.length})
-                    </h4>
-                  )}
-                  <WorkspaceRows
-                    rows={groupRows}
-                    open={open}
-                    label={label}
-                    shown={shown}
-                    selection={rowSelection}
-                    groups={taskGroups}
-                  />
-                </section>
-              ))}
-            </section>
-          ))}
+          {layout === 'board' && (
+            <ReadinessBoard rows={selection.rows} kindOf={kindOf} label={label} open={open} showGraph={showGraph} />
+          )}
+          {layout === 'graph' &&
+            (centred ? (
+              <>
+                {graphCentre.fallback && <p role="status">{label('graphFallback')}</p>}
+                <DependencyGraph
+                  graph={centred}
+                  label={label}
+                  open={open}
+                  recentre={(key) => change('focus', [key])}
+                  focusRequest={focusGraph}
+                />
+              </>
+            ) : (
+              selection.rows.length > 0 && <p>{label('graphEmpty')}</p>
+            ))}
+          {layout === 'list' &&
+            grouped.map(({ name, subgroups }) => (
+              <section key={name}>
+                {name && (
+                  <h3>
+                    {displayGroup(name, group)} ({subgroups.reduce((count, entry) => count + entry.groupRows.length, 0)}
+                    )
+                  </h3>
+                )}
+                {subgroups.map(({ subgroup, groupRows }) => (
+                  <section key={subgroup}>
+                    {subgroup && (
+                      <h4>
+                        {displayGroup(subgroup, secondary)} ({groupRows.length})
+                      </h4>
+                    )}
+                    <WorkspaceRows
+                      rows={groupRows}
+                      open={open}
+                      label={label}
+                      shown={shown}
+                      selection={rowSelection}
+                      groups={taskGroups}
+                    />
+                  </section>
+                ))}
+              </section>
+            ))}
         </section>
       </div>
       <WorkspaceDetail
@@ -629,6 +711,7 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
         label={label}
         open={open}
         close={close}
+        showGraph={showGraph}
         back={() =>
           change(
             'item',

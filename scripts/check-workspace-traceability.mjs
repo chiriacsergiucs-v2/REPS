@@ -4,6 +4,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { MAPPING_PATH, planTaskIds, validateMapping } from '../docs/research/dashboard/workspace/model/mapping.mjs';
+import {
+  MILESTONE_EVIDENCE_PATH,
+  planMilestoneGates,
+  validateMilestoneEvidence,
+} from '../docs/research/dashboard/workspace/model/milestone-evidence.mjs';
 
 // Pin the owner-preserved records from main 3d4ea9df; update only through reviewed change control.
 // This is an integrity guard, not a signature or proof of human authorization. Ledger evidence remains separate.
@@ -365,10 +370,17 @@ export function checkMapping() {
   });
 }
 
+/** G-128: the milestone exit-evidence file, validated against the plan's milestones and their listed gates. */
+export function checkMilestoneEvidence() {
+  return validateMilestoneEvidence(JSON.parse(read(MILESTONE_EVIDENCE_PATH)), {
+    milestones: planMilestoneGates(read('docs/research/ritm-implementation-plan.md')),
+  });
+}
+
 function main() {
   let errors;
   try {
-    errors = [...analyze(load()), ...checkMapping()];
+    errors = [...analyze(load()), ...checkMapping(), ...checkMilestoneEvidence()];
   } catch (error) {
     errors = ['invalid or unreadable workspace input: ' + String(error)];
   }
@@ -377,7 +389,7 @@ function main() {
     process.exitCode = 1;
   } else {
     console.log(
-      `workspace traceability: 65 decisions, 29 packages, ${MAPPINGS} reciprocal acceptance/test mappings, PT→WP mapping valid`,
+      `workspace traceability: 65 decisions, 29 packages, ${MAPPINGS} reciprocal acceptance/test mappings, PT→WP mapping valid, milestone evidence valid`,
     );
   }
 }

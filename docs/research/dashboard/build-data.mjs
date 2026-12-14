@@ -8,6 +8,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalizeWorkspace } from './workspace/model/normalize.mjs';
 import { MAPPING_PATH, planTaskIds, validateMapping } from './workspace/model/mapping.mjs';
+import {
+  MILESTONE_EVIDENCE_PATH,
+  exitEvidenceFrom,
+  validateMilestoneEvidence,
+} from './workspace/model/milestone-evidence.mjs';
 import { parseLedger, projectProgress } from './workspace/model/progress.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
@@ -499,6 +504,12 @@ const mappingErrors = validateMapping(mapping, {
   },
 });
 if (mappingErrors.length) throw new Error(`PT→WP mapping: ${mappingErrors.join('; ')}`);
+// G-128: milestone exit evidence; only owner-approved entries reach the projection.
+const milestoneEvidence = JSON.parse(read(MILESTONE_EVIDENCE_PATH));
+const milestoneErrors = validateMilestoneEvidence(milestoneEvidence, {
+  milestones: new Map(milestones.map(({ id, gates }) => [id, gates])),
+});
+if (milestoneErrors.length) throw new Error(`Milestone evidence: ${milestoneErrors.join('; ')}`);
 const progress = projectProgress({
   tasks: tasks.map(({ id, title, milestone }) => ({ id, title, milestone })),
   milestones: milestones.map(({ id, name, gates }) => ({ id, name, gates })),
@@ -506,6 +517,7 @@ const progress = projectProgress({
   app: { rows: parseLedger(read('docs/backlog.md'), /^WP-\d{3}$/), ids: appPackageIds },
   workspace: { rows: parseLedger(read(join(dashboardDir, 'workspace/backlog.md')), /^WS-\d{2}$/) },
   delivery: { rows: parseLedger(read(join(dashboardDir, 'workspace/delivery-backlog.md')), /^DP-\d{2}$/) },
+  exitEvidence: exitEvidenceFrom(milestoneEvidence),
 });
 const plan = {
   meta: {

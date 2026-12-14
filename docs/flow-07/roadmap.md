@@ -33,10 +33,13 @@ flowchart TD
   S1[1 Requirement selection] --> S2[2 Context gathering] --> S3[3 Validation] --> S4[4 Dependency inspection]
   S4 --> S5[5 Plan] --> S6[6 Acceptance criteria] --> S7[7 Implementation] --> S8[8 Targeted tests]
   S8 --> S9[9 Integration with main] --> S10[10 Browser and platform validation] --> S11[11 Self-review]
-  S11 --> S12[12 Independent review] --> S13[13 Regression in CI] --> S14[14 Docs synchronization]
+  S11 --> S13[13 Regression in CI] --> S14[14 Docs synchronization]
   S14 --> S15[15 Pull request] --> S16[16 CI verify]
+  S15 --> S12[12 Independent review, parallel with CI, D-720]
   S16 -->|red| S7
+  S12 -->|blocking finding| S7
   S16 -->|green| M{Merge rule of operating-model 4.3}
+  S12 -->|no open blocking finding| M
   M -->|process artifact or in-scope package without stop condition| S17[17 Squash merge]
   M -->|stop condition, ADR or QG-25 area| H[Owner or human review] --> S17
   S17 --> R{Release requested?}

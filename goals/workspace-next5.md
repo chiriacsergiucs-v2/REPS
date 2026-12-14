@@ -106,8 +106,9 @@ criteria) in the same PR, open a draft PR, get CI `verify` green, then squash-me
   it in the PR.
 - Branch names: `claude/ws-15-saved-views`, `claude/ws-16-bulk-priority`, `claude/ws-17-readiness-board`,
   `claude/ws-21-readiness-engine`, `claude/ws-22-context-compiler`.
-- Merge policy: squash-merge as above. If the owner sets `pr-only`, each step stops at a ready-for-review PR and the
-  next step waits.
+- Merge policy: the orchestrator squash-merges each PR once the work is pushed, reviewed and `verify` is green on the
+  head sha. If the owner merges a PR first, accept it and open a follow-up PR for whatever was not yet pushed (owner,
+  2026-12-14).
 - UI screenshots for UI items (WS-15, WS-16, WS-17) go under `docs/research/dashboard/app/public/ui-evidence/dp-04/`,
   as in DP-03 and DP-05.
 - DP-06 stays Partially done after S08: WS-23 dispatch criteria stay open until G-116 and G-117 are met.

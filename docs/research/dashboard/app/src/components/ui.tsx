@@ -283,6 +283,8 @@ export function Table<R>({
   moreLabel?: string | undefined;
 }): ReactElement {
   const t = useT();
+  // A table with header cells and no data cells announces headers that describe nothing (WCAG 1.3.1, G-126).
+  if (!rows.length) return <Empty>{t('tableEmpty')}</Empty>;
   let sorted = rows;
   if (sort) {
     const col = cols.find((c) => c.key === sort.key);

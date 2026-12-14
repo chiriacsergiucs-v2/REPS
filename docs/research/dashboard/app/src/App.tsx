@@ -123,7 +123,7 @@ function Shell(): ReactElement {
             aria-label={lang === 'ro' ? t('toEnglish') : t('toRomanian')}
             translate="no"
           >
-            {lang === 'ro' ? 'RO · en' : 'ro · EN'}
+            {t('langPill')}
           </button>
           <button
             type="button"

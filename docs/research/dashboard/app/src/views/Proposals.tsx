@@ -27,12 +27,13 @@ const REGISTERS = ['in register', 'partly covered', 'new'];
 const ADRS: NeedsAdr[] = ['creates', 'cites', 'no'];
 const BANDS = ['S', 'M', 'L', 'XL'];
 
-export function ProposalCard({ e }: { e: Entry }): ReactElement {
+/** A proposal card; `Heading` follows the page outline: h2 directly under the page h1, h3 inside a titled panel. */
+export function ProposalCard({ e, Heading = 'h3' }: { e: Entry; Heading?: 'h2' | 'h3' }): ReactElement {
   const t = useT();
   return (
     <a className="card" href={to(`/${e.id}`)}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
-        <h3>{e.name}</h3>
+        <Heading>{e.name}</Heading>
         <ScopeChip scope={e.scopeClass} />
       </div>
       <p className="clamp">{e.bullets['Plain explanation'] ?? ''}</p>
@@ -201,7 +202,7 @@ export function Proposals({ params }: { params: URLSearchParams }): ReactElement
       {sorted.length ? (
         <div className="cards">
           {sorted.slice(0, limit).map((e) => (
-            <ProposalCard key={e.id} e={e} />
+            <ProposalCard key={e.id} e={e} Heading="h2" />
           ))}
         </div>
       ) : (

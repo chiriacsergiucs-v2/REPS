@@ -352,6 +352,12 @@ main {
   color: inherit;
   min-width: 0;
 }
+/* A card title keeps the h3 look when the page outline makes it an h2 (G-126 heading order). */
+.card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
 a.card:hover {
   text-decoration: none;
   border-color: var(--line-strong);

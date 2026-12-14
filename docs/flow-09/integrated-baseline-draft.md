@@ -7202,7 +7202,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.unconfirmedReadOnly` | Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns. | The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer. | proposed copy |
 | `auth.changeEmail` | Schimbă adresa | Change the address | proposed copy |
 | `auth.code.label` | Codul primit pe e-mail | The code you received by email | proposed copy |
-| `auth.codeSent` | Am trimis un e-mail la {email}. Deschide linkul din el pe acest dispozitiv sau scrie codul, dacă îl conține. | We sent an email to {email}. Open its link on this device or type the code, if it has one (ADR-007 R-03). | proposed copy |
+| `auth.codeSent` | Am trimis un e-mail la {email}. Deschide linkul din el pe acest dispozitiv sau scrie codul, dacă îl conține. | We sent an email to {email}. Open its link on this device or type the code, if it has one; ADR-007 R-03. | proposed copy |
 | `auth.email.invalid` | Scrie o adresă de e-mail validă. | Enter a valid email address. | proposed copy |
 | `auth.email.label` | Adresa de e-mail | Email address | proposed copy |
 | `auth.expired` | Sesiunea a expirat. Intră din nou în cont. | Your session expired. Sign in again. | proposed copy |
@@ -19499,7 +19499,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-03/state-models.md` | `f04088bfabc72e7d` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
 | `docs/flow-05/navigation.md` | `696a0db9198b9d1c` |
-| `docs/flow-05/screens.md` | `a25f67a6803cd6d7` |
+| `docs/flow-05/screens.md` | `767438d0103b1dbc` |
 | `docs/flow-05/components.md` | `d256028f4381e7cc` |
 | `docs/flow-05/ui-tests.md` | `5d91e309a171cf84` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |

@@ -1,6 +1,6 @@
 // T-201 (QG-18, G-012, G-092): what the app loads at start. The backend SDK's realtime, storage and functions clients
 // are not in the start chunks (only auth and REST are used; the SDK loads in its own chunk through the one network door,
-// EN-5), and each domain's screens load in their own route chunk. Report only: no size budget (D-604).
+// EN-5), and each domain's screens load in their own route chunk (G-123). Report only: no size budget (D-604).
 import { describe, expect, test } from 'vitest';
 import { buildApp, scripts, startFiles, startScripts } from './build.ts';
 
@@ -28,6 +28,18 @@ describe('T-201 start chunks and route chunks', () => {
       const file = js.find((f) => chunkName(f) === name);
       expect(file, `${name} chunk`).toBeDefined();
       expect(start.has(file ?? ''), `${name} loaded at start`).toBe(false);
+    }
+  });
+  // G-123: the domain screens are tree-shaken out of the start chunk (package.json `sideEffects: ["*.css"]`, so a screen
+  // module nothing at start uses is dropped, not kept for its CSS import). Before: the route chunks held 1 to 11 kB of
+  // composition code and the start chunk 440.8 kB; after: 22 to 44 kB of screens in them and 337.4 kB at start. No size
+  // budget (D-604, QG-18): the check is that each route chunk carries its domain's screens.
+  test('T-201 each route chunk holds its domain screens, not only the composition code (G-123)', async () => {
+    const built = await buildApp();
+    for (const name of ROUTE_CHUNKS) {
+      const file = Object.keys(built.files).find((f) => f.startsWith('assets/') && chunkName(f) === name);
+      expect(file, `${name} chunk`).toBeDefined();
+      expect(Buffer.byteLength(built.files[file ?? ''] ?? ''), `${name} bytes`).toBeGreaterThan(15_000);
     }
   });
 });

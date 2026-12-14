@@ -125,6 +125,30 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
     expect((screen.getByRole('textbox', { name: t('food.form.value') }) as HTMLInputElement).value).toBe('60');
   });
 
+  test('G-027 an unconfirmed save survives leaving the form: the new form resends the same operation id', async () => {
+    const food = fakeFood();
+    food.dropAcks = 1;
+    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
+    await user.click(saveButton());
+    await screen.findByRole('button', { name: t('action.retry') });
+    await user.click(screen.getByRole('button', { name: t('action.back') }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: t('food.form.checkDay') }),
+    );
+    await waitFor(() => expect(appPath()).not.toContain('/adauga'));
+    // A fresh mount of the form: the component state is gone, the tab's pending store is not.
+    window.history.pushState(null, '', '/mancare/adauga?data=2026-12-08');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
+    await user.click(saveButton());
+    await waitFor(() => expect(appPath()).toBe('/mancare/2026-12-08'));
+    const saves = food.calls.filter((c) => c.name === 'saveFoodEntry');
+    expect(saves).toHaveLength(2);
+    expect(new Set(saves.map((c) => c.operationId)).size).toBe(1);
+    expect(food.entries.size).toBe(1);
+  });
+
   test('UIAC-SCR012-07 T-052 a first save carries elapsedMs measured on the device; the toast says "Intrare salvată"', async () => {
     const food = fakeFood();
     const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });

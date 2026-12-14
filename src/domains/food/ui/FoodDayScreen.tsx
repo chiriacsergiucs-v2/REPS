@@ -4,7 +4,7 @@
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
 import { useCallback, useEffect, useId, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
-import { newOperationId } from '../../../platform/commands/index.ts';
+import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
 import { readCache } from '../../../platform/read-cache/index.ts';
 import {
   Button,
@@ -157,9 +157,11 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
 
   const undo = useCallback(
     async (deleted: FoodEntry) => {
-      const restored = await data.undoDeleteFoodEntry(
-        { entryId: deleted.id, baseRevision: deleted.revision },
-        { operationId: newOperationId(), accountId },
+      const input = { entryId: deleted.id, baseRevision: deleted.revision };
+      const restored = await runWithPending(
+        pendingKey(accountId, 'food_set_entry_deleted', deleted.id, 'undo'),
+        input,
+        (operationId) => data.undoDeleteFoodEntry(input, { operationId, accountId }),
       );
       if (!restored.ok) setWriteError(t(commandMessage(restored.error)));
       reload();
@@ -170,9 +172,11 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const remove = async (entry: FoodEntry) => {
     setConfirm(null);
     setWriteError(null);
-    const deleted = await data.deleteFoodEntry(
-      { entryId: entry.id, baseRevision: entry.revision },
-      { operationId: newOperationId(), accountId },
+    const input = { entryId: entry.id, baseRevision: entry.revision };
+    const deleted = await runWithPending(
+      pendingKey(accountId, 'food_set_entry_deleted', entry.id, 'delete'),
+      input,
+      (operationId) => data.deleteFoodEntry(input, { operationId, accountId }),
     );
     if (!deleted.ok) {
       setWriteError(t(commandMessage(deleted.error)));

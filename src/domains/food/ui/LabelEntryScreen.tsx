@@ -52,6 +52,7 @@ import {
   type FoodContext,
 } from './shared.ts';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
+import { pendingKey } from '../../../platform/commands/index.ts';
 import { useSave } from './use-save.ts';
 import './food.css';
 
@@ -233,17 +234,25 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     const opts = (operationId: OperationId) => ({ operationId, accountId });
     if (mode.kind === 'edit' && source.kind === 'ready') {
       const base = cycle.conflict?.revision ?? source.entry.revision;
-      cycle.save((id) => data.reviseFoodEntry({ entryId: source.entry.id, baseRevision: base, input }, opts(id)));
-    } else if (mode.kind === 'replace' && source.kind === 'ready') {
-      cycle.save(async (id) => {
-        const done = await data.replaceEnergyOnlyEntry(
-          { entryId: source.entry.id, baseRevision: source.entry.revision, input },
-          opts(id),
-        );
-        return done.ok ? { ok: true, value: done.value.replacement } : done;
+      const revise = { entryId: source.entry.id, baseRevision: base, input };
+      cycle.save((id) => data.reviseFoodEntry(revise, opts(id)), {
+        key: pendingKey(accountId, 'food_revise_entry', source.entry.id),
+        payload: revise,
       });
+    } else if (mode.kind === 'replace' && source.kind === 'ready') {
+      const replace = { entryId: source.entry.id, baseRevision: source.entry.revision, input };
+      cycle.save(
+        async (id) => {
+          const done = await data.replaceEnergyOnlyEntry(replace, opts(id));
+          return done.ok ? { ok: true, value: done.value.replacement } : done;
+        },
+        { key: pendingKey(accountId, 'food_replace_energy_only', source.entry.id), payload: replace },
+      );
     } else {
-      cycle.save((id) => data.saveFoodEntry(input, opts(id)));
+      cycle.save((id) => data.saveFoodEntry(input, opts(id)), {
+        key: pendingKey(accountId, 'food_save_entry', 'new'),
+        payload: input,
+      });
     }
   };
 

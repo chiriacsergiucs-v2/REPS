@@ -12,6 +12,8 @@ When the owner says `run goals` (or `run goal`, with or without a name), do this
    (for example "12 of 30 done").
 5. If none has pending steps, say so and show the progress of each goal. Do nothing else.
 6. If a goal has a step marked `invalid` or `blocked`, report it first and stop for the owner before running that goal.
+   Exception (owner decision 2026-12-14, PR #104): a step whose `notes` name an unresolved owner item (OD, OA or OPEN
+   id) is reported, then skipped, and the goal's pending steps run.
 
 `run goals status` only reports progress (step 2) and runs nothing.
 

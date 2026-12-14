@@ -1144,6 +1144,10 @@ details.sec summary {
   min-height: var(--target);
   overflow-wrap: anywhere;
 }
+.planning-export .export-records code {
+  flex-shrink: 0;
+  overflow-wrap: normal;
+}
 .planning-export .export-records input {
   flex-shrink: 0;
   width: 20px;

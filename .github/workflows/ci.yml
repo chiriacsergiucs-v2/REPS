@@ -25,6 +25,7 @@ jobs:
     outputs:
       impact: ${{ steps.match.outputs.impact }}
       main_safe: ${{ steps.match.outputs.main_safe }}
+      sql: ${{ steps.match.outputs.sql }}
       e2e: ${{ steps.match.outputs.e2e }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,6 +43,7 @@ jobs:
           RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'release') || contains(github.event.pull_request.labels.*.name, 'release-candidate') || startsWith(github.head_ref, 'release/') }}
         run: |
           impact=full
+          sql=true
           main_safe=false
           base=""
           if [ "$EVENT" = pull_request ]; then
@@ -60,11 +62,15 @@ jobs:
           fi
           if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && changed=$(git diff --name-status -M "$base" HEAD); then
             impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE" "$main_safe")
+            # S3 only when a changed path can reach the SQL or local-stack integration tests (D-722).
+            sql=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs --sql "$EVENT" "$RELEASE" "$main_safe")
             printf '%s\n' "$changed"
           fi
           case "$impact" in docs|docs-tooling|dashboard|product|full) ;; *) impact=full ;; esac
-          echo "impact=$impact"
+          [ "$sql" = false ] || sql=true
+          echo "impact=$impact sql=$sql"
           echo "impact=$impact" >> "$GITHUB_OUTPUT"
+          echo "sql=$sql" >> "$GITHUB_OUTPUT"
           echo "main_safe=$main_safe" >> "$GITHUB_OUTPUT"
           # Owner decision 2026-12-14 (G-124): browser E2E is paused in CI until the first production release.
           # It still runs for a release pull request and a manual run; verify-needs.mjs requires it for a release.
@@ -151,7 +157,7 @@ jobs:
   sql:
     name: S3 sql
     needs: [changes, static, unit]
-    if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
+    if: needs.changes.outputs.sql == 'true' && (needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full')
     runs-on: ubuntu-latest
     # First run pulls the local stack's images (several hundred MB); later steps take about a minute.
     timeout-minutes: 20

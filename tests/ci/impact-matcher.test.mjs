@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { classify } from '../../scripts/ci/impact-matcher.mjs';
+import { classify, needsSql, sqlClosure } from '../../scripts/ci/impact-matcher.mjs';
 
 describe('T-218 impact matcher', () => {
   test.each([
@@ -68,5 +68,66 @@ describe('T-218 impact matcher', () => {
 
   test('large diffs run everything', () => {
     expect(classify(Array(300).fill('M\tREADME.md').join('\n'), 'pull_request')).toBe('full');
+  });
+});
+
+// D-722: S3 runs only when a changed path can reach the SQL tests or the local-stack integration tests.
+describe('T-218 S3 matcher', () => {
+  const closure = new Set(['vitest.config.ts', 'tests/integration/stack.ts', 'src/domains/identity/ui/SignInForm.tsx']);
+  test.each([
+    ['M\tdocs/flow-07/operating-model.md', false],
+    ['M\tdocs/flow-07/work-packages.json\nM\tdocs/flow-08/dashboard.html', false],
+    ['M\tgoals/reports/x.md\nA\t.claude/skills/build/SKILL.md', false],
+    ['M\tsrc/domains/food/ui/FoodScreen.tsx\nM\ttests/ui/food.test.tsx', false],
+    ['M\tsrc/domains/food/model/food.ts\nM\tsrc/ui-kit/Button.tsx\nM\tsrc/app/App.tsx', false],
+    ['M\te2e/smoke.spec.ts\nM\tdocs/research/dashboard/app/src/App.tsx', false],
+    ['M\tdocs/flow-04/sql-checks.sql', true],
+    ['M\tsupabase/migrations/001.sql', true],
+    ['M\tsupabase/README.md', true],
+    ['M\tsupabase/config.toml', true],
+    ['M\tsrc/domains/food/data/index.ts', true],
+    ['M\tsrc/domains/food/index.ts', true],
+    ['M\tsrc/platform/backend/index.ts', true],
+    ['M\tsrc/shared/result.ts', true],
+    ['M\ttests/integration/new.test.ts', true],
+    ['M\ttests/integration/stack.ts', true],
+    ['M\tsrc/domains/identity/ui/SignInForm.tsx', true],
+    ['M\tvitest.config.ts', true],
+    ['M\tpackage.json', true],
+    ['M\tpnpm-lock.yaml', true],
+    ['M\t.github/workflows/ci.yml', true],
+    ['M\tscripts/with-local-stack.mjs', true],
+    ['M\tREADME.md\nM\tsupabase/tests/x.sql', true],
+    ['D\tREADME.md', true],
+    ['R100\tdocs/a.md\tdocs/b.md', true],
+    ['', true],
+  ])('%s needs S3: %s', (input, expected) => {
+    expect(needsSql(input, 'pull_request', false, false, closure)).toBe(expected);
+  });
+
+  test('manual, release and unverified main runs always run S3', () => {
+    expect(needsSql('M\tREADME.md', 'workflow_dispatch', false, true, closure)).toBe(true);
+    expect(needsSql('M\tREADME.md', 'pull_request', true, false, closure)).toBe(true);
+    expect(needsSql('M\tREADME.md', 'push', false, false, closure)).toBe(true);
+    expect(needsSql('M\tREADME.md', 'push', false, true, closure)).toBe(false);
+  });
+
+  test('large diffs run S3', () => {
+    expect(needsSql(Array(300).fill('M\tREADME.md').join('\n'), 'pull_request', false, false, closure)).toBe(true);
+  });
+
+  test('the real closure holds the integration tests, the vitest config and what they import', () => {
+    const real = sqlClosure();
+    for (const file of [
+      'vitest.config.ts',
+      'tests/integration/stack.ts',
+      'src/app/features.ts',
+      'src/platform/backend/index.ts',
+      'src/domains/identity/ui/SignInForm.tsx',
+      'docs/research/dashboard/app/src/workspaceList.ts',
+    ]) {
+      expect(real.has(file)).toBe(true);
+    }
+    expect(needsSql('M\tsrc/app/features.ts', 'pull_request')).toBe(true);
   });
 });

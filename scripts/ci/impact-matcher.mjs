@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Conservative PR and verified main-push stage selection. A policy change, unknown path or ambiguous diff runs everything.
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const FULL = 'full';
@@ -66,14 +67,14 @@ const dashboard = new Set([
 const product =
   /^src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)\/[\w./-]+\.(?:ts|tsx)$/;
 
-export function classify(input, event, release = false, mainSafe = false) {
-  if (release || (event !== 'pull_request' && !(event === 'push' && mainSafe))) return FULL;
+// Paths of an added or modified-only diff, or null when the diff is empty, large, renamed, deleted or malformed.
+function paths(input) {
   const lines = input.replace(/\n$/, '').split('\n');
-  if (lines.length === 0 || lines.length >= 300) return FULL;
-  let mode = DOC;
+  if (lines.length === 0 || lines.length >= 300) return null;
+  const out = [];
   for (const line of lines) {
     const parts = line.split('\t');
-    if (parts.length !== 2 || !['A', 'M'].includes(parts[0])) return FULL;
+    if (parts.length !== 2 || !['A', 'M'].includes(parts[0])) return null;
     const path = parts[1];
     if (
       !path ||
@@ -81,8 +82,21 @@ export function classify(input, event, release = false, mainSafe = false) {
       /["\\\r\n]/.test(path) ||
       path.split('/').some((part) => !part || part === '.' || part === '..')
     ) {
-      return FULL;
+      return null;
     }
+    out.push(path);
+  }
+  return out;
+}
+
+const trusted = (event, release, mainSafe) => !release && (event === 'pull_request' || (event === 'push' && mainSafe));
+
+export function classify(input, event, release = false, mainSafe = false) {
+  if (!trusted(event, release, mainSafe)) return FULL;
+  const changed = paths(input);
+  if (!changed) return FULL;
+  let mode = DOC;
+  for (const path of changed) {
     if (tooling.has(path)) {
       if (mode !== DOC && mode !== TOOL) return FULL;
       mode = TOOL;
@@ -107,8 +121,66 @@ export function classify(input, event, release = false, mainSafe = false) {
   return mode;
 }
 
+// S3 runs pgTAP from supabase/ and the integration tests of tests/integration on the local stack (D-722). A path
+// outside these patterns, or one the integration tests import (directly or through vitest.config.ts), needs S3.
+const SQL_FREE = [
+  /^(?!supabase\/)(?:[^/]+\/)*[^/]+\.md$/,
+  /^goals\//,
+  /^\.claude\//,
+  /^e2e\//,
+  /^src\/(?:app|ui-kit)\//,
+  /^src\/domains\/[^/]+\/(?:model|ui)\//,
+  /^tests\/(?!integration\/)/,
+  /^docs\/(?!.*\.(?:sql|psql)$)/,
+];
+
+// Repository files the S3 integration run loads: tests/integration, vitest.config.ts and their relative imports.
+// An import that does not resolve throws, so the caller fails closed.
+export function sqlClosure(root = '.') {
+  const queue = [
+    'vitest.config.ts',
+    ...readdirSync(join(root, 'tests/integration')).map((f) => `tests/integration/${f}`),
+  ];
+  const seen = new Set();
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const text = readFileSync(join(root, file), 'utf8');
+    for (const [, spec] of text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      const base = normalize(join(dirname(file), spec));
+      const hit = [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, `${base}/index.ts`].find(
+        (c) => existsSync(join(root, c)) && statSync(join(root, c)).isFile(),
+      );
+      if (!hit) throw new Error(`sqlClosure: cannot resolve ${spec} from ${file}`);
+      queue.push(hit);
+    }
+  }
+  return seen;
+}
+
+export function needsSql(input, event, release = false, mainSafe = false, closure = sqlClosure()) {
+  if (!trusted(event, release, mainSafe)) return true;
+  const changed = paths(input);
+  if (!changed) return true;
+  return changed.some((path) => closure.has(path) || !SQL_FREE.some((re) => re.test(path)));
+}
+
+// Usage: impact-matcher.mjs [--sql] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
+// whether S3 must run (true or false) instead of the impact; any error prints true.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(
-    classify(readFileSync(0, 'utf8'), process.argv[2], process.argv[3] === 'true', process.argv[4] === 'true'),
-  );
+  const sql = process.argv[2] === '--sql';
+  const [event, release, mainSafe] = process.argv.slice(sql ? 3 : 2);
+  const input = readFileSync(0, 'utf8');
+  if (sql) {
+    let result = true;
+    try {
+      result = needsSql(input, event, release === 'true', mainSafe === 'true');
+    } catch (error) {
+      console.error(String(error));
+    }
+    console.log(String(result));
+  } else {
+    console.log(classify(input, event, release === 'true', mainSafe === 'true'));
+  }
 }

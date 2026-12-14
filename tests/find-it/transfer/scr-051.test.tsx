@@ -49,4 +49,23 @@ describe.each(WIDTHS)('SCR-051 at %i px', (width) => {
     await user.click(continueButton());
     expect(await screen.findByRole('heading', { level: 2, name: t('import.exTitle') })).toBeTruthy();
   });
+
+  test('G-074 with "Prima linie este antet" the columns carry the header names and the sample skips row 1', async () => {
+    const { user } = renderTransfer({ width, transfer: fakeTransfer() });
+    await chooseFile(user, csvFile('Data;Exercițiul;Kg;Rep\n12.11.2026;Genuflexiuni;60;5\n'));
+    await user.click(await screen.findByRole('checkbox', { name: t('import.hasHeader') }));
+    await chooseFormat(user, {
+      delimiter: t('import.delimiter.semicolon'),
+      dateOrder: t('import.date.dmy'),
+      decimal: t('import.decimal.comma'),
+    });
+    await user.click(continueButton());
+    await screen.findByRole('heading', { level: 2, name: t('import.mapTitle') });
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: t('import.field.date') }),
+      t('import.columnNamed', { n: '1', name: 'Data' }),
+    );
+    expect(screen.getByText(t('import.sample', { value: '12.11.2026' }))).toBeTruthy();
+    expect(screen.queryByText(t('import.sample', { value: 'Data' }))).toBeNull();
+  });
 });

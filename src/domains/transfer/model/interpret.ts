@@ -106,14 +106,17 @@ function finish(base: Omit<PreviewRow, 'problems' | 'status' | 'fingerprint'>): 
   return { ...row, fingerprint: fingerprintRow(row) };
 }
 
-/** C-TR-02: every record of the table becomes one row; statuses here are `ready` or `needs_confirmation`. */
+/** C-TR-02: every record of the table (but a chosen header record) becomes one row; statuses here are `ready` or `needs_confirmation`. */
 export function interpretRows(
   table: RawTable,
-  format: Pick<FormatChoices, 'dateOrder' | 'decimalMark'>,
+  format: Pick<FormatChoices, 'dateOrder' | 'decimalMark' | 'headerRow'>,
   mapping: ColumnMapping,
 ): PreviewRow[] {
   const seen = new Map<string, number>();
-  return table.rows.map((cells, index) => {
+  // G-074: with "Prima linie este antet" record 1 holds column names, not data; row numbers stay the file's lines.
+  const skip = format.headerRow === true ? 1 : 0;
+  return table.rows.slice(skip).map((cells, at) => {
+    const index = at + skip;
     const dateCell = cellAt(cells, mapping.date);
     const date = parseDateCell(dateCell, format.dateOrder);
     const exerciseLabel = cleanLabel(cellAt(cells, mapping.exercise));

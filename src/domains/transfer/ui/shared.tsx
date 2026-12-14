@@ -167,3 +167,8 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 export const columnLabel = (index: number): string => t('import.columnN', { n: String(index + 1) });
+/** A column as the mapping shows it: with the header's name when row 1 is a header (G-074), else its number. */
+export const columnName = (index: number, header: ReadonlyArray<string> | null): string => {
+  const name = header?.[index]?.trim();
+  return name ? t('import.columnNamed', { n: String(index + 1), name }) : columnLabel(index);
+};

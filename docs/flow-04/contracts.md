@@ -60,6 +60,12 @@
   `listUnreadNotes` and the type `UnreadNoteCount` (RV3-014, D-463): the client's count of trainer notes not yet
   displayed, per session. A note is unread until its `note_displayed` event (C-CH-04) exists. §3 names
   `coaching_unread_note_counts`. No existing contract changes.
+- **Revision 2026-12-14 (G-037, G-074; change class C2, owner-approved in the 2026-12-14 session):** C-TR-08 writes a
+  text cell (the exercise name and the header names) whose first character is `=`, `+`, `-` or `@` with a leading
+  apostrophe `'` (OWASP CSV-injection guidance, D-470); numeric, id, date and unit cells are unchanged, and the
+  signature is unchanged. §2.7 `FormatChoices` gains the optional `headerRow` ("Prima linie este antet", never
+  preselected, BR-038, D-471): C-TR-02 `interpretRows` takes it and, when true, does not interpret record 1 as data
+  (row numbers stay the file's lines). Additive: callers that omit it behave as before.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -354,7 +360,8 @@ export type DecimalMark = 'point' | 'comma';
 export type CsvFormat = { delimiter: Delimiter; dateOrder: DateOrder; decimalMark: DecimalMark };
 export type ColumnMapping = { date: number; exercise: number; load: number;
   unit: { column: number } | { fixed: 'kg' | 'lb' }; reps: number; setOrder?: number; session?: number };
-export type FormatChoices = { delimiter: Delimiter | null; dateOrder: DateOrder | null; decimalMark: DecimalMark | null };
+export type FormatChoices = { delimiter: Delimiter | null; dateOrder: DateOrder | null; decimalMark: DecimalMark | null;
+  headerRow?: boolean };   // G-074: true = record 1 names the columns and is not data; never preselected (BR-038)
 export type RawTable = { rows: string[][]; lines: number[] };   // lines: the 1-based line each record starts on
 export type RowStatus = 'ready' | 'needs_confirmation' | 'duplicate' | 'possible_duplicate' | 'unresolved_exercise';
 export type RowProblem = 'date' | 'load' | 'unit' | 'reps' | 'exercise' | 'setOrder';
@@ -381,7 +388,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-05 | `buildImportPreview` | model | device | `(rows, candidates, exerciseLinks)` → `PreviewRow[]` with statuses; unlinked labels → `unresolved_exercise` (BR-040) | — | — | Pure | `transfer/model` | AC-F023-03, AC-F023-04, AC-F023-05, AC-F023-08 |
 | C-TR-06 | `importWorkouts` | command | client | `{ fileFingerprint; format; mapping; newExercises; rows: PreviewRow[] }` → `ImportSummary` (sessions grouped by date and session column, D-333) | `TransferError` | Owner = actor | `operationId`; server re-checks fingerprints (BR-041) | `transfer_import_batch` | AC-F023-05, AC-F023-06, AC-F023-07 |
 | C-TR-07 | `exportWorkouts` | command (read + event) | client | `()` → `ExportRow[]` (the caller's own sessions; no client id is sent, so another account's data cannot be named, AC-F060-03) | `Unauthenticated`, `Transport` | Owner only (BR-037) | Each call is one export (one event) | `transfer_export_workouts` | AC-F060-01, AC-F060-02, AC-F060-03 |
-| C-TR-08 | `formatExportCsv` | model | device | `ExportRow[]` → `{ fileName: string; text: string }` per OPEN-312 (recommended UTF-8, comma, ISO dates, decimal point) | — | — | Pure | `transfer/model` | AC-F060-01, AC-F060-04 |
+| C-TR-08 | `formatExportCsv` | model | device | `ExportRow[]` → `{ fileName: string; text: string }` per OPEN-312 (recommended UTF-8, comma, ISO dates, decimal point); a text cell starting `=`, `+`, `-` or `@` gets a leading `'` (G-037, D-470) | — | — | Pure | `transfer/model` | AC-F060-01, AC-F060-04 |
 | C-TR-09 | `suggestExactMatches` | model | device | `(labels: string[], exercises: Exercise[])` → `Record<label, Uuid \| null>` (equal C-ST-26 keys only; no fuzzy match, BR-040) | — | — | Pure; produces `exerciseLinks` for C-TR-05 | `transfer/model` | AC-F023-05 |
 
 ## 3. SQL surface (name index)

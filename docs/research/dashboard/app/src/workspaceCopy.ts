@@ -316,7 +316,7 @@ export const workspaceCopy = {
     suspendedFields: 'Câmpuri neaplicate din vizualizarea salvată',
     unknownField: 'câmp necunoscut',
     unknownValue: 'valoare necunoscută',
-    unsupportedVersion: 'salvată cu o versiune de interogare nesuportată',
+    unsupportedVersion: 'salvat cu o versiune de interogare nesuportată',
     dismiss: 'Închide mesajul',
     updateBlocked:
       'Această vizualizare are câmpuri pe care această versiune nu le poate aplica. Salvează ca vizualizare nouă pentru a păstra originalul neschimbat.',

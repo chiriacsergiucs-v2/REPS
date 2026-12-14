@@ -137,6 +137,6 @@ update workspace_private.owner_binding set subject = :other::uuid;
 select is(tap.ws_value(:other, :'list')->'value'->'views', '[]'::jsonb,
   'WS-T-02-03 a newly bound owner sees none of the earlier owner''s views');
 select is(tap.ws_call(:other, :'save' || 'gen_random_uuid(), ' || :'view1' || ', 0, ' || :'body' || ')'),
-  '23505', 'WS-T-15 a view id held by another subject is never changed');
+  '22023:invalid_key', 'WS-T-15 a view id held by another subject is never changed and fails as a typed invalid_key');
 select * from finish();
 rollback;

@@ -159,12 +159,17 @@ begin
     update workspace_private.saved_view set deleted_at = statement_timestamp(), revision = revision + 1,
       updated_at = statement_timestamp() where view_id = p_view_id returning * into saved;
   elsif prior.view_id is null then
-    -- A view id held by another subject is invisible here and fails the primary key: no row of theirs is touched.
-    insert into workspace_private.saved_view (view_id, owner_subject, kind, name, query_version, query, density,
-      preferences, revision, updated_at)
-    values (p_view_id, actor, v_kind, p_view->>'name', (p_view->>'queryVersion')::smallint, p_view->'query',
-      p_view->>'density', p_view->'preferences', 1, statement_timestamp())
-    returning * into saved;
+    -- A view id held by another subject is invisible here and fails the primary key: no row of theirs is touched,
+    -- and the caller gets the same typed invalid_key as for any id it cannot use (QG-15).
+    begin
+      insert into workspace_private.saved_view (view_id, owner_subject, kind, name, query_version, query, density,
+        preferences, revision, updated_at)
+      values (p_view_id, actor, v_kind, p_view->>'name', (p_view->>'queryVersion')::smallint, p_view->'query',
+        p_view->>'density', p_view->'preferences', 1, statement_timestamp())
+      returning * into saved;
+    exception when unique_violation then
+      raise exception using errcode = '22023', message = 'invalid_key';
+    end;
   else
     update workspace_private.saved_view set name = p_view->>'name',
       query_version = (p_view->>'queryVersion')::smallint, query = p_view->'query', density = p_view->>'density',

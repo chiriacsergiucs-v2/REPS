@@ -20,6 +20,16 @@ afterEach(async () => {
   await resetStrength();
 });
 
+/** A 90 s countdown that started `agoSeconds` before the fixed test clock (2026-12-08 10:00:00Z). */
+function withRun(strength: FakeStrength, exerciseId: Uuid, agoSeconds: number) {
+  if (!strength.draft) return;
+  const started = new Date(Date.parse('2026-12-08T10:00:00.000Z') - agoSeconds * 1000).toISOString();
+  strength.draft = {
+    ...strength.draft,
+    restTimerRun: { exerciseId, startedAt: started as Instant, durationSeconds: 90 },
+  };
+}
+
 function startDraft(strength: FakeStrength, sets: { exercise: Exercise; load: string; reps: number }[] = []) {
   let draft = newDraft({
     accountId: CLIENT.id,
@@ -309,6 +319,47 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect(timer.textContent).toContain(t('timer.running', { time: '01:30' }));
   });
 
+  test('AC-F048-03 T-138 a new set while a countdown runs restarts it from the full duration', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    strength.timerList = [{ exerciseId: row.id, enabled: true, durationSeconds: 90, revision: 1 }];
+    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
+    withRun(strength, row.id, 60);
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
+    expect((await screen.findByRole('timer')).textContent).toContain(t('timer.running', { time: '00:30' }));
+    await user.click(screen.getByRole('button', { name: t('active.addSet') }));
+    await logSet(user, '30', '9');
+    await waitFor(() => expect(screen.getByRole('timer').textContent).toContain(t('timer.running', { time: '01:30' })));
+  });
+
+  test('AC-F048-03 T-138 Stop ends the countdown and clears it from the draft', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
+    withRun(strength, row.id, 60);
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
+    await screen.findByRole('timer');
+    await user.click(screen.getByRole('button', { name: t('timer.stop') }));
+    await waitFor(() => expect(screen.queryByRole('timer')).toBeNull());
+    expect(strength.draft?.restTimerRun).toBeNull();
+  });
+
+  test('UIAC-SCR026-01 T-138 the person adjusts the duration: 1 min 45 s is saved as 105 s', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
+    await user.click(await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Ramat cu bara' }) }));
+    await user.click(await screen.findByRole('menuitem', { name: t('exercise.restTimer') }));
+    const dialog = await screen.findByRole('dialog', { name: t('timer.title', { exercise: 'Ramat cu bara' }) });
+    await user.click(within(dialog).getByRole('checkbox', { name: t('timer.enable') }));
+    await user.type(within(dialog).getByRole('textbox', { name: t('timer.minutes') }), '1');
+    await user.type(within(dialog).getByRole('textbox', { name: t('timer.seconds') }), '45');
+    await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
+    await waitFor(() => expect(strength.timerList[0]?.durationSeconds).toBe(105));
+    expect(strength.timerList[0]?.enabled).toBe(true);
+  });
+
   test('UIAC-SCR026-01 UIAC-SCR026-02 the timer dialog starts unticked and empty, and refuses 0 min 0 s', async () => {
     const strength = fakeStrength();
     const row = strength.seedExercise('Ramat cu bara');
@@ -442,6 +493,31 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     await user.click(within(dialog).getByRole('button', { name: t('plates.calculate') }));
     expect(await within(dialog).findByText(t('plates.infeasible'))).toBeTruthy();
     expect(within(dialog).getByText(t('plates.nearest', { below: '35 kg', above: '40 kg' }))).toBeTruthy();
+  });
+
+  test('AC-F051-03 T-145 a target below the bar and collars says so; a target equal to them says "bar only"', async () => {
+    const strength = fakeStrength();
+    strength.saved = {
+      unit: 'kg',
+      barMass: '20' as Decimal,
+      collarsCounted: true,
+      collarMass: '2.5' as Decimal,
+      platePairs: [{ mass: '5' as Decimal, pairs: 1 }],
+      revision: 1,
+    };
+    startDraft(strength);
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
+    await pick(user, 'Genuflexiuni');
+    await user.type(await screen.findByRole('textbox', { name: t('set.load') }), '22');
+    await user.click(screen.getByRole('button', { name: t('active.plates') }));
+    const dialog = await screen.findByRole('dialog', { name: t('plates.title') });
+    await user.click(within(dialog).getByRole('button', { name: t('plates.calculate') }));
+    expect(await within(dialog).findByText(t('plates.belowBar'))).toBeTruthy();
+    const target = within(dialog).getByRole('textbox', { name: t('plates.target') });
+    await user.clear(target);
+    await user.type(target, '25');
+    await user.click(within(dialog).getByRole('button', { name: t('plates.calculate') }));
+    expect(await within(dialog).findByText(t('plates.barOnly'))).toBeTruthy();
   });
 
   test('D-331 the calculator offers no default bar or plate set', async () => {

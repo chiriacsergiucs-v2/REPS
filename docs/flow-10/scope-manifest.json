@@ -22,11 +22,11 @@
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
-      "sha256": "475fbc7eb22e3806d400aea03d31a79df5e0b0a67639a9dbc7e7a80c84ce8697"
+      "sha256": "4b56bc70d445663e4611f31d6ed64b16b34f81eec29b13632309c488d792eeab"
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "21e349f23ed14b79ed8a9f57476433a1047b785f75379b825aef6dd3a729313f"
+      "sha256": "eea9fd0100bf8feaef4a0b9d131c33d96c5586771a94ad65570134bca330e156"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",

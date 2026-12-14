@@ -27,13 +27,13 @@
 - **Revision 2026-12-14 (G-009; change class C2, owner-approved in the 2026-12-14 session):**
   `platform_min_client_version()` is executable by `authenticated` only and `anon` loses it, so §4.8, EN-8 and T-020 hold
   without exception; the version check runs after sign-in, not at an unsigned-in launch (D-450 revises D-428; forward
-  migration `20261214100100_platform_client_version.sql`). Impact: §4.1 → §3 contracts index → C-PL-05 → T-245, T-020.
+  migration `20261214130100_platform_client_version.sql`). Impact: §4.1 → §3 contracts index → C-PL-05 → T-245, T-020.
 - **Revision 2026-12-14 (G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session):** the client
   waits at most 30 seconds for a command or sign-in answer (D-451); journal reads keep an in-memory last-loaded copy for
   the session (D-452); the import wizard draft is kept on the device like the workout draft (D-453).
 - **Revision 2026-12-14 (G-091, G-006, G-025, G-001; change class C4, owner-approved in the 2026-12-14 session):**
   D-460 hardens `private.can_read` (§4.3): an API caller is answered only about itself, so an account cannot learn
-  another pairing (revises D-436; migration `20261214100200_can_read_actor_bound.sql`). D-461 keeps the unsalted
+  another pairing (revises D-436; migration `20261214130200_can_read_actor_bound.sql`). D-461 keeps the unsalted
   SHA-256 of the invitation code and records the residual risk in TH-030 (revises D-410; no migration). D-462 sets the
   invitation lifetime to 7 days and adds `expires_at` and `validity` to the pending view (OPEN-305 answered). D-463
   defines a trainer note as unread for the client until its displayed event exists and adds the unread read.
@@ -803,7 +803,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 grant execute on function private.can_read(uuid, uuid, text, date) to authenticated;
 -- D-460 (G-091): as first built (migration 20261209000400) the body was the `else` branch alone, so any account could
--- ask about any pair; `20261214100200_can_read_actor_bound.sql` adds the `case`. Policies and functions pass auth.uid().
+-- ask about any pair; `20261214130200_can_read_actor_bound.sql` adds the `case`. Policies and functions pass auth.uid().
 
 create view public.consent_current_grants with (security_invoker = true) as
   select distinct on (relationship_id, category)
@@ -827,7 +827,7 @@ create view public.consent_my_connections with (security_invoker = true) as
   left join public.consent_invitations i on i.id = r.invitation_id
   where r.state = 'accepted';
 
--- `revision` is the base of reissue and cancel (D-431). Expiry (D-462, migration 20261214100210): `expires_at` and
+-- `revision` is the base of reissue and cancel (D-431). Expiry (D-462, migration 20261214130210): `expires_at` and
 -- `validity` are derived at read time, with no timer (SM-1 row 5); an expired invitation stays pending.
 create view public.consent_pending_invitations with (security_invoker = true) as
   select id, label, issued_at, reissue_count, revision, expires_at,
@@ -1479,7 +1479,7 @@ create function public.coaching_record_note_displayed(p_note_id uuid) returns js
 -- (partial unique index); no operation id needed (idempotent by construction) [B:706]
 
 create function public.coaching_unread_note_counts() returns jsonb;
--- C-CH-13 (G-001, D-463; migration 20261214100220): ok([{sessionId, unreadCount}]) for the caller as the note's client:
+-- C-CH-13 (G-001, D-463; migration 20261214130220): ok([{sessionId, unreadCount}]) for the caller as the note's client:
 -- notes with no `note_displayed` event, grouped by session, only sessions with a count of 1 or more. Unauthenticated ->
 -- err('unauthenticated'). The author trainer and every other account get []. Granted to authenticated only.
 

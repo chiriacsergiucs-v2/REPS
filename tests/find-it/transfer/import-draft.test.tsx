@@ -52,6 +52,7 @@ describe('G-075 import draft', () => {
     expect(transfer.drafts.get(CLIENT.id)?.format).toEqual({
       delimiter: 'semicolon',
       dateOrder: 'dmy',
+      headerRow: false,
       decimalMark: 'comma',
     });
     expect(screen.getByText(t('import.draftNote'))).toBeTruthy();

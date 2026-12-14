@@ -18,8 +18,8 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
 | features | `docs/flow-02/features.json` | `8638178acd51751d` |
 | specs | `docs/flow-03/functional-specs.md` | `0ac18ce04371b7d6` |
-| decisions | `docs/flow-03/decisions.md` | `475fbc7eb22e3806` |
-| tests | `docs/flow-06/test-matrix.md` | `21e349f23ed14b79` |
+| decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
+| tests | `docs/flow-06/test-matrix.md` | `eea9fd0100bf8fea` |
 | workPackages | `docs/flow-07/work-packages.json` | `2cc1f72ee16047c5` |
 
 A change to any frozen source after this point goes through impact analysis

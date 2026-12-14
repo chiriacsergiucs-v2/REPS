@@ -42,7 +42,8 @@ export function parseImportDraft(raw: Record<string, unknown>): ImportDraft | nu
     !isRecord(format) ||
     !oneOfOrNull(format.delimiter, ['comma', 'semicolon', 'tab'] as const) ||
     !oneOfOrNull(format.dateOrder, ['dmy', 'mdy', 'ymd'] as const) ||
-    !oneOfOrNull(format.decimalMark, ['point', 'comma'] as const)
+    !oneOfOrNull(format.decimalMark, ['point', 'comma'] as const) ||
+    (format.headerRow !== undefined && typeof format.headerRow !== 'boolean')
   )
     return null;
   if (

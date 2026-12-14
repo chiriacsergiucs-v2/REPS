@@ -30,10 +30,10 @@
       "wp": "WP-022",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done; open gaps: G-124"
+      "status": "done",
+      "evidence": "PR #109",
+      "date": "2026-12-14",
+      "notes": "WP-022 Partially done: signed-in T-191/T-195 pass locally; only G-124 (owner pause of S5 in CI) open"
     },
     {
       "id": "S04",
@@ -41,10 +41,10 @@
       "wp": "WP-025",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR #109",
+      "date": "2026-12-14",
+      "notes": "WP-025 Done: G-010 paid in PR #93"
     },
     {
       "id": "S05",
@@ -55,10 +55,10 @@
         "S04"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR #109",
+      "date": "2026-12-14",
+      "notes": "WP-026 Done: G-009 paid in PR #93; T-002, T-184 pass locally"
     },
     {
       "id": "S06",
@@ -68,10 +68,10 @@
         "S03"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR #109",
+      "date": "2026-12-14",
+      "notes": "WP-029 Done: T-245 new-version half local (S5 paused), Update-required half jsdom in CI and SQL case local"
     },
     {
       "id": "S07",

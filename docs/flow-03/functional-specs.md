@@ -18,6 +18,8 @@
   before Save (AC-F069-05, RV1-020); value labels (D-352, test tolerance, RV1-019); F-067 reduced scope (RV1-008).
   Scope is now 27 eligible features (F-090 added by FLOW 09 in `features.json`).
 
+- **Revision 2026-12-14 (C3, G-056):** The owner chose `k:error.denied` after confirmed workout revocation on an open SCR-042. AC-F090-08 supersedes the withdrawn criterion.
+
 ## F-001 Accounts and sign-in
 
 - **Preconditions:** None. The identifier, sign-in method and recovery are OPEN-313.
@@ -786,8 +788,8 @@ reads owned by consent, strength and food through their public interfaces.
   returns rows (D-424). A2 No sessions or no entries on a date: "Nothing shared for this date" (the same text whether the
   client logged nothing or nothing is readable, so the trainer learns nothing about unshared activity, AC-F003-02).
   A3 A trainer with several clients switches client from the list; each read is evaluated for that client only.
-- **Exceptions:** E1 Revocation confirmed while the page is open: the next request returns no content and the section
-  shows "Not shared" (BR-024, TV-026 row 4). E2 Connection pending or unknown client id: no content, "This client is not
+- **Exceptions:** E1 Workout revocation confirmed while the page is open: the next workout request returns no content
+  and the workouts section shows `k:error.denied` "Nu mai ai acces la aceste date." (BR-024, TV-026 row 4). E2 Connection pending or unknown client id: no content, "This client is not
   connected" (BR-023, AC-F003-05). E3 Session deleted by the client (D-347): absent from the list; a direct request
   returns not found. E4 Request fails (network): the last loaded content stays visible, labelled "Offline — showing last
   loaded data"; it is never served from a cache after the server has answered a denial (BR-024). E5 Signed out or
@@ -810,9 +812,10 @@ reads owned by consent, strength and food through their public interfaces.
   - AC-F090-02: Given each of the four access states (TV-026), When T opens the client page, the session list, a session and a nutrition day, Then each read returns exactly what TV-026 allows and nothing else.
   - AC-F090-03: Given workouts and nutrition shared, When the session list, a session and a nutrition day are inspected, Then no count, total or average computed over the client's entries appears (BR-025, [B:75-77]).
   - AC-F090-04: Given TV-016 shared (7 Dec 30 kg × 8, 8 Dec 30 kg × 10), When T opens the 8 Dec session, Then 7 Dec 30 kg × 8 is shown beside barbell row as the previous session [B:13], [B:472].
-  - AC-F090-05: Given the page open with workouts shared, When the client revokes workouts and the server confirms, Then T's next session request from that page returns no content and the section shows "Not shared" [B:45].
+  - AC-F090-05 — Withdrawn on 2026-12-14. The original "Not shared" response after confirmed revocation is superseded by AC-F090-08 [B:45].
   - AC-F090-06: Given trainer T2 not connected to A, When T2 requests A's sessions or entries by id, Then no content is returned [B:42].
   - AC-F090-07: Given a nutrition day with entries of 90 kcal and 375 kJ, When T opens it, Then both entries are listed with their own values and units and no day total appears (BR-025, D-302).
+  - AC-F090-08: Given the page open with workouts shared, When the client revokes workouts and the server confirms, Then the trainer's next session request returns no content and the section shows `k:error.denied` "Nu mai ai acces la aceste date." [B:45].
 - **Open items:** OPEN-304, OPEN-318, OPEN-325.
 
 ## Features not specified here

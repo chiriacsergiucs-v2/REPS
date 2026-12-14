@@ -3174,7 +3174,7 @@ Checked by a script run in this session over this file and `features.json`:
 | BR-045 | Session date. | Device local date at session start. | Session creation. | Stored as a calendar date; unchanged by later time-zone changes; editable by the client. | — | — | strength | — | AC-F045-03 | Baseline [B:432] ("stable local workout date"); Decision D-334 |
 | BR-046 | The client controls recorded performance. | Actor, set or session. | Any write to sets, sessions or food entries. | Allowed only for the owning client. | Trainers never edit or delete a client's records. | — | consent | — | AC-F003-03 | Baseline [B:29-30] |
 | BR-047 | Account scoping. | Account. | Every record. | Each journal record has exactly one owning account. | — | — | identity | — | AC-F001-03 | Baseline [B:29], [B:396] |
-| BR-048 | Trainer journal read scope. | Trainer, client, connection, grants. | Trainer opens the client list, a client, a session or a nutrition day (F-090). | Client list: accepted connections of the requesting trainer only. Per client: only categories whose confirmed grant is shared (BR-023), the others shown as not shared with no content. Sessions newest first (D-350) with date and exercise names; a session's sets with the previous readable session of the same exercise beside them; a nutrition day as its entry list. | No count, total or average over client entries (BR-025, [B:75-77]); every read is evaluated at its request (BR-024). History depth OPEN-304. | Pending connection or revoked category: no content, "not shared" state. | coaching | Trainer opens 8 Dec barbell row 30 × 10 and sees 7 Dec 30 × 8 beside it. | AC-F090-01..AC-F090-07 | Baseline [B:13], [B:30], [B:40-45], [B:75-77], [B:472], [B:916]; Decision D-353 |
+| BR-048 | Trainer journal read scope. | Trainer, client, connection, grants. | Trainer opens the client list, a client, a session or a nutrition day (F-090). | Client list: accepted connections of the requesting trainer only. Per client: only categories whose confirmed grant is shared (BR-023), the others shown as not shared with no content. Sessions newest first (D-350) with date and exercise names; a session's sets with the previous readable session of the same exercise beside them; a nutrition day as its entry list. | No count, total or average over client entries (BR-025, [B:75-77]); every read is evaluated at its request (BR-024). History depth OPEN-304. | Pending connection or revoked category: no content. Confirmed workout revocation on an open SCR-042 shows `k:error.denied` (F-090 E1). | coaching | Trainer opens 8 Dec barbell row 30 × 10 and sees 7 Dec 30 × 8 beside it. | AC-F090-01..04, AC-F090-06..08 | Baseline [B:13], [B:30], [B:40-45], [B:75-77], [B:472], [B:916]; Decision D-353 |
 
 #### Calculation details
 
@@ -3257,6 +3257,8 @@ Checked by a script run in this session over this file and `features.json`:
   revocation (AC-F022-07, D-349, RV1-017); reversible unpin (AC-F068-03, AC-F068-05, D-348, RV1-011); comment audience
   before Save (AC-F069-05, RV1-020); value labels (D-352, test tolerance, RV1-019); F-067 reduced scope (RV1-008).
   Scope is now 27 eligible features (F-090 added by FLOW 09 in `features.json`).
+
+- **Revision 2026-12-14 (C3, G-056):** The owner chose `k:error.denied` after confirmed workout revocation on an open SCR-042. AC-F090-08 supersedes the withdrawn criterion.
 
 #### F-001 Accounts and sign-in
 
@@ -4026,8 +4028,8 @@ reads owned by consent, strength and food through their public interfaces.
   returns rows (D-424). A2 No sessions or no entries on a date: "Nothing shared for this date" (the same text whether the
   client logged nothing or nothing is readable, so the trainer learns nothing about unshared activity, AC-F003-02).
   A3 A trainer with several clients switches client from the list; each read is evaluated for that client only.
-- **Exceptions:** E1 Revocation confirmed while the page is open: the next request returns no content and the section
-  shows "Not shared" (BR-024, TV-026 row 4). E2 Connection pending or unknown client id: no content, "This client is not
+- **Exceptions:** E1 Workout revocation confirmed while the page is open: the next workout request returns no content
+  and the workouts section shows `k:error.denied` "Nu mai ai acces la aceste date." (BR-024, TV-026 row 4). E2 Connection pending or unknown client id: no content, "This client is not
   connected" (BR-023, AC-F003-05). E3 Session deleted by the client (D-347): absent from the list; a direct request
   returns not found. E4 Request fails (network): the last loaded content stays visible, labelled "Offline — showing last
   loaded data"; it is never served from a cache after the server has answered a denial (BR-024). E5 Signed out or
@@ -4050,9 +4052,10 @@ reads owned by consent, strength and food through their public interfaces.
   - AC-F090-02: Given each of the four access states (TV-026), When T opens the client page, the session list, a session and a nutrition day, Then each read returns exactly what TV-026 allows and nothing else.
   - AC-F090-03: Given workouts and nutrition shared, When the session list, a session and a nutrition day are inspected, Then no count, total or average computed over the client's entries appears (BR-025, [B:75-77]).
   - AC-F090-04: Given TV-016 shared (7 Dec 30 kg × 8, 8 Dec 30 kg × 10), When T opens the 8 Dec session, Then 7 Dec 30 kg × 8 is shown beside barbell row as the previous session [B:13], [B:472].
-  - AC-F090-05: Given the page open with workouts shared, When the client revokes workouts and the server confirms, Then T's next session request from that page returns no content and the section shows "Not shared" [B:45].
+  - AC-F090-05 — Withdrawn on 2026-12-14. The original "Not shared" response after confirmed revocation is superseded by AC-F090-08 [B:45].
   - AC-F090-06: Given trainer T2 not connected to A, When T2 requests A's sessions or entries by id, Then no content is returned [B:42].
   - AC-F090-07: Given a nutrition day with entries of 90 kcal and 375 kJ, When T opens it, Then both entries are listed with their own values and units and no day total appears (BR-025, D-302).
+  - AC-F090-08: Given the page open with workouts shared, When the client revokes workouts and the server confirms, Then the trainer's next session request returns no content and the section shows `k:error.denied` "Nu mai ai acces la aceste date." [B:45].
 - **Open items:** OPEN-304, OPEN-318, OPEN-325.
 
 #### Features not specified here
@@ -6548,7 +6551,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Responsive:** 390 px stacked; 1280 px two panes.
 - **Proves:** AC-F003-04 (no count or total, now true of the session rows too, RV3-002), AC-F020-01, AC-F020-04,
   AC-F021-01, AC-F068-01, AC-F068-03, AC-F068-05, AC-F090-02 (page and list per access state), AC-F090-03 (list),
-  AC-F090-05.
+  AC-F090-08.
 - **UIAC:**
   - UIAC-SCR042-01: Given acceptance with both categories unticked, When the trainer opens the page, Then
     "Antrenamentele nu sunt partajate." and "Jurnalul de mâncare nu este partajat." are found and no session row exists.
@@ -7069,7 +7072,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F090-02 | SCR-042, SCR-044, SCR-045 |
 | AC-F090-03 | SCR-042, SCR-044, SCR-045 |
 | AC-F090-04 | SCR-044 |
-| AC-F090-05 | SCR-042 |
+| AC-F090-08 | SCR-042 |
 | AC-F090-07 | SCR-045 |
 
 ##### Unmapped criteria (not UI-visible)
@@ -7135,7 +7138,7 @@ decision for every finding is in `docs/flow-09/corrections-B.md`.
   gender-neutral copy (RV3-027(a)); offline message for non-changes (RV3-028); export scope names the workout identifier
   (RV3-029); SCR-003 and SCR-022 exits (RV3-030); no empty trainer-notes heading for a solo client (RV3-032).
 - **F-090 (RV1-001, RV2-016, RV2-017):** SCR-030, SCR-042, SCR-044 and SCR-045 serve the trainer read path; SCR-042 and
-  SCR-044 are `src/app` route elements so coaching stays deselectable; AC-F090-01..05 and AC-F090-07 are mapped,
+  SCR-044 are `src/app` route elements so coaching stays deselectable; AC-F090-01..04, AC-F090-07 and AC-F090-08 are mapped,
   AC-F090-06 is server-only.
 - **New FLOW 03 criteria mapped:** AC-F017-08, AC-F018-08, AC-F018-09 (whole-session delete, D-347), AC-F020-09,
   AC-F022-07, AC-F023-09, AC-F068-05 (reversible unpin, D-348; the D-336 copy was replaced), AC-F069-05.
@@ -8326,7 +8329,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-034 Confirm sharing change | `tests/find-it/consent/scr-034.test.tsx` | UIAC-SCR034-01 | AC-F021-02 | — |
 | SCR-040 Invite a client | `tests/find-it/consent/scr-040.test.tsx` | UIAC-SCR040-01, UIAC-SCR040-02, UIAC-SCR040-03 | AC-F020-01, AC-F020-08 | B5 long link wraps, no page overflow at 390 px |
 | SCR-041 Pending invitations | `tests/find-it/consent/scr-041.test.tsx` | UIAC-SCR041-01, UIAC-SCR041-02, UIAC-SCR041-03, UIAC-SCR041-04 | AC-F020-05, AC-F020-06, AC-F067-01, AC-F067-02, AC-F067-03, AC-F067-04 | — |
-| SCR-042 Client page | `tests/find-it/app/scr-042.test.tsx` (F-090) | UIAC-SCR042-01, UIAC-SCR042-02, UIAC-SCR042-03, UIAC-SCR042-04, UIAC-SCR042-05, UIAC-SCR042-06, UIAC-SCR042-07, UIAC-SCR042-08 | AC-F003-04, AC-F020-01, AC-F020-04, AC-F021-01, AC-F068-01, AC-F068-03, AC-F068-05, AC-F090-02, AC-F090-03, AC-F090-05 | — |
+| SCR-042 Client page | `tests/find-it/coaching/scr-042.test.tsx` (F-090) | UIAC-SCR042-01, UIAC-SCR042-02, UIAC-SCR042-03, UIAC-SCR042-04, UIAC-SCR042-05, UIAC-SCR042-06, UIAC-SCR042-07, UIAC-SCR042-08 | AC-F003-04, AC-F020-01, AC-F020-04, AC-F021-01, AC-F068-01, AC-F068-03, AC-F068-05, AC-F090-02, AC-F090-03, AC-F090-08 | — |
 | SCR-043 Preparation note | `tests/find-it/coaching/scr-043.test.tsx` | UIAC-SCR043-01 | AC-F068-01, AC-F068-03, AC-F068-05 | — |
 | SCR-044 Client session (trainer) | `tests/find-it/app/scr-044.test.tsx` (F-090) | UIAC-SCR044-01, UIAC-SCR044-02, UIAC-SCR044-03, UIAC-SCR044-04, UIAC-SCR044-05, UIAC-SCR044-06, UIAC-SCR044-07, UIAC-SCR044-08 | AC-F021-01, AC-F022-01, AC-F022-02, AC-F022-03, AC-F022-05, AC-F022-06, AC-F022-07, AC-F048-03, AC-F056-02, AC-F069-01, AC-F069-02, AC-F069-03, AC-F090-02, AC-F090-03, AC-F090-04 | — |
 | SCR-045 Client food day (trainer) | `tests/find-it/food/scr-045.test.tsx` | UIAC-SCR045-01, UIAC-SCR045-02, UIAC-SCR045-03 | AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 | — |
@@ -11123,8 +11126,8 @@ export type GrantChangeError = Denied | StaleRevision<{ version: number; state: 
 | C-CO-07 | `listMyConnections` | query | client or trainer | `()` → `Connection[]` | `Unauthenticated` | Parties of the relationship | — | view `consent_my_connections` | AC-F020-01, AC-F021-04 |
 | C-CO-08 | `changeGrant` | command | client | `{ relationshipId; category; state: GrantState; baseVersion: number }` → `GrantVersion` | `GrantChangeError`, `Invalid<'baseVersion'>`, common; a same-state change returns `ok` with the current version and stores nothing (TV-038) | Owning client only (AC-F002-04, BR-046); effective from the next request (BR-024) | `operationId` + `baseVersion` (mandatory, D-431) | `consent_change_grant` | AC-F002-02, AC-F002-04, AC-F021-01, AC-F021-02, AC-F021-04, AC-F069-03 |
 | C-CO-09 | `getGrantHistory` | query | client or trainer | `{ relationshipId }` → `GrantVersion[]` | `Unauthenticated` | Parties only | — | table `consent_grant_versions` | AC-F002-02 |
-| C-CO-10 | `canRead` | server predicate | every protected read and note write | `(actor, client, category, entryDate?)` → boolean | — (default deny) | BR-023, BR-024, BR-025, BR-046 | — | `private.can_read` (the only `private` function `authenticated` can execute, D-436), RLS policies on `food_entries`, `strength_sessions`, `strength_sets`, `coaching_session_notes`, `coaching_session_comments`; `strength_exercises` follows a readable set (D-433) | AC-F001-03, AC-F003-01, AC-F003-02, AC-F003-05, AC-F020-04, AC-F021-01, AC-F021-03, AC-F022-07, AC-F090-02, AC-F090-05, AC-F090-06 |
-| C-CO-12 | `getConnection` | query | client or trainer | `{ relationshipId }` → `Result<Connection, NotFound>` | as typed | Parties of the relationship; names through `consent_counterpart_profiles` (D-430) | — | view `consent_my_connections` filtered by `relationship_id` | AC-F021-04, AC-F090-01, AC-F090-02, AC-F090-05 |
+| C-CO-10 | `canRead` | server predicate | every protected read and note write | `(actor, client, category, entryDate?)` → boolean | — (default deny) | BR-023, BR-024, BR-025, BR-046 | — | `private.can_read` (the only `private` function `authenticated` can execute, D-436), RLS policies on `food_entries`, `strength_sessions`, `strength_sets`, `coaching_session_notes`, `coaching_session_comments`; `strength_exercises` follows a readable set (D-433) | AC-F001-03, AC-F003-01, AC-F003-02, AC-F003-05, AC-F020-04, AC-F021-01, AC-F021-03, AC-F022-07, AC-F090-02, AC-F090-08, AC-F090-06 |
+| C-CO-12 | `getConnection` | query | client or trainer | `{ relationshipId }` → `Result<Connection, NotFound>` | as typed | Parties of the relationship; names through `consent_counterpart_profiles` (D-430) | — | view `consent_my_connections` filtered by `relationship_id` | AC-F021-04, AC-F090-01, AC-F090-02, AC-F090-08 |
 | C-CO-11 | `readInvitationSecret` | model | device | `(url: string \| null, typedCode: string \| null)` → `Result<InvitationSecret, Invalid<'code'>>` (token from the URL fragment; code normalized: trim, upper-case, ambiguous characters per OPEN-402) | as typed | — | — | `consent/model` | AC-F001-04 |
 
 Decline (F-020 A1) has no contract: it leaves the screen and changes nothing on the server (SM-1 row 7). FLOW 05's
@@ -11226,7 +11229,7 @@ export type Reminder = { exerciseId: Uuid; body: string; revision: number; delet
 | C-ST-09 | `reviseWorkoutSession` | command | client | `{ sessionId; baseRevision; sessionDate; sets: SetInput[] }` → `WorkoutSession`; one set edit, delete or its Undo is a revision of the whole set list (the device keeps the previous list for Undo, D-406) | `StrengthError` (stale returns the current session, D-344; zero sets → `Invalid<'sets'>` code `delete_session_instead`, D-347) | Owner only (BR-046) | `operationId` + `baseRevision` | `strength_revise_session` | AC-F003-03, AC-F004-04, AC-F018-06, AC-F018-08, AC-F045-03 |
 | C-ST-10 | `deleteWorkoutSession` / `undoDeleteWorkoutSession` | command | client | `{ sessionId; baseRevision }` → `WorkoutSession` | `StrengthError` | Owner only (BR-046) | `operationId` + `baseRevision` | `strength_set_session_deleted`; the session's notes and comments leave every trainer read with it and return on Undo (D-347) | AC-F003-03, AC-F018-09 |
 | C-ST-11 | `getResumePrefill` | query + model | client | `{ exerciseId; draft: WorkoutDraft }` → `ResumePrefill` (draft first, then server) | `Unauthenticated` | Own rows | — | `strength/model` `selectResumeSet` + `strength_resume_set`; imported sets prefill as recorded (D-346) | AC-F018-01, AC-F018-04, AC-F018-05, AC-F023-09 |
-| C-ST-12 | `listSessions` | query | client (own) or trainer (`clientId`) | `{ clientId?; from?: CivilDate; to?: CivilDate }` → `WorkoutSession[]` | `Unauthenticated` | Owner, or `canRead(workouts, session_date)` (BR-023) | — | tables `strength_sessions`, `strength_sets`, `strength_exercises`; ordered by session date, then confirmation time (D-350) | AC-F003-01, AC-F018-02, AC-F019-03, AC-F023-06, AC-F045-01, AC-F090-02, AC-F090-03, AC-F090-05, AC-F090-06 |
+| C-ST-12 | `listSessions` | query | client (own) or trainer (`clientId`) | `{ clientId?; from?: CivilDate; to?: CivilDate }` → `WorkoutSession[]` | `Unauthenticated` | Owner, or `canRead(workouts, session_date)` (BR-023) | — | tables `strength_sessions`, `strength_sets`, `strength_exercises`; ordered by session date, then confirmation time (D-350) | AC-F003-01, AC-F018-02, AC-F019-03, AC-F023-06, AC-F045-01, AC-F090-02, AC-F090-03, AC-F090-08, AC-F090-06 |
 | C-ST-13 | `getSession` | query | client or trainer | `{ sessionId }` → `Result<WorkoutSession, NotFound>` | as typed | As C-ST-12; reminders and timers are never part of it | — | same tables | AC-F003-01, AC-F048-03, AC-F056-02, AC-F090-02, AC-F090-04 |
 | C-ST-14 | `getCalendarMonth` | query | client | `{ month: 'YYYY-MM' }` → `{ date: CivilDate; sessionCount: number }[]` (blank dates = "no logged workout", BR-042) | `Unauthenticated` | Own rows | — | view `strength_calendar_days` | AC-F045-01, AC-F045-02, AC-F045-03, AC-F045-04 |
 | C-ST-15 | `setRestTimer` | command | client | `{ exerciseId; baseRevision; enabled; durationSeconds: number \| null }` → `RestTimer` | `Invalid<'durationSeconds'>`, `StaleRevision`, common | Owner only | `operationId` + `baseRevision` (0 = new) | `strength_set_rest_timer` | AC-F048-02 |
@@ -11549,7 +11552,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F090-02 | C-CO-10, C-CO-12, C-ST-12, C-ST-13, C-FO-08 | TV-026 |
 | AC-F090-03 | C-ST-12, C-FO-08 | No aggregate contract exists for a trainer |
 | AC-F090-04 | C-ST-12, C-ST-13, C-CH-12 | TV-016 |
-| AC-F090-05 | C-CO-10, C-CO-12, C-ST-12 | |
+| AC-F090-08 | C-CO-10, C-CO-12, C-ST-12 | |
 | AC-F090-06 | C-CO-10, C-ST-12 | |
 | AC-F090-07 | C-FO-08 | D-302 |
 
@@ -15524,7 +15527,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Expected modules:** `src/app/routes/ClientPage.tsx` (to be created), `src/app/routes/ClientSession.tsx` (to be created), `supabase/tests/authorization_four_states.sql` (to be created), `supabase/tests/denied_bodies.sql` (to be created), `tests/find-it/app/scr-042.test.tsx` (to be created), `tests/find-it/app/scr-044.test.tsx` (to be created), `e2e/invite-accept-read.spec.ts` (to be created)
 - **Contracts:** C-CO-07 listMyConnections, C-CO-10 canRead, C-CO-12 getConnection, C-ST-12 listSessions, C-ST-13 getSession, C-CH-12 selectComparisonSets
 - **Tests:** T-010, T-013, T-187, T-083, T-086, T-237, T-238, T-239, T-240, T-241
-- **Acceptance:** AC-F020-01, AC-F020-04, AC-F090-01, AC-F090-02, AC-F090-03, AC-F090-04, AC-F090-05, AC-F090-06, UIAC-SCR030-03, UIAC-SCR030-04, UIAC-SCR042-01, UIAC-SCR042-03, UIAC-SCR042-04, UIAC-SCR042-05, UIAC-SCR042-06, UIAC-SCR042-08, UIAC-SCR044-03, UIAC-SCR044-05, UIAC-SCR044-07
+- **Acceptance:** AC-F020-01, AC-F020-04, AC-F090-01, AC-F090-02, AC-F090-03, AC-F090-04, AC-F090-08, AC-F090-06, UIAC-SCR030-03, UIAC-SCR030-04, UIAC-SCR042-01, UIAC-SCR042-03, UIAC-SCR042-04, UIAC-SCR042-05, UIAC-SCR042-06, UIAC-SCR042-08, UIAC-SCR044-03, UIAC-SCR044-05, UIAC-SCR044-07
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled. T-010 rows for the workout list and the single session pass in S3.
 - **Risks:** RISK-009
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).
@@ -16634,7 +16637,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-238 | Trainer reads under each TV-026 state on client page, session list, session and nutrition day return exactly what the state allows; an unconnected trainer gets nothing by id | integration | P,N | AC-F090-02, AC-F090-06, TV-026, BR-023 | FX-01,FX-02 | — | D4 | S3 | coaching | ready |
 | T-239 | Trainer reads show no count, total or average; a day with 90 kcal and 375 kJ lists both entries with their own units and no total | component | N | AC-F090-03, AC-F090-07, BR-025, BR-048 | FX-02,FX-04 | M-backend | D1 | S2 | coaching | ready |
 | T-240 | Comparison with the previous readable session: TV-016 shows 7 Dec 30 kg × 8 beside 8 Dec; excluded sets are skipped | unit | P,B | AC-F090-04, TV-016, BR-016 | FX-04 | — | D1 | S1 | coaching | ready |
-| T-241 | With the client page open, a confirmed revocation makes the next session request return no content and the section shows "Not shared" | end-to-end | N | AC-F090-05, BR-024 | FX-02 | — | D4 | S5 | coaching | ready |
+| T-241 | With the client page open, a confirmed revocation makes the next session request return no content and the section shows `k:error.denied` "Nu mai ai acces la aceste date." | end-to-end | N | AC-F090-08, BR-024, BR-048 | FX-02 | — | D4 | S5 | coaching | ready |
 | T-242 | A missing base revision is `invalid` and stores nothing; a same-state grant change returns `ok` with the current version and stores no version or event (`sql-checks.sql` C3) | integration | N,B | TV-037, TV-038, BR-020, D-431 | FX-02 | — | D4 | S3 | consent | ready |
 | T-243 | Invalid inputs are values: an unknown route or a negative macro returns `invalid` with its field, never an exception; each mapped SQLSTATE has one vector (`sql-checks.sql` C4) | integration | N | D-437, BR-001 | FX-04 | — | D4 | S3 | food | ready |
 | T-244 | A pending command survives a reload: the stored operation id is resent at launch and one record exists | persistence | P,B | BR-019, D-427 | FX-04 | M-idb, M-net | D1 | S2,S5 | platform | ready |
@@ -16778,7 +16781,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F090-02 | T-238 |
 | AC-F090-03 | T-239 |
 | AC-F090-04 | T-240 |
-| AC-F090-05 | T-241 |
+| AC-F090-08 | T-241 |
 | AC-F090-06 | T-238 |
 | AC-F090-07 | T-239 |
 
@@ -16833,7 +16836,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | BR-045 | T-133, T-136, T-217 |
 | BR-046 | T-014 |
 | BR-047 | T-001, T-003, T-120 |
-| BR-048 | T-237, T-239 |
+| BR-048 | T-237, T-239, T-241 |
 
 #### Reverse index: test vectors → tests
 
@@ -19540,18 +19543,18 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-02/feature-register.md` | `be73b5033c54d801` |
 | `docs/flow-02/eligibility-method.md` | `850d6c002c6eebd0` |
 | `docs/flow-04/domains.md` | `655dcd930a473057` |
-| `docs/flow-03/business-rules.md` | `616d23c49ac4b94a` |
-| `docs/flow-03/functional-specs.md` | `da319611f771917d` |
+| `docs/flow-03/business-rules.md` | `09de520626274334` |
+| `docs/flow-03/functional-specs.md` | `0ac18ce04371b7d6` |
 | `docs/flow-03/state-models.md` | `f04088bfabc72e7d` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
 | `docs/flow-05/navigation.md` | `696a0db9198b9d1c` |
-| `docs/flow-05/screens.md` | `767438d0103b1dbc` |
+| `docs/flow-05/screens.md` | `ee7c0154eef88a32` |
 | `docs/flow-05/components.md` | `d256028f4381e7cc` |
-| `docs/flow-05/ui-tests.md` | `5d91e309a171cf84` |
+| `docs/flow-05/ui-tests.md` | `906d7465f50f8682` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
 | `docs/flow-04/data-model.md` | `d4bb34487f047a87` |
-| `docs/flow-04/contracts.md` | `42e2a89d1048fbe2` |
+| `docs/flow-04/contracts.md` | `8099a6fa32478aca` |
 | `docs/flow-03/decisions.md` | `475fbc7eb22e3806` |
 | `docs/flow-04/reconciliation.md` | `6463d5b9bd11f641` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
@@ -19583,9 +19586,9 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-07/skills.md` | `3bfe629205bc7d52` |
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
-| `docs/flow-07/work-packages.md` | `32876c12f26e4a52` |
+| `docs/flow-07/work-packages.md` | `678ddf2e5c473537` |
 | `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
-| `docs/flow-06/test-matrix.md` | `eab756811853bef4` |
+| `docs/flow-06/test-matrix.md` | `21e349f23ed14b79` |
 | `docs/flow-06/threat-model.md` | `97f4fe869400980d` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
 | `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |

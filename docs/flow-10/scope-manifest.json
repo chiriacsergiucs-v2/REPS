@@ -18,7 +18,7 @@
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "da319611f771917d14d445e6e50e10b9f564c44711a5eb9b52fb1c11ddf902f1"
+      "sha256": "0ac18ce04371b7d6efb42dcfbcfa797c84adc0f1a50d162e15580ab2c684537a"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "eab756811853bef4a538372fcd7352823c61d8969b7682d74532a4c4875751ee"
+      "sha256": "21e349f23ed14b79ed8a9f57476433a1047b785f75379b825aef6dd3a729313f"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "4438b01be1f3b12e8198924c3511e5bc4f127447c41f8068e243ed98bd19f94c"
+      "sha256": "2cc1f72ee16047c5a1f307f22dc42186dd26a0a517be783495297f6a9de01b70"
     }
   },
   "selected": [
@@ -352,9 +352,9 @@
         "AC-F090-02",
         "AC-F090-03",
         "AC-F090-04",
-        "AC-F090-05",
         "AC-F090-06",
-        "AC-F090-07"
+        "AC-F090-07",
+        "AC-F090-08"
       ]
     },
     "criteriaCount": 137,

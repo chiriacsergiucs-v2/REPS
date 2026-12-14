@@ -239,7 +239,8 @@ export function PlanningControls() {
   );
 }
 
-function download(name: string, text: string) {
+/** Saves a file the browser built; no request (WS-13 export, WS-16 selected export). */
+export function download(name: string, text: string) {
   const anchor = document.createElement('a');
   anchor.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   anchor.download = name;

@@ -1149,6 +1149,66 @@ details.sec summary {
 .workspace-layout[data-density='compact'] .panel {
   padding: 10px;
 }
+/* WS-16: bulk planning. The row checkbox and every bulk control keep a 44px target (D-WS-39). */
+.bulk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.bulk-row .workspace-record {
+  flex: 1;
+  min-width: 0;
+}
+.bulk-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.bulk-select input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.bulk-planning {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bulk-planning h2,
+.bulk-planning h3,
+.bulk-planning p {
+  margin: 0;
+}
+.bulk-planning h2 {
+  font-size: 16px;
+}
+.bulk-planning h3 {
+  font-size: 14px;
+}
+.bulk-planning label {
+  display: grid;
+  gap: 4px;
+}
+.bulk-planning select,
+.bulk-planning .pill {
+  min-height: var(--target);
+}
+.bulk-planning ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.bulk-hidden,
+.bulk-confirm {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
 @media (max-width: 768px) {
   .workspace-layout {
     grid-template-columns: minmax(0, 1fr);

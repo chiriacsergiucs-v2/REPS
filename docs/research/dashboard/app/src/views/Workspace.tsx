@@ -5,6 +5,8 @@ import { isRouteHash, useRoute } from '../router.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
 import { PlanningControls, PlanningItemEditor, usePlanning, useSavedViews } from '../planning.tsx';
 import { SavedViews, SuspendedNotice, type AppliedView } from '../components/SavedViews.tsx';
+import { BulkPlanning } from '../components/BulkPlanning.tsx';
+import { visibleKeys } from '../bulkPlanning.ts';
 import {
   columns,
   defaultDensity,
@@ -54,16 +56,25 @@ const quickViews = [
   ['unknownReadiness', 'readiness=unknown'],
 ] as const;
 
+type RowSelection = { selected: ReadonlySet<string>; toggle: (key: string, on: boolean) => void };
+type TaskGroups = { expanded: ReadonlySet<string>; toggle: (key: string, open: boolean) => void };
+
 function WorkspaceRows({
   rows,
   open,
   label,
   shown = [],
+  selection,
+  groups,
 }: {
   rows: ListRow[];
   open: (key: string) => void;
   label: Label;
   shown?: Column[];
+  /** WS-16: owner-only row selection for bulk planning; absent on the public route. */
+  selection?: RowSelection | undefined;
+  /** Which task groups are expanded, so a bulk selection inside a collapsed one can be disclosed (WS-AC-16-02). */
+  groups?: TaskGroups | undefined;
 }) {
   const keys = new Set(rows.map(({ item }) => item.key));
   const children = new Map<string, ListRow[]>();
@@ -73,7 +84,7 @@ function WorkspaceRows({
     if (siblings) siblings.push(row);
     else children.set(row.parent, [row]);
   }
-  const link = ({ item, facets }: ListRow) => (
+  const button = ({ item, facets }: ListRow) => (
     <button type="button" className="workspace-record" onClick={() => open(item.key)}>
       <code>{item.sourceId}</code>
       <span>{item.title ?? label(item.kind)}</span>
@@ -84,6 +95,22 @@ function WorkspaceRows({
       ))}
     </button>
   );
+  const link = (row: ListRow) =>
+    selection ? (
+      <div className="bulk-row">
+        <label className="bulk-select">
+          <input
+            type="checkbox"
+            aria-label={`${label('selectRecord')} · ${row.item.sourceId}`}
+            checked={selection.selected.has(row.item.key)}
+            onChange={(event) => selection.toggle(row.item.key, event.target.checked)}
+          />
+        </label>
+        {button(row)}
+      </div>
+    ) : (
+      button(row)
+    );
   return (
     <ul className="workspace-list">
       {rows
@@ -94,7 +121,10 @@ function WorkspaceRows({
             <li key={row.item.key}>
               {link(row)}
               {tasks && (
-                <details>
+                <details
+                  open={groups ? groups.expanded.has(row.item.key) : undefined}
+                  onToggle={(event) => groups?.toggle(row.item.key, event.currentTarget.open)}
+                >
                   <summary>
                     {label('tasks')} ({tasks.length})
                   </summary>
@@ -303,6 +333,53 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
   const [applied, setApplied] = useState<AppliedView>();
   const density = densityOverride ?? savedViews?.state.preferences?.density ?? defaultDensity;
   const shown = viewColumns(params);
+  // WS-16: the owner's bulk selection survives filter changes, so records it holds may be hidden from the list.
+  const planning = usePlanning();
+  const bulkReady =
+    planning?.state.phase === 'ready' &&
+    planning.state.snapshot?.revision === snapshot.revision &&
+    planning.source.revision === snapshot.revision;
+  const [bulkSelected, setBulkSelected] = useState<ReadonlySet<string>>(() => new Set());
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+  const grouped = useMemo(
+    () =>
+      Array.from(workspaceGroups(selection.rows, group), ([name, rows]) => ({
+        name,
+        subgroups: Array.from(workspaceGroups(rows, secondary), ([subgroup, groupRows]) => ({ subgroup, groupRows })),
+      })),
+    [selection.rows, group, secondary],
+  );
+  const visible = useMemo(
+    () =>
+      visibleKeys(
+        grouped.flatMap(({ subgroups }) => subgroups.map(({ groupRows }) => groupRows)),
+        expanded,
+      ),
+    [grouped, expanded],
+  );
+  const rowSelection: RowSelection | undefined = bulkReady
+    ? {
+        selected: bulkSelected,
+        toggle: (key, on) =>
+          setBulkSelected((current) => {
+            const next = new Set(current);
+            if (on) next.add(key);
+            else next.delete(key);
+            return next;
+          }),
+      }
+    : undefined;
+  const taskGroups: TaskGroups = {
+    expanded,
+    toggle: (key, open) =>
+      setExpanded((current) => {
+        if (current.has(key) === open) return current;
+        const next = new Set(current);
+        if (open) next.add(key);
+        else next.delete(key);
+        return next;
+      }),
+  };
 
   function applyView(view: SavedView) {
     const restored = restoreView(view);
@@ -492,6 +569,17 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
             </div>
           </div>
           {applied && <SuspendedNotice applied={applied} label={label} dismiss={() => setApplied(undefined)} />}
+          {(bulkReady || planning?.state.bulk) && (
+            <BulkPlanning
+              label={label}
+              records={byKey}
+              matching={selection.rows}
+              visible={visible}
+              selected={bulkSelected}
+              select={setBulkSelected}
+              expand={(parents) => setExpanded((current) => new Set([...current, ...parents]))}
+            />
+          )}
           <h2 tabIndex={-1} ref={resultHeading} aria-live="polite">
             {label('results')} {selection.rows.length} / {indexed.length}
           </h2>
@@ -507,21 +595,28 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
           {selection.rows.length === 0 && (
             <p>{label(selection.missingEvidence.length ? 'noConfirmedMatches' : 'empty')}</p>
           )}
-          {Array.from(workspaceGroups(selection.rows, group), ([name, rows]) => (
+          {grouped.map(({ name, subgroups }) => (
             <section key={name}>
               {name && (
                 <h3>
-                  {displayGroup(name, group)} ({rows.length})
+                  {displayGroup(name, group)} ({subgroups.reduce((count, entry) => count + entry.groupRows.length, 0)})
                 </h3>
               )}
-              {Array.from(workspaceGroups(rows, secondary), ([subgroup, groupRows]) => (
+              {subgroups.map(({ subgroup, groupRows }) => (
                 <section key={subgroup}>
                   {subgroup && (
                     <h4>
                       {displayGroup(subgroup, secondary)} ({groupRows.length})
                     </h4>
                   )}
-                  <WorkspaceRows rows={groupRows} open={open} label={label} shown={shown} />
+                  <WorkspaceRows
+                    rows={groupRows}
+                    open={open}
+                    label={label}
+                    shown={shown}
+                    selection={rowSelection}
+                    groups={taskGroups}
+                  />
                 </section>
               ))}
             </section>

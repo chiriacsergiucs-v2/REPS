@@ -7,11 +7,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
 } from 'react';
 import { config } from '../platform/config.ts';
+import { LeaveGuardContext, type LeaveGuard, type LeaveGuardRegistry } from '../ui-kit/index.ts';
 
 const base = config.basePath.endsWith('/') ? config.basePath : `${config.basePath}/`;
 
@@ -39,7 +41,23 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
   const [location, setLocation] = useState(() => ({ path: currentPath(), search: window.location.search }));
   const [launch, setLaunch] = useState(true);
 
-  const navigate = useCallback<Navigate>((to, options) => {
+  // The screen's leave guard (G-051): asked before any in-app navigation or history step while it holds a draft.
+  const guardRef = useRef<LeaveGuard | null>(null);
+  const registry = useMemo<LeaveGuardRegistry>(
+    () => ({
+      register: (guard) => {
+        guardRef.current = guard;
+        return () => {
+          if (guardRef.current === guard) guardRef.current = null;
+        };
+      },
+    }),
+    [],
+  );
+  const shownRef = useRef(window.location.href);
+  const shownState = useRef<HistoryState>((window.history.state as HistoryState) ?? null);
+
+  const move = useCallback<Navigate>((to, options) => {
     const prev = currentPath();
     const url = href(to);
     if (options?.replace) {
@@ -48,12 +66,34 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
     } else {
       window.history.pushState({ ritmPrev: prev }, '', url);
     }
+    shownRef.current = window.location.href;
+    shownState.current = (window.history.state as HistoryState) ?? null;
     setLaunch(false);
     setLocation({ path: currentPath(), search: window.location.search });
   }, []);
 
+  const navigate = useCallback<Navigate>(
+    (to, options) => {
+      const guard = guardRef.current;
+      if (guard?.dirty()) guard.ask(() => move(to, options));
+      else move(to, options);
+    },
+    [move],
+  );
+
   useEffect(() => {
     const onPop = () => {
+      const guard = guardRef.current;
+      // A step onto the same URL is a dialog opening or closing (Dialog pushes its own history entry), not a leave.
+      if (guard?.dirty() && window.location.href !== shownRef.current) {
+        // The browser already stepped: put the screen's own entry back, ask, and step on only when told to.
+        const target = new URL(window.location.href);
+        window.history.pushState(shownState.current ?? {}, '', shownRef.current);
+        guard.ask(() => move(`${target.pathname.slice(base.length - 1)}${target.search}`));
+        return;
+      }
+      shownRef.current = window.location.href;
+      shownState.current = (window.history.state as HistoryState) ?? null;
       setLaunch(false);
       setLocation({ path: currentPath(), search: window.location.search });
     };
@@ -82,10 +122,14 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       window.removeEventListener('popstate', onPop);
       document.removeEventListener('click', onClick);
     };
-  }, [navigate]);
+  }, [navigate, move]);
 
   const value = useMemo(() => ({ ...location, navigate, launch }), [location, navigate, launch]);
-  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
+  return (
+    <RouterContext.Provider value={value}>
+      <LeaveGuardContext.Provider value={registry}>{children}</LeaveGuardContext.Provider>
+    </RouterContext.Provider>
+  );
 }
 
 export function useRouter(): RouterValue {

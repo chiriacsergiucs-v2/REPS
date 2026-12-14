@@ -50,6 +50,9 @@ export function Dialog(props: DialogProps): ReactElement | null {
     window.history.pushState({ ...(window.history.state as object | null), [HISTORY_MARK]: true }, '');
     let poppedByBack = false;
     const onPop = () => {
+      // Landing on an entry that is still a dialog's own means a dialog opened above this one has just closed (a
+      // confirmation over a dirty dialog); only the step below the first entry is this dialog's Back (G-051).
+      if ((window.history.state as Record<string, unknown> | null)?.[HISTORY_MARK]) return;
       poppedByBack = true;
       requestClose();
     };
@@ -113,4 +116,16 @@ export function Dialog(props: DialogProps): ReactElement | null {
       {footer ? <div className="dialog__footer">{footer}</div> : null}
     </dialog>
   );
+}
+
+/**
+ * Runs `next` once the closing dialog has taken back its history entry (CMP-012 pushes one entry while open and goes
+ * back on close), so a navigation from a dialog button is not undone by that back step.
+ */
+export function afterDialogClosed(next: () => void): void {
+  const once = () => {
+    window.removeEventListener('popstate', once);
+    next();
+  };
+  window.addEventListener('popstate', once);
 }

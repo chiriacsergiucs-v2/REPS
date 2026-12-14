@@ -19,6 +19,11 @@
 - **Revision 2026-12-13 (G-026; change class C2, query shape inside a contract):** C-FO-06 asks for the one
   `journal_date` on both reads through an optional equality filter of the backend door's `query`; input, output,
   errors and authorization are unchanged and row-level security still decides the rows (ADR-009).
+- **Revision 2026-12-14 (G-050; change class C2, query shape inside a contract):** C-FO-06 and C-FO-07 take the
+  caller's `accountId` and ask the backend door for the owner's rows (`client_id` equality; C-FO-07 also by `id`),
+  and the device drops any other client's row. Output, errors and authorization are unchanged: row-level security
+  still decides the rows (ADR-009), and a trainer who also keeps a journal no longer sees a client's shared entries
+  in it.
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
@@ -30,6 +35,13 @@
   `strength_get_session(p_session_id uuid)` (C-ST-13, own; null when absent, deleted or not readable, D-424) from
   `supabase/migrations/20261210000220_strength_revise.sql`. They return `jsonb` shaped as `WorkoutSession[]` and `WorkoutSession` respectively; no
   contract type, input, error or authorization changes.
+- **Revision 2026-12-14 (G-021, G-053, G-070; change class C4, owner-approved in the 2026-12-14 session):** the
+  contracts record what the merged code and migrations do; no behaviour changes. §2.3: `InvitationError` adds
+  `rate_limited` (D-441 cap, migration `20261210000300`); `PendingInvitation` carries `revision` (the base of reissue
+  and cancel, D-431) and no `validity` until OPEN-305 sets `expires_at`; `Connection` carries `clientLabel` (the
+  issuer's private label, D-318; null on the client side). §2.6: `PreparationNote` carries `hidden` (the unpin answer,
+  D-348) and `CoachingError` adds `Invalid<'baseRevision'>` (D-431). §2.7: the additive transfer types and the jsonb
+  return of `transfer_import_candidates`. §3 names the invoker reads and views built by WP-059 and WP-036.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -141,12 +153,12 @@ export type IssuedInvitation = { invitationId: Uuid; token: string; code: string
 export type InvitationPreview = { trainerDisplayName: string | null; trainerEmail: string; alreadyConnected: boolean };
 export type InvitationError =
   | { kind: 'invitation_invalid' } | { kind: 'invitation_expired' } | { kind: 'own_invitation' }
-  | { kind: 'already_connected' };
+  | { kind: 'already_connected' } | { kind: 'rate_limited' };       // D-441: 100 failed attempts per account per hour
 export type PendingInvitation = { id: Uuid; label: string; issuedAt: Instant; reissueCount: number;
-  validity: 'valid' | 'expired' };                       // 'expired' only once OPEN-305 sets expires_at
+  revision: number };                                     // the base of reissue and cancel (D-431); `validity` waits for OPEN-305
 export type Connection = { relationshipId: Uuid; myPosition: 'client' | 'trainer'; clientId: AccountId;
   trainerId: AccountId; clientName: string | null; clientEmail: string; trainerName: string | null;
-  trainerEmail: string; acceptedAt: Instant;
+  trainerEmail: string; clientLabel: string | null; acceptedAt: Instant;   // clientLabel: the issuer's private label (D-318)
   grants: Record<Category, { state: GrantState; version: number }> };   // server-confirmed (D-322)
 export type GrantVersion = { id: Uuid; category: Category; version: number; state: GrantState; changedAt: Instant };
 export type GrantChangeError = Denied | StaleRevision<{ version: number; state: GrantState }> | Invalid<'category_or_state'>;
@@ -212,8 +224,8 @@ export type DayTotalLine = { unit: EnergyUnit; displayTotal: string; entryCount:
 | C-FO-03 | `deleteFoodEntry` | command | client | `{ entryId; baseRevision }` → `FoodEntry` (with `deletedAt`) | `FoodError` | Owner only | `operationId` + `baseRevision` | `food_set_entry_deleted` (`p_deleted = true`) | AC-F017-06 |
 | C-FO-04 | `undoDeleteFoodEntry` | command | client | `{ entryId; baseRevision }` → `FoodEntry` | `FoodError` (`invalid/replaced` for replaced entries) | Owner only | `operationId` + `baseRevision` | `food_set_entry_deleted` (`p_deleted = false`) | AC-F017-06 |
 | C-FO-05 | `replaceEnergyOnlyEntry` | command | client | `{ entryId; baseRevision; input: LabelEntryInput }` → `{ replacement: FoodEntry; replacedId: Uuid }` | `FoodError` | Owner only | `operationId` + `baseRevision`; atomic (BR-013) | `food_replace_energy_only` | AC-F033-04 |
-| C-FO-06 | `getFoodDay` | query | client | `{ date: CivilDate }` → `{ entries: FoodEntry[]; totals: DayTotals }` | `Unauthenticated` | Own rows; totals owner-only (BR-025) | — | table `food_entries` + view `food_day_totals`, each read filtered on `journal_date` (G-026) | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-07, AC-F003-04 |
-| C-FO-07 | `getFoodEntry` | query | client | `{ entryId }` → `Result<FoodEntry, NotFound>` | as typed | Own row (or granted trainer, read only) | — | table `food_entries` | AC-F001-03, AC-F006-01, AC-F006-03, AC-F014-03, AC-F033-03 |
+| C-FO-06 | `getFoodDay` | query | client | `{ date: CivilDate; accountId }` → `{ entries: FoodEntry[]; totals: DayTotals }` | `Unauthenticated` | Own rows; totals owner-only (BR-025) | — | table `food_entries` + view `food_day_totals`, each read filtered on `journal_date` (G-026); the entries also on `client_id` (G-050) | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-07, AC-F003-04 |
+| C-FO-07 | `getFoodEntry` | query | client | `{ entryId; accountId }` → `Result<FoodEntry, NotFound>` | as typed | Own row (or granted trainer, read only) | — | table `food_entries` filtered on `id` and `client_id` (G-050) | AC-F001-03, AC-F006-01, AC-F006-03, AC-F014-03, AC-F033-03 |
 | C-FO-08 | `getClientFoodDay` | query | trainer | `{ clientId; date }` → `FoodEntry[]` (no totals) | `Unauthenticated` | `canRead(nutrition, journal_date)` (BR-023); deleted rows hidden | — | table `food_entries` | AC-F003-01, AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 |
 | C-FO-09 | `computePortionEnergy` | model | device | `{ labelEnergyValue; basis; portionQuantity }` → `Result<Decimal, Invalid<FoodField>>` (`E = V × P × f`) | as typed | — | Pure | `food/model` (scaled BigInt, D-408) | AC-F006-02, AC-F014-01 |
 | C-FO-10 | `validateFoodEntryInput` | model | device | `Partial<FoodEntryInput>` → `Result<FoodEntryInput, Invalid<FoodField>[]>`; Save is enabled only on `ok` | as typed | — | Pure; same vectors as the SQL checks (TV-001..TV-014) | `food/model` | AC-F014-02, AC-F014-04, AC-F014-05, AC-F033-02 |
@@ -290,8 +302,9 @@ export type SessionNote = { id: Uuid; sessionId: Uuid; trainerId: AccountId; aut
   workoutChangedAfterNote: boolean; firstPublishedAt: Instant; editedAt: Instant | null; revision: number };
 export type SessionComment = { id: Uuid; sessionId: Uuid; clientId: AccountId; body: string; createdAt: Instant;
   editedAt: Instant | null; deletedAt: Instant | null; revision: number };
-export type PreparationNote = { relationshipId: Uuid; body: string; updatedAt: Instant; revision: number };
-export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevision'> | StaleRevision<unknown>
+export type PreparationNote = { relationshipId: Uuid; body: string; updatedAt: Instant; revision: number;
+  hidden: boolean };                                      // the unpin answer (D-348)
+export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevision' | 'baseRevision'> | StaleRevision<unknown>
   | CommonCommandError;
 ```
 
@@ -319,13 +332,19 @@ export type DecimalMark = 'point' | 'comma';
 export type CsvFormat = { delimiter: Delimiter; dateOrder: DateOrder; decimalMark: DecimalMark };
 export type ColumnMapping = { date: number; exercise: number; load: number;
   unit: { column: number } | { fixed: 'kg' | 'lb' }; reps: number; setOrder?: number; session?: number };
-export type RawTable = { rows: string[][] };
+export type FormatChoices = { delimiter: Delimiter | null; dateOrder: DateOrder | null; decimalMark: DecimalMark | null };
+export type RawTable = { rows: string[][]; lines: number[] };   // lines: the 1-based line each record starts on
 export type RowStatus = 'ready' | 'needs_confirmation' | 'duplicate' | 'possible_duplicate' | 'unresolved_exercise';
+export type RowProblem = 'date' | 'load' | 'unit' | 'reps' | 'exercise' | 'setOrder';
 export type PreviewRow = { rowNumber: number; cells: string[]; date: CivilDate | null; load: Decimal | null;
-  unit: 'kg' | 'lb' | null; reps: number | null; exerciseLabel: string; exerciseRef: Uuid | string | null;
-  fingerprint: string; status: RowStatus; confirmedByClient: boolean };
+  unit: 'kg' | 'lb' | null; reps: number | null; setOrder: number | null; sessionLabel: string;
+  exerciseLabel: string; exerciseRef: Uuid | string | null; fingerprint: string; status: RowStatus;
+  problems: RowProblem[]; confirmedByClient: boolean; duplicateConfirmed: boolean };
+export type ExerciseLink = { kind: 'existing'; exerciseId: Uuid } | { kind: 'new' } | { kind: 'unlinked' };
+export type RowFix = { date?: CivilDate; unit?: 'kg' | 'lb'; load?: Decimal; reps?: number; importAnyway?: boolean };
 export type ImportSummary = { batchId: Uuid; rowCount: number; importedCount: number; duplicateCount: number;
-  possibleDuplicateSkippedCount: number; unresolvedCount: number; needsConfirmationCount: number; sessionIds: Uuid[] };
+  possibleDuplicateSkippedCount: number; unresolvedCount: number; needsConfirmationCount: number; sessionIds: Uuid[];
+  unresolvedLabels: string[] };
 export type ExportRow = { sessionId: Uuid; workoutDate: CivilDate; exercise: string; setOrder: number;
   load: Decimal; unit: 'kg' | 'lb'; reps: number };
 export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | Denied | CommonCommandError;
@@ -355,10 +374,12 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `coaching_set_prep_note_hidden`, `transfer_import_batch`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
-`strength_get_session` (C-ST-13, own), `strength_resume_set`, `transfer_import_candidates`,
+`strength_get_session` (C-ST-13, own), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
+(C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `strength_resume_set`, `transfer_import_candidates`
+(returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,
 `consent_my_connections`, `consent_pending_invitations`, `food_day_totals`,
-`strength_calendar_days`, `coaching_session_notes_view`; tables under RLS listed per contract.
+`strength_calendar_days`, `strength_my_exercises`, `coaching_session_notes_view`; tables under RLS listed per contract.
 
 Internal (schema `private`; no API role can execute them except `can_read`, D-436): `op_begin`, `op_finish`, `ok`,
 `err`, `valid_zone`, `can_read`, `record_event`, `forbid_change`, `forbid_after_freeze`, `on_auth_user_created`,

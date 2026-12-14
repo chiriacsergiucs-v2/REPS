@@ -1,7 +1,7 @@
 // SCR-044 Client session (trainer; screens.md; ui-tests.md §3): UIAC-SCR044-01..08 at 390 and 1280 px (WP-059, WP-055,
 // WP-057). The fakes answer as row-level security would: after a confirmed revocation the session, its notes and the
 // client's comments read as missing and a publish answers `denied` (D-349, D-424).
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';
 import type { AccountId } from '../../../src/shared/ids.ts';
@@ -82,6 +82,55 @@ describe.each(WIDTHS)('SCR-044 at %i px', (width) => {
     expect(screen.queryByRole('heading', { level: 2, name: 'Ramat cu haltera' })).toBeNull();
     await waitFor(() => expect(screen.queryAllByRole('article')).toHaveLength(0));
     expect(world.coaching.notes).toHaveLength(0);
+  });
+
+  test('G-051 leaving with note text asks "Renunți la notiță?": keep editing stays, discard goes back', async () => {
+    const world = trainerWorld();
+    const { user } = renderTrainer(world, { route: route(world), width });
+    const here = window.location.pathname;
+    await user.type(await screen.findByLabelText(t('note.label')), 'Nu am terminat');
+    await user.click(screen.getByRole('link', { name: t('nav.journal') }));
+    const prompt = await screen.findByRole('alertdialog', { name: t('note.discard.title') });
+    expect(window.location.pathname).toBe(here);
+    await user.click(within(prompt).getByRole('button', { name: t('note.keepEditing') }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(window.location.pathname).toBe(here);
+    expect((screen.getByLabelText(t('note.label')) as HTMLTextAreaElement).value).toBe('Nu am terminat');
+    await user.click(screen.getByRole('link', { name: t('nav.journal') }));
+    await user.click(
+      within(await screen.findByRole('alertdialog', { name: t('note.discard.title') })).getByRole('button', {
+        name: t('note.discardAction'),
+      }),
+    );
+    await waitFor(() => expect(window.location.pathname).not.toBe(here));
+    expect(world.coaching.notes).toHaveLength(0);
+  });
+
+  test('G-051 the system Back with note text asks first and the page stays', async () => {
+    const world = trainerWorld();
+    const { user } = renderTrainer(world, { route: clientRoute(world), width });
+    const row = await waitFor(() => {
+      const found = screen.getAllByRole('link').find((a) => (a.getAttribute('href') ?? '').includes('/sesiune/'));
+      if (!found) throw new Error('no session row yet');
+      return found;
+    });
+    await user.click(row); // an in-app step, so the system Back has a screen to return to
+    const here = window.location.pathname;
+    await user.type(await screen.findByLabelText(t('note.label')), 'Nu am terminat');
+    act(() => window.history.back());
+    await screen.findByRole('alertdialog', { name: t('note.discard.title') });
+    expect(window.location.pathname).toBe(here);
+    expect((screen.getByLabelText(t('note.label')) as HTMLTextAreaElement).value).toBe('Nu am terminat');
+  });
+
+  test('G-051 an empty note box leaves without a prompt', async () => {
+    const world = trainerWorld();
+    const { user } = renderTrainer(world, { route: route(world), width });
+    const here = window.location.pathname;
+    await screen.findByLabelText(t('note.label'));
+    await user.click(screen.getByRole('link', { name: t('nav.journal') }));
+    await waitFor(() => expect(window.location.pathname).not.toBe(here));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   test('UIAC-SCR044-04 a slow publish pressed twice sends one request', async () => {

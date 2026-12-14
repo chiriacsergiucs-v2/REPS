@@ -21,6 +21,8 @@ import {
   type Priority,
 } from './planningGateway.ts';
 import { PlanningStore } from './planningStore.ts';
+import { SavedViewStore, type SavedViewState } from './savedViewStore.ts';
+import { savedViewGateway } from './savedViews.ts';
 import { planningCopy } from './planningCopy.ts';
 import {
   buildPlanningExport,
@@ -37,13 +39,26 @@ const publicKey =
     : '';
 
 type WorkspaceClient = Awaited<ReturnType<typeof connectPlanningClient>>;
-type Connection = { client: WorkspaceClient; store: PlanningStore; source: SourceSnapshot };
+type Connection = { client: WorkspaceClient; store: PlanningStore; views: SavedViewStore; source: SourceSnapshot };
 const PlanningContext = createContext<Connection | null>(null);
 const empty: ReturnType<PlanningStore['getSnapshot']> = { phase: 'signed-out' };
 const noSubscribe = () => () => undefined;
 const noSnapshot = () => empty;
 
 export const planningConfigured = Boolean(url && publicKey);
+
+const noViews: SavedViewState = { phase: 'signed-out', views: [] };
+const noViewSnapshot = () => noViews;
+
+/** WS-15: the owner's saved views and preferences, or null on the public route (no backend). */
+export function useSavedViews() {
+  const connection = useContext(PlanningContext);
+  const state = useSyncExternalStore(
+    connection?.views.subscribe ?? noSubscribe,
+    connection?.views.getSnapshot ?? noViewSnapshot,
+  );
+  return connection ? { store: connection.views, state } : null;
+}
 
 export function usePlanning() {
   const connection = useContext(PlanningContext);
@@ -66,14 +81,19 @@ export function PlanningProvider({ head, children }: { head: string; children: R
       const client = await connectPlanningClient(url, publicKey);
       if (!active) return;
       const store = new PlanningStore(planningGateway(client));
+      const views = new SavedViewStore(savedViewGateway(client));
       const keys = source.items.map(({ key }) => key);
       const {
         data: { subscription },
       } = client.auth.onAuthStateChange((_event, session) => {
         if (!active) return;
         store.setScope(session ? { subject: session.user.id, revision: source.revision, keys } : undefined);
+        views.setScope(session?.user.id);
       });
-      const refresh = () => void store.refresh();
+      const refresh = () => {
+        void store.refresh();
+        void views.refresh();
+      };
       window.addEventListener('focus', refresh);
       window.addEventListener('offline', refresh);
       dispose = () => {
@@ -81,9 +101,10 @@ export function PlanningProvider({ head, children }: { head: string; children: R
         window.removeEventListener('offline', refresh);
         subscription.unsubscribe();
         store.setScope();
+        views.setScope();
         void client.auth.stopAutoRefresh();
       };
-      setConnected({ head, connection: { client, store, source } });
+      setConnected({ head, connection: { client, store, views, source } });
     }
     void connect().catch(() => undefined);
     return () => {
@@ -218,7 +239,8 @@ export function PlanningControls() {
   );
 }
 
-function download(name: string, text: string) {
+/** Saves a file the browser built; no request (WS-13 export, WS-16 selected export). */
+export function download(name: string, text: string) {
   const anchor = document.createElement('a');
   anchor.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   anchor.download = name;

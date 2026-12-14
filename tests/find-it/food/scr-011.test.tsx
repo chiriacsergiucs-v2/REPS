@@ -4,6 +4,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';
+import type { AccountId } from '../../../src/shared/ids.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
@@ -34,6 +35,20 @@ describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
     expect(await screen.findByText(total('90', '2 intrări'))).toBeTruthy();
     expect(screen.getByText(t('food.day.totalKj', { kj: '375' }))).toBeTruthy();
     expect(screen.queryByText(/465/)).toBeNull();
+  });
+
+  test("G-050 a client's shared entry readable by this trainer account is not in its own day or total", async () => {
+    const food = fakeFood();
+    food.seed({ journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' });
+    food.seed({
+      journalDate: '2026-12-08',
+      energyValue: '700',
+      foodName: 'Masa clientului',
+      clientId: '7c9e6679-7425-40de-944b-e07fc1f90ae7' as AccountId,
+    });
+    renderApp({ route: '/mancare/2026-12-08', width, account: CLIENT, data: { food } });
+    expect(await screen.findByText(total('90', '1 intrare'))).toBeTruthy();
+    expect(screen.queryByText(/Masa clientului/)).toBeNull();
   });
 
   test('UIAC-SCR011-03 T-062 an empty day shows "Nicio intrare" and no kcal number', async () => {

@@ -68,6 +68,20 @@
       "path": "skills/supabase-postgres-best-practices",
       "sha": "c9be0e9",
       "licence": "MIT (LICENSE in folder)"
+    },
+    "supabase": {
+      "source": "https://github.com/supabase/agent-skills",
+      "path": "skills/supabase",
+      "sha": "c9be0e9",
+      "licence": "MIT (LICENSE in folder)",
+      "repository rules win": "local stack only (supabase start, --local); remote and production schema changes only through the owner-approved deploy (ADR-019, QG-10, QG-14); an applied migration is never edited (QG-10); the remote MCP setup and the skill-feedback issue to supabase/agent-skills need the owner's explicit consent"
+    },
+    "playwright-cli": {
+      "source": "https://github.com/microsoft/playwright-cli",
+      "path": "skills/playwright-cli",
+      "sha": "08f3db1",
+      "licence": "Apache-2.0 (LICENSE in folder)",
+      "repository rules win": "use `npx playwright cli` on the pinned @playwright/test (>= 1.59); no global install (QG-08, ADR-004); browse only the local app with synthetic data, and screenshots, traces or videos attached to a pull request or issue show synthetic data only (QG-21, QG-27)"
     }
   }
 }

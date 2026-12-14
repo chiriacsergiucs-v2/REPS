@@ -7,7 +7,7 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 27 features. Closure: 27. Prerequisites added by the closure:
+- Selected: 29 features. Closure: 29. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Frozen source revision
@@ -16,7 +16,7 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | --- | --- | --- |
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
-| features | `docs/flow-02/features.json` | `f6a63f38321aaf36` |
+| features | `docs/flow-02/features.json` | `2988b193c3b9503d` |
 | specs | `docs/flow-03/functional-specs.md` | `934da97825646561` |
 | decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
 | tests | `docs/flow-06/test-matrix.md` | `9226a4f9d5f6e3ce` |
@@ -56,6 +56,8 @@ A change to any frozen source after this point goes through impact analysis
 | F-068 | Pinned trainer preparation note | coaching | v1-prereq | 5 |
 | F-069 | Client comments on workout sessions | coaching | v1-prereq | 5 |
 | F-090 | Trainer reads an authorized client journal | coaching | v1-prereq | 7 |
+| F-091 | Water tracking | food | v1-standalone | 0 |
+| F-092 | Intermittent fasting timer | food | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -108,6 +110,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-138 acceptance criteria across 27 features (per-feature list in the
+138 acceptance criteria across 29 features (per-feature list in the
 JSON) and 245 tests (T-001…T-246), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

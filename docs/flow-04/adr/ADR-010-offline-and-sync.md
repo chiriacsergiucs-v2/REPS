@@ -2,8 +2,6 @@
 
 - Status: Accepted (autonomous, confidence 85%)
 - Date: 2026-12-08 · Stage: RUN FLOW 04, first pass
-- **Revision 2026-12-14 (G-141; owner decision 2026-12-14, D-475):** an unconfirmed finish is Retry only; discarding
-  it is not offered (UI-D21). Status and confidence unchanged.
 - **Revision 2026-12-14 (G-010, G-075; change class C2, owner-approved in the 2026-12-14 session):** a request with no
   answer after 30 seconds is `Unconfirmed` (D-451); the import wizard's draft is kept on the device like the workout draft,
   in its own account-keyed store, and removed when the import is sent and at sign-out (D-453). Offline finishing is still not built.
@@ -97,6 +95,6 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
   command write. If a draft is missing after eviction, the app says "The workout in progress could not be found on this
   device" once. Whether iPhone honours the request stays not verified (TH-021); the request costs nothing.
 - **Already confirmed finish (D-426, RV2-010).** A finish retry for a session id already confirmed answers `ok` or
-  `already_confirmed`; both clear the draft. While `unconfirmed`, the draft is frozen (Retry only; discarding is not offered, D-475).
+  `already_confirmed`; both clear the draft. While `unconfirmed`, the draft is frozen (Retry or Discard only).
 - **Offline food save (FLOW 03 D-345).** A food save with no connection is refused and stores nothing on the device;
   only the workout draft is device-durable. Status and confidence unchanged.

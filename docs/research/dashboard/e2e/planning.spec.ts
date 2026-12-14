@@ -54,6 +54,8 @@ function fixture(revision: string) {
       state.rpc.push(name);
       if (state.expired) return json(401, { code: 'PGRST301', message: 'JWT expired' });
       const args = request.postDataJSON() as Record<string, unknown>;
+      // WS-15: the Workspace toolbar lists saved views; this journey saves none (saved-views.spec.ts covers them).
+      if (name === 'workspace_list_views') return json(200, { asOf: new Date().toISOString(), views: [] });
       if (args.p_source_sha !== revision) return json(400, { code: '22023', message: 'stale_source' });
       if (name === 'workspace_get_planning') {
         const keys = args.p_keys as string[];

@@ -93,6 +93,24 @@ Owner decisions, 2026-12-14, in this session's decision prompt (after PR #71 mer
 
 Agent reading, not an owner decision (open to owner correction): like the mapping, a milestone entry feeds the progress view only once it is owner-approved; a pending entry is validated but ignored.
 
+## DP-04 delivery
+
+Owner decisions, 2026-12-14, recorded in `goals/workspace-next5.md` › Owner answers and relayed to the session that built WS-15:
+
+- DP-04 gate: "owner exception, the same as DP-05, 'exception to merge'. Build and merge DP-04 although DP-03 is only Partially done (G-125). Criteria that need production, deployment or live activation stay open."
+- WS-15: "an additive, forward-only migration is approved. It adds a saved-view table and its RPC in the private planning schema, owner-only RLS, with SQL tests. Live activation stays separate (G-117)."
+
+WS-15 is built as `supabase/migrations/20261214090000_workspace_saved_views.sql` and stays Partially done: the browser half is written and not run (G-124), restore across devices on the deployed backend needs live activation (G-117), and WS-15 cannot be Done before WS-14 (G-125); together G-130.
+
+Agent readings, not owner decisions (open to owner correction):
+
+- "Its RPC" is one read and one command: `workspace_list_views` and `workspace_save_view` (create, replace and delete through one receipt-backed command), in the style of the planning read and mutate pair. No other backend operation is added.
+- The owner's synchronized preferences (density) live in the same saved-view table as one `preferences` row per owner, next to the named views; no second table.
+- Deleting a view marks it deleted: the executor deletes nothing from private planning tables (WS-T-SEC-01).
+- Rows are scoped to the calling subject as well as the owner guard, so an owner bound later sees none of an earlier owner's views.
+- "Columns" are optional row fields (type, domain, milestone, priority, readiness, effort) chosen in the toolbar and kept in the URL as `col`, the same way filters, sorts and groups are.
+- Obsolete query fields (WS-AC-15-03): the server stores the query as sent with its query version; this client applies only the fields its version knows, lists every other field with its values and reason as not applied, and refuses to overwrite such a view in place, so nothing saved is dropped.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

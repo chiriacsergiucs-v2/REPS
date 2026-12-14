@@ -65,7 +65,8 @@ Each step follows the `build` skill's lifecycle (the `feature` skill for a user-
   the PR opens with `PARTIAL: X of Y, blocked by Z` and lists the open criteria.
 - Owner questions: if a step needs an owner decision that the answers above and the repository do not cover, record
   the exact question in its `notes`, set it to `blocked`, and go on to the next step whose `needs` are done.
-- Git: one short-lived branch and one draft PR per package. Squash-merge only with `verify` green on the head sha and
+- Git: one short-lived branch and one draft PR per batch (Token economy: at most 5 packages of one domain, each named
+  in the PR with its tests and ledger rows). Squash-merge only with `verify` green on the head sha and
   no blocker in the review. Never force-push `main`. No model identifier in commits or PRs.
 - Evidence: pushed ≠ merged ≠ deployed ≠ live-verified. Replies name work by PR number and title or by gap id, never by
   sha.

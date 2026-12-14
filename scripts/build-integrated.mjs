@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // FLOW 09: assemble the integrated baseline DRAFT from the baseline and the FLOW 01–09 outputs.
 // The output embeds every source verbatim (headings demoted), so no cross-file reading is required.
-// Usage: node scripts/build-integrated.mjs [--check]
+// The output is not tracked by git (D-725): it is built on demand with `pnpm docs:integrated`, and the build is
+// exercised by tests/docs/integrated-build.test.mjs.
+// Usage: node scripts/build-integrated.mjs [--out <path>]
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const OUT = 'docs/flow-09/integrated-baseline-draft.md';
+const outFlag = process.argv.indexOf('--out');
+const OUT = outFlag > 0 ? process.argv[outFlag + 1] : 'docs/flow-09/integrated-baseline-draft.md';
 const BASELINE = 'docs/baseline/Ritm-baseline.md';
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const read = (p) => readFileSync(p, 'utf8');
@@ -215,13 +218,5 @@ parts.push(
 );
 
 const out = parts.join('\n\n').trimEnd() + '\n';
-if (process.argv.includes('--check')) {
-  if (!existsSync(OUT) || read(OUT) !== out) {
-    console.error(`integrated: ${OUT} is stale; run node scripts/build-integrated.mjs`);
-    process.exit(1);
-  }
-  console.log('integrated: up to date');
-} else {
-  writeFileSync(OUT, out);
-  console.log(`wrote ${OUT} (${out.split('\n').length} lines, ${sources.length} sources)`);
-}
+writeFileSync(OUT, out);
+console.log(`wrote ${OUT} (${out.split('\n').length} lines, ${sources.length} sources)`);

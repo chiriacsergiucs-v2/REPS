@@ -366,7 +366,7 @@
     },
     {
       "id": "S30",
-      "step": "WP-062 Export format finalization (blocked)",
+      "step": "WP-062 Export format finalization",
       "wp": "WP-062",
       "needs": [
         "S29"

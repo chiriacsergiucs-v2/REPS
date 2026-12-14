@@ -68,7 +68,7 @@
 | WP-057 | 3 | Client comments | F-069 | WP-059 | — | M | yes |
 | WP-060 | 3 | CSV import: file, format, columns, links | F-023 | WP-042 | — | M | yes |
 | WP-061 | 3 | Workout CSV export | F-060 | WP-042 | — | S | yes |
-| WP-062 | 3 | Export format finalization (blocked) | F-060 | WP-061 | — | S | yes |
+| WP-062 | 3 | Export format finalization | F-060 | WP-061 | — | S | yes |
 | WP-063 | 3 | CSV import: preview and duplicates | F-023 | WP-060 | — | S | no |
 | WP-064 | 3 | CSV import: commit and result | F-023 | WP-063 | — | M | no |
 | WP-065 | 3 | Explicit consent capture (conditional, OD-5) | F-001, F-002 | WP-026 | OD-5 | M | yes |
@@ -904,14 +904,14 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).
 - **Docs:** Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).
 
-#### WP-062 Export format finalization (blocked)
+#### WP-062 Export format finalization
 
 - **Objective:** Finalize the export format and formula-cell handling after OPEN-312 is decided, in the one pure function `formatExportCsv`.
-- **Justification and size (S):** D-418 isolates OPEN-312 in one function, so only this package waits. Size S.
+- **Justification and size (S):** D-418 isolates OPEN-312 in one function, so only this package waited; the owner decided the base format 2026-12-14 (D-476). Size S.
 - **Features:** F-060 · **Depends on:** WP-061 · **Blocked by:** — (OPEN-312 base format decided, D-476) · **Parallelizable:** yes
 - **Decisions:** OPEN-312, D-418
 - **Boundaries:** One model function and its tests.
-- **Expected modules:** `src/domains/transfer/model/export-csv.ts` (to be created)
+- **Expected modules:** `src/domains/transfer/model/export-csv.ts` (changed)
 - **Contracts:** C-TR-08 formatExportCsv
 - **Tests:** T-160
 - **Acceptance:** —

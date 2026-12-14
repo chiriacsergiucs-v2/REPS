@@ -34,7 +34,7 @@
       "status": "done",
       "evidence": "PR #92 merged 8836194",
       "date": "2026-12-14",
-      "notes": "WS-17 Partially done (G-138): browser run, readiness checks no repository source states (stop conditions, most authorization), WS-14; lanes from repository files at build time; review: no blockers, fixes applied"
+      "notes": "WS-17 Partially done (G-138): browser run, readiness checks no repository source states (stop conditions, most authorization), WS-14; lanes from repository files at build time; follow-up commit a3cb699 reviewed after merge (review of PR #100, Part B: no blockers)"
     },
     {
       "id": "S04",

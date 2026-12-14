@@ -11,6 +11,7 @@ import {
   CHECKS,
   DISPATCH_SOURCES,
   evaluateDispatch,
+  REQUIRED_GATES,
   registryIds,
   repositoryDispatchEvidence,
   type BudgetPolicy,
@@ -37,10 +38,20 @@ const pkg = (
   acceptance,
   tests,
 });
-const request: DispatchRequest = { operationId: 'op-1', packageKey: 'WP-044', provider: 'provider-a', baseSha: live };
-const intent: OwnerIntent = { ...request, subject: 'owner-subject-1' };
-// Fixture amounts in no unit: the engine only compares them; no budget value is decided here (D-WS-53).
-const policy: BudgetPolicy = { approved: true, providers: ['provider-a'], perRunCap: 1, remaining: 3 };
+// The WS-C-07 bindings a request and its intent carry (fixture values, no real digest or plan).
+const bindings = { previewDigest: 'digest-1', budgetPolicyId: 'budget-1', planReference: 'plan-1' } as const;
+const request: DispatchRequest = {
+  operationId: 'op-1',
+  packageKey: 'WP-044',
+  provider: 'provider-a',
+  baseSha: live,
+  ...bindings,
+};
+const receipt = { subject: 'owner-subject-1', expiresAt: '2026-12-14T12:00:00Z', consumed: false } as const;
+const intent: OwnerIntent = { ...request, ...receipt };
+// Fixture amounts in no unit: the engine only compares them; no budget value or unit is decided here (D-WS-53, G-139).
+const policy: BudgetPolicy = { id: 'budget-1', approved: true, providers: ['provider-a'], perRunCap: 1, remaining: 3 };
+const gatesPassed = REQUIRED_GATES.map((id) => ({ id, passed: true }));
 const without = (evidence: DispatchEvidence, ...keys: (keyof DispatchEvidence)[]): DispatchEvidence =>
   Object.fromEntries(
     Object.entries(evidence).filter(([key]) => !keys.includes(key as keyof DispatchEvidence)),
@@ -93,18 +104,10 @@ function complete(): DispatchEvidence {
     },
     ownerSubject: { value: 'owner-subject-1', sources: ['fixture:owner-binding'] },
     intents: {
-      value: [
-        {
-          operationId: 'op-1',
-          packageKey: 'WP-044',
-          provider: 'provider-a',
-          baseSha: live,
-          subject: 'owner-subject-1',
-        },
-        { operationId: 'op-2', packageKey: 'WS-21', provider: 'provider-a', baseSha: live, subject: 'owner-subject-1' },
-      ],
+      value: [{ ...intent }, { ...intent, operationId: 'op-2', packageKey: 'WS-21' }],
       sources: ['fixture:intents'],
     },
+    providers: { value: new Set(['provider-a', 'provider-b', 'provider-c']), sources: ['fixture:providers'] },
     entitlements: {
       value: new Map([
         ['provider-a', 'verified'],
@@ -113,12 +116,9 @@ function complete(): DispatchEvidence {
       ]),
       sources: ['fixture:entitlements'],
     },
-    budget: {
-      value: { approved: true, providers: ['provider-a'], perRunCap: 1, remaining: 3 },
-      sources: ['fixture:budget'],
-    },
+    budget: { value: { ...policy }, sources: ['fixture:budget'] },
     lock: { value: null, sources: ['fixture:lock'] },
-    approvals: { value: [{ id: 'G-116', passed: true }], sources: ['fixture:gates'] },
+    approvals: { value: gatesPassed, sources: ['fixture:gates'] },
     asOf: '2026-12-14T10:00:00Z',
   };
 }
@@ -272,6 +272,19 @@ describe('WS-21 execution-readiness and authorization engine', () => {
     expect(deny(noLedger)).toEqual(['status unknown status_unknown WP-044', 'dependencies unknown ledger_unknown']);
     // A package whose own ledger row is Done is not run again.
     expect(deny(ledger([['WP-044', { status: 'Done', verified: true }]]))).toContain('status fail already_done WP-044');
+    // A package its own ledger states Blocked does not run; a status outside the ledger vocabulary is unknown.
+    const own = (status: string) => ({
+      ...evidence,
+      ledger: {
+        value: new Map([...(evidence.ledger?.value ?? []), ['WP-044', { status, verified: null }]]),
+        sources: ['l'],
+      },
+    });
+    expect(deny(own('Blocked'))).toEqual(['status fail status_blocked WP-044']);
+    expect(deny(own('Unknown'))).toEqual(['status unknown status_unknown WP-044']);
+    expect(deny(own('Ready'))).toEqual(['status unknown status_unknown WP-044']);
+    for (const status of ['Not started', 'In progress', 'Partially done'])
+      expect(state(own(status), 'status')).toBe('pass');
     expect(
       deny({ ...evidence, blockers: { value: new Map([['WP-044', ['OD-5', 'OA-01', 'OD-5']]]), sources: ['b'] } }),
     ).toEqual(['blockers fail blocked OA-01', 'blockers fail blocked OD-5']);
@@ -306,13 +319,27 @@ describe('WS-21 execution-readiness and authorization engine', () => {
     const cases: [string, string][] = [
       ['provider-b', 'entitlement fail entitlement_unverified provider-b'],
       ['provider-c', 'entitlement fail entitlement_unverified provider-c'],
-      ['provider-d', 'entitlement unknown entitlement_unknown provider-d'],
     ];
+    const asProvider = (provider: string): DispatchEvidence => ({
+      ...evidence,
+      intents: { value: [{ ...intent, provider }], sources: ['i'] },
+      budget: { value: { ...policy, providers: [provider] }, sources: ['b'] },
+    });
     for (const [provider, code] of cases) {
-      const intents = { value: [{ ...intent, provider }], sources: ['i'] };
-      const budget = { value: { ...policy, providers: [provider] }, sources: ['b'] };
-      expect(deny({ ...evidence, intents, budget }, { ...request, provider })).toEqual([code]);
+      expect(deny(asProvider(provider), { ...request, provider })).toEqual([code]);
     }
+    // Provider configured (spec Execution-ready contract): not configured fails, no configuration source is unknown.
+    expect(deny(asProvider('provider-d'), { ...request, provider: 'provider-d' })).toEqual([
+      'entitlement fail provider_not_configured provider-d',
+      'entitlement unknown entitlement_unknown provider-d',
+    ]);
+    expect(deny(without(evidence, 'providers'))).toEqual(['entitlement unknown provider_unknown provider-a']);
+    // An empty provider is refused by the request check, and its entitlement reasons name no id.
+    const empty = evaluateDispatch({ ...request, provider: '' }, evidence).reasons.filter(
+      ({ check }) => check === 'entitlement',
+    );
+    expect(empty.map(({ code }) => code)).toEqual(['provider_unknown', 'entitlement_unknown']);
+    for (const reason of empty) expect(reason).not.toHaveProperty('id');
   });
 
   it('WS-T-21-05 verifies the budget policy and the single active-package lock', () => {
@@ -324,13 +351,27 @@ describe('WS-21 execution-readiness and authorization engine', () => {
     expect(deny(budget({ approved: false }))).toEqual(['budget fail budget_required']);
     expect(deny(budget({ providers: ['provider-b'] }))).toEqual(['budget fail budget_required']);
     expect(deny(budget({ remaining: 0.5 }))).toEqual(['budget fail budget_exhausted']);
+    // Exactly one run's cap left is enough.
+    expect(state(budget({ remaining: 1, perRunCap: 1 }), 'budget')).toBe('pass');
+    // A policy without an expiry does not expire, so it needs no evidence time.
+    expect(state(without(evidence, 'asOf'), 'budget')).toBe('pass');
+    // The policy is the one the request (and its intent) names (WS-C-07 approved budget policy).
+    expect(deny(budget({ id: 'budget-2' }))).toEqual(['budget fail budget_mismatch']);
+    const unnamed: BudgetPolicy = { approved: true, providers: ['provider-a'], perRunCap: 1, remaining: 3 };
+    expect(deny({ ...evidence, budget: { value: unnamed, sources: ['b'] } })).toEqual([
+      'budget unknown budget_unbound',
+    ]);
     expect(deny(budget({ expiresAt: '2026-12-14T09:00:00Z' }))).toEqual(['budget fail budget_expired']);
     expect(state(budget({ expiresAt: '2026-12-15T00:00:00Z' }), 'budget')).toBe('pass');
     expect(deny(without(budget({ expiresAt: '2026-12-15T00:00:00Z' }), 'asOf'))).toEqual([
+      'owner-intent unknown owner_intent_unverified expiresAt',
       'budget unknown budget_unknown',
     ]);
-    for (const bad of [{ perRunCap: 0 }, { remaining: -1 }, { perRunCap: Number.NaN }, { expiresAt: 'soon' }]) {
+    for (const bad of [{ perRunCap: 0 }, { remaining: -1 }, { expiresAt: 'soon' }]) {
       expect(deny(budget(bad))).toEqual(['budget unknown budget_unknown']);
+    }
+    for (const bad of [{ perRunCap: Number.NaN }, { remaining: Number.POSITIVE_INFINITY }]) {
+      expect(deny(budget(bad))).toEqual(['budget unknown invalid_evidence budget']);
     }
     const noBudget = without(evidence, 'budget');
     expect(deny(noBudget)).toEqual(['budget unknown budget_unknown']);
@@ -359,6 +400,7 @@ describe('WS-21 execution-readiness and authorization engine', () => {
       ['registry', 'acceptance unknown registry_unknown'],
       ['intents', 'owner-intent unknown owner_intent_unknown'],
       ['ownerSubject', 'owner-identity unknown owner_unknown'],
+      ['providers', 'entitlement unknown provider_unknown provider-a'],
       ['entitlements', 'entitlement unknown entitlement_unknown provider-a'],
       ['budget', 'budget unknown budget_unknown'],
       ['lock', 'lock unknown lock_unknown'],
@@ -368,8 +410,25 @@ describe('WS-21 execution-readiness and authorization engine', () => {
       expect(deny(without(evidence, input))).toContain(reason);
     }
     // A required gate that has not passed (ADR-023 and the security review, G-116) is a failure, not an unknown.
-    expect(deny({ ...evidence, approvals: { value: [{ id: 'G-116', passed: false }], sources: ['g'] } })).toEqual([
-      'approvals fail approval_required G-116',
+    const gates = (value: { id: string; passed: boolean }[]) => ({ ...evidence, approvals: { value, sources: ['g'] } });
+    expect(
+      deny(
+        gates([
+          { id: 'WS-AC-00-03', passed: false },
+          { id: 'WS-AC-00-04', passed: true },
+        ]),
+      ),
+    ).toEqual(['approvals fail approval_required WS-AC-00-03']);
+    // A required gate the evidence does not list is unknown; an empty list never passes.
+    expect(deny(gates([{ id: 'WS-AC-00-03', passed: true }]))).toEqual([
+      'approvals unknown approval_unknown WS-AC-00-04',
+    ]);
+    expect(deny(gates([]))).toEqual([
+      'approvals unknown approval_unknown WS-AC-00-03',
+      'approvals unknown approval_unknown WS-AC-00-04',
+    ]);
+    expect(deny(gates([...gatesPassed, { id: 'G-999', passed: false }]))).toEqual([
+      'approvals fail approval_required G-999',
     ]);
     // No evidence at all: every reason, in check order, nothing allowed.
     const nothing = evaluateDispatch(request, {});
@@ -384,6 +443,7 @@ describe('WS-21 execution-readiness and authorization engine', () => {
       'acceptance unknown not_evaluated',
       'owner-intent unknown owner_intent_unknown',
       'owner-identity unknown owner_unknown',
+      'entitlement unknown provider_unknown provider-a',
       'entitlement unknown entitlement_unknown provider-a',
       'budget unknown budget_unknown',
       'lock unknown lock_unknown',
@@ -424,6 +484,7 @@ describe('WS-21 execution-readiness and authorization engine', () => {
       'revision fail stale_revision',
       'owner-intent fail owner_intent_missing',
       'owner-identity unknown not_evaluated',
+      'budget unknown budget_unbound',
     ]);
     expect(deny(evidence, null as unknown as DispatchRequest)[0]).toBe('request fail invalid_request');
   });
@@ -465,6 +526,127 @@ describe('WS-21 execution-readiness and authorization engine', () => {
       'owner-intent fail owner_intent_missing',
       'owner-identity unknown not_evaluated',
     ]);
+  });
+  it('WS-T-OPS-02 binds the intent to the WS-C-07 inputs: preview digest, budget policy, plan reference, expiry, single use', () => {
+    const evidence = complete();
+    const withIntent = (value: { [K in keyof OwnerIntent]?: OwnerIntent[K] | undefined }): DispatchEvidence => ({
+      ...evidence,
+      intents: { value: [{ ...intent, ...value } as OwnerIntent], sources: ['i'] },
+    });
+    for (const binding of ['previewDigest', 'budgetPolicyId', 'planReference'] as const) {
+      // A receipt given for another preview, policy or plan does not start this one.
+      expect(deny(withIntent({ [binding]: 'other' }))).toEqual([`owner-intent fail owner_intent_mismatch ${binding}`]);
+      // A binding missing on either side is unknown, never a pass.
+      expect(deny(withIntent({ [binding]: undefined }))).toEqual([
+        `owner-intent unknown owner_intent_unbound ${binding}`,
+      ]);
+      const asked = { ...request, [binding]: undefined };
+      expect(deny(evidence, asked)).toContain(`owner-intent unknown owner_intent_unbound ${binding}`);
+    }
+    // Single use: a consumed receipt fails; one that does not state it is unknown.
+    expect(deny(withIntent({ consumed: true }))).toEqual(['owner-intent fail owner_intent_consumed']);
+    expect(deny(withIntent({ consumed: undefined }))).toEqual([
+      'owner-intent unknown owner_intent_unverified consumed',
+    ]);
+    // Expiry: at or after `expiresAt` fails; no expiry, an unreadable one or no evidence time is unknown.
+    expect(deny(withIntent({ expiresAt: '2026-12-14T10:00:00Z' }))).toEqual(['owner-intent fail owner_intent_expired']);
+    for (const expiresAt of [undefined, 'later']) {
+      expect(deny(withIntent({ expiresAt }))).toEqual(['owner-intent unknown owner_intent_unverified expiresAt']);
+    }
+    expect(deny(without(evidence, 'asOf'))).toEqual(['owner-intent unknown owner_intent_unverified expiresAt']);
+    // The identity is still checked against a matched receipt whatever its binding state.
+    expect(state(withIntent({ consumed: true }), 'owner-identity')).toBe('pass');
+  });
+
+  it('WS-T-21-06 fails closed, never open and never by throwing, on malformed evidence', () => {
+    const evidence = complete();
+    const decide = (value: unknown, req: unknown = request) =>
+      evaluateDispatch(req as DispatchRequest, value as DispatchEvidence);
+    const put = (field: keyof DispatchEvidence, value: unknown): unknown => ({ ...evidence, [field]: value });
+    const catalogue = (entry: unknown) =>
+      put('packages', { value: new Map([...(evidence.packages?.value ?? []), ['WP-044', entry]]), sources: ['m'] });
+    // (a) a package without its dependency list does not pass its dependencies: the catalogue is invalid.
+    const noDeps = { id: 'WP-044', acceptance: ['AC-F045-01'], tests: ['T-131'] };
+    expect(brief(decide(catalogue(noDeps)).reasons).slice(0, 2)).toEqual([
+      'package unknown invalid_evidence packages',
+      'status unknown not_evaluated',
+    ]);
+    // (b) an approval flag that is not the boolean true; (c) a provider list that is a string, not an array.
+    expect(brief(decide(put('budget', { value: { ...policy, approved: 'false' }, sources: ['b'] })).reasons)).toEqual([
+      'budget unknown invalid_evidence budget',
+    ]);
+    const substring = put('budget', { value: { ...policy, providers: 'xprovider-ax' }, sources: ['b'] });
+    expect(brief(decide(substring).reasons)).toEqual(['budget unknown invalid_evidence budget']);
+    // (d) a blocker entry that is not a list.
+    const blockers = put('blockers', { value: new Map([['WP-044', {}]]), sources: ['b'] });
+    expect(brief(decide(blockers).reasons)).toEqual(['blockers unknown invalid_evidence blockers']);
+    // Wrong collection types: a Set where a list or Map is expected, an array where a Set is expected.
+    const wrong: [keyof DispatchEvidence, unknown, string][] = [
+      ['packages', { value: new Set(['WP-044']), sources: [] }, 'package unknown invalid_evidence packages'],
+      ['productScope', { value: ['WP-044'], sources: [] }, 'authorization unknown invalid_evidence productScope'],
+      ['ledger', { value: [['WP-044', {}]], sources: [] }, 'status unknown invalid_evidence ledger'],
+      [
+        'registry',
+        { value: { acceptance: [], tests: [] }, sources: [] },
+        'acceptance unknown invalid_evidence registry',
+      ],
+      ['intents', { value: new Set([intent]), sources: [] }, 'owner-intent unknown invalid_evidence intents'],
+      ['providers', { value: ['provider-a'], sources: [] }, 'entitlement unknown invalid_evidence providers'],
+      [
+        'entitlements',
+        { value: { 'provider-a': 'verified' }, sources: [] },
+        'entitlement unknown invalid_evidence entitlements',
+      ],
+      ['approvals', { value: new Set(gatesPassed), sources: [] }, 'approvals unknown invalid_evidence approvals'],
+      [
+        'approvals',
+        { value: [{ id: 'WS-AC-00-03', passed: 'true' }], sources: [] },
+        'approvals unknown invalid_evidence approvals',
+      ],
+      ['lock', { value: 0, sources: [] }, 'lock unknown invalid_evidence lock'],
+      ['ownerSubject', { value: 7, sources: [] }, 'owner-identity unknown invalid_evidence ownerSubject'],
+      ['liveMain', { value: live, sources: 'fixture' }, 'revision unknown invalid_evidence liveMain'],
+      ['liveMain', live, 'revision unknown invalid_evidence liveMain'],
+      ['revision', 42, 'revision unknown invalid_evidence revision'],
+      ['budget', null, 'budget unknown invalid_evidence budget'],
+    ];
+    for (const [field, value, reason] of wrong) {
+      const result = decide(put(field, value));
+      expect(result.decision).toBe('deny');
+      expect(brief(result.reasons)).toContain(reason);
+    }
+    // A malformed ledger entry or intent fields of the wrong type are invalid too.
+    const ledger = put('ledger', { value: new Map([['WP-044', { status: 'In progress' }]]), sources: [] });
+    expect(brief(decide(ledger).reasons)).toContain('status unknown invalid_evidence ledger');
+    const consumed = put('intents', { value: [{ ...intent, consumed: 'no' }], sources: [] });
+    expect(brief(decide(consumed).reasons)).toContain('owner-intent unknown invalid_evidence intents');
+    expect(brief(decide({ ...evidence, asOf: 1 }).reasons)).toContain('owner-intent unknown invalid_evidence asOf');
+    // Null or non-object evidence: every input is malformed, nothing throws, nothing is allowed.
+    for (const value of [null, undefined, 'evidence', 3]) {
+      const result = decide(value);
+      expect(result.decision).toBe('deny');
+      expect(result.checks.slice(1).every(({ state: value }) => value === 'unknown')).toBe(true);
+      expect(result.reasons.map(({ code }) => code)).toContain('invalid_evidence');
+    }
+    // Any exception during the evaluation is a typed deny, never a throw and never an allow.
+    const throwing = Object.defineProperty({ ...evidence }, 'budget', {
+      get() {
+        throw new Error('fixture');
+      },
+    });
+    class BrokenMap extends Map<string, readonly string[]> {
+      override [Symbol.iterator](): MapIterator<[string, readonly string[]]> {
+        throw new Error('fixture');
+      }
+    }
+    for (const value of [throwing, put('blockers', { value: new BrokenMap(), sources: [] })]) {
+      expect(() => decide(value)).not.toThrow();
+      expect(decide(value)).toEqual({
+        decision: 'deny',
+        reasons: [{ check: 'request', state: 'unknown', code: 'evaluation_failed', sources: [] }],
+        checks: CHECKS.map((check) => ({ check, state: 'unknown', sources: [] })),
+      });
+    }
   });
 });
 
@@ -511,6 +693,8 @@ describe('WS-21 on the full published dataset', () => {
     }
   }, 120_000);
 
+  /** The product packages that pass every repository check, so the only ones passing live fixtures would allow. */
+  const ALLOWED = ['WP-022', 'WP-044', 'WP-046', 'WP-048', 'WP-060', 'WP-061'];
   const ask = (packageKey: string, baseSha: string) =>
     evaluateDispatch({ operationId: `op-${packageKey}`, packageKey, provider: 'provider-a', baseSha }, evidence);
 
@@ -569,37 +753,38 @@ describe('WS-21 on the full published dataset', () => {
       expect(ask(id, revision).reasons.map(({ code }) => code)).not.toContain('test_unresolved');
     }
     const clear = summary.filter((row) => repository.every((check) => row[check] === 'pass')).map(({ id }) => id);
+    const allowed: string[] = [];
     // Filling every live input with a passing fixture allows exactly the packages whose repository checks all pass.
     for (const { id } of products) {
       const filled: DispatchEvidence = {
         ...evidence,
         liveMain: { value: revision, sources: ['fixture'] },
-        ownerSubject: { value: 'owner', sources: ['fixture'] },
+        ownerSubject: { value: receipt.subject, sources: ['fixture'] },
         intents: {
-          value: [
-            { operationId: `op-${id}`, packageKey: id, provider: 'provider-a', baseSha: revision, subject: 'owner' },
-          ],
+          value: [{ ...intent, operationId: `op-${id}`, packageKey: id, baseSha: revision }],
           sources: ['fixture'],
         },
+        providers: { value: new Set(['provider-a']), sources: ['fixture'] },
         entitlements: { value: new Map([['provider-a', 'verified']]), sources: ['fixture'] },
-        budget: {
-          value: { approved: true, providers: ['provider-a'], perRunCap: 1, remaining: 1 },
-          sources: ['fixture'],
-        },
+        budget: { value: { ...policy, remaining: 1 }, sources: ['fixture'] },
         lock: { value: null, sources: ['fixture'] },
-        approvals: { value: [], sources: ['fixture'] },
+        // The required gates (G-116) are not met today; the fixture states them passed explicitly.
+        approvals: { value: gatesPassed, sources: ['fixture'] },
+        asOf: '2026-12-14T10:00:00Z',
       };
       const result = evaluateDispatch(
-        { operationId: `op-${id}`, packageKey: id, provider: 'provider-a', baseSha: revision },
+        { ...request, operationId: `op-${id}`, packageKey: id, baseSha: revision },
         filled,
       );
       expect(result.decision).toBe(clear.includes(id) ? 'allow' : 'deny');
+      if (result.decision === 'allow') allowed.push(id);
     }
+    // Recomputed on the tree of this change (the same six as at 8836194).
+    expect(allowed).toEqual(ALLOWED);
+    expect(clear).toEqual(ALLOWED);
     expect(ask('WS-21', revision).checks.find(({ check }) => check === 'dependencies')).toMatchObject({
       state: 'fail',
       sources: [DISPATCH_SOURCES.productLedger, DISPATCH_SOURCES.workspaceLedger],
     });
-    expect(clear.length).toBeGreaterThan(0);
-    expect(clear.length).toBeLessThan(products.length);
   });
 });

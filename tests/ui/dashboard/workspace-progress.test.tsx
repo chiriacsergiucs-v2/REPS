@@ -81,6 +81,11 @@ test('WS-T-19-02 a pending mapping shows as awaiting the owner and its completio
   expect(within(metric('Verified completion (lower bound)')).getByText(/^0 of 3\./)).toBeTruthy();
 });
 
+test('G-126 the progress view has no WCAG 2.2 A or AA violation the AccessLint engine can find in jsdom', () => {
+  const { container } = render(<Progress />);
+  expect(container).toBeAccessible();
+});
+
 test('WS-T-18-02 a task that only shares a test id with a Done package is counted unmapped, never complete', () => {
   render(<Progress />);
   expect(within(metric('Unmapped')).getByText('1')).toBeTruthy();

@@ -42,11 +42,13 @@ afterEach(() => {
 test('WS-T-09-03 links an open question (PO) record to its original dashboard page', async () => {
   window.history.replaceState(null, '', '#/workspace?item=decision%3APO-001');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
-  render(<Workspace />);
+  const { container } = render(<Workspace />);
   const link = await screen.findByRole('link', { name: 'Open original dashboard view', hidden: true });
   expect(link.getAttribute('href')).toBe('#/PO-001');
   const fields = (await screen.findByText('Original fields', {}, { timeout: 1000 })).closest('details');
   expect(fields?.querySelector('pre')?.textContent).toBe(JSON.stringify(snapshot.items[0]?.raw, null, 2));
+  // G-126: the Workspace list with its open detail drawer has no WCAG 2.2 A or AA violation AccessLint finds in jsdom.
+  expect(container).toBeAccessible();
 });
 
 test('the outside-scope quick view covers every scope class except selected (owner decision 2026-12-13)', async () => {

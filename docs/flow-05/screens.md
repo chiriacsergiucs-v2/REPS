@@ -278,6 +278,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ ┌ section Antrenament ─────┐ │
 │ │ CMP-134 WorkoutStartCard │ │ "Începe antrenamentul" | "Continuă antrenamentul" | "Antrenament neconfirmat"
 │ │ last: 7 dec. · 3 seturi  │ │
+│ │ Notiță nouă de la antrenor│ │ link, only with an unread note (G-001)
 │ └──────────────────────────┘ │
 └──────────────────────────────┘
 1280 px: the two sections side by side (two panes, 2 × 352 px, gap 16 px)
@@ -286,7 +287,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Components:** CMP-100, CMP-104, CMP-134, CMP-169, CMP-135 (via SCR-029), CMP-020.
 - **Data dependencies:** `getFoodDay({ date: today })` → `{ entries; totals }` (C-FO-06) with `formatDayTotals` (C-FO-11)
   (food); `recoverDraft(accountId)` (C-ST-06, device; draft status `active | unconfirmed | unreadable`, RV3-003);
-  `listSessions({})` (C-ST-12; the newest confirmed session only); the connection banner is a slot filled by consent
+  `listSessions({})` (C-ST-12; the newest confirmed session only); `listUnreadNotes()` (C-CH-13, G-001: a link "Notiță nouă de la antrenor", `k:journal.newNote` [P], to the newest session with an unread trainer note; no link when none or when the read fails); the connection banner is a slot filled by consent
   (WP-058) from `listMyConnections()` (C-CO-07), only after acceptance (RV4-018).
 - **State ownership:** server queries `['food','day',date]`, `['strength','sessions']`; device — draft; local — banner
   dismissed; URL — none. The banner is shown only when SCR-032 navigates here with router state `{acceptedRelationshipId}`.
@@ -663,7 +664,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ Istoric | Calendar           │ links (Calendar → SCR-023)
 │ CMP-132 SessionList          │
 │  marți, 8 dec. · 2 seturi    │ row → SCR-022
-│  luni, 7 dec. · 1 set        │
+│  luni, 7 dec. · 1 set  [Notiță nouă] │ tag only on a session with an unread trainer note (G-001)
 │  Neconfirmat încă [Încearcă din nou] │ unconfirmed finish row (from device)
 └──────────────────────────────┘
 ```
@@ -671,6 +672,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Components:** CMP-134, CMP-132, CMP-135 (SCR-029), CMP-023, CMP-019, CMP-020, CMP-010.
 - **Data dependencies:** `recoverDraft(accountId)` (C-ST-06, device), `listSessions({ from; to })` (C-ST-12) by
   calendar-month windows, newest first (C-ST-12 has no cursor; "Arată mai multe" requests the previous month, RV3-010),
+  `listUnreadNotes()` (C-CH-13, G-001; a row of a session with an unread trainer note carries the visible tag
+  `k:note.new` "Notiță nouă" [P], inside the row link so it is part of the accessible name; a note is unread until the
+  client opens the session and the display is recorded, C-CH-04; a failed read shows no tag),
   `finishWorkout({ draft })` (C-ST-08; the retry reuses the draft's stored `finishOperationId`, D-317),
   `startWorkout({ today; zone })` (C-ST-04).
 - **State ownership:** server query `['strength','sessions']` (infinite); device — draft and its finish status; local —
@@ -2557,6 +2561,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `journal.food.empty` | Nicio intrare azi. | No entries today. | proposed copy |
 | `journal.food.heading` | Mâncare | Food | proposed copy |
 | `journal.lastSession` | Ultimul: {date} · {sets} | Last: {date} · {sets} | proposed copy |
+| `journal.newNote` | Notiță nouă de la antrenor | New note from the trainer | proposed copy |
 | `journal.resumeWorkout` | Continuă antrenamentul | Continue the workout | proposed copy |
 | `journal.seeDay` | Vezi ziua | See the day | proposed copy |
 | `journal.startWorkout` | Începe antrenamentul | Start workout | proposed copy |
@@ -2577,6 +2582,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `note.label` | Notița ta | Your note | proposed copy |
 | `note.meta` | {author} · {datetime} | author · date and time | proposed copy |
 | `note.mine` | Notițele tale | Your notes | proposed copy |
+| `note.new` | Notiță nouă | New note | proposed copy |
 | `note.noComments` | Niciun comentariu. | No comments. | proposed copy |
 | `note.publish` | Adaugă | Add, publishes the note | B:875 |
 | `note.published` | Notiță adăugată | Note added | proposed copy |

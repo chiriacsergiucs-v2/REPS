@@ -434,6 +434,7 @@ interface SessionListProps {
   >;
   hrefFor(id: string): string;                  // supplied by the container (client or trainer route)
   pending?: { onRetry(): void } | null;         // unconfirmed finish row (client only)
+  unreadNotes?: ReadonlySet<string>;            // client only (G-001, C-CH-13): ids of sessions with an unread trainer note; row shows `k:note.new`
 }
 ```
 `setCount` is shown only in the client variant (the client's own sessions). The trainer variant shows the date and the

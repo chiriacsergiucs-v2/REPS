@@ -45,6 +45,10 @@
 - **Revision 2026-12-14 (G-025; change class C4, owner-approved in the 2026-12-14 session):** §2.3 `PendingInvitation`
   restores `validity: 'valid' | 'expired'` and carries `expiresAt` (OPEN-305 answered: seven days, D-462); `revision`
   stays. C-CO-01 and C-CO-02 set the expiry; C-CO-04 and C-CO-05 answer `invitation_expired` after it.
+- **Revision 2026-12-14 (G-001; change class C4, owner-approved in the 2026-12-14 session):** §2.6 adds C-CH-13
+  `listUnreadNotes` and the type `UnreadNoteCount` (RV3-014, D-463): the client's count of trainer notes not yet
+  displayed, per session. A note is unread until its `note_displayed` event (C-CH-04) exists. §3 names
+  `coaching_unread_note_counts`. No existing contract changes.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -307,6 +311,7 @@ export type SessionNote = { id: Uuid; sessionId: Uuid; trainerId: AccountId; aut
   workoutChangedAfterNote: boolean; firstPublishedAt: Instant; editedAt: Instant | null; revision: number };
 export type SessionComment = { id: Uuid; sessionId: Uuid; clientId: AccountId; body: string; createdAt: Instant;
   editedAt: Instant | null; deletedAt: Instant | null; revision: number };
+export type UnreadNoteCount = { sessionId: Uuid; unreadCount: number };   // C-CH-13: only sessions with unreadCount >= 1
 export type PreparationNote = { relationshipId: Uuid; body: string; updatedAt: Instant; revision: number;
   hidden: boolean };                                      // the unpin answer (D-348)
 export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevision' | 'baseRevision'> | StaleRevision<unknown>
@@ -319,6 +324,7 @@ export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevisi
 | C-CH-02 | `editSessionNote` | command | author trainer | `{ noteId; baseRevision; body }` → `SessionNote` | `CoachingError` | Author and current workouts grant (BR-024) | `operationId` + `baseRevision` | `coaching_edit_note` | AC-F013-03, AC-F022-06 |
 | C-CH-03 | `listSessionNotes` | query | client or author trainer | `{ sessionId }` → `SessionNote[]` | `Unauthenticated` | Client always; author while the session is readable (D-415); after revocation the author gets no rows (D-349) | — | view `coaching_session_notes_view` | AC-F022-01, AC-F022-04, AC-F022-06, AC-F022-07 |
 | C-CH-04 | `recordNoteDisplayed` | command (event only) | client (recipient) | `{ noteId }` → `void` | `Denied`, `Unauthenticated` | Note's client only | Once per note (unique index) | `coaching_record_note_displayed` | AC-F013-02 |
+| C-CH-13 | `listUnreadNotes` | query | client (the note's recipient) | `()` → `UnreadNoteCount[]` | `Unauthenticated` | Only notes whose `client_id` is the caller; the author trainer and every other account get nothing (D-463). Unread = no `note_displayed` event for the note yet (C-CH-04, B:706); the function runs with its owner's rights because `measurement_events` has no client grant (ADR-016) and returns only this projection | — (a read) | `coaching_unread_note_counts` | AC-F022-01 (RV3-014) |
 | C-CH-05 | `addSessionComment` | command | client | `{ sessionId; body }` → `SessionComment` | `CoachingError` | Session owner; confirmed sessions only (drafts are not on the server) | `operationId` | `coaching_add_comment` | AC-F069-01, AC-F069-04 |
 | C-CH-06 | `editSessionComment` | command | client | `{ commentId; baseRevision; body }` → `SessionComment` | `CoachingError` | Author only | `operationId` + `baseRevision` | `coaching_edit_comment` | AC-F069-01 |
 | C-CH-07 | `deleteSessionComment` / `undoDeleteSessionComment` | command | client | `{ commentId; baseRevision }` → `SessionComment` | `CoachingError` | Author only | `operationId` + `baseRevision` | `coaching_set_comment_deleted` | AC-F069-03 |
@@ -380,7 +386,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
-(C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `strength_resume_set`, `transfer_import_candidates`
+(C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `coaching_unread_note_counts` (C-CH-13, client, G-001), `strength_resume_set`, `transfer_import_candidates`
 (returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,
 `consent_my_connections`, `consent_pending_invitations`, `food_day_totals`,
@@ -438,8 +444,8 @@ export { searchExercises, createExercise, renameExercise, startWorkout, saveDraf
 export { strengthRoutes, SessionView } from './ui';   // SessionView is composed with coaching panels by src/app
 
 // src/domains/coaching/index.ts           (deps: strength, food, consent, measurement, identity; F-090 composes their reads)
-export type { SessionNote, SessionComment, PreparationNote, CoachingError } from './model/types';
-export { publishSessionNote, editSessionNote, listSessionNotes, recordNoteDisplayed, addSessionComment,
+export type { SessionNote, SessionComment, PreparationNote, UnreadNoteCount, CoachingError } from './model/types';
+export { publishSessionNote, editSessionNote, listSessionNotes, listUnreadNotes, recordNoteDisplayed, addSessionComment,
   editSessionComment, deleteSessionComment, undoDeleteSessionComment, listSessionComments, savePreparationNote,
   unpinPreparationNote, undoUnpinPreparationNote, getPreparationNote } from './data';
 export { selectComparisonSets } from './model';                                        // F-090

@@ -111,6 +111,8 @@ export const roCoaching = {
   'note.discardAction': 'Renunță',
   'note.keepEditing': 'Continuă editarea',
   'form.discardText': 'Renunți la textul scris?',
+  'note.new': 'Notiță nouă',
+  'journal.newNote': 'Notiță nouă de la antrenor',
   'note.mine': 'Notițele tale',
   'note.label': 'Notița ta',
   'note.publish': 'Adaugă',

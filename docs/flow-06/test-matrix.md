@@ -133,7 +133,7 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
 Revision 2026-12-09 (FLOW 09), recounted by script over this file: 245 ids (T-001..T-245), of which T-185 is retired;
-244 active: ready 235, blocked 9 (T-088: OPEN-305; T-159: OPEN-312; T-160: OPEN-312; T-163: OPEN-305; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+244 active: ready 237, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,

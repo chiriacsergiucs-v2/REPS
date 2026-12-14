@@ -1,10 +1,10 @@
 -- Trainer session notes (WP-055; F-022, F-013): T-038, T-040, T-100, T-101, T-102 (the revocation committed before
--- the publication request), T-103, T-104, T-105, T-106, T-107 (server half), T-108, T-233 and C-CH-04. Synthetic
+-- the publication request), T-103, T-104, T-105, T-106, T-107 (server half), T-108, T-233, C-CH-04 and C-CH-13 (unread notes, G-001). Synthetic
 -- accounts (FX-02, FX-04). T-228 (two database connections at once) runs in tests/integration/coaching-race.test.ts.
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(38);
+select plan(44);
 
 create function tap.notes(p_sub uuid, p_session uuid) returns jsonb language sql as $$
   select tap.call(p_sub, format($q$ select coalesce(jsonb_agg(jsonb_build_object('body', body, 'author',
@@ -105,11 +105,25 @@ select is(tap.edit(:t2, '7e0f0000-0000-4000-8000-0000000000e9', (select (r #>> '
           #>> '{error,kind}', 'denied', 'D-415 another trainer cannot edit the note');
 select is(tap.notes(:t2, tap.s('c2', 8)), '[]', 'D-415 another trainer cannot read the note');
 
+-- C-CH-13 (G-001, D-463): a note is unread for its client until its note_displayed event exists; owner-only.
+select is(tap.call(:c2, 'select public.coaching_unread_note_counts()') #>> '{value,0,unreadCount}', '1',
+  'C-CH-13 the client has one unread note on the session');
+select is(tap.call(:c2, 'select public.coaching_unread_note_counts()') #>> '{value,0,sessionId}', tap.s('c2', 8)::text,
+  'C-CH-13 the count is per session');
+select is(tap.call(:t, 'select public.coaching_unread_note_counts()') #>> '{value}', '[]',
+  'C-CH-13 the author trainer gets no unread row (owner-only: the note''s client)');
+select is(tap.call(:c3, 'select public.coaching_unread_note_counts()') #>> '{value}', '[]',
+  'C-CH-13 another client gets no row of C2''s notes');
+select ok(tap.as_role('anon', null, 'select public.coaching_unread_note_counts()') ->> 'sqlstate' = '42501',
+  'C-CH-13 the anonymous role cannot call the read');
+
 -- C-CH-04: the note's client records one display; anyone else is denied.
 select is(tap.call(:c2, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)))
           #>> '{ok}', 'true', 'C-CH-04 the client records the display');
 select tap.call(:c2, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)));
 select is(tap.events('note_displayed'), 1::bigint, 'C-CH-04 AC-F013-02 one note_displayed event per note');
+select is(tap.call(:c2, 'select public.coaching_unread_note_counts()') #>> '{value}', '[]',
+  'C-CH-13 once its display is recorded the note is no longer unread');
 select is(tap.call(:t, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)))
           #>> '{error,kind}', 'denied', 'C-CH-04 the trainer cannot record a client display');
 

@@ -50,6 +50,7 @@ insert into tap.exposed_function values
   ('public.coaching_publish_note(uuid,uuid,integer,text)'),         -- C-CH-01 (WP-055)
   ('public.coaching_edit_note(uuid,uuid,integer,text)'),            -- C-CH-02 (WP-055)
   ('public.coaching_record_note_displayed(uuid)'),                  -- C-CH-04 (WP-055)
+  ('public.coaching_unread_note_counts()'),                        -- C-CH-13 (G-001)
   ('public.coaching_save_prep_note(uuid,uuid,integer,text)'),       -- C-CH-09 (WP-056)
   ('public.coaching_set_prep_note_hidden(uuid,uuid,integer,boolean)'), -- C-CH-10 (WP-056)
   ('public.coaching_add_comment(uuid,uuid,text)'),                  -- C-CH-05 (WP-057)

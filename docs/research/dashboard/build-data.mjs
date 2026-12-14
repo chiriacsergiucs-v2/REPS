@@ -14,6 +14,7 @@ import {
   validateMilestoneEvidence,
 } from './workspace/model/milestone-evidence.mjs';
 import { parseLedger, projectProgress } from './workspace/model/progress.mjs';
+import { readinessEvidence } from './workspace/model/readiness-evidence.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 // Table cells: split on unescaped pipes; an escaped `\|` inside a cell is a literal pipe.
@@ -569,6 +570,15 @@ const plan = {
 const research = { head, lines: crl, headings };
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const workspace = normalizeWorkspace(plan, revision);
+// WS-17 / G-132: public readiness evidence from repository files at this revision only (owner decision 2026-12-14).
+plan.readiness = readinessEvidence({
+  revision,
+  items: workspace.items,
+  queue: workspace.queue,
+  entries: entryList,
+  selectedFeatures: new Set(JSON.parse(read('docs/flow-10/scope-manifest.json')).selected),
+  mappedTasks: progress.mappedTasks,
+});
 const outDir = process.argv[2] ?? 'docs/research/dashboard/app/public/data';
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'plan.json'), JSON.stringify(plan));

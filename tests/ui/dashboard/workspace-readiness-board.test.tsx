@@ -160,8 +160,32 @@ test('WS-T-17-01 computes the four lanes from readiness evidence', async () => {
   expect(laneIds('Ready')).toEqual(['PT-002']);
   expect(laneIds('Blocked')).toEqual(['PT-001']);
   expect(laneIds('Needs decision')).toEqual(['PT-003']);
-  // A lane draws a bounded number of cards and says how many more it holds.
+  // Fourteen unknown cards fit in one step of the lane: all drawn, no "Show more".
   expect(laneIds('Unknown')).toHaveLength(14);
+  expect(within(lane('Unknown')).queryByRole('button', { name: /^Show \d+ more/ })).toBeNull();
+});
+
+test('WS-T-17-01 a lane draws a bounded number of cards and "Show more" draws the rest', async () => {
+  const { ReadinessBoard, laneStep } =
+    await import('../../../docs/research/dashboard/app/src/components/ReadinessBoard.tsx');
+  const { indexWorkspace } = await import('../../../docs/research/dashboard/app/src/workspaceList.ts');
+  const { workspaceCopy } = await import('../../../docs/research/dashboard/app/src/workspaceCopy.ts');
+  const tasks = Array.from({ length: laneStep + 5 }, (_, index) => sourceItem('task', `PT-${String(index + 100)}`));
+  const rows = indexWorkspace({ schemaVersion: 1, revision, items: tasks, queue: [] });
+  const dictionary: Record<string, string> = workspaceCopy.en;
+  render(
+    <ReadinessBoard
+      rows={rows}
+      kindOf={() => 'task'}
+      label={(key) => dictionary[key] ?? key}
+      open={() => undefined}
+      showGraph={() => undefined}
+    />,
+  );
+  expect(laneIds('Unknown')).toHaveLength(laneStep);
+  fireEvent.click(within(lane('Unknown')).getByRole('button', { name: 'Show 5 more (5 not shown)' }));
+  expect(laneIds('Unknown')).toHaveLength(laneStep + 5);
+  expect(within(lane('Unknown')).queryByRole('button', { name: /^Show \d+ more/ })).toBeNull();
 });
 
 test('WS-T-17-02 shows every blocker reason of a card, not only the first', async () => {
@@ -172,9 +196,9 @@ test('WS-T-17-02 shows every blocker reason of a card, not only the first', asyn
   if (!card) throw new Error('blocked card missing');
   expect(within(card).getByText('Reasons: 5', { exact: false })).toBeTruthy();
   expect(
-    within(card.querySelector('.board-reasons') as HTMLElement)
-      .getAllByRole('listitem')
-      .map((entry) => entry.textContent),
+    [...(card.querySelector('.board-reasons') as HTMLElement).querySelectorAll('.board-reason')].map(
+      (entry) => entry.textContent,
+    ),
   ).toEqual([
     'Authorization · Blocked',
     'Hard prerequisite · PA-001 · Blocked · decision',
@@ -213,7 +237,7 @@ test('WS-T-17-03 draws typed edges from the register only, with a keyboard path 
   expect(container).toBeAccessible();
   // Keyboard: the node is a button named with its edge type; activating it recentres and focus follows.
   const node = within(graph).getByRole('button', {
-    name: 'PA-001 hard · Hard prerequisite · Centre the graph on this record',
+    name: 'PA-001 hard · Depends on · Centre the graph on this record',
   });
   node.focus();
   fireEvent.click(node);
@@ -241,6 +265,36 @@ test('WS-T-17-03 opens the graph from a card and from the record drawer', async 
   const drawer = await screen.findByRole('dialog', { hidden: true });
   fireEvent.click(within(drawer).getByRole('button', { name: 'Dependency graph', hidden: true }));
   expect(window.location.hash).toBe('#/workspace?kind=task&layout=graph&focus=task%3APT-003');
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  // The graph was already centred on PT-003: focus still moves to its centre, not to the page body.
+  await waitFor(() => expect(screen.queryByRole('dialog', { hidden: true })).toBeNull());
+  await waitFor(() => expect(document.activeElement?.className).toContain('dep-centre'));
+  expect(document.activeElement?.textContent).toContain('PT-003');
+});
+
+test('WS-T-17-03 a node names its side, and a self-edge keeps focus on the centre without a pending move', async () => {
+  const self = sourceItem('task', 'PT-090', [['hard', 'task:PT-090']]);
+  backend.loadSnapshot.mockResolvedValue({ schemaVersion: 1, revision, items: [...items, self], queue: [] });
+  await workspace('#/workspace?layout=graph&focus=decision%3APA-001');
+  const graph = screen.getByRole('region', { name: 'Dependency graph of PA-001' });
+  expect(
+    within(graph).getByRole('button', { name: 'PT-001 hard · Depended on by · Centre the graph on this record' }),
+  ).toBeTruthy();
+  window.location.hash = '#/workspace?layout=graph&focus=task%3APT-090';
+  const centred = await screen.findByRole('region', { name: 'Dependency graph of PT-090' });
+  const selfNode = within(centred).getByRole('button', {
+    name: 'PT-090 hard · Depends on · Centre the graph on this record',
+  });
+  selfNode.focus();
+  fireEvent.click(selfNode);
+  expect(document.activeElement?.className).toContain('dep-centre');
+  expect(window.location.hash).toBe('#/workspace?layout=graph&focus=task%3APT-090');
+  // No move is left pending: a later change of centre that the owner did not make in the graph keeps focus put.
+  const layoutLink = within(screen.getByRole('navigation', { name: 'Layout' })).getByRole('link', { name: 'List' });
+  layoutLink.focus();
+  window.location.hash = '#/workspace?layout=graph&focus=decision%3APA-001';
+  await screen.findByRole('region', { name: 'Dependency graph of PA-001' });
+  expect(document.activeElement).toBe(layoutLink);
 });
 
 test('WS-T-17-04 dragging or keyboard moves on the board change no lane, status or planning record', async () => {

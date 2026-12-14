@@ -1,7 +1,8 @@
 // WS-17 readiness board: the matching records in four computed lanes (Ready, Blocked, Needs decision, Unknown), each
 // card with every blocker reason. The board is read-only (D-WS-23, D-WS-33): no card is draggable or movable by
 // keyboard, and nothing here changes readiness, planning or execution status. It shows public source data and the
-// readiness evidence the Workspace was given; on the public route that is none, so every record is Unknown.
+// readiness evidence the Workspace was given: on the public route, only what repository files state at the snapshot
+// revision (G-132), each value with the paths that state it; every other check is Unknown.
 import { useId, useMemo, useState } from 'react';
 import { lanes, readinessBoard, type BoardCard, type Lane } from '../readinessBoard.ts';
 import type { ListRow } from '../workspaceList.ts';
@@ -13,6 +14,20 @@ export const laneStep = 25;
 
 export function fill(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (match, name: string) => (name in values ? String(values[name]) : match));
+}
+
+/** Repository paths behind a reason or a pass, so the card shows where each value comes from. */
+function Paths({ name, paths }: { name: string; paths: readonly string[] | undefined }) {
+  if (!paths?.length) return null;
+  return (
+    <span className="board-source">
+      {' '}
+      · {name}:{' '}
+      {paths.map((path) => (
+        <code key={path}>{path}</code>
+      ))}
+    </span>
+  );
 }
 
 function Card({
@@ -37,16 +52,33 @@ function Card({
       </p>
       {reasons.length ? (
         <ul className="board-reasons">
-          {reasons.map(({ label: reason, id, verified, decision }, index) => (
+          {reasons.map(({ label: reason, id, verified, decision, sources, registerPaths }, index) => (
             <li key={JSON.stringify([reason, id, index])} data-verified={verified}>
-              {label(reason)}
-              {id && ` · ${id}`} · {label(verified ? 'blocked' : 'unknown')}
-              {decision && id && ` · ${label('decisionReason')}`}
+              <span className="board-reason">
+                {label(reason)}
+                {id && ` · ${id}`} · {label(verified ? 'blocked' : 'unknown')}
+                {decision && id && ` · ${label('decisionReason')}`}
+              </span>
+              <Paths name={label('evidenceSource')} paths={sources} />
+              <Paths name={label('sourceFile')} paths={registerPaths} />
             </li>
           ))}
         </ul>
       ) : (
         <p className="muted">{label('noReasons')}</p>
+      )}
+      {row.readiness.passed && (
+        <ul className="board-passed">
+          {row.readiness.passed.map(({ label: check, id, sources }) => (
+            <li key={JSON.stringify([check, id])}>
+              <span className="board-reason">
+                {label(check)}
+                {id && ` · ${id}`} · {label('verifiedPass')}
+              </span>
+              <Paths name={label('evidenceSource')} paths={sources} />
+            </li>
+          ))}
+        </ul>
       )}
       <div className="actions">
         <button

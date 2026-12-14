@@ -67,15 +67,15 @@
   },
   "DP-04": {
     "date": "2026-12-14",
-    "revision": "3eb9724e74ac7f80705bff3bfa04177bb537a38e",
+    "revision": "5feec3b94dcbe3d2fd2fa63174265eecc6b26f14",
     "screens": [
       {
-        "id": "bulk-planning",
+        "id": "saved-views",
         "width": 1440,
         "height": 1000,
         "description": {
-          "ro": "Planificarea în bloc: două decizii selectate, prioritatea de afaceri setată și rezultatul confirmat de server pentru fiecare înregistrare",
-          "en": "Bulk planning: two selected decisions, the business priority set and the server-confirmed result for each record"
+          "ro": "Vizualizările salvate: vizualizarea „Decizii după impact” confirmată de server, aleasă și aplicată la filtrele spațiului de lucru, cu densitatea sincronizată",
+          "en": "Saved views: the server-confirmed view “Decizii după impact” chosen and applied to the Workspace filters, with the synchronized density"
         }
       },
       {
@@ -83,8 +83,8 @@
         "width": 1440,
         "height": 1000,
         "description": {
-          "ro": "Tabla de pregătire, doar citire, cu cele patru coloane calculate și toate motivele de blocare; fără dovezi, fiecare sarcină rămâne necunoscută",
-          "en": "Read-only readiness board with the four computed lanes and every blocker reason; without evidence every task stays unknown"
+          "ro": "Tabla de pregătire, doar citire, cu dovezile din fișierele repository-ului la revizia de build: fiecare motiv o singură dată, cu sursa dovezii și sursele din registru; ce nu afirmă niciun fișier rămâne necunoscut",
+          "en": "Read-only readiness board with the evidence repository files state at the build revision: each reason once, with its evidence source and register sources; what no file states stays unknown"
         }
       },
       {

@@ -38,12 +38,14 @@ function EdgeSample({ kind }: { kind: EdgeKind }) {
 
 function Node({
   neighbour,
+  side,
   top,
   column,
   label,
   recentre,
 }: {
   neighbour: GraphNeighbour;
+  side: Side;
   top: number;
   column: { from: number; to: number };
   label: Label;
@@ -74,7 +76,7 @@ function Node({
       className="dep-node"
       data-kind={neighbour.kind}
       style={style}
-      aria-label={`${neighbour.sourceId} ${label(`edge_${neighbour.kind}`)} · ${label(neighbour.kind)} · ${label('recentre')}`}
+      aria-label={`${neighbour.sourceId} ${label(`edge_${neighbour.kind}`)} · ${label(side === 'prerequisites' ? 'prerequisite' : 'dependent')} · ${label('recentre')}`}
       onClick={() => recentre(key)}
     >
       {content}
@@ -103,12 +105,19 @@ export function DependencyGraph({
   const centreButton = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
   useEffect(() => {
-    // After the owner moves to another record, keyboard focus follows to the new centre.
+    // After the owner moves to another record, keyboard focus follows to the new centre. A request from a card or the
+    // record drawer is honoured on the next render even when the graph is already centred on that record (the drawer
+    // closes and its focus would otherwise fall to the page body), so this runs after every render.
     if (moved.current || focusRequest?.current) centreButton.current?.focus();
     moved.current = false;
     if (focusRequest) focusRequest.current = false;
-  }, [centreKey, focusRequest]);
+  });
   const move = (key: string) => {
+    // A self-edge (or the centre's own row) does not move the graph: focus the centre and leave nothing pending.
+    if (key === centreKey) {
+      centreButton.current?.focus();
+      return;
+    }
     moved.current = true;
     recentre(key);
   };
@@ -199,6 +208,7 @@ export function DependencyGraph({
             <Node
               key={`l${index}`}
               neighbour={node}
+              side="prerequisites"
               top={y(index, leftNodes.length) - row / 2 + 4}
               column={left}
               label={label}
@@ -219,6 +229,7 @@ export function DependencyGraph({
             <Node
               key={`r${index}`}
               neighbour={node}
+              side="dependents"
               top={y(index, rightNodes.length) - row / 2 + 4}
               column={right}
               label={label}

@@ -72,25 +72,97 @@ const readinessChecks = ['authorization', 'decisionsResolved', 'completionMapped
 type ReadinessCheck = (typeof readinessChecks)[number];
 export type ReadinessEvidence = Partial<Record<ReadinessCheck, boolean>> & {
   prerequisites?: Readonly<Record<string, boolean>>;
+  /** Repository paths that state a check's value (repository evidence only; a caller's value has none). */
+  sources?: Partial<Record<ReadinessCheck, readonly string[]>>;
+  /** Repository paths that state a prerequisite's value, keyed like `prerequisites`. */
+  prerequisiteSources?: Readonly<Record<string, readonly string[]>>;
 };
+export type ReadinessReason = { label: string; id?: string; verified: boolean; sources?: readonly string[] };
+export type ReadinessPass = { label: string; id?: string; sources: readonly string[] };
 
 export function workspaceReadiness(
   item: Item,
   evidence?: ReadinessEvidence,
-): { state: 'unknown' | 'blocked' | 'ready'; reasons: { label: string; id?: string; verified: boolean }[] } {
-  const reasons = readinessChecks.flatMap((check) => {
+): { state: 'unknown' | 'blocked' | 'ready'; reasons: ReadinessReason[]; passed?: ReadinessPass[] } {
+  const passed: ReadinessPass[] = [];
+  const note = (label: string, sources: readonly string[] | undefined, id?: string) => {
+    if (sources?.length && !passed.some((entry) => entry.label === label && entry.id === id))
+      passed.push({ label, ...(id ? { id } : {}), sources });
+  };
+  const reasons = readinessChecks.flatMap((check): ReadinessReason[] => {
     const value = evidence?.[check];
-    return value === true ? [] : [{ label: check, verified: value === false }];
+    const sources = evidence?.sources?.[check];
+    if (value === true) {
+      note(check, sources);
+      return [];
+    }
+    return [{ label: check, verified: value === false, ...(value === false && sources ? { sources } : {}) }];
   });
-  const prerequisites = item.relationships.flatMap((edge) => {
+  const prerequisites = item.relationships.flatMap((edge): ReadinessReason[] => {
     if (edge.kind !== 'hard' && edge.kind !== 'conditional') return [];
     const key = edge.targetKey;
     // Conditional dependencies stay unknown until a trusted source resolves the condition.
     const value = key ? evidence?.prerequisites?.[key] : undefined;
-    return value === true ? [] : [{ label: edge.kind, id: edge.sourceId, verified: value === false }];
+    const sources = key ? evidence?.prerequisiteSources?.[key] : undefined;
+    if (value === true) {
+      note(edge.kind, sources, edge.sourceId);
+      return [];
+    }
+    return [
+      {
+        label: edge.kind,
+        id: edge.sourceId,
+        verified: value === false,
+        ...(value === false && sources ? { sources } : {}),
+      },
+    ];
   });
   const all = [...reasons, ...prerequisites];
-  return { state: all.some((reason) => reason.verified) ? 'blocked' : all.length ? 'unknown' : 'ready', reasons: all };
+  return {
+    state: all.some((reason) => reason.verified) ? 'blocked' : all.length ? 'unknown' : 'ready',
+    reasons: all,
+    ...(passed.length ? { passed } : {}),
+  };
+}
+
+/** One repository-stated value with the repository paths that state it. */
+export type EvidenceValue = { value: boolean; sources: readonly string[] };
+/**
+ * Public readiness evidence that build-data.mjs derives from repository files at the snapshot revision (G-132). A
+ * record or check it does not list is unknown.
+ */
+export type RepositoryReadiness = {
+  revision: string;
+  records: Readonly<Record<string, Partial<Record<ReadinessCheck, EvidenceValue>>>>;
+  prerequisites: Readonly<Record<string, EvidenceValue>>;
+};
+
+/**
+ * The readiness evidence of one record: what the repository states, then a caller's value for a check the repository
+ * leaves unknown. The repository is the record of progress (D-WS-17), so a caller never overrides it.
+ */
+function mergeReadiness(
+  key: string,
+  repository: RepositoryReadiness | undefined,
+  prerequisiteValues: Readonly<Record<string, boolean>> | undefined,
+  prerequisiteSources: Readonly<Record<string, readonly string[]>> | undefined,
+  caller: ReadinessEvidence | undefined,
+): ReadinessEvidence | undefined {
+  const own = repository?.records[key];
+  if (!own && !prerequisiteValues) return caller;
+  const merged: ReadinessEvidence = { ...caller };
+  const sources: Partial<Record<ReadinessCheck, readonly string[]>> = {};
+  for (const check of readinessChecks) {
+    const stated = own?.[check];
+    if (stated) {
+      merged[check] = stated.value;
+      sources[check] = stated.sources;
+    }
+  }
+  if (Object.keys(sources).length) merged.sources = sources;
+  if (prerequisiteValues) merged.prerequisites = { ...caller?.prerequisites, ...prerequisiteValues };
+  if (prerequisiteSources) merged.prerequisiteSources = prerequisiteSources;
+  return merged;
 }
 
 type ItemEvidence = {
@@ -122,8 +194,25 @@ function decisionImpact(item: Item): number | null {
   return targets.size || null;
 }
 
-export function indexWorkspace(snapshot: SourceSnapshot, evidence?: WorkspaceEvidence): ListRow[] {
+export function indexWorkspace(
+  snapshot: SourceSnapshot,
+  evidence?: WorkspaceEvidence,
+  repository?: RepositoryReadiness,
+): ListRow[] {
   const currentEvidence = evidence?.revision === snapshot.revision ? evidence : undefined;
+  // Repository readiness counts only for the exact snapshot revision it was built from.
+  const currentRepository = repository?.revision === snapshot.revision ? repository : undefined;
+  const repositoryPrerequisites =
+    currentRepository && Object.keys(currentRepository.prerequisites).length
+      ? {
+          values: Object.fromEntries(
+            Object.entries(currentRepository.prerequisites).map(([key, { value }]) => [key, value]),
+          ),
+          sources: Object.fromEntries(
+            Object.entries(currentRepository.prerequisites).map(([key, { sources }]) => [key, sources]),
+          ),
+        }
+      : undefined;
   const items = new Map(snapshot.items.map((item) => [item.key, item]));
   const queue = new Map(snapshot.queue.map((entry) => [entry.key, Number(entry.order)]));
   const order = new Map<string, number>();
@@ -151,7 +240,16 @@ export function indexWorkspace(snapshot: SourceSnapshot, evidence?: WorkspaceEvi
     const milestone = item.kind === 'milestone' ? [item.sourceId] : text(item.raw.milestone);
     const dependencies = item.relationships.filter((edge) => ['hard', 'soft', 'conditional'].includes(edge.kind));
     const known = currentEvidence?.items.get(item.key);
-    const readiness = workspaceReadiness(item, known?.readiness);
+    const readiness = workspaceReadiness(
+      item,
+      mergeReadiness(
+        item.key,
+        currentRepository,
+        repositoryPrerequisites?.values,
+        repositoryPrerequisites?.sources,
+        known?.readiness,
+      ),
+    );
     const impact = decisionImpact(item);
     const asOf = currentEvidence?.asOf;
     const updated = known?.updatedAt;

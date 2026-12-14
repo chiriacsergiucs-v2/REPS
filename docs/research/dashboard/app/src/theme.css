@@ -1418,6 +1418,17 @@ details.sec summary {
 .board-reasons li[data-verified='true'] {
   color: var(--warn);
 }
+.board-passed {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 12px;
+}
+.board-source {
+  color: var(--muted);
+}
+.board-source code {
+  margin-inline-end: 4px;
+}
 .board-card .pill {
   min-height: var(--target);
 }

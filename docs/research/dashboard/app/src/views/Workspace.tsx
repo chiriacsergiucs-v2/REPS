@@ -33,6 +33,7 @@ import {
   workspaceOptions,
   workspaceSelection,
   type Dimension,
+  type RepositoryReadiness,
   type ListRow,
   type WorkspaceEvidence,
 } from '../workspaceList.ts';
@@ -269,13 +270,22 @@ const drawerState = { workspaceDrawer: true } as const;
 const isDrawerState = (state: unknown) =>
   typeof state === 'object' && state !== null && (state as { workspaceDrawer?: unknown }).workspaceDrawer === true;
 
-function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; evidence?: WorkspaceEvidence }) {
+function WorkspaceContent({
+  snapshot,
+  evidence,
+  repository,
+}: {
+  snapshot: SourceSnapshot;
+  evidence?: WorkspaceEvidence;
+  /** Public readiness evidence from repository files (G-132); used only for the same snapshot revision. */
+  repository?: RepositoryReadiness;
+}) {
   const { lang } = useApp();
   const locale = useLocale();
   const { params } = useRoute();
   const dictionary: Record<string, string> = workspaceCopy[lang];
   const label: Label = (key) => (Object.hasOwn(dictionary, key) ? (dictionary[key] ?? key) : key);
-  const indexed = useMemo(() => indexWorkspace(snapshot, evidence), [snapshot, evidence]);
+  const indexed = useMemo(() => indexWorkspace(snapshot, evidence, repository), [snapshot, evidence, repository]);
   const byKey = useMemo(() => new Map(indexed.map((row) => [row.item.key, row])), [indexed]);
   const selection = useMemo(() => workspaceSelection(indexed, params, locale), [indexed, params, locale]);
   const domains = useMemo(() => workspaceGroups(indexed, 'domain'), [indexed]);
@@ -804,6 +814,7 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
           key={snapshot.revision}
           snapshot={snapshot}
           {...(activeEvidence ? { evidence: activeEvidence } : {})}
+          {...(data.plan.readiness ? { repository: data.plan.readiness } : {})}
         />
       )}
     </>

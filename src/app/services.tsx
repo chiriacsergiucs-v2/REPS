@@ -26,6 +26,7 @@ import {
 } from '../domains/strength/index.ts';
 import { transferData, type SaveFile, type TransferData } from '../domains/transfer/index.ts';
 import { resendPendingCommands } from '../platform/commands/index.ts';
+import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '../shared/ids.ts';
 import type { IanaZone, Instant } from '../shared/time.ts';
 
@@ -112,7 +113,10 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const leaving = useRef(false);
   useEffect(() => {
     accountRef.current = account;
+    // G-028: the last-loaded copies end with the session (sign-out, or a session that ended elsewhere).
+    if (account === null) readCache.clear();
   }, [account]);
+  useEffect(() => () => readCache.clear(), []); // the copies never outlive the app that loaded them
   const { identity, resendPending } = value.data;
 
   useEffect(() => {

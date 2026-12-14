@@ -24,6 +24,12 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-14 (G-091, G-006, G-025, G-001; change class C4, owner-approved in the 2026-12-14 session):**
+  D-460 hardens `private.can_read` (§4.3): an API caller is answered only about itself, so an account cannot learn
+  another pairing (revises D-436; migration `20261214100200_can_read_actor_bound.sql`). D-461 keeps the unsalted
+  SHA-256 of the invitation code and records the residual risk in TH-030 (revises D-410; no migration). D-462 sets the
+  invitation lifetime to 7 days and adds `expires_at` and `validity` to the pending view (OPEN-305 answered). D-463
+  defines a trainer note as unread for the client until its displayed event exists and adds the unread read.
 - **Revision 2026-12-11 (G-114):** `strength_finish_session` takes a transaction-level advisory lock on the session id
   before its session lookup, so overlapping finishes of one session under two operation ids answer the loser
   `already_confirmed` (D-426, SM-3 row 11) instead of `operation_conflict` or a raised 23505
@@ -771,18 +777,24 @@ grant select on public.consent_counterpart_profiles to authenticated;
 -- so a future window (OPEN-304) also bounds them (D-433, FLOW 09 RV2-024).
 create function private.can_read(p_actor uuid, p_client uuid, p_category text, p_entry_date date)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce(p_actor = p_client, false) or exists (
-    select 1
-    from public.consent_relationships r
-    cross join lateral (
-      select g.state from public.consent_grant_versions g
-      where g.relationship_id = r.id and g.category = p_category
-      order by g.version desc limit 1) cur
-    where r.client_id = p_client and r.trainer_id = p_actor and r.state = 'accepted'
-      and cur.state = 'shared');
+  select case
+    -- D-460: an API caller (a request with a signed-in subject) is answered only about itself.
+    when (select auth.uid()) is not null and p_actor is distinct from (select auth.uid()) then false
+    else coalesce(p_actor = p_client, false) or exists (
+      select 1
+      from public.consent_relationships r
+      cross join lateral (
+        select g.state from public.consent_grant_versions g
+        where g.relationship_id = r.id and g.category = p_category
+        order by g.version desc limit 1) cur
+      where r.client_id = p_client and r.trainer_id = p_actor and r.state = 'accepted'
+        and cur.state = 'shared')
+  end;
   -- Window clauses (OPEN-304) are added by the migration that lifts the null-window check.
 $$;
 grant execute on function private.can_read(uuid, uuid, text, date) to authenticated;
+-- D-460 (G-091): as first built (migration 20261209000400) the body was the `else` branch alone, so any account could
+-- ask about any pair; `20261214100200_can_read_actor_bound.sql` adds the `case`. Policies and functions pass auth.uid().
 
 create view public.consent_current_grants with (security_invoker = true) as
   select distinct on (relationship_id, category)
@@ -1851,6 +1863,9 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-439 | One-time sign-in code (OPEN-404, WP-003): the emailed code is valid for at most 10 minutes and accepted once; failed code entries on one account are capped at 100 per hour and at 100 consecutive, and requesting a new code does not reset the failure count. These are upper bounds: the provider setting may be stricter, never looser. Recorded in `supabase/config.toml` and verified by T-183 | Provider defaults left unrecorded; the 24-hour bound NIST SP 800-63B-4 §4.2.1.2 gives for recovery codes sent to an email address (a recovery process, not authentication) | OWASP ASVS 4.0.3 V2.7.2 (out-of-band codes expire after 10 minutes), V2.7.3 (usable once), V2.2.1 (no more than 100 failed attempts per hour on one account); NIST SP 800-63B-4 §3.1.3.2 (invalid unless completed within 10 minutes; accepted once; a new secret does not reset the failure count) and §3.2.2 (at most 100 consecutive failures per account). §3.1.3.1 forbids email for out-of-band authentication, so ADR-007's email code claims no 800-63B conformance; the standards' limits are used as upper bounds for the same guessing threat (TH-002) | 85% | Yes |
 | D-440 | Session lifetime (OPEN-404, WP-003): a signed-in session needs a new sign-in code at most 30 days after the last sign-in, whatever the activity (overall timeout); no inactivity timeout. Recorded in `supabase/config.toml` and verified by T-183 and T-002 | AAL2 timeouts (24 hours overall, 1 hour inactivity, NIST SP 800-63B-4 §2.2.3), which assume an authenticator stronger than a single emailed code; no overall timeout (provider default, unverified) | NIST SP 800-63B-4 §2.1.3 (AAL1: an overall timeout SHALL be set and SHOULD be no more than 30 days; an inactivity timeout is not required); OWASP ASVS 4.0.3 V3.3.2 (level 1: re-authentication within 30 days). The sign-in is one emailed code (ADR-007), so the AAL1 bound is the applicable upper bound; T-002 requires the session to survive relaunch until expiry. Whether the chosen provider can enforce an overall timeout is not verified (OD-1); T-183 checks it on staging | 82% | Yes |
 | D-441 | Typed invitation code (OPEN-402, WP-003; with D-410): 10 characters from Crockford's base32 alphabet (50 random bits from `gen_random_bytes`), normalized as C-CO-11 states; failed previews or acceptances by one signed-in account are capped at 100 per hour. A per-IP limit is not decided (OPEN-402 stays open for that part) | 6-digit numeric code (the minimum length, about 20 bits); a per-IP limit without a cited basis | NIST SP 800-63B-4 §3.1.2.1 sets the floor for a look-up secret at six decimal digits or equivalent, and §3.1.2.2 requires rate limiting below 112 bits; the 10-character length is FLOW 04's recommendation (OPEN-402 row below) and sits above that floor; the cap per account is OWASP ASVS 4.0.3 V2.2.1's per-account limit, applied to the account that submits codes, because previews and acceptances require sign-in (C-CO-04, C-CO-05; TH-030). §3.1.2.2 also requires salted password hashing for look-up secrets below 112 bits, which D-410's SHA-256 does not do: recorded as gap G-006 for a team decision | 82% | Yes |
+| D-460 | `private.can_read(p_actor, …)` answers false unless `p_actor = auth.uid()` whenever the request has a signed-in subject; internal callers without one are unchanged. RLS policies and coaching functions already pass `auth.uid()`, so they keep working; the grant to `authenticated` stays (revises D-436) | Revoke execute and make every policy call a wrapper; leave as is (the schema is not exposed to the API) | G-091: an account learned whether trainer X reads client Y (TH-043, BR-023); smaller change than a wrapper; T-016 case | 90% | Yes |
+| D-461 | The invitation code stays stored as an unsalted SHA-256 (revises D-410). The code is not an authenticator: it is single use, expires with the invitation, and failed tries are capped at 100 per account per hour (D-441). The residual risk (50 bits, unsalted, an offline guess after a database read) is recorded in TH-030; no migration | Salted slow hash (needs the plaintext lookup by hash to become a scan or a keyed hash); a longer code | G-006: owner decision to keep; a database read already exposes the invitation row, whose token is 256 bits and whose code is single use and time-bounded | 80% | Yes |
+| D-463 | A trainer note is unread for the client until a note-displayed event (`coaching_record_note_displayed`) exists for it; the unread read returns, per session of the client, the count of notes not yet displayed. Owner-only, invoker view | A per-note read flag written by the client; a client-side "seen" list | G-001 (RV3-014): owner decision to build; the displayed event already records the first display (§6.4) | 80% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "mappings": [
     {
       "task": "PT-046",
@@ -12,7 +12,7 @@
         "quote": "PT-046 to WP-044"
       },
       "recordedBy": "DP-05 implementation, copied from the cited source statement",
-      "approval": { "state": "pending" }
+      "approval": { "state": "owner-approved", "date": "2026-12-14" }
     },
     {
       "task": "PT-047",
@@ -24,7 +24,7 @@
         "quote": "PT-047 and PT-048 to WP-046"
       },
       "recordedBy": "DP-05 implementation, copied from the cited source statement",
-      "approval": { "state": "pending" }
+      "approval": { "state": "owner-approved", "date": "2026-12-14" }
     },
     {
       "task": "PT-048",
@@ -36,7 +36,7 @@
         "quote": "PT-047 and PT-048 to WP-046"
       },
       "recordedBy": "DP-05 implementation, copied from the cited source statement",
-      "approval": { "state": "pending" }
+      "approval": { "state": "owner-approved", "date": "2026-12-14" }
     },
     {
       "task": "PT-050",
@@ -48,7 +48,7 @@
         "quote": "PT-050 to WP-047"
       },
       "recordedBy": "DP-05 implementation, copied from the cited source statement",
-      "approval": { "state": "pending" }
+      "approval": { "state": "owner-approved", "date": "2026-12-14" }
     }
   ]
 }

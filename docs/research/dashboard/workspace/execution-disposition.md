@@ -86,6 +86,13 @@ Agent readings, not owner decisions (open to owner correction):
 - Milestone exit gates: a plan milestone is complete only when every task is verified and its exit-gate evidence exists; the repository holds no such evidence, so milestones are unknown or not complete (G-128).
 - WS-19 stays Partially done although its criteria pass: the validator forbids Done before its dependency WS-14 (G-125).
 
+Owner decisions, 2026-12-14, in this session's decision prompt (after PR #71 merged):
+
+- Asked: "G-127: four proposed links between plan tasks and work packages are still pending: PT-046→WP-044, PT-047→WP-046, PT-048→WP-046, PT-050→WP-047 (from ritm-execution-traceability.md Q16). Until you approve them, these tasks count toward mapping coverage but never toward completion. Approve them?" Answered: "Approve all 4": each entry in `pt-wp-mapping.json` is `owner-approved`, dated 2026-12-14 (mapping revision 2).
+- Asked: "G-128: no file records evidence that a plan milestone's exit criteria are met, so every milestone shows unknown or incomplete. Where should that evidence live?" Answered: "New milestone file": `milestone-evidence.json` next to the mapping, one entry per milestone with a verifiable reference for its exit criteria and for each quality gate the plan lists, and an approval.
+
+Agent reading, not an owner decision (open to owner correction): like the mapping, a milestone entry feeds the progress view only once it is owner-approved; a pending entry is validated but ignored.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

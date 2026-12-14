@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { checkMapping } from '../../scripts/check-workspace-traceability.mjs';
 import { MAPPING_PATH, planTaskIds, validateMapping } from '../../docs/research/dashboard/workspace/model/mapping.mjs';
+import { planMilestoneGates } from '../../docs/research/dashboard/workspace/model/milestone-evidence.mjs';
 import {
   hasReference,
   ledgerRecords,
@@ -291,6 +292,12 @@ describe('WS-19 published progress data', () => {
     }
     expect(metrics.tasks).toBe(plan.tasks.length);
     expect(metrics.unmapped + mappedTasks.length).toBe(plan.tasks.length);
+    // G-127: the four explicit mappings are owner-approved (2026-12-14); G-128: no milestone exit evidence yet.
+    expect(metrics.approvedMappings.numerator).toBe(4);
+    expect(plan.progress.milestones.every((m) => m.exitEvidence === null && m.state !== 'complete')).toBe(true);
+    // The checker's milestone parser and the published dataset agree on every milestone's gates.
+    const gates = planMilestoneGates(readFileSync('docs/research/ritm-implementation-plan.md', 'utf8'));
+    expect(Object.fromEntries(plan.progress.milestones.map((m) => [m.id, m.gates]))).toEqual(Object.fromEntries(gates));
     // Public assets: no planning-store fields (priority, notes, outcomes, rationale) in the projection.
     expect(JSON.stringify(plan.progress)).not.toMatch(/"(?:priority|note|notes|outcome|rationale)"/);
   });

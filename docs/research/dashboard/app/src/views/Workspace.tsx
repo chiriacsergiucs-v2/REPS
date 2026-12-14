@@ -4,6 +4,7 @@ import { loadSourceSnapshot } from '../data.ts';
 import { isRouteHash, useRoute } from '../router.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
 import { PlanningControls, PlanningItemEditor, usePlanning } from '../planning.tsx';
+import { planningEvidence } from '../planningRecords.ts';
 import { workspaceCopy } from '../workspaceCopy.ts';
 import {
   dimensions,
@@ -505,21 +506,7 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
   const planning = usePlanning();
   const authorized = planning?.state.snapshot;
   const connectedEvidence = useMemo(
-    (): WorkspaceEvidence | undefined =>
-      authorized && {
-        revision: authorized.revision,
-        asOf: authorized.asOf,
-        priorityComplete: { unknown: authorized.reconciliationKeys },
-        items: new Map(
-          [...authorized.items].map(([key, item]) => [
-            key,
-            {
-              ...(item.priority ? { priority: item.priority } : {}),
-              updatedAt: item.updatedAt,
-            },
-          ]),
-        ),
-      },
+    (): WorkspaceEvidence | undefined => (authorized ? planningEvidence(authorized) : undefined),
     [authorized],
   );
   const activeEvidence = evidence ?? connectedEvidence;

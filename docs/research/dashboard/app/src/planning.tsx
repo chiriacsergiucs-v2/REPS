@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { readStored, useApp } from './ctx.tsx';
 import { loadSourceSnapshot } from './data.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from './sourceSnapshot.ts';
@@ -13,6 +13,7 @@ import {
 } from './planningGateway.ts';
 import { PlanningStore } from './planningStore.ts';
 import { planningCopy } from './planningCopy.ts';
+import { buildPlanningExport, exportFileName, serializePlanningExport } from './planningRecords.ts';
 
 const url = typeof import.meta.env.VITE_WORKSPACE_API_URL === 'string' ? import.meta.env.VITE_WORKSPACE_API_URL : '';
 const publicKey =
@@ -196,8 +197,57 @@ export function PlanningControls() {
           {labels.signOut}
         </button>
       </div>
+      {state.phase === 'ready' && <PlanningExport />}
       {state.phase === 'ready' && <LegacyImport />}
     </section>
+  );
+}
+
+function download(name: string, text: string) {
+  const anchor = document.createElement('a');
+  anchor.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  anchor.download = name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+}
+
+/** WS-13: download a revision-pinned file of the confirmed records; no request and no repository write. */
+function PlanningExport() {
+  const { lang } = useApp();
+  const labels = planningCopy[lang];
+  const planning = usePlanning();
+  const [result, setResult] = useState<{ count: number; sha: string; revision: number } | 'failed'>();
+  const snapshot = planning?.state.snapshot;
+  if (!planning || !snapshot) return null;
+  const { source, state } = planning;
+  return (
+    <div className="story">
+      <p>{labels.exportScope}</p>
+      <div className="actions">
+        <button
+          type="button"
+          className="pill"
+          disabled={state.busy || state.retry}
+          onClick={() => {
+            try {
+              const value = buildPlanningExport(source, snapshot);
+              download(exportFileName(value), serializePlanningExport(value));
+              setResult({ count: value.records.length, sha: value.sourceSha, revision: value.planningRevision });
+            } catch {
+              setResult('failed');
+            }
+          }}
+        >
+          {labels.exportConfirmed}
+        </button>
+      </div>
+      {result === 'failed' && <p role="status">{labels.stale_source}</p>}
+      {result && result !== 'failed' && (
+        <p role="status">
+          {labels.exported} {result.count} · <code>{result.sha}</code> · {labels.planningRevision} {result.revision}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -320,6 +370,14 @@ export function PlanningItemEditor({ itemKey, kind }: { itemKey: string; kind: s
   return <PlanningItemForm itemKey={itemKey} kind={kind} planning={planning} />;
 }
 
+function formatTime(lang: 'ro' | 'en', value: number) {
+  return new Intl.DateTimeFormat(lang === 'ro' ? 'ro-RO' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  }).format(value);
+}
+
 function PlanningItemForm({
   itemKey,
   kind,
@@ -345,6 +403,8 @@ function PlanningItemForm({
   const form = { ...initial, ...draft?.values };
   const stale = draft !== undefined && draft.base !== base;
   const blocked = Boolean(planning.state.busy || planning.state.retry);
+  // Saving disables the focused Save button; move focus to the confirmed state so it is not lost to the page.
+  const confirmedState = useRef<HTMLDivElement>(null);
   function set(key: Field, value: string) {
     setDraft({ values: { ...draft?.values, [key]: value }, base: draft?.base ?? base });
   }
@@ -363,7 +423,9 @@ function PlanningItemForm({
           ...(note === undefined ? {} : { note: note || null }),
         };
         void planning.store.save(itemKey, patch, draft.base).then((saved) => {
-          if (saved) setDraft((current) => (current === draft ? undefined : current));
+          if (!saved) return;
+          setDraft((current) => (current === draft ? undefined : current));
+          confirmedState.current?.focus();
         });
       }}
     >
@@ -405,6 +467,33 @@ function PlanningItemForm({
         {labels.note}
         <textarea maxLength={4000} value={form.note} onChange={(event) => set('note', event.target.value)} />
       </label>
+      <div role="group" aria-label={labels.confirmedState} tabIndex={-1} ref={confirmedState}>
+        <p>
+          {row ? (
+            <>
+              {labels.confirmedRevision} {row.revision} ·{' '}
+              <time dateTime={new Date(row.updatedAt).toISOString()}>{formatTime(lang, row.updatedAt)}</time>
+            </>
+          ) : (
+            labels.noConfirmed
+          )}
+        </p>
+        {row && kind === 'decision' && (
+          <p>
+            {labels.outcome} · {row.outcome ? labels[row.outcome] : labels.none}
+          </p>
+        )}
+        {row && (
+          <p>
+            {labels.priority} · {row.priority ? labels[row.priority] : labels.none}
+          </p>
+        )}
+        <p>
+          {labels.governance} · {row ? labels.ownerConfirmed : labels.draft}
+        </p>
+        {kind === 'decision' && <p>{labels.noAuthorization}</p>}
+        {draft && <p>{labels.unsavedDraft}</p>}
+      </div>
       <p role="status">
         {planning.state.issue ? labels[planning.state.issue] : labels[planning.state.busy ? 'busy' : 'ready']}
       </p>

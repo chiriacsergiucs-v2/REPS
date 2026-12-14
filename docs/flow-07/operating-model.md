@@ -21,6 +21,8 @@
   D-705). The `feature` and `review` skills apply named vendored skills (D-718).
 - Revision 2026-12-14 (owner instruction): the `caveman` reply voice is vendored with one edit and on by default (D-719,
   narrows D-717's "copied unchanged").
+- Revision 2026-12-14 (owner instruction): §6 adds the reply-reference rule: chat replies name work by pull request
+  number and title or by gap id, never by commit id or sha (D-720).
 
 ## 1. Instruction precedence and the one-source rule
 
@@ -200,6 +202,9 @@ without a building package are review or authoring gates, applied by a skill on 
 - Evidence ladder: pushed ≠ merged ≠ deployed ≠ live-verified; each is reported separately with its sha or run id
   (FB `CLAUDE.md:394-395`, ER §A5; QG-19). An incomplete package is reported as `PARTIAL: X of Y, blocked by Z`
   (FB `CLAUDE.md:295-297`). A claim about results comes from a tool result in the session or says "unverified".
+- Reply references (D-720): in chat replies, work is named by pull request number and title, or by gap or package id,
+  never by commit id or sha, and never by the name or label of a subagent. Ledgers, release checklists and commit
+  messages keep their shas and run ids as the evidence ladder above requires.
 
 ## 7. Flow modes and stop conditions
 
@@ -316,3 +321,4 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-717 | Vendored third-party skills are allowed in `.claude/skills/` beside the seven of D-705, each listed in `.claude/vendored-skills.json` with source, sha and licence and copied unchanged (parts may be omitted and named); they rank below code and tests in §1.1, and the agent-file check enforces the list. First set: `Leonxlnx/taste-skill` (text only) and the nine skills of `vercel-labs/agent-skills` | Keep D-705's ban on imported packs; or install per session only | Owner instruction 2026-12-12 overrides D-705's "no imported third-party agent packs" for skills; the manifest and check keep each import traceable, addressing ER §Q7 (imported files needing absent tools) by recording what was left out | Owner | Yes (delete the folders and the manifest entries) |
 | D-718 | `feature` step 5 applies `react-best-practices` and `composition-patterns` (and `react-view-transitions` for a named transition); `review` adds a UI pass with `web-design-guidelines` and `react-best-practices` when the diff touches UI, where a finding is blocking only if it also breaks a QG id. Repository sources win over a vendored rule (D-717) | Leave vendored skills to model-chosen triggering | Owner instruction 2026-12-12: the skills should apply reliably on Ritm UI work, not only when their descriptions happen to match | Owner | Yes (remove the steps) |
 | D-719 | The `caveman` skill is vendored from the owner's account-synced plugin (no public source; content sha256 and owner licence recorded in `.claude/vendored-skills.json`) with one edit, a 70% word cut in place of 83%, and is on by default through a SessionStart hook in `.claude/settings.json`; replies only, so code, comments, commits, docs and pull requests stay plain (the skill's own exemption) | Install per session with `/caveman`; or a `CLAUDE.md` pointer line | Owner instruction 2026-12-14 "Install caveman, enable by default in repo, set verbosity reduced by 70%"; the hook is the only mechanism that applies on every session; narrows D-717 (copied unchanged) and `skills.md` §1.1 (no style hooks, ER §Q12) | Owner | Yes (delete the folder, the manifest entry and the hook) |
+| D-720 | Chat replies name work by pull request number and title or by gap or package id, never by commit id or sha, and never by a subagent's name or label; ledgers, checklists and commit messages keep shas and run ids | Allow shas in replies | Owner instruction 2026-12-14: ids are unreadable in a terminal; PR number and title are enough to find the work | Owner | Yes (delete the bullet) |

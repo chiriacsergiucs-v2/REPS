@@ -17739,11 +17739,10 @@ Test T-206 is this rehearsal; T-207 rehearses a client rollback; T-208 a forward
 - `verify` green on the release sha; staging checks green (T-011, T-205); dump taken if migrations (ADR-020, OA-07,
   reference recorded);
   owner approval recorded; production smoke green (T-209..T-213); evidence: run ids and sha.
-- `VITE_CLIENT_BUILD` (G-132, D-450): both build workflows set it to the run number of the workflow that built the
-  client; the release record names that number and, when the release raises the minimum supported build, the value
-  written to `platform_min_client_version`. Unset, it is 0 and no client is ever asked to update. Run numbers count
-  per workflow, so the staging and the Pages builds have separate sequences: the owner confirms which one the
-  minimum follows (unverified). Pushed ≠ merged ≠ deployed ≠
+- `VITE_CLIENT_BUILD` (G-132, D-450): both build workflows set it to their own run number. The minimum supported build
+  follows the Pages workflow's run number (the build people use; owner decision 2026-12-14); the staging build's number is
+  a separate sequence and is never written to `platform_min_client_version`. The release record names the Pages run number
+  and, when the release raises the minimum, the value written. Unset, it is 0 and no client is ever asked to update. Pushed ≠ merged ≠ deployed ≠
   live-verified (FB practice, ER §D).
 
 #### 11. Owner actions (FLOW 09 RV4-010)
@@ -19845,7 +19844,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
 | `docs/flow-06/threat-model.md` | `c082d1b204fb4194` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
-| `docs/flow-06/environments-and-operations.md` | `5694015fd00d76f7` |
+| `docs/flow-06/environments-and-operations.md` | `8c200cee8b60e72a` |
 | `docs/flow-06/risk-register.md` | `a67f03d29092d4ca` |
 | `docs/flow-01/traceability-seed.md` | `825cc4928422dde7` |
 | `docs/apf/review.md` | `ceef7f27188d011d` |

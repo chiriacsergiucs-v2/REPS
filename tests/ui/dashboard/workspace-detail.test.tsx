@@ -39,12 +39,14 @@ afterEach(() => {
   window.history.replaceState(null, '', '#/');
 });
 
-test('WS-T-09-01 links an open question (PO) record to its original dashboard page', async () => {
+test('WS-T-09-03 links an open question (PO) record to its original dashboard page', async () => {
   window.history.replaceState(null, '', '#/workspace?item=decision%3APO-001');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
   render(<Workspace />);
   const link = await screen.findByRole('link', { name: 'Open original dashboard view', hidden: true });
   expect(link.getAttribute('href')).toBe('#/PO-001');
+  const fields = (await screen.findByText('Original fields', {}, { timeout: 1000 })).closest('details');
+  expect(fields?.querySelector('pre')?.textContent).toBe(JSON.stringify(snapshot.items[0]?.raw, null, 2));
 });
 
 test('the outside-scope quick view covers every scope class except selected (owner decision 2026-12-13)', async () => {
@@ -56,7 +58,7 @@ test('the outside-scope quick view covers every scope class except selected (own
   expect(scopes.sort()).toEqual(['mixed', 'nearest selected', 'not in register', 'not selected']);
 });
 
-test('G-120 closing a drawer opened from the list goes back one history entry', async () => {
+test('WS-T-09-01 and G-120 a drawer opened from the list keeps the list and closes with one history entry back', async () => {
   window.history.replaceState(null, '', '#/workspace');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => snapshot }));
   const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
@@ -67,6 +69,8 @@ test('G-120 closing a drawer opened from the list goes back one history entry', 
   fireEvent.click(row);
   expect(window.location.hash).toContain('item=decision%3APO-001');
   expect(window.history.length).toBe(before + 1);
+  // The list stays rendered behind the drawer with the same row.
+  expect(row.isConnected).toBe(true);
   const close = await screen.findByRole('button', { name: 'Close record', hidden: true });
   fireEvent.click(close);
   fireEvent.click(close);
@@ -93,4 +97,74 @@ test('G-120 closing a deep-linked drawer replaces the entry instead of leaving t
   } finally {
     back.mockRestore();
   }
+});
+
+test('WS-T-12-02 labels hard, soft and conditional relationships differently in the drawer', async () => {
+  const edge = (kind: string, sourceId: string) => ({ kind, sourceId, targetKey: null, sourcePath: 'docs/source.md' });
+  const [base] = snapshot.items;
+  if (!base) throw new Error('missing fixture');
+  const typed: SourceSnapshot = {
+    ...snapshot,
+    items: [
+      {
+        ...base,
+        key: 'task:PT-001',
+        sourceId: 'PT-001',
+        kind: 'task',
+        title: 'Task',
+        raw: { id: 'PT-001', title: 'Task' },
+        provenance: { ...base.provenance, sourceId: 'PT-001' },
+        relationships: [edge('hard', 'PT-002'), edge('soft', 'PT-003'), edge('conditional', 'PT-004')],
+      },
+    ],
+  };
+  window.history.replaceState(null, '', '#/workspace?item=task%3APT-001');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => typed }));
+  render(<Workspace />);
+  const dialog = await screen.findByRole('dialog', { hidden: true });
+  for (const [text, id] of [
+    ['Hard prerequisite', 'PT-002'],
+    ['Soft relationship', 'PT-003'],
+    ['Conditional prerequisite', 'PT-004'],
+  ]) {
+    expect(dialog.textContent).toContain(`${text} · ${id}`);
+  }
+});
+
+test('WS-T-12-03 displays every readiness reason, each marked unknown without evidence', async () => {
+  const [base] = snapshot.items;
+  if (!base) throw new Error('missing fixture');
+  const edge = (kind: string, sourceId: string) => ({ kind, sourceId, targetKey: null, sourcePath: 'docs/source.md' });
+  const typed: SourceSnapshot = {
+    ...snapshot,
+    items: [
+      {
+        ...base,
+        key: 'task:PT-001',
+        sourceId: 'PT-001',
+        kind: 'task',
+        title: 'Task',
+        raw: { id: 'PT-001', title: 'Task' },
+        provenance: { ...base.provenance, sourceId: 'PT-001' },
+        relationships: [edge('hard', 'PT-002'), edge('soft', 'PT-003'), edge('conditional', 'PT-004')],
+      },
+    ],
+  };
+  window.history.replaceState(null, '', '#/workspace?item=task%3APT-001');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => typed }));
+  render(<Workspace />);
+  const dialog = await screen.findByRole('dialog', { hidden: true });
+  const heading = [...dialog.querySelectorAll('h3')].find((h) => h.textContent === 'Readiness');
+  const reasons = [...(heading?.nextElementSibling?.nextElementSibling?.querySelectorAll('li') ?? [])].map(
+    (li) => li.textContent,
+  );
+  expect(heading?.nextElementSibling?.textContent).toBe('Unknown');
+  expect(reasons).toEqual([
+    'Authorization · Unknown',
+    'Required decisions · Unknown',
+    'Verified implementation evidence · Unknown',
+    'Stop conditions · Unknown',
+    'Hard prerequisite · PT-002 · Unknown',
+    'Conditional prerequisite · PT-004 · Unknown',
+  ]);
 });

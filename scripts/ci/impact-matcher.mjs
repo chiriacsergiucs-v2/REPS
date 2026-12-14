@@ -40,11 +40,18 @@ const dashboard = new Set([
   'docs/research/dashboard/app/src/views/Roadmap.tsx',
   'docs/research/dashboard/app/src/views/Trust.tsx',
   'docs/research/dashboard/app/src/views/decisions-store.ts',
+  'docs/research/dashboard/app/src/views/DeliveryItem.tsx',
+  // Public Workspace list logic and text: no backend, network or planning imports. Workspace.tsx and the
+  // planning, network and gateway modules reach the private backend, so they stay full.
+  'docs/research/dashboard/app/src/workspaceCopy.ts',
+  'docs/research/dashboard/app/src/workspaceList.ts',
   'docs/research/dashboard/build-data.mjs',
   'docs/research/dashboard/design-tokens.css',
   'docs/research/dashboard/workspace/model/normalize.mjs',
   'docs/research/dashboard/e2e/smoke.spec.ts',
   'tests/research/plan-dashboard-data.test.ts',
+  'tests/research/workspace-list.test.ts',
+  'tests/research/workspace-shell.test.ts',
   'tests/research/workspace-normalization.test.mjs',
   'tests/ui/dashboard/workspace-detail.test.tsx',
   'tests/ui/dashboard/workspace-evidence.test.tsx',

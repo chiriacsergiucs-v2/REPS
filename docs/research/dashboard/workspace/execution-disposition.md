@@ -48,6 +48,15 @@ Owner decision, 2026-12-13 (G-120): WS-AC-09-04 "close restores" means Close and
 
 Owner approval, 2026-12-13 (G-119), in this session's decision prompt "G-119: the D-WS-59 dashboard network adapter has no acceptance criterion or test. Fixing it means adding new ids to the digest-pinned matrices, which needs your approval. Approve that matrix revision?", answered "Approve": D-WS-59 (dedicated dashboard network adapter with equivalent mechanical enforcement) had no mapped acceptance or test. Revision 1 adds WS-AC-04-05 and WS-T-04-05 to WS-04, raising the reciprocal mappings from 182 to 183, and re-pins the validator digest (`scripts/check-workspace-traceability.mjs` keeps the original digest in a comment). This is reviewed change control, not a bypass of the preserved baseline: every earlier row is unchanged. The adapter is `docs/research/dashboard/app/src/network.ts`; ESLint and `tests/architecture/dashboard-network.test.ts` confine every request and the backend SDK to it, as EN-5 does for `src/platform/backend`.
 
+## DP-02 closure
+
+Owner decisions, 2026-12-14, in this session's decision prompts:
+
+- "DP-02's open item 'private evidence on the deployed route' needs DP-03, but DP-03 needs DP-02 done, so they wait on each other. How do I resolve it?", answered "Move it to DP-03": private evidence on the deployed route moves from DP-02 to DP-03, so DP-02 can close.
+- "No approved capability-group mapping exists, and WS-AC-07-02 calls capability groups 'optional'. How should DP-02 handle them?", answered "None approved: AC met by absence": no capability groups are approved; every record keeps its validated domain and capability stays unclassified (WS-T-07-02). A later mapping needs its own owner approval.
+
+Agent reading, not an owner decision (open to owner correction): "history where available" in DP-02 is the related-record history of WS-AC-09 and WS-AC-09-02 (Previous record in the drawer). Private planning value history is DP-01 data that appears only on the private route; this reading places it with the private evidence that DP-03 now owns.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

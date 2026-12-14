@@ -11,6 +11,13 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/workspace/model/normalize.mjs', 'dashboard'],
     ['M\ttests/ui/dashboard/workspace-source-audit.test.tsx', 'dashboard'],
     ['M\tdocs/research/dashboard/e2e/smoke.spec.ts', 'dashboard'],
+    ['M\tdocs/research/dashboard/app/src/workspaceList.ts\nM\ttests/research/workspace-list.test.ts', 'dashboard'],
+    ['M\tdocs/research/dashboard/app/src/workspaceCopy.ts\nM\ttests/research/workspace-shell.test.ts', 'dashboard'],
+    ['M\tdocs/research/dashboard/app/src/views/DeliveryItem.tsx', 'dashboard'],
+    // Modules that reach the private planning backend keep the full suite.
+    ['M\tdocs/research/dashboard/app/src/views/Workspace.tsx', 'full'],
+    ['M\tdocs/research/dashboard/app/src/planningGateway.ts', 'full'],
+    ['M\tdocs/research/dashboard/app/src/network.ts', 'full'],
     ['M\tsrc/domains/food/model/food.ts', 'product'],
     ['M\tsrc/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
     ['M\tdocs/research/dashboard/app/vite.config.ts', 'full'],

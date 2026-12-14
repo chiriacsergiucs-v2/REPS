@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type SourceSnapshot } from '../../docs/research/dashboard/app/src/sourceSnapshot.ts';
 import {
@@ -202,5 +206,91 @@ describe('DP-02 decision impact', () => {
     expect(ids(query('kind=decision&sort=impact:asc').rows)).toEqual(['PA-001', 'PA-002', 'PA-003', 'PA-004']);
     expect(ids(query('kind=decision&impact=multiple&sort=impact:desc').rows)).toEqual(['PA-002']);
     expect(decisions.find((row) => row.item.sourceId === 'PA-002')?.sort.impact).toBe(2);
+  });
+});
+
+describe('DP-02 acceptance closure', () => {
+  it('WS-T-07-01 counts each identity once and keeps the hierarchy and order whatever the source order', () => {
+    const items = rows.map((row) => row.item);
+    const reversed = indexWorkspace({ schemaVersion: 1, revision, queue: [], items: [...items].reverse() });
+    const parents = (list: typeof rows) => Object.fromEntries(list.map((row) => [row.item.key, row.parent]));
+    expect(parents(reversed)).toEqual(parents(rows));
+    expect(ids(workspaceSelection(reversed, new URLSearchParams(''), 'en').rows)).toEqual(ids(select('').rows));
+    // A duplicated identity is rejected by the snapshot decoder (WS-T-01), so each key is one row.
+    expect(select('').rows).toHaveLength(new Set(items.map((item) => item.key)).size);
+  });
+
+  it('WS-T-07-02 groups by validated domain only and leaves capability unclassified (no approved mapping)', () => {
+    expect(rows.find(({ item }) => item.sourceId === 'PF-003')?.facets.domain).toEqual([]);
+    expect(rows.every((row) => row.facets.capability.length === 0)).toBe(true);
+    const groups = workspaceGroups(select('kind=proposal&kind=task').rows, 'capability');
+    expect([...groups.keys()]).toEqual(['unknown']);
+    expect(ids(groups.get('unknown') ?? [])).toEqual(['PF-001', 'PF-002', 'PF-003', 'PT-001', 'PT-002']);
+  });
+
+  it('WS-T-07-03 expands a proposal to its tasks without dropping their own relationships', () => {
+    const tasks = rows.filter((row) => row.parent === 'proposal:PF-002');
+    expect(ids(tasks)).toEqual(['PT-002']);
+    expect(tasks[0]?.item.relationships.map((edge) => edge.kind)).toEqual(['part-of', 'hard', 'conditional']);
+    expect(tasks[0]?.facets.domain).toEqual(['strength']);
+  });
+
+  it('WS-T-07-04 keeps unclassified records in the list and in their own group', () => {
+    expect(ids(select('domain=unknown').rows)).toContain('PF-003');
+    expect(ids(select('').rows)).toEqual(expect.arrayContaining(['PF-003', 'PRK-001']));
+  });
+
+  it('WS-T-FILTER-01 and WS-T-08-05 (counts; the Reset button is in the DP-02 smoke) combine facets and count matches', () => {
+    const narrowed = select('kind=proposal&domain=food&domain=unknown&sort=id:desc');
+    expect(ids(narrowed.rows)).toEqual(['PF-003', 'PF-001']);
+    expect(select('').rows).toHaveLength(rows.length);
+    expect(select('kind=proposal').rows).toHaveLength(3);
+    expect(select('kind=proposal&domain=food').rows).toHaveLength(1);
+  });
+
+  it('WS-T-12-01 links each record to its source milestone', () => {
+    expect(ids(select('milestone=PM-01').rows)).toEqual(['PM-01', 'PT-001']);
+    expect(ids(select('milestone=PM-02').rows)).toEqual(['PT-002']);
+  });
+
+  it('WS-T-12-01 resolves every milestone reference in the published dataset to one of its ten milestones', () => {
+    // Build the published data the same way the dashboard does; the output folder is not committed.
+    const out = mkdtempSync(join(tmpdir(), 'ritm-workspace-data-'));
+    execFileSync('node', ['docs/research/dashboard/build-data.mjs', out], { encoding: 'utf8' });
+    const published = JSON.parse(readFileSync(join(out, 'workspace.json'), 'utf8')) as SourceSnapshot;
+    const full = indexWorkspace(published);
+    const milestones = new Set(published.items.filter((entry) => entry.kind === 'milestone').map((m) => m.sourceId));
+    expect(milestones.size).toBe(10);
+    const linked = full.filter((row) => row.item.kind !== 'milestone' && row.facets.milestone.length > 0);
+    expect(linked.length).toBeGreaterThan(0);
+    expect(linked.filter((row) => row.facets.milestone.some((id) => !milestones.has(id)))).toEqual([]);
+    for (const id of milestones) expect(linked.some((row) => row.facets.milestone.includes(id))).toBe(true);
+  });
+
+  it('WS-T-12-02 distinguishes hard, soft and conditional relationships', () => {
+    const typed = indexWorkspace({
+      schemaVersion: 1,
+      revision,
+      queue: [],
+      items: [
+        item('task', 'PT-010', {}),
+        item('task', 'PT-011', {}, [link('soft', 'PT-010', 'task:PT-010')]),
+        item('task', 'PT-012', {}, [link('hard', 'PT-010', 'task:PT-010')]),
+        item('task', 'PT-013', {}, [link('conditional', 'PT-010', 'task:PT-010')]),
+      ],
+    });
+    const facet = (id: string) => typed.find((row) => row.item.sourceId === id)?.facets.dependencies;
+    expect([facet('PT-011'), facet('PT-012'), facet('PT-013')]).toEqual([['soft'], ['hard'], ['conditional']]);
+    // Only a hard prerequisite orders the dependency sort.
+    const rank = (id: string) => typed.find((row) => row.item.sourceId === id)?.sort.dependency;
+    expect([rank('PT-011'), rank('PT-012'), rank('PT-013')]).toEqual([0, 1, 0]);
+  });
+
+  it('WS-T-12-04 reports unknown readiness when evidence is missing, never ready', () => {
+    const task = rows.find((row) => row.item.sourceId === 'PT-002')?.item;
+    if (!task) throw new Error('missing task fixture');
+    expect(workspaceReadiness(task, undefined).state).toBe('unknown');
+    expect(workspaceReadiness(task, { authorization: true }).state).toBe('unknown');
+    expect(rows.every((row) => row.readiness.state === 'unknown')).toBe(true);
   });
 });

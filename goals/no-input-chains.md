@@ -55,12 +55,37 @@ Inputs:
 - Hard rules (CLAUDE.md): authorization decided in the database; forward-only migrations, never edit an applied one;
   no secrets in client, repository, build or logs; no telemetry; visible text through `t()` in Romanian; typed errors;
   never invent a domain, legal or provider fact; fix the cause of a failing check, never weaken it.
-- Git: one short-lived branch and one draft PR per item; squash merge only with `verify` green on the head sha; never
+- Git: one short-lived branch and one draft PR per item, or per batch of items (Token economy); squash merge only with `verify` green on the head sha; never
   force-push `main`; no model identifier in commits or PRs.
 - Evidence: pushed ≠ merged ≠ deployed. A ledger status change cites a sha, PR or run id. Incomplete work opens with
   `PARTIAL: X of Y, blocked by Z`.
 - Mode: normal unless the owner writes `auto`. A size L item follows operating-model §7.3 (compare parallel, batched
-  and both; the owner picks unless the mode is `auto`).
+  and both; the owner picks unless the mode is `auto`), with the token-economy rule below as the default pick.
+
+### Token economy (owner instruction, 2026-12-14)
+
+Owner: "focus on token economy, we need to maximize token saving, even if it means more time". This replaces the
+speed-first reading of S03; it is the pick for §7.3 in every mode unless the owner chooses another plan.
+
+- **Execution plan: Batched, run sequentially.** Group S03 items that touch the same files, domain or ledger rows
+  into one batch: one agent, one context load, one branch, one draft PR, one review, one CI run per batch. A batch is
+  at most 5 items or one domain, whichever is smaller, and every item in it is named in the PR with its own tests and
+  ledger rows. An item that needs an owner decision, a migration or a different domain stays out of the batch.
+- **Parallel only when it is cheaper.** Each parallel subagent reloads the repository context, so parallel costs more
+  tokens than the same work batched. Run parts in parallel only when the owner picks it, or when two batches share no
+  files and the second would otherwise wait on a long CI run; never for reading the same sources twice.
+- **Time is not a cost.** Waiting for CI, a single sequential pass and a second review round are acceptable when they
+  save tokens.
+- **Read less.** Brief each agent with the item's rows, the exact files and the checks; do not hand it the whole goal
+  file. Read line ranges and use search, not whole files. Reuse the S01/S02 table instead of rereading the six sources.
+- **Run less.** Run `pnpm exec vitest related --run <changed files>` during work; run the full checks once per batch,
+  before the PR. Do not rerun a check that passed on an unchanged tree. A CI job gets one re-run at most.
+- **Review once per batch,** by a fresh agent given the diff and the item rows, not the writer's conclusions.
+- **Browser E2E is paused (G-124).** CI does not run `S5 e2e` or `S5 dashboard e2e` on pull requests: the
+  `changes` job sets `e2e=true` only for a release run or `workflow_dispatch`, and `verify` passes with them skipped.
+  Keep writing and updating E2E specs when an item needs them, but do not run them in this goal, do not wait for them
+  in CI and do not weaken or remove one to pass. They become mandatory at the first production release.
+- Record in each batch's PR which plan was used and the item count, so the saving can be judged in the report (S04).
 
 ### Steps
 
@@ -68,7 +93,7 @@ Inputs:
 | --- | --- | --- | --- |
 | S01 | Inventory: one row per open item from the sources, with id, source path:line, depends-on, needs-owner (yes/no and the reason), size, linked PRs | none | `docs/research/work/no-input-chains-items.md` |
 | S02 | Order: topological order of the items with needs-owner = no; an item that depends on a needs-owner item is marked "blocked by <id>" | S01 | `docs/research/work/no-input-chains-items.md` |
-| S03 | Implement, one sub-step per eligible item (`S03.<id>`): run maker for the item (pick the agent, brief it fully, run it, verify); implement with tests (a failing test first for a fix); independent review by an agent that did not write the diff; ledgers updated in the same PR; draft PR; CI green; merge as the merge policy allows. A sub-step is `done` when its PR is merged | S02 | one PR per item |
+| S03 | Implement, one sub-step per eligible item (`S03.<id>`), executed in batches (Token economy above): run maker for the batch (pick the agent, brief it fully, run it, verify); implement with tests (a failing test first for a fix); independent review by an agent that did not write the diff; ledgers updated in the same PR; draft PR; CI green; merge as the merge policy allows. A sub-step is `done` when its PR is merged; items of one batch share the PR | S02 | one PR per item |
 | S04 | Report: what was done (PR and sha), what is blocked (with the owner question each needs), what was left unrun | S03 | `goals/reports/no-input-chains-YYYY-MM-DD.md` |
 
 ### Defaults (change if needed)
@@ -84,7 +109,7 @@ Inputs:
   the owner sets `pr-only`, a sub-step stops at a ready-for-review PR and the chain pauses at the first item that
   depends on an unmerged one.
 - Loop limit: two attempts with the same failure cause, then `blocked` with the cause.
-- Branch names: `claude/<item-id-lowercase>-<short-topic>`.
+- Branch names: `claude/<item-id-lowercase>-<short-topic>`; for a batch, the first item's id and the domain.
 - If `.claude/agents/` is missing, maker falls back to the build skill and logs it in the step notes.
 
 ## Agents
@@ -92,8 +117,8 @@ Inputs:
 | Step | Agent | Why |
 | --- | --- | --- |
 | S01 inventory sweep | Explore | read-only sweep of the six sources |
-| S03 implementation | maker → build skill (general-purpose) | one agent per item |
-| S03 review | general-purpose (fresh) | independent of the writer |
+| S03 implementation | maker → build skill (general-purpose) | one agent per batch, run one after another (token economy) |
+| S03 review | general-purpose (fresh) | one review per batch, independent of the writer |
 
 ## Checks
 
@@ -105,10 +130,13 @@ they run in CI only (D-714).
 3. `pnpm docs:check`, `pnpm check:refs`, `pnpm check:coverage`, `pnpm check:ids`
 4. `pnpm exec vitest related --run <changed files>`
 5. `pnpm build`
-6. `pnpm test:sql` (with Docker), `pnpm test:e2e`
+6. `pnpm test:sql` (with Docker)
 7. `node .claude/scripts/check-agent-files.mjs`
 8. CI `verify` green on the PR head sha
 
+Browser E2E (`pnpm test:e2e`, the dashboard Playwright suite) is not a check of this goal: it is paused (G-124).
+
+Checks 1 to 7 run once per batch, before the PR, not after each item; check 4 is the only one during work.
 S01 and S02 run check 3 and `pnpm format:check`.
 
 ## Limits
@@ -118,4 +146,4 @@ Max loops: 2 per sub-step with the same failure cause.
 ## Report
 
 `goals/reports/no-input-chains-YYYY-MM-DD.md`: done items with PR and sha, blocked items with the owner question each
-needs, and what was left unrun.
+needs, and what was left unrun; the plan used per PR (batch size) and the E2E specs written but not run (G-124).

@@ -155,6 +155,26 @@ WS-17 agent readings, not owner decisions (open to owner correction):
 - The board is read-only: no card is draggable and no key moves one; execution status is not shown or held anywhere on it (D-WS-23, D-WS-33).
 - Each lane draws 25 cards at a time and each graph side 12 nodes until "Show all"; the lane count and the edge table are always complete.
 
+## DP-06 delivery
+
+Owner decisions, 2026-12-14, recorded in `goals/workspace-next5.md` › Owner answers and relayed to the session that built WS-21:
+
+- WS-21: "build them as a pure, fixture-driven engine ... When an input is missing (WS-20 snapshot, provider entitlement, budget limit, lock), the result is a denial ('unknown denies', WS-AC-21-06). No dispatch, no provider call, no secrets, no live provisioning. Criteria that need live data stay open. This is the owner exception for the WS-20 and DP-05 dependencies." The relay adds current main sha and owner intent to the missing inputs that deny, and no network and no workflow.
+- G-116 (ADR-023 and the security review before dispatch) still gates any real dispatch; the engine never dispatches.
+- No migration was approved for WS-21. A server-side (SQL) eligibility function is not written; the criterion that needs one stays open.
+- Execution plan for this size L item (operating model §7.3): "B: Batched", sequential, one branch (`claude/ws-21-readiness-engine`).
+
+WS-21 is built as `workspace/model/dispatch-eligibility.ts` and stays Partially done: none of its live inputs exists, so nothing is allowed; the server eligibility of WS-T-OPS-02 and the integration level of the WS-21 tests need a server check no approved migration provides; and WS-21 cannot be Done before WS-20; together G-139.
+
+WS-21 agent readings, not owner decisions (open to owner correction):
+
+- Placement: next to the repository evidence models it consumes (WS-17 readiness, WS-18 mapping, WS-19 ledger records), not in the browser bundle (`app/src`), because the decision is for a trusted server-side caller (WS-C-06 preview_execution, WS-C-07 start_execution). It is erasable TypeScript, so Node and a later server can load it without a build step. It adds a TypeScript type only; no physical contract, table, function or RPC.
+- The request carries the operation id, package key, provider and base sha (WS-C-07 inputs) and nothing else; a client-side readiness, lane or Ready flag is never an input, so it cannot override the evaluation (WS-AC-OPS-02).
+- Checks, each a verified pass, a fail or unknown with the sources that state it; any fail or unknown denies, and every reason is reported in check order, then by id: request shape; revision (the base sha and the evidence revision equal live main, `stale_revision` and `stale_source` as in the WS-C-07 error union); package (a WP or WS id in its manifest; PF, PT, PA, PO, ED and PRK records are research items and name the package of an owner-approved WS-18 mapping; any other id is not canonical); status (a package whose own ledger row is Done is not run again); authorization (a WP the approved scope manifest selects; a WS needs a separate authorization, for which no repository source exists, so it is unknown); blockers (the scope manifest's blocker map: listed blockers fail, its unblocked packages pass, others unknown); dependencies (each Done with a verifiable reference in the WS-19 ledger records; Done without one is unknown); acceptance (the package names acceptance and test ids, each defined in its register; a package naming none fails, 33 product packages today); owner intent (one receipt for the operation naming the same package, provider and base); owner identity (the receipt's subject is the bound owner subject, D-WS-58); entitlement (verified for the provider); budget (an approved policy covering the provider, a run's cap left, not expired; the engine compares amounts and holds none, D-WS-53, D-WS-65); lock (the single global lock is free, D-WS-64); approvals (every required gate passed, G-116).
+- Reused, not duplicated: the WS-19 ledger statuses and ledger records (`model/progress.mjs`, through `plan.json` › `progress`), the WS-18 mapping path and its owner-approved entries, and the WS-17 evidence revision (`plan.json` › `readiness.revision`). WS-12 readiness is not an input; the tests use it to show a client Ready changes nothing.
+- Branch conflicts and ADR references (spec FLOW 05) are not checked: no repository source states them per package; they belong with the publisher (WS-C-12) and WS-22.
+- On the full published dataset every one of the 66 product and 29 Workspace packages and every plan record is denied; with the live inputs filled by passing fixtures, 6 product packages (WP-022, WP-044, WP-046, WP-048, WP-060, WP-061) would pass the repository checks.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

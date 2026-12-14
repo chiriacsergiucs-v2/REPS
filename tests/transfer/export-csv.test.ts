@@ -51,7 +51,7 @@ describe('export CSV (C-TR-08, PROVISIONAL: OPEN-312 comma variant)', () => {
     );
   });
 
-  test('G-037 a text cell starting with = + - or @ gets a leading apostrophe; numbers, dates and units are untouched', () => {
+  test('T-160 G-037 a text cell starting with = + - or @ gets a leading apostrophe; numbers, dates and units are untouched', () => {
     const row = (exercise: string, load: string) => ({
       sessionId: ROW,
       workoutDate: '2026-12-07' as CivilDate,

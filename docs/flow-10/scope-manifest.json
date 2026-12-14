@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "9226a4f9d5f6e3ce3829fe0fdfb95cc43c1cea80717dd9b6bedc72ce0083fb92"
+      "sha256": "d008363f4ba65210085b6aa9c427a641a11bbcc7606be2bb261aca6e15894b9d"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "e2788b1b1dd3429f86ea1d24d973ba43871f47d789389566c20caca3240ce985"
+      "sha256": "486b7700432bbe36d99a2b5362dacd451e83c0d2b0535dbdccf43bea4ba0c890"
     }
   },
   "selected": [
@@ -698,7 +698,6 @@
     ],
     "OPEN-312": [
       "WP-002",
-      "WP-062",
       "WP-092"
     ],
     "OPEN-314": [
@@ -757,6 +756,7 @@
     "WP-057",
     "WP-060",
     "WP-061",
+    "WP-062",
     "WP-063",
     "WP-064",
     "WP-070",

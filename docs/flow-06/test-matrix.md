@@ -133,8 +133,8 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
 Revision 2026-12-09 (FLOW 09), recounted by script over this file: 246 ids (T-001..T-246), of which T-185 is retired;
-245 active: ready 238, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
-is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock).
+245 active: ready 239, blocked 6 (T-159: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
@@ -422,7 +422,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-157 | Export contains no notes, comments or food entries | security | N | AC-F060-02, BR-037, TH-031 | FX-02,FX-04,FX-07 | — | D4 | S3 | transfer | ready |
 | T-158 | Trainer request for a client export is denied | security | N | AC-F060-03, BR-037, TH-031 | FX-02 | — | D4 | S3 | transfer | ready |
 | T-159 | Exported file reconstructs the synthetic history in the participants' spreadsheet tools | pilot measurement | P | AC-F060-04 | FX-04 | — | observer protocol | S9 | transfer | blocked: OPEN-312 |
-| T-160 | Exercise names starting with =, +, - or @ are handled per the OPEN-312 decision | security | N,B | TH-032 | FX-07 | — | D1 | S1 | transfer | blocked: OPEN-312 |
+| T-160 | Exercise names starting with =, +, - or @ are handled per the OPEN-312 decision | security | N,B | TH-032 | FX-07 | — | D1 | S1 | transfer | ready |
 | T-161 | Export is an authenticated response, not a reusable link | security | N | BR-037, TH-044 | FX-04 | — | D4 | S3 | transfer | ready |
 
 ### F-067 Pending invitations

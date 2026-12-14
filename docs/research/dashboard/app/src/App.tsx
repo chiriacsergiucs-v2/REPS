@@ -16,10 +16,12 @@ import { PlanningProvider } from './planning.tsx';
 import { DeliveryItem } from './views/DeliveryItem.tsx';
 import { Progress } from './views/Progress.tsx';
 import { Workspace } from './views/Workspace.tsx';
+import { Start } from './views/Start.tsx';
 import { Trust } from './views/Trust.tsx';
 
 const NAV = [
   ['/', 'navHome'],
+  ['/start', 'navStart'],
   ['/competitori', 'navCompetitors'],
   ['/propuneri', 'navProposals'],
   ['/drum', 'navRoadmap'],
@@ -30,6 +32,7 @@ const NAV = [
 
 function sectionOf(path: string): string {
   if (path === '/') return path;
+  if (path === '/start') return path;
   if (path === '/workspace' || path === '/workspace/progress' || path.startsWith('/workspace/delivery/'))
     return '/workspace';
   if (/^\/(competitori|CAT-|RAW-|linie|capitol)/.test(path)) return '/competitori';
@@ -53,6 +56,7 @@ function Outlet(): ReactElement {
   let view: ReactElement;
   const id = path.slice(1);
   if (path === '/') view = <Home />;
+  else if (path === '/start') view = <Start />;
   else if (path === '/competitori') view = <Competitors params={params} />;
   else if (path === '/propuneri') view = <Proposals params={params} />;
   else if (path === '/drum') view = <Roadmap params={params} />;

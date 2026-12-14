@@ -124,6 +124,32 @@ describe('finish (C-ST-08)', () => {
     expect(await data.loadDraft(A)).toEqual({ ok: true, value: null });
   });
 
+  test('T-220 SM-3 rows 17-19 (D-475) a finish answered unauthenticated keeps the draft frozen with its operation id, discard refused; after sign-in the retry sends the same id', async () => {
+    const confirmed = ok({ sessionId: ROW, revision: 1, confirmedAt: NOW, setCount: 1 });
+    const { server, calls } = stubServer([err({ kind: 'unauthenticated' }), confirmed]);
+    const data = createStrengthData(server, deviceDrafts, () => 'eeeeeeee-0000-4000-8000-000000000002' as OperationId);
+    const started = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
+    if (!started.ok) throw new Error('start');
+    const first = await data.finishDraft(withSet(started.value, 8), { now: NOW, online: true });
+    expect(first.kind).toBe('unconfirmed');
+    await closeDeviceStore(); // the person signs in again: the draft is read back from the device
+    const kept = await data.loadDraft(A);
+    if (!kept.ok || !kept.value) throw new Error('kept');
+    expect([kept.value.status, kept.value.finishOperationId, kept.value.sets.length]).toEqual([
+      'unconfirmed',
+      'eeeeeeee-0000-4000-8000-000000000002',
+      1,
+    ]);
+    expect(await data.discardDraft(kept.value)).toEqual({ ok: false, error: { kind: 'unconfirmed' } });
+    expect((await data.finishDraft(kept.value, { now: NOW, online: true })).kind).toBe('finished');
+    expect(calls.map((c) => c.operationId)).toEqual([
+      'eeeeeeee-0000-4000-8000-000000000002',
+      'eeeeeeee-0000-4000-8000-000000000002',
+    ]);
+    expect(calls[1]?.payload).toEqual(calls[0]?.payload);
+    expect(await data.loadDraft(A)).toEqual({ ok: true, value: null });
+  });
+
   test('T-024 D-426 already_confirmed under another id clears the draft without a second session', async () => {
     const { server } = stubServer([err({ kind: 'already_confirmed', sessionId: ROW, revision: 1 })]);
     const data = createStrengthData(server, deviceDrafts);

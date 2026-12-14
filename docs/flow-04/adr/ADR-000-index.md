@@ -45,6 +45,8 @@ late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 
 
 [ADR-023](ADR-023-workspace-execution-control-plane.md) — proposed, pending mandatory C4 approval and independent security review. Separate internal workspace release; no change to the original 22 product decisions or their historical totals. See the [workspace specification](../../research/dashboard/workspace-specification.md). This entry is a review proposal, not implementation authorization.
 
+[ADR-024](ADR-024-unconfirmed-finish-retry-only.md) — Accepted (owner, 2026-12-14): an unconfirmed workout finish is Retry only (D-475, G-141). Supersedes one clause of ADR-010 ("Retry or Discard only"); ADR-010 is otherwise unchanged and not edited (D-703). No change to the original 22 product decisions or their historical totals.
+
 ## Dependency order
 
 ```mermaid

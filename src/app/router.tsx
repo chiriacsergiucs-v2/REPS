@@ -43,8 +43,19 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
 
   // The screen's leave guard (G-051): asked before any in-app navigation or history step while it holds a draft.
   const guardRef = useRef<LeaveGuard | null>(null);
-  const registry = useMemo<LeaveGuardRegistry>(() => ({ set: (guard) => void (guardRef.current = guard) }), []);
+  const registry = useMemo<LeaveGuardRegistry>(
+    () => ({
+      register: (guard) => {
+        guardRef.current = guard;
+        return () => {
+          if (guardRef.current === guard) guardRef.current = null;
+        };
+      },
+    }),
+    [],
+  );
   const shownRef = useRef(window.location.href);
+  const shownState = useRef<HistoryState>((window.history.state as HistoryState) ?? null);
 
   const move = useCallback<Navigate>((to, options) => {
     const prev = currentPath();
@@ -56,6 +67,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       window.history.pushState({ ritmPrev: prev }, '', url);
     }
     shownRef.current = window.location.href;
+    shownState.current = (window.history.state as HistoryState) ?? null;
     setLaunch(false);
     setLocation({ path: currentPath(), search: window.location.search });
   }, []);
@@ -76,11 +88,12 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       if (guard?.dirty() && window.location.href !== shownRef.current) {
         // The browser already stepped: put the screen's own entry back, ask, and step on only when told to.
         const target = new URL(window.location.href);
-        window.history.pushState((window.history.state as HistoryState) ?? {}, '', shownRef.current);
+        window.history.pushState(shownState.current ?? {}, '', shownRef.current);
         guard.ask(() => move(`${target.pathname.slice(base.length - 1)}${target.search}`));
         return;
       }
       shownRef.current = window.location.href;
+      shownState.current = (window.history.state as HistoryState) ?? null;
       setLaunch(false);
       setLocation({ path: currentPath(), search: window.location.search });
     };

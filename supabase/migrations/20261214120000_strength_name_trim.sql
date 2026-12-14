@@ -12,14 +12,17 @@ create function private.strength_trim(p_text text) returns text language sql imm
 create or replace function private.strength_name_key(p_name text) returns text language sql immutable set search_path = '' as
   $$ select lower(normalize(private.strength_trim(p_name), NFC)) $$;
 
--- Keys stored before this migration are recomputed where the new key differs and no other exercise of the owner
--- already holds it (the unique key per owner, D-309, is never broken by this update).
+-- Keys stored before this migration are recomputed where the new key differs, no other exercise of the owner already
+-- holds it and, among exercises that would share it, only the oldest takes it (the unique key per owner, D-309, is
+-- never broken by this update).
 update public.strength_exercises e
-   set name_key = private.strength_name_key(e.name)
- where e.name_key is distinct from private.strength_name_key(e.name)
+   set name_key = c.new_key
+  from (select id, client_id, private.strength_name_key(name) as new_key,
+               row_number() over (partition by client_id, private.strength_name_key(name) order by created_at, id) as n
+          from public.strength_exercises) c
+ where e.id = c.id and c.n = 1 and e.name_key is distinct from c.new_key
    and not exists (select 1 from public.strength_exercises o
-                    where o.client_id = e.client_id and o.id <> e.id
-                      and o.name_key = private.strength_name_key(e.name));
+                    where o.client_id = e.client_id and o.id <> e.id and o.name_key = c.new_key);
 
 create or replace function public.strength_create_exercise(p_operation_id uuid, p_name text)
 returns jsonb language plpgsql security definer set search_path = '' as $$

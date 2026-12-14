@@ -7,7 +7,8 @@ import { createContext, useContext, useEffect, useRef } from 'react';
 /** `dirty` is read at the moment of the navigation; `ask` shows the prompt and calls `proceed` once the person agrees. */
 export type LeaveGuard = { dirty: () => boolean; ask: (proceed: () => void) => void };
 
-export type LeaveGuardRegistry = { set: (guard: LeaveGuard | null) => void };
+/** `register` returns the function that removes this guard again; it removes nothing if another guard replaced it. */
+export type LeaveGuardRegistry = { register: (guard: LeaveGuard) => () => void };
 
 export const LeaveGuardContext = createContext<LeaveGuardRegistry | null>(null);
 
@@ -24,7 +25,6 @@ export function useLeaveGuard(dirty: boolean, ask: (proceed: () => void) => void
       dirty: () => latest.current.dirty,
       ask: (proceed) => latest.current.ask(proceed),
     };
-    registry.set(guard);
-    return () => registry.set(null);
+    return registry.register(guard);
   }, [registry]);
 }

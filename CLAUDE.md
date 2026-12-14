@@ -112,6 +112,11 @@ Pushed ≠ merged ≠ deployed ≠ live-verified; incomplete work opens with `PA
 from a tool result in the session or says "unverified" (`docs/flow-07/operating-model.md` §6, QG-19). Unbuilt items go
 to `docs/gaps.md`; status changes in `docs/backlog.md` need evidence.
 
+## Replies
+
+Name work by pull request number and title or by gap id, never by commit id or sha or subagent label (D-721,
+`docs/flow-07/operating-model.md` §6).
+
 ## Skills
 
 - `build` — implement, fix or change something; the default

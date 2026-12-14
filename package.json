@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "description": "Ritm: phone-first nutrition and strength journal shared by a client and a trainer.",
   "packageManager": "pnpm@10.28.0",
   "engines": {

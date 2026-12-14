@@ -15,6 +15,7 @@ import {
 } from './workspace/model/milestone-evidence.mjs';
 import { parseLedger, projectProgress } from './workspace/model/progress.mjs';
 import { readinessEvidence } from './workspace/model/readiness-evidence.mjs';
+import { readGitRevision } from '../../../scripts/check-workspace-traceability.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 // Table cells: split on unescaped pipes; an escaped `\|` inside a cell is a literal pipe.
@@ -503,6 +504,7 @@ const mappingErrors = validateMapping(mapping, {
       return null;
     }
   },
+  readRevision: readGitRevision,
 });
 if (mappingErrors.length) throw new Error(`PT→WP mapping: ${mappingErrors.join('; ')}`);
 // G-128: milestone exit evidence; only owner-approved entries reach the projection.

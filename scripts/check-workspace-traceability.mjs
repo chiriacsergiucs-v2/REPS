@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Workspace-only documentation integrity. Does not authorize implementation or certify test execution.
+// A negative self-test of the PT→WP source-revision check (G-127) runs first.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -354,20 +356,83 @@ export function analyze(data) {
   return errors;
 }
 
+const git = (args, cwd) =>
+  execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+const succeeds = (args, cwd) => {
+  try {
+    git(args, cwd);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * G-127: reads a mapping's cited revision from the repository history (argument arrays, no shell). The sha must name a
+ * commit in the history of HEAD; a commit object outside it (dangling, or only on another clone's branch) does not
+ * count. Returns `{ commit: false, shallow }` when it is not (`shallow` when the clone is truncated and so cannot prove
+ * it: the typed "revision unavailable" case), else `{ commit: true, text }` with the file at that commit, or null when
+ * the file is absent there. `cwd` is the repository (default: the working directory).
+ */
+export function readGitRevision(revision, path, { cwd } = {}) {
+  if (typeof revision !== 'string' || !/^[0-9a-f]{40}$/.test(revision)) {
+    throw new Error(`readGitRevision: ${String(revision)} is not a 40-character commit sha`);
+  }
+  const inHistory =
+    succeeds(['cat-file', '-e', `${revision}^{commit}`], cwd) &&
+    succeeds(['merge-base', '--is-ancestor', revision, 'HEAD'], cwd);
+  if (!inHistory) {
+    return { commit: false, shallow: git(['rev-parse', '--is-shallow-repository'], cwd).trim() === 'true' };
+  }
+  if (!succeeds(['cat-file', '-e', `${revision}:${path}`], cwd)) return { commit: true, text: null };
+  return { commit: true, text: git(['show', `${revision}:${path}`], cwd) };
+}
+
+const readSource = (path) => {
+  try {
+    return read(path);
+  } catch {
+    return null;
+  }
+};
+const mappingInputs = () => ({
+  tasks: planTaskIds(read('docs/research/ritm-implementation-plan.md')),
+  packages: new Set(JSON.parse(read('docs/flow-07/work-packages.json')).map((p) => p.id)),
+  readSource,
+  readRevision: readGitRevision,
+});
+
 /** WS-18: the explicit PT→WP mapping, validated against the plan's tasks, the app packages and its cited sources. */
 export function checkMapping() {
-  const readSource = (path) => {
-    try {
-      return read(path);
-    } catch {
-      return null;
+  return validateMapping(JSON.parse(read(MAPPING_PATH)), mappingInputs());
+}
+
+/**
+ * G-127 negative self-test on the real mapping and the real history: an unknown sha and a malformed sha must fail,
+ * the recorded revisions must pass. Returns the defects the check failed to catch.
+ */
+export function selfTest() {
+  const real = JSON.parse(read(MAPPING_PATH));
+  const inputs = mappingInputs();
+  const problems = [];
+  if (validateMapping(real, inputs).length) problems.push('a recorded revision did not pass');
+  const cases = [
+    ['an unknown sha', '0'.repeat(40), /source revision 0{40} (is not a commit|unavailable)/],
+    ['a malformed sha', 'HEAD', /source revision must be a 40-character commit sha/],
+  ];
+  for (const [name, revision, expected] of cases) {
+    const broken = structuredClone(real);
+    broken.mappings[0].source.revision = revision;
+    if (!validateMapping(broken, inputs).some((error) => expected.test(error))) {
+      problems.push(`did not catch ${name}`);
     }
-  };
-  return validateMapping(JSON.parse(read(MAPPING_PATH)), {
-    tasks: planTaskIds(read('docs/research/ritm-implementation-plan.md')),
-    packages: new Set(JSON.parse(read('docs/flow-07/work-packages.json')).map((p) => p.id)),
-    readSource,
-  });
+  }
+  return problems;
 }
 
 /** G-128: the milestone exit-evidence file, validated against the plan's milestones and their listed gates. */
@@ -380,7 +445,12 @@ export function checkMilestoneEvidence() {
 function main() {
   let errors;
   try {
-    errors = [...analyze(load()), ...checkMapping(), ...checkMilestoneEvidence()];
+    errors = [
+      ...selfTest().map((problem) => `self-test: ${problem}`),
+      ...analyze(load()),
+      ...checkMapping(),
+      ...checkMilestoneEvidence(),
+    ];
   } catch (error) {
     errors = ['invalid or unreadable workspace input: ' + String(error)];
   }
@@ -389,7 +459,7 @@ function main() {
     process.exitCode = 1;
   } else {
     console.log(
-      `workspace traceability: 65 decisions, 29 packages, ${MAPPINGS} reciprocal acceptance/test mappings, PT→WP mapping valid, milestone evidence valid`,
+      `workspace traceability: self-test passed (unknown and malformed revision caught); 65 decisions, 29 packages, ${MAPPINGS} reciprocal acceptance/test mappings, PT→WP mapping valid at its cited revisions, milestone evidence valid`,
     );
   }
 }

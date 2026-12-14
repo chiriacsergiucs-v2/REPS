@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type SourceSnapshot } from '../../docs/research/dashboard/app/src/sourceSnapshot.ts';
 import {
@@ -251,9 +254,10 @@ describe('DP-02 acceptance closure', () => {
   });
 
   it('WS-T-12-01 resolves every milestone reference in the published dataset to one of its ten milestones', () => {
-    const published = JSON.parse(
-      readFileSync('docs/research/dashboard/app/public/data/workspace.json', 'utf8'),
-    ) as SourceSnapshot;
+    // Build the published data the same way the dashboard does; the output folder is not committed.
+    const out = mkdtempSync(join(tmpdir(), 'ritm-workspace-data-'));
+    execFileSync('node', ['docs/research/dashboard/build-data.mjs', out], { encoding: 'utf8' });
+    const published = JSON.parse(readFileSync(join(out, 'workspace.json'), 'utf8')) as SourceSnapshot;
     const full = indexWorkspace(published);
     const milestones = new Set(published.items.filter((entry) => entry.kind === 'milestone').map((m) => m.sourceId));
     expect(milestones.size).toBe(10);

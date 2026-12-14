@@ -1,6 +1,6 @@
 // WS-17 readiness board and dependency explorer on the public build (port 4174) with the full published dataset
 // (WS-T-17, WS-T-17-01, WS-T-17-03, WS-T-17-04, browser half). The public route carries only the readiness evidence
-// that repository files state at the build revision (G-132): with today's sources no task is Ready, 1 is Blocked,
+// that repository files state at the build revision (G-136): with today's sources no task is Ready, 1 is Blocked,
 // 245 Need a decision and 215 are Unknown (counts from the WS-17 build of PR #92; they move with the sources). Written
 // for G-124: browser E2E is paused in CI and this spec was not run in the WS-17 pull request.
 import { expect, test } from '@playwright/test';

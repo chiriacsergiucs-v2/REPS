@@ -1,5 +1,6 @@
-// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429): IndexedDB database `ritm`, version 1, with the
-// account-keyed stores `workoutDrafts` and `pendingCommands`. A write resolves only after its transaction has
+// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453): IndexedDB database `ritm`, version 2, with the
+// account-keyed stores `workoutDrafts`, `pendingCommands` and `importDrafts` (the import wizard's same-device draft,
+// G-075). A write resolves only after its transaction has
 // completed with strict durability, so "Salvat pe acest dispozitiv" is shown only for a record that is on the device
 // (T-082). A record that cannot be read is returned as `unreadable` with its raw value and never deleted (ADR-010,
 // FB ADR-012 "never delete rows the app cannot read"). Persistent storage is requested on the first write (D-429).
@@ -8,9 +9,9 @@ import type { AccountId, OperationId } from '../../shared/ids.ts';
 import type { Instant } from '../../shared/time.ts';
 
 export const DB_NAME = 'ritm';
-/** Version 1 (WP-025). A new version adds an upgrade step and the T-202 upgrade test (D-715). */
-export const DB_VERSION = 1;
-export const STORES = { drafts: 'workoutDrafts', pending: 'pendingCommands' } as const;
+/** Version 2 (G-075, D-453) adds `importDrafts`. A new version adds an upgrade step and the T-202 test (D-715). */
+export const DB_VERSION = 2;
+export const STORES = { drafts: 'workoutDrafts', pending: 'pendingCommands', importDrafts: 'importDrafts' } as const;
 
 export type StorageUnavailable = { kind: 'storage_unavailable' };
 export type Unreadable = { kind: 'unreadable'; raw: unknown };
@@ -33,13 +34,14 @@ const unavailable: StorageUnavailable = { kind: 'storage_unavailable' };
 let connection: Promise<IDBDatabase | null> | null = null;
 let persistRequested = false;
 
-/** The upgrade steps, one per version; version 1 creates both stores. */
+/** The upgrade steps, one per version; version 1 creates the draft and pending stores, version 2 the import drafts. */
 function upgrade(db: IDBDatabase, oldVersion: number): void {
   if (oldVersion < 1) {
     db.createObjectStore(STORES.drafts, { keyPath: 'accountId' });
     const pending = db.createObjectStore(STORES.pending, { keyPath: 'operationId' });
     pending.createIndex('accountId', 'accountId', { unique: false });
   }
+  if (oldVersion < 2) db.createObjectStore(STORES.importDrafts, { keyPath: 'accountId' });
 }
 
 function open(): Promise<IDBDatabase | null> {
@@ -126,35 +128,42 @@ async function read<T>(store: string, get: (s: IDBObjectStore) => IDBRequest): P
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-/** C-PL-03: one draft per account; `put` is a full replace of the account's record. */
-export const draftStore = {
-  /**
-   * The account's draft, `null` when there is none. `parse` is the owner's reader (strength); a record it cannot read
-   * comes back as `unreadable` with the raw value, and stays on the device.
-   */
-  async get<D extends StoredDraft>(
-    accountId: AccountId,
-    parse: (raw: Record<string, unknown>) => D | null = (raw) => raw as D,
-  ): Promise<Result<D | null, DraftStoreError>> {
-    const found = await read<unknown>(STORES.drafts, (s) => s.get(accountId));
-    if (!found.ok) return found;
-    const raw = found.value;
-    if (raw === undefined) return ok(null);
-    if (!isRecord(raw) || raw.accountId !== accountId) return err({ kind: 'unreadable', raw });
-    const draft = parse(raw);
-    return draft ? ok(draft) : err({ kind: 'unreadable', raw });
-  },
-  /** Resolves after the record is durably on the device (T-082). */
-  async put<D extends StoredDraft>(draft: D): Promise<Result<D, StorageUnavailable>> {
-    const written = await write(STORES.drafts, (s) => s.put(draft));
-    return written.ok ? ok(draft) : written;
-  },
-  /** Explicit discard or a server-confirmed finish only (ADR-010). */
-  async remove(accountId: AccountId): Promise<Result<null, StorageUnavailable>> {
-    const written = await write(STORES.drafts, (s) => s.delete(accountId));
-    return written.ok ? ok(null) : written;
-  },
-};
+/** One record per account in one store: the reader and owner pattern of C-PL-03, shared by every same-device draft. */
+function accountDraftStore(store: string) {
+  return {
+    /**
+     * The account's draft, `null` when there is none. `parse` is the owner's reader; a record it cannot read comes
+     * back as `unreadable` with the raw value, and stays on the device.
+     */
+    async get<D extends StoredDraft>(
+      accountId: AccountId,
+      parse: (raw: Record<string, unknown>) => D | null = (raw) => raw as D,
+    ): Promise<Result<D | null, DraftStoreError>> {
+      const found = await read<unknown>(store, (s) => s.get(accountId));
+      if (!found.ok) return found;
+      const raw = found.value;
+      if (raw === undefined) return ok(null);
+      if (!isRecord(raw) || raw.accountId !== accountId) return err({ kind: 'unreadable', raw });
+      const draft = parse(raw);
+      return draft ? ok(draft) : err({ kind: 'unreadable', raw });
+    },
+    /** Resolves after the record is durably on the device (T-082); a full replace of the account's record. */
+    async put<D extends StoredDraft>(draft: D): Promise<Result<D, StorageUnavailable>> {
+      const written = await write(store, (s) => s.put(draft));
+      return written.ok ? ok(draft) : written;
+    },
+    async remove(accountId: AccountId): Promise<Result<null, StorageUnavailable>> {
+      const written = await write(store, (s) => s.delete(accountId));
+      return written.ok ? ok(null) : written;
+    },
+  };
+}
+
+/** C-PL-03: one workout draft per account; explicit discard or a server-confirmed finish only (ADR-010). */
+export const draftStore = accountDraftStore(STORES.drafts);
+
+/** C-PL-03 for the import wizard's draft (G-075, D-453): removed when the import is sent and at sign-out. */
+export const importDraftStore = accountDraftStore(STORES.importDrafts);
 
 const isPending = (value: unknown): value is PendingCommand =>
   isRecord(value) &&

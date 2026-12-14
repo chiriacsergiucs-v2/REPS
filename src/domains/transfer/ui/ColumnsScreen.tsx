@@ -6,8 +6,8 @@ import { useEffect, useId, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
 import type { LoadUnit } from '../model/index.ts';
-import { columnLabel, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { missingFields, stepReady, tableOf, updateWizard, useWizard, type MappingDraft } from './wizard.ts';
+import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
+import { headerOf, missingFields, stepReady, tableOf, updateWizard, useWizard, type MappingDraft } from './wizard.ts';
 import './transfer.css';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
@@ -25,12 +25,14 @@ function ColumnSelect({
   value,
   columns,
   sample,
+  header,
   onChange,
 }: {
   label: string;
   value: number | null;
   columns: number;
   sample: (column: number) => string;
+  header: ReadonlyArray<string> | null;
   onChange: (column: number | null) => void;
 }): ReactElement {
   const id = useId();
@@ -51,7 +53,7 @@ function ColumnSelect({
         <option value="">{t('import.chooseColumn')}</option>
         {Array.from({ length: columns }, (_, i) => (
           <option key={i} value={String(i)}>
-            {columnLabel(i)}
+            {columnName(i, header)}
           </option>
         ))}
       </select>
@@ -75,8 +77,9 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   if (!ready || !table) return null;
 
   const columns = table.rows.reduce((max, row) => Math.max(max, row.length), 0);
-  const sample = (column: number) =>
-    table.rows.map((row) => row[column] ?? '').find((cell) => cell.trim() !== '') ?? '';
+  const header = headerOf(state, table);
+  const dataRows = header ? table.rows.slice(1) : table.rows;
+  const sample = (column: number) => dataRows.map((row) => row[column] ?? '').find((cell) => cell.trim() !== '') ?? '';
   const m = state.mapping;
   const set = (change: Partial<MappingDraft>) => {
     setAnnounce(false);
@@ -88,6 +91,7 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
       value={m[field]}
       columns={columns}
       sample={sample}
+      header={header}
       onChange={(column) => set({ [field]: column })}
     />
   );

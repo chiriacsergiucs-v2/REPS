@@ -144,7 +144,7 @@ Readiness evidence from repository files (`workspace/model/readiness-evidence.mj
 
 On the full published dataset (1,151 records) the lanes move from Unknown 1,151 and 0 elsewhere to Ready 0, Blocked 72, Needs decision 396 and Unknown 683 (tasks: Ready 0, Blocked 1, Needs decision 245, Unknown 215). A caller's revision-matched evidence fills only checks the repository leaves unknown; it never overrides a repository value.
 
-WS-17 is built and stays Partially done: the browser half is written and not run (G-124), stop conditions and most authorization, decision and mapping checks have no repository source, so no record is Ready, and WS-17 cannot be Done before WS-14 (G-125); together G-132.
+WS-17 is built and stays Partially done: the browser half is written and not run (G-124), stop conditions and most authorization, decision and mapping checks have no repository source, so no record is Ready, and WS-17 cannot be Done before WS-14 (G-125); together G-136.
 
 WS-17 agent readings, not owner decisions (open to owner correction):
 

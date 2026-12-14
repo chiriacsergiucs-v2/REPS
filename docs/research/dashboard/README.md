@@ -26,6 +26,10 @@ in it approves anything.
   (https://claude.ai/artifact/MJdqnQcg9BFtwNrRooJRxS, boards Story, Roadmap and Decision for the product-owner
   version).
 
+- Start (`#/start`, `app/src/views/Start.tsx`): the five steps of the plan's own execution path (the traceability
+  document, "Running the plan") with live status from the decision queue, the approved PT→WP mappings and the data; the
+  tasks that name no open decision are computed, not listed by hand. It starts and approves nothing.
+
 ## Commands
 
 | Command          | What it does                                                                     |

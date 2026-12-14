@@ -107,6 +107,38 @@ describe.each(WIDTHS)('SCR-011 at %i px', (width) => {
     expect(screen.queryByText(/\d+ kcal/)).toBeNull();
   });
 
+  test('G-028 T-065 a day loaded, left and revisited offline shows the session copy under the offline banner', async () => {
+    const food = fakeFood();
+    food.seed({ journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' });
+    const { user } = renderApp({ route: '/mancare/2026-12-08', width, account: CLIENT, data: { food } });
+    await screen.findByText(total('90', '1 intrare'));
+    await user.click(screen.getByRole('button', { name: t('date.nextDay') }));
+    await waitFor(() => expect(appPath()).toContain('/mancare/2026-12-09'));
+    expect(await screen.findByText(t('food.day.empty'))).toBeTruthy();
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    food.offline = true;
+    window.dispatchEvent(new Event('offline'));
+    expect(await screen.findByText(t('banner.offline'))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: t('date.prevDay') }));
+    await waitFor(() => expect(appPath()).toContain('/mancare/2026-12-08'));
+    expect(await screen.findByText(total('90', '1 intrare'))).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Iaurt natural/ })).toBeTruthy();
+    expect(screen.getByText(t('banner.offline'))).toBeTruthy();
+    expect(screen.queryByText(t('food.day.offlineNotLoaded'))).toBeNull();
+  });
+
+  test('G-028 a day not loaded in this session still says so offline, whatever another day showed', async () => {
+    const food = fakeFood();
+    food.seed({ journalDate: '2026-12-08', energyValue: '90' });
+    const { user } = renderApp({ route: '/mancare/2026-12-08', width, account: CLIENT, data: { food } });
+    await screen.findByText(total('90', '1 intrare'));
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    food.offline = true;
+    window.dispatchEvent(new Event('offline'));
+    await user.click(screen.getByRole('button', { name: t('date.nextDay') }));
+    expect(await screen.findByText(t('food.day.offlineNotLoaded'))).toBeTruthy();
+  });
+
   test('UIAC-SCR011-06 20 entries show "20 de intrări"', async () => {
     const food = fakeFood();
     for (let i = 0; i < 20; i += 1) food.seed({ journalDate: '2026-12-08', energyValue: '10' });

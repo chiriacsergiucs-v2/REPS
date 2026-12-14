@@ -42,8 +42,10 @@ export function InvitationCodeScreen({
     }
     switch (preview.error.kind) {
       case 'invitation_invalid':
-      case 'invitation_expired':
         setError(t('code.invalid'));
+        return;
+      case 'invitation_expired':
+        setError(t('inv.expired'));
         return;
       case 'own_invitation':
       case 'already_connected':

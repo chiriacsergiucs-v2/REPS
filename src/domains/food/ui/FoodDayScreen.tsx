@@ -1,10 +1,11 @@
 // SCR-011 Food day (F-017; screens.md): the client's entries of one journal date with the logged-energy total per unit
 // ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), delete with Undo until leaving (D-342), and the
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
-// once for display (BR-006). Offline: the loaded day stays, writes show the offline message (F-017 E2, D-345).
+// once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
 import { useCallback, useEffect, useId, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';
+import { readCache } from '../../../platform/read-cache/index.ts';
 import {
   Button,
   ConfirmDialog,
@@ -114,6 +115,8 @@ function EntryRow(props: {
   );
 }
 
+const dayCacheKey = (date: CivilDate): string => `food-day:${date}`;
+
 type Load = { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error' } | { kind: 'offline' };
 
 export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
@@ -134,10 +137,18 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
     let live = true;
     void data.getFoodDay({ date, accountId }).then((day) => {
       if (!live) return;
-      if (day.ok) setLoad({ kind: 'ready', day: day.value });
-      // The last loaded day stays visible offline (F-017 E2); a day never loaded says so.
-      else if (day.error.kind === 'offline') setLoad((prev) => (prev.kind === 'ready' ? prev : { kind: 'offline' }));
-      else setLoad({ kind: 'error' });
+      if (day.ok) {
+        readCache.set(accountId, dayCacheKey(date), day.value);
+        setLoad({ kind: 'ready', day: day.value });
+      }
+      // The last loaded day stays visible offline (F-017 E2), also after leaving and revisiting it (G-028: the
+      // session's in-memory copy); a day never loaded in this session says so.
+      else if (day.error.kind === 'offline') {
+        const cached = readCache.get<FoodDay>(accountId, dayCacheKey(date));
+        setLoad((prev) =>
+          prev.kind === 'ready' ? prev : cached ? { kind: 'ready', day: cached } : { kind: 'offline' },
+        );
+      } else setLoad({ kind: 'error' });
     });
     return () => {
       live = false;

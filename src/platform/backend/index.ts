@@ -158,6 +158,36 @@ async function sdkOrNull(): Promise<SupabaseClient | null> {
   }
 }
 
+/**
+ * D-451: the longest the client waits for the answer to a command or a sign-in request. After it the request is
+ * aborted and the result is `Unconfirmed` (sent, no answer; safe to retry with the same operation id, ADR-010, BR-019).
+ */
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+/**
+ * Runs one request with an abort signal and the timeout. A request that ignores the signal (the auth API takes none)
+ * still ends at the timeout: the race resolves to `timedOut` and the late answer is dropped.
+ */
+export async function withTimeout<T>(
+  run: (signal: AbortSignal) => PromiseLike<T>,
+): Promise<{ timedOut: false; value: T } | { timedOut: true }> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<{ timedOut: true }>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve({ timedOut: true });
+    }, REQUEST_TIMEOUT_MS);
+  });
+  try {
+    const answer = Promise.resolve(run(controller.signal)).then((value) => ({ timedOut: false as const, value }));
+    answer.catch(() => undefined); // a rejection after the timeout won the race is not an unhandled one
+    return await Promise.race([answer, expired]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 function toSession(session: SdkSession | null): BackendSession | null {
@@ -198,10 +228,11 @@ export async function requestEmailCode(email: string): Promise<Result<void, Auth
   const api = await sdkOrNull();
   if (!api) return err<Offline>({ kind: 'offline' });
   try {
-    const { error } = await api.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true, ...linkTarget() },
-    });
+    const sent = await withTimeout(() =>
+      api.auth.signInWithOtp({ email, options: { shouldCreateUser: true, ...linkTarget() } }),
+    );
+    if (sent.timedOut) return err({ kind: 'unconfirmed' });
+    const { error } = sent.value;
     return error ? err(refusal(error)) : ok(undefined);
   } catch {
     return err({ kind: 'unconfirmed' });
@@ -217,7 +248,9 @@ export async function verifyEmailCode(
   const api = await sdkOrNull();
   if (!api) return err<Offline>({ kind: 'offline' });
   try {
-    const { data, error } = await api.auth.verifyOtp({ email, token: code, type: 'email' });
+    const checked = await withTimeout(() => api.auth.verifyOtp({ email, token: code, type: 'email' }));
+    if (checked.timedOut) return err({ kind: 'unconfirmed' });
+    const { data, error } = checked.value;
     if (error) return err(refusal(error));
     const session = toSession(data.session);
     return session ? ok(session) : err({ kind: 'code_invalid_or_expired' });
@@ -323,7 +356,9 @@ export async function callFunction(name: string, args: Record<string, unknown>):
   const api = await sdkOrNull();
   if (!api) return { kind: 'offline' };
   try {
-    const { data, error, status } = await api.rpc(name, args);
+    const answered = await withTimeout((signal) => api.rpc(name, args).abortSignal(signal));
+    if (answered.timedOut) return { kind: 'unconfirmed' };
+    const { data, error, status } = answered.value;
     if (!error) return { kind: 'answer', body: data };
     if (status === 401) return { kind: 'unauthenticated' };
     if (status === 0 || !error.code) return { kind: 'unconfirmed' };

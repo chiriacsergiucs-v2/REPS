@@ -21,6 +21,9 @@ export type SessionNote = {
   revision: number;
 };
 
+/** C-CH-13 (D-463): trainer notes of one session the client has not yet seen; only sessions with a count of 1 or more. */
+export type UnreadNoteCount = { sessionId: Uuid; unreadCount: number };
+
 export type SessionComment = {
   id: Uuid;
   sessionId: Uuid;

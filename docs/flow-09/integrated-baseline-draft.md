@@ -3834,6 +3834,7 @@ Checked by a script run in this session over this file and `features.json`:
   - AC-F048-02: Given the timer enabled with 90 s, When a set is saved, Then a 90 s countdown starts; When a saved set is edited, Then no new countdown starts.
   - AC-F048-03: Given a running countdown, When the session is shared and the trainer opens it, Then no timer duration or rest value is shown as rest taken.
   - AC-F048-04: Given a 90 s countdown, When the app is backgrounded for 60 s, Then the remaining time shown equals 90 s minus the seconds elapsed since the start timestamp, within 1 s (a test tolerance for timer scheduling, not a product value).
+  - AC-F048-05: Given a running countdown on a browser that supports the Screen Wake Lock, When the countdown runs, Then the screen is held awake; the hold ends when the countdown ends, when the person stops it and while the page is hidden, and is requested again when the page is visible and the countdown still runs; Given the browser lacks the Screen Wake Lock or refuses it, Then the countdown still shows the correct remaining time (AC-F048-04). (Added 2026-12-14 on the owner's approval, plan task PT-047, change class C3.)
 - **Open items:** None (the baseline's rest-timing decision [B:838] concerns comparisons, not this feature).
 
 #### F-051 Plate breakdown for a target load
@@ -5724,7 +5725,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   column at 720 px; Finish and Discard in a right-aligned footer row.
 - **Proves:** AC-F004-01, AC-F007-01 (via SCR-024), AC-F008-01, AC-F008-02, AC-F008-03, AC-F018-01, AC-F018-02,
   AC-F018-03, AC-F018-04, AC-F018-05, AC-F023-09 (an imported set prefills as recorded with "din {date}", D-346),
-  AC-F019-01, AC-F019-02, AC-F048-01, AC-F048-02, AC-F048-04, AC-F051-04,
+  AC-F019-01, AC-F019-02, AC-F048-01, AC-F048-02, AC-F048-04, AC-F048-05, AC-F051-04,
   AC-F056-01, AC-F069-04 (no comment control on a draft, RV3-026).
 - **UIAC:**
   - UIAC-SCR021-01: Given TV-016, When "Ramat cu haltera" is added on 8 Dec, Then the load field shows "30", the unit
@@ -7072,6 +7073,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F048-02 | SCR-021, SCR-026 |
 | AC-F048-03 | SCR-044 |
 | AC-F048-04 | SCR-021 |
+| AC-F048-05 | SCR-021 |
 | AC-F051-01 | SCR-025 |
 | AC-F051-02 | SCR-025 |
 | AC-F051-03 | SCR-025 |
@@ -11732,6 +11734,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F048-02 | C-ST-15, C-ST-17 | |
 | AC-F048-03 | C-ST-13, C-ST-16 | |
 | AC-F048-04 | C-ST-17 | |
+| AC-F048-05 | C-ST-17 | |
 | AC-F051-01 | C-ST-18 | |
 | AC-F051-02 | C-ST-18 | |
 | AC-F051-03 | C-ST-18 | |
@@ -13994,7 +13997,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 | 9 | Integration | Rebase or merge the branch onto the current `main`; run the full local checks | Orchestrator | Branch up to date with `main` | Branch synchronization: long-lived branch merged from `main` in #403 (DT Trace 2): Demonstrated | Adopted, with short-lived branches (deviation from FB branch reuse, §4) |
 | 10 | Browser and platform validation | Find-it at 390 and 1280 px in jsdom for every visible change; the Playwright smoke on the production build in S5; device checks (S8) at release | Test author; orchestrator | Find-it and S5 results; device record at release | Find-it by role and text at 390 and 1280 px (FB `tests/find-it/setup.tsx:1-28`, ER §K): Configured; browser scripts: Configured and Demonstrated but went stale outside CI (ER §Q8) | Adapted: the browser layer is small and runs in CI (QG-17, ADR-017) |
 | 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Ritm adds a template (WP-012) |
-| 12 | Independent review | A separate reviewer agent reviews the diff; changes under `supabase/` and `src/platform/backend` always get this pass (QG-25) | Reviewer (`review`, `architecture-validation`) | Review findings list and their resolution in the pull request | Review by an agent other than the writer (FB `goal-runner/SKILL.md:56-77`, ER §J): Documented and Demonstrated (goal reports) | Adopted |
+| 12 | Independent review | A separate reviewer agent reviews the diff; changes under `supabase/` and `src/platform/backend` always get this pass (QG-25). It starts when the pull request opens (step 15) and runs in parallel with CI (step 16), not before it; merge waits for both (§4.3, D-720) | Reviewer (`review`, `architecture-validation`) | Review findings list and their resolution in the pull request | Review by an agent other than the writer (FB `goal-runner/SKILL.md:56-77`, ER §J): Documented and Demonstrated (goal reports) | Adopted |
 | 13 | Regression | CI runs S0-S5 subject only to QG-01 impact exemptions; a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
 | 14 | Docs synchronization | Same pull request: backlog row, test-matrix status, contract or screen change through change-management.md, ADR when required | Implementer (`documentation`) | Docs diff; `check-refs` and coverage script green | Backlog row per change; ADR built and shipped in the same pull request (DT #403): Demonstrated | Adopted |
 | 15 | Pull request | Opened when local checks pass; title `WP-0NN: <summary>`; body lists ACs, tests, QG checklist, exceptions with ids, evidence | Orchestrator | Pull request number | Pull request for every change to `main`: Demonstrated (DT: 30 of 30) | Adopted |
@@ -14032,7 +14035,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 | `verify` is the only required status check, and no pull request merges without it green on its head sha | QG-01; FB had no branch protection (DT: HTTP 404 "Branch not protected"), so Ritm deviates by asking the owner to protect `main` (`environments-and-operations.md` §3, RISK-017) |
 | A documentation-only or process pull request auto-merges on green `verify` | Review D-005; FB auto-merge on green (DT #437, #446: Demonstrated) |
 | Application code merges on green `verify` only inside the approved scope (after Gate E) | Review D-005; APF line 14 |
-| Changes under `supabase/` or `src/platform/backend`, and any pull request that hits a stop condition (§7.2), merge only after the independent review (QG-25) and, for an ADR or stop condition, after the owner's or a human reviewer's approval | FB #403 waited 2 h for review because of an ADR stop condition (DT Trace 2, Demonstrated) |
+| Changes under `supabase/` or `src/platform/backend`, and any pull request that hits a stop condition (§7.2), merge only after the independent review (QG-25), which runs in parallel with `verify` (D-720), and, for an ADR or stop condition, after the owner's or a human reviewer's approval | FB #403 waited 2 h for review because of an ADR stop condition (DT Trace 2, Demonstrated) |
 | Never force-push `main`; never merge a red head; never skip CI by a commit message | FB `CLAUDE.md:226-230` (Documented); ER §Q3 |
 | Where the owner's plan offers no branch protection or ruleset on `main` (OA-10, OA-11), the fallback applies: the orchestrator checks that `verify` is green on the head sha before every merge, and auto-merge is not used (D-712) | RV4-032; RISK-017 |
 | Owner or human-reviewer approval is needed only for a package that needs an ADR, changes authentication or authorization, or adds a non-additive migration; other `supabase/` or `src/platform/backend` changes need the independent review (QG-25) only (D-710) | RV4-011 |
@@ -14213,6 +14216,7 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-717 | Vendored third-party skills are allowed in `.claude/skills/` beside the seven of D-705, each listed in `.claude/vendored-skills.json` with source, sha and licence and copied unchanged (parts may be omitted and named); they rank below code and tests in §1.1, and the agent-file check enforces the list. First set: `Leonxlnx/taste-skill` (text only) and the nine skills of `vercel-labs/agent-skills` | Keep D-705's ban on imported packs; or install per session only | Owner instruction 2026-12-12 overrides D-705's "no imported third-party agent packs" for skills; the manifest and check keep each import traceable, addressing ER §Q7 (imported files needing absent tools) by recording what was left out | Owner | Yes (delete the folders and the manifest entries) |
 | D-718 | `feature` step 5 applies `react-best-practices` and `composition-patterns` (and `react-view-transitions` for a named transition); `review` adds a UI pass with `web-design-guidelines` and `react-best-practices` when the diff touches UI, where a finding is blocking only if it also breaks a QG id. Repository sources win over a vendored rule (D-717) | Leave vendored skills to model-chosen triggering | Owner instruction 2026-12-12: the skills should apply reliably on Ritm UI work, not only when their descriptions happen to match | Owner | Yes (remove the steps) |
 | D-719 | The `caveman` skill is vendored from the owner's account-synced plugin (no public source; content sha256 and owner licence recorded in `.claude/vendored-skills.json`) with one edit, a 70% word cut in place of 83%, and is on by default through a SessionStart hook in `.claude/settings.json`; replies only, so code, comments, commits, docs and pull requests stay plain (the skill's own exemption) | Install per session with `/caveman`; or a `CLAUDE.md` pointer line | Owner instruction 2026-12-14 "Install caveman, enable by default in repo, set verbosity reduced by 70%"; the hook is the only mechanism that applies on every session; narrows D-717 (copied unchanged) and `skills.md` §1.1 (no style hooks, ER §Q12) | Owner | Yes (delete the folder, the manifest entry and the hook) |
+| D-720 | The independent review (step 12, QG-25) starts when the pull request opens and runs in parallel with CI; the merge rule of §4.3 waits for both `verify` green on the head sha and every blocking finding resolved. A fix pushed for a finding re-runs `verify` as usual | Review before the pull request opens, then CI (sequential) | Owner instruction 2026-12-14: the reviewer agent run felt slow; running it alongside CI removes its time from the critical path without dropping the gate on `supabase/` and `src/platform/backend` (DT #403) | Owner | Yes (return the review to before step 15) |
 
 
 <!-- source: docs/flow-07/change-management.md -->
@@ -14427,7 +14431,7 @@ Seven skills (D-705). Common rules for all of them:
 | Trigger | A request to implement, fix or change something, or "next package"; the default skill |
 | Required context | The package; its dependencies' merged pull requests; the commands table; recent commits in the touched folders |
 | Preconditions | Package in the approved scope (Gate E passed, except Phase 1 under D-701); `dependsOn` merged; `blockedBy` empty; on a package branch, not `main` |
-| Sequence | Lifecycle steps 1-17 of `operating-model.md` §3: select, gather, validate, inspect dependencies, plan, list ACs, then `feature` (or direct implementation for a non-feature package), `test`, integrate, `review`, `documentation`, open the pull request, watch `verify`, merge per §4.3 |
+| Sequence | Lifecycle steps 1-17 of `operating-model.md` §3: select, gather, validate, inspect dependencies, plan, list ACs, then `feature` (or direct implementation for a non-feature package), `test`, integrate, `documentation`, open the pull request, then `review` in parallel with `verify` (D-720), merge per §4.3 |
 | Permitted decisions | Internal naming and file layout inside the domain folder; test data; order of commits; asking one batch of questions when confidence is low |
 | Prohibitions | Common list; skipping a lifecycle step without a named blocker; bundling two packages |
 | Verification | Every command of the Commands table that runs locally exits 0; `verify` green on the head sha; every AC id of the package ticked with its test id |
@@ -14480,7 +14484,7 @@ Seven skills (D-705). Common rules for all of them:
 
 | Field | Specification |
 | --- | --- |
-| Trigger | Step 12 of every package; "review this"; always for `supabase/` and `src/platform/backend` changes (QG-25) |
+| Trigger | Step 12 of every package, started when the pull request opens and run in parallel with CI (D-720); "review this"; always for `supabase/` and `src/platform/backend` changes (QG-25) |
 | Required context | The diff, the package, its ACs, the QG checklist, the threat ids it touches |
 | Preconditions | The reviewer did not write the diff; tools are read-only |
 | Sequence | 1. Check each AC against a test. 2. Walk the QG checklist. 3. Check security items (RLS, secrets, origins, input validation). 4. UI pass with the vendored review skills when the diff touches UI; blocking only with a QG id (D-718). 5. Check for duplicated rule text and dead code. 6. Report |
@@ -14558,10 +14562,13 @@ flowchart TD
   S1[1 Requirement selection] --> S2[2 Context gathering] --> S3[3 Validation] --> S4[4 Dependency inspection]
   S4 --> S5[5 Plan] --> S6[6 Acceptance criteria] --> S7[7 Implementation] --> S8[8 Targeted tests]
   S8 --> S9[9 Integration with main] --> S10[10 Browser and platform validation] --> S11[11 Self-review]
-  S11 --> S12[12 Independent review] --> S13[13 Regression in CI] --> S14[14 Docs synchronization]
+  S11 --> S13[13 Regression in CI] --> S14[14 Docs synchronization]
   S14 --> S15[15 Pull request] --> S16[16 CI verify]
+  S15 --> S12[12 Independent review, parallel with CI, D-720]
   S16 -->|red| S7
+  S12 -->|blocking finding| S7
   S16 -->|green| M{Merge rule of operating-model 4.3}
+  S12 -->|no open blocking finding| M
   M -->|process artifact or in-scope package without stop condition| S17[17 Squash merge]
   M -->|stop condition, ADR or QG-25 area| H[Owner or human review] --> S17
   S17 --> R{Release requested?}
@@ -14990,8 +14997,8 @@ The earlier statement that F-013 is not a functional prerequisite was wrong.
 - By phase: 0: 5, 1: 5, 2: 10, 3: 30, 4: 7, 5: 7, 6: 2
 - Sizes: S 27, M 32, L 7
 - Eligible features covered: 27 of 27
-- Acceptance ids assigned: 137 FLOW 03 acceptance criteria (of 137) and 137 UI criteria (of 137 live; UIAC-SCR003-01 is retired)
-- Test assignments: 244 distinct tests (the 244 active of 245 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
+- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 137 UI criteria (of 137 live; UIAC-SCR003-01 is retired)
+- Test assignments: 245 distinct tests (the 245 active of 246 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 139; packages with a direct blocker: 14; parallelizable: 58
 
 #### Register
@@ -15665,8 +15672,8 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Boundaries:** strength domain; countdown on the device only.
 - **Expected modules:** `src/domains/strength/model/rest-countdown.ts` (to be created), `src/domains/strength/ui/RestTimerDialog.tsx` (to be created), `tests/find-it/strength/scr-026.test.tsx` (to be created)
 - **Contracts:** C-ST-15 setRestTimer, C-ST-16 getRestTimers, C-ST-17 restCountdown
-- **Tests:** T-137, T-138, T-139, T-140
-- **Acceptance:** AC-F048-01, AC-F048-02, AC-F048-03, AC-F048-04, UIAC-SCR026-01, UIAC-SCR026-02, UIAC-SCR021-05, UIAC-SCR021-06
+- **Tests:** T-137, T-138, T-139, T-140, T-246
+- **Acceptance:** AC-F048-01, AC-F048-02, AC-F048-03, AC-F048-04, AC-F048-05, UIAC-SCR026-01, UIAC-SCR026-02, UIAC-SCR021-05, UIAC-SCR021-06
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** —
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).
@@ -16422,13 +16429,13 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 
 | Family | Defined in FLOW 03 | Mapped to ≥ 1 test | Unmapped | Mapped only to blocked tests |
 | --- | --- | --- | --- | --- |
-| Acceptance criteria (AC) | 137 | 137 / 137 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
+| Acceptance criteria (AC) | 138 | 138 / 138 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 245 ids (T-001..T-245), of which T-185 is retired;
-244 active: ready 237, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
-is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days).
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 246 ids (T-001..T-246), of which T-185 is retired;
+245 active: ready 238, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
@@ -16862,6 +16869,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-243 | Invalid inputs are values: an unknown route or a negative macro returns `invalid` with its field, never an exception; each mapped SQLSTATE has one vector (`sql-checks.sql` C4) | integration | N | D-437, BR-001 | FX-04 | — | D4 | S3 | food | ready |
 | T-244 | A pending command survives a reload: the stored operation id is resent at launch and one record exists | persistence | P,B | BR-019, D-427 | FX-04 | M-idb, M-net | D1 | S2,S5 | platform | ready |
 | T-245 | An installed client older than `platform_min_client_version()` shows "Update required" and sends no command; a new build shows "A new version is ready — Reload" | end-to-end | N | D-428 | — | — | D1 | S5 | platform | ready |
+| T-246 | Screen Wake Lock: held while a countdown runs, released at its end, on Stop and while the page is hidden, requested again on return; a missing or refused lock leaves the remaining time correct | component | P,N | AC-F048-05 | FX-04 | M-clock | D2 | S2 | strength | ready |
 
 #### Reverse index: acceptance criteria → tests
 
@@ -16971,6 +16979,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F048-02 | T-138, T-193 |
 | AC-F048-03 | T-139 |
 | AC-F048-04 | T-140 |
+| AC-F048-05 | T-246 |
 | AC-F051-01 | T-141 |
 | AC-F051-02 | T-143 |
 | AC-F051-03 | T-144 |
@@ -19766,17 +19775,17 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-02/eligibility-method.md` | `850d6c002c6eebd0` |
 | `docs/flow-04/domains.md` | `655dcd930a473057` |
 | `docs/flow-03/business-rules.md` | `09de520626274334` |
-| `docs/flow-03/functional-specs.md` | `0ac18ce04371b7d6` |
+| `docs/flow-03/functional-specs.md` | `934da97825646561` |
 | `docs/flow-03/state-models.md` | `aacc2fc96429bfd4` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
 | `docs/flow-05/navigation.md` | `696a0db9198b9d1c` |
-| `docs/flow-05/screens.md` | `e6d5941d6aed6a63` |
+| `docs/flow-05/screens.md` | `003cd58464a8c369` |
 | `docs/flow-05/components.md` | `ffb69c74d77fb432` |
 | `docs/flow-05/ui-tests.md` | `a5c9f56c5603f765` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
 | `docs/flow-04/data-model.md` | `dce3a746d82ab06f` |
-| `docs/flow-04/contracts.md` | `ba1625000bae0e5d` |
+| `docs/flow-04/contracts.md` | `a3d4d6d9a3cd9857` |
 | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
 | `docs/flow-04/reconciliation.md` | `6463d5b9bd11f641` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
@@ -19803,14 +19812,14 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3` |
 | `docs/flow-04/adr/ADR-022-repository-structure-and-boundary-enforcement.md` | `cf01016c7362d026` |
 | `docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md` | `d657590784bf24cf` |
-| `docs/flow-07/operating-model.md` | `3fd4218012d58469` |
+| `docs/flow-07/operating-model.md` | `ea80d329c47a733a` |
 | `docs/flow-07/change-management.md` | `0229bc98cd6ea65b` |
-| `docs/flow-07/skills.md` | `93af17e0060d411e` |
-| `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
+| `docs/flow-07/skills.md` | `880e87e4d650e4b0` |
+| `docs/flow-07/roadmap.md` | `d0fd9f7db74a0220` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
-| `docs/flow-07/work-packages.md` | `9bb3365ad56eeabb` |
+| `docs/flow-07/work-packages.md` | `59159298e594daea` |
 | `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
-| `docs/flow-06/test-matrix.md` | `eea9fd0100bf8fea` |
+| `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
 | `docs/flow-06/threat-model.md` | `c082d1b204fb4194` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
 | `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |

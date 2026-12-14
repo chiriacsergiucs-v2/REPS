@@ -826,7 +826,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   column at 720 px; Finish and Discard in a right-aligned footer row.
 - **Proves:** AC-F004-01, AC-F007-01 (via SCR-024), AC-F008-01, AC-F008-02, AC-F008-03, AC-F018-01, AC-F018-02,
   AC-F018-03, AC-F018-04, AC-F018-05, AC-F023-09 (an imported set prefills as recorded with "din {date}", D-346),
-  AC-F019-01, AC-F019-02, AC-F048-01, AC-F048-02, AC-F048-04, AC-F051-04,
+  AC-F019-01, AC-F019-02, AC-F048-01, AC-F048-02, AC-F048-04, AC-F048-05, AC-F051-04,
   AC-F056-01, AC-F069-04 (no comment control on a draft, RV3-026).
 - **UIAC:**
   - UIAC-SCR021-01: Given TV-016, When "Ramat cu haltera" is added on 8 Dec, Then the load field shows "30", the unit
@@ -2174,6 +2174,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F048-02 | SCR-021, SCR-026 |
 | AC-F048-03 | SCR-044 |
 | AC-F048-04 | SCR-021 |
+| AC-F048-05 | SCR-021 |
 | AC-F051-01 | SCR-025 |
 | AC-F051-02 | SCR-025 |
 | AC-F051-03 | SCR-025 |

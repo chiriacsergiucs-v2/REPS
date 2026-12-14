@@ -90,7 +90,7 @@ Seven skills (D-705). Common rules for all of them:
 | Trigger | A request to implement, fix or change something, or "next package"; the default skill |
 | Required context | The package; its dependencies' merged pull requests; the commands table; recent commits in the touched folders |
 | Preconditions | Package in the approved scope (Gate E passed, except Phase 1 under D-701); `dependsOn` merged; `blockedBy` empty; on a package branch, not `main` |
-| Sequence | Lifecycle steps 1-17 of `operating-model.md` §3: select, gather, validate, inspect dependencies, plan, list ACs, then `feature` (or direct implementation for a non-feature package), `test`, integrate, `review`, `documentation`, open the pull request, watch `verify`, merge per §4.3 |
+| Sequence | Lifecycle steps 1-17 of `operating-model.md` §3: select, gather, validate, inspect dependencies, plan, list ACs, then `feature` (or direct implementation for a non-feature package), `test`, integrate, `documentation`, open the pull request, then `review` in parallel with `verify` (D-720), merge per §4.3 |
 | Permitted decisions | Internal naming and file layout inside the domain folder; test data; order of commits; asking one batch of questions when confidence is low |
 | Prohibitions | Common list; skipping a lifecycle step without a named blocker; bundling two packages |
 | Verification | Every command of the Commands table that runs locally exits 0; `verify` green on the head sha; every AC id of the package ticked with its test id |
@@ -143,7 +143,7 @@ Seven skills (D-705). Common rules for all of them:
 
 | Field | Specification |
 | --- | --- |
-| Trigger | Step 12 of every package; "review this"; always for `supabase/` and `src/platform/backend` changes (QG-25) |
+| Trigger | Step 12 of every package, started when the pull request opens and run in parallel with CI (D-720); "review this"; always for `supabase/` and `src/platform/backend` changes (QG-25) |
 | Required context | The diff, the package, its ACs, the QG checklist, the threat ids it touches |
 | Preconditions | The reviewer did not write the diff; tools are read-only |
 | Sequence | 1. Check each AC against a test. 2. Walk the QG checklist. 3. Check security items (RLS, secrets, origins, input validation). 4. UI pass with the vendored review skills when the diff touches UI; blocking only with a QG id (D-718). 5. Check for duplicated rule text and dead code. 6. Report |

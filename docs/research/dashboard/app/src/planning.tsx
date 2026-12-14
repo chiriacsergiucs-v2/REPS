@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { readStored, useApp } from './ctx.tsx';
 import { loadSourceSnapshot } from './data.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from './sourceSnapshot.ts';
@@ -13,7 +22,13 @@ import {
 } from './planningGateway.ts';
 import { PlanningStore } from './planningStore.ts';
 import { planningCopy } from './planningCopy.ts';
-import { buildPlanningExport, exportFileName, serializePlanningExport } from './planningRecords.ts';
+import {
+  buildPlanningExport,
+  exportCandidates,
+  exportFailure,
+  exportFileName,
+  serializePlanningExport,
+} from './planningRecords.ts';
 
 const url = typeof import.meta.env.VITE_WORKSPACE_API_URL === 'string' ? import.meta.env.VITE_WORKSPACE_API_URL : '';
 const publicKey =
@@ -211,38 +226,92 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }
 
-/** WS-13: download a revision-pinned file of the confirmed records; no request and no repository write. */
+/**
+ * WS-13: download a revision-pinned file of the confirmed records the owner selected (all by default, WS-C-13 "selected
+ * keys"); no request and no repository write.
+ */
 function PlanningExport() {
   const { lang } = useApp();
   const labels = planningCopy[lang];
   const planning = usePlanning();
-  const [result, setResult] = useState<{ count: number; sha: string; revision: number } | 'failed'>();
+  const reasonId = useId();
+  // Deselected keys, so a record confirmed later starts selected.
+  const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => new Set());
+  const [result, setResult] = useState<
+    { count: number; sha: string; revision: number } | ReturnType<typeof exportFailure>
+  >();
   const snapshot = planning?.state.snapshot;
   if (!planning || !snapshot) return null;
   const { source, state } = planning;
+  const candidates = exportCandidates(source, snapshot);
+  const selected = candidates.filter((key) => !excluded.has(key));
+  const titles = new Map(source.items.map((item) => [item.key, item]));
+  const blocked = Boolean(state.busy || state.retry);
+  const reason = !candidates.length ? labels.exportNoRecords : !selected.length ? labels.exportNoneSelected : '';
+  function toggle(key: string, on: boolean) {
+    const next = new Set(excluded);
+    if (on) next.delete(key);
+    else next.add(key);
+    setExcluded(next);
+  }
   return (
-    <div className="story">
+    <div className="story planning-export">
       <p>{labels.exportScope}</p>
+      {candidates.length > 0 && (
+        <fieldset>
+          <legend>
+            {labels.exportSelect} · {selected.length} / {candidates.length}
+          </legend>
+          <div className="actions">
+            <button type="button" className="pill" onClick={() => setExcluded(new Set())}>
+              {labels.selectAll}
+            </button>
+            <button type="button" className="pill" onClick={() => setExcluded(new Set(candidates))}>
+              {labels.selectNone}
+            </button>
+          </div>
+          <ul className="export-records">
+            {candidates.map((key) => {
+              const item = titles.get(key);
+              return (
+                <li key={key}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!excluded.has(key)}
+                      onChange={(event) => toggle(key, event.target.checked)}
+                    />
+                    <code translate="no">{item?.sourceId ?? key}</code>
+                    {item?.title && item.title !== item.sourceId ? <span>{item.title}</span> : null}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+      )}
       <div className="actions">
         <button
           type="button"
           className="pill"
-          disabled={state.busy || state.retry}
+          disabled={blocked || !selected.length}
+          aria-describedby={reason ? reasonId : undefined}
           onClick={() => {
             try {
-              const value = buildPlanningExport(source, snapshot);
+              const value = buildPlanningExport(source, snapshot, selected);
               download(exportFileName(value), serializePlanningExport(value));
               setResult({ count: value.records.length, sha: value.sourceSha, revision: value.planningRevision });
-            } catch {
-              setResult('failed');
+            } catch (error) {
+              setResult(exportFailure(error));
             }
           }}
         >
           {labels.exportConfirmed}
         </button>
       </div>
-      {result === 'failed' && <p role="status">{labels.stale_source}</p>}
-      {result && result !== 'failed' && (
+      {reason && <p id={reasonId}>{reason}</p>}
+      {typeof result === 'string' && <p role="status">{labels[result]}</p>}
+      {result && typeof result !== 'string' && (
         <p role="status">
           {labels.exported} {result.count} · <code>{result.sha}</code> · {labels.planningRevision} {result.revision}
         </p>
@@ -410,7 +479,7 @@ function PlanningItemForm({
   }
   return (
     <form
-      className="story"
+      className="story planning-form"
       aria-label={labels.title}
       onSubmit={(event) => {
         event.preventDefault();
@@ -480,7 +549,7 @@ function PlanningItemForm({
         </p>
         {row && kind === 'decision' && (
           <p>
-            {labels.outcome} · {row.outcome ? labels[row.outcome] : labels.none}
+            {labels.confirmedOutcome} · {row.outcome ? labels[row.outcome] : labels.none}
           </p>
         )}
         {row && (

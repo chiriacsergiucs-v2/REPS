@@ -59,8 +59,18 @@ export const planningCopy = {
     noAuthorization: 'A planning outcome, even Approve, does not authorize implementation or change its status.',
     exportConfirmed: 'Export confirmed planning',
     exportScope:
-      'The export holds only server-confirmed records for this source revision, without private notes. Nothing is written to GitHub.',
+      'The export holds only the server-confirmed records you select for this source revision, without private notes. Nothing is written to GitHub.',
     exported: 'Exported confirmed records',
+    confirmedOutcome: 'Confirmed outcome',
+    exportSelect: 'Records to export',
+    selectAll: 'Select all',
+    selectNone: 'Select none',
+    exportNoneSelected: 'Select at least one record to export.',
+    exportNoRecords: 'There are no confirmed records to export for this source revision.',
+    exportStale: 'The source changed since planning was read. Refresh planning, then export again.',
+    exportInvalid:
+      'The selection names a record that is not in this source revision. Refresh planning, then export again.',
+    exportFailed: 'The export could not be built. Nothing was downloaded.',
     planningRevision: 'Planning revision',
     reasons: {
       unproven_order: 'Queue position has no verified identity',
@@ -134,8 +144,18 @@ export const planningCopy = {
       'Un rezultat de planificare, chiar și Aprobă, nu autorizează implementarea și nu îi schimbă starea.',
     exportConfirmed: 'Exportă planificarea confirmată',
     exportScope:
-      'Exportul conține doar înregistrările confirmate de server pentru această revizie a sursei, fără notele private. Nu se scrie nimic în GitHub.',
+      'Exportul conține doar înregistrările confirmate de server pe care le selectezi pentru această revizie a sursei, fără notele private. Nu se scrie nimic în GitHub.',
     exported: 'Înregistrări confirmate exportate',
+    confirmedOutcome: 'Rezultat confirmat',
+    exportSelect: 'Înregistrări de exportat',
+    selectAll: 'Selectează tot',
+    selectNone: 'Deselectează tot',
+    exportNoneSelected: 'Selectează cel puțin o înregistrare pentru export.',
+    exportNoRecords: 'Nu există înregistrări confirmate de exportat pentru această revizie a sursei.',
+    exportStale: 'Sursa s-a schimbat de la citirea planificării. Actualizează planificarea, apoi exportă din nou.',
+    exportInvalid:
+      'Selecția conține o înregistrare care nu există în această revizie a sursei. Actualizează planificarea, apoi exportă din nou.',
+    exportFailed: 'Exportul nu a putut fi construit. Nu s-a descărcat nimic.',
     planningRevision: 'Revizie de planificare',
     reasons: {
       unproven_order: 'Poziția din coadă nu are identitate verificată',

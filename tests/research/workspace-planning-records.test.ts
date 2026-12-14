@@ -18,8 +18,11 @@ import { planningCopy } from '../../docs/research/dashboard/app/src/planningCopy
 import {
   buildPlanningExport,
   decisionInbox,
+  exportCandidates,
+  exportFailure,
   exportFileName,
   planningEvidence,
+  queueOrder,
   serializePlanningExport,
 } from '../../docs/research/dashboard/app/src/planningRecords.ts';
 import { PlanningStore } from '../../docs/research/dashboard/app/src/planningStore.ts';
@@ -141,14 +144,20 @@ describe('DP-03 WS-10 decision inbox', () => {
     );
   });
 
-  it('WS-T-10-03 shows only the server-confirmed state, its revision and governance, never a default outcome', () => {
+  it('WS-T-10-01 orders the Decisions page rows with the same numeric queue order', () => {
+    const rows = [
+      { order: '10', id: 'c' },
+      { order: '2', id: 'b' },
+      { order: '1', id: 'a' },
+    ];
+    expect(queueOrder(rows).map(({ id }) => id)).toEqual(['a', 'b', 'c']);
+    expect(rows.map(({ id }) => id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('WS-T-10-03 shows only the server-confirmed state, never a default outcome', () => {
     const row = confirmed('decision:PA-002', { revision: 3, outcome: 'defer', rationale: 'Later' });
-    const inbox = decisionInbox(source, snapshotOf([row], { reconciliationKeys: new Set(['decision:PO-010']) }));
-    expect(inbox.map(({ confirmed: value, governance, reconcile }) => [value, governance, reconcile])).toEqual([
-      [null, 'draft', false],
-      [row, 'owner-confirmed', false],
-      [null, 'draft', true],
-    ]);
+    const inbox = decisionInbox(source, snapshotOf([row]));
+    expect(inbox.map(({ confirmed: value }) => value)).toEqual([null, row, null]);
     // Planning read for another source revision is not shown against this one.
     expect(decisionInbox(source, snapshotOf([row], { revision: 'b'.repeat(40) }))[1]?.confirmed).toBeNull();
   });
@@ -298,6 +307,30 @@ describe('DP-03 WS-13 revision-pinned export', () => {
     expect(() => buildPlanningExport(source, snapshotOf(rows), ['decision:PA-999'])).toThrow(
       new PlanningError('invalid_request'),
     );
+  });
+
+  it('WS-T-13 WS-T-13-01 WS-T-13-03 exports only the selected keys: a deselected record is absent (owner decision 2026-12-14)', () => {
+    const snapshot = snapshotOf(rows, { reconciliationKeys: new Set(['task:PT-001']) });
+    // Selectable: confirmed records of this source revision that do not wait on reconciliation, in source order.
+    expect(exportCandidates(source, snapshot)).toEqual(['decision:PA-001', 'decision:PA-002']);
+    expect(exportCandidates(source, snapshotOf(rows, { revision: 'b'.repeat(40) }))).toEqual([]);
+    const value = buildPlanningExport(source, snapshot, ['decision:PA-002']);
+    expect(value.records.map(({ key }) => key)).toEqual(['decision:PA-002']);
+    expect(value).toMatchObject({ sourceSha: revision, formatVersion: 1 });
+    expect(serializePlanningExport(value)).not.toContain('decision:PA-001');
+    // Nothing selected is refused rather than producing an empty file.
+    expect(() => buildPlanningExport(source, snapshot, [])).toThrow(new PlanningError('invalid_request'));
+  });
+
+  it('WS-T-13 maps each export refusal to its own message', () => {
+    expect(exportFailure(new PlanningError('stale_source'))).toBe('exportStale');
+    expect(exportFailure(new PlanningError('invalid_request'))).toBe('exportInvalid');
+    expect(exportFailure(new Error('other'))).toBe('exportFailed');
+    for (const lang of ['ro', 'en'] as const) {
+      const texts = (['exportStale', 'exportInvalid', 'exportFailed'] as const).map((key) => planningCopy[lang][key]);
+      expect(new Set(texts).size).toBe(3);
+      expect(texts).not.toContain(planningCopy[lang].stale_source);
+    }
   });
 
   it('WS-T-13-04 WS-T-EXPORT-01 builds the export without any request or repository write', () => {

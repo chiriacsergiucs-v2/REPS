@@ -66,7 +66,11 @@ Owner decisions, 2026-12-14, relayed to the session that built DP-03:
 - Private evidence on the deployed Workspace route stays with DP-03 and needs live activation (G-125).
 - Browser E2E stays paused in CI (G-124): the DP-03 Playwright tests are written and run locally.
 
-Agent readings, not owner decisions (open to owner correction): WS-C-13 is built as a pure projection of the owner-authorized planning read (WS-C-04), so the export holds exactly what the server confirmed for the pinned source revision and needs no new backend operation. Private notes are not exported: WS-AC-13-02 names rationale and governance metadata, and DP-03 asks for note privacy.
+Owner decision, 2026-12-14, in this session's decision prompt (converts the earlier agent reading on the export):
+
+- "WS-13 export is marked Done on the agent's reading that the export is built in the browser from the owner's own data and exports everything. The spec's export contract WS-C-13 takes 'selected keys, source SHA, format version'. How should WS-13 be handled?", answered "Add key selection, keep Done": the export lets the owner select which confirmed records to export, all selected by default, so the build matches WS-C-13's "selected keys"; the file carries only the selected records with the source SHA and format version. WS-C-13 stays a pure browser-side projection of the owner-authorized planning read (WS-C-04), with no new backend operation; this is now an owner decision, not an agent reading.
+
+Agent reading, not an owner decision (open to owner correction): private notes are not exported: WS-AC-13-02 names rationale and governance metadata, and DP-03 asks for note privacy.
 
 ## Active delivery packages
 

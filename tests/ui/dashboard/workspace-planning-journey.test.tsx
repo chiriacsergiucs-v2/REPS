@@ -140,7 +140,7 @@ test('DP-03 WS-T-10 WS-T-10-02 WS-T-10-03 records a draft outcome with rationale
   expect(within(state).getByText('Governance · Draft')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Save planning' }));
   await waitFor(() => expect(within(state).getByText(/^Confirmed revision 1 ·/)).toBeTruthy());
-  expect(within(state).getByText('Draft outcome · Approve')).toBeTruthy();
+  expect(within(state).getByText('Confirmed outcome · Approve')).toBeTruthy();
   expect(within(state).getByText('Governance · Confirmed by the owner, not recorded in the repository')).toBeTruthy();
   expect(within(state).queryByText(/Unsaved draft/)).toBeNull();
   expect(within(state).getByRole('time').getAttribute('datetime')).toBe('2026-12-14T09:30:00.000Z');
@@ -192,7 +192,7 @@ test('DP-03 WS-T-10-04 WS-T-11-03 a confirmed Approve sends only planning fields
 
   fireEvent.change(decisionEditor.getByRole('combobox', { name: 'Draft outcome' }), { target: { value: 'approve' } });
   fireEvent.click(decisionEditor.getByRole('button', { name: 'Save planning' }));
-  await waitFor(() => expect(decisionEditor.getByText('Draft outcome · Approve')).toBeTruthy());
+  await waitFor(() => expect(decisionEditor.getByText('Confirmed outcome · Approve')).toBeTruthy());
   expect(
     decisionEditor.getByText(
       'A planning outcome, even Approve, does not authorize implementation or change its status.',
@@ -298,4 +298,78 @@ test('DP-03 WS-T-13 WS-T-13-01 WS-T-13-02 WS-T-13-03 WS-T-13-04 WS-T-EXPORT-01 e
     expect.objectContaining({ key: decision, rationale: 'Synthetic rationale', governance: 'owner-confirmed' }),
   ]);
   expect(text).not.toContain('Synthetic private note');
+});
+
+test('DP-03 WS-T-13 WS-T-13-01 WS-T-13-03 the owner selects the records to export: all by default, a deselected record is absent, nothing selected disables export with a reason', async () => {
+  const blobs: Blob[] = [];
+  vi.stubGlobal(
+    'URL',
+    Object.assign(URL, {
+      createObjectURL: (blob: Blob) => (blobs.push(blob), 'blob:x'),
+      revokeObjectURL: () => undefined,
+    }),
+  );
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  for (const [key, rationale] of [
+    [decision, 'Synthetic one'],
+    ['decision:PA-002', 'Synthetic two'],
+  ] as const) {
+    rows.set(key, {
+      key,
+      revision: 1,
+      priority: null,
+      outcome: 'discuss',
+      rationale,
+      note: null,
+      updatedAt: '2026-12-14T08:00:00Z',
+    });
+  }
+  planningRevision = 2;
+  const { PlanningProvider, PlanningControls } = await load();
+  render(
+    <PlanningProvider head={revision.slice(0, 7)}>
+      <PlanningControls />
+    </PlanningProvider>,
+  );
+  const group = await screen.findByRole('group', { name: 'Records to export · 2 / 2' });
+  const boxes = within(group).getAllByRole<HTMLInputElement>('checkbox');
+  expect(boxes.map((box) => [box.closest('label')?.textContent, box.checked])).toEqual([
+    ['PA-001', true],
+    ['PA-002', true],
+  ]);
+  const exportButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Export confirmed planning' });
+  fireEvent.click(within(group).getByRole('checkbox', { name: 'PA-002' }));
+  expect(screen.getByRole('group', { name: 'Records to export · 1 / 2' })).toBeTruthy();
+  fireEvent.click(exportButton);
+  await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+  const text = await (blobs[0] as Blob).text();
+  const value = JSON.parse(text) as { sourceSha: string; formatVersion: number; records: { key: string }[] };
+  expect(value.sourceSha).toBe(revision);
+  expect(value.formatVersion).toBe(1);
+  expect(value.records.map(({ key }) => key)).toEqual([decision]);
+  expect(text).not.toContain('decision:PA-002');
+  expect(text).not.toContain('Synthetic two');
+
+  fireEvent.click(within(group).getByRole('button', { name: 'Select none' }));
+  expect(exportButton.disabled).toBe(true);
+  const reason = screen.getByText('Select at least one record to export.');
+  expect(exportButton.getAttribute('aria-describedby')).toBe(reason.id);
+  fireEvent.click(within(group).getByRole('button', { name: 'Select all' }));
+  expect(exportButton.disabled).toBe(false);
+  expect(exportButton.getAttribute('aria-describedby')).toBeNull();
+});
+
+test('DP-03 WS-T-13 with no confirmed record the export is disabled and says why', async () => {
+  const { PlanningProvider, PlanningControls } = await load();
+  render(
+    <PlanningProvider head={revision.slice(0, 7)}>
+      <PlanningControls />
+    </PlanningProvider>,
+  );
+  const exportButton = await screen.findByRole<HTMLButtonElement>('button', { name: 'Export confirmed planning' });
+  expect(exportButton.disabled).toBe(true);
+  expect(screen.getByText('There are no confirmed records to export for this source revision.').id).toBe(
+    exportButton.getAttribute('aria-describedby'),
+  );
+  expect(screen.queryByRole('checkbox')).toBeNull();
 });

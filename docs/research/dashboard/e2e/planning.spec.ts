@@ -147,7 +147,7 @@ test('DP-03 WS-T-14 WS-T-14-01 WS-T-14-02 WS-T-10-01 WS-T-10-02 WS-T-10-03 WS-T-
   await expect(confirmed.getByText('Unsaved draft: these changes are not on the server yet.')).toBeVisible();
   await editor.getByRole('button', { name: 'Save planning' }).click();
   await expect(confirmed.getByText(/^Confirmed revision 1 ·/)).toBeVisible();
-  await expect(confirmed.getByText('Draft outcome · Approve')).toBeVisible();
+  await expect(confirmed.getByText('Confirmed outcome · Approve')).toBeVisible();
   await expect(
     confirmed.getByText('Governance · Confirmed by the owner, not recorded in the repository'),
   ).toBeVisible();
@@ -336,7 +336,7 @@ test('DP-03 WS-T-14-04 WS-T-UI-01 planning reflows at six widths in both themes 
   await page.keyboard.press('Enter');
   // Status is announced through a live status region, and focus moves to the confirmed state, not to the page.
   const state = drawer.getByRole('group', { name: 'Server-confirmed state' });
-  await expect(state.getByText('Draft outcome · Discuss')).toBeVisible();
+  await expect(state.getByText('Confirmed outcome · Discuss')).toBeVisible();
   await expect(drawer.getByRole('status').first()).toHaveText('Showing confirmed planning data.');
   await expect(state).toBeFocused();
   await context.close();

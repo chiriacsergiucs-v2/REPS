@@ -24,6 +24,7 @@ import {
 } from '../components/ui.tsx';
 import { PlanningControls, PlanningItemEditor, planningConfigured, usePlanning } from '../planning.tsx';
 import { planningCopy } from '../planningCopy.ts';
+import { queueOrder } from '../planningRecords.ts';
 import { useDecisions, type Decision } from './decisions-store.ts';
 
 const KINDS = ['approve', 'defer', 'reject', 'discuss'] as const;
@@ -172,7 +173,9 @@ function Queue({ current, limit }: { current?: string | undefined; limit?: numbe
   const { data } = useApp();
   const t = useT();
   const [decisions] = useDecisions();
-  const rows = limit ? data.plan.sheet.order.slice(0, limit) : data.plan.sheet.order;
+  // WS-AC-10-01: the visible order is the tested source queue order, not the order the rows are stored in.
+  const ordered = queueOrder(data.plan.sheet.order);
+  const rows = limit ? ordered.slice(0, limit) : ordered;
   return (
     <div className="queue">
       {rows.map((o) => {
@@ -374,7 +377,7 @@ export function Decisions({ params }: { params: URLSearchParams }): ReactElement
       <div className="hero">
         <div className="story">
           <h1>{t('decTitle', { n: data.plan.sheet.order.length })}</h1>
-          <p className="lead">{t('decLead')}</p>
+          <p className="lead">{t(planningConfigured ? 'decLeadPlanning' : 'decLead')}</p>
         </div>
         <PlanningControls />
         <Progress />
@@ -456,9 +459,10 @@ export function DecisionDetail({ order }: { order: string }): ReactElement {
   if (!row) return <Empty>{t('notFound')}</Empty>;
   const known = (x: string) => data.byId.has(x);
   const tgt = target(data, row);
-  const i = data.plan.sheet.order.indexOf(row);
-  const prev = data.plan.sheet.order[i - 1];
-  const next = data.plan.sheet.order[i + 1];
+  const ordered = queueOrder(data.plan.sheet.order);
+  const i = ordered.indexOf(row);
+  const prev = ordered[i - 1];
+  const next = ordered[i + 1];
   const entryIds = tgt ? ('entries' in tgt ? tgt.entries : tgt.refs.pf) : [];
   const taskCount =
     tgt && 'entries' in tgt

@@ -273,6 +273,10 @@ const table = {
     'Ce alegi aici rămâne doar în acest browser. Exportă fișierul și dă-l echipei: ei îl duc în depozit după procedura din foaia de aprobare.',
     'What you choose here stays in this browser only. Export the file and hand it to the team: they carry it into the repository by the approval-sheet procedure.',
   ],
+  decLeadPlanning: [
+    'Ce salvezi aici ajunge în spațiul privat de planificare al titularului, după autentificare, nu în acest browser. Salvarea nu scrie nimic în depozit și nu autorizează implementarea.',
+    "What you save here goes to the owner's private planning store after sign-in, not to this browser. Saving writes nothing to the repository and does not authorize implementation.",
+  ],
   progress: ['Progres', 'Progress'],
   exportBtn: ['Exportă deciziile', 'Export decisions'],
   clearDecisions: ['Șterge deciziile', 'Clear decisions'],

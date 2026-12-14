@@ -10,35 +10,22 @@ import {
 import type { SourceSnapshot } from './sourceSnapshot.ts';
 import type { WorkspaceEvidence } from './workspaceList.ts';
 
-/** Governance vocabulary of the specification (FLOW 03). Planning can only reach owner-confirmed. */
-export const governanceStates = ['draft', 'owner-confirmed', 'repository-recorded', 'superseded'] as const;
-export type Governance = (typeof governanceStates)[number];
-
 export type InboxRow = {
   order: string;
   key: string;
   /** The server-confirmed record, or null when the server holds none (no default outcome). */
   confirmed: PlanningItem | null;
-  /** Saved planning waits on reconciliation with the changed source. */
-  reconcile: boolean;
-  governance: Governance;
 };
+
+/** Source queue order: numeric queue position, whatever order the rows are stored in. The Decisions page uses it. */
+export function queueOrder<Row extends { order: string }>(rows: readonly Row[]): Row[] {
+  return [...rows].sort((a, b) => Number(a.order) - Number(b.order));
+}
 
 /** The decision inbox: every queued decision in source queue order with its server-confirmed state. */
 export function decisionInbox(source: SourceSnapshot, snapshot?: PlanningSnapshot): InboxRow[] {
   const pinned = snapshot?.revision === source.revision ? snapshot : undefined;
-  return [...source.queue]
-    .sort((a, b) => Number(a.order) - Number(b.order))
-    .map(({ order, key }) => {
-      const confirmed = pinned?.items.get(key) ?? null;
-      return {
-        order,
-        key,
-        confirmed,
-        reconcile: pinned?.reconciliationKeys.has(key) ?? false,
-        governance: confirmed ? 'owner-confirmed' : 'draft',
-      };
-    });
+  return queueOrder(source.queue).map(({ order, key }) => ({ order, key, confirmed: pinned?.items.get(key) ?? null }));
 }
 
 /**
@@ -87,9 +74,28 @@ export type PlanningExport = {
 };
 
 /**
+ * Keys the owner can select for export (WS-C-13 "selected keys"): confirmed records of the pinned source revision that
+ * do not wait on reconciliation, in source order. A stale snapshot offers none.
+ */
+export function exportCandidates(source: SourceSnapshot, snapshot: PlanningSnapshot): string[] {
+  if (snapshot.revision !== source.revision) return [];
+  return source.items
+    .map(({ key }) => key)
+    .filter((key) => snapshot.items.has(key) && !snapshot.reconciliationKeys.has(key));
+}
+
+/** The visible message for an export failure: each refusal keeps its own meaning. */
+export function exportFailure(error: unknown): 'exportStale' | 'exportInvalid' | 'exportFailed' {
+  if (error instanceof PlanningError && error.issue === 'stale_source') return 'exportStale';
+  if (error instanceof PlanningError && error.issue === 'invalid_request') return 'exportInvalid';
+  return 'exportFailed';
+}
+
+/**
  * WS-C-13: a revision-pinned export of confirmed records only, keyed by stable source keys. Private notes stay out.
  * Unsaved drafts never reach the snapshot, and records that wait on reconciliation are not in it, so neither is
- * exported. The result is a file for the owner to carry; nothing is written to GitHub or elsewhere.
+ * exported. `selected` holds the owner's selected keys (all candidates by default in the UI); an empty selection or an
+ * unknown key is refused. The result is a file for the owner to carry; nothing is written to GitHub or elsewhere.
  */
 export function buildPlanningExport(
   source: SourceSnapshot,
@@ -100,7 +106,9 @@ export function buildPlanningExport(
     throw new PlanningError('stale_source');
   }
   const known = new Set(source.items.map(({ key }) => key));
-  if (selected?.some((key) => !known.has(key))) throw new PlanningError('invalid_request');
+  if (selected && (selected.length === 0 || selected.some((key) => !known.has(key)))) {
+    throw new PlanningError('invalid_request');
+  }
   const wanted = selected ? new Set(selected) : undefined;
   const queue = new Map(source.queue.map(({ key, order }) => [key, order]));
   const records = source.items.flatMap((item): ExportRecord[] => {

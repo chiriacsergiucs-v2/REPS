@@ -31,5 +31,38 @@
         }
       }
     ]
+  },
+  "DP-03": {
+    "date": "2026-12-14",
+    "revision": "682ff7508bbe7cd81908ee195a9ab2cdcd02466d",
+    "screens": [
+      {
+        "id": "decision-detail",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Detaliile unei decizii cu starea confirmată de server, guvernanța și nota că aprobarea nu autorizează implementarea",
+          "en": "Decision detail with the server-confirmed state, governance and the notice that approval does not authorize implementation"
+        }
+      },
+      {
+        "id": "workspace",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Spațiul de lucru cu prioritatea, nota privată și starea confirmată a aceleiași decizii",
+          "en": "Workspace with the priority, private note and confirmed state of the same decision"
+        }
+      },
+      {
+        "id": "export",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Lista de decizii după exportul înregistrărilor confirmate selectate, fixat pe revizia sursei",
+          "en": "Decisions overview after exporting the selected confirmed records, pinned to the source revision"
+        }
+      }
+    ]
   }
 }

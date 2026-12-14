@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { planningConfigured, usePlanning } from '../planning.tsx';
 import { readStored, writeStored } from '../ctx.tsx';
+import { decisionInbox } from '../planningRecords.ts';
 
 export type Decision = { d?: 'approve' | 'defer' | 'reject' | 'discuss' | undefined; n?: string | undefined };
 export type Decisions = Record<string, Decision>;
@@ -59,9 +60,10 @@ export function useDecisions(): [Decisions, (key: string, patch: Decision) => vo
   const clear = useCallback(() => commit({}), []);
   if (planningConfigured) {
     const confirmed: Decisions = {};
-    for (const { order, key } of planning?.source.queue ?? []) {
-      const row = planning?.state.snapshot?.items.get(key);
-      if (row) confirmed[`order:${order}`] = { d: row.outcome ?? undefined, n: row.rationale ?? undefined };
+    if (planning) {
+      for (const { order, confirmed: row } of decisionInbox(planning.source, planning.state.snapshot)) {
+        if (row) confirmed[`order:${order}`] = { d: row.outcome ?? undefined, n: row.rationale ?? undefined };
+      }
     }
     return [confirmed, () => undefined, () => undefined];
   }

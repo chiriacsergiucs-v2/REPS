@@ -57,6 +57,21 @@ Owner decisions, 2026-12-14, in this session's decision prompts:
 
 Agent reading, not an owner decision (open to owner correction): "history where available" in DP-02 is the related-record history of WS-AC-09 and WS-AC-09-02 (Previous record in the drawer). Private planning value history is DP-01 data that appears only on the private route; this reading places it with the private evidence that DP-03 now owns.
 
+## DP-03 delivery
+
+Owner decisions, 2026-12-14, relayed to the session that built DP-03:
+
+- Execution plan "B: Batched": one branch, built in order WS-10, WS-11, WS-13, WS-14, tests per part, ledgers in one pass at the end.
+- Deliver DP-03 as Partially done: build and test everything that needs no live activation; WS-AC-14-05 and the live and private-route evidence stay open. DP-03, WS-13 or WS-14 is never marked Done while any of its criteria is unproven; WS-10 and WS-11 may be Done only when every criterion is proven by a test. This supersedes "keeps the package In progress" in Post-merge evidence for DP-03.
+- Private evidence on the deployed Workspace route stays with DP-03 and needs live activation (G-125).
+- Browser E2E stays paused in CI (G-124): the DP-03 Playwright tests are written and run locally.
+
+Owner decision, 2026-12-14, in this session's decision prompt (converts the earlier agent reading on the export):
+
+- "WS-13 export is marked Done on the agent's reading that the export is built in the browser from the owner's own data and exports everything. The spec's export contract WS-C-13 takes 'selected keys, source SHA, format version'. How should WS-13 be handled?", answered "Add key selection, keep Done": the export lets the owner select which confirmed records to export, all selected by default, so the build matches WS-C-13's "selected keys"; the file carries only the selected records with the source SHA and format version. WS-C-13 stays a pure browser-side projection of the owner-authorized planning read (WS-C-04), with no new backend operation; this is now an owner decision, not an agent reading.
+
+Agent reading, not an owner decision (open to owner correction): private notes are not exported: WS-AC-13-02 names rationale and governance metadata, and DP-03 asks for note privacy.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

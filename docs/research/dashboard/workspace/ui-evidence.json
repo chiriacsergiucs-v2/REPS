@@ -64,5 +64,38 @@
         }
       }
     ]
+  },
+  "DP-05": {
+    "date": "2026-12-14",
+    "revision": "b70ca3bdf8034506a234ee44b5447fd264210faa",
+    "screens": [
+      {
+        "id": "progress",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Progresul verificat: măsurătorile sarcinilor propuse și corespondența PT→WP cu sursa ei",
+          "en": "Verified progress: the proposed-task measures and the PT→WP mapping with its source"
+        }
+      },
+      {
+        "id": "milestones",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Reperele cu finalizarea verificată, criteriile de calitate și dovezile de ieșire lipsă",
+          "en": "Milestones with verified completion, quality gates and the missing exit evidence"
+        }
+      },
+      {
+        "id": "board",
+        "width": 1440,
+        "height": 1000,
+        "description": {
+          "ro": "Tabla de stare, doar citire, a pachetelor aplicației din registru",
+          "en": "Read-only status board of the app work packages from the ledger"
+        }
+      }
+    ]
   }
 }

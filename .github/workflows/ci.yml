@@ -140,6 +140,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # tests/ui/dashboard builds the dataset, whose PT→WP mapping check reads git history (G-127)
+          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
       - if: needs.changes.outputs.impact == 'dashboard'

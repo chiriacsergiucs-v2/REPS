@@ -97,7 +97,7 @@
           "status": "pending",
           "evidence": null,
           "date": "2026-12-13",
-          "notes": "Owner answer 2026-12-14: show the denied message \"Nu mai ai acces la aceste date.\" (k:error.denied), as the code and e2e do; revise AC-F090-05, F-090 E1 and T-241 (C3, owner-approved). Not yet implemented."
+          "notes": "Owner answer 2026-12-14: show the denied message \"Nu mai ai acces la aceste date.\" (k:error.denied), as the code and e2e do; revise AC-F090-05, F-090 E1 and T-241 (C3, owner-approved). Not yet implemented. | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.G-041",
@@ -118,14 +118,14 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "Not started: unblocked by PR #61, needs a design choice (C-FO-06 has no account id); stopped by owner 2026-12-13"
+          "notes": "Not started: unblocked by PR #61, needs a design choice (C-FO-06 has no account id); stopped by owner 2026-12-13 | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.G-051",
           "status": "pending",
           "evidence": null,
           "date": "2026-12-13",
-          "notes": "Owner answer 2026-12-14: new generic keys form.discard \"Renun\u021b\u0103\" and form.keepEditing \"Continu\u0103 editarea\" for the SCR-044 note and SCR-043 form discard prompts. Not yet implemented."
+          "notes": "Owner answer 2026-12-14: new generic keys form.discard \"Renunță\" and form.keepEditing \"Continuă editarea\" for the SCR-044 note and SCR-043 form discard prompts. Not yet implemented. | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.G-057",
@@ -146,7 +146,7 @@
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "notes": "Not started: owner asked to finish started work only (2026-12-13) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.G-012",
@@ -164,31 +164,31 @@
         },
         {
           "id": "S03.G-002",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "status": "done",
+          "evidence": "PR #78 merged 4625c44",
+          "date": "2026-12-14",
+          "notes": "scripts/check-flow05.mjs ports the three FLOW 05 validators with a negative self-test; one stale copy-register row regenerated; G-002 archived"
         },
         {
           "id": "S03.G-005",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "status": "done",
+          "evidence": "PR #78 merged 4625c44",
+          "date": "2026-12-14",
+          "notes": "Partial by nature: scripts/check-fb-citations.mjs checks citation presence (36 of 87 mentions uncited, baselined); accuracy needs the Furniture Builder repository; G-005 stays Open in docs/gaps.md"
         },
         {
           "id": "S03.WP-075",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "notes": "Not started: owner asked to finish started work only (2026-12-13) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.WP-022",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "notes": "Not started: owner asked to finish started work only (2026-12-13) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.WP-021",
@@ -199,38 +199,38 @@
         },
         {
           "id": "S03.DP-02",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "status": "done",
+          "evidence": "PR #68 merged be4c18f",
+          "date": "2026-12-14",
+          "notes": "WS-07/08/09/12 closed; DP-02 Done"
         },
         {
           "id": "S03.DP-03",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "status": "done",
+          "evidence": "PR #70 merged 4ff816f",
+          "date": "2026-12-14",
+          "notes": "DP-03 Partially done: release/deploy and private-route evidence open (G-125, G-126)"
         },
         {
           "id": "S03.DP-05",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13)"
+          "status": "done",
+          "evidence": "PRs #71 merged d2908ab, #72 merged 522aaba",
+          "date": "2026-12-14",
+          "notes": "DP-05 Partially done by owner exception: WS-18 Done, WS-19 Partially done, WS-20 open (G-127 four mappings approved, G-128 closed, G-129 open)"
         },
         {
           "id": "S03.G-122",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "Opened by the PR #59 review: btrim vs trim white-space key parity; no owner input"
+          "notes": "Opened by the PR #59 review: btrim vs trim white-space key parity; no owner input | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         },
         {
           "id": "S03.G-123",
           "status": "pending",
           "evidence": null,
           "date": null,
-          "notes": "Opened by PR #66: domain screens in the start chunk; lazy exports in index.ts is C2, changing EN-3 needs an ADR (stop if so)"
+          "notes": "Opened by PR #66: domain screens in the start chunk; lazy exports in index.ts is C2, changing EN-3 needs an ADR (stop if so) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
         }
       ]
     },

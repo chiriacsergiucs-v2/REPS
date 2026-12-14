@@ -233,7 +233,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B5)",
+      "evidence": "PR #117",
       "date": "2026-12-14",
       "notes": "WP-050 Done: G-021, G-023 paid; G-022 (per-IP, OPEN-402 owner) open but not a WP-050 criterion"
     },
@@ -246,7 +246,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B5)",
+      "evidence": "PR #117",
       "date": "2026-12-14",
       "notes": "WP-052 Done: valid/expired split paid in PR #93 (G-025)"
     },
@@ -259,7 +259,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B5)",
+      "evidence": "PR #117",
       "date": "2026-12-14",
       "notes": "WP-053 Done: T-088, T-163 SQL cases pass in local pnpm test:sql (760 tests)"
     },
@@ -272,7 +272,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B5)",
+      "evidence": "PR #117",
       "date": "2026-12-14",
       "notes": "WP-058 Done: G-019, G-020, G-024 paid"
     },
@@ -285,7 +285,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B5)",
+      "evidence": "PR #117",
       "date": "2026-12-14",
       "notes": "WP-051 Done: G-016, G-017, G-018 paid; T-095 e2e proven before the S5 pause (G-124)"
     },

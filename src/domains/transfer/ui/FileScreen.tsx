@@ -13,6 +13,7 @@ import {
   type DecimalMark,
   type Delimiter,
 } from '../model/index.ts';
+import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
 import { columnLabel, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { EMPTY_MAPPING, updateWizard, useWizard } from './wizard.ts';
 import './transfer.css';
@@ -89,6 +90,8 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
 
   return (
     <WizardPage step={1}>
+      <ResumePanel ctx={ctx} />
+      <SentImportNotice ctx={ctx} />
       <div className="import__file">
         <label htmlFor={inputId} className="field__label">
           {t('import.chooseFile')}
@@ -103,6 +106,7 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
         {file ? <p>{file.name}</p> : null}
       </div>
       <p>{t('import.localNote')}</p>
+      <p>{t('import.draftNote')}</p>
       {reading ? <LoadingState rows={1} /> : null}
       {unreadable ? <p role="alert">{t('import.unreadable')}</p> : null}
       {file ? (

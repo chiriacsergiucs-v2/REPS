@@ -6,6 +6,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { href } from '../../../src/app/router.tsx';
 import { t } from '../../../src/platform/i18n/index.ts';
+import { readCache } from '../../../src/platform/read-cache/index.ts';
 import { newDraft } from '../../../src/domains/strength/index.ts';
 import type { Uuid } from '../../../src/shared/ids.ts';
 import type { IanaZone, Instant } from '../../../src/shared/time.ts';
@@ -27,6 +28,21 @@ describe.each(WIDTHS)('SCR-002 at %i px', (width) => {
     expect(screen.getByRole('link', { name: t('account.export') }).getAttribute('href')).toBe(href('/cont/export'));
     expect(screen.getByRole('button', { name: t('account.signOut') })).toBeTruthy();
     expectHeadingOutline();
+  });
+
+  test('G-028 sign-out clears the last-loaded read cache', async () => {
+    readCache.set(CLIENT.id, 'food-day:2026-12-08', { entries: [] });
+    const { user } = renderApp({
+      route: '/cont',
+      width,
+      account: CLIENT,
+      data: { identity: fakeIdentity({ stored }) },
+    });
+    await screen.findByText(t('account.signedInAs', { email: CLIENT.email }));
+    expect(readCache.size()).toBe(1);
+    await user.click(screen.getByRole('button', { name: t('account.signOut') }));
+    await screen.findByRole('heading', { level: 1, name: t('auth.title') });
+    expect(readCache.size()).toBe(0);
   });
 
   test('T-184 sign-out ends the session, opens SCR-001 and leaves no account data on screen', async () => {

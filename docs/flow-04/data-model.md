@@ -24,6 +24,13 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-14 (G-009; change class C2, owner-approved in the 2026-12-14 session):**
+  `platform_min_client_version()` is executable by `authenticated` only and `anon` loses it, so §4.8, EN-8 and T-020 hold
+  without exception; the version check runs after sign-in, not at an unsigned-in launch (D-450 revises D-428; forward
+  migration `20261214100100_platform_client_version.sql`). Impact: §4.1 → §3 contracts index → C-PL-05 → T-245, T-020.
+- **Revision 2026-12-14 (G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session):** the client
+  waits at most 30 seconds for a command or sign-in answer (D-451); journal reads keep an in-memory last-loaded copy for
+  the session (D-452); the import wizard draft is kept on the device like the workout draft (D-453).
 - **Revision 2026-12-11 (G-114):** `strength_finish_session` takes a transaction-level advisory lock on the session id
   before its session lookup, so overlapping finishes of one session under two operation ids answer the loser
   `already_confirmed` (D-426, SM-3 row 11) instead of `operation_conflict` or a raised 23505
@@ -515,10 +522,12 @@ begin
 end $$;
 
 -- Oldest supported client build (D-428, FLOW 09 RV2-013). The release whose migration breaks older clients replaces
--- this function with its own build number; 0 means every build is supported. Read at launch and before each command.
+-- this function with its own build number; 0 means every build is supported. Read after sign-in (D-450).
+-- Signed-in accounts only: `anon` holds no execute right on any function (§4.8, EN-8, T-020; D-450 revises D-428).
 create function public.platform_min_client_version() returns integer
-language sql stable security definer set search_path = '' as $$ select 0 $$;
-grant execute on function public.platform_min_client_version() to anon, authenticated;
+language sql stable security invoker set search_path = '' as $$ select 0 $$;
+revoke execute on function public.platform_min_client_version() from public, anon;
+grant execute on function public.platform_min_client_version() to authenticated;
 
 create function public.identity_update_display_name(p_operation_id uuid, p_display_name text) returns jsonb ...;
 -- own profile only; null or blank clears it (D-423); NFC-normalized; returns ok({profile})
@@ -1690,7 +1699,7 @@ because multiple editors are open (OPEN-308, [B:408], [B:830]).
 | `transfer_export` | F-060 | `transfer_export_workouts` |
 | `measurement_evaluation` | F-013 (last file of a release) | `measurement_event_gaps` (reads the groups selected) |
 
-- Device store (IndexedDB `ritm`): versioned with the same rules; a record the app cannot read is kept, never deleted
+- Device store (IndexedDB `ritm`, version 2 since D-453: `workoutDrafts`, `pendingCommands`, `importDrafts`): versioned with the same rules; a record the app cannot read is kept, never deleted
   (F-019 Validation, ADR-010).
 - Example of an additive conditional migration (F-049, only if selected):
 
@@ -1851,6 +1860,10 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-439 | One-time sign-in code (OPEN-404, WP-003): the emailed code is valid for at most 10 minutes and accepted once; failed code entries on one account are capped at 100 per hour and at 100 consecutive, and requesting a new code does not reset the failure count. These are upper bounds: the provider setting may be stricter, never looser. Recorded in `supabase/config.toml` and verified by T-183 | Provider defaults left unrecorded; the 24-hour bound NIST SP 800-63B-4 §4.2.1.2 gives for recovery codes sent to an email address (a recovery process, not authentication) | OWASP ASVS 4.0.3 V2.7.2 (out-of-band codes expire after 10 minutes), V2.7.3 (usable once), V2.2.1 (no more than 100 failed attempts per hour on one account); NIST SP 800-63B-4 §3.1.3.2 (invalid unless completed within 10 minutes; accepted once; a new secret does not reset the failure count) and §3.2.2 (at most 100 consecutive failures per account). §3.1.3.1 forbids email for out-of-band authentication, so ADR-007's email code claims no 800-63B conformance; the standards' limits are used as upper bounds for the same guessing threat (TH-002) | 85% | Yes |
 | D-440 | Session lifetime (OPEN-404, WP-003): a signed-in session needs a new sign-in code at most 30 days after the last sign-in, whatever the activity (overall timeout); no inactivity timeout. Recorded in `supabase/config.toml` and verified by T-183 and T-002 | AAL2 timeouts (24 hours overall, 1 hour inactivity, NIST SP 800-63B-4 §2.2.3), which assume an authenticator stronger than a single emailed code; no overall timeout (provider default, unverified) | NIST SP 800-63B-4 §2.1.3 (AAL1: an overall timeout SHALL be set and SHOULD be no more than 30 days; an inactivity timeout is not required); OWASP ASVS 4.0.3 V3.3.2 (level 1: re-authentication within 30 days). The sign-in is one emailed code (ADR-007), so the AAL1 bound is the applicable upper bound; T-002 requires the session to survive relaunch until expiry. Whether the chosen provider can enforce an overall timeout is not verified (OD-1); T-183 checks it on staging | 82% | Yes |
 | D-441 | Typed invitation code (OPEN-402, WP-003; with D-410): 10 characters from Crockford's base32 alphabet (50 random bits from `gen_random_bytes`), normalized as C-CO-11 states; failed previews or acceptances by one signed-in account are capped at 100 per hour. A per-IP limit is not decided (OPEN-402 stays open for that part) | 6-digit numeric code (the minimum length, about 20 bits); a per-IP limit without a cited basis | NIST SP 800-63B-4 §3.1.2.1 sets the floor for a look-up secret at six decimal digits or equivalent, and §3.1.2.2 requires rate limiting below 112 bits; the 10-character length is FLOW 04's recommendation (OPEN-402 row below) and sits above that floor; the cap per account is OWASP ASVS 4.0.3 V2.2.1's per-account limit, applied to the account that submits codes, because previews and acceptances require sign-in (C-CO-04, C-CO-05; TH-030). §3.1.2.2 also requires salted password hashing for look-up secrets below 112 bits, which D-410's SHA-256 does not do: recorded as gap G-006 for a team decision | 82% | Yes |
+| D-450 | The minimum client build is read by a signed-in account only: `platform_min_client_version()` is revoked from `anon` and granted to `authenticated`; C-PL-05 `checkClientVersion` runs after sign-in and an unsupported build shows "Update required" and sends no command. The client build is the integer `VITE_CLIENT_BUILD` (0 when unset, which every minimum of 0 supports). Revises D-428 (the unsigned-in check) | Keep D-428's `anon` grant and make §4.8, EN-8 and T-020 accept one exception | Owner decision 2026-12-14 (G-009): no anonymous surface (§4.8, EN-8, T-020, TH-017); a signed-out visitor sends no command, so a check at that point protects nothing. The function is `security invoker`: it reads no table and takes no actor | 85% | Yes |
+| D-451 | The client waits at most 30 seconds for the answer to a command or a sign-in request (reads keep their behaviour); after that the request is aborted and the result is `Unconfirmed`, safe to retry with the same operation id (ADR-010, BR-019, C-PL-01) | No client timeout (a lost request never resolves); a value per request kind | Owner decision 2026-12-14 (G-010); `Unconfirmed` already means "sent, no answer" (D-317), so a timeout adds a cause, not a result | 80% | Yes |
+| D-452 | Journal reads keep an in-memory, per-session last-loaded copy in `platform/read-cache`, cleared on sign-out; nothing is written to storage. A screen that is offline shows the copy under the offline banner. Wired to SCR-011 | A persistent read cache (journal data on the device, QG-05); none | Owner decision 2026-12-14 (G-028); T-065 | 80% | Yes |
+| D-453 | The import wizard's state (file, choices, links, fixes) is kept on the device as a same-device draft, one per account in the IndexedDB `ritm` store `importDrafts`, with the same reader and owner pattern as the workout draft (C-PL-03, ADR-010); it is removed when the import is sent or the account signs out. A resent import's SCR-054 result shows after relaunch | Memory only (G-075 as found) | Owner decision 2026-12-14 (G-075): the draft holds journal data and is kept like the workout draft; device-store change recorded in `contracts.md` | 78% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

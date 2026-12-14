@@ -25,3 +25,4 @@ export {
 } from './preview.ts';
 export { reconstructBarbellTotal } from './barbell.ts';
 export { EXPORT_COLUMNS, EXPORT_FORMAT, formatExportCsv, type ExportHeaders } from './export-csv.ts';
+export { parseImportDraft, type ImportDraft, type MappingDraft } from './import-draft.ts';

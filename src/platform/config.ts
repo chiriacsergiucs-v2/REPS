@@ -5,6 +5,13 @@ export const config = {
   basePath: import.meta.env.BASE_URL,
   /** The commit this build was made from (CI sets VITE_BUILD_SHA); shown to the update check (D-428). */
   buildSha: import.meta.env.VITE_BUILD_SHA ?? 'dev',
+  /**
+   * This build's number for the minimum-version check (C-PL-05, D-450): an integer the release sets in VITE_CLIENT_BUILD;
+   * 0 when unset, which every minimum of 0 supports. A value that is not a whole number is read as 0.
+   */
+  clientBuild: Number.isInteger(Number(import.meta.env.VITE_CLIENT_BUILD))
+    ? Number(import.meta.env.VITE_CLIENT_BUILD)
+    : 0,
   production: import.meta.env.PROD,
   /** The backend URL; empty when the build has none (the app then stays signed out and sends nothing). */
   backendUrl: import.meta.env.VITE_BACKEND_URL ?? '',

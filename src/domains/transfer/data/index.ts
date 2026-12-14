@@ -8,13 +8,26 @@
 // find-it harness passes an in-memory `TransferData`.
 import { callFunction } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError, type CommandName } from '../../../platform/commands/index.ts';
+import {
+  importDraftStore,
+  type DraftStoreError,
+  type StorageUnavailable,
+} from '../../../platform/device-store/index.ts';
 import type { Transport, Unauthenticated } from '../../../shared/errors.ts';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { CivilDate } from '../../../shared/time.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '../../strength/index.ts';
-import type { ExportRow, ImportBatchPayload, ImportCandidates, ImportSummary, TransferError } from '../model/index.ts';
+import {
+  parseImportDraft,
+  type ExportRow,
+  type ImportBatchPayload,
+  type ImportCandidates,
+  type ImportDraft,
+  type ImportSummary,
+  type TransferError,
+} from '../model/index.ts';
 
 export type ReadError = Unauthenticated | Transport;
 
@@ -28,6 +41,12 @@ export interface TransferData {
     batch: ImportBatchPayload,
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<ImportSummary, CommandError<TransferError>>>;
+  /** G-075: the account's same-device import draft (C-PL-03 pattern); `null` when there is none. */
+  readImportDraft(accountId: AccountId): Promise<Result<ImportDraft | null, DraftStoreError>>;
+  /** G-075: a full replace of the account's draft; resolves after it is on the device. */
+  saveImportDraft(draft: ImportDraft): Promise<Result<ImportDraft, StorageUnavailable>>;
+  /** G-075: removes the draft (import sent, "Anulează importul", sign-out). */
+  discardImportDraft(accountId: AccountId): Promise<Result<null, StorageUnavailable>>;
   /** C-ST-12: live sessions between two civil dates (null = open); SCR-055 reads it to show the empty state. */
   listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-TR-07: the caller's own rows; no client id is sent (AC-F060-03). One call is one export event. */
@@ -51,7 +70,16 @@ export const transferData: TransferData = {
     if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
     return err({ kind: 'unauthenticated' });
   },
-  importWorkouts: (batch, opts) => runCommand<ImportSummary, TransferError>(IMPORT, { p_batch: batch }, opts),
+  async importWorkouts(batch, opts) {
+    const sent = await runCommand<ImportSummary, TransferError>(IMPORT, { p_batch: batch }, opts);
+    // G-075: once the command is recorded on the device the import is "sent" and the draft goes (a command that could
+    // not be recorded was not sent, so the draft stays for the next try).
+    if (sent.ok || sent.error.kind !== 'storage_unavailable') await importDraftStore.remove(opts.accountId);
+    return sent;
+  },
+  readImportDraft: (accountId) => importDraftStore.get(accountId, parseImportDraft),
+  saveImportDraft: (draft) => importDraftStore.put(draft),
+  discardImportDraft: (accountId) => importDraftStore.remove(accountId),
   listSessions: (from, to) => backendServer.listSessions(from, to),
   async exportWorkouts() {
     // C-TR-07 takes no parameter and no operation id: it is a read that records one event (contracts.md §3).

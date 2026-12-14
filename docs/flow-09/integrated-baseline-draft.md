@@ -14094,6 +14094,10 @@ Rules after the freeze:
   `supabase-postgres-best-practices` (supabase/agent-skills, MIT) joins the vendored skills; four more
   everything-claude-code agents and `accessibility-tester` (VoltAgent, MIT) join the vendored agents. All are copied
   unchanged and listed with source, sha and licence; the omitted candidates and the reasons are in the lists.
+- Revision 2026-12-14 (owner instruction, follow-up shortlist): the skills `supabase` (supabase/agent-skills, MIT) and
+  `playwright-cli` (microsoft/playwright-cli, Apache-2.0) join the vendored skills, and `a11y-architect`
+  (everything-claude-code, MIT) joins the vendored agents. All are copied unchanged; where they differ from a repository
+  rule, the rule named in the list's "repository rules win" entry applies.
 
 #### 1. Root agent instruction file
 
@@ -19534,7 +19538,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-04/adr/ADR-023-workspace-execution-control-plane.md` | `d657590784bf24cf` |
 | `docs/flow-07/operating-model.md` | `2fb30eefeaec3543` |
 | `docs/flow-07/change-management.md` | `0229bc98cd6ea65b` |
-| `docs/flow-07/skills.md` | `096d47fed3646547` |
+| `docs/flow-07/skills.md` | `3bfe629205bc7d52` |
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `32876c12f26e4a52` |

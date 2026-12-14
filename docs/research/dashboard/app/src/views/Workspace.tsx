@@ -5,6 +5,7 @@ import { isRouteHash, useRoute } from '../router.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
 import { PlanningControls, PlanningItemEditor, usePlanning } from '../planning.tsx';
 import { planningEvidence } from '../planningRecords.ts';
+import { progressCopy } from '../progressCopy.ts';
 import { workspaceCopy } from '../workspaceCopy.ts';
 import {
   dimensions,
@@ -531,6 +532,9 @@ export function Workspace({ evidence }: { evidence?: WorkspaceEvidence } = {}) {
     <>
       <h1>{t('navWorkspace')}</h1>
       <PlanningControls />
+      <a className="workspace-record" href="#/workspace/progress">
+        {progressCopy[lang].link}
+      </a>
       {data.plan.deliveryEvidence?.map(({ id, title }) => (
         <a className="workspace-record" key={id} href={`#/workspace/delivery/${id}`}>
           <code>{id}</code> {title}

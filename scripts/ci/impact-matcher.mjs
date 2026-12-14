@@ -41,6 +41,9 @@ const dashboard = new Set([
   'docs/research/dashboard/app/src/views/Trust.tsx',
   'docs/research/dashboard/app/src/views/decisions-store.ts',
   'docs/research/dashboard/app/src/views/DeliveryItem.tsx',
+  // WS-19 read-only progress view and its text: static build-time data, no backend, network or planning imports.
+  'docs/research/dashboard/app/src/views/Progress.tsx',
+  'docs/research/dashboard/app/src/progressCopy.ts',
   // Public Workspace list logic and text: no backend, network or planning imports. Workspace.tsx and the
   // planning, network and gateway modules reach the private backend, so they stay full.
   'docs/research/dashboard/app/src/workspaceCopy.ts',
@@ -48,6 +51,7 @@ const dashboard = new Set([
   'docs/research/dashboard/build-data.mjs',
   'docs/research/dashboard/design-tokens.css',
   'docs/research/dashboard/workspace/model/normalize.mjs',
+  'docs/research/dashboard/workspace/model/progress.mjs',
   'docs/research/dashboard/e2e/smoke.spec.ts',
   'tests/research/plan-dashboard-data.test.ts',
   'tests/research/workspace-list.test.ts',
@@ -56,6 +60,7 @@ const dashboard = new Set([
   'tests/ui/dashboard/workspace-detail.test.tsx',
   'tests/ui/dashboard/workspace-evidence.test.tsx',
   'tests/ui/dashboard/workspace-source-audit.test.tsx',
+  'tests/ui/dashboard/workspace-progress.test.tsx',
 ]);
 
 const product =

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "mappings": [
+    {
+      "task": "PT-046",
+      "package": "WP-044",
+      "basis": "explicit-source-statement",
+      "source": {
+        "path": "docs/research/ritm-execution-traceability.md",
+        "revision": "3628347161d63e7355bd6fd53e24a8c839bf1e61",
+        "quote": "PT-046 to WP-044"
+      },
+      "recordedBy": "DP-05 implementation, copied from the cited source statement",
+      "approval": { "state": "pending" }
+    },
+    {
+      "task": "PT-047",
+      "package": "WP-046",
+      "basis": "explicit-source-statement",
+      "source": {
+        "path": "docs/research/ritm-execution-traceability.md",
+        "revision": "3628347161d63e7355bd6fd53e24a8c839bf1e61",
+        "quote": "PT-047 and PT-048 to WP-046"
+      },
+      "recordedBy": "DP-05 implementation, copied from the cited source statement",
+      "approval": { "state": "pending" }
+    },
+    {
+      "task": "PT-048",
+      "package": "WP-046",
+      "basis": "explicit-source-statement",
+      "source": {
+        "path": "docs/research/ritm-execution-traceability.md",
+        "revision": "3628347161d63e7355bd6fd53e24a8c839bf1e61",
+        "quote": "PT-047 and PT-048 to WP-046"
+      },
+      "recordedBy": "DP-05 implementation, copied from the cited source statement",
+      "approval": { "state": "pending" }
+    },
+    {
+      "task": "PT-050",
+      "package": "WP-047",
+      "basis": "explicit-source-statement",
+      "source": {
+        "path": "docs/research/ritm-execution-traceability.md",
+        "revision": "3628347161d63e7355bd6fd53e24a8c839bf1e61",
+        "quote": "PT-050 to WP-047"
+      },
+      "recordedBy": "DP-05 implementation, copied from the cited source statement",
+      "approval": { "state": "pending" }
+    }
+  ]
+}

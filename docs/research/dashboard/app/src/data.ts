@@ -197,6 +197,55 @@ export type DeliveryEvidence = {
     description: { ro: string; en: string };
   }[];
 };
+export type Lane =
+  'Not started' | 'In progress' | 'Partially done' | 'Blocked' | 'Done' | 'Done unverified' | 'Unknown';
+export type Ratio = { numerator: number; denominator: number; value: number | null };
+export type LedgerRecord = {
+  id: string;
+  title: string;
+  status: string;
+  evidence: string;
+  verified: boolean | null;
+  lane: Lane;
+};
+export type LedgerProjection = { records: LedgerRecord[]; counts: Record<Lane, number> };
+export type MappedTask = {
+  id: string;
+  title: string;
+  milestone: string | null;
+  mapping: 'mapped';
+  package: string;
+  approval: 'pending' | 'owner-approved';
+  source: { path: string; revision: string; quote: string };
+  evidence: 'sufficient' | 'insufficient';
+  completion: 'verified' | 'not-complete' | 'unknown';
+  packageStatus: Lane;
+};
+/** WS-19: the read-only verified-progress projection written by build-data.mjs from the repository ledgers. */
+export type Progress = {
+  mappingRevision: number;
+  metrics: {
+    tasks: number;
+    mappingCoverage: Ratio;
+    approvedMappings: Ratio;
+    sufficientEvidence: Ratio;
+    verifiedCompletion: Ratio;
+    unmapped: number;
+    mappedUnknown: number;
+    notComplete: number;
+  };
+  mappedTasks: MappedTask[];
+  milestones: {
+    id: string;
+    name: string;
+    gates: string[];
+    exitEvidence: string | null;
+    tasks: number;
+    verified: Ratio;
+    state: 'complete' | 'incomplete' | 'unknown';
+  }[];
+  ledgers: Record<'app' | 'workspace' | 'delivery', LedgerProjection>;
+};
 export type Plan = {
   meta: {
     generatedAt: string;
@@ -222,6 +271,7 @@ export type Plan = {
   checks: { plan: Check[]; final: Check[] };
   steps: Step[];
   deliveryEvidence?: DeliveryEvidence[];
+  progress?: Progress;
 };
 export type Research = { head: string; lines: string[]; headings: { line: number; level: number; text: string }[] };
 

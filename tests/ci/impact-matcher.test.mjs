@@ -14,6 +14,18 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/app/src/workspaceList.ts\nM\ttests/research/workspace-list.test.ts', 'dashboard'],
     ['M\tdocs/research/dashboard/app/src/workspaceCopy.ts\nM\ttests/research/workspace-shell.test.ts', 'dashboard'],
     ['M\tdocs/research/dashboard/app/src/views/DeliveryItem.tsx', 'dashboard'],
+    // WS-19 progress view: build-time data only, no backend, network or planning imports.
+    [
+      'A\tdocs/research/dashboard/app/src/views/Progress.tsx\nA\tdocs/research/dashboard/app/src/progressCopy.ts',
+      'dashboard',
+    ],
+    [
+      'M\tdocs/research/dashboard/workspace/model/progress.mjs\nM\ttests/ui/dashboard/workspace-progress.test.tsx',
+      'dashboard',
+    ],
+    // The mapping file and its validator feed the workspace check: full suite.
+    ['M\tdocs/research/dashboard/workspace/pt-wp-mapping.json', 'full'],
+    ['M\tdocs/research/dashboard/workspace/model/mapping.mjs', 'full'],
     // Modules that reach the private planning backend keep the full suite.
     ['M\tdocs/research/dashboard/app/src/views/Workspace.tsx', 'full'],
     ['M\tdocs/research/dashboard/app/src/planningGateway.ts', 'full'],

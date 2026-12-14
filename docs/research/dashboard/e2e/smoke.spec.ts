@@ -178,3 +178,49 @@ test('DP-02 keeps every Workspace control at least 44px tall on mobile (D-WS-39)
   );
   expect(short).toEqual([]);
 });
+
+test('DP-05 WS-T-19 WS-T-19-05 opens the read-only progress view by keyboard and reflows at every width', async ({
+  page,
+}) => {
+  await page.goto('./#/workspace');
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  const link = page.getByRole('link', { name: 'Verified progress: packages and tasks' });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/workspace\/progress$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Verified progress' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Workspace' }),
+  ).toHaveAttribute('aria-current', 'page');
+  // WS-T-18: the published mapping carries its provenance; WS-T-19-03: unmapped stays a separate count.
+  const mapping = page.getByRole('region', { name: 'PT→WP mapping' });
+  await expect(
+    mapping.getByRole('link', { name: /^docs\/research\/ritm-execution-traceability\.md@[a-f0-9]{7}$/ }).first(),
+  ).toBeVisible();
+  await expect(page.locator('.kpi', { hasText: 'Unmapped' })).toBeVisible();
+  await expect(page.locator('.kpi', { hasText: 'Verified completion (lower bound)' })).toContainText('lower bound');
+  const board = page.getByRole('region', { name: 'Status board (read only)' });
+  await expect(board.getByRole('region', { name: 'App work packages (docs/backlog.md)' })).toBeVisible();
+  expect(await page.locator('main').locator('button, input, select, textarea, [draggable="true"]').count()).toBe(0);
+
+  for (const theme of ['dark', 'light']) {
+    if ((await page.locator('html').getAttribute('data-theme')) !== theme)
+      await page.getByRole('button', { name: /^Theme:/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 900 });
+  const short = await page.evaluate(() =>
+    [...document.querySelectorAll('main summary, main .progress-card > a')]
+      .map((el) => ({ el, height: el.getBoundingClientRect().height }))
+      .filter(({ el, height }) => height > 0 && height < 44 && el.getClientRects().length > 0)
+      .map(({ el, height }) => `${el.outerHTML.slice(0, 80)} ${height}`),
+  );
+  expect(short).toEqual([]);
+  await page.getByRole('button', { name: 'Schimbă în română' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Progres verificat' })).toBeVisible();
+});

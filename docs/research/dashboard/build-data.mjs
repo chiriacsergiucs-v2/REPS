@@ -7,6 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalizeWorkspace } from './workspace/model/normalize.mjs';
+import { MAPPING_PATH, planTaskIds, validateMapping } from './workspace/model/mapping.mjs';
+import { parseLedger, projectProgress } from './workspace/model/progress.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 // Table cells: split on unescaped pipes; an escaped `\|` inside a cell is a literal pipe.
@@ -482,6 +484,29 @@ const deliveryEvidence = Object.entries(uiEvidence).map(([id, { date, revision, 
     }),
   };
 });
+// WS-18 and WS-19: the explicit PT→WP mapping and the verified-progress projection from the public ledgers.
+const mapping = JSON.parse(read(MAPPING_PATH));
+const appPackageIds = JSON.parse(read('docs/flow-07/work-packages.json')).map((p) => p.id);
+const mappingErrors = validateMapping(mapping, {
+  tasks: planTaskIds(pl),
+  packages: new Set(appPackageIds),
+  readSource: (p) => {
+    try {
+      return read(p);
+    } catch {
+      return null;
+    }
+  },
+});
+if (mappingErrors.length) throw new Error(`PT→WP mapping: ${mappingErrors.join('; ')}`);
+const progress = projectProgress({
+  tasks: tasks.map(({ id, title, milestone }) => ({ id, title, milestone })),
+  milestones: milestones.map(({ id, name, gates }) => ({ id, name, gates })),
+  mapping,
+  app: { rows: parseLedger(read('docs/backlog.md'), /^WP-\d{3}$/), ids: appPackageIds },
+  workspace: { rows: parseLedger(read(join(dashboardDir, 'workspace/backlog.md')), /^WS-\d{2}$/) },
+  delivery: { rows: parseLedger(read(join(dashboardDir, 'workspace/delivery-backlog.md')), /^DP-\d{2}$/) },
+});
 const plan = {
   meta: {
     generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
@@ -527,6 +552,7 @@ const plan = {
   checks: { plan: checks('docs/research/work/plan-check.md'), final: checks('docs/research/work/final-check.md') },
   steps: state.steps,
   deliveryEvidence,
+  progress,
 };
 const research = { head, lines: crl, headings };
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();

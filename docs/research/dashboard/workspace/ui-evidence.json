@@ -34,7 +34,7 @@
   },
   "DP-03": {
     "date": "2026-12-14",
-    "revision": "b37e5c44002afa15423a5d15ecc08eebe6ca8f38",
+    "revision": "8c2670a887f9d2dc7548639c6a86cd098ff3472e",
     "screens": [
       {
         "id": "decision-detail",

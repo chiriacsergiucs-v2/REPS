@@ -3,7 +3,17 @@ import { useApp, useLocale, useT } from '../ctx.tsx';
 import { loadSourceSnapshot } from '../data.ts';
 import { isRouteHash, useRoute } from '../router.ts';
 import { decodeSourceSnapshot, type SourceSnapshot } from '../sourceSnapshot.ts';
-import { PlanningControls, PlanningItemEditor, usePlanning } from '../planning.tsx';
+import { PlanningControls, PlanningItemEditor, usePlanning, useSavedViews } from '../planning.tsx';
+import { SavedViews, SuspendedNotice, type AppliedView } from '../components/SavedViews.tsx';
+import {
+  columns,
+  defaultDensity,
+  restoreView,
+  viewColumns,
+  type Column,
+  type Density,
+  type SavedView,
+} from '../savedViews.ts';
 import { planningEvidence } from '../planningRecords.ts';
 import { progressCopy } from '../progressCopy.ts';
 import { workspaceCopy } from '../workspaceCopy.ts';
@@ -44,7 +54,17 @@ const quickViews = [
   ['unknownReadiness', 'readiness=unknown'],
 ] as const;
 
-function WorkspaceRows({ rows, open, label }: { rows: ListRow[]; open: (key: string) => void; label: Label }) {
+function WorkspaceRows({
+  rows,
+  open,
+  label,
+  shown = [],
+}: {
+  rows: ListRow[];
+  open: (key: string) => void;
+  label: Label;
+  shown?: Column[];
+}) {
   const keys = new Set(rows.map(({ item }) => item.key));
   const children = new Map<string, ListRow[]>();
   for (const row of rows) {
@@ -53,10 +73,15 @@ function WorkspaceRows({ rows, open, label }: { rows: ListRow[]; open: (key: str
     if (siblings) siblings.push(row);
     else children.set(row.parent, [row]);
   }
-  const link = ({ item }: ListRow) => (
+  const link = ({ item, facets }: ListRow) => (
     <button type="button" className="workspace-record" onClick={() => open(item.key)}>
       <code>{item.sourceId}</code>
       <span>{item.title ?? label(item.kind)}</span>
+      {shown.map((column) => (
+        <span key={column} className="workspace-column">
+          {label(column)}: {(facets[column].length ? facets[column] : [unknown]).map(label).join(', ')}
+        </span>
+      ))}
     </button>
   );
   return (
@@ -271,13 +296,37 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
     key === unknown && (dimension === 'domain' || dimension === 'capability') ? label('unclassified') : label(key);
   const selectedSort = params.getAll('sort');
   const filters = dimensions.filter((dim) => dim !== 'kind');
+  // WS-15: density is the owner's synchronized preference; applying a saved view shows its density in this session,
+  // and without the private backend a choice applies to this device only.
+  const savedViews = useSavedViews();
+  const [densityOverride, setDensityOverride] = useState<Density>();
+  const [applied, setApplied] = useState<AppliedView>();
+  const density = densityOverride ?? savedViews?.state.preferences?.density ?? defaultDensity;
+  const shown = viewColumns(params);
+
+  function applyView(view: SavedView) {
+    const restored = restoreView(view);
+    setApplied({ name: view.name, suspended: restored.suspended });
+    setDensityOverride(view.density);
+    window.location.assign(workspaceLink(restored.params));
+  }
+
+  function chooseDensity(next: Density) {
+    if (savedViews?.state.phase !== 'ready') {
+      setDensityOverride(next);
+      return;
+    }
+    // Shown once the server confirms it, never before.
+    setDensityOverride(undefined);
+    void savedViews.store.setDensity(next);
+  }
 
   return (
     <>
       <p className="muted">
         {label('revision')} · <code>{snapshot.revision}</code>
       </p>
-      <div className="workspace-layout">
+      <div className="workspace-layout" data-density={density}>
         <aside aria-label={label('domains')}>
           <details className="panel" open>
             <summary>{label('domains')}</summary>
@@ -302,6 +351,13 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
         </aside>
         <section>
           <div className="workspace-controls panel">
+            <SavedViews
+              params={params}
+              density={density}
+              label={label}
+              apply={applyView}
+              chooseDensity={chooseDensity}
+            />
             <label>
               {label('search')}
               <input
@@ -372,6 +428,28 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
               ))}
             </details>
             <details>
+              <summary>
+                {label('columns')} ({shown.length})
+              </summary>
+              <div className="workspace-options">
+                {columns.map((column) => (
+                  <label key={column}>
+                    <input
+                      type="checkbox"
+                      checked={shown.includes(column)}
+                      onChange={(event) =>
+                        change(
+                          'col',
+                          event.target.checked ? [...shown, column] : shown.filter((entry) => entry !== column),
+                        )
+                      }
+                    />
+                    {label(column)}
+                  </label>
+                ))}
+              </div>
+            </details>
+            <details>
               <summary>{label('groups')}</summary>
               {(['group', 'then'] as const).map((key) => (
                 <label key={key}>
@@ -413,6 +491,7 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
               )}
             </div>
           </div>
+          {applied && <SuspendedNotice applied={applied} label={label} dismiss={() => setApplied(undefined)} />}
           <h2 tabIndex={-1} ref={resultHeading} aria-live="polite">
             {label('results')} {selection.rows.length} / {indexed.length}
           </h2>
@@ -442,7 +521,7 @@ function WorkspaceContent({ snapshot, evidence }: { snapshot: SourceSnapshot; ev
                       {displayGroup(subgroup, secondary)} ({groupRows.length})
                     </h4>
                   )}
-                  <WorkspaceRows rows={groupRows} open={open} label={label} />
+                  <WorkspaceRows rows={groupRows} open={open} label={label} shown={shown} />
                 </section>
               ))}
             </section>

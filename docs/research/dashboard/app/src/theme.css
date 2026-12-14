@@ -1104,6 +1104,51 @@ details.sec summary {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* WS-15: saved views and density. Compact tightens spacing only; every target keeps 44px (D-WS-39). */
+.saved-views {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.saved-views h2,
+.saved-views p {
+  margin: 0;
+}
+.saved-views h2 {
+  font-size: 16px;
+}
+.saved-views label {
+  display: grid;
+  gap: 4px;
+}
+.saved-views input:not([type='radio']),
+.saved-views select,
+.saved-views .pill {
+  min-height: var(--target);
+}
+.saved-views fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.saved-views .workspace-options label {
+  display: inline-flex;
+}
+.workspace-record {
+  flex-wrap: wrap;
+}
+.workspace-column {
+  color: var(--muted);
+  font-size: 12px;
+}
+.workspace-layout[data-density='compact'] .workspace-record {
+  gap: 6px;
+  padding-block: 2px;
+  font-size: 13px;
+}
+.workspace-layout[data-density='compact'] .panel {
+  padding: 10px;
+}
 @media (max-width: 768px) {
   .workspace-layout {
     grid-template-columns: minmax(0, 1fr);

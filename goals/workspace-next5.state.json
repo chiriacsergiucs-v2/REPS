@@ -98,9 +98,21 @@
     },
     {
       "id": "S09",
-      "step": "Report",
+      "step": "WS-20 continuous repository synchronization (logic only)",
       "needs": [
         "S08"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S10",
+      "step": "Report",
+      "needs": [
+        "S09"
       ],
       "output": "goals/reports/workspace-next5-YYYY-MM-DD.md",
       "status": "pending",

@@ -31,10 +31,10 @@
         "S02"
       ],
       "output": "one PR per item",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": "Stopped by the owner 2026-12-13; started items finished and merged; unstarted items stay pending for the next run",
+      "status": "done",
+      "evidence": "every sub-step is done or blocked; see the report",
+      "date": "2026-12-14",
+      "notes": "G-122 blocked (U+0130 parity needs a domain decision); the rest done",
       "substeps": [
         {
           "id": "S03.PR-53",
@@ -94,10 +94,10 @@
         },
         {
           "id": "S03.G-056",
-          "status": "pending",
-          "evidence": null,
-          "date": "2026-12-13",
-          "notes": "Owner answer 2026-12-14: show the denied message \"Nu mai ai acces la aceste date.\" (k:error.denied), as the code and e2e do; revise AC-F090-05, F-090 E1 and T-241 (C3, owner-approved). Not yet implemented. | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #79 \"G-056: align confirmed workout revocation copy\" merged",
+          "date": "2026-12-14",
+          "notes": "PR #79 \"G-056: align confirmed workout revocation copy\" merged"
         },
         {
           "id": "S03.G-041",
@@ -115,17 +115,17 @@
         },
         {
           "id": "S03.G-050",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: unblocked by PR #61, needs a design choice (C-FO-06 has no account id); stopped by owner 2026-12-13 | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #87 \"G-050, G-051, G-015, G-122, WP-022, WP-075: owner-only food reads, leave guard, name trim, ledger close-outs\" merged",
+          "date": "2026-12-14",
+          "notes": "PR #87 \"G-050, G-051, G-015, G-122, WP-022, WP-075: owner-only food reads, leave guard, name trim, ledger close-outs\" merged"
         },
         {
           "id": "S03.G-051",
-          "status": "pending",
-          "evidence": null,
-          "date": "2026-12-13",
-          "notes": "Owner answer 2026-12-14: new generic keys form.discard \"Renunță\" and form.keepEditing \"Continuă editarea\" for the SCR-044 note and SCR-043 form discard prompts. Not yet implemented. | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #87 merged",
+          "date": "2026-12-14",
+          "notes": "PR #87 merged"
         },
         {
           "id": "S03.G-057",
@@ -143,10 +143,10 @@
         },
         {
           "id": "S03.G-015",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #87 merged; evidence is S4 job 151994506412 of CI run 49385088895",
+          "date": "2026-12-14",
+          "notes": "PR #87 merged; evidence is S4 job 151994506412 of CI run 49385088895"
         },
         {
           "id": "S03.G-012",
@@ -178,17 +178,17 @@
         },
         {
           "id": "S03.WP-075",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #87 merged; S3 sql of CI run 49385088895 showed event_failure.sql ok",
+          "date": "2026-12-14",
+          "notes": "PR #87 merged; S3 sql of CI run 49385088895 showed event_failure.sql ok"
         },
         {
           "id": "S03.WP-022",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Not started: owner asked to finish started work only (2026-12-13) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #87 merged; the backlog row stays Partially done because E2E is paused (G-124)",
+          "date": "2026-12-14",
+          "notes": "PR #87 merged; the backlog row stays Partially done because E2E is paused (G-124)"
         },
         {
           "id": "S03.WP-021",
@@ -220,17 +220,45 @@
         },
         {
           "id": "S03.G-122",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Opened by the PR #59 review: btrim vs trim white-space key parity; no owner input | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "blocked",
+          "evidence": "PR #87 fixed the white-space half; the U+0130 parity of lower() between the server and the device needs a domain decision",
+          "date": "2026-12-14",
+          "notes": "PR #87 fixed the white-space half; the U+0130 parity of lower() between the server and the device needs a domain decision"
         },
         {
           "id": "S03.G-123",
-          "status": "pending",
-          "evidence": null,
-          "date": null,
-          "notes": "Opened by PR #66: domain screens in the start chunk; lazy exports in index.ts is C2, changing EN-3 needs an ADR (stop if so) | Assigned to ChatGPT by the owner (prompt of 2026-12-14); skipped by this goal until its PRs are reviewed."
+          "status": "done",
+          "evidence": "PR #94 \"G-004, G-027, G-073, G-123: owner-decided medium gaps\" merged; start chunk 440.80 kB to 337.37 kB",
+          "date": "2026-12-14",
+          "notes": "PR #94 \"G-004, G-027, G-073, G-123: owner-decided medium gaps\" merged; start chunk 440.80 kB to 337.37 kB"
+        },
+        {
+          "id": "S03.G-021-G-053-G-070",
+          "status": "done",
+          "evidence": "PR #82 \"G-021, G-053, G-070: record built consent, coaching and transfer contracts\" merged",
+          "date": "2026-12-14",
+          "notes": "PR #82 \"G-021, G-053, G-070: record built consent, coaching and transfer contracts\" merged"
+        },
+        {
+          "id": "S03.G-024",
+          "status": "done",
+          "evidence": "PR #81 \"WP-059: record trainer browser and client-list evidence\" merged",
+          "date": "2026-12-14",
+          "notes": "PR #81 \"WP-059: record trainer browser and client-list evidence\" merged"
+        },
+        {
+          "id": "S03.OWNER-DECIDED-SMALL",
+          "status": "done",
+          "evidence": "PR #93 \"G-001, G-006, G-009, G-010, G-025, G-028, G-037, G-074, G-075, G-091: owner-decided small gaps\" merged; the owner decided each item in the 2026-12-14 session",
+          "date": "2026-12-14",
+          "notes": "PR #93 \"G-001, G-006, G-009, G-010, G-025, G-028, G-037, G-074, G-075, G-091: owner-decided small gaps\" merged; the owner decided each item in the 2026-12-14 session"
+        },
+        {
+          "id": "S03.DASHBOARD-E2E",
+          "status": "done",
+          "evidence": "PR #97 \"Dashboard e2e: align four specs with WS-15 and WS-16 behaviour\" merged; dashboard e2e passed in a dispatched CI run",
+          "date": "2026-12-14",
+          "notes": "PR #97 \"Dashboard e2e: align four specs with WS-15 and WS-16 behaviour\" merged; dashboard e2e passed in a dispatched CI run"
         }
       ]
     },
@@ -241,10 +269,10 @@
         "S03"
       ],
       "output": "goals/reports/no-input-chains-YYYY-MM-DD.md",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": "Interim stop report written: goals/reports/no-input-chains-2026-12-13.md; the final report follows when S03 is done"
+      "status": "done",
+      "evidence": "goals/reports/no-input-chains-2026-12-14.md",
+      "date": "2026-12-14",
+      "notes": "Final report"
     }
   ]
 }

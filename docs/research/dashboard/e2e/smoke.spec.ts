@@ -169,8 +169,8 @@ test('DP-02 keeps every Workspace control at least 44px tall on mobile (D-WS-39)
   const short = await page.evaluate(() =>
     [...document.querySelectorAll('main button, main select, main summary, main input, dialog button, dialog summary')]
       .map((control) => {
-        // A checkbox's target is its whole label.
-        const el = control.matches('[type=checkbox]') ? (control.closest('label') ?? control) : control;
+        // A checkbox's or radio's target is its whole label.
+        const el = control.matches('[type=checkbox], [type=radio]') ? (control.closest('label') ?? control) : control;
         return { el, height: el.getBoundingClientRect().height };
       })
       .filter(({ el, height }) => height > 0 && height < 44 && el.getClientRects().length > 0)

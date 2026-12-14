@@ -6,11 +6,12 @@
 import type {
   ExportRow,
   ImportBatchPayload,
+  ImportDraft,
   ImportSummary,
   TransferData,
 } from '../../../src/domains/transfer/index.ts';
 import type { Exercise, StrengthData } from '../../../src/domains/strength/index.ts';
-import type { OperationId, Uuid } from '../../../src/shared/ids.ts';
+import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
 import { err, ok } from '../../../src/shared/result.ts';
 import type { CivilDate } from '../../../src/shared/time.ts';
 
@@ -32,6 +33,10 @@ export type FakeTransfer = TransferData & {
   /** C-TR-07 calls (each is one export event). */
   exportCalls: number;
   seedExercise(name: string): Exercise;
+  /** The same-device import drafts by account (G-075); the real store is IndexedDB, tested in device-store.test.ts. */
+  drafts: Map<AccountId, ImportDraft>;
+  /** Draft calls in order: `save`, `discard`. */
+  draftCalls: string[];
 };
 
 let counter = 0;
@@ -49,6 +54,21 @@ export function fakeTransfer(strength?: Pick<StrengthData, 'listSessions'>): Fak
     staleCandidates: false,
     storedSets: 0,
     exportCalls: 0,
+    drafts: new Map<AccountId, ImportDraft>(),
+    draftCalls: [],
+    async readImportDraft(accountId) {
+      return ok(fake.drafts.get(accountId) ?? null);
+    },
+    async saveImportDraft(draft) {
+      fake.draftCalls.push('save');
+      fake.drafts.set(draft.accountId, structuredClone(draft));
+      return ok(draft);
+    },
+    async discardImportDraft(accountId) {
+      fake.draftCalls.push('discard');
+      fake.drafts.delete(accountId);
+      return ok(null);
+    },
     seedExercise(name) {
       const exercise = { id: id(), name, revision: 1 };
       fake.exercises.push(exercise);
@@ -64,6 +84,7 @@ export function fakeTransfer(strength?: Pick<StrengthData, 'listSessions'>): Fak
     },
     async importWorkouts(payload, { operationId }) {
       fake.importCalls.push({ operationId, payload });
+      fake.drafts.clear(); // as the real data layer: a recorded import takes the draft with it (G-075)
       const gate = fake.importGate;
       fake.importGate = null;
       if (gate) await gate;

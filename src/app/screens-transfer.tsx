@@ -8,6 +8,7 @@ import {
   ExercisesScreen,
   ExportScreen,
   FileScreen,
+  WizardDraftKeeper,
   PreviewScreen,
   ResultScreen,
   type TransferContext,
@@ -79,7 +80,14 @@ export function transferScreen(routeId: string): ReactElement | null {
     if (render) {
       return (
         <RouteGuard auth="signedIn" features={['F-023']}>
-          <Screen render={render} />
+          <Screen
+            render={(ctx) => (
+              <>
+                <WizardDraftKeeper ctx={ctx} />
+                {render(ctx)}
+              </>
+            )}
+          />
         </RouteGuard>
       );
     }

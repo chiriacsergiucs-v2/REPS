@@ -162,7 +162,14 @@ export async function retryCommand<T, E>(
 }
 
 /** `answered`: a definitive answer arrived (confirmed, invalid, denied, conflict) and the record was removed. */
-export type ResendReport = { resent: number; answered: number; stillPending: number };
+export type ResendReport = {
+  resent: number;
+  answered: number;
+  stillPending: number;
+  /** The definitive answers (G-075: a resent import's result is shown on SCR-054), in the order they were resent. */
+  answers: ResendAnswer[];
+};
+export type ResendAnswer = { name: string; operationId: OperationId; result: Result<unknown, { kind: string }> };
 
 /** D-427: at launch, resends each pending command of the account with its stored id. */
 export async function resendPendingCommands(
@@ -171,7 +178,7 @@ export async function resendPendingCommands(
 ): Promise<Result<ResendReport, DeviceStoreError>> {
   const listed = await pendingCommands.list(accountId);
   if (!listed.ok) return listed;
-  const report: ResendReport = { resent: 0, answered: 0, stillPending: 0 };
+  const report: ResendReport = { resent: 0, answered: 0, stillPending: 0, answers: [] };
   for (const command of listed.value) {
     report.resent += 1;
     const result = await deliver<unknown, { kind: string }>(
@@ -181,8 +188,10 @@ export async function resendPendingCommands(
       send,
     );
     const definitive = result.ok || !['offline', 'unconfirmed', 'unauthenticated'].includes(result.error.kind);
-    if (definitive) report.answered += 1;
-    else report.stillPending += 1;
+    if (definitive) {
+      report.answered += 1;
+      report.answers.push({ name: command.name, operationId: command.operationId, result });
+    } else report.stillPending += 1;
   }
   return ok(report);
 }

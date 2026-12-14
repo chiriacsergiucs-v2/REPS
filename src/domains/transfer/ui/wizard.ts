@@ -1,7 +1,8 @@
 // CMP-200 ImportWizard state (components.md; SM-5). The routes `/cont/import/*` are separate screens, so the state
 // lives in this in-memory store while any of them is mounted, and is dropped once none is (navigation.md §6: "wizard
-// state lives in the wizard container while /cont/import/* is mounted"). Nothing is persisted: the file never leaves
-// the device before "Importă" (privacy). The import command itself is recorded by the platform's pending-command store
+// state lives in the wizard container while /cont/import/* is mounted"). The file never leaves the device before
+// "Importă" (privacy), but the editing state is also kept as the account's same-device draft (G-075, D-453:
+// `WizardDraftKeeper` writes it, FileScreen offers to resume it), so leaving or reloading does not lose it. The import command itself is recorded by the platform's pending-command store
 // (C-PL-04), so an import left unconfirmed is still resent with its id at the next launch (D-427).
 import { useEffect, useSyncExternalStore } from 'react';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
@@ -13,24 +14,15 @@ import {
   type ExerciseLinks,
   type FormatChoices,
   type ImportBatchPayload,
+  type ImportDraft,
+  type MappingDraft,
   type ImportSummary,
-  type LoadUnit,
   type PreviewRow,
   type RawTable,
   type RowFix,
 } from '../model/index.ts';
 
-export type MappingDraft = {
-  date: number | null;
-  exercise: number | null;
-  load: number | null;
-  reps: number | null;
-  unitSource: 'column' | 'fixed' | null;
-  unitColumn: number | null;
-  unitFixed: LoadUnit | null;
-  setOrder: number | null;
-  session: number | null;
-};
+export type { MappingDraft };
 
 export type WizardState = {
   accountId: AccountId | null;
@@ -88,6 +80,62 @@ export function resetWizard(accountId: AccountId | null = null): void {
 }
 
 export const wizardState = (): WizardState => state;
+
+/** The draft of the editing state, or null when there is nothing to keep (no file yet, sending, answered). */
+export function draftOf(s: WizardState): ImportDraft | null {
+  if (!s.accountId || !s.file || s.phase !== 'editing' || s.pending !== null || s.result !== null) return null;
+  return { accountId: s.accountId, file: s.file, format: s.format, mapping: s.mapping, links: s.links, fixes: s.fixes };
+}
+
+/** Resume (G-075): the stored draft becomes the wizard state again. */
+export function restoreWizard(draft: ImportDraft): void {
+  state = {
+    ...initial(draft.accountId),
+    file: draft.file,
+    format: draft.format,
+    mapping: draft.mapping,
+    links: draft.links,
+    fixes: draft.fixes,
+  };
+  emit();
+}
+
+/**
+ * The result of an import that was resent at launch and answered (G-075, C-PL-04 / D-427), shown on SCR-054. Held in
+ * memory for this session only; it is dropped with the other import state at sign-out.
+ */
+let sentResult: { accountId: AccountId; summary: ImportSummary } | null = null;
+const sentListeners = new Set<() => void>();
+
+export function keepSentImport(accountId: AccountId, summary: ImportSummary): void {
+  sentResult = { accountId, summary };
+  sentListeners.forEach((l) => l());
+}
+
+/** The held result was shown; it is not kept after SCR-054 is left. */
+export function dropSentImport(): void {
+  sentResult = null;
+  sentListeners.forEach((l) => l());
+}
+
+/** Sign-out: the wizard state and the held result of a resent import are dropped. */
+export function clearImportSession(): void {
+  sentResult = null;
+  sentListeners.forEach((l) => l());
+  resetWizard();
+}
+
+/** The held result of a resent import for this account, or null. */
+export function useSentImport(accountId: AccountId): ImportSummary | null {
+  const held = useSyncExternalStore(
+    (listener) => {
+      sentListeners.add(listener);
+      return () => sentListeners.delete(listener);
+    },
+    () => sentResult,
+  );
+  return held?.accountId === accountId ? held.summary : null;
+}
 
 let mounted = 0;
 

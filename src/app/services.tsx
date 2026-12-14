@@ -24,8 +24,15 @@ import {
   type StrengthData,
   type StrengthTrainerReads,
 } from '../domains/strength/index.ts';
-import { transferData, type SaveFile, type TransferData } from '../domains/transfer/index.ts';
-import { resendPendingCommands } from '../platform/commands/index.ts';
+import {
+  clearImportSession,
+  keepSentImport,
+  transferData,
+  type ImportSummary,
+  type SaveFile,
+  type TransferData,
+} from '../domains/transfer/index.ts';
+import { resendPendingCommands, type Send } from '../platform/commands/index.ts';
 import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '../shared/ids.ts';
 import type { IanaZone, Instant } from '../shared/time.ts';
@@ -61,6 +68,22 @@ export interface AppServices {
   data: AppData;
 }
 
+/**
+ * D-427 at launch: resends the account's pending commands. G-075: an import resent and answered shows its result on
+ * SCR-054 (held in memory), and its same-device draft is done with.
+ */
+export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<unknown> {
+  const report = await resendPendingCommands(accountId, send);
+  if (report.ok) {
+    for (const answer of report.value.answers) {
+      if (answer.name !== 'transfer_import_batch') continue;
+      void transferData.discardImportDraft(accountId);
+      if (answer.result.ok) keepSentImport(accountId, answer.result.value as ImportSummary);
+    }
+  }
+  return report;
+}
+
 export const defaultData: AppData = {
   identity: identityData,
   food: foodData,
@@ -70,7 +93,7 @@ export const defaultData: AppData = {
   coaching: coachingData,
   strengthTrainer: strengthTrainerReads,
   foodTrainer: foodTrainerReads,
-  resendPending: (accountId) => resendPendingCommands(accountId),
+  resendPending: (accountId) => resendAndKeep(accountId),
 };
 
 export const defaultServices: AppServices = {
@@ -114,7 +137,10 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   useEffect(() => {
     accountRef.current = account;
     // G-028: the last-loaded copies end with the session (sign-out, or a session that ended elsewhere).
-    if (account === null) readCache.clear();
+    if (account === null) {
+      readCache.clear();
+      clearImportSession();
+    }
   }, [account]);
   useEffect(() => () => readCache.clear(), []); // the copies never outlive the app that loaded them
   const { identity, resendPending } = value.data;
@@ -152,6 +178,9 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const signOut = useCallback(
     async (after?: () => void) => {
       leaving.current = true;
+      // G-075: the import draft holds journal data and is removed at sign-out (unlike the workout draft, D-453).
+      const leaver = accountRef.current;
+      if (leaver) await value.data.transfer.discardImportDraft(leaver.id);
       await identity.signOut();
       leaving.current = false;
       accountRef.current = null;
@@ -159,7 +188,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       setAccount(null);
       after?.();
     },
-    [identity],
+    [identity, value.data.transfer],
   );
 
   const services = useMemo<SessionServices>(

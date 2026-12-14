@@ -140,6 +140,7 @@ export function WizardActions({
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false);
+          void ctx.data.discardImportDraft(ctx.accountId); // G-075: cancelling drops the same-device draft too
           resetWizard(ctx.accountId);
           ctx.nav.go(ctx.nav.account, { replace: true });
         }}

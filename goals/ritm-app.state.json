@@ -82,7 +82,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B2)",
+      "evidence": "PR #114",
       "date": "2026-12-14",
       "notes": "WP-031 Done: G-027 paid in PR #94; T-027, T-243 SQL local"
     },
@@ -95,7 +95,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B2)",
+      "evidence": "PR #114",
       "date": "2026-12-14",
       "notes": "WP-032 Done: G-027 paid in PR #94, G-029 in PR #60"
     },
@@ -108,7 +108,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B2)",
+      "evidence": "PR #114",
       "date": "2026-12-14",
       "notes": "WP-033 Done: G-026 paid in PR #61, G-028 in PR #93"
     },
@@ -121,7 +121,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B2)",
+      "evidence": "PR #114",
       "date": "2026-12-14",
       "notes": "WP-034 Done: G-029 paid in PR #60; T-123, T-124 SQL local"
     },
@@ -134,7 +134,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B2)",
+      "evidence": "PR #114",
       "date": "2026-12-14",
       "notes": "WP-035 Done: G-027 paid in PR #94; T-129 SQL local"
     },
@@ -185,7 +185,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B2)",
+      "evidence": "PR #114",
       "date": "2026-12-14",
       "notes": "WP-045 Done: G-019 paid in PR #52, G-042 in PR #3; nothing open"
     },

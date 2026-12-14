@@ -74,13 +74,13 @@ function fixture(revision: string) {
         state.planningRevision += 1;
         const next: Row = {
           key,
-          revision: (current?.revision ?? 0) + 1,
           priority: null,
           outcome: null,
           rationale: null,
           note: null,
           ...current,
           ...(args.p_patch as Partial<Row>),
+          revision: (current?.revision ?? 0) + 1,
           updatedAt: new Date().toISOString(),
         };
         state.rows.set(key, next);
@@ -169,6 +169,7 @@ test('DP-03 WS-T-14 WS-T-14-01 WS-T-14-02 WS-T-10-01 WS-T-10-02 WS-T-10-03 WS-T-
   await drawerEditor.getByRole('textbox', { name: 'Private note' }).fill('Synthetic private journey note');
   await drawerEditor.getByRole('button', { name: 'Save planning' }).click();
   await expect(drawerEditor.getByRole('group').getByText('Business priority · Low')).toBeVisible();
+  await expect(drawerEditor.getByRole('group').getByText(/^Confirmed revision 2 ·/)).toBeVisible();
   await page.keyboard.press('Escape');
   await page.goto(`${app}#/workspace?kind=decision`);
   await expect(page.getByRole('heading', { name: /^Matching records / })).toBeVisible();

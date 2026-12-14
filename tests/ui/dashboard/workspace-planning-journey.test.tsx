@@ -76,13 +76,13 @@ beforeEach(() => {
       planningRevision += 1;
       const next: Row = {
         key,
-        revision: (current?.revision ?? 0) + 1,
         priority: null,
         outcome: null,
         rationale: null,
         note: null,
         ...current,
         ...(args.p_patch as Partial<Row>),
+        revision: (current?.revision ?? 0) + 1,
         updatedAt: '2026-12-14T09:30:00Z',
       };
       rows.set(key, next);

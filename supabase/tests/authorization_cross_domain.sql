@@ -7,7 +7,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(47);
+select plan(50);
 
 -- Every relation in public as one count, read by the signed-in account; 42501 (no grant) counts as nothing readable.
 create function tap.readable(p_sub uuid, p_rel text, p_where text) returns bigint language sql as $$
@@ -146,6 +146,15 @@ select is(tap.call(:t2, format('select count(*) from public.coaching_preparation
 select is(tap.call(:t2, format('select public.coaching_save_prep_note(gen_random_uuid(), %L::uuid, 0, %L)',
             '7e7e0000-0000-4000-8000-0000000000f1', 'Plan')) #>> '{ok}', 'true',
   'T-016 control: a preparation note on T2''s own pair is saved');
+
+-- G-091, D-460: the predicate answers an account only about itself. C2 asks about the pair T-C4 (workouts and nutrition
+-- shared): the answer is false (it was true before D-460); T asks about its own pair and still gets true.
+select is(tap.as_role('authenticated', :c2, format('select to_jsonb(private.can_read(%L::uuid, %L::uuid, ''workouts'', null))',
+            :t, :c4)), '{"value": false}', 'T-016 G-091 an account cannot learn another pairing: C2 asking about T and C4 gets false');
+select is(tap.as_role('authenticated', :c2, format('select to_jsonb(private.can_read(%L::uuid, %L::uuid, ''nutrition'', null))',
+            :t, :c3)), '{"value": false}', 'T-016 G-091 the same for the pair T and C3 (nutrition shared)');
+select is(tap.as_role('authenticated', :t, format('select to_jsonb(private.can_read(auth.uid(), %L::uuid, ''workouts'', null))',
+            :c4)), '{"value": true}', 'T-016 G-091 control: the trainer asking as itself still reads C4''s workouts');
 
 -- ===== T-224 (TH-009, BR-023, TV-026): a self-registered account S issues its own invitations and acts as trainer.
 select tap.new_account('7e000000-0000-4000-8000-0000000000b5', 'self-tr@example.test');

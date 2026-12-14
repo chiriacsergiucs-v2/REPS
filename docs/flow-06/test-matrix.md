@@ -133,8 +133,9 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
 Revision 2026-12-09 (FLOW 09), recounted by script over this file: 245 ids (T-001..T-245), of which T-185 is retired;
-244 active: ready 235, blocked 9 (T-088: OPEN-305; T-159: OPEN-312; T-160: OPEN-312; T-163: OPEN-305; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
-is no longer blocked. Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
+244 active: ready 237, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days).
+Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
 theme 2, performance 2.
@@ -299,7 +300,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-085 | GET and preview fetches of the link leave the invitation pending with no grant | security | N | AC-F020-03, BR-026, TH-028 | FX-02 | — | D4 | S3,S5 | consent | ready |
 | T-086 | Accept with both categories unticked: nothing readable by the trainer | integration | N | AC-F020-04, BR-027, TH-029 | FX-02 | — | D4 | S3 | consent | ready |
 | T-087 | Reissue invalidates the old token: "no longer valid" | integration | N | AC-F020-05, BR-026 | FX-02 | — | D4 | S3 | consent | ready |
-| T-088 | Expired invitation shows "expired" and can be reissued | integration | N,B | AC-F020-06 | FX-02 | M-clock | D2,D4 | S3 | consent | blocked: OPEN-305 |
+| T-088 | Expired invitation shows "expired" and can be reissued | integration | N,B | AC-F020-06 | FX-02 | M-clock | D2,D4 | S3 | consent | ready |
 | T-089 | Trainer opening own invitation cannot accept it | integration | N | AC-F020-07 | FX-02 | — | D4 | S3 | consent | ready |
 | T-090 | Full invitation flow contains no purchase or payment step | component | N | AC-F020-08 | FX-02 | M-backend | D1 | S2 | consent | ready |
 | T-091 | Tokens are opaque and single-use; repeated wrong codes are limited (limit value from FLOW 04b) | security | N,B | BR-026, TH-030 | FX-02 | — | D4 | S3 | consent | ready |
@@ -429,7 +430,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-162 | Trainer T1 sees only T1's pending invitations | security | N | AC-F067-01, BR-043 | FX-02 | — | D4 | S3 | consent | ready |
-| T-163 | Pending items labelled valid or expired | integration | B | AC-F067-02, BR-043 | FX-02 | M-clock | D2,D4 | S3 | consent | blocked: OPEN-305 |
+| T-163 | Pending items labelled valid or expired | integration | B | AC-F067-02, BR-043 | FX-02 | M-clock | D2,D4 | S3 | consent | ready |
 | T-164 | Accepted invitation is absent from the pending list | integration | N | AC-F067-03, BR-043 | FX-02 | — | D4 | S3 | consent | ready |
 | T-165 | Pending items carry no text implying delivery or reading | component | N | AC-F067-04, BR-043 | FX-02 | M-backend | D1 | S2 | consent | ready |
 

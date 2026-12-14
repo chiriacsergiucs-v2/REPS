@@ -55,7 +55,7 @@ Owner decisions, 2026-12-14, in this session's decision prompts:
 - "DP-02's open item 'private evidence on the deployed route' needs DP-03, but DP-03 needs DP-02 done, so they wait on each other. How do I resolve it?", answered "Move it to DP-03": private evidence on the deployed route moves from DP-02 to DP-03, so DP-02 can close.
 - "No approved capability-group mapping exists, and WS-AC-07-02 calls capability groups 'optional'. How should DP-02 handle them?", answered "None approved: AC met by absence": no capability groups are approved; every record keeps its validated domain and capability stays unclassified (WS-T-07-02). A later mapping needs its own owner approval.
 
-"History where available" in DP-02 is the related-record history of WS-AC-09 and WS-AC-09-02 (Previous record in the drawer). Private planning value history is DP-01 data shown on the private route, which DP-03 now owns.
+Agent reading, not an owner decision (open to owner correction): "history where available" in DP-02 is the related-record history of WS-AC-09 and WS-AC-09-02 (Previous record in the drawer). Private planning value history is DP-01 data that appears only on the private route; this reading places it with the private evidence that DP-03 now owns.
 
 ## Active delivery packages
 

@@ -59,7 +59,7 @@ test('DP-01 shows its dated UI screenshots on the delivery item', async ({ page 
   expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('DP-02 WS-T-09-01/02/04, WS-T-08-05 and WS-T-12-01 restore filters, follow related records, return focus, reset counts', async ({
+test('DP-02 WS-T-09-01 WS-T-09-02 WS-T-09-04 WS-T-08-05 WS-T-12-01 restore filters, follow related records, return focus, reset counts', async ({
   page,
   request,
 }) => {
@@ -104,10 +104,17 @@ test('DP-02 WS-T-09-01/02/04, WS-T-08-05 and WS-T-12-01 restore filters, follow 
     .getByRole('button', { name: /^CAT-\d+ / })
     .nth(40);
   await deep.scrollIntoViewIfNeeded();
+  // Leave the row mid-screen, so focusing it alone would land on a different position.
+  await page.evaluate(() => window.scrollBy(0, 300));
+  await expect(deep).toBeInViewport();
   const scrolled = await page.evaluate(() => window.scrollY);
   expect(scrolled).toBeGreaterThan(0);
-  await deep.click();
+  // Open with the keyboard: a pointer click lets Playwright scroll the row first.
+  await deep.evaluate((element) => element.focus({ preventScroll: true }));
+  await page.keyboard.press('Enter');
   await expect(drawer).toBeVisible();
+  // Move the page while the drawer is open, so only the app's restore can bring it back.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.keyboard.press('Escape');
   await expect(drawer).toHaveCount(0);
   await expect(deep).toBeFocused();

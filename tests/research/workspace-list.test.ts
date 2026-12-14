@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type SourceSnapshot } from '../../docs/research/dashboard/app/src/sourceSnapshot.ts';
 import {
@@ -206,15 +207,14 @@ describe('DP-02 decision impact', () => {
 });
 
 describe('DP-02 acceptance closure', () => {
-  it('WS-T-07-01 counts each identity once and keeps the same hierarchy on every index', () => {
-    const again = indexWorkspace({
-      schemaVersion: 1,
-      revision,
-      queue: [],
-      items: rows.map((row) => row.item),
-    });
-    expect(again.map((row) => [row.item.key, row.parent])).toEqual(rows.map((row) => [row.item.key, row.parent]));
-    expect(select('').rows).toHaveLength(new Set(rows.map((row) => row.item.key)).size);
+  it('WS-T-07-01 counts each identity once and keeps the hierarchy and order whatever the source order', () => {
+    const items = rows.map((row) => row.item);
+    const reversed = indexWorkspace({ schemaVersion: 1, revision, queue: [], items: [...items].reverse() });
+    const parents = (list: typeof rows) => Object.fromEntries(list.map((row) => [row.item.key, row.parent]));
+    expect(parents(reversed)).toEqual(parents(rows));
+    expect(ids(workspaceSelection(reversed, new URLSearchParams(''), 'en').rows)).toEqual(ids(select('').rows));
+    // A duplicated identity is rejected by the snapshot decoder (WS-T-01), so each key is one row.
+    expect(select('').rows).toHaveLength(new Set(items.map((item) => item.key)).size);
   });
 
   it('WS-T-07-02 groups by validated domain only and leaves capability unclassified (no approved mapping)', () => {
@@ -237,7 +237,7 @@ describe('DP-02 acceptance closure', () => {
     expect(ids(select('').rows)).toEqual(expect.arrayContaining(['PF-003', 'PRK-001']));
   });
 
-  it('WS-T-08-05 and WS-T-FILTER-01 return every record after reset and count matches per facet', () => {
+  it('WS-T-FILTER-01 and WS-T-08-05 (counts; the Reset button is in the DP-02 smoke) combine facets and count matches', () => {
     const narrowed = select('kind=proposal&domain=food&domain=unknown&sort=id:desc');
     expect(ids(narrowed.rows)).toEqual(['PF-003', 'PF-001']);
     expect(select('').rows).toHaveLength(rows.length);
@@ -248,6 +248,19 @@ describe('DP-02 acceptance closure', () => {
   it('WS-T-12-01 links each record to its source milestone', () => {
     expect(ids(select('milestone=PM-01').rows)).toEqual(['PM-01', 'PT-001']);
     expect(ids(select('milestone=PM-02').rows)).toEqual(['PT-002']);
+  });
+
+  it('WS-T-12-01 resolves every milestone reference in the published dataset to one of its ten milestones', () => {
+    const published = JSON.parse(
+      readFileSync('docs/research/dashboard/app/public/data/workspace.json', 'utf8'),
+    ) as SourceSnapshot;
+    const full = indexWorkspace(published);
+    const milestones = new Set(published.items.filter((entry) => entry.kind === 'milestone').map((m) => m.sourceId));
+    expect(milestones.size).toBe(10);
+    const linked = full.filter((row) => row.item.kind !== 'milestone' && row.facets.milestone.length > 0);
+    expect(linked.length).toBeGreaterThan(0);
+    expect(linked.filter((row) => row.facets.milestone.some((id) => !milestones.has(id)))).toEqual([]);
+    for (const id of milestones) expect(linked.some((row) => row.facets.milestone.includes(id))).toBe(true);
   });
 
   it('WS-T-12-02 distinguishes hard, soft and conditional relationships', () => {

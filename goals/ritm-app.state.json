@@ -366,16 +366,16 @@
     },
     {
       "id": "S30",
-      "step": "WP-062 Export format finalization (blocked)",
+      "step": "WP-062 Export format finalization",
       "wp": "WP-062",
       "needs": [
         "S29"
       ],
       "output": "PR",
-      "status": "blocked",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Not started; blocked by OPEN-312 (scope-manifest › Blockers; no owner answer recorded)"
+      "status": "done",
+      "evidence": "PR pending (WP-062)",
+      "date": "2026-12-14",
+      "notes": "WP-062 Done: owner decided the comma base format (D-476); T-160 labelled and ready; T-159 stays with WP-092"
     },
     {
       "id": "S31",

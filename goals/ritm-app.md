@@ -40,6 +40,9 @@ None were given when this goal was created (2026-12-14). Decisions the repositor
 
 - OD-1 to OD-4 accepted by the owner on 2026-12-09 (backlog, WP-001 row).
 - OPEN-305 answered, 7-day invitation expiry (PR #93).
+- OPEN-312 base format: the comma variant (owner, 2026-12-14, D-476); the pilot check in the participants' tools (T-159)
+  stays open.
+- SM-3 row 17: no discard of an unfinished workout, UI-D21 holds (owner, 2026-12-14).
 
 Every other blocker in `docs/flow-10/scope-manifest.md` › Blockers is unresolved. The steps it applies to start as
 `blocked`, with the blocker ids in `notes`. When the owner answers one, add the answer to this list, with its date, and

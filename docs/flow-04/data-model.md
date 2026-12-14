@@ -24,6 +24,9 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-14 (OPEN-312 base format; owner decision in the 2026-12-14 session; D-476):** the CSV export base
+  format is the comma variant (RFC 4180, ISO dates, decimal point, UTF-8). Impact: C-TR-08 → T-160 ready; T-159 stays a
+  pilot step.
 - **Revision 2026-12-14 (G-133, G-135, G-136; change class C2, owner-approved in the 2026-12-14 session; D-472..D-474):**
   the device store is version 3 with `importResults`; the import header choice stays on the device; the load reading is
   kept in the import draft. Impact: C-PL-03 → T-202.
@@ -1895,6 +1898,7 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-472 | Device store: IndexedDB `ritm` version 3 adds `importResults` (the kept result of a resent import, one per account, owned by `transfer`: `parseSentImport`). The result is kept until it has been seen on SCR-054, then removed. At launch the import draft and the kept result of every account that is not the signed-in one are deleted, and all of them when nobody is signed in; sign-out still removes the signed-in account's. Owner-approved in the 2026-12-14 session (G-133) | Result in memory only; draft cleared only at explicit sign-out | G-133; ADR-010; C-PL-03 | 80% | Yes |
 | D-473 | The import header choice (G-074) stays on the device: it is kept in the import draft and used to interpret the file; the sent batch carries interpreted rows, so the server does not learn it. Owner-approved in the 2026-12-14 session (G-135) | Send `headerRow` with the batch | G-135; BR-038 | 85% | No |
 | D-474 | Import load reading (G-073, G-136): bar and collar masses are read in each row's own unit, with no kg/lb conversion; `excludedFromComparison` stays true after reconstruction (D-346); the chosen reading is kept in the import draft and restored on resume. Owner-approved in the 2026-12-14 session (G-136) | Convert units; set the flag false where BR-035 allows | D-346; BR-035; G-136 | 80% | Yes |
+| D-476 | CSV export base format (OPEN-312, C-TR-08, F-060): the comma variant of RFC 4180, ISO 8601 dates, a decimal point and UTF-8, as built in `formatExportCsv`. Owner decision in the 2026-12-14 session (goal ritm-app, WP-062). The check that the file opens in the participants' spreadsheet tools (T-159, AC-F060-04) stays a pilot step before release | A semicolon variant; a decimal comma | The recommendation of `docs/flow-10/owner-decisions.md` (OPEN-312) and the format already built and tested in WP-061 | 85% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

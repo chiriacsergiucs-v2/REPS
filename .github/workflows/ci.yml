@@ -133,7 +133,7 @@ jobs:
 
   ui:
     name: S2 ui
-    needs: [changes, static, unit]
+    needs: [changes]
     if: needs.changes.outputs.impact != 'docs' && needs.changes.outputs.impact != 'docs-tooling'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -158,7 +158,7 @@ jobs:
 
   sql:
     name: S3 sql
-    needs: [changes, static, unit]
+    needs: [changes]
     if: needs.changes.outputs.sql == 'true' && (needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full')
     runs-on: ubuntu-latest
     # First run pulls the local stack's images (several hundred MB); later steps take about a minute.
@@ -210,7 +210,7 @@ jobs:
 
   build:
     name: S4 build
-    needs: [changes, static, unit]
+    needs: [changes]
     if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -306,7 +306,7 @@ jobs:
 
   dashboard_build:
     name: S4 dashboard build
-    needs: [changes, static, unit]
+    needs: [changes]
     if: needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -14,7 +14,10 @@ export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | 
   const result = state.result ?? sent;
   const ready = result !== null;
   const showedSent = useRef(false);
-  showedSent.current = state.result === null && sent !== null;
+  const showsSent = state.result === null && sent !== null;
+  useEffect(() => {
+    showedSent.current = showsSent;
+  }, [showsSent]);
   useEffect(
     () => () => {
       if (showedSent.current) dropSentImport(); // shown once, as the session's own result is

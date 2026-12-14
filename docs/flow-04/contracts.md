@@ -16,6 +16,17 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-14 (G-009, G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session; D-450..D-453):**
+  C-PL-05 is built and signed-in only: `checkClientVersion` runs after sign-in, its server function is executable by
+  `authenticated` and not by `anon` (D-450 revises D-428; the earlier "not built" sentence above is closed). It answers
+  `Result<{ supported: boolean }, Transport | Unauthenticated | Invalid>`: a failed or malformed answer is an error, never
+  "unsupported". C-PL-01 and sign-in transport end a request with no answer after 30 seconds as `Unconfirmed` (D-451); the
+  `Send` transport takes an optional abort signal, and `resendPendingCommands` reports the definitive answers
+  (`ResendReport.answers`). The device store is IndexedDB version 2: C-PL-03's reader and owner pattern also serves
+  `importDraftStore` (`importDrafts`, one import wizard draft per account, owned by `transfer`: `parseImportDraft`;
+  removed when the import is sent, on cancel and at sign-out; D-453), a device-store change the owner approved. A new
+  `platform/read-cache` holds the last-loaded journal reads in memory for the session (D-452). Impact: C-PL-01, C-PL-03,
+  C-PL-05, C-FO-06 (SCR-011 offline) → T-065, T-082, T-202, T-244, T-245, T-020 → WP-025, WP-026, WP-064.
 - **Revision 2026-12-13 (G-026; change class C2, query shape inside a contract):** C-FO-06 asks for the one
   `journal_date` on both reads through an optional equality filter of the backend door's `query`; input, output,
   errors and authorization are unchanged and row-level security still decides the rows (ADR-009).
@@ -92,11 +103,11 @@ export type PendingCommand = { accountId: AccountId; operationId: OperationId; n
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-PL-01 | `runCommand` | platform | any signed-in account | `(name: CommandName, input: I, opts: { operationId: OperationId })` → `Result<T, E \| CommonCommandError>` | `Transport` added by the client; server errors passed through; raised SQLSTATEs mapped (D-437): `22P02`, `22007`, `22008`, `23502`, `23514` → `Invalid`, `23505` → `OperationConflict`, any other → `Invalid` with a payload-free log entry | Server function decides | Reuses `operationId`; the id, command name and payload are written to C-PL-04 before sending and removed on a definitive answer (confirmed, invalid, denied, conflict) (D-427) | `src/platform/commands`; server `private.op_begin`, `private.op_finish`, table `platform_operations` | AC-F004-01, AC-F004-02, AC-F004-04, AC-F032-04 |
+| C-PL-01 | `runCommand` | platform | any signed-in account | `(name: CommandName, input: I, opts: { operationId: OperationId })` → `Result<T, E \| CommonCommandError>` | `Transport` added by the client; server errors passed through; raised SQLSTATEs mapped (D-437): `22P02`, `22007`, `22008`, `23502`, `23514` → `Invalid`, `23505` → `OperationConflict`, any other → `Invalid` with a payload-free log entry | Server function decides | Reuses `operationId`; the id, command name and payload are written to C-PL-04 before sending and removed on a definitive answer (confirmed, invalid, denied, conflict) (D-427); no answer within 30 seconds aborts the request and answers `Unconfirmed` (D-451) | `src/platform/commands`; server `private.op_begin`, `private.op_finish`, table `platform_operations` | AC-F004-01, AC-F004-02, AC-F004-04, AC-F032-04 |
 | C-PL-02 | `newOperationId` | platform | device | `()` → `OperationId` (`crypto.randomUUID()`) | — | — | One per intended action | `src/platform/commands` | AC-F004-03 |
-| C-PL-03 | `draftStore` | device | device | `get(accountId)`, `put(draft)`, `remove(accountId)` → `Result<WorkoutDraft \| null, DraftStoreError>` | `{ kind: 'unreadable'; raw: unknown }`, `{ kind: 'storage_unavailable' }` | Account-scoped key (F-019 E2) | `put` is a full replace of the account's record | `src/platform/device-store`, IndexedDB `ritm` / `workoutDrafts` (D-419) | AC-F019-01, AC-F019-02 |
+| C-PL-03 | `draftStore` | device | device | `get(accountId)`, `put(draft)`, `remove(accountId)` → `Result<WorkoutDraft \| null, DraftStoreError>` | `{ kind: 'unreadable'; raw: unknown }`, `{ kind: 'storage_unavailable' }` | Account-scoped key (F-019 E2) | `put` is a full replace of the account's record | `src/platform/device-store`, IndexedDB `ritm` / `workoutDrafts` (D-419); the same pattern keeps the import wizard draft in `importDrafts` (D-453) | AC-F019-01, AC-F019-02 |
 | C-PL-04 | `pendingCommands` | device | device | `put({ accountId; operationId; name; input })`, `remove(operationId)`, `list(accountId)` → `Result<PendingCommand[], DraftStoreError>`; at launch the app resends each listed command with its stored id | `{ kind: 'storage_unavailable' }` (the command is then not sent and the screen says so) | Account-scoped key | `put` before send; `remove` on a definitive answer (D-427, BR-019) | `src/platform/device-store`, IndexedDB `ritm` / `pendingCommands`; `navigator.storage.persist()` requested on the first write (D-429) | AC-F004-01, AC-F004-03 |
-| C-PL-05 | `checkClientVersion` | query | any (signed in or not) | `()` → `{ supported: boolean }` (this build ≥ `platform_min_client_version()`) | `Transport` | — | — | `platform_min_client_version` (§4.1); an unsupported build shows "Update required" and sends no command (D-428) | — (ADR-019 rollback) |
+| C-PL-05 | `checkClientVersion` | query | any signed-in account (never `anon`, D-450) | `()` → `{ supported: boolean }` (this build ≥ `platform_min_client_version()`) | `Transport`, `Unauthenticated`, `Invalid` | — | — | `platform_min_client_version` (§4.1, `authenticated` only); checked after sign-in; an unsupported build shows "Update required" and sends no command (D-450) | — (ADR-019 rollback) |
 
 `CommandName` is the union of the SQL function names in §3; the platform maps `name` to `rpc(name, args)` and is the
 only module that imports the backend SDK (EN-5).

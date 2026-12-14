@@ -183,12 +183,26 @@ describe('T-244 pending commands survive a reload', () => {
     const relaunched = await import('../../../src/platform/commands/index.ts');
     const report = await relaunched.resendPendingCommands(A, server.send);
 
-    expect(report).toEqual({ ok: true, value: { resent: 1, answered: 1, stillPending: 0 } });
+    expect(report).toEqual({
+      ok: true,
+      value: {
+        resent: 1,
+        answered: 1,
+        stillPending: 0,
+        answers: [
+          {
+            name: 'identity_update_display_name',
+            operationId: id,
+            result: { ok: true, value: { name: 'identity_update_display_name', displayName: 'Ana' } },
+          },
+        ],
+      },
+    });
     expect(server.state.calls).toEqual([id, id]);
     expect(server.records.size).toBe(1);
     expect(await pendingCommands.list(A)).toEqual({ ok: true, value: [] });
     const again = await resendPendingCommands(A, server.send);
-    expect(again).toEqual({ ok: true, value: { resent: 0, answered: 0, stillPending: 0 } });
+    expect(again).toEqual({ ok: true, value: { resent: 0, answered: 0, stillPending: 0, answers: [] } });
     expect(server.records.size).toBe(1);
   });
 
@@ -200,7 +214,7 @@ describe('T-244 pending commands survive a reload', () => {
     await closeDeviceStore();
     expect(await resendPendingCommands(A, server.send)).toEqual({
       ok: true,
-      value: { resent: 1, answered: 0, stillPending: 1 },
+      value: { resent: 1, answered: 0, stillPending: 1, answers: [] },
     });
     const listed = await pendingCommands.list(A);
     expect(listed.ok && listed.value.map((c) => c.operationId)).toEqual([id]);

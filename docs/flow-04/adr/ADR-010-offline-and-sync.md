@@ -2,6 +2,9 @@
 
 - Status: Accepted (autonomous, confidence 85%)
 - Date: 2026-12-08 · Stage: RUN FLOW 04, first pass
+- **Revision 2026-12-14 (G-010, G-075; change class C2, owner-approved in the 2026-12-14 session):** a request with no
+  answer after 30 seconds is `Unconfirmed` (D-451); the import wizard's draft is kept on the device like the workout draft,
+  in its own account-keyed store, and removed when the import is sent and at sign-out (D-453). Offline finishing is still not built.
 
 ## Problem
 

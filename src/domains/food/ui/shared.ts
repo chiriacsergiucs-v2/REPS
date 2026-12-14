@@ -140,14 +140,4 @@ export function dateOr(raw: string, fallback: CivilDate): CivilDate {
   return parsed.ok ? parsed.value : fallback;
 }
 
-/**
- * Runs `next` once the closing dialog has taken back its history entry (CMP-012 pushes one entry while open and goes
- * back on close), so a navigation from a dialog button is not undone by that back step.
- */
-export function afterDialogClosed(next: () => void): void {
-  const once = () => {
-    window.removeEventListener('popstate', once);
-    next();
-  };
-  window.addEventListener('popstate', once);
-}
+export { afterDialogClosed } from '../../../ui-kit/index.ts';

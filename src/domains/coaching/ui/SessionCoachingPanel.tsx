@@ -10,7 +10,17 @@ import { newOperationId, type CommandError } from '../../../platform/commands/in
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
 import type { Result } from '../../../shared/result.ts';
-import { Button, EmptyState, LoadingState, StatusTag, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  afterDialogClosed,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  LoadingState,
+  StatusTag,
+  TextField,
+  useLeaveGuard,
+  useToast,
+} from '../../../ui-kit/index.ts';
 import type { CoachingData } from '../data/index.ts';
 import { sendableText, type CoachingError, type SessionComment, type SessionNote } from '../model/index.ts';
 import { commandText, formatDateTime, useLoad } from './shared.ts';
@@ -363,6 +373,9 @@ function TrainerNotes({
   const [denied, setDenied] = useState(false);
   const reviewed = useRef<number | null>(null);
   const focusId = useRef<string | null>(null);
+  // Leaving the page with note text not published asks first (SCR-044 Actions; G-051).
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  useLeaveGuard(text.trim() !== '' && text !== (editing?.body ?? ''), (proceed) => setLeaving(() => proceed));
 
   const onText = (v: string) => {
     if (reviewed.current === null && v !== '') reviewed.current = sessionRevision; // D-326
@@ -436,6 +449,19 @@ function TrainerNotes({
           {t('note.deniedPublish')}
         </p>
       ) : null}
+      <ConfirmDialog
+        open={leaving !== null}
+        title={t('note.discard.title')}
+        confirmLabel={t('note.discardAction')}
+        cancelLabel={t('note.keepEditing')}
+        tone="danger"
+        onConfirm={() => {
+          const proceed = leaving;
+          setLeaving(null);
+          if (proceed) afterDialogClosed(proceed);
+        }}
+        onCancel={() => setLeaving(null)}
+      />
       <Composer
         label={t('note.label')}
         saveLabel={editing ? t('note.saveEdit') : t('note.publish')}

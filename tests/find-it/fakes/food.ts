@@ -192,10 +192,13 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
         return ok({ replacement, replacedId: cur.id });
       });
     },
-    async getFoodDay({ date }) {
+    async getFoodDay({ date, accountId }) {
       fake.calls.push({ name: 'getFoodDay', payload: date });
       if (fake.offline) return err({ kind: 'offline' });
-      const entries = [...fake.entries.values()].filter((e) => e.journalDate === date && e.deletedAt === null);
+      // The server also holds rows a trainer may read (food_entries_owner_or_granted); the owner read asks for its own (G-050).
+      const entries = [...fake.entries.values()].filter(
+        (e) => e.clientId === accountId && e.journalDate === date && e.deletedAt === null,
+      );
       const lines: DayTotals['lines'] = [];
       for (const unit of ['kcal', 'kJ'] as const) {
         const mine = entries.filter((e) => e.energyUnit === unit);
@@ -205,11 +208,11 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
       }
       return ok({ entries, totals: { journalDate: date, lines } });
     },
-    async getFoodEntry({ entryId }) {
+    async getFoodEntry({ entryId, accountId }) {
       fake.calls.push({ name: 'getFoodEntry', payload: entryId });
       if (fake.offline) return err({ kind: 'offline' });
       const entry = fake.entries.get(entryId);
-      return entry && !entry.replacedBy ? ok(entry) : err({ kind: 'not_found' });
+      return entry && entry.clientId === accountId && !entry.replacedBy ? ok(entry) : err({ kind: 'not_found' });
     },
   };
   return fake;

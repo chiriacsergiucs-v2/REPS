@@ -28,6 +28,33 @@ describe.each(WIDTHS)('SCR-043 at %i px', (width) => {
     expect(world.coaching.calls.filter((c) => c.name === 'savePreparationNote')).toHaveLength(1);
   });
 
+  test('G-051 closing the dialog with unsaved text asks "Renunți la textul scris?"; an empty dialog closes at once', async () => {
+    const world = trainerWorld();
+    const { user } = renderTrainer(world, { route: clientRoute(world), width });
+    await user.click(await screen.findByRole('button', { name: t('prep.pin') }));
+    let dialog = await screen.findByRole('dialog', { name: t('prep.heading') });
+    await user.click(within(dialog).getByRole('button', { name: t('action.cancel') }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: t('prep.heading') })).toBeNull());
+    await user.click(await screen.findByRole('button', { name: t('prep.pin') }));
+    dialog = await screen.findByRole('dialog', { name: t('prep.heading') });
+    await user.type(within(dialog).getByLabelText(t('prep.text')), 'Nescris');
+    await user.click(within(dialog).getByRole('button', { name: t('action.cancel') }));
+    const prompt = await screen.findByRole('alertdialog', { name: t('form.discardText') });
+    await user.click(within(prompt).getByRole('button', { name: t('note.keepEditing') }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect((screen.getByLabelText(t('prep.text')) as HTMLTextAreaElement).value).toBe('Nescris');
+    await user.click(
+      within(screen.getByRole('dialog', { name: t('prep.heading') })).getByRole('button', { name: t('action.cancel') }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog', { name: t('form.discardText') })).getByRole('button', {
+        name: t('note.discardAction'),
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: t('prep.heading') })).toBeNull());
+    expect(world.coaching.prep.size).toBe(0);
+  });
+
   test('F-068 E2 a cue pinned elsewhere meanwhile: the save opens the existing cue for editing, no second cue', async () => {
     const world = trainerWorld();
     const { user } = renderTrainer(world, { route: clientRoute(world), width });

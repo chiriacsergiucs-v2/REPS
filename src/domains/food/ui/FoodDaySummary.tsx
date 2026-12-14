@@ -17,13 +17,13 @@ export interface FoodDaySummaryProps extends FoodContext {
 type Load = { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error' } | { kind: 'offline' };
 
 export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
-  const { data, nav, today } = props;
+  const { data, accountId, nav, today } = props;
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
-    void data.getFoodDay({ date: today }).then((day) => {
+    void data.getFoodDay({ date: today, accountId }).then((day) => {
       if (!live) return;
       if (day.ok) setLoad({ kind: 'ready', day: day.value });
       else
@@ -34,7 +34,7 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
     return () => {
       live = false;
     };
-  }, [data, today, attempt]);
+  }, [data, accountId, today, attempt]);
 
   return (
     <>

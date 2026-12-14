@@ -3,7 +3,7 @@
 -- only (FX-01).
 begin;
 \ir _helpers.psql
-select plan(20);
+select plan(22);
 
 select tap.new_account('5a000000-0000-4000-8000-000000000001', 'sc@example.test');
 select tap.new_account('5a000000-0000-4000-8000-000000000002', 'sc2@example.test');
@@ -54,6 +54,12 @@ select is(tap.create_ex(:c, '5a0e0000-0000-4000-8000-000000000006', '   ')#>>'{e
   'T-033 F-007 E1 an empty name after trimming is invalid');
 select is((select count(*)::int from public.strength_exercises where client_id = :c), 2,
   'T-033 the refused create stored nothing');
+
+-- G-122: the server trims the white space the device trims (ECMAScript trim: tab, line breaks, NBSP, Unicode spaces).
+select is(private.strength_name_key(E'\t Squat\u00a0\u3000\ufeff\n'), 'squat',
+  'G-122 the name key trims tab, NBSP, ideographic space, BOM and line breaks (parity vector with normalizeExerciseName)');
+select is(tap.create_ex(:c, '5a0e0000-0000-4000-8000-000000000020', E'\t\u00a0')#>>'{error,field}', 'name',
+  'G-122 a name of white space only is invalid whatever the white space');
 
 -- T-032 / AC-F007-03: rename keeps the id; a stale base and a missing base are refused; a taken name is refused.
 select is(tap.rename_ex(:c, '5a0e0000-0000-4000-8000-000000000007', (select id from ex), 1, 'Ramat cu haltera')

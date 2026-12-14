@@ -7,7 +7,15 @@ import { useCallback, useState, type ReactElement } from 'react';
 import { newOperationId } from '../../../platform/commands/index.ts';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import { Button, ConfirmDialog, Dialog, LoadingState, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  afterDialogClosed,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  LoadingState,
+  TextField,
+  useToast,
+} from '../../../ui-kit/index.ts';
 import type { CoachingData } from '../data/index.ts';
 import { sendableText, type PreparationNote } from '../model/index.ts';
 import { commandText, useLoad } from './shared.ts';
@@ -35,10 +43,15 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
   const [answer, setAnswer] = useState<PreparationNote | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [discard, setDiscard] = useState(false);
 
   const fromRead = loaded.status === 'ready' ? loaded.value : null;
   const note = answer && (!fromRead || answer.revision >= fromRead.revision) ? answer : fromRead;
   const pinned = note && !note.hidden ? note : null;
+
+  // Text written and not saved: closing asks first (SCR-043 Accessibility; G-051).
+  const dirty = editor !== null && editor.text.trim() !== '' && editor.text !== (pinned?.body ?? '');
+  const close = () => (dirty ? setDiscard(true) : setEditor(null));
 
   const open = () =>
     setEditor({
@@ -143,11 +156,25 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
         onConfirm={remove}
         onCancel={() => setConfirm(false)}
       />
+      <ConfirmDialog
+        open={discard}
+        title={t('form.discardText')}
+        confirmLabel={t('note.discardAction')}
+        cancelLabel={t('note.keepEditing')}
+        tone="danger"
+        onConfirm={() => {
+          setDiscard(false);
+          afterDialogClosed(() => setEditor(null));
+        }}
+        onCancel={() => setDiscard(false)}
+      />
       {editor ? (
         <Dialog
           title={t('prep.heading')}
           open
           onClose={() => setEditor(null)}
+          dirty={dirty}
+          onDiscardRequest={() => setDiscard(true)}
           footer={
             <>
               <Button
@@ -158,7 +185,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
               >
                 {t('action.save')}
               </Button>
-              <Button variant="text" onPress={() => setEditor(null)}>
+              <Button variant="text" onPress={close}>
                 {t('action.cancel')}
               </Button>
             </>

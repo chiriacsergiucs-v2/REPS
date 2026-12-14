@@ -3,10 +3,17 @@
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
 import { callFunction, withTimeout, type RpcOutcome } from '../backend/index.ts';
+import { config } from '../config.ts';
 import { logUnexpected } from '../logger.ts';
 import { pendingCommands, type DeviceStoreError } from '../device-store/index.ts';
 import { err, ok, type Result } from '../../shared/result.ts';
-import type { CommonCommandError, Invalid, OperationConflict } from '../../shared/errors.ts';
+import type {
+  CommonCommandError,
+  Invalid,
+  OperationConflict,
+  Transport,
+  Unauthenticated,
+} from '../../shared/errors.ts';
 import type { AccountId, OperationId } from '../../shared/ids.ts';
 import type { Instant } from '../../shared/time.ts';
 
@@ -194,4 +201,35 @@ export async function resendPendingCommands(
     } else report.stillPending += 1;
   }
   return ok(report);
+}
+
+/**
+ * C-PL-05 (D-450): after sign-in, asks the server for the oldest supported client build. `supported` is false when this
+ * build is older, and the app then shows "Update required" and sends no command. Signed-in only: `anon` cannot call
+ * the function (data-model.md §4.8). A refused or malformed answer is not read as "unsupported": the check could not be
+ * made, so the caller carries on and checks again at the next launch or sign-in.
+ */
+export async function checkClientVersion(
+  opts: { send?: Send; build?: number } = {},
+): Promise<Result<{ supported: boolean }, Transport | Unauthenticated | Invalid>> {
+  const send = opts.send ?? callFunction;
+  const build = opts.build ?? config.clientBuild;
+  const outcome = await send('platform_min_client_version', {});
+  switch (outcome.kind) {
+    case 'offline':
+    case 'unconfirmed':
+    case 'unauthenticated':
+      return err(outcome);
+    case 'sql_error':
+      log({ command: 'platform_min_client_version', sqlstate: outcome.sqlstate });
+      return err({ kind: 'invalid', field: 'unknown', code: outcome.sqlstate });
+    case 'answer': {
+      const minimum = outcome.body;
+      if (typeof minimum !== 'number' || !Number.isInteger(minimum)) {
+        log({ command: 'platform_min_client_version', sqlstate: 'shape' });
+        return err({ kind: 'invalid', field: 'unknown', code: 'shape' });
+      }
+      return ok({ supported: build >= minimum });
+    }
+  }
 }

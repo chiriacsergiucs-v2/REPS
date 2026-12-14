@@ -119,6 +119,7 @@ export function renderApp(options: RenderAppOptions = {}): RenderResult & { user
     ...defaultTrainerReads(options.data),
     ...(options.data?.zone ? { zone: options.data.zone } : {}),
     ...(options.data?.saveFile ? { saveFile: options.data.saveFile } : {}),
+    ...(options.data?.checkClientVersion ? { checkClientVersion: options.data.checkClientVersion } : {}),
     resendPending: options.data?.resendPending ?? (async () => undefined),
   };
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });

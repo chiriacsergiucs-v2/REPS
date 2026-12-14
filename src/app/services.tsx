@@ -32,9 +32,10 @@ import {
   type SaveFile,
   type TransferData,
 } from '../domains/transfer/index.ts';
-import { resendPendingCommands, type Send } from '../platform/commands/index.ts';
+import { checkClientVersion, resendPendingCommands, type Send } from '../platform/commands/index.ts';
 import { readCache } from '../platform/read-cache/index.ts';
 import type { AccountId } from '../shared/ids.ts';
+import type { Result } from '../shared/result.ts';
 import type { IanaZone, Instant } from '../shared/time.ts';
 
 export type Account = { id: AccountId; email: string };
@@ -56,6 +57,8 @@ export interface AppData {
   zone?: IanaZone;
   /** SCR-055: where the export file goes; absent in production (a download), captured by tests. */
   saveFile?: SaveFile;
+  /** C-PL-05 (D-450): after sign-in, is this build supported? Absent in tests that do not exercise it. */
+  checkClientVersion?: () => Promise<Result<{ supported: boolean }, { kind: string }>>;
   /** D-427: at launch, resend the account's pending commands with their stored ids. */
   resendPending: (accountId: AccountId) => Promise<unknown>;
 }
@@ -93,6 +96,7 @@ export const defaultData: AppData = {
   coaching: coachingData,
   strengthTrainer: strengthTrainerReads,
   foodTrainer: foodTrainerReads,
+  checkClientVersion: () => checkClientVersion(),
   resendPending: (accountId) => resendAndKeep(accountId),
 };
 
@@ -106,6 +110,8 @@ export interface SessionServices {
   account: Account | null;
   /** True while the device's session is being restored at launch. */
   restoring: boolean;
+  /** C-PL-05 (D-450): this build is older than the server's minimum; the shell shows "Update required". */
+  updateRequired: boolean;
   /** The session ended without a sign-out from this app (SCR-001 Expired session banner). */
   expired: boolean;
   now: () => Instant;
@@ -118,6 +124,7 @@ export interface SessionServices {
 const ServicesContext = createContext<SessionServices>({
   account: null,
   restoring: false,
+  updateRequired: false,
   expired: false,
   now: defaultServices.now,
   data: defaultData,
@@ -132,6 +139,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   const [account, setAccount] = useState<Account | null>(value.account ?? null);
   const [restoring, setRestoring] = useState(restore);
   const [expired, setExpired] = useState(false);
+  const [updateRequired, setUpdateRequired] = useState(false);
   const accountRef = useRef(account);
   const leaving = useRef(false);
   useEffect(() => {
@@ -143,7 +151,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     }
   }, [account]);
   useEffect(() => () => readCache.clear(), []); // the copies never outlive the app that loaded them
-  const { identity, resendPending } = value.data;
+  const { identity, resendPending, checkClientVersion: checkVersion } = value.data;
 
   useEffect(() => {
     if (!restore) return;
@@ -153,12 +161,18 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       const session = restored.ok ? restored.value : null;
       setAccount(session ? toAccount(session) : null);
       setRestoring(false);
-      if (session) void resendPending(session.accountId);
+      if (!session) return;
+      // C-PL-05: the version check comes first; an unsupported build sends no command, so nothing is resent.
+      void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
+        if (!live) return;
+        if (checked?.ok && !checked.value.supported) setUpdateRequired(true);
+        else void resendPending(session.accountId);
+      });
     });
     return () => {
       live = false;
     };
-  }, [restore, identity, resendPending]);
+  }, [restore, identity, resendPending, checkVersion]);
 
   useEffect(
     () =>
@@ -171,10 +185,16 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     [identity],
   );
 
-  const signedIn = useCallback((session: Session) => {
-    setExpired(false);
-    setAccount(toAccount(session));
-  }, []);
+  const signedIn = useCallback(
+    (session: Session) => {
+      setExpired(false);
+      setAccount(toAccount(session));
+      void checkVersion?.().then((checked) => {
+        if (checked.ok && !checked.value.supported) setUpdateRequired(true);
+      });
+    },
+    [checkVersion],
+  );
   const signOut = useCallback(
     async (after?: () => void) => {
       leaving.current = true;
@@ -185,6 +205,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       leaving.current = false;
       accountRef.current = null;
       setExpired(false);
+      setUpdateRequired(false);
       setAccount(null);
       after?.();
     },
@@ -192,8 +213,8 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
   );
 
   const services = useMemo<SessionServices>(
-    () => ({ account, restoring, expired, now: value.now, data: value.data, signedIn, signOut }),
-    [account, restoring, expired, value.now, value.data, signedIn, signOut],
+    () => ({ account, restoring, updateRequired, expired, now: value.now, data: value.data, signedIn, signOut }),
+    [account, restoring, updateRequired, expired, value.now, value.data, signedIn, signOut],
   );
   return <ServicesContext.Provider value={services}>{children}</ServicesContext.Provider>;
 }

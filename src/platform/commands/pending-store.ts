@@ -6,7 +6,7 @@
 // gets a new id, because the server answers `operation_conflict` for one id with two payloads.
 import type { OperationId } from '../../shared/ids.ts';
 import type { Result } from '../../shared/result.ts';
-import { newOperationId, type CommandError } from './index.ts';
+import { newOperationId, type CommandError } from './operation-id.ts';
 
 type Held = { operationId: OperationId; fingerprint: string };
 const held = new Map<string, Held>();

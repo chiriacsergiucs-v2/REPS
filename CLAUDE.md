@@ -122,3 +122,5 @@ to `docs/gaps.md`; status changes in `docs/backlog.md` need evidence.
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
   and tests in Precedence (D-717)
+- Vendored third-party agents (curated subset): `.claude/agents/`, listed with source and licence in
+  `.claude/vendored-agents.json`; same rank as vendored skills (D-717)

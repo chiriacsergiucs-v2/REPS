@@ -20,9 +20,12 @@ export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | 
   }, [showsSent]);
   useEffect(
     () => () => {
-      if (showedSent.current) dropSentImport(); // shown once, as the session's own result is
+      if (showedSent.current) {
+        dropSentImport(); // shown once, as the session's own result is
+        void ctx.data.discardSentImport(ctx.accountId); // G-133: and the kept copy goes with it
+      }
     },
-    [],
+    [ctx.data, ctx.accountId],
   );
   useEffect(() => {
     if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });

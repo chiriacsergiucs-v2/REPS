@@ -1,6 +1,6 @@
-// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453): IndexedDB database `ritm`, version 2, with the
-// account-keyed stores `workoutDrafts`, `pendingCommands` and `importDrafts` (the import wizard's same-device draft,
-// G-075). A write resolves only after its transaction has
+// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453, D-472): IndexedDB database `ritm`, version 3, with
+// the account-keyed stores `workoutDrafts`, `pendingCommands`, `importDrafts` (the import wizard's same-device draft,
+// G-075) and `importResults` (the answered result of an import resent at launch, kept until seen, G-133). A write resolves only after its transaction has
 // completed with strict durability, so "Salvat pe acest dispozitiv" is shown only for a record that is on the device
 // (T-082). A record that cannot be read is returned as `unreadable` with its raw value and never deleted (ADR-010,
 // FB ADR-012 "never delete rows the app cannot read"). Persistent storage is requested on the first write (D-429).
@@ -9,9 +9,17 @@ import type { AccountId, OperationId } from '../../shared/ids.ts';
 import type { Instant } from '../../shared/time.ts';
 
 export const DB_NAME = 'ritm';
-/** Version 2 (G-075, D-453) adds `importDrafts`. A new version adds an upgrade step and the T-202 test (D-715). */
-export const DB_VERSION = 2;
-export const STORES = { drafts: 'workoutDrafts', pending: 'pendingCommands', importDrafts: 'importDrafts' } as const;
+/**
+ * Version 2 (G-075, D-453) adds `importDrafts`; version 3 (G-133, D-472) adds `importResults`. A new version adds an
+ * upgrade step and the T-202 test (D-715).
+ */
+export const DB_VERSION = 3;
+export const STORES = {
+  drafts: 'workoutDrafts',
+  pending: 'pendingCommands',
+  importDrafts: 'importDrafts',
+  importResults: 'importResults',
+} as const;
 
 export type StorageUnavailable = { kind: 'storage_unavailable' };
 export type Unreadable = { kind: 'unreadable'; raw: unknown };
@@ -34,7 +42,7 @@ const unavailable: StorageUnavailable = { kind: 'storage_unavailable' };
 let connection: Promise<IDBDatabase | null> | null = null;
 let persistRequested = false;
 
-/** The upgrade steps, one per version; version 1 creates the draft and pending stores, version 2 the import drafts. */
+/** The upgrade steps, one per version; 1 creates the draft and pending stores, 2 the import drafts, 3 the import results. */
 function upgrade(db: IDBDatabase, oldVersion: number): void {
   if (oldVersion < 1) {
     db.createObjectStore(STORES.drafts, { keyPath: 'accountId' });
@@ -42,6 +50,7 @@ function upgrade(db: IDBDatabase, oldVersion: number): void {
     pending.createIndex('accountId', 'accountId', { unique: false });
   }
   if (oldVersion < 2) db.createObjectStore(STORES.importDrafts, { keyPath: 'accountId' });
+  if (oldVersion < 3) db.createObjectStore(STORES.importResults, { keyPath: 'accountId' });
 }
 
 function open(): Promise<IDBDatabase | null> {
@@ -164,6 +173,27 @@ export const draftStore = accountDraftStore(STORES.drafts);
 
 /** C-PL-03 for the import wizard's draft (G-075, D-453): removed when the import is sent and at sign-out. */
 export const importDraftStore = accountDraftStore(STORES.importDrafts);
+
+/** C-PL-03 for the answered result of an import resent at launch (G-133, D-472): kept until the owner has seen it. */
+export const importResultStore = accountDraftStore(STORES.importResults);
+
+/**
+ * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted (`null`:
+ * nobody is signed in). They hold journal data and are not kept for an account whose session is gone. A record is
+ * removed by its key, so another account's record is never read or parsed.
+ */
+export async function purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>> {
+  for (const store of [STORES.importDrafts, STORES.importResults]) {
+    const keys = await read<IDBValidKey[]>(store, (s) => s.getAllKeys());
+    if (!keys.ok) return keys;
+    for (const key of keys.value) {
+      if (keep !== null && key === (keep as IDBValidKey)) continue;
+      const removed = await write(store, (s) => s.delete(key));
+      if (!removed.ok) return removed;
+    }
+  }
+  return ok(null);
+}
 
 const isPending = (value: unknown): value is PendingCommand =>
   isRecord(value) &&

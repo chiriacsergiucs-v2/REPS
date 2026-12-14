@@ -10,6 +10,8 @@ import {
   DB_VERSION,
   draftStore,
   importDraftStore,
+  importResultStore,
+  purgeImportRecordsExcept,
   STORES,
 } from '../../../src/platform/device-store/index.ts';
 import type { AccountId, OperationId } from '../../../src/shared/ids.ts';
@@ -138,8 +140,8 @@ describe('C-PL-03 account scoping and unreadable records', () => {
 });
 
 describe('T-202 device-storage schema upgrade', () => {
-  test('T-202 a version-1 database with a workout draft and a pending command opens at version 2 with both intact (D-715, D-453)', async () => {
-    expect(DB_VERSION).toBe(2);
+  test('T-202 a version-1 database with a workout draft and a pending command opens at version 3 with both intact (D-715, D-453, D-472)', async () => {
+    expect(DB_VERSION).toBe(3);
     // The version-1 layout as WP-025 created it, written by a separate connection (the app before this update).
     const v1 = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open(DB_NAME, 1);
@@ -162,10 +164,13 @@ describe('T-202 device-storage schema upgrade', () => {
       const request = indexedDB.open(DB_NAME);
       request.onsuccess = () => resolve(request.result);
     });
-    expect(db.version).toBe(2);
-    expect([...db.objectStoreNames].sort()).toEqual([STORES.pending, STORES.drafts, STORES.importDrafts].sort());
+    expect(db.version).toBe(3);
+    expect([...db.objectStoreNames].sort()).toEqual(
+      [STORES.pending, STORES.drafts, STORES.importDrafts, STORES.importResults].sort(),
+    );
     db.close();
     expect(await importDraftStore.get(A)).toEqual({ ok: true, value: null });
+    expect(await importResultStore.get(A)).toEqual({ ok: true, value: null });
   });
 });
 
@@ -201,5 +206,30 @@ describe('G-075 import draft store (D-453)', () => {
     Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: undefined });
     await closeDeviceStore();
     expect(await importDraftStore.put({ accountId: A })).toEqual({ ok: false, error: { kind: 'storage_unavailable' } });
+  });
+});
+
+describe('G-133 import records of an account that is no longer signed in (D-472)', () => {
+  test('the purge keeps the signed-in account and removes every other account in both import stores', async () => {
+    await importDraftStore.put({ accountId: A, file: 'a' } as never);
+    await importDraftStore.put({ accountId: B, file: 'b' } as never);
+    await importResultStore.put({ accountId: A, summary: 1 } as never);
+    await importResultStore.put({ accountId: B, summary: 2 } as never);
+    await draftStore.put<Draft>({ accountId: B, sets: [] });
+    expect(await purgeImportRecordsExcept(A)).toEqual({ ok: true, value: null });
+    expect((await importDraftStore.get(A)).ok).toBe(true);
+    expect(await readRaw(STORES.importDrafts, B)).toBeUndefined();
+    expect(await readRaw(STORES.importResults, B)).toBeUndefined();
+    expect(await readRaw(STORES.importResults, A)).toEqual({ accountId: A, summary: 1 });
+    // The workout draft is never touched (ADR-010).
+    expect((await draftStore.get<Draft>(B)).ok).toBe(true);
+  });
+
+  test('with nobody signed in every import record goes', async () => {
+    await importDraftStore.put({ accountId: A, file: 'a' } as never);
+    await importResultStore.put({ accountId: A, summary: 1 } as never);
+    await purgeImportRecordsExcept(null);
+    expect(await readRaw(STORES.importDrafts, A)).toBeUndefined();
+    expect(await readRaw(STORES.importResults, A)).toBeUndefined();
   });
 });

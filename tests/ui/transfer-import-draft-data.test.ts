@@ -82,4 +82,28 @@ describe('G-075 import draft in the data layer', () => {
     await new Promise((resolve) => setTimeout(resolve, 20)); // the discard is not awaited by the resend
     expect(await transferData.readImportDraft(A)).toEqual({ ok: true, value: null });
   });
+  test('G-133 a full result of an import resent at launch is kept on the device until seen; a partial one is not kept', async () => {
+    const base = { accountId: A, input: {}, createdAt: '2026-12-08T10:00:00.000Z' as Instant };
+    const summary = {
+      batchId: 'bbbbbbbb-0000-4000-8000-000000000001',
+      rowCount: 4,
+      importedCount: 3,
+      duplicateCount: 1,
+      possibleDuplicateSkippedCount: 0,
+      unresolvedCount: 0,
+      needsConfirmationCount: 0,
+      sessionIds: ['cccccccc-0000-4000-8000-000000000001'],
+      unresolvedLabels: [],
+    };
+    await pendingCommands.put({ ...base, operationId: 'op-4' as OperationId, name: 'transfer_import_batch' });
+    await resendAndKeep(A, async () => ({ kind: 'answer', body: { ok: true, value: summary } }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(await transferData.readSentImport(A)).toEqual({ ok: true, value: { accountId: A, summary } });
+    await transferData.discardSentImport(A);
+    expect(await transferData.readSentImport(A)).toEqual({ ok: true, value: null });
+    await pendingCommands.put({ ...base, operationId: 'op-5' as OperationId, name: 'transfer_import_batch' });
+    await resendAndKeep(A, async () => ({ kind: 'answer', body: { ok: true, value: { importedCount: 3 } } }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(await transferData.readSentImport(A)).toEqual({ ok: true, value: null });
+  });
 });

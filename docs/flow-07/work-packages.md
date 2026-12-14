@@ -13,7 +13,7 @@
 - By phase: 0: 5, 1: 5, 2: 10, 3: 30, 4: 7, 5: 7, 6: 2
 - Sizes: S 27, M 32, L 7
 - Eligible features covered: 27 of 27
-- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 137 UI criteria (of 137 live; UIAC-SCR003-01 is retired)
+- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 138 UI criteria (of 138 live; UIAC-SCR003-01 is retired)
 - Test assignments: 245 distinct tests (the 245 active of 246 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 139; packages with a direct blocker: 14; parallelizable: 58
 
@@ -881,7 +881,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Expected modules:** `src/domains/transfer/model/` (to be created), `src/domains/transfer/ui/` (to be created), `src/domains/transfer/index.ts` (to be created), `tests/transfer/` (to be created), `tests/find-it/transfer/scr-050.test.tsx` (to be created), `tests/find-it/transfer/scr-051.test.tsx` (to be created), `tests/find-it/transfer/scr-052.test.tsx` (to be created)
 - **Contracts:** C-TR-01 parseCsv, C-TR-02 interpretRows, C-TR-09 suggestExactMatches
 - **Tests:** T-109, T-110, T-111, T-112, T-117, T-119, T-150
-- **Acceptance:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03, UIAC-SCR052-01, UIAC-SCR052-02, UIAC-SCR020-03
+- **Acceptance:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR050-04, UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03, UIAC-SCR052-01, UIAC-SCR052-02, UIAC-SCR020-03
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** RISK-019
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).

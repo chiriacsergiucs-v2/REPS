@@ -10,6 +10,8 @@ import { callFunction } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError, type CommandName } from '../../../platform/commands/index.ts';
 import {
   importDraftStore,
+  importResultStore,
+  purgeImportRecordsExcept,
   type DraftStoreError,
   type StorageUnavailable,
 } from '../../../platform/device-store/index.ts';
@@ -21,10 +23,12 @@ import type { CivilDate } from '../../../shared/time.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '../../strength/index.ts';
 import {
   parseImportDraft,
+  parseSentImport,
   type ExportRow,
   type ImportBatchPayload,
   type ImportCandidates,
   type ImportDraft,
+  type SentImport,
   type ImportSummary,
   type TransferError,
 } from '../model/index.ts';
@@ -47,6 +51,12 @@ export interface TransferData {
   saveImportDraft(draft: ImportDraft): Promise<Result<ImportDraft, StorageUnavailable>>;
   /** G-075: removes the draft (import sent, "Anulează importul", sign-out). */
   discardImportDraft(accountId: AccountId): Promise<Result<null, StorageUnavailable>>;
+  /** G-133: the answered result of an import resent at launch, kept on the device until seen; `null` when none. */
+  readSentImport(accountId: AccountId): Promise<Result<SentImport | null, DraftStoreError>>;
+  saveSentImport(sent: SentImport): Promise<Result<SentImport, StorageUnavailable>>;
+  discardSentImport(accountId: AccountId): Promise<Result<null, StorageUnavailable>>;
+  /** G-133 (D-472): at launch, drops the import draft and result of every account but the signed-in one (`null`: none). */
+  purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>>;
   /** C-ST-12: live sessions between two civil dates (null = open); SCR-055 reads it to show the empty state. */
   listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-TR-07: the caller's own rows; no client id is sent (AC-F060-03). One call is one export event. */
@@ -80,6 +90,10 @@ export const transferData: TransferData = {
   readImportDraft: (accountId) => importDraftStore.get(accountId, parseImportDraft),
   saveImportDraft: (draft) => importDraftStore.put(draft),
   discardImportDraft: (accountId) => importDraftStore.remove(accountId),
+  readSentImport: (accountId) => importResultStore.get(accountId, parseSentImport),
+  saveSentImport: (sent) => importResultStore.put(sent),
+  discardSentImport: (accountId) => importResultStore.remove(accountId),
+  purgeImportRecordsExcept: (keep) => purgeImportRecordsExcept(keep),
   listSessions: (from, to) => backendServer.listSessions(from, to),
   async exportWorkouts() {
     // C-TR-07 takes no parameter and no operation id: it is a read that records one event (contracts.md §3).

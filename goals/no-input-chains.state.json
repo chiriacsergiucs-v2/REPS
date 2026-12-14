@@ -94,10 +94,10 @@
         },
         {
           "id": "S03.G-056",
-          "status": "blocked",
+          "status": "pending",
           "evidence": null,
           "date": "2026-12-13",
-          "notes": "Reclassified from S01 (C1) to C3 when building: the fix changes the meaning of AC-F090-05 or UIAC-SCR042-03. C3: T-241 copies AC-F090-05 (\"Not shared\") while UIAC-SCR042-03, code and e2e show k:error.denied. Owner question: on revocation while the page is open, show (a) \"Nu mai ai acces la aceste date.\" (revise AC-F090-05, F-090 E1, T-241) or (b) \"Antrenamentele nu sunt partajate.\" (revise UIAC-SCR042-03, code, e2e)?"
+          "notes": "Owner answer 2026-12-14: show the denied message \"Nu mai ai acces la aceste date.\" (k:error.denied), as the code and e2e do; revise AC-F090-05, F-090 E1 and T-241 (C3, owner-approved). Not yet implemented."
         },
         {
           "id": "S03.G-041",
@@ -122,10 +122,10 @@
         },
         {
           "id": "S03.G-051",
-          "status": "blocked",
+          "status": "pending",
           "evidence": null,
           "date": "2026-12-13",
-          "notes": "Copy register owner review: discard-prompt button labels for k:note.discard.title (SCR-044) and k:form.discardText (SCR-043) are not in the register. Owner question: (a) new generic keys form.discard \"Renun\u021b\u0103\" / form.keepEditing \"Continu\u0103 editarea\", (b) reuse food.form.discard / food.form.keepEditing, or (c) other wording?"
+          "notes": "Owner answer 2026-12-14: new generic keys form.discard \"Renun\u021b\u0103\" and form.keepEditing \"Continu\u0103 editarea\" for the SCR-044 note and SCR-043 form discard prompts. Not yet implemented."
         },
         {
           "id": "S03.G-057",

@@ -16,11 +16,11 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | --- | --- | --- |
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
-| features | `docs/flow-02/features.json` | `8638178acd51751d` |
+| features | `docs/flow-02/features.json` | `f6a63f38321aaf36` |
 | specs | `docs/flow-03/functional-specs.md` | `0ac18ce04371b7d6` |
 | decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
 | tests | `docs/flow-06/test-matrix.md` | `eea9fd0100bf8fea` |
-| workPackages | `docs/flow-07/work-packages.json` | `2cc1f72ee16047c5` |
+| workPackages | `docs/flow-07/work-packages.json` | `750d65af2781e09f` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.

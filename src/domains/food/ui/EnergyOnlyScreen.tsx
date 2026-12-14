@@ -26,6 +26,7 @@ import {
   valueMessage,
   type FoodContext,
 } from './shared.ts';
+import { pendingKey } from '../../../platform/commands/index.ts';
 import { useSave } from './use-save.ts';
 import './food.css';
 
@@ -108,8 +109,17 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     const opts = (operationId: OperationId) => ({ operationId, accountId });
     if (entry) {
       const base = cycle.conflict?.revision ?? entry.revision;
-      cycle.save((id) => data.reviseFoodEntry({ entryId: entry.id, baseRevision: base, input }, opts(id)));
-    } else cycle.save((id) => data.saveFoodEntry(input, opts(id)));
+      const revise = { entryId: entry.id, baseRevision: base, input };
+      cycle.save((id) => data.reviseFoodEntry(revise, opts(id)), {
+        key: pendingKey(accountId, 'food_revise_entry', entry.id),
+        payload: revise,
+      });
+    } else {
+      cycle.save((id) => data.saveFoodEntry(input, opts(id)), {
+        key: pendingKey(accountId, 'food_save_entry', 'new'),
+        payload: input,
+      });
+    }
   };
 
   const onBlocked = () => {

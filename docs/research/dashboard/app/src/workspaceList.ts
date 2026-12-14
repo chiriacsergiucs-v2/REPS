@@ -128,7 +128,7 @@ export function workspaceReadiness(
 /** One repository-stated value with the repository paths that state it. */
 export type EvidenceValue = { value: boolean; sources: readonly string[] };
 /**
- * Public readiness evidence that build-data.mjs derives from repository files at the snapshot revision (G-136). A
+ * Public readiness evidence that build-data.mjs derives from repository files at the snapshot revision (G-138). A
  * record or check it does not list is unknown.
  */
 export type RepositoryReadiness = {

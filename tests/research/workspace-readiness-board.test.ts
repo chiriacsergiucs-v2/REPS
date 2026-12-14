@@ -223,7 +223,7 @@ describe('WS-17 dependency explorer', () => {
   });
 });
 
-describe('WS-17 repository readiness evidence (G-136)', () => {
+describe('WS-17 repository readiness evidence (G-138)', () => {
   const rev = 'c'.repeat(40);
   const items = [
     { key: 'proposal:PF-001' },

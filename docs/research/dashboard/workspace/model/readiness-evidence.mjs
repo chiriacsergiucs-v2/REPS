@@ -1,4 +1,4 @@
-// WS-17 / G-136: public readiness evidence, built at data-build time from repository files only (owner decision
+// WS-17 / G-138: public readiness evidence, built at data-build time from repository files only (owner decision
 // 2026-12-14, "Repo ledgers at build time", the same way as the WS-19 progress projection). A readiness check becomes a
 // verified pass or fail only where a repository source states it for that record, or through the owner-approved PT→WP
 // mapping; every other check stays absent, which the dashboard shows as unknown (never false, never ready). Nothing is

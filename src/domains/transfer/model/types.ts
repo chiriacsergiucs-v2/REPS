@@ -1,6 +1,7 @@
 // transfer types (contracts.md §2.7; F-023). Decimals are canonical strings (D-408); dates are civil dates (D-307).
 // Additive to §2.7 (WP-060 report, G-070): `RawTable.lines`, the `PreviewRow` fields `setOrder`, `sessionLabel`,
 // `problems` and `duplicateConfirmed`, `FormatChoices`, `ExerciseLink`, `RowFix` and `ImportSummary.unresolvedLabels`; G-074: `FormatChoices.headerRow`.
+// Additive, G-073 (owner decision 2026-12-14): `LoadInterpretation`.
 import type { CommonCommandError, Denied, Invalid } from '../../../shared/errors.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { Uuid } from '../../../shared/ids.ts';
@@ -102,3 +103,9 @@ export type ExportRow = {
 export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | Denied | CommonCommandError;
 /** BR-035 inputs in one unit: bar mass B, plates per side S, and K, the mass of both collars together. */
 export type BarbellConvention = { bar: Decimal; perSide: Decimal; collars: Decimal };
+/**
+ * How the client says the load column is written (SCR-051, BR-035, G-073): `total` keeps each load as recorded; `perSide`
+ * reads it as plates per side S and imports B + 2 × S + K, with the bar mass B and the mass K of both collars together
+ * typed by the client (no default, BR-038), in the unit of each row. No interpretation chosen = loads as recorded (D-346).
+ */
+export type LoadInterpretation = { kind: 'total' } | { kind: 'perSide'; bar: Decimal; collars: Decimal };

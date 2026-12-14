@@ -570,7 +570,7 @@ const plan = {
 const research = { head, lines: crl, headings };
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const workspace = normalizeWorkspace(plan, revision);
-// WS-17 / G-136: public readiness evidence from repository files at this revision only (owner decision 2026-12-14).
+// WS-17 / G-138: public readiness evidence from repository files at this revision only (owner decision 2026-12-14).
 plan.readiness = readinessEvidence({
   revision,
   items: workspace.items,

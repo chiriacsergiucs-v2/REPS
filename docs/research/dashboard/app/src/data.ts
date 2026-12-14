@@ -273,7 +273,7 @@ export type Plan = {
   steps: Step[];
   deliveryEvidence?: DeliveryEvidence[];
   progress?: Progress;
-  /** WS-17 / G-136: readiness evidence that repository files state at the snapshot revision (build-data.mjs). */
+  /** WS-17 / G-138: readiness evidence that repository files state at the snapshot revision (build-data.mjs). */
   readiness?: RepositoryReadiness;
 };
 export type Research = { head: string; lines: string[]; headings: { line: number; level: number; text: string }[] };

@@ -3,7 +3,7 @@
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
 import { Fragment, useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { newOperationId } from '../../../platform/commands/index.ts';
+import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
 import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { Uuid } from '../../../shared/ids.ts';
@@ -149,9 +149,12 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       setMessage('error.offlineWrite');
       return;
     }
-    const opts = { operationId: newOperationId(), accountId };
     const input = { entryId: entry.id, baseRevision: entry.revision };
-    const result = deleted ? await data.deleteFoodEntry(input, opts) : await data.undoDeleteFoodEntry(input, opts);
+    const key = pendingKey(accountId, 'food_set_entry_deleted', entry.id, deleted ? 'delete' : 'undo');
+    const result = await runWithPending(key, input, (operationId) => {
+      const opts = { operationId, accountId };
+      return deleted ? data.deleteFoodEntry(input, opts) : data.undoDeleteFoodEntry(input, opts);
+    });
     if (result.ok) setLoad({ kind: 'ready', entry: result.value });
     else setMessage(commandMessage(result.error));
   };

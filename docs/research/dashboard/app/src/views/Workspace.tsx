@@ -277,7 +277,7 @@ function WorkspaceContent({
 }: {
   snapshot: SourceSnapshot;
   evidence?: WorkspaceEvidence;
-  /** Public readiness evidence from repository files (G-136); used only for the same snapshot revision. */
+  /** Public readiness evidence from repository files (G-138); used only for the same snapshot revision. */
   repository?: RepositoryReadiness;
 }) {
   const { lang } = useApp();

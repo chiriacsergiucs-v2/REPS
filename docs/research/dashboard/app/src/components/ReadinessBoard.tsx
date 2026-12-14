@@ -2,7 +2,7 @@
 // card with every blocker reason. The board is read-only (D-WS-23, D-WS-33): no card is draggable or movable by
 // keyboard, and nothing here changes readiness, planning or execution status. It shows public source data and the
 // readiness evidence the Workspace was given: on the public route, only what repository files state at the snapshot
-// revision (G-136), each value with the paths that state it; every other check is Unknown.
+// revision (G-138), each value with the paths that state it; every other check is Unknown.
 import { useId, useMemo, useState } from 'react';
 import { lanes, readinessBoard, type BoardCard, type Lane } from '../readinessBoard.ts';
 import type { ListRow } from '../workspaceList.ts';

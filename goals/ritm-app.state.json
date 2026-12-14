@@ -1,0 +1,665 @@
+{
+  "goal": "goals/ritm-app.md",
+  "note": "Single source of truth for progress. A step is done only when its output exists, its checks passed and this file was updated in the same commit.",
+  "steps": [
+    {
+      "id": "S01",
+      "step": "WP-001 Owner decisions OD-1..OD-5",
+      "wp": "WP-001",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Blocked; blocked by OD-5 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S02",
+      "step": "WP-002 Owner and pilot product open items",
+      "wp": "WP-002",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Blocked; open gaps: G-003; blocked by OPEN-304, OPEN-312, OPEN-314, OPEN-321 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S03",
+      "step": "WP-022 App shell, feature registry, test harnesses",
+      "wp": "WP-022",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-124"
+    },
+    {
+      "id": "S04",
+      "step": "WP-025 Platform commands and device store",
+      "wp": "WP-025",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S05",
+      "step": "WP-026 Accounts and sign-in",
+      "wp": "WP-026",
+      "needs": [
+        "S03",
+        "S04"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S06",
+      "step": "WP-029 PWA manifest, service worker and update policy",
+      "wp": "WP-029",
+      "needs": [
+        "S03"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S07",
+      "step": "WP-031 Food journal entry model",
+      "wp": "WP-031",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S08",
+      "step": "WP-032 Manual label entry",
+      "wp": "WP-032",
+      "needs": [
+        "S07"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S09",
+      "step": "WP-033 Food day view and totals",
+      "wp": "WP-033",
+      "needs": [
+        "S08"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S10",
+      "step": "WP-034 Copy a previous entry",
+      "wp": "WP-034",
+      "needs": [
+        "S09"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S11",
+      "step": "WP-035 Direct energy entry",
+      "wp": "WP-035",
+      "needs": [
+        "S09"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S12",
+      "step": "WP-040 Exercise library",
+      "wp": "WP-040",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-122"
+    },
+    {
+      "id": "S13",
+      "step": "WP-041 Workout session, sets and idempotent finish",
+      "wp": "WP-041",
+      "needs": [
+        "S12",
+        "S04"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S14",
+      "step": "WP-044 Completed workout calendar",
+      "wp": "WP-044",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S15",
+      "step": "WP-045 Journal today composition",
+      "wp": "WP-045",
+      "needs": [
+        "S09"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: In progress"
+    },
+    {
+      "id": "S16",
+      "step": "WP-046 Rest timer",
+      "wp": "WP-046",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S17",
+      "step": "WP-047 Plate breakdown",
+      "wp": "WP-047",
+      "needs": [
+        "S13"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S18",
+      "step": "WP-048 Personal exercise reminder",
+      "wp": "WP-048",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S19",
+      "step": "WP-050 Invitation create and preview",
+      "wp": "WP-050",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: In progress; open gaps: G-022"
+    },
+    {
+      "id": "S20",
+      "step": "WP-052 Pending invitations",
+      "wp": "WP-052",
+      "needs": [
+        "S19"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: In progress"
+    },
+    {
+      "id": "S21",
+      "step": "WP-053 Invitation expiry",
+      "wp": "WP-053",
+      "needs": [
+        "S20"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S22",
+      "step": "WP-058 Invitation acceptance and connection",
+      "wp": "WP-058",
+      "needs": [
+        "S19"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: In progress"
+    },
+    {
+      "id": "S23",
+      "step": "WP-051 Sharing and revocation",
+      "wp": "WP-051",
+      "needs": [
+        "S22"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: In progress"
+    },
+    {
+      "id": "S24",
+      "step": "WP-059 Trainer reads an authorized client journal",
+      "wp": "WP-059",
+      "needs": [
+        "S22",
+        "S23"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S25",
+      "step": "WP-055 Trainer session notes",
+      "wp": "WP-055",
+      "needs": [
+        "S24"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S26",
+      "step": "WP-056 Preparation note",
+      "wp": "WP-056",
+      "needs": [
+        "S24"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S27",
+      "step": "WP-057 Client comments",
+      "wp": "WP-057",
+      "needs": [
+        "S24"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S28",
+      "step": "WP-060 CSV import: file, format, columns, links",
+      "wp": "WP-060",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S29",
+      "step": "WP-061 Workout CSV export",
+      "wp": "WP-061",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S30",
+      "step": "WP-062 Export format finalization (blocked)",
+      "wp": "WP-062",
+      "needs": [
+        "S29"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OPEN-312 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S31",
+      "step": "WP-063 CSV import: preview and duplicates",
+      "wp": "WP-063",
+      "needs": [
+        "S28"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S32",
+      "step": "WP-064 CSV import: commit and result",
+      "wp": "WP-064",
+      "needs": [
+        "S31"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S33",
+      "step": "WP-065 Explicit consent capture (conditional, OD-5)",
+      "wp": "WP-065",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OD-5 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S34",
+      "step": "WP-070 Authorization completeness sweep",
+      "wp": "WP-070",
+      "needs": [
+        "S09",
+        "S25",
+        "S27",
+        "S24"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done"
+    },
+    {
+      "id": "S35",
+      "step": "WP-071 Security hardening",
+      "wp": "WP-071",
+      "needs": [
+        "S15",
+        "S25",
+        "S26",
+        "S27",
+        "S32",
+        "S29",
+        "S11",
+        "S10",
+        "S14",
+        "S16",
+        "S17",
+        "S18",
+        "S20",
+        "S22",
+        "S24"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-080"
+    },
+    {
+      "id": "S36",
+      "step": "WP-072 Accessibility, responsive and theme hardening",
+      "wp": "WP-072",
+      "needs": [
+        "S35"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-082"
+    },
+    {
+      "id": "S37",
+      "step": "WP-073 Performance checks",
+      "wp": "WP-073",
+      "needs": [
+        "S09",
+        "S25"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-137"
+    },
+    {
+      "id": "S38",
+      "step": "WP-077 Auth security parameters applied",
+      "wp": "WP-077",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-090, G-093"
+    },
+    {
+      "id": "S39",
+      "step": "WP-080 Staging walking skeleton and deploy pipeline",
+      "wp": "WP-080",
+      "needs": [
+        "S03",
+        "S05",
+        "S06"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-101, G-103, G-104, G-105, G-108; blocked by OA-01, OA-02, OA-03, OA-10 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S40",
+      "step": "WP-081 Real email delivery",
+      "wp": "WP-081",
+      "needs": [
+        "S39",
+        "S05"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OA-06, OA-08 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S41",
+      "step": "WP-082 Rollback rehearsals",
+      "wp": "WP-082",
+      "needs": [
+        "S39"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-105, G-106"
+    },
+    {
+      "id": "S42",
+      "step": "WP-083 Privacy and legal implementation",
+      "wp": "WP-083",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OA-13, OD-5, OPEN-314 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S43",
+      "step": "WP-085 Device checks",
+      "wp": "WP-085",
+      "needs": [
+        "S36",
+        "S06"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OA-14 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S44",
+      "step": "WP-087 Pre-migration dump",
+      "wp": "WP-087",
+      "needs": [
+        "S39"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Partially done; open gaps: G-107"
+    },
+    {
+      "id": "S45",
+      "step": "WP-086 Backup restore rehearsal",
+      "wp": "WP-086",
+      "needs": [
+        "S39",
+        "S44"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OA-09 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S46",
+      "step": "WP-084 Release candidate and Gate F",
+      "wp": "WP-084",
+      "needs": [
+        "S35",
+        "S36",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S41",
+        "S42",
+        "S43",
+        "S45",
+        "S21",
+        "S30",
+        "S34",
+        "S44",
+        "S33"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OA-11, OD-5 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S47",
+      "step": "WP-090 Production deployment and smoke",
+      "wp": "WP-090",
+      "needs": [
+        "S46"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; open gaps: G-104, G-124; blocked by OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S48",
+      "step": "WP-092 Pilot readiness and measurement evidence",
+      "wp": "WP-092",
+      "needs": [
+        "S47",
+        "S42",
+        "S30"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "backlog: Not started; blocked by OA-16, OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321 (scope-manifest › Blockers; no owner answer recorded)"
+    },
+    {
+      "id": "S49",
+      "step": "Report",
+      "wp": null,
+      "needs": [],
+      "output": "goals/reports/ritm-app-YYYY-MM-DD.md",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Runs when no other step is pending with its needs done"
+    }
+  ]
+}

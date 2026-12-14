@@ -67,10 +67,10 @@
         "S05"
       ],
       "output": "PR",
-      "status": "in_progress",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #108 merged c14b115",
+      "date": "2026-12-14",
+      "notes": "Merged by the owner before verify finished on head fa73ad7 (S1 unit, S0, S4 builds green; S2 ui cancelled, S3 sql running); main CI on c14b115 confirms. G-127 stays Open for mapping content; review: 0 blockers, 0 majors"
     },
     {
       "id": "S07",
@@ -79,7 +79,7 @@
         "S06"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": null,
       "date": null,
       "notes": ""

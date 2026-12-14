@@ -163,7 +163,7 @@ role); no client policy. They classify events for evaluation and never gate acce
 | token_hash | bytea | no | SHA-256 of the link token (D-410); unique |
 | code_hash | bytea | no | SHA-256 of the normalized typed code (D-410); unique |
 | status | text | no | `pending` · `accepted` · `cancelled` · `replaced` (SM-1) |
-| expires_at | instant | yes | **OPEN-305**: null until an expiry duration is decided; no default |
+| expires_at | instant | yes | Issue time + 7 days, set by create and reissue (D-462, OPEN-305 answered); null only on a row issued before expiry existed, which never expires; no column default |
 | replaces_id | uuid | yes | The invitation this one reissued |
 | reissue_count | integer | no | Number of reissues in the chain (F-067) |
 | accepted_by | uuid | yes | Client account that accepted (D-319) |
@@ -672,7 +672,7 @@ create table public.consent_invitations (
   code_hash       bytea not null unique,
   status          text not null default 'pending'
                     check (status in ('pending', 'accepted', 'cancelled', 'replaced')),
-  expires_at      timestamptz,                                                    -- OPEN-305: no default
+  expires_at      timestamptz,                                                    -- D-462: set by create and reissue; no default
   replaces_id     uuid references public.consent_invitations (id),
   reissue_count   integer not null default 0 check (reissue_count >= 0),
   accepted_by     uuid references public.identity_profiles (id) on delete set null,   -- nulled by account deletion
@@ -818,11 +818,11 @@ create view public.consent_my_connections with (security_invoker = true) as
   left join public.consent_invitations i on i.id = r.invitation_id
   where r.state = 'accepted';
 
--- As built (migration 20261210000300, G-021): `revision` is the base of reissue and cancel (D-431); the `expires_at`
--- and `validity` columns are not added until OPEN-305 (WP-053), which would add them here:
---   expires_at, case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
+-- `revision` is the base of reissue and cancel (D-431). Expiry (D-462, migration 20261214100210): `expires_at` and
+-- `validity` are derived at read time, with no timer (SM-1 row 5); an expired invitation stays pending.
 create view public.consent_pending_invitations with (security_invoker = true) as
-  select id, label, issued_at, reissue_count, revision
+  select id, label, issued_at, reissue_count, revision, expires_at,
+         case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
   from public.consent_invitations
   where status = 'pending';                                -- BR-043; issuer-only through the table policy
 grant select on public.consent_current_grants, public.consent_my_connections, public.consent_pending_invitations
@@ -840,7 +840,7 @@ create function public.consent_create_invitation(p_operation_id uuid, p_label te
 -- 1 label non-empty after trim else err('invalid', field=label, code=empty)
 -- 2 token := encode(extensions.gen_random_bytes(32), 'base64url'-equivalent); code per OPEN-402 (recommendation:
 --   10 characters, Crockford base32); store sha256 of both (D-410)
--- 3 insert pending invitation; record_event('invitation_issued', actor, trainer, invitation)
+-- 3 insert pending invitation with expires_at = now() + 7 days (D-462); record_event('invitation_issued', actor, trainer, invitation)
 -- 4 return ok({invitationId, token, code}) but store ok({invitationId, secretsWithheld: true}) as the receipt result,
 --   so platform_operations never holds a secret; a replay returns the withheld form and the device reissues
 
@@ -848,7 +848,8 @@ create function public.consent_reissue_invitation(p_operation_id uuid, p_invitat
   returns jsonb ...;
 -- 1 row must belong to auth.uid() and be pending (valid or expired) else not_found / invalid(code=not_pending)
 -- 2 revision check -> stale_revision
--- 3 old.status := 'replaced'; new pending row with replaces_id, reissue_count = old + 1, same label (SM-1 rows 3, 8)
+-- 3 old.status := 'replaced'; new pending row with replaces_id, reissue_count = old + 1, same label, expires_at =
+--   now() + 7 days (SM-1 rows 3, 8; D-462)
 -- 4 record_event('invitation_reissued'); return ok({invitationId, token, code}); receipt stores the withheld form
 
 create function public.consent_cancel_invitation(p_operation_id uuid, p_invitation_id uuid, p_base_revision int)
@@ -859,7 +860,8 @@ create function public.consent_preview_invitation(p_token text default null, p_c
   returns jsonb ...;
 -- Query, no operation id; changes no consent state (BR-026). Requires a signed-in caller (bots cannot reach it).
 -- 1 find by sha256(token) or sha256(normalized code); none -> err('invitation_invalid')
--- 2 status <> pending -> err('invitation_invalid'); expires_at <= now() -> err('invitation_expired')
+-- 2 status <> pending -> err('invitation_invalid'); expires_at not null and <= now() -> err('invitation_expired')
+--   (D-462; not counted as a failed attempt, the secret was right)
 -- 3 trainer_id = auth.uid() -> err('own_invitation') (AC-F020-07)
 -- 4 record_event('invitation_opened', actor, trainer, invitation)
 -- 5 ok({trainerDisplayName, trainerEmail, alreadyConnected: bool})
@@ -1865,6 +1867,7 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-441 | Typed invitation code (OPEN-402, WP-003; with D-410): 10 characters from Crockford's base32 alphabet (50 random bits from `gen_random_bytes`), normalized as C-CO-11 states; failed previews or acceptances by one signed-in account are capped at 100 per hour. A per-IP limit is not decided (OPEN-402 stays open for that part) | 6-digit numeric code (the minimum length, about 20 bits); a per-IP limit without a cited basis | NIST SP 800-63B-4 §3.1.2.1 sets the floor for a look-up secret at six decimal digits or equivalent, and §3.1.2.2 requires rate limiting below 112 bits; the 10-character length is FLOW 04's recommendation (OPEN-402 row below) and sits above that floor; the cap per account is OWASP ASVS 4.0.3 V2.2.1's per-account limit, applied to the account that submits codes, because previews and acceptances require sign-in (C-CO-04, C-CO-05; TH-030). §3.1.2.2 also requires salted password hashing for look-up secrets below 112 bits, which D-410's SHA-256 does not do: recorded as gap G-006 for a team decision | 82% | Yes |
 | D-460 | `private.can_read(p_actor, …)` answers false unless `p_actor = auth.uid()` whenever the request has a signed-in subject; internal callers without one are unchanged. RLS policies and coaching functions already pass `auth.uid()`, so they keep working; the grant to `authenticated` stays (revises D-436) | Revoke execute and make every policy call a wrapper; leave as is (the schema is not exposed to the API) | G-091: an account learned whether trainer X reads client Y (TH-043, BR-023); smaller change than a wrapper; T-016 case | 90% | Yes |
 | D-461 | The invitation code stays stored as an unsalted SHA-256 (revises D-410). The code is not an authenticator: it is single use, expires with the invitation, and failed tries are capped at 100 per account per hour (D-441). The residual risk (50 bits, unsalted, an offline guess after a database read) is recorded in TH-030; no migration | Salted slow hash (needs the plaintext lookup by hash to become a scan or a keyed hash); a longer code | G-006: owner decision to keep; a database read already exposes the invitation row, whose token is 256 bits and whose code is single use and time-bounded | 80% | Yes |
+| D-462 | Invitations expire 7 days after they are issued (OPEN-305, answered by the owner on 2026-12-14): `consent_create_invitation` and `consent_reissue_invitation` set `expires_at = now() + interval '7 days'`; the pending view carries `expires_at` and `validity` (`valid` or `expired`, derived at read time, no timer); preview and accept answer `invitation_expired` for a pending invitation past `expires_at`, without counting a failed attempt; an expired invitation stays pending and can be reissued or cancelled. A row with null `expires_at` (issued before) never expires | No automatic expiry; a trainer-chosen period; a timer that writes the `expired` status | OPEN-305 owner answer "7 days"; the comparator's value [B:538]; derived state needs no timer (R-20) | 85% | Yes |
 | D-463 | A trainer note is unread for the client until a note-displayed event (`coaching_record_note_displayed`) exists for it; the unread read returns, per session of the client, the count of notes not yet displayed. Owner-only, invoker view | A per-note read flag written by the client; a client-side "seen" list | G-001 (RV3-014): owner decision to build; the displayed event already records the first display (§6.4) | 80% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became

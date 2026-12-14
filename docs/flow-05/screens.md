@@ -1363,7 +1363,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 | Loading | `h1` skeleton; buttons hidden until the invitation is loaded |
 | Empty | n/a |
 | Error: used, cancelled or replaced | `k:inv.noLongerValid` "Această invitație nu mai este valabilă; cere-i antrenorului una nouă." (This invitation is no longer valid; ask your trainer for a new one.) [P] (BR-026); no trainer identity is shown |
-| Error: expired | `k:inv.expired` "Această invitație a expirat; cere-i antrenorului una nouă." (This invitation has expired; ask your trainer for a new one.) [P] — shown only once OPEN-305 defines expiry |
+| Error: expired | `k:inv.expired` "Această invitație a expirat; cere-i antrenorului una nouă." (This invitation has expired; ask your trainer for a new one.) [P] — shown when the server answers `invitation_expired` (seven days after issue, D-462) |
 | Error: own invitation | `k:inv.own` "Nu poți accepta propria invitație." (You cannot accept your own invitation.) [P] (D-320) |
 | Error: already connected | `k:inv.alreadyConnected` "Ai deja o conexiune cu {trainer}." (You already have a connection with {trainer}.) [P] (gender-neutral, RV3-027) + link to SCR-033 (D-320) |
 | Partial | Accept timed out → `k:state.unconfirmed` + "Încearcă din nou" with the same operation id (one relationship) |
@@ -1374,7 +1374,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (AC-F020-02).
 - **Responsive:** 390 px single column; 1280 px 560 px card.
 - **Proves:** AC-F001-04, AC-F002-01, AC-F002-03, AC-F020-01, AC-F020-02, AC-F020-03, AC-F020-05, AC-F020-06
-  (depends on OPEN-305), AC-F020-07, AC-F020-08, AC-F020-09 (the scope line under each category, OPEN-304).
+  (D-462), AC-F020-07, AC-F020-08, AC-F020-09 (the scope line under each category, OPEN-304).
 - **UIAC:**
   - UIAC-SCR032-01: Given a valid token, When SCR-032 opens, Then "Invitație de la Alex" and "alex@exemplu.ro" are found
     before the "Accept invitația" button in document order, and both checkboxes are unchecked.
@@ -1548,7 +1548,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ CMP-168 PendingInvitationList│
 │  Ana – luni/joi              │
 │  Creată pe 6 dec. · 1 link nou │
-│  În așteptare                │ CMP-029 (Valabilă/Expirată after OPEN-305)
+│  În așteptare · Valabilă     │ CMP-029 twice (Valabilă or Expirată, D-462)
 │  [Creează un link nou] [Anulează invitația] │
 │ CMP-167 InviteLinkPanel      │ after "Creează un link nou"
 └──────────────────────────────┘
@@ -1568,8 +1568,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:pending.title` "Invitații în așteptare" (Pending invitations) [P]; `k:pending.meta` "Creată pe {date}"
   (Created on {date}) [P], followed by ` · ` and `k:pending.reissues` "{n} link nou | {n} linkuri noi | {n} de linkuri
   noi" (n new links, plural forms one, few, other) [P] only when the reissue count is above 0; `k:pending.status` "În așteptare" (Pending)
-  [P]; `k:pending.valid` "Valabilă" (Valid) [P] and `k:pending.expired` "Expirată" (Expired) [P] — shown only once
-  OPEN-305 is resolved; `k:pending.empty` "Nicio invitație în așteptare" (No pending invitations) [P].
+  [P]; `k:pending.valid` "Valabilă" (Valid) [P] and `k:pending.expired` "Expirată" (Expired) [P] — one of them beside
+  `k:pending.status` on every row (D-462; an expired row keeps both actions); `k:pending.empty` "Nicio invitație în așteptare" (No pending invitations) [P].
 - **Wording rule:** no text says "trimisă", "livrată", "văzută" or "deschisă" (sent, delivered, seen, opened)
   (AC-F067-04); "În așteptare" means "not yet accepted" only.
 - **States:** Loading — list skeleton; Empty — `k:pending.empty` (F-067 E1); Error — retry; a reissue or cancel that
@@ -1580,8 +1580,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Accessibility:** each invitation is a list item with an `h2`-level label and its buttons named with the label
   ("Anulează invitația pentru Ana – luni/joi" via `aria-label`).
 - **Responsive:** 390 px buttons stack full width; 1280 px buttons inline.
-- **Proves:** AC-F020-05 (reissue invalidates, with SCR-032), AC-F020-06 (reissue after expiry, depends on OPEN-305),
-  AC-F067-01, AC-F067-02 (depends on OPEN-305), AC-F067-03, AC-F067-04.
+- **Proves:** AC-F020-05 (reissue invalidates, with SCR-032), AC-F020-06 (reissue after expiry, D-462),
+  AC-F067-01, AC-F067-02 (D-462), AC-F067-03, AC-F067-04.
 - **UIAC:**
   - UIAC-SCR041-01: Given T1 and T2 invitations, When T1 opens the list, Then only T1's labels are found.
   - UIAC-SCR041-02: Given any pending item, When displayed, Then none of the words "trimisă", "livrată", "văzută",

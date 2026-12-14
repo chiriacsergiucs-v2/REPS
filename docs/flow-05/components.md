@@ -522,7 +522,7 @@ Tests: C; F — UIAC-SCR040-03 (no overflow, browser smoke).
 ```ts
 interface PendingInvitationListProps {
   items: ReadonlyArray<{ id: string; label: string; createdOn: CivilDate; reissueCount: number;
-    validity: 'unknown' | 'valid' | 'expired' }>;  // 'unknown' until OPEN-305
+    validity: 'valid' | 'expired' }>;  // derived by the server (D-462)
   onReissue(id: string): void; onCancel(id: string): void;
 }
 ```

@@ -42,6 +42,9 @@
   issuer's private label, D-318; null on the client side). §2.6: `PreparationNote` carries `hidden` (the unpin answer,
   D-348) and `CoachingError` adds `Invalid<'baseRevision'>` (D-431). §2.7: the additive transfer types and the jsonb
   return of `transfer_import_candidates`. §3 names the invoker reads and views built by WP-059 and WP-036.
+- **Revision 2026-12-14 (G-025; change class C4, owner-approved in the 2026-12-14 session):** §2.3 `PendingInvitation`
+  restores `validity: 'valid' | 'expired'` and carries `expiresAt` (OPEN-305 answered: seven days, D-462); `revision`
+  stays. C-CO-01 and C-CO-02 set the expiry; C-CO-04 and C-CO-05 answer `invitation_expired` after it.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -155,7 +158,9 @@ export type InvitationError =
   | { kind: 'invitation_invalid' } | { kind: 'invitation_expired' } | { kind: 'own_invitation' }
   | { kind: 'already_connected' } | { kind: 'rate_limited' };       // D-441: 100 failed attempts per account per hour
 export type PendingInvitation = { id: Uuid; label: string; issuedAt: Instant; reissueCount: number;
-  revision: number };                                     // the base of reissue and cancel (D-431); `validity` waits for OPEN-305
+  revision: number;                                       // the base of reissue and cancel (D-431)
+  expiresAt: Instant | null;                              // issue + 7 days (D-462); null = issued before expiry, never expires
+  validity: 'valid' | 'expired' };                        // derived by the server at read time; expired stays pending
 export type Connection = { relationshipId: Uuid; myPosition: 'client' | 'trainer'; clientId: AccountId;
   trainerId: AccountId; clientName: string | null; clientEmail: string; trainerName: string | null;
   trainerEmail: string; clientLabel: string | null; acceptedAt: Instant;   // clientLabel: the issuer's private label (D-318)
@@ -531,7 +536,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F020-03 | C-CO-04, C-CO-05 | |
 | AC-F020-04 | C-CO-05, C-CO-10 | |
 | AC-F020-05 | C-CO-02, C-CO-04 | |
-| AC-F020-06 | C-CO-02, C-CO-04 | **Blocked by OPEN-305** (expiry duration) |
+| AC-F020-06 | C-CO-02, C-CO-04 | Expiry is 7 days (OPEN-305 answered, D-462); T-088 |
 | AC-F020-07 | C-CO-04, C-CO-05 | |
 | AC-F020-08 | C-CO-05 | No payment input exists |
 | AC-F020-09 | C-CO-04 | Scope text from the provisional rule (OPEN-304); screen text is FLOW 05 |
@@ -584,7 +589,7 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F060-03 | C-TR-07 | |
 | AC-F060-04 | C-TR-08 | **Blocked by OPEN-312** (file format vs participants' tools) |
 | AC-F067-01 | C-CO-01, C-CO-06 | |
-| AC-F067-02 | C-CO-06 | **Blocked by OPEN-305** |
+| AC-F067-02 | C-CO-06 | `validity` (D-462); T-163 |
 | AC-F067-03 | C-CO-03, C-CO-06 | |
 | AC-F067-04 | C-CO-06 | No "delivered" status exists |
 | AC-F068-01 | C-CH-09, C-CH-11 | |
@@ -607,6 +612,6 @@ or layout are FLOW 05 work on top of the listed contract.
 
 ### Uncovered acceptance criteria
 
-None: all 137 ACs map to at least one contract. Three are covered but cannot pass until an open item is resolved
-(AC-F020-06 and AC-F067-02: OPEN-305; AC-F060-04: OPEN-312). Two are measurement tests rather than pass/fail behaviour
+None: all 137 ACs map to at least one contract. One is covered but cannot pass until an open item is resolved
+(AC-F060-04: OPEN-312; AC-F020-06 and AC-F067-02 were blocked by OPEN-305, answered 2026-12-14, D-462). Two are measurement tests rather than pass/fail behaviour
 (AC-F014-07, AC-F018-07), as FLOW 03 recorded.

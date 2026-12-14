@@ -1,5 +1,5 @@
-// SCR-041 Pending invitations (screens.md; ui-tests.md §3): UIAC-SCR041-01..04 at 390 and 1280 px, reduced scope
-// until OPEN-305 (no valid/expired label, F-067 scope note). T-162 (AC-F067-01) and T-164 (AC-F067-03) are proved on
+// SCR-041 Pending invitations (screens.md; ui-tests.md §3): UIAC-SCR041-01..04 at 390 and 1280 px; the valid/expired
+// labels are T-163 in scr-expiry.test.tsx (D-462). T-162 (AC-F067-01) and T-164 (AC-F067-03) are proved on
 // the server in supabase/tests/consent_invitations.sql; here the screen shows what the list returns. T-165
 // (AC-F067-04), T-087 (reissue, AC-F020-05) and T-093 (cancel).
 import { screen, waitFor } from '@testing-library/react';
@@ -29,7 +29,7 @@ describe.each(WIDTHS)('SCR-041 at %i px', (width) => {
     expect(await screen.findByText(t('pending.status'))).toBeTruthy();
     expect(screen.getByText(/Creată pe 6 dec\. · 2 linkuri noi/)).toBeTruthy();
     expect(document.body.textContent ?? '').not.toMatch(/trimisă|livrată|văzută|deschisă/i);
-    expect(screen.queryByText(/Valabilă|Expirată/)).toBeNull();
+    expect(screen.getByText(t('pending.valid'))).toBeTruthy();
   });
 
   test('UIAC-SCR041-03 no pending invitation: "Nicio invitație în așteptare"', async () => {

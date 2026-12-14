@@ -1,7 +1,7 @@
 // Romanian keys of the coaching screens (FLOW 12). Kept in its own table so domain work does not collide; merged into `ro`.
 // Consent screens SCR-030..SCR-034, SCR-040, SCR-041 and the SCR-010 connection banner (WP-050, WP-058, WP-051,
 // WP-052). Texts from docs/flow-05/screens.md › Copy; a key marked "proposed here" is not in the register yet.
-// `inv.expired`, `pending.valid` and `pending.expired` wait for OPEN-305 (WP-053) and are not added.
+// `inv.expired`, `pending.valid` and `pending.expired`: OPEN-305 answered (7 days, D-462, WP-053).
 export const roCoaching = {
   'conn.title': 'Conexiuni',
   'conn.myTrainers': 'Antrenorii mei',
@@ -28,6 +28,7 @@ export const roCoaching = {
   'inv.decline': 'Refuz',
   'inv.declined': 'Ai refuzat invitația.',
   'inv.noLongerValid': 'Această invitație nu mai este valabilă; cere-i antrenorului una nouă.',
+  'inv.expired': 'Această invitație a expirat; cere-i antrenorului una nouă.',
   'inv.own': 'Nu poți accepta propria invitație.',
   'inv.alreadyConnected': 'Ai deja o conexiune cu {trainer}.',
   'inv.offline': 'Invitația se poate deschide doar cu conexiune.',
@@ -76,6 +77,8 @@ export const roCoaching = {
   'pending.reissues.few': '{n} linkuri noi',
   'pending.reissues.other': '{n} de linkuri noi',
   'pending.status': 'În așteptare',
+  'pending.valid': 'Valabilă',
+  'pending.expired': 'Expirată',
   'pending.empty': 'Nicio invitație în așteptare',
   'pending.reissue': 'Creează un link nou',
   'pending.reissueConfirm': 'Linkul și codul vechi nu vor mai funcționa.',

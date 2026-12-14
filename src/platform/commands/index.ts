@@ -2,7 +2,7 @@
 // the command name and its input are written to the device store before sending and removed on a definitive answer,
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
-import { callFunction, type RpcOutcome } from '../backend/index.ts';
+import { callFunction, withTimeout, type RpcOutcome } from '../backend/index.ts';
 import { logUnexpected } from '../logger.ts';
 import { pendingCommands, type DeviceStoreError } from '../device-store/index.ts';
 import { err, ok, type Result } from '../../shared/result.ts';
@@ -46,7 +46,7 @@ export type CommandName =
   | 'coaching_set_comment_deleted';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
-export type Send = (name: string, args: Record<string, unknown>) => Promise<RpcOutcome>;
+export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;
 
 /**
  * Everything a command can answer: the server's own errors `E`, the common kinds, a mapped SQLSTATE (`Invalid` with an
@@ -126,7 +126,10 @@ async function deliver<T, E>(
   operationId: OperationId,
   send: Send,
 ): Promise<Result<T, CommandError<E>>> {
-  const outcome = await send(name, { ...input, p_operation_id: operationId });
+  // D-451: no answer within 30 seconds aborts the request; the result is `Unconfirmed` and the pending record stays,
+  // so Retry and the next launch resend the same operation id (BR-019).
+  const timed = await withTimeout((signal) => send(name, { ...input, p_operation_id: operationId }, signal));
+  const outcome: RpcOutcome = timed.timedOut ? { kind: 'unconfirmed' } : timed.value;
   switch (outcome.kind) {
     case 'offline':
     case 'unconfirmed':

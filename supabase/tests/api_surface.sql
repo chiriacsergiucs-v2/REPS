@@ -2,7 +2,7 @@
 -- functions"). docs/flow-04/data-model.md §4.8, D-436, D-438; contracts.md §3.
 begin;
 \ir _helpers.psql
-select plan(13);
+select plan(15);
 
 -- Exposed functions of the feature groups in the series (contracts.md §3, data-model.md §6.3). A package that adds a
 -- group adds its functions here in the same pull request.
@@ -14,7 +14,8 @@ insert into tap.exposed_function values
   ('public.consent_cancel_invitation(uuid,uuid,integer)'),          -- C-CO-03 (WP-052)
   ('public.consent_preview_invitation(text,text)'),                 -- C-CO-04 (WP-050)
   ('public.consent_accept_invitation(uuid,text,text,boolean,boolean)'), -- C-CO-05 (WP-058)
-  ('public.identity_update_display_name(uuid,text)');               -- C-ID-06, identity_display_name (WP-026)
+  ('public.identity_update_display_name(uuid,text)'),              -- C-ID-06, identity_display_name (WP-026)
+  ('public.platform_min_client_version()');                        -- C-PL-05, platform_client_version (G-009, D-450)
 -- strength (WP-040..WP-048) and the workout export (WP-061); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.strength_create_exercise(uuid,text)'),                   -- C-ST-02 (WP-040)
@@ -120,6 +121,14 @@ select is(
   tap.as_role('anon', null, $$ select public.consent_change_grant(gen_random_uuid(), gen_random_uuid(),
                                 'workouts', 'not_shared', 1) $$)->>'sqlstate',
   '42501', 'T-020 an anonymous call of a command is refused');
+
+-- T-245 (G-009, D-450): the minimum client build is readable by a signed-in account only, never by anon.
+select ok(has_function_privilege('authenticated', 'public.platform_min_client_version()', 'EXECUTE')
+          and not has_function_privilege('anon', 'public.platform_min_client_version()', 'EXECUTE'),
+  'T-245 platform_min_client_version is executable by authenticated and not by anon');
+select is(
+  tap.as_role('anon', null, $$ select public.platform_min_client_version() $$)->>'sqlstate',
+  '42501', 'T-245 an anonymous call of platform_min_client_version is refused');
 
 -- T-186: fixed search_path on every security definer function; commands derive the actor from the session.
 select is_empty(

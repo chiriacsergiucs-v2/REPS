@@ -17,31 +17,8 @@ import { appPath, renderStrength, resetStrength, setOnline } from './strength-re
 
 afterEach(async () => {
   setOnline(true);
-  Reflect.deleteProperty(navigator, 'wakeLock');
-  Reflect.deleteProperty(document, 'visibilityState');
   await resetStrength();
 });
-
-/** A Screen Wake Lock stand-in that counts requests and releases; `refuse` makes every request fail. */
-function fakeWakeLock(options: { refuse?: boolean } = {}) {
-  const log = { requested: 0, released: 0 };
-  Object.defineProperty(navigator, 'wakeLock', {
-    configurable: true,
-    value: {
-      request: async () => {
-        log.requested += 1;
-        if (options.refuse) throw new DOMException('refused', 'NotAllowedError');
-        return { release: async () => void (log.released += 1), addEventListener: () => undefined };
-      },
-    },
-  });
-  return log;
-}
-
-function setVisibility(state: 'hidden' | 'visible') {
-  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
-  document.dispatchEvent(new Event('visibilitychange'));
-}
 
 /** A 90 s countdown that started `agoSeconds` before the fixed test clock (2026-12-08 10:00:00Z). */
 function withRun(strength: FakeStrength, exerciseId: Uuid, agoSeconds: number) {
@@ -381,58 +358,6 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     await user.click(within(dialog).getByRole('button', { name: t('action.save') }));
     await waitFor(() => expect(strength.timerList[0]?.durationSeconds).toBe(105));
     expect(strength.timerList[0]?.enabled).toBe(true);
-  });
-
-  test('AC-F048-04 PT-047 a running countdown holds the screen awake; Stop releases the lock', async () => {
-    const lock = fakeWakeLock();
-    const strength = fakeStrength();
-    const row = strength.seedExercise('Ramat cu bara');
-    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
-    withRun(strength, row.id, 60);
-    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
-    await screen.findByRole('timer');
-    await waitFor(() => expect(lock.requested).toBe(1));
-    expect(lock.released).toBe(0);
-    await user.click(screen.getByRole('button', { name: t('timer.stop') }));
-    await waitFor(() => expect(lock.released).toBe(1));
-    expect(lock.requested).toBe(1);
-  });
-
-  test('AC-F048-04 PT-047 the lock is released while the page is hidden and requested again on return', async () => {
-    const lock = fakeWakeLock();
-    const strength = fakeStrength();
-    const row = strength.seedExercise('Ramat cu bara');
-    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
-    withRun(strength, row.id, 60);
-    renderStrength({ route: '/antrenamente/activ', width, strength });
-    await waitFor(() => expect(lock.requested).toBe(1));
-    setVisibility('hidden');
-    await waitFor(() => expect(lock.released).toBe(1));
-    setVisibility('visible');
-    await waitFor(() => expect(lock.requested).toBe(2));
-  });
-
-  test('AC-F048-04 PT-047 an ended countdown holds no lock', async () => {
-    const lock = fakeWakeLock();
-    const strength = fakeStrength();
-    const row = strength.seedExercise('Ramat cu bara');
-    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
-    withRun(strength, row.id, 200);
-    renderStrength({ route: '/antrenamente/activ', width, strength });
-    expect((await screen.findByRole('timer')).textContent).toContain(t('timer.done'));
-    expect(lock.requested).toBe(0);
-  });
-
-  test('AC-F048-04 PT-047 a refused lock leaves the countdown correct (00:30 after 60 s of 90)', async () => {
-    const lock = fakeWakeLock({ refuse: true });
-    const strength = fakeStrength();
-    const row = strength.seedExercise('Ramat cu bara');
-    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
-    withRun(strength, row.id, 60);
-    renderStrength({ route: '/antrenamente/activ', width, strength });
-    expect((await screen.findByRole('timer')).textContent).toContain(t('timer.running', { time: '00:30' }));
-    await waitFor(() => expect(lock.requested).toBe(1));
-    expect(screen.getByRole('timer').textContent).toContain(t('timer.running', { time: '00:30' }));
   });
 
   test('UIAC-SCR026-01 UIAC-SCR026-02 the timer dialog starts unticked and empty, and refuses 0 min 0 s', async () => {

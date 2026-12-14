@@ -41,7 +41,6 @@ import {
   type WorkoutDraft,
 } from '../model/index.ts';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
-import { useWakeLock } from './useWakeLock.ts';
 import { inputText, newId, Problem, shortDate, setProblemText, setSummary, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
@@ -146,10 +145,6 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
     const id = window.setInterval(() => setTick(now()), 1000);
     return () => window.clearInterval(id);
   }, [run, now]);
-  // PT-047: the screen stays awake only while the countdown is running, not after it has ended.
-  useWakeLock(
-    run !== null && !restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick }).done,
-  );
 
   const persist = useCallback(
     async (next: WorkoutDraft): Promise<boolean> => {

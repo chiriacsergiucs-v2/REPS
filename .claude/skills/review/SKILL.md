@@ -9,7 +9,8 @@ Implements `docs/flow-07/skills.md` §2.5. Common rules: `docs/flow-07/skills.md
 
 ## When to use
 
-- Lifecycle step 12 of every package (`docs/flow-07/operating-model.md` §3).
+- Lifecycle step 12 of every package, started when the pull request opens and run in parallel with CI
+  (`docs/flow-07/operating-model.md` §3, D-720).
 - "Review this", "is this ready".
 - Always for changes under `supabase/` or `src/platform/backend`.
 

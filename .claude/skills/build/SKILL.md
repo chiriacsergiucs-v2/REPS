@@ -36,11 +36,14 @@ Implements `docs/flow-07/skills.md` §2.1 and the lifecycle of `docs/flow-07/ope
 6. Implement: `feature` for a user-visible capability, otherwise the smallest slice directly (step 7).
 7. Run `test` for the package's T ids (step 8).
 8. Bring the branch up to date with `main` and run the local checks (step 9).
-9. Self-review against the pull request template; then `review` by a separate agent (steps 11-12).
+9. Self-review against the pull request template (step 11).
 10. Run `documentation` (step 14).
 11. Open the pull request titled `WP-0NN: <summary>` from `.github/pull_request_template.md` (step 15).
-12. Watch `verify`; on red, fix the cause and re-run; after two failed attempts at the same cause, stop and report.
-13. Merge only under operating-model §4.3; check any stop condition (§7.2) first.
+12. Start `review` by a separate agent in the background now, in parallel with `verify` (step 12, D-720); record its
+    findings and their resolution in the pull request.
+13. Watch `verify`; on red, fix the cause and re-run; after two failed attempts at the same cause, stop and report.
+14. Merge only under operating-model §4.3, with `verify` green and no open blocking finding; check any stop condition
+    (§7.2) first.
 
 ## Checks
 

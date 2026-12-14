@@ -1153,3 +1153,92 @@ details.sec summary {
   width: 20px;
   height: 20px;
 }
+/* WS-19 read-only verified progress */
+.progress-cards,
+.progress-board ul,
+.progress-counts {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.progress-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 12px;
+}
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.progress-card > a {
+  min-height: 44px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.progress-card code {
+  color: var(--accent);
+}
+.progress-card dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+.progress-card dt {
+  color: var(--muted);
+}
+.progress-card dd {
+  margin: 0;
+  min-width: 0;
+}
+.progress-card summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.progress-card details p {
+  font-size: 12px;
+  color: var(--lead);
+}
+.progress-ledger {
+  margin-top: 16px;
+}
+.progress-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.progress-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.progress-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.progress-lane h4 {
+  font-size: 13px;
+}
+.progress-lane ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .progress-card dl {
+    grid-template-columns: 1fr;
+  }
+}

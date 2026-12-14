@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { copy } from '../../docs/research/dashboard/app/src/copy.ts';
 import { planningCopy } from '../../docs/research/dashboard/app/src/planningCopy.ts';
+import { progressCopy } from '../../docs/research/dashboard/app/src/progressCopy.ts';
 import { workspaceCopy } from '../../docs/research/dashboard/app/src/workspaceCopy.ts';
 
 const app = readFileSync('docs/research/dashboard/app/src/App.tsx', 'utf8');
@@ -40,6 +41,15 @@ describe('WS-06 Workspace shell', () => {
         expect(planningCopy[lang][key].trim()).not.toBe('');
       }
     }
+  });
+
+  it('WS-T-19 routes the read-only progress view inside Workspace and labels every key in Romanian and English', () => {
+    expect(app).toContain("path === '/workspace/progress') view = <Progress />");
+    expect(Object.keys(progressCopy.ro).sort()).toEqual(Object.keys(progressCopy.en).sort());
+    for (const lang of ['ro', 'en'] as const) {
+      for (const value of Object.values(progressCopy[lang])) expect(value.trim()).not.toBe('');
+    }
+    expect(progressCopy.ro.title).toBe('Progres verificat');
   });
 
   it('the Decisions lead text names the browser only when private planning is not configured', () => {

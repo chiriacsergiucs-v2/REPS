@@ -81,10 +81,10 @@
         "S05"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B2)",
+      "date": "2026-12-14",
+      "notes": "WP-031 Done: G-027 paid in PR #94; T-027, T-243 SQL local"
     },
     {
       "id": "S08",
@@ -94,10 +94,10 @@
         "S07"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B2)",
+      "date": "2026-12-14",
+      "notes": "WP-032 Done: G-027 paid in PR #94, G-029 in PR #60"
     },
     {
       "id": "S09",
@@ -107,10 +107,10 @@
         "S08"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B2)",
+      "date": "2026-12-14",
+      "notes": "WP-033 Done: G-026 paid in PR #61, G-028 in PR #93"
     },
     {
       "id": "S10",
@@ -120,10 +120,10 @@
         "S09"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B2)",
+      "date": "2026-12-14",
+      "notes": "WP-034 Done: G-029 paid in PR #60; T-123, T-124 SQL local"
     },
     {
       "id": "S11",
@@ -133,10 +133,10 @@
         "S09"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B2)",
+      "date": "2026-12-14",
+      "notes": "WP-035 Done: G-027 paid in PR #94; T-129 SQL local"
     },
     {
       "id": "S12",
@@ -184,10 +184,10 @@
         "S09"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: In progress"
+      "status": "done",
+      "evidence": "PR pending (batch B2)",
+      "date": "2026-12-14",
+      "notes": "WP-045 Done: G-019 paid in PR #52, G-042 in PR #3; nothing open"
     },
     {
       "id": "S16",

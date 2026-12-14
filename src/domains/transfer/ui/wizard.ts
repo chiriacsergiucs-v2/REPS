@@ -63,7 +63,7 @@ const initial = (accountId: AccountId | null): WizardState => ({
   accountId,
   file: null,
   unreadable: false,
-  format: { delimiter: null, dateOrder: null, decimalMark: null },
+  format: { delimiter: null, dateOrder: null, decimalMark: null, headerRow: false },
   mapping: EMPTY_MAPPING,
   links: {},
   fixes: {},
@@ -121,6 +121,11 @@ export function tableOf(s: WizardState): RawTable | null {
   if (!s.file || s.format.delimiter === null) return null;
   const table = parseCsvText(s.file.text, s.format.delimiter);
   return table.ok ? table.value : null;
+}
+
+/** The column names of record 1 when "Prima linie este antet" is chosen, else null (G-074). */
+export function headerOf(s: WizardState, table: RawTable | null): ReadonlyArray<string> | null {
+  return s.format.headerRow === true && table ? (table.rows[0] ?? null) : null;
 }
 
 /** The required fields still missing (F-023 E2), in screen order. */

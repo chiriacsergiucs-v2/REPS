@@ -38,6 +38,29 @@ describe.each(WIDTHS)('SCR-050 at %i px', (width) => {
     expect(continueButton().getAttribute('aria-disabled')).toBeNull();
   });
 
+  test('G-074 BR-038 "Prima linie este antet" is a choice never preselected; chosen, row 1 names the columns, not data', async () => {
+    const { user } = renderTransfer({ width, transfer: fakeTransfer() });
+    await chooseFile(user, csvFile('Data;Exercițiul\n12.11.2026;Genuflexiuni\n'));
+    const box = (await screen.findByRole('checkbox', { name: t('import.hasHeader') })) as HTMLInputElement;
+    expect(t('import.hasHeader')).toBe('Prima linie este antet');
+    expect(box.checked).toBe(false);
+    await chooseFormat(user, {
+      delimiter: t('import.delimiter.semicolon'),
+      dateOrder: t('import.date.dmy'),
+      decimal: t('import.decimal.comma'),
+    });
+    expect(box.checked).toBe(false);
+    const region = screen.getByRole('region', { name: t('import.rawRows') });
+    expect(within(region).getAllByRole('row')).toHaveLength(3); // column row, "Data;Exercițiul", one data row
+    await user.click(box);
+    expect(box.checked).toBe(true);
+    expect(within(region).getAllByRole('row')).toHaveLength(2);
+    expect(
+      within(region).getByRole('columnheader', { name: t('import.columnNamed', { n: '2', name: 'Exercițiul' }) }),
+    ).toBeTruthy();
+    expect(continueButton().getAttribute('aria-disabled')).toBeNull();
+  });
+
   test('UIAC-SCR050-02 a binary file shows "Acest fișier nu poate fi citit ca CSV."', async () => {
     const { user } = renderTransfer({ width, transfer: fakeTransfer() });
     const bytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00, 0x00, 0xff, 0xfe]);

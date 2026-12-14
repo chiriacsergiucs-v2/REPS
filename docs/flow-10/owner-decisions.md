@@ -15,7 +15,7 @@ the 51 packages whose whole dependency chain needs no owner input.
 | OD-5 | Controller, legal basis, GDPR Art. 9 question, processors, retention (ADR-021) | Legal review. Owner, 2026-12-09: gates the pilot, not Gate E ("No, gate the pilot"); required before any real participant data | WP-001 and the release packages |
 | OPEN-304 | Sharing history depth and access duration | All history until revoked, stated on the acceptance screen (65%, not adopted) | WP-002 (pilot start) |
 | OPEN-305 | Invitation expiry duration | 7 days, labelled as the comparator's value; until decided F-067 ships without the valid/expired split | WP-002 |
-| OPEN-312 | Export file format (team and pilot item that WP-002 waits on) | Comma variant (RFC 4180, ISO dates, decimal point, UTF-8) first, tested with the participants' spreadsheet tools before release | WP-002 |
+| OPEN-312 | Export file format (team and pilot item that WP-002 waits on) | Comma variant (RFC 4180, ISO dates, decimal point, UTF-8) first, tested with the participants' spreadsheet tools before release. **Formula cells decided by the owner 2026-12-14** (G-037, D-470): a text cell (exercise name, header names) starting `=`, `+`, `-` or `@` is written with a leading apostrophe `'` (OWASP CSV-injection guidance); numeric, date and unit cells are unaffected | WP-002 |
 | OPEN-314 | Account deletion, export rights, retention, legal basis | Decided with OD-5 | WP-002 |
 | OPEN-321 | Pilot time zone and roster freeze | Facts only the owner has; provide before kickoff [B:722] | WP-002 |
 | OA-01..OA-16 | Owner actions (accounts, secrets, domain, devices, approvals) | Listed in `flow-06/environments-and-operations.md` §11 and `flow-07/roadmap.md` §8 | Deploy, smoke, device and pilot packages |

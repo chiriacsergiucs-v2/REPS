@@ -1852,6 +1852,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │  Separator de coloane: (virgulă)(punct și virgulă)(tab) │
 │  Ordinea datei: (zi-lună-an)(lună-zi-an)(an-lună-zi)    │
 │  Separator zecimal: (punct, 37.5)(virgulă, 37,5)        │
+│  [ ] Prima linie este antet  (CMP-017, unchecked; G-074) │
 │ CMP-202 RawRowsTable: Primele rânduri, așa cum sunt în fișier │
 │ [ Continuă ]  [ Anulează importul ] │
 └──────────────────────────────┘
@@ -1862,7 +1863,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   failure = unreadable), for the raw preview of the first 10 rows (count chosen for display only).
 - **State ownership:** wizard (local).
 - **Validation:** file not decodable as text → `k:import.unreadable` "Acest fișier nu poate fi citit ca CSV." (This file
-  cannot be read as CSV.) [P] (F-023 E1); "Continuă" requires all three choices.
+  cannot be read as CSV.) [P] (F-023 E1); "Continuă" requires all three choices. The header choice is optional and never
+  preselected (BR-038, D-471): when checked, record 1 is not interpreted as data and its cells name the columns in the
+  raw table here and in the SCR-051 column lists.
 - **Copy:** `k:import.chooseFile` "Alege fișierul CSV" (Choose the CSV file) [P]; `k:import.localNote` "Fișierul este
   citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”." (The file is read on this device. Nothing is
   saved until you press Import.) [P]; `k:import.delimiter` "Separator de coloane" (Column separator) [P];
@@ -1872,7 +1875,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "an-lună-zi" (year-month-day) [P]; `k:import.decimal` "Separator zecimal" (Decimal separator) [P];
   `k:import.decimal.point` "punct, 37.5" (point, 37.5) [P]; `k:import.decimal.comma` "virgulă, 37,5" (comma, 37,5) [P];
   `k:import.rawRows` "Primele rânduri, așa cum sunt în fișier" (The first rows, as they are in the file) [P];
-  `k:import.formatHint` "Confirmă fiecare alegere separat." (Confirm each choice separately.) [P].
+  `k:import.formatHint` "Confirmă fiecare alegere separat." (Confirm each choice separately.) [P];
+  `k:import.hasHeader` "Prima linie este antet" (The first line is a header) [P]; `k:import.columnNamed` "Coloana {n}: {name}"
+  (Column {n}: {name}) [P].
 - **States:** Loading — reading the file shows `k:state.loading`; Empty — only the file button and the local note;
   Error — unreadable; Partial — file read, choices pending (raw rows shown split by the chosen delimiter once chosen,
   else as whole lines); Offline — works (local); only SCR-053/054 need a connection.
@@ -2463,6 +2468,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.chooseColumn` | Alege coloana | Choose the column | proposed copy |
 | `import.chooseFile` | Alege fișierul CSV | Choose the CSV file | proposed copy |
 | `import.columnN` | Coloana {n} | Column {n} | proposed copy |
+| `import.columnNamed` | Coloana {n}: {name} | Column {n}: {name} | proposed copy |
 | `import.confirmRow` | Confirmă rândul | Confirm the row | proposed copy |
 | `import.counts` | Gata: {ready} · De confirmat: {confirm} · Duplicate: {dup} · Posibile duplicate: {possible} | Ready · To confirm · Duplicates · Possible duplicates, label-then-number so no plural agreement is needed, RV3-012 | proposed copy |
 | `import.date.dmy` | zi-lună-an | day-month-year | proposed copy |
@@ -2495,6 +2501,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.field.session` | Sesiunea (opțional) | Session, optional | proposed copy |
 | `import.field.unit` | Unitatea | Unit | proposed copy |
 | `import.formatHint` | Confirmă fiecare alegere separat. | Confirm each choice separately. | proposed copy |
+| `import.hasHeader` | Prima linie este antet | The first line is a header | proposed copy |
 | `import.importAnyway` | Importă oricum | Import anyway | proposed copy |
 | `import.importing` | Se importă… | Importing… | proposed copy |
 | `import.importN` | Importă {n} rând \| Importă {n} rânduri \| Importă {n} de rânduri | Import n rows, plural forms one, few, other | proposed copy |
@@ -2713,6 +2720,6 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 448 keys; 438 proposed copy, 10 observed in the baseline.
+Total: 450 keys; 440 proposed copy, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->

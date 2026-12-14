@@ -37,6 +37,8 @@ export const roTransfer = {
   'import.rawRows': 'Primele rânduri, așa cum sunt în fișier',
   'import.formatHint': 'Confirmă fiecare alegere separat.',
   'import.columnN': 'Coloana {n}',
+  'import.columnNamed': 'Coloana {n}: {name}',
+  'import.hasHeader': 'Prima linie este antet',
 
   'import.mapTitle': 'Ce conține fiecare coloană',
   'import.field.date': 'Data',

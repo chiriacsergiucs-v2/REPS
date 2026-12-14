@@ -19,6 +19,11 @@
 - **Revision 2026-12-13 (G-026; change class C2, query shape inside a contract):** C-FO-06 asks for the one
   `journal_date` on both reads through an optional equality filter of the backend door's `query`; input, output,
   errors and authorization are unchanged and row-level security still decides the rows (ADR-009).
+- **Revision 2026-12-14 (G-050; change class C2, query shape inside a contract):** C-FO-06 and C-FO-07 take the
+  caller's `accountId` and ask the backend door for the owner's rows (`client_id` equality; C-FO-07 also by `id`),
+  and the device drops any other client's row. Output, errors and authorization are unchanged: row-level security
+  still decides the rows (ADR-009), and a trainer who also keeps a journal no longer sees a client's shared entries
+  in it.
 - **Revision 2026-12-13 (G-039; change class C2, `docs/flow-07/change-management.md`):** C-ST-26 states the key as
   D-416 and the built code have it, `lower(NFC(trim(name)))` with inner spaces kept (server
   `private.strength_name_key`, device `normalizeExerciseName`); the earlier "collapse spaces" wording matched neither.
@@ -219,8 +224,8 @@ export type DayTotalLine = { unit: EnergyUnit; displayTotal: string; entryCount:
 | C-FO-03 | `deleteFoodEntry` | command | client | `{ entryId; baseRevision }` → `FoodEntry` (with `deletedAt`) | `FoodError` | Owner only | `operationId` + `baseRevision` | `food_set_entry_deleted` (`p_deleted = true`) | AC-F017-06 |
 | C-FO-04 | `undoDeleteFoodEntry` | command | client | `{ entryId; baseRevision }` → `FoodEntry` | `FoodError` (`invalid/replaced` for replaced entries) | Owner only | `operationId` + `baseRevision` | `food_set_entry_deleted` (`p_deleted = false`) | AC-F017-06 |
 | C-FO-05 | `replaceEnergyOnlyEntry` | command | client | `{ entryId; baseRevision; input: LabelEntryInput }` → `{ replacement: FoodEntry; replacedId: Uuid }` | `FoodError` | Owner only | `operationId` + `baseRevision`; atomic (BR-013) | `food_replace_energy_only` | AC-F033-04 |
-| C-FO-06 | `getFoodDay` | query | client | `{ date: CivilDate }` → `{ entries: FoodEntry[]; totals: DayTotals }` | `Unauthenticated` | Own rows; totals owner-only (BR-025) | — | table `food_entries` + view `food_day_totals`, each read filtered on `journal_date` (G-026) | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-07, AC-F003-04 |
-| C-FO-07 | `getFoodEntry` | query | client | `{ entryId }` → `Result<FoodEntry, NotFound>` | as typed | Own row (or granted trainer, read only) | — | table `food_entries` | AC-F001-03, AC-F006-01, AC-F006-03, AC-F014-03, AC-F033-03 |
+| C-FO-06 | `getFoodDay` | query | client | `{ date: CivilDate; accountId }` → `{ entries: FoodEntry[]; totals: DayTotals }` | `Unauthenticated` | Own rows; totals owner-only (BR-025) | — | table `food_entries` + view `food_day_totals`, each read filtered on `journal_date` (G-026); the entries also on `client_id` (G-050) | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-07, AC-F003-04 |
+| C-FO-07 | `getFoodEntry` | query | client | `{ entryId; accountId }` → `Result<FoodEntry, NotFound>` | as typed | Own row (or granted trainer, read only) | — | table `food_entries` filtered on `id` and `client_id` (G-050) | AC-F001-03, AC-F006-01, AC-F006-03, AC-F014-03, AC-F033-03 |
 | C-FO-08 | `getClientFoodDay` | query | trainer | `{ clientId; date }` → `FoodEntry[]` (no totals) | `Unauthenticated` | `canRead(nutrition, journal_date)` (BR-023); deleted rows hidden | — | table `food_entries` | AC-F003-01, AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 |
 | C-FO-09 | `computePortionEnergy` | model | device | `{ labelEnergyValue; basis; portionQuantity }` → `Result<Decimal, Invalid<FoodField>>` (`E = V × P × f`) | as typed | — | Pure | `food/model` (scaled BigInt, D-408) | AC-F006-02, AC-F014-01 |
 | C-FO-10 | `validateFoodEntryInput` | model | device | `Partial<FoodEntryInput>` → `Result<FoodEntryInput, Invalid<FoodField>[]>`; Save is enabled only on `ok` | as typed | — | Pure; same vectors as the SQL checks (TV-001..TV-014) | `food/model` | AC-F014-02, AC-F014-04, AC-F014-05, AC-F033-02 |

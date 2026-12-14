@@ -117,7 +117,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
 
   useEffect(() => {
     let live = true;
-    void data.getFoodEntry({ entryId }).then(async (found) => {
+    void data.getFoodEntry({ entryId, accountId }).then(async (found) => {
       if (!live) return;
       if (!found.ok) {
         setLoad(found.error.kind === 'offline' ? { kind: 'offline' } : { kind: 'missing' });
@@ -127,14 +127,14 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       // "Copiat din" only while the source is there (Partial state: a deleted source hides the row).
       const sourceId = found.value.copiedFrom;
       if (sourceId) {
-        const source = await data.getFoodEntry({ entryId: sourceId });
+        const source = await data.getFoodEntry({ entryId: sourceId, accountId });
         if (live && source.ok && source.value.deletedAt === null) setCopiedFrom(source.value);
       }
     });
     return () => {
       live = false;
     };
-  }, [data, entryId]);
+  }, [data, accountId, entryId]);
 
   const entry = load.kind === 'ready' ? load.entry : null;
   const title = entry ? entryName(entry) : t('food.detail.missing');

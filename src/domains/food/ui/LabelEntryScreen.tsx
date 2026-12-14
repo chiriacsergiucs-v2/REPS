@@ -160,7 +160,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   useEffect(() => {
     if (sourceId === null) return;
     let live = true;
-    void data.getFoodEntry({ entryId: sourceId }).then((found) => {
+    void data.getFoodEntry({ entryId: sourceId, accountId }).then((found) => {
       if (!live) return;
       if (!found.ok) {
         setSource({ kind: 'missing', offline: found.error.kind === 'offline' });

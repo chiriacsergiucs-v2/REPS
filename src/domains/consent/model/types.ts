@@ -1,5 +1,5 @@
 // consent types (contracts.md §2.3; F-002, F-020, F-021, F-067). Deviations from §2.3, reported: `PendingInvitation`
-// carries `revision` (the base of reissue and cancel, D-431) and no `validity` until OPEN-305 (WP-053);
+// carries `revision` (the base of reissue and cancel, D-431), `expiresAt` and `validity` (D-462, OPEN-305);
 // `InvitationError` adds `rate_limited` (D-441 attempt cap); `Connection` adds the issuer's private `clientLabel`
 // (D-318, SCR-030 "Clienții mei").
 import type { Denied, Invalid, StaleRevision } from '../../../shared/errors.ts';
@@ -33,6 +33,10 @@ export type PendingInvitation = {
   issuedAt: Instant;
   reissueCount: number;
   revision: number;
+  /** Seven days after issue (D-462); null for an invitation issued before expiry existed, which never expires. */
+  expiresAt: Instant | null;
+  /** Derived by the server at read time; an expired invitation stays pending and can be reissued or cancelled. */
+  validity: 'valid' | 'expired';
 };
 
 export type GrantSummary = { state: GrantState; version: number };

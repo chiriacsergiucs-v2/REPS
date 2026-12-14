@@ -13,6 +13,8 @@
   TH-007 extended to `private` functions (D-436, RV2-006); new TH-048 for invitation secrets in a path, query, log or
   Referer (RV3-001, RV5-003); §7, §8 and §13 aligned with FLOW 04b (`can_read`, D-432 lock order, pre-migration dump
   runbook OA-07).
+- **Revision 2026-12-14 (G-006; change class C4, owner-approved in the 2026-12-14 session):** TH-030 records the residual
+  risk of keeping the unsalted SHA-256 of the typed invitation code (D-461, revising D-410).
 - Nothing here asserts that an account, project, key, domain or permission exists. Provider features named below are
   those the ADRs name; any provider behaviour not verified in this session is marked "not verified".
 
@@ -175,7 +177,7 @@ risk is the risk left after the listed mitigation is built and its test passes.
 | TH-027 | TB-11 | S | Phishing: a look-alike link imitates an invitation | The acceptance screen shows the trainer's name and identifier before Accept (AC-F020-02); the app lives on one origin (OD-3) | T-084 | Medium-low; social engineering outside the product |
 | TH-028 | TB-11 | E | A preview agent consumes the token or creates consent by fetching the link | BR-026: a GET or preview never changes state; acceptance needs a signed-in explicit action | T-085 | Low |
 | TH-029 | TB-11 | S | A forwarded link is accepted by someone other than the intended client (D-319 consequence) | Client sees trainer identity; trainer sees who accepted; nothing is shared unless ticked (BR-027) | T-084, T-086 | Accepted residual (D-319): low impact because sharing starts empty |
-| TH-030 | TB-11 | I/E | Guessing invitation tokens or typed codes | High-entropy opaque token; attempt limiting on code acceptance; code length set in FLOW 04b (no value invented here) | T-091 | Depends on the code length decision (RISK-013) |
+| TH-030 | TB-11 | I/E | Guessing invitation tokens or typed codes | High-entropy opaque token; attempt limiting on code acceptance; code length set in FLOW 04b (no value invented here) | T-091 | Residual risk (D-461, G-006, owner-accepted 2026-12-14): the typed code (50 bits, D-441) is stored as an unsalted SHA-256 (D-410), so a reader of the database could test guesses offline; the code is not an authenticator, is single use, expires with the invitation (7 days, D-462) and failed tries are capped at 100 per account per hour (D-441); the token, not the code, has 256 bits. NIST SP 800-63B-4 §3.1.2.2 (salted hashing) is not met for the code and is recorded as kept by decision |
 | TH-031 | TB-10 | I | An exported CSV leaves Ritm's access controls | Scope stated before download [B:438]; export only own confirmed strength sessions (BR-037) | T-157, T-158 | Accepted: a downloaded copy cannot be recalled |
 | TH-032 | TB-10 | T | Spreadsheet formula execution from exported cells (an exercise name beginning with `=`, `+`, `-` or `@`) | Neutralize formula-leading cells or document the risk; conflicts with "original values" round trip (AC-F060-04), so the choice is made with OPEN-312 | T-160 | Medium until OPEN-312 decides (RISK-014) |
 | TH-033 | TB-10 | T/D | Hostile import file: huge, malformed, wrong encoding, HTML or formula cells | Parse on the device as text, never evaluate; every row gets exactly one status; a technical size limit is a FLOW 04b decision (no value invented); server re-validates imported rows | T-117, T-119, T-120 | Low |

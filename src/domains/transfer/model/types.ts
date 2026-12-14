@@ -1,6 +1,6 @@
 // transfer types (contracts.md §2.7; F-023). Decimals are canonical strings (D-408); dates are civil dates (D-307).
 // Additive to §2.7 (WP-060 report, G-070): `RawTable.lines`, the `PreviewRow` fields `setOrder`, `sessionLabel`,
-// `problems` and `duplicateConfirmed`, `FormatChoices`, `ExerciseLink`, `RowFix` and `ImportSummary.unresolvedLabels`.
+// `problems` and `duplicateConfirmed`, `FormatChoices`, `ExerciseLink`, `RowFix` and `ImportSummary.unresolvedLabels`; G-074: `FormatChoices.headerRow`.
 import type { CommonCommandError, Denied, Invalid } from '../../../shared/errors.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { Uuid } from '../../../shared/ids.ts';
@@ -16,6 +16,8 @@ export type FormatChoices = {
   delimiter: Delimiter | null;
   dateOrder: DateOrder | null;
   decimalMark: DecimalMark | null;
+  /** "Prima linie este antet" (G-074, BR-038): never preselected; when true, record 1 is not interpreted as data. */
+  headerRow?: boolean;
 };
 /** Column indexes are 0-based. */
 export type ColumnMapping = {

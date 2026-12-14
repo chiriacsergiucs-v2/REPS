@@ -123,7 +123,7 @@ export function validate(files) {
   return rows;
 }
 
-const KEY_DEF = /`k:([A-Za-z0-9_.]+)` "([^"]*)" \(([^)]*)\) \[(P|B:[\d-]+)\]/g;
+const KEY_DEF = /`k:([A-Za-z0-9_.]+)` "([^"]*)" \(([^)]*)\) \[(P|A|B:[\d-]+)\]/g;
 const REGISTER = /<!-- COPY-REGISTER:START -->[\s\S]*<!-- COPY-REGISTER:END -->/;
 
 /** The copy-key register of `copy.mjs`: keys defined in screens.md and navigation.md, conflicts, undefined keys. */
@@ -146,19 +146,20 @@ export function copyKeys(files) {
   const refs = [...flat.matchAll(/`k:([A-Za-z0-9_.]+)`/g), ...nav.matchAll(/`k:([A-Za-z0-9_.]+)`/g)].map((m) => m[1]);
   const undefinedKeys = [...new Set(refs)].filter((key) => !map.has(key));
   const proposed = [...map.values()].filter((v) => v.src === 'P').length;
-  return { map, conflicts, undefinedKeys, proposed, baseline: map.size - proposed };
+  const approved = [...map.values()].filter((v) => v.src === 'A').length;
+  return { map, conflicts, undefinedKeys, proposed, approved, baseline: map.size - proposed - approved };
 }
 
 /** The register block `copy.mjs write` puts into screens.md. */
-export function registerBlock({ map, proposed }) {
+export function registerBlock({ map, proposed, approved }) {
   const cell = (text) => text.replace(/\|/g, '\\|');
   const rows = [...map.entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(
       ([key, v]) =>
-        `| \`${key}\` | ${cell(v.ro)} | ${cell(v.en)} | ${v.src === 'P' ? 'proposed copy' : v.src}${v.from ? ' (defined in navigation.md)' : ''} |`,
+        `| \`${key}\` | ${cell(v.ro)} | ${cell(v.en)} | ${v.src === 'P' ? 'proposed copy' : v.src === 'A' ? 'approved (owner, 2026-12-14)' : v.src}${v.from ? ' (defined in navigation.md)' : ''} |`,
     );
-  return `<!-- COPY-REGISTER:START -->\n\n| Key | Romanian | English meaning | Source |\n| --- | --- | --- | --- |\n${rows.join('\n')}\n\nTotal: ${map.size} keys; ${proposed} proposed copy, ${map.size - proposed} observed in the baseline.\n\n<!-- COPY-REGISTER:END -->`;
+  return `<!-- COPY-REGISTER:START -->\n\n| Key | Romanian | English meaning | Source |\n| --- | --- | --- | --- |\n${rows.join('\n')}\n\nTotal: ${map.size} keys; ${proposed} proposed copy, ${approved} approved by the owner, ${map.size - proposed - approved} observed in the baseline.\n\n<!-- COPY-REGISTER:END -->`;
 }
 
 /** The checks on the copy register, as rows like `validate`. */

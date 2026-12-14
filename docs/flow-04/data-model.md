@@ -24,6 +24,19 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-14 (G-009; change class C2, owner-approved in the 2026-12-14 session):**
+  `platform_min_client_version()` is executable by `authenticated` only and `anon` loses it, so §4.8, EN-8 and T-020 hold
+  without exception; the version check runs after sign-in, not at an unsigned-in launch (D-450 revises D-428; forward
+  migration `20261214130100_platform_client_version.sql`). Impact: §4.1 → §3 contracts index → C-PL-05 → T-245, T-020.
+- **Revision 2026-12-14 (G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session):** the client
+  waits at most 30 seconds for a command or sign-in answer (D-451); journal reads keep an in-memory last-loaded copy for
+  the session (D-452); the import wizard draft is kept on the device like the workout draft (D-453).
+- **Revision 2026-12-14 (G-091, G-006, G-025, G-001; change class C4, owner-approved in the 2026-12-14 session):**
+  D-460 hardens `private.can_read` (§4.3): an API caller is answered only about itself, so an account cannot learn
+  another pairing (revises D-436; migration `20261214130200_can_read_actor_bound.sql`). D-461 keeps the unsalted
+  SHA-256 of the invitation code and records the residual risk in TH-030 (revises D-410; no migration). D-462 sets the
+  invitation lifetime to 7 days and adds `expires_at` and `validity` to the pending view (OPEN-305 answered). D-463
+  defines a trainer note as unread for the client until its displayed event exists and adds the unread read.
 - **Revision 2026-12-11 (G-114):** `strength_finish_session` takes a transaction-level advisory lock on the session id
   before its session lookup, so overlapping finishes of one session under two operation ids answer the loser
   `already_confirmed` (D-426, SM-3 row 11) instead of `operation_conflict` or a raised 23505
@@ -157,7 +170,7 @@ role); no client policy. They classify events for evaluation and never gate acce
 | token_hash | bytea | no | SHA-256 of the link token (D-410); unique |
 | code_hash | bytea | no | SHA-256 of the normalized typed code (D-410); unique |
 | status | text | no | `pending` · `accepted` · `cancelled` · `replaced` (SM-1) |
-| expires_at | instant | yes | **OPEN-305**: null until an expiry duration is decided; no default |
+| expires_at | instant | yes | Issue time + 7 days, set by create and reissue (D-462, OPEN-305 answered); null only on a row issued before expiry existed, which never expires; no column default |
 | replaces_id | uuid | yes | The invitation this one reissued |
 | reissue_count | integer | no | Number of reissues in the chain (F-067) |
 | accepted_by | uuid | yes | Client account that accepted (D-319) |
@@ -515,10 +528,12 @@ begin
 end $$;
 
 -- Oldest supported client build (D-428, FLOW 09 RV2-013). The release whose migration breaks older clients replaces
--- this function with its own build number; 0 means every build is supported. Read at launch and before each command.
+-- this function with its own build number; 0 means every build is supported. Read after sign-in (D-450).
+-- Signed-in accounts only: `anon` holds no execute right on any function (§4.8, EN-8, T-020; D-450 revises D-428).
 create function public.platform_min_client_version() returns integer
-language sql stable security definer set search_path = '' as $$ select 0 $$;
-grant execute on function public.platform_min_client_version() to anon, authenticated;
+language sql stable security invoker set search_path = '' as $$ select 0 $$;
+revoke execute on function public.platform_min_client_version() from public, anon;
+grant execute on function public.platform_min_client_version() to authenticated;
 
 create function public.identity_update_display_name(p_operation_id uuid, p_display_name text) returns jsonb ...;
 -- own profile only; null or blank clears it (D-423); NFC-normalized; returns ok({profile})
@@ -666,7 +681,7 @@ create table public.consent_invitations (
   code_hash       bytea not null unique,
   status          text not null default 'pending'
                     check (status in ('pending', 'accepted', 'cancelled', 'replaced')),
-  expires_at      timestamptz,                                                    -- OPEN-305: no default
+  expires_at      timestamptz,                                                    -- D-462: set by create and reissue; no default
   replaces_id     uuid references public.consent_invitations (id),
   reissue_count   integer not null default 0 check (reissue_count >= 0),
   accepted_by     uuid references public.identity_profiles (id) on delete set null,   -- nulled by account deletion
@@ -771,18 +786,24 @@ grant select on public.consent_counterpart_profiles to authenticated;
 -- so a future window (OPEN-304) also bounds them (D-433, FLOW 09 RV2-024).
 create function private.can_read(p_actor uuid, p_client uuid, p_category text, p_entry_date date)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce(p_actor = p_client, false) or exists (
-    select 1
-    from public.consent_relationships r
-    cross join lateral (
-      select g.state from public.consent_grant_versions g
-      where g.relationship_id = r.id and g.category = p_category
-      order by g.version desc limit 1) cur
-    where r.client_id = p_client and r.trainer_id = p_actor and r.state = 'accepted'
-      and cur.state = 'shared');
+  select case
+    -- D-460: an API caller (a request with a signed-in subject) is answered only about itself.
+    when (select auth.uid()) is not null and p_actor is distinct from (select auth.uid()) then false
+    else coalesce(p_actor = p_client, false) or exists (
+      select 1
+      from public.consent_relationships r
+      cross join lateral (
+        select g.state from public.consent_grant_versions g
+        where g.relationship_id = r.id and g.category = p_category
+        order by g.version desc limit 1) cur
+      where r.client_id = p_client and r.trainer_id = p_actor and r.state = 'accepted'
+        and cur.state = 'shared')
+  end;
   -- Window clauses (OPEN-304) are added by the migration that lifts the null-window check.
 $$;
 grant execute on function private.can_read(uuid, uuid, text, date) to authenticated;
+-- D-460 (G-091): as first built (migration 20261209000400) the body was the `else` branch alone, so any account could
+-- ask about any pair; `20261214130200_can_read_actor_bound.sql` adds the `case`. Policies and functions pass auth.uid().
 
 create view public.consent_current_grants with (security_invoker = true) as
   select distinct on (relationship_id, category)
@@ -806,11 +827,11 @@ create view public.consent_my_connections with (security_invoker = true) as
   left join public.consent_invitations i on i.id = r.invitation_id
   where r.state = 'accepted';
 
--- As built (migration 20261210000300, G-021): `revision` is the base of reissue and cancel (D-431); the `expires_at`
--- and `validity` columns are not added until OPEN-305 (WP-053), which would add them here:
---   expires_at, case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
+-- `revision` is the base of reissue and cancel (D-431). Expiry (D-462, migration 20261214130210): `expires_at` and
+-- `validity` are derived at read time, with no timer (SM-1 row 5); an expired invitation stays pending.
 create view public.consent_pending_invitations with (security_invoker = true) as
-  select id, label, issued_at, reissue_count, revision
+  select id, label, issued_at, reissue_count, revision, expires_at,
+         case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
   from public.consent_invitations
   where status = 'pending';                                -- BR-043; issuer-only through the table policy
 grant select on public.consent_current_grants, public.consent_my_connections, public.consent_pending_invitations
@@ -828,7 +849,7 @@ create function public.consent_create_invitation(p_operation_id uuid, p_label te
 -- 1 label non-empty after trim else err('invalid', field=label, code=empty)
 -- 2 token := encode(extensions.gen_random_bytes(32), 'base64url'-equivalent); code per OPEN-402 (recommendation:
 --   10 characters, Crockford base32); store sha256 of both (D-410)
--- 3 insert pending invitation; record_event('invitation_issued', actor, trainer, invitation)
+-- 3 insert pending invitation with expires_at = now() + 7 days (D-462); record_event('invitation_issued', actor, trainer, invitation)
 -- 4 return ok({invitationId, token, code}) but store ok({invitationId, secretsWithheld: true}) as the receipt result,
 --   so platform_operations never holds a secret; a replay returns the withheld form and the device reissues
 
@@ -836,7 +857,8 @@ create function public.consent_reissue_invitation(p_operation_id uuid, p_invitat
   returns jsonb ...;
 -- 1 row must belong to auth.uid() and be pending (valid or expired) else not_found / invalid(code=not_pending)
 -- 2 revision check -> stale_revision
--- 3 old.status := 'replaced'; new pending row with replaces_id, reissue_count = old + 1, same label (SM-1 rows 3, 8)
+-- 3 old.status := 'replaced'; new pending row with replaces_id, reissue_count = old + 1, same label, expires_at =
+--   now() + 7 days (SM-1 rows 3, 8; D-462)
 -- 4 record_event('invitation_reissued'); return ok({invitationId, token, code}); receipt stores the withheld form
 
 create function public.consent_cancel_invitation(p_operation_id uuid, p_invitation_id uuid, p_base_revision int)
@@ -847,7 +869,8 @@ create function public.consent_preview_invitation(p_token text default null, p_c
   returns jsonb ...;
 -- Query, no operation id; changes no consent state (BR-026). Requires a signed-in caller (bots cannot reach it).
 -- 1 find by sha256(token) or sha256(normalized code); none -> err('invitation_invalid')
--- 2 status <> pending -> err('invitation_invalid'); expires_at <= now() -> err('invitation_expired')
+-- 2 status <> pending -> err('invitation_invalid'); expires_at not null and <= now() -> err('invitation_expired')
+--   (D-462; not counted as a failed attempt, the secret was right)
 -- 3 trainer_id = auth.uid() -> err('own_invitation') (AC-F020-07)
 -- 4 record_event('invitation_opened', actor, trainer, invitation)
 -- 5 ok({trainerDisplayName, trainerEmail, alreadyConnected: bool})
@@ -1455,6 +1478,11 @@ create function public.coaching_record_note_displayed(p_note_id uuid) returns js
 -- caller must be the note's client (the recipient) else denied; record_event('note_displayed') once per note
 -- (partial unique index); no operation id needed (idempotent by construction) [B:706]
 
+create function public.coaching_unread_note_counts() returns jsonb;
+-- C-CH-13 (G-001, D-463; migration 20261214130220): ok([{sessionId, unreadCount}]) for the caller as the note's client:
+-- notes with no `note_displayed` event, grouped by session, only sessions with a count of 1 or more. Unauthenticated ->
+-- err('unauthenticated'). The author trainer and every other account get []. Granted to authenticated only.
+
 create function public.coaching_add_comment(p_operation_id uuid, p_session_id uuid, p_body text) returns jsonb ...;
 -- caller must own the live session else not_found (AC-F069-04: drafts are not on the server);
 -- body non-empty; insert; record_event('comment_saved', ids only)
@@ -1690,7 +1718,7 @@ because multiple editors are open (OPEN-308, [B:408], [B:830]).
 | `transfer_export` | F-060 | `transfer_export_workouts` |
 | `measurement_evaluation` | F-013 (last file of a release) | `measurement_event_gaps` (reads the groups selected) |
 
-- Device store (IndexedDB `ritm`): versioned with the same rules; a record the app cannot read is kept, never deleted
+- Device store (IndexedDB `ritm`, version 2 since D-453: `workoutDrafts`, `pendingCommands`, `importDrafts`): versioned with the same rules; a record the app cannot read is kept, never deleted
   (F-019 Validation, ADR-010).
 - Example of an additive conditional migration (F-049, only if selected):
 
@@ -1851,6 +1879,16 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-439 | One-time sign-in code (OPEN-404, WP-003): the emailed code is valid for at most 10 minutes and accepted once; failed code entries on one account are capped at 100 per hour and at 100 consecutive, and requesting a new code does not reset the failure count. These are upper bounds: the provider setting may be stricter, never looser. Recorded in `supabase/config.toml` and verified by T-183 | Provider defaults left unrecorded; the 24-hour bound NIST SP 800-63B-4 §4.2.1.2 gives for recovery codes sent to an email address (a recovery process, not authentication) | OWASP ASVS 4.0.3 V2.7.2 (out-of-band codes expire after 10 minutes), V2.7.3 (usable once), V2.2.1 (no more than 100 failed attempts per hour on one account); NIST SP 800-63B-4 §3.1.3.2 (invalid unless completed within 10 minutes; accepted once; a new secret does not reset the failure count) and §3.2.2 (at most 100 consecutive failures per account). §3.1.3.1 forbids email for out-of-band authentication, so ADR-007's email code claims no 800-63B conformance; the standards' limits are used as upper bounds for the same guessing threat (TH-002) | 85% | Yes |
 | D-440 | Session lifetime (OPEN-404, WP-003): a signed-in session needs a new sign-in code at most 30 days after the last sign-in, whatever the activity (overall timeout); no inactivity timeout. Recorded in `supabase/config.toml` and verified by T-183 and T-002 | AAL2 timeouts (24 hours overall, 1 hour inactivity, NIST SP 800-63B-4 §2.2.3), which assume an authenticator stronger than a single emailed code; no overall timeout (provider default, unverified) | NIST SP 800-63B-4 §2.1.3 (AAL1: an overall timeout SHALL be set and SHOULD be no more than 30 days; an inactivity timeout is not required); OWASP ASVS 4.0.3 V3.3.2 (level 1: re-authentication within 30 days). The sign-in is one emailed code (ADR-007), so the AAL1 bound is the applicable upper bound; T-002 requires the session to survive relaunch until expiry. Whether the chosen provider can enforce an overall timeout is not verified (OD-1); T-183 checks it on staging | 82% | Yes |
 | D-441 | Typed invitation code (OPEN-402, WP-003; with D-410): 10 characters from Crockford's base32 alphabet (50 random bits from `gen_random_bytes`), normalized as C-CO-11 states; failed previews or acceptances by one signed-in account are capped at 100 per hour. A per-IP limit is not decided (OPEN-402 stays open for that part) | 6-digit numeric code (the minimum length, about 20 bits); a per-IP limit without a cited basis | NIST SP 800-63B-4 §3.1.2.1 sets the floor for a look-up secret at six decimal digits or equivalent, and §3.1.2.2 requires rate limiting below 112 bits; the 10-character length is FLOW 04's recommendation (OPEN-402 row below) and sits above that floor; the cap per account is OWASP ASVS 4.0.3 V2.2.1's per-account limit, applied to the account that submits codes, because previews and acceptances require sign-in (C-CO-04, C-CO-05; TH-030). §3.1.2.2 also requires salted password hashing for look-up secrets below 112 bits, which D-410's SHA-256 does not do: recorded as gap G-006 for a team decision | 82% | Yes |
+| D-450 | The minimum client build is read by a signed-in account only: `platform_min_client_version()` is revoked from `anon` and granted to `authenticated`; C-PL-05 `checkClientVersion` runs after sign-in and an unsupported build shows "Update required" and sends no command. The client build is the integer `VITE_CLIENT_BUILD` (0 when unset, which every minimum of 0 supports). Revises D-428 (the unsigned-in check) | Keep D-428's `anon` grant and make §4.8, EN-8 and T-020 accept one exception | Owner decision 2026-12-14 (G-009): no anonymous surface (§4.8, EN-8, T-020, TH-017); a signed-out visitor sends no command, so a check at that point protects nothing. The function is `security invoker`: it reads no table and takes no actor | 85% | Yes |
+| D-451 | The client waits at most 30 seconds for the answer to a command or a sign-in request (reads keep their behaviour); after that the request is aborted and the result is `Unconfirmed`, safe to retry with the same operation id (ADR-010, BR-019, C-PL-01) | No client timeout (a lost request never resolves); a value per request kind | Owner decision 2026-12-14 (G-010); `Unconfirmed` already means "sent, no answer" (D-317), so a timeout adds a cause, not a result | 80% | Yes |
+| D-452 | Journal reads keep an in-memory, per-session last-loaded copy in `platform/read-cache`, cleared on sign-out; nothing is written to storage. A screen that is offline shows the copy under the offline banner. Wired to SCR-011 | A persistent read cache (journal data on the device, QG-05); none | Owner decision 2026-12-14 (G-028); T-065 | 80% | Yes |
+| D-453 | The import wizard's state (file, choices, links, fixes) is kept on the device as a same-device draft, one per account in the IndexedDB `ritm` store `importDrafts`, with the same reader and owner pattern as the workout draft (C-PL-03, ADR-010); it is removed when the import is sent or the account signs out. A resent import's SCR-054 result shows after relaunch | Memory only (G-075 as found) | Owner decision 2026-12-14 (G-075): the draft holds journal data and is kept like the workout draft; device-store change recorded in `contracts.md` | 78% | Yes |
+| D-460 | `private.can_read(p_actor, …)` answers false unless `p_actor = auth.uid()` whenever the request has a signed-in subject; internal callers without one are unchanged. RLS policies and coaching functions already pass `auth.uid()`, so they keep working; the grant to `authenticated` stays (revises D-436) | Revoke execute and make every policy call a wrapper; leave as is (the schema is not exposed to the API) | G-091: an account learned whether trainer X reads client Y (TH-043, BR-023); smaller change than a wrapper; T-016 case | 90% | Yes |
+| D-461 | The invitation code stays stored as an unsalted SHA-256 (revises D-410). The code is not an authenticator: it is single use, expires with the invitation, and failed tries are capped at 100 per account per hour (D-441). The residual risk (50 bits, unsalted, an offline guess after a database read) is recorded in TH-030; no migration | Salted slow hash (needs the plaintext lookup by hash to become a scan or a keyed hash); a longer code | G-006: owner decision to keep; a database read already exposes the invitation row, whose token is 256 bits and whose code is single use and time-bounded | 80% | Yes |
+| D-462 | Invitations expire 7 days after they are issued (OPEN-305, answered by the owner on 2026-12-14): `consent_create_invitation` and `consent_reissue_invitation` set `expires_at = now() + interval '7 days'`; the pending view carries `expires_at` and `validity` (`valid` or `expired`, derived at read time, no timer); preview and accept answer `invitation_expired` for a pending invitation past `expires_at`, without counting a failed attempt; an expired invitation stays pending and can be reissued or cancelled. A row with null `expires_at` (issued before) never expires | No automatic expiry; a trainer-chosen period; a timer that writes the `expired` status | OPEN-305 owner answer "7 days"; the comparator's value [B:538]; derived state needs no timer (R-20) | 85% | Yes |
+| D-463 | A trainer note is unread for the client until a note-displayed event (`coaching_record_note_displayed`) exists for it; the unread read returns, per session of the client, the count of notes not yet displayed. Owner-only: a `security definer` function filtering on `auth.uid()` as the note's client, because `measurement_events` has no client grant (ADR-016); no new grant on any table. A note whose display event failed to write (BR-044) stays unread until the session is opened again | A per-note read flag written by the client; a client-side "seen" list | G-001 (RV3-014): owner decision to build; the displayed event already records the first display (§6.4) | 80% | Yes |
+| D-470 | CSV export formula cells (G-037, OPEN-312, C-TR-08): a text cell (the exercise name and the header names) whose first character is `=`, `+`, `-` or `@` is written with a leading apostrophe `'`, before quoting; numeric (set order, load, reps), id, date and unit cells are written as recorded. Owner-approved in the 2026-12-14 session | Cells written as recorded; a tab prefix; a space prefix | OWASP CSV-injection guidance (a leading apostrophe makes a spreadsheet read the cell as text) | 85% | Yes |
+| D-471 | Import header choice (G-074, OPEN-311, SCR-050, BR-038): a choice "Prima linie este antet" next to the format choices, never preselected; when chosen, row 1 of the file is not interpreted as data and names the columns in the mapping step. Owner-approved in the 2026-12-14 session | Detect a header automatically; a choice on SCR-051 | BR-038 (no assumed format) | 85% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

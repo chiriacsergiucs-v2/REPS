@@ -94,6 +94,19 @@ describe('C-TR-02 interpretRows under the confirmed format (BR-038, BR-039)', ()
     expect(parseDateCell('3 aprilie 2026', 'dmy')).toBeNull(); // text month names go to confirmation (D-333)
   });
 
+  test('G-074 BR-038 "Prima linie este antet": record 1 is not data; rows keep the file line numbers; unchosen, it is a row', () => {
+    const text = 'Data;Exercițiul;Greutatea;Unitatea;Repetările\n03/04/2026;Ramat cu bara;"37,5";kg;8';
+    const raw = table(text, 'semicolon');
+    const withHeader = interpretRows(raw, { ...DAY_FIRST, headerRow: true }, MAP);
+    expect(withHeader).toHaveLength(1);
+    expect(withHeader[0]).toMatchObject({ rowNumber: 2, date: '2026-04-03', load: '37.5', status: 'ready' });
+    for (const format of [DAY_FIRST, { ...DAY_FIRST, headerRow: false }]) {
+      const rows = interpretRows(raw, format, MAP);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({ rowNumber: 1, status: 'needs_confirmation' });
+    }
+  });
+
   test('T-111 AC-F023-03 TV-024c with no confirmed date order every row needs confirmation and none is imported', () => {
     const rows = interpretRows(
       table('03/04/2026;Ramat cu bara;37,5;kg;8\n04/03/2026;Ramat cu bara;40;kg;6', 'semicolon'),

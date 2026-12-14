@@ -9,7 +9,7 @@ import { civilDateAt } from '../../../shared/time.ts';
 import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
 import { ResumeOrDiscardDialog } from './dialogs.tsx';
-import { Problem, setsText, shortDate, type StrengthContext } from './shared.tsx';
+import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 import './strength.css';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
@@ -17,25 +17,26 @@ type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<DraftState>('loading');
-  const [last, setLast] = useState<WorkoutSession | null>(null);
+  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const today = civilDateAt(now(), zone);
 
-  const loadLast = useCallback(
-    () => data.listSessions(null, null).then((r) => (r.ok ? (r.value[0] ?? null) : null)),
+  const loadSessions = useCallback(
+    () => data.listSessions(null, null).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
     [data],
   );
+  const unread = useUnreadNotes(ctx);
 
   useEffect(() => {
     let live = true;
     void data.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
-    void loadLast().then((found) => live && setLast(found));
+    void loadSessions().then((found) => live && setSessions(found));
     return () => {
       live = false;
     };
-  }, [data, accountId, loadLast]);
+  }, [data, accountId, loadSessions]);
 
   const start = async () => {
     setMessage(null);
@@ -54,7 +55,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
       case 'finished':
       case 'already_confirmed':
         setDraft(null);
-        setLast(await loadLast());
+        setSessions(await loadSessions());
         return;
       case 'unconfirmed':
         setDraft(outcome.draft);
@@ -78,6 +79,8 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   };
 
   const current = typeof draft === 'object' ? draft : null;
+  const last = sessions[0] ?? null;
+  const withNote = sessions.find((s) => unread.has(s.id)) ?? null; // newest first (C-ST-12)
   return (
     <div className="strength__card">
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
@@ -103,6 +106,13 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
       {last ? (
         <p>
           {t('journal.lastSession', { date: shortDate(last.sessionDate, today), sets: setsText(last.sets.length) })}
+        </p>
+      ) : null}
+      {withNote ? (
+        <p>
+          <a className="link" href={nav.href(nav.session(withNote.id))}>
+            {t('journal.newNote')}
+          </a>
         </p>
       ) : null}
       <ResumeOrDiscardDialog

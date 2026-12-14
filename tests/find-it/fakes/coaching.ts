@@ -149,6 +149,8 @@ export interface FakeCoaching extends CoachingData {
   answer: Map<string, Result<unknown, unknown>>;
   /** While set, a publish waits for it before answering. */
   gate: Promise<void> | null;
+  /** The notes whose display the server has recorded (C-CH-04); a note not in it is unread (D-463). */
+  displayed: Set<Uuid>;
 }
 
 const NOW = '2026-12-08T17:02:00.000Z' as Instant;
@@ -195,6 +197,7 @@ export function fakeCoaching(options: {
     readable: options.readable ?? (() => true),
     answer: new Map(),
     gate: null,
+    displayed: new Set(),
     async listSessionNotes({ sessionId }) {
       fake.calls.push({ name: 'listSessionNotes', args: { sessionId } });
       const visible = fake.role === 'client' || fake.readable();
@@ -225,7 +228,19 @@ export function fakeCoaching(options: {
     },
     async recordNoteDisplayed({ noteId }) {
       fake.calls.push({ name: 'recordNoteDisplayed', args: { noteId } });
+      fake.displayed.add(noteId);
       return ok(undefined);
+    },
+    async listUnreadNotes() {
+      fake.calls.push({ name: 'listUnreadNotes', args: null });
+      const failed = take('listUnreadNotes');
+      if (failed) return failed as never;
+      if (fake.role !== 'client') return ok([]);
+      const counts = new Map<Uuid, number>();
+      for (const n of fake.notes) {
+        if (!fake.displayed.has(n.id)) counts.set(n.sessionId, (counts.get(n.sessionId) ?? 0) + 1);
+      }
+      return ok([...counts].map(([sessionId, unreadCount]) => ({ sessionId, unreadCount })));
     },
     async listSessionComments({ sessionId }) {
       fake.calls.push({ name: 'listSessionComments', args: { sessionId } });

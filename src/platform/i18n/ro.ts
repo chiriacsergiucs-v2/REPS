@@ -73,6 +73,10 @@ const roBase = {
   // Proposed here (D-428, T-245): the installed-app update prompt; not yet in the FLOW 05 copy register.
   'update.ready': 'O versiune nouă este gata.',
   'update.reload': 'Reîncarcă',
+  // Proposed here (D-450, T-245): this build is older than the minimum the server supports.
+  'update.required.title': 'Actualizare necesară',
+  'update.required.body':
+    'Această versiune a aplicației nu mai este acceptată. Reîncarcă aplicația ca să folosești versiunea nouă.',
 } as const satisfies Record<string, string>;
 
 export const ro = {

@@ -13,7 +13,13 @@ const auth = {
   stopAutoRefresh: vi.fn(async () => undefined),
 };
 const unsubscribed = vi.fn();
-const rpc = vi.fn(async () => ({ data: 1, error: null, status: 200 }));
+const rpcCall = vi.fn();
+/** As the SDK's rpc builder: awaitable, and takes an abort signal (D-451). */
+const rpc = (...args: unknown[]) => {
+  rpcCall(...args);
+  const answer = Promise.resolve({ data: 1, error: null, status: 200 });
+  return Object.assign(answer, { abortSignal: () => answer });
+};
 
 /** Registered afresh per test (below) so each test starts with an SDK chunk that has not loaded. */
 const sdkModule = () => {
@@ -48,7 +54,7 @@ describe('G-012 the SDK chunk fails to load', () => {
       error: { kind: 'offline' },
     });
     expect(await backend.currentSession()).toEqual({ ok: false, error: { kind: 'unconfirmed' } });
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpcCall).not.toHaveBeenCalled();
     expect(auth.signInWithOtp).not.toHaveBeenCalled();
   });
 
@@ -58,7 +64,7 @@ describe('G-012 the SDK chunk fails to load', () => {
     state.failLoad = false;
     expect(await backend.callFunction('f', {})).toEqual({ kind: 'answer', body: 1 });
     expect(state.loads).toBeGreaterThan(before + 1);
-    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpcCall).toHaveBeenCalledTimes(1);
   });
 
   test('P: a session listener asked for while the load fails is registered once a later load succeeds', async () => {
@@ -98,6 +104,6 @@ describe('G-012 the SDK chunk fails to load', () => {
     });
     state.failLoad = false;
     expect(await backend.callFunction('f', {})).toEqual({ kind: 'answer', body: 1 });
-    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpcCall).toHaveBeenCalledTimes(1);
   });
 });

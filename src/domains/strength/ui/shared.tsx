@@ -1,6 +1,6 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, formatDecimal, LOCALE, t } from '../../../platform/i18n/index.ts';
 import type { CommandError } from '../../../platform/commands/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
@@ -40,6 +40,28 @@ export interface StrengthContext {
   zone: IanaZone;
   online: boolean;
   features: StrengthFeatures;
+  /**
+   * The client's unread trainer notes by session id (C-CH-13, D-463), filled by the shell when F-022 is built; absent
+   * otherwise. A failed read answers an empty map: the indicator is a passive hint and never blocks a screen.
+   */
+  unreadNotes?: (() => Promise<ReadonlyMap<string, number>>) | undefined;
+}
+
+const NO_UNREAD: ReadonlyMap<string, number> = new Map();
+
+/** Unread trainer notes per session id; empty until loaded, when the feature is off, or when the read fails. */
+export function useUnreadNotes(ctx: StrengthContext): ReadonlyMap<string, number> {
+  const [unread, setUnread] = useState<ReadonlyMap<string, number>>(NO_UNREAD);
+  const load = ctx.unreadNotes;
+  useEffect(() => {
+    if (!load) return;
+    let live = true;
+    void load().then((found) => live && setUnread(found));
+    return () => {
+      live = false;
+    };
+  }, [load]);
+  return unread;
 }
 
 /** "Set 2 · 37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */

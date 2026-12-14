@@ -34,11 +34,12 @@ The change class is known (`docs/flow-07/change-management.md` §3).
    (change-management §4-§5).
 4. Record every unbuilt, skipped or deferred item in `docs/gaps.md` with a new G id; move paid items to
    `docs/gaps-archive.md` with their evidence.
-5. Run the docs checks and fix the cause of any failure.
+5. Run `pnpm docs:generate` once after the last edit, then the docs checks, which report every failure in one run;
+   fix the cause of each (D-724).
 
 ## Checks
 
-`pnpm docs:check` (docs, features, refs, dashboard, integrated, scope, coverage, work packages, ledgers),
+`pnpm docs:check` (docs, features, refs, dashboard, scope, coverage, work packages, ledgers),
 `pnpm check:ids`, and `node .claude/scripts/check-agent-files.mjs` when `CLAUDE.md`, `AGENTS.md` or `.claude/`
 changed.
 

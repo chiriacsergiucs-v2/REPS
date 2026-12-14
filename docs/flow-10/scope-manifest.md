@@ -19,8 +19,8 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | features | `docs/flow-02/features.json` | `f6a63f38321aaf36` |
 | specs | `docs/flow-03/functional-specs.md` | `934da97825646561` |
 | decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
-| tests | `docs/flow-06/test-matrix.md` | `9226a4f9d5f6e3ce` |
-| workPackages | `docs/flow-07/work-packages.json` | `e2788b1b1dd3429f` |
+| tests | `docs/flow-06/test-matrix.md` | `d008363f4ba65210` |
+| workPackages | `docs/flow-07/work-packages.json` | `486b7700432bbe36` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -74,7 +74,7 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 | 5 | WP-081, WP-082, WP-083, WP-085, WP-087, WP-086, WP-084 |
 | 6 | WP-090, WP-092 |
 
-52 packages have no direct owner blocker; each still waits for the packages it depends on.
+53 packages have no direct owner blocker; each still waits for the packages it depends on.
 
 ## Blockers on in-scope packages
 
@@ -101,7 +101,7 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 | OD-5 | 5 | WP-001, WP-065, WP-083, WP-084, WP-092 |
 | OPEN-304 | 2 | WP-002, WP-092 |
 | OPEN-305 | 2 | WP-002, WP-053 |
-| OPEN-312 | 3 | WP-002, WP-062, WP-092 |
+| OPEN-312 | 2 | WP-002, WP-092 |
 | OPEN-314 | 2 | WP-002, WP-083 |
 | OPEN-316 | 1 | WP-092 |
 | OPEN-321 | 2 | WP-002, WP-092 |

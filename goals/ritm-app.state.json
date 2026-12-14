@@ -232,10 +232,10 @@
         "S05"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: In progress; open gaps: G-022"
+      "status": "done",
+      "evidence": "PR #117",
+      "date": "2026-12-14",
+      "notes": "WP-050 Done: G-021, G-023 paid; G-022 (per-IP, OPEN-402 owner) open but not a WP-050 criterion"
     },
     {
       "id": "S20",
@@ -245,10 +245,10 @@
         "S19"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: In progress"
+      "status": "done",
+      "evidence": "PR #117",
+      "date": "2026-12-14",
+      "notes": "WP-052 Done: valid/expired split paid in PR #93 (G-025)"
     },
     {
       "id": "S21",
@@ -258,10 +258,10 @@
         "S20"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR #117",
+      "date": "2026-12-14",
+      "notes": "WP-053 Done: T-088, T-163 SQL cases pass in local pnpm test:sql (760 tests)"
     },
     {
       "id": "S22",
@@ -271,10 +271,10 @@
         "S19"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: In progress"
+      "status": "done",
+      "evidence": "PR #117",
+      "date": "2026-12-14",
+      "notes": "WP-058 Done: G-019, G-020, G-024 paid"
     },
     {
       "id": "S23",
@@ -284,10 +284,10 @@
         "S22"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: In progress"
+      "status": "done",
+      "evidence": "PR #117",
+      "date": "2026-12-14",
+      "notes": "WP-051 Done: G-016, G-017, G-018 paid; T-095 e2e proven before the S5 pause (G-124)"
     },
     {
       "id": "S24",
@@ -366,16 +366,16 @@
     },
     {
       "id": "S30",
-      "step": "WP-062 Export format finalization (blocked)",
+      "step": "WP-062 Export format finalization",
       "wp": "WP-062",
       "needs": [
         "S29"
       ],
       "output": "PR",
-      "status": "blocked",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Not started; blocked by OPEN-312 (scope-manifest › Blockers; no owner answer recorded)"
+      "status": "done",
+      "evidence": "PR pending (WP-062)",
+      "date": "2026-12-14",
+      "notes": "WP-062 Done: owner decided the comma base format (D-476); T-160 labelled and ready; T-159 stays with WP-092"
     },
     {
       "id": "S31",

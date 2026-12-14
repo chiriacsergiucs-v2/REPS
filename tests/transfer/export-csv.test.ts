@@ -14,11 +14,11 @@ import type { CivilDate } from '../../src/shared/time.ts';
 const D = (v: string) => v as Decimal;
 const ROW = 'bbbbbbbb-0000-4000-8000-000000000001' as Uuid;
 
-describe('export CSV (C-TR-08, PROVISIONAL: OPEN-312 comma variant)', () => {
+describe('export CSV (C-TR-08, comma variant decided, D-476)', () => {
   const headers = Object.fromEntries(EXPORT_COLUMNS.map((c) => [c, c])) as ExportHeaders;
 
   test('T-156 one row per set with the BR-037 columns, RFC 4180 quoting, CRLF, ISO dates, decimal point', () => {
-    expect(EXPORT_FORMAT).toEqual({ status: 'provisional', decision: 'OPEN-312', variant: 'comma' });
+    expect(EXPORT_FORMAT).toEqual({ status: 'decided', decision: 'D-476', variant: 'comma' });
     const file = formatExportCsv(
       [
         {
@@ -51,7 +51,7 @@ describe('export CSV (C-TR-08, PROVISIONAL: OPEN-312 comma variant)', () => {
     );
   });
 
-  test('G-037 a text cell starting with = + - or @ gets a leading apostrophe; numbers, dates and units are untouched', () => {
+  test('T-160 G-037 a text cell starting with = + - or @ gets a leading apostrophe; numbers, dates and units are untouched', () => {
     const row = (exercise: string, load: string) => ({
       sessionId: ROW,
       workoutDate: '2026-12-07' as CivilDate,

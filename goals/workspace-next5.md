@@ -76,7 +76,7 @@ DP-06 = WS-21/22/23), `workspace-specification.md` (FLOW 02–05 and the decisio
   blocker in the review. Never force-push `main`. No model identifier in commits or PRs.
 - Evidence: pushed ≠ merged ≠ deployed. Incomplete work opens with `PARTIAL: X of Y, blocked by Z`.
 - Token economy (`goals/no-input-chains.md` › Token economy) applies. Read line ranges, run related tests during work,
-  run the full checks once before each PR and review once per item.
+  run the checks in Checks once before the push and review once per item.
 - Browser E2E is paused (G-124). Write or update the specs an item needs, but don't run them and don't wait for them
   in CI.
 
@@ -118,16 +118,18 @@ criteria) in the same PR, open a draft PR, get CI `verify` green, then squash-me
 
 ## Checks
 
-Run before each PR (CLAUDE.md › Commands). SQL tests need Docker. Without it they run in CI only (D-714).
+Owner decision (2026-12-14): agents run only the fast local checks; CI runs the full suite. SQL tests need Docker.
+Without it they run in CI only (D-714).
 
-1. `pnpm install --frozen-lockfile`
-2. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`
-3. `pnpm docs:check`, `pnpm check:refs`, `pnpm check:coverage`, `pnpm check:ids`
-4. `pnpm exec vitest related --run <changed files>` (the only check run during work)
-5. `pnpm build`
-6. `pnpm test:sql` (with Docker; S01 and any step that touches `supabase/`)
-7. `node .claude/scripts/check-agent-files.mjs`
-8. CI `verify` green on the PR head sha
+1. `pnpm install --frozen-lockfile` (only when `node_modules` is missing or the lockfile changed)
+2. During work: `pnpm exec vitest related --run <changed files>`
+3. Once before the push: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm docs:check`, `pnpm check:refs`,
+   `pnpm check:ids`, plus `pnpm test:sql` when the step touches `supabase/` and Docker is available
+4. CI `verify` green on the PR head sha: this runs unit, UI, coverage, build and SQL
+5. Open the draft PR first (state file change only), then push the work once with the PR number filled in
+6. No local re-run after a final small edit (wording, ledger cell) or after merging `main` into the branch; CI
+   `verify` gates the merge
+7. The orchestrator still runs `pnpm docs:check`, `pnpm format:check` and `pnpm check:ids` after its own ledger edits
 
 ## Report (S10)
 

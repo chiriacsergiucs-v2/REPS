@@ -302,6 +302,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Copy:** `k:journal.title` "Jurnal" (Journal) [B:873]; `k:journal.food.heading` "Mâncare" (Food) [P];
   `k:journal.workout.heading` "Antrenament" (Workout) [P]; `k:journal.food.empty` "Nicio intrare azi." (No entries
   today.) [P]; `k:journal.lastSession` "Ultimul: {date} · {sets}" (Last: {date} · {sets}) [P];
+  `k:journal.newNote` "Notiță nouă de la antrenor" (New note from the trainer) [P] (G-001, C-CH-13);
   `k:journal.connected` "Conexiune cu {trainer} · Partajat: {categories}" (Connection with {trainer} · Shared:
   {categories}) [P] (gender-neutral, RV3-027); `k:category.none` "nimic" (nothing) [P]; `k:category.workouts` "antrenamente" (workouts) [P];
   `k:category.food` "jurnalul de mâncare" (the food journal) [P].
@@ -685,7 +686,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   spreadsheet? Import them, CSV) [P] → SCR-050; `k:workouts.importDismiss` "Nu acum" (Not now) [P]; load more.
 - **Validation:** BR-022 via SCR-029.
 - **Outcomes:** the draft is never listed in history (AC-F019-03).
-- **Copy:** `k:workouts.title` "Antrenamente" (Workouts) [P]; `k:workouts.history` "Istoric" (History) [P];
+- **Copy:** `k:workouts.title` "Antrenamente" (Workouts) [P]; `k:workouts.history` "Istoric" (History) [P]; `k:note.new` "Notiță nouă" (New note) [P] (G-001, C-CH-13);
   `k:workouts.empty` "Niciun antrenament încheiat încă." (No finished workout yet.) [P]; `k:workouts.sets` "{n} set |
   {n} seturi | {n} de seturi" (n sets, plural forms one, few, other) [P]; `k:workouts.loadMore` "Arată mai multe" (Show
   more) [P]; `k:workouts.draftUnreadable` "Antrenamentul nu a putut fi restaurat." (Could not restore the workout.) [P]
@@ -2719,6 +2720,6 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 448 keys; 438 proposed copy, 10 observed in the baseline.
+Total: 450 keys; 440 proposed copy, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->

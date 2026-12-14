@@ -348,10 +348,10 @@
       "wp": "WP-060",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B7)",
+      "date": "2026-12-14",
+      "notes": "Backlog Done: all T-### and UIAC proven; G-070..G-077, G-133, G-135, G-136 paid (PR #82, #93, #94, #101)"
     },
     {
       "id": "S29",
@@ -359,10 +359,10 @@
       "wp": "WP-061",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B7)",
+      "date": "2026-12-14",
+      "notes": "Backlog Done: T-156..T-158, T-161 and UIAC-SCR055 proven; G-037 paid in PR #93 (D-470)"
     },
     {
       "id": "S30",
@@ -385,10 +385,10 @@
         "S28"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B7)",
+      "date": "2026-12-14",
+      "notes": "Backlog Done: T-115, T-116, T-222 and UIAC-SCR053-01..03 proven; G-070, G-074, G-076 paid"
     },
     {
       "id": "S32",
@@ -398,10 +398,10 @@
         "S31"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B7)",
+      "date": "2026-12-14",
+      "notes": "Backlog Done: T-070, T-113, T-114, T-118, T-120, T-234 and UIAC-SCR053-04, UIAC-SCR054-01 proven; G-072, G-075 paid"
     },
     {
       "id": "S33",

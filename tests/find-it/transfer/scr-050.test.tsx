@@ -38,7 +38,7 @@ describe.each(WIDTHS)('SCR-050 at %i px', (width) => {
     expect(continueButton().getAttribute('aria-disabled')).toBeNull();
   });
 
-  test('G-074 BR-038 "Prima linie este antet" is a choice never preselected; chosen, row 1 names the columns, not data', async () => {
+  test('UIAC-SCR050-04 (G-074, BR-038) "Prima linie este antet" is a choice never preselected; chosen, row 1 names the columns, not data', async () => {
     const { user } = renderTransfer({ width, transfer: fakeTransfer() });
     await chooseFile(user, csvFile('Data;Exercițiul\n12.11.2026;Genuflexiuni\n'));
     const box = (await screen.findByRole('checkbox', { name: t('import.hasHeader') })) as HTMLInputElement;

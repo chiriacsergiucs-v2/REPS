@@ -1,7 +1,7 @@
 // SCR-022 Session and SCR-023 Calendar (screens.md; ui-tests.md §3) at 390 and 1280 px with the in-memory strength
 // fake: revise with the base revision and the conflict panel (BR-020), the last-set rule (D-347), delete with Undo
 // (D-342) and the calendar marks (T-131, T-132, T-134). SCR-055 Export is in tests/find-it/transfer/scr-055.test.tsx.
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../src/app/router.tsx';
 import { newDraft } from '../../../src/domains/strength/index.ts';
@@ -162,6 +162,23 @@ describe.each(WIDTHS)('SCR-023 at %i px', (width) => {
     const { user } = renderStrength({ route: '/antrenamente/calendar/2026-12', width, strength });
     await user.click(await screen.findByRole('button', { name: '5 decembrie: 1 antrenament' }));
     await waitFor(() => expect(appPath()).toBe(href(`/antrenamente/sesiune/${session.id}`)));
+  });
+
+  test('AC-F045-03 T-133 a session whose date is edited moves to the new date on the grid', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    const session = strength.seedSession({
+      date: '2026-12-07',
+      sets: [{ exercise: row, load: '30', unit: 'kg', reps: 8 }],
+    });
+    const first = renderStrength({ route: `/antrenamente/sesiune/${session.id}`, width, strength });
+    const date = await screen.findByLabelText(t('active.date'));
+    fireEvent.change(date, { target: { value: '2026-12-06' } });
+    await waitFor(() => expect(strength.sessions.get(session.id)?.sessionDate).toBe('2026-12-06'));
+    first.unmount();
+    renderStrength({ route: '/antrenamente/calendar/2026-12', width, strength });
+    expect(await screen.findByRole('button', { name: '6 decembrie: 1 antrenament' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^7 decembrie: / })).toBeNull();
   });
 
   test('UIAC-SCR023-03 T-134 a draft dated today is not marked', async () => {

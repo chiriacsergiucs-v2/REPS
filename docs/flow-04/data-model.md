@@ -724,7 +724,17 @@ create trigger consent_grant_versions_append_only before update on public.consen
   for each row execute function private.forbid_change();
 -- Rows are removed only by the cascade of an account deletion (OPEN-314); no client role can delete (§4.8).
 
+-- D-441: one row per failed preview or acceptance (an unknown, used, cancelled or replaced secret); ids and time only,
+-- never the secret. No client policy: no client role reads it. Built by migration 20261210000300 (G-021).
+create table public.consent_invitation_attempts (
+  id           bigint generated always as identity primary key,
+  actor_id     uuid not null references public.identity_profiles (id) on delete cascade,
+  attempted_at timestamptz not null default now()
+);
+create index consent_invitation_attempts_actor_time on public.consent_invitation_attempts (actor_id, attempted_at);
+
 alter table public.consent_invitations     enable row level security;
+alter table public.consent_invitation_attempts enable row level security;
 alter table public.consent_relationships   enable row level security;
 alter table public.consent_grant_versions  enable row level security;
 
@@ -785,17 +795,22 @@ create view public.consent_my_connections with (security_invoker = true) as
          case when r.client_id = auth.uid() then 'client' else 'trainer' end as my_position,
          cp.display_name as client_display_name, cp.email as client_email,
          tp.display_name as trainer_display_name, tp.email as trainer_email,
+         i.label as client_label,   -- the issuer's private label (D-318): the invitation row is readable by its issuer only
          w.state as workouts_state, w.version as workouts_version,
          n.state as nutrition_state, n.version as nutrition_version
   from public.consent_relationships r
   join public.consent_counterpart_profiles cp on cp.id = r.client_id
   join public.consent_counterpart_profiles tp on tp.id = r.trainer_id
   join public.consent_current_grants w on w.relationship_id = r.id and w.category = 'workouts'
-  join public.consent_current_grants n on n.relationship_id = r.id and n.category = 'nutrition';
+  join public.consent_current_grants n on n.relationship_id = r.id and n.category = 'nutrition'
+  left join public.consent_invitations i on i.id = r.invitation_id
+  where r.state = 'accepted';
 
+-- As built (migration 20261210000300, G-021): `revision` is the base of reissue and cancel (D-431); the `expires_at`
+-- and `validity` columns are not added until OPEN-305 (WP-053), which would add them here:
+--   expires_at, case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
 create view public.consent_pending_invitations with (security_invoker = true) as
-  select id, label, issued_at, reissue_count, expires_at,
-         case when expires_at is not null and expires_at <= now() then 'expired' else 'valid' end as validity
+  select id, label, issued_at, reissue_count, revision
   from public.consent_invitations
   where status = 'pending';                                -- BR-043; issuer-only through the table policy
 grant select on public.consent_current_grants, public.consent_my_connections, public.consent_pending_invitations
@@ -1516,16 +1531,22 @@ create policy transfer_import_rows_owner on public.transfer_import_rows for sele
 
 -- Preview support (owner): which fingerprints are already imported, and which dates/exercises have logged sets.
 create function public.transfer_import_candidates(p_fingerprints text[], p_dates date[])
-returns table (kind text, fingerprint text, session_date date, exercise_id uuid)
-language sql stable security invoker set search_path = '' as $$
-  select 'imported', r.fingerprint, null::date, null::uuid
-  from public.transfer_import_rows r
-  where r.client_id = auth.uid() and r.outcome = 'imported' and r.fingerprint = any (p_fingerprints)
-  union all
-  select distinct 'logged', null, s.session_date, t.exercise_id
-  from public.strength_sessions s join public.strength_sets t on t.session_id = s.id
-  where s.client_id = auth.uid() and s.deleted_at is null and s.source = 'logged'
-    and s.session_date = any (p_dates);                                            -- AC-F023-08
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  -- As built (migration 20261211000500, G-070): the C-TR-04 shape,
+  -- { importedFingerprints: text[], loggedOn: [{ date, exerciseId }] }, instead of a row set.
+  select jsonb_build_object(
+    'importedFingerprints', coalesce((
+      select jsonb_agg(distinct r.fingerprint)
+      from public.transfer_import_rows r
+      where r.client_id = (select auth.uid()) and r.outcome = 'imported'
+        and r.fingerprint = any (coalesce(p_fingerprints, '{}'))), '[]'::jsonb),
+    'loggedOn', coalesce((
+      select jsonb_agg(jsonb_build_object('date', x.session_date, 'exerciseId', x.exercise_id)
+                       order by x.session_date, x.exercise_id)
+      from (select distinct s.session_date, t.exercise_id
+            from public.strength_sessions s join public.strength_sets t on t.session_id = s.id
+            where s.client_id = (select auth.uid()) and s.deleted_at is null and s.source = 'logged'
+              and s.session_date = any (coalesce(p_dates, '{}'))) x), '[]'::jsonb));   -- AC-F023-08
 $$;
 
 create function public.transfer_import_batch(p_operation_id uuid, p_batch jsonb) returns jsonb ...;

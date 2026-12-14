@@ -346,6 +346,8 @@ describe('draft integrity (C-ST-25, F-019)', () => {
 describe('exercise names (C-ST-26)', () => {
   test('T-031 the device key is lower(NFC(trim)), the parity vector of strength_exercises.sql', () => {
     expect(normalizeExerciseName('  Împins Cu Bara  ')).toBe('împins cu bara');
+    // G-122: the same vector as supabase/tests/strength_exercises.sql; the server trims what String.trim trims.
+    expect(normalizeExerciseName('\t Squat\u00a0\u3000\ufeff\n')).toBe('squat');
     expect(normalizeExerciseName('Împins'.normalize('NFD'))).toBe(normalizeExerciseName('Împins'));
   });
 

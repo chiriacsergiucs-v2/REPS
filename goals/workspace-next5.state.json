@@ -1,0 +1,112 @@
+{
+  "goal": "goals/workspace-next5.md",
+  "note": "Single source of truth for progress. A step is done only when its output exists, its checks passed and this file was updated in the same commit.",
+  "steps": [
+    {
+      "id": "S01",
+      "step": "WS-15 saved views and synchronized preferences",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "PR #85 merged e39dc4a",
+      "date": "2026-12-14",
+      "notes": "WS-15 Partially done: browser run (G-124), live cross-device (G-117), WS-14 (G-125) and filter-value check open in G-130; review: no blockers"
+    },
+    {
+      "id": "S02",
+      "step": "WS-16 bulk planning operations",
+      "needs": [
+        "S01"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S03",
+      "step": "WS-17 readiness board and dependency explorer",
+      "needs": [
+        "S02"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S04",
+      "step": "WS-21 execution-readiness and authorization engine",
+      "needs": [
+        "S03"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S05",
+      "step": "WS-22 agent execution context compiler",
+      "needs": [
+        "S04"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S06",
+      "step": "G-127 mapping validator checks the cited source revision",
+      "needs": [
+        "S05"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S07",
+      "step": "G-126 AccessLint scan on every dashboard view",
+      "needs": [
+        "S06"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S08",
+      "step": "WS-23 execution orchestrator, queue and locking (pure logic)",
+      "needs": [
+        "S07"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S09",
+      "step": "Report",
+      "needs": [
+        "S08"
+      ],
+      "output": "goals/reports/workspace-next5-YYYY-MM-DD.md",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    }
+  ]
+}

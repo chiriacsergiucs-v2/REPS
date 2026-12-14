@@ -199,7 +199,10 @@ test('DP-03 WS-T-10-04 WS-T-11-03 a confirmed Approve sends only planning fields
     ),
   ).toBeTruthy();
   const calls = backend.rpc.mock.calls.map(([name]) => name as string);
-  expect(new Set(calls)).toEqual(new Set(['workspace_get_planning', 'workspace_mutate_planning']));
+  // WS-15: signing in also reads the owner's saved views; no other command is sent.
+  expect(new Set(calls)).toEqual(
+    new Set(['workspace_get_planning', 'workspace_list_views', 'workspace_mutate_planning']),
+  );
   for (const [name, args] of backend.rpc.mock.calls as [string, { p_patch?: object }][]) {
     if (name === 'workspace_mutate_planning') expect(Object.keys(args.p_patch ?? {})).toEqual(['outcome']);
   }

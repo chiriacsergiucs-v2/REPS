@@ -93,6 +93,38 @@ Owner decisions, 2026-12-14, in this session's decision prompt (after PR #71 mer
 
 Agent reading, not an owner decision (open to owner correction): like the mapping, a milestone entry feeds the progress view only once it is owner-approved; a pending entry is validated but ignored.
 
+## DP-04 delivery
+
+Owner decisions, 2026-12-14, recorded in `goals/workspace-next5.md` › Owner answers and relayed to the session that built WS-15:
+
+- DP-04 gate: "owner exception, the same as DP-05, 'exception to merge'. Build and merge DP-04 although DP-03 is only Partially done (G-125). Criteria that need production, deployment or live activation stay open."
+- WS-15: "an additive, forward-only migration is approved. It adds a saved-view table and its RPC in the private planning schema, owner-only RLS, with SQL tests. Live activation stays separate (G-117)."
+
+WS-15 is built as `supabase/migrations/20261214090000_workspace_saved_views.sql` and stays Partially done: the browser half is written and not run (G-124), restore across devices on the deployed backend needs live activation (G-117), and WS-15 cannot be Done before WS-14 (G-125); together G-130.
+
+Agent readings, not owner decisions (open to owner correction):
+
+- "Its RPC" is one read and one command: `workspace_list_views` and `workspace_save_view` (create, replace and delete through one receipt-backed command), in the style of the planning read and mutate pair. No other backend operation is added.
+- The owner's synchronized preferences (density) live in the same saved-view table as one `preferences` row per owner, next to the named views; no second table.
+- Deleting a view marks it deleted: the executor deletes nothing from private planning tables (WS-T-SEC-01).
+- Rows are scoped to the calling subject as well as the owner guard, so an owner bound later sees none of an earlier owner's views.
+- "Columns" are optional row fields (type, domain, milestone, priority, readiness, effort) chosen in the toolbar and kept in the URL as `col`, the same way filters, sorts and groups are.
+- Obsolete query fields (WS-AC-15-03): the server stores the query as sent with its query version; this client applies only the fields its version knows, lists every other field with its values and reason as not applied, and refuses to overwrite such a view in place, so nothing saved is dropped.
+
+WS-16 owner decisions, 2026-12-14 (`goals/workspace-next5.md` › Owner answers): bulk "clear" sets priority to unassigned; bulk operations never touch outcome, notes, milestone, source fields or execution status (D-WS-30); no bulk approval, delete or mark done. No migration was approved for WS-16, and none is added.
+
+WS-16 is built on the existing planning mutation and stays Partially done: the browser half is written and not run (G-124), bulk changes on the deployed backend need live activation (G-117), and WS-16 cannot be Done before WS-14 (G-125); together G-131.
+
+WS-16 agent readings, not owner decisions (open to owner correction):
+
+- A bulk change is N individual commands through `workspace_mutate_planning`, one fresh operation id and the record's read revision per record, sent one after another. There is no batch command, so there is no all-or-nothing: each record is confirmed, in conflict, failed or unconfirmed on its own (WS-AC-16-03).
+- "Records the owner may edit" (WS-AC-16-01): records of the pinned source revision that do not wait on reconciliation and were not archived. Every other selected record is listed with its reason and not sent. The server still decides each command (owner guard, source and revision checks).
+- A conflict is the server's `stale_revision`; its latest value is the priority from the planning read that follows the run. An uncertain answer (`unconfirmed`, or offline during the run) stays unconfirmed, and retry repeats the same operation id, base revision and patch, so the server's receipt replays rather than applying twice. `denied`, `stale_source`, `invalid_request` and `operation_conflict` are failed.
+- Offline refuses before the first command; nothing is sent.
+- "Hidden" (WS-AC-16-02) means a selected record the list does not show: excluded by the current filters or search, or a task inside its proposal's collapsed task group. The selection survives filter changes. Before applying, the owner sees the count of each kind, can list them, expand the collapsed groups or remove the hidden records, and the confirmation step repeats how many of the records to change are not visible.
+- "Select all matching" replaces the selection with every record the current filters match, collapsed tasks included.
+- Selected export (WS-AC-16-04) passes the selected keys that are server-confirmed and not waiting on reconciliation to the WS-13 export (`buildPlanningExport`, WS-C-13 "selected keys"); selected records without a confirmed record are counted as not exported.
+
 ## Active delivery packages
 
 The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern scheduling. The original WS manifest, matrices and ledger preserve requirements and evidence. Use DP IDs for delivery and retain the original WS references in each implementation PR. Legacy WS IDs are closed to standalone execution.

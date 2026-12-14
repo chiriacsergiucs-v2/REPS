@@ -2308,7 +2308,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.unconfirmedReadOnly` | Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns. | The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer. | proposed copy |
 | `auth.changeEmail` | Schimbă adresa | Change the address | proposed copy |
 | `auth.code.label` | Codul primit pe e-mail | The code you received by email | proposed copy |
-| `auth.codeSent` | Am trimis un e-mail la {email}. Deschide linkul din el pe acest dispozitiv sau scrie codul, dacă îl conține. | We sent an email to {email}. Open its link on this device or type the code, if it has one (ADR-007 R-03). | proposed copy |
+| `auth.codeSent` | Am trimis un e-mail la {email}. Deschide linkul din el pe acest dispozitiv sau scrie codul, dacă îl conține. | We sent an email to {email}. Open its link on this device or type the code, if it has one; ADR-007 R-03. | proposed copy |
 | `auth.email.invalid` | Scrie o adresă de e-mail validă. | Enter a valid email address. | proposed copy |
 | `auth.email.label` | Adresa de e-mail | Email address | proposed copy |
 | `auth.expired` | Sesiunea a expirat. Intră din nou în cont. | Your session expired. Sign in again. | proposed copy |

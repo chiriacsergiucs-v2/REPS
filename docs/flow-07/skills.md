@@ -18,6 +18,10 @@
   `supabase-postgres-best-practices` (supabase/agent-skills, MIT) joins the vendored skills; four more
   everything-claude-code agents and `accessibility-tester` (VoltAgent, MIT) join the vendored agents. All are copied
   unchanged and listed with source, sha and licence; the omitted candidates and the reasons are in the lists.
+- Revision 2026-12-14 (owner instruction, follow-up shortlist): the skills `supabase` (supabase/agent-skills, MIT) and
+  `playwright-cli` (microsoft/playwright-cli, Apache-2.0) join the vendored skills, and `a11y-architect`
+  (everything-claude-code, MIT) joins the vendored agents. All are copied unchanged; where they differ from a repository
+  rule, the rule named in the list's "repository rules win" entry applies.
 
 ## 1. Root agent instruction file
 

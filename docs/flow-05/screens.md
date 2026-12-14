@@ -1654,7 +1654,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Responsive:** 390 px stacked; 1280 px two panes.
 - **Proves:** AC-F003-04 (no count or total, now true of the session rows too, RV3-002), AC-F020-01, AC-F020-04,
   AC-F021-01, AC-F068-01, AC-F068-03, AC-F068-05, AC-F090-02 (page and list per access state), AC-F090-03 (list),
-  AC-F090-05.
+  AC-F090-08.
 - **UIAC:**
   - UIAC-SCR042-01: Given acceptance with both categories unticked, When the trainer opens the page, Then
     "Antrenamentele nu sunt partajate." and "Jurnalul de mâncare nu este partajat." are found and no session row exists.
@@ -2175,7 +2175,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F090-02 | SCR-042, SCR-044, SCR-045 |
 | AC-F090-03 | SCR-042, SCR-044, SCR-045 |
 | AC-F090-04 | SCR-044 |
-| AC-F090-05 | SCR-042 |
+| AC-F090-08 | SCR-042 |
 | AC-F090-07 | SCR-045 |
 
 ### Unmapped criteria (not UI-visible)
@@ -2241,7 +2241,7 @@ decision for every finding is in `docs/flow-09/corrections-B.md`.
   gender-neutral copy (RV3-027(a)); offline message for non-changes (RV3-028); export scope names the workout identifier
   (RV3-029); SCR-003 and SCR-022 exits (RV3-030); no empty trainer-notes heading for a solo client (RV3-032).
 - **F-090 (RV1-001, RV2-016, RV2-017):** SCR-030, SCR-042, SCR-044 and SCR-045 serve the trainer read path; SCR-042 and
-  SCR-044 are `src/app` route elements so coaching stays deselectable; AC-F090-01..05 and AC-F090-07 are mapped,
+  SCR-044 are `src/app` route elements so coaching stays deselectable; AC-F090-01..04, AC-F090-07 and AC-F090-08 are mapped,
   AC-F090-06 is server-only.
 - **New FLOW 03 criteria mapped:** AC-F017-08, AC-F018-08, AC-F018-09 (whole-session delete, D-347), AC-F020-09,
   AC-F022-07, AC-F023-09, AC-F068-05 (reversible unpin, D-348; the D-336 copy was replaced), AC-F069-05.

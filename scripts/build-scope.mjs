@@ -72,7 +72,8 @@ const specs = read(SRC.specs);
 const acs = {};
 for (const id of r.closure) {
   const tag = id.replace('-', '');
-  acs[id] = [...new Set(specs.match(new RegExp(`AC-${tag}-\\d{2}`, 'g')) ?? [])].sort();
+  const definition = new RegExp(`^\\s*[-*]\\s+\\**(AC-${tag}-\\d{2})\\**:`, 'gm');
+  acs[id] = [...new Set([...specs.matchAll(definition)].map((match) => match[1]))].sort();
 }
 const tests = [...new Set(wpIn.flatMap((p) => p.tests))].sort();
 const blockers = {};

@@ -1,10 +1,10 @@
 // Trainer read journey on the production build against the local stack (WP-059; ui-tests.md B3): two accounts at
 // 390 px, signed in by emailed code (M-mail). The trainer invites; the client accepts with workouts ticked and logs a
 // workout; the trainer opens the client page and the session (T-083). With the client page open, the client revokes
-// workouts; on the next look the trainer's section shows the denied line and no session row (T-241, AC-F090-05). After
+// workouts; on the next look the trainer's section shows the denied line and no session row (T-241, AC-F090-08). After
 // the trainer refreshes, the trainer's own view shows workouts as not shared and still no row (T-095, AC-F021-01).
 // Needs a build made with the stack's public settings and RITM_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5);
-// without a stack it is skipped. Not run in the FLOW 12 wave B session (no local e2e run, G-058).
+// without a stack it is skipped. T-010 covers the database's empty list and denied direct read after revocation.
 import { expect, test, type Page } from '@playwright/test';
 
 const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';

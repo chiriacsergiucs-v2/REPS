@@ -109,6 +109,11 @@ test('DP-03 WS-T-10-01 the rendered Decisions page lists the queue in numeric so
   expect(screen.getByText(copy('en', 'decLead'))).toBeTruthy();
   expect(screen.queryByText(copy('en', 'decLeadPlanning'))).toBeNull();
   expect(screen.getByRole<HTMLButtonElement>('button', { name: copy('en', 'exportBtn') }).disabled).toBe(false);
+  // G-126: the fixture has no ADR candidate, risk, open question or sheet row; each empty table shows a message instead
+  // of header cells with no data cells (WCAG 1.3.1), and the page has no AccessLint violation.
+  expect(screen.getAllByText(copy('en', 'tableEmpty'))).toHaveLength(4);
+  expect(document.querySelector('table')).toBeNull();
+  expect(document.body).toBeAccessible();
 });
 
 test('DP-03 WS-T-10-01 with private planning configured the page keeps the order and says where saves go', async () => {
@@ -158,6 +163,7 @@ test('DP-03 WS-T-10-01 with private planning configured the page keeps the order
     await within(queue).findByText(copy(lang, 'dDefer'));
     expect(visibleOrder()).toEqual(['1', '2', '10']);
     expect(within(queue).getAllByRole('link').at(-1)?.textContent).toContain(copy(lang, 'dDefer'));
+    expect(document.body).toBeAccessible();
     cleanup();
   }
 });

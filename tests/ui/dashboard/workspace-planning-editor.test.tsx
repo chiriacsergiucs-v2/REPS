@@ -89,7 +89,8 @@ test('DP-01 shows the latest value and rebases only the fields edited by the own
   });
 
   expect(await screen.findByText(/New confirmed rationale/)).toBeTruthy();
-  // G-126: the editor in its reconcile state has no WCAG 2.2 A or AA violation the AccessLint engine finds in jsdom.
+  // G-126: the editor in its conflict state (a newer confirmed value than the draft's base) has no WCAG 2.2 A or AA
+  // violation the AccessLint engine finds in jsdom.
   expect(container).toBeAccessible();
   const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save planning' });
   expect(save.disabled).toBe(true);
@@ -160,12 +161,15 @@ test('DP-01 offers reconciliation for a record whose source changed, then shows 
     };
   });
 
-  render(
+  const { container } = render(
     <PlanningProvider head={revision.slice(0, 7)}>
       <PlanningItemEditor itemKey={key} kind="decision" />
     </PlanningProvider>,
   );
-  fireEvent.click(await screen.findByRole('button', { name: 'Keep my planning for the updated source' }));
+  const keep = await screen.findByRole('button', { name: 'Keep my planning for the updated source' });
+  // G-126: the reconcile state (the source changed under a saved record) has no AccessLint violation.
+  expect(container).toBeAccessible();
+  fireEvent.click(keep);
   await waitFor(() =>
     expect(backend.rpc).toHaveBeenCalledWith(
       'workspace_reconcile_planning',
@@ -174,4 +178,89 @@ test('DP-01 offers reconciliation for a record whose source changed, then shows 
   );
   const field = await screen.findByRole('textbox', { name: 'Draft rationale' });
   expect((field as HTMLTextAreaElement).value).toBe('Kept rationale');
+});
+
+// G-126: the other states of the planning editor, each scanned with the AccessLint matcher (WCAG 2.2 A and AA, jsdom).
+const stateKey = 'decision:PA-001';
+const stateRevision = 'a'.repeat(40);
+const confirmedRow = {
+  key: stateKey,
+  revision: 2,
+  priority: 'medium',
+  outcome: 'discuss',
+  rationale: 'Confirmed rationale',
+  note: null,
+  updatedAt: '2026-12-13T00:00:00Z',
+};
+const read = (items: object[], reconciliationKeys: string[] = []) => ({
+  data: { revision: stateRevision, planningRevision: 2, asOf: confirmedRow.updatedAt, items, reconciliationKeys },
+  status: 200,
+  error: null,
+});
+const states: [string, (name: string) => Promise<unknown>, () => Promise<unknown>][] = [
+  [
+    'loading (the read never answers; the editor renders nothing yet)',
+    () => new Promise(() => undefined),
+    async () => undefined,
+  ],
+  [
+    'error (the server does not confirm the read)',
+    async () => ({ data: null, status: 500, error: { code: 'XX000', message: 'failed' } }),
+    () => screen.findByText('The server did not confirm the request.'),
+  ],
+  [
+    'empty (no confirmed record for the item)',
+    async () => read([]),
+    () => screen.findByText('The server holds no confirmed record for this item.'),
+  ],
+  ['populated (a confirmed record)', async () => read([confirmedRow]), () => screen.findByText(/Confirmed rationale/)],
+  [
+    'archived (the reconciled record left the source)',
+    async (name) =>
+      name === 'workspace_reconcile_planning'
+        ? { data: null, status: 400, error: { code: '22023', message: 'invalid_key' } }
+        : read([], [stateKey]),
+    async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Keep my planning for the updated source' }));
+      return screen.findByText(/no longer in the current source/);
+    },
+  ],
+];
+
+test.each(states)('G-126 the planning editor, %s, has no AccessLint violation', async (_state, rpc, ready) => {
+  vi.stubEnv('VITE_WORKSPACE_API_URL', 'http://localhost:54321');
+  vi.stubEnv('VITE_WORKSPACE_PUBLISHABLE_KEY', 'local-test-publishable-key');
+  const { PlanningProvider, PlanningItemEditor } =
+    await import('../../../docs/research/dashboard/app/src/planning.tsx');
+  backend.loadSnapshot.mockResolvedValue({
+    schemaVersion: 1,
+    revision: stateRevision,
+    items: [
+      {
+        key: stateKey,
+        sourceId: 'PA-001',
+        kind: 'decision',
+        title: 'Decision',
+        raw: { id: 'PA-001' },
+        provenance: {
+          sourceId: 'PA-001',
+          revision: stateRevision,
+          paths: ['docs/source.md'],
+          fingerprint: 'b'.repeat(64),
+        },
+        verificationFlags: 0,
+        relationships: [],
+      },
+    ],
+    queue: [],
+  });
+  backend.rpc.mockImplementation(rpc);
+  const { container } = render(
+    <PlanningProvider head={stateRevision.slice(0, 7)}>
+      <PlanningItemEditor itemKey={stateKey} kind="decision" />
+    </PlanningProvider>,
+  );
+  await waitFor(() => expect(backend.rpc).toHaveBeenCalled());
+  await ready();
+  expect(container).toBeAccessible();
 });

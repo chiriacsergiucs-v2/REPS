@@ -30,7 +30,7 @@ function AppCard({ app }: { app: CompetitorApp }): ReactElement {
   return (
     <a className="card" href={to(`/capitol/${app.chapter}`)}>
       <Kicker>{t('chapterOf', { n: app.chapter })}</Kicker>
-      <h3 translate="no">{app.name}</h3>
+      <h2 translate="no">{app.name}</h2>
       <p className="clamp">{shortPublisher(app.identity?.publisher) || app.identityLine}</p>
       <div className="meta">
         <span>
@@ -289,7 +289,7 @@ function FeatureCard({ c }: { c: Catalogue }): ReactElement {
   return (
     <a className="card" href={to(`/${c.id}`)}>
       <Kicker>{c.area}</Kicker>
-      <h3>{c.name}</h3>
+      <h2>{c.name}</h2>
       <p className="clamp">{plain ?? c.names}</p>
       <div className="meta">
         <span className="id" translate="no">

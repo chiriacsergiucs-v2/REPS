@@ -1293,6 +1293,9 @@
     "defaults": [
       "No preselected label basis; Save stays disabled until per 100 g, per 100 mL or per serving is chosen (D-301)"
     ],
+    "defaultRef": [
+      "D-301"
+    ],
     "setup": {
       "mandatoryFields": 4,
       "optionalFields": 2,
@@ -1593,6 +1596,9 @@
     ],
     "defaults": [
       "Journal date defaults to the device local date, shown beside Save and editable; no late-entry prompt in V1 (D-306)"
+    ],
+    "defaultRef": [
+      "D-306"
     ],
     "setup": {
       "mandatoryFields": 0,
@@ -6328,6 +6334,9 @@
     ],
     "defaults": [
       "Visibility follows each connected trainer's workout grant; the compose box states the audience (D-327)"
+    ],
+    "defaultRef": [
+      "D-327"
     ],
     "setup": {
       "mandatoryFields": 1,

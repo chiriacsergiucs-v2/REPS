@@ -1915,7 +1915,17 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (opțional)" (Session, optional) [P]; `k:import.chooseColumn` "Alege coloana" (Choose the column) [P];
   `k:import.unitFromColumn` "dintr-o coloană" (from a column) [P]; `k:import.unitFixed` "aceeași pentru toate rândurile"
   (the same for all rows) [P]; `k:import.sample` "Exemplu: {value}" (Example: {value}) [P] (first non-empty cell of the
-  chosen column, original text).
+  chosen column, original text). G-073 (owner decision 2026-12-14): `k:import.loadReading` "Cum este scrisă greutatea în
+  fișier" (How the load is written in the file) [P]; `k:import.loadTotal` "Total pe bară" (Total on the bar) [P];
+  `k:import.loadPerSide` "Plăci pe o parte" (Plates per side) [P]; `k:import.barMass` "Greutatea barei" (Bar mass) [P];
+  `k:import.collarsMass` "Greutatea celor două cleme la un loc" (Mass of both collars together) [P];
+  `k:import.loadReadingMissing` "Completează greutatea barei și a clemelor." (Fill in the bar and collar masses.) [P];
+  `k:import.loadReadingHint` "Greutățile se importă așa cum sunt scrise până alegi." (Loads are imported as written until
+  you choose.) [P].
+- **Load reading (G-073, BR-035, BR-038):** a radio group "total / plates per side" below the load column, nothing
+  checked at first (loads as recorded, D-346). "Plăci pe o parte" shows two number fields (bar, both collars; ro-RO
+  decimals, ≥ 0, no default); the preview rows and the sent `loadValue` hold `B + 2 × S + K` in each row's unit
+  (`reconstructBarbellTotal`); invalid masses block "Continuă" with `k:import.loadReadingMissing`.
 - **States:** Loading — n/a; Empty — all selects "Alege coloana"; Error — required missing; Partial — some mapped;
   Offline — works.
 - **Accessibility:** each field is a labelled `select`; the example is linked by `aria-describedby`.
@@ -1924,6 +1934,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR051-01: Given no reps column chosen, When "Continuă" is pressed, Then "Alege coloanele obligatorii:
     Repetările." is announced.
+  - UIAC-SCR051-02: Given the load column is mapped, When the step opens, Then neither "Total pe bară" nor "Plăci pe o
+    parte" is checked; when "Plăci pe o parte" is chosen, the bar and collar fields are empty and "Continuă" is
+    blocked until both are filled.
+  - UIAC-SCR051-03: Given "Plăci pe o parte" with bar 20 and collars 5, When the preview opens, Then a load of 5 shows
+    "35 kg" and the sent batch holds 35; with "Total pe bară" it shows and sends 5.
 
 ## SCR-052 Import 3/5 — exercises
 
@@ -2528,11 +2543,13 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `form.discardText` | Renunți la textul scris? | Discard the text you wrote? | proposed copy |
 | `form.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative. | proposed copy |
 | `form.number` | Introdu un număr. | Enter a number. | proposed copy |
+| `import.barMass` | Greutatea barei | Bar mass | proposed copy |
 | `import.cancel` | Anulează importul | Cancel the import | proposed copy |
 | `import.cancel.keep` | Continuă importul | Continue the import | approved (owner, 2026-12-14) |
 | `import.cancel.title` | Anulezi importul? Nu s-a salvat nimic. | Cancel the import? Nothing was saved. | proposed copy (defined in navigation.md) |
 | `import.chooseColumn` | Alege coloana | Choose the column | proposed copy |
 | `import.chooseFile` | Alege fișierul CSV | Choose the CSV file | proposed copy |
+| `import.collarsMass` | Greutatea celor două cleme la un loc | Mass of both collars together | proposed copy |
 | `import.columnN` | Coloana {n} | Column {n} | proposed copy |
 | `import.columnNamed` | Coloana {n}: {name} | Column {n}: {name} | proposed copy |
 | `import.confirmRow` | Confirmă rândul | Confirm the row | proposed copy |
@@ -2577,6 +2594,11 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `import.importN` | Importă {n} rând \| Importă {n} rânduri \| Importă {n} de rânduri | Import n rows, plural forms one, few, other | proposed copy |
 | `import.interpreted` | Interpretare | Interpretation | proposed copy |
 | `import.leave` | Lasă deoparte | Leave aside | proposed copy |
+| `import.loadPerSide` | Plăci pe o parte | Plates per side | proposed copy |
+| `import.loadReading` | Cum este scrisă greutatea în fișier | How the load is written in the file | proposed copy |
+| `import.loadReadingHint` | Greutățile se importă așa cum sunt scrise până alegi. | Loads are imported as written until you choose. | proposed copy |
+| `import.loadReadingMissing` | Completează greutatea barei și a clemelor. | Fill in the bar and collar masses. | proposed copy |
+| `import.loadTotal` | Total pe bară | Total on the bar | proposed copy |
 | `import.localNote` | Fișierul este citit pe acest dispozitiv. Nimic nu se salvează până nu apeși „Importă”. | The file is read on this device. Nothing is saved until you press Import. | proposed copy |
 | `import.mapTitle` | Ce conține fiecare coloană | What each column contains | proposed copy |
 | `import.needsOnline` | Previzualizarea și importul au nevoie de conexiune. | Preview and import need a connection. | proposed copy |
@@ -2810,7 +2832,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 490 keys; 442 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 497 keys; 449 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

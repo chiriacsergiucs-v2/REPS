@@ -289,6 +289,11 @@ test('DP-03 WS-T-14-04 WS-T-UI-01 planning reflows at six widths in both themes 
         await expect(drawer.getByRole('form', { name })).toBeVisible();
         expect(await drawer.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(width);
         expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(width);
+        // D-WS-39: every planning control in the drawer keeps a 44px target.
+        const short = await drawer
+          .locator('form select, form textarea, form button')
+          .evaluateAll((controls) => controls.filter((control) => control.getBoundingClientRect().height < 44).length);
+        expect(short).toBe(0);
       }
       // Both themes, with the header control.
       const before = await theme.getAttribute('data-theme');

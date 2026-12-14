@@ -1066,6 +1066,8 @@ details.sec summary {
 /* D-WS-39: every Workspace control, including shared pills and the drawer, keeps a 44px target. */
 .workspace-layout .pill,
 .workspace-detail .pill,
+.workspace-detail select,
+.workspace-detail textarea,
 .workspace-controls select {
   min-height: var(--target);
 }

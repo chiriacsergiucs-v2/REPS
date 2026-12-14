@@ -35,8 +35,8 @@ Implements `docs/flow-07/skills.md` §2.1 and the lifecycle of `docs/flow-07/ope
 5. Copy the package's AC and UIAC ids into the pull request checklist (step 6).
 6. Implement: `feature` for a user-visible capability, otherwise the smallest slice directly (step 7).
 7. Run `test` for the package's T ids (step 8).
-8. Bring the branch up to date with `main`, then run the local checks once, after the last edit; regenerate generated
-   docs only when `docs:check` asks (step 9, D-723).
+8. Bring the branch up to date with `main`; on a conflict in a generated file take `main`'s copy. After the last edit
+   run `pnpm docs:generate` once, then the local checks once (step 9, D-723, D-724).
 9. Self-review against the pull request template (step 11).
 10. Run `documentation` (step 14).
 11. Write the expected pull request number (latest issue or pull request number plus one) into the ledgers in the last

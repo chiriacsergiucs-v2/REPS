@@ -55,6 +55,7 @@ which CI stage.
 | Format fix    | `pnpm format`                                    | Local                                           |
 | Typecheck     | `pnpm typecheck`                                 | Local, S0                                       |
 | Docs check    | `pnpm docs:check`                                | Local, S0                                       |
+| Docs generate | `pnpm docs:generate`                             | Local                                           |
 | Refs check    | `pnpm check:refs`                                | S0; run locally by Docs check                   |
 | Coverage      | `pnpm check:coverage`                            | S0; run locally by Docs check                   |
 | Id collisions | `pnpm check:ids`                                 | S0                                              |

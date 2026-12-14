@@ -52,6 +52,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@accesslint/vitest": "0.3.2",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@testing-library/dom": "10.4.2",

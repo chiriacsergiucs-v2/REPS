@@ -76,7 +76,7 @@ test('DP-01 shows the latest value and rebases only the fields edited by the own
     };
   });
 
-  render(
+  const { container } = render(
     <PlanningProvider head={revision.slice(0, 7)}>
       <PlanningItemEditor itemKey={key} kind="decision" />
     </PlanningProvider>,
@@ -89,6 +89,8 @@ test('DP-01 shows the latest value and rebases only the fields edited by the own
   });
 
   expect(await screen.findByText(/New confirmed rationale/)).toBeTruthy();
+  // G-126: the editor in its reconcile state has no WCAG 2.2 A or AA violation the AccessLint engine finds in jsdom.
+  expect(container).toBeAccessible();
   const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save planning' });
   expect(save.disabled).toBe(true);
   expect((field as HTMLTextAreaElement).value).toBe('Owner draft');

@@ -14,6 +14,10 @@
   third-party agents are vendored in `.claude/agents/`, listed in `.claude/vendored-agents.json` with source, sha and
   licence, and rank below code and tests like vendored skills (D-717). This narrows the "no imported third-party agent
   packs" rule (ER §Q7, D-705) to "no wholesale import".
+- Revision 2026-12-14 (owner instruction, picked all four from the candidate list): the skill
+  `supabase-postgres-best-practices` (supabase/agent-skills, MIT) joins the vendored skills; four more
+  everything-claude-code agents and `accessibility-tester` (VoltAgent, MIT) join the vendored agents. All are copied
+  unchanged and listed with source, sha and licence; the omitted candidates and the reasons are in the lists.
 
 ## 1. Root agent instruction file
 

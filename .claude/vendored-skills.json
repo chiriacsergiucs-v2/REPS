@@ -62,6 +62,12 @@
       "path": "skills/writing-guidelines",
       "sha": "18e8440",
       "licence": "MIT (upstream README)"
+    },
+    "supabase-postgres-best-practices": {
+      "source": "https://github.com/supabase/agent-skills",
+      "path": "skills/supabase-postgres-best-practices",
+      "sha": "c9be0e9",
+      "licence": "MIT (LICENSE in folder)"
     }
   }
 }

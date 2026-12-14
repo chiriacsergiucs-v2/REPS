@@ -1,13 +1,41 @@
 {
-  "decision": "D-717 (docs/flow-07/operating-model.md §9), applied to subagents; owner instruction 2026-12-14: add everything-claude-code agents, curated subset",
+  "decision": "D-717 (docs/flow-07/operating-model.md §9), applied to subagents; owner instruction 2026-12-14: add everything-claude-code agents (curated subset), then \"list all suitable\" from the follow-up candidate list",
   "note": "Third-party agents, copied unchanged. They rank below code and tests in the precedence of operating-model.md §1.1: an owner decision, the APF, an ADR, a QG or a stage artifact always wins. Where an agent states a rule this repository already owns (for example tdd-guide's 80% coverage target), the repository's quality gate applies. Update by re-copying from the source at a new sha and changing 'sha' here.",
-  "source": "https://github.com/affaan-m/everything-claude-code",
-  "sha": "4adeee6",
-  "licence": "MIT (LICENSE-everything-claude-code in .claude/agents/)",
-  "path": "agents",
-  "agents": ["build-error-resolver", "code-reviewer", "doc-updater", "planner", "security-reviewer", "tdd-guide"],
-  "omitted": {
-    "e2e-runner": "browser E2E is paused (G-124); the agent installs a global npm tool, needs a Vercel AI Gateway key for its agent steps, and quarantines flaky tests with test.fixme/test.skip, which the repository forbids (operating-model §5, QG-20)",
-    "all others": "language- and domain-specific agents that do not fit this stack; the practice register keeps the agent set small and curated (operating-model §8, row I)"
-  }
+  "sources": [
+    {
+      "source": "https://github.com/affaan-m/everything-claude-code",
+      "sha": "4adeee6",
+      "licence": "MIT (LICENSE-everything-claude-code in .claude/agents/)",
+      "path": "agents",
+      "agents": [
+        "build-error-resolver",
+        "code-reviewer",
+        "database-reviewer",
+        "doc-updater",
+        "planner",
+        "pr-test-analyzer",
+        "react-reviewer",
+        "security-reviewer",
+        "silent-failure-hunter",
+        "tdd-guide"
+      ],
+      "omitted": {
+        "e2e-runner": "browser E2E is paused (G-124); the agent installs a global npm tool, needs a Vercel AI Gateway key for its agent steps, and quarantines flaky tests with test.fixme/test.skip, which the repository forbids (operating-model §5, QG-20)",
+        "typescript-reviewer": "overlaps code-reviewer; its commands name Jest and Next.js, this repository uses Vitest",
+        "a11y-architect": "overlaps accessibility-tester and has Write and Edit tools; the read-only tester is kept",
+        "all others": "language- and domain-specific agents that do not fit this stack; the practice register keeps the agent set small and curated (operating-model §8, row I)"
+      }
+    },
+    {
+      "source": "https://github.com/VoltAgent/awesome-claude-code-subagents",
+      "path": "categories/04-quality-security",
+      "sha": "d58092e",
+      "licence": "MIT (LICENSE-voltagent in .claude/agents/)",
+      "agents": ["accessibility-tester"],
+      "omitted": {
+        "react-specialist, typescript-pro, security-auditor": "overlap the vendored React skills, code-reviewer and security-reviewer",
+        "all others": "do not fit this stack"
+      }
+    }
+  ]
 }

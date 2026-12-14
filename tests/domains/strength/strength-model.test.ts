@@ -348,6 +348,8 @@ describe('exercise names (C-ST-26)', () => {
     expect(normalizeExerciseName('  Împins Cu Bara  ')).toBe('împins cu bara');
     // G-122: the same vector as supabase/tests/strength_exercises.sql; the server trims what String.trim trims.
     expect(normalizeExerciseName('\t Squat\u00a0\u3000\ufeff\n')).toBe('squat');
+    // G-122: the case-folding vector of supabase/tests/strength_exercises.sql (U+0130, U+1E9E, final sigma).
+    expect(normalizeExerciseName('\u0130stanbul \u1E9E \u0391\u03A3')).toBe('i\u0307stanbul \u00DF \u03B1\u03C2');
     expect(normalizeExerciseName('Împins'.normalize('NFD'))).toBe(normalizeExerciseName('Împins'));
   });
 

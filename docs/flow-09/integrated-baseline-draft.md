@@ -6796,6 +6796,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR050-02: Given a binary file, When chosen, Then "Acest fișier nu poate fi citit ca CSV." is found.
   - UIAC-SCR050-03: Given 390 px and a 12-column file, When the raw rows show, Then the page has no horizontal scroll and
     the table region is scrollable by keyboard.
+  - UIAC-SCR050-04: Given a file chosen, When "Prima linie este antet" is not chosen, Then it
+    is unchecked (BR-038); when chosen, row 1 names the columns and is not read as data.
 
 #### SCR-051 Import 2/5 — columns
 
@@ -8464,7 +8466,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-043 Preparation note | `tests/find-it/coaching/scr-043.test.tsx` | UIAC-SCR043-01 | AC-F068-01, AC-F068-03, AC-F068-05 | — |
 | SCR-044 Client session (trainer) | `tests/find-it/app/scr-044.test.tsx` (F-090) | UIAC-SCR044-01, UIAC-SCR044-02, UIAC-SCR044-03, UIAC-SCR044-04, UIAC-SCR044-05, UIAC-SCR044-06, UIAC-SCR044-07, UIAC-SCR044-08 | AC-F021-01, AC-F022-01, AC-F022-02, AC-F022-03, AC-F022-05, AC-F022-06, AC-F022-07, AC-F048-03, AC-F056-02, AC-F069-01, AC-F069-02, AC-F069-03, AC-F090-02, AC-F090-03, AC-F090-04 | — |
 | SCR-045 Client food day (trainer) | `tests/find-it/food/scr-045.test.tsx` | UIAC-SCR045-01, UIAC-SCR045-02, UIAC-SCR045-03 | AC-F003-04, AC-F021-03, AC-F090-02, AC-F090-03, AC-F090-07 | — |
-| SCR-050 Import 1/5 file and format | `tests/find-it/transfer/scr-050.test.tsx` | UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03 | AC-F023-01, AC-F023-02 | B5 raw table region, no page overflow at 390 px |
+| SCR-050 Import 1/5 file and format | `tests/find-it/transfer/scr-050.test.tsx` | UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR050-04 | AC-F023-01, AC-F023-02 | B5 raw table region, no page overflow at 390 px |
 | SCR-051 Import 2/5 columns | `tests/find-it/transfer/scr-051.test.tsx` | UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03 | AC-F023-01, AC-F023-02, AC-F023-04 | — |
 | SCR-052 Import 3/5 exercises | `tests/find-it/transfer/scr-052.test.tsx` | UIAC-SCR052-01, UIAC-SCR052-02 | AC-F023-05 | — |
 | SCR-053 Import 4/5 preview | `tests/find-it/transfer/scr-053.test.tsx` | UIAC-SCR053-01, UIAC-SCR053-02, UIAC-SCR053-03, UIAC-SCR053-04 | AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, AC-F023-07, AC-F023-08 | B5 preview cards at 390 px |
@@ -9223,6 +9225,9 @@ Each check is proven in FLOW 11 by a deliberate violation that fails CI, then re
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-14 (G-133, G-135, G-136; change class C2, owner-approved in the 2026-12-14 session; D-472..D-474):**
+  the device store is version 3 with `importResults`; the import header choice stays on the device; the load reading is
+  kept in the import draft. Impact: C-PL-03 → T-202.
 - **Revision 2026-12-14 (G-009; change class C2, owner-approved in the 2026-12-14 session):**
   `platform_min_client_version()` is executable by `authenticated` only and `anon` loses it, so §4.8, EN-8 and T-020 hold
   without exception; the version check runs after sign-in, not at an unsigned-in launch (D-450 revises D-428; forward
@@ -10917,7 +10922,7 @@ because multiple editors are open (OPEN-308, [B:408], [B:830]).
 | `transfer_export` | F-060 | `transfer_export_workouts` |
 | `measurement_evaluation` | F-013 (last file of a release) | `measurement_event_gaps` (reads the groups selected) |
 
-- Device store (IndexedDB `ritm`, version 2 since D-453: `workoutDrafts`, `pendingCommands`, `importDrafts`): versioned with the same rules; a record the app cannot read is kept, never deleted
+- Device store (IndexedDB `ritm`, version 3 since D-472: `workoutDrafts`, `pendingCommands`, `importDrafts`, `importResults`): versioned with the same rules; a record the app cannot read is kept, never deleted
   (F-019 Validation, ADR-010).
 - Example of an additive conditional migration (F-049, only if selected):
 
@@ -11088,6 +11093,9 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-463 | A trainer note is unread for the client until a note-displayed event (`coaching_record_note_displayed`) exists for it; the unread read returns, per session of the client, the count of notes not yet displayed. Owner-only: a `security definer` function filtering on `auth.uid()` as the note's client, because `measurement_events` has no client grant (ADR-016); no new grant on any table. A note whose display event failed to write (BR-044) stays unread until the session is opened again | A per-note read flag written by the client; a client-side "seen" list | G-001 (RV3-014): owner decision to build; the displayed event already records the first display (§6.4) | 80% | Yes |
 | D-470 | CSV export formula cells (G-037, OPEN-312, C-TR-08): a text cell (the exercise name and the header names) whose first character is `=`, `+`, `-` or `@` is written with a leading apostrophe `'`, before quoting; numeric (set order, load, reps), id, date and unit cells are written as recorded. Owner-approved in the 2026-12-14 session | Cells written as recorded; a tab prefix; a space prefix | OWASP CSV-injection guidance (a leading apostrophe makes a spreadsheet read the cell as text) | 85% | Yes |
 | D-471 | Import header choice (G-074, OPEN-311, SCR-050, BR-038): a choice "Prima linie este antet" next to the format choices, never preselected; when chosen, row 1 of the file is not interpreted as data and names the columns in the mapping step. Owner-approved in the 2026-12-14 session | Detect a header automatically; a choice on SCR-051 | BR-038 (no assumed format) | 85% | Yes |
+| D-472 | Device store: IndexedDB `ritm` version 3 adds `importResults` (the kept result of a resent import, one per account, owned by `transfer`: `parseSentImport`). The result is kept until it has been seen on SCR-054, then removed. At launch the import draft and the kept result of every account that is not the signed-in one are deleted, and all of them when nobody is signed in; sign-out still removes the signed-in account's. Owner-approved in the 2026-12-14 session (G-133) | Result in memory only; draft cleared only at explicit sign-out | G-133; ADR-010; C-PL-03 | 80% | Yes |
+| D-473 | The import header choice (G-074) stays on the device: it is kept in the import draft and used to interpret the file; the sent batch carries interpreted rows, so the server does not learn it. Owner-approved in the 2026-12-14 session (G-135) | Send `headerRow` with the batch | G-135; BR-038 | 85% | No |
+| D-474 | Import load reading (G-073, G-136): bar and collar masses are read in each row's own unit, with no kg/lb conversion; `excludedFromComparison` stays true after reconstruction (D-346); the chosen reading is kept in the import draft and restored on resume. Owner-approved in the 2026-12-14 session (G-136) | Convert units; set the flag false where BR-035 allows | D-346; BR-035; G-136 | 80% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.
@@ -11136,6 +11144,10 @@ a basis; the rest stays open with a bound labelled provisional, which a forward 
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-14 (G-133; change class C2, owner-approved in the 2026-12-14 session; D-472):** the device store is
+  IndexedDB version 3: `importResultStore` (`importResults`, the kept result of a resent import, one per account, owned by
+  `transfer`: `parseSentImport`) follows C-PL-03's pattern; at launch the import records of any account but the signed-in
+  one are deleted. Impact: C-PL-03 → T-202.
 - **Revision 2026-12-14 (G-009, G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session; D-450..D-453):**
   C-PL-05 is built and signed-in only: `checkClientVersion` runs after sign-in, its server function is executable by
   `authenticated` and not by `anon` (D-450 revises D-428; the earlier "not built" sentence above is closed). It answers
@@ -15003,7 +15015,7 @@ The earlier statement that F-013 is not a functional prerequisite was wrong.
 - By phase: 0: 5, 1: 5, 2: 10, 3: 30, 4: 7, 5: 7, 6: 2
 - Sizes: S 27, M 32, L 7
 - Eligible features covered: 27 of 27
-- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 137 UI criteria (of 137 live; UIAC-SCR003-01 is retired)
+- Acceptance ids assigned: 138 FLOW 03 acceptance criteria (of 138) and 138 UI criteria (of 138 live; UIAC-SCR003-01 is retired)
 - Test assignments: 245 distinct tests (the 245 active of 246 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 139; packages with a direct blocker: 14; parallelizable: 58
 
@@ -15871,7 +15883,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Expected modules:** `src/domains/transfer/model/` (to be created), `src/domains/transfer/ui/` (to be created), `src/domains/transfer/index.ts` (to be created), `tests/transfer/` (to be created), `tests/find-it/transfer/scr-050.test.tsx` (to be created), `tests/find-it/transfer/scr-051.test.tsx` (to be created), `tests/find-it/transfer/scr-052.test.tsx` (to be created)
 - **Contracts:** C-TR-01 parseCsv, C-TR-02 interpretRows, C-TR-09 suggestExactMatches
 - **Tests:** T-109, T-110, T-111, T-112, T-117, T-119, T-150
-- **Acceptance:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03, UIAC-SCR052-01, UIAC-SCR052-02, UIAC-SCR020-03
+- **Acceptance:** AC-F023-01, AC-F023-02, AC-F023-03, AC-F023-04, UIAC-SCR050-01, UIAC-SCR050-02, UIAC-SCR050-03, UIAC-SCR050-04, UIAC-SCR051-01, UIAC-SCR051-02, UIAC-SCR051-03, UIAC-SCR052-01, UIAC-SCR052-02, UIAC-SCR020-03
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** RISK-019
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).
@@ -17726,7 +17738,11 @@ Test T-206 is this rehearsal; T-207 rehearses a client rollback; T-208 a forward
 
 - `verify` green on the release sha; staging checks green (T-011, T-205); dump taken if migrations (ADR-020, OA-07,
   reference recorded);
-  owner approval recorded; production smoke green (T-209..T-213); evidence: run ids and sha. Pushed ≠ merged ≠ deployed ≠
+  owner approval recorded; production smoke green (T-209..T-213); evidence: run ids and sha.
+- `VITE_CLIENT_BUILD` (G-132, D-450): both build workflows set it to their own run number. The minimum supported build
+  follows the Pages workflow's run number (the build people use; owner decision 2026-12-14); the staging build's number is
+  a separate sequence and is never written to `platform_min_client_version`. The release record names the Pages run number
+  and, when the release raises the minimum, the value written. Unset, it is 0 and no client is ever asked to update. Pushed ≠ merged ≠ deployed ≠
   live-verified (FB practice, ER §D).
 
 #### 11. Owner actions (FLOW 09 RV4-010)
@@ -19785,13 +19801,13 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-03/state-models.md` | `aacc2fc96429bfd4` |
 | `docs/flow-03/journeys.md` | `5b4ee3fef4364946` |
 | `docs/flow-05/navigation.md` | `696a0db9198b9d1c` |
-| `docs/flow-05/screens.md` | `003cd58464a8c369` |
+| `docs/flow-05/screens.md` | `a0aa4ecdbf843c55` |
 | `docs/flow-05/components.md` | `ffb69c74d77fb432` |
-| `docs/flow-05/ui-tests.md` | `a5c9f56c5603f765` |
+| `docs/flow-05/ui-tests.md` | `61a3e3572bcce71b` |
 | `docs/flow-05/design-system.md` | `fee70ee8132cf5a8` |
 | `docs/flow-04/architecture.md` | `b560eab8df273abb` |
-| `docs/flow-04/data-model.md` | `dce3a746d82ab06f` |
-| `docs/flow-04/contracts.md` | `a3d4d6d9a3cd9857` |
+| `docs/flow-04/data-model.md` | `87f7e418afb7b568` |
+| `docs/flow-04/contracts.md` | `45f90e10c44e08a4` |
 | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
 | `docs/flow-04/reconciliation.md` | `6463d5b9bd11f641` |
 | `docs/flow-04/adr/ADR-000-index.md` | `4fc8b9d43204bb72` |
@@ -19823,12 +19839,12 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-07/skills.md` | `880e87e4d650e4b0` |
 | `docs/flow-07/roadmap.md` | `d0fd9f7db74a0220` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
-| `docs/flow-07/work-packages.md` | `59159298e594daea` |
+| `docs/flow-07/work-packages.md` | `b05f51115edbe02d` |
 | `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
 | `docs/flow-06/test-matrix.md` | `886b489be1c1f434` |
 | `docs/flow-06/threat-model.md` | `c082d1b204fb4194` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
-| `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |
+| `docs/flow-06/environments-and-operations.md` | `8c200cee8b60e72a` |
 | `docs/flow-06/risk-register.md` | `a67f03d29092d4ca` |
 | `docs/flow-01/traceability-seed.md` | `825cc4928422dde7` |
 | `docs/apf/review.md` | `ceef7f27188d011d` |

@@ -27,6 +27,7 @@ import {
 import {
   clearImportSession,
   keepSentImport,
+  parseSentImport,
   transferData,
   type ImportSummary,
   type SaveFile,
@@ -81,7 +82,13 @@ export async function resendAndKeep(accountId: AccountId, send?: Send): Promise<
     for (const answer of report.value.answers) {
       if (answer.name !== 'transfer_import_batch') continue;
       void transferData.discardImportDraft(accountId);
-      if (answer.result.ok) keepSentImport(accountId, answer.result.value as ImportSummary);
+      if (answer.result.ok) {
+        const summary = answer.result.value as ImportSummary;
+        keepSentImport(accountId, summary);
+        // G-133: kept on the device until seen; only a whole summary, so no record is stored that cannot be read back.
+        const sent = parseSentImport({ accountId, summary });
+        if (sent) void transferData.saveSentImport(sent);
+      }
     }
   }
   return report;
@@ -151,7 +158,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     }
   }, [account]);
   useEffect(() => () => readCache.clear(), []); // the copies never outlive the app that loaded them
-  const { identity, resendPending, checkClientVersion: checkVersion } = value.data;
+  const { identity, resendPending, checkClientVersion: checkVersion, transfer } = value.data;
 
   useEffect(() => {
     if (!restore) return;
@@ -161,7 +168,13 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       const session = restored.ok ? restored.value : null;
       setAccount(session ? toAccount(session) : null);
       setRestoring(false);
+      // G-133 (D-472): import records of an account that is no longer signed in go; the signed-in account's kept result
+      // of a resent import is shown again until it has been seen.
+      void transfer.purgeImportRecordsExcept(session ? session.accountId : null);
       if (!session) return;
+      void transfer.readSentImport(session.accountId).then((kept) => {
+        if (live && kept.ok && kept.value) keepSentImport(kept.value.accountId, kept.value.summary);
+      });
       // C-PL-05: the version check comes first; an unsupported build sends no command, so nothing is resent.
       void (checkVersion ? checkVersion() : Promise.resolve(null)).then((checked) => {
         if (!live) return;
@@ -172,7 +185,7 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     return () => {
       live = false;
     };
-  }, [restore, identity, resendPending, checkVersion]);
+  }, [restore, identity, resendPending, checkVersion, transfer]);
 
   useEffect(
     () =>
@@ -200,7 +213,10 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
       leaving.current = true;
       // G-075: the import draft holds journal data and is removed at sign-out (unlike the workout draft, D-453).
       const leaver = accountRef.current;
-      if (leaver) await value.data.transfer.discardImportDraft(leaver.id);
+      if (leaver) {
+        await value.data.transfer.discardImportDraft(leaver.id);
+        await value.data.transfer.discardSentImport(leaver.id);
+      }
       await identity.signOut();
       leaving.current = false;
       accountRef.current = null;

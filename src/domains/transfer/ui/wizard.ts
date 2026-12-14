@@ -20,6 +20,7 @@ import {
   type MappingDraft,
   type ImportSummary,
   type LoadInterpretation,
+  type LoadReadingDraft,
   type PreviewRow,
   type RawTable,
   type RowFix,
@@ -28,7 +29,7 @@ import {
 export type { MappingDraft };
 
 /** SCR-051 load reading as typed (G-073): `kind` null until chosen (BR-038); bar and collars are text as typed. */
-export type LoadDraft = { kind: 'total' | 'perSide' | null; bar: string; collars: string };
+export type LoadDraft = LoadReadingDraft;
 export const EMPTY_LOAD_DRAFT: LoadDraft = { kind: null, bar: '', collars: '' };
 
 export type WizardState = {
@@ -93,7 +94,15 @@ export const wizardState = (): WizardState => state;
 /** The draft of the editing state, or null when there is nothing to keep (no file yet, sending, answered). */
 export function draftOf(s: WizardState): ImportDraft | null {
   if (!s.accountId || !s.file || s.phase !== 'editing' || s.pending !== null || s.result !== null) return null;
-  return { accountId: s.accountId, file: s.file, format: s.format, mapping: s.mapping, links: s.links, fixes: s.fixes };
+  return {
+    accountId: s.accountId,
+    file: s.file,
+    format: s.format,
+    mapping: s.mapping,
+    links: s.links,
+    fixes: s.fixes,
+    loadReading: s.loadReading,
+  };
 }
 
 /** Resume (G-075): the stored draft becomes the wizard state again. */
@@ -105,6 +114,7 @@ export function restoreWizard(draft: ImportDraft): void {
     mapping: draft.mapping,
     links: draft.links,
     fixes: draft.fixes,
+    ...(draft.loadReading ? { loadReading: draft.loadReading } : {}),
   };
   emit();
 }

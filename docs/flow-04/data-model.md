@@ -24,6 +24,9 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-14 (G-133, G-135, G-136; change class C2, owner-approved in the 2026-12-14 session; D-472..D-474):**
+  the device store is version 3 with `importResults`; the import header choice stays on the device; the load reading is
+  kept in the import draft. Impact: C-PL-03 → T-202.
 - **Revision 2026-12-14 (G-009; change class C2, owner-approved in the 2026-12-14 session):**
   `platform_min_client_version()` is executable by `authenticated` only and `anon` loses it, so §4.8, EN-8 and T-020 hold
   without exception; the version check runs after sign-in, not at an unsigned-in launch (D-450 revises D-428; forward
@@ -1718,7 +1721,7 @@ because multiple editors are open (OPEN-308, [B:408], [B:830]).
 | `transfer_export` | F-060 | `transfer_export_workouts` |
 | `measurement_evaluation` | F-013 (last file of a release) | `measurement_event_gaps` (reads the groups selected) |
 
-- Device store (IndexedDB `ritm`, version 2 since D-453: `workoutDrafts`, `pendingCommands`, `importDrafts`): versioned with the same rules; a record the app cannot read is kept, never deleted
+- Device store (IndexedDB `ritm`, version 3 since D-472: `workoutDrafts`, `pendingCommands`, `importDrafts`, `importResults`): versioned with the same rules; a record the app cannot read is kept, never deleted
   (F-019 Validation, ADR-010).
 - Example of an additive conditional migration (F-049, only if selected):
 
@@ -1889,6 +1892,9 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-463 | A trainer note is unread for the client until a note-displayed event (`coaching_record_note_displayed`) exists for it; the unread read returns, per session of the client, the count of notes not yet displayed. Owner-only: a `security definer` function filtering on `auth.uid()` as the note's client, because `measurement_events` has no client grant (ADR-016); no new grant on any table. A note whose display event failed to write (BR-044) stays unread until the session is opened again | A per-note read flag written by the client; a client-side "seen" list | G-001 (RV3-014): owner decision to build; the displayed event already records the first display (§6.4) | 80% | Yes |
 | D-470 | CSV export formula cells (G-037, OPEN-312, C-TR-08): a text cell (the exercise name and the header names) whose first character is `=`, `+`, `-` or `@` is written with a leading apostrophe `'`, before quoting; numeric (set order, load, reps), id, date and unit cells are written as recorded. Owner-approved in the 2026-12-14 session | Cells written as recorded; a tab prefix; a space prefix | OWASP CSV-injection guidance (a leading apostrophe makes a spreadsheet read the cell as text) | 85% | Yes |
 | D-471 | Import header choice (G-074, OPEN-311, SCR-050, BR-038): a choice "Prima linie este antet" next to the format choices, never preselected; when chosen, row 1 of the file is not interpreted as data and names the columns in the mapping step. Owner-approved in the 2026-12-14 session | Detect a header automatically; a choice on SCR-051 | BR-038 (no assumed format) | 85% | Yes |
+| D-472 | Device store: IndexedDB `ritm` version 3 adds `importResults` (the kept result of a resent import, one per account, owned by `transfer`: `parseSentImport`). The result is kept until it has been seen on SCR-054, then removed. At launch the import draft and the kept result of every account that is not the signed-in one are deleted, and all of them when nobody is signed in; sign-out still removes the signed-in account's. Owner-approved in the 2026-12-14 session (G-133) | Result in memory only; draft cleared only at explicit sign-out | G-133; ADR-010; C-PL-03 | 80% | Yes |
+| D-473 | The import header choice (G-074) stays on the device: it is kept in the import draft and used to interpret the file; the sent batch carries interpreted rows, so the server does not learn it. Owner-approved in the 2026-12-14 session (G-135) | Send `headerRow` with the batch | G-135; BR-038 | 85% | No |
+| D-474 | Import load reading (G-073, G-136): bar and collar masses are read in each row's own unit, with no kg/lb conversion; `excludedFromComparison` stays true after reconstruction (D-346); the chosen reading is kept in the import draft and restored on resume. Owner-approved in the 2026-12-14 session (G-136) | Convert units; set the flag false where BR-035 allows | D-346; BR-035; G-136 | 80% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

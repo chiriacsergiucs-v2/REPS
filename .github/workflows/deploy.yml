@@ -108,6 +108,7 @@ jobs:
       - name: Build the same sha with the staging settings
         env:
           VITE_BUILD_SHA: ${{ needs.guard.outputs.sha }}
+          VITE_CLIENT_BUILD: ${{ github.run_number }}
         run: pnpm build
       - name: Secret scan of src/ and dist/ (T-177)
         run: pnpm scan:secrets

@@ -62,9 +62,45 @@
     },
     {
       "id": "S06",
-      "step": "Report",
+      "step": "G-127 mapping validator checks the cited source revision",
       "needs": [
         "S05"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S07",
+      "step": "G-126 AccessLint scan on every dashboard view",
+      "needs": [
+        "S06"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S08",
+      "step": "WS-23 execution orchestrator, queue and locking (pure logic)",
+      "needs": [
+        "S07"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": null,
+      "date": null,
+      "notes": ""
+    },
+    {
+      "id": "S09",
+      "step": "Report",
+      "needs": [
+        "S08"
       ],
       "output": "goals/reports/workspace-next5-YYYY-MM-DD.md",
       "status": "pending",

@@ -22,6 +22,9 @@
   `playwright-cli` (microsoft/playwright-cli, Apache-2.0) join the vendored skills, and `a11y-architect`
   (everything-claude-code, MIT) joins the vendored agents. All are copied unchanged; where they differ from a repository
   rule, the rule named in the list's "repository rules win" entry applies.
+- Revision 2026-12-14 (owner instruction, "Install caveman, enable by default in repo, set verbosity reduced by 70%"):
+  the `caveman` skill is vendored from the owner's synced plugin with one edit (83% cut to 70%) and turned on by a
+  SessionStart hook in `.claude/settings.json` (D-719). §1.1's "no style or reply-length hooks" is narrowed to this hook.
 
 ## 1. Root agent instruction file
 
@@ -33,7 +36,7 @@
 | `AGENTS.md` (to be created) | For other agent tools | One line that points to `CLAUDE.md`; no rule text, so the two files cannot drift (ER §Q2 shows the cost of two sources) |
 | `.claude/skills/<name>/SKILL.md` (to be created, seven files) | One per skill of §2 | Procedure only |
 | `.claude/skills/<name>/` (vendored) | Third-party skills listed in `.claude/vendored-skills.json` with source, sha and licence (D-717) | Copied unchanged; below code and tests in precedence |
-| `.claude/settings.json` (to be created) | Permission allowlist for the Commands table; no style or reply-length hooks (ER §Q12) | Configuration |
+| `.claude/settings.json` (to be created) | Permission allowlist for the Commands table, and one SessionStart hook that turns the vendored `caveman` reply voice on (D-719; owner instruction 2026-12-14 overrides ER §Q12's no style hooks) | Configuration |
 | `.claude/agents/` (to be created) | A small curated set: an implementer, a test author and two read-only reviewers (code and architecture/security) | Briefs; third-party agents only as the curated subset in `.claude/vendored-agents.json`, no wholesale import (ER §Q7, D-705; owner instruction 2026-12-14) |
 
 ### 1.2 Required sections of `CLAUDE.md`

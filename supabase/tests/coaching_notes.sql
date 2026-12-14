@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(44);
+select plan(46);
 
 create function tap.notes(p_sub uuid, p_session uuid) returns jsonb language sql as $$
   select tap.call(p_sub, format($q$ select coalesce(jsonb_agg(jsonb_build_object('body', body, 'author',
@@ -118,6 +118,13 @@ select ok(tap.as_role('anon', null, 'select public.coaching_unread_note_counts()
   'C-CH-13 the anonymous role cannot call the read');
 
 -- C-CH-04: the note's client records one display; anyone else is denied.
+-- G-134 (D-463, BR-044): a display write that fails leaves the note unread. Two refused writes (the author trainer and
+-- another client) store no event, so the count the client reads is unchanged.
+select tap.call(:t, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)));
+select tap.call(:c3, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)));
+select is(tap.events('note_displayed'), 0::bigint, 'G-134 a refused display write stores no event');
+select is(tap.call(:c2, 'select public.coaching_unread_note_counts()') #>> '{value,0,unreadCount}', '1',
+  'G-134 BR-044 after the refused writes the note is still unread');
 select is(tap.call(:c2, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)))
           #>> '{ok}', 'true', 'C-CH-04 the client records the display');
 select tap.call(:c2, format('select public.coaching_record_note_displayed(%L::uuid)', (select r #>> '{value,id}' from n1)));

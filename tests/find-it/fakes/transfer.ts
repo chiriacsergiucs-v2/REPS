@@ -7,6 +7,7 @@ import type {
   ExportRow,
   ImportBatchPayload,
   ImportDraft,
+  SentImport,
   ImportSummary,
   TransferData,
 } from '../../../src/domains/transfer/index.ts';
@@ -37,6 +38,10 @@ export type FakeTransfer = TransferData & {
   drafts: Map<AccountId, ImportDraft>;
   /** Draft calls in order: `save`, `discard`. */
   draftCalls: string[];
+  /** The kept results of resent imports by account (G-133). */
+  sentImports: Map<AccountId, SentImport>;
+  /** Accounts passed to `purgeImportRecordsExcept`, in order. */
+  purgeCalls: (AccountId | null)[];
 };
 
 let counter = 0;
@@ -56,6 +61,25 @@ export function fakeTransfer(strength?: Pick<StrengthData, 'listSessions'>): Fak
     exportCalls: 0,
     drafts: new Map<AccountId, ImportDraft>(),
     draftCalls: [],
+    sentImports: new Map<AccountId, SentImport>(),
+    purgeCalls: [],
+    async readSentImport(accountId) {
+      return ok(fake.sentImports.get(accountId) ?? null);
+    },
+    async saveSentImport(sent) {
+      fake.sentImports.set(sent.accountId, structuredClone(sent));
+      return ok(sent);
+    },
+    async discardSentImport(accountId) {
+      fake.sentImports.delete(accountId);
+      return ok(null);
+    },
+    async purgeImportRecordsExcept(keep) {
+      fake.purgeCalls.push(keep);
+      for (const store of [fake.drafts, fake.sentImports])
+        for (const key of [...store.keys()]) if (key !== keep) store.delete(key);
+      return ok(null);
+    },
     async readImportDraft(accountId) {
       return ok(fake.drafts.get(accountId) ?? null);
     },

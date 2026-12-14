@@ -1897,6 +1897,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR050-02: Given a binary file, When chosen, Then "Acest fișier nu poate fi citit ca CSV." is found.
   - UIAC-SCR050-03: Given 390 px and a 12-column file, When the raw rows show, Then the page has no horizontal scroll and
     the table region is scrollable by keyboard.
+  - UIAC-SCR050-04: Given a file chosen, When "Prima linie este antet" is not chosen, Then it
+    is unchecked (BR-038); when chosen, row 1 names the columns and is not read as data.
 
 ## SCR-051 Import 2/5 — columns
 

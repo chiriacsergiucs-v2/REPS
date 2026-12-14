@@ -39,7 +39,8 @@ describe('WS-T-01 public source identity inspection', () => {
     expect(screen.getByText(path)).toBeTruthy();
     expect(screen.getByText(fingerprint)).toBeTruthy();
     expect(screen.getByText('VERIFY flags: 2')).toBeTruthy();
-    expect(screen.getByText('conditional: OD-1 · Unresolved target')).toBeTruthy();
+    expect(screen.getByText('conditional: OD-1 · Unresolved target')).toBeTruthy(); // G-126: the audit view has no WCAG 2.2 A or AA violation AccessLint finds in jsdom.
+    expect(document.body).toBeAccessible();
   });
 
   test('rejects a mismatched revision without displaying source records', async () => {

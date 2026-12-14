@@ -16,6 +16,10 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-14 (G-133; change class C2, owner-approved in the 2026-12-14 session; D-472):** the device store is
+  IndexedDB version 3: `importResultStore` (`importResults`, the kept result of a resent import, one per account, owned by
+  `transfer`: `parseSentImport`) follows C-PL-03's pattern; at launch the import records of any account but the signed-in
+  one are deleted. Impact: C-PL-03 → T-202.
 - **Revision 2026-12-14 (G-009, G-010, G-028, G-075; change class C2, owner-approved in the 2026-12-14 session; D-450..D-453):**
   C-PL-05 is built and signed-in only: `checkClientVersion` runs after sign-in, its server function is executable by
   `authenticated` and not by `anon` (D-450 revises D-428; the earlier "not built" sentence above is closed). It answers

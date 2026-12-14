@@ -69,6 +69,32 @@ describe('G-075 import draft', () => {
     expect(await screen.findByRole('heading', { level: 2, name: t('import.exTitle') })).toBeTruthy();
   });
 
+  test('G-136 the load reading typed on the columns step is kept in the draft and is the resumed one', async () => {
+    const transfer = fakeTransfer();
+    const first = renderTransfer({ width: 390, transfer });
+    await chooseFile(first.user, csvFile(FILE));
+    await chooseFormat(first.user, FORMAT);
+    await first.user.click(continueButton());
+    await first.user.click(screen.getByRole('radio', { name: t('import.loadPerSide') }));
+    await first.user.type(screen.getByRole('textbox', { name: t('import.barMass') }), '20');
+    await first.user.type(screen.getByRole('textbox', { name: t('import.collarsMass') }), '5');
+    await mapColumns(first.user, { date: 1, exercise: 2, load: 3, unit: 4, reps: 5 });
+    await first.user.click(continueButton());
+    await waitFor(() =>
+      expect(transfer.drafts.get(CLIENT.id)?.loadReading).toEqual({ kind: 'perSide', bar: '20', collars: '5' }),
+    );
+
+    await reload();
+    const second = renderTransfer({ width: 390, transfer });
+    await second.user.click(await screen.findByRole('button', { name: t('import.resume.continue') }));
+    await screen.findByRole('heading', { level: 2, name: t('import.exTitle') });
+    await second.user.click(screen.getByRole('link', { name: t('action.back') }));
+    expect(await screen.findByRole('heading', { level: 2, name: t('import.mapTitle') })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: t('import.loadPerSide') })).toHaveProperty('checked', true);
+    expect((screen.getByRole('textbox', { name: t('import.barMass') }) as HTMLInputElement).value).toBe('20');
+    expect((screen.getByRole('textbox', { name: t('import.collarsMass') }) as HTMLInputElement).value).toBe('5');
+  });
+
   test('with columns and links chosen, resume opens the exercises step and the choices are the resumed ones', async () => {
     const transfer = fakeTransfer();
     transfer.seedExercise('Genuflexiuni');

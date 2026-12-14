@@ -43,6 +43,7 @@ jobs:
         env:
           VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL || 'https://mevxusehvvfnctvoiksx.supabase.co' }}
           VITE_BACKEND_PUBLISHABLE_KEY: ${{ vars.VITE_BACKEND_PUBLISHABLE_KEY || 'sb_publishable_iOVSl88mdm37Ksosq2K1hw_qKANEUob' }}
+          VITE_CLIENT_BUILD: ${{ github.run_number }}
       - name: Plan dashboard build (docs/research/dashboard)
         run: pnpm plan:build
       - name: Assemble the site (app at the root, dashboards under dashboard/ and dashboard/plan/)

@@ -594,6 +594,7 @@
   - AC-F048-02: Given the timer enabled with 90 s, When a set is saved, Then a 90 s countdown starts; When a saved set is edited, Then no new countdown starts.
   - AC-F048-03: Given a running countdown, When the session is shared and the trainer opens it, Then no timer duration or rest value is shown as rest taken.
   - AC-F048-04: Given a 90 s countdown, When the app is backgrounded for 60 s, Then the remaining time shown equals 90 s minus the seconds elapsed since the start timestamp, within 1 s (a test tolerance for timer scheduling, not a product value).
+  - AC-F048-05: Given a running countdown on a browser that supports the Screen Wake Lock, When the countdown runs, Then the screen is held awake; the hold ends when the countdown ends, when the person stops it and while the page is hidden, and is requested again when the page is visible and the countdown still runs; Given the browser lacks the Screen Wake Lock or refuses it, Then the countdown still shows the correct remaining time (AC-F048-04). (Added 2026-12-14 on the owner's approval, plan task PT-047, change class C3.)
 - **Open items:** None (the baseline's rest-timing decision [B:838] concerns comparisons, not this feature).
 
 ## F-051 Plate breakdown for a target load

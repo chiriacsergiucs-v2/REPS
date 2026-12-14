@@ -16079,7 +16079,7 @@ QG-01, owner decision 2026-12-14 (G-124): "Due to the multitude of changes incom
 | S8 | device checks | FLOW 13, on real phones | Blocks Gate F | Draft recovery on iPhone and Android [B:390] |
 | S9 | pilot measurement | Moderated sessions during the pilot | Never blocks | Timing evidence for AC-F014-07 companions and AC-F018-07; export usability (AC-F060-04) |
 
-Owner decision, 2026-12-14 (G-124), in this session: "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." S5 tests are still written for every package and run locally with `pnpm test:e2e`; CI runs them only for a release pull request or a manual run, and `verify` requires them for a release.
+Owner decision, 2026-12-14 (G-124), in this session: "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." S5 tests are still written for every package and run locally with `pnpm test:e2e`; CI runs them only for a release pull request or a manual run, and `verify` requires them for a release. Owner follow-up the same day: the S6 staging browser smoke is paused too for main deploys; a manual rollback still runs it (T-207).
 
 #### Fixtures (synthetic only)
 
@@ -19531,7 +19531,7 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `32876c12f26e4a52` |
 | `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
-| `docs/flow-06/test-matrix.md` | `2d12618c0b6d9a93` |
+| `docs/flow-06/test-matrix.md` | `eab756811853bef4` |
 | `docs/flow-06/threat-model.md` | `97f4fe869400980d` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
 | `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |

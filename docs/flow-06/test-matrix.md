@@ -61,7 +61,7 @@
 | S8 | device checks | FLOW 13, on real phones | Blocks Gate F | Draft recovery on iPhone and Android [B:390] |
 | S9 | pilot measurement | Moderated sessions during the pilot | Never blocks | Timing evidence for AC-F014-07 companions and AC-F018-07; export usability (AC-F060-04) |
 
-Owner decision, 2026-12-14 (G-124), in this session: "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." S5 tests are still written for every package and run locally with `pnpm test:e2e`; CI runs them only for a release pull request or a manual run, and `verify` requires them for a release.
+Owner decision, 2026-12-14 (G-124), in this session: "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." S5 tests are still written for every package and run locally with `pnpm test:e2e`; CI runs them only for a release pull request or a manual run, and `verify` requires them for a release. Owner follow-up the same day: the S6 staging browser smoke is paused too for main deploys; a manual rollback still runs it (T-207).
 
 ## Fixtures (synthetic only)
 

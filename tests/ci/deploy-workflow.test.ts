@@ -13,6 +13,14 @@ const jobBlock = (text: string, job: string) => {
 };
 
 describe('WP-080 deploy.yml', () => {
+  test('G-124: the staging browser smoke runs only for a manual rollback while E2E is paused', () => {
+    const smoke = deploy.slice(
+      deploy.indexOf('- name: Install the Playwright browser'),
+      deploy.indexOf('run: pnpm test:e2e'),
+    );
+    expect(smoke.match(/if: needs\.guard\.outputs\.mode == 'rollback'/g)).toHaveLength(2);
+    expect(deploy).toContain('run: pnpm test:e2e');
+  });
   test('N: runs only after CI on main or by a manual rollback, never on pull_request or push', () => {
     const on = onBlock(deploy);
     expect(on).toContain('workflow_run:');

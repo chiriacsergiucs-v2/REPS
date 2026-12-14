@@ -111,10 +111,14 @@ jobs:
         run: pnpm build
       - name: Secret scan of src/ and dist/ (T-177)
         run: pnpm scan:secrets
+      # Owner decision 2026-12-14 (G-124): the browser smoke is paused for main deploys until the first production
+      # release; a manual rollback still runs it (T-207).
       - name: Install the Playwright browser (Chromium)
+        if: needs.guard.outputs.mode == 'rollback'
         run: pnpm exec playwright install --with-deps chromium
       # Signed-out smoke against the staging backend; journeys that need a mailbox skip until OA-08 (G-101).
       - name: Browser smoke on the staging build (S6; T-207 for a rollback)
+        if: needs.guard.outputs.mode == 'rollback'
         run: pnpm test:e2e
       - name: Deployed sha
         env:

@@ -15996,6 +15996,8 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 | QG-26 | Performance: journal reads use an index on the owning client (query plan check); no wall-clock duration thresholds in CI; any later performance threshold comes from measured pilot data | Pilot scale is 20 participants [B:609]; durations on shared CI runners are noisy (FB §Q14) | T-199 (S3), T-201 (S4) | Plan uses an index: yes/no | Common policy | Merge blocked on T-199 |
 | QG-27 | Failure reporting: CI output names failed `T-###` ids and links them to this matrix; artifacts contain only synthetic data | Fast diagnosis; privacy of artifacts | `verify` job summary step (S0-S5) | Pass/fail | — | Fix the reporter before merging changes to it |
 
+QG-01, owner decision 2026-12-14 (G-124): "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." Until the first production release, `verify` accepts a skipped S5 (product and dashboard E2E) except on a release run, where both remain required (`scripts/ci/verify-needs.mjs` `E2E_PAUSED`, T-218 cases in `tests/ci/verify-needs.test.ts`). This also suspends §Q8 "no browser test lives outside CI" for the same period.
+
 #### Gate-to-stage map
 
 | Stage | Gates enforced |
@@ -16071,11 +16073,13 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 | S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
 | S3 | sql | Full verification or isolated product-domain change (QG-01) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
 | S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected |
-| S5 | e2e | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
+| S5 | e2e | Paused in CI until the first production release (owner decision 2026-12-14, G-124); runs for a release pull request or a manual run, otherwise full verification or non-documentation PR (QG-01) | Yes for a release; skipped otherwise while paused (G-124) | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
 | S6 | staging | After CI succeeds on the `main` tip and staging deploys | Blocks production approval | Four states on a real project [B:47], migration rehearsal, restore and rollback rehearsals (before the pilot and before releases with migrations) |
 | S7 | production smoke | After an owner-approved production deploy | Failure triggers rollback (`environments-and-operations.md` §8) | Synthetic production accounts only |
 | S8 | device checks | FLOW 13, on real phones | Blocks Gate F | Draft recovery on iPhone and Android [B:390] |
 | S9 | pilot measurement | Moderated sessions during the pilot | Never blocks | Timing evidence for AC-F014-07 companions and AC-F018-07; export usability (AC-F060-04) |
+
+Owner decision, 2026-12-14 (G-124), in this session: "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." S5 tests are still written for every package and run locally with `pnpm test:e2e`; CI runs them only for a release pull request or a manual run, and `verify` requires them for a release. Owner follow-up the same day: the S6 staging browser smoke is paused too for main deploys; a manual rollback still runs it (T-207).
 
 #### Fixtures (synthetic only)
 
@@ -19526,8 +19530,8 @@ FLOW 09 is complete as a draft integration. Stop: FLOW 10 needs the owner's sele
 | `docs/flow-07/roadmap.md` | `084ac1fd424837d5` |
 | `docs/flow-08/scope-resolver.md` | `4bc0add9891bf1fa` |
 | `docs/flow-07/work-packages.md` | `32876c12f26e4a52` |
-| `docs/flow-06/quality-gates.md` | `a38682c89356e22a` |
-| `docs/flow-06/test-matrix.md` | `a2b797e404a15dea` |
+| `docs/flow-06/quality-gates.md` | `14ff1efb39e2edfa` |
+| `docs/flow-06/test-matrix.md` | `eab756811853bef4` |
 | `docs/flow-06/threat-model.md` | `97f4fe869400980d` |
 | `docs/flow-06/legal-and-privacy.md` | `de11dd7dd9a279d8` |
 | `docs/flow-06/environments-and-operations.md` | `f577e54b19dfb759` |

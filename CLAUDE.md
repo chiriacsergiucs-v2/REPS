@@ -46,29 +46,29 @@ CI (`.github/workflows/ci.yml`) is the source of truth for passing; stages S0-S5
 `docs/flow-06/test-matrix.md` › CI stages. _Runs in_ says where each command runs before a pull request (Local) and in
 which CI stage.
 
-| Check         | Command                                          | Runs in   |
-| ------------- | ------------------------------------------------ | --------- |
-| Install       | `pnpm install --frozen-lockfile`                 | Local, S0 |
-| Lint          | `pnpm lint`                                      | Local, S0 |
-| Format check  | `pnpm format:check`                              | Local, S0 |
-| Format fix    | `pnpm format`                                    | Local     |
-| Typecheck     | `pnpm typecheck`                                 | Local, S0 |
-| Docs check    | `pnpm docs:check`                                | Local, S0 |
-| Refs check    | `pnpm check:refs`                                | Local, S0 |
-| Coverage      | `pnpm check:coverage`                            | Local, S0 |
-| Id collisions | `pnpm check:ids`                                 | Local, S0 |
-| Licences      | `pnpm check:licences`                            | S0        |
-| Audit         | `pnpm audit --audit-level high`                  | S0        |
-| Workflows     | `pnpm check:workflows`                           | S0        |
-| Quarantine    | `pnpm check:quarantine`                          | S0        |
-| CI matchers   | `pnpm test:ci-matchers`                          | S0        |
-| Related tests | `pnpm exec vitest related --run <changed files>` | Local     |
-| Unit tests    | `pnpm test:unit`                                 | S1        |
-| UI tests      | `pnpm test:ui`                                   | S2        |
-| Full tests    | `pnpm test`                                      | S1, S2    |
-| Build         | `pnpm build`                                     | Local, S4 |
-| SQL tests     | `pnpm test:sql`                                  | Local, S3 |
-| E2E smoke     | `pnpm test:e2e`                                  | Local, S5 |
+| Check         | Command                                          | Runs in                                               |
+| ------------- | ------------------------------------------------ | ----------------------------------------------------- |
+| Install       | `pnpm install --frozen-lockfile`                 | Local, S0                                             |
+| Lint          | `pnpm lint`                                      | Local, S0                                             |
+| Format check  | `pnpm format:check`                              | Local, S0                                             |
+| Format fix    | `pnpm format`                                    | Local                                                 |
+| Typecheck     | `pnpm typecheck`                                 | Local, S0                                             |
+| Docs check    | `pnpm docs:check`                                | Local, S0                                             |
+| Refs check    | `pnpm check:refs`                                | Local, S0                                             |
+| Coverage      | `pnpm check:coverage`                            | Local, S0                                             |
+| Id collisions | `pnpm check:ids`                                 | Local, S0                                             |
+| Licences      | `pnpm check:licences`                            | S0                                                    |
+| Audit         | `pnpm audit --audit-level high`                  | S0                                                    |
+| Workflows     | `pnpm check:workflows`                           | S0                                                    |
+| Quarantine    | `pnpm check:quarantine`                          | S0                                                    |
+| CI matchers   | `pnpm test:ci-matchers`                          | S0                                                    |
+| Related tests | `pnpm exec vitest related --run <changed files>` | Local                                                 |
+| Unit tests    | `pnpm test:unit`                                 | S1                                                    |
+| UI tests      | `pnpm test:ui`                                   | S2                                                    |
+| Full tests    | `pnpm test`                                      | S1, S2                                                |
+| Build         | `pnpm build`                                     | Local, S4                                             |
+| SQL tests     | `pnpm test:sql`                                  | Local, S3                                             |
+| E2E smoke     | `pnpm test:e2e`                                  | Local; S5 paused until the first prod release (G-124) |
 
 SQL tests need the local stack (`pnpm exec supabase start`, Docker); without local Docker they run in CI only (D-714)
 (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010).

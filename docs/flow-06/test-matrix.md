@@ -55,11 +55,13 @@
 | S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
 | S3 | sql | Full verification or isolated product-domain change (QG-01) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
 | S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected |
-| S5 | e2e | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
+| S5 | e2e | Paused in CI until the first production release (owner decision 2026-12-14, G-124); runs for a release pull request or a manual run, otherwise full verification or non-documentation PR (QG-01) | Yes for a release; skipped otherwise while paused (G-124) | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
 | S6 | staging | After CI succeeds on the `main` tip and staging deploys | Blocks production approval | Four states on a real project [B:47], migration rehearsal, restore and rollback rehearsals (before the pilot and before releases with migrations) |
 | S7 | production smoke | After an owner-approved production deploy | Failure triggers rollback (`environments-and-operations.md` §8) | Synthetic production accounts only |
 | S8 | device checks | FLOW 13, on real phones | Blocks Gate F | Draft recovery on iPhone and Android [B:390] |
 | S9 | pilot measurement | Moderated sessions during the pilot | Never blocks | Timing evidence for AC-F014-07 companions and AC-F018-07; export usability (AC-F060-04) |
+
+Owner decision, 2026-12-14 (G-124), in this session: "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." S5 tests are still written for every package and run locally with `pnpm test:e2e`; CI runs them only for a release pull request or a manual run, and `verify` requires them for a release. Owner follow-up the same day: the S6 staging browser smoke is paused too for main deploys; a manual rollback still runs it (T-207).
 
 ## Fixtures (synthetic only)
 

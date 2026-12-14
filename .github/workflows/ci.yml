@@ -25,6 +25,7 @@ jobs:
     outputs:
       impact: ${{ steps.match.outputs.impact }}
       main_safe: ${{ steps.match.outputs.main_safe }}
+      e2e: ${{ steps.match.outputs.e2e }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,6 +66,12 @@ jobs:
           echo "impact=$impact"
           echo "impact=$impact" >> "$GITHUB_OUTPUT"
           echo "main_safe=$main_safe" >> "$GITHUB_OUTPUT"
+          # Owner decision 2026-12-14 (G-124): browser E2E is paused in CI until the first production release.
+          # It still runs for a release pull request and a manual run; verify-needs.mjs requires it for a release.
+          e2e=false
+          if [ "$RELEASE" = true ] || [ "$EVENT" = workflow_dispatch ]; then e2e=true; fi
+          echo "e2e=$e2e"
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
 
   static:
     name: S0 static
@@ -252,7 +259,7 @@ jobs:
   e2e:
     name: S5 e2e
     needs: [changes, static, unit, build]
-    if: needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full'
+    if: needs.changes.outputs.e2e == 'true' && (needs.changes.outputs.impact == 'product' || needs.changes.outputs.impact == 'full')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -313,7 +320,7 @@ jobs:
   dashboard_e2e:
     name: S5 dashboard e2e
     needs: [changes, static, unit, dashboard_build]
-    if: needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full'
+    if: needs.changes.outputs.e2e == 'true' && (needs.changes.outputs.impact == 'dashboard' || needs.changes.outputs.impact == 'full')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

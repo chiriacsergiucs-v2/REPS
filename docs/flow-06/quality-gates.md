@@ -59,6 +59,8 @@
 | QG-26 | Performance: journal reads use an index on the owning client (query plan check); no wall-clock duration thresholds in CI; any later performance threshold comes from measured pilot data | Pilot scale is 20 participants [B:609]; durations on shared CI runners are noisy (FB §Q14) | T-199 (S3), T-201 (S4) | Plan uses an index: yes/no | Common policy | Merge blocked on T-199 |
 | QG-27 | Failure reporting: CI output names failed `T-###` ids and links them to this matrix; artifacts contain only synthetic data | Fast diagnosis; privacy of artifacts | `verify` job summary step (S0-S5) | Pass/fail | — | Fix the reporter before merging changes to it |
 
+QG-01, owner decision 2026-12-14 (G-124): "Due to the multitude of changes incoming, pause e2e execution in ci until further notice, keep writing the e2e tests, but not executed as part of the ci, will be mandatory when doing first prod release." Until the first production release, `verify` accepts a skipped S5 (product and dashboard E2E) except on a release run, where both remain required (`scripts/ci/verify-needs.mjs` `E2E_PAUSED`, T-218 cases in `tests/ci/verify-needs.test.ts`). This also suspends §Q8 "no browser test lives outside CI" for the same period.
+
 ## Gate-to-stage map
 
 | Stage | Gates enforced |

@@ -62,15 +62,16 @@ describe('verify aggregate', () => {
     expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
   });
 
+  // G-124: the paused E2E stages are covered by their own tests below; build stands in for a runtime stage here.
   test('N: an unverified main, manual or release skip never passes', () => {
     const needs = all('success', 'true');
-    needs.e2e = { result: 'skipped' };
-    expect(evaluate(needs, 'push').failed).toEqual(['e2e']);
+    needs.build = { result: 'skipped' };
+    expect(evaluate(needs, 'push').failed).toEqual(['build']);
     needs.changes = { result: 'success', outputs: { impact: 'docs', main_safe: 'true' } };
     expect(evaluate(needs, 'push').failed).toEqual([]);
-    expect(evaluate(needs, 'push', true).failed).toEqual(['e2e']);
-    expect(evaluate(needs, 'workflow_dispatch').failed).toEqual(['e2e']);
-    expect(evaluate(needs, 'pull_request', true).failed).toEqual(['e2e']);
+    expect(evaluate(needs, 'push', true).failed).toEqual(['build']);
+    expect(evaluate(needs, 'workflow_dispatch').failed).toEqual(['build']);
+    expect(evaluate(needs, 'pull_request', true).failed).toEqual(['build']);
   });
 
   test('P/N: dashboard-only changes skip product runtime, not dashboard runtime', () => {
@@ -78,11 +79,11 @@ describe('verify aggregate', () => {
     needs.changes = { result: 'success', outputs: { impact: 'dashboard' } };
     for (const job of ['sql', 'build', 'e2e']) needs[job] = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
-    expect(evaluate(needs, 'push').failed).toEqual(['sql', 'build', 'e2e']);
+    expect(evaluate(needs, 'push').failed).toEqual(['sql', 'build']);
     needs.changes = { result: 'success', outputs: { impact: 'dashboard', main_safe: 'true' } };
     expect(evaluate(needs, 'push').failed).toEqual([]);
-    needs.dashboard_e2e = { result: 'skipped' };
-    expect(evaluate(needs, 'pull_request').failed).toEqual(['dashboard_e2e']);
+    needs.dashboard_build = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['dashboard_build']);
   });
 
   test('P/N: isolated product domain changes may skip dashboard runtime only', () => {
@@ -91,15 +92,15 @@ describe('verify aggregate', () => {
     needs.dashboard_build = { result: 'skipped' };
     needs.dashboard_e2e = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
-    needs.e2e = { result: 'skipped' };
-    expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
+    needs.sql = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['sql']);
   });
 
   test('N: unknown or forged legacy output cannot authorize a skip', () => {
     const needs = all('success');
     needs.changes = { result: 'success', outputs: { impact: 'unknown', docs_only: 'true' } };
-    needs.e2e = { result: 'skipped' };
-    expect(evaluate(needs, 'pull_request').failed).toEqual(['e2e']);
+    needs.build = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['build']);
   });
 
   test('N: failed prerequisites cannot authorize skips', () => {
@@ -107,5 +108,32 @@ describe('verify aggregate', () => {
     needs.static = { result: 'failure' };
     needs.e2e = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual(['static', 'e2e']);
+  });
+
+  test('P: G-124 a skipped E2E stage passes while E2E is paused, on a PR and on main', () => {
+    const needs = all('success');
+    needs.e2e = { result: 'skipped' };
+    needs.dashboard_e2e = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual([]);
+    expect(evaluate(needs, 'push').failed).toEqual([]);
+  });
+
+  test('N: G-124 a release run still requires both E2E stages', () => {
+    const needs = all('success');
+    needs.e2e = { result: 'skipped' };
+    needs.dashboard_e2e = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request', true).failed).toEqual(['e2e', 'dashboard_e2e']);
+  });
+
+  test('N: G-124 the pause does not excuse a failed or missing E2E stage, or a skipped prerequisite', () => {
+    const failed = all('success');
+    failed.e2e = { result: 'failure' };
+    expect(evaluate(failed, 'pull_request').failed).toEqual(['e2e']);
+    const missing = all('success');
+    delete missing.dashboard_e2e;
+    expect(evaluate(missing, 'pull_request').failed).toEqual(['dashboard_e2e']);
+    const other = all('success');
+    other.sql = { result: 'skipped' };
+    expect(evaluate(other, 'pull_request').failed).toEqual(['sql']);
   });
 });

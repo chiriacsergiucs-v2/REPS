@@ -15,6 +15,10 @@ export const STAGES = {
   e2e: 'S5',
   dashboard_e2e: 'S5',
 };
+// Owner decision 2026-12-14 (G-124): browser E2E is paused in CI until the first production release. A skipped
+// E2E stage passes except for a release run, where it stays required. Set to false to reinstate it everywhere.
+export const E2E_PAUSED = true;
+const E2E_JOBS = new Set(['e2e', 'dashboard_e2e']);
 export const SKIPPABLE_WHEN_DOCS_ONLY = new Set(['ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e']);
 
 export function evaluate(needs, event = 'push', release = false) {
@@ -34,7 +38,8 @@ export function evaluate(needs, event = 'push', release = false) {
     const permitted =
       (docsOnly && SKIPPABLE_WHEN_DOCS_ONLY.has(job)) ||
       (dashboard && ['sql', 'build', 'e2e'].includes(job)) ||
-      (product && ['dashboard_build', 'dashboard_e2e'].includes(job));
+      (product && ['dashboard_build', 'dashboard_e2e'].includes(job)) ||
+      (E2E_PAUSED && !release && E2E_JOBS.has(job));
     const ok = result === 'success' || (result === 'skipped' && prerequisites && permitted);
     lines.push(`${ok ? 'ok  ' : 'FAIL'} ${stage} ${job}: ${result}`);
     if (!ok) failed.push(job);

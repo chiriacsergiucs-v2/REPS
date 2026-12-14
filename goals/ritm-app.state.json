@@ -163,7 +163,7 @@
       "status": "pending",
       "evidence": "PR pending (batch B3)",
       "date": "2026-12-14",
-      "notes": "backlog: Partially done; open gaps: G-141 (T-220 SM-3 rows 17-19; row 17 needs an owner decision against UI-D21)"
+      "notes": "backlog: Partially done; open gaps: G-141 (SM-3 row 18 sign-in prompt not built; row 17 decided D-475)"
     },
     {
       "id": "S14",

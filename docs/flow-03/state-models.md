@@ -7,6 +7,9 @@
   discard, sign-in expiry, whole-session delete and Undo, `already_confirmed` answer; RV1-012, RV2-010), SM-4 rows
   15-17, SM-5 rows 20-23. The workout draft is frozen while `Unconfirmed` (Retry or Discard only, FLOW 04 D-426). Test
   ids for the new rows are in `docs/flow-06/test-matrix.md` (T-220..T-223).
+- **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14, D-475):** SM-3 row 17 follows UI-D21: an
+  unconfirmed finish cannot be discarded (`Unconfirmed --> Unconfirmed : discard not offered`); it leaves `Unconfirmed`
+  only through Retry (rows 9, 11, 12). Row numbers are unchanged. Impact: T-220.
 
 ## SM-1 Pair connection and invitation
 
@@ -89,7 +92,7 @@ stateDiagram-v2
   Finishing --> Unconfirmed : timeout or lost acknowledgement
   Finishing --> InProgress : server rejects payload
   Unconfirmed --> Finishing : retry with same operation id
-  Unconfirmed --> Discarded : client discards after warning
+  Unconfirmed --> Unconfirmed : discard not offered
   Finishing --> SignInRequired : session expired
   SignInRequired --> Finishing : same account signs in again
   SignInRequired --> InProgress : different account or sign-in abandoned
@@ -119,7 +122,7 @@ stateDiagram-v2
 | 14 | Confirmed | Conflict | edit with stale base revision | Base < current | Change rejected and kept for review | [B:408]; BR-020 |
 | 15 | Conflict | Confirmed | client re-applies or drops change | — | Re-apply sends a new edit on the current revision | D-344 |
 | 16 | Discarded | [*] | — | — | — | — |
-| 17 | Unconfirmed | Discarded | client discards after warning | Confirmation that names the risk: "This workout could already be saved" | Draft removed; a committed session stays in history and appears at the next history load | D-317; FLOW 04 D-426 |
+| 17 | Unconfirmed | Unconfirmed | discard not offered | — | No discard control on SCR-020 or SCR-021 (UI-D21); a discard request is refused `unconfirmed` and the draft stays frozen until Retry gets a definitive answer | UI-D21; D-475 |
 | 18 | Finishing | SignInRequired | session expired | Server answers unauthenticated | Draft and `finishOperationId` kept; sign-in prompt | OPEN-404; FLOW 09 RV5-014 |
 | 19 | SignInRequired | Finishing | same account signs in again | Account = draft owner | Retry with the same operation id | BR-019 |
 | 20 | SignInRequired | InProgress | different account or sign-in abandoned | — | Draft stays on the device, hidden from other accounts (F-019 E2), status kept | F-019 |

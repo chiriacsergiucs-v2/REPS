@@ -85,3 +85,10 @@ export {
   type TargetUnit,
   type Weekday,
 } from './targets.ts';
+export {
+  macroBreakdown,
+  type EnergyFactors,
+  type MacroBreakdown,
+  type MacroShare,
+  type NoShareReason,
+} from './breakdown.ts';

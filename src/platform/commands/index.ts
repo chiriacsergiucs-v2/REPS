@@ -22,6 +22,8 @@ export type CommandName =
   | 'food_revise_entry'
   | 'food_set_entry_deleted'
   | 'food_replace_energy_only'
+  // food multi-day repeat (Task 79, BR-049)
+  | 'food_repeat_entry'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'
@@ -48,6 +50,10 @@ export type CommandName =
   | 'strength_save_equipment'
   | 'strength_save_reminder'
   | 'strength_set_reminder_deleted'
+  // strength activity entries (Task 84, ADR-030)
+  | 'strength_log_activity'
+  | 'strength_revise_activity'
+  | 'strength_set_activity_deleted'
   // transfer (WP-064)
   | 'transfer_import_batch'
   // coaching (WP-055, WP-056, WP-057)

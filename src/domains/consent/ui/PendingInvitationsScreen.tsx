@@ -1,7 +1,9 @@
 // SCR-041 Pending invitations (F-067, BR-043; D-462: each row is labelled Valabilă or Expirată). The list is the
 // issuer's own pending rows as the database returns them; "În așteptare" means not yet accepted, never delivered or
 // seen (AC-F067-04). Reissue shows the new link once; a row accepted or cancelled elsewhere is removed with
-// "Invitația nu mai este în așteptare."; a stale revision refetches the list (RV3-011).
+// "Invitația nu mai este în așteptare."; a stale revision refetches the list (RV3-011). Task 123: "Invită un client"
+// (SCR-040) under the list sends a new invitation from it; the database returns pending rows only (an accepted one is
+// absent) and only the issuer's own (BR-043).
 import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
@@ -20,6 +22,8 @@ export interface PendingInvitationsScreenProps {
   invitationPath: string;
   /** The shell's "Înapoi" control (UI-D22), placed first; the domain cannot import it. */
   back?: ReactNode;
+  /** SCR-040 Invite a client: a new invitation from the list (Task 123). */
+  inviteHref: string;
 }
 
 type Ask = { kind: 'reissue' | 'cancel'; row: PendingInvitation };
@@ -115,6 +119,9 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
           ))}
         </ul>
       ) : null}
+      <a className="btn btn--secondary consent__link-button" href={props.inviteHref}>
+        <span className="btn__label">{t('conn.invite')}</span>
+      </a>
       <ConfirmDialog
         open={ask !== null}
         title={

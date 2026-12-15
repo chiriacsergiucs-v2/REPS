@@ -32,6 +32,10 @@ insert into tap.exposed_function values
   ('public.strength_save_equipment(uuid,integer,jsonb)'),           -- C-ST-19 (WP-047)
   ('public.strength_save_reminder(uuid,uuid,integer,text)'),        -- C-ST-21 (WP-048)
   ('public.strength_set_reminder_deleted(uuid,uuid,integer,boolean)'), -- C-ST-22 (WP-048)
+  ('public.strength_log_activity(uuid,jsonb)'),                     -- C-ST-30 (Task 84, ADR-030)
+  ('public.strength_revise_activity(uuid,uuid,integer,jsonb)'),     -- C-ST-31 (Task 84)
+  ('public.strength_set_activity_deleted(uuid,uuid,integer,boolean)'), -- C-ST-32 (Task 84)
+  ('public.strength_list_activities(date,date)'),                   -- C-ST-33 (Task 84)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.
@@ -53,6 +57,11 @@ insert into tap.exposed_function values
   ('public.food_set_trainer_goal(uuid,uuid,jsonb)'),                -- C-FO-23 (WP-096)
   ('public.food_get_goals()'),                                      -- C-FO-24 (WP-096)
   ('public.food_save_target(uuid,jsonb)');                          -- C-FO-29 (WP-098)
+
+-- food repeat and food export (Tasks 79, 96); one statement of their own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_repeat_entry(uuid,uuid,date[])'),                   -- C-FO-34 (Task 79)
+  ('public.transfer_export_food(date,date)');                       -- C-TR-10 (Task 96)
 
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values

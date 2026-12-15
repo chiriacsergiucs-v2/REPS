@@ -357,6 +357,14 @@ Fields: `client_id uuid`, `exercise_id uuid` (PK pair), `body text`, `updated_at
 Invariants: one cue per client per exercise (D-335); readable only by the owner, also when workouts are shared
 (BR-032, AC-F056-02); editing it changes no set (AC-F056-03).
 
+### Entity: ActivityEntry (`strength_activity_entries`) — owner: strength (PF-034; ADR-030, Task 84)
+
+Fields: `id uuid`, `client_id uuid`, `activity_date date` (civil date, ADR-013), `kind text` (not blank; the offered
+kinds are open, ADR-030), `duration_seconds integer?` (≥ 0), `distance_m decimal?` (≥ 0), `steps integer?` (≥ 0),
+`note text?`, `revision`, `created_at`, `updated_at`, `deleted_at?`. Invariants: owner-only, no trainer path
+(ADR-030 Decision 2); written only through the commands; apart from workout sessions and the calendar count (BR-042);
+no calorie estimate is stored (ADR-030 Decision 3).
+
 ### Entity: WorkoutDraft (device, IndexedDB `ritm` / `workoutDrafts`) — owner: strength (content), platform (store) (F-019)
 
 | Field | Type | Notes |
@@ -1475,6 +1483,25 @@ create function public.strength_save_reminder(p_operation_id uuid, p_exercise_id
   p_body text) returns jsonb ...;
 create function public.strength_set_reminder_deleted(p_operation_id uuid, p_exercise_id uuid, p_base_revision int,
   p_deleted boolean) returns jsonb ...;
+-- 20261220000220_strength_activity_entries.sql (Task 84, ADR-030; additive)
+create table public.strength_activity_entries (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references public.identity_profiles (id) on delete cascade,
+  activity_date date not null, kind text not null check (btrim(kind) <> ''),
+  duration_seconds integer check (duration_seconds >= 0), distance_m numeric check (distance_m >= 0),
+  steps integer check (steps >= 0), note text,
+  revision integer not null default 1 check (revision >= 1),
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(), deleted_at timestamptz
+);
+create index strength_activity_entries_client_date on public.strength_activity_entries (client_id, activity_date)
+  where deleted_at is null;
+-- owner-only select policy; no write policy; no trainer policy (ADR-030 Decision 2)
+create function public.strength_log_activity(p_operation_id uuid, p_entry jsonb) returns jsonb ...;
+create function public.strength_revise_activity(p_operation_id uuid, p_activity_id uuid, p_base_revision int,
+  p_entry jsonb) returns jsonb ...;          -- stale base revision answers stale_revision with the current record
+create function public.strength_set_activity_deleted(p_operation_id uuid, p_activity_id uuid, p_base_revision int,
+  p_deleted boolean) returns jsonb ...;      -- soft delete or restore; revision + 1
+create function public.strength_list_activities(p_from date, p_to date) returns jsonb ...;   -- invoker, owner rows
 ```
 
 ### 4.6 Coaching

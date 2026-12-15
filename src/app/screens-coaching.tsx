@@ -123,6 +123,7 @@ function PendingRoute(): ReactElement | null {
       appRoot={appRoot()}
       invitationPath={PATHS.invitation}
       back={<BackButton parent={CONNECTIONS} />}
+      inviteHref={href('/conexiuni/invita')}
     />
   );
 }

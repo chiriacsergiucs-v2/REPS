@@ -42,6 +42,9 @@ Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; 
 - PA-010, PA-020 (2026-12-15): owner-only class, no trainer path (option b).
 - OPEN-320 (2026-12-15): keep D-316, interrupted entries are not recovered, typed input only.
 - OPEN-316 (2026-12-15): PT-042 builds raw event types only; metric definitions are decided before the pilot.
+- PA-010, PA-020 for PF-099 (2026-12-15): the pilot operator stays outside the app (service role or SQL console);
+  PT-040 and PT-041 are not built.
+- PA-021 (2026-12-15): option (a), a widened event-type check is additive and cites ADR-012. No new event type now.
 - OPEN-321 (2026-12-15): not a build input; kickoff stays owner action OA-16.
 
 ### Rules
@@ -66,8 +69,8 @@ Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; 
 | PF-085 | Ad-free record | PM-05 | PT-536..PT-536 (1) | 1 | 0 | 0 |
 | PF-122 | One-rep-max estimate (PR tracking) | PM-02 | PT-107..PT-108 (2) | 2 | 0 | 0 |
 | PF-002 | Food diary with calorie and macro totals | PM-01 | PT-001..PT-002 (2) | 1 | 0 | 1 |
-| PF-099 | Pilot measurement event log | new | PT-039..PT-042 (4) | 0 | 4 | 0 |
-| PF-100 | Workout draft recovery | new | PT-043..PT-043 (1) | 0 | 1 | 0 |
+| PF-099 | Pilot measurement event log | new | PT-039..PT-042 (4) | 2 | 0 | 2 |
+| PF-100 | Workout draft recovery | new | PT-043..PT-043 (1) | 1 | 0 | 0 |
 | PF-101 | Sheets CSV import | new | PT-044..PT-045 (2) | 1 | 0 | 1 |
 | PF-102 | Completed workout calendar | new | PT-046..PT-046 (1) | 1 | 0 | 0 |
 | PF-103 | Set-triggered rest timer | new | PT-047..PT-049 (3) | 2 | 0 | 1 |

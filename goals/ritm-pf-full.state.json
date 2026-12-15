@@ -358,10 +358,10 @@
       "step": "PF-099 Pilot measurement event log: Settle how the operator reaches the pilot read",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Authorization of a new reader audience (PA-020): stop condition 7.2 item 1. Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Owner answer 2026-12-15 (PA-010, PA-020 option b): the operator stays outside the app. Reads stay on the service role or the provider SQL console (migrations 20261209000200, 20261209000300: no client policy on measurement_events, read functions operator-only); any other account is denied by the absence of a client policy. No client or trainer view and no change to the V1 TypeScript edges; docs:check pass.",
+      "date": "2026-12-15",
+      "notes": "Recorded as owner answer in goals/ritm-pf-full.md; no new ADR (no authorization change)."
     },
     {
       "id": "PT-040",
@@ -370,10 +370,10 @@
         "PT-039"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "notes": "Not built by owner decision 2026-12-15 (operator reads outside the app): a client adapter would have no caller and could not read events. Needs the owner to reopen PA-010 for PF-099."
     },
     {
       "id": "PT-041",
@@ -382,20 +382,20 @@
         "PT-040"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "Owner items on WP-092 (OD-5, OPEN-304 answered D-489, OPEN-312 decided D-476, OPEN-316, OPEN-321) gate the pilot, not the build. Verify first against the Done work package; build only what is missing."
+      "notes": "Not built by owner decision 2026-12-15 (operator reads outside the app, no operator screen). Also OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321 before the pilot."
     },
     {
       "id": "PT-042",
       "step": "PF-099 Pilot measurement event log: Add pilot event types as the measures are defined",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Owner answers 2026-12-15 (OPEN-316, PA-021 option a): no new event type is needed. The 16 existing types in migration 20261209000200 cover week-four activity, invitation acceptance, note exposure and Sheets migration; types are added only when the owner defines a measure that needs one.",
+      "date": "2026-12-15",
+      "notes": "Nothing built; a later widening is additive and cites ADR-012."
     },
     {
       "id": "PF-099",
@@ -410,17 +410,17 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence. PT-040 and PT-041 not built by owner decision 2026-12-15; the close step stays pending until the owner reopens or accepts a partial close."
     },
     {
       "id": "PT-043",
       "step": "PF-100 Workout draft recovery: Close the remaining acceptance of draft recovery",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first: WP-043 is Done in the backlog; close only remaining acceptance. OPEN-320 and OPEN-308 status unverified. Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Verified, nothing missing: backlog WP-043 Done (T-075, T-079 paid PR #18; T-077, T-078, T-080, T-081 pass; nothing open); strength-drafts and device-store tests pass locally 2026-12-15. Owner answer OPEN-320: keep D-316.",
+      "date": "2026-12-15",
+      "notes": "No code change; no draft-shape change, so no PA-015 use."
     },
     {
       "id": "PF-100",
@@ -429,10 +429,10 @@
         "PT-043"
       ],
       "output": "docs",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "status": "done",
+      "evidence": "PF row set to yes with backlog evidence (WP-043 Done); PT-043 done; docs:check pass.",
+      "date": "2026-12-15",
+      "notes": "PF row updated."
     },
     {
       "id": "PT-044",

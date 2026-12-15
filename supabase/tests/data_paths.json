@@ -27,6 +27,7 @@
     "food_water_entries",
     "identity_health_consents",
     "identity_profiles",
+    "strength_activity_entries",
     "strength_equipment",
     "strength_exercise_reminders",
     "strength_exercises",

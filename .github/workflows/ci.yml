@@ -180,6 +180,7 @@ jobs:
         run: bash supabase/scripts/check-migrations.sh applied
       - name: SQL tests (pgTAP)
         run: |
+          set -o pipefail
           mkdir -p reports
           pnpm exec supabase test db 2>&1 | tee reports/sql-tests.log
       - name: Per-test summary with T-### ids

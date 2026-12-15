@@ -24,10 +24,10 @@
 
 | WP | Phase | Title | Features | Depends on | Blocked by | Size | Parallel |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| WP-001 | 0 | Owner decisions OD-1..OD-5 | F-001, F-013, F-019, F-020 | — | OD-1, OD-2, OD-3, OD-4, OD-5 | M | yes |
-| WP-002 | 0 | Owner and pilot product open items | F-002, F-020, F-021, F-060, F-067 | — | OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 | S | yes |
-| WP-003 | 0 | Team security parameters | F-001, F-020 | — | — | S | yes |
-| WP-004 | 0 | Reconciliation list for FLOW 09 | F-003, F-013, F-020, F-060 | — | — | M | yes |
+| WP-001 | 0 | Owner decisions OD-1..OD-5 | F-001 Accounts and sign-in, F-013 Pilot measurement event log, F-019 Workout draft recovery, F-020 Coaching invitation and connection | — | OD-1, OD-2, OD-3, OD-4, OD-5 | M | yes |
+| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 | S | yes |
+| WP-003 | 0 | Team security parameters | F-001 Accounts and sign-in, F-020 Coaching invitation and connection | — | — | S | yes |
+| WP-004 | 0 | Reconciliation list for FLOW 09 | F-003 Server-side authorization on every protected request, F-013 Pilot measurement event log, F-020 Coaching invitation and connection, F-060 Export a personal workout history CSV | — | — | M | yes |
 | WP-005 | 0 | Gate E: scope approval and freeze | — | WP-004 | — (GAP-004 resolved 2026-12-09, FLOW 10) | M | no |
 | WP-010 | 1 | Agent instructions and skills | — | WP-011, WP-012, WP-013, WP-014 | — | M | yes |
 | WP-011 | 1 | Toolchain | — | — | — | M | yes |
@@ -38,64 +38,64 @@
 | WP-021 | 2 | Design system and shared components | — | WP-020 | — | L | yes |
 | WP-022 | 2 | App shell, feature registry, test harnesses | — | WP-020, WP-021 | — | M | yes |
 | WP-023 | 2 | Architecture enforcement EN-1..EN-7 | — | WP-020 | — | M | yes |
-| WP-024 | 2 | Backend foundation on the local stack | F-004 | WP-005, WP-010, WP-012 | — | L | yes |
-| WP-025 | 2 | Platform commands and device store | F-004 | WP-020, WP-024 | — | M | yes |
-| WP-026 | 2 | Accounts and sign-in | F-001 | WP-022, WP-025 | — | M | yes |
-| WP-027 | 2 | Consent core and access predicate | F-002, F-003 | WP-024, WP-020 | — | M | yes |
-| WP-028 | 2 | Pilot measurement foundation | F-013 | WP-024 | — | M | yes |
+| WP-024 | 2 | Backend foundation on the local stack | F-004 Journal persistence and save confirmation | WP-005, WP-010, WP-012 | — | L | yes |
+| WP-025 | 2 | Platform commands and device store | F-004 Journal persistence and save confirmation | WP-020, WP-024 | — | M | yes |
+| WP-026 | 2 | Accounts and sign-in | F-001 Accounts and sign-in | WP-022, WP-025 | — | M | yes |
+| WP-027 | 2 | Consent core and access predicate | F-002 Pair relationship and consent-grant model, F-003 Server-side authorization on every protected request | WP-024, WP-020 | — | M | yes |
+| WP-028 | 2 | Pilot measurement foundation | F-013 Pilot measurement event log | WP-024 | — | M | yes |
 | WP-029 | 2 | PWA manifest, service worker and update policy | — | WP-022 | — | S | yes |
-| WP-031 | 3 | Food journal entry model | F-006 | WP-023, WP-026, WP-027, WP-028, WP-003 | — | M | yes |
-| WP-032 | 3 | Manual label entry | F-014 | WP-031 | — | M | yes |
-| WP-033 | 3 | Food day view and totals | F-017 | WP-032 | — | M | yes |
-| WP-034 | 3 | Copy a previous entry | F-032 | WP-033 | — | S | yes |
-| WP-035 | 3 | Direct energy entry | F-033 | WP-033 | — | S | yes |
-| WP-036 | 3 | Trainer read of a client food day | F-090, F-017, F-003, F-021 | WP-033, WP-059 | — | S | yes |
-| WP-040 | 3 | Exercise library | F-007 | WP-023, WP-026, WP-027, WP-028 | — | S | yes |
-| WP-041 | 3 | Workout session, sets and idempotent finish | F-008, F-004 | WP-040, WP-025 | — | L | yes |
-| WP-042 | 3 | Set logging, resume last set, history | F-018, F-004 | WP-041 | — | L | yes |
-| WP-043 | 3 | Workout draft recovery | F-019 | WP-042 | — | M | yes |
-| WP-044 | 3 | Completed workout calendar | F-045 | WP-042 | — | S | yes |
-| WP-045 | 3 | Journal today composition | F-017, F-018, F-019 | WP-033, WP-043 | — | S | yes |
-| WP-046 | 3 | Rest timer | F-048 | WP-042 | — | S | yes |
-| WP-047 | 3 | Plate breakdown | F-051 | WP-041 | — | M | yes |
-| WP-048 | 3 | Personal exercise reminder | F-056 | WP-042, WP-003 | — | S | yes |
-| WP-050 | 3 | Invitation create and preview | F-020, F-001, F-013 | WP-003, WP-023, WP-026, WP-027, WP-028 | — | M | yes |
-| WP-058 | 3 | Invitation acceptance and connection | F-020, F-002 | WP-050 | — | M | no |
-| WP-059 | 3 | Trainer reads an authorized client journal | F-090, F-003, F-020, F-021 | WP-058, WP-051, WP-042, WP-023 | — | M | no |
-| WP-051 | 3 | Sharing and revocation | F-021, F-002 | WP-058 | — | M | yes |
-| WP-052 | 3 | Pending invitations | F-067 | WP-050 | — | S | yes |
-| WP-053 | 3 | Invitation expiry (blocked) | F-020, F-067 | WP-052 | OPEN-305 | S | yes |
-| WP-055 | 3 | Trainer session notes | F-022, F-013 | WP-059 | — | L | yes |
-| WP-056 | 3 | Preparation note | F-068 | WP-059 | — | S | yes |
-| WP-057 | 3 | Client comments | F-069 | WP-059 | — | M | yes |
-| WP-060 | 3 | CSV import: file, format, columns, links | F-023 | WP-042 | — | M | yes |
-| WP-061 | 3 | Workout CSV export | F-060 | WP-042 | — | S | yes |
-| WP-062 | 3 | Export format finalization | F-060 | WP-061 | — | S | yes |
-| WP-063 | 3 | CSV import: preview and duplicates | F-023 | WP-060 | — | S | no |
-| WP-064 | 3 | CSV import: commit and result | F-023 | WP-063 | — | M | no |
-| WP-065 | 3 | Explicit consent capture (conditional, OD-5) | F-001, F-002 | WP-026 | OD-5 | M | yes |
+| WP-031 | 3 | Food journal entry model | F-006 Food journal entry model | WP-023, WP-026, WP-027, WP-028, WP-003 | — | M | yes |
+| WP-032 | 3 | Manual label entry | F-014 Manual label entry and portion calculation | WP-031 | — | M | yes |
+| WP-033 | 3 | Food day view and totals | F-017 Food journal day view and daily totals | WP-032 | — | M | yes |
+| WP-034 | 3 | Copy a previous entry | F-032 Copy a previous diary entry | WP-033 | — | S | yes |
+| WP-035 | 3 | Direct energy entry | F-033 Direct energy entry | WP-033 | — | S | yes |
+| WP-036 | 3 | Trainer read of a client food day | F-090 Trainer reads an authorized client journal, F-017 Food journal day view and daily totals, F-003 Server-side authorization on every protected request, F-021 Per-category sharing and revocation | WP-033, WP-059 | — | S | yes |
+| WP-040 | 3 | Exercise library | F-007 Exercise library | WP-023, WP-026, WP-027, WP-028 | — | S | yes |
+| WP-041 | 3 | Workout session, sets and idempotent finish | F-008 Workout session and set model, F-004 Journal persistence and save confirmation | WP-040, WP-025 | — | L | yes |
+| WP-042 | 3 | Set logging, resume last set, history | F-018 Strength set logging with resume last set, F-004 Journal persistence and save confirmation | WP-041 | — | L | yes |
+| WP-043 | 3 | Workout draft recovery | F-019 Workout draft recovery | WP-042 | — | M | yes |
+| WP-044 | 3 | Completed workout calendar | F-045 Completed workout calendar | WP-042 | — | S | yes |
+| WP-045 | 3 | Journal today composition | F-017 Food journal day view and daily totals, F-018 Strength set logging with resume last set, F-019 Workout draft recovery | WP-033, WP-043 | — | S | yes |
+| WP-046 | 3 | Rest timer | F-048 Set-triggered rest timer | WP-042 | — | S | yes |
+| WP-047 | 3 | Plate breakdown | F-051 Plate breakdown for a target load | WP-041 | — | M | yes |
+| WP-048 | 3 | Personal exercise reminder | F-056 Personal exercise reminder | WP-042, WP-003 | — | S | yes |
+| WP-050 | 3 | Invitation create and preview | F-020 Coaching invitation and connection, F-001 Accounts and sign-in, F-013 Pilot measurement event log | WP-003, WP-023, WP-026, WP-027, WP-028 | — | M | yes |
+| WP-058 | 3 | Invitation acceptance and connection | F-020 Coaching invitation and connection, F-002 Pair relationship and consent-grant model | WP-050 | — | M | no |
+| WP-059 | 3 | Trainer reads an authorized client journal | F-090 Trainer reads an authorized client journal, F-003 Server-side authorization on every protected request, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation | WP-058, WP-051, WP-042, WP-023 | — | M | no |
+| WP-051 | 3 | Sharing and revocation | F-021 Per-category sharing and revocation, F-002 Pair relationship and consent-grant model | WP-058 | — | M | yes |
+| WP-052 | 3 | Pending invitations | F-067 Pending coaching invitations | WP-050 | — | S | yes |
+| WP-053 | 3 | Invitation expiry (blocked) | F-020 Coaching invitation and connection, F-067 Pending coaching invitations | WP-052 | OPEN-305 | S | yes |
+| WP-055 | 3 | Trainer session notes | F-022 Trainer session notes, F-013 Pilot measurement event log | WP-059 | — | L | yes |
+| WP-056 | 3 | Preparation note | F-068 Pinned trainer preparation note | WP-059 | — | S | yes |
+| WP-057 | 3 | Client comments | F-069 Client comments on workout sessions | WP-059 | — | M | yes |
+| WP-060 | 3 | CSV import: file, format, columns, links | F-023 Sheets CSV import | WP-042 | — | M | yes |
+| WP-061 | 3 | Workout CSV export | F-060 Export a personal workout history CSV | WP-042 | — | S | yes |
+| WP-062 | 3 | Export format finalization | F-060 Export a personal workout history CSV | WP-061 | — | S | yes |
+| WP-063 | 3 | CSV import: preview and duplicates | F-023 Sheets CSV import | WP-060 | — | S | no |
+| WP-064 | 3 | CSV import: commit and result | F-023 Sheets CSV import | WP-063 | — | M | no |
+| WP-065 | 3 | Explicit consent capture (conditional, OD-5) | F-001 Accounts and sign-in, F-002 Pair relationship and consent-grant model | WP-026 | OD-5 | M | yes |
 | WP-093 | 3 | Water tracking | F-091 Water tracking | WP-033 | — | M | yes |
 | WP-094 | 3 | Intermittent fasting timer | F-092 Intermittent fasting timer | WP-093 | — | M | no |
 | WP-096 | 3 | Personal goals | F-093 Personal calorie and macro goals | WP-093 | — | L | no |
 | WP-097 | 3 | Nutrient values | F-094 Nutrient values on food entries | WP-096 | — | M | no |
 | WP-098 | 3 | Nutrient and water targets | F-095 Nutrient and water targets | WP-096, WP-097 | — | M | no |
-| WP-070 | 4 | Authorization completeness sweep | F-003, F-001 | WP-033, WP-036, WP-042, WP-055, WP-057, WP-059 | — | S | yes |
+| WP-070 | 4 | Authorization completeness sweep | F-003 Server-side authorization on every protected request, F-001 Accounts and sign-in | WP-033, WP-036, WP-042, WP-055, WP-057, WP-059 | — | S | yes |
 | WP-071 | 4 | Security hardening | — | WP-045, WP-055, WP-056, WP-057, WP-064, WP-061, WP-035, WP-034, WP-044, WP-046, WP-047, WP-048, WP-052, WP-058, WP-059 | — | M | yes |
 | WP-072 | 4 | Accessibility, responsive and theme hardening | — | WP-071 | — | L | yes |
 | WP-073 | 4 | Performance checks | — | WP-033, WP-042, WP-055 | — | S | yes |
 | WP-095 | 4 | Ad-free record | — | WP-071 | — | S | yes |
-| WP-075 | 4 | Event-write failure behaviour | F-013 | WP-004, WP-028 | — | S | yes |
-| WP-077 | 4 | Auth security parameters applied | F-001 | WP-026, WP-003 | — | S | yes |
+| WP-075 | 4 | Event-write failure behaviour | F-013 Pilot measurement event log | WP-004, WP-028 | — | S | yes |
+| WP-077 | 4 | Auth security parameters applied | F-001 Accounts and sign-in | WP-026, WP-003 | — | S | yes |
 | WP-080 | 4 | Staging walking skeleton and deploy pipeline | — | WP-022, WP-024, WP-026, WP-029 | OD-1, OD-3, OA-10, OA-01, OA-02, OA-03 | L | yes |
-| WP-081 | 5 | Real email delivery | F-001 | WP-080, WP-026 | OD-2, OA-06, OA-08 | S | yes |
+| WP-081 | 5 | Real email delivery | F-001 Accounts and sign-in | WP-080, WP-026 | OD-2, OA-06, OA-08 | S | yes |
 | WP-082 | 5 | Rollback rehearsals | — | WP-080 | — | M | yes |
-| WP-083 | 5 | Privacy and legal implementation | F-001 | WP-026, WP-003 | OD-5, OPEN-314, OA-13 | M | yes |
+| WP-083 | 5 | Privacy and legal implementation | F-001 Accounts and sign-in | WP-026, WP-003 | OD-5, OPEN-314, OA-13 | M | yes |
 | WP-084 | 5 | Release candidate and Gate F | — | WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-081, WP-082, WP-083, WP-085, WP-086, WP-053, WP-062, WP-070, WP-087, WP-065 | OD-1, OD-2, OD-3, OD-4, OD-5, OA-11 | M | no |
-| WP-085 | 5 | Device checks | F-019 | WP-043, WP-072, WP-029 | OA-14 | S | yes |
+| WP-085 | 5 | Device checks | F-019 Workout draft recovery | WP-043, WP-072, WP-029 | OA-14 | S | yes |
 | WP-086 | 5 | Backup restore rehearsal | — | WP-080, WP-087 | OD-4, OA-09 | S | yes |
 | WP-087 | 5 | Pre-migration dump | — | WP-080 | OD-4 | S | yes |
 | WP-090 | 6 | Production deployment and smoke | — | WP-084 | OD-1, OD-2, OD-3, OD-4, OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15 | M | no |
-| WP-092 | 6 | Pilot readiness and measurement evidence | F-013, F-018, F-060 | WP-090, WP-083, WP-062 | OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 | M | no |
+| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 | M | no |
 
 ## Blockers
 

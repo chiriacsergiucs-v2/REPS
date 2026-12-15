@@ -18,7 +18,7 @@
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "934da9782564656192a22ef9fa0ade9c9783dd2e9f9de4bf770aa8367078ba32"
+      "sha256": "1e56924cdc49e449366d78a34c5da6974189629733d5306b4c109718e48fd650"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "9226a4f9d5f6e3ce3829fe0fdfb95cc43c1cea80717dd9b6bedc72ce0083fb92"
+      "sha256": "c358278b215a26e5a09aa6971dc62ddf6b543d73368f114f1677f0702e4272e6"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "e2788b1b1dd3429f86ea1d24d973ba43871f47d789389566c20caca3240ce985"
+      "sha256": "f4fef0cd529b4a7abbce374aa079ad95b5a94c2ab45fbdfb28ddf1f6355c7642"
     }
   },
   "selected": [
@@ -148,6 +148,8 @@
       "WP-063",
       "WP-064",
       "WP-065",
+      "WP-093",
+      "WP-094",
       "WP-070",
       "WP-071",
       "WP-072",
@@ -155,6 +157,7 @@
       "WP-075",
       "WP-077",
       "WP-080",
+      "WP-095",
       "WP-081",
       "WP-082",
       "WP-083",
@@ -361,10 +364,22 @@
         "AC-F090-07",
         "AC-F090-08"
       ],
-      "F-091": [],
-      "F-092": []
+      "F-091": [
+        "AC-F091-01",
+        "AC-F091-02",
+        "AC-F091-03",
+        "AC-F091-04",
+        "AC-F091-05"
+      ],
+      "F-092": [
+        "AC-F092-01",
+        "AC-F092-02",
+        "AC-F092-03",
+        "AC-F092-04",
+        "AC-F092-05"
+      ]
     },
-    "criteriaCount": 138,
+    "criteriaCount": 148,
     "tests": [
       "T-001",
       "T-002",
@@ -610,9 +625,23 @@
       "T-243",
       "T-244",
       "T-245",
-      "T-246"
+      "T-246",
+      "T-247",
+      "T-248",
+      "T-249",
+      "T-250",
+      "T-251",
+      "T-252",
+      "T-253",
+      "T-254",
+      "T-255",
+      "T-256",
+      "T-257",
+      "T-258",
+      "T-259",
+      "T-260"
     ],
-    "testCount": 245
+    "testCount": 259
   },
   "blockers": {
     "OA-01": [
@@ -765,12 +794,15 @@
     "WP-061",
     "WP-063",
     "WP-064",
+    "WP-093",
+    "WP-094",
     "WP-070",
     "WP-071",
     "WP-072",
     "WP-073",
     "WP-075",
     "WP-077",
+    "WP-095",
     "WP-082"
   ]
 }

@@ -3251,5 +3251,143 @@
       "OPEN-321",
       "OA-16"
     ]
+  },
+  {
+    "id": "WP-093",
+    "phase": 3,
+    "featureIds": [
+      "F-091"
+    ],
+    "objective": "Water tracking on the food day (SCR-011): `food_water_entries` table and view `food_water_day_totals`, `saveWaterEntry`, `deleteWaterEntry`, `getWaterDay`, `validateWaterAmount`, quick-add 250 and 500 ml, typed amount, delete with Undo; owner-only.",
+    "justification": "F-091 owner-added 2026-12-14 (change class C5); PT-606, PT-607, PT-608. Size M: six tests, one screen section.",
+    "dependsOn": [
+      "WP-033"
+    ],
+    "decisions": [
+      "D-475",
+      "ADR-024"
+    ],
+    "boundaries": "food domain; no trainer path (AC-F091-05); no water goal, which is PT-609 in a later pull request.",
+    "expectedModules": [
+      "supabase/migrations/<ts>_food_water_fasting.sql (to be created)",
+      "supabase/tests/food_water.sql (to be created)",
+      "src/domains/food/model/water.ts (to be created)",
+      "src/domains/food/ui/WaterSection.tsx (to be created)",
+      "tests/find-it/food/scr-011-water.test.tsx (to be created)"
+    ],
+    "contracts": [
+      "C-FO-13 saveWaterEntry",
+      "C-FO-14 deleteWaterEntry",
+      "C-FO-15 getWaterDay",
+      "C-FO-16 validateWaterAmount"
+    ],
+    "tests": [
+      "T-247",
+      "T-248",
+      "T-249",
+      "T-254",
+      "T-256",
+      "T-257"
+    ],
+    "acceptance": [
+      "AC-F091-01",
+      "AC-F091-02",
+      "AC-F091-03",
+      "AC-F091-04",
+      "AC-F091-05",
+      "UIAC-SCR011-07",
+      "UIAC-SCR011-08"
+    ],
+    "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
+    "risks": [],
+    "rollback": "Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).",
+    "docs": "Backlog row; `test-matrix.md` status of each listed test; traceability kept by the coverage script (QG-24); change record in `docs/flow-10/owner-decisions.md`.",
+    "parallelizable": true,
+    "size": "M",
+    "blockedBy": []
+  },
+  {
+    "id": "WP-094",
+    "phase": 3,
+    "featureIds": [
+      "F-092"
+    ],
+    "objective": "Intermittent fasting timer on the food day (SCR-011): `food_fasts` table with one open fast per owner, `startFast`, `endFast`, `reviseFast`, `getFasts`, `fastDuration`; durations only, no health claim; owner-only.",
+    "justification": "F-092 owner-added 2026-12-14 (change class C5); PT-715, PT-716, PT-717. Size M: seven tests, one screen section.",
+    "dependsOn": [
+      "WP-093"
+    ],
+    "decisions": [
+      "D-476",
+      "ADR-024"
+    ],
+    "boundaries": "food domain; no trainer path (AC-F092-05); no fasting protocol, target or advice.",
+    "expectedModules": [
+      "supabase/tests/food_fasts.sql (to be created)",
+      "src/domains/food/model/fasting.ts (to be created)",
+      "src/domains/food/ui/FastingSection.tsx (to be created)",
+      "tests/find-it/food/scr-011-fasting.test.tsx (to be created)"
+    ],
+    "contracts": [
+      "C-FO-17 startFast",
+      "C-FO-18 endFast",
+      "C-FO-19 reviseFast",
+      "C-FO-20 getFasts",
+      "C-FO-21 fastDuration"
+    ],
+    "tests": [
+      "T-250",
+      "T-251",
+      "T-252",
+      "T-253",
+      "T-255",
+      "T-258",
+      "T-259"
+    ],
+    "acceptance": [
+      "AC-F092-01",
+      "AC-F092-02",
+      "AC-F092-03",
+      "AC-F092-04",
+      "AC-F092-05",
+      "UIAC-SCR011-09",
+      "UIAC-SCR011-10"
+    ],
+    "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
+    "risks": [],
+    "rollback": "Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).",
+    "docs": "Backlog row; `test-matrix.md` status of each listed test; traceability kept by the coverage script (QG-24); change record in `docs/flow-10/owner-decisions.md`.",
+    "parallelizable": false,
+    "size": "M",
+    "blockedBy": []
+  },
+  {
+    "id": "WP-095",
+    "phase": 4,
+    "featureIds": [],
+    "objective": "Ad-free record: no advertising origin or ad request exists (D-477); a test proves the one network door and the content security policy refuse an advertising origin.",
+    "justification": "Owner request 2026-12-14 (PT-536). Size S: one test.",
+    "dependsOn": [
+      "WP-071"
+    ],
+    "decisions": [
+      "D-477"
+    ],
+    "boundaries": "platform; no product change; adding any ad origin needs an owner decision and a new ADR.",
+    "expectedModules": [
+      "tests/unit/platform/no-advertising.test.ts (to be created)"
+    ],
+    "contracts": [],
+    "tests": [
+      "T-260"
+    ],
+    "acceptance": [],
+    "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
+    "risks": [],
+    "rollback": "Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).",
+    "docs": "Backlog row; `test-matrix.md` status of each listed test; traceability kept by the coverage script (QG-24); change record in `docs/flow-10/owner-decisions.md`.",
+    "parallelizable": true,
+    "size": "S",
+    "blockedBy": []
   }
 ]

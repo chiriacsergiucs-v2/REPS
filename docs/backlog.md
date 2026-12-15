@@ -74,3 +74,6 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | WP-087 | Pre-migration dump | Partially done | Merged in PR #5 (7f9cc35, 2026-12-09): `docs/runbooks/pre-migration-dump.md` (OA-07 steps, release-checklist row with file name and SHA-256 only); staging rehearsal not run (blocked by OA-01, OA-09); open: G-107 |
 | WP-090 | Production deployment and smoke | Not started | — |
 | WP-092 | Pilot readiness and measurement evidence | Not started | — |
+| WP-093 | Water tracking | Not started | — |
+| WP-094 | Intermittent fasting timer | Not started | — |
+| WP-095 | Ad-free record | Not started | — |

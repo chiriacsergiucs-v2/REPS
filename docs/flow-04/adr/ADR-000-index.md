@@ -37,6 +37,7 @@
 | [ADR-020](ADR-020-backup-and-recovery.md) | Backup and recovery | Accepted (owner, 2026-12-09) | 80% | Provider daily backups (paid plan) + pre-migration dump; restore rehearsal | 005, 021 |
 | [ADR-021](ADR-021-privacy-and-security-baseline.md) | Privacy and security | **Proposed (owner decision required)** | recommendation 85% | Privacy-by-design baseline now; GDPR obligations (incl. Article 9 question) specified in FLOW 06 | 005 |
 | [ADR-022](ADR-022-repository-structure-and-boundary-enforcement.md) | Repository and boundaries | Accepted (autonomous) | 87% | `src/domains/<d>/{model,data,ui,index.ts}`, platform, shared, app; ESLint + architecture tests + SQL RLS test | 001, 003, 004 |
+| [ADR-024](ADR-024-additive-owner-only-food-tables.md) | Additive owner-only food tables | Accepted (owner, 2026-12-14) | 85% | One pattern: owner-only RLS, receipt-backed commands, base revisions, soft delete, no trainer path; each feature cites it | 009, 012, 013, 016 |
 
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

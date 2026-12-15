@@ -18,7 +18,7 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
 | features | `docs/flow-02/features.json` | `50a566ddcdfd5c12` |
 | specs | `docs/flow-03/functional-specs.md` | `e095b28c61330ffc` |
-| decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
+| decisions | `docs/flow-03/decisions.md` | `669918d7c87a01b5` |
 | tests | `docs/flow-06/test-matrix.md` | `108c6b3be39946cd` |
 | workPackages | `docs/flow-07/work-packages.json` | `2852c7447df42b7e` |
 

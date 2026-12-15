@@ -2,6 +2,9 @@
 
 - Status: Proposed (owner decision required) — creates legal exposure (controller identity, legal basis, processors)
 - Date: 2026-12-08 · Stage: RUN FLOW 04, first pass
+- Owner answers 2026-12-15 (D-487, D-488): explicit consent under Art. 9(2)(a), retention until account deletion,
+  processors accepted (EU-region backend, GitHub Pages, email provider not yet chosen). Stays Proposed: the controller,
+  a company being registered, is not yet named.
 
 ## Problem
 

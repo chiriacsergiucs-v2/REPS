@@ -8,8 +8,8 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 
 | ID | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| WP-001 | Owner decisions OD-1..OD-5 | Blocked | Blocked by OD-5 (OD-1..OD-4 accepted by the owner 2026-12-09) |
-| WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 (owner answers) |
+| WP-001 | Owner decisions OD-1..OD-5 | Blocked | Blocked by OD-5: the controller's legal name (a company being registered). OD-1..OD-4 accepted by the owner 2026-12-09; OD-5 legal basis, retention and processors answered by the owner 2026-12-15 (D-487) |
+| WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-312 (the check in the participants' tools, T-159), OPEN-321 (roster freeze date) and OD-5 (controller name, which OPEN-314 follows). Answered: OPEN-305 (D-462), OPEN-312 base format (D-476), OPEN-304 (D-489), OPEN-314 retention (D-488), OPEN-321 time zone (D-490) |
 | WP-003 | Team security parameters | Done | CI run 48245148287 (PR #3, 730f87a); D-439..D-441; OPEN-401/402/403 stay open with provisional bounds per the WP boundary |
 | WP-004 | Reconciliation list for FLOW 09 | Done | CI run 48245148287 (PR #3, 730f87a); reconciliation.md §5, no open remainder; G-008 closed in PR #56, G-007 in PR #64 |
 | WP-005 | Gate E: scope approval and freeze | Done | PR #2 merged c3bb664 (FLOW 10 scope approval, Gate E) |

@@ -61,4 +61,5 @@ A database counter cannot close this gap. The provider's Auth Hooks page (read 2
 Custom Access Token, Send SMS, Send Email, MFA Verification Attempt and Password Verification Attempt; none runs on an
 emailed-code verification, so the database never sees a failed entry. A count that the app reports would be skipped by
 anyone who calls the provider's verify endpoint directly. Whether the provider writes any row on a failed entry is
-unverified. Task 538 holds the options for the owner.
+unverified. The owner accepted the per-IP limit on 2026-12-15 (D-511, Task 538): the per-account parts of D-439 are
+withdrawn, so nothing here is left open.

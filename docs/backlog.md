@@ -1,5 +1,7 @@
 # Backlog
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 The single work ledger (WP-014, D-702). One row per work package of `docs/flow-07/work-packages.json` and one row per
 later change (id `BL-###`). A status changes only with evidence (QG-19): **Done** needs a merged commit sha, a pull
 request number or a CI run id; **Blocked** names its blocker (OD-n, OPEN-###, OA-n, GAP-### or G-###); **Partially

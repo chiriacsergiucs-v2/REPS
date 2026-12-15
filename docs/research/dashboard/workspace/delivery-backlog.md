@@ -1,5 +1,7 @@
 # Workspace delivery ledger
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 This ledger tracks active delivery packages. The original WS ledger preserves requirement-level evidence.
 
 For work that changes the UI, attach one screenshot per changed screen, up to three per item. Record the capture date and

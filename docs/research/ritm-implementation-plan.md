@@ -1,5 +1,7 @@
 # Ritm implementation plan
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 Output of steps S24 to S30 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes Ritm's approved scope. Ids PF, PA, PM and PT
 are provisional and unchecked by CI; uniqueness is verified by script in step S30. The feature entries are in
 `docs/research/ritm-feature-proposals.md`.

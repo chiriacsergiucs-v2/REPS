@@ -1,5 +1,7 @@
 # Goal: Ritm V1 — run every ready APF stage to verified completion
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 ## Context
 
 The authoritative process is `docs/apf/Ritm-V1-APF.md`; the resolutions of its ambiguities are in `docs/apf/review.md`

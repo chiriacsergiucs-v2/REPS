@@ -1,5 +1,7 @@
 # Ritm feature proposals
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 This file lists proposals only. Nothing in it changes Ritm's approved scope (`docs/flow-10/scope-manifest.md`). The PF ids are
 provisional: the owner approves them, assigns real ids and sets the scope later. Step S18 maps each of the 96 catalogue features of
 `docs/research/competitor-research.md` chapter 13 to one Ritm domain and to its status against the feature register. PF-n maps

@@ -1,5 +1,7 @@
 # FLOW 06 — Legal and regulatory requirements (privacy first)
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 - Stage: RUN FLOW 06, run 2026-12-08. **This is engineering analysis, not legal advice.** Every "applies" below means the
   text of the cited provision, read from the primary source in this session, covers the processing described in FLOW 03;
   it does not replace a lawyer's review, which the owner may commission (OD-5).

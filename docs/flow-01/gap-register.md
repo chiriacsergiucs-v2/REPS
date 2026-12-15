@@ -1,5 +1,7 @@
 # FLOW 01 — Gap register
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 | ID | Type | Description | Affects | Blocker | Unblocks with | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
 | GAP-001 | Access | **Resolved 2026-12-08:** the owner uploaded the baseline. It had been unreadable (SRC-01). | FLOW 01 knowledge audit, FLOW 02–09 | claude.ai project knowledge is not reachable from Claude Code | Owner commits `Ritm-baseline.md` to `RitM/docs/baseline/` or pastes it into the session | S (owner) |

@@ -1,5 +1,7 @@
 # Gaps archive
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 Gaps that were paid (Done) or dropped, moved here from `docs/gaps.md` with their evidence (WP-014). Done needs a merged
 commit sha, a pull request number or a CI run id; Dropped needs the decision and its reason. Rows are never deleted.
 Checked by `node scripts/check-ledgers.mjs`.

@@ -49,6 +49,9 @@
     "check:fb-citations": "node scripts/check-fb-citations.mjs",
     "test:sql": "supabase test db",
     "test:integration": "node scripts/with-local-stack.mjs vitest run --project integration",
+    "plan:check": "node scripts/planning/check-planning.mjs",
+    "plan:apply": "node scripts/planning/apply.mjs",
+    "legal:check": "node scripts/planning/legal-check.mjs",
     "plan:data": "node docs/research/dashboard/build-data.mjs",
     "plan:build": "pnpm run plan:data && vite build --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app",
     "plan:dev": "pnpm run plan:data && vite --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app"

@@ -1,5 +1,6 @@
 /* Design tokens (docs/flow-05/design-system.md §1-§4, §11). The only file in src/ that may hold a raw colour (T-198).
-   Light is the default; dark follows the system setting (UI-D16, no in-app switch). */
+   Light is the default; dark follows the system setting until the person picks Luminos or Întunecat (UI-D16, Task 694):
+   the root carries data-mode (light or dark) and data-surface (glass or solid), set by src/platform/appearance. */
 :root {
   color-scheme: light dark;
 
@@ -71,8 +72,10 @@
   --rail-w: 200px;
 }
 
+/* Dark: from the system setting while no data-mode is set, and whenever data-mode is dark. The two blocks hold the same
+   values. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-mode]) {
     --bg: #121514;
     --surface: #1b1f1d;
     --surface-2: #242a27;
@@ -101,6 +104,54 @@
     --shadow-1: none;
     --card-border: var(--line);
   }
+}
+
+:root[data-mode='dark'] {
+  --bg: #121514;
+  --surface: #1b1f1d;
+  --surface-2: #242a27;
+  --ink: #e7ebe8;
+  --ink-2: #a9b2ad;
+  --line: #343b37;
+  --line-strong: #7d8781;
+  --primary: #7fc8aa;
+  --on-primary: #0e1f18;
+  --primary-soft: #1e3a30;
+  --on-primary-soft: #cdebdd;
+  --link: #8fd3b6;
+  --focus: #8ab4f8;
+  --error: #ff8a80;
+  --error-soft: #3a1e1c;
+  --warn: #f2b85b;
+  --warn-soft: #3a2e14;
+  --ok: #8fd3a5;
+  --ok-soft: #1b3324;
+  --info: #9cc0f5;
+  --info-soft: #1c2a3f;
+  --disabled-ink: #8a938e;
+  --disabled-bg: #2a302d;
+  --backdrop: rgb(0 0 0 / 0.6);
+  /* Dark cards use a --line border instead of a shadow (§4). */
+  --shadow-1: none;
+  --card-border: var(--line);
+}
+
+:root[data-mode='light'] {
+  color-scheme: light;
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+}
+
+/* Surface (Task 694): glass is a translucent surface with a blur behind the shell's bars, menus and dialogs; solid is
+   the plain surface. Both derive from --surface, so no raw colour is needed. */
+:root {
+  --glass-bg: var(--surface);
+  --glass-blur: 0px;
+}
+:root[data-surface='glass'] {
+  --glass-bg: color-mix(in srgb, var(--surface) 72%, transparent);
+  --glass-blur: 20px;
 }
 
 @media (pointer: coarse) {

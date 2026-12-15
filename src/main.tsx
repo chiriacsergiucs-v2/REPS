@@ -8,7 +8,10 @@ import './app/styles.css';
 import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
 import { registerServiceWorker } from './app/pwa/update.ts';
+import { applyAppearance } from './platform/appearance/index.ts';
 
+// Before the first paint, so the chosen mode and surface show without a flash (Task 694, ADR-031).
+applyAppearance();
 const container = document.getElementById('root');
 if (container) {
   const framed = isFramed(window);

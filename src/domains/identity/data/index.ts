@@ -2,6 +2,7 @@
 // under row-level security (own row only, BR-047) and renamed by one command (C-PL-01). Screens receive this
 // interface; the find-it harness passes an in-memory implementation of the same interface (ui-tests.md §2).
 import {
+  callFunction,
   currentSession,
   endSession,
   onSessionChange,
@@ -14,11 +15,20 @@ import {
 } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError } from '../../../platform/commands/index.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Invalid, NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
+import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '../../../shared/errors.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
 import type { Instant } from '../../../shared/time.ts';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
-import type { Profile, Session, SignInError } from '../model/types.ts';
+import type {
+  AppDefaults,
+  AppSetting,
+  AppSettingKey,
+  AppSettings,
+  Profile,
+  Session,
+  SignInError,
+} from '../model/types.ts';
+import { FALLBACK_DEFAULTS, MODES, SURFACES } from '../../../platform/appearance/index.ts';
 
 export interface IdentityData {
   /** C-ID-01. `returnTo` stays in the app's URL (`next`); it is not sent, since the code is typed in the app. */
@@ -48,6 +58,17 @@ export interface IdentityData {
     operationId: OperationId;
     accountId: AccountId;
   }): Promise<Result<HealthConsent, CommandError<NotFound>>>;
+  /** C-ID-10 (Task 694). The caller's own admin status; it only shows or hides the entry, the database decides. */
+  isAdmin(): Promise<Result<boolean, Unauthenticated | Transport>>;
+  /** C-ID-11. The app settings every signed-in account reads (defaults, and the glass limit). */
+  getAppSettings(): Promise<Result<AppSettings, Unauthenticated | Transport>>;
+  /** C-ID-12. Admin only; a non-admin gets `denied` and nothing is stored. Idempotent by operation id. */
+  setAppSetting(
+    input: { key: AppSettingKey; value: string; baseRevision: number },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<
+    Result<AppSetting, CommandError<Denied | Invalid<'key' | 'value' | 'baseRevision'> | StaleRevision<AppSetting>>>
+  >;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
@@ -59,7 +80,29 @@ function signInError(e: AuthRefusal | Transport): SignInError {
 }
 
 type ProfileRow = { id: string; email: string; display_name: string | null; created_at: string };
+type SettingRow = { key: string; value: string; revision: number };
 type ConsentRow = { id: string; text_version: string; given_at: string; withdrawn_at: string | null };
+
+/** The rows of `app_settings` as the app's settings; a missing or unknown row keeps the fallback (ADR-031 point 7). */
+export function toAppSettings(rows: ReadonlyArray<SettingRow>): AppSettings {
+  const by = new Map(rows.map((r) => [r.key, r] as const));
+  const mode = by.get('default_mode')?.value;
+  const surface = by.get('default_surface')?.value;
+  const allowed = by.get('glass_allowed')?.value;
+  const defaults: AppDefaults = {
+    mode: MODES.find((m) => m === mode) ?? FALLBACK_DEFAULTS.mode,
+    surface: SURFACES.find((x) => x === surface) ?? FALLBACK_DEFAULTS.surface,
+    glassAllowed: allowed === 'false' ? false : FALLBACK_DEFAULTS.glassAllowed,
+  };
+  return {
+    defaults,
+    revisions: {
+      default_mode: by.get('default_mode')?.revision ?? 1,
+      default_surface: by.get('default_surface')?.revision ?? 1,
+      glass_allowed: by.get('glass_allowed')?.revision ?? 1,
+    },
+  };
+}
 
 export const identityData: IdentityData = {
   async requestSignInCode({ email }) {
@@ -123,6 +166,28 @@ export const identityData: IdentityData = {
   },
   withdrawHealthConsent(opts) {
     return runCommand<HealthConsent, NotFound>('identity_withdraw_health_consent', {}, opts);
+  },
+  async isAdmin() {
+    const outcome = await callFunction('identity_is_admin', {});
+    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
+    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    const body = outcome.body as { ok?: boolean; value?: { isAdmin?: boolean } };
+    return body.ok === true ? ok(body.value?.isAdmin === true) : err({ kind: 'unauthenticated' });
+  },
+  async getAppSettings() {
+    const rows = await query<SettingRow>('app_settings', 'key, value, revision');
+    if (!rows.ok) {
+      const e = rows.error;
+      return err(e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e);
+    }
+    return ok(toAppSettings(rows.value));
+  },
+  setAppSetting({ key, value, baseRevision }, opts) {
+    return runCommand<AppSetting, Denied | Invalid<'key' | 'value' | 'baseRevision'> | StaleRevision<AppSetting>>(
+      'admin_set_app_setting',
+      { p_key: key, p_value: value, p_base_revision: baseRevision },
+      opts,
+    );
   },
   watchSession(notify) {
     return onSessionChange((session) => notify(session ? toSession(session) : null));

@@ -294,7 +294,7 @@ not offered (BR-025, D-500) and the calendar (F-045) is a date grid.
 | ID | Decision | Alternatives | Rationale | Confidence | Reversible |
 | --- | --- | --- | --- | --- | --- |
 | UI-D15 | System font stack; no bundled or remote font | Bundle an open-licence font | No remote fonts (ADR-021); no brand typeface in the baseline; smallest bundle | 85% | Yes |
-| UI-D16 | Theme follows the system setting; no in-app switch in V1 | Add a theme toggle | No end-user configuration (ADR-015); both themes are complete | 85% | Yes |
+| UI-D16 | Mode is Sistem (follows the device) by default; Luminos and Întunecat and the surface (Sticlă, Solid) are a per-device choice in SCR-002 for everyone, kept on the device only. Revised 2026-12-15 (owner, Task 694; ADR-031): replaces "no in-app switch in V1" | No switch (the earlier decision) | The owner asked for the toggles in the menu for everyone; no account data, no network call | 85% | Yes |
 | UI-D17 | Functional green-teal primary (`#1D5C47` / `#7FC8AA`) chosen for contrast, not brand | Neutral grey primary | Needs a clear, accessible action colour; the baseline defines only the wordmark [B:885] and no brand colour | 80% | Yes |
 | UI-D18 | 44 px touch targets under coarse pointers; 40 px with a mouse | 48 px everywhere | WCAG 2.5.5 enhanced target size; phone-first gym use with gloves or sweat; denser desktop tables | 85% | Yes |
 | UI-D19 | No fixed-duration toasts; Undo stays until the next change or route change | 5 s toast | D-342 forbids an invented Undo time; WCAG 2.2.1 timing | 90% | Yes |

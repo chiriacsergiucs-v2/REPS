@@ -7,6 +7,7 @@ import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import { AccountPanel } from './AccountPanel.tsx';
+import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';
 
 export interface AccountScreenProps {
@@ -21,12 +22,15 @@ export interface AccountScreenProps {
    * shows `account.signOutDraft` (UIAC-SCR002-02). The shell answers it from the strength draft read (C-ST-25).
    */
   draftOnDevice?: () => Promise<boolean>;
+  /** The admin dashboard's path; the row shows only when the database says the account is an admin (Task 694). */
+  adminHref?: string;
   /** The health consent section (WP-065, AC-F001-07); absent when the shell does not pass it. */
   consent?: Omit<ConsentSectionProps, 'identity'>;
 }
 
 export function AccountScreen(props: AccountScreenProps): ReactElement {
-  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent } = props;
+  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent, adminHref } = props;
+  const [admin, setAdmin] = useState(false);
   const [warn, setWarn] = useState(false);
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
   const [failed, setFailed] = useState(false);
@@ -52,6 +56,19 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
     };
   }, [identity, sessionEmail, attempt]);
 
+  useEffect(() => {
+    if (!adminHref) return;
+    let live = true;
+    void identity.isAdmin().then((answer) => {
+      if (live) setAdmin(answer.ok && answer.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [identity, adminHref]);
+
+  const rows = admin && adminHref ? [...links, { to: adminHref, labelKey: 'account.admin' as MessageKey }] : links;
+
   return (
     <div className="screen account">
       <h1 tabIndex={-1} className="screen__title">
@@ -67,7 +84,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
       ) : null}
       <AccountPanel
         email={email}
-        links={links}
+        links={rows}
         onSignOut={() =>
           void (async () => {
             // The draft is kept either way (F-001 E2); the warning only says so.
@@ -76,6 +93,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
           })()
         }
       />
+      <AppearanceSection />
       {consent ? <ConsentSection identity={identity} {...consent} /> : null}
       <ConfirmDialog
         open={warn}

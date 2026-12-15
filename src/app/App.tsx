@@ -5,6 +5,7 @@
 import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
+import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
 import type { MessageKey } from '../platform/i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
@@ -50,10 +51,13 @@ const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.Foo
 const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
 const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
 const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
+const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
 export function preloadRouteChunks(): Promise<unknown> {
-  return Promise.all([FoodRoute, StrengthRoute, CoachingRoute, TransferRoute].map((route) => route.preload()));
+  return Promise.all(
+    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute].map((route) => route.preload()),
+  );
 }
 
 const owns = (routes: ReadonlyArray<RouteDef>, id: string) => routes.some((r) => r.id === id);
@@ -157,6 +161,7 @@ function AccountRoute(): ReactElement {
       identity={data.identity}
       sessionEmail={account?.email ?? ''}
       links={ACCOUNT_LINKS}
+      adminHref={href(PATHS.admin)}
       draftOnDevice={draftOnDevice}
       {...(account
         ? {
@@ -176,6 +181,33 @@ function AccountRoute(): ReactElement {
       }
     />
   );
+}
+
+/**
+ * Keeps the appearance current (Task 694): applies it at start, when the system colour scheme or transparency setting
+ * changes, and after each sign-in reads the admin defaults into the device cache.
+ */
+function AppearanceSync(): null {
+  const { account, data } = useServices();
+  useEffect(() => {
+    applyAppearance();
+    return watchEnvironment(() => {
+      applyAppearance();
+    });
+  }, []);
+  useEffect(() => {
+    if (!account) return;
+    let live = true;
+    void data.identity.getAppSettings().then((read) => {
+      if (!live || !read.ok) return;
+      saveDefaults(read.value.defaults);
+      applyAppearance();
+    });
+    return () => {
+      live = false;
+    };
+  }, [account, data]);
+  return null;
 }
 
 /**
@@ -250,6 +282,13 @@ function Outlet(): ReactElement | null {
         </RouteGuard>
       );
       break;
+    case 'RT-37':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-001']}>
+          <AdminRoute />
+        </RouteGuard>
+      );
+      break;
     case 'RT-05':
       screen = (
         <RouteGuard auth="signedIn" features={__FEATURE_F_017__ ? ['F-017'] : ['F-018']}>
@@ -291,6 +330,7 @@ export function App({ services = defaultServices }: { services?: AppServices }):
       <HealthConsentProvider>
         <RouterProvider>
           <AppShell>
+            <AppearanceSync />
             <Outlet />
           </AppShell>
         </RouterProvider>

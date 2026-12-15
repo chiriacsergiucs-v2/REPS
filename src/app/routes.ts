@@ -20,6 +20,8 @@ export const PATHS = {
   privacy: '/confidentialitate',
   /** SCR-059 About (ADR-027, WP-083). */
   about: '/despre',
+  /** SCR-061 admin dashboard (Task 694, ADR-031); the database decides who may open it. */
+  admin: '/admin',
 } as const;
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
@@ -59,6 +61,8 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-33', pattern: PATHS.consent, auth: 'signedIn' },
         { id: 'RT-34', pattern: PATHS.privacy, auth: 'any' },
         { id: 'RT-35', pattern: PATHS.about, auth: 'any' },
+        // SCR-061 Admin (Task 694).
+        { id: 'RT-37', pattern: PATHS.admin, auth: 'signedIn' },
       ] as const)
     : []),
   ...(__FEATURE_F_017__ || __FEATURE_F_018__

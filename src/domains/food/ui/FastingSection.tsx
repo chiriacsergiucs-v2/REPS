@@ -32,8 +32,6 @@ function fastMessage(error: CommandError<FastError>): MessageKey {
   }
 }
 
-const nowInstant = (): Instant => new Date().toISOString() as Instant;
-
 /** "Durată: 16 h 5 min"; nothing when the end is before the start (the error stays a value, never a clamp). */
 function durationText(fast: Fast, now: Instant): string | null {
   const d = fastDuration({ startedAt: fast.startedAt, endedAt: fast.endedAt, now });
@@ -102,7 +100,8 @@ function EditForm(props: {
 }
 
 export function FastingSection(props: FoodContext): ReactElement {
-  const { data, accountId, zone, online } = props;
+  const { data, accountId, zone, online, now: clock } = props;
+  const nowInstant = clock;
   const [fasts, setFasts] = useState<Fast[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -130,7 +129,7 @@ export function FastingSection(props: FoodContext): ReactElement {
   useEffect(() => {
     const timer = setInterval(() => setNow(nowInstant()), 30_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [nowInstant]);
 
   const open = fasts?.find((f) => f.endedAt === null) ?? null;
   const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);

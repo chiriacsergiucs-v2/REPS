@@ -105,7 +105,9 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
     expect((screen.getByRole('textbox', { name: t('food.form.value') }) as HTMLInputElement).value).toBe('60');
     expect(preview().textContent).toBe('90 kcal');
     await user.click(screen.getByRole('button', { name: t('action.back') }));
-    expect(food.calls.filter((c) => c.name !== 'getFoodEntry' && c.name !== 'getFoodDay')).toHaveLength(0);
+    expect(
+      food.calls.filter((c) => !['getFoodEntry', 'getFoodDay', 'getWaterDay', 'getFasts'].includes(c.name)),
+    ).toHaveLength(0);
     expect(food.entries.size).toBe(1);
   });
 

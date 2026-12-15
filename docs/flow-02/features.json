@@ -8461,7 +8461,7 @@
       "client"
     ],
     "entryPoints": [
-      "Fasting screen (/food/fasting)"
+      "Fasting section of the food day (SCR-011)"
     ],
     "flowOutline": [
       "Start a fast",
@@ -8491,7 +8491,9 @@
     "data": [
       "Fast"
     ],
-    "dependsOn": [],
+    "dependsOn": [
+      "F-017"
+    ],
     "externalDeps": [],
     "failures": [
       "Second start while one is open",

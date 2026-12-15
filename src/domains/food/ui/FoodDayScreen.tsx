@@ -2,7 +2,7 @@
 // ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), delete with Undo until leaving (D-342), and the
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
-import { useCallback, useEffect, useId, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
 import { readCache } from '../../../platform/read-cache/index.ts';
@@ -22,8 +22,6 @@ import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
 import { formatDayTotals } from '../model/index.ts';
 import type { DayTotals, FoodEntry } from '../model/types.ts';
 import type { FoodDay } from '../data/index.ts';
-import { FastingSection } from './FastingSection.tsx';
-import { WaterSection } from './WaterSection.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -33,6 +31,12 @@ export interface FoodDayScreenProps extends FoodContext {
   addItems: ReadonlyArray<'label' | 'energyOnly'>;
   /** Copy (F-032) is offered only when enabled. */
   canCopy: boolean;
+  /**
+   * The water section (F-091) and the fasting section (F-092), passed only when the feature is enabled so a disabled
+   * build carries no code for them (ADR-015, T-201).
+   */
+  WaterSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
+  FastingSlot?: ComponentType<FoodContext> | undefined;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -252,8 +256,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           ))}
         </ul>
       ) : null}
-      <WaterSection {...props} />
-      <FastingSection {...props} />
+      {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
+      {props.FastingSlot ? <props.FastingSlot {...props} /> : null}
       <ConfirmDialog
         open={confirm !== null}
         title={t('food.delete.title')}

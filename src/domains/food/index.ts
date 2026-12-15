@@ -37,10 +37,12 @@ export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export {
   ClientFoodDayScreen,
   EnergyOnlyScreen,
+  FastingSection,
   FoodDayScreen,
   FoodDaySummary,
   FoodEntryScreen,
   LabelEntryScreen,
+  WaterSection,
   type FoodContext,
   type FoodNav,
   type LabelEntryMode,

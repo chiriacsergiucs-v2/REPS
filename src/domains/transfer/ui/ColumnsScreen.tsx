@@ -124,7 +124,7 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   };
 
   return (
-    <WizardPage step={2} heading={t('import.mapTitle')}>
+    <WizardPage ctx={ctx} step={2} heading={t('import.mapTitle')} back={ctx.nav.file}>
       <div className="import__fields">
         {select('date', 'import.field.date')}
         {select('exercise', 'import.field.exercise')}
@@ -196,7 +196,6 @@ export function ColumnsScreen({ ctx }: { ctx: TransferContext }): ReactElement |
       <WizardActions
         ctx={ctx}
         state={state}
-        back={ctx.nav.file}
         onContinue={() => ctx.nav.go(ctx.nav.exercises)}
         blockedReason={message}
         onBlockedPress={() => setAnnounce(true)}

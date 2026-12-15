@@ -3,6 +3,7 @@
 // disabled build carries no code for it (ADR-015, T-201).
 import { useEffect, type ComponentType, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
+import { FoodBack } from './FoodBack.tsx';
 import type { FoodContext } from './shared.ts';
 import './food.css';
 
@@ -16,7 +17,8 @@ export function GoalsScreen(props: GoalsScreenProps): ReactElement {
     document.title = `${t('food.goals.title')} · ${t('shell.wordmark')}`;
   }, []);
   return (
-    <div className="screen food">
+    <div className="screen food food--form">
+      <FoodBack onPress={() => props.nav.back(props.nav.day(props.today))} />
       <h1 tabIndex={-1} className="screen__title">
         {t('food.goals.title')}
       </h1>

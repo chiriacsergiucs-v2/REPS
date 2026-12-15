@@ -4,7 +4,15 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending, type CommandError } from '../../../platform/commands/index.ts';
-import { Button, EmptyState, MenuButton, TextField, useToast } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  MenuButton,
+  TextField,
+  useToast,
+} from '../../../ui-kit/index.ts';
 import type { CivilDate } from '../../../shared/time.ts';
 import {
   validateWaterAmount,
@@ -126,7 +134,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   };
 
   return (
-    <section className="food__section" aria-labelledby="food-water-title">
+    <section className="card food__section" aria-labelledby="food-water-title">
       <h2 id="food-water-title" className="food__section-title">
         {t('food.water.title')}
       </h2>
@@ -146,12 +154,9 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
           {t('food.water.add')}
         </Button>
       </div>
-      {message ? (
-        <p role="alert" className="field__error">
-          {message}
-        </p>
-      ) : null}
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {message ? <ErrorState text={message} /> : null}
+      {failed ? <ErrorState onRetry={reload} /> : null}
+      {!day && !failed ? <LoadingState rows={1} /> : null}
       {day && day.entries.length === 0 ? <EmptyState text={t('food.water.empty')} /> : null}
       {day && day.entries.length > 0 ? (
         <ul className="food__list">

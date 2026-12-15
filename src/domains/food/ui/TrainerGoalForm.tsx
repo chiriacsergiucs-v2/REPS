@@ -29,7 +29,7 @@ export function TrainerGoalForm(props: TrainerGoalFormProps): ReactElement {
     return saved.ok ? null : saved.error;
   };
   return (
-    <section className="food__section" aria-labelledby="tfood-goal-title">
+    <section className="card food__section" aria-labelledby="tfood-goal-title">
       <h2 id="tfood-goal-title" className="food__section-title">
         {t('tfood.goal.title')}
       </h2>

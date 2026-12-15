@@ -1,7 +1,7 @@
 // CMP-006 RouteErrorBoundary: a render fault in a route shows k:error.generic with "Încearcă din nou", which resets
 // the boundary; the navigation stays usable (navigation.md §10).
 import { Component, type ReactNode } from 'react';
-import { t } from '../platform/i18n/index.ts';
+import { ErrorState } from '../ui-kit/index.ts';
 
 type Props = { children: ReactNode; resetKey: string };
 type State = { failed: boolean; resetKey: string };
@@ -24,11 +24,8 @@ export class RouteErrorBoundary extends Component<Props, State> {
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
     return (
-      <div className="screen" role="alert">
-        <p>{t('error.generic')}</p>
-        <button type="button" className="btn btn--secondary" onClick={() => this.setState({ failed: false })}>
-          <span className="btn__label">{t('action.retry')}</span>
-        </button>
+      <div className="screen">
+        <ErrorState onRetry={() => this.setState({ failed: false })} />
       </div>
     );
   }

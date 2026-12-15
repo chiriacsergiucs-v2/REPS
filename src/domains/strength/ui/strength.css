@@ -2,8 +2,24 @@
 .strength {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-6);
   max-width: 720px;
+}
+
+/* SCR-023 and SCR-060 use the wide column (calendar 560 px + day panel; two panes from 1024 px). */
+.strength--wide {
+  max-width: 960px;
+}
+
+.strength__titlebar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.strength__titlebar .screen__title {
+  margin-bottom: 0;
 }
 
 .strength__row {
@@ -21,12 +37,148 @@
   min-width: 0;
 }
 
+/* Blocks, the set form and cards are `.card` surfaces (ui-kit); only their inner rhythm is set here. */
 .strength__block,
 .strength__form,
 .strength__card {
+  gap: var(--s-3);
+}
+
+.strength__block h2,
+.strength__form h2,
+.strength__card h2 {
+  margin: 0;
+}
+
+.strength__fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.strength__fieldset legend {
+  padding: 0;
+  margin-bottom: var(--s-2);
+  font-weight: 600;
+}
+
+/* SCR-020: the unconfirmed top row and the tab-like link row (history, calendar, export). */
+.strength__unconfirmed {
   display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.strength__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.strength__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--s-4);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.strength__tab:hover {
+  border-bottom-color: var(--line-strong);
+}
+
+/* SCR-021: status banner, sticky rest timer bar, grid set form, footer. */
+.strength__banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r);
+  background: var(--info-soft);
+  color: var(--ink);
+}
+
+.strength__banner--warn {
+  background: var(--warn-soft);
+}
+
+.strength__banner p {
+  margin: 0;
+}
+
+.strength__setgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--s-3);
+  align-items: end;
+}
+
+.strength__setgrid--plain {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+}
+
+.strength__setgrid > :last-child {
+  grid-column: 1 / -1;
+}
+
+.strength__setgrid-extra .btn {
+  width: 100%;
+  padding: 0 var(--s-2);
+}
+
+.strength__setgrid-extra .btn-wrap {
+  display: flex;
+}
+
+.strength__actions--save .btn {
+  width: 100%;
+}
+
+.strength__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.strength__timer {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 5;
+  justify-content: space-between;
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+}
+
+.strength__timer p {
+  margin: 0;
+}
+
+.strength__countdown {
+  font-size: var(--fs-2xl);
+}
+
+@media (min-width: 600px) {
+  .strength__actions--save .btn {
+    width: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .strength__footer {
+    justify-content: flex-end;
+  }
 }
 
 .strength__block-head,
@@ -59,6 +211,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
+  min-height: var(--target);
+  border-bottom: 1px solid var(--line);
+}
+
+.strength__set:last-child {
+  border-bottom: 0;
 }
 
 .strength__set--history {
@@ -70,9 +228,56 @@
   gap: var(--s-2);
 }
 
-.strength__cue,
 .strength__result {
   margin: 0;
+}
+
+/* The private reminder cue: a quiet block with a lock icon (F-056). */
+.strength__cue {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+
+.strength__cue p {
+  margin: 0;
+}
+
+.strength__cue-note {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+
+/* SCR-024: the exercise list as listbox options. */
+.strength__options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.strength__option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.strength__option:hover {
+  background: var(--surface-2);
 }
 
 .strength__calendar {
@@ -87,10 +292,36 @@
   padding: 2px;
 }
 
+.strength__calendar th {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.strength__calendar-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.strength__calendar-skeleton {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-1);
+}
+
+.strength__day-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
 .strength__day {
   position: relative;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
+  color: inherit;
   font: inherit;
   background: transparent;
   border: 1px solid transparent;
@@ -110,15 +341,20 @@
   outline: 2px solid currentColor;
 }
 
-.strength__dot {
+/* The session count of a marked day: a small numeral badge in the cell's corner (never colour alone). */
+.strength__count {
   position: absolute;
-  left: 50%;
-  bottom: 4px;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 50%;
-  background: currentColor;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  font-weight: 600;
 }
 
 /* SCR-022 with a coaching slot: 390 px one column; from 1024 px sets left (360 px), coaching panel right (344 px)
@@ -136,14 +372,80 @@
     grid-template-columns: 360px 344px;
     align-items: start;
   }
+
+  .strength__calendar-layout {
+    display: grid;
+    grid-template-columns: 560px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .strength__history {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-6);
+  }
+}
+
+/* SCR-060: records and graph, then the sets. One column below 1024 px. */
+.strength__history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.strength__history .strength__set--history {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-2) 0;
+}
+
+.strength__estimate {
+  display: block;
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+
+/* Records: a definition list in a grid; label in ink-2, no default dd indent. */
+.strength__records h2 {
+  margin: 0;
+}
+
+.strength__records-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.strength__records-list dt {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.strength__records-list dd {
+  margin: 0 0 var(--s-3);
+  font-weight: 600;
+}
+
+.strength__records-list dd:last-child {
+  margin-bottom: 0;
+}
+
+.strength__records-list .strength__estimate {
+  font-weight: 400;
 }
 
 /* CMP-188 ProgressLine (F-097; design-system §10): inline SVG, points are buttons laid over it. */
 .strength__progress-plot {
   position: relative;
   width: 100%;
-  max-width: 480px;
-  aspect-ratio: 2 / 1;
+  height: 160px;
+  margin-left: 0;
 }
 
 .strength__progress-plot svg {
@@ -157,13 +459,41 @@
   stroke-width: 2;
 }
 
-.strength__progress-dot {
-  fill: var(--primary);
+.strength__progress-grid {
+  stroke: var(--line);
+  stroke-width: 1;
 }
 
-.strength__progress-grid {
-  stroke: var(--ink-2);
-  stroke-opacity: 0.4;
+.strength__progress-y {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+
+.strength__progress-y--max {
+  top: 0;
+}
+
+.strength__progress-y--min {
+  bottom: var(--s-4);
+}
+
+.strength__progress-dates {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--ink-2);
+}
+
+.strength__progress-axis {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
 }
 
 .strength__progress-point {
@@ -177,7 +507,29 @@
   cursor: pointer;
 }
 
+/* The point itself: a dot centred in the 44 px target; focus and hover enlarge it with a ring. */
+.strength__progress-point::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.strength__progress-point:hover::after,
+.strength__progress-point:focus-visible::after {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
 .strength__progress-table {
+  width: 100%;
   border-collapse: collapse;
   margin-top: var(--s-2);
 }
@@ -186,10 +538,11 @@
 .strength__progress-table td {
   text-align: left;
   padding: var(--s-1) var(--s-3) var(--s-1) 0;
+  border-bottom: 1px solid var(--line);
 }
 
-@media (min-width: 1024px) {
-  .strength__progress-plot {
-    max-width: 640px;
-  }
+.strength__progress-table th {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }

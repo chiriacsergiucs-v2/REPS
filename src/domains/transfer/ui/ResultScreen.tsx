@@ -34,13 +34,23 @@ export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | 
   if (!ready || !result) return null;
 
   return (
-    <WizardPage step={5} heading={t('import.doneTitle')}>
-      <p role="status">
+    <WizardPage ctx={ctx} step={5} heading={t('import.doneTitle')} back={ctx.nav.account}>
+      <p className="visually-hidden" role="status">
         {t('import.doneSummary', {
           sets: String(result.importedCount),
           sessions: String(result.sessionIds.length),
         })}
       </p>
+      <dl className="import__counts" aria-hidden="true">
+        <div>
+          <dt>{t('import.result.sets')}</dt>
+          <dd className="key-number num">{result.importedCount}</dd>
+        </div>
+        <div>
+          <dt>{t('import.result.sessions')}</dt>
+          <dd className="key-number num">{result.sessionIds.length}</dd>
+        </div>
+      </dl>
       <ul className="import__summary">
         <li>{t('import.notImported', { n: String(result.rowCount - result.importedCount) })}</li>
         <li>{t('import.dupSkipped', { n: String(result.duplicateCount) })}</li>
@@ -48,7 +58,7 @@ export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | 
           <li>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</li>
         ) : null}
       </ul>
-      <a className="btn btn--primary" href={ctx.nav.href(ctx.nav.workouts)}>
+      <a className="btn btn--primary import__primary" href={ctx.nav.href(ctx.nav.workouts)}>
         <span className="btn__label">{t('import.seeWorkouts')}</span>
       </a>
     </WizardPage>

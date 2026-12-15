@@ -1,11 +1,17 @@
-/* Consent screens SCR-030..SCR-034, SCR-040, SCR-041 and the SCR-010 banner (WP-050, WP-058, WP-051, WP-052). */
+/* Consent screens SCR-030..SCR-034, SCR-040, SCR-041 and the SCR-010 banner (WP-050, WP-058, WP-051, WP-052).
+   Rhythm (design-system.md §3): 24 px between sections, 16 px between panes, 12 px inside a section or card. */
 .consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.consent__panes {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
 }
 
-.consent__panes,
 .consent__section,
 .consent__form,
 .consent__panel,
@@ -13,6 +19,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+}
+
+.consent__form > .field,
+.consent__form > .error-summary,
+.consent__choices > .field,
+.consent__panel > .field {
+  margin-bottom: 0;
 }
 
 .consent__list,
@@ -37,7 +50,6 @@
 }
 
 .consent__alert {
-  color: var(--error);
   margin: 0;
 }
 
@@ -45,37 +57,55 @@
   border: 0;
   margin: 0;
   padding: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
 }
 
+/* Buttons stack full width at 390 px and sit inline from 600 px. */
 .consent__actions {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
 }
 
+.consent__actions .btn-wrap,
+.consent__actions .btn {
+  width: 100%;
+}
+
+/* A grant row: name and status left, the action right from 600 px, stacked at 390 px. */
 .consent__grant {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--s-2) var(--s-3);
   padding: var(--s-3) 0;
   border-bottom: 1px solid var(--line);
 }
 
+.consent__grant-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  min-width: 0;
+}
+
 .consent__grant-name {
   font-weight: 600;
-  flex: 1 1 auto;
+}
+
+.consent__grant > .field__error,
+.consent__grant > .error-state {
+  grid-column: 1 / -1;
 }
 
 .consent__invitation {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  padding: var(--s-3) 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .consent__invitation h2 {
@@ -84,7 +114,20 @@
   overflow-wrap: anywhere;
 }
 
-.consent__panel textarea {
+.consent__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.consent__pending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.consent__panel textarea,
+.consent__panel input {
   overflow-wrap: anywhere;
   word-break: break-all;
 }
@@ -105,6 +148,12 @@
   border-radius: var(--r);
 }
 
+@media (max-width: 599px) {
+  .consent__link-button {
+    align-self: stretch;
+  }
+}
+
 @media (min-width: 600px) {
   .consent--form,
   .consent--card {
@@ -112,9 +161,23 @@
     margin: 0 auto;
   }
 
+  /* SCR-031: the code form is 400 px at most. */
+  .consent--code {
+    max-width: 400px;
+  }
+
   .consent__actions {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  .consent__actions .btn-wrap,
+  .consent__actions .btn {
+    width: auto;
+  }
+
+  .consent__grant {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 

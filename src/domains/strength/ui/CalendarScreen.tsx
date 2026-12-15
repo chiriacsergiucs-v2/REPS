@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, LOCALE, t } from '../../../platform/i18n/index.ts';
 import type { CivilDate, CivilMonth } from '../../../shared/time.ts';
 import { civilDateAt } from '../../../shared/time.ts';
-import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
+import { DateStepper, EmptyState, ErrorState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import { lastDayOf, monthGrid, type CalendarDay, type WorkoutSession } from '../model/index.ts';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
 import './strength.css';
@@ -30,6 +30,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
   const [days, setDays] = useState<CalendarDay[] | 'loading' | 'failed'>('loading');
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const today = civilDateAt(now(), zone);
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
     return () => {
       live = false;
     };
-  }, [data]);
+  }, [data, attempt]);
 
   useEffect(() => {
     if (!chosen) return;
@@ -64,82 +65,105 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
   const go = (m: CivilMonth) => nav.calendar && nav.go(nav.calendar(m), { replace: true });
 
   return (
-    <section className="strength">
+    <section className="strength strength--wide">
       <h1 tabIndex={-1} className="screen__title">
         {t('calendar.title')}
       </h1>
       <DateStepper mode="month" value={month} onChange={go} />
-      {days === 'loading' ? <LoadingState rows={5} /> : null}
-      {days === 'failed' ? <p role="alert">{t('calendar.offlineNotLoaded')}</p> : null}
-      {Array.isArray(days) ? (
-        <table className="strength__calendar">
-          <thead>
-            <tr>
-              {WEEKDAYS.map((w) => (
-                <th key={w.long} scope="col" aria-label={w.long}>
-                  {w.short}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {monthGrid(month).map((week, i) => (
-              <tr key={i}>
-                {week.map((date, j) => {
-                  if (!date) return <td key={j} />;
-                  const n = counts.get(date) ?? 0;
-                  const label =
-                    n > 0
-                      ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
-                      : dayName(date);
-                  const className = [
-                    'strength__day',
-                    n > 0 ? 'strength__day--marked' : '',
-                    date === today ? 'strength__day--today' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ');
-                  return (
-                    <td key={j}>
-                      <button
-                        type="button"
-                        className={className}
-                        aria-label={label}
-                        aria-pressed={chosen === date}
-                        onClick={() => void open(date, n)}
-                      >
-                        {Number(date.slice(8))}
-                        {n > 0 ? <span aria-hidden="true" className="strength__dot" /> : null}
-                      </button>
-                    </td>
-                  );
-                })}
+      {days === 'loading' ? (
+        <div className="strength__calendar-skeleton" role="status">
+          <span className="visually-hidden">{t('state.loading')}</span>
+          {Array.from({ length: 42 }, (_, i) => (
+            <span key={i} className="skeleton" aria-hidden="true" />
+          ))}
+        </div>
+      ) : null}
+      {days === 'failed' ? (
+        <ErrorState
+          text={t('calendar.offlineNotLoaded')}
+          onRetry={() => {
+            setDays('loading');
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : null}
+      <div className="strength__calendar-layout">
+        {Array.isArray(days) ? (
+          <table className="strength__calendar">
+            <thead>
+              <tr>
+                {WEEKDAYS.map((w) => (
+                  <th key={w.long} scope="col" aria-label={w.long}>
+                    {w.short}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : null}
-      {Array.isArray(days) && !inMonth ? <EmptyState text={t('calendar.emptyMonth')} /> : null}
-      {chosen ? (
-        <section aria-live="polite">
-          <h2>{formatCivilDate(chosen, 'long')}</h2>
-          {sessions === 'loading' ? <LoadingState rows={1} /> : null}
-          {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
-          {Array.isArray(sessions) ? (
-            <ul className="strength__list">
-              {sessions.map((s) => (
-                <li key={s.id}>
-                  <ListRow
-                    to={nav.href(nav.session(s.id))}
-                    title={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
-                    meta={setsText(s.sets.length)}
-                  />
-                </li>
+            </thead>
+            <tbody>
+              {monthGrid(month).map((week, i) => (
+                <tr key={i}>
+                  {week.map((date, j) => {
+                    if (!date) return <td key={j} />;
+                    const n = counts.get(date) ?? 0;
+                    const label =
+                      n > 0
+                        ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n)
+                        : dayName(date);
+                    const className = [
+                      'strength__day',
+                      n > 0 ? 'strength__day--marked' : '',
+                      date === today ? 'strength__day--today' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <td key={j}>
+                        <button
+                          type="button"
+                          className={className}
+                          aria-label={label}
+                          aria-pressed={chosen === date}
+                          onClick={() => void open(date, n)}
+                        >
+                          <span className="num">{Number(date.slice(8))}</span>
+                          {n > 0 ? (
+                            <span aria-hidden="true" className="strength__count num">
+                              {n}
+                            </span>
+                          ) : null}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
               ))}
-            </ul>
+            </tbody>
+          </table>
+        ) : null}
+        <div className="strength__day-panel">
+          {Array.isArray(days) && !inMonth ? <EmptyState text={t('calendar.emptyMonth')} /> : null}
+          {chosen ? (
+            <section aria-live="polite">
+              <h2>{formatCivilDate(chosen, 'long')}</h2>
+              {sessions === 'loading' ? <LoadingState rows={1} /> : null}
+              {Array.isArray(sessions) && sessions.length === 0 ? <p>{t('calendar.noLogged')}</p> : null}
+              {Array.isArray(sessions) ? (
+                <ul className="strength__list">
+                  {sessions.map((s) => (
+                    <li key={s.id}>
+                      <ListRow
+                        to={nav.href(nav.session(s.id))}
+                        title={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                        meta={setsText(s.sets.length)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
           ) : null}
-        </section>
-      ) : null}
+        </div>
+      </div>
     </section>
   );
 }

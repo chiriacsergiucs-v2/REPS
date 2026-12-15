@@ -63,7 +63,7 @@ export function InvitationCodeScreen({
   };
 
   return (
-    <div className="screen consent consent--form">
+    <div className="screen consent consent--form consent--code">
       <Title>{t('code.title')}</Title>
       <form className="consent__form" noValidate onSubmit={(e) => void submit(e)}>
         <TextField

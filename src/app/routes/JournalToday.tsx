@@ -36,7 +36,7 @@ function WorkoutSection(): ReactElement | null {
 function Section({ heading, children }: { heading: string; children: ReactNode }): ReactElement {
   const id = useId();
   return (
-    <section className="journal__section" aria-labelledby={id}>
+    <section className="card journal__section" aria-labelledby={id}>
       <h2 id={id}>{heading}</h2>
       {children}
     </section>
@@ -67,10 +67,12 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
   if (checking) return null;
   return (
     <div className="screen journal">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('journal.title')}
-      </h1>
-      <p>{dayLine(today)}</p>
+      <div className="journal__head">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('journal.title')}
+        </h1>
+        <p>{dayLine(today)}</p>
+      </div>
       {banner}
       <div className="journal__panes">
         {__FEATURE_F_017__ ? (

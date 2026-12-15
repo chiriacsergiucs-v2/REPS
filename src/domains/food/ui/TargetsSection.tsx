@@ -4,7 +4,16 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending, type CommandError } from '../../../platform/commands/index.ts';
-import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  EmptyState,
+  ErrorState,
+  ErrorSummary,
+  LoadingState,
+  NumberField,
+  TextField,
+} from '../../../ui-kit/index.ts';
 import {
   formatAmount,
   TARGET_NUTRIENTS,
@@ -46,6 +55,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -66,18 +76,21 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const update = (next: Partial<TargetDraft>) => {
     setSaved(false);
     setMessage(null);
+    setInvalid(null);
     setDraft((d) => ({ ...d, ...next }));
   };
 
   const submit = async () => {
     setSaved(false);
+    setInvalid(null);
     if (!online) {
       setMessage(t('error.offlineWrite'));
       return;
     }
     const checked = validateTargetInput(draft);
     if (!checked.ok) {
-      setMessage(t('food.targets.invalid'));
+      setMessage(null);
+      setInvalid(t('food.targets.invalid'));
       return;
     }
     const input = checked.value;
@@ -96,11 +109,12 @@ export function TargetsSection(props: FoodContext): ReactElement {
   };
 
   return (
-    <section className="food__section" aria-labelledby="food-targets-title">
+    <section className="card food__section" aria-labelledby="food-targets-title">
       <h2 id="food-targets-title" className="food__section-title">
         {t('food.targets.title')}
       </h2>
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <ErrorState onRetry={reload} /> : null}
+      {!targets && !failed ? <LoadingState rows={2} /> : null}
       {targets && targets.length === 0 ? <EmptyState text={t('food.targets.empty')} /> : null}
       {targets && targets.length > 0 ? (
         <ul className="food__list">
@@ -155,11 +169,8 @@ export function TargetsSection(props: FoodContext): ReactElement {
           value={draft.effectiveFrom}
           onChange={(effectiveFrom) => update({ effectiveFrom })}
         />
-        {message ? (
-          <p role="alert" className="field__error">
-            {message}
-          </p>
-        ) : null}
+        <ErrorSummary problems={invalid ? [{ fieldId: 'target-amount', message: invalid }] : []} />
+        {message ? <ErrorState text={message} /> : null}
         {saved ? <p role="status">{t('food.targets.saved')}</p> : null}
         <Button variant="primary" onPress={() => void submit()}>
           {t('food.targets.add')}

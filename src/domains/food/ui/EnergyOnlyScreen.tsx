@@ -8,6 +8,7 @@ import {
   Checkbox,
   ChoiceGroup,
   ConfirmDialog,
+  ErrorState,
   NumberField,
   SaveStatus,
   TextField,
@@ -26,6 +27,7 @@ import {
   valueMessage,
   type FoodContext,
 } from './shared.ts';
+import { FoodBack } from './FoodBack.tsx';
 import { pendingKey } from '../../../platform/commands/index.ts';
 import { useSave } from './use-save.ts';
 import './food.css';
@@ -140,15 +142,13 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
 
   return (
     <div className="screen food food--form">
-      <button type="button" className="btn btn--text back" onClick={back}>
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <FoodBack onPress={back} />
       <h1 tabIndex={-1} className="screen__title">
         {t(title)}
       </h1>
-      {cycle.conflict ? <p role="alert">{t('conflict.title')}</p> : null}
+      {cycle.conflict ? <ErrorState text={t('conflict.title')} /> : null}
       <form className="food" noValidate onSubmit={(event) => event.preventDefault()}>
-        <div className="food__row">
+        <div className="food__row food__row--split">
           <div
             ref={(el) => {
               fieldRefs.current.labelEnergyValue = el;

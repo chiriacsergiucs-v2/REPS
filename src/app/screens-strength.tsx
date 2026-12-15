@@ -19,15 +19,31 @@ import {
 import { parseUuid } from '../shared/ids.ts';
 import { civilDateAt, parseCivilMonth } from '../shared/time.ts';
 import { deviceZone, STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
+import { BackButton } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { SessionCoachingSlot } from './screens-coaching.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { useRouter } from './router.tsx';
 import { useServices } from './services.tsx';
 
-function Screen({ render }: { render: (ctx: StrengthContext) => ReactElement }): ReactElement | null {
+/** `back`: the in-app "Înapoi" control above the screen (design-system.md §8, UI-D22), to the workouts list. */
+function Screen({
+  render,
+  back = false,
+}: {
+  render: (ctx: StrengthContext) => ReactElement;
+  back?: boolean;
+}): ReactElement | null {
   const ctx = useStrengthContext();
-  return ctx ? render(ctx) : null;
+  if (!ctx) return null;
+  return back ? (
+    <>
+      <BackButton parent={BASE} />
+      {render(ctx)}
+    </>
+  ) : (
+    render(ctx)
+  );
 }
 
 function CurrentMonth(): null {
@@ -61,6 +77,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
             <Screen
+              back
               render={(ctx) => (
                 <SessionScreen
                   ctx={ctx}
@@ -90,7 +107,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         if (!month.ok) return <NotFound />;
         return (
           <RouteGuard auth="signedIn" features={['F-018', 'F-045']}>
-            <Screen render={(ctx) => <CalendarScreen ctx={ctx} month={month.value} />} />
+            <Screen back render={(ctx) => <CalendarScreen ctx={ctx} month={month.value} />} />
           </RouteGuard>
         );
       }
@@ -102,6 +119,7 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-055']}>
         <Screen
+          back
           render={(ctx) => (
             <ExerciseHistoryScreen
               ctx={ctx}

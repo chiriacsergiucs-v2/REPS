@@ -3,7 +3,7 @@
 .import {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-6);
   max-width: 960px;
   min-width: 0;
 }
@@ -11,21 +11,45 @@
 .import__steps ol {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  gap: var(--s-2) var(--s-4);
   margin: 0;
-  padding-left: var(--s-5);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
   color: var(--ink-2);
 }
 
+/* The step number is a small disc; the current step's disc is filled (never colour alone: the text is bold too). */
 .import__steps li {
-  margin-right: var(--s-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  counter-increment: step;
+}
+
+.import__steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
 }
 
 .import__steps li[aria-current='step'] {
   color: var(--ink);
   font-weight: 600;
+}
+
+.import__steps li[aria-current='step']::before {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .import__steps p {
@@ -38,9 +62,20 @@
   gap: var(--s-2);
 }
 
-.import__file-input {
-  max-width: 100%;
-  min-height: var(--target);
+.import__file-button {
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.import__file-input:focus-visible + .import__file-button {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.import__file-name {
+  margin: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 .import__scroll {
@@ -66,6 +101,11 @@
   text-align: left;
   padding: var(--s-2);
   color: var(--ink-2);
+}
+
+.import__table th {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 
 .import__table th,
@@ -155,6 +195,50 @@
   margin: 0;
 }
 
+.import__resume {
+  gap: var(--s-2);
+}
+
+.import__resume p {
+  margin: 0;
+}
+
+.import__banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.import__banner p {
+  margin: 0;
+}
+
+/* Counts as a definition list of key numbers (SCR-053, SCR-054). */
+.import__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-6);
+  margin: 0;
+}
+
+.import__counts dt {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.import__counts dd {
+  margin: 0;
+}
+
+.import__primary {
+  align-self: flex-start;
+}
+
 .import__actions {
   display: flex;
   flex-wrap: wrap;
@@ -163,6 +247,12 @@
 }
 
 @media (min-width: 1024px) {
+  .import__labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-4);
+  }
+
   .import__fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -174,6 +264,6 @@
 .export {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-6);
   max-width: 720px;
 }

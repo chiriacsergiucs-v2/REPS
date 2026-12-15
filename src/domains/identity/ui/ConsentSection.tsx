@@ -6,7 +6,7 @@ import { formatCivilDate, t } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
 import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '../../../shared/time.ts';
-import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, ErrorState, LoadingState, useToast } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import { consentStatus, type HealthConsent } from '../model/consent.ts';
 
@@ -54,9 +54,9 @@ export function ConsentSection({
   };
 
   return (
-    <section className="account__consent" aria-labelledby="account-consent-title">
+    <section className="card account__consent" aria-labelledby="account-consent-title">
       <h2 id="account-consent-title">{t('account.consent.title')}</h2>
-      {status === null ? <p>{t('state.loading')}</p> : null}
+      {status === null ? <LoadingState rows={2} /> : null}
       {status === 'none' ? <p>{t('account.consent.none')}</p> : null}
       {status === 'given' && latest ? (
         <>
@@ -74,7 +74,7 @@ export function ConsentSection({
           {t('consent.giveAgain')}
         </a>
       ) : null}
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <ErrorState /> : null}
       <ConfirmDialog
         open={confirming}
         title={t('account.consent.withdrawTitle')}

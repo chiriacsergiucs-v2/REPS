@@ -3,7 +3,7 @@
 // on its own, so the workout section stays usable when this one fails (SCR-010 Error state).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
-import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
+import { EmptyState, ErrorState, LoadingState } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '../data/index.ts';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 import { MacroTotals } from './MacroTotals.tsx';
@@ -39,15 +39,8 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
 
   return (
     <>
-      {load.kind === 'loading' ? <LoadingState rows={2} /> : null}
-      {load.kind === 'error' ? (
-        <div>
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.kind === 'loading' ? <LoadingState rows={1} variant="title" /> : null}
+      {load.kind === 'error' ? <ErrorState onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('journal.food.empty')} /> : null}
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}

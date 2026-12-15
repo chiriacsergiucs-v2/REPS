@@ -12,21 +12,25 @@ export interface AccountPanelProps {
 export function AccountPanel({ email, links, onSignOut }: AccountPanelProps): ReactElement {
   return (
     <>
-      <p className="account__who">{email === null ? t('state.loading') : t('account.signedInAs', { email })}</p>
-      {links.length > 0 ? (
-        <nav aria-label={t('account.title')} className="account__links">
-          <ul className="list">
-            {links.map((link) => (
-              <li key={link.to}>
-                <ListRow to={link.to} title={t(link.labelKey)} />
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
-      <Button variant="secondary" onPress={onSignOut}>
-        {t('account.signOut')}
-      </Button>
+      <div className="card account__panel">
+        <p className="account__who">{email === null ? t('state.loading') : t('account.signedInAs', { email })}</p>
+        {links.length > 0 ? (
+          <nav aria-label={t('account.title')} className="account__links">
+            <ul className="list">
+              {links.map((link) => (
+                <li key={link.to}>
+                  <ListRow to={link.to} title={t(link.labelKey)} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </div>
+      <div className="account__signout">
+        <Button variant="secondary" onPress={onSignOut}>
+          {t('account.signOut')}
+        </Button>
+      </div>
     </>
   );
 }

@@ -33,7 +33,8 @@ describe.each(WIDTHS)('SCR-040 at %i px', (width) => {
       data: { consent, identity: identityWithName('Alex') },
     });
     await user.click(screen.getByRole('button', { name: t('invite.create') }));
-    expect(await screen.findByText(t('invite.labelRequired'))).toBeTruthy();
+    // The ErrorSummary and the field's own error both carry the message (CMP-018).
+    expect((await screen.findAllByText(t('invite.labelRequired'))).length).toBeGreaterThan(0);
     expect(consent.calls).toEqual([]);
     expectHeadingOutline();
   });

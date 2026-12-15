@@ -17,18 +17,52 @@
   gap: var(--s-3);
 }
 
-.food__row > .field {
+/* A number and a segmented control side by side, 60/40 (SCR-012). The children may be ref wrappers around the field,
+   so the rule addresses the position, not the .field class. */
+.food__row--split > :first-child {
   flex: 3 1 12rem;
+  min-width: 0;
 }
 
-.food__row > .choice {
+.food__row--split > :last-child {
   flex: 2 1 8rem;
+  min-width: 0;
 }
 
+.food__row--split > * > .field,
+.food__row--split > * > .choice {
+  margin-bottom: 0;
+}
+
+/* Screens: sections are --s-6 apart (design-system.md §3); the form inside keeps --s-4 between fields. */
+.screen.food {
+  gap: var(--s-6);
+}
+
+/* Key numbers (design-system.md §2): --fs-2xl, 700, tabular figures. */
 .food__totals {
   margin: 0;
-  font-size: var(--fs-md);
-  line-height: var(--lh-md);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.food .stepper__value {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.food__chevron {
+  display: inline-flex;
+  transform: rotate(90deg);
+}
+
+.food__chevron--open {
+  transform: rotate(-90deg);
 }
 
 .food__list {
@@ -41,6 +75,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
+  overflow-wrap: anywhere;
 }
 
 .food__entry > .row {
@@ -66,9 +101,10 @@
 }
 
 .food__energy {
-  font-size: var(--fs-xl);
-  line-height: var(--lh-xl);
-  font-weight: 600;
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .food__details {
@@ -86,7 +122,7 @@
   margin: 0 0 var(--s-2);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 600px) {
   .food__details {
     grid-template-columns: max-content 1fr;
   }
@@ -96,10 +132,49 @@
   }
 }
 
+.food__details dd {
+  overflow-wrap: anywhere;
+}
+
 .food__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
+}
+
+/* SCR-014 at 390 px: the actions stack, full width; from 600 px they sit in a row. */
+@media (max-width: 599px) {
+  .food__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .food__actions > .btn,
+  .food__actions > .link {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* AddFoodMenu (CMP-104): a menu-style popover under the button; Escape and an outside tap close it. */
+.food__add {
+  position: relative;
+  align-self: flex-start;
+}
+
+.food__add-menu {
+  position: absolute;
+  left: 0;
+  z-index: 10;
+  min-width: 220px;
+  margin-top: var(--s-1);
+}
+
+.food__add-menu .menu__item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
 }
 
 .food__menu-items {
@@ -109,6 +184,23 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
+}
+
+/* SCR-056: macro amounts in a row from 600 px. */
+.food__macros {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-4);
+}
+
+@media (min-width: 600px) {
+  .food__macros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.food__macros > .field {
+  margin-bottom: 0;
 }
 
 /* Water and fasting sections of SCR-011 (F-091, F-092). */

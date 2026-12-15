@@ -11,11 +11,17 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '../platform/i18n/index.ts';
 import type { AccountId, Uuid } from '../shared/ids.ts';
 import { civilDateAt, type CivilDate } from '../shared/time.ts';
-import { Button, DeniedState, EmptyState, ListRow, LoadingState } from '../ui-kit/index.ts';
+import { EmptyState, ErrorState, ListRow, LoadingState } from '../ui-kit/index.ts';
+import { BackButton } from './BackButton.tsx';
+import { NotFound } from './NotFound.tsx';
 import { href } from './router.tsx';
+import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import './client.css';
 import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
+
+/** The parent of every trainer page: the connections list (the path prefix of `clientPath` is not a route). */
+export const CONNECTIONS = '/conexiuni';
 
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
@@ -58,15 +64,23 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   const switches = coachingSwitches();
 
   if (!account) return null;
-  if (conn.status === 'loading') return <LoadingState rows={3} />;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'loading') {
+    return (
+      <div className="screen client">
+        <BackButton parent={CONNECTIONS} />
+        <LoadingState rows={1} variant="title" />
+        <LoadingState rows={3} />
+      </div>
+    );
+  }
+  // A pair that is not found, or is not the trainer's, is SCR-003 content (D-424; screens.md SCR-042 Error).
+  if (conn.status === 'missing') return <NotFound />;
   if (conn.status === 'error') {
     return (
-      <div className="screen">
-        <p role="alert">{t('error.generic')}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
+      <div className="screen client">
+        <BackButton parent={CONNECTIONS} />
+        <ScreenTitle>{t('conn.title')}</ScreenTitle>
+        <ErrorState onRetry={reload} />
       </div>
     );
   }
@@ -74,11 +88,10 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   const label = clientLabel(c);
   return (
     <div className="screen client">
+      <BackButton parent={CONNECTIONS} />
       <header className="client__head">
-        <h1 tabIndex={-1} className="screen__title">
-          {label}
-        </h1>
-        <p>{c.clientEmail}</p>
+        <ScreenTitle>{label}</ScreenTitle>
+        <p className="client__email">{c.clientEmail}</p>
       </header>
       <div className="client__panes">
         <div className="client__pane">
@@ -86,18 +99,20 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
             <PreparationNotePanel data={data.coaching} accountId={account.id} relationshipId={c.relationshipId} />
           ) : null}
           {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
-          <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
+          <div className="card">
+            <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
+          </div>
         </div>
         <div className="client__pane">
           <Workouts connection={c} online={online} today={today} />
           <section className="client__section" aria-labelledby="client-food">
             <h2 id="client-food">{t('client.food')}</h2>
             {!online ? (
-              <p>{t('client.offline')}</p>
+              <EmptyState text={t('client.offline')} />
             ) : c.grants.nutrition.state !== 'shared' ? (
               <p>{t('client.foodNotShared')}</p>
             ) : __FEATURE_F_017__ ? (
-              <a className="link" href={href(`${clientPath(c.relationshipId)}/mancare/${today}`)}>
+              <a className="link link--standalone" href={href(`${clientPath(c.relationshipId)}/mancare/${today}`)}>
                 {t('client.foodToday')}
               </a>
             ) : null}
@@ -144,20 +159,15 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
     <section className="client__section" aria-labelledby="client-workouts">
       <h2 id="client-workouts">{t('client.workouts')}</h2>
       {!online ? (
-        <p>{t('client.offline')}</p>
+        <EmptyState text={t('client.offline')} />
       ) : revoked ? (
-        <p role="alert">{t('error.denied')}</p>
+        <ErrorState text={t('error.denied')} />
       ) : !shared ? (
         <p>{t('client.workoutsNotShared')}</p>
       ) : rows.status === 'loading' ? (
         <LoadingState rows={2} />
       ) : rows.status === 'error' ? (
-        <p>
-          <span>{t('error.generic')}</span>{' '}
-          <Button variant="text" onPress={retry}>
-            {t('action.retry')}
-          </Button>
-        </p>
+        <ErrorState onRetry={retry} />
       ) : rows.value.length === 0 ? (
         <EmptyState text={t('client.noSessions')} />
       ) : (

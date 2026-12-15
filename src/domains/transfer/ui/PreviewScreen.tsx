@@ -19,7 +19,16 @@ import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } fr
 import { parseDecimalRo } from '../../../shared/decimal.ts';
 import type { Uuid } from '../../../shared/ids.ts';
 import { parseCivilDate } from '../../../shared/time.ts';
-import { Button, ChoiceGroup, Dialog, LoadingState, StatusTag, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  ChoiceGroup,
+  Dialog,
+  ErrorState,
+  Icon,
+  LoadingState,
+  StatusTag,
+  TextField,
+} from '../../../ui-kit/index.ts';
 import {
   buildImportPayload,
   buildImportPreview,
@@ -43,6 +52,13 @@ const STATUS_TEXT: Record<RowStatus, MessageKey> = {
   possible_duplicate: 'import.status.possible',
   unresolved_exercise: 'import.status.unresolved',
 };
+const STATUS_ICON = {
+  ready: 'check',
+  needs_confirmation: 'alert',
+  duplicate: 'copy',
+  possible_duplicate: 'alert',
+  unresolved_exercise: 'info',
+} as const;
 const STATUS_TONE = {
   ready: 'ok',
   needs_confirmation: 'warn',
@@ -284,11 +300,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   /** Status text plus icon (never colour only) and the one action the row offers, if any. */
   const statusOf = (row: PreviewRow): ReactNode => (
     <>
-      <StatusTag
-        tone={STATUS_TONE[row.status]}
-        {...(row.status === 'ready' ? { icon: 'check' as const } : {})}
-        text={t(STATUS_TEXT[row.status])}
-      />
+      <StatusTag tone={STATUS_TONE[row.status]} icon={STATUS_ICON[row.status]} text={t(STATUS_TEXT[row.status])} />
       {busy ? null : row.status === 'needs_confirmation' ? (
         <Button variant="text" onPress={() => setOpen(row.rowNumber)}>
           {t('import.confirmRow')}
@@ -310,27 +322,42 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
 
   return (
-    <WizardPage step={4} heading={t('import.previewTitle')}>
-      {!ctx.online ? <p role="status">{t('import.needsOnline')}</p> : null}
-      {ctx.online && loaded === null ? <LoadingState rows={3} /> : null}
-      {loaded === 'failed' ? (
-        <div role="alert">
-          <p>{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((x) => x + 1)}>
-            {t('action.retry')}
-          </Button>
+    <WizardPage ctx={ctx} step={4} heading={t('import.previewTitle')} back={ctx.nav.exercises}>
+      {!ctx.online ? (
+        <div className="import__banner" role="status">
+          <Icon name="alert" />
+          <p>{t('import.needsOnline')}</p>
         </div>
       ) : null}
-      {rejected ? <p role="alert">{t(rejected === 'consent' ? 'consent.required' : 'import.rejected')}</p> : null}
+      {ctx.online && loaded === null ? <LoadingState rows={3} /> : null}
+      {loaded === 'failed' ? <ErrorState onRetry={() => setAttempt((x) => x + 1)} /> : null}
+      {rejected ? <ErrorState text={t(rejected === 'consent' ? 'consent.required' : 'import.rejected')} /> : null}
       {counts ? (
-        <p>
-          {t('import.counts', {
-            ready: String(counts.ready),
-            confirm: String(counts.needs_confirmation),
-            dup: String(counts.duplicate),
-            possible: String(counts.possible_duplicate),
-          })}
-        </p>
+        <>
+          <p className="visually-hidden">
+            {t('import.counts', {
+              ready: String(counts.ready),
+              confirm: String(counts.needs_confirmation),
+              dup: String(counts.duplicate),
+              possible: String(counts.possible_duplicate),
+            })}
+          </p>
+          <dl className="import__counts" aria-hidden="true">
+            {(
+              [
+                ['import.status.ready', counts.ready],
+                ['import.status.confirm', counts.needs_confirmation],
+                ['import.status.duplicate', counts.duplicate],
+                ['import.status.possible', counts.possible_duplicate],
+              ] as const
+            ).map(([key, value]) => (
+              <div key={key}>
+                <dt>{t(key)}</dt>
+                <dd className="key-number num">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
       ) : null}
       {preview ? (
         <>
@@ -402,12 +429,16 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
       ) : null}
       <div role="status">
         {state.phase === 'sending' ? <p>{t('import.importing')}</p> : null}
-        {state.phase === 'unconfirmed' ? <p>{t('import.unconfirmed')}</p> : null}
+        {state.phase === 'unconfirmed' ? (
+          <div className="import__banner">
+            <Icon name="alert" />
+            <p>{t('import.unconfirmed')}</p>
+          </div>
+        ) : null}
       </div>
       <WizardActions
         ctx={ctx}
         state={state}
-        back={ctx.nav.exercises}
         extra={
           state.phase === 'unconfirmed' ? (
             <Button variant="primary" onPress={() => void send()}>

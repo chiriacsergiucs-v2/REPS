@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
-import { Button, Checkbox, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, ErrorState, LoadingState, SaveStatus, type SaveState } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '../data/index.ts';
 import type { AcceptedConnection, InvitationError, InvitationPreview, InvitationSecret } from '../model/types.ts';
 import { RetryBlock, Title } from './parts.tsx';
@@ -66,6 +66,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   const [operationId, setOperationId] = useState<OperationId | null>(null);
   const [busy, setBusy] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const [connectedHref, setConnectedHref] = useState<string | null>(null);
   const alreadyConnected =
     (view.kind === 'preview' && view.preview.alreadyConnected) || initial?.error?.kind === 'already_connected';
@@ -99,6 +100,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   const accept = async () => {
     if (busy || view.kind !== 'preview') return;
     setAcceptError(null);
+    setUnconfirmed(false);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       setAcceptError(t('error.offlineWrite'));
       return;
@@ -117,7 +119,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     }
     const e = result.error;
     if (e.kind === 'unconfirmed') {
-      setAcceptError(t('state.unconfirmed'));
+      setUnconfirmed(true);
       return;
     }
     // A definitive answer: the next press is a new intended action.
@@ -137,6 +139,7 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
   if (view.kind === 'loading' && !alreadyConnected) {
     return (
       <div className="screen consent consent--card">
+        <LoadingState rows={1} variant="title" />
         <LoadingState rows={3} />
       </div>
     );
@@ -146,9 +149,9 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     return (
       <div className="screen consent consent--card">
         <Title>{trainer ? t('inv.title', { trainer: name }) : t('conn.title')}</Title>
-        <p role="alert">{t('inv.alreadyConnected', { trainer: name })}</p>
+        <ErrorState text={t('inv.alreadyConnected', { trainer: name })} />
         {connectedHref ? (
-          <a className="link" href={connectedHref}>
+          <a className="link link--standalone" href={connectedHref}>
             {t('sharing.title', { trainer: name })}
           </a>
         ) : null}
@@ -171,41 +174,45 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     return (
       <div className="screen consent consent--card">
         <Title>{t('code.title')}</Title>
-        {text ? <p role="alert">{text}</p> : <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />}
+        {text ? <ErrorState text={text} /> : <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />}
       </div>
     );
   }
 
   const { preview } = view;
   const name = trainerOf(preview);
+  const save: SaveState = busy
+    ? { kind: 'saving' }
+    : unconfirmed
+      ? { kind: 'unconfirmed', retry: () => void accept() }
+      : { kind: 'idle' };
   return (
     <div className="screen consent consent--card">
       <Title>{t('inv.title', { trainer: name })}</Title>
-      <p className="consent__identity">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</p>
-      <p>{t('inv.intro', { trainer: name })}</p>
-      <fieldset className="consent__choices">
-        <legend>{t('inv.nothingShared')}</legend>
-        <Checkbox
-          label={t('inv.shareWorkouts')}
-          checked={workouts}
-          onChange={setWorkouts}
-          hint={t('inv.scope', { trainer: name })}
-        />
-        <Checkbox
-          label={t('inv.shareFood')}
-          checked={nutrition}
-          onChange={setNutrition}
-          hint={t('inv.scope', { trainer: name })}
-        />
-      </fieldset>
-      {acceptError ? (
-        <p role="alert" className="consent__alert">
-          {acceptError}
-        </p>
-      ) : null}
+      <section className="card">
+        <p className="consent__identity">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</p>
+        <p>{t('inv.intro', { trainer: name })}</p>
+        <fieldset className="consent__choices">
+          <legend>{t('inv.nothingShared')}</legend>
+          <Checkbox
+            label={t('inv.shareWorkouts')}
+            checked={workouts}
+            onChange={setWorkouts}
+            hint={t('inv.scope', { trainer: name })}
+          />
+          <Checkbox
+            label={t('inv.shareFood')}
+            checked={nutrition}
+            onChange={setNutrition}
+            hint={t('inv.scope', { trainer: name })}
+          />
+        </fieldset>
+      </section>
+      {acceptError ? <ErrorState text={acceptError} /> : null}
+      {save.kind === 'idle' ? null : <SaveStatus state={save} />}
       <div className="consent__actions">
         <Button variant="primary" busy={busy} onPress={() => void accept()}>
-          {acceptError === t('state.unconfirmed') ? t('action.retry') : t('inv.accept')}
+          {t('inv.accept')}
         </Button>
         <Button variant="secondary" onPress={props.onDeclined}>
           {t('inv.decline')}

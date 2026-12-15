@@ -10,16 +10,14 @@ export function NotFound(): ReactElement {
   const { account } = useServices();
   return (
     <div className="screen screen--centred">
-      <ScreenTitle>{t('notFound.title')}</ScreenTitle>
-      {account ? (
-        <a className="link" href={href(PATHS.journal)}>
-          {t('notFound.home')}
+      {/* The h1 is the empty state's message (screens.md SCR-003 has no other copy), so the kit's empty-state surface is
+          used directly around it rather than EmptyState, which would repeat the title in a paragraph. */}
+      <div className="empty-state">
+        <ScreenTitle>{t('notFound.title')}</ScreenTitle>
+        <a className="btn btn--primary" href={href(account ? PATHS.journal : PATHS.signIn)}>
+          <span className="btn__label">{account ? t('notFound.home') : t('nav.signIn')}</span>
         </a>
-      ) : (
-        <a className="link" href={href(PATHS.signIn)}>
-          {t('nav.signIn')}
-        </a>
-      )}
+      </div>
     </div>
   );
 }

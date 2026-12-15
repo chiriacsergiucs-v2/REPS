@@ -14,6 +14,7 @@ import {
   type TransferContext,
 } from '../domains/transfer/index.ts';
 import { isIanaZone, type IanaZone } from '../shared/time.ts';
+import { BackButton } from './BackButton.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { href, useRouter } from './router.tsx';
@@ -62,7 +63,12 @@ function ExportRoute(): ReactElement | null {
   const { data } = useServices();
   return (
     <Screen
-      render={(ctx) => (data.saveFile ? <ExportScreen ctx={ctx} save={data.saveFile} /> : <ExportScreen ctx={ctx} />)}
+      render={(ctx) => (
+        <>
+          <BackButton parent={ctx.nav.account} />
+          {data.saveFile ? <ExportScreen ctx={ctx} save={data.saveFile} /> : <ExportScreen ctx={ctx} />}
+        </>
+      )}
     />
   );
 }

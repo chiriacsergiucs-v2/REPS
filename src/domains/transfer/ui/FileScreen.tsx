@@ -4,7 +4,7 @@
 // only, never as markup or formulas (T-117). The raw table scrolls inside its own labelled region (UIAC-SCR050-03).
 import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
-import { Checkbox, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
+import { Checkbox, ChoiceGroup, ErrorState, Icon, LoadingState } from '../../../ui-kit/index.ts';
 import {
   decodeCsvText,
   parseCsvText,
@@ -100,26 +100,28 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
   const complete = file !== null && !unreadable && format.delimiter && format.dateOrder && format.decimalMark;
 
   return (
-    <WizardPage step={1}>
+    <WizardPage ctx={ctx} step={1} back={ctx.nav.account}>
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
       <div className="import__file">
-        <label htmlFor={inputId} className="field__label">
-          {t('import.chooseFile')}
-        </label>
+        {/* The native input is visually hidden; its label is the secondary button (focus ring shown on the label). */}
         <input
           id={inputId}
-          className="import__file-input"
+          className="visually-hidden import__file-input"
           type="file"
           accept=".csv,text/csv"
           onChange={(event) => void choose(event)}
         />
-        {file ? <p>{file.name}</p> : null}
+        <label htmlFor={inputId} className="btn btn--secondary import__file-button">
+          <Icon name="upload" />
+          <span className="btn__label">{t('import.chooseFile')}</span>
+        </label>
+        {file ? <p className="import__file-name">{file.name}</p> : null}
       </div>
       <p>{t('import.localNote')}</p>
       <p>{t('import.draftNote')}</p>
       {reading ? <LoadingState rows={1} /> : null}
-      {unreadable ? <p role="alert">{t('import.unreadable')}</p> : null}
+      {unreadable ? <ErrorState text={t('import.unreadable')} /> : null}
       {file ? (
         <>
           <ChoiceGroup<Delimiter>
@@ -165,7 +167,6 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
           <WizardActions
             ctx={ctx}
             state={state}
-            back={null}
             onContinue={() => ctx.nav.go(ctx.nav.columns)}
             blockedReason={complete ? undefined : t('import.formatHint')}
           />

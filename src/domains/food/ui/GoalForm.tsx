@@ -5,7 +5,7 @@ import { useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import type { CommandError } from '../../../platform/commands/index.ts';
 import type { CivilDate } from '../../../shared/time.ts';
-import { Button, ChoiceGroup, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, ErrorState, ErrorSummary, NumberField, TextField } from '../../../ui-kit/index.ts';
 import { validateGoalInput, type EnergyUnit, type GoalDraft, type GoalError, type GoalInput } from '../model/index.ts';
 import { UNIT_KEY } from './shared.ts';
 
@@ -59,21 +59,25 @@ export function GoalForm({
     effectiveFrom: defaultFrom,
   });
   const [message, setMessage] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
+    setInvalid(null);
     setDraft((d) => ({ ...d, ...next }));
   };
   const submit = async () => {
     setSaved(false);
+    setInvalid(null);
     if (!online) {
       setMessage(t('error.offlineWrite'));
       return;
     }
     const checked = validateGoalInput(draft);
     if (!checked.ok) {
-      setMessage(t('food.goals.invalid'));
+      setMessage(null);
+      setInvalid(t('food.goals.invalid'));
       return;
     }
     const failed = await onSave(checked.value);
@@ -105,30 +109,34 @@ export function GoalForm({
           onChange={(unit) => update({ unit })}
         />
       </div>
-      <NumberField
-        id="goal-protein"
-        label={t('food.goals.protein')}
-        value={draft.proteinG}
-        onChange={(proteinG) => update({ proteinG })}
-      />
-      <NumberField
-        id="goal-carbs"
-        label={t('food.goals.carbs')}
-        value={draft.carbohydrateG}
-        onChange={(carbohydrateG) => update({ carbohydrateG })}
-      />
-      <NumberField id="goal-fat" label={t('food.goals.fat')} value={draft.fatG} onChange={(fatG) => update({ fatG })} />
+      <div className="food__macros">
+        <NumberField
+          id="goal-protein"
+          label={t('food.goals.protein')}
+          value={draft.proteinG}
+          onChange={(proteinG) => update({ proteinG })}
+        />
+        <NumberField
+          id="goal-carbs"
+          label={t('food.goals.carbs')}
+          value={draft.carbohydrateG}
+          onChange={(carbohydrateG) => update({ carbohydrateG })}
+        />
+        <NumberField
+          id="goal-fat"
+          label={t('food.goals.fat')}
+          value={draft.fatG}
+          onChange={(fatG) => update({ fatG })}
+        />
+      </div>
       <TextField
         label={t('food.goals.from')}
         type="date"
         value={draft.effectiveFrom}
         onChange={(effectiveFrom) => update({ effectiveFrom })}
       />
-      {message ? (
-        <p role="alert" className="field__error">
-          {message}
-        </p>
-      ) : null}
+      <ErrorSummary problems={invalid ? [{ fieldId: 'goal-energy', message: invalid }] : []} />
+      {message ? <ErrorState text={message} /> : null}
       {saved ? <p role="status">{savedText}</p> : null}
       <Button variant="primary" onPress={() => void submit()}>
         {submitLabel}

@@ -86,7 +86,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const last = sessions[0] ?? null;
   const withNote = sessions.find((s) => unread.has(s.id)) ?? null; // newest first (C-ST-12)
   return (
-    <div className="strength__card">
+    <div className="card strength__card">
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
       {draft === 'unreadable' ? <p role="alert">{t('workouts.draftUnreadable')}</p> : null}
       {current && current.status === 'unconfirmed' ? (

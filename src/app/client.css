@@ -2,12 +2,67 @@
    (T-198). 390 px one column; from 1024 px two panes (screens.md SCR-042 and SCR-044 Responsive; G-057): SCR-042 the
    note and the sharing line on the left (320 px), the sessions on the right; SCR-044 the sets on the left (360 px), the
    notes and comments on the right (344 px, as SCR-022). */
+.client,
 .client__panes,
 .client__session,
-.client__pane {
+.client__pane,
+.client__section {
   display: flex;
   flex-direction: column;
+}
+
+/* Rhythm (design-system.md §3): 24 px between sections, 16 px between panes, 12 px inside a section. */
+.client {
+  gap: var(--s-6);
+}
+
+.client__panes,
+.client__session {
   gap: var(--s-4);
+}
+
+.client__pane {
+  gap: var(--s-6);
+}
+
+.client__section {
+  gap: var(--s-3);
+}
+
+.client__section > h2,
+.client__section > p,
+.client__section > ol {
+  margin: 0;
+}
+
+.client__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.client__head > h1,
+.client__email {
+  margin: 0;
+}
+
+.client__email {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.client__sets {
+  padding-left: var(--s-6);
+}
+
+.client__previous {
+  color: var(--ink-2);
+}
+
+.client .list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 @media (min-width: 1024px) {

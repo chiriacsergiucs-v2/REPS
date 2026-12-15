@@ -6,9 +6,9 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
 import type { IanaZone, Instant } from '../../../shared/time.ts';
-import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, Icon } from '../../../ui-kit/index.ts';
 import type { TransferData } from '../data/index.ts';
-import { resetWizard, type WizardState } from './wizard.ts';
+import { resetWizard, useWizard, type WizardState } from './wizard.ts';
 
 /** In-app paths, built by src/app from its route constants (UI-D02). */
 export interface TransferNav {
@@ -65,17 +65,32 @@ export function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }): ReactEleme
   );
 }
 
+/**
+ * The wizard page: the "Înapoi" control (design-system.md §8), the title, the step indicator and the content. `back` is
+ * the previous step's path; the control is not rendered while the import is sending or unconfirmed (RV3-006).
+ */
 export function WizardPage({
+  ctx,
   step,
   heading,
+  back = null,
   children,
 }: {
+  ctx: TransferContext;
   step: 1 | 2 | 3 | 4 | 5;
   heading?: string;
+  back?: string | null;
   children: ReactNode;
 }): ReactElement {
+  const state = useWizard(ctx.accountId);
   return (
     <section className="import">
+      {back && state.phase === 'editing' ? (
+        <a className="btn btn--text back" href={ctx.nav.href(back)}>
+          <Icon name="chevron-left" />
+          <span className="btn__label">{t('action.back')}</span>
+        </a>
+      ) : null}
       <h1 tabIndex={-1} className="screen__title">
         {t('import.title')}
       </h1>
@@ -86,11 +101,10 @@ export function WizardPage({
   );
 }
 
-/** "Continuă", "Înapoi" and "Anulează importul" (screens.md › Import wizard, shared parts). */
+/** "Continuă" and "Anulează importul" (screens.md › Import wizard, shared parts); "Înapoi" is on the page (WizardPage). */
 export function WizardActions({
   ctx,
   state,
-  back,
   onContinue,
   blockedReason,
   onBlockedPress,
@@ -98,7 +112,6 @@ export function WizardActions({
 }: {
   ctx: TransferContext;
   state: WizardState;
-  back: string | null;
   onContinue?: () => void;
   blockedReason?: string | undefined;
   onBlockedPress?: () => void;
@@ -121,11 +134,6 @@ export function WizardActions({
       ) : null}
       {busy ? null : (
         <>
-          {back ? (
-            <a className="link" href={ctx.nav.href(back)}>
-              {t('action.back')}
-            </a>
-          ) : null}
           <Button variant="text" onPress={() => setConfirming(true)}>
             {t('import.cancel')}
           </Button>

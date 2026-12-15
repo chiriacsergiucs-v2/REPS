@@ -11,9 +11,12 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '../platform/i18n/index.ts';
 import type { Uuid } from '../shared/ids.ts';
 import { civilDateAt } from '../shared/time.ts';
-import { Button, DeniedState, LoadingState } from '../ui-kit/index.ts';
+import { EmptyState, ErrorState, DeniedState, LoadingState } from '../ui-kit/index.ts';
+import { BackButton } from './BackButton.tsx';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
+import { NotFound } from './NotFound.tsx';
 import { href } from './router.tsx';
+import { ScreenTitle } from './ScreenTitle.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import './client.css';
 import { clientLabel, coachingSwitches, dayText, deviceZone, setText } from './trainer-shared.ts';
@@ -38,7 +41,8 @@ export function ClientSession({
   const [attempt, setAttempt] = useState(0);
   const today = civilDateAt(now(), deviceZone());
   const switches = coachingSwitches();
-  const back = href(clientPath(relationshipId));
+  const backPath = clientPath(relationshipId);
+  const back = href(backPath);
   const clientId = conn.status === 'ready' ? conn.value.clientId : null;
 
   useEffect(() => {
@@ -74,27 +78,41 @@ export function ClientSession({
   const onDenied = useCallback(() => setCleared(true), []);
 
   if (!account) return null;
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
-  if (conn.status !== 'ready' || (online && read.status === 'loading')) return <LoadingState rows={3} />;
-  const label = clientLabel(conn.value);
-  if (!online) {
+  if (conn.status === 'missing') return <NotFound />;
+  if (conn.status !== 'ready' || (online && read.status === 'loading')) {
     return (
-      <div className="screen">
-        <h1 tabIndex={-1} className="screen__title">
-          {label}
-        </h1>
-        <p>{t('client.offline')}</p>
+      <div className="screen client">
+        <BackButton parent={backPath} />
+        <LoadingState rows={1} variant="title" />
+        <LoadingState rows={3} />
       </div>
     );
   }
-  if (read.status === 'denied') return <DeniedState backTo={back} />;
+  const label = clientLabel(conn.value);
+  if (!online) {
+    return (
+      <div className="screen client">
+        <BackButton parent={backPath} />
+        <ScreenTitle>{label}</ScreenTitle>
+        <EmptyState text={t('client.offline')} />
+      </div>
+    );
+  }
+  // Not readable and absent look alike (D-424): the denied state with its own link back to SCR-042.
+  if (read.status === 'denied') {
+    return (
+      <div className="screen client">
+        <ScreenTitle>{label}</ScreenTitle>
+        <DeniedState backTo={back} />
+      </div>
+    );
+  }
   if (read.status === 'error') {
     return (
-      <div className="screen">
-        <p role="alert">{t('error.generic')}</p>
-        <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-          {t('action.retry')}
-        </Button>
+      <div className="screen client">
+        <BackButton parent={backPath} />
+        <ScreenTitle>{label}</ScreenTitle>
+        <ErrorState onRetry={() => setAttempt((n) => n + 1)} />
       </div>
     );
   }
@@ -103,17 +121,16 @@ export function ClientSession({
   const exercises = [...new Map(session.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
   return (
     <div className="screen client">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('tsession.title', { label, date: dayText(session.sessionDate, today) })}
-      </h1>
+      <BackButton parent={backPath} />
+      <ScreenTitle>{t('tsession.title', { label, date: dayText(session.sessionDate, today) })}</ScreenTitle>
       <div className="client__session">
         <div className="client__pane">
           {(cleared ? [] : exercises).map(([exerciseId, name]) => {
             const before = previous[exerciseId] ?? null;
             return (
-              <section key={exerciseId} className="client__section">
+              <section key={exerciseId} className="client__section card">
                 <h2>{name}</h2>
-                <ol>
+                <ol className="client__sets">
                   {session.sets
                     .filter((s) => s.exerciseId === exerciseId)
                     .map((s) => (
@@ -121,7 +138,7 @@ export function ClientSession({
                     ))}
                 </ol>
                 {before ? (
-                  <p>
+                  <p className="client__previous">
                     {t('trainer.previousSession', { date: dayText(before.sessionDate, today) })}{' '}
                     {before.sets.map(setText).join(', ')}
                   </p>

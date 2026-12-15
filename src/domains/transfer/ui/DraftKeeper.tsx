@@ -49,15 +49,17 @@ export function ResumePanel({ ctx }: { ctx: TransferContext }): ReactElement | n
     setDraft(null);
   };
   return (
-    <section aria-label={t('import.resume.title')} className="import__resume">
+    <section aria-label={t('import.resume.title')} className="card import__resume">
       <p role="status">{t('import.resume.title')}</p>
       <p>{t('import.resume.file', { name: draft.file.name })}</p>
-      <Button variant="primary" onPress={resume}>
-        {t('import.resume.continue')}
-      </Button>
-      <Button variant="text" onPress={discard}>
-        {t('import.resume.discard')}
-      </Button>
+      <div className="import__actions">
+        <Button variant="primary" onPress={resume}>
+          {t('import.resume.continue')}
+        </Button>
+        <Button variant="text" onPress={discard}>
+          {t('import.resume.discard')}
+        </Button>
+      </div>
     </section>
   );
 }
@@ -67,7 +69,7 @@ export function SentImportNotice({ ctx }: { ctx: TransferContext }): ReactElemen
   const sent = useSentImport(ctx.accountId);
   if (!sent) return null;
   return (
-    <p role="status" className="import__resume">
+    <p role="status" className="card import__resume">
       {t('import.sentResult')}{' '}
       <a className="link" href={ctx.nav.href(ctx.nav.result)}>
         {t('import.sentResult.see')}

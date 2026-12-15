@@ -3,10 +3,10 @@
 // then the confirmed value is refetched; a failure shows the previous confirmed state with "Modificarea nu a fost
 // aplicată — încearcă din nou"; a stale version refetches and says so, sending nothing again. The trainer's next read
 // is decided by the database at that request (private.can_read).
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { Button, ConfirmDialog, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, ErrorState, FieldError, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '../data/index.ts';
 import { CATEGORIES, type Category, type Connection, type GrantState } from '../model/types.ts';
 import { categoryName, formatDateTime, stateName } from './format.ts';
@@ -17,6 +17,8 @@ export interface SharingScreenProps {
   data: ConsentData;
   accountId: AccountId;
   relationshipId: string;
+  /** The shell's "Înapoi" control (UI-D22), placed first; the domain cannot import it. */
+  back?: ReactNode;
 }
 
 type RowState = 'idle' | 'requested' | 'failed' | 'offline';
@@ -38,7 +40,7 @@ const CONFIRM: Record<
 
 const actionLabel = (to: GrantState) => (to === 'shared' ? t('sharing.share') : t('sharing.revoke'));
 
-export function SharingScreen({ data, accountId, relationshipId }: SharingScreenProps): ReactElement {
+export function SharingScreen({ data, accountId, relationshipId, back }: SharingScreenProps): ReactElement {
   const [connection, reloadConnection] = useLoad(
     useCallback(() => data.getConnection({ relationshipId }), [data, relationshipId]),
   );
@@ -53,6 +55,8 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
   if (connection.status === 'loading') {
     return (
       <div className="screen consent">
+        {back}
+        <LoadingState rows={1} variant="title" />
         <LoadingState rows={3} />
       </div>
     );
@@ -61,7 +65,9 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     const notFound = connection.error.kind === 'not_found';
     return (
       <div className="screen consent">
-        {notFound ? <Title>{t('notFound.title')}</Title> : <RetryBlock onRetry={reloadConnection} />}
+        {back}
+        <Title>{notFound ? t('notFound.title') : t('conn.title')}</Title>
+        {notFound ? null : <RetryBlock onRetry={reloadConnection} />}
       </div>
     );
   }
@@ -70,6 +76,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     // Only the owning client changes grants (AC-F002-04; the server refuses the trainer anyway).
     return (
       <div className="screen consent">
+        {back}
         <Title>{t('notFound.title')}</Title>
       </div>
     );
@@ -106,41 +113,51 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
 
   return (
     <div className="screen consent">
+      {back}
       <Title>{t('sharing.title', { trainer })}</Title>
       <p className="consent__identity">{t('inv.identity', { trainer, email: c.trainerEmail })}</p>
-      {stale ? (
-        <p role="alert" className="consent__alert">
-          {t('sharing.stale')}
+      {stale ? <ErrorState text={t('sharing.stale')} /> : null}
+      <section className="card" aria-labelledby="sharing-confirmed">
+        <p id="sharing-confirmed" className="consent__label">
+          {t('sharing.confirmedLabel')}
         </p>
-      ) : null}
-      <p className="consent__label">{t('sharing.confirmedLabel')}</p>
-      <div className="consent__grants">
-        {CATEGORIES.map((category) => {
-          const confirmed = c.grants[category].state;
-          const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
-          const state = rows[category];
-          return (
-            <div key={category} role="group" aria-label={categoryName(category)} className="consent__grant">
-              <span className="consent__grant-name">{categoryName(category)}</span>
-              <span className="consent__grant-state">
-                {state === 'requested' ? t('sharing.requested') : stateName(confirmed)}
-              </span>
-              {state === 'requested' ? null : (
-                <Button
-                  variant={to === 'shared' ? 'secondary' : 'danger'}
-                  onPress={() => setConfirming({ category, to })}
-                >
-                  {actionLabel(to)}
-                </Button>
-              )}
-              {state === 'failed' ? <p className="consent__alert">{t('sharing.failed')}</p> : null}
-              {state === 'offline' ? <p className="consent__alert">{t('error.offlineWrite')}</p> : null}
-            </div>
-          );
-        })}
-      </div>
-      <p className="consent__hint">{t('sharing.endHint')}</p>
-      <section aria-labelledby="sharing-history">
+        <div className="consent__grants">
+          {CATEGORIES.map((category) => {
+            const confirmed = c.grants[category].state;
+            const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
+            const state = rows[category];
+            return (
+              <div key={category} role="group" aria-label={categoryName(category)} className="consent__grant">
+                <div className="consent__grant-info">
+                  <span className="consent__grant-name">{categoryName(category)}</span>
+                  {state === 'requested' ? (
+                    <StatusTag tone="info" icon="clock" text={t('sharing.requested')} />
+                  ) : (
+                    <StatusTag
+                      tone={confirmed === 'shared' ? 'ok' : 'neutral'}
+                      {...(confirmed === 'shared' ? { icon: 'check' as const } : {})}
+                      text={stateName(confirmed)}
+                    />
+                  )}
+                </div>
+                {state === 'requested' ? null : (
+                  <Button variant="secondary" onPress={() => setConfirming({ category, to })}>
+                    {actionLabel(to)}
+                  </Button>
+                )}
+                {state === 'failed' ? (
+                  <FieldError id={'sharing-'.concat(category, '-failed')} message={t('sharing.failed')} />
+                ) : null}
+                {state === 'offline' ? (
+                  <FieldError id={'sharing-'.concat(category, '-offline')} message={t('error.offlineWrite')} />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+        <p className="consent__hint">{t('sharing.endHint')}</p>
+      </section>
+      <section className="card" aria-labelledby="sharing-history">
         <h2 id="sharing-history">{t('sharing.history')}</h2>
         {history.status === 'loading' ? <LoadingState rows={2} /> : null}
         {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} /> : null}

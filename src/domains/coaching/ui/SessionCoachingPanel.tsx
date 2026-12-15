@@ -15,7 +15,9 @@ import {
   Button,
   ConfirmDialog,
   EmptyState,
+  ErrorState,
   LoadingState,
+  SaveStatus,
   StatusTag,
   TextField,
   useLeaveGuard,
@@ -115,21 +117,9 @@ function useSender<T>(
 }
 
 function SendState({ send, onRetry }: { send: Send; onRetry(): void }): ReactElement | null {
-  if (send.status === 'unconfirmed') {
-    return (
-      <p className="coaching__status" role="status">
-        <span>{t('state.unconfirmed')}</span>{' '}
-        <Button variant="text" onPress={onRetry}>
-          {t('action.retry')}
-        </Button>
-      </p>
-    );
-  }
-  return send.message ? (
-    <p className="field__error" role="alert">
-      {send.message}
-    </p>
-  ) : null;
+  if (send.status === 'sending') return <SaveStatus state={{ kind: 'saving' }} />;
+  if (send.status === 'unconfirmed') return <SaveStatus state={{ kind: 'unconfirmed', retry: onRetry }} />;
+  return send.message ? <ErrorState text={send.message} /> : null;
 }
 
 function Composer(props: {
@@ -233,7 +223,7 @@ function NoteArticle({
   }, [note.id, onShown]);
   const time = formatDateTime(note.firstPublishedAt); // the first publication time, also after an edit (UIAC-SCR022-02)
   return (
-    <article ref={ref} className="coaching__item" tabIndex={-1} data-note={note.id}>
+    <article ref={ref} className="coaching__item card" tabIndex={-1} data-note={note.id}>
       <header className="coaching__meta">
         <span>
           {withAuthor ? t('note.meta', { author: note.authorName ?? note.authorEmail, datetime: time }) : time}
@@ -308,7 +298,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
       {comments.status === 'loading' ? <LoadingState rows={1} /> : null}
       {comments.status === 'error' ? <Retry onRetry={reload} /> : null}
       {live.map((c) => (
-        <article key={c.id} className="coaching__item">
+        <article key={c.id} className="coaching__item card">
           <header className="coaching__meta">
             <span>{formatDateTime(c.createdAt)}</span>
             {c.editedAt ? <StatusTag tone="neutral" text={t('note.edited')} /> : null}
@@ -457,11 +447,7 @@ function TrainerNotes({
           }
         />
       ))}
-      {denied ? (
-        <p className="field__error" role="alert">
-          {t('note.deniedPublish')}
-        </p>
-      ) : null}
+      {denied ? <ErrorState text={t('note.deniedPublish')} /> : null}
       <ConfirmDialog
         open={leaving !== null}
         title={t('note.discard.title')}
@@ -506,7 +492,7 @@ function TrainerComments({ data, sessionId, clientAuthor }: Common & { clientAut
       {comments.status === 'error' ? <Retry onRetry={reload} /> : null}
       {comments.status === 'ready' && live.length === 0 ? <EmptyState text={t('note.noComments')} /> : null}
       {live.map((c) => (
-        <article key={c.id} className="coaching__item">
+        <article key={c.id} className="coaching__item card">
           <header className="coaching__meta">
             <span>{t('note.meta', { author: clientAuthor, datetime: formatDateTime(c.createdAt) })}</span>
             {c.editedAt ? <StatusTag tone="neutral" text={t('note.edited')} /> : null}
@@ -519,12 +505,5 @@ function TrainerComments({ data, sessionId, clientAuthor }: Common & { clientAut
 }
 
 function Retry({ onRetry }: { onRetry(): void }): ReactElement {
-  return (
-    <p className="coaching__status">
-      <span>{t('error.generic')}</span>{' '}
-      <Button variant="text" onPress={onRetry}>
-        {t('action.retry')}
-      </Button>
-    </p>
-  );
+  return <ErrorState onRetry={onRetry} />;
 }

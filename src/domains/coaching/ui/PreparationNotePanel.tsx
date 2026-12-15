@@ -11,8 +11,11 @@ import {
   afterDialogClosed,
   Button,
   ConfirmDialog,
+  ConflictPanel,
   Dialog,
+  ErrorState,
   LoadingState,
+  SaveStatus,
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -33,6 +36,8 @@ type Editor = {
   opId: OperationId;
   status: 'idle' | 'sending' | 'unconfirmed';
   message: string | null;
+  /** The cue as another device saved it meanwhile (stale revision, F-068 E2): shown beside this text (CMP-024). */
+  conflict: PreparationNote | null;
 };
 
 export function PreparationNotePanel({ data, accountId, relationshipId }: PreparationNotePanelProps): ReactElement {
@@ -60,6 +65,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
       opId: newOperationId(),
       status: 'idle',
       message: null,
+      conflict: null,
     });
 
   const save = () => {
@@ -69,7 +75,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
     if (check.kind !== 'ok') return;
     const body = check.text;
     const current = editor;
-    setEditor({ ...current, status: 'sending', message: null });
+    setEditor({ ...current, status: 'sending', message: null, conflict: null });
     void data
       .savePreparationNote(
         { relationshipId, baseRevision: current.base, body },
@@ -86,10 +92,17 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
         if (e.kind === 'unconfirmed') {
           setEditor({ ...current, status: 'unconfirmed' });
         } else if (e.kind === 'stale_revision') {
-          // F-068 E2: the existing cue opens for editing instead of a second one.
+          // F-068 E2: no second cue; the existing one and this text are shown side by side (CMP-024).
           const cur = e.current as PreparationNote;
           setAnswer(cur);
-          setEditor({ text: cur.body, base: cur.revision, opId: newOperationId(), status: 'idle', message: null });
+          setEditor({
+            ...current,
+            base: cur.revision,
+            opId: newOperationId(),
+            status: 'idle',
+            message: null,
+            conflict: cur,
+          });
         } else {
           setEditor({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
         }
@@ -130,9 +143,10 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
   const blocked = editor ? blockedTextReason(editor.text, TEXT_MAX_LENGTH) : undefined;
 
   return (
-    <aside className="coaching__prep" aria-labelledby="prep-heading">
+    <aside className="coaching__prep card" aria-labelledby="prep-heading">
       <h2 id="prep-heading">{t('prep.heading')}</h2>
       {loaded.status === 'loading' && !answer ? <LoadingState rows={1} /> : null}
+      {loaded.status === 'error' && !answer ? <ErrorState onRetry={reload} /> : null}
       {pinned ? (
         <>
           <p className="coaching__body">{pinned.body}</p>
@@ -146,7 +160,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
             </Button>
           </div>
         </>
-      ) : loaded.status !== 'loading' || answer ? (
+      ) : loaded.status === 'ready' || answer ? (
         <Button variant="secondary" onPress={open}>
           {t('prep.pin')}
         </Button>
@@ -181,42 +195,51 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
           onDiscardRequest={() => setDiscard(true)}
           footer={
             <>
-              <Button
-                variant="primary"
-                onPress={save}
-                busy={editor.status === 'sending'}
-                {...(blocked !== undefined ? { blockedReason: blocked } : {})}
-              >
-                {t('action.save')}
-              </Button>
+              {editor.conflict ? null : (
+                <Button
+                  variant="primary"
+                  onPress={save}
+                  busy={editor.status === 'sending'}
+                  {...(blocked !== undefined ? { blockedReason: blocked } : {})}
+                >
+                  {t('action.save')}
+                </Button>
+              )}
               <Button variant="text" onPress={close}>
                 {t('action.cancel')}
               </Button>
             </>
           }
         >
-          <TextField
-            label={t('prep.text')}
-            value={editor.text}
-            onChange={(text) => setEditor({ ...editor, text })}
-            multiline
-            autoFocus
-            readOnly={editor.status !== 'idle'}
-          />
-          <p className="coaching__hint">{t('reminder.private')}</p>
-          {editor.status === 'unconfirmed' ? (
-            <p className="coaching__status" role="status">
-              <span>{t('state.unconfirmed')}</span>{' '}
-              <Button variant="text" onPress={save}>
-                {t('action.retry')}
-              </Button>
-            </p>
-          ) : null}
-          {editor.message ? (
-            <p className="field__error" role="alert">
-              {editor.message}
-            </p>
-          ) : null}
+          {editor.conflict ? (
+            <ConflictPanel
+              current={<p className="coaching__body">{editor.conflict.body}</p>}
+              mine={<p className="coaching__body">{editor.text}</p>}
+              onReapply={() => setEditor({ ...editor, conflict: null })}
+              onDrop={() =>
+                setEditor({
+                  ...editor,
+                  text: editor.conflict?.body ?? '',
+                  conflict: null,
+                })
+              }
+            />
+          ) : (
+            <>
+              <TextField
+                label={t('prep.text')}
+                value={editor.text}
+                onChange={(text) => setEditor({ ...editor, text })}
+                multiline
+                autoFocus
+                readOnly={editor.status !== 'idle'}
+              />
+              <p className="coaching__hint">{t('reminder.private')}</p>
+            </>
+          )}
+          {editor.status === 'sending' ? <SaveStatus state={{ kind: 'saving' }} /> : null}
+          {editor.status === 'unconfirmed' ? <SaveStatus state={{ kind: 'unconfirmed', retry: save }} /> : null}
+          {editor.message ? <ErrorState text={editor.message} /> : null}
         </Dialog>
       ) : null}
     </aside>

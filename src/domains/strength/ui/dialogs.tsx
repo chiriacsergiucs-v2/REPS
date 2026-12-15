@@ -56,11 +56,17 @@ export function ExercisePicker(props: {
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
       {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (
-        <ul className="strength__list">
+        <ul className="strength__options" role="listbox" aria-label={t('picker.title')}>
           {matches.map((exercise) => (
-            <li key={exercise.id}>
-              <button type="button" className="btn btn--secondary" onClick={() => onPick(exercise)}>
-                <span className="btn__label">{exercise.name}</span>
+            <li key={exercise.id} role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                className="strength__option"
+                onClick={() => onPick(exercise)}
+              >
+                {exercise.name}
               </button>
             </li>
           ))}
@@ -72,7 +78,7 @@ export function ExercisePicker(props: {
         <p>{t('picker.exists', { name: same.name })}</p>
       ) : typed.ok ? (
         ctx.online ? (
-          <Button variant="primary" busy={busy} onPress={() => void create()}>
+          <Button variant="primary" icon="plus" busy={busy} onPress={() => void create()}>
             {t('picker.create', { name: typed.value })}
           </Button>
         ) : (
@@ -118,9 +124,14 @@ export function RenameDialog(props: {
       open
       onClose={onClose}
       footer={
-        <Button variant="primary" busy={busy} onPress={() => void save()}>
-          {t('action.save')}
-        </Button>
+        <>
+          <Button variant="secondary" onPress={onClose}>
+            {t('action.cancel')}
+          </Button>
+          <Button variant="primary" busy={busy} onPress={() => void save()}>
+            {t('action.save')}
+          </Button>
+        </>
       }
     >
       <TextField
@@ -194,6 +205,9 @@ export function ReminderDialog(props: {
               {t('reminder.remove')}
             </Button>
           ) : null}
+          <Button variant="secondary" onPress={onClose}>
+            {t('action.cancel')}
+          </Button>
           <Button variant="primary" onPress={() => void save()}>
             {t('action.save')}
           </Button>
@@ -244,13 +258,18 @@ export function RestTimerDialog(props: {
       open
       onClose={onClose}
       footer={
-        <Button variant="primary" onPress={() => void save()}>
-          {t('action.save')}
-        </Button>
+        <>
+          <Button variant="secondary" onPress={onClose}>
+            {t('action.cancel')}
+          </Button>
+          <Button variant="primary" onPress={() => void save()}>
+            {t('action.save')}
+          </Button>
+        </>
       }
     >
       <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
-      <fieldset className="strength__row">
+      <fieldset className="strength__row strength__fieldset">
         <legend>{t('timer.duration')}</legend>
         <NumberField label={t('timer.minutes')} value={min} onChange={setMin} integer />
         <NumberField label={t('timer.seconds')} value={sec} onChange={setSec} integer />
@@ -363,6 +382,7 @@ export function PlatesDialog(props: {
         </Button>
       }
     >
+      <NumberField label={t('plates.target')} value={target} onChange={setTarget} {...suffix} />
       <ChoiceGroup
         legend={t('set.unit')}
         value={unit}
@@ -384,10 +404,15 @@ export function PlatesDialog(props: {
       {collars === 'yes' ? (
         <NumberField label={t('plates.collarMass')} value={collarMass} onChange={setCollarMass} {...suffix} />
       ) : null}
-      <fieldset>
+      <fieldset className="strength__fieldset">
         <legend>{t('plates.pairs')}</legend>
         {pairs.map((pair, index) => (
-          <div className="strength__row" key={index}>
+          <div
+            className="strength__row"
+            key={index}
+            role="group"
+            aria-label={t('plates.pairN', { n: String(index + 1) })}
+          >
             <NumberField
               label={t('plates.pairMass')}
               value={pair.mass}
@@ -409,12 +434,11 @@ export function PlatesDialog(props: {
           {t('plates.addPair')}
         </Button>
       </fieldset>
-      <NumberField label={t('plates.target')} value={target} onChange={setTarget} {...suffix} />
       <Problem text={message} />
       <div role="status">
         {result
           ? resultLines(result).map((line) => (
-              <p key={line} className="strength__result">
+              <p key={line} className="strength__result key-number num">
                 {line}
               </p>
             ))
@@ -440,17 +464,19 @@ export function ResumeOrDiscardDialog(props: {
       title={t('resume.title')}
       open={open}
       onClose={onClose}
+      role="alertdialog"
+      hideClose
       footer={
         <>
+          <Button variant="primary" onPress={onContinue}>
+            {t('journal.resumeWorkout')}
+          </Button>
           <Button
             variant="danger"
             onPress={onDiscard}
             {...(unconfirmed ? { blockedReason: t('active.unconfirmedNoDiscard') } : {})}
           >
             {t('active.discard')}
-          </Button>
-          <Button variant="primary" onPress={onContinue}>
-            {t('journal.resumeWorkout')}
           </Button>
         </>
       }

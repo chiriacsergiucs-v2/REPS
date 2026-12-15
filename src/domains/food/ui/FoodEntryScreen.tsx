@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
-import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, EmptyState, ErrorState, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { Uuid } from '../../../shared/ids.ts';
 import type { FoodEntry } from '../model/types.ts';
@@ -21,6 +21,7 @@ import {
   UNIT_KEY,
   type FoodContext,
 } from './shared.ts';
+import { FoodBack } from './FoodBack.tsx';
 import './food.css';
 
 export interface FoodEntryScreenProps extends FoodContext {
@@ -160,16 +161,15 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   };
 
   const parent = nav.day(entry?.journalDate ?? today);
-  const backButton = (
-    <button type="button" className="btn btn--text back" onClick={() => nav.back(parent)}>
-      <span className="btn__label">{t('action.back')}</span>
-    </button>
-  );
+  const backButton = <FoodBack onPress={() => nav.back(parent)} />;
 
   if (load.kind === 'loading') {
     return (
       <div className="screen food">
         {backButton}
+        <h1 tabIndex={-1} className="screen__title">
+          {t('food.day.title')}
+        </h1>
         <LoadingState rows={4} />
       </div>
     );
@@ -179,11 +179,16 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       <div className="screen food">
         {backButton}
         <h1 tabIndex={-1} className="screen__title">
-          {t(load.kind === 'offline' ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
-        </h1>
-        <a className="link" href={nav.href(nav.day(today))}>
           {t('food.day.title')}
-        </a>
+        </h1>
+        <EmptyState
+          text={t(load.kind === 'offline' ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
+          action={
+            <a className="btn btn--secondary" href={nav.href(nav.day(today))}>
+              <span className="btn__label">{t('food.day.title')}</span>
+            </a>
+          }
+        />
       </div>
     );
   }
@@ -214,11 +219,7 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
       ) : null}
       <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
-      {message ? (
-        <p role="alert" className="field__error">
-          {t(message)}
-        </p>
-      ) : null}
+      {message ? <ErrorState text={t(message)} /> : null}
       {deleted ? null : (
         <div className="food__actions">
           <a className="btn btn--secondary" href={nav.href(nav.edit(entry.id))}>

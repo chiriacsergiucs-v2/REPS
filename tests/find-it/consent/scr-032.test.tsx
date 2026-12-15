@@ -160,8 +160,8 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     consent.answer.set('acceptInvitation', { ok: false, error: { kind: 'unconfirmed' } });
     const { user } = renderApp({ route: `/invitatie#${TOKEN}`, width, account: CLIENT, data: { consent } });
     await user.click(await screen.findByRole('button', { name: t('inv.accept') }));
-    const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText(t('state.unconfirmed'))).toBeTruthy();
+    // SaveStatus (CMP-023) announces the unconfirmed state as a status, not an alert.
+    expect(await screen.findByText(t('state.unconfirmed'))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
     await waitFor(() => expect(appPath()).toBe('/jurnal'));
     expect(consent.connections).toHaveLength(1);

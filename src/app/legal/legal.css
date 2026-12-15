@@ -1,5 +1,5 @@
 /* SCR-058 Privacy notice and SCR-059 About (WP-083): layout only; colours and sizes come from the tokens (T-198).
-   One column at every width; the shell's main column bounds the line length. */
+   One column at every width; prose lines stop at 65ch and the shell's main column bounds the rest. */
 .legal {
   display: flex;
   flex-direction: column;
@@ -10,6 +10,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
+}
+
+.legal__section,
+.legal > p,
+.legal__list {
+  max-width: 65ch;
 }
 
 .legal__section h2,
@@ -35,6 +41,15 @@
 
 .legal__fact dt {
   font-weight: 600;
+}
+
+/* Facts: label above value at 390 px; two columns from 600 px. */
+@media (min-width: 600px) {
+  .legal__fact {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s-4);
+  }
 }
 
 .legal__fact dd {

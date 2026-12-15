@@ -3,13 +3,13 @@
 .journal {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-6);
 }
 
 .journal__panes {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: var(--s-6);
 }
 
 .journal__section {
@@ -18,10 +18,19 @@
   gap: var(--s-3);
 }
 
+.journal__section h2 {
+  margin: 0;
+}
+
 @media (min-width: 1024px) {
   .journal__panes {
     display: grid;
     grid-template-columns: repeat(2, 352px);
+    gap: var(--s-4);
     align-items: start;
   }
+}
+
+.journal__head > * {
+  margin-bottom: 0;
 }

@@ -14,6 +14,12 @@
   top: var(--s-2);
 }
 
+/* The bottom bar's height is published as --nav-h by PrimaryNav (it grows when labels wrap at 200% text). Anchored
+   links and the focused field stay clear of the bar (design-system.md §8). */
+html {
+  scroll-padding-bottom: calc(var(--nav-h, 0px) + var(--s-4));
+}
+
 .shell {
   min-height: 100vh;
   min-height: 100dvh;
@@ -66,10 +72,14 @@
 }
 
 .shell--nav .main {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--nav-h, calc(88px + env(safe-area-inset-bottom))) + var(--s-4));
 }
 
 @media (min-width: 600px) {
+  .topbar {
+    padding: 0 var(--s-6);
+  }
+
   .main {
     padding-left: var(--s-6);
     padding-right: var(--s-6);
@@ -78,6 +88,10 @@
 
 .screen--centred {
   text-align: center;
+}
+
+.screen--centred .empty-state {
+  align-items: center;
 }
 
 .screen__title:focus {
@@ -144,6 +158,14 @@
   text-align: center;
   color: var(--ink);
   text-decoration: none;
+}
+
+.nav__link:hover {
+  background: var(--surface-2);
+}
+
+.nav__link:active {
+  background: var(--line);
 }
 
 .nav__label {
@@ -222,23 +244,54 @@
   .shell--nav .main {
     padding-bottom: var(--s-6);
   }
+
+  html {
+    scroll-padding-bottom: 0;
+  }
 }
 
 /* SCR-001 and SCR-002 (identity, WP-026): 390 px full-width form; from 600 px a centred 400 px card (screens.md). */
-.signin__form,
-.account {
+.signin__form {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
+}
+
+/* Sections of the account screen sit --s-6 apart (design-system.md §3). */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.account__panel {
+  gap: var(--s-4);
+}
+
+.account__who {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.account__signout {
+  margin-top: var(--s-2);
 }
 
 .signin__form {
   margin-top: var(--s-4);
 }
 
-.signin__error {
-  color: var(--error);
+/* The invitation line is an info message; the submit keeps its width while its label changes to "Se încarcă…". */
+.signin__context {
   margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--r);
+  background: var(--info-soft);
+  color: var(--ink);
+}
+
+.signin__form .btn[type='submit'] {
+  width: 100%;
 }
 
 .signin__sent:empty {
@@ -310,8 +363,8 @@
   margin: 0;
 }
 
-.account__consent {
-  margin-top: var(--s-6);
+.account__consent h2 {
+  margin: 0;
 }
 
 @media (min-width: 600px) {

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
-import { EmptyState } from '../../../ui-kit/index.ts';
+import { EmptyState, ErrorState, LoadingState } from '../../../ui-kit/index.ts';
 import { resolveGoal, type FoodGoal, type GoalInput } from '../model/index.ts';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
@@ -44,11 +44,9 @@ export function GoalSection(props: FoodContext): ReactElement {
   const own = goals ? resolveGoal({ goals, date: today, setBy: 'client' }) : null;
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
-    <section className="food__section" aria-labelledby="food-goals-title">
-      <h2 id="food-goals-title" className="food__section-title">
-        {t('food.goals.title')}
-      </h2>
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+    <section className="card food__section" aria-label={t('food.goals.title')}>
+      {failed ? <ErrorState onRetry={reload} /> : null}
+      {!goals && !failed ? <LoadingState rows={2} /> : null}
       {goals && !own && !trainer ? <EmptyState text={t('food.goals.none')} /> : null}
       {own ? (
         <p className="food__totals">

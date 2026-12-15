@@ -7,7 +7,7 @@ import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';
 import { CONTROLLER_PLACEHOLDER, type ControllerResult } from '../../../platform/controller.ts';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, ErrorState } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import type { HealthConsent } from '../model/consent.ts';
 
@@ -71,18 +71,20 @@ export function ConsentScreen({
       <h1 tabIndex={-1} className="screen__title">
         {t('consent.title')}
       </h1>
-      {TEXT.map((key) => (
-        <p key={key}>{t(key)}</p>
-      ))}
-      <p>{controllerLine(controller)}</p>
-      {error ? <p role="alert">{t(error)}</p> : null}
-      <div className="consent-step__actions">
-        <Button variant="primary" busy={busy} onPress={() => void agree()}>
-          {t('consent.agree')}
-        </Button>
-        <Button variant="text" onPress={onNotNow}>
-          {t('consent.notNow')}
-        </Button>
+      <div className="card consent-step__card">
+        {TEXT.map((key) => (
+          <p key={key}>{t(key)}</p>
+        ))}
+        <p>{controllerLine(controller)}</p>
+        {error ? <ErrorState text={t(error)} /> : null}
+        <div className="consent-step__actions">
+          <Button variant="primary" busy={busy} onPress={() => void agree()}>
+            {t('consent.agree')}
+          </Button>
+          <Button variant="text" onPress={onNotNow}>
+            {t('consent.notNow')}
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -14,6 +14,15 @@
   gap: var(--s-1);
 }
 
+.coaching__item.card {
+  gap: var(--s-2);
+}
+
+/* Rhythm (design-system.md §3): 24 px between the panel's sections. */
+.coaching {
+  gap: var(--s-6);
+}
+
 .coaching__meta,
 .coaching__actions,
 .coaching__status {

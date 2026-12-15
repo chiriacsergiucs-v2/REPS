@@ -91,6 +91,15 @@ export function shortDate(date: CivilDate, today: CivilDate): string {
   return formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 }
 
+/** "lun., 7 dec." (weekday first, SCR-020 row date); the year only when it is not the current one. */
+export function weekdayDate(date: CivilDate, today: CivilDate): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  const weekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+  return `${weekday}, ${shortDate(date, today)}`;
+}
+
 /** The message of a set field problem (F-018 E1..E3). */
 export function setProblemText(problem: SetProblem): string {
   if (problem.field === 'loadUnit') return t('active.unitRequired');

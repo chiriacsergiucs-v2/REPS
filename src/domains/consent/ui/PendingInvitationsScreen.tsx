@@ -2,10 +2,10 @@
 // issuer's own pending rows as the database returns them; "În așteptare" means not yet accepted, never delivered or
 // seen (AC-F067-04). Reissue shows the new link once; a row accepted or cancelled elsewhere is removed with
 // "Invitația nu mai este în așteptare."; a stale revision refetches the list (RV3-011).
-import { useCallback, useState, type ReactElement } from 'react';
+import { useCallback, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
-import { ConfirmDialog, EmptyState, LoadingState, StatusTag, useToast } from '../../../ui-kit/index.ts';
+import { ConfirmDialog, EmptyState, ErrorState, LoadingState, StatusTag, useToast } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '../data/index.ts';
 import type { PendingInvitation } from '../model/types.ts';
 import { formatDay, reissueText } from './format.ts';
@@ -18,6 +18,8 @@ export interface PendingInvitationsScreenProps {
   accountId: AccountId;
   appRoot: string;
   invitationPath: string;
+  /** The shell's "Înapoi" control (UI-D22), placed first; the domain cannot import it. */
+  back?: ReactNode;
 }
 
 type Ask = { kind: 'reissue' | 'cancel'; row: PendingInvitation };
@@ -29,11 +31,11 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [ask, setAsk] = useState<Ask | null>(null);
   const [issued, setIssued] = useState<{ label: string; token: string; code: string } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<Ask | null>(null);
 
   const run = async ({ kind, row }: Ask) => {
     setAsk(null);
-    setFailed(false);
+    setFailed(null);
     const opts = { operationId: newConsentOperationId(), accountId };
     const input = { invitationId: row.id, baseRevision: row.revision };
     const result =
@@ -53,13 +55,14 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
     } else if (e.kind === 'stale_revision') {
       reload();
     } else {
-      setFailed(true);
+      setFailed({ kind, row });
     }
   };
 
   const rows = list.status === 'ready' ? list.value.filter((r) => !gone.has(r.id)) : [];
   return (
     <div className="screen consent">
+      {props.back}
       <Title>{t('pending.title')}</Title>
       {issued ? (
         <InviteLinkPanel
@@ -69,25 +72,27 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
           invitationPath={props.invitationPath}
         />
       ) : null}
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <ErrorState onRetry={() => void run(failed)} /> : null}
       {list.status === 'loading' ? <LoadingState rows={3} /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
       {list.status === 'ready' && rows.length === 0 ? <EmptyState text={t('pending.empty')} /> : null}
       {rows.length > 0 ? (
         <ul className="consent__list consent__pending">
           {rows.map((row) => (
-            <li key={row.id} className="consent__invitation">
+            <li key={row.id} className="card consent__invitation">
               <h2>{row.label}</h2>
               <p className="consent__meta">
                 {row.reissueCount > 0
                   ? `${t('pending.meta', { date: formatDay(row.issuedAt) })} · ${reissueText(row.reissueCount)}`
                   : t('pending.meta', { date: formatDay(row.issuedAt) })}
               </p>
-              <StatusTag tone="neutral" text={t('pending.status')} />
-              <StatusTag
-                tone={row.validity === 'expired' ? 'warn' : 'ok'}
-                text={row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}
-              />
+              <div className="consent__tags">
+                <StatusTag tone="neutral" text={t('pending.status')} />
+                <StatusTag
+                  tone={row.validity === 'expired' ? 'warn' : 'ok'}
+                  text={row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}
+                />
+              </div>
               <div className="consent__actions">
                 <button
                   type="button"
@@ -99,7 +104,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
                 </button>
                 <button
                   type="button"
-                  className="btn btn--danger"
+                  className="btn btn--secondary"
                   aria-label={t('pending.cancelFor', { label: row.label })}
                   onClick={() => setAsk({ kind: 'cancel', row })}
                 >

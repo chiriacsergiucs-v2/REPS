@@ -4,7 +4,7 @@
 // operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). A finish answered
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { civilDateAt, parseCivilDate } from '../../../shared/time.ts';
 import type { Uuid } from '../../../shared/ids.ts';
@@ -16,8 +16,10 @@ import {
   Dialog,
   EmptyState,
   LoadingState,
+  Icon,
   MenuButton,
   NumberField,
+  SaveStatus,
   StatusTag,
   TextField,
   useToast,
@@ -61,10 +63,12 @@ export function SetFields(props: {
   problems: SetProblem[];
   onChange: (values: FormValues) => void;
   hint?: string;
+  /** The third column of the first row (the plates button on the set form). */
+  extra?: ReactNode;
 }): ReactElement {
-  const { values, problems, onChange, hint } = props;
+  const { values, problems, onChange, hint, extra } = props;
   return (
-    <div className="strength__row">
+    <div className={extra ? 'strength__setgrid' : 'strength__setgrid strength__setgrid--plain'}>
       <NumberField
         label={t('set.load')}
         value={values.load}
@@ -80,6 +84,7 @@ export function SetFields(props: {
         appearance="segmented"
         {...problemFor(problems, 'loadUnit')}
       />
+      {extra ? <div className="strength__setgrid-extra">{extra}</div> : null}
       <NumberField
         label={t('set.reps')}
         value={values.reps}
@@ -183,7 +188,21 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
     );
   };
 
-  if (draft === 'loading') return <LoadingState rows={3} label={t('active.title')} />;
+  if (draft === 'loading') {
+    return (
+      <section className="strength">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('active.title')}
+        </h1>
+        <div className="card strength__block">
+          <LoadingState rows={2} variant="title" />
+        </div>
+        <div className="card strength__block">
+          <LoadingState rows={3} />
+        </div>
+      </section>
+    );
+  }
   if (draft === 'unreadable') {
     return (
       <section className="strength">
@@ -296,9 +315,17 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
       <h1 tabIndex={-1} className="screen__title">
         {t('active.title')}
       </h1>
-      {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
-      {resumed ? <p role="status">{t('active.resumed')}</p> : null}
-      {frozen ? <p role="status">{t('active.unconfirmedReadOnly')}</p> : null}
+      {frozen ? (
+        <div className="strength__banner strength__banner--warn">
+          <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} />
+          <p role="status">{t('active.unconfirmedReadOnly')}</p>
+        </div>
+      ) : null}
+      {resumed ? (
+        <div className="strength__banner">
+          <p role="status">{t('active.resumed')}</p>
+        </div>
+      ) : null}
       <TextField
         label={t('active.date')}
         type="date"
@@ -306,11 +333,12 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
         readOnly={frozen}
         onChange={(v) => void changeDate(v)}
       />
+      {frozen ? null : <SaveStatus state={{ kind: 'savedOnDevice' }} />}
 
       {countdown && run ? (
         <div className="strength__timer" role="timer" aria-live="off">
           {/* The end is read once by the status region below (T-193, A-09); the ticking text is never announced. */}
-          <p aria-hidden={countdown.done || undefined}>
+          <p className="key-number num strength__countdown" aria-hidden={countdown.done || undefined}>
             {countdown.done
               ? t('timer.done')
               : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
@@ -341,33 +369,39 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
         ];
         const headId = 'ex-' + exerciseId;
         return (
-          <section key={exerciseId} className="strength__block" aria-labelledby={headId}>
+          <section key={exerciseId} className="card strength__block" aria-labelledby={headId}>
             <div className="strength__block-head">
               <h2 id={headId}>{exercise.name}</h2>
               {items.length > 0 && !frozen ? (
                 <MenuButton label={t('exercise.menu', { exercise: exercise.name })} items={items} />
               ) : null}
             </div>
-            {reminder ? <p className="strength__cue">{t('reminder.cue', { text: reminder.body })}</p> : null}
-            {reminder ? <p className="strength__cue">{t('reminder.private')}</p> : null}
+            {reminder ? (
+              <div className="strength__cue">
+                <Icon name="lock" />
+                <div>
+                  <p>{t('reminder.cue', { text: reminder.body })}</p>
+                  <p className="strength__cue-note">{t('reminder.private')}</p>
+                </div>
+              </div>
+            ) : null}
             <ol className="strength__sets">
               {active.sets
                 .filter((s) => s.exerciseId === exerciseId)
                 .map((s) => (
                   <li key={s.id} className="strength__set">
-                    <span>{setSummary(s)}</span>
+                    <span className="num">{setSummary(s)}</span>
                     {frozen ? null : (
-                      <span className="strength__set-actions">
-                        <Button
-                          variant="text"
-                          onPress={() => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
-                        >
-                          {t('active.editSet')}
-                        </Button>
-                        <Button variant="text" onPress={() => void removeSet(s)}>
-                          {t('active.deleteSet')}
-                        </Button>
-                      </span>
+                      <MenuButton
+                        label={t('set.menu', { n: String(active.sets.indexOf(s) + 1) })}
+                        items={[
+                          {
+                            label: t('active.editSet'),
+                            onSelect: () => setDialog({ kind: 'edit', set: s, values: toForm(s), problems: [] }),
+                          },
+                          { label: t('active.deleteSet'), onSelect: () => void removeSet(s), tone: 'danger' },
+                        ]}
+                      />
                     )}
                   </li>
                 ))}
@@ -382,23 +416,27 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
       })}
 
       {!frozen && current ? (
-        <section className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
+        <section className="card strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
           <h2>{current.name}</h2>
           <SetFields
             values={form}
             problems={problems}
             onChange={setForm}
             {...(prefillHint ? { hint: prefillHint } : {})}
+            {...(features.plates
+              ? {
+                  extra: (
+                    <Button variant="secondary" onPress={() => setDialog({ kind: 'plates' })}>
+                      {t('active.plates')}
+                    </Button>
+                  ),
+                }
+              : {})}
           />
-          <div className="strength__actions">
+          <div className="strength__actions strength__actions--save">
             <Button variant="primary" onPress={() => void saveSet()}>
               {t('active.saveSet')}
             </Button>
-            {features.plates ? (
-              <Button variant="secondary" onPress={() => setDialog({ kind: 'plates' })}>
-                {t('active.plates')}
-              </Button>
-            ) : null}
           </div>
         </section>
       ) : null}
@@ -411,7 +449,7 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
 
       <Problem text={message} />
 
-      <div className="strength__actions">
+      <div className="strength__footer">
         <Button
           variant="primary"
           busy={busy}
@@ -421,7 +459,7 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
           {frozen ? t('action.retry') : t('active.finish')}
         </Button>
         {frozen ? null : (
-          <Button variant="danger" onPress={() => setDialog({ kind: 'discard' })}>
+          <Button variant="text" onPress={() => setDialog({ kind: 'discard' })}>
             {t('active.discard')}
           </Button>
         )}

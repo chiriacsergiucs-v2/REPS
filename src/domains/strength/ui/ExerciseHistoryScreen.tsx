@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '../../../platform/i18n/index.ts';
 import type { Uuid } from '../../../shared/ids.ts';
 import { civilDateAt, type CivilDate } from '../../../shared/time.ts';
-import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
+import { EmptyState, ErrorState, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import {
   EPLEY_MODEL,
   estimateForSet,
@@ -89,23 +89,28 @@ export function ExerciseHistoryScreen({
     };
   }, [data, sessionEnded, attempt]);
 
-  if (sessions === 'loading') return <LoadingState rows={3} />;
+  if (sessions === 'loading') {
+    return (
+      <section className="strength">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('exerciseHistory.title')}
+        </h1>
+        <LoadingState rows={3} />
+      </section>
+    );
+  }
   if (sessions === 'failed') {
     return (
       <section className="strength">
         <h1 tabIndex={-1} className="screen__title">
           {t('exerciseHistory.title')}
         </h1>
-        <p role="alert">{t('error.generic')}</p>
-        <Button
-          variant="secondary"
-          onPress={() => {
+        <ErrorState
+          onRetry={() => {
             setSessions('loading');
             setAttempt((n) => n + 1);
           }}
-        >
-          {t('action.retry')}
-        </Button>
+        />
       </section>
     );
   }
@@ -114,53 +119,59 @@ export function ExerciseHistoryScreen({
   const name = rows[0]?.set.exerciseName;
   const records = slot ? slot.compute({ exerciseId, sessions }) : null;
   return (
-    <section className="strength">
+    <section className="strength strength--wide">
       <h1 tabIndex={-1} className="screen__title">
         {name ?? t('exerciseHistory.title')}
       </h1>
       {rows.length === 0 ? (
         <EmptyState text={t('exerciseHistory.empty')} />
       ) : (
-        <>
-          {slot && records ? <slot.Section records={records} today={today} /> : null}
-          {progress ? (
-            <progress.Graph
-              points={progress.compute({ exerciseId, sessions })}
-              today={today}
-              onOpen={(id) => {
-                nav.go(nav.session(id as Uuid));
-              }}
-            />
-          ) : null}
-          <h2>{t('exerciseHistory.sets')}</h2>
-          <ol className="strength__sets">
-            {rows.map(({ session, set }) => {
-              const estimate = estimateForSet(set);
-              return (
-                <li key={set.id} className="strength__set strength__set--history">
-                  <a className="link" href={nav.href(nav.session(session.id))}>
-                    {shortDate(session.sessionDate, today)}
-                  </a>
-                  <span>{setSummary(set)}</span>
-                  {records?.newRecordSetIds.has(set.id) ? (
-                    <strong className="strength__new-record">{t('exerciseHistory.newRecord')}</strong>
-                  ) : null}
-                  {estimate ? (
-                    <span className="strength__estimate">
-                      <span>
-                        {t('exerciseHistory.estimate', {
-                          model: EPLEY_MODEL.name,
-                          version: `v${estimate.version}`,
-                        })}
-                      </span>{' '}
-                      <span>{estimateValue(estimate)}</span>
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        </>
+        <div className="strength__history">
+          <div className="strength__pane">
+            {slot && records ? <slot.Section records={records} today={today} /> : null}
+            {progress ? (
+              <progress.Graph
+                points={progress.compute({ exerciseId, sessions })}
+                today={today}
+                onOpen={(id) => {
+                  nav.go(nav.session(id as Uuid));
+                }}
+              />
+            ) : null}
+          </div>
+          <div className="strength__pane">
+            <h2>{t('exerciseHistory.sets')}</h2>
+            <ol className="strength__sets">
+              {rows.map(({ session, set }) => {
+                const estimate = estimateForSet(set);
+                return (
+                  <li key={set.id} className="strength__set strength__set--history">
+                    <a className="link" href={nav.href(nav.session(session.id))}>
+                      {shortDate(session.sessionDate, today)}
+                    </a>
+                    <span className="num">{setSummary(set)}</span>
+                    {records?.newRecordSetIds.has(set.id) ? (
+                      <span className="strength__new-record">
+                        <StatusTag tone="ok" text={t('exerciseHistory.newRecord')} />
+                      </span>
+                    ) : null}
+                    {estimate ? (
+                      <span className="strength__estimate">
+                        <span>
+                          {t('exerciseHistory.estimate', {
+                            model: EPLEY_MODEL.name,
+                            version: `v${estimate.version}`,
+                          })}
+                        </span>{' '}
+                        <span className="num">{estimateValue(estimate)}</span>
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
       )}
     </section>
   );

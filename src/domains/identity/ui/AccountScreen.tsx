@@ -4,7 +4,7 @@
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
+import { ConfirmDialog, ErrorState } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import { AccountPanel } from './AccountPanel.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';
@@ -57,14 +57,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
       <h1 tabIndex={-1} className="screen__title">
         {t('account.title')}
       </h1>
-      {failed ? (
-        <div className="account__error">
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {failed ? <ErrorState onRetry={() => setAttempt((n) => n + 1)} /> : null}
       <AccountPanel
         email={email}
         links={links}

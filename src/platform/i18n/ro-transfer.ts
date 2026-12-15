@@ -5,6 +5,8 @@
 // separated by ` | ` (RV3-012).
 export const roTransfer = {
   'workouts.importOffer': 'Ai antrenamentele într-o foaie de calcul? Importă-le (CSV)',
+  /** proposed here: the label of the import link button under the offer heading on SCR-020. */
+  'workouts.importAction': 'Importă din CSV',
   'workouts.importDismiss': 'Nu acum',
 
   'import.title': 'Import din foaie de calcul (CSV)',
@@ -113,6 +115,9 @@ export const roTransfer = {
   'import.doneTitle': 'Import încheiat',
   'import.doneSummary': 'Seturi importate: {sets} · Antrenamente: {sessions}',
   'import.sessions': '{n} antrenament | {n} antrenamente | {n} de antrenamente',
+  /** proposed here: the labels of the two key numbers on SCR-054. */
+  'import.result.sets': 'Seturi importate',
+  'import.result.sessions': 'Antrenamente',
   'import.notImported': 'Rânduri neimportate: {n}',
   'import.dupSkipped': 'Duplicate sărite: {n}',
   'import.unlinkedLabels': 'Denumiri nelegate: {labels}',

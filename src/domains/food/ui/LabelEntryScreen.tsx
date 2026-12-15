@@ -11,6 +11,7 @@ import {
   ChoiceGroup,
   ConfirmDialog,
   ConflictPanel,
+  EmptyState,
   LoadingState,
   NumberField,
   SaveStatus,
@@ -53,6 +54,7 @@ import {
   valueMessage,
   type FoodContext,
 } from './shared.ts';
+import { FoodBack } from './FoodBack.tsx';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '../../../platform/commands/index.ts';
@@ -298,9 +300,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
 
   return (
     <div className="screen food food--form">
-      <button type="button" className="btn btn--text back" onClick={back}>
-        <span className="btn__label">{t('action.back')}</span>
-      </button>
+      <FoodBack onPress={back} />
       <h1 tabIndex={-1} className="screen__title">
         {t(TITLE[mode.kind])}
       </h1>
@@ -309,7 +309,14 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       ) : null}
       {sourceDeleted ? <p className="food__notice">{t('food.form.sourceDeleted')}</p> : null}
       {sourceMissing ? (
-        <p role="alert">{t(source.offline ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}</p>
+        <EmptyState
+          text={t(source.offline ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
+          action={
+            <a className="btn btn--secondary" href={nav.href(nav.day(dateOr(draft.journalDate, today)))}>
+              <span className="btn__label">{t('food.day.title')}</span>
+            </a>
+          }
+        />
       ) : null}
       {source.kind === 'loading' ? <LoadingState rows={4} /> : null}
       {cycle.conflict ? (
@@ -325,7 +332,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           />
         </div>
       ) : null}
-      {!sourceMissing ? (
+      {!sourceMissing && source.kind !== 'loading' ? (
         <form
           className="food"
           noValidate
@@ -339,7 +346,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             readOnly={locked}
             onChange={(foodName) => update({ foodName })}
           />
-          <div className="food__row">
+          <div className="food__row food__row--split">
             <div
               ref={(el) => {
                 fieldRefs.current.labelEnergyValue = el;
@@ -400,7 +407,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             {copiedMarker}
           </div>
           <div
-            className="food__row"
+            className="food__row food__row--split"
             ref={(el) => {
               fieldRefs.current.portionQuantity = el;
             }}

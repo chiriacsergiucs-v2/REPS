@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { Uuid } from '../../../shared/ids.ts';
-import { Button, ChoiceGroup, Dialog, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, Dialog, ErrorState, LoadingState } from '../../../ui-kit/index.ts';
 import type { Exercise } from '../../strength/index.ts';
 import { distinctLabels, suggestExactMatches } from '../model/index.ts';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
@@ -60,16 +60,9 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
   };
 
   return (
-    <WizardPage step={3} heading={t('import.exTitle')}>
+    <WizardPage ctx={ctx} step={3} heading={t('import.exTitle')} back={ctx.nav.columns}>
       {exercises === 'loading' ? <LoadingState rows={2} /> : null}
-      {exercises === 'failed' ? (
-        <div role="alert">
-          <p>{t('error.generic')}</p>
-          <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {exercises === 'failed' ? <ErrorState onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {labels.length === 0 ? <p role="alert">{t('import.exNone')}</p> : null}
       {Array.isArray(exercises) ? (
         <ul className="import__labels">
@@ -132,7 +125,6 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
       <WizardActions
         ctx={ctx}
         state={state}
-        back={ctx.nav.columns}
         onContinue={() => ctx.nav.go(ctx.nav.preview)}
         {...(labels.length === 0 ? { blockedReason: t('import.exNone') } : {})}
       />

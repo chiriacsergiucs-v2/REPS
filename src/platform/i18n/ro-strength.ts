@@ -107,6 +107,8 @@ export const roStrength = {
   'plates.noPairs': 'Adaugă perechile de discuri pe care le ai.',
   'plates.notWritten': 'Rezultatul nu modifică setul. Salvează setul separat.',
   'plates.pairCount': 'Perechi',
+  /** proposed here: the accessible name of one plate-pair row on SCR-025. */
+  'plates.pairN': 'Perechea {n}',
   'plates.pairMass': 'Greutatea discului',
   'plates.pairs': 'Perechi de discuri disponibile',
   'plates.removePair': 'Elimină perechea',
@@ -144,6 +146,10 @@ export const roStrength = {
   'exercise.restTimer': 'Cronometru de pauză',
   /** proposed here: an empty exercise name (F-007 E1). */
   'exercise.nameRequired': 'Scrie un nume.',
+  /** proposed here: the per-set menu button label (SCR-021, SCR-022). */
+  'set.menu': 'Opțiuni pentru setul {n}',
+  /** proposed here: the title menu button label on SCR-022. */
+  'session.menu': 'Opțiuni pentru antrenament',
   /** proposed here: the per-exercise menu button label. */
   'exercise.menu': 'Opțiuni pentru {exercise}',
 

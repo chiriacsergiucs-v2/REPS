@@ -3,7 +3,7 @@
 // region; on the code step focus moves to the code field (screens.md SCR-001 Accessibility).
 import type { FormEvent, ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { Button, ErrorSummary, TextField } from '../../../ui-kit/index.ts';
+import { Button, ErrorState, ErrorSummary, TextField } from '../../../ui-kit/index.ts';
 
 export interface SignInFormProps {
   step: 'email' | 'code';
@@ -41,11 +41,7 @@ export function SignInForm(props: SignInFormProps): ReactElement {
     <form className="signin__form" aria-labelledby={props.labelledBy} onSubmit={submit} noValidate>
       {props.invitationContext ? <p className="signin__context">{t('auth.invitationContext')}</p> : null}
       {fieldError ? <ErrorSummary problems={[{ fieldId, message: fieldError }]} /> : null}
-      {errorKey ? (
-        <p role="alert" className="signin__error">
-          {t(errorKey)}
-        </p>
-      ) : null}
+      {errorKey ? <ErrorState text={t(errorKey)} /> : null}
       <div aria-live="polite" className="signin__sent">
         {step === 'code' ? t('auth.codeSent', { email: props.email }) : null}
       </div>

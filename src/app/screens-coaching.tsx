@@ -17,8 +17,9 @@ import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
 import { t } from '../platform/i18n/index.ts';
 import { parseUuid, type OperationId, type Uuid } from '../shared/ids.ts';
 import { civilDateAt, parseCivilDate, type CivilDate } from '../shared/time.ts';
-import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
-import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
+import { LoadingState, useToast } from '../ui-kit/index.ts';
+import { BackButton } from './BackButton.tsx';
+import { ClientPage, clientPath, CONNECTIONS, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -107,6 +108,7 @@ function InviteRoute(): ReactElement | null {
       }}
       appRoot={appRoot()}
       invitationPath={PATHS.invitation}
+      back={<BackButton parent={CONNECTIONS} />}
     />
   );
 }
@@ -120,6 +122,7 @@ function PendingRoute(): ReactElement | null {
       accountId={account.id}
       appRoot={appRoot()}
       invitationPath={PATHS.invitation}
+      back={<BackButton parent={CONNECTIONS} />}
     />
   );
 }
@@ -127,7 +130,14 @@ function PendingRoute(): ReactElement | null {
 function SharingRoute({ relationshipId }: { relationshipId: string }): ReactElement | null {
   const { account, data } = useServices();
   if (!account) return null;
-  return <SharingScreen data={data.consent} accountId={account.id} relationshipId={relationshipId} />;
+  return (
+    <SharingScreen
+      data={data.consent}
+      accountId={account.id}
+      relationshipId={relationshipId}
+      back={<BackButton parent={CONNECTIONS} />}
+    />
+  );
 }
 
 /**
@@ -167,8 +177,16 @@ function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date:
   const { navigate } = useRouter();
   const online = useOnlineStatus();
   const [conn] = useTrainerConnection(relationshipId);
-  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
-  if (conn.status !== 'ready') return <LoadingState rows={3} />;
+  if (conn.status === 'missing') return <NotFound />;
+  if (conn.status !== 'ready') {
+    return (
+      <div className="screen food">
+        <BackButton parent={clientPath(relationshipId)} />
+        <LoadingState rows={1} variant="title" />
+        <LoadingState rows={3} />
+      </div>
+    );
+  }
   const c = conn.value;
   return (
     <ClientFoodDayScreen
@@ -180,6 +198,7 @@ function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date:
       online={online}
       nutritionShared={c.grants.nutrition.state === 'shared'}
       backHref={href(clientPath(relationshipId))}
+      back={<BackButton parent={clientPath(relationshipId)} />}
       onDate={(next) => navigate(`${clientPath(relationshipId)}/mancare/${next}`, { replace: true })}
       accountId={account?.id}
       GoalSlot={__FEATURE_F_093__ ? TrainerGoalForm : undefined}

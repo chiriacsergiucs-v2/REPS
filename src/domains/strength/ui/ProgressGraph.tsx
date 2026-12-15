@@ -46,20 +46,31 @@ export function ProgressGraph({
       date: shortDate(p.sessionDate, today),
     });
   return (
-    <section className="strength__progress" aria-labelledby="exercise-progress-title">
+    <section className="card strength__progress" aria-labelledby="exercise-progress-title">
       <h2 id="exercise-progress-title">{t('exerciseHistory.progress')}</h2>
       <p className="strength__progress-axis">{t('exerciseHistory.progressAxis', { unit })}</p>
       <div className="strength__progress-plot">
-        <svg viewBox={VIEW_BOX} aria-hidden="true" focusable="false">
-          <line className="strength__progress-grid" x1={PAD_X} x2={W - PAD_X} y1={H - PAD_Y} y2={H - PAD_Y} />
+        <span className="strength__progress-y strength__progress-y--max num" aria-hidden="true">
+          {formatDecimal(plotted[nums.indexOf(hi)]?.value ?? ('0' as Decimal))}
+        </span>
+        <span className="strength__progress-y strength__progress-y--min num" aria-hidden="true">
+          {formatDecimal(plotted[nums.indexOf(lo)]?.value ?? ('0' as Decimal))}
+        </span>
+        <svg viewBox={VIEW_BOX} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <line
+            className="strength__progress-grid"
+            x1={PAD_X}
+            x2={W - PAD_X}
+            y1={H - PAD_Y}
+            y2={H - PAD_Y}
+            vectorEffect="non-scaling-stroke"
+          />
           <polyline
             className="strength__progress-line"
             fill="none"
             points={nums.map((n, i) => `${x(i)},${y(n)}`).join(' ')}
+            vectorEffect="non-scaling-stroke"
           />
-          {nums.map((n, i) => (
-            <circle key={plotted[i]?.point.sessionId} className="strength__progress-dot" cx={x(i)} cy={y(n)} r={4} />
-          ))}
         </svg>
         {plotted.map(({ point }, i) => (
           <button
@@ -74,6 +85,10 @@ export function ProgressGraph({
           />
         ))}
       </div>
+      <p className="strength__progress-dates num" aria-hidden="true">
+        <span>{shortDate(points[0]?.sessionDate ?? today, today)}</span>
+        {points.length > 1 ? <span>{shortDate(points[points.length - 1]?.sessionDate ?? today, today)}</span> : null}
+      </p>
       <table className="strength__progress-table" aria-labelledby="exercise-progress-title">
         <thead>
           <tr>
@@ -84,8 +99,8 @@ export function ProgressGraph({
         <tbody>
           {points.map((p) => (
             <tr key={p.sessionId}>
-              <td>{shortDate(p.sessionDate, today)}</td>
-              <td>{loadText(p)}</td>
+              <td className="num">{shortDate(p.sessionDate, today)}</td>
+              <td className="num">{loadText(p)}</td>
             </tr>
           ))}
         </tbody>

@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { civilDateAt } from '../../../shared/time.ts';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, ErrorState } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '../model/index.ts';
 import type { TransferContext } from './shared.tsx';
 import './transfer.css';
@@ -77,11 +77,7 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
         {state === 'preparing' ? <p>{t('export.preparing')}</p> : null}
         {state === 'none' ? <p>{t('export.none')}</p> : null}
       </div>
-      {state === 'failed' ? (
-        <p className="field__error" role="alert">
-          {t('export.failed')}
-        </p>
-      ) : null}
+      {state === 'failed' ? <ErrorState text={t('export.failed')} onRetry={() => void download()} /> : null}
     </section>
   );
 }

@@ -2,7 +2,7 @@
 // ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), delete with Undo until leaving (D-342), and the
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
-import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
 import { readCache } from '../../../platform/read-cache/index.ts';
@@ -11,6 +11,8 @@ import {
   ConfirmDialog,
   DateStepper,
   EmptyState,
+  ErrorState,
+  Icon,
   ListRow,
   LoadingState,
   MenuButton,
@@ -66,34 +68,59 @@ export function DayTotalsLines({ totals }: { totals: DayTotals }): ReactElement 
   );
 }
 
-/** CMP-104 AddFoodMenu: a disclosure with the entry routes. */
+/** CMP-104 AddFoodMenu: a menu-style popover with the entry routes; Escape and a tap outside close it. */
 export function AddFoodMenu(props: FoodContext & { date: CivilDate; items: FoodDayScreenProps['addItems'] }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const { nav, date, items } = props;
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: Event) => {
+      if (wrapRef.current && event.target instanceof Node && !wrapRef.current.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
-    <div>
+    <div className="food__add" ref={wrapRef}>
       <button
+        ref={buttonRef}
         type="button"
         className="btn btn--primary"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
         onClick={() => setOpen((o) => !o)}
       >
         <span className="btn__label">{t('journal.addFood')}</span>
+        <span className={open ? 'food__chevron food__chevron--open' : 'food__chevron'}>
+          <Icon name="chevron-right" />
+        </span>
       </button>
       {open ? (
-        <ul id={listId} className="food__menu-items">
+        <ul id={listId} className="menu food__add-menu food__menu-items">
           {items.includes('label') ? (
             <li>
-              <a className="link" href={nav.href(nav.add({ date }))}>
+              <a className="menu__item" href={nav.href(nav.add({ date }))}>
                 {t('food.add.label')}
               </a>
             </li>
           ) : null}
           {items.includes('energyOnly') ? (
             <li>
-              <a className="link" href={nav.href(nav.energy(date))}>
+              <a className="menu__item" href={nav.href(nav.energy(date))}>
                 {t('food.add.energyOnly')}
               </a>
             </li>
@@ -122,9 +149,17 @@ function EntryRow(props: {
   ];
   return (
     <li className="food__entry">
-      <ListRow to={ctx.nav.href(ctx.nav.entry(entry.id))} title={name} meta={meta} />
-      {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
-      <MenuButton label={t('food.entry.menu', { name })} items={items} />
+      <ListRow
+        to={ctx.nav.href(ctx.nav.entry(entry.id))}
+        title={name}
+        meta={meta}
+        trailing={
+          <>
+            {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
+            <MenuButton label={t('food.entry.menu', { name })} items={items} />
+          </>
+        }
+      />
     </li>
   );
 }
@@ -228,28 +263,26 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           </Button>
         ) : null}
       </div>
-      {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
-      {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
+      {load.kind === 'loading' ? (
+        <div className="card" aria-hidden="true">
+          <span className="skeleton skeleton--title" />
+        </div>
+      ) : null}
+      {load.kind === 'ready' && load.day.entries.length > 0 ? (
+        <div className="card">
+          <DayTotalsLines totals={load.day.totals} />
+          <MacroTotals {...props} reloadKey={attempt} />
+        </div>
+      ) : null}
       {props.GoalSlot ? (
         <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
       ) : null}
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       <AddFoodMenu {...props} items={props.addItems} />
-      {writeError ? (
-        <p role="alert" className="field__error">
-          {writeError}
-        </p>
-      ) : null}
+      {writeError ? <ErrorState text={writeError} /> : null}
       {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
-      {load.kind === 'error' ? (
-        <div>
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
-      ) : null}
+      {load.kind === 'error' ? <ErrorState onRetry={reload} /> : null}
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? (

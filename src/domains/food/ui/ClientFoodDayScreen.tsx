@@ -3,15 +3,15 @@
 // AC-F090-07). The database decides what is readable (C-FO-08); the container passes the server-confirmed nutrition
 // state, so a category that is not shared (or was revoked) shows the denied state and sends no entry request. Offline:
 // nothing from cache (UI-D09, ADR-011).
-import { useCallback, useEffect, useState, type ComponentType, type ReactElement } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
 import type { CivilDate } from '../../../shared/time.ts';
 import {
-  Button,
   DateStepper,
   DeniedState,
   EmptyState,
+  ErrorState,
   ListRow,
   LoadingState,
   StatusTag,
@@ -34,6 +34,8 @@ export interface ClientFoodDayScreenProps {
   nutritionShared: boolean;
   /** Ready href of SCR-042, for the denied state. */
   backHref: string;
+  /** The shell's "Înapoi" control (UI-D22), placed first; the domain cannot import it. */
+  back?: ReactNode;
   onDate(date: CivilDate): void;
   /** The signed-in trainer (operation ids and pending keys are per account). */
   accountId?: AccountId | undefined;
@@ -72,6 +74,7 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
 
   return (
     <div className="screen food">
+      {props.back}
       <h1 tabIndex={-1} className="screen__title">
         {title}
       </h1>
@@ -83,12 +86,7 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
       ) : load.kind === 'loading' ? (
         <LoadingState rows={2} />
       ) : load.kind === 'error' ? (
-        <div>
-          <p role="alert">{t('error.generic')}</p>
-          <Button variant="secondary" onPress={reload}>
-            {t('action.retry')}
-          </Button>
-        </div>
+        <ErrorState onRetry={reload} />
       ) : load.entries.length === 0 ? (
         <EmptyState text={t('food.day.empty')} />
       ) : (

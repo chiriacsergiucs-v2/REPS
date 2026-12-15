@@ -22,19 +22,19 @@ export function RecordsSection({
   if (!heaviest && !bestVolume && !bestEstimate) return null;
   const at = (value: string, date: CivilDate) => t('exerciseHistory.recordAt', { value, date: shortDate(date, today) });
   return (
-    <section className="strength__records" aria-labelledby="exercise-records-title">
+    <section className="card strength__records" aria-labelledby="exercise-records-title">
       <h2 id="exercise-records-title">{t('exerciseHistory.records')}</h2>
-      <dl>
+      <dl className="strength__records-list">
         {heaviest ? (
           <>
             <dt>{t('exerciseHistory.heaviest')}</dt>
-            <dd>{at(load(heaviest.loadValue, heaviest.loadUnit), heaviest.sessionDate)}</dd>
+            <dd className="num">{at(load(heaviest.loadValue, heaviest.loadUnit), heaviest.sessionDate)}</dd>
           </>
         ) : null}
         {bestVolume ? (
           <>
             <dt>{t('exerciseHistory.bestVolume')}</dt>
-            <dd>
+            <dd className="num">
               {at(
                 t('exerciseHistory.volume', { value: formatDecimal(bestVolume.volumeKgReps, 2) }),
                 bestVolume.sessionDate,
@@ -45,9 +45,9 @@ export function RecordsSection({
         {bestEstimate ? (
           <>
             <dt>{t('exerciseHistory.bestEstimate')}</dt>
-            <dd>
+            <dd className="num">
               {at(load(bestEstimate.estimate.value, bestEstimate.estimate.unit), bestEstimate.sessionDate)}{' '}
-              <span>
+              <span className="strength__estimate">
                 {t('exerciseHistory.estimate', {
                   model: EPLEY_MODEL.name,
                   version: `v${bestEstimate.estimate.version}`,

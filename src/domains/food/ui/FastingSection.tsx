@@ -187,7 +187,7 @@ export function FastingSection(props: FoodContext): ReactElement {
   );
 
   return (
-    <section className="food__section" aria-labelledby="food-fasting-title">
+    <section className="card food__section" aria-labelledby="food-fasting-title">
       <h2 id="food-fasting-title" className="food__section-title">
         {t('food.fasting.title')}
       </h2>

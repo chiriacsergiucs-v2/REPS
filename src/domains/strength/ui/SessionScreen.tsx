@@ -15,6 +15,7 @@ import {
   Dialog,
   EmptyState,
   LoadingState,
+  MenuButton,
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -69,16 +70,30 @@ export function SessionScreen({
 
   const opts = () => ({ operationId: newOperationId(), accountId });
 
-  if (session === 'loading') return <LoadingState rows={3} />;
+  if (session === 'loading') {
+    return (
+      <section className="strength">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('workouts.title')}
+        </h1>
+        <LoadingState rows={3} />
+      </section>
+    );
+  }
   if (session === 'missing' || session === 'failed') {
     return (
       <section className="strength">
         <h1 tabIndex={-1} className="screen__title">
-          {session === 'missing' ? t('session.missing') : t('error.generic')}
+          {t('workouts.title')}
         </h1>
-        <a className="link" href={nav.href(nav.workouts)}>
-          {t('session.goToWorkouts')}
-        </a>
+        <EmptyState
+          text={session === 'missing' ? t('session.missing') : t('error.generic')}
+          action={
+            <a className="link link--standalone" href={nav.href(nav.workouts)}>
+              {t('session.goToWorkouts')}
+            </a>
+          }
+        />
       </section>
     );
   }
@@ -172,9 +187,15 @@ export function SessionScreen({
   const exercises = [...new Map(current.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
   return (
     <section className="strength">
-      <h1 tabIndex={-1} className="screen__title">
-        {t('session.title', { date: formatCivilDate(current.sessionDate) })}
-      </h1>
+      <div className="strength__titlebar">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('session.title', { date: formatCivilDate(current.sessionDate) })}
+        </h1>
+        <MenuButton
+          label={t('session.menu')}
+          items={[{ label: t('session.delete'), onSelect: () => setConfirmDelete(true), tone: 'danger' }]}
+        />
+      </div>
       <TextField label={t('active.date')} type="date" value={current.sessionDate} onChange={changeDate} />
       {conflict ? (
         <ConflictPanel
@@ -196,7 +217,7 @@ export function SessionScreen({
         <div className="strength__pane">
           {exercises.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
           {exercises.map(([exerciseId, name]) => (
-            <section key={exerciseId} className="strength__block">
+            <section key={exerciseId} className="card strength__block">
               <h2>
                 {nav.exerciseHistory ? (
                   <a className="link" href={nav.href(nav.exerciseHistory(exerciseId))}>
@@ -211,24 +232,22 @@ export function SessionScreen({
                   .filter((s) => s.exerciseId === exerciseId)
                   .map((s) => (
                     <li key={s.id} className="strength__set">
-                      <span>{setSummary(s)}</span>
-                      <span className="strength__set-actions">
-                        <Button
-                          variant="text"
-                          onPress={() =>
-                            setEditing({
-                              set: s,
-                              values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
-                              problems: [],
-                            })
-                          }
-                        >
-                          {t('active.editSet')}
-                        </Button>
-                        <Button variant="text" onPress={() => removeSet(s)}>
-                          {t('active.deleteSet')}
-                        </Button>
-                      </span>
+                      <span className="num">{setSummary(s)}</span>
+                      <MenuButton
+                        label={t('set.menu', { n: String(current.sets.indexOf(s) + 1) })}
+                        items={[
+                          {
+                            label: t('active.editSet'),
+                            onSelect: () =>
+                              setEditing({
+                                set: s,
+                                values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
+                                problems: [],
+                              }),
+                          },
+                          { label: t('active.deleteSet'), onSelect: () => removeSet(s), tone: 'danger' },
+                        ]}
+                      />
                     </li>
                   ))}
               </ol>
@@ -238,9 +257,6 @@ export function SessionScreen({
         </div>
         {coaching ? <div className="strength__pane">{coaching}</div> : null}
       </div>
-      <Button variant="danger" onPress={() => setConfirmDelete(true)}>
-        {t('session.delete')}
-      </Button>
       {editing ? (
         <Dialog
           title={t('active.editSet')}
@@ -280,7 +296,9 @@ function SetList({ sets }: { sets: ReadonlyArray<RevisedSet & { exerciseName: st
   return (
     <ol className="strength__sets">
       {sets.map((s) => (
-        <li key={s.id}>{[s.exerciseName, setSummary(s)].join(' · ')}</li>
+        <li key={s.id} className="num">
+          {[s.exerciseName, setSummary(s)].join(' · ')}
+        </li>
       ))}
     </ol>
   );

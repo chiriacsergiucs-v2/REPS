@@ -46,7 +46,16 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
           <h2 id="conn-trainers">{t('conn.myTrainers')}</h2>
           {connections.status === 'loading' ? <LoadingState rows={2} /> : null}
           {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} /> : null}
-          {connections.status === 'ready' && trainers.length === 0 ? <EmptyState text={t('conn.noTrainers')} /> : null}
+          {connections.status === 'ready' && trainers.length === 0 ? (
+            <EmptyState
+              text={t('conn.noTrainers')}
+              action={
+                <a className="btn btn--secondary consent__link-button" href={hrefs.haveCode}>
+                  <span className="btn__label">{t('conn.haveCode')}</span>
+                </a>
+              }
+            />
+          ) : null}
           {trainers.length > 0 ? (
             <ul className="consent__list">
               {trainers.map((c) => (
@@ -60,15 +69,27 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
               ))}
             </ul>
           ) : null}
-          <a className="btn btn--secondary consent__link-button" href={hrefs.haveCode}>
-            <span className="btn__label">{t('conn.haveCode')}</span>
-          </a>
+          {connections.status !== 'ready' || trainers.length > 0 ? (
+            <a className="btn btn--secondary consent__link-button" href={hrefs.haveCode}>
+              <span className="btn__label">{t('conn.haveCode')}</span>
+            </a>
+          ) : null}
         </section>
         <section className="consent__section" aria-labelledby={showClients ? 'conn-clients' : undefined}>
           {showClients ? (
             <>
               <h2 id="conn-clients">{t('conn.myClients')}</h2>
-              {clients.length === 0 ? <EmptyState text={t('conn.noClients')} /> : null}
+              {connections.status === 'loading' ? <LoadingState rows={2} /> : null}
+              {connections.status === 'ready' && clients.length === 0 ? (
+                <EmptyState
+                  text={t('conn.noClients')}
+                  action={
+                    <a className="btn btn--secondary consent__link-button" href={hrefs.invite}>
+                      <span className="btn__label">{t('conn.invite')}</span>
+                    </a>
+                  }
+                />
+              ) : null}
               {clients.length > 0 ? (
                 <ul className="consent__list">
                   {clients.map((c) => (
@@ -85,9 +106,11 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
             </>
           ) : null}
           {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} /> : null}
-          <a className="btn btn--secondary consent__link-button" href={hrefs.invite}>
-            <span className="btn__label">{t('conn.invite')}</span>
-          </a>
+          {!showClients || connections.status !== 'ready' || clients.length > 0 ? (
+            <a className="btn btn--secondary consent__link-button" href={hrefs.invite}>
+              <span className="btn__label">{t('conn.invite')}</span>
+            </a>
+          ) : null}
           {pendingCount > 0 ? (
             <ListRow to={hrefs.pending} title={t('conn.pending', { n: String(pendingCount) })} />
           ) : null}

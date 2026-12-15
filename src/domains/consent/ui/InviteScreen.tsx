@@ -2,10 +2,10 @@
 // has none) creates an invitation; its link and code are shown once (D-410). A create answered from its receipt
 // carries no secret, so the screen offers a new link (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the
 // operation id (one invitation).
-import { useState, type FormEvent, type ReactElement } from 'react';
+import { useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import { Button, TextField } from '../../../ui-kit/index.ts';
+import { Button, ErrorState, ErrorSummary, SaveStatus, TextField, type SaveState } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '../data/index.ts';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { Title } from './parts.tsx';
@@ -19,6 +19,8 @@ export interface InviteScreenProps {
   saveName: (name: string) => Promise<boolean>;
   appRoot: string;
   invitationPath: string;
+  /** The shell's "Înapoi" control (UI-D22), placed first; the domain cannot import it. */
+  back?: ReactNode;
 }
 
 type Issued = { token: string; code: string };
@@ -28,6 +30,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
   const [name, setName] = useState('');
   const [label, setLabel] = useState('');
   const [errors, setErrors] = useState<{ name?: string; label?: string; form?: string }>({});
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [operationId, setOperationId] = useState<OperationId | null>(null);
   const [issued, setIssued] = useState<Issued | null>(null);
@@ -36,6 +39,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
   const create = async (event?: FormEvent) => {
     event?.preventDefault();
     if (busy) return;
+    setUnconfirmed(false);
     const next: typeof errors = {};
     if (props.askName && name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
@@ -62,7 +66,11 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
       return;
     }
     const e = result.error;
-    if (e.kind === 'unconfirmed') return setErrors({ form: t('state.unconfirmed') });
+    if (e.kind === 'unconfirmed') {
+      setErrors({});
+      setUnconfirmed(true);
+      return;
+    }
     setOperationId(null);
     if (e.kind === 'invalid' && e.field === 'label') setErrors({ label: t('invite.labelRequired') });
     else if (e.kind === 'offline') setErrors({ form: t('error.offlineWrite') });
@@ -87,8 +95,14 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
     } else setErrors({ form: t('error.generic') });
   };
 
+  const save: SaveState = busy
+    ? { kind: 'saving' }
+    : unconfirmed
+      ? { kind: 'unconfirmed', retry: () => void create() }
+      : { kind: 'idle' };
   return (
     <div className="screen consent consent--form">
+      {props.back}
       <Title>{t('invite.title')}</Title>
       {issued ? (
         <InviteLinkPanel
@@ -99,15 +113,22 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
         />
       ) : withheld ? (
         <div className="consent__form">
-          <p role="alert">{t('invite.withheld')}</p>
+          <ErrorState text={t('invite.withheld')} />
           <Button variant="primary" busy={busy} onPress={() => void reissueWithheld()}>
             {t('pending.reissue')}
           </Button>
         </div>
       ) : (
         <form className="consent__form" noValidate onSubmit={(e) => void create(e)}>
+          <ErrorSummary
+            problems={[
+              ...(errors.name ? [{ fieldId: 'invite-name', message: errors.name }] : []),
+              ...(errors.label ? [{ fieldId: 'invite-label', message: errors.label }] : []),
+            ]}
+          />
           {props.askName ? (
             <TextField
+              id="invite-name"
               label={t('invite.displayName')}
               value={name}
               onChange={setName}
@@ -116,6 +137,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
             />
           ) : null}
           <TextField
+            id="invite-label"
             label={t('invite.label')}
             value={label}
             onChange={setLabel}
@@ -123,13 +145,10 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
             autoComplete="off"
             {...(errors.label ? { error: errors.label } : {})}
           />
-          {errors.form ? (
-            <p role="alert" className="consent__alert">
-              {errors.form}
-            </p>
-          ) : null}
+          {errors.form ? <ErrorState text={errors.form} /> : null}
+          {save.kind === 'idle' ? null : <SaveStatus state={save} />}
           <Button variant="primary" type="submit" busy={busy}>
-            {errors.form === t('state.unconfirmed') ? t('action.retry') : t('invite.create')}
+            {t('invite.create')}
           </Button>
         </form>
       )}

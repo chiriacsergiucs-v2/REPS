@@ -1,6 +1,6 @@
 // WS-24 "Aprobă și creează WP" (WS-T-OPS-02, WS-T-OPS-03): hidden without the Workspace backend, a sign-in hint when signed out,
-// one request with the owner's text and the published revision, the recorded outcome, and a retry that reuses the
-// same operation id and text. The backend client is a fake; the function and SQL sides have their own tests.
+// one request with the owner's text and the published revision, the recorded outcome, a retry that reuses the
+// same operation id and text, and the owner's release of a started request whose run failed. The backend client is a fake; the function and SQL sides have their own tests.
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -26,7 +26,10 @@ type Row = { operationId: string; taskKey: string; approvalText: string; status:
 function client(rows: Row[], answers: { data: unknown; error: unknown }[]) {
   const invoke = vi.fn(async () => answers.shift() ?? { data: null, error: new Error('none') });
   return {
-    rpc: vi.fn(async () => ({ data: rows, error: null })),
+    rpc: vi.fn<(name: string, args?: unknown) => Promise<{ data: unknown; error: unknown }>>(async () => ({
+      data: rows,
+      error: null,
+    })),
     functions: { invoke },
   };
 }
@@ -76,7 +79,8 @@ describe('WS-T-OPS-02 WS-T-OPS-03 the plan task action', () => {
       }),
     });
     expect(await screen.findByText(ro.dispatched)).toBeTruthy();
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: ro.send })).toBeNull();
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([ro.release]);
     const link = screen.getByRole('link', { name: ro.openPr }) as HTMLAnchorElement;
     expect(decodeURIComponent(link.href)).toContain('head:claude/wp-request-pt-046-11111111');
   });
@@ -106,6 +110,51 @@ describe('WS-T-OPS-02 WS-T-OPS-03 the plan task action', () => {
     expect(c.functions.invoke).toHaveBeenCalledWith('workspace-approve', {
       body: expect.objectContaining({ operationId: pending.operationId, approvalText: 'Aprob PT-046.' }),
     });
+  });
+
+  test('an unconfirmed request is retried with the same operation id, never a new one', async () => {
+    const recorded: Row = {
+      operationId: '33333333-0000-4000-8000-000000000003',
+      taskKey: 'PT-046',
+      approvalText: 'Aprob PT-046.',
+      status: 'requested',
+      createdAt: '2026-12-15T08:00:00Z',
+    };
+    const c = client([recorded], [{ data: { ...recorded, status: 'dispatched' }, error: null }]);
+    signIn(c);
+    render(<WpRequestPanel taskKey="PT-046" title="Water goal" />);
+    expect(await screen.findByText(ro.requested)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: ro.retry }));
+    expect(c.functions.invoke).toHaveBeenCalledWith('workspace-approve', {
+      body: expect.objectContaining({ operationId: recorded.operationId, approvalText: 'Aprob PT-046.' }),
+    });
+  });
+
+  test('the owner releases a started request whose run failed, then retries the same operation', async () => {
+    const started: Row = {
+      operationId: '44444444-0000-4000-8000-000000000004',
+      taskKey: 'PT-046',
+      approvalText: 'Aprob PT-046.',
+      status: 'dispatched',
+      createdAt: '2026-12-15T08:00:00Z',
+    };
+    const c = client([started], []);
+    c.rpc.mockImplementation(async (name: string) =>
+      name === 'workspace_settle_wp_request'
+        ? { data: { ...started, status: 'dispatch_failed' }, error: null }
+        : { data: [started], error: null },
+    );
+    signIn(c);
+    render(<WpRequestPanel taskKey="PT-046" title="Water goal" />);
+    await userEvent.click(await screen.findByRole('button', { name: ro.release }));
+    expect(c.rpc).toHaveBeenCalledWith('workspace_settle_wp_request', {
+      p_version: 1,
+      p_operation_id: started.operationId,
+      p_outcome: 'dispatch_failed',
+      p_detail: 'run_failed',
+    });
+    expect(await screen.findByRole('button', { name: ro.retry })).toBeTruthy();
+    expect((screen.getByLabelText(ro.approval) as HTMLInputElement).value).toBe('Aprob PT-046.');
   });
 
   test('a refusal by the owner guard is shown and nothing is recorded as started', async () => {

@@ -99,8 +99,10 @@ begin
 end;
 $$;
 
--- Records the outcome of one dispatch attempt. `dispatched` is final; `dispatch_failed` (GitHub refused) and
--- `ambiguous` (no answer) may be followed by another attempt on the same operation id. Typed refusals:
+-- Records the outcome of one dispatch attempt. `dispatch_failed` (GitHub refused) and `ambiguous` (no answer) may be
+-- followed by another attempt on the same operation id. `dispatched` is final except for one move: the owner, having
+-- seen the workflow run fail or be cancelled without a pull request, releases it as `dispatch_failed` with detail
+-- `run_failed`, which frees the task and lets the same operation id be dispatched again. Typed refusals:
 -- invalid_request, request_missing, invalid_transition, already_requested.
 create function public.workspace_settle_wp_request(p_version smallint, p_operation_id uuid, p_outcome text,
   p_detail text)
@@ -125,7 +127,8 @@ begin
   if not found then
     raise exception using errcode = '22023', message = 'request_missing';
   end if;
-  if v_row.status = 'dispatched' then
+  if v_row.status = 'dispatched'
+     and not (p_outcome = 'dispatch_failed' and p_detail is not distinct from 'run_failed') then
     raise exception using errcode = '22023', message = 'invalid_transition';
   end if;
   begin

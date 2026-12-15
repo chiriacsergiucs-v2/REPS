@@ -1,6 +1,7 @@
 // WS-24 (ADR-023): "Aprobă și creează WP" on a plan task page. Shown only with the Workspace backend configured; it
 // sends the signed-in owner's approval text to the workspace-approve function and shows the recorded outcome. A retry
-// after a refused or unanswered start reuses the same operation id and text, so it never opens a second pull request.
+// after a refused, unanswered or unconfirmed start reuses the same operation id and text, so it never opens a second
+// pull request. A started request whose run failed without a pull request is released by the owner, then retried.
 import { useCallback, useEffect, useId, useState, type ReactElement } from 'react';
 import { useApp } from '../ctx.tsx';
 import { planningConfigured, usePlanning } from '../planning.tsx';
@@ -68,9 +69,9 @@ export function WpRequestPanel({ taskKey, title }: { taskKey: string; title: str
     );
   }
   const source = planning.source.revision;
-  // A failed or unanswered request is retried as it was sent: same operation id, same text.
-  const retrying =
-    latest && (latest.status === 'dispatch_failed' || latest.status === 'ambiguous') ? latest : undefined;
+  // A failed, unanswered or unconfirmed request is retried as it was sent: same operation id, same text. The workflow
+  // opens at most one pull request per operation id, so a retry of a request that did start is a no-op.
+  const retrying = latest && latest.status !== 'dispatched' ? latest : undefined;
   const live = latest && !retrying ? latest : undefined;
   const sendText = retrying ? retrying.approvalText : text;
   const sendId = retrying ? retrying.operationId : operationId;
@@ -94,6 +95,18 @@ export function WpRequestPanel({ taskKey, title }: { taskKey: string; title: str
       if (!answer.value) setOperationId(crypto.randomUUID());
       if (answer.issue === 'already_requested') void refresh();
     }
+  }
+
+  async function release() {
+    if (!client || !live) return;
+    setSending(true);
+    setIssue(undefined);
+    try {
+      setLatest(await wpRequestGateway(client).release(live.operationId));
+    } catch (error) {
+      setIssue(error instanceof Error && error.message === 'denied' ? 'denied' : 'unavailable');
+    }
+    setSending(false);
   }
 
   const status = latest ? labels[latest.status] : null;
@@ -127,6 +140,13 @@ export function WpRequestPanel({ taskKey, title }: { taskKey: string; title: str
           </div>
         </div>
       )}
+      {live?.status === 'dispatched' ? (
+        <div>
+          <button type="button" className="btn" disabled={sending} onClick={() => void release()}>
+            {labels.release}
+          </button>
+        </div>
+      ) : null}
       <div role="status" aria-live="polite">
         {status ? <p>{status}</p> : null}
         {issue && issue !== latest?.status ? <p>{labels[issue]}</p> : null}

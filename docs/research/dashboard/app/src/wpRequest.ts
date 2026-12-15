@@ -74,6 +74,19 @@ export function wpRequestGateway(client: Pick<BackendClient, 'rpc' | 'functions'
       if (!Array.isArray(data)) return [];
       return data.map(asRequest).filter((r): r is WpRequest => r !== null);
     },
+    /** The owner saw the run fail without a pull request: frees the task; the same operation can be sent again. */
+    async release(operationId: string): Promise<WpRequest> {
+      const { data, error } = await client.rpc('workspace_settle_wp_request', {
+        p_version: 1,
+        p_operation_id: operationId,
+        p_outcome: 'dispatch_failed',
+        p_detail: 'run_failed',
+      });
+      if (error) throw new Error(error.code === '42501' ? 'denied' : 'unavailable');
+      const value = asRequest(data);
+      if (!value) throw new Error('unavailable');
+      return value;
+    },
     async send(request: {
       operationId: string;
       taskKey: string;
@@ -122,6 +135,7 @@ export const wpRequestCopy = {
     dispatch_failed: 'GitHub a refuzat pornirea. Cererea este păstrată; poți încerca din nou.',
     ambiguous: 'GitHub nu a răspuns; lucrul poate fi pornit. Reîncercarea nu creează un al doilea pull request.',
     retry: 'Încearcă din nou',
+    release: 'Rularea a eșuat fără pull request: eliberează cererea',
     denied: 'Doar proprietarul conectat poate crea un pachet de lucru.',
     already_requested: 'Există deja o cerere activă pentru această sarcină.',
     invalid_wp_request: 'Cererea nu este validă.',
@@ -142,6 +156,7 @@ export const wpRequestCopy = {
     dispatch_failed: 'GitHub refused to start it. The request is kept; you can try again.',
     ambiguous: 'GitHub did not answer; the work may have started. Retrying never opens a second pull request.',
     retry: 'Try again',
+    release: 'The run failed with no pull request: release the request',
     denied: 'Only the signed-in owner can create a work package.',
     already_requested: 'A live request for this task already exists.',
     invalid_wp_request: 'The request is not valid.',

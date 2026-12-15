@@ -38,7 +38,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  # One run at a time on the whole repository (ADR-023: one active run); later requests wait, none is cancelled.
+  # One run at a time on the whole repository (ADR-023 constraint: one active run). GitHub keeps one pending run per
+  # group: a third request made while one runs and one waits replaces the waiting one, which is cancelled. A cancelled
+  # or failed run opens no pull request; the owner sees that, releases the request in the dashboard (dispatched to
+  # dispatch_failed, detail run_failed) and sends it again under the same operation id.
   group: workspace-approve
   cancel-in-progress: false
 jobs:
@@ -73,9 +76,12 @@ jobs:
           [[ -n "$APPROVAL_TEXT" && ${#APPROVAL_TEXT} -le 500 && ! "$APPROVAL_TEXT" =~ [[:cntrl:]] ]] || { echo "invalid approval_text"; exit 1; }
           branch="claude/wp-request-${TASK_KEY,,}-${OPERATION_ID:0:8}"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          if gh api "repos/$REPO/branches/$branch" --silent 2>/dev/null; then
+          # Idempotent per operation: a pull request from this branch (open or closed) means the request is done. A
+          # branch without one (the publisher failed before opening it) is authored again and pushed over.
+          prs="$(gh api "repos/$REPO/pulls?state=all&head=${REPO%%/*}:$branch" --jq length)"
+          if [ "$prs" != "0" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Branch $branch exists: this request was already authored."
+            echo "A pull request from $branch exists: this request was already authored."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
@@ -119,8 +125,10 @@ jobs:
             printf '%s\n' "states, do not guess: write docs/research/dashboard/workspace/wp-requests/$OPERATION_ID.md"
             printf '%s\n' "with the open questions and the files you would change, and stop there."
           } > "$prompt_file"
+          # Edits under docs/ only, so the repository scripts the checks run stay main's; no git command that writes.
           claude -p "$(cat "$prompt_file")" --max-turns 150 \
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(pnpm docs:generate),Bash(pnpm docs:check),Bash(pnpm check:ids),Bash(pnpm format),Bash(node scripts/check-flow05.mjs --write),Bash(git status),Bash(git diff:*)" \
+            --allowedTools "Read,Glob,Grep,Edit(docs/**),Write(docs/**),Bash(pnpm docs:generate),Bash(pnpm docs:check),Bash(pnpm check:ids),Bash(pnpm format),Bash(node scripts/check-flow05.mjs --write),Bash(git status)" \
+            --disallowedTools "Edit(.github/**),Write(.github/**),Edit(scripts/**),Write(scripts/**),Edit(package.json),Write(package.json),Edit(.claude/**),Write(.claude/**),Edit(.git/**),Write(.git/**),Bash(git diff:*)" \
             > "$RUNNER_TEMP/claude.log"
           tail -n 40 "$RUNNER_TEMP/claude.log"
       - if: steps.inputs.outputs.skip != 'true'
@@ -130,10 +138,15 @@ jobs:
           set -euo pipefail
           git add -A
           git diff --cached --quiet && { echo "The run changed nothing."; exit 1; }
-          bad="$(git diff --cached --name-only | grep -v '^docs/' || true)"
+          # --no-renames: a rename or copy from outside docs/ shows both of its paths (a rename alone lists only the
+          # new one). Only regular non-executable files.
+          bad="$(git diff --cached --no-renames --name-only | grep -v '^docs/' || true)"
           if [ -n "$bad" ]; then echo "Paths outside docs/:"; echo "$bad"; exit 1; fi
-          patch="$(git diff --cached --binary | gzip -9 | base64 -w0)"
-          [ "${#patch}" -le 900000 ] || { echo "Patch too large to hand over"; exit 1; }
+          modes="$(git diff --cached --no-renames --raw | awk '$2 != "100644" && $2 != "000000"' || true)"
+          if [ -n "$modes" ]; then echo "Only regular files (mode 100644):"; echo "$modes"; exit 1; fi
+          patch="$(git diff --cached --no-renames --binary | gzip -9 | base64 -w0)"
+          # The publisher receives it as one environment variable (Linux caps one at 128 KiB).
+          [ "${#patch}" -le 100000 ] || { echo "Patch too large to hand over"; exit 1; }
           echo "patch=$patch" >> "$GITHUB_OUTPUT"
 
   publish:
@@ -161,10 +174,15 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$BRANCH" =~ ^claude/wp-request-pt-[0-9]{3}-[0-9a-f]{8}$ ]] || { echo "invalid branch"; exit 1; }
-          printf '%s' "$PATCH" | base64 -d | gunzip > "$RUNNER_TEMP/wp.patch"
-          bad="$(git apply --numstat "$RUNNER_TEMP/wp.patch" | cut -f3 | grep -v '^docs/' || true)"
-          if [ -n "$bad" ]; then echo "Paths outside docs/:"; echo "$bad"; exit 1; fi
+          [[ "$PATCH" =~ ^[A-Za-z0-9+/=]{1,100000}$ ]] || { echo "invalid patch encoding"; exit 1; }
+          printf '%s' "$PATCH" | base64 -d | gunzip | head -c 5000000 > "$RUNNER_TEMP/wp.patch"
           git apply --index "$RUNNER_TEMP/wp.patch"
+          # Check the result, not the patch text: every changed path (renames split into delete and add) under docs/,
+          # and only regular non-executable files.
+          bad="$(git diff --cached --no-renames --name-only | grep -v '^docs/' || true)"
+          if [ -n "$bad" ]; then echo "Paths outside docs/:"; echo "$bad"; exit 1; fi
+          modes="$(git diff --cached --no-renames --raw | awk '$2 != "100644" && $2 != "000000"' || true)"
+          if [ -n "$modes" ]; then echo "Only regular files (mode 100644):"; echo "$modes"; exit 1; fi
       - name: Push the branch and open the draft pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -179,7 +197,8 @@ jobs:
             "Owner approval $APPROVED_ON (verbatim): $APPROVAL_TEXT" \
             "Operation $OPERATION_ID; plan source $SOURCE_SHA; run $RUN_URL" > "$RUNNER_TEMP/message.txt"
           git commit --quiet --file "$RUNNER_TEMP/message.txt"
-          git push --quiet origin "$BRANCH"
+          # The branch is this workflow's own: an earlier run that pushed it but opened no pull request is replaced.
+          git push --quiet --force origin "$BRANCH"
           {
             printf '%s\n\n' "## Package"
             printf '%s\n\n' "Work package for plan task $TASK_KEY, authored unattended by the workspace-approve workflow (WS-24, ADR-023) from the owner's request in the plan dashboard. Docs only."

@@ -30,6 +30,18 @@ describe.each(WIDTHS)('SCR-057 at %i px', (width) => {
     expect(identity.calls).toContain('giveHealthConsent');
   });
 
+  test('a next that points at the consent step itself opens the journal instead', async () => {
+    const identity = fakeIdentity({ consent: 'none' });
+    const { user } = renderApp({
+      route: '/cont/acord?next=%2Fcont%2Facord',
+      width,
+      account: CLIENT,
+      data: { identity },
+    });
+    await user.click(await screen.findByRole('button', { name: t('consent.agree') }));
+    await waitFor(() => expect(appPath()).toMatch(/\/jurnal$/));
+  });
+
   test('UIAC-SCR057-03 offline, "Sunt de acord" stores nothing and says why; "Nu acum" opens the account', async () => {
     const online = fakeIdentity({ consent: 'none' });
     const offline = fakeIdentity({ consent: 'none', offline: true });

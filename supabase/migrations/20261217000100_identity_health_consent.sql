@@ -41,18 +41,36 @@ $$;
 
 -- D-493: which commands the gate covers. Every food and strength command and the import write journal data; a delete
 -- (`deleted` true) is erasure and stays open after a withdrawal (Art. 17), a restore (`deleted` false) is a write.
--- `food_set_trainer_goal` is decided by the client's consent, since the goal is the client's data (AC-F001-08).
-create function private.health_consent_subject(p_command text, p_input jsonb) returns uuid language sql stable
+-- `food_set_trainer_goal` is decided by the client's consent, since the goal is the client's data (AC-F001-08); the
+-- gate applies only once the caller may read the client's nutrition, so a caller without a grant gets the command's own
+-- `denied` and learns nothing about another account's consent (F-003).
+create function private.health_consent_subject(p_command text, p_input jsonb) returns uuid language plpgsql stable
 set search_path = '' as $$
-  select case
-    when not (p_command like 'food\_%' or p_command like 'strength\_%' or p_command = 'transfer_import_batch') then null
-    when p_command in ('food_set_entry_deleted', 'food_set_water_deleted', 'strength_set_session_deleted',
-                       'strength_set_reminder_deleted')
-         and (p_input->>'deleted')::boolean is true then null
-    when p_command = 'food_set_trainer_goal' then (p_input->>'clientId')::uuid
-    else auth.uid()
-  end;
-$$;
+declare
+  v_client uuid; v_from date;
+begin
+  if not (p_command like 'food\_%' or p_command like 'strength\_%' or p_command = 'transfer_import_batch') then
+    return null;
+  end if;
+  if p_command in ('food_set_entry_deleted', 'food_set_water_deleted', 'strength_set_session_deleted',
+                   'strength_set_reminder_deleted') and (p_input->>'deleted')::boolean is true then
+    return null;
+  end if;
+  if p_command = 'food_set_trainer_goal' then
+    begin
+      v_client := (p_input->>'clientId')::uuid;
+      v_from := (p_input#>>'{input,effectiveFrom}')::date;
+    exception when others then
+      return null;   -- malformed input: the command's own validation answers
+    end;
+    if v_client is null or v_from is null or v_client = auth.uid()
+       or not private.can_read(auth.uid(), v_client, 'nutrition', v_from) then
+      return null;   -- not authorized: the command answers `denied` itself
+    end if;
+    return v_client;
+  end if;
+  return auth.uid();
+end $$;
 
 -- C-PL-01 receipt start, as in 20261209000100_identity_foundation.sql, with the consent gate in front (D-493). A
 -- receipt that already exists is answered first, so a command confirmed before a withdrawal replays its stored answer
@@ -102,13 +120,12 @@ begin
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"textVersion","code":"stale"}'));
   end if;
 
-  select * into cur from public.identity_health_consents
-   where account_id = auth.uid() and withdrawn_at is null for update;
-  if not found then
-    insert into public.identity_health_consents (account_id, text_version, created_operation_id)
-    values (auth.uid(), p_text_version, p_operation_id)
-    returning * into cur;
-  end if;
+  -- Two operations at once (two tabs or devices): the partial unique index keeps one current row and the later insert
+  -- does nothing, then both answer that row (BR-019).
+  insert into public.identity_health_consents (account_id, text_version, created_operation_id)
+  values (auth.uid(), p_text_version, p_operation_id)
+  on conflict (account_id) where withdrawn_at is null do nothing;
+  select * into cur from public.identity_health_consents where account_id = auth.uid() and withdrawn_at is null;
   v_result := private.ok(private.health_consent_json(cur));
   return private.op_finish(p_operation_id, v_result);
 end $$;

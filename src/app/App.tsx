@@ -160,7 +160,9 @@ function ConsentRoute(): ReactElement | null {
   const { account, data } = useServices();
   const { search, navigate } = useRouter();
   const { set } = useHealthConsent();
-  const next = safeNext(new URLSearchParams(search).get('next'));
+  const raw = safeNext(new URLSearchParams(search).get('next'));
+  // `next` never points back at the consent step itself.
+  const next = raw?.split('?')[0] === PATHS.consent ? null : raw;
   if (!account) return null;
   return (
     <ConsentScreen

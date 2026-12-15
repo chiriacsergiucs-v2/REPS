@@ -6,6 +6,7 @@
 // (scripts/with-local-stack.mjs, QG-12); every write goes through the same SQL functions the app calls (ADR-009).
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { HEALTH_CONSENT_VERSION } from '../../src/domains/identity/model/consent.ts';
 
 const API = process.env.VITE_BACKEND_URL ?? '';
 const KEY = process.env.VITE_BACKEND_PUBLISHABLE_KEY ?? '';
@@ -24,6 +25,15 @@ export async function newAccount(prefix: string, password = `T-${randomUUID()}`)
   const { data, error } = await db.auth.signUp({ email, password });
   if (error || !data.session || !data.user) throw new Error(`sign-up refused (${error?.code ?? 'no session'})`);
   return { id: data.user.id, email, db };
+}
+
+/** C-ID-07: the account gives health consent, as a new account does before its first journal write (WP-065). */
+export async function giveConsent(account: Account): Promise<void> {
+  const given = await call(account, 'identity_give_health_consent', {
+    p_operation_id: randomUUID(),
+    p_text_version: HEALTH_CONSENT_VERSION,
+  });
+  if (!given.ok) throw new Error(`consent refused (${given.error.kind})`);
 }
 
 /** The JSON answer of one SQL function call ({ ok, value } or { ok: false, error }); a raised error fails the test. */

@@ -41,7 +41,7 @@ Option C (D-493).
    sets `withdrawn_at`; with none current it answers `not_found`. Reads use the table (C-ID-09).
 3. **Gate.** `private.op_begin` is replaced: for an operation id it has not seen, a command named `food_*`, `strength_*`
    or `transfer_import_batch` answers `{"kind":"consent_required"}` and writes no receipt when its subject has no current
-   consent. The subject is the caller, except `food_set_trainer_goal`, whose subject is the client. A `*_set_*_deleted`
+   consent. The subject is the caller, except `food_set_trainer_goal`, whose subject is the client, and only once the caller may read the client's nutrition (F-003): without a grant the command answers `denied` and reveals nothing about the client's consent. A `*_set_*_deleted`
    call with `deleted` true is not gated (erasure, Art. 17); a restore is. A receipt that already exists replays first.
 4. **Client.** `ConsentRequired` joins the common command errors. The shell reads the latest record once per sign-in:
    never given opens SCR-057 before a journal route; withdrawn shows a banner on journal routes; a failed read does not

@@ -8,7 +8,16 @@
 // Synthetic accounts and one pair only (FX-01, FX-02).
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { call, exercise, newAccount, rows, sessionPayload, stackConfigured, type Account } from './stack.ts';
+import {
+  call,
+  exercise,
+  giveConsent,
+  newAccount,
+  rows,
+  sessionPayload,
+  stackConfigured,
+  type Account,
+} from './stack.ts';
 
 const ROUNDS = 6;
 let trainer: Account;
@@ -22,6 +31,7 @@ type Note = { id: string; grant_version_id: string };
 beforeAll(async () => {
   expect(stackConfigured(), 'VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY from supabase status').toBe(true);
   [trainer, client] = await Promise.all([newAccount('t228-trainer'), newAccount('t228-client')]);
+  await Promise.all([giveConsent(trainer), giveConsent(client)]);
 
   const invitation = await call(trainer, 'consent_create_invitation', { p_operation_id: randomUUID(), p_label: 'C' });
   if (!invitation.ok) throw new Error(`invitation refused (${invitation.error.kind})`);

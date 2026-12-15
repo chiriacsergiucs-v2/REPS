@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(27);
+select plan(35);
 
 select tap.new_account_without_consent('f6500000-0000-4000-8000-0000000000a1', 'consent-new@example.test');
 select tap.new_account_without_consent('f6500000-0000-4000-8000-0000000000a2', 'consent-other@example.test');
@@ -40,6 +40,10 @@ select is(tap.as_role('authenticated', :n, format($q$ insert into public.identit
     :n))->>'sqlstate', '42501', 'T-290 an account cannot insert a consent row directly');
 select is(tap.as_role('anon', null, 'select count(*)::int from public.identity_health_consents')->>'sqlstate', '42501',
   'T-290 anon cannot read consent rows');
+select is(tap.as_role('authenticated', :n, $q$ update public.identity_health_consents set withdrawn_at = now()
+    returning 1 $q$)->>'sqlstate', '42501', 'T-290 an account cannot change a consent row directly');
+select is(tap.as_role('authenticated', :n, $q$ delete from public.identity_health_consents returning 1 $q$)->>'sqlstate',
+  '42501', 'T-290 an account cannot delete a consent row directly');
 
 -- T-287 (AC-F001-06): without consent, each kind of journal write answers consent_required and stores nothing.
 select is(tap.water(:n, 'f6500000-0000-4000-8000-000000000001')#>> '{error,kind}', 'consent_required',
@@ -86,6 +90,8 @@ select is(tap.rows(:n, 'select count(*)::int from public.food_water_entries'), '
 
 -- T-288 (AC-F001-07): after a withdrawal writes are refused, reads stay, a delete stays open, a restore is a write.
 select is(tap.withdraw(:n, 'f6500000-0000-4000-8000-000000000020')#>> '{ok}', 'true', 'T-288 consent is withdrawn');
+select is(tap.water(:n, 'f6500000-0000-4000-8000-000000000001')#>> '{ok}', 'true',
+  'T-288 an operation confirmed before the withdrawal replays its stored answer');
 select is(tap.water(:n, 'f6500000-0000-4000-8000-000000000021')#>> '{error,kind}', 'consent_required',
   'T-288 a new write after the withdrawal is refused');
 select is(tap.water_del(:n, 'f6500000-0000-4000-8000-000000000022',
@@ -105,6 +111,19 @@ select is(tap.as_role('authenticated', :t, format('select public.food_set_traine
     'f6500000-0000-4000-8000-000000000031', :c4,
     '{"energy":{"value":"2200","unit":"kcal"},"effectiveFrom":"2026-12-08"}'))#>> '{value,error,kind}',
   'consent_required', 'T-289 a trainer goal for a client without current consent is refused');
+select is((select count(*)::int from public.food_goals where client_id = :c4 and set_by = :t), 0,
+  'T-289 no trainer goal is stored');
+select is((select count(*)::int from public.platform_operations
+    where operation_id = 'f6500000-0000-4000-8000-000000000031'), 0, 'T-289 no receipt is written for the refusal');
+select is(tap.as_role('authenticated', :t, format('select public.food_set_trainer_goal(%L::uuid, %L::uuid, %L::jsonb)',
+    'f6500000-0000-4000-8000-000000000034', :n,
+    '{"energy":{"value":"2200","unit":"kcal"},"effectiveFrom":"2026-12-08"}'))#>> '{value,error,kind}',
+  'denied', 'T-289 without a grant the answer is denied, whatever the account''s consent (F-003)');
+select is(tap.give(:c4, 'f6500000-0000-4000-8000-000000000032')#>> '{ok}', 'true', 'T-289 the client gives consent again');
+select is(tap.as_role('authenticated', :t, format('select public.food_set_trainer_goal(%L::uuid, %L::uuid, %L::jsonb)',
+    'f6500000-0000-4000-8000-000000000031', :c4,
+    '{"energy":{"value":"2200","unit":"kcal"},"effectiveFrom":"2026-12-08"}'))#>> '{value,ok}',
+  'true', 'T-289 the refused goal is stored once consent is given again');
 
 select * from finish();
 rollback;

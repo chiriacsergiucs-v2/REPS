@@ -80,7 +80,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR #116 (follow-up to PR #113, merged with the state change only)",
+      "evidence": "PR #116 merged ff7797b (owner merge; PR head CI was cancelled by the merge, main CI on ff7797b pending at this commit)",
       "date": "2026-12-14",
       "notes": "Every dashboard view and state that renders in jsdom passes toBeAccessible(); three defects fixed (language pill name, card heading order, empty tables). G-126 stays Open: in-browser axe scan, screen-reader pass, green S3 citation. Review: 0 blockers, 0 majors; minors fixed"
     },
@@ -91,10 +91,10 @@
         "S07"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": "Paused by the owner after G-126 (2026-12-14): do not start until the owner resumes the goal"
+      "status": "done",
+      "evidence": "PR #118",
+      "date": "2026-12-14",
+      "notes": "WS-23 Partially done (G-142): logic and state records only; real dispatch, provider, live reconciliation, backend wiring and owner limit values open; SQL tests ran in a scratch Postgres (57/57), CI is the first real run; review: 0 blockers, 0 majors, minors fixed or recorded in G-142"
     },
     {
       "id": "S09",

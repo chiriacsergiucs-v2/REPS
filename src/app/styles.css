@@ -332,3 +332,42 @@
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
   backdrop-filter: blur(var(--glass-blur)) saturate(160%);
 }
+
+/* Fitness look on glass (Task 695, UI-D30): a soft ambient colour behind the page, a specular edge on the bars, and from
+   below 1024 px a floating pill navigation. Solid keeps the plain page and the flat bars. */
+:root[data-surface='glass'] {
+  background: var(--ambient), var(--bg);
+  background-attachment: fixed;
+}
+
+:root[data-surface='glass'] .topbar,
+:root[data-surface='glass'] .nav,
+:root[data-surface='glass'] .menu,
+:root[data-surface='glass'] .dialog {
+  border-color: var(--glass-edge);
+}
+
+@media (max-width: 1023.98px) {
+  :root[data-surface='glass'] .nav {
+    left: var(--s-3);
+    right: var(--s-3);
+    bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+    padding-bottom: 0;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--r-pill);
+    overflow: hidden;
+  }
+
+  :root[data-surface='glass'] .nav__link--current::before {
+    display: none;
+  }
+
+  :root[data-surface='glass'] .nav__link--current .nav__icon {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  :root[data-surface='glass'] .shell--nav .main {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+}

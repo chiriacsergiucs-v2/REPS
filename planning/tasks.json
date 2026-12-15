@@ -37355,7 +37355,7 @@
       "title": "Apply the Fitness look (rings, bold numerals, glass cards) to the app screens",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -37369,11 +37369,43 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request #175: lime Fitness palette in four themes (tokens.css, contrast table recomputed, UI-D17 revised, UI-D30 added); ambient colour and specular edges on glass; floating pill navigation below 1024 px; ProgressRing (ui-kit) on food goal progress with bold numerals. lint, typecheck, design tests and docs:check pass; sign-in screen checked in a browser in dark and light. Not built: Task 696.",
       "history": [
         {
           "date": "2026-12-15",
           "note": "Created from Task 694: that task adds the mechanism (attributes, tokens, glass bars); this task restyles the screens. Epic and milestone are placeholders."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Partly done in pull request #175; the remaining screens, macro rings and the motion spec are Task 696."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 696,
+      "title": "Fitness look on the remaining screens: macro rings, workout and coaching cards, motion spec",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          695
+        ],
+        "legal": [],
+        "acceptance": [
+          "Macro totals, workout and coaching screens use rings, bold numerals and glass cards in all four theme combinations.",
+          "Press, enter and sheet motion follow the design-system spec and respect reduced motion; no layout shift."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created from Task 695: the rest of the Fitness restyle."
         }
       ],
       "was": [],

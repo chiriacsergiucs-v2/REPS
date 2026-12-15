@@ -3,6 +3,7 @@
 // converted (D-302). The link opens SCR-056. Passed to the day as a slot only when F-093 is enabled (ADR-015).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
+import { ProgressRing } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '../../../shared/time.ts';
 import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '../model/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
@@ -29,14 +30,20 @@ export function GoalProgress(
   return (
     <div>
       {lines.map(({ setBy, goal, progress }) => (
-        <p key={setBy} className="food__totals">
-          {setBy === 'trainer' ? <span>{t('food.goals.trainerLabel')}</span> : null}
-          {setBy === 'trainer' ? ' ' : null}
-          {t('food.progress.goal', {
-            logged: formatEnergy(progress.total),
-            goal: energyText(goal.energy.value, goal.energy.unit),
-          })}
-        </p>
+        <div key={setBy} className="food__goal">
+          <ProgressRing
+            fraction={Number(progress.total) / Number(progress.goal)}
+            tone={setBy === 'trainer' ? 'exercise' : 'move'}
+          />
+          <p className="food__totals">
+            {setBy === 'trainer' ? <span>{t('food.goals.trainerLabel')}</span> : null}
+            {setBy === 'trainer' ? ' ' : null}
+            {t('food.progress.goal', {
+              logged: formatEnergy(progress.total),
+              goal: energyText(goal.energy.value, goal.energy.unit),
+            })}
+          </p>
+        </div>
       ))}
       <a className="link link--standalone" href={nav.href(nav.goals())}>
         {t('food.goals.link')}

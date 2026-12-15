@@ -13,12 +13,20 @@ export function EmptyState({ text, action }: { text: string; action?: ReactNode 
 }
 
 /** Static skeleton blocks (no shimmer, §4) plus a visually hidden "Se încarcă…". */
-export function LoadingState({ rows, label }: { rows: number; label?: string }): ReactElement {
+export function LoadingState({
+  rows,
+  label,
+  variant = 'row',
+}: {
+  rows: number;
+  label?: string;
+  variant?: 'row' | 'title' | 'line';
+}): ReactElement {
   return (
     <div className="loading" role="status">
       <span className="visually-hidden">{label ?? t('state.loading')}</span>
       {Array.from({ length: rows }, (_, i) => (
-        <span key={i} className="skeleton" aria-hidden="true" />
+        <span key={i} className={variant === 'row' ? 'skeleton' : `skeleton skeleton--${variant}`} aria-hidden="true" />
       ))}
     </div>
   );
@@ -29,10 +37,27 @@ export function DeniedState({ backTo }: { backTo: string }): ReactElement {
   return (
     <div className="denied" role="alert">
       <p>{t('error.denied')}</p>
-      <a className="link" href={backTo}>
+      <a className="link link--standalone" href={backTo}>
         <Icon name="chevron-left" />
         <span>{t('action.back')}</span>
       </a>
+    </div>
+  );
+}
+
+/** Error state with a retry slot (design-system.md §9): alert icon, soft error surface, announced as an alert. */
+export function ErrorState({ text, onRetry }: { text?: string; onRetry?: () => void }): ReactElement {
+  return (
+    <div className="error-state" role="alert">
+      <p className="error-state__text">
+        <Icon name="alert" />
+        <span>{text ?? t('error.generic')}</span>
+      </p>
+      {onRetry ? (
+        <button type="button" className="btn btn--secondary" onClick={onRetry}>
+          <span className="btn__label">{t('action.retry')}</span>
+        </button>
+      ) : null}
     </div>
   );
 }

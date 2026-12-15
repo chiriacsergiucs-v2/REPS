@@ -73,7 +73,7 @@ export function Dialog(props: DialogProps): ReactElement | null {
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={role === 'alertdialog' ? 'dialog dialog--confirm' : 'dialog'}
       role={role === 'alertdialog' ? 'alertdialog' : undefined}
       aria-modal="true"
       aria-labelledby={titleId}

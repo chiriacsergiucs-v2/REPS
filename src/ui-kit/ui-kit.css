@@ -608,3 +608,173 @@ textarea.field__input {
 .menu__item--danger {
   color: var(--error);
 }
+
+/* Card (design-system.md §7): a surface section; dark theme uses the border instead of the shadow. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  border: 1px solid var(--card-border, transparent);
+}
+
+/* Key numbers and tabular figures (design-system.md §2). */
+.key-number {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-2xl, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Spacing: containers that set a gap own the space between fields (design-system.md §3), so the field's own bottom
+   margin is dropped there; it stays for fields in plain block containers. */
+:is(.food, .signin__form, .account, .food__section, .strength, .strength__form, .import, .consent, .coaching) > .field,
+:is(.food, .signin__form, .account, .food__section, .strength, .strength__form, .import, .consent, .coaching)
+  > .choice {
+  margin-bottom: 0;
+}
+
+/* Confirmations are 400 px wide; on a phone they are a sheet anchored to the bottom with rounded top corners. */
+.dialog--confirm {
+  max-width: 400px;
+}
+
+@media (max-width: 599px) {
+  .dialog--confirm {
+    height: auto;
+    margin: auto 0 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+
+  .dialog--confirm .dialog__footer {
+    flex-direction: column-reverse;
+  }
+
+  .dialog--confirm .dialog__footer .btn {
+    width: 100%;
+  }
+}
+
+/* Enter motion (design-system.md §4, --t-base); the reduced-motion layer zeroes the duration. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-2));
+  }
+}
+
+.dialog[open],
+.toast {
+  animation: enter var(--t-base);
+}
+
+.toast--info {
+  background: var(--info-soft);
+}
+
+.toast {
+  max-width: 480px;
+}
+
+/* Hover and pressed feedback on every interactive surface (design-system.md §5). */
+.btn--secondary:hover,
+.btn--danger:hover {
+  background: var(--surface-2);
+}
+
+.btn:active:not([aria-disabled='true']) {
+  filter: brightness(0.94);
+}
+
+.row__main:hover,
+.menu__item:hover {
+  background: var(--surface-2);
+}
+
+.row__main:active,
+.menu__item:active {
+  background: var(--line);
+}
+
+.menu__item:focus-visible {
+  background: var(--surface-2);
+}
+
+.row__trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+}
+
+/* States */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r);
+}
+
+.empty-state__text {
+  margin: 0;
+}
+
+.skeleton--title {
+  height: var(--lh-xl, 32px);
+  width: 60%;
+}
+
+.skeleton--line {
+  height: var(--lh-md, 24px);
+  width: 80%;
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r);
+  background: var(--error-soft);
+  color: var(--ink);
+}
+
+.error-state__text {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.error-summary ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.back {
+  margin-left: calc(-1 * var(--s-2));
+  align-self: flex-start;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The nav bar can grow when labels wrap at 200% text; the offsets follow it through --nav-h (design-system.md §8). */
+.toast-region {
+  bottom: calc(var(--nav-h, 88px) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .toast-region {
+    bottom: var(--s-6);
+  }
+}

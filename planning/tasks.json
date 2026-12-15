@@ -29904,7 +29904,7 @@
       "title": "Workspace WS-21 remainder: the engine (`docs/research/dashboard/workspace/model/dispatch-eligibility.ts`) is built logic only and allows nothing today, because…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [
@@ -29920,7 +29920,16 @@
         "tests": []
       },
       "evidence": "DP-06 WS-21 Partially done (PR #100)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: the dispatch engine (workspace/model/dispatch-eligibility.ts) was removed with the workspace in PR #157 (D-728); nothing left to wire. Owner approved the drop."
+        }
+      ],
       "was": [
         "G-139"
       ],

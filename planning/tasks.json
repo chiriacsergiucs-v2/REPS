@@ -9798,7 +9798,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #164, CI run pending: docs/flow-04/adr/ADR-030-activity-entries-owner-only.md, its ADR-000 index row and the contracts.md revision line",
+      "evidence": "PR #165, CI run 49576051376: docs/flow-04/adr/ADR-030-activity-entries-owner-only.md, its ADR-000 index row and the contracts.md revision line",
       "history": [
         {
           "date": "",
@@ -29170,7 +29170,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #164, CI run pending: pruning list recorded in this task's history; nothing deleted",
+      "evidence": "PR #165, CI run 49576051376: pruning list recorded in this task's history; nothing deleted",
       "history": [
         {
           "date": "2026-12-15",
@@ -29200,7 +29200,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #164, CI run pending: 15 of 36 baseline mentions cited; docs/flow-09/fb-citations-baseline.json rewritten (21 left)",
+      "evidence": "PR #165, CI run 49576051376: 15 of 36 baseline mentions cited; docs/flow-09/fb-citations-baseline.json rewritten (21 left)",
       "history": [
         {
           "date": "2026-12-15",
@@ -29654,7 +29654,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #164, CI run pending: scripts/ci/main-safe.mjs, .github/workflows/ci.yml changes job; T-218 cases deferred (planning/test-gaps.md)",
+      "evidence": "PR #165, CI run 49576051376: scripts/ci/main-safe.mjs, .github/workflows/ci.yml changes job; T-218 cases deferred (planning/test-gaps.md)",
       "history": [
         {
           "date": "2026-12-15",

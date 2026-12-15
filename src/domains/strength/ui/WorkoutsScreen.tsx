@@ -7,7 +7,6 @@ import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../u
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
 import { ResumeOrDiscardDialog } from './dialogs.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
-import './strength.css';
 
 const PAGE = 20;
 

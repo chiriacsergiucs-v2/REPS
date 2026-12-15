@@ -22,7 +22,6 @@ import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } 
 import type { RevisedSet } from '../data/index.ts';
 import { SetFields } from './ActiveWorkoutScreen.tsx';
 import { commandText, inputText, Problem, setSummary, type StrengthContext } from './shared.tsx';
-import './strength.css';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const toRevised = (s: PerformedSet): RevisedSet => ({

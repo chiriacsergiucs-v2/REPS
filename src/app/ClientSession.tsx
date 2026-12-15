@@ -15,7 +15,6 @@ import { Button, DeniedState, LoadingState } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-import './client.css';
 import { clientLabel, coachingSwitches, dayText, deviceZone, setText } from './trainer-shared.ts';
 
 type Read =

@@ -4,7 +4,6 @@
 import { useEffect, type ComponentType, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { FoodContext } from './shared.ts';
-import './food.css';
 
 export interface GoalsScreenProps extends FoodContext {
   GoalSlot?: ComponentType<FoodContext> | undefined;

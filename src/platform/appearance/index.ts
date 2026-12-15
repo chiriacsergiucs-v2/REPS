@@ -2,7 +2,7 @@
 // on their own device; the choice is kept on this device only and is never sent anywhere (ADR-031 point 7, Question 162).
 // A device with no choice uses the admin defaults (`identity_app_settings`), cached here after the last read. `glassAllowed:
 // false` and a device that asks for less transparency always give solid. The result is written to the root element as
-// `data-mode` (light or dark) and `data-surface` (glass or solid); tokens.css does the rest.
+// `data-mode` (light or dark) and `data-surface` (glass or solid); the design-system artifact defines the look.
 export type Mode = 'system' | 'light' | 'dark';
 export type Surface = 'glass' | 'solid';
 export const MODES: ReadonlyArray<Mode> = ['system', 'light', 'dark'];

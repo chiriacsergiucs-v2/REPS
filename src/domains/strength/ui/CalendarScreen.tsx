@@ -8,7 +8,6 @@ import { civilDateAt } from '../../../shared/time.ts';
 import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import { lastDayOf, monthGrid, type CalendarDay, type WorkoutSession } from '../model/index.ts';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
-import './strength.css';
 
 /** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's name (UIAC-SCR023-04). */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // FLOW 05 validators, ported from docs/flow-05/stage-report.md (FLOW 09 RV5-007 rest, G-002): the screen, UIAC,
-// component, route, acceptance and feature cross-checks (`validate05.mjs`), the copy-key register (`copy.mjs`) and the
-// contrast table (`contrast-check.mjs`). Usage: node scripts/check-flow05.mjs [--write]. `--write` regenerates the
+// component, route, acceptance and feature cross-checks (`validate05.mjs`) and the copy-key register (`copy.mjs`). The
+// contrast table went with the repo's design values; the Ritm design-system artifact is the design source. Usage: node scripts/check-flow05.mjs [--write]. `--write` regenerates the
 // copy register in docs/flow-05/screens.md; without it the register must already equal the regenerated one.
 // A negative self-test runs first: corrupted in-memory copies of the real files must fail the named check.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,6 @@ const FILES = {
   uiTests: 'docs/flow-05/ui-tests.md',
   specs: 'docs/flow-03/functional-specs.md',
   features: 'docs/flow-02/features.json',
-  designSystem: 'docs/flow-05/design-system.md',
 };
 const ELIGIBLE = ['v1-standalone', 'v1-prereq', 'foundational'];
 
@@ -185,49 +184,9 @@ export function copyChecks(files) {
   return { rows, copy };
 }
 
-const luminance = (hex) => {
-  const [r, g, b] = [1, 3, 5]
-    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-export const ratio = (a, b) => {
-  const x = luminance(a);
-  const y = luminance(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-};
-
-/** `contrast-check.mjs`: recompute every row of design-system.md › Contrast ratios (computed). */
-export function contrast(text) {
-  const rows = text
-    .split('\n')
-    .filter((l) => /^\| (light|dark) \| `[A-Za-z0-9]+` #[0-9A-F]{6} \| `[A-Za-z0-9]+` #[0-9A-F]{6} \|/.test(l));
-  const mismatches = [];
-  let pass = 0;
-  for (const line of rows) {
-    const c = line.split('|').map((s) => s.trim());
-    const [fg, bg] = [c[2], c[3]].map((s) => s.match(/#[0-9A-F]{6}/)[0]);
-    const got = ratio(fg, bg).toFixed(2);
-    const claimed = c[5].replace(':1', '');
-    const min = Number(c[6].replace(':1', ''));
-    const result = Number(got) >= min ? 'pass' : 'fail';
-    if (got !== claimed || result !== c[7]) mismatches.push(`${line} -> ${got} ${result}`);
-    if (result === 'pass') pass += 1;
-  }
-  return { rows: rows.length, pass, fail: rows.length - pass, mismatches };
-}
-
-/** All three checks as [PASS|FAIL, name, detail] rows. */
+/** Both checks as [PASS|FAIL, name, detail] rows. */
 export function analyze(files) {
   const rows = [...validate(files), ...copyChecks(files).rows];
-  const c = contrast(files.designSystem);
-  rows.push([c.rows > 0 ? 'PASS' : 'FAIL', 'contrast table has rows', `${c.rows} rows`]);
-  rows.push([
-    c.mismatches.length === 0 ? 'PASS' : 'FAIL',
-    'contrast ratios equal the computed ones',
-    c.mismatches.join('; '),
-  ]);
-  rows.push([c.fail === 0 ? 'PASS' : 'FAIL', 'every contrast pair passes its minimum', `${c.fail} fail`]);
   return rows;
 }
 
@@ -239,9 +198,6 @@ export function selfTest(files) {
   const base = analyze(files);
   for (const [, name] of base.filter(([status]) => status === 'FAIL')) errors.push(`real files fail: ${name}`);
   const firstLive = /^ {2}- (UIAC-SCR\d{3}-\d{2}): (?!\*\*Retired)/m.exec(files.screens)?.[1];
-  const firstContrast = files.designSystem
-    .split('\n')
-    .find((l) => /^\| (light|dark) \| `[A-Za-z0-9]+` #[0-9A-F]{6} /.test(l));
   const defects = [
     ['duplicate screen id', 'SCR ids unique', { screens: files.screens + '\n## SCR-001 duplicate\n' }],
     [
@@ -271,16 +227,6 @@ export function selfTest(files) {
       'copy register in screens.md equals the regenerated one',
       { screens: files.screens + '\n`k:zz.new` "Nou" (New) [P]\n' },
     ],
-    [
-      'wrong contrast ratio',
-      'contrast ratios equal the computed ones',
-      {
-        designSystem: files.designSystem.replace(
-          firstContrast,
-          firstContrast.replace(/\| (\d+\.\d+):1 \|/, '| 99.99:1 |'),
-        ),
-      },
-    ],
   ];
   for (const [label, name, patch] of defects) {
     if (!failed(analyze({ ...files, ...patch }), name)) errors.push(`self-test: "${label}" did not fail "${name}"`);
@@ -308,9 +254,8 @@ function main() {
   const fails = rows.filter(([status]) => status === 'FAIL');
   for (const row of rows) if (row[0] === 'FAIL') console.error(row.join(' | '));
   const copy = copyKeys(files);
-  const c = contrast(files.designSystem);
   console.log(
-    `flow-05: self-test pass; ${rows.length} checks, ${rows.length - fails.length} PASS, ${fails.length} FAIL; ${copy.map.size} copy keys; ${c.rows} contrast rows`,
+    `flow-05: self-test pass; ${rows.length} checks, ${rows.length - fails.length} PASS, ${fails.length} FAIL; ${copy.map.size} copy keys`,
   );
   process.exit(fails.length ? 1 : 0);
 }

@@ -56,7 +56,6 @@ const SECTIONS = [
     'UI',
     ['docs/flow-05/navigation.md', 'docs/flow-05/screens.md', 'docs/flow-05/components.md', 'docs/flow-05/ui-tests.md'],
   ],
-  ['Design system', ['docs/flow-05/design-system.md']],
   ['Architecture', ['docs/flow-04/architecture.md']],
   ['Data', ['docs/flow-04/data-model.md']],
   ['Integrations', ['docs/flow-04/contracts.md']],

@@ -1,4 +1,4 @@
-// The in-app "Înapoi" control (design-system.md §8, UI-D22): a text button with a chevron at the top of main.
+// The in-app "Înapoi" control (the Ritm design-system artifact; UI-D22): a text button with a chevron at the top of main.
 import type { ReactElement } from 'react';
 import { t } from '../platform/i18n/index.ts';
 import { Icon } from '../ui-kit/index.ts';

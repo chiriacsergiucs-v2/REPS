@@ -13,7 +13,7 @@ import { roTransfer } from './ro-transfer.ts';
 const roBase = {
   'shell.skip': 'Sari la conținut',
   'shell.homeLink': 'ritm. — Jurnal',
-  // The wordmark [B:885]; brand text, set in the UI font (design-system.md).
+  // The wordmark [B:885]; brand text, set in the UI font (the Ritm design-system artifact).
   'shell.wordmark': 'ritm.',
   'nav.journal': 'Jurnal',
   'nav.food': 'Mâncare',

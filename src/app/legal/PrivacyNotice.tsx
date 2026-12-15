@@ -7,7 +7,6 @@ import { t, type MessageKey } from '../../platform/i18n/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { ControllerDetails } from './ControllerDetails.tsx';
-import './legal.css';
 
 export interface PrivacyNoticeProps {
   controller: ControllerResult;

@@ -24,7 +24,6 @@ import type { DayTotals, FoodEntry } from '../model/types.ts';
 import type { FoodDay } from '../data/index.ts';
 import { MacroTotals } from './MacroTotals.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
-import './food.css';
 
 export interface FoodDayScreenProps extends FoodContext {
   date: CivilDate;

@@ -8,7 +8,6 @@ import type { FoodDay } from '../data/index.ts';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 import { MacroTotals } from './MacroTotals.tsx';
 import type { FoodContext } from './shared.ts';
-import './food.css';
 
 export interface FoodDaySummaryProps extends FoodContext {
   /** The add-menu items of the enabled features (CMP-104 reads no flag, RV3-025). */

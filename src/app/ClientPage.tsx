@@ -14,7 +14,6 @@ import { civilDateAt, type CivilDate } from '../shared/time.ts';
 import { Button, DeniedState, EmptyState, ListRow, LoadingState } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-import './client.css';
 import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
 
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;

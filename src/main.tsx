@@ -2,9 +2,6 @@
 // frame only the refusal renders and no service worker registers (T-188, WP-071).
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './ui-kit/tokens.css';
-import './ui-kit/ui-kit.css';
-import './app/styles.css';
 import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
 import { registerServiceWorker } from './app/pwa/update.ts';

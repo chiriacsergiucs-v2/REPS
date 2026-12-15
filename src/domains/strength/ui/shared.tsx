@@ -118,7 +118,7 @@ export const inputText = (value: Decimal): string => value.replace('.', ',');
 
 export const newId = (): Uuid => crypto.randomUUID() as Uuid;
 
-/** An inline problem message (announced; never colour alone, design-system.md §8). */
+/** An inline problem message (announced; never colour alone, the Ritm design-system artifact). */
 export function Problem({ text }: { text: string | null }): ReactElement | null {
   return text ? (
     <p className="field__error" role="alert">

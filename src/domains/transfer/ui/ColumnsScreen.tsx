@@ -18,7 +18,6 @@ import {
   type LoadDraft,
   type MappingDraft,
 } from './wizard.ts';
-import './transfer.css';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
 

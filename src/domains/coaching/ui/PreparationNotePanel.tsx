@@ -19,7 +19,6 @@ import {
 import type { CoachingData } from '../data/index.ts';
 import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '../model/index.ts';
 import { blockedTextReason, commandText, useLoad } from './shared.ts';
-import './coaching.css';
 
 export interface PreparationNotePanelProps {
   data: CoachingData;

@@ -1,5 +1,7 @@
 # Ritm execution traceability
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 Output of steps S31 to S33 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes Ritm's approved scope; the owner decides.
 
 ## Traceability matrix (S31)

@@ -4,6 +4,9 @@
   changes after it is written (`operating-model.md` §1.2). Other files link here by section.
 - Precedence of sources: `operating-model.md` §1.1. A change is made at the highest-ranked source it affects first, then
   propagated downwards in the same pull request.
+- Revision 2026-12-15 (owner decision, D-728): planning moves to the store `planning/` (`planning/README.md`); the
+  work-package, backlog and gaps rows of §1, §4 item 5, the backlog bullet of §5 and the last bullet of §6 now point
+  to tasks and questions there. Owner questions never block; legal issues are warnings (`operating-model.md` §7.4).
 
 ## 1. Revision tracking
 
@@ -13,8 +16,9 @@
 | Stage artifacts (`docs/flow-NN/`) | Edited in place through pull requests; git history is the revision log. Each stage report lists the source hashes it read (`## Source versions`), so a later stage can tell whether its inputs moved |
 | ADRs | An Accepted ADR takes a dated `## Revision YYYY-MM-DD` section until its implementing package merges; after that it is immutable and a change is a new ADR that supersedes it (D-703; FB practice, ER §E) |
 | `features.json` | Fields change through pull requests; ids never change or get reused; a feature leaving the release keeps its row with its decision recorded |
-| `work-packages.json` | Edited through pull requests; the dependency graph in `roadmap.md` is regenerated in the same pull request; ids never reused |
-| Backlog and gaps ledgers | Status changes only with evidence (command output or run id); Done gaps move to the archive (ER §F, §Q5) |
+| `work-packages.json` | **Superseded by D-728 (2026-12-15): frozen (`planning/frozen.json`).** Edited through pull requests; the dependency graph in `roadmap.md` is regenerated in the same pull request; ids never reused |
+| Backlog and gaps ledgers | **Superseded by D-728 (2026-12-15): frozen.** Status changes only with evidence (command output or run id); Done gaps move to the archive (ER §F, §Q5) |
+| Planning store (`planning/`) | Milestones, epics, tasks, questions and legal items edited through pull requests or `pnpm plan:apply <file>`; a task status changes only with evidence; numbers never reused; `pnpm plan:check` (D-728) |
 
 ## 2. Versioning of requirements and features
 
@@ -35,7 +39,7 @@
 | Class | Kind | Examples | Who approves | Required artifacts |
 | --- | --- | --- | --- | --- |
 | C0 | Editorial | Typo, wording that keeps the meaning, link fix | Normal review | Pull request only |
-| C1 | Plan | Package split or merge, size change, dependency order, new T id for an existing AC | Orchestrator, with the reviewer | `work-packages.json`, regenerated `roadmap.md`, test-matrix row |
+| C1 | Plan | Task or package split or merge, size change, dependency order, milestone move, new T id for an existing AC | Orchestrator, with the reviewer | `planning/tasks.json` (`work-packages.json` and `roadmap.md` before D-728), test-matrix row |
 | C2 | Design inside an ADR | New component inside an approved screen, query shape inside a contract, internal module layout | Reviewer (`architecture-validation`) | The changed stage artifact; impact list |
 | C3 | Requirement | New, changed or withdrawn AC, BR, TV or UIAC; an ambiguous AC found during a package | Owner | New ids per §2; tests and coverage updated; affected packages re-planned |
 | C4 | Architecture | Anything that is a stop condition in `operating-model.md` §7.2 (contract type, data model, migration not additive, device store, network boundary, origins, auth) | Owner or human reviewer, through an ADR | New ADR (next number from the ADR-000 index); every downstream artifact the impact analysis names |
@@ -51,12 +55,13 @@ memory:
 1. Search every artifact for the changed id (`check-refs` lists the definitions; a text search lists the citations).
 2. Follow the trace: feature → AC and UIAC → BR and TV → contracts → tables and functions → screens and components →
    threats → tests → quality gates → work packages.
-3. For each item reached, record: unchanged (with the reason), changed in this pull request, or a follow-up with its
-   id in the gaps ledger.
+3. For each item reached, record: unchanged (with the reason), changed in this pull request, or a follow-up task in
+   `planning/tasks.json` (the gaps ledger before D-728).
 4. For work packages: name packages already merged that the change touches (they need regression tests, §5) and
    packages not yet started (they are re-planned, class C1).
-5. For owner items: if the change depends on an OD or OPEN item, it waits; a default is never invented (APF decision
-   policy).
+5. For owner items: **superseded by D-728 (2026-12-15):** if the change depends on an OD or OPEN item, it waits; a
+   default is never invented (APF decision policy). Now: the open questions are asked in one batch and the owner may
+   answer or proceed; a default is still never invented, and a missing fact becomes a question on the task.
 
 ## 5. ADR, traceability and backlog updates; regression
 
@@ -64,8 +69,8 @@ memory:
   An ADR that supersedes an implemented one links it, and the old ADR's index row points to the new one.
 - **Traceability.** The coverage script (QG-24) must stay green: every in-scope AC has at least one test, every test
   cites existing AC or TV ids, every package's acceptance list resolves. A change that breaks coverage is not merged.
-- **Backlog.** Every change of class C1 or higher updates the backlog row of the package it touches; a status changes
-  only with evidence.
+- **Planning.** Every change of class C1 or higher updates the task it touches in `planning/tasks.json` (the backlog
+  row before D-728); a status changes only with evidence.
 - **Regression.** A change to a merged package's behaviour:
   - keeps the old tests unless the requirement was withdrawn (then the tests are removed with the withdrawn id);
   - adds tests for the new meaning before the code change (QG-09 for fixes);
@@ -81,9 +86,10 @@ memory:
   a note, not production code; its result enters the artifacts through the class it changes.
 - A package whose feature is not in the approved scope is not started; the orchestrator stops (stop condition 7 in
   `operating-model.md` §7.2).
-- An approved package that turns out to be blocked by an open item (for example WP-053 by OPEN-305, WP-062 by OPEN-312)
-  is either answered by the owner or removed from the release by a C5 change; it never holds the release unrecorded
-  (`roadmap.md` §6.1).
+- **Superseded by D-728 (2026-12-15).** An approved package that turns out to be blocked by an open item (for example
+  WP-053 by OPEN-305, WP-062 by OPEN-312) is either answered by the owner or removed from the release by a C5 change;
+  it never holds the release unrecorded (`roadmap.md` §6.1). Now: an open question never blocks a task; it is asked in
+  one batch, and the owner answers, proceeds, or moves the task to a later milestone.
 
 ## 7. Baseline change after the scope freeze
 

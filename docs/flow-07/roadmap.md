@@ -1,5 +1,7 @@
 # FLOW 07 — Implementation roadmap
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 - Stage: RUN FLOW 07, run 2026-12-09. The packages, their order and their sizes come from `work-packages.json`
   (75 packages, 149 dependency edges). The dependency graph and the critical path below are generated from
   that file by a script run in this session; when the JSON changes they are regenerated, never edited by hand.

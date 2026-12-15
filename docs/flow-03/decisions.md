@@ -1,5 +1,7 @@
 # FLOW 03 — Decisions and open items
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 - Stage: RUN FLOW 03, run 2026-12-08. Baseline sha256 `296dccef…bc0c7`.
 - Policy (APF line 21 and the stage brief): a decision is adopted only when its confidence is above 80% and it is
   reversible. Otherwise it is `OPEN`, isolated to the features it affects, with a recommended resolution. Confidence is

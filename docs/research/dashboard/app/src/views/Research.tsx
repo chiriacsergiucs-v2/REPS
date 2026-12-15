@@ -36,7 +36,7 @@ function Source({
   hit?: number;
 }): ReactElement {
   const { data } = useApp();
-  const known = (x: string) => data.byId.has(x);
+  const known = (x: string) => data.known(x);
   const lines: ReactElement[] = [];
   for (let i = from; i <= until; i++) {
     lines.push(
@@ -116,7 +116,7 @@ export function ChapterView({ n: num }: { n: number }): ReactElement {
   const chapter = data.plan.chapters.find((c) => c.n === num);
   const app = data.plan.apps.find((a) => a.chapter === num);
   if (!chapter) return <Empty>{t('notFound')}</Empty>;
-  const known = (x: string) => data.byId.has(x);
+  const known = (x: string) => data.known(x);
   const rows = data.plan.raw.filter((r) => r.line !== null && r.line >= chapter.line && r.line <= chapter.end);
   const cats = [...new Set(rows.flatMap((r) => data.rawToCat.get(r.id) ?? []))];
   const sections = (research?.headings ?? []).filter(

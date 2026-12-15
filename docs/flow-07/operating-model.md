@@ -10,7 +10,8 @@
   **Demonstrated** (seen in git history, pull requests or workflow runs). A practice is adopted only with one of these
   classes cited; otherwise it is listed as a deviation or not adopted, with the reason.
 - Companion files: `skills.md` (agent instructions and skills), `roadmap.md` (phases and the lifecycle, CI/CD,
-  deployment and dependency diagrams), `work-packages.json` (the executable backlog), `change-management.md`.
+  deployment and dependency diagrams), `work-packages.json` (the executable backlog; frozen since D-728, replaced by the
+  planning store `planning/`), `change-management.md`.
 - Revision 2026-12-09 (FLOW 09): §4.3 states the fallback when branch protection is unavailable (RV4-032, D-712) and
   limits owner approval to ADR, authentication or authorization, and non-additive migration packages (RV4-011, D-710);
   §6 states one rule for production approval (RV4-028, D-711); owner actions OA-01..OA-16 are blockers recorded in
@@ -33,6 +34,10 @@
   and its generator is tested instead of freshness-checked (D-725, narrows D-724).
 - Revision 2026-12-14 (owner instruction): §5 starts S2, S3 and S4 alongside S0 and S1 instead of after them (D-726).
 - Revision 2026-12-14 (owner instruction): §6 reply-reference rule: a feature id in a chat reply carries its name, and the Features column of `work-packages.md` names each feature (D-727).
+- Revision 2026-12-15 (owner decision): planning moves to one store, `planning/` (`planning/README.md`); the old
+  planning files are frozen. §1.2, §3 steps 1, 3, 14 and 15, §6, §7.2 items 3 and 4, §7.4 and D-709 change: work is
+  picked as tasks or epics, owner questions are asked in one batch and never block, and a legal issue is a warning the
+  owner acknowledges, never a stop (D-728).
 
 ## 1. Instruction precedence and the one-source rule
 
@@ -70,7 +75,7 @@ the rule text.
 | Skill procedures | One `SKILL.md` per skill, specified in `skills.md` | Skill name |
 | Business rules, acceptance criteria | `docs/flow-03/` | BR, AC, TV ids |
 | Architecture rules and boundaries | ADRs and `docs/flow-04/domains.md` › Enforcement | ADR, EN ids |
-| Work, its order and its status | `work-packages.json` (plan) and `docs/backlog.md` (status, WP-014) | WP id |
+| Work, its order and its status | **Superseded by D-728 (2026-12-15).** `work-packages.json` (plan) and `docs/backlog.md` (status, WP-014), now frozen. The planning store `planning/` (milestones, epics, tasks, questions, legal items; `planning/README.md`) | Task, epic, question or legal number; old WP, G and OPEN ids through each record's `was` |
 | Change handling | `change-management.md` | Section number |
 
 A duplication check (WP-010 evidence) fails when an agent or skill file contains the text of a QG rule instead of its
@@ -98,9 +103,9 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 
 | # | Step | What | Who (skill) | Evidence left | Furniture Builder practice and evidence | Ritm |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Requirement selection | Pick the next package whose `dependsOn` are done and whose `blockedBy` is empty, from `work-packages.json`, inside the approved scope (Gate E) | Orchestrator (`build`) | Package id in the branch name and pull request title | Requirement traced to a backlog row, gap or ADR: Demonstrated (DT Practices: N502 → #437, N478 → #403, G-693 → #446); `next-adr` picks the lowest ready ADR: Configured (ER §E) | Adopted, with the package as the unit instead of a backlog row |
+| 1 | Requirement selection | **Superseded by D-728 (2026-12-15):** pick the next package whose `dependsOn` are done and whose `blockedBy` is empty, from `work-packages.json`, inside the approved scope (Gate E). Now: the owner picks a milestone, epic or task ("implement task 44", or `pick` in a `pnpm plan:apply` export) from `planning/tasks.json`, inside the approved scope; its open questions are asked in one batch before work starts, and the owner may answer or proceed anyway (§7.4) | Orchestrator (`build`) | Package id in the branch name and pull request title | Requirement traced to a backlog row, gap or ADR: Demonstrated (DT Practices: N502 → #437, N478 → #403, G-693 → #446); `next-adr` picks the lowest ready ADR: Configured (ER §E) | Adopted, with the package as the unit instead of a backlog row |
 | 2 | Context gathering | Read the package, its ACs, rules, contracts, screens, tests, ADRs and the latest commits in the touched folders | Orchestrator | Context list in the plan comment | "Gather context first" (FB `CLAUDE.md:146-161`, ER §I2): Documented | Adopted |
-| 3 | Validation | Check that every AC of the package is Given/When/Then, every cited id resolves, and no open item blocks it | Orchestrator | `check-refs` output; blockers listed | Docs and id checks: Configured (ER §N) | Adopted |
+| 3 | Validation | Check that every AC of the package is Given/When/Then and every cited id resolves; list the task's open questions and legal items (they never block, D-728) | Orchestrator | `check-refs` output; open questions and legal warnings listed | Docs and id checks: Configured (ER §N) | Adopted |
 | 4 | Dependency inspection | Confirm upstream packages are merged on `main`, the domain edges used are allowed (`domains.md`), and new third-party dependencies pass QG-08 | Orchestrator (`architecture-validation`) | Dependency note in the plan; licence line for a new package | Exact pins, licence and telemetry gate (ER §M): Configured and Documented | Adopted |
 | 5 | Plan | A short plan: files to create or change, contracts, tests, risks, rollback; questions only when confidence is low (at most one batch) | Orchestrator | Plan in the pull request description | One flow, ask only when confidence is low (FB `CLAUDE.md:176-190`, ER §A1, §A6): Documented | Adapted: two modes, §7 |
 | 6 | Acceptance criteria | Copy the package's AC and UIAC ids into the pull request checklist; a missing or ambiguous criterion stops the package (change-management.md) | Orchestrator | Checklist | ADR "Done when" checkboxes (ER §E): Configured by `check-docs.py` | Adapted: the ids come from FLOW 03 and FLOW 05 |
@@ -111,8 +116,8 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 | 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Ritm adds a template (WP-012) |
 | 12 | Independent review | A separate reviewer agent reviews the diff; changes under `supabase/` and `src/platform/backend` always get this pass (QG-25). It starts when the pull request opens (step 15) and runs in parallel with CI (step 16), not before it; merge waits for both (§4.3, D-720) | Reviewer (`review`, `architecture-validation`) | Review findings list and their resolution in the pull request | Review by an agent other than the writer (FB `goal-runner/SKILL.md:56-77`, ER §J): Documented and Demonstrated (goal reports) | Adopted |
 | 13 | Regression | CI runs S0-S5 subject only to QG-01 impact exemptions; a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
-| 14 | Docs synchronization | Same pull request: backlog row, test-matrix status, contract or screen change through change-management.md, ADR when required | Implementer (`documentation`) | Docs diff; `check-refs` and coverage script green | Backlog row per change; ADR built and shipped in the same pull request (DT #403): Demonstrated | Adopted |
-| 15 | Pull request | Opened when local checks pass; the ledgers cite the expected pull request number (latest issue or pull request number plus one) in the same commit, and a correcting push follows only when the number differs (D-723); title `WP-0NN: <summary>`; body lists ACs, tests, QG checklist, exceptions with ids, evidence | Orchestrator | Pull request number | Pull request for every change to `main`: Demonstrated (DT: 30 of 30) | Adopted |
+| 14 | Docs synchronization | Same pull request: the task's status, evidence and history in `planning/tasks.json` (the backlog row until D-728), test-matrix status, contract or screen change through change-management.md, ADR when required | Implementer (`documentation`) | Docs diff; `check-refs` and coverage script green | Backlog row per change; ADR built and shipped in the same pull request (DT #403): Demonstrated | Adopted |
+| 15 | Pull request | Opened when local checks pass; the ledgers cite the expected pull request number (latest issue or pull request number plus one) in the same commit, and a correcting push follows only when the number differs (D-723); title `Task NN: <summary>` (`WP-0NN: <summary>` before D-728); body lists ACs, tests, QG checklist, exceptions with ids, evidence | Orchestrator | Pull request number | Pull request for every change to `main`: Demonstrated (DT: 30 of 30) | Adopted |
 | 16 | CI | Stages S0-S5 aggregate into the single required check `verify` (QG-01); no skip by commit message | GitHub Actions | `verify` run id on the head sha | Single `verify` aggregator: Configured (FB `ci.yml:248-267`) and Demonstrated; ship-commit skip caused red `main` (ER §Q3) | Adopted without the ship skip |
 | 17 | Squash merge | Squash merge only after `verify` is green on the head and the merge rules of §4.3 hold | Orchestrator or owner (§4.3) | Merge sha with `(#PR)` subject | Squash merges: Demonstrated (DT: 30 of 30 single-parent merge commits) | Adopted |
 | 18 | Release preparation | Release candidate, rehearsals, checklist (`environments-and-operations.md` §10) | Release operator (`release`) | Checklist with run ids | Not present in FB (static site, deploy on every merge) | Deviation: Ritm has pilot data and a production gate (ADR-019) |
@@ -212,9 +217,13 @@ without a building package are review or authoring gates, applied by a skill on 
 - Evidence ladder: pushed ≠ merged ≠ deployed ≠ live-verified; each is reported separately with its sha or run id
   (FB `CLAUDE.md:394-395`, ER §A5; QG-19). An incomplete package is reported as `PARTIAL: X of Y, blocked by Z`
   (FB `CLAUDE.md:295-297`). A claim about results comes from a tool result in the session or says "unverified".
-- Reply references (D-721): in chat replies, work is named by pull request number and title, or by gap or package id,
-  never by commit id or sha, and never by the name or label of a subagent. Ledgers, release checklists and commit
+- Reply references (D-721): in chat replies, work is named by pull request number and title, or by task number ("Task
+  44"; gap or package id before D-728), never by commit id or sha, and never by the name or label of a subagent. Ledgers, release checklists and commit
   messages keep their shas and run ids as the evidence ladder above requires.
+- Planning ledger (D-728): a task's status, evidence (pull request number, CI run id) and dated history are recorded
+  in `planning/tasks.json`; a status changes only with evidence. Unbuilt, skipped or deferred work becomes a task (or
+  stays one with status `partly done`) there. `docs/backlog.md`, `docs/gaps.md` and `docs/gaps-archive.md` are frozen
+  and take no new rows.
 - Feature names (D-727): in chat replies, a feature id (F-nnn) is always followed by the feature's name from
   `docs/flow-02/features.json`, for example "F-017 Food journal day view and daily totals"; a list of ids carries a name for each.
 
@@ -239,12 +248,21 @@ merge when:
 1. the change needs an ADR (a model or contract type in `contracts.md`, the data model or a migration that is not
    additive, the device store schema, the network boundary or a new runtime origin, authentication or authorization);
 2. the change deletes or rewrites user data, or needs an applied migration edited (QG-10);
-3. the change needs an owner item: an OD, an owner-level OPEN item, a credential, a provider account, or expenditure;
-4. a domain fact is unknown (nutrition factors, legal periods, load conventions); it becomes an OPEN item, never a
-   default (ER §P "unknown domain facts become open questions");
+3. **Superseded by D-728 (2026-12-15).** the change needs an owner item: an OD, an owner-level OPEN item, a
+   credential, a provider account, or expenditure. Now: an owner question is asked in one batch before the task
+   starts and never stops the work (§7.4); the agent still never creates a credential or provider account, nor spends
+   money, itself: that part is left to the owner as a question on the task, and the rest of the work proceeds;
+4. **Superseded by D-728 (2026-12-15).** a domain fact is unknown (nutrition factors, legal periods, load conventions);
+   it becomes an OPEN item, never a default (ER §P "unknown domain facts become open questions"). Now: an unknown
+   domain, provider or legal fact becomes a question on the task, never an invented fact or default, and not a stop
+   (§7.4);
 5. a check fails for a cause outside the package;
 6. in `auto`, confidence on what to build is low;
 7. the work would add or enable a feature outside the approved scope (APF line 14).
+
+Stops other than items 3 and 4 are unchanged by D-728: items 1, 2 and 5 to 7 still stop the work, and the hard rules
+on authorization in the database (F-003, ADR-009, QG-13), secrets, forward-only migrations, network and logs still
+hold.
 
 ### 7.3 Execution plan for size L requests
 
@@ -265,6 +283,21 @@ Defaults, changeable by the owner: size L means 3 or more independent parts, abo
 agent work; parallel means subagents or sessions that already exist in the environment, never new infrastructure.
 In `auto` (§7.1, no questions) the orchestrator does not ask: it picks the plan with the lowest estimated cost and
 records the pick and its estimate in the pull request (owner pick 2026-12-10: "Pick it myself in auto").
+
+### 7.4 Owner questions and legal items (D-728)
+
+Owner decision, 2026-12-15:
+
+- Owner questions never block. Before a task starts, its open questions (`needs.questions` in `planning/tasks.json`,
+  `planning/questions.json`) are asked in one batch; the owner may answer, or proceed anyway. A missing domain or
+  provider fact found during the work is added as a question on the task, never invented.
+- Legal is never a constraint. When the work is about to implement something with a clear legal issue, the
+  orchestrator warns the owner, asks for acknowledgment and suggests adding a legal item (`planning/legal.json`); it
+  never restricts the work. `pnpm legal:check` runs on demand and turns findings into fix tasks.
+- Unchanged: the app's health-data consent gate (ADR-028, D-494) is product behaviour, and the trainer-read consent is
+  the authorization predicate (F-003, ADR-009, QG-13), a security rule; both stay.
+- Answers and task moves made in the read-only dashboard views (Milestones, Epic, Task, Questions, Legal) reach the
+  store through an export and `pnpm plan:apply <file>`; `pnpm plan:check` (part of `pnpm docs:check`) checks the store.
 
 ## 8. Practice adoption register
 
@@ -293,13 +326,13 @@ Every Furniture Builder practice group of ER §0.1, with its evidence and the Ri
 | D | Deploy after CI on the `main` tip, build the verified sha | Configured and Demonstrated | Adopted, plus staging and owner approval | §6; WP-080, WP-090 |
 | D | Live-verify after deploy | Documented; partly Demonstrated | Adapted into automated production smoke | §3 step 20 |
 | E | ADR template, index, immutability, authority order | Configured (`check-docs.py:28-140`) and Documented | Adopted; register stays in `docs/flow-04/adr/` (D-703) | WP-014 |
-| F | Backlog with evidence column; status only with evidence | Configured and Demonstrated | Adopted, strict from day one (ER §Q4) | WP-014 |
-| F | Gaps ledger with archive | Configured and Demonstrated | Adopted with the archive from the start (ER §Q5) | WP-014 |
+| F | Backlog with evidence column; status only with evidence | Configured and Demonstrated | Adopted, strict from day one (ER §Q4); superseded by D-728 (2026-12-15): status and evidence live on tasks in `planning/tasks.json` | WP-014; `planning/` |
+| F | Gaps ledger with archive | Configured and Demonstrated | Adopted with the archive from the start (ER §Q5); superseded by D-728 (2026-12-15): unbuilt work is a task in `planning/tasks.json`; the ledgers are frozen | WP-014; `planning/` |
 | F3 | Id allocator and push hook | Configured | Adopted as a CI check first; a local hook only as a reminder (ER §Q6) | WP-013 |
 | G | Hooks and permissions allowlist | Configured | Adopted selectively: permission allowlist of the Commands table; no style hooks (ER §Q12) | `skills.md` |
 | H | Skills with "when not to use"; verify parses the Commands table | Documented; `verify.sh` Configured | Adapted: seven skills | `skills.md` |
 | I | Orchestrator briefs and verifies subagents; imported agents | Documented; imported agents fit poorly (ER §Q7) | Adapted: small curated agent set, no wholesale import | `skills.md` |
-| J | Goal runner with command checks | Configured and Demonstrated (goal reports) | Adopted (already used by `goals/ritm-v1-flow.md`) | `goals/` |
+| J | Goal runner with command checks | Configured and Demonstrated (goal reports) | Adopted (already used by `goals/ritm-v1-flow.md`); retired by D-728 (2026-12-15): goal files are frozen and work is picked as tasks or epics | `goals/README.md`; `planning/` |
 | K | Vitest node and jsdom projects, find-it, architecture tests, related tests locally | Configured | Adopted (ADR-017) | WP-011, WP-022, WP-023 |
 | K | Browser scripts outside CI | Configured; 38 of 77 failing (ER §Q8) | Not adopted: browser smoke runs in CI only | QG-17 |
 | L | Typed translation keys | Configured (`packages/i18n/src/index.ts:22`) | Adopted for one language (ADR-014 typed key table) | WP-020; QG-07 |
@@ -322,7 +355,7 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-706 | Two flow modes, normal and `auto`; no `ff`, no burst | FB's three modes plus burst default | ER §Q2 contradictions came from the modes; APF needs only normal and autonomous runs | 85% | Yes |
 | D-707 | Merge policy of §4.3: squash only, `verify` required, auto-merge on green only for process artifacts and in-scope packages without a stop condition or a QG-25 area | Owner merges everything; or merge on green always | Keeps FB's demonstrated speed where risk is low and its demonstrated human gate where data or security is touched (DT #403) | 85% | Yes |
 | D-708 | One short-lived branch and one pull request per package; branches deleted after merge | FB's reused session branches | DT shows branch reuse with 48-53 commits per pull request, which hides what a merge contains | 85% | Yes |
-| D-709 | Owner actions OA-01..OA-16 (`roadmap.md` §8; OA-01..OA-09 defined in `environments-and-operations.md` §11) are recorded as `blockedBy` entries of the packages that need them, like OD and OPEN items; an owner action is recorded, never decided by an agent | Keep owner actions as prose only | RV4-010: owner actions on the release path appeared in no package, so readiness counts overstated what agents could do | 85% | Yes |
+| D-709 | **Superseded by D-728 (2026-12-15): owner actions are questions in `planning/questions.json` and never block a task.** Owner actions OA-01..OA-16 (`roadmap.md` §8; OA-01..OA-09 defined in `environments-and-operations.md` §11) are recorded as `blockedBy` entries of the packages that need them, like OD and OPEN items; an owner action is recorded, never decided by an agent | Keep owner actions as prose only | RV4-010: owner actions on the release path appeared in no package, so readiness counts overstated what agents could do | 85% | Yes |
 | D-710 | Owner or human-reviewer approval at merge only for packages that need an ADR, change authentication or authorization, or add a non-additive migration; other backend packages need the independent review (QG-25) only | Owner approval for all 23 backend packages | RV4-011: approval of every backend package put an unlisted owner load on the critical path; the narrower set keeps the human gate where data or security changes (DT #403) | 82% | Yes |
 | D-711 | Production approval: environment protection where the plan offers it; otherwise a written owner approval quoted in the release checklist is the accepted substitute, and WP-090 proceeds | Environment protection mandatory | RV4-028: the previous text required both a substitute and a block; one rule removes the contradiction. Whether the plan offers protection is owner action OA-10; the environments are OA-03 | 82% | Yes |
 | D-712 | Branch-protection fallback: without protection or a ruleset on `main`, the orchestrator checks `verify` on the head sha before each merge and auto-merge is not used | Require a paid plan | RV4-032: QG-01 and the auto-merge rule need enforcement on `main`; the plan and the protection are owner actions OA-10 and OA-11 | 82% | Yes |
@@ -341,3 +374,4 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-725 | The integrated baseline draft (`docs/flow-09/integrated-baseline-draft.md`) is not tracked by git: it is gitignored, built on demand with `pnpm docs:integrated`, and no longer part of `pnpm docs:generate` or `pnpm docs:check`; `tests/docs/integrated-build.test.mjs` builds it into a temporary folder so a broken generator still fails CI. The scope manifest and the dashboard stay tracked (the app build reads the manifest; the Pages job publishes the dashboard) | Track all three; stop tracking all three; a merge driver; keep as is | Owner instruction 2026-12-14 "Fix the generated-file merge conflicts", option chosen from a picker: the draft is 1.8 MB, changed in 15 of the last 30 merged commits and conflicted in #96, #92 and #102 merges, and nothing reads it at runtime (the ref, ledger and id checks skip it). A merge driver would not help because GitHub ignores it. The manifest is a frozen owner artifact read at build time | Owner | Yes (remove the ignore line, `git add` the file, restore the check) |
 | D-726 | The runtime stages S2 `ui`, S3 `sql`, S4 `build` and S4 `dashboard_build` start as soon as S0 `changes` (the impact classifier) is done, alongside S0 `static` and S1 `unit`; they no longer wait for those two. `verify` still requires S0 and S1 to succeed and every stage the classifier does not exempt, so no gate is dropped, and S5 still waits for `static`, `unit` and `build` | Keep the serial gate (S2-S4 after S0 and S1) | Owner instruction 2026-12-14 "Start S2/S3/S4 alongside static", chosen from a picker after the session transcript measurement: the critical path was `static` (50-70 s), then S3 (80-93 s), then `verify` (about 8 s), matching run times of 157-166 s on five recent green pull request runs; the stages share no artifacts, so the wait only added time. Cost: runner minutes are spent on S2-S4 when `static` fails. Estimated saving about 60 s per pull request; measured on the run of the pull request that introduced it: 121 s wall against 157-166 s before, about 40 s (one run; `static` took 40 s in it, S3 became the critical path) | Owner | Yes (restore `needs: [changes, static, unit]` on the four jobs) |
 | D-727 | A feature id (F-nnn) written in a chat reply is followed by the feature's name from `docs/flow-02/features.json`, in every session | Ids alone, as in the ledgers | Owner instruction 2026-12-14, "Add names to f-xxx", chosen first as "Chat replies and as a saved rule", then "Docs as well" when asked again: an id is not readable without its name, the same reason as D-721. The Features column of `work-packages.md` carries the names; the other documents already name features beside their ids or list ids as references | Owner | Yes (delete the line in §6 and in `CLAUDE.md`) |
+| D-728 | Planning lives in one store, `planning/` (milestones mvp, pilot, v1, v2; epics = features; tasks; questions; legal items; `planning/README.md`), which is canonical. The old planning files (`docs/backlog.md`, `docs/gaps.md`, `docs/gaps-archive.md`, `work-packages.json` and `.md`, `roadmap.md`, `docs/flow-10/owner-decisions.md`, `docs/flow-03/decisions.md`, `docs/flow-06/legal-and-privacy.md`, the gap register, the research plan and proposals, the workspace ledgers, `goals/*.md` and `*.state.json`) are frozen in place (`planning/frozen.json`). Goal runs are retired; work is picked as tasks or epics. Owner questions are asked in one batch before a task and never block; a missing fact becomes a question on the task. Legal is never a constraint: warn, ask for acknowledgment, suggest a legal item (§7.4). The plan dashboard workspace pages and the `workspace-approve` edge function are replaced by read-only views with export and `pnpm plan:apply`; no table is dropped. Supersedes D-709 and §7.2 items 3 and 4; security stops, the health-data consent gate (ADR-028, D-494) and the trainer-read consent predicate (F-003, ADR-009, QG-13) are unchanged | Keep the work-package, gap and goal ledgers; or block on owner items as before | Owner decision 2026-12-15: one simple store replaces a web of packages, plan tasks, proposals, open items, owner actions, gaps and goal files; blocking on owner items and legal facts stalled work the owner wanted done | Owner | Yes (unfreeze the files and restore the superseded rules) |

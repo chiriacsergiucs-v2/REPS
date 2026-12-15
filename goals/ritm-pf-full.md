@@ -1,5 +1,7 @@
 # Goal: Ritm approved PFs done in full
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 ## How to run
 
 Start it from any session on this repository with `Run goals/ritm-pf-full.md`.

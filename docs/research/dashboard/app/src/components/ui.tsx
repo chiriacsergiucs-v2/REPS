@@ -2,7 +2,6 @@
 // documents are rendered as text, never as markup.
 import { Fragment, useState, type ReactElement, type ReactNode } from 'react';
 import { useT } from '../ctx.tsx';
-import { band, type NeedsAdr, type ScopeClass } from '../data.ts';
 import { to } from '../router.ts';
 
 export const ID_RE = /\b(?:CAT|RAW-[A-Z]+|PF|PA|PM|PT|PRK|PO|ED)-\d+\b/g;
@@ -41,14 +40,6 @@ export function Linked({ text, known }: { text: string; known?: ((id: string) =>
   }
   if (last < text.length) parts.push(text.slice(last));
   return <Fragment>{parts}</Fragment>;
-}
-
-export function Para({ text, known }: { text: string; known?: ((id: string) => boolean) | undefined }): ReactElement {
-  return (
-    <p className="field-text" style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-2)', textWrap: 'pretty' }}>
-      <Linked text={text} known={known} />
-    </p>
-  );
 }
 
 export function Kicker({ children }: { children: ReactNode }): ReactElement {
@@ -100,50 +91,6 @@ export function Chip({
   );
 }
 
-const SCOPE_TONE: Record<ScopeClass, 'ok' | 'mix' | 'warn' | 'dim' | 'acc'> = {
-  selected: 'ok',
-  mixed: 'mix',
-  'nearest selected': 'warn',
-  'not selected': 'dim',
-  'not in register': 'acc',
-};
-export function ScopeChip({ scope }: { scope: ScopeClass }): ReactElement {
-  const t = useT();
-  const key = {
-    selected: 'scopeSelected',
-    mixed: 'scopeMixed',
-    'nearest selected': 'scopeNearest',
-    'not selected': 'scopeNot',
-    'not in register': 'scopeNew',
-  } as const;
-  return <Chip tone={SCOPE_TONE[scope]}>{t(key[scope])}</Chip>;
-}
-export function AdrChip({ value }: { value: NeedsAdr }): ReactElement {
-  const t = useT();
-  return (
-    <Chip tone={value === 'creates' ? 'warn' : value === 'cites' ? 'acc' : 'dim'}>
-      {t(value === 'creates' ? 'adrCreates' : value === 'cites' ? 'adrCites' : 'adrNo')}
-    </Chip>
-  );
-}
-export function RegisterChip({ status }: { status: string }): ReactElement {
-  const t = useT();
-  return (
-    <Chip tone={status === 'new' ? 'acc' : status === 'partly covered' ? 'mix' : undefined}>
-      {t(status === 'new' ? 'regNew' : status === 'partly covered' ? 'regPartly' : 'regIn')}
-    </Chip>
-  );
-}
-
-export function EffortChip({ effort }: { effort: number | null }): ReactElement {
-  const t = useT();
-  return (
-    <span className="chip" title={`${t('effortBand')}: ${effort ?? '–'} (${t('effortScale')})`}>
-      {t('effort')} <b style={{ marginLeft: 4, color: 'var(--text)' }}>{band(effort)}</b>
-    </span>
-  );
-}
-
 export type BarTone = 'warn' | 'pass' | 'acc' | 'mix';
 export function Bar({
   value,
@@ -180,38 +127,14 @@ export function BarRow({
   return (
     <div className="barrow">
       <span style={{ minWidth: 0 }}>{label}</span>
-      <Bar value={value} max={max} tone={tone} label={`${format(value)} / ${format(max)}`} />
+      <Bar
+        value={value}
+        max={max}
+        tone={tone}
+        label={`${typeof label === 'string' ? `${label}: ` : ''}${format(value)} / ${format(max)}`}
+      />
       <span className="n">{format(value)}</span>
     </div>
-  );
-}
-
-export function Kpi({
-  value,
-  label,
-  sub,
-  href,
-  tone,
-}: {
-  value: ReactNode;
-  label: string;
-  sub?: string | undefined;
-  href?: string | undefined;
-  tone?: 'warn' | 'pass' | 'plain' | undefined;
-}): ReactElement {
-  const body = (
-    <Fragment>
-      <b className={tone}>{value}</b>
-      <span className="t">{label}</span>
-      {sub ? <span className="s">{sub}</span> : null}
-    </Fragment>
-  );
-  return href ? (
-    <a className="kpi" href={href}>
-      {body}
-    </a>
-  ) : (
-    <div className="kpi">{body}</div>
   );
 }
 

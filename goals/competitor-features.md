@@ -1,5 +1,7 @@
 # Goal: Competitor feature tree — Eat and Track and Mero
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 ## Context
 
 The owner asked for deep research into every feature that two mobile apps offer, free and premium: **Eat and Track**,

@@ -1,43 +1,58 @@
 # Plan dashboard
 
-An interactive dashboard over the feature-plan research (`docs/research/`), made for walking a product owner through
-the result: what the competing apps do, what is proposed for Ritm, in which order, and what has to be decided. It is
-published beside the app and the FLOW 08 docs dashboard at `/RitM/dashboard/plan/` by `.github/workflows/pages.yml`
-(the service worker leaves every path under `dashboard/` to the network, `src/app/pwa/sw.js`). Proposals only: nothing
-in it approves anything.
+An interactive dashboard over the planning store (`planning/`, described in `planning/README.md`) and the competitor
+research (`docs/research/`). It is published beside the app and the FLOW 08 docs dashboard at `/RitM/dashboard/plan/`
+by `.github/workflows/pages.yml` (the service worker leaves every path under `dashboard/` to the network,
+`src/app/pwa/sw.js`). It is a static site with no backend: nothing in it changes the repository.
 
 ## Parts
 
-- `build-data.mjs`: reads the result documents and the goal state file and writes two JSON files, `plan.json` (every
-  entity and edge: apps, raw rows, catalogue, entries, dependency graph, early decisions, ADR candidates, milestones,
-  tasks, risks, open questions, matrix and sheet rows, checks, goal steps) and `research.json` (the research document's
-  lines and headings, loaded only by the source views). Parsing contract: `../chain-of-thought-guide.md` section 4. The
-  output folder `app/public/data/` is generated and not committed.
+- `build-data.mjs`: writes three JSON files into `app/public/data/` (generated, not committed):
+  - `planning.json`: the milestones, epics, tasks, questions and legal items of `planning/*.json`, and
+    `planning/legal-findings.json` once `pnpm legal:check` has written it. Source quotes stay in the store; each record
+    names its source files, and tasks, questions and legal items carry a short excerpt of their first source.
+  - `plan.json`: the competitor research (apps, raw rows, catalogue, how each app implements a feature) and the names of
+    the proposals the catalogue links to. Parsing contract: `../chain-of-thought-guide.md` section 4.
+  - `research.json`: the research document's lines and headings, loaded only by the source views.
 - `app/`: a React 19 + Vite app with its own `vite.config.ts` (base `/RitM/dashboard/plan/`), hash routing, Romanian
-  labels with an English toggle (`src/copy.ts`; the research content stays English), a dark and a light theme
-  (`src/theme.css`, the Observatory look of `design-tokens.css`), and six sections: Acasă (the story and the glossary),
-  Competitori (app cards, coverage heatmap, catalogue, raw rows, chapters and lines of the research document),
-  Propuneri (filterable proposal cards and the proposal and task pages), Drum (milestone timeline, dependency layers,
-  early decisions, every task), Decizii (the ordered decision queue with a browser-only decision field and a JSON
-  export, ADR candidates, open questions, risks, the approval sheet) and Încredere (check tables, VERIFY counts, goal
-  steps). Decisions recorded in the browser stay there; the exported file is what the team carries into the repository
-  by the procedure in `../ritm-execution-traceability.md` section 4.
-- `design-tokens.css`: the design tokens of the Observatory look, mirrored from the design canvas
-  (https://claude.ai/artifact/MJdqnQcg9BFtwNrRooJRxS, boards Story, Roadmap and Decision for the product-owner
-  version).
+  labels with an English toggle (`src/copy.ts`; the records themselves stay English), a dark and a light theme
+  (`src/theme.css`, the Observatory look of `design-tokens.css`). `src/network.ts` is its one network door: it reads
+  the datasets above and nothing else.
+- `design-tokens.css`: the design tokens of the Observatory look.
 
-- Start (`#/start`, `app/src/views/Start.tsx`): the five steps of the plan's own execution path (the traceability
-  document, "Running the plan") with live status from the decision queue, the approved PT→WP mappings and the data; the
-  tasks that name no open decision are computed, not listed by hand. It starts and approves nothing.
+## Views
+
+| Route | View |
+| --- | --- |
+| `#/` | Milestones: the four milestones, their tasks by status, the open questions and legal warnings their tasks need |
+| `#/etapa/<id>` | One milestone: its tasks by epic, every question it needs; its name and description can be edited |
+| `#/epic/<n>` | One epic: its tasks by milestone, tasks of other epics that serve it, its questions, history |
+| `#/sarcina/<n>` | One task: what it needs (questions with answers, tasks, acceptance, tests, legal warnings), evidence, history; status, milestone and pick can be changed |
+| `#/intrebari` | Every open question, filtered by milestone, kind and status, with an answer box on each |
+| `#/intrebare/<n>` | One question and the tasks and epics that need it |
+| `#/legal`, `#/legal/<n>` | Legal items, the last legal check findings and how to run the check |
+| `#/export` | The local changes and the export file |
+| `#/competitori`, `#/CAT-…`, `#/RAW-…`, `#/linie/<n>`, `#/capitol/<n>` | The competitor research |
+
+An old id (`#/WP-044`, `#/PF-001`, `#/OD-1`) opens the record it became (`was` in the store). Records are named in
+plain words and a number ("Task 44"); old ids appear only in small text.
+
+## Changing the plan from the dashboard
+
+Answers, task status and milestone moves, milestone names and picked tasks are kept in the browser (localStorage)
+until exported. Export downloads the file `planning/README.md` › Dashboard export describes; apply it with
+`pnpm plan:apply <file>`. Only real changes are exported: an answer equal to the stored one, or a task left as it was,
+is not in the file.
 
 ## Commands
 
-| Command          | What it does                                                                     |
-| ---------------- | -------------------------------------------------------------------------------- |
-| `pnpm plan:data` | Writes `app/public/data/plan.json` and `research.json` from the result documents |
-| `pnpm plan:dev`  | Data, then the Vite dev server for the app                                       |
+| Command | What it does |
+| --- | --- |
+| `pnpm plan:data` | Writes `app/public/data/planning.json`, `plan.json` and `research.json` |
+| `pnpm plan:dev` | Data, then the Vite dev server for the app |
 | `pnpm plan:build` | Data, then the production build into `app/dist/` (run by CI stage S4 and Pages) |
 
-`pnpm lint`, `pnpm format:check` and `pnpm typecheck` cover the app and the data script like the rest of the code
-(`eslint.config.js`, `.prettierignore`, `tsconfig.json`). After the research documents change, `pnpm plan:build` and
-a push to `main` republish the dashboard.
+`pnpm lint`, `pnpm format:check` and `pnpm typecheck` cover the app and the data script like the rest of the code.
+Tests: `tests/research/plan-dashboard-data.test.ts` (the data), `tests/ui/dashboard/` (jsdom views and the AccessLint
+scan), `e2e/smoke.spec.ts` (Playwright, `docs/research/dashboard/playwright.config.ts`). After the planning store or
+the research documents change, a push to `main` republishes the dashboard.

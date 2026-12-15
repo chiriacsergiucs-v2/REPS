@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 export const CHECKS = [
   ['scripts/check-docs.mjs'],
+  ['scripts/planning/check-planning.mjs'],
   ['scripts/check-features.mjs'],
   ['scripts/check-feature-defaults.mjs'],
   ['scripts/check-refs.mjs'],

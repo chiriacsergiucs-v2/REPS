@@ -1,5 +1,7 @@
 # Gaps ledger
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 Every unbuilt, skipped or deferred item, with what blocks it (WP-014, D-702). Open items live here; an item that is
 done or dropped moves to `docs/gaps-archive.md` with its evidence, in the same change that pays it. Ids are `G-###`,
 never reused, and unique across both files; every `G-###` cited in `docs/` must exist in one of them. Cost is relative:

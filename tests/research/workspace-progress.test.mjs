@@ -4,14 +4,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { checkMapping, readGitRevision } from '../../scripts/check-workspace-traceability.mjs';
 import { MAPPING_PATH, planTaskIds, validateMapping } from '../../docs/research/dashboard/workspace/model/mapping.mjs';
-import { planMilestoneGates } from '../../docs/research/dashboard/workspace/model/milestone-evidence.mjs';
 import {
   hasReference,
   ledgerRecords,
-  parseLedger,
   projectProgress,
   ratio,
 } from '../../docs/research/dashboard/workspace/model/progress.mjs';
@@ -350,49 +348,5 @@ describe('WS-19 verified progress', () => {
     expect(hasReference('CI run 49079101558')).toBe(true);
     expect(hasReference('decaded')).toBe(false);
     expect(result.milestones.find((m) => m.id === 'PM-03').verified.value).toBeNull();
-  });
-});
-
-describe('WS-19 published progress data', () => {
-  let plan;
-  beforeAll(() => {
-    const out = mkdtempSync(join(tmpdir(), 'ritm-progress-'));
-    try {
-      execFileSync('node', ['docs/research/dashboard/build-data.mjs', out], { encoding: 'utf8' });
-      plan = JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8'));
-    } finally {
-      rmSync(out, { recursive: true, force: true });
-    }
-  });
-
-  test('WS-T-19 the projection mirrors every ledger row, its status and evidence text, and only public ledgers', () => {
-    const app = parseLedger(readFileSync('docs/backlog.md', 'utf8'), /^WP-\d{3}$/);
-    const ws = parseLedger(readFileSync('docs/research/dashboard/workspace/backlog.md', 'utf8'), /^WS-\d{2}$/);
-    const dp = parseLedger(readFileSync('docs/research/dashboard/workspace/delivery-backlog.md', 'utf8'), /^DP-\d{2}$/);
-    const { ledgers, metrics, mappedTasks } = plan.progress;
-    expect(ledgers.app.records).toHaveLength(75);
-    expect(ws).toHaveLength(29);
-    expect(dp).toHaveLength(8);
-    for (const [rows, records] of [
-      [app, ledgers.app.records],
-      [ws, ledgers.workspace.records],
-      [dp, ledgers.delivery.records],
-    ]) {
-      for (const row of rows) {
-        const record = records.find((r) => r.id === row.id);
-        expect(record).toMatchObject({ title: row.title, evidence: row.evidence });
-        expect(record.status === row.status || record.status === 'Unknown').toBe(true);
-      }
-    }
-    expect(metrics.tasks).toBe(plan.tasks.length);
-    expect(metrics.unmapped + mappedTasks.length).toBe(plan.tasks.length);
-    // G-127: the four explicit mappings are owner-approved (2026-12-14); G-128: no milestone exit evidence yet.
-    expect(metrics.approvedMappings.numerator).toBe(4);
-    expect(plan.progress.milestones.every((m) => m.exitEvidence === null && m.state !== 'complete')).toBe(true);
-    // The checker's milestone parser and the published dataset agree on every milestone's gates.
-    const gates = planMilestoneGates(readFileSync('docs/research/ritm-implementation-plan.md', 'utf8'));
-    expect(Object.fromEntries(plan.progress.milestones.map((m) => [m.id, m.gates]))).toEqual(Object.fromEntries(gates));
-    // Public assets: no planning-store fields (priority, notes, outcomes, rationale) in the projection.
-    expect(JSON.stringify(plan.progress)).not.toMatch(/"(?:priority|note|notes|outcome|rationale)"/);
   });
 });

@@ -1,5 +1,7 @@
 # Goal: implement every open item that needs no owner input
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 ## How to run
 
 One entry point, from any session on this repository: `Run goals/no-input-chains.md`.

@@ -29,6 +29,7 @@
     "check:features": "node scripts/check-features.mjs",
     "check:feature-defaults": "node scripts/check-feature-defaults.mjs",
     "check:refs": "node scripts/check-refs.mjs",
+    "check:planning": "node scripts/planning/check-planning.mjs",
     "check:dashboard": "node scripts/build-dashboard.mjs --check",
     "check:scope": "node scripts/build-scope.mjs --check",
     "docs:check": "node scripts/docs-check.mjs",
@@ -49,6 +50,9 @@
     "check:fb-citations": "node scripts/check-fb-citations.mjs",
     "test:sql": "supabase test db",
     "test:integration": "node scripts/with-local-stack.mjs vitest run --project integration",
+    "plan:check": "pnpm run check:planning",
+    "plan:apply": "node scripts/planning/apply.mjs",
+    "legal:check": "node scripts/planning/legal-check.mjs",
     "plan:data": "node docs/research/dashboard/build-data.mjs",
     "plan:build": "pnpm run plan:data && vite build --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app",
     "plan:dev": "pnpm run plan:data && vite --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app"

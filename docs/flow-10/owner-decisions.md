@@ -1,5 +1,7 @@
 # FLOW 10 — Consolidated owner decisions
 
+> **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
+
 The APF asks FLOW 10 to consolidate only the indispensable owner decisions and to use autonomous defaults for
 reversible choices. Each row names the in-scope packages it blocks (from `scope-manifest.json`). None of them blocks
 the 51 packages whose whole dependency chain needs no owner input.

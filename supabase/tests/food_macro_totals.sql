@@ -39,8 +39,8 @@ select is(tap.macro(:n, '2026-12-07', 'fat'), '{"total":"3.00","with":1,"without
 select is(tap.macro(:n, '2026-12-07', 'carbohydrate')#>> '{with}', '1', 'T-311 a stored zero counts as a value');
 
 -- T-311 (AC-F017-03, BR-012): the energy total of food_day_totals is unchanged by the new view.
-select is(tap.as_role('authenticated', :n, $$ select total_unrounded::text from public.food_day_totals
-    where journal_date = '2026-12-07' $$)->'value', '"150.00"'::jsonb, 'T-311 energy total 90 + 40 + 20 kcal, unchanged');
+select is(tap.as_role('authenticated', :n, $$ select total_unrounded = 150 from public.food_day_totals
+    where journal_date = '2026-12-07' $$)->'value', 'true'::jsonb, 'T-311 energy total 90 + 40 + 20 kcal, unchanged');
 
 -- T-312 (AC-F003-04, BR-025): another account reads no row; a trainer with a nutrition grant reads no aggregate.
 select is(tap.as_role('authenticated', :o, $$ select count(*) from public.food_day_macro_totals $$)->'value', '0'::jsonb,

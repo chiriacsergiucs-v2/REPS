@@ -1,6 +1,6 @@
-// CMP-015 ToastRegion and useToast (design-system.md §9): one toast at a time in a polite live region; no timer
+// CMP-015 ToastRegion and useToast (the Ritm design-system artifact): one toast at a time in a polite live region; no timer
 // (UI-D19, D-342). A toast is dismissed by the next show, by its action, or when `routeKey` changes; a success toast
-// without an action also hides after the person's next action (a click or an input anywhere, design-system.md §9).
+// without an action also hides after the person's next action (a click or an input anywhere, the Ritm design-system artifact).
 // A toast shown with `afterNavigation` belongs to the screen the caller navigates to next: it survives that one route
 // change (screens.md SCR-021: navigate with `replace` to SCR-022, then the toast; G-113).
 import { createContext, useContext, useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';

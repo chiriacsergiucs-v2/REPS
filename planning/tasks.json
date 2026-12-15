@@ -37410,6 +37410,32 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 697,
+      "title": "Remove repo UI styling; Ritm design-system artifact is the design source",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "No stylesheet, token file or design test remains in the repo; the app is unstyled until the artifact look is re-implemented (Task 695, Task 696).",
+          "Docs and code comments point to the Ritm design-system artifact, not the deleted design-system.md."
+        ],
+        "tests": []
+      },
+      "evidence": "PR 176: stylesheets, tests/design and docs/flow-05/design-system.md deleted; pnpm build, lint, typecheck, format:check and check-flow05 pass. Inventory of 41 screens drawn in 4 themes: docs/ui-inventory.",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created and done in PR 176 on the owner's request."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

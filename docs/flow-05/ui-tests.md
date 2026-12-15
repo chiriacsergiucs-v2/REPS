@@ -115,7 +115,7 @@ Totals and the AC coverage check are in `stage-report.md` › Validation evidenc
 | A-04 | Errors are announced and linked (`aria-invalid`, `aria-describedby`, summary `role=alert`) | per-form find-it | SCR-001, SCR-012, SCR-013, SCR-021, SCR-025, SCR-026, SCR-040, SCR-051 |
 | A-05 | Keyboard: every action reachable by Tab, operable by Enter/Space; menus, combobox, grid and radiogroups follow the WAI-ARIA keyboard patterns | `user-event` keyboard scripts | CMP-016, CMP-026, CMP-127, CMP-133, dialogs |
 | A-06 | Focus management: route change → `h1`; dialog open → initial focus; close → opener; confirm dialogs focus the safe button | find-it | All routes and dialogs |
-| A-07 | Focus visible: `:focus-visible` style present on every interactive element (computed style in browser smoke B5; token contrast in design-system.md) | browser smoke + style lint | All |
+| A-07 | Focus visible: `:focus-visible` style present on every interactive element (computed style in browser smoke B5; token contrast in the Ritm design-system artifact) | browser smoke + style lint | All |
 | A-08 | Status is not colour-only: every `StatusTag`, sharing state and import status contains text | C tests | CMP-029, CMP-164, CMP-206 |
 | A-09 | Live regions: energy preview, save status, timer end, toasts are polite; denials and form summaries are `alert` | find-it | SCR-012, SCR-021, SCR-033, SCR-044 |
 | A-10 | Target size ≥ 44 × 44 px under `pointer: coarse` | browser smoke B5 measures bounding boxes of all buttons, links in rows, checkboxes and segments at 390 px | All |
@@ -128,7 +128,7 @@ Totals and the AC coverage check are in `stage-report.md` › Validation evidenc
 
 | ID | Check | How |
 | --- | --- | --- |
-| T-01 | Token contrast pairs ≥ thresholds in both themes, including the active navigation bar (`--primary` on `--surface` and `--bg`, UI-D28, RV3-018) | `tests/design/contrast.test.ts` re-computes the table of design-system.md § 1 from the token source (same formula as `contrast-check.mjs` in `stage-report.md`) and fails on any pair below its minimum |
+| T-01 | Removed 2026-12-15: token contrast is decided in the Ritm design-system artifact; the repo contrast test and `design-system.md` were deleted | — | — |
 | T-02 | No raw colour outside the token block | lint/test over `src/**/*.css` and inline styles |
 | T-03 | Every find-it test runs once with `prefers-color-scheme: dark` emulated for the automated accessibility check (A-01), at 390 px | find-it matrix (dark only at 390 px to bound runtime; light runs at both widths) |
 | T-04 | Browser smoke screenshots of SCR-010, SCR-011, SCR-012, SCR-021, SCR-032, SCR-033, SCR-044 in light and dark at 390 and 1280 px are saved as artifacts (not asserted pixel-by-pixel) for the FLOW 13 copy and design review | Playwright |

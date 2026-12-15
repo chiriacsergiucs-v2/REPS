@@ -1,7 +1,7 @@
 # FLOW 05 — Screen register
 
 - Stage: RUN FLOW 05, run 2026-12-08. Baseline sha256 `296dccef…bc0c7`. Routes and shell: `navigation.md`. Tokens and
-  controls: `design-system.md`. Component contracts: `components.md`. Tests: `ui-tests.md`.
+  controls: the Ritm design-system artifact (the repo copy was removed, 2026-12-15). Component contracts: `components.md`. Tests: `ui-tests.md`.
 - Scope: screens for the 27 eligible features only (26 at FLOW 05, plus F-090 "Trainer reads an authorized client journal",
   added by FLOW 09 RV1-001 and served by SCR-030, SCR-042, SCR-044 and SCR-045). Deferred, conditional and blocked
   features have no screen.
@@ -58,7 +58,7 @@
 - **Accessibility rule (all screens).** One `h1` per screen = the screen title; landmarks `banner`, `navigation`,
   `main`; every control has a visible label (placeholder text is never the only label); errors are tied to fields with
   `aria-describedby` and announced by a form summary on submit; focus moves to the `h1` after route change; focus is
-  visible (`design-system.md` › Focus); touch targets ≥ 44 × 44 px.
+  visible (the Ritm design-system artifact › Focus); touch targets ≥ 44 × 44 px.
 - **Responsive rule (all screens).** 390 px: one column, no horizontal page scroll (tables become stacked rows).
   1280 px: content column max 720 px unless the screen states two panes; navigation rail on the left.
 - **Acceptance.** "Proves" lists FLOW 03 acceptance criteria whose observable outcome is on the screen. `UIAC-SCRnnn-mm`

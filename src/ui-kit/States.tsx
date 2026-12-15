@@ -1,4 +1,4 @@
-// CMP-019 EmptyState, CMP-020 LoadingState, CMP-025 DeniedState, CMP-029 StatusTag (design-system.md §7, §9).
+// CMP-019 EmptyState, CMP-020 LoadingState, CMP-025 DeniedState, CMP-029 StatusTag (the Ritm design-system artifact).
 import type { ReactElement, ReactNode } from 'react';
 import { t } from '../platform/i18n/index.ts';
 import { Icon, type IconName } from './Icon.tsx';

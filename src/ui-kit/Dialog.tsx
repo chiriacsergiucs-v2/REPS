@@ -1,4 +1,4 @@
-// CMP-012 Dialog (design-system.md §6, navigation.md §7). Native modal <dialog>; a full-screen sheet below 600 px.
+// CMP-012 Dialog (the Ritm design-system artifact; navigation.md §7). Native modal <dialog>; a full-screen sheet below 600 px.
 // Opening pushes one history entry and the system Back closes the dialog (UI-D04); focus is trapped inside and
 // returns to the opener on close. A dirty dialog asks before closing (onDiscardRequest).
 import { useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';

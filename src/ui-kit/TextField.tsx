@@ -1,4 +1,4 @@
-// CMP-011 TextField (design-system.md §6): visible label above, 16 px input, hint and error linked by
+// CMP-011 TextField (the Ritm design-system artifact): visible label above, 16 px input, hint and error linked by
 // aria-describedby, aria-invalid on error. The textarea variant grows to 6 lines, then scrolls (CSS).
 import { useId, type ReactElement } from 'react';
 import { FieldError } from './FieldError.tsx';

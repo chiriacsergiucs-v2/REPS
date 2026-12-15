@@ -50,7 +50,7 @@ const STATUS_TONE = {
   unresolved_exercise: 'neutral',
 } as const;
 
-/** `--bp-sm` (design-system.md §3): CSS custom properties cannot appear in a media query, so the value is repeated. */
+/** `--bp-sm` (the Ritm design-system artifact): CSS custom properties cannot appear in a media query, so the value is repeated. */
 const BP_SM = '(min-width: 600px)';
 
 /** The focused element when the width last crossed `--bp-sm`, read once after the layouts swap (WCAG 2.4.3). */

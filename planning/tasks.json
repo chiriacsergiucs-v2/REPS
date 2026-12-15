@@ -9588,7 +9588,7 @@
           "T-314"
         ]
       },
-      "evidence": "PR #171 (Tasks 79, 81, 96), CI run <pending> green (verify)",
+      "evidence": "PR #172 (Tasks 79, 81, 96), CI run <pending> green (verify)",
       "history": [
         {
           "date": "",
@@ -9608,7 +9608,7 @@
         },
         {
           "date": "2026-12-15",
-          "note": "Built in PR #171: migration 20261220000210 adds food_repeat_entry(p_operation_id, p_source_id, p_dates date[]) (C-FO-34, ADR-025, ADR-010): one copy row per destination date with copied_from = the source and the source's inputs and stored energy, in one transaction; BR-049 as confirmed by the owner (1 to 7 target dates, not counting the source's day, any dates); more than 7 is invalid dates too_many and never cut (QG-15); duplicate or empty dates invalid; retry with the same operation id answers the first result; a changed payload is operation_conflict; a source that is not the caller's live entry is not_found with no content; owner-only, decided in the database; health-consent gate through op_begin. Command name added to src/platform/commands/index.ts. No new tests (D-729): rows in planning/test-gaps.md (T-313, T-314 stay ready). QUESTION for the owner (not invented, next batch): an energy-only source has no label basis and a copy never infers one (D-301), so the repeat refuses it as invalid route energy_only_source; confirm, or say how an energy-only entry should repeat. Run plan: Mixed (D-730), batch A of 3."
+          "note": "Built in PR #172: migration 20261220000210 adds food_repeat_entry(p_operation_id, p_source_id, p_dates date[]) (C-FO-34, ADR-025, ADR-010): one copy row per destination date with copied_from = the source and the source's inputs and stored energy, in one transaction; BR-049 as confirmed by the owner (1 to 7 target dates, not counting the source's day, any dates); more than 7 is invalid dates too_many and never cut (QG-15); duplicate or empty dates invalid; retry with the same operation id answers the first result; a changed payload is operation_conflict; a source that is not the caller's live entry is not_found with no content; owner-only, decided in the database; health-consent gate through op_begin. Command name added to src/platform/commands/index.ts. No new tests (D-729): rows in planning/test-gaps.md (T-313, T-314 stay ready). QUESTION for the owner (not invented, next batch): an energy-only source has no label basis and a copy never infers one (D-301), so the repeat refuses it as invalid route energy_only_source; confirm, or say how an energy-only entry should repeat. Run plan: Mixed (D-730), batch A of 3."
         }
       ],
       "was": [
@@ -9705,7 +9705,7 @@
           "T-216"
         ]
       },
-      "evidence": "PR #171 (Tasks 79, 81, 96), CI run <pending> green (verify)",
+      "evidence": "PR #172 (Tasks 79, 81, 96), CI run <pending> green (verify)",
       "history": [
         {
           "date": "",
@@ -9726,7 +9726,7 @@
         },
         {
           "date": "2026-12-15",
-          "note": "Built in PR #171: pure model macroBreakdown (C-FO-33) in src/domains/food/model/breakdown.ts over the Task 77 macroSummary and the day energy totals: grams per macro and each macro's share of the macro energy in whole percent, half away from zero, exact decimals; null for an empty day; typed no_share reasons factors_not_recorded, kj_entries, no_macros, zero_energy; incomplete when some entry lacks a macro (shares only over the macros with values); no rounding adjustment to 100; imports only the kernel and the food model (EN-4). No new tests (D-729): row in planning/test-gaps.md. QUESTIONS for the owner (not invented, next batch): (1) the energy factor per gram of each macro (PO-020): no factor is held in code, the caller passes the owner's recorded factors and gets factors_not_recorded until then; LEG-24 and the baseline quote Regulation 1169/2011 Annex XIV (protein 4 kcal/g, fat 9 kcal/g, carbohydrate 4 kcal/g) but the owner has not adopted them; (2) the model reads \"a kJ entry gets no percentage\" as: a day with any kJ entry gets no share, because the view's grams cannot be split by energy unit; confirm. Decisions.md is frozen (D-728), so the factor decision row is not written. Run plan: Mixed (D-730), batch A of 3."
+          "note": "Built in PR #172: pure model macroBreakdown (C-FO-33) in src/domains/food/model/breakdown.ts over the Task 77 macroSummary and the day energy totals: grams per macro and each macro's share of the macro energy in whole percent, half away from zero, exact decimals; null for an empty day; typed no_share reasons factors_not_recorded, kj_entries, no_macros, zero_energy; incomplete when some entry lacks a macro (shares only over the macros with values); no rounding adjustment to 100; imports only the kernel and the food model (EN-4). No new tests (D-729): row in planning/test-gaps.md. QUESTIONS for the owner (not invented, next batch): (1) the energy factor per gram of each macro (PO-020): no factor is held in code, the caller passes the owner's recorded factors and gets factors_not_recorded until then; LEG-24 and the baseline quote Regulation 1169/2011 Annex XIV (protein 4 kcal/g, fat 9 kcal/g, carbohydrate 4 kcal/g) but the owner has not adopted them; (2) the model reads \"a kJ entry gets no percentage\" as: a day with any kJ entry gets no share, because the view's grams cannot be split by energy unit; confirm. Decisions.md is frozen (D-728), so the factor decision row is not written. Run plan: Mixed (D-730), batch A of 3."
         }
       ],
       "was": [
@@ -10556,7 +10556,7 @@
           "T-199"
         ]
       },
-      "evidence": "PR #171 (Tasks 79, 81, 96), CI run <pending> green (verify)",
+      "evidence": "PR #172 (Tasks 79, 81, 96), CI run <pending> green (verify)",
       "history": [
         {
           "date": "",
@@ -10576,7 +10576,7 @@
         },
         {
           "date": "2026-12-15",
-          "note": "Built in PR #171: migration 20261220000211 adds transfer_export_food(p_from, p_to) (C-TR-10, ADR-025): the caller's own live food entries in the range and the food_day_totals rows of those dates, as an authenticated response with no client id parameter (a trainer or another account gets only their own rows, with or without a grant); a deleted entry is absent; invalid from/to as typed values; no date-range limit invented. As Task 95 recorded, this is the first transfer-owned SQL object that reads food: docs/flow-04/domains.md moves food to the transfer row's allowed dependencies, adds the graph edge, widens the invariant to \"own strength and food records\", and supabase/tests/rls_everywhere.sql gains the EN-8 edge row; no V1 TypeScript edge yet (no food import; the first task that imports food's index.ts adds it). No new tests (D-729): rows in planning/test-gaps.md. Legal 31 acknowledged by the owner 2026-12-15; stays open. Run plan: Mixed (D-730), batch A of 3."
+          "note": "Built in PR #172: migration 20261220000211 adds transfer_export_food(p_from, p_to) (C-TR-10, ADR-025): the caller's own live food entries in the range and the food_day_totals rows of those dates, as an authenticated response with no client id parameter (a trainer or another account gets only their own rows, with or without a grant); a deleted entry is absent; invalid from/to as typed values; no date-range limit invented. As Task 95 recorded, this is the first transfer-owned SQL object that reads food: docs/flow-04/domains.md moves food to the transfer row's allowed dependencies, adds the graph edge, widens the invariant to \"own strength and food records\", and supabase/tests/rls_everywhere.sql gains the EN-8 edge row; no V1 TypeScript edge yet (no food import; the first task that imports food's index.ts adds it). No new tests (D-729): rows in planning/test-gaps.md. Legal 31 acknowledged by the owner 2026-12-15; stays open. Run plan: Mixed (D-730), batch A of 3."
         }
       ],
       "was": [

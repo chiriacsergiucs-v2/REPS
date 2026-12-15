@@ -655,7 +655,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-307 | The series holds one point per confirmed session with its heaviest load, in date order; an exercise with no confirmed session gives none; a draft is not plotted | unit | P,N,B | AC-F097-01, AC-F097-02, AC-F097-03 | FX-08 | — | D1 | S1 | strength | ready |
 | T-308 | The graph shows the points, opens a session when a point is tapped and shows the empty message with no graph, at 390 and 1280 px | component | P,N | AC-F097-01, AC-F097-02, AC-F097-04 | FX-04 | M-backend | D1 | S2 | strength | ready |
 | T-309 | The trainer view of a session shows no progress graph, with or without a workout grant, and another client cannot open the exercise history of the client (BR-025) | component | N | AC-F097-05 | FX-04 | M-backend | D1 | S2 | strength | ready |
-| T-310 | A journal write answered `consent_required` shows the approved consent message where it failed (water save; food, goal and strength mappers); a trainer's goal names the client's consent; the controller line follows the release settings; at 390 and 1280 px | component | P | AC-F001-06, AC-F001-07 | — | — | D1 | S2 | identity | ready |
+| T-310 | A journal write answered `consent_required` shows the approved consent message where it failed (water save, workout finish, the launch retry of an unconfirmed finish, import; food, goal and strength mappers); a trainer's goal names the client's consent; the controller line follows the release settings; at 390 and 1280 px | component | P | AC-F001-06, AC-F001-07 | — | — | D1 | S2 | identity | ready |
 
 ## Reverse index: acceptance criteria → tests
 

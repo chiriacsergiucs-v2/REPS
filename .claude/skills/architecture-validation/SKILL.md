@@ -1,6 +1,6 @@
 ---
 name: architecture-validation
-description: Read-only check of a plan or diff against the domain boundaries, contracts, data model and ADRs, ending with whether an ADR (a stop condition) is needed. Use at lifecycle step 4 of every package, for any change to supabase/, src/platform, contract types, the device store or an origin, or on request. Do not use to review a whole change for quality (use review) or to write code (use build or feature).
+description: Read-only check of a plan or diff against the domain boundaries, contracts, data model and ADRs, ending with whether an ADR (a stop condition) is needed. Use when a package reaches lifecycle step 4, for any change to supabase/, src/platform, contract types, the device store or an origin, or on request. Do not use when the task is to review a whole change for quality (use review) or to write code (use build or feature).
 ---
 
 # architecture-validation

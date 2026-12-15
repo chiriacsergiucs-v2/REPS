@@ -84,6 +84,23 @@ which CI stage.
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
 (`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010).
 
+## Verify before done
+
+Run these before saying work is done: pnpm lint, pnpm format:check, pnpm typecheck, pnpm docs:check, pnpm check:ids,
+pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs. Healthy output: every command exits 0. Done also
+means the planning task in planning/tasks.json carries status and evidence (D-728), uncovered items are rows in
+planning/test-gaps.md (D-729), and the reply states pushed, merged, deployed and live-verified separately (QG-19).
+
+## Grounding
+
+For status reviews, research, ADR context and extraction, cite file:line before each claim. If the repo doesn't show
+something, write "not found in the repo" instead of inferring it. An empty or missing value is a correct answer.
+
+## Model and effort
+
+In the Claude app, use Opus for work spanning several packages or an ADR and Sonnet for single-file fixes and reviews.
+Keep the default effort; raise it one level only for a hard task, then lower it again.
+
 ## Precedence
 
 Owner decision › APF › accepted ADR › stage artifacts › code and tests. The lower source is corrected in the same pull
@@ -147,3 +164,11 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
   (D-719)
 - Vendored third-party agents (curated subset): `.claude/agents/`, listed with source and licence in
   `.claude/vendored-agents.json`; same rank as vendored skills (D-717)
+- Triggers for the vendored skills and agents, "use when" and "do not use when", in `.claude/vendored-triggers.md`
+  (repo-owned index; the vendored files stay unedited, D-717)
+
+## Rules that matter most
+
+- Authorization is decided in the database, never in the client (F-003, ADR-009, QG-13).
+- Migrations are forward-only; an applied one is never edited (QG-10).
+- Never invent a domain, legal or provider fact; it becomes a question on the task (operating-model §7.2 item 4, D-728).

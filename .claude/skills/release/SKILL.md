@@ -1,6 +1,6 @@
 ---
 name: release
-description: Prepare and run an owner-approved release — freeze the candidate sha, confirm staging, rehearse rollback and restore, fill the release checklist with run ids, get the owner's approval, deploy and run the production smoke. Use when the owner asks for a release candidate and for Phase 5 and Phase 6 packages. Do not use for ordinary package work (use build) or without the owner's request; never decide a release yourself.
+description: Prepare and run an owner-approved release — freeze the candidate sha, confirm staging, rehearse rollback and restore, fill the release checklist with run ids, get the owner's approval, deploy and run the production smoke. Use when the owner asks for a release candidate and for Phase 5 and Phase 6 packages. Do not use when the work is ordinary package work (use build) or the owner has not asked for a release; never decide a release yourself.
 ---
 
 # release

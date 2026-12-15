@@ -16,6 +16,11 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-15 (Tasks 79, 81, 96; change class C4, cites ADR-025 per Question 53):** §2.4 adds C-FO-33
+  `macroBreakdown` (pure model over C-FO-32; no energy factor in code until the owner records one) and C-FO-34
+  `repeatFoodEntry` (`food_repeat_entry`, BR-049: 1 to 7 dates, more refused, never cut); §2.7 adds C-TR-10
+  `exportFood` (`transfer_export_food`, owner-only read, the first transfer → food edge, `domains.md`); §3 lists both
+  functions. Impact: C-FO-34 → T-313, T-314; C-TR-10 and C-FO-33 → tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-15 (Epic 127 Exercise, steps and activity logging, PF-034; change class C4, owner scope decision 2026-12-15; ADR-030, Task 83):** planned, not built: the strength domain gets the owner-only `ActivityEntry` type, table `strength_activity_entries`, commands `strength_log_activity`, `strength_revise_activity`, `strength_set_activity_deleted` and the read `strength_list_activities(p_from, p_to)`. Their §2.5 rows are added by the tasks that build them (Tasks 84 and 86), so no contract row exists yet. No trainer path. The calorie-burn estimate is derived on read in two forms (ADR-030 decision 3) and is a later task.
 - **Revision 2026-12-15 (F-055 Estimated one-rep max, F-096 Personal records per exercise, F-097 Exercise progress graph; change class C4, owner-approved in the 2026-12-15 session; D-495..D-501, ADR-029):** §2.5 adds C-ST-27 to C-ST-29 (pure device models) and the types `OneRepMaxEstimate`, `ExerciseRecords`, `RecordSource` and `ProgressPoint`. No new server function, table or view: the models read `listSessions` (C-ST-12), whose authorization is decided in the database. Impact: C-ST-27..29 → AC-F055-01..03, AC-F096-01..06, AC-F097-01..03 → T-300..T-309.
 - **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C4, owner-approved in the 2026-12-15 session; D-482..D-485, ADR-026):** §2.4 adds six optional nutrient fields to `LabelEntryInput` and `FoodEntry` (C-FO-01, C-FO-02, C-FO-06, C-FO-07, C-FO-08), the types `FoodGoal`, `GoalError`, `NutrientTarget`, `TargetError` and `DayNutrients`, and C-FO-22 to C-FO-31. Impact: C-FO-22..31 → T-261 to T-285 → WP-096, WP-097, WP-098.
@@ -347,6 +352,8 @@ export type DayMacros = { journalDate: CivilDate; lines: { macro: 'protein' | 'f
 | C-FO-30 | `getNutrientTargets` | query | client | `{ accountId }` → `NutrientTarget[]` | `Unauthenticated` | Own rows only; no trainer read (D-484) | — | table `food_nutrient_targets` | AC-F095-01, AC-F095-06 |
 | C-FO-31 | `resolveTarget` | model | device | `{ targets; nutrient; date }` → `NutrientTarget \| null`: a weekday target of the date's weekday wins over an every-day target; the latest start not after the date | — | — | Pure | `food/model` | AC-F095-04, AC-F095-05 |
 | C-FO-32 | `getDayMacros` | query | client | `{ date: CivilDate }` → `DayMacros` | `Unauthenticated` | Owner-only view (BR-025); no trainer aggregate (AC-F003-04) | — | view `food_day_macro_totals` (ADR-025, PT-001) | AC-F017-03, AC-F003-04 |
+| C-FO-33 | `macroBreakdown` | model | device | `(day: DayMacros, totals: DayTotals, factors: EnergyFactors \| null)` → `MacroBreakdown \| null`: grams per macro (C-FO-32 via `macroSummary`) and each macro's share of the macro energy in whole percent, half away from zero, exact decimals; `null` for a day with no entries; `no_share` with `factors_not_recorded` (no factor is held in code until the owner records one), `kj_entries` (D-302), `no_macros` or `zero_energy`; `incomplete` when some entry lacks a macro | — | — | Pure; never stored (BR-008) | `food/model` (Task 81, PT-006) | AC-F017-03 |
+| C-FO-34 | `repeatFoodEntry` | command | client | `{ sourceId: Uuid; dates: CivilDate[] }` → `{ entries: FoodEntry[] }` (one `copy` entry per date, `copiedFrom` = the source, in date order) | `FoodError` with `Invalid<'dates'>` (`required`, `too_many` above 7, `duplicate`) and `Invalid<'route'>` (`energy_only_source`); `NotFound` for a source that is not the caller's live entry | Owner = actor (BR-046); source owned by the caller | `operationId`; the date set is hashed sorted; a changed payload is `OperationConflict`; one transaction | `food_repeat_entry` (ADR-025, ADR-010; BR-049, Task 79) | AC-F032-02, AC-F032-04 |
 
 ### 2.5 strength (F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-055, F-056, F-096, F-097)
 
@@ -496,6 +503,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-07 | `exportWorkouts` | command (read + event) | client | `()` → `ExportRow[]` (the caller's own sessions; no client id is sent, so another account's data cannot be named, AC-F060-03) | `Unauthenticated`, `Transport` | Owner only (BR-037) | Each call is one export (one event) | `transfer_export_workouts` | AC-F060-01, AC-F060-02, AC-F060-03 |
 | C-TR-08 | `formatExportCsv` | model | device | `ExportRow[]` → `{ fileName: string; text: string }` per OPEN-312 (recommended UTF-8, comma, ISO dates, decimal point); a text cell starting `=`, `+`, `-` or `@` gets a leading `'` (G-037, D-470) | — | — | Pure | `transfer/model` | AC-F060-01, AC-F060-04 |
 | C-TR-09 | `suggestExactMatches` | model | device | `(labels: string[], exercises: Exercise[])` → `Record<label, Uuid \| null>` (equal C-ST-26 keys only; no fuzzy match, BR-040) | — | — | Pure; produces `exerciseLinks` for C-TR-05 | `transfer/model` | AC-F023-05 |
+| C-TR-10 | `exportFood` | query | client | `{ from: CivilDate; to: CivilDate }` → `{ entries: FoodEntry[]; totals: { journalDate; energyUnit; totalUnrounded: Decimal; entryCount }[] }` (the caller's own live entries in the range; totals are the `food_day_totals` rows, never recomputed) | `Unauthenticated`, `Invalid<'from' \| 'to'>` | Owner only: no client id is sent, so a trainer or another account gets only their own rows, with or without a grant (BR-025) | — (a read; nothing stored, no link) | `transfer_export_food` (ADR-025; Task 96; Legal 31 open, acknowledged) | AC-F060-03 |
 
 ## 3. SQL surface (name index)
 
@@ -503,6 +511,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065),
 `consent_create_invitation`, `consent_reissue_invitation`, `consent_cancel_invitation`, `consent_accept_invitation`,
 `consent_change_grant`, `food_save_entry`, `food_revise_entry`, `food_set_entry_deleted`, `food_replace_energy_only`,
+`food_repeat_entry` (Task 79),
 `strength_create_exercise`, `strength_rename_exercise`, `strength_finish_session`, `strength_revise_session`,
 `strength_set_session_deleted`, `strength_set_rest_timer`, `strength_save_equipment`, `strength_save_reminder`,
 `strength_set_reminder_deleted`, `strength_log_activity`, `strength_revise_activity`, `strength_set_activity_deleted`
@@ -511,7 +520,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `coaching_set_prep_note_hidden`, `transfer_import_batch`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
-`strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
+`strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
 (C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `coaching_unread_note_counts` (C-CH-13, client, G-001), `strength_resume_set`, `transfer_import_candidates`
 (returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,

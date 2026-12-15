@@ -22,6 +22,8 @@ export type CommandName =
   | 'food_revise_entry'
   | 'food_set_entry_deleted'
   | 'food_replace_energy_only'
+  // food multi-day repeat (Task 79, BR-049)
+  | 'food_repeat_entry'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'

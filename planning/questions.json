@@ -470,8 +470,9 @@
       "number": 24,
       "title": "Food catalog provider and its rights.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15: Open Food Facts, text-only, Romania-filtered import into our own database by a server-side job; barcode and name lookup run against the local copy, never from the client (EN-5, QG-08); contributor and username columns dropped at import; visible ODbL attribution. Evidence (research run 2026-12-15, search index, not the dump): 52,982 products tagged en:romania; 12,358 (23.3%) have a GTIN starting 594; 13,846 (26.1%) have kcal, protein, fat and carbohydrate all present; 12,098 (22.8%) have a Romanian product name. Runner-up USDA FoodData Central (CC0) for generic ingredients only: no Romanian coverage found. FatSecret, Edamam, Ciqual, BLS, Frida and Fineli rejected (US-only data and caching rule, paid, or no Romanian names). Still open: ODbL share-alike reading for a copied database needs legal review (warning, not a blocker); completeness must be re-counted on the downloaded dump; sarmale, mamaliga and telemea appear in no source, so who supplies dish data is a new owner question; Supabase import limits unverified.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-322",
         "PO-029",

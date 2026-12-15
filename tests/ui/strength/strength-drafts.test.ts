@@ -124,14 +124,20 @@ describe('finish (C-ST-08)', () => {
     expect(await data.loadDraft(A)).toEqual({ ok: true, value: null });
   });
 
-  test('T-220 SM-3 rows 17-19 (D-475) a finish answered unauthenticated keeps the draft frozen with its operation id, discard refused; after sign-in the retry sends the same id', async () => {
+  test('T-220 SM-3 rows 17-19 (D-475, D-482) a finish answered unauthenticated is its own outcome; the draft stays frozen with its operation id, discard refused; after sign-in the retry sends the same id', async () => {
     const confirmed = ok({ sessionId: ROW, revision: 1, confirmedAt: NOW, setCount: 1 });
     const { server, calls } = stubServer([err({ kind: 'unauthenticated' }), confirmed]);
     const data = createStrengthData(server, deviceDrafts, () => 'eeeeeeee-0000-4000-8000-000000000002' as OperationId);
     const started = await data.startDraft({ accountId: A, now: NOW, zone: ZONE });
     if (!started.ok) throw new Error('start');
     const first = await data.finishDraft(withSet(started.value, 8), { now: NOW, online: true });
-    expect(first.kind).toBe('unconfirmed');
+    // C-ST-08 (D-482): told apart from a lost answer, so SCR-021 can ask the person to sign in (SM-3 row 18).
+    expect(first.kind).toBe('unauthenticated');
+    if (first.kind !== 'unauthenticated') throw new Error('outcome');
+    expect([first.draft.status, first.draft.finishOperationId]).toEqual([
+      'unconfirmed',
+      'eeeeeeee-0000-4000-8000-000000000002',
+    ]);
     await closeDeviceStore(); // the person signs in again: the draft is read back from the device
     const kept = await data.loadDraft(A);
     if (!kept.ok || !kept.value) throw new Error('kept');

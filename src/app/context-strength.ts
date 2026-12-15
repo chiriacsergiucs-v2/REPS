@@ -17,7 +17,7 @@ export const STRENGTH_BASE = __FEATURE_F_018__ ? '/antrenamente' : '';
 
 /** The context every strength screen and the journal's workout card (SCR-010) get; null while signed out. */
 export function useStrengthContext(): StrengthContext | null {
-  const { account, now, data } = useServices();
+  const { account, now, data, sessionEnded } = useServices();
   const { navigate } = useRouter();
   const online = useOnlineStatus();
   return useMemo(() => {
@@ -53,6 +53,7 @@ export function useStrengthContext(): StrengthContext | null {
         reminder: __FEATURE_F_056__,
         rename: __FEATURE_F_007__,
       },
+      sessionEnded,
     };
-  }, [account, now, data, online, navigate]);
+  }, [account, now, data, online, navigate, sessionEnded]);
 }

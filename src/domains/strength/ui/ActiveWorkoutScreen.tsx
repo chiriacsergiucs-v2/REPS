@@ -1,8 +1,9 @@
 // SCR-021 Active workout (F-008, F-018, F-019, F-048, F-051, F-056; screens.md). Every saved set is written to the
 // device draft before it shows (T-082); the draft survives a relaunch (F-019) and is removed only after the server
 // confirms the finish (ADR-010, D-426). An unconfirmed finish freezes the draft and offers Retry with the same
-// operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). Offline finishing is not built:
-// the draft stays (D-317).
+// operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). A finish answered
+// `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-482). Offline finishing is not
+// built: the draft stays (D-317).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { civilDateAt, parseCivilDate } from '../../../shared/time.ts';
@@ -258,6 +259,9 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
       case 'unconfirmed':
         setDraft(outcome.draft);
         return setMessage(t('active.unconfirmed'));
+      case 'unauthenticated':
+        setDraft(outcome.draft);
+        return ctx.sessionEnded();
       case 'rejected':
         setDraft(outcome.draft);
         return setMessage(t('active.rejected'));

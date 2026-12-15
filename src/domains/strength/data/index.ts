@@ -2,7 +2,9 @@
 // D-315..D-317, D-426). The draft lives in the platform draft store, read back through `parseDraft` (F-019 validation).
 // Finishing (C-ST-08) assigns the finish operation id and stores it in the draft before sending, so a lost answer is
 // retried with the same id (BR-019); the draft is removed only after the server confirms (or answers
-// `already_confirmed`, D-426). Offline finishing is not built: offline refuses and keeps the draft (D-317).
+// `already_confirmed`, D-426). Offline finishing is not built: offline refuses and keeps the draft (D-317). An
+// `unauthenticated` answer freezes the draft the same way but is its own outcome, so the screen can ask the person to
+// sign in again (SM-3 rows 18-19, D-482).
 import { draftStore, type DraftStoreError, type StorageUnavailable } from '../../../platform/device-store/index.ts';
 import { newOperationId, type CommandError } from '../../../platform/commands/index.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
@@ -37,6 +39,11 @@ export type FinishOutcome =
   | { kind: 'offline' }
   /** No definitive answer: the draft is frozen with its finish id (UIAC-SCR021 unconfirmed state). */
   | { kind: 'unconfirmed'; draft: WorkoutDraft }
+  /**
+   * D-482: the server answered that the session ended. The draft is frozen with its finish id exactly as for
+   * `unconfirmed` (Retry only, D-475); the person signs in again and Retry sends the same id (SM-3 rows 18-19).
+   */
+  | { kind: 'unauthenticated'; draft: WorkoutDraft }
   /** A definitive refusal: the draft is kept, editable, with no finish id. */
   | { kind: 'rejected'; error: CommandError<StrengthError>; draft: WorkoutDraft }
   | { kind: 'storage_unavailable' };
@@ -114,8 +121,9 @@ export function createStrengthData(
           }
           return freeze(sending);
         case 'unconfirmed':
-        case 'unauthenticated':
           return freeze(sending);
+        case 'unauthenticated':
+          return { kind: 'unauthenticated', draft: await freezeDraft(sending) };
         case 'storage_unavailable':
           await drafts.put(draft);
           return { kind: 'storage_unavailable' };
@@ -128,10 +136,14 @@ export function createStrengthData(
     },
   };
 
-  async function freeze(sending: WorkoutDraft): Promise<FinishOutcome> {
+  async function freezeDraft(sending: WorkoutDraft): Promise<WorkoutDraft> {
     const frozen: WorkoutDraft = { ...sending, status: 'unconfirmed' };
     await drafts.put(frozen);
-    return { kind: 'unconfirmed', draft: frozen };
+    return frozen;
+  }
+
+  async function freeze(sending: WorkoutDraft): Promise<FinishOutcome> {
+    return { kind: 'unconfirmed', draft: await freezeDraft(sending) };
   }
 }
 

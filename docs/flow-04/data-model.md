@@ -29,6 +29,9 @@
   under ADR-025. Impact: C-FO-13 to C-FO-21 → T-247 to T-260 → WP-093, WP-094.
 - **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** an unconfirmed finish is
   Retry only, never discarded (UI-D21); D-426 and SM-3 row 17 follow. Impact: C-ST-08, T-220; ADR-024 supersedes the ADR-010 clause.
+- **Revision 2026-12-15 (G-141; change class C4, owner-approved in the 2026-12-15 session; D-482):** the workout
+  finish outcome `unauthenticated` (C-ST-08): the draft is frozen as for a lost answer, and SCR-021 opens sign-in.
+  No table, function or migration changes. Impact: C-ST-08, SM-3 rows 18-19 → T-220 → WP-041.
 - **Revision 2026-12-14 (G-137; owner decision 2026-12-14; D-481):** a hard start-chunk gzip budget, baseline (PR #94)
   plus 10 %, replaces D-604's report-only rule in S4. Impact: QG-18 → T-201 (`bundle-split.test.ts`,
   `scripts/ci/bundle-size.mjs`, S4 step).
@@ -1946,6 +1949,7 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-479 | Ritm shows no advertising (PT-536, PO-063): no ad origin is ever allowed, which the network rule already implies (QG-08, ADR-016, EN-5); a test proves an ad origin is refused. A paid ad-free tier is not built. Owner-approved in the 2026-12-14 session ("No ads; neutral fasting text") | A tier with ads | ADR-016; EN-5 | 90% | Yes |
 | D-480 | AI calorie estimation from meal photos (PF-007; PT-800 to PT-805) is deferred: no work package is started and no scope entry is added; it needs a recogniser provider, a server-held secret and an ADR first. Owner decision 2026-12-14 ("Defer ai food scanning for now") | Build it now | ADR-016; OD-5; PF-007 | 90% | Yes |
 | D-481 | Start chunk size budget (G-137, QG-18; revises D-604's "no budget"): S4 fails when the gzip size of the JavaScript `index.html` loads at start exceeds the measured baseline plus 10 %. Baseline: the head of PR #94, `index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it, which is 108,572 gzip bytes as `scripts/ci/bundle-size.mjs` measures the same build (Node zlib); ceiling 119,429 bytes (120.64 kB in Vite's figure). Checked by the S4 step `bundle-size.mjs budget` and T-201 `bundle-split.test.ts`. Owner decision 2026-12-14 (goal ritm-app, WP-073) | Report only (D-604); a fixed round ceiling; a budget on the whole start total with CSS | The baseline D-604 asked for, measured and cited in G-137; a raise needs a new decision record (`change-management.md`) | 85% | Yes |
+| D-482 | A workout finish answered `unauthenticated` is its own C-ST-08 outcome, not a lost answer: the draft is frozen with its `finishOperationId` (status `unconfirmed`, Retry only, D-475) and SCR-021 opens sign-in, SCR-001 with the `auth.expired` banner, which returns to SCR-021; after the same account signs in, Retry sends the same id (SM-3 rows 18-19, BR-019). The stale session is removed from the device; the workout draft stays. Owner approval 2026-12-15 (G-141, change class C4) | Treat it as a lost answer (read-only unconfirmed state with Retry, no sign-in prompt; as built before) | SM-3 row 18 asked for a sign-in prompt the screen did not show (G-141); D-475; D-426 | 90% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

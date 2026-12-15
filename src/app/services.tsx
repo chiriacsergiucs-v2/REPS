@@ -126,6 +126,12 @@ export interface SessionServices {
   signedIn: (session: Session) => void;
   /** C-ID-04: ends the session on this device, drops the account, then runs `after` in the same update (navigation). */
   signOut: (after?: () => void) => Promise<void>;
+  /**
+   * The server answered `unauthenticated` (SM-3 row 18, D-482): as when the auth client reports the end, the account is
+   * dropped and SCR-001 shows the expired banner; the stale session is removed from this device. Nothing else is
+   * removed (the workout draft and the import draft stay, unlike `signOut`).
+   */
+  sessionEnded: () => void;
 }
 
 const ServicesContext = createContext<SessionServices>({
@@ -137,6 +143,7 @@ const ServicesContext = createContext<SessionServices>({
   data: defaultData,
   signedIn: () => undefined,
   signOut: async () => undefined,
+  sessionEnded: () => undefined,
 });
 
 const toAccount = (session: Session): Account => ({ id: session.accountId, email: session.email });
@@ -228,9 +235,30 @@ export function ServicesProvider({ value, children }: { value: AppServices; chil
     [identity, value.data.transfer],
   );
 
+  const sessionEnded = useCallback(() => {
+    if (accountRef.current === null) return;
+    leaving.current = true;
+    void identity.signOut().finally(() => {
+      leaving.current = false;
+    });
+    accountRef.current = null;
+    setAccount(null);
+    setExpired(true);
+  }, [identity]);
+
   const services = useMemo<SessionServices>(
-    () => ({ account, restoring, updateRequired, expired, now: value.now, data: value.data, signedIn, signOut }),
-    [account, restoring, updateRequired, expired, value.now, value.data, signedIn, signOut],
+    () => ({
+      account,
+      restoring,
+      updateRequired,
+      expired,
+      now: value.now,
+      data: value.data,
+      signedIn,
+      signOut,
+      sessionEnded,
+    }),
+    [account, restoring, updateRequired, expired, value.now, value.data, signedIn, signOut, sessionEnded],
   );
   return <ServicesContext.Provider value={services}>{children}</ServicesContext.Provider>;
 }

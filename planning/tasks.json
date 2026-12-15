@@ -9778,7 +9778,7 @@
       "title": "Record the scope decision and the ADR for activity entries",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -9798,7 +9798,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #165, CI run 49576051376: docs/flow-04/adr/ADR-030-activity-entries-owner-only.md, its ADR-000 index row and the contracts.md revision line",
       "history": [
         {
           "date": "",
@@ -9813,6 +9813,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Scope decision and ADR-030 recorded (owner, 2026-12-15): owner-only strength_activity_entries, three commands and a read, no trainer path (Questions 53, 58, 65, 67); calorie-burn estimate in two forms per Question 93 (Compendium corrected METs with age, sex and height, else MET x kg x hours with an info note and a profile link, no prompt); Legal 48 is a warning only. Question note (OPEN, owner fact): the standard estimate needs a body weight and none is stored in the app; where it comes from and what shows when it is missing is not decided. Also open: the activity kind to Compendium code mapping; the corrected-MET equation is taken verbatim from the paper when built."
         }
       ],
       "was": [
@@ -10216,7 +10220,7 @@
       "title": "Add the typed workout idea data and its model",
       "epic": 128,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [
           51
@@ -10251,6 +10255,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: owner dropped it before the MVP run (goals/run.md)."
         }
       ],
       "was": [
@@ -29166,7 +29174,7 @@
       "title": "RV5-016: documentation bloat and premature detail (`flow-09/review-pass-5-hostile.md`)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -29174,8 +29182,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
-      "history": [],
+      "evidence": "PR #165, CI run 49576051376: pruning list recorded in this task's history; nothing deleted",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Proportionate trim reviewed; nothing deleted. RV5-016 asked to prune unselected-feature detail after Gate E and to edit one copy of each MD/JSON pair. Since the owner restructure (D-728) the duplicated pairs (work-packages.md/.json, backlog, gaps, roadmap) and the research documents are frozen (planning/frozen.json): nothing is edited twice any more, and planning/*.json is the one edited copy. Kept, not safe to remove: docs/research/work/parts/* (provenance named in docs/research/chain-of-thought-guide.md:276 and read by scripts embedded in the frozen plan), docs/research/work/raw-features.md (read by build-data.mjs and impact-matcher.mjs), the dashboard ui-evidence screenshots (package evidence). Left for an owner decision (question note): whether to move the per-feature detail of unselected features in docs/flow-03/functional-specs.md and docs/flow-05/screens.md into an appendix; that touches the FLOW 05 and coverage checks and is a C2 change of its own."
+        }
+      ],
       "was": [
         "G-003"
       ],
@@ -29191,7 +29204,7 @@
       "title": "Goal check C2 exhaustive: every Furniture Builder claim carries a file:line, PR or run citation. `scripts/check-fb-citations.mjs` (`pnpm check:fb-citations`, i…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -29199,8 +29212,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #78: script, baseline and tests/docs/check-fb-citations.test.mjs",
-      "history": [],
+      "evidence": "PR #165, CI run 49576051376: 15 of 36 baseline mentions cited; docs/flow-09/fb-citations-baseline.json rewritten (21 left)",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Re-read the 36 uncited Furniture Builder mentions: 15 now cite the in-repo audit record (docs/flow-01/engineering-reference.md, docs/flow-01/delivery-trace.md, APF line, FB path:line) and the baseline was rewritten with --write. 21 stay listed: 6 in the APF (may not be edited), 8 in implemented ADRs 003, 005, 006, 011, 012, 014, 018, 022 (never edited, D-703), 7 passing mentions that make no claim (headings, a table header, the engineering reference title, purpose and citation-style lines). Left: checking the citations against the Furniture Builder repository at the pinned commit 007b68ac; that repository is not reachable from this session (unverified)."
+        }
+      ],
       "was": [
         "G-005"
       ],
@@ -29640,7 +29658,7 @@
       "title": "The main-push skip decision (`main_safe`, `.github/workflows/ci.yml` changes job) is inline shell with no test, although QG-01 requires tested impact classific…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -29648,8 +29666,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
-      "history": [],
+      "evidence": "PR #165, CI run 49576051376: scripts/ci/main-safe.mjs, .github/workflows/ci.yml changes job; T-218 cases deferred (planning/test-gaps.md)",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Main-push skip decision extracted from inline shell to scripts/ci/main-safe.mjs (pure decideMainSafe plus the same git and REST reads, fail-closed); conditions and order unchanged. Unit cases (no runs, pending, forced push, non-ancestor, release label) deferred by D-729 to planning/test-gaps.md. The first main push after the merge is to be watched."
+        }
+      ],
       "was": [
         "G-121"
       ],

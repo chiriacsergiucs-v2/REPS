@@ -74,7 +74,7 @@ flowchart LR
 | Action | Who may do it | Mechanism | Evidence recorded |
 | --- | --- | --- | --- |
 | Open a pull request | Any collaborator | GitHub | PR number |
-| Merge to `main` | Collaborator after `verify` is green; documentation merges per APF review D-005; application code only after Gate E (APF review D-005) | Squash merge (Demonstrated in Furniture Builder, delivery trace) | Merge sha |
+| Merge to `main` | Collaborator after `verify` is green; documentation merges per APF review D-005; application code only after Gate E (APF review D-005) | Squash merge (Demonstrated in Furniture Builder, `docs/flow-01/delivery-trace.md:113`) | Merge sha |
 | Deploy to staging | CI only | `workflow_run` of CI on `main`, deploy only when the run's sha equals the `main` tip and only that sha (FB `deploy.yml` pattern, ER §D) | Run id, sha |
 | Apply staging migrations | CI only | Same workflow, `staging` environment secret | Run id, migration list |
 | Approve production | **The owner only** **[owner]**: required reviewers on the GitHub environment `production` (setting not verified to exist; GitHub plan and repository visibility affect availability, not verified) | GitHub environment protection | Approval record |
@@ -86,7 +86,7 @@ Workflow hardening (from ER §C, transferred): every workflow sets `permissions:
 job needs (`pages: write`, `id-token: write` for the Pages deploy); actions pinned by commit SHA; `pull_request_target`
 not used; no secret is referenced by a job that runs on `pull_request` (QG-14).
 
-Branch protection on `main` requiring `verify` is recommended; Furniture Builder has none (delivery trace: HTTP 404
+Branch protection on `main` requiring `verify` is recommended; Furniture Builder has none (`docs/flow-01/delivery-trace.md:17`: HTTP 404
 "Branch not protected"), and whether it is available for this repository depends on its visibility and plan (not
 verified) **[owner]**.
 

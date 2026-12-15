@@ -12,7 +12,7 @@
 | Ritm baseline | `docs/baseline/Ritm-baseline.md`, sha256 `296dccef…bc0c7`, 1082 lines, change history ending 2026-12-09 00:28 Europe/Bucharest | Read in full by the knowledge-audit agent. Key sections were read by the orchestrator. |
 | Ritm V1 APF | `docs/apf/Ritm-V1-APF.md`, sha256 `757b8dd9…0897` | Read in full |
 | Furniture Builder | `main` @ `007b68ac83b67b4821af0436349e2b2cf787c973` (shallow clone of 50 commits) | Files, skills, agents, settings, scripts and workflows |
-| Furniture Builder on GitHub | REST API, read 2026-12-08 | PRs #403, #437 and #446; the last 30 merged PRs; the last 100 workflow runs; repository settings |
+| Furniture Builder on GitHub | REST API, read 2026-12-08 | PRs #403, #437 and #446 (`docs/flow-01/delivery-trace.md`); the last 30 merged PRs; the last 100 workflow runs; repository settings |
 
 ## Outputs
 
@@ -20,7 +20,7 @@
 | --- | --- |
 | `source-manifest.md` | SRC-01 to SRC-06 with versions and access status |
 | `knowledge-audit.md` | KA findings: structure, strengths, gaps, contradictions, duplicates, 58 decision rows (40 open), evidence quality, challenged gaps |
-| `engineering-reference.md` | Furniture Builder practices A–O, each classed Configured, Documented or Demonstrated, with a Transfer, Adapt or Do-not-transfer verdict. Also covers the app-specific models (P), process friction (Q) and the adoption order (R). |
+| `engineering-reference.md` | Furniture Builder practices A–O, each classed Configured, Documented or Demonstrated, with a Transfer, Adapt or Do-not-transfer verdict (`docs/flow-01/engineering-reference.md`). Also covers the app-specific models (P), process friction (Q) and the adoption order (R). |
 | `delivery-trace.md` | Three features traced from requirement to PR, checks, merge and deploy, plus run and PR statistics |
 | `gap-register.md` | GAP-001 to GAP-006 |
 | `traceability-seed.md` | ID formats. Feature IDs now live in `docs/flow-02/features.json`. |
@@ -46,7 +46,7 @@
 ## Skipped or substituted
 
 - GraphQL-only GitHub data (review threads) was not inspected: the environment refuses GraphQL.
-- The Furniture Builder history is a 50-commit shallow clone. Older practice evidence comes from the GitHub API and
+- The Furniture Builder history is a 50-commit shallow clone at 007b68ac. Older practice evidence comes from the GitHub API and
   committed files only.
 - The knowledge audit was a single agent pass, not an independent multi-reviewer audit. FLOW 09 repeats it
   adversarially.

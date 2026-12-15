@@ -118,7 +118,8 @@ One short-lived branch and one pull request per package; squash merge; `verify` 
 
 Pushed ≠ merged ≠ deployed ≠ live-verified; incomplete work opens with `PARTIAL: X of Y, blocked by Z`; a claim comes
 from a tool result in the session or says "unverified" (`docs/flow-07/operating-model.md` §6, QG-19). Task status,
-evidence and unbuilt items go to `planning/tasks.json`; a status change needs evidence (D-728).
+evidence and unbuilt items go to `planning/tasks.json`; a status change needs evidence (D-728). New tests are deferred:
+uncovered items go to `planning/test-gaps.md` (operating-model §7.5, D-729).
 
 ## Replies
 

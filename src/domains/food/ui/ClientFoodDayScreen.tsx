@@ -3,7 +3,7 @@
 // AC-F090-07). The database decides what is readable (C-FO-08); the container passes the server-confirmed nutrition
 // state, so a category that is not shared (or was revoked) shows the denied state and sends no entry request. Offline:
 // nothing from cache (UI-D09, ADR-011).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
 import type { CivilDate } from '../../../shared/time.ts';
@@ -19,6 +19,7 @@ import {
 import type { FoodTrainerReads } from '../data/trainer.ts';
 import type { FoodEntry } from '../model/types.ts';
 import { energyText, entryName, portionText } from './shared.ts';
+import type { TrainerGoalFormProps } from './TrainerGoalForm.tsx';
 import './food.css';
 
 export interface ClientFoodDayScreenProps {
@@ -34,6 +35,10 @@ export interface ClientFoodDayScreenProps {
   /** Ready href of SCR-042, for the denied state. */
   backHref: string;
   onDate(date: CivilDate): void;
+  /** The signed-in trainer (operation ids and pending keys are per account). */
+  accountId?: AccountId | undefined;
+  /** The goal form (F-093), passed only when the feature is enabled (ADR-015). Shown only while nutrition is shared. */
+  GoalSlot?: ComponentType<TrainerGoalFormProps> | undefined;
 }
 
 /** An answer for one request key (date and attempt); another key reads as loading, so a new day never shows the last. */
@@ -99,6 +104,9 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
           ))}
         </ul>
       )}
+      {props.GoalSlot && props.accountId && nutritionShared && online ? (
+        <props.GoalSlot data={data} accountId={props.accountId} clientId={clientId} today={today} online={online} />
+      ) : null}
     </div>
   );
 }

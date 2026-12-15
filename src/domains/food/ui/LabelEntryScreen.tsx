@@ -3,7 +3,7 @@
 // on the journal date (D-306). No unit, basis or measure is preselected (D-301, D-304); the preparation state defaults
 // to "not stated on label" (D-305). The four modes share one form: new, edit (C-FO-02), copy (C-FO-12, D-340) and
 // replace an energy-only entry (C-FO-05, BR-013).
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import {
   Button,
@@ -24,9 +24,11 @@ import {
   computePortionEnergy,
   draftFromEntry,
   prefillCopy,
+  NUTRIENT_KEYS,
   readDecimal,
   validateFoodEntryInput,
   type LabelEntryDraft,
+  type NutrientKey,
 } from '../model/index.ts';
 import type {
   Basis,
@@ -52,6 +54,7 @@ import {
   type FoodContext,
 } from './shared.ts';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
+import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '../../../platform/commands/index.ts';
 import { useSave } from './use-save.ts';
 import './food.css';
@@ -64,6 +67,8 @@ export type LabelEntryMode =
 
 export interface LabelEntryScreenProps extends FoodContext {
   mode: LabelEntryMode;
+  /** The optional nutrient fields (F-094), passed only when the feature is enabled (ADR-015). */
+  NutrientsSlot?: ComponentType<NutrientFieldsProps> | undefined;
 }
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
@@ -98,6 +103,8 @@ function emptyDraft(date: CivilDate, zone: string): LabelEntryDraft {
 type Source =
   { kind: 'none' } | { kind: 'loading' } | { kind: 'missing'; offline: boolean } | { kind: 'ready'; entry: FoodEntry };
 
+const isNutrient = (field: FoodField): field is NutrientKey => (NUTRIENT_KEYS as ReadonlyArray<string>).includes(field);
+
 /** Field → message for the problems of the current draft (screens.md SCR-012 Validation). */
 function problemsOf(draft: LabelEntryDraft): Partial<Record<FoodField, MessageKey>> {
   const checked = validateFoodEntryInput(draft);
@@ -116,7 +123,9 @@ function problemsOf(draft: LabelEntryDraft): Partial<Record<FoodField, MessageKe
               ? 'food.form.basisRequired'
               : problem.field === 'preparationState'
                 ? 'food.form.needPrepared'
-                : 'error.generic';
+                : isNutrient(problem.field)
+                  ? 'food.nutrient.invalid'
+                  : 'error.generic';
   }
   return out;
 }
@@ -130,6 +139,7 @@ const ORDER: ReadonlyArray<FoodField> = [
   'portionQuantity',
   'journalDate',
   'entryZone',
+  ...NUTRIENT_KEYS,
 ];
 
 export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
@@ -431,6 +441,14 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               {preview ?? t('food.form.previewEmpty')}
             </output>
           </div>
+          {props.NutrientsSlot ? (
+            <props.NutrientsSlot
+              value={draft.nutrients ?? {}}
+              onChange={(nutrients) => update({ nutrients })}
+              errors={Object.fromEntries(NUTRIENT_KEYS.flatMap((key) => (problems[key] ? [[key, problems[key]]] : [])))}
+              readOnly={locked}
+            />
+          ) : null}
           <div
             ref={(el) => {
               fieldRefs.current.journalDate = el;

@@ -76,4 +76,7 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | WP-092 | Pilot readiness and measurement evidence | Not started | — |
 | WP-093 | Water tracking | Not started | — |
 | WP-094 | Intermittent fasting timer | Not started | — |
+| WP-096 | Personal goals | Not started | — |
+| WP-097 | Nutrient values | Not started | — |
+| WP-098 | Nutrient and water targets | Not started | — |
 | WP-095 | Ad-free record | Not started | — |

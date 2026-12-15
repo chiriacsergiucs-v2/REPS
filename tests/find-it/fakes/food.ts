@@ -7,12 +7,17 @@ import type { FoodData } from '../../../src/domains/food/index.ts';
 import {
   addDecimals,
   computePortionEnergy,
+  NUTRIENT_KEYS,
+  type DayNutrients,
   type DayTotals,
   type FoodEntry,
   type FoodEntryInput,
+  type FoodGoal,
   type Fast,
+  type NutrientTarget,
   type WaterEntry,
 } from '../../../src/domains/food/index.ts';
+import { multiplyDecimals, perBasisField } from '../../../src/domains/food/model/index.ts';
 import type { Decimal } from '../../../src/shared/decimal.ts';
 import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
 import { err, ok } from '../../../src/shared/result.ts';
@@ -32,6 +37,9 @@ export interface FakeFood extends FoodData {
   /** Water entries and fasts as the server holds them (F-091, F-092). */
   water: Map<string, WaterEntry>;
   fasts: Map<string, Fast>;
+  /** Goals and targets as the server holds them (F-093, F-095); a test adds a trainer goal here. */
+  goals: FoodGoal[];
+  targets: NutrientTarget[];
   /** Adds a confirmed entry as the server would hold it. */
   seed(
     entry: Omit<Partial<FoodEntry>, 'journalDate' | 'energyValue'> & { journalDate: string; energyValue: string },
@@ -75,6 +83,12 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
       proteinPerBasis: null,
       fatPerBasis: null,
       carbohydratePerBasis: null,
+      fibrePerBasis: label?.fibrePerBasis ?? null,
+      sugarsPerBasis: label?.sugarsPerBasis ?? null,
+      saltPerBasis: label?.saltPerBasis ?? null,
+      saturatedFatPerBasis: label?.saturatedFatPerBasis ?? null,
+      cholesterolPerBasis: label?.cholesterolPerBasis ?? null,
+      sodiumPerBasis: label?.sodiumPerBasis ?? null,
       journalDate: input.journalDate,
       entryZone: prior?.entryZone ?? input.entryZone,
       copiedFrom: prior ? prior.copiedFrom : copied && copied.deletedAt === null ? copied.id : null,
@@ -114,6 +128,8 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
     entries: new Map(),
     water: new Map(),
     fasts: new Map(),
+    goals: [],
+    targets: [],
     calls: [],
     offline: options.offline ?? false,
     dropAcks: 0,
@@ -132,6 +148,12 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
         proteinPerBasis: null,
         fatPerBasis: null,
         carbohydratePerBasis: null,
+        fibrePerBasis: null,
+        sugarsPerBasis: null,
+        saltPerBasis: null,
+        saturatedFatPerBasis: null,
+        cholesterolPerBasis: null,
+        sodiumPerBasis: null,
         entryZone: 'Europe/Bucharest' as IanaZone,
         copiedFrom: null,
         replacedBy: null,
@@ -286,6 +308,76 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
       fake.calls.push({ name: 'getFasts' });
       if (fake.offline) return err({ kind: 'offline' });
       return ok([...fake.fasts.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
+    },
+    saveGoal(input, { operationId }) {
+      return command('saveGoal', operationId, input, () => {
+        if (!(Number(input.energy.value) > 0))
+          return err({ kind: 'invalid' as const, field: 'energy' as const, code: 'required_positive' });
+        const goal: FoodGoal = {
+          id: nextId(),
+          clientId: OWNER,
+          setBy: OWNER,
+          energy: input.energy,
+          proteinG: input.proteinG ?? null,
+          fatG: input.fatG ?? null,
+          carbohydrateG: input.carbohydrateG ?? null,
+          effectiveFrom: input.effectiveFrom,
+          revision: 1,
+        };
+        fake.goals.push(goal);
+        return ok(goal);
+      });
+    },
+    async getGoals() {
+      fake.calls.push({ name: 'getGoals' });
+      if (fake.offline) return err({ kind: 'offline' });
+      return ok([...fake.goals].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)));
+    },
+    async getDayNutrients({ date, accountId }) {
+      fake.calls.push({ name: 'getDayNutrients', payload: date });
+      if (fake.offline) return err({ kind: 'offline' });
+      const entries = [...fake.entries.values()].filter(
+        (e) => e.clientId === accountId && e.journalDate === date && e.deletedAt === null,
+      );
+      const lines: DayNutrients['lines'] = [];
+      if (entries.length > 0) {
+        for (const nutrient of NUTRIENT_KEYS) {
+          let total = '0' as Decimal;
+          let withValue = 0;
+          for (const entry of entries) {
+            const value = entry[perBasisField(nutrient)];
+            if (value === null || entry.portionQuantity === null) continue;
+            const factor = (entry.basis === 'per_serving' ? '1' : '0.01') as Decimal;
+            total = addDecimals(total, multiplyDecimals(multiplyDecimals(value, entry.portionQuantity), factor));
+            withValue += 1;
+          }
+          lines.push({ nutrient, total, entriesWithValue: withValue, entriesWithout: entries.length - withValue });
+        }
+      }
+      return ok({ journalDate: date, lines });
+    },
+    saveNutrientTarget(input, { operationId }) {
+      return command('saveNutrientTarget', operationId, input, () => {
+        if (!(Number(input.amount) > 0))
+          return err({ kind: 'invalid' as const, field: 'amount' as const, code: 'required_positive' });
+        const target: NutrientTarget = {
+          id: nextId(),
+          clientId: OWNER,
+          nutrient: input.nutrient,
+          amount: input.amount,
+          unit: input.unit,
+          weekday: input.weekday ?? null,
+          effectiveFrom: input.effectiveFrom,
+          revision: 1,
+        };
+        fake.targets.push(target);
+        return ok(target);
+      });
+    },
+    async getNutrientTargets() {
+      fake.calls.push({ name: 'getNutrientTargets' });
+      if (fake.offline) return err({ kind: 'offline' });
+      return ok([...fake.targets].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)));
     },
   };
   return fake;

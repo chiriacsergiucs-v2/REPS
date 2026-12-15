@@ -10,7 +10,14 @@ import {
   FastingSection,
   FoodDayScreen,
   FoodEntryScreen,
+  GoalProgress,
+  GoalSection,
+  GoalsScreen,
   LabelEntryScreen,
+  NutrientFields,
+  NutrientTotals,
+  TargetProgress,
+  TargetsSection,
   WaterSection,
   type LabelEntryMode,
 } from '../domains/food/index.ts';
@@ -52,6 +59,9 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       canCopy={__FEATURE_F_032__}
       WaterSlot={__FEATURE_F_091__ ? WaterSection : undefined}
       FastingSlot={__FEATURE_F_092__ ? FastingSection : undefined}
+      GoalSlot={__FEATURE_F_093__ ? GoalProgress : undefined}
+      NutrientSlot={__FEATURE_F_094__ ? NutrientTotals : undefined}
+      TargetSlot={__FEATURE_F_095__ ? TargetProgress : undefined}
     />
   );
 }
@@ -73,7 +83,19 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
     mode = id ? { kind: 'replace', sourceId: id, date: dateParam(query.get('data')) } : null;
   } else mode = { kind: 'new', date: dateParam(query.get('data')) };
   if (!mode) return <NotFound />;
-  return <LabelEntryScreen {...ctx} mode={mode} />;
+  return <LabelEntryScreen {...ctx} mode={mode} NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined} />;
+}
+
+function GoalsRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return (
+    <GoalsScreen
+      {...ctx}
+      GoalSlot={__FEATURE_F_093__ ? GoalSection : undefined}
+      TargetsSlot={__FEATURE_F_095__ ? TargetsSection : undefined}
+    />
+  );
 }
 
 function EnergyRoute(): ReactElement | null {
@@ -117,6 +139,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return (
         <RouteGuard auth="signedIn" features={['F-033']}>
           <EnergyRoute />
+        </RouteGuard>
+      );
+    case 'RT-32':
+      return (
+        <RouteGuard auth="signedIn" features={__FEATURE_F_093__ ? ['F-093'] : ['F-095']}>
+          <GoalsRoute />
         </RouteGuard>
       );
     case 'RT-10':

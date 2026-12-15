@@ -75,6 +75,7 @@ Signed in (any account)
 ├── /mancare ─► redirect /mancare/<today>
 │   ├── /mancare/:data .................... SCR-011 Food day
 │   ├── /mancare/adauga ................... SCR-012 Label entry (new; ?data= ?copiaza= ?inlocuieste=)
+│   ├── /mancare/obiective ................ SCR-056 Goals and targets
 │   ├── /mancare/energie .................. SCR-013 Energy only (?data=)
 │   ├── /mancare/intrare/:id .............. SCR-014 Entry detail
 │   └── /mancare/intrare/:id/editeaza ..... SCR-012 Label entry (edit mode)
@@ -145,6 +146,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-29 | `/cont/import/previzualizare` | SCR-053 | S | client | F-023 | transfer | — |
 | RT-30 | `/cont/import/rezultat` | SCR-054 | S | client | F-023 | transfer | — |
 | RT-31 | `/cont/export` | SCR-055 | S | client | F-060 | transfer | — |
+| RT-32 | `/mancare/obiective` | SCR-056 | S | client | F-093, F-095 | food | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

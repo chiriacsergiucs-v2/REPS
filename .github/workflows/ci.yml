@@ -230,7 +230,7 @@ jobs:
           VITE_BUILD_SHA: ${{ github.sha }}
       - name: Bundle size report of this build (T-201, QG-18)
         run: node scripts/ci/bundle-size.mjs report dist/assets bundle-size/bundle-size.json
-      - name: Start chunk size budget (T-201, QG-18, D-477)
+      - name: Start chunk size budget (T-201, QG-18, D-481)
         run: node scripts/ci/bundle-size.mjs budget bundle-size/bundle-size.json
       - name: Secret scan of src/ and dist/ (T-177)
         run: pnpm scan:secrets

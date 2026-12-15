@@ -47,5 +47,5 @@ export function useFoodContext(): FoodContext | null {
     [navigate],
   );
   if (!account) return null;
-  return { data: data.food, accountId: account.id, nav, today, zone, online };
+  return { data: data.food, accountId: account.id, nav, today, zone, online, now };
 }

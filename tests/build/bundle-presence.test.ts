@@ -8,6 +8,8 @@ import { buildApp, scripts } from './build.ts';
 const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-017': '/mancare',
   'F-018': '/antrenamente',
+  'F-091': 'food-water-title',
+  'F-092': 'food-fasting-title',
   'F-020': '/conexiuni',
 };
 
@@ -18,6 +20,13 @@ describe('T-201 disabled features are absent from the bundle', () => {
     for (const [id, marker] of Object.entries(MARKERS)) {
       expect(js.includes(marker), `${id} enabled: ${marker} present`).toBe(ENABLED_FEATURES.includes(id as FeatureId));
     }
+  });
+
+  test('T-201 a build with F-091 and F-092 disabled carries neither section while the food day stays', async () => {
+    const js = scripts(await buildApp({ disable: ['F-091', 'F-092'] }));
+    expect(js).not.toContain('food-water-title');
+    expect(js).not.toContain('food-fasting-title');
+    expect(js).toContain('/mancare');
   });
 
   test('T-201 a build with F-020 disabled carries no F-020 code while the rest stays', async () => {

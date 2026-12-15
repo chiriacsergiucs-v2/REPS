@@ -8352,5 +8352,187 @@
       "B:854"
     ],
     "confidence": "medium"
+  },
+  {
+    "id": "F-091",
+    "name": "Water tracking",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-14",
+      "PF:040"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients log water in a separate app or not at all (PF-040).",
+    "outcome": "The client adds water in millilitres through quick buttons or a typed amount and sees the day total on the food day.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Food day (journal today)"
+    ],
+    "flowOutline": [
+      "Tap a quick-add amount or type millilitres",
+      "Entry saved with the same save confirmation as food",
+      "Day total shows on the food day",
+      "Delete a mistaken entry"
+    ],
+    "requiredInput": [
+      "Amount in millilitres"
+    ],
+    "defaults": [
+      "Quick amounts; none preselected as a daily goal"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "Owner only: no trainer path, no consent category (owner decision 2026-12-14)",
+      "An amount is a whole number of millilitres above zero; an invalid amount is refused, never clamped"
+    ],
+    "data": [
+      "WaterEntry"
+    ],
+    "dependsOn": [
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Repeated save",
+      "Amount of zero or negative"
+    ],
+    "acceptanceOutline": [
+      "Save confirmation as F-004",
+      "Total equals the sum of live entries for the day"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding water tracking to the scope on 2026-12-14 (C5); additive owner-only table, no external dependency.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-092",
+    "name": "Intermittent fasting timer",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-14",
+      "PF:042"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients use another app to time a fast (PF-042).",
+    "outcome": "The client starts and ends a fast, sees how long it has run, and revises the start or end of a past fast.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Fasting section of the food day (SCR-011)"
+    ],
+    "flowOutline": [
+      "Start a fast",
+      "See elapsed time",
+      "End the fast",
+      "Revise a start or end time"
+    ],
+    "requiredInput": [
+      "None"
+    ],
+    "defaults": [
+      "No target length preselected"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "Owner only: no trainer path (owner decision 2026-12-14)",
+      "Only durations are shown; the app makes no health or medical claim (owner decision 2026-12-14)",
+      "At most one fast is open at a time"
+    ],
+    "data": [
+      "Fast"
+    ],
+    "dependsOn": [
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Second start while one is open",
+      "End before start"
+    ],
+    "acceptanceOutline": [
+      "A fast has a start and at most one end; the end is not before the start"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding intermittent fasting to the scope on 2026-12-14 (C5); additive owner-only table, no external dependency.",
+    "openDecisions": [],
+    "confidence": "medium"
   }
 ]

@@ -1,7 +1,7 @@
 // T-201 (QG-18, G-012, G-092): what the app loads at start. The backend SDK's realtime, storage and functions clients
 // are not in the start chunks (only auth and REST are used; the SDK loads in its own chunk through the one network door,
 // EN-5), and each domain's screens load in their own route chunk (G-123). The start JavaScript stays within the gzip
-// budget of D-477 (G-137); S4 also checks it on the shipped build (`bundle-size.mjs budget`).
+// budget of D-481 (G-137); S4 also checks it on the shipped build (`bundle-size.mjs budget`).
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { checkBudget, measure, START_GZIP_BUDGET } from '../../scripts/ci/bundle-size.mjs';
@@ -36,7 +36,7 @@ describe('T-201 start chunks and route chunks', () => {
   // G-123: the domain screens are tree-shaken out of the start chunk (package.json `sideEffects: ["*.css"]`, so a screen
   // module nothing at start uses is dropped, not kept for its CSS import). Before: the route chunks held 1 to 11 kB of
   // composition code and the start chunk 440.8 kB; after: 22 to 44 kB of screens in them and 337.4 kB at start. No size
-  // budget in this test (the start budget is the next test, D-477): the check is that each route chunk carries its screens.
+  // budget in this test (the start budget is the next test, D-481): the check is that each route chunk carries its screens.
   test('T-201 each route chunk holds its domain screens, not only the composition code (G-123)', async () => {
     const built = await buildApp();
     for (const name of ROUTE_CHUNKS) {
@@ -46,7 +46,7 @@ describe('T-201 start chunks and route chunks', () => {
     }
   });
 
-  test('T-201 the start JavaScript is within the gzip budget of D-477 (G-137)', async () => {
+  test('T-201 the start JavaScript is within the gzip budget of D-481 (G-137)', async () => {
     const built = await buildApp();
     const result = checkBudget(measure(join(built.dir, 'assets')));
     expect(result.files.length).toBeGreaterThan(0);

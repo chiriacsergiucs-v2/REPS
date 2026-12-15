@@ -31,6 +31,20 @@
     "F-067",
     "F-068",
     "F-069",
-    "F-090"
+    "F-090",
+    "F-091",
+    "F-092"
+  ],
+  "additions": [
+    {
+      "features": [
+        "F-091",
+        "F-092"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-14",
+      "approvalText": "Defer ai food scanning for now then proceed with (PT-606 to PT-609, PT-715 to PT-717, PT-536; answered \"Yes, add to scope\" to the scope question in the same session",
+      "changeClass": "C5"
+    }
   ]
 }

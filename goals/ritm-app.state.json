@@ -428,7 +428,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B8)",
+      "evidence": "PR #125",
       "date": "2026-12-15",
       "notes": "WP-070 Done: G-091 paid in PR #93 (D-460); T-003, T-014, T-015, T-016, T-224 in S3 of CI run 49420506207 (main, after PR #93), 25 files 761 tests PASS"
     },
@@ -482,9 +482,9 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B8)",
+      "evidence": "PR #125",
       "date": "2026-12-15",
-      "notes": "WP-073 Done: G-137 paid by D-477 (start gzip budget = PR #94 baseline + 10 %, 119,429 bytes, S4 step and T-201); local build 108,938 bytes"
+      "notes": "WP-073 Done: G-137 paid by D-481 (start gzip budget = PR #94 baseline + 10 %, 119,429 bytes, S4 step and T-201); local build 108,938 bytes"
     },
     {
       "id": "S38",

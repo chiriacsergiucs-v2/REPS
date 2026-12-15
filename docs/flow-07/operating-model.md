@@ -286,7 +286,7 @@ Every Furniture Builder practice group of ER §0.1, with its evidence and the Ri
 | C | Path filters with tested matchers | Configured (`ci.yml:55-93`, `test_ci_docs_only.py`) | Adopted with the owner-approved QG-01 impact policy | QG-01; T-218 |
 | C | Id-collision check in CI | Configured and Demonstrated (id-check runs in DT) | Adopted | WP-013; T-219 |
 | C | Test sharding | Configured (`ci.yml:177-208`) | Not adopted now: no suite size measured; revisit when S1-S3 duration is measured (no invented threshold) | — |
-| C | Bundle budget tests | Configured (`scripts/ci/bundle-size.mjs budget`, S4) | Adopted for the start chunk gzip size: baseline plus 10 % (D-477, revises D-604); route chunks report only | QG-18; WP-073 |
+| C | Bundle budget tests | Configured (`scripts/ci/bundle-size.mjs budget`, S4) | Adopted for the start chunk gzip size: baseline plus 10 % (D-481, revises D-604); route chunks report only | QG-18; WP-073 |
 | D | Deploy after CI on the `main` tip, build the verified sha | Configured and Demonstrated | Adopted, plus staging and owner approval | §6; WP-080, WP-090 |
 | D | Live-verify after deploy | Documented; partly Demonstrated | Adapted into automated production smoke | §3 step 20 |
 | E | ADR template, index, immutability, authority order | Configured (`check-docs.py:28-140`) and Documented | Adopted; register stays in `docs/flow-04/adr/` (D-703) | WP-014 |

@@ -10,6 +10,8 @@ import {
   type DayTotals,
   type FoodEntry,
   type FoodEntryInput,
+  type Fast,
+  type WaterEntry,
 } from '../../../src/domains/food/index.ts';
 import type { Decimal } from '../../../src/shared/decimal.ts';
 import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
@@ -27,6 +29,9 @@ export interface FakeFood extends FoodData {
   offline: boolean;
   /** The next n writes are stored but answer `unconfirmed`. */
   dropAcks: number;
+  /** Water entries and fasts as the server holds them (F-091, F-092). */
+  water: Map<string, WaterEntry>;
+  fasts: Map<string, Fast>;
   /** Adds a confirmed entry as the server would hold it. */
   seed(
     entry: Omit<Partial<FoodEntry>, 'journalDate' | 'energyValue'> & { journalDate: string; energyValue: string },
@@ -107,6 +112,8 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
 
   const fake: FakeFood = {
     entries: new Map(),
+    water: new Map(),
+    fasts: new Map(),
     calls: [],
     offline: options.offline ?? false,
     dropAcks: 0,
@@ -213,6 +220,72 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
       if (fake.offline) return err({ kind: 'offline' });
       const entry = fake.entries.get(entryId);
       return entry && entry.clientId === accountId && !entry.replacedBy ? ok(entry) : err({ kind: 'not_found' });
+    },
+    saveWaterEntry(input, { operationId }) {
+      return command('saveWaterEntry', operationId, input, () => {
+        if (!Number.isSafeInteger(input.amountMl) || input.amountMl <= 0)
+          return err({ kind: 'invalid' as const, field: 'amountMl' as const, code: 'whole_positive' });
+        const entry: WaterEntry = { id: nextId(), clientId: OWNER, ...input, deletedAt: null, revision: 1 };
+        fake.water.set(entry.id, entry);
+        return ok(entry);
+      });
+    },
+    deleteWaterEntry({ entryId, baseRevision, deleted }, { operationId }) {
+      return command('deleteWaterEntry', operationId, { entryId, baseRevision, deleted }, () => {
+        const cur = fake.water.get(entryId);
+        if (!cur) return err({ kind: 'not_found' as const });
+        if (cur.revision !== baseRevision)
+          return err({ kind: 'stale_revision' as const, currentRevision: cur.revision, current: cur });
+        const next = { ...cur, deletedAt: deleted ? at() : null, revision: cur.revision + 1 };
+        fake.water.set(cur.id, next);
+        return ok(next);
+      });
+    },
+    async getWaterDay({ date, accountId }) {
+      fake.calls.push({ name: 'getWaterDay', payload: date });
+      if (fake.offline) return err({ kind: 'offline' });
+      const entries = [...fake.water.values()].filter(
+        (e) => e.clientId === accountId && e.journalDate === date && e.deletedAt === null,
+      );
+      return ok({ entries, totalMl: entries.reduce((sum, e) => sum + e.amountMl, 0) });
+    },
+    startFast({ startedAt }, { operationId }) {
+      return command('startFast', operationId, { startedAt }, () => {
+        const open = [...fake.fasts.values()].find((f) => f.endedAt === null);
+        if (open) return err({ kind: 'already_open' as const, current: open });
+        const fast: Fast = { id: nextId(), clientId: OWNER, startedAt, endedAt: null, revision: 1 };
+        fake.fasts.set(fast.id, fast);
+        return ok(fast);
+      });
+    },
+    endFast({ fastId, endedAt }, { operationId }) {
+      return command('endFast', operationId, { fastId, endedAt }, () => {
+        const cur = fake.fasts.get(fastId);
+        if (!cur) return err({ kind: 'not_found' as const });
+        if (cur.endedAt !== null) return err({ kind: 'not_open' as const });
+        if (Date.parse(endedAt) < Date.parse(cur.startedAt)) return err({ kind: 'end_before_start' as const });
+        const next = { ...cur, endedAt, revision: cur.revision + 1 };
+        fake.fasts.set(cur.id, next);
+        return ok(next);
+      });
+    },
+    reviseFast({ fastId, baseRevision, startedAt, endedAt }, { operationId }) {
+      return command('reviseFast', operationId, { fastId, baseRevision, startedAt, endedAt }, () => {
+        const cur = fake.fasts.get(fastId);
+        if (!cur) return err({ kind: 'not_found' as const });
+        if (cur.revision !== baseRevision)
+          return err({ kind: 'stale_revision' as const, currentRevision: cur.revision, current: cur });
+        if (endedAt !== null && Date.parse(endedAt) < Date.parse(startedAt))
+          return err({ kind: 'end_before_start' as const });
+        const next = { ...cur, startedAt, endedAt, revision: cur.revision + 1 };
+        fake.fasts.set(cur.id, next);
+        return ok(next);
+      });
+    },
+    async getFasts() {
+      fake.calls.push({ name: 'getFasts' });
+      if (fake.offline) return err({ kind: 'offline' });
+      return ok([...fake.fasts.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
     },
   };
   return fake;

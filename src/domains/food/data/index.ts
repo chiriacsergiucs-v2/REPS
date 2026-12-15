@@ -8,11 +8,13 @@ import type { Decimal } from '../../../shared/decimal.ts';
 import type { NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import type { CivilDate, Instant } from '../../../shared/time.ts';
+import type { Fast, FastError } from '../model/fasting.ts';
 import type { DayTotals, EnergyUnit, FoodEntry, FoodEntryInput, FoodError, LabelEntryInput } from '../model/types.ts';
+import type { WaterDay, WaterEntry, WaterEntryInput, WaterError } from '../model/water.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
-type FoodCommandResult<T> = Promise<Result<T, CommandError<FoodError>>>;
+type FoodCommandResult<T, E extends { kind: string } = FoodError> = Promise<Result<T, CommandError<E>>>;
 export type ReadError = Unauthenticated | Transport;
 export type FoodDay = { entries: FoodEntry[]; totals: DayTotals };
 
@@ -44,6 +46,26 @@ export interface FoodData {
   getFoodDay(input: { date: CivilDate; accountId: AccountId }): Promise<Result<FoodDay, ReadError>>;
   /** C-FO-07: a deleted entry is returned with `deletedAt` (Undo, D-342); absent or unreadable is `not_found`. */
   getFoodEntry(input: { entryId: Uuid; accountId: AccountId }): Promise<Result<FoodEntry, NotFound | ReadError>>;
+  /** C-FO-13 (F-091). */
+  saveWaterEntry(input: WaterEntryInput, opts: CommandOptions): FoodCommandResult<WaterEntry, WaterError>;
+  /** C-FO-14: `deleted: false` restores (Undo). */
+  deleteWaterEntry(
+    input: { entryId: Uuid; baseRevision: number; deleted: boolean },
+    opts: CommandOptions,
+  ): FoodCommandResult<WaterEntry, WaterError>;
+  /** C-FO-15: the live entries of the day, oldest first, and the owner-only total (never a trainer read, D-477). */
+  getWaterDay(input: { date: CivilDate; accountId: AccountId }): Promise<Result<WaterDay, ReadError>>;
+  /** C-FO-17 (F-092). */
+  startFast(input: { startedAt: Instant }, opts: CommandOptions): FoodCommandResult<Fast, FastError>;
+  /** C-FO-18. */
+  endFast(input: { fastId: Uuid; endedAt: Instant }, opts: CommandOptions): FoodCommandResult<Fast, FastError>;
+  /** C-FO-19: `endedAt: null` keeps the fast open. */
+  reviseFast(
+    input: { fastId: Uuid; baseRevision: number; startedAt: Instant; endedAt: Instant | null },
+    opts: CommandOptions,
+  ): FoodCommandResult<Fast, FastError>;
+  /** C-FO-20: the owner's fasts, newest start first. */
+  getFasts(): Promise<Result<Fast[], ReadError>>;
 }
 
 // The food commands of contracts.md §3. `CommandName` holds each package's functions (src/platform/commands).
@@ -51,6 +73,28 @@ const SAVE: CommandName = 'food_save_entry';
 const REVISE: CommandName = 'food_revise_entry';
 const SET_DELETED: CommandName = 'food_set_entry_deleted';
 const REPLACE: CommandName = 'food_replace_energy_only';
+const SAVE_WATER: CommandName = 'food_save_water';
+const SET_WATER_DELETED: CommandName = 'food_set_water_deleted';
+const START_FAST: CommandName = 'food_start_fast';
+const END_FAST: CommandName = 'food_end_fast';
+const REVISE_FAST: CommandName = 'food_revise_fast';
+
+const WATER_COLUMNS =
+  'id,clientId:client_id,journalDate:journal_date,amountMl:amount_ml,entryZone:entry_zone,deletedAt:deleted_at,revision,recordedAt:recorded_at';
+const FAST_COLUMNS = 'id,clientId:client_id,startedAt:started_at,endedAt:ended_at,revision';
+
+/** PostgREST and the commands send timestamptz as "…+00:00"; the app holds UTC ISO instants (ADR-013). */
+const instant = (value: string): Instant => new Date(value).toISOString() as Instant;
+export function toFast(row: Fast): Fast {
+  return {
+    ...row,
+    startedAt: instant(row.startedAt),
+    endedAt: row.endedAt === null ? null : instant(row.endedAt),
+  };
+}
+function toFastError(error: FastError): FastError {
+  return error.kind === 'already_open' ? { ...error, current: toFast(error.current) } : error;
+}
 
 /** PostgREST aliases and casts: camelCase keys, decimals as text (never a binary float, D-408). */
 const ENTRY_COLUMNS = [
@@ -109,6 +153,8 @@ function readError(e: ReadError | { kind: 'sql_error'; sqlstate: string }): Read
   return e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e;
 }
 
+type WaterRow = WaterEntry & { recordedAt: string };
+type WaterTotalRow = { journalDate: CivilDate; totalMl: number };
 type TotalRow = { journalDate: CivilDate; unit: EnergyUnit; totalUnrounded: string; entryCount: number };
 
 export const foodData: FoodData = {
@@ -178,5 +224,66 @@ export const foodData: FoodData = {
     if (!rows.ok) return err(readError(rows.error));
     const row = rows.value.find((r) => r.id === entryId && r.clientId === accountId);
     return row ? ok(toEntry(row)) : err({ kind: 'not_found' });
+  },
+  saveWaterEntry(input, opts) {
+    return runCommand<WaterEntry, WaterError>(SAVE_WATER, { p_entry: input }, opts);
+  },
+  deleteWaterEntry({ entryId, baseRevision, deleted }, opts) {
+    return runCommand<WaterEntry, WaterError>(
+      SET_WATER_DELETED,
+      { p_entry_id: entryId, p_base_revision: baseRevision, p_deleted: deleted },
+      opts,
+    );
+  },
+  async getWaterDay({ date, accountId }) {
+    const day = { journal_date: date };
+    const [rows, totals] = await Promise.all([
+      query<WaterRow>('food_water_entries', WATER_COLUMNS, { ...day, client_id: accountId }),
+      query<WaterTotalRow>('food_water_day_totals', 'journalDate:journal_date,totalMl:total_ml', day),
+    ]);
+    if (!rows.ok) return err(readError(rows.error));
+    if (!totals.ok) return err(readError(totals.error));
+    const entries = rows.value
+      .filter((row) => row.clientId === accountId && row.journalDate === date && row.deletedAt === null)
+      .sort((a, b) => a.recordedAt.localeCompare(b.recordedAt))
+      .map((row) => ({
+        id: row.id,
+        clientId: row.clientId,
+        journalDate: row.journalDate,
+        amountMl: row.amountMl,
+        entryZone: row.entryZone,
+        deletedAt: row.deletedAt,
+        revision: row.revision,
+      }));
+    const total = totals.value.find((row) => row.journalDate === date);
+    return ok({ entries, totalMl: total ? Number(total.totalMl) : 0 });
+  },
+  async startFast(input, opts) {
+    const done = await runCommand<Fast, FastError>(START_FAST, { p_started_at: input.startedAt }, opts);
+    if (done.ok) return ok(toFast(done.value));
+    return err(toFastError(done.error as FastError) as typeof done.error);
+  },
+  async endFast({ fastId, endedAt }, opts) {
+    const done = await runCommand<Fast, FastError>(END_FAST, { p_fast_id: fastId, p_ended_at: endedAt }, opts);
+    return done.ok ? ok(toFast(done.value)) : done;
+  },
+  async reviseFast({ fastId, baseRevision, startedAt, endedAt }, opts) {
+    const done = await runCommand<Fast, FastError>(
+      REVISE_FAST,
+      { p_fast_id: fastId, p_base_revision: baseRevision, p_started_at: startedAt, p_ended_at: endedAt },
+      opts,
+    );
+    if (done.ok) return ok(toFast(done.value));
+    const error = done.error as FastError;
+    return err(
+      (error.kind === 'stale_revision'
+        ? { ...error, current: toFast(error.current) }
+        : toFastError(error)) as typeof done.error,
+    );
+  },
+  async getFasts() {
+    const rows = await query<Fast>('food_fasts', FAST_COLUMNS);
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(rows.value.map(toFast).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
   },
 };

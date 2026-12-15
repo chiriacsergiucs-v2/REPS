@@ -110,3 +110,26 @@
   flex-direction: column;
   gap: var(--s-1);
 }
+
+/* Water and fasting sections of SCR-011 (F-091, F-092). */
+.food__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.food__section-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+}
+
+.food__entry-text {
+  flex: 1 1 auto;
+}
+
+.food__edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}

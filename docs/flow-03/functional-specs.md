@@ -819,6 +819,75 @@ reads owned by consent, strength and food through their public interfaces.
   - AC-F090-08: Given the page open with workouts shared, When the client revokes workouts and the server confirms, Then the trainer's next session request returns no content and the section shows `k:error.denied` "Nu mai ai acces la aceste date." [B:45].
 - **Open items:** OPEN-304, OPEN-318, OPEN-325.
 
+## F-091 Water tracking
+
+Added by the owner on 2026-12-14 (change class C5; plan tasks PT-606 to PT-608; D-477). Domain: food. Owner-only: no
+trainer path and no consent category (D-477).
+
+- **Preconditions:** F-017 the food day (the day total sits beside the food total); F-004 save confirmation.
+- **Trigger:** The client taps a quick-add amount or types an amount on the food day.
+- **Actors:** Client.
+- **Initial state:** No water entry for the day; no daily water goal (a goal waits on PT-609 and the nutrient-target
+  features).
+- **Happy path:**
+  1. The client taps a quick-add amount, or types a whole number of millilitres and taps "Adaugă apă".
+  2. The save is confirmed like a food entry (F-004); the day total in millilitres updates.
+  3. The client can delete a mistaken entry; the total is the sum of the live entries of the day.
+- **Alternatives:** A1 Several entries on one day: each is its own entry. A2 Entries for another date: the date
+  stepper of F-017 chooses the day.
+- **Exceptions:** E1 An amount that is zero, negative or not a whole number: refused with a typed error, nothing saved
+  and nothing rounded (QG-15). E2 No answer within the save timeout: unconfirmed, retried with the same operation id
+  (BR-019).
+- **Validation:** Whole millilitres, greater than 0. No upper bound is set here (OPEN-401 covers text bounds only).
+- **State transitions:** Entry: live → deleted (soft delete, undo as for food entries).
+- **Postconditions:** One row per confirmed entry; the day total is derived, never stored.
+- **Failure recovery:** Retry with the same operation id stores one entry.
+- **Cancellation:** Closing the field before saving.
+- **Undo:** Delete; the entry can be restored from the toast, as for food entries.
+- **Persistence:** Server; no device draft.
+- **Cross-domain interactions:** None. A trainer with a nutrition grant does not see water (D-477).
+- **Acceptance criteria:**
+  - AC-F091-01: Given a signed-in client, When she adds 250 ml for a day, Then one water entry of 250 ml for that day is stored after the save is confirmed and the day total shows 250 ml.
+  - AC-F091-02: Given entries of 250 ml and 500 ml on a day, When she deletes the 250 ml entry, Then the day total is 500 ml.
+  - AC-F091-03: Given an amount of 0, a negative amount or an amount that is not a whole number, When she saves, Then a typed error is shown and nothing is stored or rounded.
+  - AC-F091-04: Given the same operation id sent twice, When both saves arrive, Then one water entry is stored.
+  - AC-F091-05: Given a trainer with a nutrition grant for the client, When the trainer reads the client's food day, Then no water entry or water total is returned.
+- **Open items:** The daily water goal (PT-609) waits on the nutrient-target features and is not part of this feature.
+
+## F-092 Intermittent fasting timer
+
+Added by the owner on 2026-12-14 (change class C5; plan tasks PT-715 to PT-717; D-478). Domain: food. Owner-only: no
+trainer path (D-478). The screen shows durations only and makes no health or medical claim (D-478).
+
+- **Preconditions:** F-001 signed-in client; F-004 save confirmation.
+- **Trigger:** The client opens the fasting screen and taps "Începe postul".
+- **Actors:** Client.
+- **Initial state:** No open fast. No target length is preselected.
+- **Happy path:**
+  1. The client starts a fast; the start instant is stored and the elapsed time shows.
+  2. The client ends the fast; the end instant is stored and the duration shows in hours and minutes.
+  3. The client can revise the start or end of a fast (open or finished).
+- **Alternatives:** A1 A forgotten start: the start of the open fast is corrected by a revision (step 3), also while the
+  fast is open.
+- **Exceptions:** E1 Starting while a fast is open: refused with a typed error, the open fast unchanged. E2 An end
+  before the start: refused with a typed error, nothing changed (QG-15). E3 No answer within the save timeout:
+  unconfirmed, retried with the same operation id (BR-019).
+- **Validation:** The end is not before the start; at most one open fast per client.
+- **State transitions:** Fast: open → finished; a finished fast can be revised.
+- **Postconditions:** A fast has a start instant and at most one end instant; durations are computed, never stored.
+- **Failure recovery:** Retry with the same operation id stores one change.
+- **Cancellation:** Leaving the screen before confirming a revision.
+- **Undo:** A revision restores earlier times by another revision.
+- **Persistence:** Server; the running elapsed time is computed on the device from the stored start (ADR-013 UTC).
+- **Cross-domain interactions:** None; a trainer never sees fasts (D-478).
+- **Acceptance criteria:**
+  - AC-F092-01: Given no open fast, When the client starts a fast, Then one open fast with its start instant is stored and the elapsed time is shown from that instant; no target length is preselected.
+  - AC-F092-02: Given an open fast, When the client starts another, Then a typed error is returned and the open fast is unchanged.
+  - AC-F092-03: Given an open fast, When the client ends it, Then the fast has an end instant not before its start and its duration is shown in hours and minutes; Given an end before the start, Then a typed error is shown and nothing is stored.
+  - AC-F092-04: Given a finished fast, When the client revises its start or end, Then the revised instants are stored with a new revision and the duration is recomputed; Given a stale revision, Then a stale-revision error returns the current values.
+  - AC-F092-05: Given a trainer with a nutrition grant for the client, When the trainer reads the client's journal, Then no fast is returned.
+- **Open items:** None. The screen text states durations only (D-478).
+
 ## Features not specified here
 
 | ID | Name | Status |

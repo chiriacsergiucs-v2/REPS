@@ -1,5 +1,5 @@
 // T-201 (QG-18, G-015, G-137): the S4 bundle size report, its comparison with the previous `main` build (a report: it
-// never fails) and the hard start budget of D-477; these tests prove the keys, the differences, the text and the limit.
+// never fails) and the hard start budget of D-481; these tests prove the keys, the differences, the text and the limit.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -67,7 +67,7 @@ describe('bundle size report (T-201)', () => {
     const md = formatComparison(c, true);
     expect(md).toContain('| `index.js` | 1000 | 1100 | +100 (+10.0 %) | 400 | 420 | +20 (+5.0 %) |');
     expect(md).toContain('| `old.js` | 50 | — | — | 30 | — | — |');
-    expect(md).toContain('hard gzip budget of 119429 bytes (QG-18, D-477)');
+    expect(md).toContain('hard gzip budget of 119429 bytes (QG-18, D-481)');
   });
 
   test('P: a smaller chunk shows a negative change', () => {
@@ -143,7 +143,7 @@ describe('bundle size report (T-201)', () => {
     expect(md).toContain('| **at start** | — | 600 | — | — | 250 | — |');
   });
 
-  test('P: the start budget is the PR #94 baseline plus 10 %, rounded down (D-477, G-137)', () => {
+  test('P: the start budget is the PR #94 baseline plus 10 %, rounded down (D-481, G-137)', () => {
     expect(START_GZIP_BASELINE).toBe(108_572);
     expect(START_GZIP_BUDGET).toBe(119_429);
   });

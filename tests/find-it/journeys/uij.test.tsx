@@ -182,7 +182,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     await user.click(await screen.findByRole('button', { name: t('active.addExercise') }));
     const picker = await screen.findByRole('dialog', { name: t('picker.title') });
     await user.type(within(picker).getByRole('textbox', { name: t('picker.search') }), 'Ramat');
-    await user.click(within(picker).getByRole('button', { name: 'Ramat cu haltera' }));
+    await user.click(within(picker).getByRole('option', { name: 'Ramat cu haltera' }));
     const load = await screen.findByRole('textbox', { name: t('set.load') });
     await waitFor(() => expect((load as HTMLInputElement).value).toBe('30'));
     expect(screen.getByText(t('active.prefillFrom', { date: '7 dec.' }))).toBeTruthy();

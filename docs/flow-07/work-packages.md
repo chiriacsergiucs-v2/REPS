@@ -25,10 +25,10 @@
 | WP | Phase | Title | Features | Depends on | Blocked by | Size | Parallel |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | WP-001 | 0 | Owner decisions OD-1..OD-5 | F-001 Accounts and sign-in, F-013 Pilot measurement event log, F-019 Workout draft recovery, F-020 Coaching invitation and connection | — | — | M | yes |
-| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | OPEN-312, OPEN-321 | S | yes |
+| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | OPEN-321 | S | yes |
 | WP-003 | 0 | Team security parameters | F-001 Accounts and sign-in, F-020 Coaching invitation and connection | — | — | S | yes |
 | WP-004 | 0 | Reconciliation list for FLOW 09 | F-003 Server-side authorization on every protected request, F-013 Pilot measurement event log, F-020 Coaching invitation and connection, F-060 Export a personal workout history CSV | — | — | M | yes |
-| WP-005 | 0 | Gate E: scope approval and freeze | — | WP-004 | — (GAP-004 resolved 2026-12-09, FLOW 10) | M | no |
+| WP-005 | 0 | Gate E: scope approval and freeze | — | WP-004 | — | M | no |
 | WP-010 | 1 | Agent instructions and skills | — | WP-011, WP-012, WP-013, WP-014 | — | M | yes |
 | WP-011 | 1 | Toolchain | — | — | — | M | yes |
 | WP-012 | 1 | CI with the single `verify` check | — | WP-011, WP-013 | — | M | yes |
@@ -95,7 +95,7 @@
 | WP-086 | 5 | Backup restore rehearsal | — | WP-080, WP-087 | OA-09 | S | yes |
 | WP-087 | 5 | Pre-migration dump | — | WP-080 | — | S | yes |
 | WP-090 | 6 | Production deployment and smoke | — | WP-084 | OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15, OA-17 | M | no |
-| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OA-17, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 | M | no |
+| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OA-17, OPEN-316, OPEN-321, OA-16 | M | no |
 
 ## Blockers
 
@@ -118,9 +118,7 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | OA-14 | WP-085 | WP-084, WP-090, WP-092 |
 | OA-15 | WP-090 | WP-092 |
 | OA-16 | WP-092 | — |
-| OPEN-304 | WP-092 | — |
 | OPEN-305 | WP-053 | WP-084, WP-090, WP-092 |
-| OPEN-312 | WP-002, WP-092 | — |
 | OPEN-316 | WP-092 | — |
 | OPEN-321 | WP-002, WP-092 | — |
 

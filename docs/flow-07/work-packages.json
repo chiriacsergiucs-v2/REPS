@@ -80,7 +80,6 @@
     "parallelizable": true,
     "size": "S",
     "blockedBy": [
-      "OPEN-312",
       "OPEN-321"
     ]
   },
@@ -3224,8 +3223,6 @@
     "size": "M",
     "blockedBy": [
       "OA-17",
-      "OPEN-304",
-      "OPEN-312",
       "OPEN-316",
       "OPEN-321",
       "OA-16"

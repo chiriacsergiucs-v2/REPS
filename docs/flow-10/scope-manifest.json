@@ -22,15 +22,15 @@
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
-      "sha256": "669918d7c87a01b53dea1f15c976937b45d6774e28ed91d6fa35c634098c9617"
+      "sha256": "19b1c6598f5773e3222caab9040c728f2a6cda5634ba435e74b8f84ffe7ef62e"
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "108c6b3be39946cd65d2dea428e477edc8c537a767cbf719476e1d5e20784b85"
+      "sha256": "4be83d9d1c0d23716c177164053f8449c239d9ae2a67914ca4b5c7f9fb75c2bf"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "d0eedfc833f70eabe66a0cbff1eca1b648d75321bbdc578e5e147194e84cfd01"
+      "sha256": "cb9623cc280c454b32d3103758d02bbdc48f9ed55192781606dde3ef3b7a1b58"
     }
   },
   "selected": [
@@ -752,15 +752,8 @@
       "WP-090",
       "WP-092"
     ],
-    "OPEN-304": [
-      "WP-092"
-    ],
     "OPEN-305": [
       "WP-053"
-    ],
-    "OPEN-312": [
-      "WP-002",
-      "WP-092"
     ],
     "OPEN-316": [
       "WP-092"

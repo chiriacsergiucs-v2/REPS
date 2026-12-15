@@ -9,7 +9,7 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | ID | Item | Status | Evidence |
 | --- | --- | --- | --- |
 | WP-001 | Owner decisions OD-1..OD-5 | Done | PR #134; OD-1..OD-4 accepted by the owner 2026-12-09; OD-5 decided by the owner 2026-12-15 (D-487, D-488, D-491); ADR-021 Accepted; the controller's legal identity is owner action OA-17 (ADR-027), not a blocker of work |
-| WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-312 (the check in the participants' tools, T-159) and OPEN-321 (roster freeze date). Answered: OPEN-305 (D-462), OPEN-312 base format (D-476), OPEN-304 (D-489), OPEN-314 retention (D-488), OPEN-321 time zone (D-490); the controller name no longer blocks it (D-491) |
+| WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-321 (roster freeze date and kickoff). Answered: OPEN-305 (D-462), OPEN-312 format (D-476; the check in the participants' tools, T-159, is a pilot observation, D-492), OPEN-304 (D-489), OPEN-314 retention (D-488), OPEN-321 time zone (D-490); the controller name no longer blocks it (D-491) |
 | WP-003 | Team security parameters | Done | CI run 48245148287 (PR #3, 730f87a); D-439..D-441; OPEN-401/402/403 stay open with provisional bounds per the WP boundary |
 | WP-004 | Reconciliation list for FLOW 09 | Done | CI run 48245148287 (PR #3, 730f87a); reconciliation.md §5, no open remainder; G-008 closed in PR #56, G-007 in PR #64 |
 | WP-005 | Gate E: scope approval and freeze | Done | PR #2 merged c3bb664 (FLOW 10 scope approval, Gate E) |

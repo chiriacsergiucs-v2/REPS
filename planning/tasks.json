@@ -10150,7 +10150,7 @@
       "title": "Decide who writes the workout idea texts and supply them",
       "epic": 128,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [
           18
@@ -10179,6 +10179,14 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Owner answer Question 18 (2026-12-15): start empty, no seed content."
         }
       ],
       "was": [
@@ -10639,7 +10647,7 @@
       "number": 99,
       "title": "Decide the specialist position and write its ADR",
       "epic": 169,
-      "milestone": "mvp",
+      "milestone": "v1",
       "status": "todo",
       "needs": {
         "questions": [
@@ -10674,6 +10682,14 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Moved from milestone mvp to v1 (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Owner answer Question 92 (2026-12-15): specialist position not now, ask later; moved to v1."
         }
       ],
       "was": [
@@ -29168,7 +29184,7 @@
       "title": "The per-IP part of the invitation guess limit; only the per-account cap of D-441 (100 failed attempts per hour) is built",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [
           30
@@ -29179,7 +29195,16 @@
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Owner answer Question 30 (2026-12-15): no per-IP attempt limit; the per-account limit is enough."
+        }
+      ],
       "was": [
         "G-022"
       ],
@@ -29539,7 +29564,7 @@
       "title": "Workspace activation gate (WS-AC-00-05 remainder): live owner binding, unattended agent entitlement and credential isolation, and backup and recovery verificat…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -29548,7 +29573,16 @@
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Plan dashboard workspace removed in PR #157 (D-728)."
+        }
+      ],
       "was": [
         "G-117"
       ],
@@ -29687,7 +29721,7 @@
       "title": "Workspace WS-18 mapping content: the PT→WP mapping (`docs/research/dashboard/workspace/pt-wp-mapping.json`) holds only the four links that a repository documen…",
       "epic": 45,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [
@@ -29714,6 +29748,14 @@
             "date": "2026-12-14",
             "notes": "Merged by the owner before verify finished on head fa73ad7 (S1 unit, S0, S4 builds green; S2 ui cancelled, S3 sql running); main CI on c14b115 confirms. G-127 stays Open for mapping content; review: 0 blockers, 0 majors"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Plan dashboard workspace removed in PR #157 (D-728)."
         }
       ],
       "was": [
@@ -37037,7 +37079,7 @@
       "title": "Goal run: Workspace (command center): execution integration, evidence and monitoring (WS-24 to WS-28)",
       "epic": 194,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -37062,6 +37104,14 @@
             "date": null,
             "notes": ""
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Plan dashboard workspace removed in PR #157 (D-728); goal runs retired."
         }
       ],
       "was": [],

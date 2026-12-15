@@ -9499,6 +9499,10 @@
         {
           "date": "2026-12-15",
           "note": "Built in PR #164: macro rows (carbohydrate, protein, fat in g, ro-RO) on SCR-011 Food day and the SCR-010 food summary from the owner-only view food_day_macro_totals (C-FO-32 getDayMacros, Task 76); pure helper src/domains/food/model/totals.ts (macroSummary); keys food.day.macros.*; unknown when no entry carries a macro, \"Total incomplet\" when some lack it, nothing for an empty day; kcal and kJ lines unchanged (D-302; Question 5 answered: no conversion). Scope: macro rows extend F-017 Food journal day view and daily totals (Question 90: the owner's pick selects). No new tests (D-729): rows in planning/test-gaps.md. Run plan: Mixed (D-730), batch B of 5."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "CI S3 had hidden a failing T-311 assertion (food_macro_totals.sql test 7 compared the text form 150.00; the value is 150) because the SQL step piped to tee without pipefail. Fixed: pipefail in ci.yml and the assertion compares the number."
         }
       ],
       "was": [
@@ -9894,7 +9898,7 @@
           "T-199"
         ]
       },
-      "evidence": "PR #171, CI run 49608388680",
+      "evidence": "PR #171, CI run 49610074006",
       "history": [
         {
           "date": "",
@@ -9919,6 +9923,10 @@
         {
           "date": "2026-12-15",
           "note": "Built in PR #171 (run plan: Mixed (D-730), batch B of 3): migration 20261220000220_strength_activity_entries.sql adds the owner-only table strength_activity_entries (owner select policy, no write policy, no trainer path, index on (client_id, activity_date) for live rows), the commands strength_log_activity, strength_revise_activity (stale base revision answers stale_revision with the current record) and strength_set_activity_deleted (soft delete and Undo), each with an operation receipt, and the invoker read strength_list_activities(p_from, p_to); negative duration, distance and steps answer invalid code negative, fractions and over-range counts invalid, never clamped (ADR-012); private.health_consent_subject replaced so a delete stays open after a consent withdrawal (D-494). Command names added to src/platform/commands/index.ts; contracts C-ST-30..C-ST-33; data-model entity ActivityEntry; api_surface and data_paths lists extended. No calorie estimate, no profile fields, no MET values (ADR-030 Decision 4). Tests deferred by D-729: rows in planning/test-gaps.md (Task 85 holds the SQL tests). Question for the owner (not invented): the offered activity kinds, an upper length bound for kind and note, and whether an entry needs at least one of duration, distance or steps are not decided; the table accepts the client's own kind text, no bound and all three empty until answered."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Evidence corrected to the final green verify run of PR #171."
         }
       ],
       "was": [

@@ -18,7 +18,7 @@
 - Sizes: S 28, M 39, L 8
 - Eligible features covered: 35 of 35
 - Acceptance ids assigned: 188 FLOW 03 acceptance criteria (of 188) and 170 UI criteria (of 170 live; UIAC-SCR003-01 is retired)
-- Test assignments: 309 distinct tests (the 309 active of 310 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
+- Test assignments: 311 distinct tests (the 311 active of 312 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 149; packages with a direct blocker: 7; parallelizable: 60
 
 ## Register
@@ -533,7 +533,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F06
 - **Boundaries:** food domain; trainer food view is WP-036.
 - **Expected modules:** `src/domains/food/ui/FoodDayScreen.tsx` (to be created), `supabase/migrations/<ts>_food_day_totals.sql` (to be created), `tests/find-it/food/scr-011.test.tsx` (to be created)
 - **Contracts:** C-FO-06 getFoodDay, C-FO-11 formatDayTotals / formatEnergy, C-FO-02 reviseFoodEntry, C-FO-03 deleteFoodEntry, C-FO-04 undoDeleteFoodEntry
-- **Tests:** T-058, T-059, T-060, T-061, T-062, T-063, T-064, T-065
+- **Tests:** T-058, T-059, T-060, T-061, T-062, T-063, T-064, T-065, T-311, T-312
 - **Acceptance:** AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-05, AC-F017-06, AC-F017-07, UIAC-SCR011-01, UIAC-SCR011-02, UIAC-SCR011-03, UIAC-SCR011-04, UIAC-SCR011-05, UIAC-SCR011-06
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** —

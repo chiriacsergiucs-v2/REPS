@@ -5,6 +5,7 @@
     "coaching_session_notes": "authorization_four_states.sql",
     "coaching_session_notes_view": "authorization_four_states.sql",
     "food_day_totals": "authorization_four_states.sql",
+    "food_day_macro_totals": "food_macro_totals.sql",
     "food_entries": "authorization_four_states.sql",
     "food_goals": "food_goals.sql",
     "strength_calendar_days": "authorization_four_states.sql",

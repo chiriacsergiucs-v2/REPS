@@ -308,6 +308,8 @@ export type TargetInput = { nutrient: TargetNutrient; amount: Decimal; unit: Tar
 export type TargetError = Invalid<'nutrient' | 'amount' | 'unit' | 'weekday' | 'effectiveFrom'> | CommonCommandError;
 export type DayNutrients = { journalDate: CivilDate; lines: { nutrient: NutrientKey; total: Decimal; entriesWithValue: number;
   entriesWithout: number }[] };
+export type DayMacros = { journalDate: CivilDate; lines: { macro: 'protein' | 'fat' | 'carbohydrate'; total: Decimal;
+  entriesWithValue: number; entriesWithout: number }[] };
 ```
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
@@ -343,6 +345,7 @@ export type DayNutrients = { journalDate: CivilDate; lines: { nutrient: Nutrient
 | C-FO-29 | `saveNutrientTarget` | command | client | `TargetInput` → `NutrientTarget` | `TargetError` | Owner = actor (ADR-025) | `operationId` | `food_save_target` | AC-F095-01, AC-F095-02, AC-F095-03 |
 | C-FO-30 | `getNutrientTargets` | query | client | `{ accountId }` → `NutrientTarget[]` | `Unauthenticated` | Own rows only; no trainer read (D-484) | — | table `food_nutrient_targets` | AC-F095-01, AC-F095-06 |
 | C-FO-31 | `resolveTarget` | model | device | `{ targets; nutrient; date }` → `NutrientTarget \| null`: a weekday target of the date's weekday wins over an every-day target; the latest start not after the date | — | — | Pure | `food/model` | AC-F095-04, AC-F095-05 |
+| C-FO-32 | `getDayMacros` | query | client | `{ date: CivilDate }` → `DayMacros` | `Unauthenticated` | Owner-only view (BR-025); no trainer aggregate (AC-F003-04) | — | view `food_day_macro_totals` (ADR-025, PT-001) | AC-F017-03, AC-F003-04 |
 
 ### 2.5 strength (F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-055, F-056, F-096, F-097)
 

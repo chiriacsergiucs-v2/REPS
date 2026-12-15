@@ -15,6 +15,11 @@
   the FLOW 09 `features.json` changes (RV2-001).
 - **Revision 2026-12-15 (Task 95, owner answers to Questions 49 and 86):** a food export's transfer → food edge is
   decided per feature; no edge is added now (_Notes on the edges_).
+- **Revision 2026-12-15 (Task 96, as Task 95 recorded):** `transfer_export_food`, a transfer-owned SQL read of the
+  caller's own food entries and day totals, is the first object that needs transfer → food: `food` moves to the
+  transfer row's allowed dependencies, the graph gains the edge, the transfer invariant reads "own strength and food
+  records", and the EN-8 edge data (`supabase/tests/rls_everywhere.sql`) gains the row. No V1 TypeScript edge yet: the
+  read imports no food code (_Notes on the edges_).
 
 ## Method
 
@@ -51,7 +56,7 @@ identity and platform). Every domain may also use `src/shared` and `src/platform
 | food | The client's food journal: label values, portions, daily totals by journal date | **F-006**, **F-014**, **F-017**, **F-032**, **F-033**; conditional F-012, F-028, F-030, F-031, F-034, F-036, F-037, F-038, F-039, F-040, F-042, F-044; blocked F-005, F-015, F-027, F-029, F-035, F-041, F-043; deferred F-016 | FoodEntry, LabelValues, Portion, EnergyOnlyEntry, JournalDay (derived); later PersonalFood, CatalogProduct, Recipe, DayReview, MealPhoto | Portion energy = energy per 100 g × grams / 100 (60 kcal/100 g × 150 g = 90 kcal) [B:83]. An unknown or illegible calculation basis requires correction, never a guess [B:81]. The daily total uses the client-confirmed journal date; the save timestamp is kept separately; a date correction moves the contribution once [B:643-645]. Nutrition stays private unless the nutrition category is granted [B:44], [B:579]. Trainer reads pass the consent predicate (ADR-009). | consent, measurement, identity | strength, coaching, transfer, discovery, commerce |
 | strength | The client's workout journal: exercises, sessions, sets, drafts and set-level helpers | **F-007**, **F-008**, **F-018**, **F-019**, **F-045**, **F-048**, **F-051**, **F-056**; conditional F-010, F-046, F-047, F-049, F-050, F-052, F-054, F-055, F-057, F-058, F-059 | Exercise, WorkoutSession, PerformedSet, Load (value object: amount and unit), WorkoutDraft, EquipmentInventory, ExerciseReminder, RestTimerSetting; later Routine | Track session, exercise, set, unit and date; correcting a set updates that session; a new day keeps the previous result [B:252]. A draft returns on the same device with sets in order, original units and no duplicates, stays out of completed history until finished, and a discarded draft stays gone [B:390]. One completed session per operation id [B:402]. The client controls recorded performance; trainers do not edit it [B:30]. Workout reads by a trainer pass the consent predicate [B:43-45]. | consent, measurement, identity | food, coaching, transfer, discovery, commerce |
 | coaching | What a trainer adds to a client's journal: session notes, client comments on sessions, preparation notes; later plans and assignments | **F-022**, **F-068**, **F-069**, **F-090**; conditional F-011, F-024, F-025, F-066, F-070, F-071, F-072, F-073, F-074, F-075 | SessionNote, SessionComment, PreparationNote, ClientJournalView (F-090, read-only composition); later Plan, Assignment, CheckIn | The trainer reads a client's journal only through consent-checked reads of the owning domains; no count, total or average over a client's entries is shown to a trainer (BR-025, BR-048). A note is published only for an accepted pair with workout sharing valid at publication, on a qualifying shared session [B:43-45], [B:722]. The client sees the author and context of a note [B:472]. A preparation note is trainer-only and distinct from session notes and personal reminders [B:486], [B:264]. A denied note write leaves nothing [B:38]. | strength, food, consent, measurement, identity | transfer, discovery, commerce |
-| transfer (import and export) | Moving a client's own records in and out: Sheets CSV import, workout CSV export; later cardio import | **F-023**, **F-060**; conditional F-053, F-061, F-062, F-063 | ImportBatch, ImportRowDecision, ColumnMapping, WorkoutExportFile; later ImportedActivity, SourcePreference | Import needs column mapping, preview and duplicate protection [B:252]. Delimiter, date format and decimal notation are confirmed separately; ambiguous rows stay out of history and last-set references until confirmed [B:354]. Export is scoped to the signed-in client's own strength records and excludes trainer notes and other categories; scope is explained before download [B:438]. Imported cardio stays outside the strength-session denominator [B:442]. | strength, consent, measurement, identity | food, coaching, discovery, commerce |
+| transfer (import and export) | Moving a client's own records in and out: Sheets CSV import, workout CSV export; later cardio import | **F-023**, **F-060**; conditional F-053, F-061, F-062, F-063 | ImportBatch, ImportRowDecision, ColumnMapping, WorkoutExportFile; later ImportedActivity, SourcePreference | Import needs column mapping, preview and duplicate protection [B:252]. Delimiter, date format and decimal notation are confirmed separately; ambiguous rows stay out of history and last-set references until confirmed [B:354]. Export is scoped to the signed-in client's own strength and food records and excludes trainer notes and other categories; scope is explained before download [B:438] (food added by Task 96). Imported cardio stays outside the strength-session denominator [B:442]. | strength, food, consent, measurement, identity | coaching, discovery, commerce |
 | discovery (deferred) | Public trainer profiles, search, inquiries, booking; the Stories experiment | conditional F-026; deferred F-076, F-077, F-078, F-079, F-080 | not modelled in this pass | The public link exposes only published information; client journals stay private [B:474]. Excluded Stories fields disappear from image and link; no journal values in the URL [B:581]. | food, measurement, identity | consent, strength, coaching, transfer, commerce |
 | commerce (deferred) | Payments, entitlements, offers | deferred F-081 to F-089 | not modelled in this pass | Confirmed payment grants one licence even with repeated notifications [B:557]. Two competing requests for the last slot give one reservation [B:555]. | discovery, identity | measurement, consent, food, strength, coaching, transfer |
 
@@ -69,19 +74,17 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   that cannot roll the command back (ADR-016, R-11), for example invitation acceptance [B:627-633], session finished
   [B:671-675], note published [B:722-724]. This is a SQL-level edge; no V1 TypeScript import needs it (see below).
 - **discovery → food** comes from conditional F-026 Stories (→ F-017) [B:581].
-- **transfer → food for a food export: decided per feature, no edge yet (Task 95, 2026-12-15).** A food export (Epic
-  142 Data export, Tasks 96 to 98) moves the client's own food records out, which the transfer row above does not allow
-  (food is in its "Must not depend on" column) and the transfer invariant limits to "the signed-in client's own strength
-  records". Owner answers of 2026-12-15 to Question 49 and Question 86: keep the ADR-022 rule and decide per feature
-  (option a); the change that first needs a domain edge adds its matrix row and its architecture-test row together.
-  So this note adds no edge: the transfer row, the V1 TypeScript edges, the dependency graph, the EN-7 data and the
-  invariant stay as they are. The first of Tasks 96 to 98 that makes transfer import food's `index.ts` or makes a
-  transfer-owned SQL object read a food table moves `food` from the transfer row's forbidden column to its allowed
-  dependencies, adds the transfer → food row to the V1 TypeScript edges with the imports it needs, adds the edge to the
-  graph, and widens the invariant to "the signed-in client's own strength and food records", all in one pull request
-  that EN-1, EN-2, EN-7 and EN-8 check. A food export that food or `src/app` builds alone needs none of this: `src/app`
-  may import every domain's `index.ts` (V1 TypeScript edges below). An edge alone is not an ADR trigger (Question 86);
-  a new table, view or command for the export cites ADR-025 (Question 53).
+- **transfer → food for a food export (Task 95 decision 2026-12-15; edge added by Task 96).** A food export (Epic 142
+  Data export, Tasks 96 to 98) moves the client's own food records out. Owner answers of 2026-12-15 to Question 49 and
+  Question 86: keep the ADR-022 rule and decide per feature (option a); the change that first needs a domain edge adds
+  its matrix row and its architecture-test row together. Task 96 adds `transfer_export_food`, a transfer-owned SQL
+  read of the caller's own live food entries and `food_day_totals` rows, so it moves `food` to the transfer row's
+  allowed dependencies, adds the edge to the graph and to the EN-8 edge data, and widens the invariant to "the
+  signed-in client's own strength and food records". The read imports no food TypeScript, so the V1 TypeScript edges
+  and the EN-7 matrix constant stay as they are; the first task that makes transfer import food's `index.ts` (for
+  example Task 97, the food export file builder) adds the transfer → food row there with the imports it needs, which
+  EN-7 accepts because the domain edge now exists. An edge alone is not an ADR trigger (Question 86); the export read
+  cites ADR-025 (Question 53).
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the
   server rules of F-003 and F-021 still hold and nothing else breaks; F-022 cannot be selected without F-090
@@ -141,6 +144,7 @@ flowchart TD
   coaching --> measurement
   coaching --> identity
   transfer --> strength
+  transfer --> food
   transfer --> consent
   transfer --> measurement
   transfer --> identity

@@ -54,6 +54,11 @@ insert into tap.exposed_function values
   ('public.food_get_goals()'),                                      -- C-FO-24 (WP-096)
   ('public.food_save_target(uuid,jsonb)');                          -- C-FO-29 (WP-098)
 
+-- food repeat and food export (Tasks 79, 96); one statement of their own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_repeat_entry(uuid,uuid,date[])'),                   -- C-FO-34 (Task 79)
+  ('public.transfer_export_food(date,date)');                       -- C-TR-10 (Task 96)
+
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values
   ('public.strength_list_client_sessions(uuid,date,date)'),         -- C-ST-12 trainer (WP-059)

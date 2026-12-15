@@ -1,5 +1,8 @@
 // Public build settings (ADR-015, ADR-021). Only values that are safe in the bundle live here: the backend URL and its
-// publishable key (WP-025); no secret is ever a VITE_ variable (T-177 scans src/ and dist/).
+// publishable key (WP-025) and the data controller's identity (ADR-027, WP-083); no secret is ever a VITE_ variable
+// (T-177 scans src/ and dist/).
+import { readControllerIdentity } from './controller.ts';
+
 export const config = {
   /** The path the app is served under, e.g. '/RitM/' (ADR-018). */
   basePath: import.meta.env.BASE_URL,
@@ -17,4 +20,9 @@ export const config = {
   backendUrl: import.meta.env.VITE_BACKEND_URL ?? '',
   /** The backend's publishable key (row-level security decides every read and write, ADR-009). */
   backendKey: import.meta.env.VITE_BACKEND_PUBLISHABLE_KEY ?? '',
+  /**
+   * The data controller's legal name, CUI, Reg. Com. number and contact (ADR-027), or the placeholders until the release
+   * sets them (D-491). The build refuses a malformed value (vite.config.ts), so an error here is a programming fault.
+   */
+  controller: readControllerIdentity(import.meta.env),
 } as const;

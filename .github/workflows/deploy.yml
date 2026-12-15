@@ -109,6 +109,11 @@ jobs:
         env:
           VITE_BUILD_SHA: ${{ needs.guard.outputs.sha }}
           VITE_CLIENT_BUILD: ${{ github.run_number }}
+          # Firm identity (ADR-027, OA-17): unset until release day, so the build shows the placeholders (D-491).
+          VITE_CONTROLLER_NAME: ${{ vars.VITE_CONTROLLER_NAME }}
+          VITE_CONTROLLER_CUI: ${{ vars.VITE_CONTROLLER_CUI }}
+          VITE_CONTROLLER_REG_COM: ${{ vars.VITE_CONTROLLER_REG_COM }}
+          VITE_CONTROLLER_CONTACT: ${{ vars.VITE_CONTROLLER_CONTACT }}
         run: pnpm build
       - name: Secret scan of src/ and dist/ (T-177)
         run: pnpm scan:secrets

@@ -4,6 +4,7 @@
 // tests check the route the app opened.
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
+import { href } from '../../../src/app/router.tsx';
 import { t } from '../../../src/platform/i18n/index.ts';
 import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
@@ -142,5 +143,18 @@ describe.each(WIDTHS)('SCR-001 at %i px', (width) => {
     expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
     expect(screen.getByText(t('auth.expired'))).toBeTruthy();
     expect(appPath()).toBe(`/autentificare?next=${encodeURIComponent('/cont')}`);
+  });
+});
+
+// T-296 (WP-083, LEG-04): the privacy notice is reachable before an account exists.
+describe.each(WIDTHS)('SCR-001 privacy notice link at %i px', (width) => {
+  test('T-296 UIAC-SCR001-06 the sign-in screen links to the notice, which opens signed out', async () => {
+    const { user } = renderApp({ route: '/autentificare', width });
+    const link = await screen.findByRole('link', { name: t('legal.privacyLink') });
+    expect(link.getAttribute('href')).toBe(href('/confidentialitate'));
+    await user.click(link);
+    expect(await screen.findByRole('heading', { level: 1, name: t('legal.privacy.title') })).toBeTruthy();
+    expect(appPath()).toBe('/confidentialitate');
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 });

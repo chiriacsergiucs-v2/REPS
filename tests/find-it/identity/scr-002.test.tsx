@@ -126,3 +126,15 @@ describe.each(WIDTHS)('SCR-002 at %i px', (width) => {
     await waitFor(() => expect(appPath()).toBe(`/autentificare?next=${encodeURIComponent('/cont')}`));
   });
 });
+
+// T-297 (WP-083, LEG-04, ADR-027): the privacy notice and About are reachable from the account screen.
+describe.each(WIDTHS)('SCR-002 legal links at %i px', (width) => {
+  test('T-297 UIAC-SCR002-05 Cont links to the privacy notice and to About', async () => {
+    const { user } = renderApp({ route: '/cont', width, account: CLIENT, data: { identity: fakeIdentity() } });
+    const privacy = await screen.findByRole('link', { name: t('legal.privacyLink') });
+    expect(privacy.getAttribute('href')).toBe(href('/confidentialitate'));
+    await user.click(screen.getByRole('link', { name: t('legal.aboutLink') }));
+    expect(await screen.findByRole('heading', { level: 1, name: t('legal.about.title') })).toBeTruthy();
+    expect(appPath()).toBe('/despre');
+  });
+});

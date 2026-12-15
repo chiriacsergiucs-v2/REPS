@@ -5,6 +5,7 @@
 import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
 import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
+import { config } from '../platform/config.ts';
 import type { MessageKey } from '../platform/i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
 import {
@@ -14,6 +15,8 @@ import {
   isJournalPath,
   useHealthConsent,
 } from './HealthConsent.tsx';
+import { About } from './legal/About.tsx';
+import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
@@ -102,16 +105,39 @@ function SignInRoute(): ReactElement {
       identity={data.identity}
       invitationContext={next === PATHS.invitation}
       haveCodeHref={haveCodeHref}
+      privacyHref={href(PATHS.privacy)}
       onSignedIn={onSignedIn}
     />
   );
 }
 
-/** SCR-002 rows of the enabled features (ADR-015): the import (F-023) and export (F-060) entries. */
+/**
+ * SCR-002 rows: the import (F-023) and export (F-060) entries of the enabled features (ADR-015), then the privacy
+ * notice (SCR-058, LEG-04) and About (SCR-059, ADR-027).
+ */
 const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_023__ ? [{ to: href('/cont/import'), labelKey: 'account.import' } as const] : []),
   ...(__FEATURE_F_060__ ? [{ to: href('/cont/export'), labelKey: 'account.export' } as const] : []),
+  { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
+  { to: href(PATHS.about), labelKey: 'legal.aboutLink' },
 ];
+
+/** RT-34 SCR-058 and RT-35 SCR-059: open signed in and signed out; "Înapoi" leads to Cont or to sign-in. */
+function LegalRoute({ screen }: { screen: 'privacy' | 'about' }): ReactElement {
+  const { account } = useServices();
+  const parent = account ? PATHS.account : PATHS.signIn;
+  return screen === 'privacy' ? (
+    <PrivacyNotice controller={config.controller} parent={parent} />
+  ) : (
+    <About
+      controller={config.controller}
+      clientBuild={config.clientBuild}
+      buildSha={config.buildSha}
+      parent={parent}
+      privacyPath={PATHS.privacy}
+    />
+  );
+}
 
 /**
  * RT-03 SCR-002. Sign-out drops the held invitation secret (UI-D25); with a workout draft on the device it first warns
@@ -206,6 +232,20 @@ function Outlet(): ReactElement | null {
       screen = (
         <RouteGuard auth="signedIn" features={['F-001']}>
           <ConsentRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-34':
+      screen = (
+        <RouteGuard auth="any" features={['F-001']}>
+          <LegalRoute screen="privacy" />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-35':
+      screen = (
+        <RouteGuard auth="any" features={['F-001']}>
+          <LegalRoute screen="about" />
         </RouteGuard>
       );
       break;

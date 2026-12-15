@@ -14,6 +14,8 @@ export interface SignInScreenProps {
   invitationContext: boolean;
   /** The ready href of "Am un cod de invitație" (`/autentificare?next=/invitatie`), or null when F-020 is off. */
   haveCodeHref: string | null;
+  /** The ready href of the privacy notice (SCR-058), shown before an account exists (LEG-04). */
+  privacyHref: string;
   onSignedIn(session: Session): void;
 }
 
@@ -137,6 +139,11 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
           </a>
         </p>
       ) : null}
+      <p className="signin__legal">
+        <a className="link" href={props.privacyHref}>
+          {t('legal.privacyLink')}
+        </a>
+      </p>
     </div>
   );
 }

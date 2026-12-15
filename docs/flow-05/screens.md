@@ -104,6 +104,8 @@
 | SCR-054 | Import 5/5 result | `/cont/import/rezultat` | transfer | F-023 | page |
 | SCR-055 | Export workouts | `/cont/export` | transfer | F-060 | page |
 | SCR-056 | Goals and targets | `/mancare/obiective` | food | F-093, F-095 | page |
+| SCR-058 | Privacy notice | `/confidentialitate` | app (legal) | F-001 | page |
+| SCR-059 | About | `/despre` | app (legal) | F-001 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -136,6 +138,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │  Trimite alt cod · Schimbă adresa │
 │ └──────────────────────────┘ │
 │ Am un cod de invitație       │  text link (RV3-013)
+│ Informare privind confiden-  │  text link → SCR-058 (LEG-04, WP-083)
+│ țialitatea                   │
 └──────────────────────────────┘
 ```
 
@@ -152,6 +156,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:auth.changeEmail` "Schimbă adresa" (Change the address) [P] returns to step email with the email kept.
   `k:conn.haveCode` "Am un cod de invitație" (text link, RV3-013) sets `next=/invitatie`, so a person invited by code
   reaches SCR-031 right after sign-in (J-01 step 1).
+  `k:legal.privacyLink` "Informare privind confidențialitatea" (Privacy notice) [P] is a text link to SCR-058, shown
+  before an account exists (LEG-04, WP-083).
 - **Validation:** email syntax checked locally before sending (`k:auth.email.invalid` "Scrie o adresă de e-mail
   validă." (Enter a valid email address.) [P]); code non-empty digits; code length is a provider setting decided in
   FLOW 11 and is **not** enforced in the UI (no invented length).
@@ -189,10 +195,14 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR001-05: Given a signed-out visitor at 390 and 1280 px, When SCR-001 shows, Then the link "Am un cod de
     invitație" is found; When it is followed and sign-in succeeds, Then the heading "Cod de invitație" (SCR-031) is
     shown (RV3-013).
+  - UIAC-SCR001-06: Given a signed-out visitor at 390 and 1280 px, When SCR-001 shows, Then the link "Informare privind
+    confidențialitatea" is found; When it is followed, Then SCR-058 opens signed out with no navigation landmark
+    (LEG-04, WP-083).
 
 ## SCR-002 Account
 
-- **Objective:** show who is signed in and reach the rarely used actions (import, export, sign out).
+- **Objective:** show who is signed in and reach the rarely used actions (import, export, the privacy notice, About,
+  sign out).
 - **Features:** F-001, F-023 (entry), F-060 (entry). **Route:** RT-03. **Entry points:** top bar `k:nav.account`
   "Cont" (Account) [P].
 - **Layout:**
@@ -206,6 +216,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │   de calcul (CSV)        │ │
 │ │ > Exportă antrenamentele │ │ CMP-021 ListRow → SCR-055  (F-060 enabled)
 │ │   mele (CSV)             │ │
+│ │ > Informare privind      │ │ CMP-021 ListRow → SCR-058  (WP-083)
+│ │   confidențialitatea     │ │
+│ │ > Despre Ritm            │ │ CMP-021 ListRow → SCR-059  (WP-083)
 │ └──────────────────────────┘ │
 │ [ Ieși din cont ]            │ CMP-010 secondary → CMP-013 when a draft exists
 └──────────────────────────────┘
@@ -216,8 +229,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   device) to warn.
 - **State ownership:** server query `['account']`; device — draft presence.
 - **Actions:** `k:account.import` "Importă dintr-o foaie de calcul (CSV)" (Import from a spreadsheet, CSV) [P];
-  `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:account.signOut` "Ieși din
-  cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
+  `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:legal.privacyLink` (SCR-058)
+  and `k:legal.aboutLink` "Despre Ritm" (About Ritm) [P] (SCR-059), always present (LEG-04, ADR-027);
+  `k:account.signOut` "Ieși din cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
   desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont." (The workout in progress stays
   on this device and returns only when you sign in to this account again.) [P] with "Ieși din cont" / "Anulează".
 - **Validation:** none.
@@ -240,6 +254,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     2026." and the "Dă din nou acordul" link are found (WP-065, AC-F001-07).
   - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then `k:consent.withdrawnBanner` and the "Dă din
     nou acordul" link (CMP-212) are found above the journal (AC-F001-07).
+  - UIAC-SCR002-05: Given a signed-in account at 390 and 1280 px, When "Cont" is opened, Then the links "Informare
+    privind confidențialitatea" and "Despre Ritm" are found; When "Despre Ritm" is followed, Then SCR-059 opens.
 - **Health consent section (WP-065, CMP-211):** `h2` `k:account.consent.title` "Date de sănătate" (Health data) [P]; one
   line `k:account.consent.given` "Acord dat pe {date}." (Consent given on {date}.) [P], `k:account.consent.withdrawn`
   "Acord retras pe {date}." (Consent withdrawn on {date}.) [P] or `k:account.consent.none` "Nu ai dat acordul." (You
@@ -2284,6 +2300,154 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR055-02: Given no confirmed session, When opened, Then "Niciun antrenament de exportat" is found and no
     download button exists.
 
+## SCR-058 Privacy notice
+
+- **Objective:** tell a person, before an account exists and at any time after, who controls their data, what is
+  processed and why, who receives it, how long it is kept and which rights they have (LEG-01, LEG-04, LEG-05, LEG-07,
+  LEG-08, LEG-11; WP-083). The text is a **draft** the owner approves before release (OA-13); it states only decided
+  facts (D-487, D-488, ADR-005, ADR-008, ADR-018, BR-044, LEG-15) and no period, address or legal claim that no decision
+  gives.
+- **Features:** F-001. **Route:** RT-34 (signed in or signed out). **Entry points:** SCR-001 text link; SCR-002 row;
+  SCR-059 link.
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ < Înapoi                     │  → SCR-002 when signed in, SCR-001 when signed out
+│ h1 Informare privind         │
+│    confidențialitatea        │
+│ intro                        │
+│ h2 Cine răspunde de datele   │
+│ Denumire / CUI / Nr. Reg.    │  values from release configuration (ADR-027);
+│ Com. / Contact               │  a placeholder is marked "(provizoriu)"
+│ h2 Ce date prelucrăm și de ce│  list: account, journal, sharing, pilot, e-mails
+│ h2 Temeiul prelucrării       │
+│ h2 Cine primește datele      │  list: Supabase, GitHub Pages, e-mail provider, trainer
+│ h2 Cât timp păstrăm datele   │
+│ h2 Drepturile tale           │
+└──────────────────────────────┘
+```
+
+- **Components:** CMP-001, CMP-002, CMP-005 (auth any); a definition list for the controller's identity, shared with
+  SCR-059.
+- **Data dependencies:** none from the backend: the controller's name, CUI, Reg. Com. number and contact are release
+  settings `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM`, `VITE_CONTROLLER_CONTACT`
+  (ADR-015, ADR-027), read by `src/platform/controller.ts`; unset, they show the placeholders of D-491 (legal name
+  "RitM", CUI "12344567", Reg. Com. "în curs de înregistrare") until owner action OA-17 sets them on release day.
+- **State ownership:** none (static text and build settings).
+- **Actions:** "Înapoi" only.
+- **Copy:** `k:legal.privacy.title` "Informare privind confidențialitatea" (Privacy notice) [P];
+  `k:legal.privacy.intro` "Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește,
+  cât timp le păstrăm și ce drepturi ai." (Here you learn who is responsible for your data, what data Ritm processes
+  and why, who receives it, how long we keep it and which rights you have.) [P]; `k:legal.controller.title` "Cine
+  răspunde de datele tale" (Who is responsible for your data) [P]; `k:legal.controller.body` "Operatorul datelor tale
+  este firma de mai jos." (The controller of your data is the firm below.) [P]; `k:legal.name` "Denumire" (Name) [P];
+  `k:legal.cui` "Cod unic de înregistrare (CUI)" (Fiscal code, CUI) [P]; `k:legal.regCom` "Nr. de ordine în Registrul
+  Comerțului" (Trade Register number) [P]; `k:legal.contact` "Contact" (Contact) [P]; `k:legal.regComPending` "în curs de
+  înregistrare" (being registered) [P]; `k:legal.contactPending` "Adresa de contact va fi publicată aici înainte de
+  lansare." (The contact address will be published here before launch.) [P]; `k:legal.placeholder` "{value}
+  (provizoriu)" ({value}, provisional) [P]; `k:legal.data.title` "Ce date prelucrăm și de ce" (What data we process and
+  why) [P]; `k:legal.data.account` "Contul: adresa ta de e-mail și, dacă îl alegi, numele afișat. Le folosim ca să intri
+  în cont și ca antrenorul cu care te conectezi să vadă cine ești." (The account: your email address and, if you choose
+  one, the display name. We use them so you can sign in and so the trainer you connect with sees who you are.) [P];
+  `k:legal.data.journal` "Jurnalul: mesele, apa, posturile, obiectivele și antrenamentele pe care le înregistrezi. Le
+  păstrăm ca să îți poți ține jurnalul." (The journal: the meals, water, fasts, goals and workouts you record. We keep
+  them so you can keep your journal.) [P]; `k:legal.data.sharing` "Partajarea cu un antrenor: doar dacă accepți invitația
+  lui și doar categoriile pe care le alegi. Poți opri partajarea oricând, din Conexiuni." (Sharing with a trainer: only
+  if you accept the trainer's invitation and only the categories you choose. You can stop sharing at any time, from
+  Connections.) [P]; `k:legal.data.pilot` "Măsurarea pilotului: înregistrăm ce acțiune a avut loc și când, cu
+  identificatori, fără conținutul jurnalului." (Pilot measurement: we record which action happened and when, with
+  identifiers, without the journal's content.) [P]; `k:legal.data.email` "E-mailuri: îți trimitem codurile de intrare în
+  cont." (Emails: we send you the sign-in codes.) [P]; `k:legal.basis.title` "Temeiul prelucrării" (Legal basis) [P];
+  `k:legal.basis.body` "Datele din jurnal le prelucrăm pe baza consimțământului tău explicit, conform art. 9 alin. (2)
+  lit. a) din Regulamentul (UE) 2016/679 (RGPD), pe care îl dai înainte de prima înregistrare. Îți poți retrage
+  consimțământul oricând, din Cont. După retragere nu mai poți adăuga înregistrări noi, iar datele existente rămân până la
+  ștergerea contului." (We process the journal data on your explicit consent under GDPR Art. 9 2 a, which you give
+  before the first entry. You can withdraw it at any time, from Account. After withdrawal you cannot add new entries,
+  and the existing data stays until the account is deleted.) [P]; `k:legal.recipients.title` "Cine primește datele" (Who
+  receives the data) [P]; `k:legal.recipients.backend` "Supabase: baza de date și autentificarea. Datele sunt stocate
+  într-o regiune din Uniunea Europeană." (Supabase: the database and sign-in. The data is stored in a region of the
+  European Union.) [P]; `k:legal.recipients.host` "GitHub Pages: găzduiește fișierele aplicației și primește adresa IP a
+  dispozitivului tău când aplicația se încarcă. Nu primește datele din jurnal." (GitHub Pages: hosts the app's files and
+  receives your device's IP address when the app loads. It receives no journal data.) [P]; `k:legal.recipients.email`
+  "Furnizorul de e-mail pentru codurile de intrare în cont: în curs de alegere." (The email provider for sign-in codes:
+  being chosen.) [P]; `k:legal.recipients.trainer` "Antrenorul tău: doar categoriile pe care alegi să le partajezi."
+  (Your trainer: only the categories you choose to share.) [P]; `k:legal.retention.title` "Cât timp păstrăm datele" (How
+  long we keep the data) [P]; `k:legal.retention.body` "Păstrăm datele personale până la ștergerea contului. Copiile de
+  siguranță pot păstra datele și după ștergere, până când sunt înlocuite. Înregistrările de măsurare a pilotului, care
+  conțin doar identificatori și ore, rămân și după ștergerea contului." (We keep personal data until the account is
+  deleted. Backups may keep the data after deletion, until they are replaced. Pilot measurement records, which hold
+  only identifiers and times, stay after the account is deleted.) [P]; `k:legal.rights.title` "Drepturile tale" (Your
+  rights) [P]; `k:legal.rights.body` "Ai dreptul de acces la date și la o copie a lor, la rectificare, la ștergere, la
+  restricționarea prelucrării, la portabilitate, la opoziție și dreptul de a-ți retrage consimțământul. Înregistrările din
+  jurnal le poți corecta oricând în aplicație." (You have the right of access to the data and to a copy, to
+  rectification, to erasure, to restriction of processing, to portability, to object, and to withdraw consent. You can
+  correct journal entries in the app at any time.) [P]; `k:legal.rights.how` "Pentru o copie a datelor, ștergerea
+  contului sau orice altă cerere, scrie operatorului la adresa de contact de mai sus." (For a copy of the data, account
+  deletion or any other request, write to the controller at the contact address above.) [P]; `k:legal.rights.complaint`
+  "Poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP)."
+  (You can lodge a complaint with the Romanian supervisory authority, ANSPDCP.) [P].
+- **Validation:** none.
+- **Outcomes:** none; reading only.
+- **States:** Loading — n/a (no request); Empty — n/a; Error — a malformed controller setting stops the build
+  (`vite.config.ts`), so the screen never shows one; Partial — a placeholder value is marked `k:legal.placeholder`;
+  Offline — served from the app shell, unchanged.
+- **Accessibility:** one `h1`, an `h2` per section, the identity as a definition list (`dl`/`dt`/`dd`), lists as
+  `ul`; "Înapoi" is a button.
+- **Responsive:** one column at both widths, bounded by the main column.
+- **Proves:** — (LEG-04 obligation, no FLOW 03 AC).
+- **UIAC:**
+  - UIAC-SCR058-01: Given a signed-out visitor at 390 and 1280 px with no release values set, When
+    `/confidentialitate` opens, Then the heading "Informare privind confidențialitatea", "RitM (provizoriu)", "12344567
+    (provizoriu)", "în curs de înregistrare" and "Adresa de contact va fi publicată aici înainte de lansare." are found.
+  - UIAC-SCR058-02: Given the notice, When read, Then the six section headings are found in order (controller, data,
+    basis, recipients, retention, rights) with "Păstrăm datele personale până la ștergerea contului." in the retention
+    section and the email provider "în curs de alegere".
+  - UIAC-SCR058-03: Given a signed-in account, When "Înapoi" is pressed, Then SCR-002 opens; Given a signed-out visitor,
+    Then SCR-001 opens.
+
+## SCR-059 About
+
+- **Objective:** say which app and build this is and which firm operates it: legal name, CUI and Reg. Com. number
+  (ADR-027 decision 4; WP-083).
+- **Features:** F-001. **Route:** RT-35 (signed in or signed out). **Entry points:** SCR-002 row.
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ < Înapoi                     │  → SCR-002 when signed in, SCR-001 when signed out
+│ h1 Despre Ritm               │
+│ Aplicația: Ritm              │
+│ Versiunea: 42 (3f2a…)        │  VITE_CLIENT_BUILD and VITE_BUILD_SHA
+│ h2 Operatorul datelor        │
+│ Denumire / CUI / Nr. Reg.    │  as SCR-058, without the contact
+│ Com.                         │
+│ Informare privind confiden-  │  text link → SCR-058
+│ țialitatea                   │
+└──────────────────────────────┘
+```
+
+- **Components:** CMP-001, CMP-002, CMP-005 (auth any); the identity definition list of SCR-058.
+- **Data dependencies:** build settings only: `VITE_CLIENT_BUILD` (D-450), `VITE_BUILD_SHA` and the controller settings
+  of SCR-058.
+- **State ownership:** none.
+- **Actions:** "Înapoi"; the notice link.
+- **Copy:** `k:legal.about.title` "Despre Ritm" (About Ritm) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
+  `k:legal.about.appName` "Ritm" (Ritm, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
+  `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:legal.about.controller` "Operatorul
+  datelor" (The data controller) [P]; the identity labels and the notice link as SCR-058.
+- **Validation:** none.
+- **Outcomes:** none; reading only.
+- **States:** as SCR-058.
+- **Accessibility:** one `h1`, one `h2`; facts as a definition list; the link on its own line is a 44 px target.
+- **Responsive:** one column at both widths.
+- **Proves:** — (ADR-027 placement).
+- **UIAC:**
+  - UIAC-SCR059-01: Given a signed-in account at 390 and 1280 px with no release values set, When `/despre` opens, Then
+    "Ritm", the build line, "RitM (provizoriu)", "12344567 (provizoriu)" and "în curs de înregistrare" are found, and no
+    contact line.
+  - UIAC-SCR059-02: Given About, When "Informare privind confidențialitatea" is followed, Then SCR-058 opens.
+
 ---
 
 ## Acceptance coverage
@@ -3011,6 +3175,44 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `journal.startWorkout` | Începe antrenamentul | Start workout | proposed copy |
 | `journal.title` | Jurnal | Journal | B:873 |
 | `journal.workout.heading` | Antrenament | Workout | proposed copy |
+| `legal.about.app` | Aplicația | The app | proposed copy |
+| `legal.about.appName` | Ritm | Ritm, the product name | proposed copy |
+| `legal.about.build` | Versiunea | Version | proposed copy |
+| `legal.about.buildValue` | {build} ({sha}) | build number and commit | proposed copy |
+| `legal.about.controller` | Operatorul datelor | The data controller | proposed copy |
+| `legal.about.title` | Despre Ritm | About Ritm | proposed copy |
+| `legal.aboutLink` | Despre Ritm | About Ritm | proposed copy |
+| `legal.basis.body` | Datele din jurnal le prelucrăm pe baza consimțământului tău explicit, conform art. 9 alin. (2) lit. a) din Regulamentul (UE) 2016/679 (RGPD), pe care îl dai înainte de prima înregistrare. Îți poți retrage consimțământul oricând, din Cont. După retragere nu mai poți adăuga înregistrări noi, iar datele existente rămân până la ștergerea contului. | We process the journal data on your explicit consent under GDPR Art. 9 2 a, which you give before the first entry. You can withdraw it at any time, from Account. After withdrawal you cannot add new entries, and the existing data stays until the account is deleted. | proposed copy |
+| `legal.basis.title` | Temeiul prelucrării | Legal basis | proposed copy |
+| `legal.contact` | Contact | Contact | proposed copy |
+| `legal.contactPending` | Adresa de contact va fi publicată aici înainte de lansare. | The contact address will be published here before launch. | proposed copy |
+| `legal.controller.body` | Operatorul datelor tale este firma de mai jos. | The controller of your data is the firm below. | proposed copy |
+| `legal.controller.title` | Cine răspunde de datele tale | Who is responsible for your data | proposed copy |
+| `legal.cui` | Cod unic de înregistrare (CUI) | Fiscal code, CUI | proposed copy |
+| `legal.data.account` | Contul: adresa ta de e-mail și, dacă îl alegi, numele afișat. Le folosim ca să intri în cont și ca antrenorul cu care te conectezi să vadă cine ești. | The account: your email address and, if you choose one, the display name. We use them so you can sign in and so the trainer you connect with sees who you are. | proposed copy |
+| `legal.data.email` | E-mailuri: îți trimitem codurile de intrare în cont. | Emails: we send you the sign-in codes. | proposed copy |
+| `legal.data.journal` | Jurnalul: mesele, apa, posturile, obiectivele și antrenamentele pe care le înregistrezi. Le păstrăm ca să îți poți ține jurnalul. | The journal: the meals, water, fasts, goals and workouts you record. We keep them so you can keep your journal. | proposed copy |
+| `legal.data.pilot` | Măsurarea pilotului: înregistrăm ce acțiune a avut loc și când, cu identificatori, fără conținutul jurnalului. | Pilot measurement: we record which action happened and when, with identifiers, without the journal's content. | proposed copy |
+| `legal.data.sharing` | Partajarea cu un antrenor: doar dacă accepți invitația lui și doar categoriile pe care le alegi. Poți opri partajarea oricând, din Conexiuni. | Sharing with a trainer: only if you accept the trainer's invitation and only the categories you choose. You can stop sharing at any time, from Connections. | proposed copy |
+| `legal.data.title` | Ce date prelucrăm și de ce | What data we process and why | proposed copy |
+| `legal.name` | Denumire | Name | proposed copy |
+| `legal.placeholder` | {value} (provizoriu) | {value}, provisional | proposed copy |
+| `legal.privacy.intro` | Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai. | Here you learn who is responsible for your data, what data Ritm processes and why, who receives it, how long we keep it and which rights you have. | proposed copy |
+| `legal.privacy.title` | Informare privind confidențialitatea | Privacy notice | proposed copy |
+| `legal.privacyLink` | Informare privind confidențialitatea | Privacy notice | proposed copy |
+| `legal.recipients.backend` | Supabase: baza de date și autentificarea. Datele sunt stocate într-o regiune din Uniunea Europeană. | Supabase: the database and sign-in. The data is stored in a region of the European Union. | proposed copy |
+| `legal.recipients.email` | Furnizorul de e-mail pentru codurile de intrare în cont: în curs de alegere. | The email provider for sign-in codes: being chosen. | proposed copy |
+| `legal.recipients.host` | GitHub Pages: găzduiește fișierele aplicației și primește adresa IP a dispozitivului tău când aplicația se încarcă. Nu primește datele din jurnal. | GitHub Pages: hosts the app's files and receives your device's IP address when the app loads. It receives no journal data. | proposed copy |
+| `legal.recipients.title` | Cine primește datele | Who receives the data | proposed copy |
+| `legal.recipients.trainer` | Antrenorul tău: doar categoriile pe care alegi să le partajezi. | Your trainer: only the categories you choose to share. | proposed copy |
+| `legal.regCom` | Nr. de ordine în Registrul Comerțului | Trade Register number | proposed copy |
+| `legal.regComPending` | în curs de înregistrare | being registered | proposed copy |
+| `legal.retention.body` | Păstrăm datele personale până la ștergerea contului. Copiile de siguranță pot păstra datele și după ștergere, până când sunt înlocuite. Înregistrările de măsurare a pilotului, care conțin doar identificatori și ore, rămân și după ștergerea contului. | We keep personal data until the account is deleted. Backups may keep the data after deletion, until they are replaced. Pilot measurement records, which hold only identifiers and times, stay after the account is deleted. | proposed copy |
+| `legal.retention.title` | Cât timp păstrăm datele | How long we keep the data | proposed copy |
+| `legal.rights.body` | Ai dreptul de acces la date și la o copie a lor, la rectificare, la ștergere, la restricționarea prelucrării, la portabilitate, la opoziție și dreptul de a-ți retrage consimțământul. Înregistrările din jurnal le poți corecta oricând în aplicație. | You have the right of access to the data and to a copy, to rectification, to erasure, to restriction of processing, to portability, to object, and to withdraw consent. You can correct journal entries in the app at any time. | proposed copy |
+| `legal.rights.complaint` | Poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP). | You can lodge a complaint with the Romanian supervisory authority, ANSPDCP. | proposed copy |
+| `legal.rights.how` | Pentru o copie a datelor, ștergerea contului sau orice altă cerere, scrie operatorului la adresa de contact de mai sus. | For a copy of the data, account deletion or any other request, write to the controller at the contact address above. | proposed copy |
+| `legal.rights.title` | Drepturile tale | Your rights | proposed copy |
 | `nav.account` | Cont | Account | proposed copy |
 | `nav.connections` | Conexiuni | Connections | proposed copy (defined in navigation.md) |
 | `nav.food` | Mâncare | Food | proposed copy (defined in navigation.md) |

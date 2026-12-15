@@ -102,6 +102,9 @@ Signed in (any account)
     │   ├── /cont/import/previzualizare ... SCR-053 Import 4/5: preview
     │   └── /cont/import/rezultat ......... SCR-054 Import 5/5: result
     └── /cont/export ...................... SCR-055 Export workouts CSV
+Signed in or signed out
+├── /confidentialitate .................. SCR-058 Privacy notice (WP-083)
+└── /despre ............................. SCR-059 About (WP-083)
 *  (no match) ............................. SCR-003 Page not found
 ```
 
@@ -149,6 +152,8 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-31 | `/cont/export` | SCR-055 | S | client | F-060 | transfer | — |
 | RT-32 | `/mancare/obiective` | SCR-056 | S | client | F-093, F-095 | food | — |
 | RT-33 | `/cont/acord` | SCR-057 | S | any | F-001 | identity | — |
+| RT-34 | `/confidentialitate` | SCR-058 | any (S or signed out) | any | F-001 | app | — |
+| RT-35 | `/despre` | SCR-059 | any (S or signed out) | any | F-001 | app | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

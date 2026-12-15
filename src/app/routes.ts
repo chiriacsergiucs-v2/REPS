@@ -16,6 +16,10 @@ export const PATHS = {
   account: '/cont',
   invitation: '/invitatie',
   consent: '/cont/acord',
+  /** SCR-058 privacy notice (LEG-04, WP-083); open signed in and signed out. */
+  privacy: '/confidentialitate',
+  /** SCR-059 About (ADR-027, WP-083). */
+  about: '/despre',
 } as const;
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
@@ -53,6 +57,8 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-03', pattern: PATHS.account, auth: 'signedIn' },
         // SCR-057 Health consent (WP-065, D-494).
         { id: 'RT-33', pattern: PATHS.consent, auth: 'signedIn' },
+        { id: 'RT-34', pattern: PATHS.privacy, auth: 'any' },
+        { id: 'RT-35', pattern: PATHS.about, auth: 'any' },
       ] as const)
     : []),
   ...(__FEATURE_F_017__ || __FEATURE_F_018__

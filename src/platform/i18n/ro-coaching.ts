@@ -135,4 +135,7 @@ export const roCoaching = {
   'tfood.title': '{label} · mâncare',
   // Proposed here: the reason next to a note, comment or cue action while the text is empty (BR-028, BR-030).
   'coach.textRequired': 'Scrie un text.',
+  // Proposed here (Tasks 124, 126; OPEN-401 bound of 2,000 characters): the reason next to a cue or comment action, and
+  // the message of a server refusal, while the text is over the bound. {max} is ro-RO formatted ("2.000").
+  'coach.textTooLong': 'Textul poate avea cel mult {max} de caractere.',
 } as const satisfies Record<string, string>;

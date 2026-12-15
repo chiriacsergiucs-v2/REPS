@@ -22,8 +22,15 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '../data/index.ts';
-import { sendableText, type CoachingError, type SessionComment, type SessionNote } from '../model/index.ts';
-import { commandText, formatDateTime, useLoad } from './shared.ts';
+import {
+  checkText,
+  sendableText,
+  TEXT_MAX_LENGTH,
+  type CoachingError,
+  type SessionComment,
+  type SessionNote,
+} from '../model/index.ts';
+import { blockedTextReason, commandText, formatDateTime, useLoad } from './shared.ts';
 import './coaching.css';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
@@ -134,9 +141,11 @@ function Composer(props: {
   send: Send;
   onSave(): void;
   onCancel?: (() => void) | undefined;
+  /** The upper bound in code points (OPEN-401); none for session notes (out of scope of Tasks 124 and 126). */
+  maxLength?: number;
 }): ReactElement {
-  const { label, hint, saveLabel, text, onText, send, onSave, onCancel } = props;
-  const empty = sendableText(text) === null;
+  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength } = props;
+  const blocked = blockedTextReason(text, maxLength);
   return (
     <div className="coaching__composer">
       <TextField
@@ -152,7 +161,7 @@ function Composer(props: {
           variant="primary"
           onPress={onSave}
           busy={send.status === 'sending'}
-          {...(empty ? { blockedReason: t('coach.textRequired') } : {})}
+          {...(blocked !== undefined ? { blockedReason: blocked } : {})}
         >
           {saveLabel}
         </Button>
@@ -249,7 +258,10 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
 
   const run = useCallback(
     (operationId: OperationId) => {
-      const body = sendableText(text) ?? '';
+      // A comment holds at most TEXT_MAX_LENGTH characters (OPEN-401, Task 126): the Save action stays aria-disabled
+      // over the bound, and the server refuses the same (Invalid body too_long), never clamped (ADR-012).
+      const check = checkText(text, TEXT_MAX_LENGTH);
+      const body = check.kind === 'ok' ? check.text : '';
       const opts = { operationId, accountId };
       return open?.editing
         ? data.editSessionComment({ commentId: open.editing.id, baseRevision: open.editing.revision, body }, opts)
@@ -324,6 +336,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
           label={t('comment.label')}
           hint={visibleTo}
           saveLabel={t('comment.save')}
+          maxLength={TEXT_MAX_LENGTH}
           text={text}
           onText={setText}
           send={send}

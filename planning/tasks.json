@@ -29205,7 +29205,7 @@
       "title": "RV5-016: documentation bloat and premature detail (`flow-09/review-pass-5-hostile.md`)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -29213,7 +29213,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #165, CI run 49576051376: pruning list recorded in this task's history; nothing deleted",
+      "evidence": "PR #168, CI run 49588379264: checked both files against docs/flow-10/scope-manifest.md; no unselected-feature detail to move",
       "history": [
         {
           "date": "2026-12-15",
@@ -29222,6 +29222,10 @@
         {
           "date": "2026-12-15",
           "note": "Owner chose: move the per-feature detail of unselected features in docs/flow-03/functional-specs.md and docs/flow-05/screens.md into an appendix, updating the checks that read those files in the same PR."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner decision applied; nothing to move. Checked docs/flow-03/functional-specs.md and docs/flow-05/screens.md against the 35 selected features of docs/flow-10/scope-manifest.md: every per-feature section of functional-specs.md (F-001..F-097, 35 sections) and every screen of screens.md (screen index, Features column) serves a selected feature, because FLOW 03 and FLOW 05 only specified eligible features and the owner selected all of them. The 63 unselected features appear only as one line each in the table \"Features not specified here\" (already pointer form) and as cross-references inside selected sections (F-053 and F-054 named as conditional in F-007 and F-023). No appendix files were created and no check script changed, so no test-gap row."
         }
       ],
       "was": [

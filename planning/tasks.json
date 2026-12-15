@@ -29773,7 +29773,7 @@
       "title": "Workspace DP-05 remainder, WS-20 continuous repository synchronization: the logic (`docs/research/dashboard/workspace/model/repository-sync.ts`) and the tables…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [
@@ -29787,7 +29787,16 @@
         "tests": []
       },
       "evidence": "DP-05 Partially done (PR #71, PR #124)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Status changed from todo to dropped (plan:apply from the dashboard export)"
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: Plan dashboard workspace removed in PR #157 (D-728)."
+        }
+      ],
       "was": [
         "G-129"
       ],

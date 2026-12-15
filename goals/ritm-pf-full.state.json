@@ -472,10 +472,10 @@
       "step": "PF-102 Completed workout calendar: Close the remaining acceptance of the workout calendar",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Verified, nothing missing: backlog WP-044 Done (CI run 48259894570, plan task PT-046 audit maps AC-F045-01..04 and UIAC-SCR023-01..05 to passing tests); local 2026-12-15 vitest scr-022-023.test.tsx and strength-model.test.ts pass.",
+      "date": "2026-12-15",
+      "notes": "No code change needed. Owner answer 2026-12-15 (PA-005/PA-017): one ADR per area; steps with PA dependencies skipped this run by owner choice."
     },
     {
       "id": "PF-102",

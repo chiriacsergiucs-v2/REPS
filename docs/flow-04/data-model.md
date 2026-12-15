@@ -24,6 +24,7 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-15 (F-055 Estimated one-rep max, F-096 Personal records per exercise, F-097 Exercise progress graph; change class C4, owner-approved in the 2026-12-15 session; D-495..D-501, ADR-029):** no table, column, view, function or migration is added. Records, estimates and the progress series are computed on the device from the sets that `strength_list_sessions` already returns (C-ST-12), so the RLS predicate of ADR-009 is unchanged and a trainer path does not exist (BR-025, D-500). Impact: none on §4 and §7.
 - **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C5 and C4, owner-approved in the 2026-12-15 session; D-482..D-485):**
   six nullable nutrient columns on `food_entries`, tables `food_goals` and `food_nutrient_targets`, the view `food_day_nutrients`
   and the commands `food_save_goal`, `food_set_trainer_goal` and `food_save_target` (§4.4 and §7), under ADR-026. Impact:
@@ -2060,6 +2061,10 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-495 | Personal records (F-096 Personal records per exercise, owner 2026-12-15): three records per exercise computed on read from confirmed sets and never stored: the heaviest load, the best total volume of one confirmed session (sum of reps x load of the exercise, BR-036 revised) and the best estimated one-rep max (D-497); a set that beats an earlier record carries a new-record mark, a first set and a tie carry none; the unit comparison converts for display only (BR-015); a trainer reads them only with the workout grant. No data model or contract text is written yet; whether a view needs an ADR is decided at WP-100.
 | D-496 | Exercise progress graph (F-097 Exercise progress graph, owner 2026-12-15): one series, the heaviest set load of the exercise in each confirmed session, computed on read and not stored; no volume or estimate series in this version. Contract and screen text are not written yet (WP-101).
 | D-497 | Estimated one-rep max (F-055 Estimated one-rep max, owner 2026-12-15, answering B:839): the Epley model, estimate = load x (1 + reps / 30), shown with the model name and version "Epley v1", computed on read and never replacing the raw set; the rep ceiling for eligible sets stays OPEN-405 (WP-099).
+| D-498 | Rep ceiling for the estimate (OPEN-405, owner 2026-12-15, "Sets of 1 to 12 reps"): the Epley estimate (D-497) is computed only for a set with a load above 0 and 1 to 12 reps; a set outside that range or excluded from comparison (D-346) has no estimate and is never shown as zero. The ceiling is the owner's choice, not a domain fact from the repository. |
+| D-499 | Working-set scope of volume (baseline B:857, owner 2026-12-15, "All confirmed sets of the exercise in the session"): the best session volume of F-096 adds every counted set of the exercise in one confirmed session, because no warm-up marker is in scope (F-049 is conditional); sets excluded from comparison are left out (BR-036). Revisit when F-049 is added. |
+| D-500 | Records, estimates and the graph are owner-only (BR-025, D-353): they are totals and labels over client entries, which V1 never shows a trainer, so SCR-060 is a client route and the trainer view of a session shows raw sets only. This replaces the earlier draft wording that let a trainer with a workout grant read them. |
+| D-501 | The progress graph (F-097) is drawn as inline SVG by `ProgressLine` (CMP-188) with no charting library and no new dependency (QG-08); its tokens are in `design-system.md` §10; it always has a text table alternative. |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.
@@ -2070,7 +2075,7 @@ OPEN-401. The numbers are not reused.
 | OPEN-402 | Invitation code format and attempt limit | F-020 | 10-character Crockford base32 code; per-account and per-IP attempt limits from the FLOW 06 threat model | 70% | Release with real users |
 | OPEN-403 | Retention of operation receipts and of soft-deleted rows before purge | F-004, D-342 | Keep receipts for the pilot duration; tie soft-delete purge to OPEN-314 | 70% | Nothing for build |
 | OPEN-404 | Auth session lifetime and one-time code lifetime (provider settings) | F-001 | Use provider defaults in staging; FLOW 06 sets values with the threat model | 70% | Release with real users |
-| OPEN-405 | Whether sets above a rep count are excluded from the Epley estimate (F-055, F-096) | WP-099, WP-100 | Ask the owner; until decided every set with a load above 0 and reps of 1 or more is used | Medium | None |
+| OPEN-405 | Rep ceiling for the Epley estimate (F-055, F-096) | WP-099, WP-100 | Answered by the owner 2026-12-15: 1 to 12 reps (D-498) | High | None |
 
 Status after WP-003 (FLOW 11, 2026-12-09). A value is decided only where a primary standard, the baseline or an ADR gives
 a basis; the rest stays open with a bound labelled provisional, which a forward migration replaces (RV4-012):

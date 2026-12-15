@@ -452,7 +452,7 @@ weekday; C — grid keyboard pattern; F — UIAC-SCR023-01..04.
 
 **CMP-187 RecordList** — used by SCR-060: `{ records: ExerciseRecords; unit: 'kg' | 'lb' }`. Shows the heaviest load, the best session volume and the best estimated one-rep max with their dates; the estimate carries the model name and version. Tests: U — formatting; C — labels; F — UIAC-SCR060-02.
 
-**CMP-188 ProgressLine** — used by SCR-060: `{ points: readonly { date: CivilDate; load: number; sessionId: string }[]; onOpen(sessionId: string): void }`. A line of one point per confirmed session with a text-table alternative; each point is a button. Tests: C — keyboard and table alternative; F — UIAC-SCR060-04.
+**CMP-188 ProgressLine** — used by SCR-060: `{ points: readonly { date: CivilDate; load: number; sessionId: string }[]; onOpen(sessionId: string): void }`. A line of one point per confirmed session, drawn as inline SVG with a text-table alternative (design-system §10, D-501); each point is a button. Tests: C — keyboard and table alternative; F — UIAC-SCR060-04.
 
 **CMP-134 WorkoutStartCard** — used by SCR-010, SCR-020.
 ```ts

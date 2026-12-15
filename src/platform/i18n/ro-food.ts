@@ -169,6 +169,8 @@ export const roFood = {
   'tfood.goal.title': 'Obiectiv pentru client',
   'tfood.goal.save': 'Salvează obiectivul clientului',
   'tfood.goal.saved': 'Obiectivul clientului a fost salvat.',
+  'tfood.goal.clientConsent':
+    'Clientul nu și-a dat acordul pentru datele de sănătate, așa că obiectivul nu se poate salva.',
   'nutrient.protein': 'Proteine',
   'nutrient.fat': 'Grăsimi',
   'nutrient.carbs': 'Carbohidrați',

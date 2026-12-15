@@ -17,10 +17,10 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
 | features | `docs/flow-02/features.json` | `75a01ae26763755e` |
-| specs | `docs/flow-03/functional-specs.md` | `6802345d06775f2b` |
+| specs | `docs/flow-03/functional-specs.md` | `fa3ed4e90ae1cd0a` |
 | decisions | `docs/flow-03/decisions.md` | `dfd63e4017e5c457` |
-| tests | `docs/flow-06/test-matrix.md` | `0bd0e00178748745` |
-| workPackages | `docs/flow-07/work-packages.json` | `34b5df0447986445` |
+| tests | `docs/flow-06/test-matrix.md` | `7d4adbf1426b7886` |
+| workPackages | `docs/flow-07/work-packages.json` | `d8392f424a81878c` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -108,5 +108,5 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 ## Acceptance baseline
 
 188 acceptance criteria across 35 features (per-feature list in the
-JSON) and 308 tests (T-001…T-309), frozen with the sources above.
+JSON) and 309 tests (T-001…T-310), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

@@ -2547,7 +2547,8 @@
       "src/domains/identity/model/consent.ts",
       "src/domains/identity/ui/ConsentScreen.tsx",
       "src/domains/identity/ui/ConsentSection.tsx",
-      "src/app/HealthConsent.tsx"
+      "src/app/HealthConsent.tsx",
+      "supabase/migrations/20261218000100_identity_health_consent_text_approved.sql"
     ],
     "contracts": [
       "C-ID-07 giveHealthConsent",
@@ -2562,7 +2563,8 @@
       "T-290",
       "T-291",
       "T-292",
-      "T-293"
+      "T-293",
+      "T-310"
     ],
     "acceptance": [
       "AC-F001-05",
@@ -3623,7 +3625,7 @@
       "D-498",
       "D-499",
       "D-500",
-      "D-502",
+      "D-503",
       "ADR-029"
     ],
     "boundaries": "strength domain; records computed on read and not stored; volume adds every counted set (D-499); cross-unit comparison converts for display only (BR-015); owner-only, no trainer path (BR-025, D-500); merges only after ADR-029 is Accepted.",

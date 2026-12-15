@@ -12,7 +12,7 @@ import { UNIT_KEY } from './shared.ts';
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 /** The message a failed goal command shows (QG-15). */
-export function goalMessage(error: CommandError<GoalError>): MessageKey {
+export function goalMessage(error: CommandError<GoalError>, consentKey: MessageKey = 'consent.required'): MessageKey {
   switch (error.kind) {
     case 'offline':
       return 'error.offlineWrite';
@@ -24,6 +24,8 @@ export function goalMessage(error: CommandError<GoalError>): MessageKey {
       return 'error.denied';
     case 'invalid':
       return 'food.goals.invalid';
+    case 'consent_required':
+      return consentKey;
     default:
       return 'error.generic';
   }
@@ -36,9 +38,18 @@ export interface GoalFormProps {
   online: boolean;
   /** Sends the goal; the answer is the failed command's error, or null when it was saved. */
   onSave(input: GoalInput): Promise<CommandError<GoalError> | null>;
+  /** The message for `consent_required`: the account's own (default) or, on a trainer's form, the client's. */
+  consentKey?: MessageKey;
 }
 
-export function GoalForm({ defaultFrom, submitLabel, savedText, online, onSave }: GoalFormProps): ReactElement {
+export function GoalForm({
+  defaultFrom,
+  submitLabel,
+  savedText,
+  online,
+  onSave,
+  consentKey,
+}: GoalFormProps): ReactElement {
   const [draft, setDraft] = useState<GoalDraft>({
     energy: '',
     unit: null,
@@ -66,7 +77,7 @@ export function GoalForm({ defaultFrom, submitLabel, savedText, online, onSave }
       return;
     }
     const failed = await onSave(checked.value);
-    if (failed) setMessage(t(goalMessage(failed)));
+    if (failed) setMessage(t(goalMessage(failed, consentKey)));
     else {
       setMessage(null);
       setSaved(true);

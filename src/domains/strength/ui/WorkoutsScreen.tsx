@@ -59,6 +59,10 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
         } else if (outcome.kind === 'unauthenticated') {
           // SM-3 row 18 (D-486): the session has ended; the frozen draft stays and sign-in opens.
           ctx.sessionEnded();
+        } else if (outcome.kind === 'rejected') {
+          // The data layer keeps the draft and makes it editable again; D-502 (G-144) names a withdrawn consent.
+          setDraft(outcome.draft);
+          if (outcome.error.kind === 'consent_required') setMessage(t('consent.required'));
         }
       }
     });

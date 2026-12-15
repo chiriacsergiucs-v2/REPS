@@ -1,4 +1,4 @@
-// Personal records (WP-100; F-096, ADR-029, D-495, D-499, D-502; S1 unit): the heaviest load, the best volume of one
+// Personal records (WP-100; F-096, ADR-029, D-495, D-499, D-503; S1 unit): the heaviest load, the best volume of one
 // session and the best estimated one-rep max, the new-record mark and the sets that never count. Each test name carries
 // its T id.
 import { describe, expect, test } from 'vitest';
@@ -98,7 +98,7 @@ describe('personal records (WP-100)', () => {
     expect(r.heaviest?.sessionId).toBe(heavier.id);
   });
 
-  test('T-303 a lighter set with a better estimate carries the mark (D-502); a lighter set with a worse estimate does not', () => {
+  test('T-303 a lighter set with a better estimate carries the mark (D-503); a lighter set with a worse estimate does not', () => {
     const first = session('2026-12-01', [{ load: '90', reps: 3 }]); // estimate 99
     const better = session('2026-12-07', [{ load: '80', reps: 12 }]); // estimate 112, not heavier
     const worse = session('2026-12-14', [{ load: '70', reps: 5 }]); // estimate 81.67

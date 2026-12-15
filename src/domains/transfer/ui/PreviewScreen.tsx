@@ -200,7 +200,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState<RowStatus | 'all'>('all');
   const [open, setOpen] = useState<number | null>(null);
-  const [rejected, setRejected] = useState(false);
+  const [rejected, setRejected] = useState<false | 'rejected' | 'consent'>(false);
   useEffect(() => {
     if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
   }, [ready, ctx.nav]);
@@ -256,7 +256,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
       default:
         // SM-5 row 20 (or not recorded on the device, C-PL-04): nothing was stored; back to the preview.
         updateWizard({ phase: 'editing', pending: null });
-        setRejected(true);
+        setRejected(answer.error.kind === 'consent_required' ? 'consent' : 'rejected');
     }
   };
 
@@ -321,7 +321,7 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
           </Button>
         </div>
       ) : null}
-      {rejected ? <p role="alert">{t('import.rejected')}</p> : null}
+      {rejected ? <p role="alert">{t(rejected === 'consent' ? 'consent.required' : 'import.rejected')}</p> : null}
       {counts ? (
         <p>
           {t('import.counts', {

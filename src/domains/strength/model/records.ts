@@ -1,4 +1,4 @@
-// C-ST-28 exerciseRecords (F-096; ADR-029, D-495, D-499, D-500, D-502; BR-015, BR-036, BR-042): the heaviest load, the best
+// C-ST-28 exerciseRecords (F-096; ADR-029, D-495, D-499, D-500, D-503; BR-015, BR-036, BR-042): the heaviest load, the best
 // total volume of one session and the best estimated one-rep max of an exercise, with where each was reached, and the
 // sets that beat an earlier set. Pure and exact (D-408): loads are compared in kilograms by exact conversion (1 lb =
 // 0.45359237 kg), the stored value and unit are returned unchanged and nothing is stored. The caller passes only the

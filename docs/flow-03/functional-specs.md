@@ -53,7 +53,7 @@
   - AC-F001-08: Given a trainer with a nutrition grant and a client without a current consent, When the trainer saves a goal for the client, Then `consent_required` is returned and nothing is stored.
   - AC-F001-09: Given accounts A and B, When A reads consent records, Then only A's records are returned; no account can insert or change a record except through the consent commands.
 - **Open items:** OPEN-313 (identifier, method, recovery, session length); OPEN-314 (account deletion, legal; retention
-  decided as until account deletion, D-488); the controller's legal name in the consent text (D-487, G-143).
+  decided as until account deletion, D-488); the controller's legal name in the consent text (D-487, G-143; the approved text carries the D-491 placeholder, D-502).
 
 ## F-002 Pair relationship and consent-grant model
 
@@ -1056,7 +1056,7 @@ sets and are not stored. Volume follows BR-036 as revised by D-495.
 - **Happy path:**
   1. The exercise shows three records with the date of each: the heaviest load, the best total volume in one session (sum of reps x load of that exercise in one confirmed session) and the best estimated one-rep max (F-055).
   2. When the client confirms a set that beats an earlier record, that set carries a new-record mark.
-- **Alternatives:** A1 Sets of both units are compared after display conversion (BR-015); the stored value and unit are shown. A2 A tie with an earlier record is not a new record. A3 A set beats an earlier record when it is heavier than every earlier set or has a better estimate than every earlier set; the best session volume never marks a set (D-502).
+- **Alternatives:** A1 Sets of both units are compared after display conversion (BR-015); the stored value and unit are shown. A2 A tie with an earlier record is not a new record. A3 A set beats an earlier record when it is heavier than every earlier set or has a better estimate than every earlier set; the best session volume never marks a set (D-503).
 - **Exceptions:** E1 The first confirmed set of an exercise has nothing to beat and is not marked. E2 A set edited or deleted after confirmation recomputes the records from the current sets.
 - **Validation:** Only confirmed sessions count; drafts, discarded sets and sets excluded from comparison (D-346) never count (BR-042, BR-036). Volume adds every counted set of the exercise in the session (D-499); the estimate uses only sets of 1 to 12 reps (D-498).
 - **State transitions:** None; records are computed on read.

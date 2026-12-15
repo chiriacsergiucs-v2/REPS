@@ -87,7 +87,7 @@ export type OneRepMaxEstimate = { value: Decimal; unit: LoadUnit; model: 'epley'
 /** F-096 (ADR-029, D-495): where a record was reached. */
 export type RecordSource = { sessionId: Uuid; sessionDate: CivilDate };
 /**
- * F-096 (ADR-029, D-495, D-499, D-502): the three records of one exercise, computed on read and never stored.
+ * F-096 (ADR-029, D-495, D-499, D-503): the three records of one exercise, computed on read and never stored.
  * `newRecordSetIds` holds the sets that beat an earlier set in load or in estimate; a first set and a tie carry none.
  */
 export type ExerciseRecords = {

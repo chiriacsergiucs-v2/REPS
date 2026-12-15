@@ -392,7 +392,7 @@ review, legal approval, device and pilot actions that the operations file does n
 | OA-10 | Confirm the GitHub plan and visibility of the repository, which decide Pages, environment and branch protection and Actions minutes | this section | WP-080 | WP-081, WP-082, WP-084, WP-086, WP-087, WP-090, WP-092 | RV4-010, RV4-032 |
 | OA-11 | Protect `main` with `verify` required, squash merges only, branches deleted after merge, auto-merge if wanted, MFA on the GitHub account; or accept the D-712 fallback | this section | WP-084 | WP-090, WP-092 | RV4-032, RISK-010 |
 | OA-12 | Act as approver for the merges that need the owner (D-710) | this section | — | — | RV4-011 |
-| OA-13 | Approve the Romanian privacy notice and the record of processing (LEG-04, LEG-16), and the consent texts if WP-065 is built | this section | WP-083 | WP-084, WP-090, WP-092 | RV4-010 |
+| OA-13 | Approve the Romanian privacy notice and the record of processing (LEG-04, LEG-16), and the consent texts if WP-065 is built (consent texts approved 2026-12-15, D-502; the privacy notice and the record of processing stay open) | this section | WP-083 | WP-084, WP-090, WP-092 | RV4-010 |
 | OA-14 | Provide one Android phone and one iPhone, or testers, for the device checks and sign the records | this section | WP-085 | WP-084, WP-090, WP-092 | RV4-010 |
 | OA-15 | Approve the production deploy and decide any rollback that needs a forward-fix migration | this section | WP-090 | WP-092 | RV4-010 |
 | OA-16 | Freeze the roster, set the pilot zone and kickoff, assign the two observers | this section | WP-092 | — | RV4-025 |

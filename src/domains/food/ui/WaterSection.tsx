@@ -29,6 +29,8 @@ function waterMessage(error: CommandError<WaterError>): MessageKey {
       return 'conflict.title';
     case 'invalid':
       return error.field === 'amountMl' ? 'food.water.invalid' : 'error.generic';
+    case 'consent_required':
+      return 'consent.required';
     default:
       return 'error.generic';
   }

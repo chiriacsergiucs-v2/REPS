@@ -9776,7 +9776,9 @@
           93
         ],
         "tasks": [],
-        "legal": [],
+        "legal": [
+          48
+        ],
         "acceptance": [
           {
             "text": "(1) the ADR names the type, tables and commands of PT-009; (2) the scope decision is recorded with the owner's name and date; (3) the trainer-read choice is stated as owner-only or as a category change; (4) the calorie-burn estimate is listed as an OPEN item, not designed; (5) `pnpm docs:check` and `pnpm check:ids` pass."

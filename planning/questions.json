@@ -194,8 +194,9 @@
       "number": 10,
       "title": "Barbell load components in logging and import.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Keep D-311 for logging (total load); in import, offer \"total\" or \"plates per side\" per load column.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-306"
       ],
@@ -226,8 +227,9 @@
       "number": 12,
       "title": "Multiple active editors of one workout.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Keep D-315 (one active session) and D-344 (conflict detection); no merge.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-308"
       ],
@@ -279,8 +281,9 @@
       "number": 15,
       "title": "Source formats the import supports.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Keep the D-333 list and validate it on consented sample files before locking the import preview.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-311"
       ],
@@ -340,8 +343,9 @@
       "number": 18,
       "title": "Seed content for the exercise library.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Start empty (keep D-309): no seed exercise list and no owner-written Romanian seed content for now.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-315",
         "PO-015",
@@ -492,8 +496,9 @@
       "number": 25,
       "title": "A per-comment \"private\" option for client comments on shared workouts.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Keep D-327 for V1 (audience stated before Save, no per-comment private toggle); ask the pilot pairs.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-323"
       ],
@@ -556,8 +561,9 @@
       "number": 29,
       "title": "Upper length bounds for names, labels, notes, comments, cues",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Abuse-guard upper bounds: 200 characters for names and labels, 2,000 for notes, comments and cues.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-401"
       ],
@@ -572,8 +578,9 @@
       "number": 30,
       "title": "Invitation code format and attempt limit",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): No per-IP attempt limit: the built 10-character Crockford base32 code (50 random bits, D-410) and the per-account limit of 100 attempts per hour (D-441) are enough.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-402"
       ],
@@ -692,8 +699,9 @@
       "number": 36,
       "title": "Enable GitHub Pages or the ADR-018 alternative (after OD-3)",
       "kind": "action",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Done (verified by Claude, not an owner statement): GitHub Pages is enabled; Pages run 49557554956 succeeded on main after PR #157 and the plan dashboard is live.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OA-04"
       ],
@@ -960,8 +968,9 @@
       "number": 49,
       "title": "How is a new domain, or a cross-domain edge that is not in the V1 TypeScript matrix, added, and which new domains are planned at all?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Decide per feature: keep the ADR-022 rule; the change that first needs a domain or edge adds its matrix row and architecture-test row together (option a).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-001"
       ],
@@ -992,8 +1001,9 @@
       "number": 51,
       "title": "Where does a read-only catalogue (foods, library recipes, workout ideas) live, who may read it, and how is it loaded?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Food table, server import: a food-owned table readable by every signed-in user, no client write policy, filled by a server-side bulk import (option a); the new table class under ADR-009 gets a short ADR.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-003"
       ],
@@ -1008,8 +1018,9 @@
       "number": 52,
       "title": "Which domain owns the Recipe, the meal plan and the meal slot, and do trainer-authored and client plans share one set of tables?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Food owns Recipe, plan and meal slot; coaching owns trainer plans in separate tables; a src/app screen joins them (option a).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-004"
       ],
@@ -1044,8 +1055,9 @@
       "number": 54,
       "title": "Does the app store files on the server, in which bucket layout, with which read rule and delete rule?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Private storage, same access check: private Supabase Storage buckets with policies that call private.can_read and short-lived signed reads (option a).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-006"
       ],
@@ -1060,8 +1072,9 @@
       "number": 55,
       "title": "Where does code run that SQL cannot do (imports, webhooks, provider calls, auth-user deletion, scheduled sends) and how are its secrets held?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Supabase Edge Functions with project secrets, only where SQL cannot (option b, ADR-006).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-007"
       ],
@@ -1076,8 +1089,9 @@
       "number": 56,
       "title": "Under which rule may a provider origin be added: every call behind a server function, or an allow-listed origin in the client?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Only via server functions: the client never contacts a provider, only a server function does; EN-5 stays as it is (option a).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-008"
       ],
@@ -1092,8 +1106,9 @@
       "number": 57,
       "title": "How is a reminder, scheduled message or digest delivered and what triggers it?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Email through the existing SMTP sender, triggered by a scheduled database job and a server function, plus in-app prompts when the app opens (options a and c); no web push.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-009"
       ],
@@ -1148,8 +1163,9 @@
       "number": 60,
       "title": "What is the one rule for deleting a person's rows across domains and the auth user, for what a data export contains, and for how long receipts and pilot events…",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): One cascading delete: one identity_delete_account function over every owning domain and the auth user (option a).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-013"
       ],
@@ -1244,8 +1260,9 @@
       "number": 65,
       "title": "Does each additive strength, coaching, discovery or transfer table (or a new field on an existing type) get its own ADR, or one per domain?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): One ADR per area (domain) stating its table pattern; later entries cite it (option b, same as the PA-005/PA-017 answer).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-018"
       ],
@@ -1656,8 +1673,9 @@
       "number": 85,
       "title": "Reading of stop condition 7.2 item 1 (S22 questions Q1 and Q2): does a new type for an additive table need its own ADR, and does \"contract type\" mean a TypeScr…",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): One ADR per area (option b), same as the PA-005/PA-017 answer.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-001"
       ],
@@ -1672,8 +1690,9 @@
       "number": 86,
       "title": "Reading of stop condition 7.2 item 1 (S22 question Q3): is a domain edge that is not in the V1 TypeScript matrix of `domains.md:83-87` an ADR trigger by itself?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Decide per feature: keep the ADR-022 rule per entry (option a); a domain edge is added by the change that first needs it.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-002"
       ],
@@ -1736,8 +1755,9 @@
       "number": 90,
       "title": "Which entries that the approved scope does not select does the owner select (71 not selected, 55 not in the register, the unselected part of 5 mixed entries)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Picking a task selects it: when the owner asks for a task or epic outside the approved scope, that request is the selection and is recorded on the task.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-010"
       ],
@@ -1768,8 +1788,9 @@
       "number": 92,
       "title": "Is a specialist position (a second kind of position in an accepted relationship) in scope?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Not now: only the trainer relationship; ask again later (after pilot feedback).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-012"
       ],
@@ -1784,8 +1805,9 @@
       "number": 93,
       "title": "Which formula gives a calorie-burn estimate for activity entries?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Use the 2024 Adult Compendium of Physical Activities (Herrmann SD, Willis EA, Ainsworth BE, et al., J Sport Health Sci 2024;13(1):6-12; pacompendium.com; free for commercial use, values unchanged, cited). Support both: when the user has age, sex and height set, use the Compendium corrected METs; otherwise show the standard estimate MET x weight (kg) x hours (1 MET = 1 kcal/kg/hour) labelled as an estimate, with an info note that more accurate calculations can be done if those values are set and a link to the profile page where age, sex and weight can be filled in (no prompt). Legal warning acknowledged; legal item added for the optional profile fields.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-013"
       ],
@@ -1800,8 +1822,9 @@
       "number": 94,
       "title": "How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Ritm rule)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): A repeat may run up to 7 days, with a preview of the days and a confirm before saving.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-014"
       ],
@@ -1832,8 +1855,9 @@
       "number": 96,
       "title": "Is `pg_cron` (or another scheduler) available on the plan the owner picks under OD-1?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Use Supabase Cron (pg_cron) and check its availability once the projects exist (OA-01). Docs fetched 2026-12-15 state no plan restriction (unverified); limits: at most 8 concurrent jobs, each up to 10 minutes; Free projects pause after 1 week of inactivity.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-017"
       ],
@@ -1848,8 +1872,9 @@
       "number": 97,
       "title": "Which credential and provider deliver a push notification at the end of a rest timer?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): In-app sound or vibration only, while the app is open; no web push and no push credential.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-018"
       ],
@@ -1864,8 +1889,9 @@
       "number": 98,
       "title": "What does the platform do with background timers and the screen wake lock during a rest countdown?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-15 (MVP questions in bulk): Store the countdown end time and recompute the remaining time on return (background timers are throttled); hold the Screen Wake Lock while the app is visible and re-acquire it on visibilitychange (iOS Safari 16.4+, Chrome 84+).",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-019"
       ],

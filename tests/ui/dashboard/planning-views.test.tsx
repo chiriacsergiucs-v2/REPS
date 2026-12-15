@@ -15,6 +15,8 @@ const store = (name: string): Rec[] =>
 const tasks = store('tasks');
 const questions = store('questions');
 const openQuestions = questions.filter((q) => q.status === 'open');
+// The first three open questions by number: the store changes as the owner answers, so no number is hard-coded.
+const [qa, qb, qc] = openQuestions.map((q) => q.number as number).sort((x, y) => x - y);
 
 let dataDir = '';
 beforeAll(() => {
@@ -130,13 +132,13 @@ describe('Questions page', () => {
     await open('#/intrebari');
     const exportButtons = () => screen.getAllByRole('button', { name: /^Exportă/ });
     expect(exportButtons()[0]?.hasAttribute('disabled')).toBe(true);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Răspunsul tău la întrebarea 7' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: `Răspunsul tău la întrebarea ${qb}` }), {
       target: { value: '  Yes, the client confirms the day.  ' },
     });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Răspunsul tău la întrebarea 6' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: `Răspunsul tău la întrebarea ${qa}` }), {
       target: { value: 'No prompt.' },
     });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Răspunsul tău la întrebarea 10' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: `Răspunsul tău la întrebarea ${qc}` }), {
       target: { value: '   ' },
     });
     const button = exportButtons()[0] as HTMLElement;
@@ -150,8 +152,8 @@ describe('Questions page', () => {
       version: 1,
       exportedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/) as unknown,
       answers: [
-        { question: 6, answer: 'No prompt.' },
-        { question: 7, answer: 'Yes, the client confirms the day.' },
+        { question: qa, answer: 'No prompt.' },
+        { question: qb, answer: 'Yes, the client confirms the day.' },
       ],
       milestones: [],
       tasks: [],
@@ -163,7 +165,7 @@ describe('Questions page', () => {
     window.localStorage.setItem(
       'ritm-planning-edits',
       JSON.stringify({
-        answers: { 6: 'No prompt.' },
+        answers: { [String(qa)]: 'No prompt.' },
         tasks: { 66: { status: 'todo' }, 44: { milestone: 'pilot' } },
         milestones: { v1: { name: 'Version 1' }, v2: { name: 'V2' } },
         pick: [45, 44, 44],
@@ -175,7 +177,7 @@ describe('Questions page', () => {
     ) as Rec;
     const v1 = (store('milestones').find((m) => m.id === 'v1') ?? {}) as Rec;
     expect(preview).toMatchObject({
-      answers: [{ question: 6, answer: 'No prompt.' }],
+      answers: [{ question: qa, answer: 'No prompt.' }],
       // Task 66 is already todo and V2 is already named V2: no change, so not exported.
       milestones: [{ id: 'v1', name: 'Version 1', description: v1.description }],
       tasks: [{ task: 44, milestone: 'pilot', status: 'done' }],

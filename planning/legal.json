@@ -613,6 +613,15 @@
           "text": "| PRK-018 | Entries of selected register rows land behind unselected or legal gates, so approved scope arrives late. | S27 scope reading, revised marking: PF-011 (mixed) is in PM-05 by a hard need; PF-088 (mixed) is in PM-09 because its membership screen reads PF-090 (the S24 edge is [VERIFY]). Five entries whose nearest register row is selected, where the capability itself is not named, sit in later milestones: PF-017 in PM-08 by a hard need, PF-078 in PM-07, PF-019, PF-067 and PF-079 in PM-03; their milestones were assigned with the earlier marking and are kept (S27 note for the owner). | Features of selected register rows (F-001, F-002, F-014, F-017, F-018, F-021, F-032, F-090) have entries in milestones whose gate is OD-5, a provider decision or the deferred commerce domain. | Likelihood medium: two selected or mixed entries and five entries with a selected nearest row are placed outside PM-01. Impact medium: delivery order differs from the approved scope order. | Ask PO-011; read the S27 table of selected register features; re-run the S27 assignment after the owner scope decision; split an entry when its selected part has no hard need on the gate. | Owner; stop condition 7.2 item 7 | none found (RISK-016 is adjacent) |"
         }
       ]
+    },
+    {
+      "number": 48,
+      "title": "Optional profile fields age, sex and height for the calorie-burn estimate (Question 93): stated purpose, privacy notice wording and consent scope (D-487, data minimisation)",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-15",
+      "note": "Added by the owner on acknowledging the legal warning for Question 93 (bulk MVP questions). A warning only; it blocks no work."
     }
   ]
 }

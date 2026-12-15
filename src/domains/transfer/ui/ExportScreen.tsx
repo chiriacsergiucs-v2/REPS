@@ -3,12 +3,15 @@
 // device. The base format is the comma variant of docs/flow-10/owner-decisions.md, decided
 // 2026-12-14 (OPEN-312, D-476; model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
 // behaviour (the root class is now `export`, with the same rules in transfer.css).
-import { useEffect, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { civilDateAt } from '../../../shared/time.ts';
 import { Button } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '../model/index.ts';
-import type { TransferContext } from './shared.tsx';
+import type { SaveFile, TransferContext } from './shared.tsx';
+
+// Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).
+const FoodExportSection = lazy(() => import('./FoodExportSection.tsx'));
 
 export const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
@@ -20,8 +23,7 @@ export const exportHeaders = (): ExportHeaders => ({
   reps: t('export.col.reps'),
 });
 
-/** Hands the file to the browser (a download link; no network request). */
-export type SaveFile = (file: { fileName: string; text: string }) => void;
+export type { SaveFile };
 
 export const browserSave: SaveFile = ({ fileName, text }) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -81,6 +83,9 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
           {t('export.failed')}
         </p>
       ) : null}
+      <Suspense fallback={null}>
+        <FoodExportSection ctx={ctx} save={save} />
+      </Suspense>
     </section>
   );
 }

@@ -16,6 +16,7 @@ import { backendServer, type StrengthServer } from './server.ts';
 
 export type { CommandOptions, FinishAnswer, ReadError, RevisedSet, StrengthServer } from './server.ts';
 export { backendServer, canonical } from './server.ts';
+export { backendActivityServer, toActivity, type ActivityServer } from './activity.ts';
 export { strengthTrainerReads, type StrengthTrainerReads } from './trainer.ts';
 
 /** The device draft store as strength uses it (production: the platform's IndexedDB store). */

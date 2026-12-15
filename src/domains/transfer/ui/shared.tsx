@@ -23,6 +23,9 @@ export interface TransferNav {
   go(path: string, options?: { replace?: boolean }): void;
 }
 
+/** Hands the file to the browser (a download link; no network request). */
+export type SaveFile = (file: { fileName: string; text: string }) => void;
+
 export interface TransferContext {
   data: TransferData;
   accountId: AccountId;

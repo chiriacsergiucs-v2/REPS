@@ -362,7 +362,8 @@ points any agent to `CLAUDE.md` and says "Workflows are the skills … plain Mar
 
 ### Domain
 
-These skills are bound to the Furniture Builder model and UI, so none of them transfers.
+These skills are bound to the Furniture Builder model and UI (FB `.claude/skills/`, listed below), so none of them
+transfers.
 
 | Skill | Lines | RitM |
 | --- | --- | --- |
@@ -588,7 +589,7 @@ the RitM stack, each with an adaptation header and restricted tools.
 
 ## P. Application-specific models (do not transfer)
 
-These are Furniture Builder domain or product decisions. RitM should not copy them, though several show a _pattern_ that
+These are Furniture Builder domain or product decisions (`CLAUDE.md:247-253`, rows below). RitM should not copy them, though several show a _pattern_ that
 generalizes; it is noted where one does.
 
 | Model / rule | Citation | Generalizable pattern, if any |

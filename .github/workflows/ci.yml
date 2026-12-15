@@ -48,17 +48,10 @@ jobs:
           base=""
           if [ "$EVENT" = pull_request ]; then
             base="$PR_BASE"
-          elif [ "$EVENT" = push ] && [ "$GITHUB_REF" = refs/heads/main ] && [ "$PUSH_FORCED" = false ] &&
-               [[ "$PUSH_BEFORE" =~ ^[0-9a-f]{40}$ ]] &&
-               git merge-base --is-ancestor "$PUSH_BEFORE" HEAD; then
-            # A failed, pending or missing predecessor must not let an unverified product change inherit an exemption.
-            previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$PUSH_BEFORE&branch=main&event=push&per_page=1" --jq '.workflow_runs[0].conclusion == "success"') || previous=false
-            # A release merge or ambiguous association must be fully verified, even if the files look isolated.
-            ordinary=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq 'length == 1 and (.[0] | .merged_at != null and .base.ref == "main" and (.head.ref | startswith("release/") | not) and ([.labels[].name] | any(. == "release" or . == "release-candidate") | not))') || ordinary=false
-            if [ "$previous" = true ] && [ "$ordinary" = true ]; then
-              base="$PUSH_BEFORE"
-              main_safe=true
-            fi
+          elif [ "$EVENT" = push ]; then
+            # The main-push skip decision is scripts/ci/main-safe.mjs (T-218): fail-closed, any error is false.
+            main_safe=$(node scripts/ci/main-safe.mjs) || main_safe=false
+            if [ "$main_safe" = true ]; then base="$PUSH_BEFORE"; else main_safe=false; fi
           fi
           if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && changed=$(git diff --name-status -M "$base" HEAD); then
             impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE" "$main_safe")

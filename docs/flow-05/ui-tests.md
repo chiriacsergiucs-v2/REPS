@@ -1,7 +1,7 @@
 # FLOW 05 — UI test plan
 
 - Stage: RUN FLOW 05, run 2026-12-08. Baseline sha256 `296dccef…bc0c7`. Strategy from ADR-017 and FLOW 01 engineering
-  reference §K (Furniture Builder: jsdom find-it tests by role and visible text at 390 and 1280 px, `querySelector`
+  reference §K (`docs/flow-01/engineering-reference.md:479`; Furniture Builder: jsdom find-it tests by role and visible text at 390 and 1280 px, `querySelector`
   refused by lint; a small browser layer for layout and device behaviour). The full test matrix, CI stages and
   quarantine policy are FLOW 06; this file defines what the UI layer must prove.
 - Nothing here has been run: there is no application code yet (Gate E precedes code, `docs/apf/review.md` D-005).

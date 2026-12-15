@@ -10,7 +10,7 @@
 - Common exception policy (applies unless a rule says otherwise): an exception is a line in the pull request description
   naming the rule id, the reason, the scope (file or test), and the planning task number that removes it (a backlog or gap id before D-728, 2026-12-15); it is visible in the
   diff (an inline disable comment carries the same id). Exceptions are not allowed for rules marked **no exceptions**.
-  Furniture Builder's frozen legacy exemptions (§Q4) are not copied: Ritm starts with none.
+  Furniture Builder's frozen legacy exemptions (§Q4, `docs/flow-01/engineering-reference.md:641`) are not copied: Ritm starts with none.
 
 ## Furniture Builder friction avoided (§Q)
 

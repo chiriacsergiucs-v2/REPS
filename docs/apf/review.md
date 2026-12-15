@@ -18,9 +18,9 @@
 | APF-R05 | Medium | 96 | Gate C, in FLOW 05 (UI), requires "functional rules, journeys" to be complete, but those are FLOW 03 outputs. The gate mixes FLOW 03 and FLOW 05 acceptance. | Read Gate C as covering the FLOW 03 artifacts consumed by FLOW 05 plus the FLOW 05 screen states. No text change. |
 | APF-R06 | Low | 31–46, 136 | Only stages 01, 04, 05, 07, 10, 13 and 14 have gates (A–G). Stages 02, 03, 06, 08, 09, 11 and 12 rely on a "Stop" acceptance only. Line 136 checks A–D only. | Accepted as written. Each ungated stage still reports its acceptance conditions. |
 | APF-R07 | Low | 64 | The scoring weights sum to 100 (25+20+15+10+10+10+5+5), so the formula Σ(weight × rating / 10) ranges from 0 to 100. Consistent. | No change. |
-| APF-R08 | Low | 12 | "Do not modify Furniture Builder" agrees with the session scope. Furniture Builder is a read-only reference. | No change. |
+| APF-R08 | Low | 12 | "Do not modify Furniture Builder" (`docs/apf/Ritm-V1-APF.md:12`) agrees with the session scope. Furniture Builder is a read-only reference. | No change. |
 | APF-R09 | Medium | 14, 142 | Burst/auto mode (automerge) conflicts with "Do not deploy unapproved scope" for application code. | D-005: automerge applies to documentation and process artifacts only. No application code is written or deployed before Gate E (owner scope approval). |
-| APF-R10 | Low | 5 | Independent reviewers "when available". Subagents are available in this session. | Stage 01 uses separate agents for the Furniture Builder audit and an independent `code-reviewer` pass on stage outputs. |
+| APF-R10 | Low | 5 | Independent reviewers "when available". Subagents are available in this session. | Stage 01 uses separate agents for the Furniture Builder audit (`docs/flow-01/engineering-reference.md:5`) and an independent `code-reviewer` pass on stage outputs. |
 
 ## Decisions
 

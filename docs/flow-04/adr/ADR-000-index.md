@@ -42,6 +42,7 @@
 | [ADR-027](ADR-027-firm-identity-required-at-release.md) | Firm identity required at release | Accepted (owner, 2026-12-15) | 85% | Firm legal name, CUI and Reg. Com. number required by the Gate F checklist on release day, not by any package; shown in the privacy notice and an About screen | 014, 015, 019, 021 |
 | [ADR-028](ADR-028-health-consent-record-and-gate.md) | Health consent record and gate | Accepted (owner, 2026-12-15) | 80% | Consent table, gate in `private.op_begin` on journal commands, deletes open after a withdrawal | 009, 012, 021 |
 | [ADR-029](ADR-029-strength-records-computed-on-device.md) | Strength records, estimate and progress computed on the device | Accepted (owner, 2026-12-15) | 85% | Pure device models over `listSessions`; nothing stored; owner-only; no migration | 009, 012 |
+| [ADR-030](ADR-030-activity-entries-owner-only.md) | Activity entries and calorie-burn estimate | Accepted (owner, 2026-12-15) | 85% | Owner-only `strength_activity_entries` with three commands and a read; no trainer path; burn estimate from the 2024 Compendium, corrected METs with age, sex and height, else MET × kg × hours with an info link to the profile | 006, 009, 012, 013, 025, 029 |
 
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

@@ -94,7 +94,7 @@
       "status": "done",
       "evidence": "PR #118",
       "date": "2026-12-14",
-      "notes": "WS-23 Partially done (G-141): logic and state records only; real dispatch, provider, live reconciliation, backend wiring and owner limit values open; SQL tests ran in a scratch Postgres (57/57), CI is the first real run; review: 0 blockers, 0 majors, minors fixed or recorded in G-141"
+      "notes": "WS-23 Partially done (G-142): logic and state records only; real dispatch, provider, live reconciliation, backend wiring and owner limit values open; SQL tests ran in a scratch Postgres (57/57), CI is the first real run; review: 0 blockers, 0 majors, minors fixed or recorded in G-142"
     },
     {
       "id": "S09",

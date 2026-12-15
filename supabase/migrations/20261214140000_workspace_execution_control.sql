@@ -3,7 +3,7 @@
 -- Additive and forward-only; earlier Workspace migrations are not edited. This migration records and guards state
 -- only. It dispatches nothing: no function here calls a provider, starts a workflow or reads a secret, and nothing is
 -- scheduled. ADR-023 and the security review (G-116) still gate any real dispatch; live activation stays separate
--- (G-117, G-141).
+-- (G-117, G-142).
 --
 -- Mirrors the pure model docs/research/dashboard/workspace/model/execution-orchestrator.ts (WS-23): a receipt is bound
 -- to a preview digest, budget policy and plan reference, expires and is single-use; at most one run is active on the
@@ -141,7 +141,7 @@ $$;
 -- intent_expired, intent_consumed, locked (any other active run, on any provider), invalid_key (a run id
 -- already used), invalid_request. A repeated
 -- operation id returns the run it made (replayed) and never a second one (WS-AC-23-03). Server-side eligibility
--- (WS-21) is not decided here: that wiring is open (G-141).
+-- (WS-21) is not decided here: that wiring is open (G-142).
 create function public.workspace_claim_execution(p_version smallint, p_operation_id uuid, p_run_id uuid,
   p_lease_seconds integer)
 returns jsonb language plpgsql security definer set search_path = ''

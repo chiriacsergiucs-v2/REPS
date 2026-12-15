@@ -99,7 +99,7 @@ export type Failure = { readonly ok: false; readonly errors: readonly Orchestrat
 
 /**
  * Owner-approved limits (WS-AC-OPS-06). The orchestrator holds no value of its own: the caller passes the approved
- * numbers, and nothing starts, leases or retries without them. The values are an owner decision, open (G-141).
+ * numbers, and nothing starts, leases or retries without them. The values are an owner decision, open (G-142).
  */
 export type ApprovedLimits = {
   readonly approved: boolean;

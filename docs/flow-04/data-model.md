@@ -1502,7 +1502,7 @@ create table public.coaching_session_comments (
   id                    uuid primary key default gen_random_uuid(),
   session_id            uuid not null,
   client_id             uuid not null,
-  body                  text not null check (char_length(btrim(body)) >= 1),            -- upper bound OPEN-401
+  body                  text not null check (char_length(btrim(body)) >= 1),            -- <= 2000, D-510
   created_at            timestamptz not null default now(),
   edited_at             timestamptz,
   deleted_at            timestamptz,
@@ -1516,7 +1516,7 @@ create table public.coaching_preparation_notes (
   relationship_id  uuid primary key,
   client_id        uuid not null,
   trainer_id       uuid not null,
-  body             text not null check (char_length(btrim(body)) >= 1),                 -- upper bound OPEN-401
+  body             text not null check (char_length(btrim(body)) >= 1),                 -- <= 2000, D-510
   updated_at       timestamptz not null default now(),
   deleted_at       timestamptz,                                                      -- unpinned (FLOW 03 D-348)
   revision         integer not null default 1 check (revision >= 1),
@@ -2069,6 +2069,7 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-501 | The progress graph (F-097) is drawn as inline SVG by `ProgressLine` (CMP-188) with no charting library and no new dependency (QG-08); its tokens are in `design-system.md` §10; it always has a text table alternative. |
 | D-502 | Consent texts approved by the owner 2026-12-15 (OA-13 consent-text part; WP-065, G-144): every SCR-057 text, the CMP-212 banner, the SCR-002 consent section and the new messages, with the controller line changed to the D-491 placeholder ("Operator: RitM (denumire provizorie). Datele firmei vor fi afișate înainte de lansare."). The changed text is version `ro-2026-12-15b` (forward migration `20261218000100`); records given to the draft stay current, since only synthetic accounts exist before the production release (D-491, D-601). A journal write answered `consent_required` shows `consent.required` where it failed; a trainer's goal for a client without consent shows `tfood.goal.clientConsent` (T-310). The privacy notice and the record of processing of OA-13 stay open (WP-083) | Keep the generic error with the banner only; re-ask consent for the draft version | ADR-028; D-491; OA-13 | Owner | Yes, by a new text version |
 | D-503 | New-record mark (F-096, owner 2026-12-15, "Heaviest load or best estimate"): a counted set carries the mark when it beats every earlier counted set of the exercise in load (compared in kg, BR-015) or in estimated one-rep max (D-497); "earlier" is session date, then confirmation time, then position in the session; a first set and a tie carry none. The best session volume is a total of a session, not of a set, so it never marks a set. A counted set has a load above 0: a body-weight set is not ranked and never shown as zero. | Heaviest load only | D-495; AC-F096-04 | Owner | Yes, computed on read |
+| D-510 | Upper length bound (OPEN-401, owner 2026-12-15, planning question 29): 200 characters for names and labels, 2,000 for notes, comments and cues, counted as characters (code points, SQL `char_length`) after trimming. Built for the preparation note and the client session comment (Tasks 124, 126; forward migration `20261220000110`): a check constraint on the stored `body`, the same bound in `coaching_save_prep_note`, `coaching_add_comment` and `coaching_edit_comment` answering `Invalid { field: 'body', code: 'too_long' }`, and the same rule in the coaching model; refused, never clamped (ADR-012). The migration stops when a stored row is over the bound (PA-021). Other text columns get the bound in their own tasks | Provisional bounds of WP-003 only; client-side check only | ADR-012; OPEN-401; PA-021 | Owner | Yes, by a new forward migration |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.
@@ -2084,7 +2085,8 @@ OPEN-401. The numbers are not reused.
 Status after WP-003 (FLOW 11, 2026-12-09). A value is decided only where a primary standard, the baseline or an ADR gives
 a basis; the rest stays open with a bound labelled provisional, which a forward migration replaces (RV4-012):
 
-- OPEN-401: **open.** No standard or baseline line sets product text lengths. Provisional bounds (not a decision, FLOW
+- OPEN-401: **answered by the owner 2026-12-15 (D-510)**: 200 and 2,000 characters; built for preparation notes and client
+  comments (Tasks 124, 126), other columns in their own tasks. Before the answer: no standard or baseline line sets product text lengths. Provisional bounds (not a decision, FLOW
   04's example above extended to every text column): 200 characters for names and labels (`display_name`, invitation
   `label`, exercise `name`); 2,000 for notes, comments, reminders and preparation notes (`body` columns). Validators and
   check constraints carry the word "provisional" next to the value.

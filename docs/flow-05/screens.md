@@ -439,8 +439,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
   [P]. Water and fasting text states
   quantities and durations only: no health claim, no advice (D-477, D-478). Goal and target text states the amounts
-  the person set, never a recommendation (D-482, D-484): `k:food.progress.goal` "Obiectiv: {logged} din {goal}"
-  (Goal: {logged} of {goal}) [P]; `k:food.progress.target` "{nutrient}: {logged} din {target} {unit}"
+  the person set, never a recommendation (D-482, D-484): `k:food.progress.goalLead` "Obiectiv:" (Goal:) [P]; `k:food.progress.goalOf` "din {goal}" (of {goal}) [P]; the logged
+  figure sits between them as a display numeral (Task 697); `k:food.progress.target` "{nutrient}: {logged} din {target} {unit}"
   ({nutrient}: {logged} of {target} {unit}) [P]; `k:food.nutrient.total` "{nutrient}: {amount} {unit}"
   ({nutrient}: {amount} {unit}) [P]; `k:food.nutrient.withoutOne` "1 intrare fără valoare" (1 entry without a value)
   [P]; `k:food.nutrient.withoutMany` "{n} intrări fără valoare" ({n} entries without a value) [P];
@@ -3142,7 +3142,8 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.prep.asSold` | așa cum se vinde | as sold | proposed copy |
 | `food.prep.notStated` | nespecificată pe etichetă | not stated on the label | proposed copy |
 | `food.prep.prepared` | preparat conform instrucțiunilor | prepared as directed | proposed copy |
-| `food.progress.goal` | Obiectiv: {logged} din {goal} | Goal: {logged} of {goal} | proposed copy |
+| `food.progress.goalLead` | Obiectiv: | Goal: | proposed copy |
+| `food.progress.goalOf` | din {goal} | of {goal} | proposed copy |
 | `food.progress.target` | {nutrient}: {logged} din {target} {unit} | {nutrient}: {logged} of {target} {unit} | proposed copy |
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
@@ -3509,7 +3510,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 657 keys; 579 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 658 keys; 580 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

@@ -37416,7 +37416,7 @@
       "title": "Match the design-system artifact's glass: blur, saturation, 26 px radius, glass cards, specular highlight, display numeral token",
       "epic": 1,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -37427,11 +37427,11 @@
           "Given the glass surface in light or dark, When a card (sign-in, import) is shown, Then it has a 22 px blur at 180 % saturation, a bright edge and an inset top highlight; solid has none.",
           "Given any theme, When dialogs and cards are shown, Then their radius is 26 px (--r-lg).",
           "Given any theme, When text sits on glass, Then contrast stays at least 4.5:1 (tests/design/contrast.test.ts passes).",
-          "Given the display numeral token, When a screen uses it, Then it is 34 px at weight 800 (not yet applied: the goal sentence needs a split of figure and unit, a copy change)."
+          "Given the food goal line, When it is shown, Then the logged figure is a display numeral (34 px, weight 800) between the typed keys food.progress.goalLead and food.progress.goalOf."
         ],
         "tests": []
       },
-      "evidence": "Pull request #177: glass blur 22 px at 180 % saturation; --r-lg 26 px; glass cards (sign-in, import) with edge and --glass-highlight; --fs-display token (34 px, weight 800); UI-D30 revised in design-system.md. lint, format:check, typecheck, docs:check, plan:check and tests/design pass locally; not viewed in a browser. Not built: applying --fs-display (the goal sentence needs a copy split) and any card primitive beyond sign-in and import (Task 696). New tests deferred (D-729): row in planning/test-gaps.md.",
+      "evidence": "Pull request #177: glass blur 22 px at 180 % saturation; --r-lg 26 px; glass cards (sign-in, import) with edge and --glass-highlight; display numeral on the food goal line (key split into goalLead and goalOf, find-it test scr-011 updated); UI-D30 revised. lint, format:check, typecheck, docs:check (13 of 13), plan:check, tests/design and tests/find-it/food (204 tests) pass locally; not viewed in a browser. Not built: other card primitives (Task 696). New tests deferred (D-729): row in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-15",
@@ -37440,6 +37440,10 @@
         {
           "date": "2026-12-15",
           "note": "Built in pull request #177 (expected number); display numerals not applied."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Display numeral applied to the food goal line after the owner chose the copy split."
         }
       ],
       "was": [],

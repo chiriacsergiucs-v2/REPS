@@ -45,6 +45,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The logged figure is the display numeral of the Fitness look (Task 697, UI-D30). */
+.food__figure {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: var(--fw-display);
+}
+
 .food__list {
   list-style: none;
   margin: 0;

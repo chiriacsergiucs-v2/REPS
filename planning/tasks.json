@@ -9470,7 +9470,7 @@
           "T-198"
         ]
       },
-      "evidence": "PR #164 (Tasks 77, 78, 95), CI run pending",
+      "evidence": "PR #164 (Tasks 77, 78, 95), CI run 49576166216 green (verify)",
       "history": [
         {
           "date": "",
@@ -9523,7 +9523,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #164 (Tasks 77, 78, 95), CI run pending",
+      "evidence": "PR #164 (Tasks 77, 78, 95), CI run 49576166216 green (verify)",
       "history": [
         {
           "date": "",
@@ -10466,7 +10466,7 @@
           "T-176"
         ]
       },
-      "evidence": "PR #164 (Tasks 77, 78, 95), CI run pending",
+      "evidence": "PR #164 (Tasks 77, 78, 95), CI run 49576166216 green (verify)",
       "history": [
         {
           "date": "",
@@ -12092,7 +12092,7 @@
       "title": "Add the length bound to preparation notes",
       "epic": 68,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           29,
@@ -12114,7 +12114,7 @@
           "T-107"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #163, CI run 49575550606",
       "history": [
         {
           "date": "",
@@ -12129,6 +12129,10 @@
             "date": "",
             "notes": "OWNER: OPEN-401 upper length bounds not decided; needs a constraint migration (PA-021)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built (PR #163, run plan: Mixed (D-730), batch A of 5): migration 20261220000110 adds coaching_preparation_notes_body_max (char_length(body) <= 2000) after a guard that stops on an over-bound row, and coaching_save_prep_note answers invalid body too_long; model checkText/codePointLength/TEXT_MAX_LENGTH; PreparationNotePanel blockedReason and message coach.textTooLong (proposed copy). Bound is the owner's answer to question 29 (OPEN-401), decision row D-510 in docs/flow-04/data-model.md. Tests deferred by D-729: planning/test-gaps.md rows."
         }
       ],
       "was": [
@@ -12201,7 +12205,7 @@
       "title": "Add the length bound to client comments",
       "epic": 69,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           29,
@@ -12225,7 +12229,7 @@
           "T-107"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #163, CI run 49575550606",
       "history": [
         {
           "date": "",
@@ -12240,6 +12244,10 @@
             "date": "",
             "notes": "OWNER: OPEN-401 upper length bounds not decided; needs a constraint migration (PA-021)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built (PR #163, batch A): migration 20261220000110 adds coaching_session_comments_body_max and the too_long answer in coaching_add_comment and coaching_edit_comment; the read policy and trainer-read consent predicate are unchanged; client comment composer blocks Save over the bound with coach.textTooLong. Decision row D-510. Tests deferred by D-729: planning/test-gaps.md rows."
         }
       ],
       "was": [
@@ -12257,7 +12265,7 @@
       "title": "Finish the comments panel",
       "epic": 69,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           25,
@@ -12281,7 +12289,7 @@
           "T-010"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #163, CI run 49575550606",
       "history": [
         {
           "date": "",
@@ -12296,6 +12304,10 @@
             "date": "",
             "notes": "OWNER: OPEN-323 per-comment private option not decided."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Partly done (PR #163, batch A): the comment composer names its audience before Save (comment.visibleTo / comment.onlyYou as the field hint, aria-describedby), now with the length bound; comments show only on RT-14 confirmed sessions, so a draft has no comment control; the trainer read stays decided by the session policy (shared now, denied after revocation). No CommentsPanel.tsx split: the panel lives in SessionCoachingPanel (ClientComments) and a file move adds no behaviour. Left: (a) owner copy review of the comment.* keys, which the register in docs/flow-05/screens.md still marks \"proposed copy\", and of the new coach.textTooLong key (acceptance 4) — owner question; (b) the find-it evidence, deferred by D-729 (planning/test-gaps.md)."
         }
       ],
       "was": [

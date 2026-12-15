@@ -72,9 +72,8 @@ them, and how the calorie estimate is computed.
 
 ## Open items (not designed)
 
-- OPEN (Task 83, question note 2026-12-15): the standard estimate needs a body weight, and no weight is stored in the
-  app today (no profile field, no measurement). Where the weight comes from, and what is shown when it is missing, is
-  an owner fact.
+- Closed (owner, 2026-12-15): the body weight is an optional profile field next to age, sex and height. Without a
+  weight no kcal is shown, only a link to the profile page (no prompt). Legal 48 covers the field (warning only).
 - OPEN: the corrected-MET equation and its inputs are taken verbatim from the cited Compendium paper when the estimate
   is built; nothing is derived here.
 - OPEN: the mapping from an activity `kind` to a Compendium activity code and MET value (which kinds the app offers).
@@ -114,3 +113,4 @@ ADR-006, ADR-009, ADR-010, ADR-012, ADR-013, ADR-025, ADR-029. Owner answers: Qu
 ## Status log
 
 - 2026-12-15: written and accepted from the owner's recorded answers (Task 83).
+- 2026-12-15: body-weight open item closed by the owner (optional profile field; no kcal without it).

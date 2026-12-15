@@ -9542,6 +9542,10 @@
         {
           "date": "2026-12-15",
           "note": "Recorded in PR #164: BR-049 (repeat to at most 7 destination dates, preview of the dates, Confirm before saving; more than 7 refused, never cut) from the owner answer to Question 94; BR-014 states the repeat's Confirm is its explicit Save; TV-039..TV-041; test-matrix rows T-313..T-315 assigned to Task 79 (T-313, T-314) and Task 80 (T-315). decisions.md and backlog.md are frozen (D-728), so the decision stays in Question 94. check-coverage now accepts a post-freeze test assigned to exactly one planning task (work packages are frozen). QUESTION for the owner (not invented, next batch): the answer says \"up to 7 days\"; BR-049 reads it as 7 destination dates, not counting the source's own date, and allows any dates (not only consecutive ones). Confirm or correct this reading before Task 79. Run plan: Mixed (D-730), batch B of 5."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner confirmed BR-049 as written: up to 7 target days, not counting the original entry day, on any dates."
         }
       ],
       "was": [
@@ -9828,6 +9832,10 @@
         {
           "date": "2026-12-15",
           "note": "Scope decision and ADR-030 recorded (owner, 2026-12-15): owner-only strength_activity_entries, three commands and a read, no trainer path (Questions 53, 58, 65, 67); calorie-burn estimate in two forms per Question 93 (Compendium corrected METs with age, sex and height, else MET x kg x hours with an info note and a profile link, no prompt); Legal 48 is a warning only. Question note (OPEN, owner fact): the standard estimate needs a body weight and none is stored in the app; where it comes from and what shows when it is missing is not decided. Also open: the activity kind to Compendium code mapping; the corrected-MET equation is taken verbatim from the paper when built."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner answered the open body-weight item: an optional profile field next to age, sex and height; without a weight no kcal is shown, only a link to the profile page (no prompt). Legal 48 covers it (warning only). ADR-030 open item closed. Still open: the activity kind to Compendium MET mapping (taken from the cited paper when the estimate is built)."
         }
       ],
       "was": [
@@ -9887,6 +9895,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner 2026-12-15 (via Task 83): body weight is an optional profile field; the kcal estimate shows only when it is set."
         }
       ],
       "was": [
@@ -12273,7 +12285,7 @@
       "title": "Finish the comments panel",
       "epic": 69,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           25,
@@ -12297,7 +12309,7 @@
           "T-010"
         ]
       },
-      "evidence": "PR #163, CI run 49575550606",
+      "evidence": "PR #163 (CI run 49576240768); copy approved by the owner 2026-12-15",
       "history": [
         {
           "date": "",
@@ -12316,6 +12328,10 @@
         {
           "date": "2026-12-15",
           "note": "Partly done (PR #163, batch A): the comment composer names its audience before Save (comment.visibleTo / comment.onlyYou as the field hint, aria-describedby), now with the length bound; comments show only on RT-14 confirmed sessions, so a draft has no comment control; the trainer read stays decided by the session policy (shared now, denied after revocation). No CommentsPanel.tsx split: the panel lives in SessionCoachingPanel (ClientComments) and a file move adds no behaviour. Left: (a) owner copy review of the comment.* keys, which the register in docs/flow-05/screens.md still marks \"proposed copy\", and of the new coach.textTooLong key (acceptance 4) — owner question; (b) the find-it evidence, deferred by D-729 (planning/test-gaps.md)."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner approved the comment.* wording and coach.textTooLong as is. Copy register sources set to approved. The find-it test stays deferred (D-729, planning/test-gaps.md)."
         }
       ],
       "was": [
@@ -29202,6 +29218,10 @@
         {
           "date": "2026-12-15",
           "note": "Proportionate trim reviewed; nothing deleted. RV5-016 asked to prune unselected-feature detail after Gate E and to edit one copy of each MD/JSON pair. Since the owner restructure (D-728) the duplicated pairs (work-packages.md/.json, backlog, gaps, roadmap) and the research documents are frozen (planning/frozen.json): nothing is edited twice any more, and planning/*.json is the one edited copy. Kept, not safe to remove: docs/research/work/parts/* (provenance named in docs/research/chain-of-thought-guide.md:276 and read by scripts embedded in the frozen plan), docs/research/work/raw-features.md (read by build-data.mjs and impact-matcher.mjs), the dashboard ui-evidence screenshots (package evidence). Left for an owner decision (question note): whether to move the per-feature detail of unselected features in docs/flow-03/functional-specs.md and docs/flow-05/screens.md into an appendix; that touches the FLOW 05 and coverage checks and is a C2 change of its own."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner chose: move the per-feature detail of unselected features in docs/flow-03/functional-specs.md and docs/flow-05/screens.md into an appendix, updating the checks that read those files in the same PR."
         }
       ],
       "was": [

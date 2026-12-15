@@ -2036,10 +2036,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 ---
 
-## SCR-058 Exercise history
+## SCR-060 Exercise history
 
 - **Objective:** see the confirmed sets of one exercise with their estimated one-rep max, the personal records and a progress graph (F-055, F-096, F-097).
-- **Features:** F-055, F-096, F-097. **Route:** RT-34. **Entry:** SCR-022, the exercise name of a session.
+- **Features:** F-055, F-096, F-097. **Route:** RT-36. **Entry:** SCR-022, the exercise name of a session.
 - **Layout:**
 
 ```text
@@ -2072,11 +2072,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Responsive:** 390 px records stacked, graph full width 320 px high 160; 1280 px records beside the graph.
 - **Proves:** AC-F055-01, AC-F055-02, AC-F055-03, AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-06, AC-F097-01, AC-F097-02, AC-F097-04.
 - **UIAC:**
-  - UIAC-SCR058-01: Given a set of 100 kg × 5, When the history opens, Then "Estimare modelată (Epley v1)" and 116,67 kg are found beside the unchanged set.
-  - UIAC-SCR058-02: Given sets of 80 kg × 5 and 90 kg × 3, When the history opens, Then the records show 90 kg and 99 kg.
-  - UIAC-SCR058-03: Given a set above the heaviest record, When the history opens, Then that set shows "Record nou".
-  - UIAC-SCR058-04: Given three sessions, When the history opens, Then three points are found and pressing one opens its session.
-  - UIAC-SCR058-05: Given no confirmed set, When the history opens, Then "Niciun set înregistrat pentru acest exercițiu" is found and no graph.
+  - UIAC-SCR060-01: Given a set of 100 kg × 5, When the history opens, Then "Estimare modelată (Epley v1)" and 116,67 kg are found beside the unchanged set.
+  - UIAC-SCR060-02: Given sets of 80 kg × 5 and 90 kg × 3, When the history opens, Then the records show 90 kg and 99 kg.
+  - UIAC-SCR060-03: Given a set above the heaviest record, When the history opens, Then that set shows "Record nou".
+  - UIAC-SCR060-04: Given three sessions, When the history opens, Then three points are found and pressing one opens its session.
+  - UIAC-SCR060-05: Given no confirmed set, When the history opens, Then "Niciun set înregistrat pentru acest exercițiu" is found and no graph.
 
 ## Import wizard (SCR-050..SCR-054), shared parts
 
@@ -2342,7 +2342,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F001-02 | SCR-010 |
 | AC-F001-04 | SCR-001, SCR-032 |
 | AC-F001-05 | SCR-057 |
-| SCR-058 | Exercise history | `/antrenamente/exercitiu/:id` | strength | F-055, F-096, F-097 | page |
+| SCR-060 | Exercise history | `/antrenamente/exercitiu/:id` | strength | F-055, F-096, F-097 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |
@@ -2482,17 +2482,17 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F095-02 | SCR-056 |
 | AC-F095-04 | SCR-011 |
 | AC-F095-05 | SCR-011 |
-| AC-F055-01 | SCR-058 |
-| AC-F055-02 | SCR-058 |
-| AC-F055-03 | SCR-058 |
-| AC-F096-01 | SCR-058 |
-| AC-F096-02 | SCR-058 |
-| AC-F096-03 | SCR-058 |
-| AC-F096-04 | SCR-058 |
-| AC-F096-06 | SCR-058 |
-| AC-F097-01 | SCR-058 |
-| AC-F097-02 | SCR-058 |
-| AC-F097-04 | SCR-058 |
+| AC-F055-01 | SCR-060 |
+| AC-F055-02 | SCR-060 |
+| AC-F055-03 | SCR-060 |
+| AC-F096-01 | SCR-060 |
+| AC-F096-02 | SCR-060 |
+| AC-F096-03 | SCR-060 |
+| AC-F096-04 | SCR-060 |
+| AC-F096-06 | SCR-060 |
+| AC-F097-01 | SCR-060 |
+| AC-F097-02 | SCR-060 |
+| AC-F097-04 | SCR-060 |
 
 ### Unmapped criteria (not UI-visible)
 
@@ -2528,10 +2528,10 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F094-06 | A trainer's read returns the nutrient values with the entry; no trainer screen shows them | SQL policy test (T-265) |
 | AC-F095-03 | Same operation id sent twice; server idempotency | SQL function test (T-280) |
 | AC-F095-06 | Reads by another client or a trainer; no screen issues them | SQL policy test (T-282) |
-| AC-F096-05 | Draft and discarded sets are not counted; no screen issues them | Unit test (T-298) |
-| AC-F096-07 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-300) |
-| AC-F097-03 | A draft is not plotted; no screen issues it | Unit test (T-301) |
-| AC-F097-05 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-303) |
+| AC-F096-05 | Draft and discarded sets are not counted; no screen issues them | Unit test (T-304) |
+| AC-F096-07 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-306) |
+| AC-F097-03 | A draft is not plotted; no screen issues it | Unit test (T-307) |
+| AC-F097-05 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-309) |
 
 ## Decisions of this document
 

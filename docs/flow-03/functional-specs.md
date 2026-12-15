@@ -1022,7 +1022,7 @@ Added to scope by the owner on 2026-12-15 (change class C5; D-497). Domain: stre
 estimate = load x (1 + reps / 30). The model name and version are shown with every estimate (baseline [B:294]).
 
 - **Preconditions:** F-018 confirmed sets.
-- **Trigger:** The client opens the history of an exercise (SCR-058).
+- **Trigger:** The client opens the history of an exercise (SCR-060).
 - **Actors:** Client; a trainer with a workout grant reads the same estimate.
 - **Initial state:** Raw sets shown as entered.
 - **Happy path:**

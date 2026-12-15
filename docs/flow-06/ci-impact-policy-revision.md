@@ -25,3 +25,12 @@ skipped `tests/ui/workspace-evidence.test.tsx`, which renders the Workspace. Das
 `tests/ui/dashboard/`; the dashboard step runs that folder, the product step excludes it, and the T-218 test
 `tests/ci/dashboard-ui-isolation.test.mjs` fails when a UI test that imports the dashboard sits outside it. This
 implements the existing policy and changes no gate.
+
+## Correction — main-push skip decision extracted (Task 549, 2026-12-15)
+
+The `main_safe` decision of the `changes` job was inline shell, which no pull request can exercise. It is now
+`scripts/ci/main-safe.mjs`: a pure `decideMainSafe` and a command line that runs the same git ancestor check and the
+same two REST reads (predecessor CI run on `main` succeeded; the commit belongs to exactly one merged, non-release pull
+request into `main`). The conditions, their order and the fail-closed default are unchanged: any error, a forced push,
+a non-ancestor, a pending or missing run or a release association gives `false` and a full run. This changes no gate.
+Its T-218 unit cases are deferred by D-729 (`planning/test-gaps.md`); the first `main` push after the merge is watched.

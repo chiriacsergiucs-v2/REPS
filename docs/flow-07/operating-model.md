@@ -104,7 +104,8 @@ When no separate reviewer agent is available, the review is an in-context pass a
 ## 3. Lifecycle
 
 The diagram is in `roadmap.md` › Development lifecycle. Each step names what happens, who does it, the evidence it
-leaves, and the Furniture Builder practice it adopts with its evidence class, or the deviation.
+leaves, and the Furniture Builder practice it adopts with its evidence class (`docs/flow-01/engineering-reference.md`), or
+the deviation.
 
 | # | Step | What | Who (skill) | Evidence left | Furniture Builder practice and evidence | Ritm |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -136,7 +137,7 @@ leaves, and the Furniture Builder practice it adopts with its evidence class, or
 - One short-lived branch per package, named `wp/<WP-id>-<slug>`, or the session branch when the environment fixes one;
   never work on `main` (FB `CLAUDE.md:406-410`, ER §B, Documented).
 - Furniture Builder reused one cloud-session branch for #403, #433, #434 and #435 (DT, "Short-lived branches: Not
-  consistent"). Ritm does not: a branch is deleted after merge (repository setting, owner).
+  consistent", `docs/flow-01/delivery-trace.md:123`). Ritm does not: a branch is deleted after merge (repository setting, owner).
 - Before the final `verify`, the branch is brought up to date with `main` (§3 step 9). If the owner enables "require
   branches to be up to date" on `main`, GitHub enforces it; otherwise the orchestrator does it.
 

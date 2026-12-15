@@ -1,6 +1,6 @@
 ---
 name: review
-description: Independent, read-only review of a diff against its package, acceptance criteria, the quality-gate checklist and the threats it touches, reporting findings by severity with file, line and rule id. Use at lifecycle step 12 of every package, on "review this", and always for changes under supabase/ or src/platform/backend. Do not use on a diff you wrote yourself (ask another agent), for boundary-only questions (use architecture-validation) or to fix findings (use build).
+description: Independent, read-only review of a diff against its package, acceptance criteria, the quality-gate checklist and the threats it touches, reporting findings by severity with file, line and rule id. Use when a package reaches lifecycle step 12, on "review this", and always for changes under supabase/ or src/platform/backend. Do not use when the diff is one you wrote yourself (ask another agent), the question is about boundaries only (use architecture-validation) or the task is to fix findings (use build).
 ---
 
 # review

@@ -1,6 +1,6 @@
 ---
 name: test
-description: Write and run the package's T-### tests from the test matrix at the level the matrix names (unit, SQL, jsdom find-it, Playwright), starting from a failing test. Use at lifecycle step 8 of every package, when asked to "add tests", or to start a bug fix. Do not use when the cause of a failure is still unknown and no test can be written yet, or to change what a test proves (that is a change request).
+description: Write and run the package's T-### tests from the test matrix at the level the matrix names (unit, SQL, jsdom find-it, Playwright), starting from a failing test. Use when a package reaches lifecycle step 8, when asked to "add tests", or to start a bug fix. Do not use when the cause of a failure is still unknown and no test can be written yet (use build to find it), or when the task is to change what a test proves (that is a change request).
 ---
 
 # test

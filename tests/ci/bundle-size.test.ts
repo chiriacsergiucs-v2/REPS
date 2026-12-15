@@ -1,15 +1,19 @@
-// T-201 (QG-18, G-015): the S4 bundle size report and its comparison with the previous `main` build. Report only: no
-// size budget exists (D-604), so the comparison never fails; these tests prove the keys, the differences and the text.
+// T-201 (QG-18, G-015, G-137): the S4 bundle size report, its comparison with the previous `main` build (a report: it
+// never fails) and the hard start budget of D-481; these tests prove the keys, the differences, the text and the limit.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   buildReport,
+  checkBudget,
   compareReports,
+  formatBudget,
   formatComparison,
   measure,
   sizeKey,
+  START_GZIP_BASELINE,
+  START_GZIP_BUDGET,
   startFiles,
 } from '../../scripts/ci/bundle-size.mjs';
 
@@ -63,7 +67,7 @@ describe('bundle size report (T-201)', () => {
     const md = formatComparison(c, true);
     expect(md).toContain('| `index.js` | 1000 | 1100 | +100 (+10.0 %) | 400 | 420 | +20 (+5.0 %) |');
     expect(md).toContain('| `old.js` | 50 | — | — | 30 | — | — |');
-    expect(md).toContain('No size budget is set');
+    expect(md).toContain('hard gzip budget of 119429 bytes (QG-18, D-481)');
   });
 
   test('P: a smaller chunk shows a negative change', () => {
@@ -137,5 +141,32 @@ describe('bundle size report (T-201)', () => {
     expect(md).toContain('| `index.js` (start) | 1000 | 600 | -400 (-40.0 %) | 400 | 250 | -150 (-37.5 %) |');
     expect(md).toContain('| `screens-food.js` | — | 300 | — | — | 120 | — |');
     expect(md).toContain('| **at start** | — | 600 | — | — | 250 | — |');
+  });
+
+  test('P: the start budget is the PR #94 baseline plus 10 %, rounded down (D-481, G-137)', () => {
+    expect(START_GZIP_BASELINE).toBe(108_572);
+    expect(START_GZIP_BUDGET).toBe(119_429);
+  });
+
+  test('P/N: the start JavaScript passes at the budget and fails one byte above it; CSS and route chunks do not count', () => {
+    const at = (gzip: number) =>
+      buildReport(
+        [
+          { file: 'index-AAAAAAAA.js', bytes: 1, gzip },
+          { file: 'index-AAAAAAAA.css', bytes: 1, gzip: 9_999 },
+          { file: 'screens-food-AAAAAAAA.js', bytes: 1, gzip: 99_999 },
+        ],
+        ['index-AAAAAAAA.js', 'index-AAAAAAAA.css'],
+      );
+    expect(checkBudget(at(START_GZIP_BUDGET))).toMatchObject({ ok: true, gzip: START_GZIP_BUDGET });
+    const over = checkBudget(at(START_GZIP_BUDGET + 1));
+    expect(over.ok).toBe(false);
+    expect(formatBudget(over)).toContain('OVER BUDGET');
+  });
+
+  test('N: a report with no start script fails the budget instead of passing it empty', () => {
+    const none = checkBudget(report([['index-AAAAAAAA.js', 100, 40]]));
+    expect(none.ok).toBe(false);
+    expect(formatBudget(none)).toContain('cannot be checked');
   });
 });

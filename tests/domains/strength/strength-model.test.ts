@@ -7,6 +7,8 @@ import {
   computePlateBreakdown,
   convertLoadForDisplay,
   deleteSet,
+  estimateForSet,
+  estimateOneRepMax,
   finishPayload,
   formatCountdown,
   monthGrid,
@@ -356,5 +358,46 @@ describe('exercise names (C-ST-26)', () => {
   test('T-033 an empty name after trimming is invalid', () => {
     expect(validateExerciseName('   ').ok).toBe(false);
     expect(validateExerciseName(' Fandări ')).toEqual({ ok: true, value: 'Fandări' });
+  });
+});
+
+describe('estimated one-rep max (WP-099; F-055, ADR-029, D-497, D-498)', () => {
+  const estimate = (load: string, reps: number, unit: 'kg' | 'lb' = 'kg') =>
+    estimateOneRepMax({ loadValue: D(load), loadUnit: unit, reps });
+  const set = (load: string, reps: number, excludedFromComparison = false) => ({
+    loadValue: D(load),
+    loadUnit: 'kg' as const,
+    reps,
+    excludedFromComparison,
+  });
+
+  test('T-300 the Epley estimate of 100 kg x 5 is 116.67 kg, labelled epley version 1, in the unit of the set', () => {
+    expect(estimate('100', 5)).toEqual({ value: '116.67', unit: 'kg', model: 'epley', version: 1 });
+    expect(estimate('225', 3, 'lb')).toEqual({ value: '247.5', unit: 'lb', model: 'epley', version: 1 });
+  });
+
+  test('T-300 the value is exact and rounds half away from zero to two places (no binary float)', () => {
+    expect(estimate('37.5', 8)?.value).toBe('47.5');
+    expect(estimate('0.1', 1)?.value).toBe('0.1');
+    expect(estimate('62.25', 10)?.value).toBe('83');
+    expect(estimate('100.005', 6)?.value).toBe('120.01');
+  });
+
+  test('T-300 a load of 0 or less, reps below 1, 13 reps and a fraction give no estimate and never a zero; 12 reps gives one', () => {
+    expect(estimate('0', 5)).toBeNull();
+    expect(estimate('-20', 5)).toBeNull();
+    expect(estimate('100', 0)).toBeNull();
+    expect(estimate('100', -1)).toBeNull();
+    expect(estimate('100', 13)).toBeNull();
+    expect(estimate('100', 2.5)).toBeNull();
+    expect(estimate('100', 12)?.value).toBe('140');
+    expect(estimate('100', 1)?.value).toBe('103.33');
+  });
+
+  test('T-300 a set excluded from comparison has no estimate; the raw set is not changed', () => {
+    const excluded = set('100', 5, true);
+    expect(estimateForSet(excluded)).toBeNull();
+    expect(estimateForSet(set('100', 5))?.value).toBe('116.67');
+    expect(excluded).toEqual(set('100', 5, true));
   });
 });

@@ -1,0 +1,122 @@
+// SCR-060 Exercise history (F-055; ADR-029, D-495..D-500; screens.md): the client's own confirmed sets of one exercise,
+// newest session first, each with its estimated one-rep max labelled with the model and its version. Everything is
+// computed on read from `listSessions` (C-ST-12); nothing is stored, the raw set is shown unchanged and a set without an
+// estimate shows none, never a zero (AC-F055-02). Owner-only: a trainer never reaches this screen (BR-025, D-500).
+// Personal records and the progress graph (F-096, F-097) join this screen in WP-100 and WP-101.
+import { useEffect, useState, type ReactElement } from 'react';
+import { formatDecimal, t } from '../../../platform/i18n/index.ts';
+import type { Uuid } from '../../../shared/ids.ts';
+import { civilDateAt } from '../../../shared/time.ts';
+import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
+import {
+  EPLEY_MODEL,
+  estimateForSet,
+  type OneRepMaxEstimate,
+  type PerformedSet,
+  type WorkoutSession,
+} from '../model/index.ts';
+import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
+import './strength.css';
+
+type Row = { session: WorkoutSession; set: PerformedSet };
+
+/** "116,67 kg": the estimate in ro-RO notation with the unit of the set (BR-015: never converted). */
+function estimateValue(estimate: OneRepMaxEstimate): string {
+  return `${formatDecimal(estimate.value)} ${estimate.unit}`;
+}
+
+/** The confirmed sets of one exercise, newest session first and, within a session, in set order. */
+function rowsOf(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid): Row[] {
+  return [...sessions]
+    .filter((s) => s.deletedAt === null)
+    .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt))
+    .flatMap((session) =>
+      session.sets
+        .filter((set) => set.exerciseId === exerciseId)
+        .sort((a, b) => a.position - b.position)
+        .map((set) => ({ session, set })),
+    );
+}
+
+export function ExerciseHistoryScreen({ ctx, exerciseId }: { ctx: StrengthContext; exerciseId: Uuid }): ReactElement {
+  const { data, nav, now, zone, sessionEnded } = ctx;
+  const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
+  const today = civilDateAt(now(), zone);
+
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    void data.listSessions(null, null).then((r) => {
+      if (!live) return;
+      if (r.ok) setSessions(r.value);
+      else if (r.error.kind === 'unauthenticated') sessionEnded();
+      else setSessions('failed');
+    });
+    return () => {
+      live = false;
+    };
+  }, [data, sessionEnded, attempt]);
+
+  if (sessions === 'loading') return <LoadingState rows={3} />;
+  if (sessions === 'failed') {
+    return (
+      <section className="strength">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('exerciseHistory.title')}
+        </h1>
+        <p role="alert">{t('error.generic')}</p>
+        <Button
+          variant="secondary"
+          onPress={() => {
+            setSessions('loading');
+            setAttempt((n) => n + 1);
+          }}
+        >
+          {t('action.retry')}
+        </Button>
+      </section>
+    );
+  }
+
+  const rows = rowsOf(sessions, exerciseId);
+  const name = rows[0]?.set.exerciseName;
+  return (
+    <section className="strength">
+      <h1 tabIndex={-1} className="screen__title">
+        {name ?? t('exerciseHistory.title')}
+      </h1>
+      {rows.length === 0 ? (
+        <EmptyState text={t('exerciseHistory.empty')} />
+      ) : (
+        <>
+          <h2>{t('exerciseHistory.sets')}</h2>
+          <ol className="strength__sets">
+            {rows.map(({ session, set }) => {
+              const estimate = estimateForSet(set);
+              return (
+                <li key={set.id} className="strength__set strength__set--history">
+                  <a className="link" href={nav.href(nav.session(session.id))}>
+                    {shortDate(session.sessionDate, today)}
+                  </a>
+                  <span>{setSummary(set)}</span>
+                  {estimate ? (
+                    <span className="strength__estimate">
+                      <span>
+                        {t('exerciseHistory.estimate', {
+                          model: EPLEY_MODEL.name,
+                          version: `v${estimate.version}`,
+                        })}
+                      </span>{' '}
+                      <span>{estimateValue(estimate)}</span>
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
+    </section>
+  );
+}

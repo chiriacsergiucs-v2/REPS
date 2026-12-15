@@ -3580,9 +3580,10 @@
     ],
     "boundaries": "strength domain; computed on read, nothing stored; estimates only for sets of 1 to 12 reps (D-498); client only (D-500); merges only after ADR-029 is Accepted.",
     "expectedModules": [
-      "src/domains/strength/model/estimate.ts (to be created)",
-      "tests/find-it/strength/estimate.test.tsx (to be created)",
-      "src/domains/strength/ui/ExerciseHistoryScreen.tsx (to be created)"
+      "src/domains/strength/model/estimate.ts",
+      "src/domains/strength/ui/ExerciseHistoryScreen.tsx",
+      "tests/domains/strength/strength-model.test.ts",
+      "tests/find-it/strength/exercise-history.test.tsx"
     ],
     "contracts": [
       "C-ST-27 estimateOneRepMax"

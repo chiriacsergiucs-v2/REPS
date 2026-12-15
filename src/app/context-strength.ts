@@ -32,6 +32,7 @@ export function useStrengthContext(): StrengthContext | null {
         workouts: STRENGTH_BASE,
         active: `${STRENGTH_BASE}/activ`,
         session: (id) => `${STRENGTH_BASE}/sesiune/${id}`,
+        exerciseHistory: __FEATURE_F_055__ ? (id) => `${STRENGTH_BASE}/exercitiu/${id}` : null,
         calendar: __FEATURE_F_045__
           ? (month?: CivilMonth) => `${STRENGTH_BASE}/calendar${month ? `/${month}` : ''}`
           : null,

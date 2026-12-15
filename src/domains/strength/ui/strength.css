@@ -61,6 +61,10 @@
   gap: var(--s-2);
 }
 
+.strength__set--history {
+  justify-content: flex-start;
+}
+
 .strength__set-actions {
   display: flex;
   gap: var(--s-2);

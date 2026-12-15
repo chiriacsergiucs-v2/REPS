@@ -82,4 +82,6 @@ export type PlateResult =
   | { kind: 'below_bar' };
 export type PlateError = Invalid<'unit' | 'barMass' | 'collarMass' | 'platePairs' | 'target'>;
 export type Reminder = { exerciseId: Uuid; body: string; revision: number; deletedAt: Instant | null };
+/** F-055 (ADR-029, D-497): computed on read from a set, never stored and never replacing the raw set. */
+export type OneRepMaxEstimate = { value: Decimal; unit: LoadUnit; model: 'epley'; version: 1 };
 export type CalendarDay = { date: CivilDate; sessionCount: number };

@@ -128,14 +128,15 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 
 | Family | Defined in FLOW 03 | Mapped to ≥ 1 test | Unmapped | Mapped only to blocked tests |
 | --- | --- | --- | --- | --- |
-| Acceptance criteria (AC) | 173 | 173 / 173 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
+| Acceptance criteria (AC) | 188 | 188 / 188 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 299 ids (T-001..T-299), of which T-185 is retired;
-298 active: ready 294, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 309 ids (T-001..T-309), of which T-185 is retired;
+308 active: ready 304, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
+Revision 2026-12-15 (owner scope change C5, WP-099..WP-101): T-300..T-309 added for AC-F055-01..03, AC-F096-01..07 and AC-F097-01..05 (D-495..D-497).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 Revision 2026-12-15 (WP-083, owner answers D-487, D-488 and D-491): T-189 and T-190 are ready (OD-5 answered for the
 legal basis, retention and deletion; the controller's identity is a release value, ADR-027); T-294..T-299 added for the
@@ -143,11 +144,11 @@ firm identity from release settings, the privacy notice (SCR-058), About (SCR-05
 request. T-190 is the staging rehearsal of the operator procedure (`docs/runbooks/access-request-export.md`) whose
 function T-299 proves in S3; T-189 and T-227 run in `supabase/tests/account_deletion.sql`, T-299 in
 `supabase/tests/access_export.sql`. The level, kind and stage counts below predate this revision.
-By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
+By level: integration 73, security 48, component 43, unit 27, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
 theme 2, performance 2.
-By kind (a test can be several): positive 107, negative 126, boundary 40.
-By CI stage (a test can run in two): S0 5, S1 45, S2 54, S3 112, S4 4, S5 21, S6 9, S7 8, S8 1, S9 2.
+By kind (a test can be several): positive 114, negative 134, boundary 44.
+By CI stage (a test can run in two): S0 5, S1 50, S2 57, S3 114, S4 4, S5 21, S6 9, S7 8, S8 1, S9 2.
 
 Counts of the 2026-12-08 run, superseded: 219 tests; ready 208, blocked 11; 122 AC, 47 BR, 33 TV.
 
@@ -630,6 +631,31 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-298 | The notice and About texts hold no firm value (the values come only from release settings) and no invented period; they name the decided processors, the rights and the supervisory authority | unit | N | ADR-027, D-487, D-488, LEG-04 | — | — | D1 | S1 | platform | ready |
 | T-299 | The operator export for an access request returns every row naming one synthetic account and none of another, leaves secret hashes out, changes nothing and is refused to API roles; every foreign key to a profile uses an identity column it reads | security | P,N | TH-045, LEG-11, D-436 | FX-01,FX-02,FX-04 | — | D4 | S3 | platform | ready |
 
+### F-055 Estimated one-rep max
+
+| Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-300 | The Epley estimate of 100 kg x 5 is 116.67 kg; no load, a load of 0 and reps below 1 give no estimate and never a zero | unit | P,N,B | AC-F055-01, AC-F055-02 | FX-08 | — | D1 | S1 | strength | ready |
+| T-301 | The exercise history shows the estimate labelled as modeled by Epley v1 beside the unchanged raw set, and follows an edited set, at 390 and 1280 px | component | P | AC-F055-01, AC-F055-03 | FX-04 | M-backend | D1 | S2 | strength | ready |
+
+### F-096 Personal records per exercise
+
+| Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-302 | From confirmed sets the heaviest load, the best session volume (sum of reps x load) and the best estimated one-rep max are returned with their dates; a deleted record set gives the next best | unit | P,N,B | AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-06, BR-015, BR-036 | FX-08 | — | D1 | S1 | strength | ready |
+| T-303 | A set that beats the heaviest record carries a new-record mark; a first set and a tie carry none | unit | P,N,B | AC-F096-04 | FX-08 | — | D1 | S1 | strength | ready |
+| T-304 | A draft session and a discarded set are never counted in any record | unit | N | AC-F096-05, BR-042 | FX-08 | — | D1 | S1 | strength | ready |
+| T-305 | The exercise history shows the three records with dates and the new-record mark on the set, at 390 and 1280 px | component | P | AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04 | FX-04 | M-backend | D1 | S2 | strength | ready |
+| T-306 | Another client and a trainer without a workout grant read no set of the client, so no record can be derived | security | N | AC-F096-07 | FX-03 | — | D2 | S3 | strength | ready |
+
+### F-097 Exercise progress graph
+
+| Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-307 | The series holds one point per confirmed session with its heaviest load, in date order; an exercise with no confirmed session gives none; a draft is not plotted | unit | P,N,B | AC-F097-01, AC-F097-02, AC-F097-03 | FX-08 | — | D1 | S1 | strength | ready |
+| T-308 | The graph shows the points, opens a session when a point is tapped and shows the empty message with no graph, at 390 and 1280 px | component | P,N | AC-F097-01, AC-F097-02, AC-F097-04 | FX-04 | M-backend | D1 | S2 | strength | ready |
+| T-309 | Another client and a trainer without a workout grant read no graph data of the client | security | N | AC-F097-05 | FX-03 | — | D2 | S3 | strength | ready |
+
 ## Reverse index: acceptance criteria → tests
 
 | Acceptance criterion | Tests |
@@ -807,6 +833,21 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F095-04 | T-283, T-285 |
 | AC-F095-05 | T-285 |
 | AC-F095-06 | T-282 |
+| AC-F055-01 | T-300, T-301 |
+| AC-F055-02 | T-300 |
+| AC-F055-03 | T-301 |
+| AC-F096-01 | T-302, T-305 |
+| AC-F096-02 | T-302, T-305 |
+| AC-F096-03 | T-302, T-305 |
+| AC-F096-04 | T-303, T-305 |
+| AC-F096-05 | T-304 |
+| AC-F096-06 | T-302 |
+| AC-F096-07 | T-306 |
+| AC-F097-01 | T-307, T-308 |
+| AC-F097-02 | T-307, T-308 |
+| AC-F097-03 | T-307 |
+| AC-F097-04 | T-308 |
+| AC-F097-05 | T-309 |
 
 ## Reverse index: business rules → tests
 

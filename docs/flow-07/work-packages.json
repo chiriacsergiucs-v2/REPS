@@ -3563,6 +3563,137 @@
     "blockedBy": []
   },
   {
+    "id": "WP-099",
+    "phase": 3,
+    "featureIds": [
+      "F-055"
+    ],
+    "objective": "Estimated one-rep max beside confirmed sets: pure Epley function (load x (1 + reps / 30)), model name and version label, no estimate for a set without load or reps below 1. Adds the exercise history screen SCR-060 (route RT-36) with the sets and their estimates.",
+    "justification": "F-055 owner-added to scope 2026-12-15 (change class C5); Epley chosen by the owner (D-497). Size M: two tests, one pure model and the new screen SCR-060.",
+    "dependsOn": [
+      "WP-042"
+    ],
+    "decisions": [
+      "D-497"
+    ],
+    "boundaries": "strength domain; computed on read, nothing stored; the rep ceiling stays OPEN-405 and no cap is coded.",
+    "expectedModules": [
+      "src/domains/strength/model/estimate.ts (to be created)",
+      "tests/find-it/strength/estimate.test.tsx (to be created)",
+      "src/domains/strength/ui/ExerciseHistoryScreen.tsx (to be created)"
+    ],
+    "contracts": [],
+    "tests": [
+      "T-300",
+      "T-301"
+    ],
+    "acceptance": [
+      "AC-F055-01",
+      "AC-F055-02",
+      "AC-F055-03",
+      "UIAC-SCR060-01"
+    ],
+    "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
+    "risks": [],
+    "rollback": "Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).",
+    "docs": "Backlog row; `test-matrix.md` status of each listed test; traceability kept by the coverage script (QG-24); change record in `docs/flow-10/owner-decisions.md`.",
+    "parallelizable": false,
+    "size": "M",
+    "blockedBy": []
+  },
+  {
+    "id": "WP-100",
+    "phase": 3,
+    "featureIds": [
+      "F-096"
+    ],
+    "objective": "Personal records per exercise: heaviest load, best session volume (sum of reps x load) and best estimated one-rep max from confirmed sets, with a new-record mark on the set that beats a record.",
+    "justification": "F-096 owner-added to scope 2026-12-15 (change class C5); D-495 revises BR-036 for session volume. Size M: five tests, one pure model and one history section.",
+    "dependsOn": [
+      "WP-099"
+    ],
+    "decisions": [
+      "D-495",
+      "D-497"
+    ],
+    "boundaries": "strength domain; records computed on read and not stored; cross-unit comparison converts for display only (BR-015); a trainer reads them only with the workout grant.",
+    "expectedModules": [
+      "src/domains/strength/model/records.ts (to be created)",
+      "src/domains/strength/ui/RecordsSection.tsx (to be created)",
+      "tests/find-it/strength/records.test.tsx (to be created)",
+      "supabase/tests/strength_records_access.sql (to be created)"
+    ],
+    "contracts": [],
+    "tests": [
+      "T-302",
+      "T-303",
+      "T-304",
+      "T-305",
+      "T-306"
+    ],
+    "acceptance": [
+      "AC-F096-01",
+      "AC-F096-02",
+      "AC-F096-03",
+      "AC-F096-04",
+      "AC-F096-05",
+      "AC-F096-06",
+      "AC-F096-07",
+      "UIAC-SCR060-02",
+      "UIAC-SCR060-03"
+    ],
+    "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
+    "risks": [],
+    "rollback": "Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).",
+    "docs": "Backlog row; `test-matrix.md` status of each listed test; traceability kept by the coverage script (QG-24); change record in `docs/flow-10/owner-decisions.md`.",
+    "parallelizable": false,
+    "size": "M",
+    "blockedBy": []
+  },
+  {
+    "id": "WP-101",
+    "phase": 3,
+    "featureIds": [
+      "F-097"
+    ],
+    "objective": "Exercise progress graph: one point per confirmed session at the heaviest set load of the exercise, date order, a tap opens the session, empty message when there is none. Adds the graph to SCR-060.",
+    "justification": "F-097 owner-added to scope 2026-12-15 (change class C5); D-496. Size M: three tests, one pure series model and one graph component.",
+    "dependsOn": [
+      "WP-099"
+    ],
+    "decisions": [
+      "D-496"
+    ],
+    "boundaries": "strength domain; one series only (heaviest load); no volume or estimate series; computed on read and not stored; a trainer reads it only with the workout grant.",
+    "expectedModules": [
+      "src/domains/strength/model/progress.ts (to be created)",
+      "src/domains/strength/ui/ProgressGraph.tsx (to be created)",
+      "tests/find-it/strength/progress.test.tsx (to be created)"
+    ],
+    "contracts": [],
+    "tests": [
+      "T-307",
+      "T-308",
+      "T-309"
+    ],
+    "acceptance": [
+      "AC-F097-01",
+      "AC-F097-02",
+      "AC-F097-03",
+      "AC-F097-04",
+      "AC-F097-05",
+      "UIAC-SCR060-04",
+      "UIAC-SCR060-05"
+    ],
+    "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
+    "risks": [],
+    "rollback": "Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).",
+    "docs": "Backlog row; `test-matrix.md` status of each listed test; traceability kept by the coverage script (QG-24); change record in `docs/flow-10/owner-decisions.md`.",
+    "parallelizable": false,
+    "size": "M",
+    "blockedBy": []
+  },
+  {
     "id": "WP-095",
     "phase": 4,
     "featureIds": [],

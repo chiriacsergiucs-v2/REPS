@@ -370,7 +370,7 @@ describe('WS-19 published progress data', () => {
     const ws = parseLedger(readFileSync('docs/research/dashboard/workspace/backlog.md', 'utf8'), /^WS-\d{2}$/);
     const dp = parseLedger(readFileSync('docs/research/dashboard/workspace/delivery-backlog.md', 'utf8'), /^DP-\d{2}$/);
     const { ledgers, metrics, mappedTasks } = plan.progress;
-    expect(ledgers.app.records).toHaveLength(72);
+    expect(ledgers.app.records).toHaveLength(75);
     expect(ws).toHaveLength(29);
     expect(dp).toHaveLength(8);
     for (const [rows, records] of [

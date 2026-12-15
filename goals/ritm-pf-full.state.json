@@ -449,10 +449,10 @@
       "step": "PF-101 Sheets CSV import: Keep the import wizard state across a reload",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Needs ADR-010 amendment (PA-015 option c): stop condition, owner decides. Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Verified, nothing missing: G-075 paid in PR #93 (store v2 importDrafts, D-453; v3 importResults, G-133 PR #101); device-store.test.ts and transfer-import-draft-data.test.ts pass locally 2026-12-15 (197 tests across 10 files).",
+      "date": "2026-12-15",
+      "notes": "Owner answer PA-015 (c) recorded; no new device-store change needed."
     },
     {
       "id": "PF-101",
@@ -696,10 +696,10 @@
       "step": "PF-109 Journal persistence and save confirmation: Keep a pending save when the person leaves the form",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Verified, nothing missing: G-027 paid in PR #94 (pending-store.test.ts, scr-012.test.tsx \"unconfirmed save survives leaving the form\"); commands.test.ts T-244, offline refused and definitive-answer cases pass locally 2026-12-15.",
+      "date": "2026-12-15",
+      "notes": "No device-store schema change needed."
     },
     {
       "id": "PF-109",
@@ -708,10 +708,10 @@
         "PT-058"
       ],
       "output": "docs",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "status": "done",
+      "evidence": "PF row set to yes with backlog evidence (WP-025, WP-031, WP-032 Done; G-027 paid PR #94); PT-058 done; docs:check pass.",
+      "date": "2026-12-15",
+      "notes": "PF row updated."
     },
     {
       "id": "PT-514",

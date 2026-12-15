@@ -68,7 +68,7 @@ Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; 
 | PF-002 | Food diary with calorie and macro totals | PM-01 | PT-001..PT-002 (2) | 1 | 0 | 1 |
 | PF-099 | Pilot measurement event log | new | PT-039..PT-042 (4) | 0 | 4 | 0 |
 | PF-100 | Workout draft recovery | new | PT-043..PT-043 (1) | 0 | 1 | 0 |
-| PF-101 | Sheets CSV import | new | PT-044..PT-045 (2) | 0 | 1 | 1 |
+| PF-101 | Sheets CSV import | new | PT-044..PT-045 (2) | 1 | 0 | 1 |
 | PF-102 | Completed workout calendar | new | PT-046..PT-046 (1) | 1 | 0 | 0 |
 | PF-103 | Set-triggered rest timer | new | PT-047..PT-049 (3) | 2 | 0 | 1 |
 | PF-104 | Plate breakdown for a target load | new | PT-050..PT-050 (1) | 1 | 0 | 0 |
@@ -76,7 +76,7 @@ Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; 
 | PF-106 | Pinned trainer preparation note | new | PT-053..PT-054 (2) | 1 | 0 | 1 |
 | PF-107 | Client comments on workout sessions | new | PT-055..PT-056 (2) | 0 | 0 | 2 |
 | PF-108 | Server-side authorization on every protected request | new | PT-057..PT-057 (1) | 0 | 1 | 0 |
-| PF-109 | Journal persistence and save confirmation | new | PT-058..PT-058 (1) | 0 | 1 | 0 |
+| PF-109 | Journal persistence and save confirmation | new | PT-058..PT-058 (1) | 1 | 0 | 0 |
 
 ### Tier 2: partly approved PFs (mixed selection)
 

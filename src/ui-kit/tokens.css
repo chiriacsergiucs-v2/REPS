@@ -4,18 +4,18 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #f6f7f5;
+  --bg: #f2f2f7;
   --surface: #ffffff;
-  --surface-2: #edf0ee;
-  --ink: #1b1f1d;
-  --ink-2: #4d5550;
-  --line: #d5dbd7;
-  --line-strong: #6f7873;
-  --primary: #1d5c47;
+  --surface-2: #e8e8ee;
+  --ink: #0b0b0f;
+  --ink-2: #53535c;
+  --line: #d4d4dc;
+  --line-strong: #6b6b76;
+  --primary: #3a7a0a;
   --on-primary: #ffffff;
-  --primary-soft: #dcebe4;
-  --on-primary-soft: #123d2f;
-  --link: #1d5c47;
+  --primary-soft: #e3f5c8;
+  --on-primary-soft: #1e3a05;
+  --link: #33700a;
   --focus: #0b57d0;
   --error: #b3261e;
   --error-soft: #fbe4e2;
@@ -25,8 +25,12 @@
   --ok-soft: #e1f1e6;
   --info: #1f4e8c;
   --info-soft: #e3ecf8;
-  --disabled-ink: #6b736e;
-  --disabled-bg: #e4e8e5;
+  --disabled-ink: #6a6a73;
+  --disabled-bg: #e2e2e8;
+  /* Progress rings and the ambient colour behind glass (Task 695); decorative, never the only carrier of meaning. */
+  --ring-move: #e0083f;
+  --ring-exercise: #5aa80f;
+  --ring-stand: #12b5c0;
   --backdrop: rgb(0 0 0 / 0.4);
   --shadow-color: rgb(0 0 0 / 0.08);
   --shadow-color-2: rgb(0 0 0 / 0.12);
@@ -76,18 +80,18 @@
    values. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode]) {
-    --bg: #121514;
-    --surface: #1b1f1d;
-    --surface-2: #242a27;
-    --ink: #e7ebe8;
-    --ink-2: #a9b2ad;
-    --line: #343b37;
-    --line-strong: #7d8781;
-    --primary: #7fc8aa;
-    --on-primary: #0e1f18;
-    --primary-soft: #1e3a30;
-    --on-primary-soft: #cdebdd;
-    --link: #8fd3b6;
+    --bg: #08080a;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c30;
+    --ink: #f5f5f7;
+    --ink-2: #a8a8b3;
+    --line: #333338;
+    --line-strong: #8e8e99;
+    --primary: #92e82a;
+    --on-primary: #0b1400;
+    --primary-soft: #2a3d0f;
+    --on-primary-soft: #ddf7b0;
+    --link: #a6ee4b;
     --focus: #8ab4f8;
     --error: #ff8a80;
     --error-soft: #3a1e1c;
@@ -97,8 +101,11 @@
     --ok-soft: #1b3324;
     --info: #9cc0f5;
     --info-soft: #1c2a3f;
-    --disabled-ink: #8a938e;
-    --disabled-bg: #2a302d;
+    --disabled-ink: #8e8e99;
+    --disabled-bg: #2c2c30;
+    --ring-move: #fa114f;
+    --ring-exercise: #92e82a;
+    --ring-stand: #1eeaef;
     --backdrop: rgb(0 0 0 / 0.6);
     /* Dark cards use a --line border instead of a shadow (§4). */
     --shadow-1: none;
@@ -107,18 +114,18 @@
 }
 
 :root[data-mode='dark'] {
-  --bg: #121514;
-  --surface: #1b1f1d;
-  --surface-2: #242a27;
-  --ink: #e7ebe8;
-  --ink-2: #a9b2ad;
-  --line: #343b37;
-  --line-strong: #7d8781;
-  --primary: #7fc8aa;
-  --on-primary: #0e1f18;
-  --primary-soft: #1e3a30;
-  --on-primary-soft: #cdebdd;
-  --link: #8fd3b6;
+  --bg: #08080a;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c30;
+  --ink: #f5f5f7;
+  --ink-2: #a8a8b3;
+  --line: #333338;
+  --line-strong: #8e8e99;
+  --primary: #92e82a;
+  --on-primary: #0b1400;
+  --primary-soft: #2a3d0f;
+  --on-primary-soft: #ddf7b0;
+  --link: #a6ee4b;
   --focus: #8ab4f8;
   --error: #ff8a80;
   --error-soft: #3a1e1c;
@@ -128,8 +135,11 @@
   --ok-soft: #1b3324;
   --info: #9cc0f5;
   --info-soft: #1c2a3f;
-  --disabled-ink: #8a938e;
-  --disabled-bg: #2a302d;
+  --disabled-ink: #8e8e99;
+  --disabled-bg: #2c2c30;
+  --ring-move: #fa114f;
+  --ring-exercise: #92e82a;
+  --ring-stand: #1eeaef;
   --backdrop: rgb(0 0 0 / 0.6);
   /* Dark cards use a --line border instead of a shadow (§4). */
   --shadow-1: none;
@@ -148,10 +158,17 @@
 :root {
   --glass-bg: var(--surface);
   --glass-blur: 0px;
+  --glass-edge: transparent;
+  --ambient: none;
 }
 :root[data-surface='glass'] {
   --glass-bg: color-mix(in srgb, var(--surface) 72%, transparent);
   --glass-blur: 20px;
+  --glass-edge: color-mix(in srgb, var(--ink) 14%, transparent);
+  --ambient:
+    radial-gradient(60% 40% at 10% 8%, color-mix(in srgb, var(--ring-move) 30%, transparent), transparent),
+    radial-gradient(55% 40% at 92% 45%, color-mix(in srgb, var(--ring-exercise) 24%, transparent), transparent),
+    radial-gradient(60% 45% at 25% 100%, color-mix(in srgb, var(--ring-stand) 22%, transparent), transparent);
 }
 
 @media (pointer: coarse) {

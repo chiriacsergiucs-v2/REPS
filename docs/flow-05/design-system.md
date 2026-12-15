@@ -17,29 +17,29 @@
 
 ## 1. Colour tokens
 
-Themes follow the system setting (`prefers-color-scheme`); V1 has **no** in-app theme switch (no end-user setting,
-ADR-015). Both themes are complete; every component is tested in both (ui-tests.md › Theme checks).
+Themes follow the system setting (`prefers-color-scheme`) until the person picks Luminos or Întunecat in SCR-002 (UI-D16,
+Task 694). The surface is Sticlă (glass) or Solid (UI-D30). Both themes are complete; every component is tested in both (ui-tests.md › Theme checks).
 
 | Token | Use | Light | Dark |
 | --- | --- | --- | --- |
-| `--bg` | Page background | `#F6F7F5` | `#121514` |
-| `--surface` | Cards, dialogs, inputs | `#FFFFFF` | `#1B1F1D` |
-| `--surface-2` | Section bands, selected rows, table header | `#EDF0EE` | `#242A27` |
-| `--ink` | Body and heading text | `#1B1F1D` | `#E7EBE8` |
-| `--ink-2` | Secondary text (meta, hints) | `#4D5550` | `#A9B2AD` |
-| `--line` | Dividers (decorative, not a control boundary) | `#D5DBD7` | `#343B37` |
-| `--line-strong` | Control borders (inputs, checkboxes, outline buttons) | `#6F7873` | `#7D8781` |
-| `--primary` | Primary button fill, selected control fill, active nav indicator | `#1D5C47` | `#7FC8AA` |
-| `--on-primary` | Text and icons on `--primary` | `#FFFFFF` | `#0E1F18` |
-| `--primary-soft` | Selected segment background, active nav item background | `#DCEBE4` | `#1E3A30` |
-| `--on-primary-soft` | Text on `--primary-soft` | `#123D2F` | `#CDEBDD` |
-| `--link` | Links and text buttons | `#1D5C47` | `#8FD3B6` |
+| `--bg` | Page background | `#F2F2F7` | `#08080A` |
+| `--surface` | Cards, dialogs, inputs | `#FFFFFF` | `#1C1C1E` |
+| `--surface-2` | Section bands, selected rows, table header | `#E8E8EE` | `#2C2C30` |
+| `--ink` | Body and heading text | `#0B0B0F` | `#F5F5F7` |
+| `--ink-2` | Secondary text (meta, hints) | `#53535C` | `#A8A8B3` |
+| `--line` | Dividers (decorative, not a control boundary) | `#D4D4DC` | `#333338` |
+| `--line-strong` | Control borders (inputs, checkboxes, outline buttons) | `#6B6B76` | `#8E8E99` |
+| `--primary` | Primary button fill, selected control fill, active nav indicator | `#3A7A0A` | `#92E82A` |
+| `--on-primary` | Text and icons on `--primary` | `#FFFFFF` | `#0B1400` |
+| `--primary-soft` | Selected segment background, active nav item background | `#E3F5C8` | `#2A3D0F` |
+| `--on-primary-soft` | Text on `--primary-soft` | `#1E3A05` | `#DDF7B0` |
+| `--link` | Links and text buttons | `#33700A` | `#A6EE4B` |
 | `--focus` | Focus ring | `#0B57D0` | `#8AB4F8` |
 | `--error` / `--error-soft` | Error text and icon / error banner background | `#B3261E` / `#FBE4E2` | `#FF8A80` / `#3A1E1C` |
 | `--warn` / `--warn-soft` | Warning text (unconfirmed, offline) / warning banner background | `#7A4A00` / `#FCEFD2` | `#F2B85B` / `#3A2E14` |
 | `--ok` / `--ok-soft` | Success text / success toast background | `#1E6B3A` / `#E1F1E6` | `#8FD3A5` / `#1B3324` |
 | `--info` / `--info-soft` | Informational text / info banner background | `#1F4E8C` / `#E3ECF8` | `#9CC0F5` / `#1C2A3F` |
-| `--disabled-ink` / `--disabled-bg` | Disabled control label / fill | `#6B736E` / `#E4E8E5` | `#8A938E` / `#2A302D` |
+| `--disabled-ink` / `--disabled-bg` | Disabled control label / fill | `#6A6A73` / `#E2E2E8` | `#8E8E99` / `#2C2C30` |
 | `--backdrop` | Dialog backdrop | `rgb(0 0 0 / 0.4)` | `rgb(0 0 0 / 0.6)` |
 
 Rules:
@@ -59,60 +59,60 @@ are exempt from 1.4.3; their labels are kept above 3:1 anyway.
 
 | Theme | Foreground | Background | Use | Ratio | Minimum | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| light | `ink` #1B1F1D | `bg` #F6F7F5 | body text | 15.50:1 | 4.5:1 | pass |
-| light | `ink` #1B1F1D | `surface` #FFFFFF | body text | 16.66:1 | 4.5:1 | pass |
-| light | `ink` #1B1F1D | `surface2` #EDF0EE | body text | 14.52:1 | 4.5:1 | pass |
-| light | `ink2` #4D5550 | `bg` #F6F7F5 | secondary text | 7.16:1 | 4.5:1 | pass |
-| light | `ink2` #4D5550 | `surface` #FFFFFF | secondary text | 7.69:1 | 4.5:1 | pass |
-| light | `ink2` #4D5550 | `surface2` #EDF0EE | secondary text | 6.70:1 | 4.5:1 | pass |
-| light | `onPrimary` #FFFFFF | `primary` #1D5C47 | primary button label | 7.85:1 | 4.5:1 | pass |
-| light | `onPrimarySoft` #123D2F | `primarySoft` #DCEBE4 | selected chip text | 9.83:1 | 4.5:1 | pass |
-| light | `link` #1D5C47 | `surface` #FFFFFF | link text | 7.85:1 | 4.5:1 | pass |
-| light | `link` #1D5C47 | `bg` #F6F7F5 | link text | 7.31:1 | 4.5:1 | pass |
+| light | `ink` #0B0B0F | `bg` #F2F2F7 | body text | 17.60:1 | 4.5:1 | pass |
+| light | `ink` #0B0B0F | `surface` #FFFFFF | body text | 19.64:1 | 4.5:1 | pass |
+| light | `ink` #0B0B0F | `surface2` #E8E8EE | body text | 16.10:1 | 4.5:1 | pass |
+| light | `ink2` #53535C | `bg` #F2F2F7 | secondary text | 6.82:1 | 4.5:1 | pass |
+| light | `ink2` #53535C | `surface` #FFFFFF | secondary text | 7.61:1 | 4.5:1 | pass |
+| light | `ink2` #53535C | `surface2` #E8E8EE | secondary text | 6.24:1 | 4.5:1 | pass |
+| light | `onPrimary` #FFFFFF | `primary` #3A7A0A | primary button label | 5.29:1 | 4.5:1 | pass |
+| light | `onPrimarySoft` #1E3A05 | `primarySoft` #E3F5C8 | selected chip text | 10.92:1 | 4.5:1 | pass |
+| light | `link` #33700A | `surface` #FFFFFF | link text | 6.06:1 | 4.5:1 | pass |
+| light | `link` #33700A | `bg` #F2F2F7 | link text | 5.43:1 | 4.5:1 | pass |
 | light | `error` #B3261E | `surface` #FFFFFF | inline error text | 6.54:1 | 4.5:1 | pass |
 | light | `error` #B3261E | `errorSoft` #FBE4E2 | error banner text | 5.38:1 | 4.5:1 | pass |
 | light | `warn` #7A4A00 | `warnSoft` #FCEFD2 | warning banner text | 6.56:1 | 4.5:1 | pass |
 | light | `warn` #7A4A00 | `surface` #FFFFFF | warning text | 7.48:1 | 4.5:1 | pass |
 | light | `ok` #1E6B3A | `okSoft` #E1F1E6 | success toast text | 5.57:1 | 4.5:1 | pass |
 | light | `info` #1F4E8C | `infoSoft` #E3ECF8 | info banner text | 6.97:1 | 4.5:1 | pass |
-| light | `ink` #1B1F1D | `errorSoft` #FBE4E2 | banner body | 13.72:1 | 4.5:1 | pass |
-| light | `ink` #1B1F1D | `warnSoft` #FCEFD2 | banner body | 14.61:1 | 4.5:1 | pass |
-| light | `ink` #1B1F1D | `infoSoft` #E3ECF8 | banner body | 13.98:1 | 4.5:1 | pass |
-| light | `ink` #1B1F1D | `okSoft` #E1F1E6 | toast body | 14.22:1 | 4.5:1 | pass |
-| light | `focus` #0B57D0 | `bg` #F6F7F5 | focus ring (non-text) | 5.94:1 | 3:1 | pass |
+| light | `ink` #0B0B0F | `errorSoft` #FBE4E2 | banner body | 16.18:1 | 4.5:1 | pass |
+| light | `ink` #0B0B0F | `warnSoft` #FCEFD2 | banner body | 17.23:1 | 4.5:1 | pass |
+| light | `ink` #0B0B0F | `infoSoft` #E3ECF8 | banner body | 16.48:1 | 4.5:1 | pass |
+| light | `ink` #0B0B0F | `okSoft` #E1F1E6 | toast body | 16.77:1 | 4.5:1 | pass |
+| light | `focus` #0B57D0 | `bg` #F2F2F7 | focus ring (non-text) | 5.72:1 | 3:1 | pass |
 | light | `focus` #0B57D0 | `surface` #FFFFFF | focus ring (non-text) | 6.39:1 | 3:1 | pass |
-| light | `lineStrong` #6F7873 | `surface` #FFFFFF | control border (non-text) | 4.56:1 | 3:1 | pass |
-| light | `lineStrong` #6F7873 | `bg` #F6F7F5 | control border (non-text) | 4.24:1 | 3:1 | pass |
-| light | `primary` #1D5C47 | `surface` #FFFFFF | selected control fill (non-text) | 7.85:1 | 3:1 | pass |
-| light | `disabledInk` #6B736E | `disabledBg` #E4E8E5 | disabled label (exempt; kept legible) | 3.94:1 | 3:1 | pass |
-| light | `primary` #1D5C47 | `bg` #F6F7F5 | active navigation bar (non-text, UI-D28) | 7.31:1 | 3:1 | pass |
-| dark | `ink` #E7EBE8 | `bg` #121514 | body text | 15.26:1 | 4.5:1 | pass |
-| dark | `ink` #E7EBE8 | `surface` #1B1F1D | body text | 13.84:1 | 4.5:1 | pass |
-| dark | `ink` #E7EBE8 | `surface2` #242A27 | body text | 12.15:1 | 4.5:1 | pass |
-| dark | `ink2` #A9B2AD | `bg` #121514 | secondary text | 8.45:1 | 4.5:1 | pass |
-| dark | `ink2` #A9B2AD | `surface` #1B1F1D | secondary text | 7.66:1 | 4.5:1 | pass |
-| dark | `ink2` #A9B2AD | `surface2` #242A27 | secondary text | 6.73:1 | 4.5:1 | pass |
-| dark | `onPrimary` #0E1F18 | `primary` #7FC8AA | primary button label | 8.75:1 | 4.5:1 | pass |
-| dark | `onPrimarySoft` #CDEBDD | `primarySoft` #1E3A30 | selected chip text | 9.70:1 | 4.5:1 | pass |
-| dark | `link` #8FD3B6 | `surface` #1B1F1D | link text | 9.65:1 | 4.5:1 | pass |
-| dark | `link` #8FD3B6 | `bg` #121514 | link text | 10.64:1 | 4.5:1 | pass |
-| dark | `error` #FF8A80 | `surface` #1B1F1D | inline error text | 7.30:1 | 4.5:1 | pass |
+| light | `lineStrong` #6B6B76 | `surface` #FFFFFF | control border (non-text) | 5.26:1 | 3:1 | pass |
+| light | `lineStrong` #6B6B76 | `bg` #F2F2F7 | control border (non-text) | 4.72:1 | 3:1 | pass |
+| light | `primary` #3A7A0A | `surface` #FFFFFF | selected control fill (non-text) | 5.29:1 | 3:1 | pass |
+| light | `disabledInk` #6A6A73 | `disabledBg` #E2E2E8 | disabled label (exempt; kept legible) | 4.15:1 | 3:1 | pass |
+| light | `primary` #3A7A0A | `bg` #F2F2F7 | active navigation bar (non-text, UI-D28) | 4.74:1 | 3:1 | pass |
+| dark | `ink` #F5F5F7 | `bg` #08080A | body text | 18.38:1 | 4.5:1 | pass |
+| dark | `ink` #F5F5F7 | `surface` #1C1C1E | body text | 15.63:1 | 4.5:1 | pass |
+| dark | `ink` #F5F5F7 | `surface2` #2C2C30 | body text | 12.77:1 | 4.5:1 | pass |
+| dark | `ink2` #A8A8B3 | `bg` #08080A | secondary text | 8.50:1 | 4.5:1 | pass |
+| dark | `ink2` #A8A8B3 | `surface` #1C1C1E | secondary text | 7.22:1 | 4.5:1 | pass |
+| dark | `ink2` #A8A8B3 | `surface2` #2C2C30 | secondary text | 5.91:1 | 4.5:1 | pass |
+| dark | `onPrimary` #0B1400 | `primary` #92E82A | primary button label | 12.38:1 | 4.5:1 | pass |
+| dark | `onPrimarySoft` #DDF7B0 | `primarySoft` #2A3D0F | selected chip text | 10.16:1 | 4.5:1 | pass |
+| dark | `link` #A6EE4B | `surface` #1C1C1E | link text | 12.12:1 | 4.5:1 | pass |
+| dark | `link` #A6EE4B | `bg` #08080A | link text | 14.25:1 | 4.5:1 | pass |
+| dark | `error` #FF8A80 | `surface` #1C1C1E | inline error text | 7.45:1 | 4.5:1 | pass |
 | dark | `error` #FF8A80 | `errorSoft` #3A1E1C | error banner text | 6.65:1 | 4.5:1 | pass |
 | dark | `warn` #F2B85B | `warnSoft` #3A2E14 | warning banner text | 7.45:1 | 4.5:1 | pass |
-| dark | `warn` #F2B85B | `surface` #1B1F1D | warning text | 9.35:1 | 4.5:1 | pass |
+| dark | `warn` #F2B85B | `surface` #1C1C1E | warning text | 9.55:1 | 4.5:1 | pass |
 | dark | `ok` #8FD3A5 | `okSoft` #1B3324 | success toast text | 7.78:1 | 4.5:1 | pass |
 | dark | `info` #9CC0F5 | `infoSoft` #1C2A3F | info banner text | 7.76:1 | 4.5:1 | pass |
-| dark | `ink` #E7EBE8 | `errorSoft` #3A1E1C | banner body | 12.62:1 | 4.5:1 | pass |
-| dark | `ink` #E7EBE8 | `warnSoft` #3A2E14 | banner body | 11.04:1 | 4.5:1 | pass |
-| dark | `ink` #E7EBE8 | `infoSoft` #1C2A3F | banner body | 12.01:1 | 4.5:1 | pass |
-| dark | `ink` #E7EBE8 | `okSoft` #1B3324 | toast body | 11.29:1 | 4.5:1 | pass |
-| dark | `focus` #8AB4F8 | `bg` #121514 | focus ring (non-text) | 8.72:1 | 3:1 | pass |
-| dark | `focus` #8AB4F8 | `surface` #1B1F1D | focus ring (non-text) | 7.91:1 | 3:1 | pass |
-| dark | `lineStrong` #7D8781 | `surface` #1B1F1D | control border (non-text) | 4.49:1 | 3:1 | pass |
-| dark | `lineStrong` #7D8781 | `bg` #121514 | control border (non-text) | 4.95:1 | 3:1 | pass |
-| dark | `primary` #7FC8AA | `surface` #1B1F1D | selected control fill (non-text) | 8.53:1 | 3:1 | pass |
-| dark | `disabledInk` #8A938E | `disabledBg` #2A302D | disabled label (exempt; kept legible) | 4.26:1 | 3:1 | pass |
-| dark | `primary` #7FC8AA | `bg` #121514 | active navigation bar (non-text, UI-D28) | 9.40:1 | 3:1 | pass |
+| dark | `ink` #F5F5F7 | `errorSoft` #3A1E1C | banner body | 13.95:1 | 4.5:1 | pass |
+| dark | `ink` #F5F5F7 | `warnSoft` #3A2E14 | banner body | 12.20:1 | 4.5:1 | pass |
+| dark | `ink` #F5F5F7 | `infoSoft` #1C2A3F | banner body | 13.28:1 | 4.5:1 | pass |
+| dark | `ink` #F5F5F7 | `okSoft` #1B3324 | toast body | 12.48:1 | 4.5:1 | pass |
+| dark | `focus` #8AB4F8 | `bg` #08080A | focus ring (non-text) | 9.50:1 | 3:1 | pass |
+| dark | `focus` #8AB4F8 | `surface` #1C1C1E | focus ring (non-text) | 8.07:1 | 3:1 | pass |
+| dark | `lineStrong` #8E8E99 | `surface` #1C1C1E | control border (non-text) | 5.25:1 | 3:1 | pass |
+| dark | `lineStrong` #8E8E99 | `bg` #08080A | control border (non-text) | 6.17:1 | 3:1 | pass |
+| dark | `primary` #92E82A | `surface` #1C1C1E | selected control fill (non-text) | 11.18:1 | 3:1 | pass |
+| dark | `disabledInk` #8E8E99 | `disabledBg` #2C2C30 | disabled label (exempt; kept legible) | 4.29:1 | 3:1 | pass |
+| dark | `primary` #92E82A | `bg` #08080A | active navigation bar (non-text, UI-D28) | 13.15:1 | 3:1 | pass |
 
 Result: **54 of 54 rows pass** (52 at FLOW 05; FLOW 09 added the active-navigation bar on `bg` in both themes). The
 `--primary-soft` pill measures 1.23:1 on `surface` light and 1.35:1 dark, so it no longer carries the state: the
@@ -295,9 +295,10 @@ not offered (BR-025, D-500) and the calendar (F-045) is a date grid.
 | --- | --- | --- | --- | --- | --- |
 | UI-D15 | System font stack; no bundled or remote font | Bundle an open-licence font | No remote fonts (ADR-021); no brand typeface in the baseline; smallest bundle | 85% | Yes |
 | UI-D16 | Mode is Sistem (follows the device) by default; Luminos and Întunecat and the surface (Sticlă, Solid) are a per-device choice in SCR-002 for everyone, kept on the device only. Revised 2026-12-15 (owner, Task 694; ADR-031): replaces "no in-app switch in V1" | No switch (the earlier decision) | The owner asked for the toggles in the menu for everyone; no account data, no network call | 85% | Yes |
-| UI-D17 | Functional green-teal primary (`#1D5C47` / `#7FC8AA`) chosen for contrast, not brand | Neutral grey primary | Needs a clear, accessible action colour; the baseline defines only the wordmark [B:885] and no brand colour | 80% | Yes |
+| UI-D17 | Fitness lime primary: `#3A7A0A` (light) and `#92E82A` (dark), with black or white labels chosen for contrast. Revised 2026-12-15 (owner, Task 695): replaces the green-teal `#1D5C47` / `#7FC8AA` | Keep the green-teal primary | The owner chose the Apple-Fitness-style look (rings, bold numerals, lime action colour); every pair of the contrast table still passes | 85% | Yes |
 | UI-D18 | 44 px touch targets under coarse pointers; 40 px with a mouse | 48 px everywhere | WCAG 2.5.5 enhanced target size; phone-first gym use with gloves or sweat; denser desktop tables | 85% | Yes |
 | UI-D19 | No fixed-duration toasts; Undo stays until the next change or route change | 5 s toast | D-342 forbids an invented Undo time; WCAG 2.2.1 timing | 90% | Yes |
 | UI-D20 | Romanian glyph rendering verified on pilot devices before release | Assume system fonts support ș and ț | Device fonts were not checked in this session | 85% | Yes |
 | UI-D28 | The active navigation item is marked by a 3 px `--primary` bar plus weight 600 (FLOW 09 RV3-018) | `--primary-soft` pill only | A state indicator needs 3:1 (WCAG 1.4.11); the pill is 1.23:1 light and 1.35:1 dark | 90% | Yes |
 | UI-D29 | Navigation labels may wrap to two lines; the bar height follows content (FLOW 09 RV3-017) | Never wrap; icon-only at large text | At 200 % text "Antrenamente" cannot fit 97.5 px on one line; truncation hides the name (WCAG 1.4.4, 1.4.10) | 85% | Yes |
+| UI-D30 | Glass surface: the shell's bars, menus and dialogs are translucent with a blur, over a soft ambient colour behind the page; progress rings and bold numerals carry the Fitness look. Solid has none of these. Task 695, ADR-031 | Glass everywhere; no ambient colour | One look across the app; solid stays plain for slow devices, reduced transparency and the admin lock | 80% | Yes |

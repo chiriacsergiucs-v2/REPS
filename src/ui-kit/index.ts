@@ -13,6 +13,7 @@ export { LeaveGuardContext, useLeaveGuard, type LeaveGuard, type LeaveGuardRegis
 export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { MenuButton, type MenuButtonProps } from './MenuButton.tsx';
 export { NumberField, type NumberFieldProps } from './NumberField.tsx';
+export { ProgressRing, type ProgressRingProps, type RingTone } from './ProgressRing.tsx';
 export { SaveStatus, type SaveState } from './SaveStatus.tsx';
 export { DeniedState, EmptyState, LoadingState, StatusTag, type StatusTagProps } from './States.tsx';
 export { TextField, type TextFieldProps } from './TextField.tsx';

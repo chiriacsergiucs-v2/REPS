@@ -31,6 +31,20 @@
   line-height: var(--lh-md);
 }
 
+/* Goal progress (Task 695): the ring beside the figures; the figures are bold numerals. */
+.food__goal {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+}
+
+.food__goal .food__totals {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .food__list {
   list-style: none;
   margin: 0;

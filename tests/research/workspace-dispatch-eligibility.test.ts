@@ -694,7 +694,7 @@ describe('WS-21 on the full published dataset', () => {
   }, 120_000);
 
   /** The product packages that pass every repository check, so the only ones passing live fixtures would allow. */
-  const ALLOWED = ['WP-022', 'WP-065'];
+  const ALLOWED = ['WP-022', 'WP-065', 'WP-099'];
   const ask = (packageKey: string, baseSha: string) =>
     evaluateDispatch({ operationId: `op-${packageKey}`, packageKey, provider: 'provider-a', baseSha }, evidence);
 
@@ -704,7 +704,7 @@ describe('WS-21 on the full published dataset', () => {
     const live = ['live_main_unknown', 'owner_intent_unknown', 'owner_unknown'];
     const unknowns = ['entitlement_unknown', 'budget_unknown', 'lock_unknown', 'approvals_unknown'];
     const ids = [...products.map(({ id }) => id), ...workspace.map(({ id }) => id)];
-    expect(ids).toHaveLength(72 + 29);
+    expect(ids).toHaveLength(75 + 29);
     for (const id of ids) {
       const result = ask(id, revision);
       expect(result.decision).toBe('deny');

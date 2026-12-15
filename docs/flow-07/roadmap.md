@@ -375,7 +375,7 @@ by side after WP-020.
 Owner **actions** are things only the owner can do (accounts, credentials, spending, approvals); they are not decisions
 (OD-n) and an agent never does them (WP-001 boundaries). Each is a `blockedBy` entry in `work-packages.json` (D-709,
 RV4-010); the _Blocks_ columns are generated from that file. One registry, two homes: OA-01..OA-09 are defined in
-`environments-and-operations.md` §11 (FLOW 06, operations), and this section adds OA-10..OA-16 for the repository,
+`environments-and-operations.md` §11 (FLOW 06, operations), and this section adds OA-10..OA-17 for the repository,
 review, legal approval, device and pilot actions that the operations file does not hold; nothing is defined twice.
 
 | OA | Action | Defined in | Blocks directly | Inherited by | Finding |
@@ -396,6 +396,7 @@ review, legal approval, device and pilot actions that the operations file does n
 | OA-14 | Provide one Android phone and one iPhone, or testers, for the device checks and sign the records | this section | WP-085 | WP-084, WP-090, WP-092 | RV4-010 |
 | OA-15 | Approve the production deploy and decide any rollback that needs a forward-fix migration | this section | WP-090 | WP-092 | RV4-010 |
 | OA-16 | Freeze the roster, set the pilot zone and kickoff, assign the two observers | this section | WP-092 | — | RV4-025 |
+| OA-17 | Supply the controller's legal name, fiscal code (CUI) and Trade Register number (Nr. Reg. Com.) once the company is registered, and fill the Gate F checklist row (ADR-027, D-491) | this section | WP-090, WP-092 | — | ADR-027 |
 
 OA-12 blocks no package: it is the review queue for merges that hit a stop condition, an ADR, an authentication or
 authorization model change or a non-additive migration (D-710, about the 26 packages that touch `supabase/` or

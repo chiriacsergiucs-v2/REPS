@@ -1,10 +1,11 @@
 # ADR-021: Privacy and security baseline (GDPR applies; specific obligations go to FLOW 06)
 
-- Status: Proposed (owner decision required) — creates legal exposure (controller identity, legal basis, processors)
+- Status: Accepted (owner, 2026-12-15) — legal basis, retention and processors decided (D-487, D-488); the controller's
+  legal identity is owner action OA-17, required on release day and before real participant data (ADR-027, D-491)
 - Date: 2026-12-08 · Stage: RUN FLOW 04, first pass
 - Owner answers 2026-12-15 (D-487, D-488): explicit consent under Art. 9(2)(a), retention until account deletion,
-  processors accepted (EU-region backend, GitHub Pages, email provider not yet chosen). Stays Proposed: the controller,
-  a company being registered, is not yet named.
+  processors accepted (EU-region backend, GitHub Pages, email provider not yet chosen). The controller is a company
+  being registered; its name, CUI and Reg. Com. number are supplied through OA-17 (D-491).
 
 ## Problem
 

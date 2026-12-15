@@ -19,7 +19,10 @@ import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-sh
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
 type Conn =
-  { status: 'loading' } | { status: 'ready'; value: Connection } | { status: 'missing' } | { status: 'error' };
+  | { status: 'loading' }
+  | { status: 'ready'; value: Connection }
+  | { status: 'missing' }
+  | { status: 'error' };
 
 /** The pair as the trainer of it, refetched on focus; any other answer is "not found" (D-424). */
 export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {

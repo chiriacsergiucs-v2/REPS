@@ -44,7 +44,10 @@ export type PreparationNote = {
 };
 
 export type CoachingError =
-  Denied | NotFound | Invalid<'body' | 'reviewedRevision' | 'baseRevision'> | StaleRevision<unknown>;
+  | Denied
+  | NotFound
+  | Invalid<'body' | 'reviewedRevision' | 'baseRevision'>
+  | StaleRevision<unknown>;
 
 /** C-CH-12: per exercise, the previous readable session that contains it, or null. */
 export type ComparisonSets = Record<string, { sessionDate: CivilDate; sets: PerformedSet[] } | null>;

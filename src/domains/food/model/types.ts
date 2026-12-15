@@ -106,7 +106,10 @@ export type FoodInvalidCode =
   | 'unknown_zone'
   | 'replaced';
 export type FoodError =
-  Invalid<FoodField | 'route' | 'macros' | 'baseRevision'> | NotFound | StaleRevision<FoodEntry> | CommonCommandError;
+  | Invalid<FoodField | 'route' | 'macros' | 'baseRevision'>
+  | NotFound
+  | StaleRevision<FoodEntry>
+  | CommonCommandError;
 
 export type DayTotals = {
   journalDate: CivilDate;

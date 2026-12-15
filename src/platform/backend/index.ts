@@ -21,7 +21,10 @@ export type AuthRefusal = { kind: 'code_invalid_or_expired' } | { kind: 'rate_li
 
 /** The answer to one SQL function call. */
 export type RpcOutcome =
-  { kind: 'answer'; body: unknown } | { kind: 'sql_error'; sqlstate: string } | Unauthenticated | Transport;
+  | { kind: 'answer'; body: unknown }
+  | { kind: 'sql_error'; sqlstate: string }
+  | Unauthenticated
+  | Transport;
 
 /** The SDK's storage key for the session on this device (localStorage, ADR-007). */
 export const SESSION_STORAGE_KEY = 'ritm-auth';

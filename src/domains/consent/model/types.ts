@@ -65,6 +65,9 @@ export type GrantChangeError = Denied | GrantStale | Invalid<'category_or_state'
 
 /** Reissue and cancel errors (C-CO-02, C-CO-03). */
 export type InvitationChangeError =
-  { kind: 'not_found' } | Invalid<'status'> | Invalid<'baseRevision'> | StaleRevision<{ status: string }>;
+  | { kind: 'not_found' }
+  | Invalid<'status'>
+  | Invalid<'baseRevision'>
+  | StaleRevision<{ status: string }>;
 
 export type AcceptedConnection = { relationshipId: Uuid; workouts: GrantState; nutrition: GrantState };

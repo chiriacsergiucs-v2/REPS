@@ -89,7 +89,11 @@ export function countStatuses(rows: ReadonlyArray<PreviewRow>): Record<RowStatus
 }
 
 export type ImportOutcome =
-  'imported' | 'duplicate' | 'possible_duplicate_skipped' | 'unresolved_exercise' | 'needs_confirmation';
+  | 'imported'
+  | 'duplicate'
+  | 'possible_duplicate_skipped'
+  | 'unresolved_exercise'
+  | 'needs_confirmation';
 const OUTCOME: Record<RowStatus, ImportOutcome> = {
   ready: 'imported',
   duplicate: 'duplicate',

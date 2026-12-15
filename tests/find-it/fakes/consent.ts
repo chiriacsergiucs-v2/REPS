@@ -205,15 +205,17 @@ export function fakeConsent(options: { me?: AccountId; invitations?: FakeInvitat
       return ok(
         fake.invitations
           .filter((i) => i.trainerId === fake.me && i.status === 'pending')
-          .map((i): PendingInvitation => ({
-            id: i.id,
-            label: i.label,
-            issuedAt: i.issuedAt,
-            reissueCount: i.reissueCount,
-            revision: i.revision,
-            expiresAt: i.expiresAt,
-            validity: expired(i) ? 'expired' : 'valid',
-          })),
+          .map(
+            (i): PendingInvitation => ({
+              id: i.id,
+              label: i.label,
+              issuedAt: i.issuedAt,
+              reissueCount: i.reissueCount,
+              revision: i.revision,
+              expiresAt: i.expiresAt,
+              validity: expired(i) ? 'expired' : 'valid',
+            }),
+          ),
       );
     },
     async listMyConnections() {

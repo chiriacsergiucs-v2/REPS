@@ -1008,549 +1008,128 @@ details.sec summary {
   }
 }
 
-.workspace-layout {
+/* Planning views (planning/README.md): forms, task rows, warnings. Every control keeps a 44px target. */
+.form {
   display: grid;
-  grid-template-columns: minmax(0, 224px) minmax(0, 1fr);
-  gap: 16px;
-  overflow-wrap: anywhere;
+  gap: 12px;
 }
-.workspace-layout aside .panel + .panel {
-  margin-top: 12px;
-}
-.workspace-layout summary,
-.workspace-detail summary {
-  display: list-item;
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
-}
-.workspace-list {
-  list-style: none;
-  padding-inline-start: 0;
-}
-.workspace-list .workspace-list {
-  padding-inline-start: 16px;
-}
-.workspace-record {
-  width: 100%;
-  min-height: 44px;
+.form label,
+.answer label {
   display: flex;
-  gap: 8px;
-  align-items: baseline;
-  padding: 8px;
-  color: var(--text);
-  border: 0;
-  background: transparent;
-  text-align: start;
-}
-.workspace-record:hover,
-.workspace-record[aria-pressed='true'] {
-  background: var(--raised);
-}
-.workspace-record code {
-  color: var(--accent);
-  flex-shrink: 0;
-}
-.delivery-screenshot {
-  margin-inline: 0;
-}
-.delivery-screenshot img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-bottom: 8px;
-}
-.workspace-controls > label {
-  display: grid;
+  flex-direction: column;
   gap: 4px;
-  margin-bottom: 8px;
-}
-.workspace-controls input[type='search'] {
-  width: 100%;
-  min-height: 44px;
-}
-/* D-WS-39: every Workspace control, including shared pills and the drawer, keeps a 44px target. */
-.workspace-layout .pill,
-.workspace-detail .pill,
-.workspace-detail select,
-.workspace-detail textarea,
-.workspace-controls select {
-  min-height: var(--target);
-}
-.workspace-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-}
-.workspace-options label {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: 6px;
-}
-.workspace-detail {
-  position: fixed;
-  inset: 0 0 0 auto;
-  margin: 0;
-  width: min(460px, 100%);
-  max-width: 100%;
-  height: 100%;
-  max-height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
-  box-sizing: border-box;
-  background: var(--ground);
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.workspace-detail::backdrop {
-  background: #0008;
-}
-.workspace-detail pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-/* WS-15: saved views and density. Compact tightens spacing only; every target keeps 44px (D-WS-39). */
-.saved-views {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.saved-views h2,
-.saved-views p {
-  margin: 0;
-}
-.saved-views h2 {
-  font-size: 16px;
-}
-.saved-views label {
-  display: grid;
-  gap: 4px;
-}
-.saved-views input:not([type='radio']),
-.saved-views select,
-.saved-views .pill {
-  min-height: var(--target);
-}
-.saved-views fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.saved-views .workspace-options label {
-  display: inline-flex;
-}
-.workspace-record {
-  flex-wrap: wrap;
-}
-.workspace-column {
-  color: var(--muted);
   font-size: 12px;
+  color: var(--muted);
 }
-.workspace-layout[data-density='compact'] .workspace-record {
-  gap: 6px;
-  padding-block: 2px;
-  font-size: 13px;
+.form input,
+.form select,
+.form textarea,
+.answer textarea,
+.filters select {
+  min-height: var(--target);
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font: 13px var(--font);
+  max-width: 100%;
 }
-.workspace-layout[data-density='compact'] .panel {
-  padding: 10px;
+.form textarea,
+.answer textarea {
+  min-height: 72px;
+  resize: vertical;
+  width: 100%;
 }
-/* WS-16: bulk planning. The row checkbox and every bulk control keep a 44px target (D-WS-39). */
-.bulk-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-}
-.bulk-row .workspace-record {
-  flex: 1;
-  min-width: 0;
-}
-.bulk-select {
+.check {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: var(--target);
+  gap: 8px;
   min-height: var(--target);
-  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--text-2);
   cursor: pointer;
 }
-.bulk-select input {
+.check input {
   width: 20px;
   height: 20px;
   margin: 0;
+  accent-color: var(--accent);
 }
-.bulk-planning {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.bulk-planning h2,
-.bulk-planning h3,
-.bulk-planning p {
-  margin: 0;
-}
-.bulk-planning h2 {
-  font-size: 16px;
-}
-.bulk-planning h3 {
-  font-size: 14px;
-}
-.bulk-planning label {
-  display: grid;
-  gap: 4px;
-}
-.bulk-planning select,
-.bulk-planning .pill {
-  min-height: var(--target);
-}
-.bulk-planning ul {
-  margin: 0;
-  padding-inline-start: 20px;
-}
-.bulk-hidden,
-.bulk-confirm {
-  display: grid;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-}
-@media (max-width: 768px) {
-  .workspace-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .workspace-detail {
-    width: 100%;
-  }
-}
-/* DP-03: a planning label sits above its control with a gap, so the label text never runs into the value. */
-.planning-form label {
-  display: grid;
-  gap: 6px;
-}
-.planning-form select,
-.planning-form textarea,
-.planning-export .pill {
-  min-height: var(--target);
-}
-.planning-export fieldset {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-}
-.planning-export .export-records {
+.rows {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 264px;
-  overflow: auto;
 }
-/* D-WS-39: each record checkbox row keeps a 44px target. */
-.planning-export .export-records label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--target);
-  overflow-wrap: anywhere;
-}
-.planning-export .export-records code {
-  flex-shrink: 0;
-  overflow-wrap: normal;
-}
-.planning-export .export-records input {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-}
-/* WS-19 read-only verified progress */
-.progress-cards,
-.progress-board ul,
-.progress-counts {
-  list-style: none;
-  padding-inline-start: 0;
-}
-.progress-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: 12px;
-}
-.progress-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.progress-card > a {
-  min-height: 44px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.progress-card code {
-  color: var(--accent);
-}
-.progress-card dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 12px;
-  font-size: 13px;
-}
-.progress-card dt {
-  color: var(--muted);
-}
-.progress-card dd {
-  margin: 0;
-  min-width: 0;
-}
-.progress-card summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-.progress-card details p {
-  font-size: 12px;
-  color: var(--lead);
-}
-.progress-ledger {
-  margin-top: 16px;
-}
-.progress-counts {
+.rows > li {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  font-size: 13px;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
 }
-.progress-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 12px;
-  align-items: start;
+.rows > li:first-child {
+  border-top: 0;
 }
-.progress-lane {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.rows .grow {
+  flex: 1 1 220px;
   min-width: 0;
 }
-.progress-lane h4 {
-  font-size: 13px;
-}
-.progress-lane ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-@media (max-width: 720px) {
-  .progress-card dl {
-    grid-template-columns: 1fr;
-  }
-}
-/* WS-17: layout switch, readiness board and dependency explorer. Runtime tokens only, no animation (nothing to reduce
-   under reduced motion); every control keeps a 44px target. */
-.workspace-layouts {
-  margin-bottom: 12px;
-}
-.workspace-layouts .pill {
-  min-height: var(--target);
-  text-decoration: none;
-}
-.workspace-layouts .pill[aria-current='page'] {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.board-lanes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 12px;
-  align-items: start;
-}
-.board-lane {
-  padding: 12px;
-  gap: 8px;
-}
-.board-lane h3 {
-  font-size: 16px;
-}
-.board-lane p {
-  margin: 0;
-}
-.board-lane[data-lane='ready'] {
-  border-top: 3px solid var(--pass);
-}
-.board-lane[data-lane='blocked'] {
-  border-top: 3px solid var(--warn);
-}
-.board-lane[data-lane='needsDecision'] {
-  border-top: 3px solid var(--accent);
-}
-.board-lane[data-lane='unknown'] {
-  border-top: 3px dashed var(--line-strong);
-}
-.board-lane > .pill {
+.rows .check {
   min-height: var(--target);
 }
-.board-cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.board-card {
-  display: grid;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--line);
+.warnbox {
+  border: 1px solid var(--warn);
+  background: var(--warn-bg);
   border-radius: var(--radius-sm);
-  background: var(--raised);
-  overflow-wrap: anywhere;
-}
-.board-card-title code {
-  color: var(--accent);
-}
-.board-reasons {
-  margin: 0;
-  padding-inline-start: 18px;
-  font-size: 12px;
-}
-.board-reasons li[data-verified='true'] {
-  color: var(--warn);
-}
-.board-passed {
-  margin: 0;
-  padding-inline-start: 18px;
-  font-size: 12px;
-}
-.board-source {
-  color: var(--muted);
-}
-.board-source code {
-  margin-inline-end: 4px;
-}
-.board-card .pill {
-  min-height: var(--target);
-}
-.dep-explorer {
-  display: grid;
-  gap: 8px;
-}
-.dep-explorer p {
-  margin: 0;
-}
-.dep-explorer .pill {
-  min-height: var(--target);
-}
-.dep-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  align-items: center;
-  font-size: 13px;
-}
-.dep-legend ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dep-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.dep-headings {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.dep-headings p:last-child {
-  text-align: end;
-}
-.dep-scroll {
-  max-height: 70vh;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-}
-.dep-graph {
-  position: relative;
-  min-width: 300px;
-}
-.dep-lines {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-.dep-node {
-  position: absolute;
-  min-height: var(--target);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 4px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--raised);
+  padding: 10px 12px;
   color: var(--text);
-  font-size: 12px;
-  text-align: start;
-  overflow: hidden;
-  overflow-wrap: anywhere;
 }
-button.dep-node {
-  cursor: pointer;
+.answer {
+  display: grid;
+  gap: 6px;
 }
-button.dep-node:hover {
-  border-color: var(--accent);
-}
-.dep-node code {
-  color: var(--accent);
-  font-size: 13px;
-}
-.dep-node[data-kind='hard'] {
-  border-left: 3px solid var(--accent);
-}
-.dep-node[data-kind='soft'] {
-  border-left: 3px dashed var(--muted);
-}
-.dep-node[data-kind='conditional'] {
-  border-left: 3px dotted var(--warn);
-}
-.dep-centre {
-  border: 2px solid var(--accent);
-  background: var(--accent-bg);
-}
-.dep-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.dep-badge {
+.small {
+  font-size: 11px;
   color: var(--muted);
 }
-.dep-source {
-  display: block;
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
-.dep-table {
-  overflow-x: auto;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
-.dep-table caption {
-  text-align: start;
-  font-weight: 600;
-  padding-bottom: 8px;
+.panel details summary {
+  min-height: var(--target);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-2);
+}
+.qlist {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.qlist h2 {
+  font-size: 16px;
+}
+.form label.check {
+  flex-direction: row;
+  font-size: 13px;
+  color: var(--text-2);
 }

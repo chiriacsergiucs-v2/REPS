@@ -1,6 +1,7 @@
-// Global search over every id and name: a combobox with arrow keys, Enter opens the active hit, Escape closes.
+// Global search over every planning record ("task 44", a title, an old id) and every research id: a combobox with arrow keys, Enter opens the active hit, Escape closes.
 import { useId, useState, type ReactElement } from 'react';
 import { useApp, useT } from '../ctx.tsx';
+import type { SearchHit } from '../data.ts';
 import { to } from '../router.ts';
 
 export function Search(): ReactElement {
@@ -13,8 +14,18 @@ export function Search(): ReactElement {
   const needle = q.trim().toLowerCase();
   const hits = needle ? data.search.filter((h) => h.text.includes(needle)).slice(0, 30) : [];
   const expanded = open && needle !== '';
-  const go = (id: string) => {
-    window.location.hash = to(`/${id}`);
+  const name = (h: SearchHit): string =>
+    h.kind === 'task'
+      ? t('taskN', { n: h.ref })
+      : h.kind === 'epic'
+        ? t('epicN', { n: h.ref })
+        : h.kind === 'question'
+          ? t('questionN', { n: h.ref })
+          : h.kind === 'legal'
+            ? t('legalN', { n: h.ref })
+            : h.ref;
+  const go = (path: string) => {
+    window.location.hash = to(path);
     setQ('');
     setOpen(false);
   };
@@ -52,7 +63,7 @@ export function Search(): ReactElement {
             setActive((i) => (i - 1 + hits.length) % hits.length);
           } else if (e.key === 'Enter' && hits[active]) {
             e.preventDefault();
-            go(hits[active].id);
+            go(hits[active].path);
           } else if (e.key === 'Escape') setOpen(false);
         }}
       />
@@ -61,20 +72,20 @@ export function Search(): ReactElement {
           {hits.length ? (
             hits.map((h, i) => (
               <li
-                key={h.id}
+                key={h.path}
                 id={optionId(i)}
                 role="option"
                 aria-selected={i === active}
                 className={i === active ? 'active' : undefined}
               >
                 <a
-                  href={to(`/${h.id}`)}
+                  href={to(h.path)}
                   tabIndex={-1}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => go(h.id)}
+                  onClick={() => go(h.path)}
                   onMouseEnter={() => setActive(i)}
                 >
-                  <b translate="no">{h.id}</b>
+                  <b translate="no">{name(h)}</b>
                   <span>{h.label.length > 110 ? `${h.label.slice(0, 109)}…` : h.label}</span>
                 </a>
               </li>

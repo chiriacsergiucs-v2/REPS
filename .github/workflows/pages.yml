@@ -37,7 +37,6 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
-          # plan:build validates the PT→WP mapping at its cited revisions (G-127); a shallow clone fails it.
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: node scripts/build-dashboard.mjs --check
@@ -52,12 +51,8 @@ jobs:
           VITE_CONTROLLER_REG_COM: ${{ vars.VITE_CONTROLLER_REG_COM }}
           VITE_CONTROLLER_CONTACT: ${{ vars.VITE_CONTROLLER_CONTACT }}
       - name: Plan dashboard build (docs/research/dashboard)
+        # A static site over planning/ and the research documents; it has no backend (planning/README.md).
         run: pnpm plan:build
-        env:
-          # Workspace backend (WS-02, G-117): unset until the owner activates the Workspace; then the plan dashboard
-          # signs the owner in and offers "Aprobă și creează WP" (WS-24). Public client settings, like the app's.
-          VITE_WORKSPACE_API_URL: ${{ vars.VITE_WORKSPACE_API_URL }}
-          VITE_WORKSPACE_PUBLISHABLE_KEY: ${{ vars.VITE_WORKSPACE_PUBLISHABLE_KEY }}
       - name: Assemble the site (app at the root, dashboards under dashboard/ and dashboard/plan/)
         run: |
           mkdir -p site/dashboard/plan

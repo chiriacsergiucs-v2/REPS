@@ -161,7 +161,7 @@ export function Competitors({ params }: { params: URLSearchParams }): ReactEleme
     {
       key: 'feature',
       label: t('features'),
-      render: (r: RawRow) => <Linked text={r.feature} known={(id) => data.byId.has(id)} />,
+      render: (r: RawRow) => <Linked text={r.feature} known={(id) => data.known(id)} />,
     },
     { key: 'tier', label: t('tier'), render: (r: RawRow) => <span className="muted">{r.tier}</span> },
     { key: 'cat', label: t('catFrom'), render: (r: RawRow) => <IdLinks ids={data.rawToCat.get(r.id) ?? []} /> },
@@ -311,7 +311,7 @@ export function CatalogueDetail({ id }: { id: string }): ReactElement {
   if (!c) return <Empty>{t('notFound')}</Empty>;
   const impl = data.plan.implementation[id] ?? { rows: [], usersSay: '' };
   const entries = data.catToEntries.get(id) ?? [];
-  const known = (x: string) => data.byId.has(x);
+  const known = (x: string) => data.known(x);
   return (
     <div className="story">
       <Crumbs
@@ -406,7 +406,7 @@ export function RawDetail({ id }: { id: string }): ReactElement {
   const r = hit.item;
   const app = data.plan.apps.find((a) => a.id === r.app);
   const cats = data.rawToCat.get(id) ?? [];
-  const known = (x: string) => data.byId.has(x);
+  const known = (x: string) => data.known(x);
   return (
     <div className="story">
       <Crumbs

@@ -7,29 +7,25 @@ describe('T-218 impact matcher', () => {
     ['M\tscripts/check-workspace-traceability.mjs', 'docs-tooling'],
     ['M\ttests/ci/workspace-traceability.test.mjs', 'docs-tooling'],
     ['M\tdocs/research/dashboard/app/src/App.tsx', 'dashboard'],
-    ['A\tdocs/research/dashboard/app/src/components/SourceAudit.tsx', 'dashboard'],
-    ['M\tdocs/research/dashboard/workspace/model/normalize.mjs', 'dashboard'],
-    ['M\ttests/ui/dashboard/workspace-source-audit.test.tsx', 'dashboard'],
+    ['A\tdocs/research/dashboard/app/src/views/Milestones.tsx', 'dashboard'],
+    [
+      'M\tdocs/research/dashboard/app/src/planningExport.ts\nM\ttests/ui/dashboard/planning-views.test.tsx',
+      'dashboard',
+    ],
     ['M\tdocs/research/dashboard/e2e/smoke.spec.ts', 'dashboard'],
-    ['M\tdocs/research/dashboard/app/src/workspaceList.ts\nM\ttests/research/workspace-list.test.ts', 'dashboard'],
-    ['M\tdocs/research/dashboard/app/src/workspaceCopy.ts\nM\ttests/research/workspace-shell.test.ts', 'dashboard'],
-    ['M\tdocs/research/dashboard/app/src/views/DeliveryItem.tsx', 'dashboard'],
-    // WS-19 progress view: build-time data only, no backend, network or planning imports.
-    [
-      'A\tdocs/research/dashboard/app/src/views/Progress.tsx\nA\tdocs/research/dashboard/app/src/progressCopy.ts',
-      'dashboard',
-    ],
-    [
-      'M\tdocs/research/dashboard/workspace/model/progress.mjs\nM\ttests/ui/dashboard/workspace-progress.test.tsx',
-      'dashboard',
-    ],
+    ['M\tdocs/research/dashboard/build-data.mjs\nM\ttests/research/plan-dashboard-data.test.ts', 'dashboard'],
+    // The network door reads same-origin datasets only; the dashboard has no backend.
+    ['M\tdocs/research/dashboard/app/src/network.ts', 'dashboard'],
+    // The planning store, its scripts and tests feed the dashboard data.
+    ['M\tplanning/tasks.json\nM\tplanning/questions.json', 'dashboard'],
+    ['A\tplanning/legal-findings.json', 'dashboard'],
+    ['M\tscripts/planning/check-planning.mjs\nA\ttests/planning/check-planning.test.mjs', 'dashboard'],
+    ['M\tplanning/tasks.json\nM\tscripts/check-workspace-traceability.mjs', 'full'],
+    ['M\tplanning/sub/x.json', 'full'],
     // The mapping file and its validator feed the workspace check: full suite.
     ['M\tdocs/research/dashboard/workspace/pt-wp-mapping.json', 'full'],
     ['M\tdocs/research/dashboard/workspace/model/mapping.mjs', 'full'],
-    // Modules that reach the private planning backend keep the full suite.
-    ['M\tdocs/research/dashboard/app/src/views/Workspace.tsx', 'full'],
-    ['M\tdocs/research/dashboard/app/src/planningGateway.ts', 'full'],
-    ['M\tdocs/research/dashboard/app/src/network.ts', 'full'],
+    ['M\tdocs/research/dashboard/workspace/model/progress.mjs', 'full'],
     ['M\tsrc/domains/food/model/food.ts', 'product'],
     ['M\tsrc/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
     ['M\tdocs/research/dashboard/app/vite.config.ts', 'full'],
@@ -124,7 +120,6 @@ describe('T-218 S3 matcher', () => {
       'src/app/features.ts',
       'src/platform/backend/index.ts',
       'src/domains/identity/ui/SignInForm.tsx',
-      'docs/research/dashboard/app/src/workspaceList.ts',
     ]) {
       expect(real.has(file)).toBe(true);
     }

@@ -2,50 +2,42 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { AppContext, readStored, useApp, useLocale, useT, writeStored, type Theme } from './ctx.tsx';
 import { copy, type Lang } from './copy.ts';
-import { index, loadPlan, type Data } from './data.ts';
+import { index, loadPlan, loadPlanning, refPath, type Data } from './data.ts';
+import { EditsProvider, useEdits } from './edits.tsx';
 import { useRoute } from './router.ts';
 import { Search } from './components/Search.tsx';
 import { Empty, formatDate } from './components/ui.tsx';
 import { Competitors, CatalogueDetail, RawDetail } from './views/Competitors.tsx';
-import { Decisions, DecisionDetail, AdrDetail, QuestionDetail, RiskDetail } from './views/Decisions.tsx';
-import { Home } from './views/Home.tsx';
-import { Proposals, EntryDetail, TaskDetail } from './views/Proposals.tsx';
+import { EpicView } from './views/Epic.tsx';
+import { Export } from './views/Export.tsx';
+import { Legal, LegalDetail } from './views/Legal.tsx';
+import { MilestoneDetail, Milestones } from './views/Milestones.tsx';
+import { QuestionDetail, Questions } from './views/Questions.tsx';
 import { ChapterView, LineView } from './views/Research.tsx';
-import { Roadmap, MilestoneDetail, EarlyDecisionDetail } from './views/Roadmap.tsx';
-import { PlanningProvider } from './planning.tsx';
-import { DeliveryItem } from './views/DeliveryItem.tsx';
-import { Progress } from './views/Progress.tsx';
-import { Workspace } from './views/Workspace.tsx';
-import { Start } from './views/Start.tsx';
-import { Trust } from './views/Trust.tsx';
+import { TaskView } from './views/Task.tsx';
 
 const NAV = [
   ['/', 'navHome'],
-  ['/start', 'navStart'],
+  ['/intrebari', 'navQuestions'],
+  ['/legal', 'navLegal'],
   ['/competitori', 'navCompetitors'],
-  ['/propuneri', 'navProposals'],
-  ['/drum', 'navRoadmap'],
-  ['/decizii', 'navDecisions'],
-  ['/incredere', 'navTrust'],
-  ['/workspace', 'navWorkspace'],
 ] as const;
 
 function sectionOf(path: string): string {
-  if (path === '/') return path;
-  if (path === '/start') return path;
-  if (path === '/workspace' || path === '/workspace/progress' || path.startsWith('/workspace/delivery/'))
-    return '/workspace';
+  if (path === '/' || /^\/(etapa|epic|sarcina)\//.test(path)) return '/';
+  if (path === '/intrebari' || path.startsWith('/intrebare/')) return '/intrebari';
+  if (path === '/legal' || path.startsWith('/legal/')) return '/legal';
   if (/^\/(competitori|CAT-|RAW-|linie|capitol)/.test(path)) return '/competitori';
-  if (/^\/(propuneri|PF-|PT-)/.test(path)) return '/propuneri';
-  if (/^\/(drum|PM-|ED-)/.test(path)) return '/drum';
-  if (/^\/(decizii|PA-|PO-|PRK-)/.test(path)) return '/decizii';
-  if (path.startsWith('/incredere')) return '/incredere';
+  if (path === '/export') return '/export';
   return '';
 }
+
+const num = (s: string): number => (/^\d+$/.test(s) ? Number(s) : NaN);
 
 function Outlet(): ReactElement {
   const route = useRoute();
   const t = useT();
+  const { data } = useApp();
   const { path, params } = route;
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -55,29 +47,24 @@ function Outlet(): ReactElement {
   }, [path]);
   let view: ReactElement;
   const id = path.slice(1);
-  if (path === '/') view = <Home />;
-  else if (path === '/start') view = <Start />;
-  else if (path === '/competitori') view = <Competitors params={params} />;
-  else if (path === '/propuneri') view = <Proposals params={params} />;
-  else if (path === '/drum') view = <Roadmap params={params} />;
-  else if (path === '/decizii') view = <Decisions params={params} />;
-  else if (path.startsWith('/decizii/')) view = <DecisionDetail order={path.slice(9)} />;
-  else if (path === '/incredere') view = <Trust />;
-  else if (path === '/workspace') view = <Workspace />;
-  else if (path === '/workspace/progress') view = <Progress />;
-  else if (path.startsWith('/workspace/delivery/'))
-    view = <DeliveryItem id={path.slice('/workspace/delivery/'.length)} />;
-  else if (path.startsWith('/linie/')) view = <LineView line={Number(path.slice(7))} />;
-  else if (path.startsWith('/capitol/')) view = <ChapterView n={Number(path.slice(9))} />;
+  // An old id (WP-044, PF-001, OD-1 …) opens the record it became (planning/README.md › `was`).
+  const old = data.p.was.get(id);
+  const target = old ? refPath(old) : path;
+  const [, section = '', rest = ''] = /^\/([^/]+)\/?(.*)$/.exec(target) ?? [];
+  if (target === '/') view = <Milestones />;
+  else if (section === 'etapa' && rest) view = <MilestoneDetail id={rest} />;
+  else if (section === 'epic') view = <EpicView n={num(rest)} />;
+  else if (section === 'sarcina') view = <TaskView n={num(rest)} />;
+  else if (target === '/intrebari') view = <Questions params={params} />;
+  else if (section === 'intrebare') view = <QuestionDetail n={num(rest)} />;
+  else if (target === '/legal') view = <Legal params={params} />;
+  else if (section === 'legal') view = <LegalDetail n={num(rest)} />;
+  else if (target === '/export') view = <Export />;
+  else if (target === '/competitori') view = <Competitors params={params} />;
+  else if (section === 'linie') view = <LineView line={Number(rest)} />;
+  else if (section === 'capitol') view = <ChapterView n={Number(rest)} />;
   else if (/^CAT-\d+$/.test(id)) view = <CatalogueDetail id={id} />;
   else if (/^RAW-[A-Z]+-\d+$/.test(id)) view = <RawDetail id={id} />;
-  else if (/^PF-\d+$/.test(id)) view = <EntryDetail id={id} />;
-  else if (/^PT-\d+$/.test(id)) view = <TaskDetail id={id} />;
-  else if (/^PM-\d+$/.test(id)) view = <MilestoneDetail id={id} />;
-  else if (/^ED-\d+$/.test(id)) view = <EarlyDecisionDetail id={id} />;
-  else if (/^PA-\d+$/.test(id)) view = <AdrDetail id={id} />;
-  else if (/^PO-\d+$/.test(id)) view = <QuestionDetail id={id} />;
-  else if (/^PRK-\d+$/.test(id)) view = <RiskDetail id={id} />;
   else
     view = (
       <Empty>
@@ -88,6 +75,17 @@ function Outlet(): ReactElement {
     <main id="main" key={path} className="view-enter">
       {view}
     </main>
+  );
+}
+
+function ExportLink({ current }: { current: string }): ReactElement {
+  const t = useT();
+  const { count } = useEdits();
+  return (
+    <a href="#/export" aria-current={current === '/export' ? 'page' : undefined}>
+      {t('navExport')}
+      {count ? <span className="chip acc">{count}</span> : null}
+    </a>
   );
 }
 
@@ -112,6 +110,7 @@ function Shell(): ReactElement {
               {t(key)}
             </a>
           ))}
+          <ExportLink current={current} />
         </nav>
         <div className="tools">
           <Search />
@@ -134,9 +133,6 @@ function Shell(): ReactElement {
           >
             {theme === 'dark' ? '☾' : '☀'}
           </button>
-          <span className="pill warn" title={t('proposalsOnlyTitle')} translate="no">
-            {t('proposalsOnly')}
-          </span>
           <span className="muted generated" style={{ fontFamily: 'var(--mono)', fontSize: 11 }} translate="no">
             {t('generated', { date: formatDate(locale, data.plan.meta.generatedAt), head: data.plan.meta.head })}
           </span>
@@ -176,9 +172,9 @@ export function App(): ReactElement {
   }, []);
   useEffect(() => {
     let live = true;
-    loadPlan()
-      .then((plan) => {
-        if (live) setData(index(plan));
+    Promise.all([loadPlan(), loadPlanning()])
+      .then(([plan, planning]) => {
+        if (live) setData(index(plan, planning));
       })
       .catch((e: unknown) => {
         if (live) setError(e instanceof Error ? e.message : String(e));
@@ -213,9 +209,9 @@ export function App(): ReactElement {
   if (!value) return <Empty aria-live="polite">{copy(lang, 'loading')}</Empty>;
   return (
     <AppContext.Provider value={value}>
-      <PlanningProvider head={value.data.plan.meta.head}>
+      <EditsProvider planning={value.data.planning}>
         <Shell />
-      </PlanningProvider>
+      </EditsProvider>
     </AppContext.Provider>
   );
 }

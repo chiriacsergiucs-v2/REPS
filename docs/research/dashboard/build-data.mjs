@@ -1,21 +1,16 @@
 #!/usr/bin/env node
-// Builds the plan dashboard's data files from the feature-plan result documents (proposals only).
+// Builds the plan dashboard's data files.
 // Usage: node docs/research/dashboard/build-data.mjs [outDir]   (run from the repository root; default outDir is
-// docs/research/dashboard/app/public/data). Parsing contract: docs/research/chain-of-thought-guide.md section 4.
-// Writes plan.json (every entity and edge) and research.json (the research document's lines and headings).
+// docs/research/dashboard/app/public/data). Writes:
+// - planning.json: the planning store (planning/*.json, planning/README.md) for the Milestones, Epic, Task, Questions
+//   and Legal views. Source quotes are left out (the store keeps them whole); each record names its source files.
+// - plan.json: the competitor research for the Competitors view (apps, raw rows, catalogue, how each app implements a
+//   feature) and the proposal names the catalogue links to. Parsing contract: docs/research/chain-of-thought-guide.md
+//   section 4.
+// - research.json: the research document's lines and headings, loaded only by the source views.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { normalizeWorkspace } from './workspace/model/normalize.mjs';
-import { MAPPING_PATH, planTaskIds, validateMapping } from './workspace/model/mapping.mjs';
-import {
-  MILESTONE_EVIDENCE_PATH,
-  exitEvidenceFrom,
-  validateMilestoneEvidence,
-} from './workspace/model/milestone-evidence.mjs';
-import { parseLedger, projectProgress } from './workspace/model/progress.mjs';
-import { readinessEvidence } from './workspace/model/readiness-evidence.mjs';
-import { readGitRevision } from '../../../scripts/check-workspace-traceability.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 // Table cells: split on unescaped pipes; an escaped `\|` inside a cell is a literal pipe.
@@ -66,18 +61,14 @@ const ids = (s, pref) =>
     (a, b) => Number(a.split('-').pop()) - Number(b.split('-').pop()),
   );
 const first = (s, re) => re.exec(s ?? '')?.[0] ?? null;
-const isInt = (s) => /^\d+$/.test(s ?? '');
 const leadInt = (s) => (/^\d+/.test(s ?? '') ? Number(/^\d+/.exec(s)[0]) : null);
 
 const cr = read('docs/research/competitor-research.md');
 const crl = cr.split('\n');
 const pr = read('docs/research/ritm-feature-proposals.md');
-const pl = read('docs/research/ritm-implementation-plan.md');
-const tr = read('docs/research/ritm-execution-traceability.md');
 const raw = read('docs/research/work/raw-features.md');
-const state = JSON.parse(read('goals/ritm-feature-plan.state.json'));
 
-// chapters, slots and headings of the research document
+// chapters and headings of the research document
 const chapters = [];
 crl.forEach((l, i) => {
   const m = /^## Chapter (\d+)\. (.+)$/.exec(l);
@@ -85,11 +76,6 @@ crl.forEach((l, i) => {
 });
 chapters.forEach((c, k) => {
   c.end = k + 1 < chapters.length ? chapters[k + 1].line - 1 : crl.length;
-});
-const slots = {};
-crl.forEach((l, i) => {
-  const m = /<!-- SLOT: ([\w-]+) (BEGIN|END) -->/.exec(l);
-  if (m && m[1] !== 'name') (slots[m[1]] ??= {})[m[2].toLowerCase()] = i + 1;
 });
 const headings = [];
 crl.forEach((l, i) => {
@@ -219,181 +205,7 @@ for (const e of entries.values()) {
   e.scopeClass = scopeClass(e.scope);
 }
 
-// dependency graph (S24)
-const s24 = section(pl, '## Dependency graph (S24)', '## Target architecture');
-for (const [, c] of rows(s24, /^\| PF-\d+ \| /)) {
-  if (c.length >= 7 && entries.has(c[0])) {
-    const e = entries.get(c[0]);
-    e.layer = isInt(c[2]) ? Number(c[2]) : null;
-    e.hard = ids(c[3], 'PF');
-    e.neededBy = ids(c[4], 'PF');
-    e.soft = ids(c[5], 'PF');
-    e.reasons = c[6];
-  }
-}
-for (const e of entries.values()) {
-  e.hard ??= [];
-  e.neededBy ??= [];
-  e.soft ??= [];
-  e.layer ??= null;
-  e.reasons ??= '';
-}
-
-// early decisions (S25)
-const s25 = section(pl, '## Target architecture and early decisions (S25)', '## ADR candidates (S26)');
-const eds = s25
-  .split(/\n(?=#### ED-)/)
-  .slice(1)
-  .map((blk) => {
-    const m = /^#### (ED-\d+) (.+)/.exec(blk);
-    const body = blk.slice(blk.indexOf('\n') + 1).split(/\n### /)[0];
-    return { id: m[1], title: m[2].trim(), text: body.trim(), entries: ids(body, 'PF') };
-  });
-
-// ADR candidates (S26)
-const s26 = section(pl, '## ADR candidates (S26)', '## Milestones (S27)');
-// S26 holds two tables that start with a PA id: the candidates (9 cells) and the coverage summary (4 cells).
-const pas = widths(
-  rows(s26, /^\| PA-\d+ \| /).filter(([, c]) => c.length !== 4),
-  9,
-  'S26 ADR candidates',
-).map((c) => ({
-  id: c[0],
-  question: c[1],
-  options: c[2],
-  evidence: c[3],
-  entries: ids(c[4], 'PF'),
-  earliest: c[5],
-  milestone: first(c[6], /PM-\d+/) ?? c[6],
-  owner: c[7],
-  relation: c[8],
-}));
-const citedAdrs = widths(rows(s26, /^\| cited ADR-/), 3, 'S26 cited ADRs').map((c) => ({
-  adr: c[0],
-  count: c[1],
-  entries: ids(c[2], 'PF'),
-}));
-
-// milestones (S27)
-const s27 = section(pl, '## Milestones (S27)', '## Tasks (S28)');
-const summary = Object.fromEntries(rows(s27, /^\| PM-\d+ \| /).map(([, c]) => [c[0], c]));
-const labels = ['Prerequisites:', 'Exit criteria:', 'Tests', 'Quality gates', 'Risk:', 'Stop conditions'];
-const milestones = s27
-  .split(/\n(?=### PM-\d+ )/)
-  .slice(1)
-  .map((blk) => {
-    const m = /^### (PM-\d+) (.+)/.exec(blk);
-    const pid = m[1];
-    const feats = widths(rows(blk, /^\| PF-\d+ \|/), 4, `S27 ${pid} entries`).map((c) => ({
-      id: c[0],
-      name: c[1],
-      effort: isInt(c[2]) ? Number(c[2]) : null,
-      scope: c[3],
-    }));
-    const secs = { intro: [] };
-    let curSec = 'intro';
-    for (const l of blk.split('\n').slice(1)) {
-      const lab = labels.find((x) => l.startsWith(x));
-      if (lab) {
-        curSec = lab.replace(/:$/, '');
-        secs[curSec] = [l];
-        continue;
-      }
-      if (l.startsWith('| PF-') || l.startsWith('| PF id') || l.startsWith('| ---')) continue;
-      secs[curSec].push(l);
-    }
-    const sections = Object.fromEntries(Object.entries(secs).map(([k, v]) => [k, v.join('\n').trim()]));
-    return {
-      id: pid,
-      name: m[2].trim(),
-      summary: summary[pid] ?? [],
-      entries: feats,
-      entryIds: feats.map((f) => f.id),
-      effort: feats.reduce((s, f) => s + (f.effort ?? 0), 0),
-      sections,
-      gates: ids(sections['Quality gates'] ?? '', 'QG'),
-      tests: ids(sections.Tests ?? '', 'T'),
-    };
-  });
-const pfPm = {};
-for (const ms of milestones) for (const f of ms.entryIds) pfPm[f] = ms.id;
-for (const e of entries.values()) e.milestone = pfPm[e.id] ?? null;
-
-// tasks (S28)
-const s28 = section(pl, '## Tasks (S28)', '### Index: entry to tasks');
-const tasks = [];
-for (const m of s28.matchAll(/^##### (PT-\d+) (.+)\n((?:(?!##### |#### |### ).*\n?)*)/gm)) {
-  const b = bullets(m[3]);
-  const pf = first(b.Serves, /PF-\d+/);
-  const st = /(As an? (?:client|trainer|visitor), I want.*)/.exec(b.Serves ?? '');
-  const dep = b.Dependencies ?? '';
-  tasks.push({
-    id: m[1],
-    title: m[2].trim(),
-    entry: pf,
-    milestone: pfPm[pf] ?? null,
-    fields: b,
-    effort: leadInt(b.Effort),
-    story: st ? st[1] : '',
-    depsPt: ids(dep, 'PT').filter((x) => x !== m[1]),
-    depsPa: ids(dep, 'PA'),
-    owner: [...new Set(dep.match(/\b(?:OD|OPEN|OA)-\d+\b/g) ?? [])].sort(),
-    tests: ids(b.Tests ?? '', 'T'),
-    po: ids(m[3], 'PO'),
-    verify: (m[3].match(/\[VERIFY/g) ?? []).length,
-  });
-}
-for (const e of entries.values()) e.tasks = [];
-for (const t of tasks) if (t.entry && entries.has(t.entry)) entries.get(t.entry).tasks.push(t.id);
-
-// risks and open questions (S29)
-const s29 = pl.slice(pl.indexOf('## Risks and OPEN items (S29)'));
-const risks = widths(rows(s29, /^\| PRK-\d+ \|/), 8, 'S29 risks').map((c) => ({
-  id: c[0],
-  risk: c[1],
-  cause: c[2],
-  effect: c[3],
-  likelihood: c[4],
-  mitigation: c[5],
-  owner: c[6],
-  existing: c[7],
-}));
-const questions = widths(rows(s29, /^\| PO-\d+ \|/), 7, 'S29 open questions').map((c) => ({
-  id: c[0],
-  question: c[1],
-  why: c[2],
-  options: c[3],
-  owner: c[4],
-  existing: c[5],
-  neededBy: c[6],
-  refs: { pf: ids(c[2], 'PF'), pa: ids(c[2], 'PA'), pt: ids(c[2], 'PT'), pm: ids(c[2], 'PM') },
-}));
-
-// traceability matrix and approval sheet (S31, S32)
 const zip = (keys, c) => Object.fromEntries(keys.map((k, i) => [k, c[i]]));
-const A = widths(rows(section(tr, '### A. Entry to tasks', '### B. Task to entry'), /^\| PF-\d+ \|/), 10, 'S31 A').map(
-  (c) => zip(['entry', 'name', 'catalogue', 'source', 'milestone', 'tasks', 'pa', 'tests', 'gates', 'missing'], c),
-);
-const B = widths(rows(section(tr, '### B. Task to entry', '### Matrix script'), /^\| PT-\d+ \|/), 10, 'S31 B').map(
-  (c) => zip(['task', 'title', 'milestone', 'entry', 'catalogue', 'story', 'pa', 'tests', 'gates', 'missing'], c),
-);
-const order = widths(
-  rows(section(tr, '### 1. Order of owner decisions', '### 2. Entries'), /^\| \d+ \|/),
-  6,
-  'S32 order',
-).map((c) => zip(['order', 'decision', 'kind', 'neededBy', 'entries', 'source'], c));
-const sheetE = widths(
-  rows(section(tr, '### 2. Entries (decision per entry)', '### 3. Tasks'), /^\| PF-\d+ \|/),
-  8,
-  'S32 entries',
-).map((c) => zip(['entry', 'name', 'milestone', 'effort', 'scope', 'needsFirst', 'unblocks', 'decision'], c));
-const sheetT = widths(
-  rows(section(tr, '### 3. Tasks (decision per task)', '### Sheet script'), /^\| PT-\d+ \|/),
-  8,
-  'S32 tasks',
-).map((c) => zip(['task', 'title', 'entry', 'milestone', 'effort', 'needsFirst', 'unblocks', 'decision'], c));
-const checks = (p) =>
-  widths(rows(read(p), /^\| (?!Check|---)/), 3, p).map((c) => ({ check: c[0], result: c[1], detail: c[2] }));
 
 // The raw id prefix of each app chapter (work/raw-features.md ids RAW-<prefix>-nnn).
 const RAW_PREFIX = { 2: 'SRL', 4: 'CV', 5: 'MERO', 6: 'AAHAR', 7: 'MFP', 8: 'YAZIO', 9: 'LOSEIT' };
@@ -461,130 +273,160 @@ const unknownPrefix = [...new Set(rawrows.map((r) => r.app))].filter((p) => !Obj
 if (unknownPrefix.length) throw new Error(`raw rows with an unmapped app prefix: ${unknownPrefix.join(', ')}`);
 
 const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
-const verify = Object.fromEntries(
-  Object.entries({
-    research: 'docs/research/competitor-research.md',
-    proposals: 'docs/research/ritm-feature-proposals.md',
-    plan: 'docs/research/ritm-implementation-plan.md',
-    traceability: 'docs/research/ritm-execution-traceability.md',
-  }).map(([k, p]) => [k, (read(p).match(/\[VERIFY/g) ?? []).length]),
-);
+const generatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 const entryList = [...entries.values()];
-const dashboardDir = 'docs/research/dashboard';
-const { packages } = JSON.parse(read(join(dashboardDir, 'workspace/delivery-packages.json')));
-const uiEvidence = JSON.parse(read(join(dashboardDir, 'workspace/ui-evidence.json')));
-const deliveryEvidence = Object.entries(uiEvidence).map(([id, { date, revision, screens }]) => {
-  const item = packages.find((record) => record.id === id);
-  if (!item) throw new Error(`UI evidence references unknown delivery item ${id}`);
-  if (screens.length < 1 || screens.length > 3 || new Set(screens.map((screen) => screen.id)).size !== screens.length)
-    throw new Error(`${id} must have one to three distinct UI screenshots`);
-  const directory = `ui-evidence/${id.toLowerCase()}/${date}-${revision.slice(0, 7)}`;
-  return {
-    id,
-    title: item.title,
-    date,
-    revision,
-    screens: screens.map((screen) => {
-      const path = `${directory}/${screen.id}.png`;
-      readFileSync(join(dashboardDir, 'app/public', path));
-      return { ...screen, path };
-    }),
-  };
-});
-// WS-18 and WS-19: the explicit PT→WP mapping and the verified-progress projection from the public ledgers.
-const mapping = JSON.parse(read(MAPPING_PATH));
-const appPackageIds = JSON.parse(read('docs/flow-07/work-packages.json')).map((p) => p.id);
-const mappingErrors = validateMapping(mapping, {
-  tasks: planTaskIds(pl),
-  packages: new Set(appPackageIds),
-  readSource: (p) => {
-    try {
-      return read(p);
-    } catch {
-      return null;
-    }
-  },
-  readRevision: readGitRevision,
-});
-if (mappingErrors.length) throw new Error(`PT→WP mapping: ${mappingErrors.join('; ')}`);
-// G-128: milestone exit evidence; only owner-approved entries reach the projection.
-const milestoneEvidence = JSON.parse(read(MILESTONE_EVIDENCE_PATH));
-const milestoneErrors = validateMilestoneEvidence(milestoneEvidence, {
-  milestones: new Map(milestones.map(({ id, gates }) => [id, gates])),
-});
-if (milestoneErrors.length) throw new Error(`Milestone evidence: ${milestoneErrors.join('; ')}`);
-const progress = projectProgress({
-  tasks: tasks.map(({ id, title, milestone }) => ({ id, title, milestone })),
-  milestones: milestones.map(({ id, name, gates }) => ({ id, name, gates })),
-  mapping,
-  app: { rows: parseLedger(read('docs/backlog.md'), /^WP-\d{3}$/), ids: appPackageIds },
-  workspace: { rows: parseLedger(read(join(dashboardDir, 'workspace/backlog.md')), /^WS-\d{2}$/) },
-  delivery: { rows: parseLedger(read(join(dashboardDir, 'workspace/delivery-backlog.md')), /^DP-\d{2}$/) },
-  exitEvidence: exitEvidenceFrom(milestoneEvidence),
-});
 const plan = {
   meta: {
-    generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    generatedAt,
     head,
-    verify,
     counts: {
       apps: apps.length,
       chapters: chapters.length,
       raw: rawrows.length,
       catalogue: catalogue.length,
       entries: entryList.length,
-      hardEdges: entryList.reduce((s, e) => s + e.hard.length, 0),
-      softRelations: entryList.reduce((s, e) => s + e.soft.length, 0),
-      ed: eds.length,
-      pa: pas.length,
-      milestones: milestones.length,
-      tasks: tasks.length,
-      taskEffort: tasks.reduce((s, t) => s + (t.effort ?? 0), 0),
-      entryEffort: entryList.reduce((s, e) => s + (e.effort ?? 0), 0),
-      risks: risks.length,
-      questions: questions.length,
-      sheetRows: sheetE.length + sheetT.length,
-      orderRows: order.length,
     },
   },
   chapters,
-  slots,
   apps,
   raw: rawrows,
   catalogue,
   implementation,
-  entries: entryList,
-  earlyDecisions: eds,
-  adrCandidates: pas,
-  citedAdrs,
-  milestones,
-  tasks,
-  risks,
-  questions,
-  matrixA: A,
-  matrixB: B,
-  sheet: { order, entries: sheetE, tasks: sheetT },
-  checks: { plan: checks('docs/research/work/plan-check.md'), final: checks('docs/research/work/final-check.md') },
-  steps: state.steps,
-  deliveryEvidence,
-  progress,
+  // Only what the Competitors and research views show of a proposal; the planning store holds the rest (its epic).
+  entries: entryList.map(({ id, name, catalogue: cat, basis, bullets }) => ({
+    id,
+    name,
+    catalogue: cat,
+    basis,
+    bullets,
+  })),
 };
 const research = { head, lines: crl, headings };
-const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const workspace = normalizeWorkspace(plan, revision);
-// WS-17 / G-138: public readiness evidence from repository files at this revision only (owner decision 2026-12-14).
-plan.readiness = readinessEvidence({
-  revision,
-  items: workspace.items,
-  queue: workspace.queue,
-  entries: entryList,
-  selectedFeatures: new Set(JSON.parse(read('docs/flow-10/scope-manifest.json')).selected),
-  mappedTasks: progress.mappedTasks,
+
+// The planning store (owner decision 2026-12-15): planning/README.md describes the records.
+const EXCERPT = 400;
+/** The first source quote, shortened: enough context for a list; the full text stays in the store. */
+function excerpt(sources) {
+  const first = (sources ?? [])[0];
+  if (!first) return '';
+  const text =
+    typeof first.text === 'string' ? first.text : typeof first.json?.objective === 'string' ? first.json.objective : '';
+  // A quoted table row reads as a sentence: no edge pipes, inner pipes as separators.
+  const flat = text
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\|\s*|\s*\|$/g, '')
+    .replace(/\s+\|\s+/g, ' · ');
+  return flat.length > EXCERPT ? `${flat.slice(0, EXCERPT - 1)}…` : flat;
+}
+const sourceFiles = (sources) => [...new Set((sources ?? []).map((x) => x.file))];
+/** A history entry without the goal step's bookkeeping fields (needs, output, wp). */
+const historyEntry = (h) => ({
+  date: h.date ?? null,
+  ...(h.goal ? { goal: h.goal } : {}),
+  ...(h.note ? { note: h.note } : {}),
+  ...(h.step
+    ? {
+        step: {
+          id: h.step.id ?? null,
+          step: h.step.step ?? '',
+          status: h.step.status ?? '',
+          evidence: h.step.evidence ?? null,
+          notes: h.step.notes ?? null,
+        },
+      }
+    : {}),
 });
+function buildPlanning(dir = 'planning') {
+  const store = (name) => JSON.parse(read(join(dir, `${name}.json`)))[name];
+  const milestones = store('milestones');
+  const epics = store('epics');
+  const tasks = store('tasks');
+  const questions = store('questions');
+  const legal = store('legal');
+  const findingsPath = join(dir, 'legal-findings.json');
+  const legalFindings = existsSync(findingsPath) ? JSON.parse(read(findingsPath)) : null;
+  const epicSet = new Set(epics.map((e) => e.number));
+  const milestoneSet = new Set(milestones.map((m) => m.id));
+  for (const t of tasks) {
+    if (!epicSet.has(t.epic)) throw new Error(`planning: task ${t.number} names unknown epic ${t.epic}`);
+    if (!milestoneSet.has(t.milestone))
+      throw new Error(`planning: task ${t.number} names unknown milestone ${t.milestone}`);
+  }
+  return {
+    meta: { generatedAt, head },
+    milestones: milestones
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .map(({ id, name, order, description, was, sources }) => ({
+        id,
+        name,
+        order,
+        description,
+        was,
+        sourceFiles: sourceFiles(sources),
+      })),
+    epics: epics.map((e) => ({
+      number: e.number,
+      title: e.title,
+      summary: e.summary ?? '',
+      feature: e.feature ?? null,
+      questions: e.questions ?? [],
+      history: (e.history ?? []).map(historyEntry),
+      was: e.was ?? [],
+      sourceFiles: sourceFiles(e.sources),
+    })),
+    tasks: tasks.map((t) => ({
+      number: t.number,
+      title: t.title,
+      epic: t.epic,
+      alsoEpics: t.alsoEpics ?? [],
+      milestone: t.milestone,
+      status: t.status,
+      needs: {
+        questions: t.needs?.questions ?? [],
+        tasks: t.needs?.tasks ?? [],
+        legal: t.needs?.legal ?? [],
+        acceptance: t.needs?.acceptance ?? [],
+        tests: t.needs?.tests ?? [],
+      },
+      evidence: t.evidence ?? '',
+      history: (t.history ?? []).map(historyEntry),
+      was: t.was ?? [],
+      excerpt: excerpt(t.sources),
+      sourceFiles: sourceFiles(t.sources),
+    })),
+    questions: questions.map((q) => ({
+      number: q.number,
+      title: q.title,
+      kind: q.kind,
+      status: q.status,
+      answer: q.answer ?? '',
+      was: q.was ?? [],
+      excerpt: excerpt(q.sources),
+      sourceFiles: sourceFiles(q.sources),
+    })),
+    legal: legal.map((l) => ({
+      number: l.number,
+      title: l.title,
+      status: l.status,
+      was: l.was ?? [],
+      excerpt: excerpt(l.sources),
+      sourceFiles: sourceFiles(l.sources),
+    })),
+    legalFindings,
+  };
+}
+
 const outDir = process.argv[2] ?? 'docs/research/dashboard/app/public/data';
 mkdirSync(outDir, { recursive: true });
+// RITM_PLANNING_DIR: another planning folder, for the data tests only.
+const planning = buildPlanning(process.env.RITM_PLANNING_DIR || 'planning');
+writeFileSync(join(outDir, 'planning.json'), JSON.stringify(planning));
 writeFileSync(join(outDir, 'plan.json'), JSON.stringify(plan));
 writeFileSync(join(outDir, 'research.json'), JSON.stringify(research));
-writeFileSync(join(outDir, 'workspace.json'), JSON.stringify(workspace));
 console.log(JSON.stringify(plan.meta.counts));
-console.log(`apps ${apps.map((a) => `${a.id}:${a.rawCount}/${a.pricing.length}`).join(' ')}; written to ${outDir}`);
+console.log(
+  `planning: ${planning.milestones.length} milestones, ${planning.epics.length} epics, ${planning.tasks.length} tasks, ` +
+    `${planning.questions.length} questions, ${planning.legal.length} legal items; written to ${outDir}`,
+);

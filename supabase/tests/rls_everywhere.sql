@@ -20,6 +20,7 @@ insert into tap.allowed_edge values
   ('coaching', 'strength'), ('coaching', 'food'), ('coaching', 'consent'), ('coaching', 'measurement'),
   ('coaching', 'identity'),
   ('transfer', 'strength'), ('transfer', 'consent'), ('transfer', 'measurement'), ('transfer', 'identity'),
+  ('transfer', 'food'),                                    -- food export (Task 96; Task 95 note, Questions 49, 86)
   ('discovery', 'food'), ('discovery', 'measurement'), ('discovery', 'identity'),
   ('commerce', 'discovery'), ('commerce', 'identity');
 -- EN-8 allow-list: one entry, the operator view measurement_event_gaps (data-model.md §4.8; WP-075, 20261212000200).

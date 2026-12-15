@@ -41,7 +41,7 @@ changes the FoodEntry contract type; (3) nutrient targets are a new table whose 
    totals come from a new owner-only view `food_day_nutrients` that sums `value * portion` per basis exactly like energy
    and counts the entries without the value.
 3. **Nutrient targets.** Table `food_nutrient_targets` is owner-only (ADR-025 pattern): nutrient in (fibre, sugars, salt,
-   saturated_fat, cholesterol, sodium, water), amount above 0, unit by nutrient (g, mg, ml), optional weekday 1..7,
+   saturatedFat, cholesterol, sodium, water), amount above 0, unit by nutrient (g, mg, ml), optional weekday 1..7,
    `effective_from`. No trainer path. Absolute units only; percent of energy is not built (owner answer).
 
 ## Rationale

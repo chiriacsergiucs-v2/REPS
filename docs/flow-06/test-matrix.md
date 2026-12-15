@@ -599,7 +599,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-274 | `resolveGoal` returns the latest goal starting on or before the day, none before the first start, and prefers none over a guess | unit | P,N,B | AC-F093-05 | — | — | D2 | S1 | food | ready |
 | T-275 | `goalProgress` gives logged and goal energy for the same unit and no progress for a kJ day or a missing goal | unit | P,N | AC-F093-04 | — | — | D2 | S1 | food | ready |
 | T-276 | The goals screen saves a goal and shows it, refuses an energy of 0 with its message, at 390 and 1280 px | component | P,N | AC-F093-01, AC-F093-02 | FX-04 | M-net | D2 | S2 | food | ready |
-| T-277 | The food day shows `Obiectiv: 150 din 2000 kcal` for a day with a goal and no goal line for a kJ-only day | component | P,N | AC-F093-04, AC-F093-05 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-277 | The food day shows `Obiectiv: 150 din 2.000 kcal` for a day with a goal and no goal line for a kJ-only day | component | P,N | AC-F093-04, AC-F093-05 | FX-04 | M-net | D2 | S2 | food | ready |
 | T-278 | The client sees a trainer goal labelled `Obiectiv stabilit de antrenor` next to their own; it disappears after a revoke | component | P,N | AC-F093-06 | FX-04 | M-net | D2 | S2 | food | ready |
 | T-279 | The trainer saves a goal on the client's food day; a denial shows the denied text and no goal | component | P,N | AC-F093-06, AC-F093-07 | FX-04 | M-net | D2 | S2 | food | ready |
 | T-280 | A client saves a nutrient or water target; it is stored for the client and the same operation id twice stores one target | integration | P | AC-F095-01, AC-F095-03 | FX-03 | — | D2 | S3 | food | ready |

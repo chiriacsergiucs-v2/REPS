@@ -37,6 +37,13 @@ export interface FoodDayScreenProps extends FoodContext {
    */
   WaterSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
   FastingSlot?: ComponentType<FoodContext> | undefined;
+  /**
+   * Goal progress (F-093), nutrient totals (F-094) and target progress (F-095), each passed only when its feature is
+   * enabled. `reloadKey` changes after each write so a slot reads again.
+   */
+  GoalSlot?: ComponentType<FoodContext & { date: CivilDate; totals: DayTotals | null; reloadKey: number }> | undefined;
+  NutrientSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
+  TargetSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -221,6 +228,11 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         ) : null}
       </div>
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
+      {props.GoalSlot ? (
+        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
+      ) : null}
+      {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
+      {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       <AddFoodMenu {...props} items={props.addItems} />
       {writeError ? (
         <p role="alert" className="field__error">

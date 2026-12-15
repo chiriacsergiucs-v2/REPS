@@ -357,7 +357,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │ Gustare  doar energie    │ │ CMP-029 tag
 │ │ 500 kcal             [⋮] │ │
 │ └──────────────────────────┘ │
-│ Obiectiv: 150 din 2000 kcal  │ goal progress (F-093), a link "Obiective și ținte" → SCR-056
+│ Obiectiv: 150 din 2.000 kcal  │ goal progress (F-093), a link "Obiective și ținte" → SCR-056
 │ Fibre: 4 g · 1 intrare fără valoare │ nutrient totals (F-094)
 │ Fibre: 4 din 25 g            │ target progress (F-095)
 │ h2 Apă · Apă: 750 ml         │ water section (F-091)
@@ -414,7 +414,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   ({nutrient}: {amount} {unit}) [P]; `k:food.nutrient.withoutOne` "1 intrare fără valoare" (1 entry without a value)
   [P]; `k:food.nutrient.withoutMany` "{n} intrări fără valoare" ({n} entries without a value) [P];
   `k:food.goals.link` "Obiective și ținte" (Goals and targets) [P]; `k:food.goals.trainerLabel` "Obiectiv stabilit de
-  antrenor" (Goal set by your trainer) [P].
+  antrenor:" (Goal set by your trainer) [P].
 - **Count rule:** the `{entries}` count covers entries of both units; when the day has only kJ entries the first line is
   "Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată" — key `k:food.day.totalKjOnly` "Energie
   înregistrată {kj} kJ · {entries} · acoperire neconfirmată" (Logged energy {kj} kJ · {entries} · coverage not
@@ -462,12 +462,12 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR011-11: Given a finished fast, When "Corectează" is chosen from its menu and the start is changed and saved,
     Then the new start and the recomputed duration are found; Given the fast was changed elsewhere meanwhile, Then the
     stale-revision text "Între timp, înregistrarea a fost modificată. Modificarea ta nu a fost salvată." is found.
-  - UIAC-SCR011-12: Given an own goal of 2000 kcal and 150 kcal logged, When the day opens, Then "Obiectiv: 150 din 2000
+  - UIAC-SCR011-12: Given an own goal of 2000 kcal and 150 kcal logged, When the day opens, Then "Obiectiv: 150 din 2.000
     kcal" is found; Given a day with only kJ entries, Then no goal line is found.
   - UIAC-SCR011-13: Given two entries with fibre 4 g and 2 g and one without, When the day opens, Then "Fibre: 6 g" and
     "1 intrare fără valoare" are found and "Fibre: 6 g" is not shown as complete.
   - UIAC-SCR011-14: Given a fibre target of 25 g and a water target of 2000 ml, When the day opens, Then "Fibre: 6 din
-    25 g" and "Apă: 750 din 2000 ml" are found.
+    25 g" and "Apă: 750 din 2.000 ml" are found.
 
 ## SCR-012 Label entry
 
@@ -559,7 +559,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:food.nutrient.section` "Valori nutriționale (opțional)" (Nutrient values, optional) [P];
   `k:food.nutrient.invalid` "Introdu un număr, zero sau mai mare." (Enter a number, zero or more.) [P]; nutrient names
   `k:food.nutrient.fibre` "Fibre" (Fibre) [P], `k:food.nutrient.sugars` "Zaharuri" (Sugars) [P],
-  `k:food.nutrient.salt` "Sare" (Salt) [P], `k:food.nutrient.saturated_fat` "Grăsimi saturate" (Saturated fat) [P],
+  `k:food.nutrient.salt` "Sare" (Salt) [P], `k:food.nutrient.saturatedFat` "Grăsimi saturate" (Saturated fat) [P],
   `k:food.nutrient.cholesterol` "Colesterol" (Cholesterol) [P], `k:food.nutrient.sodium` "Sodiu" (Sodium) [P],
   `k:food.nutrient.water` "Apă" (Water) [P]. The six values are optional, per the same basis as the energy value
   (g for fibre, sugars, salt and saturated fat; mg for cholesterol and sodium); an empty field is stored as no value,
@@ -1910,8 +1910,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```text
 ┌──────────────────────────────┐
 │ h1 Obiective                 │
-│ Obiectivul tău: 2000 kcal pe zi │ or "Niciun obiectiv stabilit"
-│ Obiectiv stabilit de antrenor: 2200 kcal pe zi │ only while the grant stands
+│ Obiectivul tău: 2.000 kcal pe zi │ or "Niciun obiectiv stabilit"
+│ Obiectiv stabilit de antrenor: 2.200 kcal pe zi │ only while the grant stands
 │ [Energie pe zi][kcal|kJ] [Proteine (g)] [Carbohidrați (g)] [Grăsimi (g)] [Valabil din]
 │ [ Salvează obiectivul ]      │
 │ h2 Ținte pentru nutrienți    │
@@ -1939,7 +1939,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   the target) [P]; `k:food.targets.invalid` "Introdu o cantitate mai mare decât 0." (Enter an amount above 0.) [P];
   `k:food.targets.row` "{nutrient}: {amount} {unit} · {day}" ({nutrient}: {amount} {unit} · {day}) [P];
   `k:food.targets.empty` "Nicio țintă stabilită" (No target set) [P]; `k:food.targets.saved` "Ținta a fost salvată."
-  (The target is saved.) [P].
+  (The target is saved.) [P]; weekday names `k:food.weekday.1` "luni" (Monday) [P], `k:food.weekday.2` "marți"
+  (Tuesday) [P], `k:food.weekday.3` "miercuri" (Wednesday) [P], `k:food.weekday.4` "joi" (Thursday) [P],
+  `k:food.weekday.5` "vineri" (Friday) [P], `k:food.weekday.6` "sâmbătă" (Saturday) [P], `k:food.weekday.7` "duminică"
+  (Sunday) [P]; `k:food.unit.mg` "mg" (milligrams) [P].
 - **States:** Loading — CMP-020 skeletons; Empty — "Niciun obiectiv stabilit" and "Nicio țintă stabilită"; Error —
   retry; Denied — n/a (owner data); Partial — n/a; Offline — `k:client.offline`, saving refused (D-345 pattern).
 - **Accessibility:** one `h1`, a `h2` for targets, labelled fields, error summary `role=alert`, the saved text polite.
@@ -1947,14 +1950,14 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** AC-F093-01, AC-F093-02, AC-F093-06, AC-F095-01, AC-F095-02.
 - **UIAC:**
   - UIAC-SCR056-01: Given no goal, When 2000 and kcal are typed and "Salvează obiectivul" is pressed and the save is
-    confirmed, Then "Obiectivul tău: 2000 kcal pe zi" is found.
+    confirmed, Then "Obiectivul tău: 2.000 kcal pe zi" is found.
   - UIAC-SCR056-02: Given the energy "0", When saved, Then "Introdu o energie mai mare decât 0 și grame fără valori
     negative." is found and nothing is sent.
   - UIAC-SCR056-03: Given a trainer goal of 2200 kcal with nutrition shared, When the screen opens, Then both "Obiectivul
-    tău: 2000 kcal pe zi" and "Obiectiv stabilit de antrenor: 2200 kcal pe zi" are found; Given the grant is revoked,
+    tău: 2.000 kcal pe zi" and "Obiectiv stabilit de antrenor: 2.200 kcal pe zi" are found; Given the grant is revoked,
     Then the trainer line is gone.
   - UIAC-SCR056-04: Given "Fibre", 25 and "În fiecare zi", When "Adaugă ținta" is pressed and the save is confirmed,
-    Then "Fibre: 25 g · În fiecare zi" is found; a water target of 2000 is shown with "ml".
+    Then "Fibre: 25 g · În fiecare zi" is found; a water target of 2.000 is shown with "ml".
   - UIAC-SCR056-05: Given the amount "0", When "Adaugă ținta" is pressed, Then "Introdu o cantitate mai mare decât 0."
     is found and nothing is sent.
 
@@ -2726,7 +2729,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.goals.saved` | Obiectivul a fost salvat. | The goal is saved. | proposed copy |
 | `food.goals.title` | Obiective | Goals | proposed copy |
 | `food.goals.trainer` | Obiectiv stabilit de antrenor: {energy} pe zi | Goal set by your trainer: {energy} a day | proposed copy |
-| `food.goals.trainerLabel` | Obiectiv stabilit de antrenor | Goal set by your trainer | proposed copy |
+| `food.goals.trainerLabel` | Obiectiv stabilit de antrenor: | Goal set by your trainer | proposed copy |
 | `food.measure.g` | g | grams | proposed copy |
 | `food.measure.ml` | ml | millilitres | proposed copy |
 | `food.measure.servings` | porții | servings | proposed copy |
@@ -2734,7 +2737,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.nutrient.fibre` | Fibre | Fibre | proposed copy |
 | `food.nutrient.invalid` | Introdu un număr, zero sau mai mare. | Enter a number, zero or more. | proposed copy |
 | `food.nutrient.salt` | Sare | Salt | proposed copy |
-| `food.nutrient.saturated_fat` | Grăsimi saturate | Saturated fat | proposed copy |
+| `food.nutrient.saturatedFat` | Grăsimi saturate | Saturated fat | proposed copy |
 | `food.nutrient.section` | Valori nutriționale (opțional) | Nutrient values, optional | proposed copy |
 | `food.nutrient.sodium` | Sodiu | Sodium | proposed copy |
 | `food.nutrient.sugars` | Zaharuri | Sugars | proposed copy |
@@ -2760,6 +2763,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.targets.saved` | Ținta a fost salvată. | The target is saved. | proposed copy |
 | `food.targets.title` | Ținte pentru nutrienți | Nutrient targets | proposed copy |
 | `food.targets.weekday` | Zi a săptămânii | Weekday | proposed copy |
+| `food.unit.mg` | mg | milligrams | proposed copy |
 | `food.water.add` | Adaugă apă | Add water | proposed copy |
 | `food.water.amount` | Cantitate în ml | Amount in ml | proposed copy |
 | `food.water.deleted` | Apă ștearsă | Water deleted | proposed copy |
@@ -2770,6 +2774,13 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.water.row` | {ml} ml | {ml} ml | proposed copy |
 | `food.water.title` | Apă | Water | proposed copy |
 | `food.water.total` | Apă: {ml} ml | Water: {ml} ml | proposed copy |
+| `food.weekday.1` | luni | Monday | proposed copy |
+| `food.weekday.2` | marți | Tuesday | proposed copy |
+| `food.weekday.3` | miercuri | Wednesday | proposed copy |
+| `food.weekday.4` | joi | Thursday | proposed copy |
+| `food.weekday.5` | vineri | Friday | proposed copy |
+| `food.weekday.6` | sâmbătă | Saturday | proposed copy |
+| `food.weekday.7` | duminică | Sunday | proposed copy |
 | `form.discardText` | Renunți la textul scris? | Discard the text you wrote? | proposed copy |
 | `form.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative. | proposed copy |
 | `form.number` | Introdu un număr. | Enter a number. | proposed copy |
@@ -3065,7 +3076,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 563 keys; 515 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 571 keys; 523 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

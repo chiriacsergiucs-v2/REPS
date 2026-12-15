@@ -5,7 +5,7 @@ import type { CommandError } from '../../../platform/commands/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { AccountId, Uuid } from '../../../shared/ids.ts';
 import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '../../../shared/time.ts';
-import { formatEnergy, readDecimal } from '../model/index.ts';
+import { formatEnergy, readDecimal, type TargetNutrient, type TargetUnit, type Weekday } from '../model/index.ts';
 import type { Basis, EnergyUnit, FoodEntry, FoodError, PortionMeasure, PreparationState } from '../model/types.ts';
 import type { FoodData } from '../data/index.ts';
 
@@ -16,6 +16,8 @@ export interface FoodNav {
   edit(id: Uuid): string;
   add(params?: { date?: CivilDate; copy?: Uuid; replace?: Uuid }): string;
   energy(date?: CivilDate): string;
+  /** SCR-056 Goals and targets (RT-32). */
+  goals(): string;
   /** The href of an in-app path. */
   href(path: string): string;
   go(path: string, options?: { replace?: boolean }): void;
@@ -51,6 +53,30 @@ export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = {
   g: 'food.measure.g',
   mL: 'food.measure.ml',
   serving: 'food.measure.servings',
+};
+
+export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = {
+  fibre: 'food.nutrient.fibre',
+  sugars: 'food.nutrient.sugars',
+  salt: 'food.nutrient.salt',
+  saturatedFat: 'food.nutrient.saturatedFat',
+  cholesterol: 'food.nutrient.cholesterol',
+  sodium: 'food.nutrient.sodium',
+  water: 'food.nutrient.water',
+};
+export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = {
+  g: 'food.measure.g',
+  mg: 'food.unit.mg',
+  ml: 'food.measure.ml',
+};
+export const WEEKDAY_KEY: Record<Weekday, MessageKey> = {
+  1: 'food.weekday.1',
+  2: 'food.weekday.2',
+  3: 'food.weekday.3',
+  4: 'food.weekday.4',
+  5: 'food.weekday.5',
+  6: 'food.weekday.6',
+  7: 'food.weekday.7',
 };
 
 /** "90 kcal": the unrounded E rounded once for display (BR-006). */

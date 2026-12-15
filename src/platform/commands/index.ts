@@ -25,6 +25,10 @@ export type CommandName =
   | 'food_start_fast'
   | 'food_end_fast'
   | 'food_revise_fast'
+  // food goals and targets (WP-096, WP-098)
+  | 'food_save_goal'
+  | 'food_set_trainer_goal'
+  | 'food_save_target'
   // consent (WP-050, WP-058, WP-051, WP-052)
   | 'consent_create_invitation'
   | 'consent_reissue_invitation'

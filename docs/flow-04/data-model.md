@@ -1180,7 +1180,7 @@ create table public.food_goals (
 create table public.food_nutrient_targets (
   id              uuid primary key default gen_random_uuid(),
   client_id       uuid not null,
-  nutrient        text not null check (nutrient in ('fibre','sugars','salt','saturated_fat','cholesterol','sodium','water')),
+  nutrient        text not null check (nutrient in ('fibre','sugars','salt','saturatedFat','cholesterol','sodium','water')),
   amount          numeric not null check (amount > 0),
   unit            text not null check (unit in ('g','mg','ml')),
   weekday         smallint check (weekday between 1 and 7),   -- null = every day
@@ -1188,7 +1188,7 @@ create table public.food_nutrient_targets (
   revision        integer not null default 1 check (revision >= 1),
   created_at      timestamptz not null default now(),
   check ((nutrient in ('cholesterol','sodium') and unit = 'mg') or (nutrient = 'water' and unit = 'ml')
-      or (nutrient in ('fibre','sugars','salt','saturated_fat') and unit = 'g'))
+      or (nutrient in ('fibre','sugars','salt','saturatedFat') and unit = 'g'))
 );
 -- owner-only select policy; view food_day_nutrients (security_invoker) sums live entries' nutrient values per client and day
 -- and counts the entries without a value for each nutrient

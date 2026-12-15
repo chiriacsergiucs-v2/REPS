@@ -81,9 +81,9 @@ select is(jsonb_array_length(tap.goals(:c3)), 1, 'T-272 after the revoke the cli
 
 -- T-273 (AC-F093-08): another account and a trainer without a grant read no goal; the owner reads hers.
 select is(tap.as_role('authenticated', :o, 'select count(*) from public.food_goals')->'value', '0'::jsonb,
-  'T-273 another account reads no goal');
+  'T-010 T-273 another account reads no goal');
 select is(tap.as_role('authenticated', :t, format($q$ select count(*) from public.food_goals where client_id = %L::uuid $q$, :c3))
-  ->'value', '0'::jsonb, 'T-273 the trainer reads nothing after the revoke');
+  ->'value', '0'::jsonb, 'T-010 T-273 the trainer reads nothing after the revoke');
 
 select * from finish();
 rollback;

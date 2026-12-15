@@ -37416,7 +37416,7 @@
       "title": "Match the design-system artifact's glass: blur, saturation, 26 px radius, glass cards, specular highlight, display numeral token",
       "epic": 1,
       "milestone": "v1",
-      "status": "done",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [

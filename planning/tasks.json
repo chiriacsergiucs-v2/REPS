@@ -9956,7 +9956,7 @@
       "title": "Write the SQL tests for activity entries",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -9981,7 +9981,7 @@
           "T-226"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #180, CI run <pending>",
       "history": [
         {
           "date": "",
@@ -9998,6 +9998,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #180 (run plan: Mixed (D-730), batch B of 2; owner chose 2026-12-15 to have these SQL tests written despite D-729): supabase/tests/strength_activities.sql (pgTAP, 63 assertions) over migrations 20261220000220 and 20261220000241: direct insert, update and delete refused, anonymous reads and calls refused, RLS on and no client write grant (T-017, T-018, T-020); no private strength_activity function executable by API roles (T-226); idempotent retry and changed-payload conflict (T-023 as a sequential retry, T-026); typed errors kind/note too_long, measures required, negatives, fractions, over-range, text and bad dates refused and nothing stored (T-243, D-514); stale revision with the current record (T-025); owner date-range list; another account and the trainer with workouts shared read nothing (T-010) and get not_found exactly as for an absent id (T-187); denied answers carry no marker (T-013); soft delete, retry and Undo; after a health-consent withdrawal log, revise and Undo answer consent_required and a delete is accepted (D-494). Task 84 rows removed from planning/test-gaps.md; the index-use row (T-199) stays."
         }
       ],
       "was": [
@@ -10015,7 +10019,7 @@
       "title": "Add the activity model and validators",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -10034,7 +10038,7 @@
           "T-243"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #180, CI run <pending>",
       "history": [
         {
           "date": "",
@@ -10052,6 +10056,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #180 (run plan: Mixed (D-730), batch B of 2): src/domains/strength/model/activity.ts validateActivity mirrors private.strength_activity_invalid (D-514: kind NFC and space-trimmed as SQL btrim, non-blank, at most 200 code points; note at most 2,000; at least one of duration, distance, steps; negatives refused; fractions, over-range and non-numbers invalid; nothing clamped) and returns every problem as Invalid with its field; types ActivityInput, ActivityEntry, ActivityProblem, ActivityError in model/types.ts and contracts.md §2.5. AC 3: activityProblemKey maps every field and code to a typed ActivityMessageKey; the Romanian copy for those keys is added with the screen (Task 88), so no text ships while the feature has no screen. No calorie estimate, no MET values, no ro-RO formatting helper yet (the screen formats through platform i18n). Unit tests deferred by D-729: rows in planning/test-gaps.md."
         }
       ],
       "was": [
@@ -29798,15 +29806,18 @@
       "status": "todo",
       "needs": {
         "questions": [],
-        "tasks": [
-          683
-        ],
+        "tasks": [],
         "legal": [],
         "acceptance": [],
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Owner: dependency on dropped Task 683 removed so the task shows as ready again; it stays out of runs by owner choice."
+        }
+      ],
       "was": [
         "G-124"
       ],

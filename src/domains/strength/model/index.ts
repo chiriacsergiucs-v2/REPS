@@ -9,6 +9,15 @@ export {
   validateExerciseName,
 } from './exercise-name.ts';
 export { validateSet, type SetFormValues, type SetProblem, type ValidSet } from './set.ts';
+export {
+  ACTIVITY_COUNT_MAX,
+  ACTIVITY_KIND_MAX,
+  ACTIVITY_NOTE_MAX,
+  activityProblemKey,
+  validateActivity,
+  type ActivityFormValues,
+  type ActivityMessageKey,
+} from './activity.ts';
 export { addSet, deleteSet, editSet, exerciseOrder, finishPayload, newDraft, parseDraft, restoreSet } from './draft.ts';
 export { selectResumeSet } from './prefill.ts';
 export { EPLEY_MODEL, ESTIMATE_MAX_REPS, estimateForSet, estimateOneRepMax } from './estimate.ts';

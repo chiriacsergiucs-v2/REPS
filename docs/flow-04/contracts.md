@@ -404,6 +404,14 @@ export type ExerciseRecords = { exerciseId: Uuid;
   newRecordSetIds: ReadonlySet<Uuid> };                                           // sets that beat an earlier record (D-495)
 export type ProgressPoint = RecordSource & { loadValue: Decimal; loadUnit: LoadUnit };
 export type Reminder = { exerciseId: Uuid; body: string; revision: number; deletedAt: Instant | null };
+// PF-034 (ADR-030, D-514, Task 86): owner-only; no calorie estimate. validateActivity repeats the server's checks.
+export type ActivityInput = { activityDate: CivilDate; kind: string; durationSeconds: number | null;
+  distanceM: Decimal | null; steps: number | null; note: string | null };
+export type ActivityEntry = ActivityInput & { id: Uuid; clientId: AccountId; revision: number; deletedAt: Instant | null };
+export type ActivityField = 'activityDate' | 'kind' | 'durationSeconds' | 'distanceM' | 'steps' | 'note' | 'measures';
+export type ActivityProblem = Invalid<ActivityField>;   // not_a_date, required, too_long, negative, invalid
+export type ActivityError = ActivityProblem | Invalid<'baseRevision' | 'operationId' | 'deleted'> | NotFound
+  | StaleRevision<ActivityEntry> | CommonCommandError;
 ```
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |

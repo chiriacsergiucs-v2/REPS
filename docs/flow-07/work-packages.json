@@ -2868,9 +2868,7 @@
     "docs": "Release checklist (`environments-and-operations.md` §10); backlog row; ADR revision if a decision changed.",
     "parallelizable": true,
     "size": "L",
-    "blockedBy": [
-      "OA-10"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-081",
@@ -2968,16 +2966,33 @@
     ],
     "boundaries": "No self-service deletion unless the decision asks for it (`data-model.md` §6.5); no real participant data before this package is done.",
     "expectedModules": [
-      "supabase/migrations/<ts>_privacy_retention.sql (to be created)",
-      "docs/runbooks/account-deletion.md (to be created)"
+      "supabase/migrations/20261217000500_privacy_retention.sql",
+      "src/platform/controller.ts",
+      "src/app/legal/ (privacy notice, About)",
+      "docs/runbooks/account-deletion.md",
+      "docs/runbooks/access-request-export.md"
     ],
     "contracts": [],
     "tests": [
       "T-189",
       "T-190",
-      "T-227"
+      "T-227",
+      "T-294",
+      "T-295",
+      "T-296",
+      "T-297",
+      "T-298",
+      "T-299"
     ],
-    "acceptance": [],
+    "acceptance": [
+      "UIAC-SCR001-06",
+      "UIAC-SCR002-05",
+      "UIAC-SCR058-01",
+      "UIAC-SCR058-02",
+      "UIAC-SCR058-03",
+      "UIAC-SCR059-01",
+      "UIAC-SCR059-02"
+    ],
     "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; backlog row with the evidence column filled. Owner decision references cited.",
     "risks": [
       "RISK-002",

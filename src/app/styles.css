@@ -255,8 +255,14 @@
   margin-top: var(--s-6);
 }
 
+/* The privacy notice link (SCR-058, LEG-04), under the form and the invitation link. */
+.signin__legal {
+  margin-top: var(--s-2);
+}
+
 /* A link on its own line is a pointer target, not an inline link in a sentence (SC 2.5.8, T-196; A-10). */
-.signin__invite .link {
+.signin__invite .link,
+.signin__legal .link {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);

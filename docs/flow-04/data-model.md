@@ -534,24 +534,37 @@ grant select on public.identity_profiles to authenticated;
 create policy identity_profiles_self on public.identity_profiles
   for select to authenticated using (id = auth.uid());
 
--- Account deletion (operator, OPEN-314 decides when it is offered; D-434). Order: receipts that hold the account's
--- data under another actor are deleted first (D-435); then the auth user, whose cascade removes the profile and every
--- owned row. Invitations the account accepted keep their status with accepted_by and relationship_id nulled (4.3).
+-- Account deletion (operator procedure, D-488; D-434). Order: receipts that hold the account's data under another
+-- actor are deleted first (D-435); then the auth user, whose cascade removes the profile and every owned row.
+-- Invitations the account accepted keep their status with accepted_by and relationship_id nulled (4.3).
 -- Pilot events are never rewritten (D-413): they keep the ids. The measurement trigger records account_deleted.
+-- WP-083: stored results use the contract's camelCase keys and a note receipt names the session, a cue receipt the
+-- relationship, not the client, so a receipt is matched on the text of the account id, of its sessions and of the
+-- relationships in which it is the client (migration 20261217000500_privacy_retention; T-227).
 create function private.delete_account(p_account uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_receipts integer;
 begin
-  delete from public.platform_operations
-   where actor_id <> p_account and result->'value'->>'client_id' = p_account::text;
+  if p_account is null or not exists (select 1 from auth.users where id = p_account) then
+    return private.err('not_found');
+  end if;
+  delete from public.platform_operations o
+   where o.actor_id <> p_account and o.result is not null
+     and exists (
+       select 1
+         from (select p_account as id
+               union all select s.id from public.strength_sessions s where s.client_id = p_account
+               union all select r.id from public.consent_relationships r where r.client_id = p_account) mine
+        where strpos(o.result::text, mine.id::text) > 0);
   get diagnostics v_receipts = row_count;
   -- Sessions first: their sets cascade before the exercises do. strength_sets -> strength_exercises has no cascade
   -- (an exercise in use cannot be deleted), so one cascade from auth.users would hit that check mid-way.
   delete from public.strength_sessions where client_id = p_account;
   delete from auth.users where id = p_account;
-  if not found then return private.err('not_found'); end if;
   return private.ok(jsonb_build_object('accountId', p_account, 'otherReceiptsDeleted', v_receipts));
 end $$;
+-- The full copy for an access request (LEG-11; WP-083) is private.export_account(p_account): every row of every public
+-- table that names the account under an identity column, read from the catalog, secret hashes left out (§6.5).
 
 -- Receipt purge by age (OPEN-403 sets the period; it must not exceed the soft-delete purge period, so no receipt
 -- outlives the row it copies, D-435). Not scheduled until OPEN-403 is decided.
@@ -1871,12 +1884,15 @@ periods below stay as recorded.
 | --- | --- | --- |
 | Soft-deleted rows (food entries, sessions, comments, reminders, hidden preparation cues) | Per-domain operator functions (`private.food_purge_deleted`, `private.strength_purge_deleted`, `private.coaching_purge_deleted`, SQL below) hard-delete rows whose `deleted_at` is older than the parameter; cascades remove dependent sets, notes and comments on deleted sessions, and lineage links are set null | OPEN-314 (with OPEN-403); until set, nothing is scheduled |
 | Operation receipts | `private.platform_purge_receipts` (§4.1), by `created_at`; a receipt must outlive any retry the device can still send (pending commands retry at the next launch, D-317, D-427), and its period must not exceed the soft-delete period, so no receipt keeps a copy of a purged row (D-435, FLOW 09 RV2-015) | OPEN-403 |
-| Account deletion | `private.delete_account(p_account uuid)` (§4.1) run by the operator. Order (D-434): (1) receipts of other actors whose stored value belongs to the account (`result.value.client_id`, for example a trainer's note receipts) are deleted (D-435); (2) the account's strength sessions are deleted first (their sets cascade; sets reference exercises without a cascade, so a single cascade from `auth.users` would fail on that check); (3) the `auth.users` row is deleted, which cascades through `identity_profiles` to every owned row: food, strength, transfer, relationships (and with them grant versions, notes, comments, cues), invitations the account issued, its own receipts, its pilot roster and pairing rows (the freeze trigger lets rows of a deleted account go); (4) invitations the account accepted keep `status = accepted` and `accepted_at`, with `accepted_by` and `relationship_id` set null; (5) `measurement_account_deleted` records an `account_deleted` event. Pilot events are never rewritten: they keep the ids (no FK, D-413). Whether events must instead lose the ids is part of OPEN-314 and would need a decision that overrides their append-only rule. Verified for a connected client, a connected trainer and a client with a pending invitation (`sql-checks.sql`) | OPEN-314 (when deletion is offered, legal basis) |
+| Account deletion | `private.delete_account(p_account uuid)` (§4.1) run by the operator. Order (D-434): (1) receipts of other actors whose stored value belongs to the account (`result.value.client_id`, for example a trainer's note receipts) are deleted (D-435); (2) the account's strength sessions are deleted first (their sets cascade; sets reference exercises without a cascade, so a single cascade from `auth.users` would fail on that check); (3) the `auth.users` row is deleted, which cascades through `identity_profiles` to every owned row: food, strength, transfer, relationships (and with them grant versions, notes, comments, cues), invitations the account issued, its own receipts, its pilot roster and pairing rows (the freeze trigger lets rows of a deleted account go); (4) invitations the account accepted keep `status = accepted` and `accepted_at`, with `accepted_by` and `relationship_id` set null; (5) `measurement_account_deleted` records an `account_deleted` event. Pilot events are never rewritten: they keep the ids (no FK, D-413). Whether events must instead lose the ids is part of OPEN-314 and would need a decision that overrides their append-only rule. Verified for a connected client, a connected trainer and a client with a pending invitation (`sql-checks.sql`) | Operator procedure (D-488): `docs/runbooks/account-deletion.md`; built by WP-083 (T-189, T-227) |
+| Access request (full copy) | `private.export_account(p_account uuid)` (WP-083) run by the operator: every row of every public table that names the account under `client_id`, `trainer_id`, `actor_id`, `account_id`, `changed_by`, `set_by` or `accepted_by` (and its profile), read from the catalog so a new table is included; token, code and payload hashes are left out. Runbook `docs/runbooks/access-request-export.md`; T-299, rehearsed on staging as T-190 | — |
 | Unpinned preparation note | Hidden at unpin (`deleted_at`, FLOW 03 D-348); purged with the soft-deleted rows | OPEN-317, OPEN-314 |
 | Device drafts | Removed by discard or confirmed finish only | — |
 | Downloaded exports | Outside Ritm's control; stated before download [B:438] | — |
 
-No self-service deletion command is exposed in V1 because its scope is a legal decision (OPEN-314, ADR-021).
+No self-service deletion command is exposed in V1 because its scope is a legal decision (OPEN-314, ADR-021); deletion
+and the full copy are operator procedures (D-488; runbooks `docs/runbooks/account-deletion.md` and
+`docs/runbooks/access-request-export.md`, WP-083).
 
 ```sql
 -- Purge functions (operator; not executable by API roles, D-436). Not scheduled until OPEN-314/OPEN-403 set periods.

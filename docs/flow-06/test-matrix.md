@@ -132,12 +132,18 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 303 ids (T-001..T-309), of which T-185 is retired;
-302 active: ready 296, blocked 6 (T-159: pilot participants' tools; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 309 ids (T-001..T-309), of which T-185 is retired;
+308 active: ready 304, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
 Revision 2026-12-15 (owner scope change C5, WP-099..WP-101): T-300..T-309 added for AC-F055-01..03, AC-F096-01..07 and AC-F097-01..05 (D-495..D-497).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
+Revision 2026-12-15 (WP-083, owner answers D-487, D-488 and D-491): T-189 and T-190 are ready (OD-5 answered for the
+legal basis, retention and deletion; the controller's identity is a release value, ADR-027); T-294..T-299 added for the
+firm identity from release settings, the privacy notice (SCR-058), About (SCR-059) and the operator export of an access
+request. T-190 is the staging rehearsal of the operator procedure (`docs/runbooks/access-request-export.md`) whose
+function T-299 proves in S3; T-189 and T-227 run in `supabase/tests/account_deletion.sql`, T-299 in
+`supabase/tests/access_export.sql`. The level, kind and stage counts below predate this revision.
 By level: integration 73, security 48, component 43, unit 27, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
 theme 2, performance 2.
@@ -478,8 +484,8 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-186 | Every security-definer function sets a fixed search_path and derives the actor from the session | security | N | TH-007 | — | — | D1 | S3 | platform | ready |
 | T-187 | Denied and not-found responses are indistinguishable for another account's ids | security | N | TH-010 | FX-02 | — | D4 | S3 | consent | ready |
 | T-188 | Clickjacking: on the chosen host the app refuses to run inside a foreign frame (header or in-app check per OD-3) | security | N | TH-026 | — | — | D5 | S5,S7 | platform | ready |
-| T-189 | Account deletion on synthetic accounts removes or anonymizes every row per LEG-08 and LEG-06 | security | P | TH-045 | FX-01,FX-02,FX-04 | — | D4 | S3 | platform | blocked: OD-5 (LEG-06, LEG-08) |
-| T-190 | Operator full-copy export for an access request returns every row of one synthetic account and none of another | security | P,N | TH-045 | FX-01,FX-02 | — | D4 | S6 | platform | blocked: OD-5 (LEG-11) |
+| T-189 | Account deletion on synthetic accounts removes or anonymizes every row per LEG-08 and LEG-06 | security | P | TH-045 | FX-01,FX-02,FX-04 | — | D4 | S3 | platform | ready |
+| T-190 | Operator full-copy export for an access request returns every row of one synthetic account and none of another | security | P,N | TH-045 | FX-01,FX-02 | — | D4 | S6 | platform | ready |
 
 ### Accessibility, responsive and theme
 
@@ -618,6 +624,12 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-291 | With no consent a journal route opens SCR-057; agreeing opens the food day; offline nothing is stored; a non-journal route is not gated; at 390 and 1280 px | component | P,N | AC-F001-05, UIAC-SCR057-01, UIAC-SCR057-02, UIAC-SCR057-03 | FX-01 | M-backend | D1 | S2 | identity | ready |
 | T-292 | SCR-002 withdraws consent after one confirmation and shows the date; the journal then shows the withdrawn banner; at 390 and 1280 px | component | P | AC-F001-07, UIAC-SCR002-03, UIAC-SCR002-04 | FX-01 | M-backend | D1 | S2 | identity | ready |
 | T-293 | The latest record decides the consent status and the gate covers only the journal routes | unit | P | AC-F001-05, AC-F001-07 | — | — | D1 | S1 | identity | ready |
+| T-294 | The controller's identity is read from release settings: unset or blank gives the placeholders of D-491 and `isPlaceholder`; set values are kept exactly; a control character is a typed error naming the setting | unit | P,N,B | ADR-027, LEG-01, QG-15 | — | — | D1 | S1 | platform | ready |
+| T-295 | A build with the four `VITE_CONTROLLER_*` values carries them and marks `<html data-controller="set">`; without them it is marked `placeholder`; a malformed value stops the build naming the setting, never the value | security | P,N | ADR-027, QG-15 | — | — | D1 | S4 | platform | ready |
+| T-296 | The privacy notice (SCR-058) opens signed out from the sign-in link and signed in; it shows the controller with placeholders marked and its six sections, retention until account deletion; "Înapoi" leads to Cont or sign-in, at 390 and 1280 px | component | P | LEG-01, LEG-04, UIAC-SCR058-01..03, UIAC-SCR001-06 | FX-01 | M-backend | D1 | S2 | platform | ready |
+| T-297 | About (SCR-059) opens from Cont and shows the app, the build and the controller's name, CUI and Reg. Com. with placeholders marked, and links to the notice, at 390 and 1280 px | component | P | ADR-027, UIAC-SCR059-01..02, UIAC-SCR002-05 | FX-01 | M-backend | D1 | S2 | platform | ready |
+| T-298 | The notice and About texts hold no firm value (the values come only from release settings) and no invented period; they name the decided processors, the rights and the supervisory authority | unit | N | ADR-027, D-487, D-488, LEG-04 | — | — | D1 | S1 | platform | ready |
+| T-299 | The operator export for an access request returns every row naming one synthetic account and none of another, leaves secret hashes out, changes nothing and is refused to API roles; every foreign key to a profile uses an identity column it reads | security | P,N | TH-045, LEG-11, D-436 | FX-01,FX-02,FX-04 | — | D4 | S3 | platform | ready |
 
 ### F-055 Estimated one-rep max
 

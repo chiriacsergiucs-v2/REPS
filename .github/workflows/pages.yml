@@ -46,6 +46,11 @@ jobs:
           VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL || 'https://mevxusehvvfnctvoiksx.supabase.co' }}
           VITE_BACKEND_PUBLISHABLE_KEY: ${{ vars.VITE_BACKEND_PUBLISHABLE_KEY || 'sb_publishable_iOVSl88mdm37Ksosq2K1hw_qKANEUob' }}
           VITE_CLIENT_BUILD: ${{ github.run_number }}
+          # Firm identity (ADR-027, OA-17): unset until release day, so the build shows the placeholders (D-491).
+          VITE_CONTROLLER_NAME: ${{ vars.VITE_CONTROLLER_NAME }}
+          VITE_CONTROLLER_CUI: ${{ vars.VITE_CONTROLLER_CUI }}
+          VITE_CONTROLLER_REG_COM: ${{ vars.VITE_CONTROLLER_REG_COM }}
+          VITE_CONTROLLER_CONTACT: ${{ vars.VITE_CONTROLLER_CONTACT }}
       - name: Plan dashboard build (docs/research/dashboard)
         run: pnpm plan:build
       - name: Assemble the site (app at the root, dashboards under dashboard/ and dashboard/plan/)

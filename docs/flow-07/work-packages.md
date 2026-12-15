@@ -17,9 +17,9 @@
 - By phase: 0: 5, 1: 5, 2: 10, 3: 38, 4: 8, 5: 7, 6: 2
 - Sizes: S 28, M 39, L 8
 - Eligible features covered: 35 of 35
-- Acceptance ids assigned: 188 FLOW 03 acceptance criteria (of 188) and 163 UI criteria (of 163 live; UIAC-SCR003-01 is retired)
-- Test assignments: 302 distinct tests (the 302 active of 303 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
-- Dependency edges: 149; packages with a direct blocker: 9; parallelizable: 60
+- Acceptance ids assigned: 188 FLOW 03 acceptance criteria (of 188) and 170 UI criteria (of 170 live; UIAC-SCR003-01 is retired)
+- Test assignments: 308 distinct tests (the 308 active of 309 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
+- Dependency edges: 149; packages with a direct blocker: 8; parallelizable: 60
 
 ## Register
 
@@ -90,7 +90,7 @@
 | WP-095 | 4 | Ad-free record | — | WP-071 | — | S | yes |
 | WP-075 | 4 | Event-write failure behaviour | F-013 Pilot measurement event log | WP-004, WP-028 | — | S | yes |
 | WP-077 | 4 | Auth security parameters applied | F-001 Accounts and sign-in | WP-026, WP-003 | — | S | yes |
-| WP-080 | 4 | Staging walking skeleton and deploy pipeline | — | WP-022, WP-024, WP-026, WP-029 | OA-10 | L | yes |
+| WP-080 | 4 | Staging walking skeleton and deploy pipeline | — | WP-022, WP-024, WP-026, WP-029 | — | L | yes |
 | WP-081 | 5 | Real email delivery | F-001 Accounts and sign-in | WP-080, WP-026 | OA-06, OA-08 | S | yes |
 | WP-082 | 5 | Rollback rehearsals | — | WP-080 | — | M | yes |
 | WP-083 | 5 | Privacy and legal implementation | F-001 Accounts and sign-in | WP-026, WP-003 | OA-13 | M | yes |
@@ -116,7 +116,6 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | OA-07 | WP-090 | WP-092 |
 | OA-08 | WP-081, WP-090 | WP-084, WP-092 |
 | OA-09 | WP-086, WP-090 | WP-084, WP-092 |
-| OA-10 | WP-080 | WP-081, WP-082, WP-084, WP-086, WP-087, WP-090, WP-092 |
 | OA-11 | WP-084 | WP-090, WP-092 |
 | OA-13 | WP-083 | WP-084, WP-090, WP-092 |
 | OA-14 | WP-085 | WP-084, WP-090, WP-092 |
@@ -125,7 +124,7 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | OPEN-305 | WP-053 | WP-084, WP-090, WP-092 |
 | OPEN-316 | WP-092 | — |
 
-No package is blocked, directly or inherited, by OD-1..OD-5: all five are decided (OD-1..OD-4 owner 2026-12-09; OD-5 owner 2026-12-15, D-487, D-491). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 61 of 72, computed from `blockedBy` and `dependsOn` on 2026-12-15. Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
+No package is blocked, directly or inherited, by OD-1..OD-5: all five are decided (OD-1..OD-4 owner 2026-12-09; OD-5 owner 2026-12-15, D-487, D-491). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 64 of 72, computed from `blockedBy` and `dependsOn` on 2026-12-15. Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
 
 ## Coverage
 
@@ -172,7 +171,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Obtain and record the owner decisions OD-1 (backend provider, region, plan), OD-2 (email sender and domain), OD-3 (hosting and URL), OD-4 (backups) and OD-5 (controller, legal basis, Article 9 question, processors, retention) as dated owner answers that update ADR-005, ADR-008, ADR-018, ADR-020 and ADR-021 from Proposed to Accepted.
 - **Justification and size (M):** ADR-000 lists five Proposed ADRs that only the owner can decide (money, processors, legal exposure; APF line 21). They block staging, production and real participant data, not local or CI work. Size M: five decisions, each with a recommendation already written, but each needs an owner answer and an ADR revision.
-- **Features:** F-001, F-013, F-019, F-020 · **Depends on:** — · **Blocked by:** OD-1, OD-2, OD-3, OD-4, OD-5 · **Parallelizable:** yes
+- **Features:** F-001, F-013, F-019, F-020 · **Depends on:** — · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** ADR-005, ADR-008, ADR-018, ADR-020, ADR-021, OD-1, OD-2, OD-3, OD-4, OD-5, D-601
 - **Boundaries:** Decision records and ADR revisions only; no code, no provider account created by an agent, no expenditure (APF line 21).
 - **Expected modules:** — (no file)
@@ -188,7 +187,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Obtain the owner or pilot answers to the product open items that block acceptance: OPEN-304 (history depth and access duration), OPEN-305 (invitation expiry), OPEN-312 (export format, with pilot tools), OPEN-314 (deletion and retention, with OD-5) and OPEN-321 (pilot zone, roster, kickoff).
 - **Justification and size (S):** Three acceptance criteria (AC-F020-06, AC-F060-04, AC-F067-02) cannot pass until OPEN-305 and OPEN-312 close (FLOW 03 stage report); OPEN-304, OPEN-314 and OPEN-321 block real-pair use and the pilot. Each has a written recommendation. Size S: answers to five questions with recommendations prepared.
-- **Features:** F-002, F-020, F-021, F-060, F-067 · **Depends on:** — · **Blocked by:** OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 · **Parallelizable:** yes
+- **Features:** F-002, F-020, F-021, F-060, F-067 · **Depends on:** — · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321, D-610
 - **Boundaries:** Decision records in `docs/flow-03/decisions.md` (by FLOW 09) only; no code.
 - **Expected modules:** — (no file)
@@ -236,7 +235,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Gate E: the owner selects the release features; FLOW 10 resolves their closure, freezes the approved source revision and scope manifest, and recalculates this backlog (packages of unselected features are marked not in scope, never deleted). Revision 2026-12-09 (FLOW 09): a release marked for pilot use includes F-013 (pilot events), because AC-F014-07, AC-F018-07 and the business test need its events (RV1-005); the LEG-02/LEG-03 answer of OD-5 is recommended as a Gate E input (RISK-020, RV4-013), and whether it gates Gate E is the owner's choice.
 - **Justification and size (M):** APF lines 14 and 138-144; review D-005 forbids application code before Gate E. Phase 2 and later start only after it. Size M: closure, recalculation of packages, tests and order.
-- **Features:** — · **Depends on:** WP-004 · **Blocked by:** GAP-004 · **Parallelizable:** no
+- **Features:** — · **Depends on:** WP-004 · **Blocked by:** — · **Parallelizable:** no
 - **Decisions:** D-005, ADR-015, D-709
 - **Boundaries:** Scope manifest and recalculated plan only; no feature is added silently (APF line 142).
 - **Expected modules:** `src/app/features.ts` (to be created)
@@ -962,7 +961,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Conditional explicit consent capture (RV4-013): if OD-5 (LEG-02 Article 9, LEG-03 legal basis) concludes that explicit consent applies, a consent record, a consent step before the first health entry and its texts. If OD-5 concludes otherwise, the package is closed as not needed with the owner decision cited.
 - **Justification and size (M):** RISK-020: the legal outcome would change onboarding and the data model; without a package the change would land late on the release path. Size M (conditional).
-- **Features:** F-001, F-002 · **Depends on:** WP-026 · **Blocked by:** OD-5 · **Parallelizable:** yes
+- **Features:** F-001, F-002 · **Depends on:** WP-026 · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** OD-5, ADR-021
 - **Boundaries:** Built only after OD-5; texts approved by the owner (OA-13); a new table or column follows the change-management rules and an ADR.
 - **Expected modules:** `supabase/migrations/<ts>_consent_record.sql` (to be created), `src/domains/identity/ui/ConsentStep.tsx` (to be created)
@@ -1204,7 +1203,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Staging and the deploy pipeline as a walking skeleton (RV4-009): provider project `staging`, GitHub environment `staging` with its secret, `deploy.yml` that deploys only after CI succeeds on the `main` tip and only that sha (migrations, then client), a resume or health check of the staging project before S6 (RV4-014), staging four-state checks that grow as features land (T-011), migration rehearsal (T-205 passes vacuously with a recorded reason until production exists, D-715), data-path inventory, and a `workflow_dispatch` rollback input that accepts only a sha that is an ancestor of `main` with a recorded green `verify`, gated by the `production` environment approval (RV4-008). Where the staging client is served is decided in OD-3; recommended option (a): no hosted staging client, S6 serves the S4 build inside the runner against the staging backend (RV4-001).
 - **Justification and size (L):** ADR-019 and FB `deploy.yml` pattern (ER §D, Configured; delivery trace deploy runs 48014578751, 48181916973). Re-based on the platform packages so the first contact with a real provider project happens early and WP-080 leaves the critical path (RV4-009). Size L: two workflows, environment setup, three staging tests.
-- **Features:** — · **Depends on:** WP-022, WP-024, WP-026, WP-029 · **Blocked by:** OD-1, OD-3, OA-10, OA-01, OA-02, OA-03 · **Parallelizable:** yes
+- **Features:** — · **Depends on:** WP-022, WP-024, WP-026, WP-029 · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** ADR-005, ADR-018, ADR-019, OD-1, OD-3, D-715
 - **Boundaries:** Staging only; synthetic accounts only (D-601); no production job enabled.
 - **Expected modules:** `.github/workflows/deploy.yml` (to be created), `.github/workflows/db-migrate.yml` (to be created), `scripts/staging-checks.mjs` (to be created)
@@ -1238,7 +1237,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Real email delivery of sign-in codes: production-grade sender on the chosen domain with tracking off, configured in the staging backend; delivery to a non-team mailbox; the hosted sign-in email templates (Romanian text, a code rather than a link) and the auth site URLs of staging and production, checked by a staging run that shows the Romanian code email (RV4-026); the test mailbox access for T-215 (RV4-003).
 - **Justification and size (S):** ADR-007 sole sign-in method; ADR-008 rejects the built-in sender (team-only, 2 per hour). Size S.
-- **Features:** F-001 · **Depends on:** WP-080, WP-026 · **Blocked by:** OD-2, OA-06, OA-08 · **Parallelizable:** yes
+- **Features:** F-001 · **Depends on:** WP-080, WP-026 · **Blocked by:** OA-06, OA-08 · **Parallelizable:** yes
 - **Decisions:** ADR-008, OD-2
 - **Boundaries:** Provider settings; no credential in the repository (QG-12).
 - **Expected modules:** `supabase/templates/sign-in-code.html` (to be created)
@@ -1268,15 +1267,15 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 #### WP-083 Privacy and legal implementation
 
-- **Objective:** Privacy and legal implementation once OD-5 and OPEN-314 are decided: privacy notice link, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts.
+- **Objective:** Privacy and legal implementation (OD-5 and OPEN-314 decided, D-487, D-488): privacy notice link, an in-app About screen, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts. The notice and the About screen show the controller's legal name, CUI and Reg. Com. number from release configuration, with the placeholders name `RitM` CUI `12344567` and Reg. Com. `în curs de înregistrare` until OA-17 supplies them (ADR-027, D-491).
 - **Justification and size (M):** ADR-021, `legal-and-privacy.md` LEG-01..LEG-08; D-601 keeps every environment synthetic until then. Size M.
-- **Features:** F-001 · **Depends on:** WP-026, WP-003 · **Blocked by:** OD-5, OPEN-314, OA-13 · **Parallelizable:** yes
-- **Decisions:** ADR-021, OD-5, OPEN-314, OPEN-403, D-601
+- **Features:** F-001 · **Depends on:** WP-026, WP-003 · **Blocked by:** OA-13 · **Parallelizable:** yes
+- **Decisions:** ADR-021, OD-5, OPEN-314, OPEN-403, D-601, D-487, D-488, D-491, ADR-027
 - **Boundaries:** No self-service deletion unless the decision asks for it (`data-model.md` §6.5); no real participant data before this package is done.
-- **Expected modules:** `supabase/migrations/<ts>_privacy_retention.sql` (to be created), `docs/runbooks/account-deletion.md` (to be created)
+- **Expected modules:** `supabase/migrations/20261217000500_privacy_retention.sql`, `src/platform/controller.ts`, `src/app/legal/ (privacy notice, About)`, `docs/runbooks/account-deletion.md`, `docs/runbooks/access-request-export.md`
 - **Contracts:** —
-- **Tests:** T-189, T-190, T-227
-- **Acceptance:** —
+- **Tests:** T-189, T-190, T-227, T-294, T-295, T-296, T-297, T-298, T-299
+- **Acceptance:** UIAC-SCR001-06, UIAC-SCR002-05, UIAC-SCR058-01, UIAC-SCR058-02, UIAC-SCR058-03, UIAC-SCR059-01, UIAC-SCR059-02
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; backlog row with the evidence column filled. Owner decision references cited.
 - **Risks:** RISK-002, RISK-020
 - **Rollback:** Revert the client commit; database changes go forward only: a new migration reverses the change (QG-10, ADR-019, `data-model.md` §6.3).
@@ -1286,7 +1285,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Release candidate and Gate F: previous-release contract tests, empty quarantine list, release notes, production configuration prepared, GitHub environment `production` with the owner as required reviewer, readiness checklist with run ids. T-204 passes vacuously with a recorded reason at the first release (D-715, RV4-022).
 - **Justification and size (M):** APF FLOW 13 and Gate F; QG-10 (T-204), QG-19, QG-20. Size M.
-- **Features:** — · **Depends on:** WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-081, WP-082, WP-083, WP-085, WP-086, WP-053, WP-062, WP-070, WP-087, WP-065 · **Blocked by:** OD-1, OD-2, OD-3, OD-4, OD-5, OA-11 · **Parallelizable:** no
+- **Features:** — · **Depends on:** WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-081, WP-082, WP-083, WP-085, WP-086, WP-053, WP-062, WP-070, WP-087, WP-065 · **Blocked by:** OA-11 · **Parallelizable:** no
 - **Decisions:** ADR-019, D-609, D-715, D-711, D-712
 - **Boundaries:** No production deployment (WP-090); no expenditure beyond the owner's decisions.
 - **Expected modules:** `docs/release/rc-checklist.md` (to be created), `docs/release/notes.md` (to be created)
@@ -1318,7 +1317,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Backup and restore rehearsal on staging by the method chosen in OD-4 (`environments-and-operations.md` §9), plus a restore from a pre-migration dump made by WP-087 (RV4-002). Whether staging gets paid provider backups for this rehearsal is part of OD-4 (RV4-015); without them the provider-backup restore path is first exercised in production.
 - **Justification and size (S):** ADR-020; RISK-001. Size S.
-- **Features:** — · **Depends on:** WP-080, WP-087 · **Blocked by:** OD-4, OA-09 · **Parallelizable:** yes
+- **Features:** — · **Depends on:** WP-080, WP-087 · **Blocked by:** OA-09 · **Parallelizable:** yes
 - **Decisions:** ADR-020, OD-4
 - **Boundaries:** Staging with synthetic data; dumps deleted after use per LEG-07.
 - **Expected modules:** `docs/runbooks/restore.md` (to be created)
@@ -1334,7 +1333,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Pre-migration dump (RV4-002) as the owner-run runbook OA-07 of `environments-and-operations.md` §11 (ADR-020): write `docs/runbooks/pre-migration-dump.md` from it, add the release-checklist row that records only the file name and SHA-256, and rehearse it once on staging with synthetic data, restored in WP-086. The dump runs from the operator machine with the storage chosen in OD-4, never in CI (QG-14).
 - **Justification and size (S):** WP-090 requires a dump reference and no package turned the OA-07 runbook into a rehearsed, documented step. Size S.
-- **Features:** — · **Depends on:** WP-080 · **Blocked by:** OD-4 · **Parallelizable:** yes
+- **Features:** — · **Depends on:** WP-080 · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** ADR-020, OD-4
 - **Boundaries:** No production data in CI artifacts or logs (QG-14); the dump file never enters the repository, CI or logs; only its name and hash are recorded (OA-07).
 - **Expected modules:** `docs/runbooks/pre-migration-dump.md` (to be created)
@@ -1352,7 +1351,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Production deployment and smoke: owner approval in the `production` environment, pre-migration dump, migrations, client of the same sha, smoke (version stamp, health, synthetic sign-in, synthetic save of a portion and a set, no console or CSP errors, four access states), hourly uptime job; rollback by the documented decision rule on failure.
 - **Justification and size (M):** APF FLOW 14 and Gate G; ADR-019 production approval; QG-19. Size M.
-- **Features:** — · **Depends on:** WP-084 · **Blocked by:** OD-1, OD-2, OD-3, OD-4, OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15 · **Parallelizable:** no
+- **Features:** — · **Depends on:** WP-084 · **Blocked by:** OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15, OA-17 · **Parallelizable:** no
 - **Decisions:** ADR-019, ADR-016, ADR-020, OD-1, OD-2, OD-3, OD-4, D-609
 - **Boundaries:** Approved scope only; synthetic production accounts; real participant data only after WP-083 and WP-092. A failure to reach the smoke mailbox is reported and retried, never a rollback trigger (RV4-003); smoke accounts are flagged synthetic and excluded from pilot evidence by filtering `readPilotEvents` to the frozen roster (RV4-024).
 - **Expected modules:** `.github/workflows/uptime.yml` (to be created), `e2e/production-smoke.spec.ts` (to be created)
@@ -1368,7 +1367,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 
 - **Objective:** Pilot readiness and measurement evidence: frozen roster, kickoff and zone (OPEN-321), metric definitions (OPEN-316), moderated timing of resume-last-set, export opened in the participants' spreadsheet tools. Pilot evidence counts roster accounts only; synthetic and smoke accounts are excluded (RV4-024).
 - **Justification and size (M):** AC-F018-07 and AC-F060-04 are pilot observations (S9, never merge-blocking); they need real participants, so OD-5 and OPEN-321 gate them. Size M.
-- **Features:** F-013, F-018, F-060 · **Depends on:** WP-090, WP-083, WP-062 · **Blocked by:** OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 · **Parallelizable:** no
+- **Features:** F-013, F-018, F-060 · **Depends on:** WP-090, WP-083, WP-062 · **Blocked by:** OA-17, OPEN-316, OA-16 · **Parallelizable:** no
 - **Decisions:** OPEN-304, OPEN-312, OPEN-316, OPEN-321, OD-5
 - **Boundaries:** Observation protocol [B:726]; no product change except through a new change request.
 - **Expected modules:** `docs/pilot/measurement-protocol.md` (to be created)

@@ -84,7 +84,7 @@ LEG-07 and LEG-08 decided by the owner, LEG-17 answered, and the controller's id
 | Item | Affects | Note |
 | --- | --- | --- |
 | LEG-03 consent basis | FLOW 04b data model; FLOW 05 onboarding | A consent record (text version, time, scope) and a consent step before first journal use would add one screen to J-01; F-001's "no questionnaire" stays |
-| LEG-04 notice | FLOW 05 | A notice link on the sign-in screen and in the account menu |
+| LEG-04 notice | FLOW 05 | A notice link on the sign-in screen and in the account menu. Built by WP-083: SCR-058 (`/confidentialitate`, signed in or out) linked from SCR-001 and SCR-002, and SCR-059 About; the text is a draft awaiting OA-13 |
 | LEG-08 deletion | FLOW 03 (OPEN-314), FLOW 04b | Deletion order across domains follows `domains.md` ownership |
-| LEG-11 full copy | FLOW 10 scope | Food journal export is not an eligible feature; an operator procedure covers access requests meanwhile |
+| LEG-11 full copy | FLOW 10 scope | Food journal export is not an eligible feature; an operator procedure covers access requests meanwhile (`docs/runbooks/access-request-export.md`, `private.export_account`, WP-083) |
 | OPEN-301 conversion factor (LEG-24) | FLOW 03 | Recommend closing OPEN-301 as "keep D-302" unless the owner wants a combined total and picks a factor |

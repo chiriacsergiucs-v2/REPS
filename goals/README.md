@@ -25,7 +25,7 @@ When the owner says `run goals` (or `run goal`, with or without a name), do this
 | Implement every open item that needs no owner input | `goals/no-input-chains.md` | `goals/no-input-chains.state.json` | Resumable, 4 steps (S03 expands) |
 | Workspace (command center): WS-15, WS-16, WS-17, WS-21, WS-22, G-127, G-126, WS-23, WS-20 | `goals/workspace-next5.md` | `goals/workspace-next5.state.json` | Resumable, 10 steps |
 | Workspace (command center) execution integration: WS-27, WS-24, WS-25, WS-26, WS-28 | `goals/workspace-exec.md` | `goals/workspace-exec.state.json` | Resumable, 6 steps (logic only, no migration) |
-| Ritm approved PFs done in full: PF to PT hierarchy (33 PFs, 135 steps) | `goals/ritm-pf-full.md` | `goals/ritm-pf-full.state.json` | Resumable, 33 pending, 69 blocked by owner scope or items, 33 done |
+| Ritm approved PFs done in full: PF to PT hierarchy (33 PFs, 135 steps) | `goals/ritm-pf-full.md` | `goals/ritm-pf-full.state.json` | Resumable, 32 pending, 69 blocked by owner scope or items, 34 done |
 | Ritm main app: every in-scope work package not yet Done | `goals/ritm-app.md` | `goals/ritm-app.state.json` | Finished 2026-12-15: 36 done, 13 blocked by owner items, devices or hosted access (S01, S02 and S33 closed after the report by PR #134, PR #135, PR #136 and PR #143); report `goals/reports/ritm-app-2026-12-15.md` |
 | Competitor feature tree | `goals/competitor-features.md` | none | One-off, already run (report in `goals/reports/`) |
 | Ritm V1 flow | `goals/ritm-v1-flow.md` | none | One-off, loop with checks |

@@ -1231,6 +1231,8 @@ create table public.food_nutrient_targets (
 );
 -- owner-only select policy; view food_day_nutrients (security_invoker) sums live entries' nutrient values per client and day
 -- and counts the entries without a value for each nutrient
+-- view food_day_macro_totals (security_invoker, PT-001, ADR-025): the same per client, day and macro (protein, fat,
+-- carbohydrate); an entry without a value counts as without, never as 0; no trainer read
 ```
 
 Commands (all `security definer`, `auth.uid()` checked, operation receipts, typed errors, granted last):

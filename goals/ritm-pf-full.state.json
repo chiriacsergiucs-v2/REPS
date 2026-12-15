@@ -323,10 +323,10 @@
       "step": "PF-002 Food diary with calorie and macro totals: Add the owner-only view of daily macro totals",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "ADR question (PA-005/PA-017) decided at package start (stop condition 7.2 item 1)."
+      "status": "done",
+      "evidence": "PR #154; CI run 49527449556 green on its head (S3 sql green: T-311, T-312); view food_day_macro_totals, contract C-FO-32.",
+      "date": "2026-12-15",
+      "notes": "Cites ADR-025 (PA-017 option b, accepted 2026-12-14); no new ADR. PT-002 still blocked on OPEN-301."
     },
     {
       "id": "PT-002",

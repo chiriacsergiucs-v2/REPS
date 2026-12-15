@@ -160,10 +160,10 @@
         "S04"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "PR #121",
-      "date": "2026-12-14",
-      "notes": "backlog: Partially done; open gaps: G-141 (SM-3 row 18 sign-in prompt not built; row 17 decided D-475)"
+      "status": "done",
+      "evidence": "PR pending (G-141)",
+      "date": "2026-12-15",
+      "notes": "WP-041 Done: G-141 paid (D-482, C-ST-08 outcome unauthenticated; SM-3 row 18 sign-in prompt keeps the frozen draft); commit 158c5bb on branch g141"
     },
     {
       "id": "S14",

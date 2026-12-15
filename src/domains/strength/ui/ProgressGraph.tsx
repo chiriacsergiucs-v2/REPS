@@ -38,6 +38,8 @@ export function ProgressGraph({
   const span = hi - lo;
   const x = (i: number): number => (points.length === 1 ? W / 2 : PAD_X + (i * (W - 2 * PAD_X)) / (points.length - 1));
   const y = (n: number): number => (span === 0 ? H / 2 : H - PAD_Y - ((n - lo) * (H - 2 * PAD_Y)) / span);
+  // A target never overlaps its neighbour: with many sessions it narrows from 44 px to the spacing between points.
+  const width = points.length === 1 ? '44px' : `min(44px, ${((W - 2 * PAD_X) / (points.length - 1) / W) * 100}%)`;
   const label = (p: ProgressPoint): string =>
     t('exerciseHistory.recordAt', {
       value: loadText(p),
@@ -64,7 +66,7 @@ export function ProgressGraph({
             key={point.sessionId}
             type="button"
             className="strength__progress-point"
-            style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(nums[i] ?? 0) / H) * 100}%` }}
+            style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(nums[i] ?? 0) / H) * 100}%`, width }}
             aria-label={label(point)}
             onClick={() => {
               onOpen(point.sessionId);

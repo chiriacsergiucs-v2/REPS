@@ -132,8 +132,8 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 293 ids (T-001..T-293), of which T-185 is retired;
-292 active: ready 286, blocked 6 (T-159: pilot participants' tools; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 299 ids (T-001..T-299), of which T-185 is retired;
+298 active: ready 294, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.

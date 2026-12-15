@@ -3376,7 +3376,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 591 keys; 543 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 629 keys; 581 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

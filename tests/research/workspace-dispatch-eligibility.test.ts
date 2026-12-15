@@ -745,8 +745,8 @@ describe('WS-21 on the full published dataset', () => {
       expect(row.package).toBe('pass');
       expect(row.authorization).toBe('pass');
     }
-    // A package with no acceptance or test id fails closed (33 foundation, release and platform packages today; WP-095 names one test and no acceptance id; WP-065 gained its ids in PR #136).
-    expect(summary.filter((row) => row.acceptance === 'fail')).toHaveLength(33);
+    // A package with no acceptance or test id fails closed (32 foundation, release and platform packages today; WP-095 names one test and no acceptance id; WP-065 gained its ids in PR #136; WP-083 gained its ids in PR #139).
+    expect(summary.filter((row) => row.acceptance === 'fail')).toHaveLength(32);
     // Every acceptance and test id the product packages name is defined in its register.
     for (const { id } of products) {
       expect(ask(id, revision).reasons.map(({ code }) => code)).not.toContain('acceptance_unresolved');

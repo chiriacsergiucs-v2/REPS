@@ -6783,7 +6783,7 @@
       "title": "Accessibility, responsive and theme hardening",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -6798,7 +6798,7 @@
           "T-196"
         ]
       },
-      "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-193 pass (`tests/find-it/journeys/status-announcements.test.tsx` 12/12, fix: the rest-timer end is announced), T-194 jsdom pass (`tests/find-it/journeys/uij.test.tsx` UIJ-01, -02, -03, -05, -09, -11, -12 at 390/1280 px, 14/14); T-192, T-196, A-11 and the T-194 browser layer pass locally against the local stack (`e2e/a11y.spec.ts`, `e2e/layout.spec.ts`; full e2e suite 87/87 twice; fixes: the sign-in invite link is a 44 px target, a date field keeps a focus ring while its picker button has focus); T-191 built; open: G-082; G-085 paid earlier (archive); G-014 and G-083 paid in PR #18 (CI run 48730304468 on 2b821fb, merged d1ed163); G-084 (UIJ-04, -06, -07, -08, -10) paid in PR #17 (CI run 48662865789, merged dbf53bc)",
+      "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-193 pass (`tests/find-it/journeys/status-announcements.test.tsx` 12/12, fix: the rest-timer end is announced), T-194 jsdom pass (`tests/find-it/journeys/uij.test.tsx` UIJ-01, -02, -03, -05, -09, -11, -12 at 390/1280 px, 14/14); T-192, T-196, A-11 and the T-194 browser layer pass locally against the local stack (`e2e/a11y.spec.ts`, `e2e/layout.spec.ts`; full e2e suite 87/87 twice; fixes: the sign-in invite link is a 44 px target, a date field keeps a focus ring while its picker button has focus); T-191 built; open: G-082; G-085 paid earlier (archive); G-014 and G-083 paid in PR #18 (CI run 48730304468 on 2b821fb, merged d1ed163); G-084 (UIJ-04, -06, -07, -08, -10) paid in PR #17 (CI run 48662865789, merged dbf53bc); run 2 batch C: PR #170, CI run 49607874694: no repository-side item left, remainder in owner or paused tasks",
       "history": [
         {
           "date": "",
@@ -6816,6 +6816,10 @@
             "date": "",
             "notes": "backlog: Partially done; open gap G-082 (A-14 and B7 need real devices, FLOW 13 device check)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Run 2 batch C (PR #170): no agent-doable repository item left. T-193 and the jsdom half of T-194 pass in CI (PR #3, #17, #18); T-192, T-196 and the browser half of T-194 are written (e2e/a11y.spec.ts, e2e/layout.spec.ts) and passed locally, but CI evidence waits on the owner's S5 pause (G-124, Task 550), recorded in planning/test-gaps.md. Left outside the repository: the A-14 screen-reader pass (TalkBack, VoiceOver) and B7 iPhone zoom check on real devices (G-082, Task 537). Closed; the remainder lives in Tasks 537 and 550."
         }
       ],
       "was": [
@@ -7148,7 +7152,7 @@
       "title": "Staging walking skeleton and deploy pipeline",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -7165,7 +7169,7 @@
           "T-205"
         ]
       },
-      "evidence": "Merged in PR #5 (7f9cc35, 2026-12-09): `.github/workflows/deploy.yml` (deploy guard: main tip after green CI, rollback `sha` input gated by `production`), `db-migrate.yml` (staging migrations, hosted list equals the files, T-205 vacuous pass per D-715), `scripts/staging-checks.mjs` (settings fail closed, FM-12 health); `tests/ci/deploy-guard.test.ts`, `staging-checks.test.ts`, `deploy-workflow.test.ts` and `pnpm check:workflows` pass locally; staging project `ritm-staging` created 2026-12-09 (owner picks \"Create ritm-staging, eu-west-1\" and \"point it at staging\"; production skipped for now) with all 21 migrations applied and the security advisors read (by-design findings only); the Pages app builds against it (`pages.yml`, PR #8 9c7ae01); first green Deploy run 48483479866 on d05039c (2026-12-10: staging migrations and S6 success, after PR #9 passed the secret); sign-in by email link accepted in the app (ADR-007 R-03, 2026-12-10; `tests/ui/platform/sign-in-link.test.ts`); T-200 hosted API surface step in `db-migrate.yml` and the data-path classification (G-102 done: Deploy run 48651120854); open: G-108, G-101, G-103, G-104, G-105; OA-10 answered by the owner 2026-12-15: GitHub plan Free, repository public (the required-reviewer setting is checked under OA-03, G-105)",
+      "evidence": "Merged in PR #5 (7f9cc35, 2026-12-09): `.github/workflows/deploy.yml` (deploy guard: main tip after green CI, rollback `sha` input gated by `production`), `db-migrate.yml` (staging migrations, hosted list equals the files, T-205 vacuous pass per D-715), `scripts/staging-checks.mjs` (settings fail closed, FM-12 health); `tests/ci/deploy-guard.test.ts`, `staging-checks.test.ts`, `deploy-workflow.test.ts` and `pnpm check:workflows` pass locally; staging project `ritm-staging` created 2026-12-09 (owner picks \"Create ritm-staging, eu-west-1\" and \"point it at staging\"; production skipped for now) with all 21 migrations applied and the security advisors read (by-design findings only); the Pages app builds against it (`pages.yml`, PR #8 9c7ae01); first green Deploy run 48483479866 on d05039c (2026-12-10: staging migrations and S6 success, after PR #9 passed the secret); sign-in by email link accepted in the app (ADR-007 R-03, 2026-12-10; `tests/ui/platform/sign-in-link.test.ts`); T-200 hosted API surface step in `db-migrate.yml` and the data-path classification (G-102 done: Deploy run 48651120854); open: G-108, G-101, G-103, G-104, G-105; OA-10 answered by the owner 2026-12-15: GitHub plan Free, repository public (the required-reviewer setting is checked under OA-03, G-105); run 2 batch C: PR #170, CI run 49607874694: no repository-side item left, remainder in owner or paused tasks",
       "history": [
         {
           "date": "",
@@ -7185,6 +7189,10 @@
             "date": "",
             "notes": "backlog: Partially done; open gaps: G-101, G-103, G-104, G-105, G-108; blocked by OA-01, OA-02, OA-03, OA-10 (scope-manifest › Blockers; no owner answer recorded)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Run 2 batch C (PR #170): no agent-doable repository item left. Every WP-080 module is on main (deploy.yml, db-migrate.yml, scripts/staging-checks.mjs; Deploy runs 48483479866, 48651120854). Each open gap needs the owner, a provider fact or a secret: G-101 staging mailbox and its read credential (OA-08, Task 540); G-103 how a paused provider project answers (not invented; Task 541); G-104 production jobs (WP-090, Tasks 65 and 542); G-105 required reviewer on the production environment (OA-03, Task 543); G-108 hosted Site URL and redirect URL (owner dashboard or operator token, Tasks 546 and 539); the staging browser smoke in CI waits on Task 550. T-011 is recorded in planning/test-gaps.md. Closed; the remainder lives in those tasks."
         }
       ],
       "was": [
@@ -10307,7 +10315,7 @@
       "title": "Add the ideas list and detail screens",
       "epic": 128,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [
@@ -10344,6 +10352,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Reason: owner dropped it because Task 91 (the typed idea data) was dropped; the screens would have no data."
         }
       ],
       "was": [

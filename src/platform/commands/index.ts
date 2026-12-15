@@ -50,6 +50,10 @@ export type CommandName =
   | 'strength_save_equipment'
   | 'strength_save_reminder'
   | 'strength_set_reminder_deleted'
+  // strength activity entries (Task 84, ADR-030)
+  | 'strength_log_activity'
+  | 'strength_revise_activity'
+  | 'strength_set_activity_deleted'
   // transfer (WP-064)
   | 'transfer_import_batch'
   // coaching (WP-055, WP-056, WP-057)

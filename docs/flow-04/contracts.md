@@ -428,6 +428,10 @@ export type Reminder = { exerciseId: Uuid; body: string; revision: number; delet
 | C-ST-27 | `estimateOneRepMax` | model | device | `{ loadValue: Decimal; loadUnit: LoadUnit; reps: number }` → `OneRepMaxEstimate \| null` (`load x (1 + reps / 30)`; null for a load of 0 or less and for reps below 1 or above 12, D-497, D-498) | — | — | Pure; never replaces the raw set | `strength/model` | AC-F055-01, AC-F055-02, AC-F055-03 |
 | C-ST-28 | `exerciseRecords` | model | device | `{ exerciseId: Uuid; sessions: WorkoutSession[] }` → `ExerciseRecords`: counted sets are those of confirmed sessions not excluded from comparison; units compared after `convertLoadForDisplay` (BR-015); volume is the sum of reps x load in kg over all counted sets of the exercise in one session (BR-036, D-499); a counted set has a load above 0; `newRecordSetIds` holds the sets that beat every earlier set in load or in estimate, a first set and a tie are not marked (D-503) | — | — | Pure; computed on read, never stored; the caller passes only the client's own sessions (BR-025, D-500) | `strength/model` | AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-05, AC-F096-06 |
 | C-ST-29 | `exerciseProgress` | model | device | `{ exerciseId: Uuid; sessions: WorkoutSession[] }` → `ProgressPoint[]` (one per confirmed session containing a counted set of the exercise: the heaviest counted set; date order, D-496) | — | — | Pure; computed on read, never stored; the client's own sessions only (D-500) | `strength/model` | AC-F097-01, AC-F097-02, AC-F097-03 |
+| C-ST-30 | `logActivity` | command | client | `{ activityDate: CivilDate; kind: string; durationSeconds?: number \| null; distanceM?: Decimal \| null; steps?: number \| null; note?: string \| null }` → `ActivityEntry` | `Invalid<'activityDate' \| 'kind' \| 'durationSeconds' \| 'distanceM' \| 'steps' \| 'note'>` (code `negative` for a value below 0, never clamped), common | Owner = actor; no trainer path (ADR-030) | `operationId`; a retry returns the first result (BR-019) | `strength_log_activity` | Task 84 (ADR-030) |
+| C-ST-31 | `reviseActivity` | command | client | `{ activityId; baseRevision; entry }` → `ActivityEntry` (all fields replaced) | as C-ST-30, `NotFound`, `StaleRevision` (with the current record) | Owner only (ADR-030) | `operationId` + `baseRevision` | `strength_revise_activity` | Task 84 (ADR-030) |
+| C-ST-32 | `deleteActivity` / `undoDeleteActivity` | command | client | `{ activityId; baseRevision; deleted: boolean }` → `ActivityEntry` (soft delete or restore) | `NotFound`, `StaleRevision`, common | Owner only (ADR-030); a delete stays open after a health-consent withdrawal (D-494) | `operationId` + `baseRevision` | `strength_set_activity_deleted` | Task 84 (ADR-030) |
+| C-ST-33 | `listActivities` | query | client (own) | `{ from?: CivilDate; to?: CivilDate }` → `ActivityEntry[]` (live entries, newest date first) | `Unauthenticated` | Owner only, row-level security; never in a trainer response (ADR-030) | — | `strength_list_activities` over table `strength_activity_entries` | Task 84 (ADR-030) |
 
 ### 2.6 coaching (F-022, F-068, F-069)
 
@@ -510,12 +514,13 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `food_repeat_entry` (Task 79),
 `strength_create_exercise`, `strength_rename_exercise`, `strength_finish_session`, `strength_revise_session`,
 `strength_set_session_deleted`, `strength_set_rest_timer`, `strength_save_equipment`, `strength_save_reminder`,
-`strength_set_reminder_deleted`, `coaching_publish_note`, `coaching_edit_note`, `coaching_record_note_displayed`,
+`strength_set_reminder_deleted`, `strength_log_activity`, `strength_revise_activity`, `strength_set_activity_deleted`
+(Task 84, ADR-030), `coaching_publish_note`, `coaching_edit_note`, `coaching_record_note_displayed`,
 `coaching_add_comment`, `coaching_edit_comment`, `coaching_set_comment_deleted`, `coaching_save_prep_note`,
 `coaching_set_prep_note_hidden`, `transfer_import_batch`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
-`strength_get_session` (C-ST-13, own), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
+`strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`
 (C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `coaching_unread_note_counts` (C-CH-13, client, G-001), `strength_resume_set`, `transfer_import_candidates`
 (returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,

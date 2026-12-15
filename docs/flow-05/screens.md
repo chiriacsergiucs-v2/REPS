@@ -1653,6 +1653,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │  În așteptare · Valabilă     │ CMP-029 twice (Valabilă or Expirată, D-462)
 │  [Creează un link nou] [Anulează invitația] │
 │ CMP-167 InviteLinkPanel      │ after "Creează un link nou"
+│ [Invită un client]           │ → SCR-040 (Task 123)
 └──────────────────────────────┘
 ```
 
@@ -1664,7 +1665,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Linkul și codul vechi nu vor mai funcționa." (The old link and code will stop working.) [P] → new link panel;
   `k:pending.cancel` "Anulează invitația" (Cancel the invitation) [P] → CMP-013 `k:pending.cancelConfirm` "Anulezi
   invitația pentru {label}? Linkul și codul nu vor mai funcționa." (Cancel the invitation for {label}? The link and code
-  will stop working.) [P] → row removed.
+  will stop working.) [P] → row removed; the link "Invită un client" (the SCR-030 key `conn.invite`, reused) → SCR-040,
+  a new invitation from the list (Task 123).
 - **Validation:** none.
 - **Outcomes:** SM-1 Replaced/Cancelled.
 - **Copy:** `k:pending.title` "Invitații în așteptare" (Pending invitations) [P]; `k:pending.meta` "Creată pe {date}"

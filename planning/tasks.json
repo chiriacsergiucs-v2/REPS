@@ -9869,7 +9869,7 @@
       "title": "Add the activity table and its commands",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -9894,7 +9894,7 @@
           "T-199"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #171, CI run 49608388680",
       "history": [
         {
           "date": "",
@@ -9915,6 +9915,10 @@
         {
           "date": "2026-12-15",
           "note": "Owner 2026-12-15 (via Task 83): body weight is an optional profile field; the kcal estimate shows only when it is set."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #171 (run plan: Mixed (D-730), batch B of 3): migration 20261220000220_strength_activity_entries.sql adds the owner-only table strength_activity_entries (owner select policy, no write policy, no trainer path, index on (client_id, activity_date) for live rows), the commands strength_log_activity, strength_revise_activity (stale base revision answers stale_revision with the current record) and strength_set_activity_deleted (soft delete and Undo), each with an operation receipt, and the invoker read strength_list_activities(p_from, p_to); negative duration, distance and steps answer invalid code negative, fractions and over-range counts invalid, never clamped (ADR-012); private.health_consent_subject replaced so a delete stays open after a consent withdrawal (D-494). Command names added to src/platform/commands/index.ts; contracts C-ST-30..C-ST-33; data-model entity ActivityEntry; api_surface and data_paths lists extended. No calorie estimate, no profile fields, no MET values (ADR-030 Decision 4). Tests deferred by D-729: rows in planning/test-gaps.md (Task 85 holds the SQL tests). Question for the owner (not invented): the offered activity kinds, an upper length bound for kind and note, and whether an entry needs at least one of duration, distance or steps are not decided; the table accepts the client's own kind text, no bound and all three empty until answered."
         }
       ],
       "was": [
@@ -12081,7 +12085,7 @@
       "title": "Show valid and expired in the pending list",
       "epic": 67,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -12102,7 +12106,7 @@
           "T-237"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #171, CI run 49608388680",
       "history": [
         {
           "date": "",
@@ -12119,6 +12123,10 @@
             "date": "",
             "notes": "Needs PT-051 (blocked by OPEN-305)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #171 (run plan: Mixed (D-730), batch B of 3): SCR-041 already showed Valabilă or Expirată per row from the database (D-462, migration 20261214130210) and the reissue action; this adds the \"Invită un client\" link (key conn.invite, reused) under the list to SCR-040, so a new invitation can be sent from the list. The pending view returns only the issuer's pending rows (an accepted one is absent, BR-043); no text says sent, delivered, seen or opened (AC-F067-04). screens.md SCR-041 updated. Tests deferred by D-729: row in planning/test-gaps.md."
         }
       ],
       "was": [

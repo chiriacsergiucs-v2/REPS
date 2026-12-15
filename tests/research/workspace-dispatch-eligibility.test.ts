@@ -738,7 +738,7 @@ describe('WS-21 on the full published dataset', () => {
       ask('WP-002', revision)
         .reasons.filter(({ check }) => check === 'blockers')
         .map(({ id }) => id),
-    ).toEqual(['OPEN-321']);
+    ).toEqual([]);
     const repository = ['package', 'status', 'authorization', 'blockers', 'dependencies', 'acceptance'] as const;
     const summary = products.map(({ id }) => ({ id, ...checks(id) }));
     for (const row of summary) {

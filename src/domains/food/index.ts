@@ -32,6 +32,21 @@ export {
   type FoodEntryDraft,
   type LabelEntryDraft,
 } from './model/index.ts';
+export {
+  formatAmount,
+  goalProgress,
+  NUTRIENT_KEYS,
+  resolveGoal,
+  resolveTarget,
+  validateGoalInput,
+  validateTargetInput,
+  type DayNutrients,
+  type FoodGoal,
+  type GoalInput,
+  type NutrientKey,
+  type NutrientTarget,
+  type TargetInput,
+} from './model/index.ts';
 export { foodData, type FoodData, type FoodDay } from './data/index.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export {
@@ -40,10 +55,21 @@ export {
   FastingSection,
   FoodDayScreen,
   FoodDaySummary,
+  GoalProgress,
+  GoalSection,
+  GoalsScreen,
+  NutrientFields,
+  NutrientTotals,
+  TargetProgress,
+  TargetsSection,
+  TrainerGoalForm,
   FoodEntryScreen,
   LabelEntryScreen,
   WaterSection,
   type FoodContext,
   type FoodNav,
+  type GoalsScreenProps,
   type LabelEntryMode,
+  type NutrientFieldsProps,
+  type TrainerGoalFormProps,
 } from './ui/index.ts';

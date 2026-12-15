@@ -41,7 +41,7 @@ export interface StrengthContext {
   online: boolean;
   features: StrengthFeatures;
   /**
-   * SM-3 row 18 (D-482): the server answered `unauthenticated`. The shell ends the session on this device and opens
+   * SM-3 row 18 (D-486): the server answered `unauthenticated`. The shell ends the session on this device and opens
    * SCR-001 with the expired-session banner, returning here after sign-in; the workout draft stays on the device.
    */
   sessionEnded: () => void;

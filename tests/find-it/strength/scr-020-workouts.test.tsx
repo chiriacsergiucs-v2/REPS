@@ -87,7 +87,7 @@ describe.each(WIDTHS)('SCR-020 at %i px', (width) => {
     expect(strength.draft).toBeNull();
   });
 
-  test('T-220 SM-3 row 18 D-482 a launch retry answered unauthenticated opens sign-in and keeps the frozen draft', async () => {
+  test('T-220 SM-3 row 18 D-486 a launch retry answered unauthenticated opens sign-in and keeps the frozen draft', async () => {
     const strength = fakeStrength();
     const frozen = draftOf('unconfirmed');
     strength.draft = frozen;

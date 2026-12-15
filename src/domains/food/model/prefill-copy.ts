@@ -2,6 +2,7 @@
 // destination date set to today and `copiedFrom` set to the source; the portion and preparation state carry a
 // "Copied from <date>" marker. Nothing is written: the entry exists only after an explicit Save.
 import type { CivilDate } from '../../../shared/time.ts';
+import { NUTRIENT_KEYS, perBasisField, type NutrientDraft } from './nutrients.ts';
 import type { FoodEntry } from './types.ts';
 import { BASIS_MEASURE, type LabelEntryDraft } from './validate.ts';
 
@@ -14,6 +15,16 @@ export type CopyDraft = {
   /** The fields that show "Copied from <date>" (D-340). */
   markers: ReadonlyArray<'portionQuantity' | 'preparationState'>;
 };
+
+/** The nutrient fields of a saved entry as the form shows them (F-094); only entered values appear. */
+function nutrientsOf(entry: FoodEntry): NutrientDraft {
+  const draft: NutrientDraft = {};
+  for (const key of NUTRIENT_KEYS) {
+    const value = entry[perBasisField(key)];
+    if (value !== null) draft[key] = asTyped(value);
+  }
+  return draft;
+}
 
 /**
  * An energy-only source has no label basis: the copy keeps its value and unit and leaves the basis unchosen, so the
@@ -35,6 +46,7 @@ export function prefillCopy(source: FoodEntry, today: CivilDate): CopyDraft {
       journalDate: today,
       entryZone: source.entryZone,
       copiedFrom: source.id,
+      nutrients: nutrientsOf(source),
     },
     copiedFromDate: source.journalDate,
     markers: ['portionQuantity', 'preparationState'],
@@ -57,5 +69,6 @@ export function draftFromEntry(entry: FoodEntry): LabelEntryDraft {
     journalDate: entry.journalDate,
     entryZone: entry.entryZone,
     copiedFrom: entry.copiedFrom,
+    nutrients: nutrientsOf(entry),
   };
 }

@@ -106,7 +106,18 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
     expect(preview().textContent).toBe('90 kcal');
     await user.click(screen.getByRole('button', { name: t('action.back') }));
     expect(
-      food.calls.filter((c) => !['getFoodEntry', 'getFoodDay', 'getWaterDay', 'getFasts'].includes(c.name)),
+      food.calls.filter(
+        (c) =>
+          ![
+            'getFoodEntry',
+            'getFoodDay',
+            'getWaterDay',
+            'getFasts',
+            'getGoals',
+            'getDayNutrients',
+            'getNutrientTargets',
+          ].includes(c.name),
+      ),
     ).toHaveLength(0);
     expect(food.entries.size).toBe(1);
   });
@@ -259,5 +270,32 @@ describe.each(WIDTHS)('SCR-012 at %i px', (width) => {
     await waitFor(() => expect(appPath()).toBe('/mancare/2026-12-08'));
     expect(food.entries.get(entry.id)?.revision).toBe(3);
     expect(food.entries.get(entry.id)?.energyValue).toBe('60');
+  });
+});
+
+describe.each(WIDTHS)('SCR-012 nutrient fields at %i px', (width) => {
+  test('UIAC-SCR012-10 T-267 only "Fibre" = "2,5" is sent as 2.5 and the other five are absent; "-1" in "Sare" blocks Save', async () => {
+    const food = fakeFood();
+    const { user } = renderApp({ route: '/mancare/adauga?data=2026-12-08', width, account: CLIENT, data: { food } });
+    await fill(user, { value: '60', basis: t('food.basis.per100g'), portion: '150' });
+    expect(screen.getByText(t('food.nutrient.section'))).toBeTruthy();
+    await user.type(screen.getByRole('textbox', { name: /^Fibre/ }), '2,5');
+    await user.type(screen.getByRole('textbox', { name: /^Sare/ }), '-1');
+    await user.click(saveButton());
+    expect((await screen.findAllByText(t('food.nutrient.invalid'))).length).toBeGreaterThan(0);
+    expect(food.calls.filter((c) => c.name === 'saveFoodEntry')).toHaveLength(0);
+    await user.clear(screen.getByRole('textbox', { name: /^Sare/ }));
+    await user.click(saveButton());
+    await waitFor(() => expect(appPath()).toBe('/mancare/2026-12-08'));
+    const payload = food.calls.find((c) => c.name === 'saveFoodEntry')?.payload as Record<string, unknown>;
+    expect(payload).toMatchObject({ fibrePerBasis: '2.5' });
+    for (const key of [
+      'sugarsPerBasis',
+      'saltPerBasis',
+      'saturatedFatPerBasis',
+      'cholesterolPerBasis',
+      'sodiumPerBasis',
+    ])
+      expect(payload).not.toHaveProperty(key);
   });
 });

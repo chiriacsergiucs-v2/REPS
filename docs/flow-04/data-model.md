@@ -24,12 +24,16 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C5 and C4, owner-approved in the 2026-12-15 session; D-482..D-485):**
+  six nullable nutrient columns on `food_entries`, tables `food_goals` and `food_nutrient_targets`, the view `food_day_nutrients`
+  and the commands `food_save_goal`, `food_set_trainer_goal` and `food_save_target` (§4.4 and §7), under ADR-026. Impact:
+  C-FO-22 to C-FO-31 → T-261 to T-285 → WP-096, WP-097, WP-098.
 - **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C5 and C4, owner-approved in the 2026-12-14 session; D-477..D-480):**
   tables `food_water_entries` and `food_fasts` with their commands and the view `food_water_day_totals` (§4.4 and §7), owner-only
   under ADR-025. Impact: C-FO-13 to C-FO-21 → T-247 to T-260 → WP-093, WP-094.
 - **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** an unconfirmed finish is
   Retry only, never discarded (UI-D21); D-426 and SM-3 row 17 follow. Impact: C-ST-08, T-220; ADR-024 supersedes the ADR-010 clause.
-- **Revision 2026-12-15 (G-141; change class C4, owner-approved in the 2026-12-15 session; D-482):** the workout
+- **Revision 2026-12-15 (G-141; change class C4, owner-approved in the 2026-12-15 session; D-486):** the workout
   finish outcome `unauthenticated` (C-ST-08): the draft is frozen as for a lost answer, and SCR-021 opens sign-in.
   No table, function or migration changes. Impact: C-ST-08, SM-3 rows 18-19 → T-220 → WP-041.
 - **Revision 2026-12-14 (G-137; owner decision 2026-12-14; D-481):** a hard start-chunk gzip budget, baseline (PR #94)
@@ -1147,6 +1151,56 @@ create unique index food_fasts_one_open on public.food_fasts (client_id) where e
 Commands (all `security definer`, `auth.uid()` checked, operation receipts, typed errors, granted last): `food_save_water`,
 `food_set_water_deleted`, `food_start_fast`, `food_end_fast`, `food_revise_fast`. No trainer policy exists on either table.
 
+#### Goals, nutrient values and targets (F-093, F-094, F-095; ADR-026, D-482..D-485)
+
+```sql
+-- 20261216000100_food_goals_nutrients_targets.sql (additive)
+alter table public.food_entries
+  add column fibre_per_basis numeric check (fibre_per_basis >= 0),              -- g
+  add column sugars_per_basis numeric check (sugars_per_basis >= 0),            -- g
+  add column salt_per_basis numeric check (salt_per_basis >= 0),                -- g
+  add column saturated_fat_per_basis numeric check (saturated_fat_per_basis >= 0), -- g
+  add column cholesterol_per_basis numeric check (cholesterol_per_basis >= 0),  -- mg
+  add column sodium_per_basis numeric check (sodium_per_basis >= 0);            -- mg
+-- null means not entered, never zero (AC-F094-02); private.food_entry_json returns the six fields
+
+create table public.food_goals (
+  id              uuid primary key default gen_random_uuid(),
+  client_id       uuid not null,
+  set_by          uuid not null,                    -- the client or the author trainer
+  effective_from  date not null,
+  energy_amount   numeric not null check (energy_amount > 0),
+  energy_unit     text not null check (energy_unit in ('kcal', 'kJ')),
+  protein_g       numeric check (protein_g >= 0),
+  carbs_g         numeric check (carbs_g >= 0),
+  fat_g           numeric check (fat_g >= 0),
+  revision        integer not null default 1 check (revision >= 1),
+  created_at      timestamptz not null default now()
+);
+-- select: the client, or a trainer for whom private.can_read(auth.uid(), client_id, 'nutrition', effective_from) holds;
+-- no insert/update policy: writes only through the commands (client goal: set_by = client; trainer goal: set_by = trainer)
+
+create table public.food_nutrient_targets (
+  id              uuid primary key default gen_random_uuid(),
+  client_id       uuid not null,
+  nutrient        text not null check (nutrient in ('fibre','sugars','salt','saturatedFat','cholesterol','sodium','water')),
+  amount          numeric not null check (amount > 0),
+  unit            text not null check (unit in ('g','mg','ml')),
+  weekday         smallint check (weekday between 1 and 7),   -- null = every day
+  effective_from  date not null,
+  revision        integer not null default 1 check (revision >= 1),
+  created_at      timestamptz not null default now(),
+  check ((nutrient in ('cholesterol','sodium') and unit = 'mg') or (nutrient = 'water' and unit = 'ml')
+      or (nutrient in ('fibre','sugars','salt','saturatedFat') and unit = 'g'))
+);
+-- owner-only select policy; view food_day_nutrients (security_invoker) sums live entries' nutrient values per client and day
+-- and counts the entries without a value for each nutrient
+```
+
+Commands (all `security definer`, `auth.uid()` checked, operation receipts, typed errors, granted last):
+`food_save_goal` (owner), `food_set_trainer_goal` (trainer; `private.can_read(..., 'nutrition', effective_from)` decided in
+SQL), `food_save_target` (owner). The client goal and the trainer goal are separate records; each keeps its own history.
+
 ### 4.5 Strength
 
 ```sql
@@ -1949,7 +2003,11 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-479 | Ritm shows no advertising (PT-536, PO-063): no ad origin is ever allowed, which the network rule already implies (QG-08, ADR-016, EN-5); a test proves an ad origin is refused. A paid ad-free tier is not built. Owner-approved in the 2026-12-14 session ("No ads; neutral fasting text") | A tier with ads | ADR-016; EN-5 | 90% | Yes |
 | D-480 | AI calorie estimation from meal photos (PF-007; PT-800 to PT-805) is deferred: no work package is started and no scope entry is added; it needs a recogniser provider, a server-held secret and an ADR first. Owner decision 2026-12-14 ("Defer ai food scanning for now") | Build it now | ADR-016; OD-5; PF-007 | 90% | Yes |
 | D-481 | Start chunk size budget (G-137, QG-18; revises D-604's "no budget"): S4 fails when the gzip size of the JavaScript `index.html` loads at start exceeds the measured baseline plus 10 %. Baseline: the head of PR #94, `index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it, which is 108,572 gzip bytes as `scripts/ci/bundle-size.mjs` measures the same build (Node zlib); ceiling 119,429 bytes (120.64 kB in Vite's figure). Checked by the S4 step `bundle-size.mjs budget` and T-201 `bundle-split.test.ts`. Owner decision 2026-12-14 (goal ritm-app, WP-073) | Report only (D-604); a fixed round ceiling; a budget on the whole start total with CSS | The baseline D-604 asked for, measured and cited in G-137; a raise needs a new decision record (`change-management.md`) | 85% | Yes |
-| D-482 | A workout finish answered `unauthenticated` is its own C-ST-08 outcome, not a lost answer: the draft is frozen with its `finishOperationId` (status `unconfirmed`, Retry only, D-475) and sign-in opens, SCR-001 with the `auth.expired` banner, from each retry path (the SCR-021 finish and Retry, the SCR-010 card Retry, the silent launch retry on SCR-020); from SCR-021 it returns there; after the same account signs in, Retry sends the same id (SM-3 rows 18-19, BR-019); another account signing in does not see the draft, which stays on the device for its owner (SM-3 row 20). The stale session is removed from the device; the workout draft stays. Owner approval 2026-12-15 (G-141, change class C4) | Treat it as a lost answer (read-only unconfirmed state with Retry, no sign-in prompt; as built before) | SM-3 row 18 asked for a sign-in prompt the screen did not show (G-141); D-475; D-426 | 90% | Yes |
+| D-482 | Personal goals (F-093 Personal calorie and macro goals, PF-026): table `food_goals` with an effective date, an energy amount in kcal or kJ and optional protein, carbohydrate and fat grams; a client saves their own goal. Reference intake values and calculation formulas are never coded (OPEN item). A day in kJ shows no goal progress because no conversion exists (D-302). Cites ADR-026. Owner-approved in the 2026-12-15 session | Compute a goal from body data | ADR-026; D-302; QG-15 | 85% | Yes |
+| D-483 | Nutrient values (F-094 Nutrient values on food entries, PF-020): six optional per-basis fields on a label entry, fibre, sugars, salt and saturated fat in grams and cholesterol and sodium in milligrams, each stored unrounded and never zero when not entered; day totals count the entries without a value. Owner-approved in the 2026-12-15 session ("Add cholesterol and sodium", "Optional fields on the label form, per basis") | Fixed percent of a daily value | ADR-026; BR-007; QG-15 | 85% | Yes |
+| D-484 | Nutrient and water targets (F-095 Nutrient and water targets, PF-028, PT-609): table `food_nutrient_targets`, owner-only, absolute units only (g, mg, ml), an optional weekday, no percent unit and no reference value. Owner-approved in the 2026-12-15 session ("No percent, absolute units only", "optional weekday per target") | Percent of a reference intake | ADR-026; D-477 | 85% | Yes |
+| D-485 | Trainer goal (F-093 Personal calorie and macro goals): a trainer with a nutrition grant sets a separate goal record for a client through `food_set_trainer_goal`; the client keeps their own goal; the grant is checked in SQL at the goal's effective date and revoking it hides the trainer goal. Owner-approved in the 2026-12-15 session ("Trainer may also set goals", "Separate trainer goal, client keeps own") | Trainer overwrites the client goal | ADR-026; F-003; QG-13 | 85% | Yes |
+| D-486 | A workout finish answered `unauthenticated` is its own C-ST-08 outcome, not a lost answer: the draft is frozen with its `finishOperationId` (status `unconfirmed`, Retry only, D-475) and sign-in opens, SCR-001 with the `auth.expired` banner, from each retry path (the SCR-021 finish and Retry, the SCR-010 card Retry, the silent launch retry on SCR-020); from SCR-021 it returns there; after the same account signs in, Retry sends the same id (SM-3 rows 18-19, BR-019); another account signing in does not see the draft, which stays on the device for its owner (SM-3 row 20). The stale session is removed from the device; the workout draft stays. Owner approval 2026-12-15 (G-141, change class C4) | Treat it as a lost answer (read-only unconfirmed state with Retry, no sign-in prompt; as built before) | SM-3 row 18 asked for a sign-in prompt the screen did not show (G-141); D-475; D-426 | 90% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

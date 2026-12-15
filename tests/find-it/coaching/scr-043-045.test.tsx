@@ -1,5 +1,5 @@
 // SCR-043 Preparation note dialog and SCR-045 Client food day (trainer; screens.md; ui-tests.md §3): UIAC-SCR043-01,
-// F-068 E2, UIAC-SCR045-01..03 and T-239 (day part) at 390 and 1280 px (WP-056, WP-036).
+// F-068 E2, UIAC-SCR045-01..04 and T-239 (day part) at 390 and 1280 px (WP-056, WP-036).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';
@@ -105,5 +105,22 @@ describe.each(WIDTHS)('SCR-045 at %i px', (width) => {
     renderTrainer(world, { route: day(world), width });
     expect(await screen.findByText(t('error.denied'))).toBeTruthy();
     expect(world.reads.calls.filter((c) => c.name === 'getClientFoodDay')).toHaveLength(0);
+  });
+  test('UIAC-SCR045-04 T-279 a trainer goal of 2200 kcal is saved while nutrition is shared; after revoke the save is denied and no goal shows', async () => {
+    const world = trainerWorld();
+    const { user } = renderTrainer(world, { route: day(world), width });
+    await screen.findByText('Iaurt natural');
+    await user.type(await screen.findByRole('textbox', { name: t('food.goals.energy') }), '2200');
+    await user.click(screen.getByRole('radio', { name: t('food.unit.kcal') }));
+    await user.click(screen.getByRole('button', { name: t('tfood.goal.save') }));
+    expect(await screen.findByText(t('tfood.goal.saved'))).toBeTruthy();
+    expect(world.reads.goals).toHaveLength(1);
+    expect(world.reads.goals[0]).toMatchObject({ energy: { value: '2200', unit: 'kcal' } });
+    expect(world.reads.goals[0]?.setBy).not.toBe(world.reads.goals[0]?.clientId);
+    revoke(world, 'nutrition');
+    await user.type(screen.getByRole('textbox', { name: t('food.goals.energy') }), '1');
+    await user.click(screen.getByRole('button', { name: t('tfood.goal.save') }));
+    expect(await screen.findByText(t('error.denied'))).toBeTruthy();
+    expect(world.reads.goals).toHaveLength(1);
   });
 });

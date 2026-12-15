@@ -258,7 +258,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect(strength.draft).toBeNull();
   });
 
-  test('T-220 SM-3 rows 18-19 D-482 a finish answered unauthenticated opens sign-in with the expired banner and keeps the frozen draft; after sign-in Retry resends the same id', async () => {
+  test('T-220 SM-3 rows 18-19 D-486 a finish answered unauthenticated opens sign-in with the expired banner and keeps the frozen draft; after sign-in Retry resends the same id', async () => {
     const strength = fakeStrength();
     const row = strength.seedExercise('Ramat cu bara');
     startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
@@ -293,7 +293,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect(strength.draft).toBeNull();
   });
 
-  test('T-220 SM-3 row 20 D-482 after the expiry a different account signs in: the frozen draft is not shown and stays on the device', async () => {
+  test('T-220 SM-3 row 20 D-486 after the expiry a different account signs in: the frozen draft is not shown and stays on the device', async () => {
     const strength = fakeStrength();
     const row = strength.seedExercise('Ramat cu bara');
     startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);

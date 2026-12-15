@@ -1,7 +1,7 @@
 # FLOW 07 — Implementation roadmap
 
 - Stage: RUN FLOW 07, run 2026-12-09. The packages, their order and their sizes come from `work-packages.json`
-  (69 packages, 142 dependency edges). The dependency graph and the critical path below are generated from
+  (72 packages, 146 dependency edges). The dependency graph and the critical path below are generated from
   that file by a script run in this session; when the JSON changes they are regenerated, never edited by hand.
 - No dates and no durations. Sizes are relative (§6). The roadmap orders work; it does not commit to a calendar.
 - Eligibility is not approval (APF line 14): Phase 2 and later run only for the features the owner selects at Gate E

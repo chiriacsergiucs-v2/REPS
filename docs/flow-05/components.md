@@ -41,7 +41,7 @@ different domains or screens). Otherwise it lives in its owning domain.
 | CMP-002 | TopBar | `src/app` | AppShell for signed-in and signed-out routes (SCR-001, SCR-003, all others) |
 | CMP-003 | PrimaryNav | `src/app` | AppShell at < 1024 px (bar) and ≥ 1024 px (rail) on every signed-in route |
 | CMP-004 | StatusBanner | `src/app` | AppShell (offline, expired) on every route; SCR-001 |
-| CMP-005 | RouteGuard | `src/app` | RT-02..RT-31 (auth), every feature-gated route |
+| CMP-005 | RouteGuard | `src/app` | RT-02..RT-32 (auth), every feature-gated route |
 | CMP-006 | RouteErrorBoundary | `src/app` | Every route element |
 | CMP-010 | Button | `src/shared/ui` | All screens |
 | CMP-011 | TextField | `src/shared/ui` | SCR-001, SCR-011, SCR-012, SCR-013, SCR-022, SCR-024, SCR-027, SCR-028, SCR-031, SCR-040, SCR-043, SCR-044 |

@@ -40,3 +40,40 @@ export {
   type WaterEntryInput,
   type WaterError,
 } from './water.ts';
+export { formatAmount } from './amount.ts';
+export {
+  NUTRIENT_KEYS,
+  NUTRIENT_UNIT,
+  perBasisField,
+  type DayNutrientLine,
+  type DayNutrients,
+  type NutrientDraft,
+  type NutrientKey,
+  type NutrientUnit,
+} from './nutrients.ts';
+export {
+  goalProgress,
+  resolveGoal,
+  validateGoalInput,
+  type FoodGoal,
+  type GoalDraft,
+  type GoalEnergy,
+  type GoalError,
+  type GoalField,
+  type GoalInput,
+} from './goals.ts';
+export {
+  resolveTarget,
+  targetUnit,
+  TARGET_NUTRIENTS,
+  validateTargetInput,
+  weekdayOf,
+  type NutrientTarget,
+  type TargetDraft,
+  type TargetError,
+  type TargetField,
+  type TargetInput,
+  type TargetNutrient,
+  type TargetUnit,
+  type Weekday,
+} from './targets.ts';

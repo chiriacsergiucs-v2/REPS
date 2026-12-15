@@ -2,7 +2,7 @@
 // record, typed errors); reads go through the backend door under row-level security (the owner's rows only, BR-047;
 // the database decides, ADR-009). Screens receive this interface; the find-it harness passes an in-memory
 // implementation of the same interface (ui-tests.md §2).
-import { query } from '../../../platform/backend/index.ts';
+import { callFunction, query } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError, type CommandName } from '../../../platform/commands/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
@@ -12,6 +12,9 @@ import type { CivilDate, Instant } from '../../../shared/time.ts';
 import type { Fast, FastError } from '../model/fasting.ts';
 import type { DayTotals, EnergyUnit, FoodEntry, FoodEntryInput, FoodError, LabelEntryInput } from '../model/types.ts';
 import type { WaterDay, WaterEntry, WaterEntryInput, WaterError } from '../model/water.ts';
+import type { FoodGoal, GoalError, GoalInput } from '../model/goals.ts';
+import type { DayNutrientLine, DayNutrients, NutrientKey } from '../model/nutrients.ts';
+import type { NutrientTarget, TargetError, TargetInput } from '../model/targets.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 type FoodCommandResult<T, E extends { kind: string } = FoodError> = Promise<Result<T, CommandError<E>>>;
@@ -66,6 +69,16 @@ export interface FoodData {
   ): FoodCommandResult<Fast, FastError>;
   /** C-FO-20: the owner's fasts, newest start first. */
   getFasts(): Promise<Result<Fast[], ReadError>>;
+  /** C-FO-22 (F-093): the client's own goal. */
+  saveGoal(input: GoalInput, opts: CommandOptions): FoodCommandResult<FoodGoal, GoalError>;
+  /** C-FO-24: the caller's own goals and the goals a trainer set while that trainer's nutrition grant stands. */
+  getGoals(): Promise<Result<FoodGoal[], ReadError>>;
+  /** C-FO-28 (F-094): per nutrient, the day total of entered values and the entries with and without a value. */
+  getDayNutrients(input: { date: CivilDate; accountId: AccountId }): Promise<Result<DayNutrients, ReadError>>;
+  /** C-FO-29 (F-095). */
+  saveNutrientTarget(input: TargetInput, opts: CommandOptions): FoodCommandResult<NutrientTarget, TargetError>;
+  /** C-FO-30: the owner's targets, newest start first (never a trainer read, D-484). */
+  getNutrientTargets(input: { accountId: AccountId }): Promise<Result<NutrientTarget[], ReadError>>;
 }
 
 // The food commands of contracts.md §3. `CommandName` holds each package's functions (src/platform/commands).
@@ -78,6 +91,8 @@ const SET_WATER_DELETED: CommandName = 'food_set_water_deleted';
 const START_FAST: CommandName = 'food_start_fast';
 const END_FAST: CommandName = 'food_end_fast';
 const REVISE_FAST: CommandName = 'food_revise_fast';
+const SAVE_GOAL: CommandName = 'food_save_goal';
+const SAVE_TARGET: CommandName = 'food_save_target';
 
 const WATER_COLUMNS =
   'id,clientId:client_id,journalDate:journal_date,amountMl:amount_ml,entryZone:entry_zone,deletedAt:deleted_at,revision,recordedAt:recorded_at';
@@ -112,6 +127,12 @@ const ENTRY_COLUMNS = [
   'proteinPerBasis:protein_per_basis::text',
   'fatPerBasis:fat_per_basis::text',
   'carbohydratePerBasis:carbohydrate_per_basis::text',
+  'fibrePerBasis:fibre_per_basis::text',
+  'sugarsPerBasis:sugars_per_basis::text',
+  'saltPerBasis:salt_per_basis::text',
+  'saturatedFatPerBasis:saturated_fat_per_basis::text',
+  'cholesterolPerBasis:cholesterol_per_basis::text',
+  'sodiumPerBasis:sodium_per_basis::text',
   'journalDate:journal_date',
   'entryZone:entry_zone',
   'copiedFrom:copied_from',
@@ -137,6 +158,60 @@ export type EntryRow = Omit<FoodEntry, 'labelEnergyValue' | 'energyValue'> & {
   energyValue: string;
 };
 
+export const GOAL_COLUMNS =
+  'id,clientId:client_id,setBy:set_by,energyValue:energy_value::text,energyUnit:energy_unit,proteinG:protein_g::text,fatG:fat_g::text,carbohydrateG:carbohydrate_g::text,effectiveFrom:effective_from,revision';
+type GoalRow = {
+  id: Uuid;
+  clientId: AccountId;
+  setBy: AccountId;
+  energyValue: string;
+  energyUnit: EnergyUnit;
+  proteinG: string | null;
+  fatG: string | null;
+  carbohydrateG: string | null;
+  effectiveFrom: CivilDate;
+  revision: number;
+};
+/** A goal as the table read returns it (the trainer's read of a client's goals, C-FO-25). */
+export function toGoalFromRow(row: GoalRow): FoodGoal {
+  return {
+    id: row.id,
+    clientId: row.clientId,
+    setBy: row.setBy,
+    energy: { value: canonical(row.energyValue) as Decimal, unit: row.energyUnit },
+    proteinG: canonical(row.proteinG),
+    fatG: canonical(row.fatG),
+    carbohydrateG: canonical(row.carbohydrateG),
+    effectiveFrom: row.effectiveFrom,
+    revision: row.revision,
+  };
+}
+/** A goal as the commands and `food_get_goals` return it: decimals are text; canonical form is applied here. */
+export function toGoal(goal: FoodGoal): FoodGoal {
+  return {
+    ...goal,
+    energy: { ...goal.energy, value: canonical(goal.energy.value) as Decimal },
+    proteinG: canonical(goal.proteinG),
+    fatG: canonical(goal.fatG),
+    carbohydrateG: canonical(goal.carbohydrateG),
+  };
+}
+const TARGET_COLUMNS =
+  'id,clientId:client_id,nutrient,amount:amount::text,unit,weekday,effectiveFrom:effective_from,revision';
+export const toTarget = (target: NutrientTarget): NutrientTarget => ({
+  ...target,
+  amount: canonical(target.amount) as Decimal,
+});
+const NUTRIENT_COLUMNS =
+  'journalDate:journal_date,nutrient,total:total_unrounded::text,entriesWithValue:entries_with_value,entriesWithout:entries_without';
+type NutrientRow = {
+  journalDate: CivilDate;
+  nutrient: NutrientKey;
+  total: string;
+  entriesWithValue: number;
+  entriesWithout: number;
+};
+
 export function toEntry(row: EntryRow): FoodEntry {
   return {
     ...row,
@@ -146,6 +221,12 @@ export function toEntry(row: EntryRow): FoodEntry {
     proteinPerBasis: canonical(row.proteinPerBasis),
     fatPerBasis: canonical(row.fatPerBasis),
     carbohydratePerBasis: canonical(row.carbohydratePerBasis),
+    fibrePerBasis: canonical(row.fibrePerBasis ?? null),
+    sugarsPerBasis: canonical(row.sugarsPerBasis ?? null),
+    saltPerBasis: canonical(row.saltPerBasis ?? null),
+    saturatedFatPerBasis: canonical(row.saturatedFatPerBasis ?? null),
+    cholesterolPerBasis: canonical(row.cholesterolPerBasis ?? null),
+    sodiumPerBasis: canonical(row.sodiumPerBasis ?? null),
   };
 }
 
@@ -285,5 +366,45 @@ export const foodData: FoodData = {
     const rows = await query<Fast>('food_fasts', FAST_COLUMNS);
     if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.map(toFast).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
+  },
+  saveGoal(input, opts) {
+    return runCommand<FoodGoal, GoalError>(SAVE_GOAL, { p_input: input }, opts).then((done) =>
+      done.ok ? ok(toGoal(done.value)) : done,
+    );
+  },
+  async getGoals() {
+    const outcome = await callFunction('food_get_goals', {});
+    if (outcome.kind === 'answer') return ok((outcome.body as FoodGoal[]).map(toGoal));
+    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
+    return err({ kind: 'unauthenticated' });
+  },
+  async getDayNutrients({ date, accountId }) {
+    void accountId;
+    const rows = await query<NutrientRow>('food_day_nutrients', NUTRIENT_COLUMNS, { journal_date: date });
+    if (!rows.ok) return err(readError(rows.error));
+    const lines: DayNutrientLine[] = rows.value
+      .filter((row) => row.journalDate === date)
+      .map((row) => ({
+        nutrient: row.nutrient,
+        total: canonical(row.total) as Decimal,
+        entriesWithValue: Number(row.entriesWithValue),
+        entriesWithout: Number(row.entriesWithout),
+      }));
+    return ok({ journalDate: date, lines });
+  },
+  saveNutrientTarget(input, opts) {
+    return runCommand<NutrientTarget, TargetError>(SAVE_TARGET, { p_input: input }, opts).then((done) =>
+      done.ok ? ok(toTarget(done.value)) : done,
+    );
+  },
+  async getNutrientTargets({ accountId }) {
+    const rows = await query<NutrientTarget>('food_nutrient_targets', TARGET_COLUMNS, { client_id: accountId });
+    if (!rows.ok) return err(readError(rows.error));
+    return ok(
+      rows.value
+        .filter((row) => row.clientId === accountId)
+        .map(toTarget)
+        .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)),
+    );
   },
 };

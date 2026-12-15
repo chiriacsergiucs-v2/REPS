@@ -7,3 +7,11 @@ export { FoodEntryScreen, type FoodEntryScreenProps } from './FoodEntryScreen.ts
 export { LabelEntryScreen, type LabelEntryMode, type LabelEntryScreenProps } from './LabelEntryScreen.tsx';
 export { WaterSection } from './WaterSection.tsx';
 export type { FoodContext, FoodNav } from './shared.ts';
+export { GoalProgress } from './GoalProgress.tsx';
+export { GoalsScreen, type GoalsScreenProps } from './GoalsScreen.tsx';
+export { GoalSection } from './GoalSection.tsx';
+export { NutrientFields, type NutrientFieldsProps } from './NutrientFields.tsx';
+export { NutrientTotals } from './NutrientTotals.tsx';
+export { TargetProgress } from './TargetProgress.tsx';
+export { TargetsSection } from './TargetsSection.tsx';
+export { TrainerGoalForm, type TrainerGoalFormProps } from './TrainerGoalForm.tsx';

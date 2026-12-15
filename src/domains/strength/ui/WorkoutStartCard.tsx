@@ -61,7 +61,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         setDraft(outcome.draft);
         return setMessage(t('active.unconfirmed'));
       case 'unauthenticated':
-        // SM-3 row 18 (D-482): the draft stays frozen with its operation id; sign-in opens with the expired banner.
+        // SM-3 row 18 (D-486): the draft stays frozen with its operation id; sign-in opens with the expired banner.
         setDraft(outcome.draft);
         return ctx.sessionEnded();
       case 'offline':

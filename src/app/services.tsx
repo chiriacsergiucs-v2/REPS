@@ -127,7 +127,7 @@ export interface SessionServices {
   /** C-ID-04: ends the session on this device, drops the account, then runs `after` in the same update (navigation). */
   signOut: (after?: () => void) => Promise<void>;
   /**
-   * The server answered `unauthenticated` (SM-3 row 18, D-482): as when the auth client reports the end, the account is
+   * The server answered `unauthenticated` (SM-3 row 18, D-486): as when the auth client reports the end, the account is
    * dropped and SCR-001 shows the expired banner; the stale session is removed from this device. Nothing else is
    * removed (the workout draft and the import draft stay, unlike `signOut`).
    */

@@ -4,7 +4,7 @@
 // retried with the same id (BR-019); the draft is removed only after the server confirms (or answers
 // `already_confirmed`, D-426). Offline finishing is not built: offline refuses and keeps the draft (D-317). An
 // `unauthenticated` answer freezes the draft the same way but is its own outcome, so the screen can ask the person to
-// sign in again (SM-3 rows 18-19, D-482).
+// sign in again (SM-3 rows 18-19, D-486).
 import { draftStore, type DraftStoreError, type StorageUnavailable } from '../../../platform/device-store/index.ts';
 import { newOperationId, type CommandError } from '../../../platform/commands/index.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
@@ -40,7 +40,7 @@ export type FinishOutcome =
   /** No definitive answer: the draft is frozen with its finish id (UIAC-SCR021 unconfirmed state). */
   | { kind: 'unconfirmed'; draft: WorkoutDraft }
   /**
-   * D-482: the server answered that the session ended. The draft is frozen with its finish id exactly as for
+   * D-486: the server answered that the session ended. The draft is frozen with its finish id exactly as for
    * `unconfirmed` (Retry only, D-475); the person signs in again and Retry sends the same id (SM-3 rows 18-19).
    */
   | { kind: 'unauthenticated'; draft: WorkoutDraft }

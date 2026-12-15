@@ -704,7 +704,7 @@ describe('WS-21 on the full published dataset', () => {
     const live = ['live_main_unknown', 'owner_intent_unknown', 'owner_unknown'];
     const unknowns = ['entitlement_unknown', 'budget_unknown', 'lock_unknown', 'approvals_unknown'];
     const ids = [...products.map(({ id }) => id), ...workspace.map(({ id }) => id)];
-    expect(ids).toHaveLength(69 + 29);
+    expect(ids).toHaveLength(72 + 29);
     for (const id of ids) {
       const result = ask(id, revision);
       expect(result.decision).toBe('deny');

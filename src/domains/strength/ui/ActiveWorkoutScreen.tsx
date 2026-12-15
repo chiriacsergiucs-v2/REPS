@@ -2,7 +2,7 @@
 // device draft before it shows (T-082); the draft survives a relaunch (F-019) and is removed only after the server
 // confirms the finish (ADR-010, D-426). An unconfirmed finish freezes the draft and offers Retry with the same
 // operation id; discard is refused until an answer (UIAC-SCR021 unconfirmed state). A finish answered
-// `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-482). Offline finishing is not
+// `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';

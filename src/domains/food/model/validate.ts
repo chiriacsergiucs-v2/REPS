@@ -7,6 +7,7 @@ import type { Uuid } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import { isIanaZone, parseCivilDate } from '../../../shared/time.ts';
 import { computePortionEnergy } from './energy.ts';
+import { NUTRIENT_KEYS, perBasisField, type NutrientDraft } from './nutrients.ts';
 import type {
   Basis,
   EnergyOnlyInput,
@@ -34,6 +35,8 @@ export type LabelEntryDraft = {
   journalDate: string;
   entryZone: string;
   copiedFrom: Uuid | null;
+  /** The optional nutrient fields (F-094); absent or empty = not entered. */
+  nutrients?: NutrientDraft | undefined;
 };
 
 export type EnergyOnlyDraft = {
@@ -99,6 +102,12 @@ export function validateFoodEntryInput(
     if (draft.preparationState === 'as_sold' && draft.weighedPrepared) {
       problems.push(invalid('preparationState', 'prepared_value_required'));
     }
+    for (const key of NUTRIENT_KEYS) {
+      const raw = draft.nutrients?.[key]?.trim() ?? '';
+      if (raw === '') continue;
+      const parsed = readDecimal(raw);
+      if (parsed === null || parsed.startsWith('-')) problems.push(invalid(key, 'non_negative'));
+    }
   }
   const date = parseCivilDate(draft.journalDate);
   if (!date.ok) problems.push(invalid('journalDate', 'required'));
@@ -132,7 +141,20 @@ export function validateFoodEntryInput(
     portionPreparationState: portionStateOf(draft),
     portionQuantity: portion,
     portionMeasure: draft.portionMeasure ?? BASIS_MEASURE[draft.basis],
+    ...nutrientValues(draft.nutrients),
     ...(draft.route === 'copy' && draft.copiedFrom ? { copiedFrom: draft.copiedFrom } : {}),
   };
   return ok(input);
+}
+
+/** The entered nutrient values as `<nutrient>PerBasis`; an empty field is left out, so the server stores null (D-483). */
+function nutrientValues(
+  draft: NutrientDraft | undefined,
+): Partial<Record<`${(typeof NUTRIENT_KEYS)[number]}PerBasis`, Decimal>> {
+  const out: Partial<Record<`${(typeof NUTRIENT_KEYS)[number]}PerBasis`, Decimal>> = {};
+  for (const key of NUTRIENT_KEYS) {
+    const value = readDecimal(draft?.[key] ?? '');
+    if (value !== null) out[perBasisField(key)] = value;
+  }
+  return out;
 }

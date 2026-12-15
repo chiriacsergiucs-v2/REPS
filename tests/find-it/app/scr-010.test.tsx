@@ -135,7 +135,7 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     expect(screen.getByText(t('journal.lastSession', { date: '8 dec.', sets: '1 set' }))).toBeTruthy();
   });
 
-  test('T-220 SM-3 row 18 D-482 the card Retry answered unauthenticated opens sign-in with the expired banner and keeps the frozen draft', async () => {
+  test('T-220 SM-3 row 18 D-486 the card Retry answered unauthenticated opens sign-in with the expired banner and keeps the frozen draft', async () => {
     const strength = fakeStrength();
     strength.draft = draftOf('unconfirmed');
     const { user } = await journalInApp(width, strength);

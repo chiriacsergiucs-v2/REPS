@@ -120,6 +120,7 @@ function PendingRoute(): ReactElement | null {
       accountId={account.id}
       appRoot={appRoot()}
       invitationPath={PATHS.invitation}
+      inviteHref={href('/conexiuni/invita')}
     />
   );
 }

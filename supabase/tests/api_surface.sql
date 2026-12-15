@@ -32,6 +32,10 @@ insert into tap.exposed_function values
   ('public.strength_save_equipment(uuid,integer,jsonb)'),           -- C-ST-19 (WP-047)
   ('public.strength_save_reminder(uuid,uuid,integer,text)'),        -- C-ST-21 (WP-048)
   ('public.strength_set_reminder_deleted(uuid,uuid,integer,boolean)'), -- C-ST-22 (WP-048)
+  ('public.strength_log_activity(uuid,jsonb)'),                     -- C-ST-30 (Task 84, ADR-030)
+  ('public.strength_revise_activity(uuid,uuid,integer,jsonb)'),     -- C-ST-31 (Task 84)
+  ('public.strength_set_activity_deleted(uuid,uuid,integer,boolean)'), -- C-ST-32 (Task 84)
+  ('public.strength_list_activities(date,date)'),                   -- C-ST-33 (Task 84)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.

@@ -15,12 +15,12 @@ import {
   type DraftStoreError,
   type StorageUnavailable,
 } from '../../../platform/device-store/index.ts';
-import type { Invalid, Transport, Unauthenticated } from '../../../shared/errors.ts';
+import type { Transport, Unauthenticated } from '../../../shared/errors.ts';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { CivilDate } from '../../../shared/time.ts';
-import type { FoodEntry } from '../../food/index.ts';
+import type { FoodExportError } from './export-food.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '../../strength/index.ts';
 import {
   parseImportDraft,
@@ -35,9 +35,8 @@ import {
   type TransferError,
 } from '../model/index.ts';
 
+export type { FoodExportError };
 export type ReadError = Unauthenticated | Transport;
-/** C-TR-10 refuses a range that is missing a bound or ends before it starts, as a typed value. */
-export type FoodExportError = ReadError | Invalid<'from' | 'to'>;
 
 export interface TransferData {
   /** C-ST-01 with an empty text: every own exercise (SCR-052). */
@@ -110,34 +109,8 @@ export const transferData: TransferData = {
     if (!body.ok || !body.value) return err({ kind: 'unauthenticated' });
     return ok(body.value.rows.map((r) => ({ ...r, load: canonical(r.load) })));
   },
+  // Its own chunk: only the export screen reads food, so the start bundle stays within its budget (QG-18, D-481).
   async exportFood(from, to) {
-    // C-TR-10 is a read with no operation id and no client id (contracts.md §3): only the caller's own rows come back.
-    const outcome = await callFunction('transfer_export_food', { p_from: from, p_to: to });
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
-    const body = outcome.body as
-      | { ok: true; value: FoodExport }
-      | { ok: false; error: { kind: string; field?: string; code?: string } };
-    if (!body.ok) {
-      const e = body.error;
-      return e.kind === 'invalid' && (e.field === 'from' || e.field === 'to')
-        ? err({ kind: 'invalid', field: e.field, code: e.code ?? 'invalid' })
-        : err({ kind: 'unauthenticated' });
-    }
-    const { entries, totals } = body.value;
-    const dec = (v: Decimal | null): Decimal | null => (v === null ? null : canonical(v));
-    const canonicalEntry = (e: FoodEntry): FoodEntry => ({
-      ...e,
-      labelEnergyValue: canonical(e.labelEnergyValue),
-      energyValue: canonical(e.energyValue),
-      portionQuantity: dec(e.portionQuantity),
-      proteinPerBasis: dec(e.proteinPerBasis),
-      fatPerBasis: dec(e.fatPerBasis),
-      carbohydratePerBasis: dec(e.carbohydratePerBasis),
-    });
-    return ok({
-      entries: entries.map(canonicalEntry),
-      totals: totals.map((row) => ({ ...row, totalUnrounded: canonical(row.totalUnrounded) })),
-    });
+    return (await import('./export-food.ts')).readFoodExport(from, to);
   },
 };

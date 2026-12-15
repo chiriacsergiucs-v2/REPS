@@ -100,10 +100,7 @@ function emptyDraft(date: CivilDate, zone: string): LabelEntryDraft {
 }
 
 type Source =
-  | { kind: 'none' }
-  | { kind: 'loading' }
-  | { kind: 'missing'; offline: boolean }
-  | { kind: 'ready'; entry: FoodEntry };
+  { kind: 'none' } | { kind: 'loading' } | { kind: 'missing'; offline: boolean } | { kind: 'ready'; entry: FoodEntry };
 
 const isNutrient = (field: FoodField): field is NutrientKey => (NUTRIENT_KEYS as ReadonlyArray<string>).includes(field);
 

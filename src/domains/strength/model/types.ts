@@ -46,11 +46,7 @@ export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'exerciseId' | 'sets'
 /** D-426: the session id is confirmed under another operation id. */
 export type AlreadyConfirmed = { kind: 'already_confirmed'; sessionId: Uuid; revision: number };
 export type StrengthError =
-  | Invalid<SetField | 'baseRevision'>
-  | NotFound
-  | StaleRevision<WorkoutSession>
-  | AlreadyConfirmed
-  | CommonCommandError;
+  Invalid<SetField | 'baseRevision'> | NotFound | StaleRevision<WorkoutSession> | AlreadyConfirmed | CommonCommandError;
 export type DraftError =
   | { kind: 'session_active'; draft: WorkoutDraft }
   | { kind: 'unreadable'; raw: unknown }

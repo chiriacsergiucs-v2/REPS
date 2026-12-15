@@ -135,6 +135,21 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     expect(screen.getByText(t('journal.lastSession', { date: '8 dec.', sets: '1 set' }))).toBeTruthy();
   });
 
+  test('T-220 SM-3 row 18 D-482 the card Retry answered unauthenticated opens sign-in with the expired banner and keeps the frozen draft', async () => {
+    const strength = fakeStrength();
+    strength.draft = draftOf('unconfirmed');
+    const { user } = await journalInApp(width, strength);
+    strength.finishFault = 'unauthenticated';
+    await user.click(await screen.findByRole('button', { name: t('action.retry') }));
+    expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
+    expect(screen.getByText(t('auth.expired'))).toBeTruthy();
+    expect(strength.finishCalls.map((c) => c.operationId)).toEqual(['aaaaaaaa-0000-4000-8000-0000000000f1']);
+    expect([strength.draft?.status, strength.draft?.finishOperationId]).toEqual([
+      'unconfirmed',
+      'aaaaaaaa-0000-4000-8000-0000000000f1',
+    ]);
+  });
+
   test("today's logged energy and the last confirmed session are shown", async () => {
     const food = fakeFood();
     food.seed({ journalDate: '2026-12-08', energyValue: '90', foodName: 'Iaurt natural' });

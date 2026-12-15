@@ -56,6 +56,9 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
         if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
           setDraft(null);
           await loadSessions();
+        } else if (outcome.kind === 'unauthenticated') {
+          // SM-3 row 18 (D-482): the session has ended; the frozen draft stays and sign-in opens.
+          ctx.sessionEnded();
         }
       }
     });

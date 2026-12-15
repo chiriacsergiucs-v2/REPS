@@ -87,6 +87,20 @@ describe.each(WIDTHS)('SCR-020 at %i px', (width) => {
     expect(strength.draft).toBeNull();
   });
 
+  test('T-220 SM-3 row 18 D-482 a launch retry answered unauthenticated opens sign-in and keeps the frozen draft', async () => {
+    const strength = fakeStrength();
+    const frozen = draftOf('unconfirmed');
+    strength.draft = frozen;
+    strength.finishFault = 'unauthenticated';
+    renderStrength({ route: '/antrenamente', width, strength });
+    expect(await screen.findByText(t('auth.expired'))).toBeTruthy();
+    expect(strength.finishCalls.map((c) => c.operationId)).toEqual([frozen.finishOperationId]);
+    expect([strength.draft?.status, strength.draft?.finishOperationId]).toEqual([
+      'unconfirmed',
+      frozen.finishOperationId,
+    ]);
+  });
+
   test('UIAC-SCR020-04 T-079 with no draft on the device, "Continuă antrenamentul" is not shown', async () => {
     renderStrength({ route: '/antrenamente', width, strength: fakeStrength() });
     expect(await screen.findByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();

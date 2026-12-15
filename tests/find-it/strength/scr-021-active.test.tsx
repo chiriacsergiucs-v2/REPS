@@ -293,6 +293,36 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect(strength.draft).toBeNull();
   });
 
+  test('T-220 SM-3 row 20 D-482 after the expiry a different account signs in: the frozen draft is not shown and stays on the device', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
+    strength.finishFault = 'unauthenticated';
+    const other = 'dan@example.test';
+    const identity = fakeIdentity({
+      stored: { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant },
+      accounts: { [CLIENT.email]: CLIENT.id, [other]: '5c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f' as typeof CLIENT.id },
+    });
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength, data: { identity } });
+    await user.click(await screen.findByRole('button', { name: t('active.finish') }));
+    expect(await screen.findByText(t('auth.expired'))).toBeTruthy();
+    const first = strength.finishCalls[0];
+    await user.type(screen.getByLabelText(t('auth.email.label')), other);
+    await user.click(screen.getByRole('button', { name: t('auth.sendCode') }));
+    await screen.findByText(t('auth.codeSent', { email: other }));
+    await user.type(screen.getByLabelText(t('auth.code.label')), GOOD_CODE);
+    await user.click(screen.getByRole('button', { name: t('auth.verify') }));
+    await waitFor(() => expect(screen.queryByText(t('auth.expired'))).toBeNull());
+    expect(screen.queryByText(t('active.unconfirmedReadOnly'))).toBeNull();
+    expect(screen.queryByText('30 kg × 8')).toBeNull();
+    expect(strength.finishCalls).toHaveLength(1);
+    expect([strength.draft?.accountId, strength.draft?.status, strength.draft?.finishOperationId]).toEqual([
+      CLIENT.id,
+      'unconfirmed',
+      first?.operationId,
+    ]);
+  });
+
   test('UIAC-SCR021-07 D-317 offline finish keeps the draft on the device and sends nothing', async () => {
     const strength = fakeStrength();
     const row = strength.seedExercise('Ramat cu bara');

@@ -6,7 +6,7 @@ import { t } from '../../../platform/i18n/index.ts';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '../data/index.ts';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
-import { MacroTotals } from './MacroTotals.tsx';
+import { MacroTotals } from './MacroTotalsLazy.tsx';
 import type { FoodContext } from './shared.ts';
 
 export interface FoodDaySummaryProps extends FoodContext {

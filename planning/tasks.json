@@ -1454,6 +1454,10 @@
             "date": "2026-12-14",
             "notes": "WP-026 Done: G-009 paid in PR #93; T-002, T-184 pass locally"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -1899,6 +1903,10 @@
             "date": "2026-12-14",
             "notes": "WP-031 Done: G-027 paid in PR #94; T-027, T-243 SQL local"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -2091,6 +2099,10 @@
             "date": "2026-12-14",
             "notes": "WP-032 Done: G-027 paid in PR #94, G-029 in PR #60"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -2268,6 +2280,10 @@
             "date": "2026-12-14",
             "notes": "WP-033 Done: G-026 paid in PR #61, G-028 in PR #93"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -2415,6 +2431,10 @@
             "date": "2026-12-14",
             "notes": "WP-034 Done: G-029 paid in PR #60; T-123, T-124 SQL local"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -2543,6 +2563,10 @@
             "date": "2026-12-14",
             "notes": "WP-035 Done: G-027 paid in PR #94; T-129 SQL local"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -2649,7 +2673,12 @@
         ]
       },
       "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-097 (authorization_four_states.sql 52/52), UIAC-SCR045-01..03 pass (vitest); G-050 paid in PR #87 (owner-only reads); G-053 paid in PR #82 (recorded in contracts.md)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-036"
       ],
@@ -2785,6 +2814,10 @@
             "date": "2026-12-14",
             "notes": "WP-040 Done: G-122 parity holds (no side differs), vector pinned on both sides; G-040 paid in PR #93"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -2952,6 +2985,10 @@
             "date": "2026-12-15",
             "notes": "WP-041 Done: G-141 paid (D-486, C-ST-08 outcome unauthenticated; SM-3 row 18 sign-in prompt keeps the frozen draft)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -3136,7 +3173,12 @@
         ]
       },
       "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-025, T-066..T-069, T-071, T-073, T-074, T-151, T-230, T-220 delete and Undo, UIAC-SCR021-01/09, UIAC-SCR022-04/05/07/09 pass (strength_revise.sql 30/30, vitest); G-036 (T-070) paid in PR #17 (CI run 48662865789, merged dbf53bc); G-035 (T-231 notes half, UIAC-SCR022-10 notes half) paid in ecd32bd (PR #3, merged a24acf7); G-041 (contracts.md §3 names) paid in PR #57; nothing open",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-042"
       ],
@@ -3297,7 +3339,12 @@
         ]
       },
       "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-077 (S2 relaunch and e2e reload), T-078, T-080, T-081, UIAC-SCR020-01/04/05, UIAC-SCR021-04 screen half pass; UIAC-SCR021-04 launch half at `/` pass; G-033 (T-075, T-079 browser) paid in PR #18 (CI run 48730304468 on 2b821fb, merged d1ed163); G-032, G-011 paid in a40dffb (PR #3, merged a24acf7); G-042 (`/jurnal` launch) paid in ecd32bd (PR #3, merged a24acf7); nothing open",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-043"
       ],
@@ -3462,6 +3509,10 @@
             "date": "2026-12-15",
             "notes": "No code change needed. Owner answer 2026-12-15 (PA-005/PA-017): one ADR per area; steps with PA dependencies skipped this run by owner choice."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -3604,6 +3655,10 @@
             "date": "2026-12-14",
             "notes": "WP-045 Done: G-019 paid in PR #52, G-042 in PR #3; nothing open"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -3775,6 +3830,10 @@
             "date": "2026-12-15",
             "notes": "Verified, nothing missing; no code change."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -3987,6 +4046,10 @@
             "date": "2026-12-15",
             "notes": "Verified, nothing missing; no code change."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -4147,6 +4210,10 @@
             "date": "2026-12-14",
             "notes": "WP-048 Done: T-153..T-155 and UIAC-SCR027-01..02, UIAC-SCR021-08 pass; G-030, G-031 paid"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -4304,6 +4371,10 @@
             "date": "2026-12-14",
             "notes": "WP-050 Done: G-021, G-023 paid; G-022 (per-IP, OPEN-402 owner) open but not a WP-050 criterion"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -4480,6 +4551,10 @@
             "date": "2026-12-14",
             "notes": "WP-058 Done: G-019, G-020, G-024 paid"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -4676,6 +4751,10 @@
             "date": "2026-12-14",
             "notes": "WP-059 Done: G-053, G-054, G-056, G-057 paid; T-083/T-241 e2e local only (G-124)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -4854,6 +4933,10 @@
             "date": "2026-12-14",
             "notes": "WP-051 Done: G-016, G-017, G-018 paid; T-095 e2e proven before the S5 pause (G-124)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5001,6 +5084,10 @@
             "date": "2026-12-14",
             "notes": "WP-052 Done: valid/expired split paid in PR #93 (G-025)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5118,6 +5205,10 @@
             "date": "2026-12-14",
             "notes": "WP-053 Done: T-088, T-163 SQL cases pass in local pnpm test:sql (760 tests)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5281,6 +5372,10 @@
             "date": "2026-12-14",
             "notes": "WP-055 Done: G-051 paid in PR #87, G-052 in PR #93, G-055 in PR #17"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5447,6 +5542,10 @@
             "date": "2026-12-14",
             "notes": "WP-056 Done: G-051 paid in PR #87"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5589,6 +5688,10 @@
             "date": "2026-12-14",
             "notes": "WP-057 Done: G-052 paid in PR #93"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5748,6 +5851,10 @@
             "date": "2026-12-14",
             "notes": "Backlog Done: all T-### and UIAC proven; G-070..G-077, G-133, G-135, G-136 paid (PR #82, #93, #94, #101)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5892,6 +5999,10 @@
             "date": "2026-12-14",
             "notes": "Backlog Done: T-156..T-158, T-161 and UIAC-SCR055 proven; G-037 paid in PR #93 (D-470)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -5999,6 +6110,10 @@
             "date": "2026-12-14",
             "notes": "WP-062 Done: owner decided the comma base format (D-476); T-160 labelled and ready; T-159 stays with WP-092"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -6113,6 +6228,10 @@
             "date": "2026-12-14",
             "notes": "Backlog Done: T-115, T-116, T-222 and UIAC-SCR053-01..03 proven; G-070, G-074, G-076 paid"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -6245,6 +6364,10 @@
             "date": "2026-12-14",
             "notes": "Backlog Done: T-070, T-113, T-114, T-118, T-120, T-234 and UIAC-SCR053-04, UIAC-SCR054-01 proven; G-072, G-075 paid"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -6394,6 +6517,10 @@
             "date": "2026-12-15",
             "notes": "WP-065 Done: consent gate in private.op_begin (ADR-028, D-494), T-286..T-293, T-310; texts approved by the owner 2026-12-15 (D-502)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -8358,7 +8485,12 @@
         ]
       },
       "evidence": "CI run 49437530477 green on the head sha of PR #126 (merged 427d415; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49437536887 on main: T-247..T-249 (`food_water.sql`, S3), T-254 (unit), T-256, T-257 (find-it); AC-F091-01..05, UIAC-SCR011-07, UIAC-SCR011-08; water goal (PT-609) delivered under WP-098",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-093"
       ],
@@ -8484,7 +8616,12 @@
         ]
       },
       "evidence": "CI run 49437530477 green on the head sha of PR #126 (merged 427d415; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49437536887 on main: T-250..T-253 (`food_fasts.sql`, S3), T-255 (unit), T-258, T-259 (find-it); AC-F092-01..05, UIAC-SCR011-09..11",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-094"
       ],
@@ -8631,7 +8768,12 @@
         ]
       },
       "evidence": "CI run 49461653192 green on the head sha of PR #130 (merged c5700cf; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49461658964 on main: T-269..T-279 (`food_goals.sql`, S3; `goals-targets.test.ts`; `scr-056.test.tsx`, `scr-011-goals.test.tsx`, `scr-043-045.test.tsx`); AC-F093-01..08, UIAC-SCR056-01..05, UIAC-SCR011-12, UIAC-SCR045-04",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-096"
       ],
@@ -8772,7 +8914,12 @@
         ]
       },
       "evidence": "CI run 49461653192 green on the head sha of PR #130 (merged c5700cf; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49461658964 on main: T-261..T-268 (`food_nutrients.sql`, S3; `scr-012.test.tsx`); AC-F094-01..06, UIAC-SCR012-10, UIAC-SCR011-13",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-097"
       ],
@@ -8900,7 +9047,12 @@
         ]
       },
       "evidence": "CI run 49461653192 green on the head sha of PR #130 (merged c5700cf; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49461658964 on main: T-280..T-285 (`food_targets.sql`, S3; `scr-056.test.tsx`); AC-F095-01..06, UIAC-SCR011-14; includes the water goal (PT-609)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-098"
       ],
@@ -9010,7 +9162,12 @@
         ]
       },
       "evidence": "PR #144 (`verify` run 49487151360 on the head; merged 4fb01d8, CI run 49487159193 on main, deploy run 49487461164): T-300 (`strength-model.test.ts`), T-301 (`exercise-history.test.tsx`, jsdom 390 and 1280 px), T-201 marker for F-055; AC-F055-01..03, UIAC-SCR060-01 (SCR-060 sets and estimates; records and graph follow in WP-100 and WP-101); ADR-029 Accepted",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-099"
       ],
@@ -9127,7 +9284,12 @@
         ]
       },
       "evidence": "PR #145 (`verify` run 49496473379 on the head; merged bed7d71): T-302..T-304 (`records.test.ts`), T-305 (`records.test.tsx`, jsdom 390 and 1280 px), T-306 (`no-records-for-trainer.test.tsx`), T-201 marker for F-096; AC-F096-01..07, UIAC-SCR060-02..03; owner decision D-503 (new-record mark)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-100"
       ],
@@ -9249,7 +9411,12 @@
         ]
       },
       "evidence": "PR #148 (`verify` runs 49499773281 and 49498335183 on the head, both green; merged e393867): T-307 (`progress.test.ts`), T-308 (`progress.test.tsx`, jsdom 390 and 1280 px), T-309 (`no-records-for-trainer.test.tsx`), T-201 marker for F-097; AC-F097-01..05, UIAC-SCR060-04..05; decision D-496",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
+        }
+      ],
       "was": [
         "WP-101"
       ],
@@ -9435,6 +9602,10 @@
             "date": "2026-12-15",
             "notes": "Cites ADR-025 (PA-017 option b, accepted 2026-12-14); no new ADR. PT-002 still blocked on OPEN-301."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -9499,6 +9670,10 @@
         {
           "date": "2026-12-15",
           "note": "Built in PR #164: macro rows (carbohydrate, protein, fat in g, ro-RO) on SCR-011 Food day and the SCR-010 food summary from the owner-only view food_day_macro_totals (C-FO-32 getDayMacros, Task 76); pure helper src/domains/food/model/totals.ts (macroSummary); keys food.day.macros.*; unknown when no entry carries a macro, \"Total incomplet\" when some lack it, nothing for an empty day; kcal and kJ lines unchanged (D-302; Question 5 answered: no conversion). Scope: macro rows extend F-017 Food journal day view and daily totals (Question 90: the owner's pick selects). No new tests (D-729): rows in planning/test-gaps.md. Run plan: Mixed (D-730), batch B of 5."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -11897,6 +12072,10 @@
         {
           "date": "2026-12-15",
           "note": "Batch C of 5 (D-730, Mixed). Found already built: SCR-051 offers \"Total pe bară\" / \"Plăci pe o parte\" for the load column (the import maps one load column), `applyLoadInterpretation` calls `reconstructBarbellTotal` (B + 2 × S + K, exact decimals), bar and collar masses typed by the client with no default (acceptance 4), invalid masses block \"Continuă\"; the preview keeps each row's original cells beside the interpreted load (acceptance 2); with no choice the loads stay as recorded and `excludedFromComparison` stays true (D-346, D-474; acceptance 3). Logging keeps D-311 (total load), as the owner answered (question 10). Acceptance 1 reads \"required before preview\"; the approved SCR-051 spec (`docs/flow-05/screens.md` › Load reading) leaves nothing checked so that an unknown convention imports as recorded, which is acceptance 3; the import cannot tell a barbell load from another, so no change was made. Marked done in PR #161."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -11950,6 +12129,10 @@
             "date": "2026-12-15",
             "notes": "Owner answer PA-015 (c) recorded; no new device-store change needed."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -12068,6 +12251,10 @@
         {
           "date": "2026-12-15",
           "note": "Batch C of 5 (D-730, Mixed). Found already built by task 41 (WP-053) in PR #93: create and reissue set `expires_at = now() + 7 days` in the database (D-462, owner answer to question 9); preview and accept answer `invitation_expired` for a pending invitation past `expires_at` without counting an attempt (acceptance 1); an expired invitation stays pending and can be reissued, the reissue inserts a new row with a new token and code hash so the old one stays invalid (acceptance 2); accepted and cancelled rows are not pending and are unaffected (acceptance 3); the rule is decision row D-462 in `docs/flow-04/data-model.md` (acceptance 4); the migration is a new forward-only file (acceptance 5). No later migration redefines these functions. Marked done in PR #161."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -12127,6 +12314,10 @@
         {
           "date": "2026-12-15",
           "note": "Built in PR #171 (run plan: Mixed (D-730), batch B of 3): SCR-041 already showed Valabilă or Expirată per row from the database (D-462, migration 20261214130210) and the reissue action; this adds the \"Invită un client\" link (key conn.invite, reused) under the list to SCR-040, so a new invitation can be sent from the list. The pending view returns only the issuer's pending rows (an accepted one is absent, BR-043); no text says sent, delivered, seen or opened (AC-F067-04). screens.md SCR-041 updated. Tests deferred by D-729: row in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -12185,6 +12376,10 @@
         {
           "date": "2026-12-15",
           "note": "Built (PR #163, run plan: Mixed (D-730), batch A of 5): migration 20261220000110 adds coaching_preparation_notes_body_max (char_length(body) <= 2000) after a guard that stops on an over-bound row, and coaching_save_prep_note answers invalid body too_long; model checkText/codePointLength/TEXT_MAX_LENGTH; PreparationNotePanel blockedReason and message coach.textTooLong (proposed copy). Bound is the owner's answer to question 29 (OPEN-401), decision row D-510 in docs/flow-04/data-model.md. Tests deferred by D-729: planning/test-gaps.md rows."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -12300,6 +12495,10 @@
         {
           "date": "2026-12-15",
           "note": "Built (PR #163, batch A): migration 20261220000110 adds coaching_session_comments_body_max and the too_long answer in coaching_add_comment and coaching_edit_comment; the read policy and trainer-read consent predicate are unchanged; client comment composer blocks Save over the bound with coach.textTooLong. Decision row D-510. Tests deferred by D-729: planning/test-gaps.md rows."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -12364,6 +12563,10 @@
         {
           "date": "2026-12-15",
           "note": "Owner approved the comment.* wording and coach.textTooLong as is. Copy register sources set to approved. The find-it test stays deferred (D-729, planning/test-gaps.md)."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -12877,6 +13080,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -15913,6 +16120,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -18538,6 +18749,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -19878,6 +20093,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -20042,6 +20261,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -20104,6 +20327,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -22057,6 +22284,10 @@
             "date": "2026-12-15",
             "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [
@@ -30201,6 +30432,10 @@
         {
           "date": "2026-12-15",
           "note": "Owner chose: no own feature-register row; the view is the SCR-060 screen that hosts F-055, F-096 and F-097. Done."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Screen brought up to the stage-5 design (docs/flow-05) in PR #169; CI run 49611675760 (verify) green on the merge commit. Status unchanged."
         }
       ],
       "was": [

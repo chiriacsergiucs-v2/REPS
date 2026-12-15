@@ -4,9 +4,20 @@ How a release is rolled back (`docs/flow-06/environments-and-operations.md` §8,
 staging are run: T-207 client rollback and T-208 forward-fix migration (D-609). Staging only, synthetic accounts only
 (D-601).
 
-Status: written, not run. The deploy workflow and its rollback input exist (`.github/workflows/deploy.yml`, WP-080),
-but no staging project, GitHub environment or setting exists yet (OA-01, OA-02, OA-03, OA-10), so neither rehearsal has
-run (G-106).
+Status: written, not run (G-106). The deploy workflow and its rollback input exist (`.github/workflows/deploy.yml`,
+WP-080). OA-10 is answered (GitHub plan Free, repository public, 2026-12-15), so environment protection and required
+reviewers are available. Whether the staging project, the GitHub environments and their settings exist is owner action
+OA-01..OA-03 and is not recorded as done; check the prerequisites below before the first run.
+
+## Prerequisites (check before T-207)
+
+- GitHub environments `staging` and `production` exist (OA-03); the owner is the required reviewer of `production`.
+  The API is not reachable from the agent sessions, so the owner checks this in Settings › Environments (G-105).
+- `production` has the variable `VITE_BACKEND_URL`: the `approve` job fails closed while it is empty. For a rehearsal
+  any valid URL is enough, for example `https://production.invalid` (no production backend exists before WP-090).
+- `staging` has `VITE_BACKEND_URL`, `VITE_BACKEND_PUBLISHABLE_KEY` and the secret `RITM_DB_URL` (OA-02).
+- The release variables `VITE_CONTROLLER_*` may stay unset on staging: the build then carries the placeholder
+  identity (ADR-027, D-491).
 
 ## The rollback input
 
@@ -39,6 +50,7 @@ A rollback is verified by rerunning the smoke and the four-state check (T-012 in
 
 1. Note the current `main` tip `N` and its green Deploy run (S6 passed).
 2. Pick the previous `main` commit `P` with a green `verify`: `git log --first-parent --format=%H -n 2 origin/main`.
+   Read both shas again on the day: `main` moves with every merged pull request, so a sha written in advance is stale.
 3. Dispatch Deploy with `sha=P`; approve in the `production` environment when asked.
 4. Pass: the guard accepts `P`, the `staging` job's step summary shows `staging rollback: sha P`, and the browser smoke
    passes.
@@ -51,10 +63,14 @@ A rollback is verified by rerunning the smoke and the four-state check (T-012 in
 
 1. On a branch, add a deliberately faulty but non-destructive migration (for example a check constraint that rejects a
    valid synthetic value), merge it through the normal pull request (the `verify` check must stay green, so the fault
-   is one the SQL tests do not cover, chosen for the rehearsal and named in the pull request).
+   is one the SQL tests do not cover, chosen for the rehearsal and named in the pull request). Example, with a
+   timestamp later than every migration on `main` (check `ls supabase/migrations | tail -1`):
+   `alter table public.food_water_entries add constraint rehearsal_t208 check (amount_ml <> 333) not valid;`
+   A `not valid` constraint leaves existing rows alone and refuses a 333 ml water entry from then on.
 2. The Deploy run on that `main` tip applies it to staging; confirm the fault with the synthetic account (the save is
    refused).
-3. Write the forward fix as a new migration that reverses the change; never edit or delete the faulty file (QG-10;
+3. Write the forward fix as a new migration that reverses the change
+   (`alter table public.food_water_entries drop constraint rehearsal_t208;`); never edit or delete the faulty file (QG-10;
    `supabase/scripts/check-migrations.sh immutable` fails otherwise).
 4. Merge it; the next Deploy run applies it, the hosted migration list equals `main`
    (`check-migrations.sh remote` in `.github/workflows/db-migrate.yml`) and the smoke passes.

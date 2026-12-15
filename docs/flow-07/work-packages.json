@@ -2083,9 +2083,7 @@
     "docs": "Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).",
     "parallelizable": true,
     "size": "S",
-    "blockedBy": [
-      "OPEN-305"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-055",

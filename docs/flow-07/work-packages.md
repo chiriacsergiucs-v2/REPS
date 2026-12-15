@@ -19,7 +19,7 @@
 - Eligible features covered: 35 of 35
 - Acceptance ids assigned: 188 FLOW 03 acceptance criteria (of 188) and 170 UI criteria (of 170 live; UIAC-SCR003-01 is retired)
 - Test assignments: 309 distinct tests (the 309 active of 310 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
-- Dependency edges: 149; packages with a direct blocker: 8; parallelizable: 60
+- Dependency edges: 149; packages with a direct blocker: 7; parallelizable: 60
 
 ## Register
 
@@ -65,7 +65,7 @@
 | WP-059 | 3 | Trainer reads an authorized client journal | F-090 Trainer reads an authorized client journal, F-003 Server-side authorization on every protected request, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation | WP-058, WP-051, WP-042, WP-023 | — | M | no |
 | WP-051 | 3 | Sharing and revocation | F-021 Per-category sharing and revocation, F-002 Pair relationship and consent-grant model | WP-058 | — | M | yes |
 | WP-052 | 3 | Pending invitations | F-067 Pending coaching invitations | WP-050 | — | S | yes |
-| WP-053 | 3 | Invitation expiry (blocked) | F-020 Coaching invitation and connection, F-067 Pending coaching invitations | WP-052 | OPEN-305 | S | yes |
+| WP-053 | 3 | Invitation expiry | F-020 Coaching invitation and connection, F-067 Pending coaching invitations | WP-052 | — | S | yes |
 | WP-055 | 3 | Trainer session notes | F-022 Trainer session notes, F-013 Pilot measurement event log | WP-059 | — | L | yes |
 | WP-056 | 3 | Preparation note | F-068 Pinned trainer preparation note | WP-059 | — | S | yes |
 | WP-057 | 3 | Client comments | F-069 Client comments on workout sessions | WP-059 | — | M | yes |
@@ -121,7 +121,6 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | OA-14 | WP-085 | WP-084, WP-090, WP-092 |
 | OA-15 | WP-090 | WP-092 |
 | OA-16 | WP-092 | — |
-| OPEN-305 | WP-053 | WP-084, WP-090, WP-092 |
 | OPEN-316 | WP-092 | — |
 
 No package is blocked, directly or inherited, by OD-1..OD-5: all five are decided (OD-1..OD-4 owner 2026-12-09; OD-5 owner 2026-12-15, D-487, D-491). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 64 of 72, computed from `blockedBy` and `dependsOn` on 2026-12-15. Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
@@ -161,7 +160,7 @@ No package is blocked, directly or inherited, by OD-1..OD-5: all five are decide
 | F-096 Personal records per exercise | WP-100 | 7 (01, 02, 03, 04, 05, 06, 07) |
 | F-097 Exercise progress graph | WP-101 | 5 (01, 02, 03, 04, 05) |
 
-Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F067-02 (WP-053, OPEN-305); AC-F018-07 and AC-F060-04 (WP-092, OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16). They count as assigned, not as verifiable, until the blocker closes (`test-matrix.md` › Coverage).
+Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F060-04 (WP-092, OA-16, OA-17, OPEN-316); AC-F020-06 and AC-F067-02 were blocked by OPEN-305 until it was answered (D-462, WP-053 Done in PR #93). They count as assigned, not as verifiable, until the blocker closes (`test-matrix.md` › Coverage).
 
 ## Packages
 
@@ -813,11 +812,11 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).
 - **Docs:** Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).
 
-#### WP-053 Invitation expiry (blocked)
+#### WP-053 Invitation expiry
 
 - **Objective:** Invitation expiry once OPEN-305 is decided: expiry rule in the invitation state, "expired" on opening with reissue offered, valid/expired labels in the pending list.
 - **Justification and size (S):** Isolates the only part of F-020 and F-067 that waits on the owner, so WP-050 and WP-052 ship without it. Size S.
-- **Features:** F-020, F-067 · **Depends on:** WP-052 · **Blocked by:** OPEN-305 · **Parallelizable:** yes
+- **Features:** F-020, F-067 · **Depends on:** WP-052 · **Blocked by:** — (OPEN-305 answered, D-462) · **Parallelizable:** yes
 - **Decisions:** OPEN-305
 - **Boundaries:** consent domain; additive migration only.
 - **Expected modules:** `supabase/migrations/<ts>_consent_invitation_expiry.sql` (to be created)

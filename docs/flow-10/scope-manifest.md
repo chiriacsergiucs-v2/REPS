@@ -20,7 +20,7 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | specs | `docs/flow-03/functional-specs.md` | `fa3ed4e90ae1cd0a` |
 | decisions | `docs/flow-03/decisions.md` | `dfd63e4017e5c457` |
 | tests | `docs/flow-06/test-matrix.md` | `7d4adbf1426b7886` |
-| workPackages | `docs/flow-07/work-packages.json` | `d8392f424a81878c` |
+| workPackages | `docs/flow-07/work-packages.json` | `cfcb76b28407464f` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -82,7 +82,7 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 | 5 | WP-081, WP-082, WP-083, WP-085, WP-087, WP-086, WP-084 |
 | 6 | WP-090, WP-092 |
 
-67 packages have no direct owner blocker; each still waits for the packages it depends on.
+68 packages have no direct owner blocker; each still waits for the packages it depends on.
 
 ## Blockers on in-scope packages
 
@@ -102,7 +102,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 | OA-15 | 1 | WP-090 |
 | OA-16 | 1 | WP-092 |
 | OA-17 | 2 | WP-090, WP-092 |
-| OPEN-305 | 1 | WP-053 |
 | OPEN-316 | 1 | WP-092 |
 
 ## Acceptance baseline

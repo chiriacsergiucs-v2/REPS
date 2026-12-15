@@ -30,7 +30,7 @@
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "d8392f424a81878c7adaf584c240f25c8aee21ce1a222abb04ad1b843703d6a7"
+      "sha256": "cfcb76b28407464f91080614270b27912819ffdcdd04cad638fdd7376360cb03"
     }
   },
   "selected": [
@@ -809,9 +809,6 @@
       "WP-090",
       "WP-092"
     ],
-    "OPEN-305": [
-      "WP-053"
-    ],
     "OPEN-316": [
       "WP-092"
     ]
@@ -853,6 +850,7 @@
     "WP-048",
     "WP-050",
     "WP-052",
+    "WP-053",
     "WP-058",
     "WP-051",
     "WP-059",

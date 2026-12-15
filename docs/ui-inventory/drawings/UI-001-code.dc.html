@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>UI-001 Sign in, code step, light glass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0;font-family:-apple-system,system-ui,"Segoe UI",sans-serif}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:radial-gradient(60% 40% at 10% 8%,rgba(250,17,79,.22),transparent),radial-gradient(55% 40% at 92% 45%,rgba(146,232,42,.28),transparent),radial-gradient(60% 45% at 25% 100%,rgba(18,197,207,.25),transparent),#eef0f5;color:#0b0b0f;overflow:hidden;position:relative">
+<div style="height:56px;display:flex;align-items:center;padding:0 16px;background:#ffffff9e;backdrop-filter:blur(22px) saturate(180%);border-bottom:1px solid #ffffffd9;box-shadow:inset 0 1px 0 #ffffff,0 8px 24px rgba(60,60,90,.14)">
+<span style="font-size:22px;font-weight:800;letter-spacing:-.5px">ritm.</span>
+</div>
+<div style="padding:24px 16px">
+<h1 style="margin:0 0 16px;font-size:30px;line-height:34px;font-weight:800">Intră în cont sau creează unul</h1>
+<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#5f5f68">Am trimis un e-mail la alex@exemplu.ro. Deschide linkul din el pe acest dispozitiv sau scrie codul, dacă îl conține.</p><form onsubmit="return false" style="display:flex;flex-direction:column">
+<label for="c" style="font-size:14px;line-height:20px;color:#0b0b0f">Codul primit pe e-mail</label>
+<input id="c" inputmode="numeric" autocomplete="one-time-code" value="123456" style="margin-top:4px;min-height:48px;box-sizing:border-box;padding:8px 16px;font:inherit;font-size:16px;letter-spacing:2px;color:#0b0b0f;background:#ffffffcc;border:2px solid #b3261e;border-radius:14px"><p role="alert" style="margin:4px 0 0;font-size:14px;line-height:20px;color:#b3261e">Autentificarea a eșuat.</p>
+<button style="margin-top:16px;min-height:52px;border:0;border-radius:999px;background:#92e82a;color:#000;font:inherit;font-size:16px;font-weight:700">Intră în cont</button>
+<div style="display:flex;gap:8px;margin-top:8px"><button style="min-height:44px;border:0;background:none;color:#33700a;font:inherit;font-weight:600;padding:0 12px">Trimite alt cod</button><button style="min-height:44px;border:0;background:none;color:#33700a;font:inherit;font-weight:600;padding:0 12px">Schimbă adresa</button></div>
+</form>
+<div style="display:flex;flex-direction:column;margin-top:12px;font-size:16px"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

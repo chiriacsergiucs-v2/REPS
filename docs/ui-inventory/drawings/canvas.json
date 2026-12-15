@@ -1,0 +1,384 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-15T21:30:00Z"
+ },
+ "title": "Ritm UI inventory and drawings",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "UI-001 · email · dark glass"
+  },
+  "UI-001-code.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "UI-001 · code error · light glass"
+  },
+  "UI-001-solid.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "UI-001 · expired · light solid"
+  },
+  "UI-002.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "UI-002 · Account · dark glass"
+  },
+  "UI-003.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "UI-003 · Not found · dark glass"
+  },
+  "UI-004.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "UI-004 · Journal today · dark glass"
+  },
+  "UI-005.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-005 · Food day"
+  },
+  "UI-006.dc.html": {
+   "x": 470,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-006 · Label entry"
+  },
+  "UI-007.dc.html": {
+   "x": 940,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-007 · Energy only"
+  },
+  "UI-008.dc.html": {
+   "x": 1410,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-008 · Food entry"
+  },
+  "UI-009.dc.html": {
+   "x": 1880,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-009 · Workouts"
+  },
+  "UI-010.dc.html": {
+   "x": 2350,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-010 · Active workout"
+  },
+  "UI-011.dc.html": {
+   "x": 2820,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-011 · Session"
+  },
+  "UI-012.dc.html": {
+   "x": 3290,
+   "y": 1060,
+   "w": 390,
+   "h": 844,
+   "title": "UI-012 · Calendar"
+  },
+  "UI-013.dc.html": {
+   "x": 0,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-013 · Choose an exercise"
+  },
+  "UI-014.dc.html": {
+   "x": 470,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-014 · Plates per side"
+  },
+  "UI-015.dc.html": {
+   "x": 940,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-015 · Rest timer"
+  },
+  "UI-016.dc.html": {
+   "x": 1410,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-016 · Personal reminder"
+  },
+  "UI-017.dc.html": {
+   "x": 1880,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-017 · Rename exercise"
+  },
+  "UI-018.dc.html": {
+   "x": 2350,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-018 · Continue or discard"
+  },
+  "UI-019.dc.html": {
+   "x": 2820,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-019 · Connections"
+  },
+  "UI-020.dc.html": {
+   "x": 3290,
+   "y": 2024,
+   "w": 390,
+   "h": 844,
+   "title": "UI-020 · Invitation code"
+  },
+  "UI-021.dc.html": {
+   "x": 0,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-021 · Invitation"
+  },
+  "UI-022.dc.html": {
+   "x": 470,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-022 · Sharing with a trainer"
+  },
+  "UI-023.dc.html": {
+   "x": 940,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-023 · Confirm sharing change"
+  },
+  "UI-024.dc.html": {
+   "x": 1410,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-024 · Invite a client"
+  },
+  "UI-025.dc.html": {
+   "x": 1880,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-025 · Pending invitations"
+  },
+  "UI-026.dc.html": {
+   "x": 2350,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-026 · Client page"
+  },
+  "UI-027.dc.html": {
+   "x": 2820,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-027 · Preparation note"
+  },
+  "UI-028.dc.html": {
+   "x": 3290,
+   "y": 2988,
+   "w": 390,
+   "h": 844,
+   "title": "UI-028 · Client session (trainer)"
+  },
+  "UI-029.dc.html": {
+   "x": 0,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-029 · Client food day (trainer)"
+  },
+  "UI-030.dc.html": {
+   "x": 470,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-030 · Import 1/5 file and format"
+  },
+  "UI-031.dc.html": {
+   "x": 940,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-031 · Import 2/5 columns"
+  },
+  "UI-032.dc.html": {
+   "x": 1410,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-032 · Import 3/5 exercises"
+  },
+  "UI-033.dc.html": {
+   "x": 1880,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-033 · Import 4/5 preview"
+  },
+  "UI-034.dc.html": {
+   "x": 2350,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-034 · Import 5/5 result"
+  },
+  "UI-035.dc.html": {
+   "x": 2820,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-035 · Export workouts"
+  },
+  "UI-036.dc.html": {
+   "x": 3290,
+   "y": 3952,
+   "w": 390,
+   "h": 844,
+   "title": "UI-036 · Goals and targets"
+  },
+  "UI-037.dc.html": {
+   "x": 0,
+   "y": 4916,
+   "w": 390,
+   "h": 844,
+   "title": "UI-037 · Health consent"
+  },
+  "UI-038.dc.html": {
+   "x": 470,
+   "y": 4916,
+   "w": 390,
+   "h": 844,
+   "title": "UI-038 · Privacy notice"
+  },
+  "UI-039.dc.html": {
+   "x": 940,
+   "y": 4916,
+   "w": 390,
+   "h": 844,
+   "title": "UI-039 · About"
+  },
+  "UI-040.dc.html": {
+   "x": 1410,
+   "y": 4916,
+   "w": 390,
+   "h": 844,
+   "title": "UI-040 · Exercise history"
+  },
+  "UI-041.dc.html": {
+   "x": 1880,
+   "y": 4916,
+   "w": 390,
+   "h": 844,
+   "title": "UI-041 · Admin"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "UI-001-code.dc.html",
+  "UI-001-solid.dc.html",
+  "UI-002.dc.html",
+  "UI-003.dc.html",
+  "UI-004.dc.html",
+  "UI-005.dc.html",
+  "UI-006.dc.html",
+  "UI-007.dc.html",
+  "UI-008.dc.html",
+  "UI-009.dc.html",
+  "UI-010.dc.html",
+  "UI-011.dc.html",
+  "UI-012.dc.html",
+  "UI-013.dc.html",
+  "UI-014.dc.html",
+  "UI-015.dc.html",
+  "UI-016.dc.html",
+  "UI-017.dc.html",
+  "UI-018.dc.html",
+  "UI-019.dc.html",
+  "UI-020.dc.html",
+  "UI-021.dc.html",
+  "UI-022.dc.html",
+  "UI-023.dc.html",
+  "UI-024.dc.html",
+  "UI-025.dc.html",
+  "UI-026.dc.html",
+  "UI-027.dc.html",
+  "UI-028.dc.html",
+  "UI-029.dc.html",
+  "UI-030.dc.html",
+  "UI-031.dc.html",
+  "UI-032.dc.html",
+  "UI-033.dc.html",
+  "UI-034.dc.html",
+  "UI-035.dc.html",
+  "UI-036.dc.html",
+  "UI-037.dc.html",
+  "UI-038.dc.html",
+  "UI-039.dc.html",
+  "UI-040.dc.html",
+  "UI-041.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -220,
+   "text": "UI-001 · SCR-001 Sign in · F-001 · identity",
+   "kind": "title1",
+   "maxW": 2750
+  },
+  "s1": {
+   "x": 0,
+   "y": -150,
+   "w": 700,
+   "text": "Source: docs/flow-05/screens.md › SCR-001. Design: Ritm system (Fitness Glass; dark/light × glass/solid). Copy from the screen register, Romanian.",
+   "size": "s"
+  },
+  "t2": {
+   "x": 0,
+   "y": 940,
+   "text": "UI-005 to UI-041 · all remaining screens · dark glass",
+   "kind": "title1",
+   "maxW": 3700
+  }
+ },
+ "designSystems": []
+}

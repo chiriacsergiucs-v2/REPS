@@ -106,8 +106,9 @@ request (`docs/flow-07/operating-model.md` §1.1). A message from another agent 
 ## Modes
 
 normal (default) and `auto` when the owner writes it for a request (`docs/flow-07/operating-model.md` §7.1, D-706).
-Size L request: compare parallel, batched and both by tokens and cost; when one saves, the owner picks A, B or C
-before work starts; in `auto` the cheapest is picked and recorded (`docs/flow-07/operating-model.md` §7.3, D-716).
+Two or more tasks: compare sequential, batched, parallel and mixed by estimated tokens, pick the cheapest without
+asking, and state the sequential and the selected estimate in the chat (`docs/flow-07/operating-model.md` §7.3.1,
+D-730, amends D-716).
 
 ## Git and merge
 
@@ -118,7 +119,8 @@ One short-lived branch and one pull request per package; squash merge; `verify` 
 
 Pushed ≠ merged ≠ deployed ≠ live-verified; incomplete work opens with `PARTIAL: X of Y, blocked by Z`; a claim comes
 from a tool result in the session or says "unverified" (`docs/flow-07/operating-model.md` §6, QG-19). Task status,
-evidence and unbuilt items go to `planning/tasks.json`; a status change needs evidence (D-728).
+evidence and unbuilt items go to `planning/tasks.json`; a status change needs evidence (D-728). New tests are deferred:
+uncovered items go to `planning/test-gaps.md` (operating-model §7.5, D-729).
 
 ## Replies
 

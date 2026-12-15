@@ -39,7 +39,8 @@ Implements `docs/flow-07/skills.md` §2.1 and the lifecycle of `docs/flow-07/ope
    the owner, ask for acknowledgment and suggest a legal item; never restrict the work (operating-model §7.4).
 5. Copy the package's AC and UIAC ids into the pull request checklist (step 6).
 6. Implement: `feature` for a user-visible capability, otherwise the smallest slice directly (step 7).
-7. Run `test` for the package's T ids (step 8).
+7. Run `test` for the package's T ids (step 8). While D-729 holds (`docs/flow-07/operating-model.md` §7.5), write and
+   run no new tests: add a row per uncovered change to `planning/test-gaps.md` instead.
 8. Bring the branch up to date with `main`; on a conflict in a generated file take `main`'s copy. After the last edit
    run `pnpm docs:generate` once, then the local checks once (step 9, D-723, D-724).
 9. Self-review against the pull request template (step 11).

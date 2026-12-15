@@ -38,6 +38,11 @@
   planning files are frozen. §1.2, §3 steps 1, 3, 14 and 15, §6, §7.2 items 3 and 4, §7.4 and D-709 change: work is
   picked as tasks or epics, owner questions are asked in one batch and never block, and a legal issue is a warning the
   owner acknowledges, never a stop (D-728).
+- Revision 2026-12-15 (owner decision): §7.5 defers new tests. Until the owner asks for the catch-up, tasks are built
+  without writing new unit, UI, end-to-end or SQL tests and without running tests locally; each uncovered item is
+  traced in `planning/test-gaps.md` (D-729).
+- Revision 2026-12-15 (owner instruction): §7.3.1 compares Sequential, Batched, Parallel and Mixed for every run of two
+  or more tasks, picks the cheapest by estimated tokens without asking, and states both estimates in the chat (D-730).
 
 ## 1. Instruction precedence and the one-source rule
 
@@ -266,6 +271,10 @@ hold.
 
 ### 7.3 Execution plan for size L requests
 
+**Amended by D-730 (2026-12-15):** the plan is compared for every run of two or more tasks, not only size L; the
+cheapest plan by estimated tokens is picked automatically, without asking; and the chat states the sequential estimate
+next to the selected one. The text below is the earlier rule, kept for history.
+
 Owner instruction, 2026-12-10: "When the user sends a prompt and the work that needs to be done seems to be of size L,
 analyze whether the possibility of parallelizing or batched execution would bring benefit token wise and cost wise"
 (D-716). In every mode, before starting a size L request the orchestrator:
@@ -284,6 +293,32 @@ agent work; parallel means subagents or sessions that already exist in the envir
 In `auto` (§7.1, no questions) the orchestrator does not ask: it picks the plan with the lowest estimated cost and
 records the pick and its estimate in the pull request (owner pick 2026-12-10: "Pick it myself in auto").
 
+#### 7.3.1 Batch and parallel plan for every multi-task run (D-730)
+
+Owner instruction, 2026-12-15: before executing two or more tasks (a milestone, an epic, a list of task numbers or the
+ready list), "wait and analyze which of the tasks can be batched, which are the most cost efficient way of running
+them, batching them parallel, a mix of it, automatically accept the cheapest token-wise version when starting the
+execution of a batch or a parallel processing", and write in the chat what sequential would have cost and what the
+selected way costs. In every mode the orchestrator:
+
+1. groups the tasks: tasks that touch the same files, migration or screen, or need each other (`needs.tasks`), go into
+   one batch (one branch, one pull request, one pass of shared reading); batches with no shared file or dependency are
+   independent;
+2. estimates the tokens of four plans: **Sequential** (one task after another, each reading its own context),
+   **Batched** (each batch in one pass), **Parallel** (each independent task in its own subagent at the same time) and
+   **Mixed** (batches, with independent batches run in parallel);
+3. picks the plan with the lowest estimated tokens and starts at once, without asking; on a tie it picks the one with
+   fewer pull requests;
+4. writes in the chat, before the work starts, one line per plan with its estimate, the selected plan, and the saving
+   against Sequential, each figure marked "estimate"; after the run it states the tokens actually used when the
+   session reports them, else "actual: unverified";
+5. records the plan, the estimates and the pick in each pull request it opens.
+
+Defaults, changeable by the owner: the estimate per task is the context it must read (its sources, the files it touches
+and the rule documents) plus the change and the checks; a batch reads shared context once; a parallel subagent pays
+its own brief and context again but saves waiting time, not tokens; tokens are the cost measure, and a money figure is
+given only from a price the session can verify.
+
 ### 7.4 Owner questions and legal items (D-728)
 
 Owner decision, 2026-12-15:
@@ -298,6 +333,19 @@ Owner decision, 2026-12-15:
   the authorization predicate (F-003, ADR-009, QG-13), a security rule; both stay.
 - Answers and task moves made in the read-only dashboard views (Milestones, Epic, Task, Questions, Legal) reach the
   store through an export and `pnpm plan:apply <file>`; `pnpm plan:check` (part of `pnpm docs:check`) checks the store.
+
+### 7.5 Deferred tests (D-729)
+
+Owner decision, 2026-12-15, for this session and every session it starts, until the owner asks for the catch-up:
+
+- No new unit, UI (jsdom), end-to-end or SQL tests are written, and no tests are run locally; lifecycle step 8 and the
+  `test` skill are skipped. CI still runs the existing tests on every pull request, and a red `verify` still blocks
+  the merge (QG-01 unchanged).
+- Every change that would have needed a test gets a row in `planning/test-gaps.md` in the same pull request: the task,
+  the change, the missing test level, the acceptance ids it should prove and the pull request. The catch-up, run at
+  the owner's request, works through that file.
+- An existing test that a change breaks is fixed (never skipped or weakened, §5): that is keeping CI green, not a new
+  test.
 
 ## 8. Practice adoption register
 
@@ -375,3 +423,5 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-726 | The runtime stages S2 `ui`, S3 `sql`, S4 `build` and S4 `dashboard_build` start as soon as S0 `changes` (the impact classifier) is done, alongside S0 `static` and S1 `unit`; they no longer wait for those two. `verify` still requires S0 and S1 to succeed and every stage the classifier does not exempt, so no gate is dropped, and S5 still waits for `static`, `unit` and `build` | Keep the serial gate (S2-S4 after S0 and S1) | Owner instruction 2026-12-14 "Start S2/S3/S4 alongside static", chosen from a picker after the session transcript measurement: the critical path was `static` (50-70 s), then S3 (80-93 s), then `verify` (about 8 s), matching run times of 157-166 s on five recent green pull request runs; the stages share no artifacts, so the wait only added time. Cost: runner minutes are spent on S2-S4 when `static` fails. Estimated saving about 60 s per pull request; measured on the run of the pull request that introduced it: 121 s wall against 157-166 s before, about 40 s (one run; `static` took 40 s in it, S3 became the critical path) | Owner | Yes (restore `needs: [changes, static, unit]` on the four jobs) |
 | D-727 | A feature id (F-nnn) written in a chat reply is followed by the feature's name from `docs/flow-02/features.json`, in every session | Ids alone, as in the ledgers | Owner instruction 2026-12-14, "Add names to f-xxx", chosen first as "Chat replies and as a saved rule", then "Docs as well" when asked again: an id is not readable without its name, the same reason as D-721. The Features column of `work-packages.md` carries the names; the other documents already name features beside their ids or list ids as references | Owner | Yes (delete the line in §6 and in `CLAUDE.md`) |
 | D-728 | Planning lives in one store, `planning/` (milestones mvp, pilot, v1, v2; epics = features; tasks; questions; legal items; `planning/README.md`), which is canonical. The old planning files (`docs/backlog.md`, `docs/gaps.md`, `docs/gaps-archive.md`, `work-packages.json` and `.md`, `roadmap.md`, `docs/flow-10/owner-decisions.md`, `docs/flow-03/decisions.md`, `docs/flow-06/legal-and-privacy.md`, the gap register, the research plan and proposals, the workspace ledgers, `goals/*.md` and `*.state.json`) are frozen in place (`planning/frozen.json`). Goal runs are retired; work is picked as tasks or epics. Owner questions are asked in one batch before a task and never block; a missing fact becomes a question on the task. Legal is never a constraint: warn, ask for acknowledgment, suggest a legal item (§7.4). The plan dashboard workspace pages and the `workspace-approve` edge function are replaced by read-only views with export and `pnpm plan:apply`; no table is dropped. Supersedes D-709 and §7.2 items 3 and 4; security stops, the health-data consent gate (ADR-028, D-494) and the trainer-read consent predicate (F-003, ADR-009, QG-13) are unchanged | Keep the work-package, gap and goal ledgers; or block on owner items as before | Owner decision 2026-12-15: one simple store replaces a web of packages, plan tasks, proposals, open items, owner actions, gaps and goal files; blocking on owner items and legal facts stalled work the owner wanted done | Owner | Yes (unfreeze the files and restore the superseded rules) |
+| D-729 | New tests are deferred (§7.5): until the owner asks for the catch-up, tasks add no unit, UI, end-to-end or SQL tests and run none locally; CI still runs the existing ones and `verify` still gates merging; each uncovered item is traced in `planning/test-gaps.md` | Write tests with each change (QG-09); keep SQL authorization tests only (recommended, declined) | Owner decision 2026-12-15: tests are caught up in bulk at the owner's request; the gap file keeps every uncovered item traceable | Owner | Yes (resume writing tests; the catch-up empties the gap file) |
+| D-730 | Every run of two or more tasks is planned as Sequential, Batched, Parallel or Mixed; the cheapest by estimated tokens is picked without asking, and the chat states the sequential and the selected estimate (§7.3.1); amends D-716 | Ask the owner to pick A, B or C (D-716); size L only | Owner instruction 2026-12-15 (§7.3.1 quote): the owner wants the cheapest run automatically and the saving shown | Owner | Yes (return to D-716) |

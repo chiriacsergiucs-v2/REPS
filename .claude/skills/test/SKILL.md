@@ -9,6 +9,9 @@ Implements `docs/flow-07/skills.md` §2.3. Common rules: `docs/flow-07/skills.md
 
 ## When to use
 
+While D-729 holds (`docs/flow-07/operating-model.md` §7.5), only when the owner asks for the test catch-up: work through
+`planning/test-gaps.md` and remove each row with the pull request that adds its test.
+
 - Lifecycle step 8 of every package (`docs/flow-07/operating-model.md` §3).
 - "Add tests", "cover this".
 - A bug fix: first a test that fails before the fix.

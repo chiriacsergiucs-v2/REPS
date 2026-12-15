@@ -68,7 +68,10 @@ Every list may be empty. `pick` names the tasks you want implemented next; `plan
 2. Before starting, the task's open questions are asked in one batch. You may answer, or start anyway.
 3. If the work is about to implement something with a clear legal issue, Claude warns you, asks you to acknowledge, and
    suggests adding a legal item. It never stops the work for a legal reason.
-4. When the work is merged, the task's status and evidence (pull request number, CI run) are updated here.
+4. When two or more tasks are picked, they are grouped into batches and the cheapest plan (sequential, batched,
+   parallel or mixed) is chosen by estimated tokens without asking; the chat shows the sequential and the selected
+   estimate (D-730).
+5. When the work is merged, the task's status and evidence (pull request number, CI run) are updated here.
 
 ## Commands
 

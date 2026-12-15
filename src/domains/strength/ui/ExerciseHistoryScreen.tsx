@@ -6,11 +6,12 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '../../../platform/i18n/index.ts';
 import type { Uuid } from '../../../shared/ids.ts';
-import { civilDateAt } from '../../../shared/time.ts';
+import { civilDateAt, type CivilDate } from '../../../shared/time.ts';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
   EPLEY_MODEL,
   estimateForSet,
+  type ExerciseRecords,
   type OneRepMaxEstimate,
   type PerformedSet,
   type WorkoutSession,
@@ -38,7 +39,24 @@ function rowsOf(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid): Row[
     );
 }
 
-export function ExerciseHistoryScreen({ ctx, exerciseId }: { ctx: StrengthContext; exerciseId: Uuid }): ReactElement {
+/**
+ * F-096 (WP-100): the records of the exercise and their section. Given by the shell only when the feature is enabled, so
+ * a build without it carries neither (T-201); the screen computes nothing about records on its own.
+ */
+export type RecordsSlot = {
+  compute(input: { exerciseId: Uuid; sessions: ReadonlyArray<WorkoutSession> }): ExerciseRecords;
+  Section: (props: { records: ExerciseRecords; today: CivilDate }) => ReactElement | null;
+};
+
+export function ExerciseHistoryScreen({
+  ctx,
+  exerciseId,
+  records: slot,
+}: {
+  ctx: StrengthContext;
+  exerciseId: Uuid;
+  records?: RecordsSlot | undefined;
+}): ReactElement {
   const { data, nav, now, zone, sessionEnded } = ctx;
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const today = civilDateAt(now(), zone);
@@ -81,6 +99,7 @@ export function ExerciseHistoryScreen({ ctx, exerciseId }: { ctx: StrengthContex
 
   const rows = rowsOf(sessions, exerciseId);
   const name = rows[0]?.set.exerciseName;
+  const records = slot ? slot.compute({ exerciseId, sessions }) : null;
   return (
     <section className="strength">
       <h1 tabIndex={-1} className="screen__title">
@@ -90,6 +109,7 @@ export function ExerciseHistoryScreen({ ctx, exerciseId }: { ctx: StrengthContex
         <EmptyState text={t('exerciseHistory.empty')} />
       ) : (
         <>
+          {slot && records ? <slot.Section records={records} today={today} /> : null}
           <h2>{t('exerciseHistory.sets')}</h2>
           <ol className="strength__sets">
             {rows.map(({ session, set }) => {
@@ -100,6 +120,9 @@ export function ExerciseHistoryScreen({ ctx, exerciseId }: { ctx: StrengthContex
                     {shortDate(session.sessionDate, today)}
                   </a>
                   <span>{setSummary(set)}</span>
+                  {records?.newRecordSetIds.has(set.id) ? (
+                    <strong className="strength__new-record">{t('exerciseHistory.newRecord')}</strong>
+                  ) : null}
                   {estimate ? (
                     <span className="strength__estimate">
                       <span>

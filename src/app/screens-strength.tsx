@@ -8,6 +8,8 @@ import {
   ActiveWorkoutScreen,
   CalendarScreen,
   ExerciseHistoryScreen,
+  exerciseRecords,
+  RecordsSection,
   SessionScreen,
   WorkoutsScreen,
   type StrengthContext,
@@ -97,7 +99,16 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
     if (!id.ok) return <NotFound />;
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-055']}>
-        <Screen render={(ctx) => <ExerciseHistoryScreen ctx={ctx} exerciseId={id.value} />} />
+        <Screen
+          render={(ctx) => (
+            <ExerciseHistoryScreen
+              ctx={ctx}
+              exerciseId={id.value}
+              // F-096 (WP-100): the records only in a build that enables them (T-201).
+              records={__FEATURE_F_096__ ? { compute: exerciseRecords, Section: RecordsSection } : undefined}
+            />
+          )}
+        />
       </RouteGuard>
     );
   }

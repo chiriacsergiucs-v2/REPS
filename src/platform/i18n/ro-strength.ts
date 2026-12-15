@@ -166,6 +166,14 @@ export const roStrength = {
   // SCR-060 Exercise history (WP-099; F-055). Records and the graph (F-096, F-097) add their keys in WP-100 and WP-101.
   'exerciseHistory.title': 'Istoric exercițiu',
   'exerciseHistory.sets': 'Seturi',
+  // F-096 Personal records (WP-100).
+  'exerciseHistory.records': 'Recorduri',
+  'exerciseHistory.heaviest': 'Cea mai mare greutate',
+  'exerciseHistory.bestVolume': 'Cel mai bun volum într-o sesiune',
+  'exerciseHistory.bestEstimate': 'Cea mai bună estimare a unei repetări maxime',
+  'exerciseHistory.volume': '{value} kg·repetări',
+  'exerciseHistory.recordAt': '{value} · {date}',
+  'exerciseHistory.newRecord': 'Record nou',
   'exerciseHistory.estimate': 'Estimare modelată ({model} {version})',
   'exerciseHistory.empty': 'Niciun set înregistrat pentru acest exercițiu',
   /** proposed here: a failed export read. */

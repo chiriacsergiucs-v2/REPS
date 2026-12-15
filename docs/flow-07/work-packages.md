@@ -1075,9 +1075,9 @@ Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F06
 - **Objective:** Personal records per exercise: heaviest load, best session volume (sum of reps x load) and best estimated one-rep max from confirmed sets, with a new-record mark on the set that beats a record.
 - **Justification and size (M):** F-096 owner-added to scope 2026-12-15 (change class C5); D-495 revises BR-036 for session volume. Size M: five tests, one pure model and one history section.
 - **Features:** F-096 Personal records per exercise · **Depends on:** WP-099 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-495, D-497, D-498, D-499, D-500, ADR-029
+- **Decisions:** D-495, D-497, D-498, D-499, D-500, D-503, ADR-029
 - **Boundaries:** strength domain; records computed on read and not stored; volume adds every counted set (D-499); cross-unit comparison converts for display only (BR-015); owner-only, no trainer path (BR-025, D-500); merges only after ADR-029 is Accepted.
-- **Expected modules:** `src/domains/strength/model/records.ts (to be created)`, `src/domains/strength/ui/RecordsSection.tsx (to be created)`, `tests/find-it/strength/records.test.tsx (to be created)`, `tests/find-it/coaching/no-records-for-trainer.test.tsx (to be created)`
+- **Expected modules:** `src/domains/strength/model/records.ts`, `src/domains/strength/ui/RecordsSection.tsx`, `tests/domains/strength/records.test.ts`, `tests/find-it/strength/records.test.tsx`, `tests/find-it/coaching/no-records-for-trainer.test.tsx`
 - **Contracts:** C-ST-28 exerciseRecords
 - **Tests:** T-302, T-303, T-304, T-305, T-306
 - **Acceptance:** AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-05, AC-F096-06, AC-F096-07, UIAC-SCR060-02, UIAC-SCR060-03

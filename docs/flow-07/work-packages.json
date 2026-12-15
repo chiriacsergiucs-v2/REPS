@@ -3623,14 +3623,16 @@
       "D-498",
       "D-499",
       "D-500",
+      "D-503",
       "ADR-029"
     ],
     "boundaries": "strength domain; records computed on read and not stored; volume adds every counted set (D-499); cross-unit comparison converts for display only (BR-015); owner-only, no trainer path (BR-025, D-500); merges only after ADR-029 is Accepted.",
     "expectedModules": [
-      "src/domains/strength/model/records.ts (to be created)",
-      "src/domains/strength/ui/RecordsSection.tsx (to be created)",
-      "tests/find-it/strength/records.test.tsx (to be created)",
-      "tests/find-it/coaching/no-records-for-trainer.test.tsx (to be created)"
+      "src/domains/strength/model/records.ts",
+      "src/domains/strength/ui/RecordsSection.tsx",
+      "tests/domains/strength/records.test.ts",
+      "tests/find-it/strength/records.test.tsx",
+      "tests/find-it/coaching/no-records-for-trainer.test.tsx"
     ],
     "contracts": [
       "C-ST-28 exerciseRecords"

@@ -92,7 +92,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR #118",
+      "evidence": "PR #118 merged 1ee034a",
       "date": "2026-12-14",
       "notes": "WS-23 Partially done (G-142): logic and state records only; real dispatch, provider, live reconciliation, backend wiring and owner limit values open; SQL tests ran in a scratch Postgres (57/57), CI is the first real run; review: 0 blockers, 0 majors, minors fixed or recorded in G-142"
     },
@@ -103,10 +103,10 @@
         "S08"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #124",
+      "date": "2026-12-15",
+      "notes": "WS-20 Partially done (G-129 narrowed): logic and state records only; live webhook, GitHub App, real secret, deployed function, live main-sha verification, owner stale-after value open; two review rounds (security + database): 3 blockers and 7 majors fixed, minors fixed or recorded; SQL tests ran in a scratch Postgres (82/82), CI is the first real run"
     },
     {
       "id": "S10",

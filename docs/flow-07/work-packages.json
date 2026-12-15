@@ -3574,15 +3574,19 @@
       "WP-042"
     ],
     "decisions": [
-      "D-497"
+      "D-497",
+      "D-498",
+      "ADR-029"
     ],
-    "boundaries": "strength domain; computed on read, nothing stored; the rep ceiling stays OPEN-405 and no cap is coded.",
+    "boundaries": "strength domain; computed on read, nothing stored; estimates only for sets of 1 to 12 reps (D-498); client only (D-500); merges only after ADR-029 is Accepted.",
     "expectedModules": [
       "src/domains/strength/model/estimate.ts (to be created)",
       "tests/find-it/strength/estimate.test.tsx (to be created)",
       "src/domains/strength/ui/ExerciseHistoryScreen.tsx (to be created)"
     ],
-    "contracts": [],
+    "contracts": [
+      "C-ST-27 estimateOneRepMax"
+    ],
     "tests": [
       "T-300",
       "T-301"
@@ -3614,16 +3618,22 @@
     ],
     "decisions": [
       "D-495",
-      "D-497"
+      "D-497",
+      "D-498",
+      "D-499",
+      "D-500",
+      "ADR-029"
     ],
-    "boundaries": "strength domain; records computed on read and not stored; cross-unit comparison converts for display only (BR-015); a trainer reads them only with the workout grant.",
+    "boundaries": "strength domain; records computed on read and not stored; volume adds every counted set (D-499); cross-unit comparison converts for display only (BR-015); owner-only, no trainer path (BR-025, D-500); merges only after ADR-029 is Accepted.",
     "expectedModules": [
       "src/domains/strength/model/records.ts (to be created)",
       "src/domains/strength/ui/RecordsSection.tsx (to be created)",
       "tests/find-it/strength/records.test.tsx (to be created)",
-      "supabase/tests/strength_records_access.sql (to be created)"
+      "tests/find-it/coaching/no-records-for-trainer.test.tsx (to be created)"
     ],
-    "contracts": [],
+    "contracts": [
+      "C-ST-28 exerciseRecords"
+    ],
     "tests": [
       "T-302",
       "T-303",
@@ -3662,15 +3672,20 @@
       "WP-099"
     ],
     "decisions": [
-      "D-496"
+      "D-496",
+      "D-500",
+      "D-501",
+      "ADR-029"
     ],
-    "boundaries": "strength domain; one series only (heaviest load); no volume or estimate series; computed on read and not stored; a trainer reads it only with the workout grant.",
+    "boundaries": "strength domain; one series only (heaviest load); inline SVG with no charting library (D-501); computed on read and not stored; owner-only (D-500); merges only after ADR-029 is Accepted.",
     "expectedModules": [
       "src/domains/strength/model/progress.ts (to be created)",
       "src/domains/strength/ui/ProgressGraph.tsx (to be created)",
       "tests/find-it/strength/progress.test.tsx (to be created)"
     ],
-    "contracts": [],
+    "contracts": [
+      "C-ST-29 exerciseProgress"
+    ],
     "tests": [
       "T-307",
       "T-308",

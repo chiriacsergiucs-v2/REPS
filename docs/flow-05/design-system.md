@@ -246,10 +246,18 @@ in the handler) so keyboard focus stays on the button (RV3-024). |
 
 ## 10. Charts
 
-No eligible feature needs a chart: daily totals are text (BR-012), volume load is defined but not displayed (BR-036,
-OPEN [B:857]), trainer aggregates are not offered (BR-025), and the calendar (F-045) is a date grid, not a chart. **No
-chart component, palette or library is specified for V1.** A later feature that needs one starts from the `dataviz`
-method and adds tokens here.
+One chart is specified, for F-097 Exercise progress graph (D-501). Daily totals stay text (BR-012), trainer aggregates are
+not offered (BR-025, D-500) and the calendar (F-045) is a date grid.
+
+- **Component:** `ProgressLine` (CMP-188): one series, one point per confirmed session, drawn as inline SVG; no charting
+  library and no new dependency (QG-08).
+- **Colour:** the line and points use `--primary` on `--surface` (7.85:1 light, 8.53:1 dark, above the 3:1 needed for a
+  graphic, UI-D28); the axis and grid use `--border`. Colour is never the only carrier: every point is a button with a
+  visible focus ring and a text name (date and load).
+- **Text alternative:** a table of the same points (date, load) follows the graph and is the accessible name target.
+- **Size:** 320 px high 160 at 390 px; the graph spans the column. The y axis starts at the lowest plotted load, not at
+  zero, and is labelled with the unit.
+- **No other chart is specified.** A later feature that needs one starts from the `dataviz` method and adds tokens here.
 
 ## 11. Focus and disabled states
 

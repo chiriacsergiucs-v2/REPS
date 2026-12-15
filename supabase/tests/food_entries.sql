@@ -76,7 +76,8 @@ select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000006', tap.label('33', '
 -- T-047 (AC-F014-03, BR-003, D-302): a kJ entry keeps its value and unit; no kcal value exists for it.
 select is((tap.save(:c, 'b0000000-0000-4000-8000-000000000007', tap.label('250', 'per_100_g', '150', '2026-11-03', 'kJ'))
           #> '{value,value}') - array['id','clientId','recordedAt','updatedAt','deletedAt','copiedFrom','replacedBy',
-             'foodName','proteinPerBasis','fatPerBasis','carbohydratePerBasis','journalDate','entryZone','revision',
+             'foodName','proteinPerBasis','fatPerBasis','carbohydratePerBasis','fibrePerBasis','sugarsPerBasis','saltPerBasis',
+             'saturatedFatPerBasis','cholesterolPerBasis','sodiumPerBasis','journalDate','entryZone','revision',
              'route','preparationState','portionMeasure','basis'],
   '{"energyUnit": "kJ", "energyValue": "375", "labelEnergyValue": "250", "portionQuantity": "150"}'::jsonb,
   'T-047 TV-009 a kJ entry is stored and read back in kJ (375 kJ), never converted');

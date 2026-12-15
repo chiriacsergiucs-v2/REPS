@@ -8,10 +8,10 @@
       "wp": "WP-001",
       "needs": [],
       "output": "PR",
-      "status": "blocked",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Blocked; blocked by OD-5 (scope-manifest › Blockers; no owner answer recorded)"
+      "status": "done",
+      "evidence": "PR #134",
+      "date": "2026-12-15",
+      "notes": "WP-001 Done: OD-5 decided by the owner 2026-12-15 (D-487, D-488, D-491); the firm identity is owner action OA-17 (ADR-027), not a blocker of work"
     },
     {
       "id": "S02",
@@ -19,10 +19,10 @@
       "wp": "WP-002",
       "needs": [],
       "output": "PR",
-      "status": "blocked",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Blocked; open gaps: G-003; blocked by OPEN-304, OPEN-312, OPEN-314, OPEN-321 (scope-manifest › Blockers; no owner answer recorded)"
+      "status": "done",
+      "evidence": "PR #135",
+      "date": "2026-12-15",
+      "notes": "WP-002 Done: OPEN-304 (D-489), OPEN-305 (D-462), OPEN-312 (D-476, D-492), OPEN-314 (D-488), OPEN-321 (D-490), kickoff and roster (D-493)"
     },
     {
       "id": "S03",
@@ -411,10 +411,10 @@
         "S05"
       ],
       "output": "PR",
-      "status": "blocked",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Not started; blocked by OD-5 (scope-manifest › Blockers; no owner answer recorded)"
+      "status": "done",
+      "evidence": "PR #136, PR #143",
+      "date": "2026-12-15",
+      "notes": "WP-065 Done: consent gate in private.op_begin (ADR-028, D-494), T-286..T-293, T-310; texts approved by the owner 2026-12-15 (D-502)"
     },
     {
       "id": "S34",
@@ -552,7 +552,7 @@
       "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Not started; blocked by OA-13, OD-5, OPEN-314 (scope-manifest › Blockers; no owner answer recorded)"
+      "notes": "backlog: Partially done (PR #139 merged); open: G-143 (firm identity, OA-17) and the privacy-notice texts (OA-13); the purge functions wait on OPEN-403"
     },
     {
       "id": "S43",
@@ -620,7 +620,7 @@
       "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Not started; blocked by OA-11, OD-5 (scope-manifest › Blockers; no owner answer recorded)"
+      "notes": "backlog: Not started; blocked by OA-11 (scope-manifest › Blockers; no owner answer recorded)"
     },
     {
       "id": "S47",
@@ -633,7 +633,7 @@
       "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Not started; open gaps: G-104, G-124; blocked by OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15 (scope-manifest › Blockers; no owner answer recorded)"
+      "notes": "backlog: Not started; open gaps: G-104, G-124; blocked by OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15, OA-17 (scope-manifest › Blockers; no owner answer recorded)"
     },
     {
       "id": "S48",
@@ -648,7 +648,7 @@
       "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Not started; blocked by OA-16, OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321 (scope-manifest › Blockers; no owner answer recorded)"
+      "notes": "backlog: Not started; blocked by OA-17, OPEN-316, OA-16 (scope-manifest › Blockers; no owner answer recorded)"
     },
     {
       "id": "S49",

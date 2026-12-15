@@ -22,7 +22,9 @@
       "OD-3",
       "OD-4",
       "OD-5",
-      "D-601"
+      "D-601",
+      "D-487",
+      "D-491"
     ],
     "boundaries": "Decision records and ADR revisions only; no code, no provider account created by an agent, no expenditure (APF line 21).",
     "expectedModules": [],
@@ -40,13 +42,7 @@
     "docs": "ADR-005, ADR-008, ADR-018, ADR-020, ADR-021, ADR-000 register; `environments-and-operations.md` [owner] cells.",
     "parallelizable": true,
     "size": "M",
-    "blockedBy": [
-      "OD-1",
-      "OD-2",
-      "OD-3",
-      "OD-4",
-      "OD-5"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-002",
@@ -84,10 +80,7 @@
     "parallelizable": true,
     "size": "S",
     "blockedBy": [
-      "OPEN-304",
-      "OPEN-305",
       "OPEN-312",
-      "OPEN-314",
       "OPEN-321"
     ]
   },
@@ -2533,14 +2526,16 @@
       "F-001",
       "F-002"
     ],
-    "objective": "Conditional explicit consent capture (RV4-013): if OD-5 (LEG-02 Article 9, LEG-03 legal basis) concludes that explicit consent applies, a consent record, a consent step before the first health entry and its texts. If OD-5 concludes otherwise, the package is closed as not needed with the owner decision cited.",
+    "objective": "Explicit consent capture (RV4-013): OD-5 concluded that explicit consent under GDPR Art. 9(2)(a) applies (D-487), so a consent record, a consent step before the first health entry and its texts are built.",
     "justification": "RISK-020: the legal outcome would change onboarding and the data model; without a package the change would land late on the release path. Size M (conditional).",
     "dependsOn": [
       "WP-026"
     ],
     "decisions": [
       "OD-5",
-      "ADR-021"
+      "ADR-021",
+      "D-487",
+      "D-491"
     ],
     "boundaries": "Built only after OD-5; texts approved by the owner (OA-13); a new table or column follows the change-management rules and an ADR.",
     "expectedModules": [
@@ -2558,9 +2553,7 @@
     "docs": "Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).",
     "parallelizable": true,
     "size": "M",
-    "blockedBy": [
-      "OD-5"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-070",
@@ -2845,12 +2838,7 @@
     "parallelizable": true,
     "size": "L",
     "blockedBy": [
-      "OD-1",
-      "OD-3",
-      "OA-10",
-      "OA-01",
-      "OA-02",
-      "OA-03"
+      "OA-10"
     ]
   },
   {
@@ -2887,7 +2875,6 @@
     "parallelizable": true,
     "size": "S",
     "blockedBy": [
-      "OD-2",
       "OA-06",
       "OA-08"
     ]
@@ -2931,7 +2918,7 @@
     "featureIds": [
       "F-001"
     ],
-    "objective": "Privacy and legal implementation once OD-5 and OPEN-314 are decided: privacy notice link, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts.",
+    "objective": "Privacy and legal implementation (OD-5 and OPEN-314 decided, D-487, D-488): privacy notice link, an in-app About screen, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts. The notice and the About screen show the controller's legal name, CUI and Reg. Com. number from release configuration, with the placeholders name `RitM` CUI `12344567` and Reg. Com. `în curs de înregistrare` until OA-17 supplies them (ADR-027, D-491).",
     "justification": "ADR-021, `legal-and-privacy.md` LEG-01..LEG-08; D-601 keeps every environment synthetic until then. Size M.",
     "dependsOn": [
       "WP-026",
@@ -2942,7 +2929,11 @@
       "OD-5",
       "OPEN-314",
       "OPEN-403",
-      "D-601"
+      "D-601",
+      "D-487",
+      "D-488",
+      "D-491",
+      "ADR-027"
     ],
     "boundaries": "No self-service deletion unless the decision asks for it (`data-model.md` §6.5); no real participant data before this package is done.",
     "expectedModules": [
@@ -2966,8 +2957,6 @@
     "parallelizable": true,
     "size": "M",
     "blockedBy": [
-      "OD-5",
-      "OPEN-314",
       "OA-13"
     ]
   },
@@ -3022,11 +3011,6 @@
     "parallelizable": false,
     "size": "M",
     "blockedBy": [
-      "OD-1",
-      "OD-2",
-      "OD-3",
-      "OD-4",
-      "OD-5",
       "OA-11"
     ]
   },
@@ -3098,7 +3082,6 @@
     "parallelizable": true,
     "size": "S",
     "blockedBy": [
-      "OD-4",
       "OA-09"
     ]
   },
@@ -3130,9 +3113,7 @@
     "docs": "Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).",
     "parallelizable": true,
     "size": "S",
-    "blockedBy": [
-      "OD-4"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-090",
@@ -3151,7 +3132,9 @@
       "OD-2",
       "OD-3",
       "OD-4",
-      "D-609"
+      "D-609",
+      "ADR-027",
+      "D-491"
     ],
     "boundaries": "Approved scope only; synthetic production accounts; real participant data only after WP-083 and WP-092. A failure to reach the smoke mailbox is reported and retried, never a rollback trigger (RV4-003); smoke accounts are flagged synthetic and excluded from pilot evidence by filtering `readPilotEvents` to the frozen roster (RV4-024).",
     "expectedModules": [
@@ -3180,10 +3163,6 @@
     "parallelizable": false,
     "size": "M",
     "blockedBy": [
-      "OD-1",
-      "OD-2",
-      "OD-3",
-      "OD-4",
       "OA-01",
       "OA-02",
       "OA-03",
@@ -3191,7 +3170,8 @@
       "OA-07",
       "OA-08",
       "OA-09",
-      "OA-15"
+      "OA-15",
+      "OA-17"
     ]
   },
   {
@@ -3214,7 +3194,8 @@
       "OPEN-312",
       "OPEN-316",
       "OPEN-321",
-      "OD-5"
+      "OD-5",
+      "D-491"
     ],
     "boundaries": "Observation protocol [B:726]; no product change except through a new change request.",
     "expectedModules": [
@@ -3242,7 +3223,7 @@
     "parallelizable": false,
     "size": "M",
     "blockedBy": [
-      "OD-5",
+      "OA-17",
       "OPEN-304",
       "OPEN-312",
       "OPEN-316",

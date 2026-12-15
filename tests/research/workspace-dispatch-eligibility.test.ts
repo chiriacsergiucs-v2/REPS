@@ -733,12 +733,12 @@ describe('WS-21 on the full published dataset', () => {
         CheckId,
         CheckState
       >;
-    // The approved scope selects every product package; WP-001 waits on the owner decisions the scope manifest lists.
+    // The approved scope selects every product package; WP-002 waits on the open items the scope manifest lists.
     expect(
-      ask('WP-001', revision)
+      ask('WP-002', revision)
         .reasons.filter(({ check }) => check === 'blockers')
         .map(({ id }) => id),
-    ).toEqual(['OD-1', 'OD-2', 'OD-3', 'OD-4', 'OD-5']);
+    ).toEqual(['OPEN-312', 'OPEN-321']);
     const repository = ['package', 'status', 'authorization', 'blockers', 'dependencies', 'acceptance'] as const;
     const summary = products.map(({ id }) => ({ id, ...checks(id) }));
     for (const row of summary) {

@@ -484,10 +484,10 @@
         "PT-046"
       ],
       "output": "docs",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "status": "done",
+      "evidence": "PF row \"Implemented in code today\" set to yes with backlog evidence (WP-044 / WP-047 Done, CI run 48259894570); PT done; docs:check pass.",
+      "date": "2026-12-15",
+      "notes": "PF row updated."
     },
     {
       "id": "PT-047",
@@ -553,10 +553,10 @@
         "PT-050"
       ],
       "output": "docs",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "status": "done",
+      "evidence": "PF row \"Implemented in code today\" set to yes with backlog evidence (WP-044 / WP-047 Done, CI run 48259894570); PT done; docs:check pass.",
+      "date": "2026-12-15",
+      "notes": "PF row updated."
     },
     {
       "id": "PT-051",

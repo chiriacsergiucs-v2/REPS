@@ -4,9 +4,10 @@
 // energy. The share is of the macro energy, never of the stored or declared energy (BR-008: energy is the declared
 // value, never a recomputation), and it is never stored.
 //
-// The energy factor per gram of each macro is a domain fact the owner records (operating-model §7.2 item 4); this file
-// holds no factor. Until the owner records them the caller passes `null` and gets grams with the typed `no_share`
-// value `factors_not_recorded`. A day with kJ entries gets no share (D-302, Question 5: no kJ↔kcal conversion), a day
+// The energy factor per gram of each macro is the owner's decision D-512 (2026-12-15): protein 4, fat 9, carbohydrate
+// 4 kcal/g, the Regulation (EU) No 1169/2011 Annex XIV figures quoted in docs/flow-06/legal-and-privacy.md LEG-24
+// (protein, fat) and docs/baseline/Ritm-baseline.md [B:138] (carbohydrate). A caller may pass other factors; the
+// default is the recorded set. A day with kJ entries gets no share (D-302, Question 5: no kJ↔kcal conversion), a day
 // whose entries lack a macro gets shares only over the macros that have values and says so (`incomplete`), and a
 // missing macro is never read as 0 (BR-012). Arithmetic is exact (scaled BigInt), rounding is half away from zero, and
 // nothing is clamped or adjusted to sum to 100 (QG-15). Imports only the kernel and this model folder (EN-4).
@@ -15,13 +16,18 @@ import { addDecimals, compareDecimals, multiplyDecimals } from './energy.ts';
 import { macroSummary, MACRO_KEYS, type DayMacros, type MacroKey, type MacroSummaryLine } from './totals.ts';
 import type { DayTotals } from './types.ts';
 
-/** Energy per gram of each macro, in kcal, as the owner records it (a domain fact; no default exists in code). */
+/** Energy per gram of each macro, in kcal. */
 export type EnergyFactors = Readonly<Record<MacroKey, Decimal>>;
+
+/** The factors the owner adopted (D-512): protein 4, fat 9, carbohydrate 4 kcal/g (Regulation 1169/2011 Annex XIV). */
+export const MACRO_ENERGY_FACTORS: EnergyFactors = Object.freeze({
+  carbohydrate: '4' as Decimal,
+  protein: '4' as Decimal,
+  fat: '9' as Decimal,
+});
 
 /** Why a day has grams but no share. */
 export type NoShareReason =
-  /** The owner has not recorded the energy factors yet. */
-  | 'factors_not_recorded'
   /** The day has kJ entries; the factors are per kcal and nothing is converted (D-302). */
   | 'kj_entries'
   /** No entry of the day carries any macro. */
@@ -67,12 +73,12 @@ function percentOf(part: Decimal, whole: Decimal): number {
 
 /**
  * C-FO-33: the macro breakdown of one day. `null` for a day with no entries (AC-F017-05: "No entries", no macro rows).
- * `factors` is `null` until the owner records the energy factor per gram of each macro.
+ * `factors` defaults to the owner's recorded factors (D-512).
  */
 export function macroBreakdown(
   day: DayMacros,
   totals: DayTotals,
-  factors: EnergyFactors | null,
+  factors: EnergyFactors = MACRO_ENERGY_FACTORS,
 ): MacroBreakdown | null {
   const lines = macroSummary(day);
   if (lines.length === 0) return null;
@@ -86,7 +92,6 @@ export function macroBreakdown(
 
   if (known.length === 0) return noShare('no_macros');
   if (totals.lines.some((line) => line.unit === 'kJ' && line.entryCount > 0)) return noShare('kj_entries');
-  if (factors === null) return noShare('factors_not_recorded');
 
   const energies = known.map((line) => ({
     macro: line.macro,

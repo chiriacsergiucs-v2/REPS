@@ -86,6 +86,7 @@ export {
   type Weekday,
 } from './targets.ts';
 export {
+  MACRO_ENERGY_FACTORS,
   macroBreakdown,
   type EnergyFactors,
   type MacroBreakdown,

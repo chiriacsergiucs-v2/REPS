@@ -14,7 +14,7 @@ import type { IanaZone, Instant } from '../../../src/shared/time.ts';
 import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
-import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { appPath, renderStrength, resetStrength, setMenuAction, setOnline } from './strength-render.tsx';
 
 afterEach(async () => {
   setOnline(true);
@@ -84,7 +84,7 @@ async function pick(user: UserEvent, name: string) {
   await user.click(await screen.findByRole('button', { name: t('active.addExercise') }));
   const dialog = await screen.findByRole('dialog', { name: t('picker.title') });
   await user.type(within(dialog).getByRole('textbox', { name: t('picker.search') }), name);
-  const existing = within(dialog).queryByRole('button', { name });
+  const existing = within(dialog).queryByRole('option', { name });
   await user.click(existing ?? within(dialog).getByRole('button', { name: t('picker.create', { name }) }));
 }
 
@@ -400,7 +400,7 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     strength.timerList = [{ exerciseId: row.id, enabled: true, durationSeconds: 90, revision: 1 }];
     startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
     const { user } = renderStrength({ route: '/antrenamente/activ', width, strength });
-    await user.click(await screen.findByRole('button', { name: t('active.editSet') }));
+    await setMenuAction(user, 1, 'active.editSet');
     const edit = await screen.findByRole('dialog', { name: t('active.editSet') });
     await user.clear(within(edit).getByRole('textbox', { name: t('set.reps') }));
     await user.type(within(edit).getByRole('textbox', { name: t('set.reps') }), '9');

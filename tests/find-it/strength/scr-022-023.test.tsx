@@ -10,7 +10,14 @@ import type { Uuid } from '../../../src/shared/ids.ts';
 import type { IanaZone, Instant } from '../../../src/shared/time.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
-import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import {
+  appPath,
+  deleteSessionFromMenu,
+  renderStrength,
+  resetStrength,
+  setMenuAction,
+  setOnline,
+} from './strength-render.tsx';
 
 afterEach(async () => {
   setOnline(true);
@@ -33,7 +40,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
       await screen.findByRole('heading', { level: 1, name: t('session.title', { date: '7 dec. 2026' }) }),
     ).toBeTruthy();
     expectHeadingOutline();
-    await user.click(screen.getAllByRole('button', { name: t('active.editSet') })[1] as HTMLElement);
+    await setMenuAction(user, 2, 'active.editSet');
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);
@@ -63,7 +70,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
     await screen.findByRole('heading', { level: 1, name: t('session.title', { date: '7 dec. 2026' }) });
     const stored = strength.sessions.get(session.id);
     if (stored) stored.revision = 5; // another device changed it
-    await user.click(screen.getAllByRole('button', { name: t('active.editSet') })[1] as HTMLElement);
+    await setMenuAction(user, 2, 'active.editSet');
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);
@@ -84,11 +91,11 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
       sets: [{ exercise: row, load: '30', unit: 'kg', reps: 8 }],
     });
     const { user } = renderStrength({ route: `/antrenamente/sesiune/${session.id}`, width, strength });
-    await user.click(await screen.findByRole('button', { name: t('active.deleteSet') }));
+    await setMenuAction(user, 1, 'active.deleteSet');
     expect(await screen.findByText(t('session.lastSet'))).toBeTruthy();
     expect(strength.sessions.get(session.id)?.revision).toBe(1);
     expect(screen.getByText('30 kg × 8')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: t('session.delete') }));
+    await deleteSessionFromMenu(user);
     expect(await screen.findByText(t('session.deleteConfirm'))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: t('action.delete') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('session.deleted') })).toBeTruthy();
@@ -108,7 +115,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
       sets: [{ exercise: row, load: '30', unit: 'kg', reps: 8 }],
     });
     const { user } = renderStrength({ route: `/antrenamente/sesiune/${session.id}`, width, strength });
-    await user.click(await screen.findByRole('button', { name: t('session.delete') }));
+    await deleteSessionFromMenu(user);
     await user.click(screen.getByRole('button', { name: t('action.delete') }));
     await user.click(await screen.findByRole('link', { name: t('session.goToWorkouts') }));
     expect(await screen.findByText(t('workouts.empty'))).toBeTruthy();
@@ -117,7 +124,7 @@ describe.each(WIDTHS)('SCR-022 at %i px', (width) => {
   test('UIAC-SCR022-07 a missing session says so and links to the workouts', async () => {
     const strength = fakeStrength();
     renderStrength({ route: '/antrenamente/sesiune/99999999-0000-4000-8000-000000000009', width, strength });
-    expect(await screen.findByRole('heading', { level: 1, name: t('session.missing') })).toBeTruthy();
+    expect(await screen.findByText(t('session.missing'))).toBeTruthy();
     expect(screen.getByRole('link', { name: t('session.goToWorkouts') })).toBeTruthy();
   });
 });

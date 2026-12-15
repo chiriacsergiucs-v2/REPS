@@ -10,7 +10,7 @@ import { fakeCoaching, note, type FakeCoaching } from '../fakes/coaching.ts';
 import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, WIDTHS, type Width } from '../setup.tsx';
-import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import { deleteSessionFromMenu, renderStrength, resetStrength } from '../strength/strength-render.tsx';
 import { resetCoaching } from './coaching-render.tsx';
 import { sectionOf } from './coaching-render.tsx';
 
@@ -165,7 +165,7 @@ describe.each(WIDTHS)('SCR-022 coaching at %i px', (width) => {
     });
     expect(await screen.findByText('+2 repetări la 30 kg')).toBeTruthy();
     expect(await screen.findByText('Am trecut la ramat la scripete')).toBeTruthy();
-    await user.click(screen.getByRole('button', { name: t('session.delete') }));
+    await deleteSessionFromMenu(user);
     const dialog = await screen.findByRole('alertdialog');
     await user.click(within(dialog).getByRole('button', { name: t('action.delete') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('session.deleted') })).toBeTruthy();

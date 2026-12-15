@@ -3,7 +3,7 @@
 // device). T-004 (AC-F001-04), T-084 (AC-F020-02), T-089 (AC-F020-07), T-090 (AC-F020-08), T-225 (the token never in a
 // path, query, `next` or request URL; D-410), T-232 (AC-F020-09). The server side of acceptance is
 // supabase/tests/consent_invitations.sql (T-006, T-008, T-092).
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';
 import { ALEX, connection, fakeConsent, invitation, TOKEN } from '../fakes/consent.ts';

@@ -170,7 +170,7 @@ describe.each(WIDTHS)('SCR-020 import offer at %i px', (width) => {
       strength: withSession(),
       data: { transfer: fakeTransfer() },
     });
-    const offer = await screen.findByRole('link', { name: t('workouts.importOffer') });
+    const offer = await screen.findByRole('link', { name: t('workouts.importAction') });
     await user.click(offer);
     expect(await screen.findByRole('heading', { level: 1, name: t('import.title') })).toBeTruthy();
     expect(screen.getByText(t('import.step', { n: '1' }))).toBeTruthy();
@@ -179,9 +179,9 @@ describe.each(WIDTHS)('SCR-020 import offer at %i px', (width) => {
   test('UIAC-SCR020-03 after "Nu acum" the offer is not shown again on this device', async () => {
     const strength = withSession();
     const { user } = renderStrength({ route: '/antrenamente', width, strength });
-    await screen.findByRole('link', { name: t('workouts.importOffer') });
+    await screen.findByRole('link', { name: t('workouts.importAction') });
     await user.click(screen.getByRole('button', { name: t('workouts.importDismiss') }));
-    expect(screen.queryByRole('link', { name: t('workouts.importOffer') })).toBeNull();
+    expect(screen.queryByRole('link', { name: t('workouts.importAction') })).toBeNull();
     expect(document.activeElement?.textContent).toBe(t('workouts.history'));
     // A relaunch on the same device: the harness would clear storage for a fresh device, so keep it this once.
     cleanup();
@@ -189,12 +189,12 @@ describe.each(WIDTHS)('SCR-020 import offer at %i px', (width) => {
     renderStrength({ route: '/antrenamente', width, strength });
     expect(await screen.findByRole('heading', { level: 2, name: t('workouts.history') })).toBeTruthy();
     expect(await screen.findByText(/Genuflexiuni/)).toBeTruthy();
-    expect(screen.queryByRole('link', { name: t('workouts.importOffer') })).toBeNull();
+    expect(screen.queryByRole('link', { name: t('workouts.importAction') })).toBeNull();
   });
 
   test('no offer when there is no confirmed session yet', async () => {
     renderStrength({ route: '/antrenamente', width, strength: fakeStrength() });
     expect(await screen.findByText(t('workouts.empty'))).toBeTruthy();
-    expect(screen.queryByRole('link', { name: t('workouts.importOffer') })).toBeNull();
+    expect(screen.queryByRole('link', { name: t('workouts.importAction') })).toBeNull();
   });
 });

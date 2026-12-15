@@ -30,7 +30,7 @@ import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer, type FakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
-import { renderStrength, resetStrength } from '../strength/strength-render.tsx';
+import { renderStrength, resetStrength, setMenuAction } from '../strength/strength-render.tsx';
 import { importLabel, toPreview } from '../transfer/transfer-render.tsx';
 
 const appPath = (): string => `${window.location.pathname}${window.location.search}`;
@@ -52,7 +52,7 @@ async function pickExercise(user: UserEvent, name: string): Promise<void> {
   await user.click(await screen.findByRole('button', { name: t('active.addExercise') }));
   const picker = await screen.findByRole('dialog', { name: t('picker.title') });
   await user.type(within(picker).getByRole('textbox', { name: t('picker.search') }), name);
-  const existing = within(picker).queryByRole('button', { name });
+  const existing = within(picker).queryByRole('option', { name });
   await user.click(existing ?? within(picker).getByRole('button', { name: t('picker.create', { name }) }));
 }
 
@@ -337,7 +337,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     expect(other.ok).toBe(true);
 
     // The second edit, on this phone, still carries revision 1: 30 × 10 becomes 30 × 8.
-    await user.click(screen.getAllByRole('button', { name: t('active.editSet') })[1] as HTMLElement);
+    await setMenuAction(user, 2, 'active.editSet');
     const dialog = await screen.findByRole('dialog', { name: t('active.editSet') });
     const reps = within(dialog).getByRole('textbox', { name: t('set.reps') });
     await user.clear(reps);
@@ -406,7 +406,7 @@ describe.each(WIDTHS)('journeys at %i px', (width) => {
     importIntoHistory(transfer, strength);
     const { user } = renderStrength({ route: '/', width, strength, data: { transfer } });
     await user.click(await screen.findByRole('link', { name: t('nav.workouts') }));
-    await user.click(await screen.findByRole('link', { name: t('workouts.importOffer') }));
+    await user.click(await screen.findByRole('link', { name: t('workouts.importAction') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('import.title') })).toBeTruthy();
     // A day-first, decimal-comma file (the SCR-050 choices in toPreview): 3 Apr 62,5 kg × 5 and 5 Apr 20 kg × 10.
     await toPreview(user, '03/04/2026;Genuflexiuni;62,5;kg;5\n05/04/2026;Fandări;20;kg;10\n', {

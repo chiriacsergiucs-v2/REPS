@@ -180,6 +180,9 @@ Test T-206 is this rehearsal; T-207 rehearses a client rollback; T-208 a forward
   a separate sequence and is never written to `platform_min_client_version`. The release record names the Pages run number
   and, when the release raises the minimum, the value written. Unset, it is 0 and no client is ever asked to update. Pushed ≠ merged ≠ deployed ≠
   live-verified (FB practice, ER §D).
+- Firm identity (ADR-027, owner 2026-12-15): the firm's legal name, fiscal code (CUI) and Trade Register number
+  (Nr. Reg. Com.) are filled in, none a placeholder, before the owner approves a production release; the release record
+  names the values the build carries. No package or staging deploy waits on them.
 
 ## 11. Owner actions (FLOW 09 RV4-010)
 

@@ -7,9 +7,11 @@
 import { useEffect, type ReactElement } from 'react';
 import {
   EnergyOnlyScreen,
+  FastingSection,
   FoodDayScreen,
   FoodEntryScreen,
   LabelEntryScreen,
+  WaterSection,
   type LabelEntryMode,
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '../shared/ids.ts';
@@ -48,6 +50,8 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       date={day}
       addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']}
       canCopy={__FEATURE_F_032__}
+      WaterSlot={__FEATURE_F_091__ ? WaterSection : undefined}
+      FastingSlot={__FEATURE_F_092__ ? FastingSection : undefined}
     />
   );
 }

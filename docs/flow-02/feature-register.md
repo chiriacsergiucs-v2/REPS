@@ -98,6 +98,8 @@ the owner selects V1 scope later (APF line 14).
 | F-088 | Bundle (service + video package) | commerce | deferred | 38 | 1 | F-079, F-082 | medium |
 | F-089 | Direct checkout links for a specific offer | commerce | deferred | 51.5 | 1 | F-081, F-076 | medium |
 | F-090 | Trainer reads an authorized client journal | coaching | v1-prereq | 65 | 1 | F-003, F-020, F-021, F-006, F-008 | medium |
+| F-091 | Water tracking | food | v1-standalone | 73.5 | 1 | F-017 | medium |
+| F-092 | Intermittent fasting timer | food | v1-standalone | 73.5 | 1 | — | medium |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -108,18 +110,18 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 4 |
+| v1-standalone | 6 |
 | v1-prereq | 15 |
 | conditional | 41 |
 | deferred | 15 |
 | blocked | 7 |
-| **Total** | **90** |
+| **Total** | **92** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 25 | 1 | 1 | 3 | 12 | 1 | 7 |
+| food | 27 | 1 | 3 | 3 | 12 | 1 | 7 |
 | strength | 19 | 2 | 2 | 4 | 11 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -128,7 +130,7 @@ the owner selects V1 scope later (APF line 14).
 | import | 6 | 0 | 0 | 2 | 4 | 0 | 0 |
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **90** | **8** | **4** | **15** | **41** | **15** | **7** |
+| **Total** | **92** | **8** | **6** | **15** | **41** | **15** | **7** |
 
 ### By source
 
@@ -136,6 +138,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
+| owner | 2 |
 
 ### Top 10 by weighted score
 
@@ -366,6 +369,8 @@ Every deferred, blocked and conditional feature, with its reason (copied from `c
 
 ## Minimum foundations
 
+> Revision 2026-12-14 (owner instruction, change class C5): added the owner-added features F-091, *Water tracking*, and F-092, *Intermittent fasting timer* (v1-standalone, score 73.5 each, coverage 1; PF-040 and PF-042 of `docs/research/ritm-feature-proposals.md`). The owner approved both for the scope in the session of 2026-12-14. The dependency graph and the 89-feature cycle count above are not redrawn: both new features add only the edge F-017 → F-091, and the cycle check over `features.json` reports 0 cycles.
+>
 > Revision 2026-12-09 (FLOW 09, RV1-001): added the derived feature F-090, *Trainer reads an authorized client journal* (v1-prereq, score 65.0, coverage 1). C05 requires that an authorized trainer views the client's journal [B:916], and no feature specified it. F-022 now depends on F-090.
 >
 > Revision 2026-12-09 (FLOW 09): F-060 and F-063 moved to the import (transfer) domain, as proposed by `docs/flow-04/domains.md` (P-01), which removes a consent → transfer dependency. F-003 and F-013 are now prerequisites of the domain models F-006 and F-008, not of F-004 (identity), because identity → consent would be a domain cycle (RV2-001).

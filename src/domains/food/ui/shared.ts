@@ -32,6 +32,8 @@ export interface FoodContext {
   today: CivilDate;
   zone: IanaZone;
   online: boolean;
+  /** The app clock (the fasting timer reads it; tests move it). */
+  now(): Instant;
 }
 
 export const UNIT_KEY: Record<EnergyUnit, MessageKey> = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' };

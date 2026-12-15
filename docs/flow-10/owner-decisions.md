@@ -27,6 +27,25 @@ OPEN-309 (D-317 refuses offline finish), OPEN-315, OPEN-317, OPEN-318 and OPEN-3
 recorded as a pilot risk), OPEN-324, OPEN-326 (Romanian UI per ADR-014), and the Pilot and Team items. Each can change
 later through `flow-07/change-management.md`.
 
+## Scope change 2026-12-14 (change class C5): water, fasting, ad-free, AI scanning deferred
+
+Owner words, 2026-12-14: "Defer ai food scanning for now then proceed with (PT-606 to PT-609, PT-715 to PT-717, PT-536".
+Answers: batched execution; add to scope; one food-table ADR, owner-only (ADR-025); no advertising and neutral fasting
+text; two pull requests.
+
+- Added: F-091 Water tracking (PT-606..PT-608) and F-092 Intermittent fasting timer (PT-715..PT-717) in WP-093 and
+  WP-094; ad-free record (PT-536) in WP-095 (D-479).
+- Deferred, not cancelled: AI food scanning (PF-007, PT-800..PT-805): D-480. It needs its own owner decision and ADR
+  before work starts.
+- Pull request 2, not in this change: PT-609 water goal with PF-028 nutrient targets (PT-603..PT-605), PF-026 goals
+  (client and trainer set; a trainer write path needs its own authorization ADR against BR-046) and PF-020
+  micronutrients (fibre, sugars, salt, saturated fat, cholesterol, sodium).
+
+Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
+`docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-04/contracts.md`,
+`docs/flow-04/data-model.md`, ADR-025, `docs/flow-05/screens.md`, `docs/flow-05/ui-tests.md`,
+`docs/flow-06/test-matrix.md`, `docs/flow-07/work-packages.*`, `docs/flow-07/roadmap.md`, `docs/backlog.md`.
+
 ## Not in scope
 
 OPEN-322 (food catalog provider) concerns only blocked features (F-005 and its dependents), none of which is selected.

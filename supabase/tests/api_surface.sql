@@ -41,7 +41,12 @@ insert into tap.exposed_function values
   ('public.food_save_entry(uuid,jsonb)'),                           -- C-FO-01 (WP-031, WP-032, WP-033, WP-035)
   ('public.food_revise_entry(uuid,uuid,integer,jsonb)'),            -- C-FO-02 (WP-034)
   ('public.food_set_entry_deleted(uuid,uuid,integer,boolean)'),     -- C-FO-03, C-FO-04 (WP-034)
-  ('public.food_replace_energy_only(uuid,uuid,integer,jsonb)');     -- C-FO-05 (WP-035)
+  ('public.food_replace_energy_only(uuid,uuid,integer,jsonb)'),     -- C-FO-05 (WP-035)
+  ('public.food_save_water(uuid,jsonb)'),                           -- C-FO-13 (WP-093)
+  ('public.food_set_water_deleted(uuid,uuid,integer,boolean)'),     -- C-FO-14 (WP-093)
+  ('public.food_start_fast(uuid,timestamptz)'),                     -- C-FO-17 (WP-094)
+  ('public.food_end_fast(uuid,uuid,timestamptz)'),                  -- C-FO-18 (WP-094)
+  ('public.food_revise_fast(uuid,uuid,integer,timestamptz,timestamptz)'); -- C-FO-19 (WP-094)
 
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values

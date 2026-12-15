@@ -72,7 +72,7 @@
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
 | SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020 | page |
-| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033 | page |
+| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-091, F-092 | page |
 | SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
 | SCR-014 | Food entry | `/mancare/intrare/:id` | food | F-006, F-017, F-032, F-033 | page |
@@ -335,7 +335,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ## SCR-011 Food day
 
 - **Objective:** see and correct one journal day of food entries with its logged-energy total (F-017).
-- **Features:** F-017, F-032 (copy entry point), F-033 (add entry point). **Route:** RT-07. **Entry:** nav "Mâncare"
+- **Features:** F-017, F-032 (copy entry point), F-033 (add entry point), F-091 (water section), F-092 (fasting
+  section). **Route:** RT-07. **Entry:** nav "Mâncare"
   (today); SCR-010 "Vezi ziua"; after save in SCR-012/013; date links.
 - **Layout:**
 
@@ -355,6 +356,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │ Gustare  doar energie    │ │ CMP-029 tag
 │ │ 500 kcal             [⋮] │ │
 │ └──────────────────────────┘ │
+│ h2 Apă · Apă: 750 ml         │ water section (F-091)
+│ [Adaugă 250 ml][Adaugă 500 ml]│ quick add; "Cantitate în ml" + "Adaugă apă"
+│ 250 ml                  [⋮]  │ row menu: Șterge
+│ h2 Post                      │ fasting section (F-092)
+│ [ Începe postul ]            │ or the open fast with its elapsed time + [ Încheie postul ]
 └──────────────────────────────┘
 ```
 
@@ -362,7 +368,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Data dependencies:** `getFoodDay({ date })` → `{ entries; totals: DayTotals }` (C-FO-06; entries with
   `journal_date = date`; totals per unit from the server view `food_day_totals` over unrounded values, BR-012/BR-006,
   RV2-026) and `formatDayTotals` (C-FO-11); `deleteFoodEntry({ entryId; baseRevision })` (C-FO-03);
-  `undoDeleteFoodEntry({ entryId; baseRevision })` (C-FO-04, Undo).
+  `undoDeleteFoodEntry({ entryId; baseRevision })` (C-FO-04, Undo). Water: `getWaterDay({ date })` (C-FO-15),
+  `saveWaterEntry` (C-FO-13), `deleteWaterEntry` (C-FO-14), `validateWaterAmount` (C-FO-16). Fasting: `getFasts`
+  (C-FO-20), `startFast` (C-FO-17), `endFast` (C-FO-18), `reviseFast` (C-FO-19), `fastDuration` (C-FO-21).
 - **State ownership:** URL `:data`; server query `['food','day',date]` (invalidated by saves, deletes, date changes for
   both old and new dates); local — the pending Undo token.
 - **Actions:** previous/next day (`k:date.prevDay` "Ziua anterioară" (Previous day) [P], `k:date.nextDay` "Ziua
@@ -378,6 +386,24 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   {n} intrări | {n} de intrări" (n entries, plural forms one, few, other) [P]; `k:food.day.empty` "Nicio intrare" (No
   entries) [P]; `k:food.entry.unnamed` "Fără denumire" (No name) [P]; `k:food.entry.energyOnly` "doar energie" (energy
   only) [P].
+- **Water and fasting copy:** `k:food.water.title` "Apă" (Water) [P]; `k:food.water.total` "Apă: {ml} ml" (Water: {ml}
+  ml) [P]; `k:food.water.add` "Adaugă apă" (Add water) [P]; `k:food.water.quick` "Adaugă {ml} ml" (Add {ml} ml) [P];
+  `k:food.water.amount` "Cantitate în ml" (Amount in ml) [P]; `k:food.water.invalid` "Introdu un număr întreg de
+  mililitri, mai mare decât 0." (Enter a whole number of millilitres, above 0.) [P]; `k:food.water.deleted` "Apă
+  ștearsă" (Water deleted) [P]; `k:food.water.empty` "Nicio apă înregistrată" (No water recorded) [P];
+  `k:food.fasting.title` "Post" (Fast) [P]; `k:food.fasting.start` "Începe postul" (Start the fast) [P];
+  `k:food.fasting.end` "Încheie postul" (End the fast) [P]; `k:food.fasting.elapsed` "Durată: {h} h {m} min" (Duration:
+  {h} h {m} min) [P]; `k:food.fasting.alreadyOpen` "Ai deja un post început." (A fast is already started.) [P];
+  `k:food.fasting.endBeforeStart` "Sfârșitul nu poate fi înainte de început." (The end cannot be before the start.)
+  [P]; `k:food.fasting.empty` "Niciun post înregistrat" (No fast recorded) [P];
+  `k:food.water.row` "{ml} ml" ({ml} ml) [P]; `k:food.water.menu` "Opțiuni pentru apă {ml} ml" (Options for water {ml} ml)
+  [P]; `k:food.fasting.open` "Post început: {time}" (Fast started: {time}) [P]; `k:food.fasting.row` "{start} – {end} ·
+  {duration}" ({start} – {end} · {duration}) [P]; `k:food.fasting.notOpen` "Postul nu mai este în desfășurare." (The
+  fast is no longer running.) [P]; `k:food.fasting.edit` "Corectează" (Correct) [P]; `k:food.fasting.menu` "Opțiuni
+  pentru post" (Options for the fast) [P]; `k:food.fasting.startedAt` "Început" (Start) [P]; `k:food.fasting.endedAt`
+  "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
+  [P]. Water and fasting text states
+  quantities and durations only: no target, no health claim, no advice (D-477, D-478).
 - **Count rule:** the `{entries}` count covers entries of both units; when the day has only kJ entries the first line is
   "Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată" — key `k:food.day.totalKjOnly` "Energie
   înregistrată {kj} kJ · {entries} · acoperire neconfirmată" (Logged energy {kj} kJ · {entries} · coverage not
@@ -399,7 +425,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Responsive:** 390 px rows stack name over "portion · energy"; 1280 px the same list at 720 px max, menu items also
   shown inline as text buttons.
 - **Proves:** AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-05, AC-F017-06, AC-F017-07, AC-F032-02,
-  AC-F032-04, AC-F033-01, AC-F033-04.
+  AC-F032-04, AC-F033-01, AC-F033-04, AC-F091-01, AC-F091-02, AC-F091-03, AC-F092-01, AC-F092-02, AC-F092-03,
+  AC-F092-04.
 - **UIAC:**
   - UIAC-SCR011-01: Given TV-013 at 390 and 1280 px, When the day opens, Then the text "Energie înregistrată 150 kcal · 2
     intrări · acoperire neconfirmată" is found.
@@ -412,6 +439,18 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR011-05: Given offline with a loaded day, When the day is shown, Then the offline banner text is found and
     pressing a row's "Șterge" shows "Fără conexiune. Modificarea nu a fost trimisă.".
   - UIAC-SCR011-06: Given 20 entries on a day, When the day opens, Then "20 de intrări" is shown (plural rule).
+  - UIAC-SCR011-07: Given a day with no water, When "Adaugă 250 ml" is pressed and the save is confirmed, Then "Apă:
+    250 ml" is found; When the 250 ml row is deleted, Then "Nicio apă înregistrată" and the Undo button are found.
+  - UIAC-SCR011-08: Given the amount field, When "0" or "2,5" is typed and "Adaugă apă" is pressed, Then "Introdu un
+    număr întreg de mililitri, mai mare decât 0." is found and nothing is sent.
+  - UIAC-SCR011-09: Given no open fast, When "Începe postul" is pressed and the save is confirmed, Then "Încheie
+    postul" and a line matching `/Durată: \d+ h \d+ min/` are found; Given a second start is sent while a fast is
+    open, Then "Ai deja un post început." is found.
+  - UIAC-SCR011-10: Given an open fast, When "Încheie postul" is pressed, Then the finished fast shows its duration in
+    hours and minutes and "Începe postul" returns.
+  - UIAC-SCR011-11: Given a finished fast, When "Corectează" is chosen from its menu and the start is changed and saved,
+    Then the new start and the recomputed duration are found; Given the fast was changed elsewhere meanwhile, Then the
+    stale-revision text "Între timp, înregistrarea a fost modificată. Modificarea ta nu a fost salvată." is found.
 
 ## SCR-012 Label entry
 
@@ -2205,6 +2244,13 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F090-04 | SCR-044 |
 | AC-F090-08 | SCR-042 |
 | AC-F090-07 | SCR-045 |
+| AC-F091-01 | SCR-011 |
+| AC-F091-02 | SCR-011 |
+| AC-F091-03 | SCR-011 |
+| AC-F092-01 | SCR-011 |
+| AC-F092-02 | SCR-011 |
+| AC-F092-03 | SCR-011 |
+| AC-F092-04 | SCR-011 |
 
 ### Unmapped criteria (not UI-visible)
 
@@ -2229,6 +2275,9 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F068-02 | No client response contains the cue; response-level | SQL policy test (no client screen queries it) |
 | AC-F068-04 | No publication event for a cue | SQL test |
 | AC-F090-06 | Requests by id from an unconnected trainer; no screen issues them | SQL policy test (with T-010, T-013) |
+| AC-F091-04 | Same operation id sent twice; server idempotency | SQL function test (T-249) |
+| AC-F091-05 | A trainer's read returns no water; no trainer screen shows water | SQL policy test (T-247) |
+| AC-F092-05 | A trainer's read returns no fast; no trainer screen shows fasts | SQL policy test (T-253) |
 
 ## Decisions of this document
 
@@ -2502,6 +2551,21 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.entry.energyOnly` | doar energie | energy only | proposed copy |
 | `food.entry.menu` | Opțiuni pentru {name} | Options for {name} | proposed copy |
 | `food.entry.unnamed` | Fără denumire | No name | proposed copy |
+| `food.fasting.alreadyOpen` | Ai deja un post început. | A fast is already started. | proposed copy |
+| `food.fasting.edit` | Corectează | Correct | proposed copy |
+| `food.fasting.elapsed` | Durată: {h} h {m} min | Duration: {h} h {m} min | proposed copy |
+| `food.fasting.empty` | Niciun post înregistrat | No fast recorded | proposed copy |
+| `food.fasting.end` | Încheie postul | End the fast | proposed copy |
+| `food.fasting.endBeforeStart` | Sfârșitul nu poate fi înainte de început. | The end cannot be before the start. | proposed copy |
+| `food.fasting.endedAt` | Sfârșit | End | proposed copy |
+| `food.fasting.invalidTime` | Introdu o dată și o oră valide. | Enter a valid date and time. | proposed copy |
+| `food.fasting.menu` | Opțiuni pentru post | Options for the fast | proposed copy |
+| `food.fasting.notOpen` | Postul nu mai este în desfășurare. | The fast is no longer running. | proposed copy |
+| `food.fasting.open` | Post început: {time} | Fast started: {time} | proposed copy |
+| `food.fasting.row` | {start} – {end} · {duration} | {start} – {end} · {duration} | proposed copy |
+| `food.fasting.start` | Începe postul | Start the fast | proposed copy |
+| `food.fasting.startedAt` | Început | Start | proposed copy |
+| `food.fasting.title` | Post | Fast | proposed copy |
 | `food.form.basis` | La ce se referă valoarea de pe etichetă | What the label value refers to | proposed copy |
 | `food.form.basisRequired` | Alege la ce se referă valoarea de pe etichetă | Choose what the label value refers to | proposed copy |
 | `food.form.checkDay` | Verifică ziua | Check the day | proposed copy |
@@ -2543,6 +2607,16 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
 | `food.saved` | Intrare salvată | Entry saved | proposed copy |
+| `food.water.add` | Adaugă apă | Add water | proposed copy |
+| `food.water.amount` | Cantitate în ml | Amount in ml | proposed copy |
+| `food.water.deleted` | Apă ștearsă | Water deleted | proposed copy |
+| `food.water.empty` | Nicio apă înregistrată | No water recorded | proposed copy |
+| `food.water.invalid` | Introdu un număr întreg de mililitri, mai mare decât 0. | Enter a whole number of millilitres, above 0. | proposed copy |
+| `food.water.menu` | Opțiuni pentru apă {ml} ml | Options for water {ml} ml | proposed copy |
+| `food.water.quick` | Adaugă {ml} ml | Add {ml} ml | proposed copy |
+| `food.water.row` | {ml} ml | {ml} ml | proposed copy |
+| `food.water.title` | Apă | Water | proposed copy |
+| `food.water.total` | Apă: {ml} ml | Water: {ml} ml | proposed copy |
 | `form.discardText` | Renunți la textul scris? | Discard the text you wrote? | proposed copy |
 | `form.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative. | proposed copy |
 | `form.number` | Introdu un număr. | Enter a number. | proposed copy |
@@ -2835,7 +2909,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 497 keys; 449 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 522 keys; 474 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

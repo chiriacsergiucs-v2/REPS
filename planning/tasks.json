@@ -37288,7 +37288,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built on branch task-694-appearance-admin (expected pull request #169): migration 20261221000100 (admins, app_settings, admin_set_app_setting), applied in a rolled-back transaction on the local database with the cases of the SQL gap row; appearance model and menu section on SCR-002; admin guard and SCR-061; ADR-031 accepted; docs, contracts C-ID-10..12 and UI-D16 updated. pnpm typecheck, lint, docs:check and the related vitest files pass. Not done: SQL tests (pnpm test:sql not run), new tests (D-729, rows in planning/test-gaps.md), a look at the screens in a browser, the Fitness restyle of the app (Task 695).",
+      "evidence": "Built on branch task-694-appearance-admin (pull request #174): migration 20261221000100 (admins, app_settings, admin_set_app_setting), applied in a rolled-back transaction on the local database with the cases of the SQL gap row; appearance model and menu section on SCR-002; admin guard and SCR-061; ADR-031 accepted; docs, contracts C-ID-10..12 and UI-D16 updated. pnpm typecheck, lint, docs:check and the related vitest files pass. Not done: SQL tests (pnpm test:sql not run), new tests (D-729, rows in planning/test-gaps.md), a look at the screens in a browser, the Fitness restyle of the app (Task 695).",
       "history": [
         {
           "date": "2026-12-15",

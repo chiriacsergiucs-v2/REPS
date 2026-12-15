@@ -27,6 +27,8 @@ function fastMessage(error: CommandError<FastError>): MessageKey {
       return 'food.fasting.endBeforeStart';
     case 'not_open':
       return 'food.fasting.notOpen';
+    case 'consent_required':
+      return 'consent.required';
     default:
       return 'error.generic';
   }

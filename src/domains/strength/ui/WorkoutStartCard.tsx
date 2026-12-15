@@ -68,7 +68,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
         return setMessage(t('active.offlineFinish'));
       case 'rejected':
         setDraft(outcome.draft);
-        return setMessage(t('active.rejected'));
+        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
         return setMessage(t('active.storageFailed'));
     }

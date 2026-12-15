@@ -53,7 +53,7 @@
   - AC-F001-08: Given a trainer with a nutrition grant and a client without a current consent, When the trainer saves a goal for the client, Then `consent_required` is returned and nothing is stored.
   - AC-F001-09: Given accounts A and B, When A reads consent records, Then only A's records are returned; no account can insert or change a record except through the consent commands.
 - **Open items:** OPEN-313 (identifier, method, recovery, session length); OPEN-314 (account deletion, legal; retention
-  decided as until account deletion, D-488); the controller's legal name in the consent text (D-487, G-143).
+  decided as until account deletion, D-488); the controller's legal name in the consent text (D-487, G-143; the approved text carries the D-491 placeholder, D-502).
 
 ## F-002 Pair relationship and consent-grant model
 

@@ -16,7 +16,7 @@ import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
 import { err, ok } from '../../../src/shared/result.ts';
 import type { CivilDate } from '../../../src/shared/time.ts';
 
-export type ImportFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'invalid' | null;
+export type ImportFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'invalid' | 'consent_required' | null;
 
 export type FakeTransfer = TransferData & {
   exercises: Exercise[];
@@ -117,6 +117,7 @@ export function fakeTransfer(strength?: Pick<StrengthData, 'listSessions'>): Fak
       if (fault === 'offline') return err({ kind: 'offline' });
       if (fault === 'unconfirmed') return err({ kind: 'unconfirmed' });
       if (fault === 'invalid') return err({ kind: 'invalid', field: 'rows', code: 'nothing_to_import' });
+      if (fault === 'consent_required') return err({ kind: 'consent_required' });
       const replay = answers.get(operationId);
       if (replay) return ok(replay);
       // The server re-check: a row already imported is a duplicate, its set is not stored (T-116).

@@ -264,7 +264,7 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
         return ctx.sessionEnded();
       case 'rejected':
         setDraft(outcome.draft);
-        return setMessage(t('active.rejected'));
+        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
         return setMessage(t('active.storageFailed'));
     }

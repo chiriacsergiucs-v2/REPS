@@ -2547,7 +2547,8 @@
       "src/domains/identity/model/consent.ts",
       "src/domains/identity/ui/ConsentScreen.tsx",
       "src/domains/identity/ui/ConsentSection.tsx",
-      "src/app/HealthConsent.tsx"
+      "src/app/HealthConsent.tsx",
+      "supabase/migrations/20261218000100_identity_health_consent_text_approved.sql"
     ],
     "contracts": [
       "C-ID-07 giveHealthConsent",
@@ -2562,7 +2563,8 @@
       "T-290",
       "T-291",
       "T-292",
-      "T-293"
+      "T-293",
+      "T-310"
     ],
     "acceptance": [
       "AC-F001-05",

@@ -27,6 +27,8 @@ function targetMessage(error: CommandError<TargetError>): MessageKey {
       return 'auth.expired';
     case 'invalid':
       return 'food.targets.invalid';
+    case 'consent_required':
+      return 'consent.required';
     default:
       return 'error.generic';
   }

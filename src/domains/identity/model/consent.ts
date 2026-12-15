@@ -9,7 +9,7 @@ import type { Uuid } from '../../../shared/ids.ts';
  * The consent text version the client shows (SCR-057 copy). It must equal the server's `health_consent_version()`;
  * changing the text changes both, in one pull request with a forward migration (D-494).
  */
-export const HEALTH_CONSENT_VERSION = 'ro-2026-12-15';
+export const HEALTH_CONSENT_VERSION = 'ro-2026-12-15b';
 
 export type HealthConsent = { id: Uuid; textVersion: string; givenAt: Instant; withdrawnAt: Instant | null };
 

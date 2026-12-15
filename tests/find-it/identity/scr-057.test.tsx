@@ -16,7 +16,10 @@ describe.each(WIDTHS)('SCR-057 at %i px', (width) => {
     expect(await screen.findByRole('heading', { level: 1, name: t('consent.title') })).toBeTruthy();
     expect(screen.getByText(t('consent.purpose'))).toBeTruthy();
     expect(screen.getByText(t('consent.withdraw'))).toBeTruthy();
-    expect(screen.getByText(t('consent.controller'))).toBeTruthy();
+    // The approved wording with the D-491 placeholder (D-502).
+    expect(
+      screen.getByText('Operator: RitM (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.'),
+    ).toBeTruthy();
     expect(appPath()).toContain('/cont/acord?next=');
     expectHeadingOutline();
   });

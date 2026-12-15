@@ -143,6 +143,8 @@ export function commandMessage(error: CommandError<FoodError>): MessageKey {
       return 'conflict.title';
     case 'invalid':
       return invalidMessage(error.field, error.code);
+    case 'consent_required':
+      return 'consent.required';
     default:
       return 'error.generic';
   }

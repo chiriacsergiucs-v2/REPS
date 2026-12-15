@@ -5,6 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';
+import { CONTROLLER_PLACEHOLDER, type ControllerResult } from '../../../platform/controller.ts';
 import type { AccountId, OperationId } from '../../../shared/ids.ts';
 import { Button } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
@@ -17,17 +18,27 @@ export interface ConsentScreenProps {
   onGiven(consent: HealthConsent): void;
   /** "Nu acum": leaves the step without giving consent. */
   onNotNow(): void;
+  /** The data controller from release settings (WP-083, ADR-027). */
+  controller: ControllerResult;
 }
 
-const TEXT: ReadonlyArray<MessageKey> = [
-  'consent.intro',
-  'consent.purpose',
-  'consent.retention',
-  'consent.withdraw',
-  'consent.controller',
-];
+const TEXT: ReadonlyArray<MessageKey> = ['consent.intro', 'consent.purpose', 'consent.retention', 'consent.withdraw'];
 
-export function ConsentScreen({ identity, accountId, onGiven, onNotNow }: ConsentScreenProps): ReactElement {
+/** The controller line: the approved placeholder wording until the release settings name the firm (D-491, D-502). */
+export function controllerLine(controller: ControllerResult): string {
+  if (controller.ok && !controller.value.placeholders.includes('name')) {
+    return t('consent.controllerNamed', { name: controller.value.name });
+  }
+  return t('consent.controller', { name: CONTROLLER_PLACEHOLDER.name });
+}
+
+export function ConsentScreen({
+  identity,
+  accountId,
+  onGiven,
+  onNotNow,
+  controller,
+}: ConsentScreenProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
   // One operation id per intended action (BR-019): a retry after an unconfirmed answer sends the same id.
@@ -63,6 +74,7 @@ export function ConsentScreen({ identity, accountId, onGiven, onNotNow }: Consen
       {TEXT.map((key) => (
         <p key={key}>{t(key)}</p>
       ))}
+      <p>{controllerLine(controller)}</p>
       {error ? <p role="alert">{t(error)}</p> : null}
       <div className="consent-step__actions">
         <Button variant="primary" busy={busy} onPress={() => void agree()}>

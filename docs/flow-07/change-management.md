@@ -109,4 +109,4 @@ Rules after the freeze:
   they are recorded as C2 or C3 according to what the answer changes.
 - A defect fix that keeps every AC's meaning is C0-C2 and needs no assessment.
 - Gate thresholds change only by a decision record that cites a measurement (for example the bundle budget after the
-  FLOW 13 baseline, D-604).
+  FLOW 13 baseline, D-604; the start-chunk budget of D-481 cites the PR #94 baseline).

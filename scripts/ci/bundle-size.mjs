@@ -3,16 +3,26 @@
 // gzip, keyed by its name without the content hash, and a comparison with the report of the previous `main` build.
 // Each chunk says whether index.html loads it at start (the entry script, its preloads and the style sheet) or it loads
 // on demand (a route chunk, the backend SDK chunk; G-092), and the start chunks have their own total.
-// Report only: QG-18 sets no size budget until a decision record cites a measured baseline (D-604), so no difference
-// fails the build. Exit 0 unless the arguments are wrong or the build folder cannot be read.
+// The comparison is a report: no difference from the previous build fails it. One hard limit (QG-18, D-481, G-137): the
+// gzip size of the JavaScript index.html loads at start must not exceed START_GZIP_BUDGET; `budget` exits 1 above it.
 // Usage:
 //   node scripts/ci/bundle-size.mjs report <assets dir> <out.json>
 //   node scripts/ci/bundle-size.mjs compare <current.json> <previous.json>   (a missing previous file is reported)
+//   node scripts/ci/bundle-size.mjs budget <current.json>                    (exit 1 above the start budget)
 // The comparison is written as Markdown to stdout and, in CI, to $GITHUB_STEP_SUMMARY.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+
+/**
+ * D-481 (owner decision 2026-12-14, G-137): the start chunk's gzip size may grow at most 10 % over the baseline measured
+ * on the head of PR #94 (`index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it; 108,572 gzip bytes as this script
+ * measures the same build with Node's zlib). Ceiling = 108,572 × 1.10, rounded down: 119,429 bytes (120.64 kB in Vite's
+ * figure). Raising it needs a new decision record.
+ */
+export const START_GZIP_BASELINE = 108_572;
+export const START_GZIP_BUDGET = Math.floor(START_GZIP_BASELINE * 1.1);
 
 /** `index-C0HgP8Gn.js` → `index.js`: the content hash changes with every build, the chunk name does not. */
 export function sizeKey(file) {
@@ -58,6 +68,21 @@ export function measure(dir) {
   );
 }
 
+/** The gzip bytes of the JavaScript loaded at start, against the budget (D-481). */
+export function checkBudget(report, budget = START_GZIP_BUDGET) {
+  const files = Object.values(report.chunks).filter((c) => c.start && c.file.endsWith('.js'));
+  const gzip = files.reduce((s, c) => s + c.gzip, 0);
+  return { files: files.map((c) => c.file), gzip, budget, ok: files.length > 0 && gzip <= budget };
+}
+
+export function formatBudget(result) {
+  const pct = ((result.gzip / result.budget) * 100).toFixed(1);
+  return result.files.length === 0
+    ? 'bundle-size: no start script found in the report; the start budget (D-481) cannot be checked'
+    : `bundle-size: start JavaScript ${result.files.join(', ')} gzip ${result.gzip} bytes, budget ${result.budget} ` +
+        `bytes (${pct} %, D-481): ${result.ok ? 'within budget' : 'OVER BUDGET'}`;
+}
+
 /** One row per chunk in either report: previous and current bytes (null when absent) and the difference. */
 export function compareReports(current, previous) {
   const keys = [...new Set([...Object.keys(current.chunks), ...Object.keys(previous?.chunks ?? {})])].sort();
@@ -94,11 +119,13 @@ const change = (delta, before) => {
 };
 
 export function formatComparison(comparison, hasPrevious) {
-  const lines = ['## Bundle size (T-201, report only, QG-18)', ''];
+  const lines = ['## Bundle size (T-201, QG-18)', ''];
   lines.push(
     hasPrevious
-      ? 'Compared with the size report of the last `main` build that kept one. No size budget is set (QG-18, D-604).'
-      : 'No size report of a previous `main` build was found: sizes only. No size budget is set (QG-18, D-604).',
+      ? 'Compared with the size report of the last `main` build that kept one. The comparison is a report.'
+      : 'No size report of a previous `main` build was found: sizes only. The comparison is a report.',
+    '',
+    `The start JavaScript has a hard gzip budget of ${START_GZIP_BUDGET} bytes (QG-18, D-481), checked by its own step.`,
     '',
     '`(start)` marks a file index.html loads at start; every other chunk loads on demand (a route, the backend SDK).',
     '',
@@ -141,8 +168,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const md = `${formatComparison(compareReports(current, previous), previous !== null)}\n`;
     process.stdout.write(md);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+  } else if (command === 'budget' && first) {
+    const result = checkBudget(JSON.parse(readFileSync(first, 'utf8')));
+    const line = formatBudget(result);
+    (result.ok ? console.log : console.error)(line);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${line}\n`);
+    process.exit(result.ok ? 0 : 1);
   } else {
-    console.error('usage: bundle-size.mjs report <assets dir> <out.json> | compare <current.json> <previous.json>');
+    console.error(
+      'usage: bundle-size.mjs report <assets dir> <out.json> | compare <current.json> <previous.json> | budget <current.json>',
+    );
     process.exit(2);
   }
 }

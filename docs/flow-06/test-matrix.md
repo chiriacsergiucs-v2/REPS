@@ -498,7 +498,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-199 | Journal reads use an index on the owning client column (query plan check on the predicate) | performance | P | TH-015 | FX-04 | — | D1 | S3 | platform | ready |
 | T-200 | Route and data-path inventory: every provider interface that returns journal rows is listed and covered by T-010 | security | N | TH-018 | — | — | D1 | S6 | platform | ready |
-| T-201 | Disabled features are absent from the bundle; bundle size per route chunk is reported against the previous main build | performance | P | QG-18 | — | — | D1 | S4 | platform | ready |
+| T-201 | Disabled features are absent from the bundle; bundle size per route chunk is reported against the previous main build; the start JavaScript stays within the gzip budget of D-481 | performance | P | QG-18 | — | — | D1 | S4 | platform | ready |
 
 ### Persistence and migration
 

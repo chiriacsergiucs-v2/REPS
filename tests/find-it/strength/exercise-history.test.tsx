@@ -51,7 +51,10 @@ describe.each(WIDTHS)('SCR-060 at %i px', (width) => {
     renderStrength({ route: `/antrenamente/exercitiu/${bench.id}`, width, strength });
     await screen.findByText('100 kg × 12');
     // Only the 12-rep set carries an estimate: 100 × (1 + 12 / 30) = 140 kg.
-    expect(screen.getAllByText(LABEL)).toHaveLength(1);
+    // The records section repeats the label for the best estimate; the sets list carries it once, on the 12-rep set.
+    const list = screen.getByRole('heading', { level: 2, name: t('exerciseHistory.sets') })
+      .nextElementSibling as HTMLElement;
+    expect(within(list).getAllByText(LABEL)).toHaveLength(1);
     const item = screen.getByText('100 kg × 12').closest('li') as HTMLElement;
     expect(within(item).getByText('140 kg')).toBeTruthy();
     for (const raw of ['0 kg × 5', '100 kg × 0', '100 kg × 13', '80 kg × 6'])

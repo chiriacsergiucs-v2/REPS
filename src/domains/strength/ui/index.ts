@@ -1,7 +1,8 @@
 // strength screens (FLOW 12). src/app mounts them by route id (screens-strength.tsx) and passes a `StrengthContext`.
 export { ActiveWorkoutScreen } from './ActiveWorkoutScreen.tsx';
 export { CalendarScreen } from './CalendarScreen.tsx';
-export { ExerciseHistoryScreen } from './ExerciseHistoryScreen.tsx';
+export { ExerciseHistoryScreen, type RecordsSlot } from './ExerciseHistoryScreen.tsx';
+export { RecordsSection } from './RecordsSection.tsx';
 export { SessionScreen } from './SessionScreen.tsx';
 export { WorkoutsScreen } from './WorkoutsScreen.tsx';
 export { WorkoutStartCard } from './WorkoutStartCard.tsx';

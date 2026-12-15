@@ -84,4 +84,17 @@ export type PlateError = Invalid<'unit' | 'barMass' | 'collarMass' | 'platePairs
 export type Reminder = { exerciseId: Uuid; body: string; revision: number; deletedAt: Instant | null };
 /** F-055 (ADR-029, D-497): computed on read from a set, never stored and never replacing the raw set. */
 export type OneRepMaxEstimate = { value: Decimal; unit: LoadUnit; model: 'epley'; version: 1 };
+/** F-096 (ADR-029, D-495): where a record was reached. */
+export type RecordSource = { sessionId: Uuid; sessionDate: CivilDate };
+/**
+ * F-096 (ADR-029, D-495, D-499, D-502): the three records of one exercise, computed on read and never stored.
+ * `newRecordSetIds` holds the sets that beat an earlier set in load or in estimate; a first set and a tie carry none.
+ */
+export type ExerciseRecords = {
+  exerciseId: Uuid;
+  heaviest: (RecordSource & { setId: Uuid; loadValue: Decimal; loadUnit: LoadUnit }) | null;
+  bestVolume: (RecordSource & { volumeKgReps: Decimal }) | null;
+  bestEstimate: (RecordSource & { setId: Uuid; estimate: OneRepMaxEstimate }) | null;
+  newRecordSetIds: ReadonlySet<Uuid>;
+};
 export type CalendarDay = { date: CivilDate; sessionCount: number };

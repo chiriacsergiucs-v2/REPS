@@ -1056,7 +1056,7 @@ sets and are not stored. Volume follows BR-036 as revised by D-495.
 - **Happy path:**
   1. The exercise shows three records with the date of each: the heaviest load, the best total volume in one session (sum of reps x load of that exercise in one confirmed session) and the best estimated one-rep max (F-055).
   2. When the client confirms a set that beats an earlier record, that set carries a new-record mark.
-- **Alternatives:** A1 Sets of both units are compared after display conversion (BR-015); the stored value and unit are shown. A2 A tie with an earlier record is not a new record.
+- **Alternatives:** A1 Sets of both units are compared after display conversion (BR-015); the stored value and unit are shown. A2 A tie with an earlier record is not a new record. A3 A set beats an earlier record when it is heavier than every earlier set or has a better estimate than every earlier set; the best session volume never marks a set (D-502).
 - **Exceptions:** E1 The first confirmed set of an exercise has nothing to beat and is not marked. E2 A set edited or deleted after confirmation recomputes the records from the current sets.
 - **Validation:** Only confirmed sessions count; drafts, discarded sets and sets excluded from comparison (D-346) never count (BR-042, BR-036). Volume adds every counted set of the exercise in the session (D-499); the estimate uses only sets of 1 to 12 reps (D-498).
 - **State transitions:** None; records are computed on read.

@@ -7,13 +7,13 @@ them.
 
 ## Five kinds of record
 
-| Record | What it is | File |
-| --- | --- | --- |
-| Milestone | One of four stages: mvp, pilot, v1, v2. Edit names, descriptions and which tasks sit in each whenever you want. | `milestones.json` |
-| Epic | A feature. It groups the tasks that build it. | `epics.json` |
-| Task | One piece of work under one epic, in one milestone. It lists what it needs to be finished. | `tasks.json` |
-| Question | Something only the owner can answer or do. A task that needs it shows it, but it never blocks the work: you can still pick the task. | `questions.json` |
-| Legal item | A legal or privacy obligation. It never blocks work; the on-demand legal check turns problems into tasks. | `legal.json` |
+| Record     | What it is                                                                                                                           | File              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Milestone  | One of four stages: mvp, pilot, v1, v2. Edit names, descriptions and which tasks sit in each whenever you want.                      | `milestones.json` |
+| Epic       | A feature. It groups the tasks that build it.                                                                                        | `epics.json`      |
+| Task       | One piece of work under one epic, in one milestone. It lists what it needs to be finished.                                           | `tasks.json`      |
+| Question   | Something only the owner can answer or do. A task that needs it shows it, but it never blocks the work: you can still pick the task. | `questions.json`  |
+| Legal item | A legal or privacy obligation. It never blocks work; the on-demand legal check turns problems into tasks.                            | `legal.json`      |
 
 Records are referred to in plain words and a number: "Epic 17", "Task 44", "Question 12", "Legal 30". Each record
 also keeps, in `was`, the ids it had before the restructure, so an old link (for example WP-044) can still be found.
@@ -72,11 +72,11 @@ Every list may be empty. `pick` names the tasks you want implemented next; `plan
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `pnpm plan:check` | Checks the records: numbers unique, references valid, every frozen source id migrated exactly once, every quoted source text still present in its file, frozen files unchanged (`frozen.json`), every goal-run step kept once. Part of `pnpm docs:check`. |
-| `pnpm plan:apply <file>` | Applies an export from the dashboard: answers to questions, task moves between milestones, status changes. |
-| `pnpm legal:check` | The on-demand legal check. Run it whenever you want. It writes `legal-findings.json` and adds one fix task for each non-compliance finding that has no open task yet. It changes no code and blocks nothing. |
+| Command                  | What it does                                                                                                                                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm plan:check`        | Checks the records: numbers unique, references valid, every frozen source id migrated exactly once, every quoted source text still present in its file, frozen files unchanged (`frozen.json`), every goal-run step kept once. Part of `pnpm docs:check`. |
+| `pnpm plan:apply <file>` | Applies an export from the dashboard: answers to questions, task moves between milestones, status changes.                                                                                                                                                |
+| `pnpm legal:check`       | The on-demand legal check. Run it whenever you want. It writes `legal-findings.json` and adds one fix task for each non-compliance finding that has no open task yet. It changes no code and blocks nothing.                                              |
 
 ## Migration
 

@@ -69,7 +69,7 @@ export function bullets(block) {
   return out;
 }
 
-export const ids = (text, prefix) => [...new Set((text.match(new RegExp(`\\b${prefix}-\\d+\\b`, 'g')) ?? []))];
+export const ids = (text, prefix) => [...new Set(text.match(new RegExp(`\\b${prefix}-\\d+\\b`, 'g')) ?? [])];
 
 /** The id families the frozen sources define, with where and how each is defined. Used by the migration and,
  * independently of its parsers, by the lossless check. `json` entries name a JSON file and the array path. */

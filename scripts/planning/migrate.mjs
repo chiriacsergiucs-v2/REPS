@@ -55,9 +55,24 @@ const TODAY = '2026-12-15';
 
 // Items of a legal or privacy nature (inventory of 2026-12-15): they become legal items, never questions.
 const LEGAL_IDS = [
-  'OD-5', 'OA-13', 'OA-17', 'OPEN-314', 'OPEN-317', 'OPEN-403', 'PA-012',
-  'PO-005', 'PO-006', 'PO-008', 'PO-048', 'PO-060', 'PO-061', 'PO-065',
-  'PRK-006', 'PRK-013', 'PRK-017', 'PRK-018',
+  'OD-5',
+  'OA-13',
+  'OA-17',
+  'OPEN-314',
+  'OPEN-317',
+  'OPEN-403',
+  'PA-012',
+  'PO-005',
+  'PO-006',
+  'PO-008',
+  'PO-048',
+  'PO-060',
+  'PO-061',
+  'PO-065',
+  'PRK-006',
+  'PRK-013',
+  'PRK-017',
+  'PRK-018',
 ];
 
 const src = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, f.endsWith('.json') ? null : read(f)]));
@@ -69,10 +84,32 @@ const short = (s, n = 160) => {
 
 // ---------- milestones ----------
 const MILESTONES = [
-  { id: 'mvp', name: 'MVP', order: 1, description: 'The app as built: foundation, features and hardening, the approved scope extensions and the plan dashboard.' },
-  { id: 'pilot', name: 'Pilot', order: 2, description: 'Release preparation, production deployment and pilot readiness, including the pilot measurement event log.' },
-  { id: 'v1', name: 'V1', order: 3, description: 'Competitor-inspired features with no health-data basis or deferred-domain dependency.' },
-  { id: 'v2', name: 'V2', order: 4, description: 'Features behind the health-data basis and the deferred domains (discovery, commerce).' },
+  {
+    id: 'mvp',
+    name: 'MVP',
+    order: 1,
+    description:
+      'The app as built: foundation, features and hardening, the approved scope extensions and the plan dashboard.',
+  },
+  {
+    id: 'pilot',
+    name: 'Pilot',
+    order: 2,
+    description:
+      'Release preparation, production deployment and pilot readiness, including the pilot measurement event log.',
+  },
+  {
+    id: 'v1',
+    name: 'V1',
+    order: 3,
+    description: 'Competitor-inspired features with no health-data basis or deferred-domain dependency.',
+  },
+  {
+    id: 'v2',
+    name: 'V2',
+    order: 4,
+    description: 'Features behind the health-data basis and the deferred domains (discovery, commerce).',
+  },
 ].map((m) => ({ ...m, was: [], sources: [] }));
 const msOfPM = (pm) => (pm === 'PM-01' ? 'mvp' : Number(pm.slice(3)) <= 6 ? 'v1' : 'v2');
 const msOfPhase = (phase) => (phase >= 5 ? 'pilot' : 'mvp');
@@ -98,7 +135,17 @@ const claim = (rec, id) => {
   if (!rec.was.includes(id)) rec.was.push(id);
 };
 const newEpic = (title, summary, extra = {}) => {
-  const e = { number: epics.length + 1, title, summary, feature: null, questions: [], history: [], was: [], sources: [], ...extra };
+  const e = {
+    number: epics.length + 1,
+    title,
+    summary,
+    feature: null,
+    questions: [],
+    history: [],
+    was: [],
+    sources: [],
+    ...extra,
+  };
   epics.push(e);
   return e;
 };
@@ -111,7 +158,11 @@ for (const f of features) {
   claim(e, f.id);
   epicOfFeature.set(f.id, e);
 }
-const pfRows = new Map(rows(src.proposals, /PF-\d+/).filter((r) => r.cells.length === 9).map((r) => [r.id, r]));
+const pfRows = new Map(
+  rows(src.proposals, /PF-\d+/)
+    .filter((r) => r.cells.length === 9)
+    .map((r) => [r.id, r]),
+);
 const pfBlocks = new Map(blocks(src.proposals, 4, /^#### (PF-\d+) (.*)$/).map((b) => [b.id, b]));
 const epicOfPF = new Map();
 for (const [id, r] of [...pfRows].sort(([a], [b]) => a.localeCompare(b))) {
@@ -123,7 +174,7 @@ for (const [id, r] of [...pfRows].sort(([a], [b]) => a.localeCompare(b))) {
   if (status === 'in register' && fids.length === 1 && epicOfFeature.has(fids[0])) e = epicOfFeature.get(fids[0]);
   else {
     const title = block?.title || name || id;
-    const expl = block ? bullets(block.text)['Plain explanation'] ?? '' : '';
+    const expl = block ? (bullets(block.text)['Plain explanation'] ?? '') : '';
     e = newEpic(title, short(expl, 400));
   }
   claim(e, id);
@@ -132,9 +183,15 @@ for (const [id, r] of [...pfRows].sort(([a], [b]) => a.localeCompare(b))) {
   epicOfPF.set(id, e);
 }
 const SYN = {
-  platform: newEpic('Platform and tooling', 'Foundation, repository, CI, release and operations work that serves no single feature.'),
+  platform: newEpic(
+    'Platform and tooling',
+    'Foundation, repository, CI, release and operations work that serves no single feature.',
+  ),
   dashboard: newEpic('Plan dashboard', 'The plan dashboard ("command center") under docs/research/dashboard.'),
-  planning: newEpic('Planning and research', 'Competitor research, the feature plan and the goal runs that produced and executed it.'),
+  planning: newEpic(
+    'Planning and research',
+    'Competitor research, the feature plan and the goal runs that produced and executed it.',
+  ),
   legal: newEpic('Legal compliance', 'Fix tasks created by the on-demand legal check (`pnpm legal:check`).'),
 };
 
@@ -145,7 +202,13 @@ const newQuestion = (title, kind) => {
   return q;
 };
 const newLegal = (title, number) => {
-  const l = { number: number ?? Math.max(29, ...legal.map((x) => x.number)) + 1, title, status: 'open', was: [], sources: [] };
+  const l = {
+    number: number ?? Math.max(29, ...legal.map((x) => x.number)) + 1,
+    title,
+    status: 'open',
+    was: [],
+    sources: [],
+  };
   legal.push(l);
   return l;
 };
@@ -163,15 +226,36 @@ const ensure = (id, title, kind) => {
 };
 const addSource = (id, file, text) => owner.get(id).sources.push(line(file, text));
 
-for (const r of rows(src.adrIndex, /OD-\d+/)) { ensure(r.id, short(r.cells[2]), 'decision'); addSource(r.id, F.adrIndex, r.line); }
+for (const r of rows(src.adrIndex, /OD-\d+/)) {
+  ensure(r.id, short(r.cells[2]), 'decision');
+  addSource(r.id, F.adrIndex, r.line);
+}
 for (const r of rows(src.ownerDecisions, /OD-\d+/)) addSource(r.id, F.ownerDecisions, r.line);
-for (const r of rows(src.decisions, /OPEN-\d+/)) { ensure(r.id, short(r.cells[1]), 'decision'); addSource(r.id, F.decisions, r.line); }
-for (const r of rows(src.dataModel, /OPEN-\d+/)) { ensure(r.id, short(r.cells[1]), 'decision'); addSource(r.id, F.dataModel, r.line); }
+for (const r of rows(src.decisions, /OPEN-\d+/)) {
+  ensure(r.id, short(r.cells[1]), 'decision');
+  addSource(r.id, F.decisions, r.line);
+}
+for (const r of rows(src.dataModel, /OPEN-\d+/)) {
+  ensure(r.id, short(r.cells[1]), 'decision');
+  addSource(r.id, F.dataModel, r.line);
+}
 for (const r of rows(src.ownerDecisions, /OPEN-\d+/)) addSource(r.id, F.ownerDecisions, r.line);
-for (const r of rows(src.roadmap, /OA-\d+/)) { ensure(r.id, short(r.cells[1]), 'action'); addSource(r.id, F.roadmap, r.line); }
-for (const r of rows(src.envOps, /OA-\d+/)) { ensure(r.id, short(r.cells[1]), 'action'); addSource(r.id, F.envOps, r.line); }
-for (const r of rows(src.plan, /PA-\d+/)) { ensure(r.id, short(r.cells[1]), 'decision'); addSource(r.id, F.plan, r.line); }
-for (const b of blocks(src.plan, 4, /^#### (ED-\d+) (.*)$/)) { ensure(b.id, b.title, 'decision'); addSource(b.id, F.plan, b.text); }
+for (const r of rows(src.roadmap, /OA-\d+/)) {
+  ensure(r.id, short(r.cells[1]), 'action');
+  addSource(r.id, F.roadmap, r.line);
+}
+for (const r of rows(src.envOps, /OA-\d+/)) {
+  ensure(r.id, short(r.cells[1]), 'action');
+  addSource(r.id, F.envOps, r.line);
+}
+for (const r of rows(src.plan, /PA-\d+/)) {
+  ensure(r.id, short(r.cells[1]), 'decision');
+  addSource(r.id, F.plan, r.line);
+}
+for (const b of blocks(src.plan, 4, /^#### (ED-\d+) (.*)$/)) {
+  ensure(b.id, b.title, 'decision');
+  addSource(b.id, F.plan, b.text);
+}
 for (const r of rows(src.plan, /PO-\d+/)) {
   const overlap = ids(r.cells[5] ?? '', 'OPEN');
   if (overlap.length === 1 && owner.has(overlap[0])) {
@@ -182,8 +266,14 @@ for (const r of rows(src.plan, /PO-\d+/)) {
     addSource(r.id, F.plan, r.line);
   }
 }
-for (const r of rows(src.plan, /PRK-\d+/)) { ensure(r.id, short(r.cells[1]), 'risk'); addSource(r.id, F.plan, r.line); }
-for (const r of rows(src.gapRegister, /GAP-\d+/)) { ensure(r.id, short(r.cells[2]), 'decision'); addSource(r.id, F.gapRegister, r.line); }
+for (const r of rows(src.plan, /PRK-\d+/)) {
+  ensure(r.id, short(r.cells[1]), 'risk');
+  addSource(r.id, F.plan, r.line);
+}
+for (const r of rows(src.gapRegister, /GAP-\d+/)) {
+  ensure(r.id, short(r.cells[2]), 'decision');
+  addSource(r.id, F.gapRegister, r.line);
+}
 
 // Owner answers written in the goal files ("### Owner answers" list items naming question ids before the colon).
 for (const g of [...GOALS, ...GOAL_FILES_WITHOUT_STATE]) {
@@ -209,14 +299,21 @@ for (const g of [...GOALS, ...GOAL_FILES_WITHOUT_STATE]) {
     }
   }
 }
-const ANSWERED = /\*\*(Resolved|Answered|Accepted|Decided|Closed)|Accepted by the owner|Answered by the owner|Decided by the owner|answered by the owner|Decided 20\d\d|Resolved 20\d\d/;
+const ANSWERED =
+  /\*\*(Resolved|Answered|Accepted|Decided|Closed)|Accepted by the owner|Answered by the owner|Decided by the owner|answered by the owner|Decided 20\d\d|Resolved 20\d\d/;
 const PARTLY = /in part\b|freeze open|remains? open/;
 for (const q of questions) {
   if (q.status !== 'open' || q.kind !== 'decision') continue;
   const said = q.sources.filter((s) => ANSWERED.test(s.text));
   if (!said.length) continue;
   // The answer is the bold resolution text, verbatim; a partial answer is recorded and the question stays open.
-  const bold = [...new Set(said.flatMap((s) => s.text.match(/\*\*[^*]+\*\*/g) ?? []).filter((b) => (ANSWERED.test(b) || /owner/.test(b)) && b.length > 40))];
+  const bold = [
+    ...new Set(
+      said
+        .flatMap((s) => s.text.match(/\*\*[^*]+\*\*/g) ?? [])
+        .filter((b) => (ANSWERED.test(b) || /owner/.test(b)) && b.length > 40),
+    ),
+  ];
   q.answer = q.answer ?? (bold.length ? bold.join('\n') : said.map((s) => s.text).join('\n'));
   if (!said.some((s) => PARTLY.test(s.text))) q.status = 'answered';
 }
@@ -224,25 +321,49 @@ for (const q of questions) {
 // ---------- tasks ----------
 const newTask = (title, epic, ms, status) => {
   const t = {
-    number: tasks.length + 1, title, epic: epic.number, milestone: ms, status,
+    number: tasks.length + 1,
+    title,
+    epic: epic.number,
+    milestone: ms,
+    status,
     needs: { questions: [], tasks: [], legal: [], acceptance: [], tests: [] },
-    evidence: '', history: [], was: [], sources: [],
+    evidence: '',
+    history: [],
+    was: [],
+    sources: [],
   };
   tasks.push(t);
   return t;
 };
-const STATUS = { Done: 'done', 'Partially done': 'partly done', 'In progress': 'in progress', 'Not started': 'todo', Blocked: 'todo', Open: 'todo', Dropped: 'dropped' };
+const STATUS = {
+  Done: 'done',
+  'Partially done': 'partly done',
+  'In progress': 'in progress',
+  'Not started': 'todo',
+  Blocked: 'todo',
+  Open: 'todo',
+  Dropped: 'dropped',
+};
 const pendingNeeds = []; // [task, text] resolved after every record exists
 
 const wpJson = readJson(F.wpJson);
-const wpTitle = new Map(rows(src.wpMd, /WP-\d+/).filter((r) => r.cells.length === 8).map((r) => [r.id, r]));
+const wpTitle = new Map(
+  rows(src.wpMd, /WP-\d+/)
+    .filter((r) => r.cells.length === 8)
+    .map((r) => [r.id, r]),
+);
 const wpSection = new Map(blocks(src.wpMd, 4, /^#### (WP-\d+) (.*)$/).map((b) => [b.id, b]));
 const backlog = new Map(rows(src.backlog, /WP-\d+/).map((r) => [r.id, r]));
 for (const wp of wpJson) {
   const reg = wpTitle.get(wp.id);
   const bl = backlog.get(wp.id);
-  const epic = wp.featureIds.length ? epicOfFeature.get(wp.featureIds[0]) ?? SYN.platform : SYN.platform;
-  const t = newTask(reg ? reg.cells[2] : wp.objective, epic, msOfPhase(wp.phase), bl ? STATUS[bl.cells[2]] ?? 'todo' : 'todo');
+  const epic = wp.featureIds.length ? (epicOfFeature.get(wp.featureIds[0]) ?? SYN.platform) : SYN.platform;
+  const t = newTask(
+    reg ? reg.cells[2] : wp.objective,
+    epic,
+    msOfPhase(wp.phase),
+    bl ? (STATUS[bl.cells[2]] ?? 'todo') : 'todo',
+  );
   claim(t, wp.id);
   t.evidence = bl ? bl.cells[3] : '';
   t.sources.push({ file: F.wpJson, json: wp });
@@ -252,18 +373,24 @@ for (const wp of wpJson) {
   t.needs.acceptance.push(...wp.acceptance.map((ref) => ({ ref })));
   t.needs.tests.push(...wp.tests);
   pendingNeeds.push([t, [...wp.dependsOn, ...wp.blockedBy].join(' ')]);
-  t.alsoEpics = wp.featureIds.slice(1).map((f) => epicOfFeature.get(f)?.number).filter(Boolean);
+  t.alsoEpics = wp.featureIds
+    .slice(1)
+    .map((f) => epicOfFeature.get(f)?.number)
+    .filter(Boolean);
 }
 
 const ptWp = new Map(readJson(F.ptWp).mappings.map((m) => [m.task, m]));
-let pm = null;
 const ptBlocks = [];
 for (const b of blocks(src.plan, 5, /^##### (PT-\d+) (.*)$/)) ptBlocks.push(b);
-const pmAt = [...src.plan.split('\n').entries()].filter(([, l]) => /^### PM-\d+ tasks/.test(l)).map(([i, l]) => [i, l.match(/PM-\d+/)[0]]);
-const pfAt = [...src.plan.split('\n').entries()].filter(([, l]) => /^#### PF-\d+ /.test(l)).map(([i, l]) => [i, l.match(/PF-\d+/)[0]]);
+const pmAt = [...src.plan.split('\n').entries()]
+  .filter(([, l]) => /^### PM-\d+ tasks/.test(l))
+  .map(([i, l]) => [i, l.match(/PM-\d+/)[0]]);
+const pfAt = [...src.plan.split('\n').entries()]
+  .filter(([, l]) => /^#### PF-\d+ /.test(l))
+  .map(([i, l]) => [i, l.match(/PF-\d+/)[0]]);
 const last = (arr, i) => arr.filter(([at]) => at < i).at(-1)?.[1];
 for (const b of ptBlocks) {
-  pm = last(pmAt, b.start);
+  const pm = last(pmAt, b.start);
   const f = bullets(b.text);
   const pf = ids(f.Serves ?? '', 'PF')[0] ?? last(pfAt, b.start);
   const mapped = ptWp.get(b.id);
@@ -282,7 +409,10 @@ for (const b of ptBlocks) {
   pendingNeeds.push([t, f.Dependencies ?? '']);
 }
 
-const gapRows = [...rows(src.gaps, /G-\d+/).map((r) => [F.gaps, r]), ...rows(src.gapsArchive, /G-\d+/).map((r) => [F.gapsArchive, r])];
+const gapRows = [
+  ...rows(src.gaps, /G-\d+/).map((r) => [F.gaps, r]),
+  ...rows(src.gapsArchive, /G-\d+/).map((r) => [F.gapsArchive, r]),
+];
 for (const [file, r] of gapRows) {
   const wpId = ids(r.line, 'WP')[0];
   const wp = wpId && owner.get(wpId);
@@ -299,7 +429,7 @@ const RETIRED = 'Plan dashboard workspace pages removed by owner decision 2026-1
 const wsBacklog = new Map(rows(src.wsBacklog, /WS-\d+/).map((r) => [r.id, r]));
 for (const p of readJson(F.wsJson).packages) {
   const bl = wsBacklog.get(p.id);
-  const st = bl ? STATUS[bl.cells[2]] ?? 'todo' : 'todo';
+  const st = bl ? (STATUS[bl.cells[2]] ?? 'todo') : 'todo';
   const t = newTask(p.title, SYN.dashboard, 'mvp', st === 'done' ? 'done' : 'dropped');
   claim(t, p.id);
   t.evidence = bl ? bl.cells[3] : '';
@@ -307,19 +437,21 @@ for (const p of readJson(F.wsJson).packages) {
   if (bl) t.sources.push(line(F.wsBacklog, bl.line));
   t.needs.acceptance.push(...p.acceptance.map((ref) => ({ ref })));
   t.needs.tests.push(...p.tests);
-  if (st !== 'done') t.history.push({ date: TODAY, note: `${RETIRED} Status before: ${bl?.cells[2] ?? 'not recorded'}.` });
+  if (st !== 'done')
+    t.history.push({ date: TODAY, note: `${RETIRED} Status before: ${bl?.cells[2] ?? 'not recorded'}.` });
   pendingNeeds.push([t, p.dependsOn.join(' ')]);
 }
 const dpBacklog = new Map(rows(src.dpBacklog, /DP-\d+/).map((r) => [r.id, r]));
 for (const p of readJson(F.dpJson).packages) {
   const bl = dpBacklog.get(p.id);
-  const st = bl ? STATUS[bl.cells[2]] ?? 'todo' : 'todo';
+  const st = bl ? (STATUS[bl.cells[2]] ?? 'todo') : 'todo';
   const t = newTask(p.title, SYN.dashboard, 'mvp', st === 'done' ? 'done' : 'dropped');
   claim(t, p.id);
   t.evidence = bl ? bl.cells[3] : '';
   t.sources.push({ file: F.dpJson, json: p });
   if (bl) t.sources.push(line(F.dpBacklog, bl.line));
-  if (st !== 'done') t.history.push({ date: TODAY, note: `${RETIRED} Status before: ${bl?.cells[2] ?? 'not recorded'}.` });
+  if (st !== 'done')
+    t.history.push({ date: TODAY, note: `${RETIRED} Status before: ${bl?.cells[2] ?? 'not recorded'}.` });
   pendingNeeds.push([t, [...p.originals, ...p.dependsOn].join(' ')]);
 }
 
@@ -329,7 +461,13 @@ for (const [t, text] of pendingNeeds) {
   for (const id of text.match(/\b(?:WP|PT|G|WS|DP|PA|PO|PRK|ED|OD|OA|OPEN|GAP)-\d+\b/g) ?? []) {
     const r = refOf(id);
     if (!r || r === t) continue;
-    const list = tasks.includes(r) ? t.needs.tasks : questions.includes(r) ? t.needs.questions : legal.includes(r) ? t.needs.legal : null;
+    const list = tasks.includes(r)
+      ? t.needs.tasks
+      : questions.includes(r)
+        ? t.needs.questions
+        : legal.includes(r)
+          ? t.needs.legal
+          : null;
     if (list && !list.includes(r.number)) list.push(r.number);
   }
 }
@@ -388,8 +526,22 @@ for (const t of goalTask.values()) {
 // Every table row and heading block in a source file whose first cell or heading names a migrated id is kept as a
 // source of that id's record, so nothing written about an item is left behind (rows in secondary tables included).
 const SWEEP = [
-  F.plan, F.proposals, F.wpMd, F.backlog, F.gaps, F.gapsArchive, F.gapRegister, F.roadmap, F.envOps, F.decisions,
-  F.dataModel, F.ownerDecisions, F.adrIndex, F.legal, F.wsBacklog, F.dpBacklog,
+  F.plan,
+  F.proposals,
+  F.wpMd,
+  F.backlog,
+  F.gaps,
+  F.gapsArchive,
+  F.gapRegister,
+  F.roadmap,
+  F.envOps,
+  F.decisions,
+  F.dataModel,
+  F.ownerDecisions,
+  F.adrIndex,
+  F.legal,
+  F.wsBacklog,
+  F.dpBacklog,
 ];
 const ID = /^(?:WP|PT|PF|PM|PA|PO|PRK|ED|OD|OA|OPEN|G|GAP|LEG|WS|DP)-\d+$/;
 for (const file of SWEEP) {
@@ -419,9 +571,25 @@ write('legal.json', { legal: legal.sort((a, b) => a.number - b.number) });
 
 // The frozen sources and their digests: the check fails if one changes after the restructure.
 const FROZEN = [
-  F.plan, F.proposals, 'docs/research/ritm-execution-traceability.md', F.wpJson, F.wpMd, F.backlog, F.gaps,
-  F.gapsArchive, F.gapRegister, F.roadmap, F.decisions, F.ownerDecisions, F.legal, F.wsJson, F.wsBacklog, F.dpJson,
-  F.dpBacklog, F.ptWp, 'docs/research/dashboard/workspace/milestone-evidence.json',
+  F.plan,
+  F.proposals,
+  'docs/research/ritm-execution-traceability.md',
+  F.wpJson,
+  F.wpMd,
+  F.backlog,
+  F.gaps,
+  F.gapsArchive,
+  F.gapRegister,
+  F.roadmap,
+  F.decisions,
+  F.ownerDecisions,
+  F.legal,
+  F.wsJson,
+  F.wsBacklog,
+  F.dpJson,
+  F.dpBacklog,
+  F.ptWp,
+  'docs/research/dashboard/workspace/milestone-evidence.json',
   ...GOALS.flatMap((g) => [`goals/${g}.md`, `goals/${g}.state.json`]),
   ...GOAL_FILES_WITHOUT_STATE.map((g) => `goals/${g}.md`),
 ];

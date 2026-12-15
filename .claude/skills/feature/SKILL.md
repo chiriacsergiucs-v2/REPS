@@ -10,7 +10,7 @@ step 7.
 
 ## When to use
 
-- A Phase 3 package (one feature) in `docs/flow-07/work-packages.json`.
+- A task of a feature epic in `planning/tasks.json` (`planning/epics.json`, D-728).
 - Any package that adds something a user can see or do.
 
 ## When not to use

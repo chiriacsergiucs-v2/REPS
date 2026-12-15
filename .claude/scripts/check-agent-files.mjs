@@ -11,7 +11,7 @@
 //   .claude/vendored-skills.json with source, sha and licence, or a listed one has no SKILL.md (D-717); vendored skills
 //   are third-party text and are not checked for commands, paths or QG rule text;
 // - an agent file restates QG rule text: any run of 8 words of a QG rule cell appears in it (operating-model.md §1.2);
-// - a cited `docs/`, `scripts/`, `.claude/` or `.github/` path does not exist.
+// - a cited `docs/`, `scripts/`, `planning/`, `.claude/` or `.github/` path does not exist.
 // A negative self-test runs first: corrupted in-memory copies of the real files must each fail.
 // Usage: node .claude/scripts/check-agent-files.mjs [--list-local]
 //   --list-local prints the Commands table rows whose "Runs in" includes Local, one command per line.
@@ -154,7 +154,7 @@ export function analyze(d) {
   for (const [file, text] of Object.entries(files))
     for (const s of spans(text)) {
       const p = s.replace(/\/$/, '');
-      if (/^(docs|scripts|\.claude|\.github)\/[^\s<>*]+$/.test(s) && !d.exists(p))
+      if (/^(docs|scripts|planning|\.claude|\.github)\/[^\s<>*]+$/.test(s) && !d.exists(p))
         errors.push(`${file}: path ${s} not found`);
     }
 

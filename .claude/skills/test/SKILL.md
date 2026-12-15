@@ -17,7 +17,8 @@ Implements `docs/flow-07/skills.md` §2.3. Common rules: `docs/flow-07/skills.md
 
 - A T id the package needs is missing from the matrix: raise it through `docs/flow-07/change-management.md` (class C1)
   first.
-- An AC is ambiguous: stop the package (class C3).
+- An AC is ambiguous: ask it as a question on the task (class C3), in one batch; write the test once the owner answers
+  or says how to proceed (D-728).
 
 ## Required context
 

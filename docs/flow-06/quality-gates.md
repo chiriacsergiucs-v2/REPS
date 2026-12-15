@@ -8,7 +8,7 @@
   measurements or arbitrary thresholds"). External thresholds are quoted only from a source read in this session (WCAG 2.2,
   `legal-and-privacy.md` sources).
 - Common exception policy (applies unless a rule says otherwise): an exception is a line in the pull request description
-  naming the rule id, the reason, the scope (file or test), and a backlog or gap id that removes it; it is visible in the
+  naming the rule id, the reason, the scope (file or test), and the planning task number that removes it (a backlog or gap id before D-728, 2026-12-15); it is visible in the
   diff (an inline disable comment carries the same id). Exceptions are not allowed for rules marked **no exceptions**.
   Furniture Builder's frozen legacy exemptions (§Q4) are not copied: Ritm starts with none.
 

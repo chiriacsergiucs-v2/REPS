@@ -4,8 +4,9 @@ Ritm V1 is delivered through the staged process in [`docs/apf/Ritm-V1-APF.md`](d
 
 - `docs/apf/` — the APF and its review (ambiguities, decisions)
 - `docs/flow-NN/` — the artifacts of each stage
-- `goals/` — goal files driven to verified completion; `goals/reports/` — their reports
-- `docs/backlog.md` — the work ledger; `docs/gaps.md` — everything not built
+- `planning/` — the work: milestones, epics, tasks, questions and legal items (D-728, `planning/README.md`)
+- `goals/`, `docs/backlog.md`, `docs/gaps.md` — frozen history of the earlier goal runs and ledgers, migrated into
+  `planning/`
 - `scripts/` — document, id, coverage, work-package, ledger, licence and CI checks, and the generators for the
   dashboard and the scope manifest, and the on-demand integrated baseline draft (not tracked, `pnpm docs:integrated`)
 

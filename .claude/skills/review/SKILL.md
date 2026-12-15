@@ -23,7 +23,7 @@ Implements `docs/flow-07/skills.md` §2.5. Common rules: `docs/flow-07/skills.md
 
 ## Required context
 
-The diff, the package entry, its ACs, `docs/flow-06/quality-gates.md`, the pull request template checklist, and the TH
+The diff, the task entry in `planning/tasks.json`, its ACs, `docs/flow-06/quality-gates.md`, the pull request template checklist, and the TH
 ids the diff touches in `docs/flow-06/threat-model.md`.
 
 ## Steps

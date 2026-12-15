@@ -25,6 +25,10 @@
 - Revision 2026-12-14 (owner instruction, "Install caveman, enable by default in repo, set verbosity reduced by 70%"):
   the `caveman` skill is vendored from the owner's synced plugin with one edit (83% cut to 70%) and turned on by a
   SessionStart hook in `.claude/settings.json` (D-719). §1.1's "no style or reply-length hooks" is narrowed to this hook.
+- Revision 2026-12-15 (owner decision, D-728): planning moves to the store `planning/`; `work-packages.json`, the
+  backlog, the gaps ledgers and the goal files are frozen. §1.2 rows 2, 5 and 7, the common rules of §2, §2.1, §2.2,
+  §2.3, §2.6 and §2.7 now pick and record work as tasks in `planning/tasks.json`, ask a task's open questions in one
+  batch without blocking, and treat a legal issue as a warning to acknowledge (`operating-model.md` §7.4).
 
 ## 1. Root agent instruction file
 
@@ -44,12 +48,12 @@
 | # | Section | Content | Links to (never copied) |
 | --- | --- | --- | --- |
 | 1 | Product in one paragraph | What Ritm is, phone-first PWA, roles (athlete, trainer) | `docs/flow-02/` |
-| 2 | Read first | At most five paths: this file's precedence table, `work-packages.json`, `quality-gates.md`, `docs/flow-04/domains.md`, the ADR-000 index | — |
+| 2 | Read first | At most five paths: this file's precedence table, `planning/README.md` with `planning/tasks.json` (`work-packages.json` before D-728), `quality-gates.md`, `docs/flow-04/domains.md`, the ADR-000 index | — |
 | 3 | Stack | One line per fixed choice with its ADR id | ADR-002, ADR-003, ADR-004, ADR-005 (or its owner decision, OD-1), ADR-017, ADR-019, ADR-022 |
 | 4 | Repository layout | Folder purposes in one line each | ADR-022, `domains.md` |
-| 5 | Commands | The single Commands table: install, lint, format check, typecheck, related tests, full tests, SQL tests, build, docs check, refs check, coverage check; with where each runs (local or CI) | `test-matrix.md` › CI stages |
+| 5 | Commands | The single Commands table: install, lint, format check, typecheck, related tests, full tests, SQL tests, build, docs check, refs check, coverage check, planning check, planning apply, legal check (D-728); with where each runs (local or CI) | `test-matrix.md` › CI stages |
 | 6 | Precedence | The five ranks | `operating-model.md` §1.1 |
-| 7 | Hard rules | One line each with its id: scope (APF line 14), authorization in the database (QG-13), migrations forward only (QG-10), no secret in client or repo (QG-11), no telemetry or unlisted origin (QG-12), typed text keys (QG-07), stop conditions | `operating-model.md` §7.2 |
+| 7 | Hard rules | One line each with its id: scope (APF line 14), authorization in the database (QG-13), migrations forward only (QG-10), no secret in client or repo (QG-11), no telemetry or unlisted origin (QG-12), typed text keys (QG-07), facts become questions on the task and legal issues are warnings (D-728), stop conditions | `operating-model.md` §7.2, §7.4 |
 | 8 | Modes | normal and `auto` | `operating-model.md` §7.1 |
 | 9 | Git and merge | Branch per package, squash, `verify` required, never force-push `main` | `operating-model.md` §4 |
 | 10 | Evidence | Evidence ladder, `PARTIAL: X of Y`, claims need evidence | `operating-model.md` §6 |
@@ -73,29 +77,34 @@
 
 Seven skills (D-705). Common rules for all of them:
 
-- **Required context** always includes the package entry in `work-packages.json` and the documents it cites.
+- **Required context** always includes the task entry in `planning/tasks.json` (the package entry in
+  `work-packages.json` before D-728), its epic, and the documents it cites.
+- **Owner questions and legal items** (D-728, `operating-model.md` §7.4): the task's open questions are asked in one
+  batch before work starts and never block; a missing domain or provider fact becomes a question on the task; before
+  implementing something with a clear legal issue, warn the owner, ask for acknowledgment and suggest a legal item,
+  never restricting the work.
 - **Permitted decisions** are only those the APF decision policy allows: above 80% confidence, reversible, recorded in
   the pull request with the alternative rejected.
 - **Prohibitions** in every skill: merging to `main` outside `operating-model.md` §4.3; production deploys without the
   owner's recorded approval; enabling a feature outside the approved scope; editing an applied migration; weakening a
   check; stating a subagent's report as checked.
 - **Failure behaviour** in every skill: stop at the first failed precondition or check whose cause is outside the
-  package, report `PARTIAL: X of Y, blocked by Z`, record each unbuilt item in the gaps ledger with its id, and never
-  work around a refusal.
+  package, report `PARTIAL: X of Y, blocked by Z`, record each unbuilt item as a task (or the task's `partly done`
+  status and history) in `planning/tasks.json` (the gaps ledger before D-728), and never work around a refusal.
 
 ### 2.1 `build` — development
 
 | Field | Specification |
 | --- | --- |
-| Trigger | A request to implement, fix or change something, or "next package"; the default skill |
+| Trigger | A request to implement, fix or change something, "implement task 44" or "implement epic 17"; the default skill |
 | Required context | The package; its dependencies' merged pull requests; the commands table; recent commits in the touched folders |
-| Preconditions | Package in the approved scope (Gate E passed, except Phase 1 under D-701); `dependsOn` merged; `blockedBy` empty; on a package branch, not `main` |
+| Preconditions | Task in the approved scope (Gate E passed, except Phase 1 under D-701); the tasks in its `needs.tasks` merged, or the owner chose to proceed; its open questions asked in one batch (D-728; the `blockedBy`-empty rule is superseded); on a task branch, not `main` |
 | Sequence | Lifecycle steps 1-17 of `operating-model.md` §3: select, gather, validate, inspect dependencies, plan, list ACs, then `feature` (or direct implementation for a non-feature package), `test`, integrate, `documentation`, open the pull request, then `review` in parallel with `verify` (D-720), merge per §4.3 |
 | Permitted decisions | Internal naming and file layout inside the domain folder; test data; order of commits; asking one batch of questions when confidence is low |
 | Prohibitions | Common list; skipping a lifecycle step without a named blocker; bundling two packages |
 | Verification | Every command of the Commands table that runs locally exits 0; `verify` green on the head sha; every AC id of the package ticked with its test id |
 | Failure behaviour | Common; on a red `verify` fix the cause, then re-run; after two failed attempts at the same cause, stop and report |
-| Outputs | Pull request with plan, AC checklist, QG checklist, evidence ladder; backlog row |
+| Outputs | Pull request with plan, AC checklist, QG checklist, evidence ladder; the task's status, evidence and history in `planning/tasks.json` |
 
 ### 2.2 `architecture-validation`
 
@@ -108,7 +117,7 @@ Seven skills (D-705). Common rules for all of them:
 | Permitted decisions | Whether the change needs an ADR (it is a stop condition, so the answer is reported, never self-approved) |
 | Prohibitions | Common; editing files (read-only); approving its own implementation |
 | Verification | EN checks green; every new public symbol listed in the domain's `index.ts`; findings list with file and line |
-| Failure behaviour | Common; an unresolvable boundary question becomes an OPEN item through change-management.md |
+| Failure behaviour | Common; an unresolvable boundary question becomes a question on the task through change-management.md (D-728) |
 | Outputs | Findings by severity (blocking, should fix, note) in the pull request |
 
 ### 2.3 `test`
@@ -122,7 +131,7 @@ Seven skills (D-705). Common rules for all of them:
 | Permitted decisions | Test structure, fixtures, helper names |
 | Prohibitions | Common; marking a test skipped or quarantined without a QG-20 entry; quarantining an authorization test (QG-13); asserting on generated text that is not a key (QG-07) |
 | Verification | Each T id has one test whose name contains the id; tests pass locally; coverage script (QG-24) shows each AC covered |
-| Failure behaviour | Common; a test that cannot be written because the AC is ambiguous stops the package (change-management.md class C3) |
+| Failure behaviour | Common; a test that cannot be written because the AC is ambiguous becomes a question on the task (change-management.md class C3), asked in one batch; the owner answers or says how to proceed (D-728) |
 | Outputs | Test files; matrix status updates |
 
 ### 2.4 `feature` — vertical slice
@@ -158,9 +167,9 @@ Seven skills (D-705). Common rules for all of them:
 | Field | Specification |
 | --- | --- |
 | Trigger | Step 14 of every package; any change to a spec, ADR, ledger or this operating model |
-| Required context | `change-management.md`, the documents the package changed, the backlog and gaps ledgers |
+| Required context | `change-management.md`, the documents the package changed, the task in `planning/tasks.json` (the backlog and gaps ledgers, frozen by D-728, are read-only history) |
 | Preconditions | The change class is known (change-management.md §3) |
-| Sequence | 1. Update the backlog row and the matrix status. 2. Apply the change-management steps for the class (ADR, revision line, impact list). 3. Run `check-docs`, `check-refs`, `check-features`, the work-package validator and the coverage script. 4. Record unbuilt items in the gaps ledger |
+| Sequence | 1. Update the task's status, evidence and history in `planning/tasks.json` and the matrix status. 2. Apply the change-management steps for the class (ADR, revision line, impact list). 3. Run `pnpm docs:check` (docs, features, refs, coverage, planning store) and the coverage script. 4. Record unbuilt items as tasks in `planning/tasks.json` (D-728) |
 | Permitted decisions | Wording; table layout |
 | Prohibitions | Common; editing an implemented ADR (supersede instead, D-703); renumbering any id; changing a status without evidence |
 | Verification | All docs checks exit 0 |
@@ -172,7 +181,7 @@ Seven skills (D-705). Common rules for all of them:
 | Field | Specification |
 | --- | --- |
 | Trigger | The owner asks for a release candidate; Phase 5 and Phase 6 packages |
-| Required context | `environments-and-operations.md` (environments, deploy order, rollback, release checklist), release evidence (QG-19), the open owner items |
+| Required context | `environments-and-operations.md` (environments, deploy order, rollback, release checklist), release evidence (QG-19), the release task's open questions in `planning/questions.json` (D-728) |
 | Preconditions | `main` green; OD-1 and OD-3 decided for any deploy, OD-4 for production, OD-5 for real users; the GitHub `production` environment protected (RISK-017) |
 | Sequence | 1. Freeze the candidate sha. 2. Confirm staging deployed that sha and its checks passed. 3. Rehearse rollback and restore where the checklist requires. 4. Fill the release checklist with run ids. 5. Ask the owner for approval in the `production` environment. 6. After the deploy, run the production smoke. 7. Report each rung of the evidence ladder |
 | Permitted decisions | None beyond ordering of checks; every release decision is the owner's |

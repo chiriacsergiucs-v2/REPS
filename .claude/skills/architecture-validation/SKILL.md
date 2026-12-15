@@ -48,4 +48,5 @@ QG-03, QG-23, QG-24 (ADR part of a model, data, schema or network change).
 - [ ] EN checks that exist are green, with their output.
 - [ ] Every new public symbol is exported from its domain's `index.ts`.
 - [ ] The ADR question is answered yes or no, with the §7.2 item that decides it.
-- [ ] An unresolvable boundary question is raised through `docs/flow-07/change-management.md`.
+- [ ] An unresolvable boundary question is raised through `docs/flow-07/change-management.md` as a question on the
+      task (D-728).

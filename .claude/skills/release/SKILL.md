@@ -11,7 +11,7 @@ Implements `docs/flow-07/skills.md` §2.7 and `docs/flow-07/operating-model.md` 
 ## When to use
 
 - The owner asks for a release candidate.
-- Phase 5 and Phase 6 packages of `docs/flow-07/work-packages.json`.
+- Release tasks in `planning/tasks.json` (pilot milestone; Phase 5 and Phase 6 packages before D-728).
 
 ## When not to use
 
@@ -27,7 +27,8 @@ Implements `docs/flow-07/skills.md` §2.7 and `docs/flow-07/operating-model.md` 
 ## Required context
 
 `docs/flow-06/environments-and-operations.md` (environments §1, deploy order §3, rollback §8, restore rehearsal §9,
-release checklist §10, owner actions §11), the open owner items, and the CI run of the candidate sha.
+release checklist §10, owner actions §11), the release task's open questions (`planning/questions.json`, asked in
+one batch, D-728), and the CI run of the candidate sha.
 
 ## Steps
 

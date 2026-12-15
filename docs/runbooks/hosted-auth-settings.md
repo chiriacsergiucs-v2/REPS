@@ -33,7 +33,7 @@ were checked with `--help` on 2026-12-09; neither has been run against a hosted 
 5. Repeat for production behind the owner approval of ADR-019.
 
 `config.toml` also holds local-only values (ports, `site_url`, the mail catcher). Before the first push, the operator
-checks in the diff that only `[auth]` settings change; any other change is stopped and recorded in `docs/gaps.md`.
+checks in the diff that only `[auth]` settings change; any other change is stopped and recorded as a task in `planning/tasks.json` (D-728).
 
 ## Verification in FLOW 11 (T-183 staging half)
 

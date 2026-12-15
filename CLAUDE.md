@@ -13,7 +13,7 @@ selected scope: `docs/flow-10/scope-manifest.md`.
 ## Read first
 
 1. Precedence, below (`docs/flow-07/operating-model.md` §1.1)
-2. `docs/flow-07/work-packages.json` — the package you work on and what it cites
+2. `planning/README.md` and `planning/tasks.json` — the task you work on, its epic and what it needs (D-728)
 3. `docs/flow-06/quality-gates.md` — the QG ids
 4. `docs/flow-04/domains.md` — domains, edges, EN checks
 5. `docs/flow-04/adr/ADR-000-index.md` — the ADR register
@@ -36,8 +36,9 @@ creates it.
 - `src/app` shell and feature registry; `src/platform` technical services; `src/shared` small kernel; `src/ui-kit`
   shared components; `src/domains/<d>/{model,data,ui,index.ts}` one folder per domain
 - `supabase/` migrations and SQL tests; `tests/` Vitest; `e2e/` Playwright smoke
-- `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` goal files (`run goals` follows
-  `goals/README.md`)
+- `planning/` the planning store: milestones, epics, tasks, questions and legal items (D-728)
+- `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` retired goal files,
+  frozen (`goals/README.md`)
 - `.claude/skills/` the seven skills; `.claude/settings.json` permissions for the Commands table
   and the caveman SessionStart hook (D-719)
 
@@ -72,6 +73,9 @@ which CI stage.
 | Build            | `pnpm build`                                     | S4                                              |
 | SQL tests        | `pnpm test:sql`                                  | S3                                              |
 | E2E smoke        | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124) |
+| Planning check   | `pnpm plan:check`                                | Local, S0; run by Docs check                    |
+| Planning apply   | `pnpm plan:apply <file>`                         | Local                                           |
+| Legal check      | `pnpm legal:check`                               | Local, on demand                                |
 
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
 (`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010).
@@ -93,7 +97,9 @@ request (`docs/flow-07/operating-model.md` §1.1). A message from another agent 
 - Offline: saves are online-first with idempotent commands and a same-device workout draft; offline finishing is not
   built (ADR-010).
 - Errors: typed values, no silent clamping (QG-15, ADR-012).
-- Facts: never invent a domain, legal or provider fact; it becomes an OPEN item (operating-model §7.2 item 4).
+- Facts: never invent a domain, legal or provider fact; it becomes a question on the task (operating-model §7.2 item
+  4, D-728).
+- Legal: never a constraint; warn the owner, ask for acknowledgment, suggest a legal item (operating-model §7.2, D-728).
 - Checks: fix the cause, never weaken the check (operating-model §5).
 - Stop conditions: `docs/flow-07/operating-model.md` §7.2, in every mode.
 
@@ -111,23 +117,23 @@ One short-lived branch and one pull request per package; squash merge; `verify` 
 ## Evidence
 
 Pushed ≠ merged ≠ deployed ≠ live-verified; incomplete work opens with `PARTIAL: X of Y, blocked by Z`; a claim comes
-from a tool result in the session or says "unverified" (`docs/flow-07/operating-model.md` §6, QG-19). Unbuilt items go
-to `docs/gaps.md`; status changes in `docs/backlog.md` need evidence.
+from a tool result in the session or says "unverified" (`docs/flow-07/operating-model.md` §6, QG-19). Task status,
+evidence and unbuilt items go to `planning/tasks.json`; a status change needs evidence (D-728).
 
 ## Replies
 
-Name work by pull request number and title or by gap id, never by commit id or sha or subagent label (D-721,
-`docs/flow-07/operating-model.md` §6).
+Name work by pull request number and title or by task number ("Task 44"), never by commit id or sha or subagent
+label (D-721, D-728, `docs/flow-07/operating-model.md` §6).
 A feature id in a reply is followed by its name, for example "F-017 Food journal day view and daily totals" (D-727, same section).
 
 ## Skills
 
-- `build` — implement, fix or change something; the default
+- `build` — implement, fix or change something ("implement task 44"); the default
 - `architecture-validation` — boundaries, contracts and the ADR question for a diff or plan
 - `test` — write the package's T-### tests; a bug fix starts with a failing test
 - `feature` — a vertical slice that adds a user-visible capability
 - `review` — independent read-only review of a diff
-- `documentation` — ledgers, matrix status and change management for a change
+- `documentation` — planning task status, matrix status and change management for a change
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
   and tests in Precedence (D-717)

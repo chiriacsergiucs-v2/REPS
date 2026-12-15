@@ -27,7 +27,7 @@
 
 ## Exceptions (common exception policy)
 
-<!-- One line each: rule id; reason; scope (file or test); the backlog or gap id that removes it. Rules marked
+<!-- One line each: rule id; reason; scope (file or test); the planning task number that removes it (D-728). Rules marked
 "no exceptions" cannot appear here. -->
 
 none

@@ -199,6 +199,7 @@ function ConsentRoute(): ReactElement | null {
         navigate(next ?? PATHS.journal, { replace: true });
       }}
       onNotNow={() => navigate(PATHS.account)}
+      controller={config.controller}
     />
   );
 }

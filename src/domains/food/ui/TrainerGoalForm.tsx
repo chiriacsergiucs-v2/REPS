@@ -39,6 +39,7 @@ export function TrainerGoalForm(props: TrainerGoalFormProps): ReactElement {
         savedText={t('tfood.goal.saved')}
         online={online}
         onSave={save}
+        consentKey="tfood.goal.clientConsent"
       />
     </section>
   );

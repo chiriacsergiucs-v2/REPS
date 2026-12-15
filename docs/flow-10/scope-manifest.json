@@ -18,7 +18,7 @@
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "ff2e798b424aaca66a0b9e3ba0253e59a385fd73fff4cca8e46a49aa645ece73"
+      "sha256": "1c8f505cd761eb1111428ba36cb4f67190e464676ff5f1ab9f2741c3d2be73ee"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "79a33b24edba6f6afc832c688787745e95a852ff2f33caf12bb7e42e1a0d2b5d"
+      "sha256": "5af5f04c67814d4f489bf32bc1b021720aed4772bfe13d291817c32903d81252"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "8d55e71197084132a167c11e67f85e4843c16f6cbd13908d07d0eb356bf90663"
+      "sha256": "189e478e5791bd0618deb525f4cd87be22e64f96159f897e811e27d9eae76369"
     }
   },
   "selected": [
@@ -758,9 +758,10 @@
       "T-306",
       "T-307",
       "T-308",
-      "T-309"
+      "T-309",
+      "T-310"
     ],
-    "testCount": 308
+    "testCount": 309
   },
   "blockers": {
     "OA-01": [

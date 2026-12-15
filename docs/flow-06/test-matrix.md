@@ -132,8 +132,8 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 309 ids (T-001..T-309), of which T-185 is retired;
-308 active: ready 304, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 310 ids (T-001..T-310), of which T-185 is retired;
+309 active: ready 305, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
 Revision 2026-12-15 (owner scope change C5, WP-099..WP-101): T-300..T-309 added for AC-F055-01..03, AC-F096-01..07 and AC-F097-01..05 (D-495..D-497).
@@ -655,6 +655,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-307 | The series holds one point per confirmed session with its heaviest load, in date order; an exercise with no confirmed session gives none; a draft is not plotted | unit | P,N,B | AC-F097-01, AC-F097-02, AC-F097-03 | FX-08 | — | D1 | S1 | strength | ready |
 | T-308 | The graph shows the points, opens a session when a point is tapped and shows the empty message with no graph, at 390 and 1280 px | component | P,N | AC-F097-01, AC-F097-02, AC-F097-04 | FX-04 | M-backend | D1 | S2 | strength | ready |
 | T-309 | Another client and a trainer without a workout grant read no graph data of the client | security | N | AC-F097-05 | FX-03 | — | D2 | S3 | strength | ready |
+| T-310 | A journal write answered `consent_required` shows the approved consent message where it failed (water save; food, goal and strength mappers); a trainer's goal names the client's consent; the controller line follows the release settings; at 390 and 1280 px | component | P | AC-F001-06, AC-F001-07 | — | — | D1 | S2 | identity | ready |
 
 ## Reverse index: acceptance criteria → tests
 
@@ -665,8 +666,8 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F001-03 | T-003 |
 | AC-F001-04 | T-004 |
 | AC-F001-05 | T-286, T-291, T-293 |
-| AC-F001-06 | T-287 |
-| AC-F001-07 | T-288, T-292, T-293 |
+| AC-F001-06 | T-287, T-310 |
+| AC-F001-07 | T-288, T-292, T-293, T-310 |
 | AC-F001-08 | T-289 |
 | AC-F001-09 | T-290 |
 | AC-F002-01 | T-006 |

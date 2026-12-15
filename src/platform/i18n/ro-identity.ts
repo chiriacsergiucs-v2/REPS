@@ -1,6 +1,6 @@
 // Romanian keys of the health consent step and its account section (WP-065; SCR-057, SCR-002; ADR-028, D-487, D-494).
-// Proposed here: drafted for the owner's approval of the consent texts (OA-13); not yet in the FLOW 05 copy register.
-// The controller's legal name is not decided yet (D-487, G-143): `consent.controller` says so until it is.
+// Approved by the owner 2026-12-15 (OA-13 consent texts, D-502; text version `ro-2026-12-15b`). The controller is the
+// placeholder of D-491 until the firm's identity is set on release day (ADR-027, G-143).
 export const roIdentity = {
   'consent.title': 'Acord pentru datele de sănătate',
   'consent.intro':
@@ -10,7 +10,12 @@ export const roIdentity = {
   'consent.retention': 'Datele rămân salvate până îți ștergi contul.',
   'consent.withdraw':
     'Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge.',
-  'consent.controller': 'Operator: Ritm. Denumirea legală a operatorului va fi completată înainte de pilot.',
+  // While the firm identity is the D-491 placeholder `{name}` is "RitM" and the line reads as approved; once the release
+  // settings carry the firm's name (WP-083, OA-17) the line is `consent.controllerNamed`.
+  'consent.controller': 'Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.',
+  'consent.controllerNamed': 'Operator: {name}.',
+  'consent.required':
+    'Ai retras acordul pentru datele de sănătate. Dă din nou acordul din Cont ca să adaugi înregistrări.',
   'consent.agree': 'Sunt de acord',
   'consent.notNow': 'Nu acum',
   'consent.offline': 'Acordul se poate da doar cu conexiune.',

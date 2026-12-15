@@ -107,6 +107,7 @@ export function commandText(error: CommandError<StrengthError>): string {
   if (error.kind === 'offline') return t('error.offlineWrite');
   if (error.kind === 'unconfirmed') return t('error.generic');
   if (error.kind === 'unauthenticated') return t('auth.expired');
+  if (error.kind === 'consent_required') return t('consent.required');
   return t('error.generic');
 }
 

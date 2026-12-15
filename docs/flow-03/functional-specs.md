@@ -29,7 +29,8 @@
 - **Happy path:**
   1. The person opens the app; a sign-in screen offers "Create account" and "Sign in".
   2. The person creates an account or signs in with the method chosen in FLOW 04.
-  3. The app lands in the person's own journal (food and workouts), empty for a new account.
+  3. The app lands in the person's own journal (food and workouts), empty for a new account. Before the first journal
+     use the consent step asks for explicit consent to the processing of health data (SCR-057, WP-065, D-487).
   4. The session stays signed in on the device until sign-out or expiry (expiry rule OPEN-313).
 - **Alternatives:** A1 Opened from an invitation link: after sign-in the app returns to the invitation screen (F-020). A2 The same person acts as trainer: the trainer view is reached from the account; no separate role registration is needed in V1 (a trainer is any account that issued an invitation).
 - **Exceptions:** E1 Wrong credential: "Sign-in failed" with no hint whether the identifier exists. E2 Session expired during a workout: the draft stays on the device (BR-021); after sign-in with the same account the draft returns; with another account it does not.
@@ -46,7 +47,13 @@
   - AC-F001-02: Given a signed-in synthetic trainer, When the session stays open across app restarts, Then protected requests keep succeeding without a new sign-in until expiry [B:38].
   - AC-F001-03: Given accounts A and B, When A requests a record owned by B with no grant, Then the server denies it with no content (BR-023, BR-047).
   - AC-F001-04: Given a signed-out person who opened an invitation link, When they sign in, Then the invitation screen of that token is shown.
-- **Open items:** OPEN-313 (identifier, method, recovery, session length); OPEN-314 (account deletion, legal).
+  - AC-F001-05: Given a signed-in account with no health consent, When it opens the journal, food, workouts or the import, Then the consent step is shown first; When it presses "Sunt de acord" and the answer is confirmed, Then one consent record with the text version and the time is stored and the journal route opens.
+  - AC-F001-06: Given an account with no current consent, When any food or strength command or an import is sent, Then the answer is `consent_required` and nothing is stored; Given consent is then given, When the same operation id is sent again, Then it is stored once.
+  - AC-F001-07: Given an account with a current consent, When it withdraws in Cont and confirms once, Then a new journal write answers `consent_required`, its entries stay readable, deleting an entry still succeeds and the journal shows that consent was withdrawn.
+  - AC-F001-08: Given a trainer with a nutrition grant and a client without a current consent, When the trainer saves a goal for the client, Then `consent_required` is returned and nothing is stored.
+  - AC-F001-09: Given accounts A and B, When A reads consent records, Then only A's records are returned; no account can insert or change a record except through the consent commands.
+- **Open items:** OPEN-313 (identifier, method, recovery, session length); OPEN-314 (account deletion, legal; retention
+  decided as until account deletion, D-488); the controller's legal name in the consent text (D-487, G-143).
 
 ## F-002 Pair relationship and consent-grant model
 

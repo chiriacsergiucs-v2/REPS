@@ -32,10 +32,20 @@ export async function signInHere(page: Page, email: string): Promise<void> {
   await page.getByRole('button', { name: 'Intră în cont' }).click();
 }
 
-/** Opens the app and signs in; ends on the journal (SCR-010). */
+/**
+ * SCR-057 (WP-065, AC-F001-05): a new account meets the consent step before the first journal use; this agrees and
+ * ends where the step was opened from (`next`).
+ */
+export async function giveConsent(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sunt de acord' }).click();
+}
+
+/** Opens the app and signs in, giving consent at the step a new account meets; ends on the journal (SCR-010). */
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('');
   await signInHere(page, email);
+  await giveConsent(page);
   await expect(page).toHaveURL(/\/RitM\/jurnal$/);
 }
 

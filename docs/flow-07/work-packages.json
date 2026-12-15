@@ -2525,25 +2525,57 @@
       "F-001",
       "F-002"
     ],
-    "objective": "Explicit consent capture (RV4-013): OD-5 concluded that explicit consent under GDPR Art. 9(2)(a) applies (D-487), so a consent record, a consent step before the first health entry and its texts are built.",
+    "objective": "Explicit consent capture (RV4-013): OD-5 answered in part by the owner 2026-12-15 (D-487): the basis is explicit consent under GDPR Art. 9(2)(a). A consent record, a consent step before the first journal use (SCR-057), withdrawal in the account (SCR-002) and the consent gate on every journal write in the database (ADR-028, D-494).",
     "justification": "RISK-020: the legal outcome would change onboarding and the data model; without a package the change would land late on the release path. Size M (conditional).",
     "dependsOn": [
       "WP-026"
     ],
     "decisions": [
       "OD-5",
-      "ADR-021",
       "D-487",
-      "D-491"
+      "D-488",
+      "D-491",
+      "D-494",
+      "ADR-021",
+      "ADR-027",
+      "ADR-028"
     ],
-    "boundaries": "Built only after OD-5; texts approved by the owner (OA-13); a new table or column follows the change-management rules and an ADR.",
+    "boundaries": "identity domain and the shell gate; texts approved by the owner (OA-13); the controller name comes on release day (ADR-027, G-143); open remainders in G-144; a new table follows ADR-028.",
     "expectedModules": [
-      "supabase/migrations/<ts>_consent_record.sql (to be created)",
-      "src/domains/identity/ui/ConsentStep.tsx (to be created)"
+      "supabase/migrations/20261217000100_identity_health_consent.sql",
+      "supabase/tests/identity_health_consent.sql",
+      "src/domains/identity/model/consent.ts",
+      "src/domains/identity/ui/ConsentScreen.tsx",
+      "src/domains/identity/ui/ConsentSection.tsx",
+      "src/app/HealthConsent.tsx"
     ],
-    "contracts": [],
-    "tests": [],
-    "acceptance": [],
+    "contracts": [
+      "C-ID-07 giveHealthConsent",
+      "C-ID-08 withdrawHealthConsent",
+      "C-ID-09 getHealthConsents"
+    ],
+    "tests": [
+      "T-286",
+      "T-287",
+      "T-288",
+      "T-289",
+      "T-290",
+      "T-291",
+      "T-292",
+      "T-293"
+    ],
+    "acceptance": [
+      "AC-F001-05",
+      "AC-F001-06",
+      "AC-F001-07",
+      "AC-F001-08",
+      "AC-F001-09",
+      "UIAC-SCR057-01",
+      "UIAC-SCR057-02",
+      "UIAC-SCR057-03",
+      "UIAC-SCR002-03",
+      "UIAC-SCR002-04"
+    ],
     "evidence": "Owner decision on LEG-02/LEG-03 cited; if built: pull request number, `verify` run id on the head sha, find-it file for the consent step at 390 and 1280 px; if not needed: the decision reference.",
     "risks": [
       "RISK-020"

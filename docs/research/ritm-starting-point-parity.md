@@ -44,9 +44,9 @@ a separate web search of four strength apps (Strong, Hevy, JEFIT, Fitbod). The s
 | Supersets | Strong, Hevy, JEFIT | F-046 Superset grouping | conditional |
 | Routines and templates | Strong, Hevy, JEFIT, Fitbod | F-010 Personal routines | conditional |
 | Workout history calendar | Hevy, JEFIT | F-045 Completed workout calendar | v1-prereq |
-| PR tracking | Hevy, Strong | none | not in register (G-144) |
-| Progress graphs | Hevy, JEFIT | none | not in register (G-145) |
-| Per-exercise history view | Hevy, JEFIT | none | not in register (G-146) |
+| PR tracking | Hevy, Strong | none | not in register (G-146) |
+| Progress graphs | Hevy, JEFIT | none | not in register (G-147) |
+| Per-exercise history view | Hevy, JEFIT | none | not in register (G-148) |
 
 F-049 and F-046 are conditional. If the owner counts set types and supersets as table stakes they need promotion. CSV
 export (F-060 Workout CSV export) was not re-checked.
@@ -61,7 +61,7 @@ equivalent in the researched apps. Their case rests on the baseline and the pilo
 - Strength claims come from vendor blogs; first-party pages were not read.
 - The register search was by keyword in `features.json`; the baseline was not searched for PR, graph or history
   features under other names.
-- G-144, G-145 and G-146 in `docs/gaps.md` record the three missing rows.
+- G-146, G-147 and G-148 in `docs/gaps.md` record the three missing rows.
 
 ## Sources
 

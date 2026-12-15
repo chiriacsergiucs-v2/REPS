@@ -10,9 +10,16 @@
 // import preview SCR-053 at 390 px is one card per row and the page does not scroll sideways (local stack).
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { MAILPIT, movingElements, overflow, signInByKeyboard, smallTargets } from './support/a11y.ts';
+import {
+  giveConsentByKeyboard,
+  MAILPIT,
+  movingElements,
+  overflow,
+  signInByKeyboard,
+  smallTargets,
+} from './support/a11y.ts';
 import { ROUTE_PATHS } from './support/routes.ts';
-import { choose, freshEmail, signIn, signInHere } from './support/stack.ts';
+import { choose, freshEmail, giveConsent, signIn, signInHere } from './support/stack.ts';
 
 /** T-04 output; CI uploads it as the `theme-screens` artifact (.github/workflows/ci.yml, S5). */
 const SHOT_DIR = process.env.RITM_THEME_SHOTS_DIR ?? 'reports/theme-screens';
@@ -59,6 +66,7 @@ test.describe('signed in (local stack)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('');
     await signInByKeyboard(page, `layout-${Date.now().toString(36)}@example.test`);
+    await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/RitM\/jurnal$/);
     expect(await visitAll(page, true)).toEqual([]);
   });
@@ -127,6 +135,7 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     const page = await coarsePage(browser);
     await page.goto('');
     await signInByKeyboard(page, freshEmail('coarse'));
+    await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/RitM\/jurnal$/);
     expect(await eachRoute(page, coarseCheck(page))).toEqual([]);
   });
@@ -247,6 +256,7 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await capture(client, 'SCR-032');
     await client.getByRole('checkbox', { name: 'Partajez antrenamentele' }).check();
     await client.getByRole('button', { name: 'Accept invitația' }).click();
+    await giveConsent(client);
     await expect(client).toHaveURL(/\/RitM\/jurnal$/);
 
     // Client: SCR-012 filled in, then SCR-011 with the entry.

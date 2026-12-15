@@ -606,6 +606,16 @@ onOpenRow(i: number): void }`; statuses from the transfer model.
 download is triggered by the container through a platform helper that saves a `Blob` (no long-lived link, ADR-009).
 Tests (CMP-201..209): C each; F — screen UIACs.
 
+**CMP-210 ConsentStep** — SCR-057 (WP-065): `{ identity: IdentityData; accountId: AccountId; onGiven(c: HealthConsent): void;
+onNotNow(): void }`; the consent texts, CMP-010 "Sunt de acord" (busy while sending) and a text CMP-010 "Nu acum".
+
+**CMP-211 ConsentSection** — SCR-002 (WP-065): `{ latest: HealthConsent | null | undefined; giveAgainHref: string;
+onChanged(c: HealthConsent): void }`; the record line, CMP-010 "Retrage acordul" and CMP-013 to confirm, or the "Dă din
+nou acordul" link.
+
+**CMP-212 ConsentWithdrawnBanner** — journal routes after a withdrawal (WP-065, D-494): a `role=status` line and the "Dă
+din nou acordul" link to SCR-057; not dismissible.
+
 ## 4. Data hooks (orchestration, per domain `ui/hooks`)
 
 Hooks wrap the domain `data/` functions; they are not components and have no CMP id. Each mutation hook owns the

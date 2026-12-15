@@ -26,6 +26,7 @@ import { signIn } from '../consent/helpers.ts';
 import { fakeCoaching } from '../fakes/coaching.ts';
 import { ALEX, connection, fakeConsent, invitation, seedHistory, TOKEN } from '../fakes/consent.ts';
 import { fakeFood } from '../fakes/food.ts';
+import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer, type FakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
@@ -112,11 +113,16 @@ function importIntoHistory(transfer: FakeTransfer, strength: FakeStrength): void
 }
 
 describe.each(WIDTHS)('journeys at %i px', (width) => {
-  test('UIJ-01 T-194 AC-F001-01 first launch: sign in, then the empty journal offers food and a workout', async () => {
-    const { user } = renderApp({ route: '/', width });
+  test('UIJ-01 T-194 AC-F001-01 AC-F001-05 first launch: sign in, give consent, then the empty journal offers food and a workout', async () => {
+    const identity = fakeIdentity({ consent: 'none' });
+    const { user } = renderApp({ route: '/', width, data: { identity } });
     expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
     await signIn(user);
+    // WP-065: the consent step comes before the first journal use (SCR-057).
+    expect(await screen.findByRole('heading', { level: 1, name: t('consent.title') })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: t('consent.agree') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('journal.title') })).toBeTruthy();
+    expect(identity.consents).toHaveLength(1);
     expect(screen.getByRole('button', { name: t('journal.addFood') })).toBeTruthy();
     expect(screen.getByRole('button', { name: t('journal.startWorkout') })).toBeTruthy();
     expect(screen.getByRole('navigation')).toBeTruthy();

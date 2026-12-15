@@ -7,6 +7,7 @@ import { t, type MessageKey } from '../../../platform/i18n/index.ts';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import { AccountPanel } from './AccountPanel.tsx';
+import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';
 
 export interface AccountScreenProps {
   identity: IdentityData;
@@ -20,10 +21,12 @@ export interface AccountScreenProps {
    * shows `account.signOutDraft` (UIAC-SCR002-02). The shell answers it from the strength draft read (C-ST-25).
    */
   draftOnDevice?: () => Promise<boolean>;
+  /** The health consent section (WP-065, AC-F001-07); absent when the shell does not pass it. */
+  consent?: Omit<ConsentSectionProps, 'identity'>;
 }
 
 export function AccountScreen(props: AccountScreenProps): ReactElement {
-  const { identity, sessionEmail, links, onSignOut, draftOnDevice } = props;
+  const { identity, sessionEmail, links, onSignOut, draftOnDevice, consent } = props;
   const [warn, setWarn] = useState(false);
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
   const [failed, setFailed] = useState(false);
@@ -73,6 +76,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
           })()
         }
       />
+      {consent ? <ConsentSection identity={identity} {...consent} /> : null}
       <ConfirmDialog
         open={warn}
         title={t('account.signOut')}

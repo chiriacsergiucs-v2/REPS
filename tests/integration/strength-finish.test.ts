@@ -9,7 +9,16 @@
 // Runs only with `pnpm test:integration` after `supabase start` (CI S3). Synthetic accounts only (FX-01, FX-04).
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { call, exercise, newAccount, rows, sessionPayload, stackConfigured, type Account } from './stack.ts';
+import {
+  call,
+  exercise,
+  giveConsent,
+  newAccount,
+  rows,
+  sessionPayload,
+  stackConfigured,
+  type Account,
+} from './stack.ts';
 
 const PARALLEL = 4;
 let client: Account;
@@ -18,6 +27,7 @@ let exerciseId = '';
 beforeAll(async () => {
   expect(stackConfigured(), 'VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY from supabase status').toBe(true);
   client = await newAccount('t023');
+  await giveConsent(client);
   exerciseId = await exercise(client, 'Ramat cu haltera');
 });
 

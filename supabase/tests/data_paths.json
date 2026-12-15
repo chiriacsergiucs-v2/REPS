@@ -23,6 +23,7 @@
     "food_nutrient_targets",
     "food_water_day_totals",
     "food_water_entries",
+    "identity_health_consents",
     "identity_profiles",
     "strength_equipment",
     "strength_exercise_reminders",

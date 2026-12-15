@@ -128,13 +128,14 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 
 | Family | Defined in FLOW 03 | Mapped to ≥ 1 test | Unmapped | Mapped only to blocked tests |
 | --- | --- | --- | --- | --- |
-| Acceptance criteria (AC) | 168 | 168 / 168 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
+| Acceptance criteria (AC) | 173 | 173 / 173 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 285 ids (T-001..T-285), of which T-185 is retired;
-284 active: ready 278, blocked 6 (T-159: pilot participants' tools; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 293 ids (T-001..T-293), of which T-185 is retired;
+292 active: ready 286, blocked 6 (T-159: pilot participants' tools; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
+Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
@@ -608,6 +609,14 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-283 | `resolveTarget` prefers the weekday target over the every-day target and the latest start on or before the day | unit | P,N,B | AC-F095-04 | — | — | D2 | S1 | food | ready |
 | T-284 | The targets section adds a fibre target and a water target and lists them with their units, and refuses an amount of 0, at 390 and 1280 px | component | P,N | AC-F095-01, AC-F095-02 | FX-04 | M-net | D2 | S2 | food | ready |
 | T-285 | The food day shows nutrient and water progress against the resolved targets, with the weekday target on its weekday | component | P | AC-F095-04, AC-F095-05 | FX-04 | M-clock, M-net | D2 | S2 | food | ready |
+| T-286 | Giving consent stores one record with the text version and time; the same operation id answers the same record; a stale text version returns `invalid` | integration | P,N | AC-F001-05 | FX-01 | — | D4 | S3 | identity | ready |
+| T-287 | Without a current consent a food, strength and import command each return `consent_required`, store nothing and write no receipt; after consent the same operation id is stored once; a profile command is not gated | security | N | AC-F001-06, BR-019 | FX-01 | — | D4 | S3 | identity | ready |
+| T-288 | After a withdrawal a new write returns `consent_required`, a delete succeeds, a restore is refused and the record keeps its withdrawal time | security | P,N | AC-F001-07 | FX-01 | — | D4 | S3 | identity | ready |
+| T-289 | A trainer with a nutrition grant saving a goal for a client without a current consent gets `consent_required` and nothing is stored; once the client consents again the same operation is stored; without a grant the answer is `denied` whatever the client's consent | security | N | AC-F001-08 | FX-01,FX-02 | — | D4 | S3 | identity | ready |
+| T-290 | An API role cannot insert a consent row; anon reads none; another account reads none of the rows | security | N | AC-F001-09, BR-047 | FX-01 | — | D4 | S3 | identity | ready |
+| T-291 | With no consent a journal route opens SCR-057; agreeing opens the food day; offline nothing is stored; a non-journal route is not gated; at 390 and 1280 px | component | P,N | AC-F001-05, UIAC-SCR057-01, UIAC-SCR057-02, UIAC-SCR057-03 | FX-01 | M-backend | D1 | S2 | identity | ready |
+| T-292 | SCR-002 withdraws consent after one confirmation and shows the date; the journal then shows the withdrawn banner; at 390 and 1280 px | component | P | AC-F001-07, UIAC-SCR002-03, UIAC-SCR002-04 | FX-01 | M-backend | D1 | S2 | identity | ready |
+| T-293 | The latest record decides the consent status and the gate covers only the journal routes | unit | P | AC-F001-05, AC-F001-07 | — | — | D1 | S1 | identity | ready |
 
 ## Reverse index: acceptance criteria → tests
 
@@ -617,6 +626,11 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F001-02 | T-002, T-211 |
 | AC-F001-03 | T-003 |
 | AC-F001-04 | T-004 |
+| AC-F001-05 | T-286, T-291, T-293 |
+| AC-F001-06 | T-287 |
+| AC-F001-07 | T-288, T-292, T-293 |
+| AC-F001-08 | T-289 |
+| AC-F001-09 | T-290 |
 | AC-F002-01 | T-006 |
 | AC-F002-02 | T-007 |
 | AC-F002-03 | T-008 |

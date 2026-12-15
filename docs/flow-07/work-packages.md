@@ -16,8 +16,8 @@
 - By phase: 0: 5, 1: 5, 2: 10, 3: 35, 4: 8, 5: 7, 6: 2
 - Sizes: S 28, M 36, L 8
 - Eligible features covered: 32 of 32
-- Acceptance ids assigned: 168 FLOW 03 acceptance criteria (of 168) and 153 UI criteria (of 153 live; UIAC-SCR003-01 is retired)
-- Test assignments: 284 distinct tests (the 284 active of 285 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
+- Acceptance ids assigned: 173 FLOW 03 acceptance criteria (of 173) and 158 UI criteria (of 158 live; UIAC-SCR003-01 is retired)
+- Test assignments: 292 distinct tests (the 292 active of 293 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 146; packages with a direct blocker: 9; parallelizable: 60
 
 ## Register

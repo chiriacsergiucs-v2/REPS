@@ -985,7 +985,7 @@
       "title": "App shell, feature registry, test harnesses",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -1009,7 +1009,7 @@
           "T-195"
         ]
       },
-      "evidence": "CI run 48245148287 (PR #3, 730f87a); T-177, T-178, T-195, SCR-003 pass; T-201 comparison with the previous main build: S4 job 151994506412 of CI run 49385088895 (G-015); T-191 and T-195, signed out and signed in, pass locally against the local stack on the production build 2026-12-14 (`a11y.spec.ts`, `a11y-routes.spec.ts`, `layout.spec.ts`; PR #109); open: G-124 (S5 e2e is paused in CI by the owner, so no CI job summary lists T-191 and T-195)",
+      "evidence": "CI run 48245148287 (PR #3, 730f87a); T-177, T-178, T-195, SCR-003 pass; T-201 comparison with the previous main build: S4 job 151994506412 of CI run 49385088895 (G-015); T-191 and T-195, signed out and signed in, pass locally against the local stack on the production build 2026-12-14 (`a11y.spec.ts`, `a11y-routes.spec.ts`, `layout.spec.ts`; PR #109); open: G-124 (S5 e2e is paused in CI by the owner, so no CI job summary lists T-191 and T-195); batch D (PR #161): no non-test item left; the open part is CI evidence for T-191 and T-195, which waits on the owner's S5 pause (Task 550) and is listed in planning/test-gaps.md",
       "history": [
         {
           "date": "2026-12-14",
@@ -1025,6 +1025,10 @@
             "date": "2026-12-14",
             "notes": "WP-022 Partially done: signed-in T-191/T-195 pass locally; only G-124 (owner pause of S5 in CI) open"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Batch D (PR #161): checked the WP-022 modules: shell, registry, SCR-003, secret and CSP scans, and the 404.html SPA fallback (written by the build in vite.config.ts) are on main. The only open item is CI evidence for T-191 and T-195, held by the owner's pause of S5 (G-124, Task 550); D-729 defers tests, so a planning/test-gaps.md row records it. Closed; the remainder lives in Task 550."
         }
       ],
       "was": [
@@ -6637,7 +6641,7 @@
       "title": "Security hardening",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -6664,7 +6668,7 @@
           "T-188"
         ]
       },
-      "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-182 pass (`tests/security/user-text.test.tsx` 20/20: 10 cases × 2 payloads over 13 screens, `tests/security/raw-html-lint.test.ts` 10/10); T-188 in-app frame check pass in jsdom (`tests/security/frame-guard.test.tsx` 5/5), browser half `e2e/security.spec.ts` passes locally (5/5); G-081 paid in PR #93, G-085 paid earlier (archive); open: G-080 (frame header, OD-3)",
+      "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-182 pass (`tests/security/user-text.test.tsx` 20/20: 10 cases × 2 payloads over 13 screens, `tests/security/raw-html-lint.test.ts` 10/10); T-188 in-app frame check pass in jsdom (`tests/security/frame-guard.test.tsx` 5/5), browser half `e2e/security.spec.ts` passes locally (5/5); G-081 paid in PR #93, G-085 paid earlier (archive); open: G-080 (frame header, OD-3); batch D (PR #161): remainder moved: the frame header (G-080) is Task 536, the browser half of T-188 in CI waits on Task 550 (planning/test-gaps.md)",
       "history": [
         {
           "date": "",
@@ -6696,6 +6700,10 @@
             "date": "",
             "notes": "backlog: Partially done; open gap G-080 (frame header needs OD-3, a header-capable host); G-081 and G-085 paid"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Batch D (PR #161): no repository-side item left. T-182 and the in-app half of T-188 pass (PR #3). The header half needs a host that sends response headers; that is Task 536 (blocked by the OD-3 host). The browser half of T-188 in CI waits on the S5 pause (Task 550) and is in planning/test-gaps.md. Closed; the remainder lives in Tasks 536 and 550."
         }
       ],
       "was": [
@@ -7042,7 +7050,7 @@
       "title": "Auth security parameters applied",
       "epic": 1,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -7055,7 +7063,7 @@
           "T-183"
         ]
       },
-      "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-183 file half passes (`tests/platform/auth-config.test.ts` 5/5: code lifetime 600 s, 96 verifications per hour per address, session 720h, no inactivity timeout); hosted mechanism in `docs/runbooks/hosted-auth-settings.md`; open: G-090 (per-account limits), G-093 (staging half, OD-1)",
+      "evidence": "CI run 48259894570 green on 6ad3188 (PR #3, merged a24acf7): T-183 file half passes (`tests/platform/auth-config.test.ts` 5/5: code lifetime 600 s, 96 verifications per hour per address, session 720h, no inactivity timeout); hosted mechanism in `docs/runbooks/hosted-auth-settings.md`; open: G-090 (per-account limits), G-093 (staging half, OD-1); batch D (PR #161): config.toml already holds every value the provider can express; remainder moved: per-account limits Task 538, staging push and check Task 539 (owner actions listed in docs/runbooks/hosted-auth-settings.md)",
       "history": [
         {
           "date": "",
@@ -7073,6 +7081,10 @@
             "date": "",
             "notes": "backlog: Partially done; open gaps G-090 (per-account limits, provider configuration) and G-093 (staging push needs the operator provider access token)"
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Batch D (PR #161): supabase/config.toml already holds every D-439/D-440 value the provider configuration can express (otp_expiry 600, token_verifications 8 per 5 min, timebox 720h, no inactivity timeout). The runbook now lists the owner actions on the hosted projects (operator access token, config diff/push on staging, the dashboard check, production behind approval). Remainder: per-account limits Task 538, staging half Task 539. Closed."
         }
       ],
       "was": [
@@ -29231,7 +29243,12 @@
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Batch D (PR #161): not built. The hosting chosen by OD-3 is GitHub Pages (.github/workflows/pages.yml); ADR-018 records that it cannot send response headers, and the repository has no header configuration a Pages site would read (no _headers, no host config). A meta-tag CSP cannot carry frame-ancestors and X-Frame-Options is ignored in a meta tag. Owner action: choose a host or a proxy in front of the custom domain that sends 'Content-Security-Policy: frame-ancestors 'none'' (ADR-018 Option B, for example Cloudflare Pages or Netlify, pricing not verified); that is a new origin and host, so a new ADR first (stop condition, operating-model §7.2). Then add the header in that host's configuration and a T-188 header case. The in-app frame check (src/app/FrameGuard.tsx) stays the defence until then."
+        }
+      ],
       "was": [
         "G-080"
       ],
@@ -29283,7 +29300,12 @@
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Batch D (PR #161): not built; a team or owner decision is needed (question for the next batch). Supabase's Auth Hooks page (read 2026-12-15) lists the available hooks: Before User Created, Custom Access Token, Send SMS, Send Email, MFA Verification Attempt and Password Verification Attempt (the last two on the Teams and Enterprise plans). No hook runs on an emailed-code verification, so a database counter cannot see a failed code entry; a counter the app reports itself would be skipped by anyone calling the provider's verify endpoint directly, so it would not enforce D-439 (no migration added; slot 20261220000140 unused). Whether the provider writes any row on a failed entry is unverified. Options for the owner: (a) accept the per-IP-address limit (96 per hour) as the D-439 bound by a new D row amending D-439; (b) ask the provider for a per-account limit on email-code verification; (c) another auth path that the database or a server function fully controls (ADR change). Recorded in docs/runbooks/hosted-auth-settings.md."
+        }
+      ],
       "was": [
         "G-090"
       ],

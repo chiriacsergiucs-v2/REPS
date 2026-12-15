@@ -99,7 +99,10 @@ the owner selects V1 scope later (APF line 14).
 | F-089 | Direct checkout links for a specific offer | commerce | deferred | 51.5 | 1 | F-081, F-076 | medium |
 | F-090 | Trainer reads an authorized client journal | coaching | v1-prereq | 65 | 1 | F-003, F-020, F-021, F-006, F-008 | medium |
 | F-091 | Water tracking | food | v1-standalone | 73.5 | 1 | F-017 | medium |
-| F-092 | Intermittent fasting timer | food | v1-standalone | 73.5 | 1 | — | medium |
+| F-092 | Intermittent fasting timer | food | v1-standalone | 73.5 | 1 | F-017 | medium |
+| F-093 | Personal calorie and macro goals | food | v1-standalone | 73.5 | 1 | F-017, F-003 | medium |
+| F-094 | Nutrient values on food entries | food | v1-standalone | 73.5 | 1 | F-014, F-017 | medium |
+| F-095 | Nutrient and water targets | food | v1-standalone | 73.5 | 1 | F-093, F-094, F-091 | medium |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -110,18 +113,18 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 6 |
+| v1-standalone | 9 |
 | v1-prereq | 15 |
 | conditional | 41 |
 | deferred | 15 |
 | blocked | 7 |
-| **Total** | **92** |
+| **Total** | **95** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 27 | 1 | 3 | 3 | 12 | 1 | 7 |
+| food | 30 | 1 | 6 | 3 | 12 | 1 | 7 |
 | strength | 19 | 2 | 2 | 4 | 11 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -130,7 +133,7 @@ the owner selects V1 scope later (APF line 14).
 | import | 6 | 0 | 0 | 2 | 4 | 0 | 0 |
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **92** | **8** | **6** | **15** | **41** | **15** | **7** |
+| **Total** | **95** | **8** | **9** | **15** | **41** | **15** | **7** |
 
 ### By source
 
@@ -138,7 +141,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 2 |
+| owner | 5 |
 
 ### Top 10 by weighted score
 
@@ -400,3 +403,5 @@ which depend on decisions still open:
 | IC-1 | F-047 Paired-watch logging together with a single-editor policy | If the pilot restricts workouts to one editor at a time, the watch can only act through the phone as primary editor. | [B:408], [B:414], decision [B:830] |
 | IC-2 | F-070 Exercise video, F-034 Meal photo or F-035 Catalog photo reports, delivered through bearer (presigned) links that check consent only at issue | Incompatible with the server-side revocation requirement unless delivery is permission-checked or the issued access can be invalidated. | [B:32], [B:63-65], decision [B:834] |
 | IC-3 | Trainer-facing totals (F-025 Weekly check-in, F-072 Digest) together with date-bounded sharing windows | Totals must be recomputed under the current scope or suppressed; a stale cached aggregate discloses hidden days. | [B:75-77], decisions [B:833], [B:854] |
+
+> Revision 2026-12-15 (owner instruction, change class C5): added the owner-added features F-093, *Personal calorie and macro goals*, F-094, *Nutrient values on food entries*, and F-095, *Nutrient and water targets* (v1-standalone, score 73.5 each, coverage 1; PF-026, PF-020, PF-028 and PT-609 of `docs/research/ritm-feature-proposals.md` and the implementation plan). The owner approved all three for the scope in the session of 2026-12-15. New edges: F-017 and F-003 to F-093, F-014 and F-017 to F-094, and F-093, F-094 and F-091 to F-095; the cycle check over `features.json` reports 0 cycles.

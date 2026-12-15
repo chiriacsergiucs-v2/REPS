@@ -38,6 +38,7 @@
 | [ADR-021](ADR-021-privacy-and-security-baseline.md) | Privacy and security | **Proposed (owner decision required)** | recommendation 85% | Privacy-by-design baseline now; GDPR obligations (incl. Article 9 question) specified in FLOW 06 | 005 |
 | [ADR-022](ADR-022-repository-structure-and-boundary-enforcement.md) | Repository and boundaries | Accepted (autonomous) | 87% | `src/domains/<d>/{model,data,ui,index.ts}`, platform, shared, app; ESLint + architecture tests + SQL RLS test | 001, 003, 004 |
 | [ADR-025](ADR-025-additive-owner-only-food-tables.md) | Additive owner-only food tables | Accepted (owner, 2026-12-14) | 85% | One pattern: owner-only RLS, receipt-backed commands, base revisions, soft delete, no trainer path; each feature cites it | 009, 012, 013, 016 |
+| [ADR-026](ADR-026-goals-trainer-write-and-nutrient-columns.md) | Goals with a trainer-set record, nutrient columns, nutrient targets | Accepted (owner, 2026-12-15) | 80% | Separate trainer goal under an active nutrition grant, six nullable nutrient columns on food entries, owner-only nutrient targets | 009, 012, 013, 025 |
 
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

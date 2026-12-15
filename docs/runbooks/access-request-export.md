@@ -35,6 +35,11 @@ Invitation token and code hashes and receipt payload hashes are left out. `{"ok"
 
 The function reads only; it changes nothing (T-299).
 
+Limit: the function finds tables by the names of their identity columns (`client_id`, `trainer_id`, `actor_id`,
+`account_id`, `changed_by`, `set_by`, `accepted_by`, and `id` on the profile). A table added later whose person column
+has another name is not in the copy; T-299 fails for such a column when it is a foreign key to `identity_profiles`. When
+a package adds a table that names the person otherwise, it extends the function by a forward migration and T-299.
+
 ## 3. Send it
 
 - Send the file to the account's email address only, as an attachment or through the owner's encrypted storage link.

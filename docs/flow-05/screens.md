@@ -2079,7 +2079,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```
 
 - **Components:** CMP-187, CMP-188, CMP-019, CMP-020.
-- **Data dependencies:** confirmed sessions of the exercise from `listSessions` (C-ST-12) and the sets of each; records, the series and the estimates are computed on read from those sets by the strength model (F-096, F-097, F-055); nothing is stored. The contract text for any new read is written in WP-100 and WP-101.
+- **Data dependencies:** the client's own sessions from `listSessions` (C-ST-12), which carry their sets; `estimateOneRepMax` (C-ST-27), `exerciseRecords` (C-ST-28) and `exerciseProgress` (C-ST-29) compute the estimates, records and series on read; nothing is stored and no new server read exists (ADR-029, D-495..D-501). A trainer never reaches this screen (BR-025, D-500).
 - **State ownership:** URL `:id` (the exercise); server query `['strength','exercise-history',id]`.
 - **Actions:** a point of the graph → opens that session (SCR-022); back to the session.
 - **Validation:** none.

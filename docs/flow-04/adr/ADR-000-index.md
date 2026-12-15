@@ -41,6 +41,7 @@
 | [ADR-026](ADR-026-goals-trainer-write-and-nutrient-columns.md) | Goals with a trainer-set record, nutrient columns, nutrient targets | Accepted (owner, 2026-12-15) | 80% | Separate trainer goal under an active nutrition grant, six nullable nutrient columns on food entries, owner-only nutrient targets | 009, 012, 013, 025 |
 | [ADR-027](ADR-027-firm-identity-required-at-release.md) | Firm identity required at release | Accepted (owner, 2026-12-15) | 85% | Firm legal name, CUI and Reg. Com. number required by the Gate F checklist on release day, not by any package; shown in the privacy notice and an About screen | 014, 015, 019, 021 |
 | [ADR-028](ADR-028-health-consent-record-and-gate.md) | Health consent record and gate | Accepted (owner, 2026-12-15) | 80% | Consent table, gate in `private.op_begin` on journal commands, deletes open after a withdrawal | 009, 012, 021 |
+| [ADR-029](ADR-029-strength-records-computed-on-device.md) | Strength records, estimate and progress computed on the device | Proposed (owner acceptance: merge) | 85% | Pure device models over `listSessions`; nothing stored; owner-only; no migration | 009, 012 |
 
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

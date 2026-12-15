@@ -76,10 +76,12 @@ the set.
 - Added: F-096 Personal records per exercise (G-146, D-495, WP-100), F-097 Exercise progress graph (G-147, D-496,
   WP-101); F-055 Estimated one-rep max moved from conditional to v1-standalone (D-497, WP-099), because F-096 needs it.
   BR-036 is revised: F-096 shows the session volume.
-- Not decided: the rep ceiling for eligible sets (OPEN-405) and the working-set scope of volume ([B:857]).
-- Not written yet: contract types, data-model text, screens, navigation and UI criteria. Each package decides at its
-  start whether an ADR is needed (operating-model §7.2 item 1). G-148 (the per-exercise history view that hosts both
-  features) stays open.
+- Decided later the same day (owner answers 2026-12-15): rep ceiling 1 to 12 reps (OPEN-405, D-498); volume adds all counted sets (B:857, D-499).
+- Design written later the same day: contract rows C-ST-27..C-ST-29, the data-model note (no new table, view or
+  function), ADR-029 (Proposed; accepted when the owner merges it) and the chart section of `design-system.md` §10. The
+  records, estimate and graph are owner-only because BR-025 and D-353 allow no trainer-facing total (D-500); the earlier
+  spec wording that let a trainer read them is replaced. G-148 (the per-exercise history view that hosts both features)
+  stays open and is planned as SCR-060.
 
 Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
 `docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-03/business-rules.md`,

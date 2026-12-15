@@ -16,6 +16,7 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-15 (F-055 Estimated one-rep max, F-096 Personal records per exercise, F-097 Exercise progress graph; change class C4, owner-approved in the 2026-12-15 session; D-495..D-501, ADR-029):** §2.5 adds C-ST-27 to C-ST-29 (pure device models) and the types `OneRepMaxEstimate`, `ExerciseRecords`, `RecordSource` and `ProgressPoint`. No new server function, table or view: the models read `listSessions` (C-ST-12), whose authorization is decided in the database. Impact: C-ST-27..29 → AC-F055-01..03, AC-F096-01..06, AC-F097-01..03 → T-300..T-309.
 - **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C4, owner-approved in the 2026-12-15 session; D-482..D-485, ADR-026):** §2.4 adds six optional nutrient fields to `LabelEntryInput` and `FoodEntry` (C-FO-01, C-FO-02, C-FO-06, C-FO-07, C-FO-08), the types `FoodGoal`, `GoalError`, `NutrientTarget`, `TargetError` and `DayNutrients`, and C-FO-22 to C-FO-31. Impact: C-FO-22..31 → T-261 to T-285 → WP-096, WP-097, WP-098.
 - **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C4, owner-approved in the 2026-12-14 session; D-477, D-478, ADR-025):** §2.4 adds C-FO-13 to C-FO-21 (water entries, fasting) with the types `WaterEntry`, `WaterError`, `Fast` and `FastError`; both are owner-only. Impact: C-FO-13..21 → T-247 to T-260 → WP-093, WP-094.
 - **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** C-ST-08 keeps an unconfirmed
@@ -343,7 +344,7 @@ export type DayNutrients = { journalDate: CivilDate; lines: { nutrient: Nutrient
 | C-FO-30 | `getNutrientTargets` | query | client | `{ accountId }` → `NutrientTarget[]` | `Unauthenticated` | Own rows only; no trainer read (D-484) | — | table `food_nutrient_targets` | AC-F095-01, AC-F095-06 |
 | C-FO-31 | `resolveTarget` | model | device | `{ targets; nutrient; date }` → `NutrientTarget \| null`: a weekday target of the date's weekday wins over an every-day target; the latest start not after the date | — | — | Pure | `food/model` | AC-F095-04, AC-F095-05 |
 
-### 2.5 strength (F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056)
+### 2.5 strength (F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-055, F-056, F-096, F-097)
 
 ```ts
 export type LoadUnit = 'kg' | 'lb';
@@ -373,6 +374,15 @@ export type PlateResult =
   | { kind: 'cannot_be_assembled'; below: Decimal | null; above: Decimal | null }
   | { kind: 'below_bar' };
 export type PlateError = Invalid<'unit' | 'barMass' | 'platePairs' | 'target'>;
+// F-055, F-096, F-097 (ADR-029, D-495..D-501): derived on the device from `WorkoutSession[]`; nothing is stored.
+export type OneRepMaxEstimate = { value: Decimal; unit: LoadUnit; model: 'epley'; version: 1 };   // load x (1 + reps / 30), D-497
+export type RecordSource = { sessionId: Uuid; sessionDate: CivilDate };
+export type ExerciseRecords = { exerciseId: Uuid;
+  heaviest: (RecordSource & { setId: Uuid; loadValue: Decimal; loadUnit: LoadUnit }) | null;
+  bestVolume: (RecordSource & { volumeKgReps: Decimal }) | null;                 // sum of reps x load in kg of one session (BR-036)
+  bestEstimate: (RecordSource & { setId: Uuid; estimate: OneRepMaxEstimate }) | null;
+  newRecordSetIds: ReadonlySet<Uuid> };                                           // sets that beat an earlier record (D-495)
+export type ProgressPoint = RecordSource & { loadValue: Decimal; loadUnit: LoadUnit };
 export type Reminder = { exerciseId: Uuid; body: string; revision: number; deletedAt: Instant | null };
 ```
 
@@ -404,6 +414,9 @@ export type Reminder = { exerciseId: Uuid; body: string; revision: number; delet
 | C-ST-24 | `convertLoadForDisplay` | model | device | `{ value: Decimal; from: LoadUnit; to: LoadUnit }` → `Decimal` (1 lb = 0.45359237 kg, 2 dp display) | — | — | Pure; never rewrites stored values (BR-015) | `strength/model` | AC-F018-04 |
 | C-ST-25 | `setDraftSessionDate` | device | client | `{ sessionDate: CivilDate }` → `Result<WorkoutDraft, Invalid<'sessionDate'> \| DraftError>`; refused while the draft is `unconfirmed` (D-426) | as typed | Signed-in account key | Full replace of the draft record | `strength/data` over C-PL-03 | AC-F008-01 |
 | C-ST-26 | `normalizeExerciseName` | model | device | `(name: string)` → `string` (`lower(NFC(trim(name)))`: trim, NFC, lower-case; inner spaces are kept; the same key as the server `name_key`, D-416) | — | — | Pure; parity vectors with SQL (EN-11) | `strength/model` | AC-F007-02, AC-F007-03 |
+| C-ST-27 | `estimateOneRepMax` | model | device | `{ loadValue: Decimal; loadUnit: LoadUnit; reps: number }` → `OneRepMaxEstimate \| null` (`load x (1 + reps / 30)`; null for a load of 0 or less and for reps below 1 or above 12, D-497, D-498) | — | — | Pure; never replaces the raw set | `strength/model` | AC-F055-01, AC-F055-02, AC-F055-03 |
+| C-ST-28 | `exerciseRecords` | model | device | `{ exerciseId: Uuid; sessions: WorkoutSession[] }` → `ExerciseRecords`: counted sets are those of confirmed sessions not excluded from comparison; units compared after `convertLoadForDisplay` (BR-015); volume is the sum of reps x load in kg over all counted sets of the exercise in one session (BR-036, D-499) | — | — | Pure; computed on read, never stored; the caller passes only the client's own sessions (BR-025, D-500) | `strength/model` | AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-05, AC-F096-06 |
+| C-ST-29 | `exerciseProgress` | model | device | `{ exerciseId: Uuid; sessions: WorkoutSession[] }` → `ProgressPoint[]` (one per confirmed session containing a counted set of the exercise: the heaviest counted set; date order, D-496) | — | — | Pure; computed on read, never stored; the client's own sessions only (D-500) | `strength/model` | AC-F097-01, AC-F097-02, AC-F097-03 |
 
 ### 2.6 coaching (F-022, F-068, F-069)
 
@@ -536,9 +549,10 @@ export { foodRoutes, ClientFoodDayView } from './ui';  // F-014, F-017, F-032, F
 
 // src/domains/strength/index.ts           (deps: consent, measurement, identity)
 export type { Exercise, SetInput, PerformedSet, WorkoutSession, WorkoutDraft, StrengthError, DraftError,
-  ResumePrefill, RestTimer, Equipment, PlateResult, Reminder, LoadUnit } from './model/types';
+  ResumePrefill, RestTimer, Equipment, PlateResult, Reminder, LoadUnit, OneRepMaxEstimate, ExerciseRecords,
+  ProgressPoint } from './model/types';
 export { validateSet, selectResumeSet, restCountdown, computePlateBreakdown, convertLoadForDisplay,
-  normalizeExerciseName } from './model';
+  normalizeExerciseName, estimateOneRepMax, exerciseRecords, exerciseProgress } from './model';
 export { searchExercises, createExercise, renameExercise, startWorkout, saveDraftSet, editDraftSet, deleteDraftSet,
   setDraftSessionDate,
   recoverDraft, discardDraft, finishWorkout, reviseWorkoutSession, deleteWorkoutSession, undoDeleteWorkoutSession,

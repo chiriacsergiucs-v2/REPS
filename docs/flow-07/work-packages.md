@@ -1060,10 +1060,10 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Objective:** Estimated one-rep max beside confirmed sets: pure Epley function (load x (1 + reps / 30)), model name and version label, no estimate for a set without load or reps below 1. Adds the exercise history screen SCR-060 (route RT-36) with the sets and their estimates.
 - **Justification and size (M):** F-055 owner-added to scope 2026-12-15 (change class C5); Epley chosen by the owner (D-497). Size M: two tests, one pure model and the new screen SCR-060.
 - **Features:** F-055 Estimated one-rep max · **Depends on:** WP-042 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-497
-- **Boundaries:** strength domain; computed on read, nothing stored; the rep ceiling stays OPEN-405 and no cap is coded.
+- **Decisions:** D-497, D-498, ADR-029
+- **Boundaries:** strength domain; computed on read, nothing stored; estimates only for sets of 1 to 12 reps (D-498); client only (D-500); merges only after ADR-029 is Accepted.
 - **Expected modules:** `src/domains/strength/model/estimate.ts (to be created)`, `tests/find-it/strength/estimate.test.tsx (to be created)`, `src/domains/strength/ui/ExerciseHistoryScreen.tsx (to be created)`
-- **Contracts:** —
+- **Contracts:** C-ST-27 estimateOneRepMax
 - **Tests:** T-300, T-301
 - **Acceptance:** AC-F055-01, AC-F055-02, AC-F055-03, UIAC-SCR060-01
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
@@ -1076,10 +1076,10 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Objective:** Personal records per exercise: heaviest load, best session volume (sum of reps x load) and best estimated one-rep max from confirmed sets, with a new-record mark on the set that beats a record.
 - **Justification and size (M):** F-096 owner-added to scope 2026-12-15 (change class C5); D-495 revises BR-036 for session volume. Size M: five tests, one pure model and one history section.
 - **Features:** F-096 Personal records per exercise · **Depends on:** WP-099 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-495, D-497
-- **Boundaries:** strength domain; records computed on read and not stored; cross-unit comparison converts for display only (BR-015); a trainer reads them only with the workout grant.
-- **Expected modules:** `src/domains/strength/model/records.ts (to be created)`, `src/domains/strength/ui/RecordsSection.tsx (to be created)`, `tests/find-it/strength/records.test.tsx (to be created)`, `supabase/tests/strength_records_access.sql (to be created)`
-- **Contracts:** —
+- **Decisions:** D-495, D-497, D-498, D-499, D-500, ADR-029
+- **Boundaries:** strength domain; records computed on read and not stored; volume adds every counted set (D-499); cross-unit comparison converts for display only (BR-015); owner-only, no trainer path (BR-025, D-500); merges only after ADR-029 is Accepted.
+- **Expected modules:** `src/domains/strength/model/records.ts (to be created)`, `src/domains/strength/ui/RecordsSection.tsx (to be created)`, `tests/find-it/strength/records.test.tsx (to be created)`, `tests/find-it/coaching/no-records-for-trainer.test.tsx (to be created)`
+- **Contracts:** C-ST-28 exerciseRecords
 - **Tests:** T-302, T-303, T-304, T-305, T-306
 - **Acceptance:** AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-05, AC-F096-06, AC-F096-07, UIAC-SCR060-02, UIAC-SCR060-03
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
@@ -1092,10 +1092,10 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Objective:** Exercise progress graph: one point per confirmed session at the heaviest set load of the exercise, date order, a tap opens the session, empty message when there is none. Adds the graph to SCR-060.
 - **Justification and size (M):** F-097 owner-added to scope 2026-12-15 (change class C5); D-496. Size M: three tests, one pure series model and one graph component.
 - **Features:** F-097 Exercise progress graph · **Depends on:** WP-099 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-496
-- **Boundaries:** strength domain; one series only (heaviest load); no volume or estimate series; computed on read and not stored; a trainer reads it only with the workout grant.
+- **Decisions:** D-496, D-500, D-501, ADR-029
+- **Boundaries:** strength domain; one series only (heaviest load); inline SVG with no charting library (D-501); computed on read and not stored; owner-only (D-500); merges only after ADR-029 is Accepted.
 - **Expected modules:** `src/domains/strength/model/progress.ts (to be created)`, `src/domains/strength/ui/ProgressGraph.tsx (to be created)`, `tests/find-it/strength/progress.test.tsx (to be created)`
-- **Contracts:** —
+- **Contracts:** C-ST-29 exerciseProgress
 - **Tests:** T-307, T-308, T-309
 - **Acceptance:** AC-F097-01, AC-F097-02, AC-F097-03, AC-F097-04, AC-F097-05, UIAC-SCR060-04, UIAC-SCR060-05
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.

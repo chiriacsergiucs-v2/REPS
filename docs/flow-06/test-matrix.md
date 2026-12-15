@@ -144,11 +144,11 @@ firm identity from release settings, the privacy notice (SCR-058), About (SCR-05
 request. T-190 is the staging rehearsal of the operator procedure (`docs/runbooks/access-request-export.md`) whose
 function T-299 proves in S3; T-189 and T-227 run in `supabase/tests/account_deletion.sql`, T-299 in
 `supabase/tests/access_export.sql`. The level, kind and stage counts below predate this revision.
-By level: integration 73, security 48, component 43, unit 27, calculation 17, production smoke 7, recovery 7,
+By level: integration 73, security 46, component 45, unit 27, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
 theme 2, performance 2.
 By kind (a test can be several): positive 114, negative 134, boundary 44.
-By CI stage (a test can run in two): S0 5, S1 50, S2 57, S3 114, S4 4, S5 21, S6 9, S7 8, S8 1, S9 2.
+By CI stage (a test can run in two): S0 5, S1 50, S2 59, S3 112, S4 4, S5 21, S6 9, S7 8, S8 1, S9 2.
 
 Counts of the 2026-12-08 run, superseded: 219 tests; ready 208, blocked 11; 122 AC, 47 BR, 33 TV.
 
@@ -635,7 +635,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 
 | Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-300 | The Epley estimate of 100 kg x 5 is 116.67 kg; no load, a load of 0 and reps below 1 give no estimate and never a zero | unit | P,N,B | AC-F055-01, AC-F055-02 | FX-08 | — | D1 | S1 | strength | ready |
+| T-300 | The Epley estimate of 100 kg x 5 is 116.67 kg; no load, a load of 0, reps below 1, 13 reps and a set excluded from comparison give no estimate and never a zero; 12 reps gives one | unit | P,N,B | AC-F055-01, AC-F055-02 | FX-08 | — | D1 | S1 | strength | ready |
 | T-301 | The exercise history shows the estimate labelled as modeled by Epley v1 beside the unchanged raw set, and follows an edited set, at 390 and 1280 px | component | P | AC-F055-01, AC-F055-03 | FX-04 | M-backend | D1 | S2 | strength | ready |
 
 ### F-096 Personal records per exercise
@@ -644,9 +644,9 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-302 | From confirmed sets the heaviest load, the best session volume (sum of reps x load) and the best estimated one-rep max are returned with their dates; a deleted record set gives the next best | unit | P,N,B | AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-06, BR-015, BR-036 | FX-08 | — | D1 | S1 | strength | ready |
 | T-303 | A set that beats the heaviest record carries a new-record mark; a first set and a tie carry none | unit | P,N,B | AC-F096-04 | FX-08 | — | D1 | S1 | strength | ready |
-| T-304 | A draft session and a discarded set are never counted in any record | unit | N | AC-F096-05, BR-042 | FX-08 | — | D1 | S1 | strength | ready |
+| T-304 | A draft session, a discarded set and a set excluded from comparison are never counted in any record or in the series | unit | N | AC-F096-05, BR-042 | FX-08 | — | D1 | S1 | strength | ready |
 | T-305 | The exercise history shows the three records with dates and the new-record mark on the set, at 390 and 1280 px | component | P | AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04 | FX-04 | M-backend | D1 | S2 | strength | ready |
-| T-306 | Another client and a trainer without a workout grant read no set of the client, so no record can be derived | security | N | AC-F096-07 | FX-03 | — | D2 | S3 | strength | ready |
+| T-306 | The trainer view of a session and the exercise history of another client show no estimate, record or graph, with or without a workout grant (BR-025) | component | N | AC-F096-07 | FX-04 | M-backend | D1 | S2 | strength | ready |
 
 ### F-097 Exercise progress graph
 
@@ -654,7 +654,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-307 | The series holds one point per confirmed session with its heaviest load, in date order; an exercise with no confirmed session gives none; a draft is not plotted | unit | P,N,B | AC-F097-01, AC-F097-02, AC-F097-03 | FX-08 | — | D1 | S1 | strength | ready |
 | T-308 | The graph shows the points, opens a session when a point is tapped and shows the empty message with no graph, at 390 and 1280 px | component | P,N | AC-F097-01, AC-F097-02, AC-F097-04 | FX-04 | M-backend | D1 | S2 | strength | ready |
-| T-309 | Another client and a trainer without a workout grant read no graph data of the client | security | N | AC-F097-05 | FX-03 | — | D2 | S3 | strength | ready |
+| T-309 | The trainer view of a session shows no progress graph, with or without a workout grant, and another client cannot open the exercise history of the client (BR-025) | component | N | AC-F097-05 | FX-04 | M-backend | D1 | S2 | strength | ready |
 | T-310 | A journal write answered `consent_required` shows the approved consent message where it failed (water save; food, goal and strength mappers); a trainer's goal names the client's consent; the controller line follows the release settings; at 390 and 1280 px | component | P | AC-F001-06, AC-F001-07 | — | — | D1 | S2 | identity | ready |
 
 ## Reverse index: acceptance criteria → tests

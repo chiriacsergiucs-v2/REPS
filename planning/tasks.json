@@ -37456,6 +37456,38 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 698,
+      "title": "Match the design-system artifact's glass: blur, saturation, 26 px radius, glass cards, specular highlight, display numeral",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "dropped",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          695,
+          697
+        ],
+        "legal": [],
+        "acceptance": [
+          "Dropped: Task 697 removed all repo styling; the design lives only in the Ritm design-system artifact (owner decision 2026-12-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #177 changed tokens.css, styles.css and food.css, which pull request #176 (Task 697) deleted. The owner chose to drop it; none of its code is on main. The look is rebuilt from the artifact in later tasks.",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created from the owner's request to match the artifact's glass; built in pull request #177 as Task 697 (number later taken by #176)."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Dropped by the owner after #176 removed the repo styling."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

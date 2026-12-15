@@ -36,6 +36,14 @@ Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; 
   scope decision. Unblock one only after the owner selects the feature (scope-manifest and register updated first).
 - Tier 1 steps already delivered by WP-093..WP-099 are recorded `done` from `docs/backlog.md`, not rerun.
 
+- PA-005, PA-017 (2026-12-15): one ADR per area, later entries cite it. For food this is ADR-025 (accepted 2026-12-14).
+- PA-015 (2026-12-15): option (c), device-only fields allowed; each is a device-store schema change with an ADR-010
+  amendment.
+- PA-010, PA-020 (2026-12-15): owner-only class, no trainer path (option b).
+- OPEN-320 (2026-12-15): keep D-316, interrupted entries are not recovered, typed input only.
+- OPEN-316 (2026-12-15): PT-042 builds raw event types only; metric definitions are decided before the pilot.
+- OPEN-321 (2026-12-15): not a build input; kickoff stays owner action OA-16.
+
 ### Rules
 
 - Each PT states its own stop conditions (ADR needed, new contract type, authorization change, owner item). On any of
@@ -57,7 +65,7 @@ Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; 
 | PF-042 | Intermittent fasting | PM-07 | PT-715..PT-717 (3) | 3 | 0 | 0 |
 | PF-085 | Ad-free record | PM-05 | PT-536..PT-536 (1) | 1 | 0 | 0 |
 | PF-122 | One-rep-max estimate (PR tracking) | PM-02 | PT-107..PT-108 (2) | 2 | 0 | 0 |
-| PF-002 | Food diary with calorie and macro totals | PM-01 | PT-001..PT-002 (2) | 0 | 1 | 1 |
+| PF-002 | Food diary with calorie and macro totals | PM-01 | PT-001..PT-002 (2) | 1 | 0 | 1 |
 | PF-099 | Pilot measurement event log | new | PT-039..PT-042 (4) | 0 | 4 | 0 |
 | PF-100 | Workout draft recovery | new | PT-043..PT-043 (1) | 0 | 1 | 0 |
 | PF-101 | Sheets CSV import | new | PT-044..PT-045 (2) | 0 | 1 | 1 |

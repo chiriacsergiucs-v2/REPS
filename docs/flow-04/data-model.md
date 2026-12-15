@@ -1111,7 +1111,7 @@ create table public.food_water_entries (
   id            uuid primary key default gen_random_uuid(),
   client_id     uuid not null,
   journal_date  date not null,
-  amount_ml     integer not null check (amount_ml > 0),
+  amount_ml     bigint  not null check (amount_ml > 0),
   entry_zone    text not null,
   deleted_at    timestamptz,
   revision      integer not null default 1 check (revision >= 1),

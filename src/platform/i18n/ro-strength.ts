@@ -163,6 +163,11 @@ export const roStrength = {
   'export.col.load': 'greutate',
   'export.col.unit': 'unitate',
   'export.col.reps': 'repetari',
+  // SCR-060 Exercise history (WP-099; F-055). Records and the graph (F-096, F-097) add their keys in WP-100 and WP-101.
+  'exerciseHistory.title': 'Istoric exercițiu',
+  'exerciseHistory.sets': 'Seturi',
+  'exerciseHistory.estimate': 'Estimare modelată ({model} {version})',
+  'exerciseHistory.empty': 'Niciun set înregistrat pentru acest exercițiu',
   /** proposed here: a failed export read. */
   'export.failed': 'Exportul nu a reușit. Încearcă din nou.',
 } as const satisfies Record<string, string>;

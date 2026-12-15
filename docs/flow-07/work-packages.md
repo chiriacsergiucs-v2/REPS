@@ -1062,7 +1062,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Features:** F-055 Estimated one-rep max · **Depends on:** WP-042 · **Blocked by:** — · **Parallelizable:** no
 - **Decisions:** D-497, D-498, ADR-029
 - **Boundaries:** strength domain; computed on read, nothing stored; estimates only for sets of 1 to 12 reps (D-498); client only (D-500); merges only after ADR-029 is Accepted.
-- **Expected modules:** `src/domains/strength/model/estimate.ts (to be created)`, `tests/find-it/strength/estimate.test.tsx (to be created)`, `src/domains/strength/ui/ExerciseHistoryScreen.tsx (to be created)`
+- **Expected modules:** `src/domains/strength/model/estimate.ts`, `src/domains/strength/ui/ExerciseHistoryScreen.tsx`, `tests/domains/strength/strength-model.test.ts`, `tests/find-it/strength/exercise-history.test.tsx`
 - **Contracts:** C-ST-27 estimateOneRepMax
 - **Tests:** T-300, T-301
 - **Acceptance:** AC-F055-01, AC-F055-02, AC-F055-03, UIAC-SCR060-01

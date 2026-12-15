@@ -7,6 +7,7 @@ import { useEffect, type ReactElement } from 'react';
 import {
   ActiveWorkoutScreen,
   CalendarScreen,
+  ExerciseHistoryScreen,
   SessionScreen,
   WorkoutsScreen,
   type StrengthContext,
@@ -90,6 +91,15 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         );
       }
     }
+  }
+  if (__FEATURE_F_018__ && __FEATURE_F_055__ && routeId === 'RT-36') {
+    const id = parseUuid(params.id ?? '');
+    if (!id.ok) return <NotFound />;
+    return (
+      <RouteGuard auth="signedIn" features={['F-018', 'F-055']}>
+        <Screen render={(ctx) => <ExerciseHistoryScreen ctx={ctx} exerciseId={id.value} />} />
+      </RouteGuard>
+    );
   }
   return null;
 }

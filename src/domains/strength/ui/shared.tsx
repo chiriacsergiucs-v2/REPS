@@ -14,6 +14,8 @@ export interface StrengthNav {
   workouts: string;
   active: string;
   session(id: Uuid): string;
+  /** Null when F-055 is not enabled: the history of one exercise (SCR-060). */
+  exerciseHistory?: ((id: Uuid) => string) | null;
   /** Null when F-045 is not enabled. */
   calendar: ((month?: CivilMonth) => string) | null;
   /** Null when F-060 is not enabled. */

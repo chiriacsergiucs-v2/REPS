@@ -27,6 +27,44 @@ OPEN-309 (D-317 refuses offline finish), OPEN-315, OPEN-317, OPEN-318 and OPEN-3
 recorded as a pilot risk), OPEN-324, OPEN-326 (Romanian UI per ADR-014), and the Pilot and Team items. Each can change
 later through `flow-07/change-management.md`.
 
+## Scope change 2026-12-14 (change class C5): water, fasting, ad-free, AI scanning deferred
+
+Owner words, 2026-12-14: "Defer ai food scanning for now then proceed with (PT-606 to PT-609, PT-715 to PT-717, PT-536".
+Answers: batched execution; add to scope; one food-table ADR, owner-only (ADR-025); no advertising and neutral fasting
+text; two pull requests.
+
+- Added: F-091 Water tracking (PT-606..PT-608) and F-092 Intermittent fasting timer (PT-715..PT-717) in WP-093 and
+  WP-094; ad-free record (PT-536) in WP-095 (D-479).
+- Deferred, not cancelled: AI food scanning (PF-007, PT-800..PT-805): D-480. It needs its own owner decision and ADR
+  before work starts.
+- Pull request 2, not in this change: PT-609 water goal with PF-028 nutrient targets (PT-603..PT-605), PF-026 goals
+  (client and trainer set; a trainer write path needs its own authorization ADR against BR-046) and PF-020
+  micronutrients (fibre, sugars, salt, saturated fat, cholesterol, sodium).
+
+Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
+`docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-04/contracts.md`,
+`docs/flow-04/data-model.md`, ADR-025, `docs/flow-05/screens.md`, `docs/flow-05/ui-tests.md`,
+`docs/flow-06/test-matrix.md`, `docs/flow-07/work-packages.*`, `docs/flow-07/roadmap.md`, `docs/backlog.md`.
+
+## Scope change 2026-12-15 (change class C5): goals, nutrient values and nutrient targets
+
+Owner words, 2026-12-14: "Defer ai food scanning for now then proceed with (PT-606 to PT-609, PT-715 to PT-717, PT-536".
+This is pull request 2 of that request. Answers, 2026-12-15: add all three features; a trainer may also set goals, as a
+separate record while the client keeps their own; add cholesterol and sodium (fibre, sugars, salt and saturated fat in
+grams, cholesterol and sodium in milligrams); absolute units only, no percent; an optional weekday per target; the
+nutrient fields are optional on the label form, per basis; one pull request.
+
+- Added: F-093 Personal calorie and macro goals (PF-026, WP-096, D-482, D-485), F-094 Nutrient values on food entries
+  (PF-020, WP-097, D-483) and F-095 Nutrient and water targets (PF-028, PT-609, WP-098, D-484). ADR-026 records the
+  trainer write path against BR-046 and the nutrient columns.
+- Not coded: reference intake values and calculation formulas; they stay OPEN items.
+
+Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
+`docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-04/contracts.md`,
+`docs/flow-04/data-model.md`, ADR-026, `docs/flow-05/screens.md`, `docs/flow-05/navigation.md`,
+`docs/flow-05/components.md`, `docs/flow-05/ui-tests.md`, `docs/flow-06/test-matrix.md`, `docs/flow-07/work-packages.*`,
+`docs/flow-07/roadmap.md`, `docs/backlog.md`.
+
 ## Not in scope
 
 OPEN-322 (food catalog provider) concerns only blocked features (F-005 and its dependents), none of which is selected.

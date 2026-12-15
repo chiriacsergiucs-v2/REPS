@@ -24,6 +24,18 @@
   recovery point stated plainly (RV2-014); exercise names follow readable sessions (RV2-024); export takes no client id
   (RV2-025); window columns recorded as inert (RV2-029); event commit wording corrected (RV2-005); preparation cues are
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
+- **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C5 and C4, owner-approved in the 2026-12-15 session; D-482..D-485):**
+  six nullable nutrient columns on `food_entries`, tables `food_goals` and `food_nutrient_targets`, the view `food_day_nutrients`
+  and the commands `food_save_goal`, `food_set_trainer_goal` and `food_save_target` (§4.4 and §7), under ADR-026. Impact:
+  C-FO-22 to C-FO-31 → T-261 to T-285 → WP-096, WP-097, WP-098.
+- **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C5 and C4, owner-approved in the 2026-12-14 session; D-477..D-480):**
+  tables `food_water_entries` and `food_fasts` with their commands and the view `food_water_day_totals` (§4.4 and §7), owner-only
+  under ADR-025. Impact: C-FO-13 to C-FO-21 → T-247 to T-260 → WP-093, WP-094.
+- **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** an unconfirmed finish is
+  Retry only, never discarded (UI-D21); D-426 and SM-3 row 17 follow. Impact: C-ST-08, T-220; ADR-024 supersedes the ADR-010 clause.
+- **Revision 2026-12-14 (G-137; owner decision 2026-12-14; D-481):** a hard start-chunk gzip budget, baseline (PR #94)
+  plus 10 %, replaces D-604's report-only rule in S4. Impact: QG-18 → T-201 (`bundle-split.test.ts`,
+  `scripts/ci/bundle-size.mjs`, S4 step).
 - **Revision 2026-12-14 (OPEN-312 base format; owner decision in the 2026-12-14 session; D-476):** the CSV export base
   format is the comma variant (RFC 4180, ISO dates, decimal point, UTF-8). Impact: C-TR-08 → T-160 ready; T-159 stays a
   pilot step.
@@ -1103,6 +1115,89 @@ create function public.food_replace_energy_only(p_operation_id uuid, p_entry_id 
 -- source.replaced_by = new id, revision + 1 — one transaction (BR-013, TV-032, F-033 Failure recovery)
 ```
 
+#### Water and fasting tables (F-091 Water tracking, F-092 Intermittent fasting; ADR-025, D-477, D-478)
+
+```sql
+-- 20261215000100_food_water_fasting.sql (additive)
+create table public.food_water_entries (
+  id            uuid primary key default gen_random_uuid(),
+  client_id     uuid not null,
+  journal_date  date not null,
+  amount_ml     bigint  not null check (amount_ml > 0),
+  entry_zone    text not null,
+  deleted_at    timestamptz,
+  revision      integer not null default 1 check (revision >= 1),
+  created_at    timestamptz not null default now()
+);
+create index food_water_entries_client_day on public.food_water_entries (client_id, journal_date) where deleted_at is null;
+-- owner-only select policy; view food_water_day_totals (security_invoker) sums live entries per client and day
+
+create table public.food_fasts (
+  id          uuid primary key default gen_random_uuid(),
+  client_id   uuid not null,
+  started_at  timestamptz not null,
+  ended_at    timestamptz,
+  revision    integer not null default 1 check (revision >= 1),
+  created_at  timestamptz not null default now(),
+  check (ended_at is null or ended_at >= started_at)
+);
+create unique index food_fasts_one_open on public.food_fasts (client_id) where ended_at is null;
+-- owner-only select policy
+```
+
+Commands (all `security definer`, `auth.uid()` checked, operation receipts, typed errors, granted last): `food_save_water`,
+`food_set_water_deleted`, `food_start_fast`, `food_end_fast`, `food_revise_fast`. No trainer policy exists on either table.
+
+#### Goals, nutrient values and targets (F-093, F-094, F-095; ADR-026, D-482..D-485)
+
+```sql
+-- 20261216000100_food_goals_nutrients_targets.sql (additive)
+alter table public.food_entries
+  add column fibre_per_basis numeric check (fibre_per_basis >= 0),              -- g
+  add column sugars_per_basis numeric check (sugars_per_basis >= 0),            -- g
+  add column salt_per_basis numeric check (salt_per_basis >= 0),                -- g
+  add column saturated_fat_per_basis numeric check (saturated_fat_per_basis >= 0), -- g
+  add column cholesterol_per_basis numeric check (cholesterol_per_basis >= 0),  -- mg
+  add column sodium_per_basis numeric check (sodium_per_basis >= 0);            -- mg
+-- null means not entered, never zero (AC-F094-02); private.food_entry_json returns the six fields
+
+create table public.food_goals (
+  id              uuid primary key default gen_random_uuid(),
+  client_id       uuid not null,
+  set_by          uuid not null,                    -- the client or the author trainer
+  effective_from  date not null,
+  energy_amount   numeric not null check (energy_amount > 0),
+  energy_unit     text not null check (energy_unit in ('kcal', 'kJ')),
+  protein_g       numeric check (protein_g >= 0),
+  carbs_g         numeric check (carbs_g >= 0),
+  fat_g           numeric check (fat_g >= 0),
+  revision        integer not null default 1 check (revision >= 1),
+  created_at      timestamptz not null default now()
+);
+-- select: the client, or a trainer for whom private.can_read(auth.uid(), client_id, 'nutrition', effective_from) holds;
+-- no insert/update policy: writes only through the commands (client goal: set_by = client; trainer goal: set_by = trainer)
+
+create table public.food_nutrient_targets (
+  id              uuid primary key default gen_random_uuid(),
+  client_id       uuid not null,
+  nutrient        text not null check (nutrient in ('fibre','sugars','salt','saturatedFat','cholesterol','sodium','water')),
+  amount          numeric not null check (amount > 0),
+  unit            text not null check (unit in ('g','mg','ml')),
+  weekday         smallint check (weekday between 1 and 7),   -- null = every day
+  effective_from  date not null,
+  revision        integer not null default 1 check (revision >= 1),
+  created_at      timestamptz not null default now(),
+  check ((nutrient in ('cholesterol','sodium') and unit = 'mg') or (nutrient = 'water' and unit = 'ml')
+      or (nutrient in ('fibre','sugars','salt','saturatedFat') and unit = 'g'))
+);
+-- owner-only select policy; view food_day_nutrients (security_invoker) sums live entries' nutrient values per client and day
+-- and counts the entries without a value for each nutrient
+```
+
+Commands (all `security definer`, `auth.uid()` checked, operation receipts, typed errors, granted last):
+`food_save_goal` (owner), `food_set_trainer_goal` (trainer; `private.can_read(..., 'nutrition', effective_from)` decided in
+SQL), `food_save_target` (owner). The client goal and the trainer goal are separate records; each keeps its own history.
+
 ### 4.5 Strength
 
 ```sql
@@ -1869,7 +1964,7 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-423 | Profile email copied at creation; display name optional | Required display name | No questionnaire (J-01); the email identifies the trainer (AC-F020-02) | 82% | Yes |
 | D-424 | Table reads return zero rows when denied; single-item reads map no row to `not_found`; writes return `denied` | Distinct "denied" for reads | Denials reveal no content or existence (BR-023, AC-F003-02) | 85% | Yes |
 | D-425 | Client comments are readable by every trainer who can read the session now | Author-chosen audience | D-327 | 90% | Yes |
-| D-426 | A finish whose session id is already confirmed for the caller answers `ok` (same operation id) or `already_confirmed {sessionId, revision}` (other id); the device treats both as confirmed and clears its draft; the draft is frozen while `unconfirmed` (Retry or Discard only) | Return `operation_conflict` (dead end after a purge or a lost answer) | FLOW 09 RV2-010; SM-3 rows 9, 12, 17 | 85% | Yes |
+| D-426 | A finish whose session id is already confirmed for the caller answers `ok` (same operation id) or `already_confirmed {sessionId, revision}` (other id); the device treats both as confirmed and clears its draft; the draft is frozen while `unconfirmed` (Retry only; discarding is not offered, D-475) | Return `operation_conflict` (dead end after a purge or a lost answer) | FLOW 09 RV2-010; SM-3 rows 9, 12, 17 | 85% | Yes |
 | D-427 | Every command's pending state (operation id, command name, payload) is written to the device store (`ritm` / `pendingCommands`, account-keyed) before sending and removed on a definitive answer; the app retries pending commands at launch with the same id | Ids in memory only (duplicates after a reload or tab eviction) | FLOW 09 RV2-011; BR-019 | 85% | Yes |
 | D-428 | Installed-app updates: the service worker installs a new version in the background and the app shows "A new version is ready — Reload" (no silent `skipWaiting`); a server function `platform_min_client_version()` returns the oldest supported client build and older clients show "Update required" and stop writing | Automatic update; no version check | FLOW 09 RV2-013; ADR-019 rollback reaches installed clients | 82% | Yes |
 | D-429 | The app requests persistent storage (`navigator.storage.persist()`) when the first draft or pending command is written; if a draft is missing after eviction, the app says "The workout in progress could not be found on this device" once, and nothing else changes | No request; silent loss | FLOW 09 RV2-030; ADR-002, ADR-010 risk on iPhone | 82% | Yes |
@@ -1898,7 +1993,22 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-472 | Device store: IndexedDB `ritm` version 3 adds `importResults` (the kept result of a resent import, one per account, owned by `transfer`: `parseSentImport`). The result is kept until it has been seen on SCR-054, then removed. At launch the import draft and the kept result of every account that is not the signed-in one are deleted, and all of them when nobody is signed in; sign-out still removes the signed-in account's. Owner-approved in the 2026-12-14 session (G-133) | Result in memory only; draft cleared only at explicit sign-out | G-133; ADR-010; C-PL-03 | 80% | Yes |
 | D-473 | The import header choice (G-074) stays on the device: it is kept in the import draft and used to interpret the file; the sent batch carries interpreted rows, so the server does not learn it. Owner-approved in the 2026-12-14 session (G-135) | Send `headerRow` with the batch | G-135; BR-038 | 85% | No |
 | D-474 | Import load reading (G-073, G-136): bar and collar masses are read in each row's own unit, with no kg/lb conversion; `excludedFromComparison` stays true after reconstruction (D-346); the chosen reading is kept in the import draft and restored on resume. Owner-approved in the 2026-12-14 session (G-136) | Convert units; set the flag false where BR-035 allows | D-346; BR-035; G-136 | 80% | Yes |
+| D-475 | An unconfirmed workout finish cannot be discarded: SCR-021 offers only Retry with the stored operation id, the SCR-020 start dialog shows Discard blocked, and `discardDraft` refuses `unconfirmed` until a definitive answer (UI-D21 kept; revises D-426's "Retry or Discard only" and SM-3 row 17). Owner decision 2026-12-14 (G-141); ADR-024 | Discard after a warning that the workout could already be saved (SM-3 row 17 before this revision) | A discarded draft could differ from a session the server already saved (UI-D21, RV3-003); D-426; G-141 | 90% | Yes |
 | D-476 | CSV export base format (OPEN-312, C-TR-08, F-060): the comma variant of RFC 4180, ISO 8601 dates, a decimal point and UTF-8, as built in `formatExportCsv`. Owner decision in the 2026-12-14 session (goal ritm-app, WP-062). The check that the file opens in the participants' spreadsheet tools (T-159, AC-F060-04) stays a pilot step before release | A semicolon variant; a decimal comma | The recommendation of `docs/flow-10/owner-decisions.md` (OPEN-312) and the format already built and tested in WP-061 | 85% | Yes |
+| D-477 | Water tracking (F-091 Water tracking, PT-606 to PT-608): table `food_water_entries` (client, journal date, whole millilitres above zero, soft delete), commands `food_save_water` and `food_set_water_deleted` with operation ids, owner-only read, day total derived by the view `food_water_day_totals`. Owner-only: no trainer path and no consent category. Quick-add amounts are screen defaults, not product values, and no amount is preselected as a goal. Cites ADR-025. Owner-approved in the 2026-12-14 session | Trainer may read water with a consent category | ADR-025; PA-020 (option a); BR-019; QG-15 | 85% | Yes |
+| D-478 | Intermittent fasting timer (F-092 Intermittent fasting timer, PT-715 to PT-717): table `food_fasts` (client, start and end instants in UTC, revision), commands `food_start_fast`, `food_end_fast` and `food_revise_fast` with operation ids, at most one open fast per client, owner-only read. The screen shows durations only: no health, medical or weight claim, no preselected target length. Cites ADR-025. Owner-approved in the 2026-12-14 session ("No ads; neutral fasting text") | A medical wording; a target-length preset | ADR-025; ADR-013; CLAUDE.md Facts (no invented health claim) | 85% | Yes |
+| D-479 | Ritm shows no advertising (PT-536, PO-063): no ad origin is ever allowed, which the network rule already implies (QG-08, ADR-016, EN-5); a test proves an ad origin is refused. A paid ad-free tier is not built. Owner-approved in the 2026-12-14 session ("No ads; neutral fasting text") | A tier with ads | ADR-016; EN-5 | 90% | Yes |
+| D-480 | AI calorie estimation from meal photos (PF-007; PT-800 to PT-805) is deferred: no work package is started and no scope entry is added; it needs a recogniser provider, a server-held secret and an ADR first. Owner decision 2026-12-14 ("Defer ai food scanning for now") | Build it now | ADR-016; OD-5; PF-007 | 90% | Yes |
+<<<<<<< HEAD
+| D-482 | Personal goals (F-093 Personal calorie and macro goals, PF-026): table `food_goals` with an effective date, an energy amount in kcal or kJ and optional protein, carbohydrate and fat grams; a client saves their own goal. Reference intake values and calculation formulas are never coded (OPEN item). A day in kJ shows no goal progress because no conversion exists (D-302). Cites ADR-026. Owner-approved in the 2026-12-15 session | Compute a goal from body data | ADR-026; D-302; QG-15 | 85% | Yes |
+| D-483 | Nutrient values (F-094 Nutrient values on food entries, PF-020): six optional per-basis fields on a label entry, fibre, sugars, salt and saturated fat in grams and cholesterol and sodium in milligrams, each stored unrounded and never zero when not entered; day totals count the entries without a value. Owner-approved in the 2026-12-15 session ("Add cholesterol and sodium", "Optional fields on the label form, per basis") | Fixed percent of a daily value | ADR-026; BR-007; QG-15 | 85% | Yes |
+| D-484 | Nutrient and water targets (F-095 Nutrient and water targets, PF-028, PT-609): table `food_nutrient_targets`, owner-only, absolute units only (g, mg, ml), an optional weekday, no percent unit and no reference value. Owner-approved in the 2026-12-15 session ("No percent, absolute units only", "optional weekday per target") | Percent of a reference intake | ADR-026; D-477 | 85% | Yes |
+| D-485 | Trainer goal (F-093 Personal calorie and macro goals): a trainer with a nutrition grant sets a separate goal record for a client through `food_set_trainer_goal`; the client keeps their own goal; the grant is checked in SQL at the goal's effective date and revoking it hides the trainer goal. Owner-approved in the 2026-12-15 session ("Trainer may also set goals", "Separate trainer goal, client keeps own") | Trainer overwrites the client goal | ADR-026; F-003; QG-13 | 85% | Yes |
+| D-475 | An unconfirmed workout finish cannot be discarded: SCR-021 offers only Retry with the stored operation id, the SCR-020 start dialog shows Discard blocked, and `discardDraft` refuses `unconfirmed` until a definitive answer (UI-D21 kept; revises D-426's "Retry or Discard only" and SM-3 row 17). Owner decision 2026-12-14 (G-141); ADR-024 | Discard after a warning that the workout could already be saved (SM-3 row 17 before this revision) | A discarded draft could differ from a session the server already saved (UI-D21, RV3-003); D-426; G-141 | 90% | Yes |
+| D-476 | CSV export base format (OPEN-312, C-TR-08, F-060): the comma variant of RFC 4180, ISO 8601 dates, a decimal point and UTF-8, as built in `formatExportCsv`. Owner decision in the 2026-12-14 session (goal ritm-app, WP-062). The check that the file opens in the participants' spreadsheet tools (T-159, AC-F060-04) stays a pilot step before release | A semicolon variant; a decimal comma | The recommendation of `docs/flow-10/owner-decisions.md` (OPEN-312) and the format already built and tested in WP-061 | 85% | Yes |
+=======
+| D-481 | Start chunk size budget (G-137, QG-18; revises D-604's "no budget"): S4 fails when the gzip size of the JavaScript `index.html` loads at start exceeds the measured baseline plus 10 %. Baseline: the head of PR #94, `index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it, which is 108,572 gzip bytes as `scripts/ci/bundle-size.mjs` measures the same build (Node zlib); ceiling 119,429 bytes (120.64 kB in Vite's figure). Checked by the S4 step `bundle-size.mjs budget` and T-201 `bundle-split.test.ts`. Owner decision 2026-12-14 (goal ritm-app, WP-073) | Report only (D-604); a fixed round ceiling; a budget on the whole start total with CSS | The baseline D-604 asked for, measured and cited in G-137; a raise needs a new decision record (`change-management.md`) | 85% | Yes |
+>>>>>>> origin/main
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

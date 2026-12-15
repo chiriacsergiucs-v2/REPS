@@ -19,6 +19,16 @@ export type CommandName =
   | 'food_revise_entry'
   | 'food_set_entry_deleted'
   | 'food_replace_energy_only'
+  // food water and fasting (WP-093, WP-094)
+  | 'food_save_water'
+  | 'food_set_water_deleted'
+  | 'food_start_fast'
+  | 'food_end_fast'
+  | 'food_revise_fast'
+  // food goals and targets (WP-096, WP-098)
+  | 'food_save_goal'
+  | 'food_set_trainer_goal'
+  | 'food_save_target'
   // consent (WP-050, WP-058, WP-051, WP-052)
   | 'consent_create_invitation'
   | 'consent_reissue_invitation'

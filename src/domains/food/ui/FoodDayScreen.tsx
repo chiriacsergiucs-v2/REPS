@@ -2,7 +2,7 @@
 // ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), delete with Undo until leaving (D-342), and the
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
-import { useCallback, useEffect, useId, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
 import { readCache } from '../../../platform/read-cache/index.ts';
@@ -31,6 +31,19 @@ export interface FoodDayScreenProps extends FoodContext {
   addItems: ReadonlyArray<'label' | 'energyOnly'>;
   /** Copy (F-032) is offered only when enabled. */
   canCopy: boolean;
+  /**
+   * The water section (F-091) and the fasting section (F-092), passed only when the feature is enabled so a disabled
+   * build carries no code for them (ADR-015, T-201).
+   */
+  WaterSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
+  FastingSlot?: ComponentType<FoodContext> | undefined;
+  /**
+   * Goal progress (F-093), nutrient totals (F-094) and target progress (F-095), each passed only when its feature is
+   * enabled. `reloadKey` changes after each write so a slot reads again.
+   */
+  GoalSlot?: ComponentType<FoodContext & { date: CivilDate; totals: DayTotals | null; reloadKey: number }> | undefined;
+  NutrientSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
+  TargetSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -215,6 +228,11 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         ) : null}
       </div>
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
+      {props.GoalSlot ? (
+        <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
+      ) : null}
+      {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
+      {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       <AddFoodMenu {...props} items={props.addItems} />
       {writeError ? (
         <p role="alert" className="field__error">
@@ -250,6 +268,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           ))}
         </ul>
       ) : null}
+      {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
+      {props.FastingSlot ? <props.FastingSlot {...props} /> : null}
       <ConfirmDialog
         open={confirm !== null}
         title={t('food.delete.title')}

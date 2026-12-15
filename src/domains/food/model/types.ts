@@ -4,6 +4,7 @@ import type { Decimal } from '../../../shared/decimal.ts';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '../../../shared/errors.ts';
 import type { AccountId, Uuid } from '../../../shared/ids.ts';
 import type { CivilDate, IanaZone, Instant } from '../../../shared/time.ts';
+import type { NutrientKey } from './nutrients.ts';
 
 export type EnergyUnit = 'kcal' | 'kJ';
 export type Basis = 'per_100_g' | 'per_100_ml' | 'per_serving';
@@ -25,6 +26,13 @@ export type LabelEntryInput = {
   proteinPerBasis?: Decimal;
   fatPerBasis?: Decimal;
   carbohydratePerBasis?: Decimal;
+  /** Optional nutrient values per basis (F-094): g for fibre, sugars, salt and saturated fat; mg for cholesterol and sodium. */
+  fibrePerBasis?: Decimal;
+  sugarsPerBasis?: Decimal;
+  saltPerBasis?: Decimal;
+  saturatedFatPerBasis?: Decimal;
+  cholesterolPerBasis?: Decimal;
+  sodiumPerBasis?: Decimal;
   journalDate: CivilDate;
   entryZone: IanaZone;
   copiedFrom?: Uuid;
@@ -60,6 +68,13 @@ export type FoodEntry = {
   proteinPerBasis: Decimal | null;
   fatPerBasis: Decimal | null;
   carbohydratePerBasis: Decimal | null;
+  /** null = not entered, never 0 (AC-F094-02). */
+  fibrePerBasis: Decimal | null;
+  sugarsPerBasis: Decimal | null;
+  saltPerBasis: Decimal | null;
+  saturatedFatPerBasis: Decimal | null;
+  cholesterolPerBasis: Decimal | null;
+  sodiumPerBasis: Decimal | null;
   journalDate: CivilDate;
   entryZone: IanaZone;
   copiedFrom: Uuid | null;
@@ -79,11 +94,13 @@ export type FoodField =
   | 'preparationState'
   | 'wholePortionConfirmed'
   | 'journalDate'
-  | 'entryZone';
+  | 'entryZone'
+  | NutrientKey;
 export type FoodInvalidCode =
   | 'required'
   | 'required_non_negative'
   | 'positive'
+  | 'non_negative'
   | 'measure_mismatch'
   | 'prepared_value_required'
   | 'unknown_zone'

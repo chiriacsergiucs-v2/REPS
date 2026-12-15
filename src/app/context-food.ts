@@ -35,6 +35,7 @@ export function useFoodContext(): FoodContext | null {
         return text ? `${FOOD_PATHS.add}?${text}` : FOOD_PATHS.add;
       },
       energy: (date) => (date ? `${FOOD_PATHS.energy}?data=${date}` : FOOD_PATHS.energy),
+      goals: () => FOOD_PATHS.goals,
       href,
       go: (path, options) => navigate(path, options),
       // UI-D22: back when the previous entry is the parent, otherwise replace with the parent; never push.
@@ -47,5 +48,5 @@ export function useFoodContext(): FoodContext | null {
     [navigate],
   );
   if (!account) return null;
-  return { data: data.food, accountId: account.id, nav, today, zone, online };
+  return { data: data.food, accountId: account.id, nav, today, zone, online, now };
 }

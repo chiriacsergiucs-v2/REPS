@@ -41,7 +41,16 @@ insert into tap.exposed_function values
   ('public.food_save_entry(uuid,jsonb)'),                           -- C-FO-01 (WP-031, WP-032, WP-033, WP-035)
   ('public.food_revise_entry(uuid,uuid,integer,jsonb)'),            -- C-FO-02 (WP-034)
   ('public.food_set_entry_deleted(uuid,uuid,integer,boolean)'),     -- C-FO-03, C-FO-04 (WP-034)
-  ('public.food_replace_energy_only(uuid,uuid,integer,jsonb)');     -- C-FO-05 (WP-035)
+  ('public.food_replace_energy_only(uuid,uuid,integer,jsonb)'),     -- C-FO-05 (WP-035)
+  ('public.food_save_water(uuid,jsonb)'),                           -- C-FO-13 (WP-093)
+  ('public.food_set_water_deleted(uuid,uuid,integer,boolean)'),     -- C-FO-14 (WP-093)
+  ('public.food_start_fast(uuid,timestamp with time zone)'),                     -- C-FO-17 (WP-094)
+  ('public.food_end_fast(uuid,uuid,timestamp with time zone)'),                  -- C-FO-18 (WP-094)
+  ('public.food_revise_fast(uuid,uuid,integer,timestamp with time zone,timestamp with time zone)'), -- C-FO-19 (WP-094)
+  ('public.food_save_goal(uuid,jsonb)'),                            -- C-FO-22 (WP-096)
+  ('public.food_set_trainer_goal(uuid,uuid,jsonb)'),                -- C-FO-23 (WP-096)
+  ('public.food_get_goals()'),                                      -- C-FO-24 (WP-096)
+  ('public.food_save_target(uuid,jsonb)');                          -- C-FO-29 (WP-098)
 
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values
@@ -66,7 +75,16 @@ insert into tap.exposed_function values
   ('public.workspace_import_legacy(smallint,uuid,text,text,text)'),
   ('public.workspace_reconcile_planning(smallint,uuid,text,text)'),
   ('public.workspace_list_views(smallint)'),                        -- WS-15 saved views (DP-04)
-  ('public.workspace_save_view(smallint,uuid,uuid,bigint,jsonb)');  -- WS-15 saved views (DP-04)
+  ('public.workspace_save_view(smallint,uuid,uuid,bigint,jsonb)'),  -- WS-15 saved views (DP-04)
+  ('public.workspace_record_execution_intent(smallint,uuid,jsonb)'),  -- WS-23 execution control (DP-06)
+  ('public.workspace_claim_execution(smallint,uuid,uuid,integer)'),   -- WS-23 execution control (DP-06)
+  ('public.workspace_take_execution_lease(smallint,uuid,integer)'),   -- WS-23 execution control (DP-06)
+  ('public.workspace_apply_execution_event(smallint,uuid,bigint,text)'), -- WS-23 execution control (DP-06)
+  ('public.workspace_record_repository_delivery(smallint,text,jsonb)'),                -- WS-20 repository sync (DP-05)
+  ('public.workspace_record_repository_snapshot(smallint,text,text,text,jsonb)'),      -- WS-20 repository sync (DP-05)
+  ('public.workspace_advance_repository_pointer(smallint,text,bigint,text)'),          -- WS-20 repository sync (DP-05)
+  ('public.workspace_reconcile_repository_pointer(smallint,text,bigint)'),             -- WS-20 repository sync (DP-05)
+  ('public.workspace_record_repository_attempt(smallint,uuid,text,text,text)');        -- WS-20 repository sync (DP-05)
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,
@@ -140,7 +158,12 @@ select is_empty(
   $$ select sig from tap.funcs where nspname = 'public' and prosecdef and prosrc !~ 'auth\.uid\(\)'
        and not (
          proname in ('workspace_get_planning', 'workspace_mutate_planning', 'workspace_preview_legacy', 'workspace_import_legacy',
-                     'workspace_reconcile_planning', 'workspace_list_views', 'workspace_save_view')
+                     'workspace_reconcile_planning', 'workspace_list_views', 'workspace_save_view',
+                     'workspace_record_execution_intent', 'workspace_claim_execution',
+                     'workspace_take_execution_lease', 'workspace_apply_execution_event',
+                     'workspace_record_repository_delivery', 'workspace_record_repository_snapshot',
+                     'workspace_advance_repository_pointer', 'workspace_reconcile_repository_pointer',
+                     'workspace_record_repository_attempt')
          and prosrc ~ 'begin\s+perform workspace_private\.require_owner\(\);'
        ) $$,
   'T-186 public security definers derive the actor from auth.uid() directly or via the Workspace owner guard');

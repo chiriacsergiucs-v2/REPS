@@ -694,7 +694,7 @@ describe('WS-21 on the full published dataset', () => {
   }, 120_000);
 
   /** The product packages that pass every repository check, so the only ones passing live fixtures would allow. */
-  const ALLOWED = ['WP-022', 'WP-041', 'WP-044', 'WP-046', 'WP-048', 'WP-059'];
+  const ALLOWED = ['WP-022', 'WP-041', 'WP-093'];
   const ask = (packageKey: string, baseSha: string) =>
     evaluateDispatch({ operationId: `op-${packageKey}`, packageKey, provider: 'provider-a', baseSha }, evidence);
 
@@ -704,7 +704,7 @@ describe('WS-21 on the full published dataset', () => {
     const live = ['live_main_unknown', 'owner_intent_unknown', 'owner_unknown'];
     const unknowns = ['entitlement_unknown', 'budget_unknown', 'lock_unknown', 'approvals_unknown'];
     const ids = [...products.map(({ id }) => id), ...workspace.map(({ id }) => id)];
-    expect(ids).toHaveLength(66 + 29);
+    expect(ids).toHaveLength(72 + 29);
     for (const id of ids) {
       const result = ask(id, revision);
       expect(result.decision).toBe('deny');
@@ -745,8 +745,8 @@ describe('WS-21 on the full published dataset', () => {
       expect(row.package).toBe('pass');
       expect(row.authorization).toBe('pass');
     }
-    // A package with no acceptance or test id fails closed (33 foundation and release packages today).
-    expect(summary.filter((row) => row.acceptance === 'fail')).toHaveLength(33);
+    // A package with no acceptance or test id fails closed (34 foundation, release and platform packages today; WP-095 names one test and no acceptance id).
+    expect(summary.filter((row) => row.acceptance === 'fail')).toHaveLength(34);
     // Every acceptance and test id the product packages name is defined in its register.
     for (const { id } of products) {
       expect(ask(id, revision).reasons.map(({ code }) => code)).not.toContain('acceptance_unresolved');
@@ -779,7 +779,7 @@ describe('WS-21 on the full published dataset', () => {
       expect(result.decision).toBe(clear.includes(id) ? 'allow' : 'deny');
       if (result.decision === 'allow') allowed.push(id);
     }
-    // Recomputed on the tree of this change: WP-050 is Done (batch B5) and WP-059 now passes its dependency check.
+    // Recomputed on the tree of this change: WP-070 is Done (batch B8), so it is no longer a package to dispatch.
     expect(allowed).toEqual(ALLOWED);
     expect(clear).toEqual(ALLOWED);
     expect(ask('WS-21', revision).checks.find(({ check }) => check === 'dependencies')).toMatchObject({

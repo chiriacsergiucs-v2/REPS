@@ -41,10 +41,10 @@ different domains or screens). Otherwise it lives in its owning domain.
 | CMP-002 | TopBar | `src/app` | AppShell for signed-in and signed-out routes (SCR-001, SCR-003, all others) |
 | CMP-003 | PrimaryNav | `src/app` | AppShell at < 1024 px (bar) and ≥ 1024 px (rail) on every signed-in route |
 | CMP-004 | StatusBanner | `src/app` | AppShell (offline, expired) on every route; SCR-001 |
-| CMP-005 | RouteGuard | `src/app` | RT-02..RT-31 (auth), every feature-gated route |
+| CMP-005 | RouteGuard | `src/app` | RT-02..RT-32 (auth), every feature-gated route |
 | CMP-006 | RouteErrorBoundary | `src/app` | Every route element |
 | CMP-010 | Button | `src/shared/ui` | All screens |
-| CMP-011 | TextField | `src/shared/ui` | SCR-001, SCR-012, SCR-013, SCR-022, SCR-024, SCR-027, SCR-028, SCR-031, SCR-040, SCR-043, SCR-044 |
+| CMP-011 | TextField | `src/shared/ui` | SCR-001, SCR-011, SCR-012, SCR-013, SCR-022, SCR-024, SCR-027, SCR-028, SCR-031, SCR-040, SCR-043, SCR-044 |
 | CMP-012 | Dialog | `src/shared/ui` | SCR-024..SCR-029, SCR-034, SCR-043, SCR-053 row dialog |
 | CMP-013 | ConfirmDialog | `src/shared/ui` | SCR-002, SCR-011, SCR-012, SCR-014, SCR-021, SCR-022, SCR-027, SCR-034, SCR-041, SCR-042, SCR-044, import cancel |
 | CMP-014 | NumberField | `src/shared/ui` | SCR-012, SCR-013, SCR-021 (SetForm), SCR-022, SCR-025, SCR-026 |
@@ -156,7 +156,7 @@ Tests: C — busy blocks a second press (AC-F022-05 support); blocked press does
 ```ts
 interface TextFieldProps {
   label: string; value: string; onChange: (v: string) => void; onBlur?: () => void;
-  type?: 'text' | 'email' | 'date'; multiline?: boolean;
+  type?: 'text' | 'email' | 'date' | 'datetime-local'; multiline?: boolean;
   hint?: string; error?: string; autoComplete?: string; inputMode?: 'text' | 'numeric' | 'email';
   readOnly?: boolean; autoFocus?: boolean; id?: string;
 }

@@ -8352,5 +8352,474 @@
       "B:854"
     ],
     "confidence": "medium"
+  },
+  {
+    "id": "F-091",
+    "name": "Water tracking",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-14",
+      "PF:040"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients log water in a separate app or not at all (PF-040).",
+    "outcome": "The client adds water in millilitres through quick buttons or a typed amount and sees the day total on the food day.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Food day (journal today)"
+    ],
+    "flowOutline": [
+      "Tap a quick-add amount or type millilitres",
+      "Entry saved with the same save confirmation as food",
+      "Day total shows on the food day",
+      "Delete a mistaken entry"
+    ],
+    "requiredInput": [
+      "Amount in millilitres"
+    ],
+    "defaults": [
+      "Quick amounts; none preselected as a daily goal"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "Owner only: no trainer path, no consent category (owner decision 2026-12-14)",
+      "An amount is a whole number of millilitres above zero; an invalid amount is refused, never clamped"
+    ],
+    "data": [
+      "WaterEntry"
+    ],
+    "dependsOn": [
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Repeated save",
+      "Amount of zero or negative"
+    ],
+    "acceptanceOutline": [
+      "Save confirmation as F-004",
+      "Total equals the sum of live entries for the day"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding water tracking to the scope on 2026-12-14 (C5); additive owner-only table, no external dependency.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-092",
+    "name": "Intermittent fasting timer",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-14",
+      "PF:042"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients use another app to time a fast (PF-042).",
+    "outcome": "The client starts and ends a fast, sees how long it has run, and revises the start or end of a past fast.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Fasting section of the food day (SCR-011)"
+    ],
+    "flowOutline": [
+      "Start a fast",
+      "See elapsed time",
+      "End the fast",
+      "Revise a start or end time"
+    ],
+    "requiredInput": [
+      "None"
+    ],
+    "defaults": [
+      "No target length preselected"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "Owner only: no trainer path (owner decision 2026-12-14)",
+      "Only durations are shown; the app makes no health or medical claim (owner decision 2026-12-14)",
+      "At most one fast is open at a time"
+    ],
+    "data": [
+      "Fast"
+    ],
+    "dependsOn": [
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Second start while one is open",
+      "End before start"
+    ],
+    "acceptanceOutline": [
+      "A fast has a start and at most one end; the end is not before the start"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-14 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding intermittent fasting to the scope on 2026-12-14 (C5); additive owner-only table, no external dependency.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-093",
+    "name": "Personal calorie and macro goals",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-15",
+      "PF:026"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients keep their calorie and macro targets in another app (PF-026).",
+    "outcome": "The client types a daily calorie goal and optional protein, fat and carbohydrate goals with a start date and sees the day total against them; a trainer with a nutrition grant can set a separate goal that the client sees labelled as the trainer's.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Goals screen (food)",
+      "Food day (progress)"
+    ],
+    "flowOutline": [
+      "Type goal values and a start date",
+      "Goal saved with the save confirmation of F-004",
+      "Day total shows against the goal",
+      "A trainer with a nutrition grant sets a separate goal; the client sees it labelled"
+    ],
+    "requiredInput": [
+      "Calorie goal in the unit the client chooses (kcal or kJ)"
+    ],
+    "defaults": [
+      "No goal preselected; no formula suggests one"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "The client's own goal is written by the client only; a trainer-set goal is a separate record written by the trainer under an active nutrition grant and is never merged into the client's goal",
+      "A goal is in kcal or kJ as entered and is never converted (BR-003, D-302)",
+      "Goals are append-only by start date; a revision creates a new row",
+      "An invalid value is refused, never clamped"
+    ],
+    "data": [
+      "FoodGoal"
+    ],
+    "dependsOn": [
+      "F-017",
+      "F-003"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Repeated save",
+      "Goal of zero or negative",
+      "Trainer grant revoked"
+    ],
+    "acceptanceOutline": [
+      "Save confirmation as F-004",
+      "Trainer-set goal is a separate record and disappears from the client's view when the grant is revoked"
+    ],
+    "complexity": {
+      "implementation": "L",
+      "testing": "L",
+      "operational": "M"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding personal goals, client and trainer set (separate trainer goal), on 2026-12-15 (C5); a new trainer write path needs ADR-026.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-094",
+    "name": "Nutrient values on food entries",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-15",
+      "PF:020"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients cannot record fibre, sugars, salt, saturated fat, cholesterol or sodium from a label (PF-020).",
+    "outcome": "The client may enter fibre, sugars, salt and saturated fat in grams and cholesterol and sodium in milligrams per the label basis; the food day shows the day totals of the values that were entered and how many entries lack them.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Label entry form (SCR-012)",
+      "Food day (SCR-011)"
+    ],
+    "flowOutline": [
+      "Enter optional nutrient values beside protein, fat and carbohydrate",
+      "Value stored unrounded per label basis",
+      "Day shows totals of entered values and the count of entries without them"
+    ],
+    "requiredInput": [
+      "None; every nutrient is optional"
+    ],
+    "defaults": [
+      "Empty means unknown, never 0 (BR-008)"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "Values are per the label basis like protein, fat and carbohydrate; empty is unknown and never 0 (BR-008)",
+      "Grams for fibre, sugars, salt and saturated fat; milligrams for cholesterol and sodium; no conversion",
+      "The FoodEntry contract gains six optional fields (ADR-026)",
+      "No reference intake value is coded or shown"
+    ],
+    "data": [
+      "FoodEntry"
+    ],
+    "dependsOn": [
+      "F-014",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Negative value",
+      "Non-numeric value"
+    ],
+    "acceptanceOutline": [
+      "Missing values stay unknown",
+      "Totals count only entries that have the value"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding the six nutrient values on 2026-12-15 (C5); additive nullable columns, FoodEntry contract change under ADR-026.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-095",
+    "name": "Nutrient and water targets",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-15",
+      "PF:028",
+      "PT:609"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Clients cannot set targets beyond calories, for example fibre, sodium or water, or different targets for different weekdays (PF-028).",
+    "outcome": "The client sets a target for one nutrient or for water in grams, milligrams or millilitres, for every day or for one weekday, and the food day shows the total against it.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Goals screen (food)",
+      "Food day (progress)"
+    ],
+    "flowOutline": [
+      "Choose a nutrient or water",
+      "Type an amount in its unit and optionally a weekday and a start date",
+      "Target saved with the save confirmation of F-004",
+      "Food day shows total against the target"
+    ],
+    "requiredInput": [
+      "Nutrient, amount, unit"
+    ],
+    "defaults": [
+      "Every day; no target preselected; no recommended value"
+    ],
+    "setup": {
+      "mandatoryFields": 1,
+      "optionalFields": 0,
+      "steps": 1,
+      "decisions": 0,
+      "accounts": 1,
+      "permissions": []
+    },
+    "businessRules": [
+      "Units are g, mg or ml as typed values; no percent of energy and no conversion (BR-003, D-302)",
+      "A weekday target wins over an every-day target on that weekday",
+      "Owner only: a trainer does not read or write nutrient targets in this version",
+      "Targets are append-only by start date"
+    ],
+    "data": [
+      "NutrientTarget"
+    ],
+    "dependsOn": [
+      "F-093",
+      "F-094",
+      "F-091"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Repeated save",
+      "Amount of zero or negative"
+    ],
+    "acceptanceOutline": [
+      "Target resolves by weekday then every day",
+      "Progress uses only entered values"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Hypothesis: keeps the client in the app for a habit other apps cover.",
+    "scores": {
+      "value": 5,
+      "setup": 9,
+      "standalone": 9,
+      "independence": 8,
+      "feasibility": 8,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding custom nutrient targets and the water goal (PT-609) on 2026-12-15 (C5); additive table, ADR-026.",
+    "openDecisions": [],
+    "confidence": "medium"
   }
 ]

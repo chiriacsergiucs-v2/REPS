@@ -819,6 +819,196 @@ reads owned by consent, strength and food through their public interfaces.
   - AC-F090-08: Given the page open with workouts shared, When the client revokes workouts and the server confirms, Then the trainer's next session request returns no content and the section shows `k:error.denied` "Nu mai ai acces la aceste date." [B:45].
 - **Open items:** OPEN-304, OPEN-318, OPEN-325.
 
+## F-091 Water tracking
+
+Added by the owner on 2026-12-14 (change class C5; plan tasks PT-606 to PT-608; D-477). Domain: food. Owner-only: no
+trainer path and no consent category (D-477).
+
+- **Preconditions:** F-017 the food day (the day total sits beside the food total); F-004 save confirmation.
+- **Trigger:** The client taps a quick-add amount or types an amount on the food day.
+- **Actors:** Client.
+- **Initial state:** No water entry for the day; no daily water goal (a goal waits on PT-609 and the nutrient-target
+  features).
+- **Happy path:**
+  1. The client taps a quick-add amount, or types a whole number of millilitres and taps "Adaugă apă".
+  2. The save is confirmed like a food entry (F-004); the day total in millilitres updates.
+  3. The client can delete a mistaken entry; the total is the sum of the live entries of the day.
+- **Alternatives:** A1 Several entries on one day: each is its own entry. A2 Entries for another date: the date
+  stepper of F-017 chooses the day.
+- **Exceptions:** E1 An amount that is zero, negative or not a whole number: refused with a typed error, nothing saved
+  and nothing rounded (QG-15). E2 No answer within the save timeout: unconfirmed, retried with the same operation id
+  (BR-019).
+- **Validation:** Whole millilitres, greater than 0. No upper bound is set here (OPEN-401 covers text bounds only).
+- **State transitions:** Entry: live → deleted (soft delete, undo as for food entries).
+- **Postconditions:** One row per confirmed entry; the day total is derived, never stored.
+- **Failure recovery:** Retry with the same operation id stores one entry.
+- **Cancellation:** Closing the field before saving.
+- **Undo:** Delete; the entry can be restored from the toast, as for food entries.
+- **Persistence:** Server; no device draft.
+- **Cross-domain interactions:** None. A trainer with a nutrition grant does not see water (D-477).
+- **Acceptance criteria:**
+  - AC-F091-01: Given a signed-in client, When she adds 250 ml for a day, Then one water entry of 250 ml for that day is stored after the save is confirmed and the day total shows 250 ml.
+  - AC-F091-02: Given entries of 250 ml and 500 ml on a day, When she deletes the 250 ml entry, Then the day total is 500 ml.
+  - AC-F091-03: Given an amount of 0, a negative amount or an amount that is not a whole number, When she saves, Then a typed error is shown and nothing is stored or rounded.
+  - AC-F091-04: Given the same operation id sent twice, When both saves arrive, Then one water entry is stored.
+  - AC-F091-05: Given a trainer with a nutrition grant for the client, When the trainer reads the client's food day, Then no water entry or water total is returned.
+- **Open items:** The daily water goal (PT-609) waits on the nutrient-target features and is not part of this feature.
+
+## F-092 Intermittent fasting timer
+
+Added by the owner on 2026-12-14 (change class C5; plan tasks PT-715 to PT-717; D-478). Domain: food. Owner-only: no
+trainer path (D-478). The screen shows durations only and makes no health or medical claim (D-478).
+
+- **Preconditions:** F-001 signed-in client; F-004 save confirmation.
+- **Trigger:** The client opens the fasting screen and taps "Începe postul".
+- **Actors:** Client.
+- **Initial state:** No open fast. No target length is preselected.
+- **Happy path:**
+  1. The client starts a fast; the start instant is stored and the elapsed time shows.
+  2. The client ends the fast; the end instant is stored and the duration shows in hours and minutes.
+  3. The client can revise the start or end of a fast (open or finished).
+- **Alternatives:** A1 A forgotten start: the start of the open fast is corrected by a revision (step 3), also while the
+  fast is open.
+- **Exceptions:** E1 Starting while a fast is open: refused with a typed error, the open fast unchanged. E2 An end
+  before the start: refused with a typed error, nothing changed (QG-15). E3 No answer within the save timeout:
+  unconfirmed, retried with the same operation id (BR-019).
+- **Validation:** The end is not before the start; at most one open fast per client.
+- **State transitions:** Fast: open → finished; a finished fast can be revised.
+- **Postconditions:** A fast has a start instant and at most one end instant; durations are computed, never stored.
+- **Failure recovery:** Retry with the same operation id stores one change.
+- **Cancellation:** Leaving the screen before confirming a revision.
+- **Undo:** A revision restores earlier times by another revision.
+- **Persistence:** Server; the running elapsed time is computed on the device from the stored start (ADR-013 UTC).
+- **Cross-domain interactions:** None; a trainer never sees fasts (D-478).
+- **Acceptance criteria:**
+  - AC-F092-01: Given no open fast, When the client starts a fast, Then one open fast with its start instant is stored and the elapsed time is shown from that instant; no target length is preselected.
+  - AC-F092-02: Given an open fast, When the client starts another, Then a typed error is returned and the open fast is unchanged.
+  - AC-F092-03: Given an open fast, When the client ends it, Then the fast has an end instant not before its start and its duration is shown in hours and minutes; Given an end before the start, Then a typed error is shown and nothing is stored.
+  - AC-F092-04: Given a finished fast, When the client revises its start or end, Then the revised instants are stored with a new revision and the duration is recomputed; Given a stale revision, Then a stale-revision error returns the current values.
+  - AC-F092-05: Given a trainer with a nutrition grant for the client, When the trainer reads the client's journal, Then no fast is returned.
+- **Open items:** None. The screen text states durations only (D-478).
+
+## F-093 Personal calorie and macro goals
+
+Added by the owner on 2026-12-15 (change class C5; plan task PF-026; D-482). Domain: food. The client sets a goal of her
+own; a trainer with an active nutrition grant may set a separate goal that the client sees labelled as the trainer's
+(owner answer "Trainer may also set goals", "Separate trainer goal, client keeps own"). The trainer write path is new and
+is decided in ADR-026 (BR-046 says a trainer never edits a client's record: a trainer goal is the trainer's own record,
+never an edit of the client's).
+
+- **Preconditions:** F-001 signed-in client; F-017 the food day; F-004 save confirmation; for a trainer goal F-003 and
+  an active nutrition grant (F-021).
+- **Trigger:** The client opens the goals screen and saves a goal; or the trainer saves a goal for a connected client.
+- **Actors:** Client; trainer with a nutrition grant.
+- **Initial state:** No goal. No value is preselected and no formula suggests one (the calculation rules are an owner
+  fact and are not coded).
+- **Happy path:**
+  1. The client types a daily energy value in kcal or kJ, optional protein, fat and carbohydrate in grams, and a start
+     date, and saves.
+  2. The save is confirmed like a food entry (F-004); the goal shows on the goals screen.
+  3. The food day shows the day total against the goal that applies to that date.
+  4. A trainer with a nutrition grant saves a goal for the client; the client sees it labelled "Obiectiv stabilit de
+     antrenor" beside her own.
+- **Alternatives:** A1 Several goals with different start dates: the one with the latest start date not after the day
+  applies. A2 A day whose entries are in the other energy unit shows no progress (no conversion, BR-003, D-302).
+- **Exceptions:** E1 A value that is zero, negative or not a number: refused with a typed error, nothing saved, nothing
+  clamped (QG-15). E2 A trainer without a grant, or with a revoked grant, saves a goal: refused, nothing stored. E3 No
+  answer within the save timeout: unconfirmed, retried with the same operation id (BR-019).
+- **Validation:** Energy above 0 in kcal or kJ; protein, fat and carbohydrate 0 or more in grams, or empty; start date
+  a calendar date.
+- **State transitions:** Goal: saved; a change is a new goal with a later or equal start date and a new revision.
+- **Postconditions:** One row per confirmed save; goals are never rewritten in place.
+- **Failure recovery:** Retry with the same operation id stores one goal.
+- **Cancellation:** Leaving the goals screen before saving.
+- **Undo:** A goal is replaced by saving another one.
+- **Persistence:** Server; no device draft.
+- **Cross-domain interactions:** consent: the trainer goal is written and read only under an active nutrition grant
+  (F-003, ADR-009); revoking the grant hides the trainer goal from both.
+- **Acceptance criteria:**
+  - AC-F093-01: Given a signed-in client, When she saves 2200 kcal with protein 140 g, fat 70 g, carbohydrate 250 g and a start date, Then one goal with these values and a revision of 1 is stored after the save is confirmed and the goals screen shows it.
+  - AC-F093-02: Given an energy value of 0 or less, a non-numeric value, or a negative macro value, When she saves, Then a typed error is shown and nothing is stored or rounded.
+  - AC-F093-03: Given the same operation id sent twice, When both saves arrive, Then one goal is stored.
+  - AC-F093-04: Given a goal of 2200 kcal and a day total of 1500 kcal, When the food day opens, Then the day shows the total against the goal; Given the day total is in kJ, Then no progress line is shown.
+  - AC-F093-05: Given goals starting on 1 December and 8 December, When the food day of 5 December and of 9 December opens, Then the 1 December goal applies to the first and the 8 December goal to the second.
+  - AC-F093-06: Given a trainer with an active nutrition grant, When the trainer saves a goal for the client, Then it is stored as the trainer's own record and the client's own goal is unchanged; the client sees it labelled as the trainer's.
+  - AC-F093-07: Given a trainer without a nutrition grant or with a revoked grant, When the trainer saves a goal for the client, Then a typed denial is returned and nothing is stored; Given the grant is revoked later, Then the trainer goal is no longer returned to the client.
+  - AC-F093-08: Given another client, or a trainer without a grant, When they read the client's goals, Then no goal is returned; Given a trainer with a grant, Then the client's goals and the trainer's own are returned.
+- **Open items:** The calculation of a suggested goal from body data (PF-027) is not built; it needs the owner's formula.
+
+## F-094 Nutrient values on food entries
+
+Added by the owner on 2026-12-15 (change class C5; plan task PF-020; D-483). Domain: food. Six optional values per
+entry: fibre, sugars, salt and saturated fat in grams, cholesterol and sodium in milligrams (owner answer "Add
+cholesterol and sodium"). The FoodEntry contract gains six optional fields (ADR-026).
+
+- **Preconditions:** F-014 the label entry form; F-017 the food day; F-004 save confirmation.
+- **Trigger:** The client types a nutrient value on the label form, or opens the food day.
+- **Actors:** Client; a trainer with a nutrition grant reads the values with the entry (F-090).
+- **Initial state:** Every nutrient value is empty, which means unknown, never 0 (BR-008).
+- **Happy path:**
+  1. The client types the values from the label, per the label basis like protein, fat and carbohydrate.
+  2. The entry is saved with the values unrounded.
+  3. The food day shows, for each nutrient with at least one value, the day total of the values that were entered and
+     the number of entries without the value.
+- **Alternatives:** A1 Energy-only entries and copies: no nutrient values unless copied from the source entry.
+- **Exceptions:** E1 A negative or non-numeric value: refused with a typed error, nothing saved. E2 No answer within the
+  save timeout: unconfirmed, retried with the same operation id (BR-019).
+- **Validation:** Each value is 0 or more, a decimal as on the label, or empty. No reference intake value is stored,
+  coded or shown.
+- **State transitions:** As the food entry (F-014).
+- **Postconditions:** Stored per label basis; the portion amount is computed exactly like energy (D-408) and never rounded
+  before display (BR-006).
+- **Failure recovery:** As F-014.
+- **Cancellation:** As F-014.
+- **Undo:** As the food entry (delete with Undo).
+- **Persistence:** Server.
+- **Cross-domain interactions:** A trainer with a nutrition grant reads the values with the entry (BR-023).
+- **Acceptance criteria:**
+  - AC-F094-01: Given a label entry of 60 kcal per 100 g with fibre 3 g and sodium 400 mg per 100 g and a portion of 150 g, When it is saved, Then the entry stores fibre 3 g and sodium 400 mg per 100 g unrounded and the day total of fibre is 4.5 g and of sodium 600 mg.
+  - AC-F094-02: Given an entry saved with no nutrient value, When it is read, Then every nutrient value is unknown (null) and never 0.
+  - AC-F094-03: Given a negative or non-numeric nutrient value, When the entry is saved, Then a typed error names the field and nothing is stored.
+  - AC-F094-04: Given two entries of which one has fibre 3 g per 100 g (150 g portion) and one has none, When the food day opens, Then the fibre total is 4.5 g from one entry and "1 intrare fără valoare" is shown.
+  - AC-F094-05: Given a saved entry, When the client revises a nutrient value with the current revision, Then the new value is stored with a new revision; Given a stale revision, Then a stale-revision error returns the current entry.
+  - AC-F094-06: Given a trainer with a nutrition grant, When the trainer reads the client's day, Then the entries carry their nutrient values; Given no grant, Then no entry is returned.
+- **Open items:** Reference intake values are an outside fact and are not coded (OPEN item for any later display).
+
+## F-095 Nutrient and water targets
+
+Added by the owner on 2026-12-15 (change class C5; plan tasks PF-028 and PT-609; D-484). Domain: food. Owner-only: no
+trainer path in this version. Units are grams, milligrams and millilitres only; no percent of energy (owner answer "No
+percent, absolute units only"). A target may apply to every day or to one weekday.
+
+- **Preconditions:** F-093 the goals screen; F-094 nutrient values; F-091 water totals; F-004 save confirmation.
+- **Trigger:** The client opens the targets section of the goals screen and saves a target.
+- **Actors:** Client.
+- **Initial state:** No target. No amount is preselected and no recommended value is shown.
+- **Happy path:**
+  1. The client chooses a nutrient (fibre, sugars, salt, saturated fat, cholesterol, sodium) or water, types an amount
+     in its unit, optionally chooses a weekday, and sets a start date.
+  2. The save is confirmed like a food entry (F-004).
+  3. The food day shows the total of that nutrient or of water against the target that applies to the day.
+- **Alternatives:** A1 A weekday target and an every-day target for the same nutrient: the weekday target applies on
+  that weekday. A2 Several targets with different start dates: the latest start not after the day applies.
+- **Exceptions:** E1 An amount of zero or less, or a unit that is not the nutrient's unit: refused with a typed error,
+  nothing saved. E2 No answer within the save timeout: unconfirmed, retried with the same operation id (BR-019).
+- **Validation:** Amount above 0; unit g for fibre, sugars, salt and saturated fat, mg for cholesterol and sodium, ml
+  for water; weekday 1 (Monday) to 7 (Sunday) or none.
+- **State transitions:** Target: saved; a change is a new target with a later or equal start date.
+- **Postconditions:** One row per confirmed save.
+- **Failure recovery:** Retry with the same operation id stores one target.
+- **Cancellation:** Leaving the goals screen before saving.
+- **Undo:** A target is replaced by saving another.
+- **Persistence:** Server.
+- **Cross-domain interactions:** None; a trainer does not read or write targets.
+- **Acceptance criteria:**
+  - AC-F095-01: Given a signed-in client, When she saves a fibre target of 30 g for every day, Then one target is stored after the save is confirmed and the goals screen shows it.
+  - AC-F095-02: Given an amount of 0 or less, or the unit mg for fibre, When she saves, Then a typed error is shown and nothing is stored.
+  - AC-F095-03: Given the same operation id sent twice, When both saves arrive, Then one target is stored.
+  - AC-F095-04: Given an every-day sodium target of 2000 mg and a Monday sodium target of 1500 mg, When the food day of a Monday and of a Tuesday opens, Then 1500 mg applies to the Monday and 2000 mg to the Tuesday.
+  - AC-F095-05: Given a fibre target of 30 g and a day total of 4.5 g from entered values, When the food day opens, Then it shows 4.5 g of 30 g; Given a water target of 2000 ml and 750 ml of water, Then it shows 750 ml of 2000 ml.
+  - AC-F095-06: Given another client or a trainer with a nutrition grant, When they read the client's targets, Then no target is returned.
+- **Open items:** None. No recommended value is shown.
+
 ## Features not specified here
 
 | ID | Name | Status |

@@ -13,7 +13,7 @@ import {
 } from '../domains/consent/index.ts';
 import { commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
-import { ClientFoodDayScreen } from '../domains/food/index.ts';
+import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
 import { t } from '../platform/i18n/index.ts';
 import { parseUuid, type OperationId, type Uuid } from '../shared/ids.ts';
 import { civilDateAt, parseCivilDate, type CivilDate } from '../shared/time.ts';
@@ -163,7 +163,7 @@ export function SessionCoachingSlot({ sessionId }: { sessionId: Uuid }): ReactEl
 
 /** RT-23 SCR-045 (WP-036): the client's food day, read only, no totals (BR-025). */
 function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date: CivilDate }): ReactElement | null {
-  const { now, data } = useServices();
+  const { now, data, account } = useServices();
   const { navigate } = useRouter();
   const online = useOnlineStatus();
   const [conn] = useTrainerConnection(relationshipId);
@@ -181,6 +181,8 @@ function ClientFoodRoute({ relationshipId, date }: { relationshipId: Uuid; date:
       nutritionShared={c.grants.nutrition.state === 'shared'}
       backHref={href(clientPath(relationshipId))}
       onDate={(next) => navigate(`${clientPath(relationshipId)}/mancare/${next}`, { replace: true })}
+      accountId={account?.id}
+      GoalSlot={__FEATURE_F_093__ ? TrainerGoalForm : undefined}
     />
   );
 }

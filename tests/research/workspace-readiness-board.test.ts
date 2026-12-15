@@ -367,12 +367,14 @@ describe('WS-17 on the full published dataset', () => {
     expect(card('PT-001')?.reasons).toHaveLength(6);
     // A queued owner decision is itself unresolved.
     expect(card('PA-005')?.lane).toBe('needsDecision');
-    // PT-049 needs PT-047, mapped to WP-046, whose ledger row is not Done: blocked, with the paths that say so.
+    // PT-049 needs PT-047, mapped to WP-046, whose ledger row is Done (batch B3): that prerequisite passes, with the
+    // paths that say so; the open owner decisions PA-008 and PA-009 leave the card in needsDecision.
     const pt049 = card('PT-049');
-    expect(pt049?.lane).toBe('blocked');
-    expect(pt049?.reasons.find(({ id }) => id === 'PT-047')).toMatchObject({
-      verified: true,
-      decision: false,
+    expect(pt049?.lane).toBe('needsDecision');
+    expect(pt049?.reasons.find(({ id }) => id === 'PT-047')).toBeUndefined();
+    expect(pt049?.row.readiness.passed).toContainEqual({
+      label: 'hard',
+      id: 'PT-047',
       sources: ['docs/research/dashboard/workspace/pt-wp-mapping.json', 'docs/backlog.md'],
     });
     // Authorization from the proposal's scope cell and the scope manifest only.

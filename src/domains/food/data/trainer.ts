@@ -2,16 +2,34 @@
 // food_entries decides each row through private.can_read(nutrition, journal_date) (ADR-009, BR-023), so a day the
 // trainer may not read answers empty, like a day with no entry (D-424). Entries only: no total, count or average is
 // read or computed for a trainer (BR-025, AC-F090-07).
-import { callFunction } from '../../../platform/backend/index.ts';
+import { callFunction, query } from '../../../platform/backend/index.ts';
+import { runCommand } from '../../../platform/commands/index.ts';
 import type { AccountId } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { CivilDate } from '../../../shared/time.ts';
 import type { FoodEntry } from '../model/types.ts';
-import { toEntry, type EntryRow, type ReadError } from './index.ts';
+import type { FoodGoal, GoalError, GoalInput } from '../model/goals.ts';
+import {
+  GOAL_COLUMNS,
+  toEntry,
+  toGoal,
+  toGoalFromRow,
+  type CommandOptions,
+  type EntryRow,
+  type ReadError,
+} from './index.ts';
+import type { CommandError } from '../../../platform/commands/index.ts';
 
 export interface FoodTrainerReads {
   /** C-FO-08: the client's live entries of one journal date the caller may read now, oldest first. */
   getClientFoodDay(input: { clientId: AccountId; date: CivilDate }): Promise<Result<FoodEntry[], ReadError>>;
+  /** C-FO-23 (F-093): a goal the trainer sets for the client, a separate record; denied without an active grant. */
+  saveTrainerGoal(
+    input: { clientId: AccountId; input: GoalInput },
+    opts: CommandOptions,
+  ): Promise<Result<FoodGoal, CommandError<GoalError>>>;
+  /** C-FO-25: the client's goals the trainer may read now (row policy, canRead nutrition). */
+  getClientGoals(input: { clientId: AccountId }): Promise<Result<FoodGoal[], ReadError>>;
 }
 
 export const foodTrainerReads: FoodTrainerReads = {
@@ -20,5 +38,18 @@ export const foodTrainerReads: FoodTrainerReads = {
     if (outcome.kind === 'answer') return ok((outcome.body as EntryRow[]).map(toEntry));
     if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
     return err({ kind: 'unauthenticated' });
+  },
+  async saveTrainerGoal({ clientId, input }, opts) {
+    const done = await runCommand<FoodGoal, GoalError>(
+      'food_set_trainer_goal',
+      { p_client_id: clientId, p_input: input },
+      opts,
+    );
+    return done.ok ? ok(toGoal(done.value)) : done;
+  },
+  async getClientGoals({ clientId }) {
+    const rows = await query<Parameters<typeof toGoalFromRow>[0]>('food_goals', GOAL_COLUMNS, { client_id: clientId });
+    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    return ok(rows.value.map(toGoalFromRow));
   },
 };

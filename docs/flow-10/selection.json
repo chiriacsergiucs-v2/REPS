@@ -31,6 +31,34 @@
     "F-067",
     "F-068",
     "F-069",
-    "F-090"
+    "F-090",
+    "F-091",
+    "F-092",
+    "F-093",
+    "F-094",
+    "F-095"
+  ],
+  "additions": [
+    {
+      "features": [
+        "F-091",
+        "F-092"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-14",
+      "approvalText": "Defer ai food scanning for now then proceed with (PT-606 to PT-609, PT-715 to PT-717, PT-536; answered \"Yes, add to scope\" to the scope question in the same session",
+      "changeClass": "C5"
+    },
+    {
+      "features": [
+        "F-093",
+        "F-094",
+        "F-095"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-15",
+      "approvalText": "Answered \"Add all three features\" (goals, micronutrients, nutrient targets), \"Trainer may also set goals\", \"Add cholesterol and sodium\" and \"Yes, add to scope\" in the session of 2026-12-14 and 2026-12-15; later answers: separate trainer goal, absolute units only, optional weekday, optional fields on the label form",
+      "changeClass": "C5"
+    }
   ]
 }

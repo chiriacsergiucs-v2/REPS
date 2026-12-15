@@ -9,7 +9,7 @@ import type {
   SessionComment,
   SessionNote,
 } from '../../../src/domains/coaching/index.ts';
-import type { FoodEntry, FoodTrainerReads } from '../../../src/domains/food/index.ts';
+import type { FoodEntry, FoodGoal, FoodTrainerReads } from '../../../src/domains/food/index.ts';
 import type { PerformedSet, StrengthTrainerReads, WorkoutSession } from '../../../src/domains/strength/index.ts';
 import type { Decimal } from '../../../src/shared/decimal.ts';
 import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
@@ -60,6 +60,8 @@ export interface FakeTrainerReads {
   calls: CoachCall[];
   sessions: WorkoutSession[];
   entries: FoodEntry[];
+  /** The goals the trainer saved for the client (C-FO-23). */
+  goals: FoodGoal[];
   readable: () => boolean;
   nutritionReadable: () => boolean;
 }
@@ -74,6 +76,7 @@ export function fakeTrainerReads(options: {
     calls: [],
     sessions: options.sessions ?? [],
     entries: options.entries ?? [],
+    goals: [],
     readable: options.readable ?? (() => true),
     nutritionReadable: options.nutritionReadable ?? (() => true),
     strength: {
@@ -101,6 +104,27 @@ export function fakeTrainerReads(options: {
           fake.entries.filter((e) => e.clientId === clientId && e.journalDate === date && e.deletedAt === null),
         );
       },
+      async saveTrainerGoal({ clientId, input }, { operationId }) {
+        fake.calls.push({ name: 'saveTrainerGoal', operationId, args: { clientId, input } });
+        if (!fake.nutritionReadable()) return err({ kind: 'denied' });
+        const goal: FoodGoal = {
+          id: fakeUuid('7e900000'),
+          clientId,
+          setBy: ALEX.id,
+          energy: input.energy,
+          proteinG: input.proteinG ?? null,
+          fatG: input.fatG ?? null,
+          carbohydrateG: input.carbohydrateG ?? null,
+          effectiveFrom: input.effectiveFrom,
+          revision: 1,
+        };
+        fake.goals.push(goal);
+        return ok(goal);
+      },
+      async getClientGoals({ clientId }) {
+        if (!fake.nutritionReadable()) return ok([]);
+        return ok(fake.goals.filter((g) => g.clientId === clientId));
+      },
     },
   };
   return fake;
@@ -122,6 +146,12 @@ export function foodEntry(clientId: AccountId, over: Partial<FoodEntry> = {}): F
     proteinPerBasis: null,
     fatPerBasis: null,
     carbohydratePerBasis: null,
+    fibrePerBasis: null,
+    sugarsPerBasis: null,
+    saltPerBasis: null,
+    saturatedFatPerBasis: null,
+    cholesterolPerBasis: null,
+    sodiumPerBasis: null,
     journalDate: '2026-12-08' as CivilDate,
     entryZone: 'Europe/Bucharest' as IanaZone,
     copiedFrom: null,

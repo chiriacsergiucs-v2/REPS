@@ -8,6 +8,11 @@ import { buildApp, scripts } from './build.ts';
 const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-017': '/mancare',
   'F-018': '/antrenamente',
+  'F-091': 'food-water-title',
+  'F-092': 'food-fasting-title',
+  'F-093': 'food-goals-title',
+  'F-094': 'food__nutrients',
+  'F-095': 'food-targets-title',
   'F-020': '/conexiuni',
 };
 
@@ -20,6 +25,21 @@ describe('T-201 disabled features are absent from the bundle', () => {
     }
   });
 
+  test('T-201 a build with F-091 and F-092 disabled carries neither section while the food day stays', async () => {
+    const js = scripts(await buildApp({ disable: ['F-091', 'F-092'] }));
+    expect(js).not.toContain('food-water-title');
+    expect(js).not.toContain('food-fasting-title');
+    expect(js).toContain('/mancare');
+  });
+
+  test('T-201 a build with F-093, F-094 and F-095 disabled carries none of the goal, nutrient and target code', async () => {
+    const js = scripts(await buildApp({ disable: ['F-093', 'F-094', 'F-095'] }));
+    for (const marker of ['food-goals-title', 'tfood-goal-title', 'food__nutrients', 'food-targets-title'])
+      expect(js).not.toContain(marker);
+    expect(js).toContain('food-water-title');
+    expect(js).toContain('/mancare');
+  });
+
   test('T-201 a build with F-020 disabled carries no F-020 code while the rest stays', async () => {
     const js = scripts(await buildApp({ disable: ['F-020'] }));
     expect(js).not.toContain('/conexiuni');
@@ -28,8 +48,10 @@ describe('T-201 disabled features are absent from the bundle', () => {
   });
 
   test('T-201 a build with every navigation feature disabled carries none of their paths', async () => {
-    // F-014, F-032 and F-033 mount food routes under /mancare too (navigation.md §3 RT-08, RT-09, RT-11; WP-031..035).
-    const js = scripts(await buildApp({ disable: ['F-014', 'F-017', 'F-018', 'F-020', 'F-032', 'F-033'] }));
+    // F-014, F-032 and F-033 mount food routes under /mancare too (navigation.md §3 RT-08, RT-09, RT-11; WP-031..035); F-093 and F-095 mount RT-32 `/mancare/obiective`.
+    const js = scripts(
+      await buildApp({ disable: ['F-014', 'F-017', 'F-018', 'F-020', 'F-032', 'F-033', 'F-093', 'F-095'] }),
+    );
     for (const marker of Object.values(MARKERS)) expect(js).not.toContain(marker);
   });
 

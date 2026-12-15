@@ -9664,7 +9664,7 @@
           "T-315"
         ]
       },
-      "evidence": "PR #180",
+      "evidence": "PR #181",
       "history": [
         {
           "date": "",
@@ -9685,7 +9685,7 @@
         },
         {
           "date": "2026-12-15",
-          "note": "Done in PR #180 (run plan: Mixed (D-730), batch A of 2): RepeatEntryDialog on SCR-014 (action \"Repetă în alte zile\", behind F-032) over C-FO-34 food_repeat_entry; 1 to 7 dates on any dates, not the source's own day; the list and the count of entries are shown before Confirm; the eighth pick is blocked, never cut (BR-049); Confirm runs through the pending store, so a double tap saves once and a failed or unconfirmed save keeps the dates and retries with the same operation id; an energy-only source is repeated as is (D-513). New keys food.repeat.* as proposed copy in screens.md. No new tests (D-729): rows in planning/test-gaps.md."
+          "note": "Done in PR #181 (run plan: Mixed (D-730), batch A of 2): RepeatEntryDialog on SCR-014 (action \"Repetă în alte zile\", behind F-032) over C-FO-34 food_repeat_entry; 1 to 7 dates on any dates, not the source's own day; the list and the count of entries are shown before Confirm; the eighth pick is blocked, never cut (BR-049); Confirm runs through the pending store, so a double tap saves once and a failed or unconfirmed save keeps the dates and retries with the same operation id; an energy-only source is repeated as is (D-513). New keys food.repeat.* as proposed copy in screens.md. No new tests (D-729): rows in planning/test-gaps.md."
         }
       ],
       "was": [
@@ -9790,7 +9790,7 @@
           "T-216"
         ]
       },
-      "evidence": "PR #180",
+      "evidence": "PR #181",
       "history": [
         {
           "date": "",
@@ -9811,7 +9811,7 @@
         },
         {
           "date": "2026-12-15",
-          "note": "Done in PR #180 (run plan: Mixed (D-730), batch A of 2): the day summary (FoodDaySummary, SCR-010) shows each macro's share of the macro energy next to the Task 77 grams, from macroBreakdown (C-FO-33, D-512 4/9/4 kcal/g), as text in ro-RO (formatPercent); an incomplete day adds the partial note; a day with any kJ entry shows no percentage and says why; an unknown macro stays \"necunoscut\" with no share. No bar. Keys food.day.breakdown.* as proposed copy. No new tests (D-729): rows in planning/test-gaps.md."
+          "note": "Done in PR #181 (run plan: Mixed (D-730), batch A of 2): the day summary (FoodDaySummary, SCR-010) shows each macro's share of the macro energy next to the Task 77 grams, from macroBreakdown (C-FO-33, D-512 4/9/4 kcal/g), as text in ro-RO (formatPercent); an incomplete day adds the partial note; a day with any kJ entry shows no percentage and says why; an unknown macro stays \"necunoscut\" with no share. No bar. Keys food.day.breakdown.* as proposed copy. No new tests (D-729): rows in planning/test-gaps.md."
         }
       ],
       "was": [
@@ -10668,7 +10668,7 @@
           "T-159"
         ]
       },
-      "evidence": "PR #180",
+      "evidence": "PR #181",
       "history": [
         {
           "date": "",
@@ -10688,7 +10688,7 @@
         },
         {
           "date": "2026-12-15",
-          "note": "Done in PR #180 (run plan: Mixed (D-730), batch A of 2): formatFoodExportCsv (C-TR-11) in src/domains/transfer/model/export-food-csv.ts, a pure builder over the C-TR-10 answer: one row per entry with its food_day_totals row as read (never recomputed; absent is an empty cell), the comma variant of OPEN-312 (D-476, Question 16) with a UTF-8 byte-order mark first (PT-022), formula cells with a leading apostrophe (G-037, D-470). It imports the food index types, so the V1 TypeScript edge transfer -> food and its EN-7 matrix row are added (domains.md, tests/architecture/rules.ts). The column set follows the C-TR-10 fields; no source names one, so it is recorded in contracts.md C-TR-11 for the owner to review; the export screen that offers the file is not part of this task. Legal 31 (export rights, retention, legal basis) acknowledged by the owner on 2026-12-15 for this build; it stays open. No new tests (D-729): rows in planning/test-gaps.md."
+          "note": "Done in PR #181 (run plan: Mixed (D-730), batch A of 2): formatFoodExportCsv (C-TR-11) in src/domains/transfer/model/export-food-csv.ts, a pure builder over the C-TR-10 answer: one row per entry with its food_day_totals row as read (never recomputed; absent is an empty cell), the comma variant of OPEN-312 (D-476, Question 16) with a UTF-8 byte-order mark first (PT-022), formula cells with a leading apostrophe (G-037, D-470). It imports the food index types, so the V1 TypeScript edge transfer -> food and its EN-7 matrix row are added (domains.md, tests/architecture/rules.ts). The column set follows the C-TR-10 fields; no source names one, so it is recorded in contracts.md C-TR-11 for the owner to review; the export screen that offers the file is not part of this task. Legal 31 (export rights, retention, legal basis) acknowledged by the owner on 2026-12-15 for this build; it stays open. No new tests (D-729): rows in planning/test-gaps.md."
         }
       ],
       "was": [

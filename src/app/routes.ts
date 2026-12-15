@@ -15,6 +15,7 @@ export const PATHS = {
   signIn: '/autentificare',
   account: '/cont',
   invitation: '/invitatie',
+  consent: '/cont/acord',
 } as const;
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
@@ -50,6 +51,8 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-01', pattern: PATHS.root, auth: 'any' },
         { id: 'RT-02', pattern: PATHS.signIn, auth: 'signedOut' },
         { id: 'RT-03', pattern: PATHS.account, auth: 'signedIn' },
+        // SCR-057 Health consent (WP-065, D-493).
+        { id: 'RT-33', pattern: PATHS.consent, auth: 'signedIn' },
       ] as const)
     : []),
   ...(__FEATURE_F_017__ || __FEATURE_F_018__

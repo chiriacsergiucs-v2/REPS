@@ -34,6 +34,9 @@ async function signIn(page: Page, email: string): Promise<void> {
   await expect(page.getByText(`Am trimis un e-mail la ${email}.`, { exact: false })).toBeVisible();
   await page.getByLabel('Codul primit pe e-mail').fill(await codeFor(email));
   await page.getByRole('button', { name: 'Intră în cont' }).click();
+  // SCR-057: a new account gives consent before the first journal use (WP-065).
+  await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sunt de acord' }).click();
   await expect(page).toHaveURL(/\/RitM\/jurnal$/);
 }
 

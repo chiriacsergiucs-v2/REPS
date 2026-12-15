@@ -1,0 +1,77 @@
+// SCR-057 Health consent (screens.md; F-001 Accounts and sign-in; WP-065, ADR-028, D-487, D-493): the consent step
+// before the first journal use. "Sunt de acord" gives consent to the text version shown (C-ID-07) and only a confirmed
+// answer opens the journal (online-first, ADR-010); "Nu acum" opens the account, from where the person can sign out.
+// The server refuses journal writes without consent whatever this screen shows (F-003).
+import { useEffect, useState, type ReactElement } from 'react';
+import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { newOperationId } from '../../../platform/commands/index.ts';
+import type { AccountId, OperationId } from '../../../shared/ids.ts';
+import { Button } from '../../../ui-kit/index.ts';
+import type { IdentityData } from '../data/index.ts';
+import type { HealthConsent } from '../model/consent.ts';
+
+export interface ConsentScreenProps {
+  identity: IdentityData;
+  accountId: AccountId;
+  /** Called with the server's record after a confirmed answer. */
+  onGiven(consent: HealthConsent): void;
+  /** "Nu acum": leaves the step without giving consent. */
+  onNotNow(): void;
+}
+
+const TEXT: ReadonlyArray<MessageKey> = [
+  'consent.intro',
+  'consent.purpose',
+  'consent.retention',
+  'consent.withdraw',
+  'consent.controller',
+];
+
+export function ConsentScreen({ identity, accountId, onGiven, onNotNow }: ConsentScreenProps): ReactElement {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  // One operation id per intended action (BR-019): a retry after an unconfirmed answer sends the same id.
+  const [operationId, setOperationId] = useState<OperationId>(newOperationId);
+
+  useEffect(() => {
+    document.title = `${t('consent.title')} · ${t('shell.wordmark')}`;
+  }, []);
+
+  const agree = async () => {
+    setBusy(true);
+    setError(null);
+    const given = await identity.giveHealthConsent({ operationId, accountId });
+    setBusy(false);
+    if (given.ok) {
+      onGiven(given.value);
+      return;
+    }
+    const kind = given.error.kind;
+    if (kind === 'offline') setError('consent.offline');
+    else if (kind === 'invalid' && 'field' in given.error && given.error.field === 'textVersion') {
+      setError('consent.stale');
+    } else setError('error.generic');
+    // A definitive refusal ends this action; an unconfirmed one keeps the id for the retry.
+    if (kind !== 'unconfirmed' && kind !== 'offline') setOperationId(newOperationId());
+  };
+
+  return (
+    <div className="screen consent-step">
+      <h1 tabIndex={-1} className="screen__title">
+        {t('consent.title')}
+      </h1>
+      {TEXT.map((key) => (
+        <p key={key}>{t(key)}</p>
+      ))}
+      {error ? <p role="alert">{t(error)}</p> : null}
+      <div className="consent-step__actions">
+        <Button variant="primary" busy={busy} onPress={() => void agree()}>
+          {t('consent.agree')}
+        </Button>
+        <Button variant="text" onPress={onNotNow}>
+          {t('consent.notNow')}
+        </Button>
+      </div>
+    </div>
+  );
+}

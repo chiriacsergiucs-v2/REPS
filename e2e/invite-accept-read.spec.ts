@@ -6,6 +6,7 @@
 // Needs a build made with the stack's public settings and RITM_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5);
 // without a stack it is skipped. T-010 covers the database's empty list and denied direct read after revocation.
 import { expect, test, type Page } from '@playwright/test';
+import { giveConsent } from './support/stack.ts';
 
 const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
 
@@ -49,6 +50,7 @@ test('T-083 T-241 T-095 invite, accept with workouts, the trainer reads them; a 
   // Trainer: invite.
   await trainer.goto('');
   await signInHere(trainer, trainerEmail);
+  await giveConsent(trainer);
   await expect(trainer).toHaveURL(/\/RitM\/jurnal$/);
   await trainer.goto('conexiuni/invita');
   await trainer.getByLabel('Numele tău, așa cum îl vede clientul').fill('Alex');
@@ -61,6 +63,7 @@ test('T-083 T-241 T-095 invite, accept with workouts, the trainer reads them; a 
   await signInHere(client, clientEmail);
   await client.getByRole('checkbox', { name: 'Partajez antrenamentele' }).check();
   await client.getByRole('button', { name: 'Accept invitația' }).click();
+  await giveConsent(client);
   await expect(client).toHaveURL(/\/RitM\/jurnal$/);
   await client.goto('antrenamente');
   await client.getByRole('button', { name: 'Începe antrenamentul' }).click();

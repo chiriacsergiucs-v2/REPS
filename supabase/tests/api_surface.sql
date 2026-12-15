@@ -15,6 +15,8 @@ insert into tap.exposed_function values
   ('public.consent_preview_invitation(text,text)'),                 -- C-CO-04 (WP-050)
   ('public.consent_accept_invitation(uuid,text,text,boolean,boolean)'), -- C-CO-05 (WP-058)
   ('public.identity_update_display_name(uuid,text)'),              -- C-ID-06, identity_display_name (WP-026)
+  ('public.identity_give_health_consent(uuid,text)'),              -- C-ID-07, identity_health_consent (WP-065)
+  ('public.identity_withdraw_health_consent(uuid)'),               -- C-ID-08 (WP-065)
   ('public.platform_min_client_version()');                        -- C-PL-05, platform_client_version (G-009, D-450)
 -- strength (WP-040..WP-048) and the workout export (WP-061); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values

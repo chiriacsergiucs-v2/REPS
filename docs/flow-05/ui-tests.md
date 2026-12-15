@@ -47,7 +47,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | Screen | Find-it file | UIAC | AC proved | Browser smoke |
 | --- | --- | --- | --- | --- |
 | SCR-001 Sign in | `tests/find-it/identity/scr-001.test.tsx` | UIAC-SCR001-01, UIAC-SCR001-02, UIAC-SCR001-03, UIAC-SCR001-04, UIAC-SCR001-05 | AC-F001-01, AC-F001-04 | B2 sign-in by test code on the production build |
-| SCR-002 Account | `tests/find-it/identity/scr-002.test.tsx` | UIAC-SCR002-01, UIAC-SCR002-02 | — | — |
+| SCR-002 Account | `tests/find-it/identity/scr-002.test.tsx`, `tests/find-it/identity/scr-002-consent.test.tsx` | UIAC-SCR002-01, UIAC-SCR002-02, UIAC-SCR002-03, UIAC-SCR002-04 | AC-F001-07 | — |
 | SCR-003 Page not found | `tests/find-it/app/scr-003.test.tsx` | UIAC-SCR003-02, UIAC-SCR003-03 | — | — |
 | SCR-010 Journal today | `tests/find-it/app/scr-010.test.tsx` | UIAC-SCR010-01, UIAC-SCR010-02, UIAC-SCR010-03, UIAC-SCR010-04 | AC-F001-01, AC-F001-02, AC-F008-04 | B8 installed PWA opens on /jurnal |
 | SCR-011 Food day | `tests/find-it/food/scr-011.test.tsx` | UIAC-SCR011-01, UIAC-SCR011-02, UIAC-SCR011-03, UIAC-SCR011-04, UIAC-SCR011-05, UIAC-SCR011-06, UIAC-SCR011-07, UIAC-SCR011-08, UIAC-SCR011-09, UIAC-SCR011-10, UIAC-SCR011-11, UIAC-SCR011-12, UIAC-SCR011-13, UIAC-SCR011-14 | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-05, AC-F017-06, AC-F017-07, AC-F032-02, AC-F032-04, AC-F033-01, AC-F033-04, AC-F091-01, AC-F091-02, AC-F091-03, AC-F092-01, AC-F092-02, AC-F092-03, AC-F092-04, AC-F093-04, AC-F093-05, AC-F094-04, AC-F095-04, AC-F095-05 | B5 no page overflow at 390 px |
@@ -82,6 +82,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-054 Import 5/5 result | `tests/find-it/transfer/scr-054.test.tsx` | UIAC-SCR054-01 | AC-F023-05, AC-F023-06, AC-F023-07 | — |
 | SCR-055 Export workouts | `tests/find-it/transfer/scr-055.test.tsx` | UIAC-SCR055-01, UIAC-SCR055-02 | AC-F060-01, AC-F060-02 | B6 download produces a file with BR-037 columns |
 | SCR-056 Goals and targets | `tests/find-it/food/scr-056.test.tsx` | UIAC-SCR056-01, UIAC-SCR056-02, UIAC-SCR056-03, UIAC-SCR056-04, UIAC-SCR056-05 | AC-F093-01, AC-F093-02, AC-F093-06, AC-F095-01, AC-F095-02 | — |
+| SCR-057 Health consent | `tests/find-it/identity/scr-057.test.tsx` | UIAC-SCR057-01, UIAC-SCR057-02, UIAC-SCR057-03 | AC-F001-05 | — |
 Totals and the AC coverage check are in `stage-report.md` › Validation evidence.
 
 ### Journey-level find-it tests

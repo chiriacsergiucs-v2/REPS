@@ -1,9 +1,9 @@
 // In-memory identity `data/` (ui-tests.md §2 rule 1): the same IdentityData interface as production, with a code
 // "mailbox" so a find-it test can type the code that was "sent". A wrong code and an unknown address give the same
 // answer, as the auth API does (F-001 E1).
-import type { IdentityData, Profile, Session } from '../../../src/domains/identity/index.ts';
+import type { HealthConsent, IdentityData, Profile, Session } from '../../../src/domains/identity/index.ts';
 import { err, ok } from '../../../src/shared/result.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
+import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
 import type { Instant } from '../../../src/shared/time.ts';
 
 export const GOOD_CODE = '246810';
@@ -15,6 +15,8 @@ export interface FakeIdentity extends IdentityData {
   session: Session | null;
   /** Ends the session as the server would on expiry or revocation. */
   expire(): void;
+  /** The account's health consent records (C-ID-09); the latest decides the status. */
+  consents: HealthConsent[];
 }
 
 export interface FakeIdentityOptions {
@@ -26,6 +28,17 @@ export interface FakeIdentityOptions {
   rateLimited?: boolean;
   /** The account an address signs in to, when a test needs a known one (default: derived from the address). */
   accounts?: Readonly<Record<string, AccountId>>;
+  /**
+   * The account's health consent at the start (WP-065): `given` by default, so screens behind the consent gate open as
+   * they do for an account past the consent step; `none` never given; `withdrawn` given, then withdrawn.
+   */
+  consent?: 'none' | 'given' | 'withdrawn';
+}
+
+const GIVEN_AT = '2026-12-01T09:00:00.000Z' as Instant;
+
+function consentRecord(withdrawnAt: Instant | null, givenAt: Instant = GIVEN_AT): HealthConsent {
+  return { id: crypto.randomUUID() as Uuid, textVersion: 'ro-2026-12-15', givenAt, withdrawnAt };
 }
 
 const idFor = (email: string): AccountId =>
@@ -39,6 +52,10 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
   const fake: FakeIdentity = {
     calls: [],
     session: options.stored ?? null,
+    consents:
+      options.consent === 'none'
+        ? []
+        : [consentRecord(options.consent === 'withdrawn' ? ('2026-12-05T09:00:00.000Z' as Instant) : null)],
     expire() {
       fake.session = null;
       for (const notify of listeners) notify(null);
@@ -83,6 +100,28 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
     async updateDisplayName() {
       fake.calls.push('updateDisplayName');
       return err({ kind: 'offline' });
+    },
+    async getHealthConsents() {
+      fake.calls.push('getHealthConsents');
+      if (options.offline) return err({ kind: 'offline' });
+      return ok([...fake.consents]);
+    },
+    async giveHealthConsent() {
+      fake.calls.push('giveHealthConsent');
+      if (options.offline) return err({ kind: 'offline' });
+      const current = fake.consents.find((c) => c.withdrawnAt === null);
+      if (current) return ok(current);
+      const record = consentRecord(null, '2026-12-08T10:00:00.000Z' as Instant);
+      fake.consents.push(record);
+      return ok(record);
+    },
+    async withdrawHealthConsent() {
+      fake.calls.push('withdrawHealthConsent');
+      if (options.offline) return err({ kind: 'offline' });
+      const current = fake.consents.find((c) => c.withdrawnAt === null);
+      if (!current) return err({ kind: 'not_found' });
+      current.withdrawnAt = '2026-12-08T10:00:00.000Z' as Instant;
+      return ok({ ...current });
     },
     watchSession(notify) {
       listeners.add(notify);

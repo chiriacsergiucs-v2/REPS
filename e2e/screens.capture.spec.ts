@@ -63,6 +63,9 @@ test('first screens for the dashboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Trimite codul' }).click();
   await page.getByLabel('Codul primit pe e-mail').fill(await codeFor(email));
   await page.getByRole('button', { name: 'Intră în cont' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
+  await capture(page, 'consent', 'Consent for health data before the first journal use (SCR-057)');
+  await page.getByRole('button', { name: 'Sunt de acord' }).click();
   await expect(page).toHaveURL(/\/RitM\/jurnal$/);
 
   // Food: one label entry (60 kcal per 100 g × 150 g) and one energy-only entry.

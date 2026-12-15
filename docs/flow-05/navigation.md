@@ -95,6 +95,7 @@ Signed in (any account)
 ├── /invitatie ............................ SCR-031 Enter invitation code (no fragment)
 ├── /invitatie#<token> .................... SCR-032 Invitation acceptance (deep link; token in the fragment, D-410)
 └── /cont ................................. SCR-002 Account
+    ├── /cont/acord ....................... SCR-057 Health consent (before the first journal use, WP-065)
     ├── /cont/import ...................... SCR-050 Import 1/5: file and format
     │   ├── /cont/import/coloane .......... SCR-051 Import 2/5: column mapping
     │   ├── /cont/import/exercitii ........ SCR-052 Import 3/5: exercise links
@@ -147,6 +148,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-30 | `/cont/import/rezultat` | SCR-054 | S | client | F-023 | transfer | — |
 | RT-31 | `/cont/export` | SCR-055 | S | client | F-060 | transfer | — |
 | RT-32 | `/mancare/obiective` | SCR-056 | S | client | F-093, F-095 | food | — |
+| RT-33 | `/cont/acord` | SCR-057 | S | any | F-001 | identity | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

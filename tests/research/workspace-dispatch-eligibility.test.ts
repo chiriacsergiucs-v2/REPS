@@ -694,7 +694,7 @@ describe('WS-21 on the full published dataset', () => {
   }, 120_000);
 
   /** The product packages that pass every repository check, so the only ones passing live fixtures would allow. */
-  const ALLOWED = ['WP-022'];
+  const ALLOWED = ['WP-022', 'WP-065'];
   const ask = (packageKey: string, baseSha: string) =>
     evaluateDispatch({ operationId: `op-${packageKey}`, packageKey, provider: 'provider-a', baseSha }, evidence);
 
@@ -745,8 +745,8 @@ describe('WS-21 on the full published dataset', () => {
       expect(row.package).toBe('pass');
       expect(row.authorization).toBe('pass');
     }
-    // A package with no acceptance or test id fails closed (34 foundation, release and platform packages today; WP-095 names one test and no acceptance id).
-    expect(summary.filter((row) => row.acceptance === 'fail')).toHaveLength(34);
+    // A package with no acceptance or test id fails closed (33 foundation, release and platform packages today; WP-095 names one test and no acceptance id; WP-065 gained its ids in PR #136).
+    expect(summary.filter((row) => row.acceptance === 'fail')).toHaveLength(33);
     // Every acceptance and test id the product packages name is defined in its register.
     for (const { id } of products) {
       expect(ask(id, revision).reasons.map(({ code }) => code)).not.toContain('acceptance_unresolved');
@@ -779,7 +779,7 @@ describe('WS-21 on the full published dataset', () => {
       expect(result.decision).toBe(clear.includes(id) ? 'allow' : 'deny');
       if (result.decision === 'allow') allowed.push(id);
     }
-    // Recomputed on the tree of this change: WP-041 is Done (G-141 paid) and WP-093 is Done (PR #126), so neither is a package to dispatch.
+    // Recomputed on the tree of this change: WP-041 is Done (G-141 paid) and WP-093 is Done (PR #126), so neither is a package to dispatch; WP-065 is Partially done (G-144) with its blocker cleared, so it is.
     expect(allowed).toEqual(ALLOWED);
     expect(clear).toEqual(ALLOWED);
     expect(ask('WS-21', revision).checks.find(({ check }) => check === 'dependencies')).toMatchObject({

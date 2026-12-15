@@ -14,6 +14,7 @@ import {
   axeViolations,
   chooseByKeyboard,
   clippedNavLabels,
+  giveConsentByKeyboard,
   MAILPIT,
   signInByKeyboard,
   smallTargets,
@@ -55,6 +56,7 @@ test.describe('T-191 rules-engine scan', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto('');
       await signInByKeyboard(page, `axe-${Date.now().toString(36)}@example.test`);
+      await giveConsentByKeyboard(page);
       await expect(page).toHaveURL(/\/RitM\/jurnal$/);
       expect(await scanAll(page)).toEqual([]);
     });
@@ -81,6 +83,7 @@ test.describe('keyboard only (local stack)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('');
     await signInByKeyboard(page, `kbd-food-${Date.now().toString(36)}@example.test`);
+    await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/RitM\/jurnal$/);
     await activate(page, page.getByRole('button', { name: 'Adaugă mâncare' }));
     await activate(page, page.getByRole('link', { name: 'Introdu valorile de pe etichetă' }));
@@ -101,6 +104,7 @@ test.describe('keyboard only (local stack)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('');
     await signInByKeyboard(page, `kbd-set-${Date.now().toString(36)}@example.test`);
+    await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/RitM\/jurnal$/);
     await activate(page, page.getByRole('button', { name: 'Începe antrenamentul' }));
     await expect(page).toHaveURL(/\/RitM\/antrenamente\/activ$/);
@@ -127,6 +131,7 @@ test.describe('keyboard only (local stack)', () => {
     // Trainer (setup, keyboard too): create the invitation and read its link.
     await trainer.goto('');
     await signInByKeyboard(trainer, `kbd-trainer-${run}@example.test`);
+    await giveConsentByKeyboard(trainer);
     await expect(trainer).toHaveURL(/\/RitM\/jurnal$/);
     await trainer.goto('conexiuni');
     await activate(trainer, trainer.getByRole('link', { name: 'Invită un client' }));
@@ -146,6 +151,7 @@ test.describe('keyboard only (local stack)', () => {
     await client.keyboard.press('Space');
     await expect(workouts).toBeChecked();
     await activate(client, client.getByRole('button', { name: 'Accept invitația' }));
+    await giveConsentByKeyboard(client);
     await expect(client).toHaveURL(/\/RitM\/jurnal$/);
 
     // Client: revoke workouts on SCR-033 and confirm in the dialog, keyboard only.
@@ -166,6 +172,7 @@ test.describe('keyboard only (local stack)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('');
     await signInByKeyboard(page, `kbd-text-${Date.now().toString(36)}@example.test`);
+    await giveConsentByKeyboard(page);
     await expect(page).toHaveURL(/\/RitM\/jurnal$/);
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';

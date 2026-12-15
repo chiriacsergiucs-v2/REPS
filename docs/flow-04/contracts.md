@@ -134,7 +134,8 @@ export type OperationConflict = { kind: 'operation_conflict' };                 
 export type Unconfirmed = { kind: 'unconfirmed' };   // request sent, no acknowledgement (D-317, SM-3 row 10)
 export type Offline = { kind: 'offline' };           // not sent: the device reports no connection (D-317)
 export type Transport = Unconfirmed | Offline;
-export type CommonCommandError = Unauthenticated | OperationConflict | Transport;
+export type ConsentRequired = { kind: 'consent_required' };   // journal write without a current health consent (D-493)
+export type CommonCommandError = Unauthenticated | OperationConflict | ConsentRequired | Transport;
 
 // src/platform/device-store — a command waiting for a definitive answer (D-427)
 export type PendingCommand = { accountId: AccountId; operationId: OperationId; name: string; input: unknown;
@@ -160,6 +161,9 @@ only module that imports the backend SDK (EN-5).
 export type Profile = { id: AccountId; email: string; displayName: string | null; createdAt: Instant };
 export type SignInError = { kind: 'code_invalid_or_expired' } | { kind: 'rate_limited' } | Transport;
 export type Session = { accountId: AccountId; email: string; expiresAt: Instant };   // email: FLOW 11 revision
+// WP-065, ADR-028: the record of one explicit consent (GDPR Art. 9(2)(a), D-487)
+export type HealthConsent = { id: Uuid; textVersion: string; givenAt: Instant; withdrawnAt: Instant | null };
+export type ConsentStatus = 'none' | 'given' | 'withdrawn';   // from the latest record
 ```
 
 | ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
@@ -170,6 +174,12 @@ export type Session = { accountId: AccountId; email: string; expiresAt: Instant 
 | C-ID-04 | `signOut` | auth | signed-in | `()` → `void`; the account's draft stays on the device, hidden from other accounts (F-019 E2) | — | — | Yes | Auth API `signOut` | — (J-10) |
 | C-ID-05 | `getMyProfile` | query | signed-in | `()` → `Result<Profile, Unauthenticated>` | as typed | BR-047 | — | table `identity_profiles` | AC-F001-01 |
 | C-ID-06 | `updateDisplayName` | command | signed-in | `{ displayName: string \| null }` → `Result<Profile, Invalid<'displayName'> \| CommonCommandError>` | as typed | Own profile only (BR-047) | `operationId` | `identity_update_display_name` | AC-F020-02 |
+| C-ID-07 | `giveHealthConsent` | command | signed-in | `()` (sends `HEALTH_CONSENT_VERSION`) → `Result<HealthConsent, Invalid<'textVersion'> \| CommonCommandError>`; with a current consent, that record | `invalid` (`textVersion`, `stale` or `required`) | Own record only | `operationId`; by state as well | `identity_give_health_consent` | AC-F001-05 |
+| C-ID-08 | `withdrawHealthConsent` | command | signed-in | `()` → `Result<HealthConsent, NotFound \| CommonCommandError>` (the record with `withdrawnAt`) | `not_found` with no current consent | Own record only | `operationId` | `identity_withdraw_health_consent` | AC-F001-07 |
+| C-ID-09 | `getHealthConsents` | query | signed-in | `()` → `Result<HealthConsent[], Unauthenticated \| Transport>` | as typed | Own rows only (RLS) | — | table `identity_health_consents` | AC-F001-05, AC-F001-09 |
+
+Every `food_*`, `strength_*` and `transfer_import_batch` command answers `ConsentRequired` without a current consent of
+its subject and stores nothing (D-493, AC-F001-06); a delete stays open after a withdrawal (AC-F001-07).
 
 `returnTo` (C-ID-01) carries the invitation route so the app returns to it after sign-in (AC-F001-04); the invitation
 token stays in the URL fragment and in memory, never in the email (D-410).
@@ -469,6 +479,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 ## 3. SQL surface (name index)
 
 Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): `identity_update_display_name`,
+`identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065),
 `consent_create_invitation`, `consent_reissue_invitation`, `consent_cancel_invitation`, `consent_accept_invitation`,
 `consent_change_grant`, `food_save_entry`, `food_revise_entry`, `food_set_entry_deleted`, `food_replace_energy_only`,
 `strength_create_exercise`, `strength_rename_exercise`, `strength_finish_session`, `strength_revise_session`,

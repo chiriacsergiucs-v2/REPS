@@ -69,6 +69,12 @@ export async function signInByKeyboard(page: Page, email: string): Promise<void>
   await activate(page, page.getByRole('button', { name: 'Intră în cont' }));
 }
 
+/** SCR-057 with the keyboard only: a new account gives consent before the first journal use (WP-065). */
+export async function giveConsentByKeyboard(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
+  await activate(page, page.getByRole('button', { name: 'Sunt de acord' }));
+}
+
 /**
  * Interactive elements smaller than `min` × `min` CSS px, with the exceptions of WCAG 2.2 SC 2.5.8: 24 px by default
  * (T-196). A-10 asks 44 px under `pointer: coarse` for buttons, links in rows, checkboxes and segments; with

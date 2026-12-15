@@ -4,9 +4,16 @@
 // shell, sign-in, the account screen and the journal.
 import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
 import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
-import { AccountScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
+import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import type { MessageKey } from '../platform/i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
+import {
+  ConsentRedirect,
+  ConsentWithdrawnBanner,
+  HealthConsentProvider,
+  isJournalPath,
+  useHealthConsent,
+} from './HealthConsent.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
@@ -113,6 +120,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
 function AccountRoute(): ReactElement {
   const { account, data, signOut } = useServices();
   const { navigate } = useRouter();
+  const { view, set } = useHealthConsent();
   const draftOnDevice = async () => {
     if (!__FEATURE_F_018__ || !account) return false;
     const draft = await data.strength.loadDraft(account.id);
@@ -124,6 +132,16 @@ function AccountRoute(): ReactElement {
       sessionEmail={account?.email ?? ''}
       links={ACCOUNT_LINKS}
       draftOnDevice={draftOnDevice}
+      {...(account
+        ? {
+            consent: {
+              accountId: account.id,
+              latest: 'latest' in view ? view.latest : undefined,
+              giveAgainHref: href(PATHS.consent),
+              onChanged: set,
+            },
+          }
+        : {})}
       onSignOut={() =>
         signOut(() => {
           if (__FEATURE_F_020__) clearHeldInvitation();
@@ -134,9 +152,33 @@ function AccountRoute(): ReactElement {
   );
 }
 
+/**
+ * RT-33 SCR-057 (WP-065, AC-F001-05): the consent step. A confirmed consent opens `next` (the journal route that led
+ * here) or the journal; "Nu acum" opens the account.
+ */
+function ConsentRoute(): ReactElement | null {
+  const { account, data } = useServices();
+  const { search, navigate } = useRouter();
+  const { set } = useHealthConsent();
+  const next = safeNext(new URLSearchParams(search).get('next'));
+  if (!account) return null;
+  return (
+    <ConsentScreen
+      identity={data.identity}
+      accountId={account.id}
+      onGiven={(consent) => {
+        set(consent);
+        navigate(next ?? PATHS.journal, { replace: true });
+      }}
+      onNotNow={() => navigate(PATHS.account)}
+    />
+  );
+}
+
 function Outlet(): ReactElement | null {
   const { path } = useRouter();
-  const { restoring } = useServices();
+  const { restoring, account } = useServices();
+  const consent = useHealthConsent();
   if (restoring) return null;
   const match = matchRoute(path);
   let screen: ReactElement;
@@ -158,6 +200,13 @@ function Outlet(): ReactElement | null {
         </RouteGuard>
       );
       break;
+    case 'RT-33':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-001']}>
+          <ConsentRoute />
+        </RouteGuard>
+      );
+      break;
     case 'RT-05':
       screen = (
         <RouteGuard auth="signedIn" features={__FEATURE_F_017__ ? ['F-017'] : ['F-018']}>
@@ -167,6 +216,20 @@ function Outlet(): ReactElement | null {
       break;
     default:
       screen = match ? domainScreen(match.route.id, match.params) : <NotFound />;
+  }
+  // The consent gate (D-493): before the first journal use the consent step opens; after a withdrawal the journal stays
+  // readable with a banner. While the record loads, and when the read fails, the screen shows: the server refuses every
+  // journal write without consent, so nothing is stored before the step (F-003).
+  if (account && match && isJournalPath(path)) {
+    if (consent.view.status === 'none') screen = <ConsentRedirect />;
+    else if (consent.view.status === 'withdrawn') {
+      screen = (
+        <>
+          <ConsentWithdrawnBanner />
+          {screen}
+        </>
+      );
+    }
   }
   return (
     <RouteErrorBoundary resetKey={path}>
@@ -182,11 +245,13 @@ function Outlet(): ReactElement | null {
 export function App({ services = defaultServices }: { services?: AppServices }): ReactElement {
   return (
     <ServicesProvider value={services}>
-      <RouterProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-      </RouterProvider>
+      <HealthConsentProvider>
+        <RouterProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </RouterProvider>
+      </HealthConsentProvider>
     </ServicesProvider>
   );
 }

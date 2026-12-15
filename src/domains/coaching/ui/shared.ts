@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LOCALE, t } from '../../../platform/i18n/index.ts';
 import type { CommandError } from '../../../platform/commands/index.ts';
 import type { Result } from '../../../shared/result.ts';
-import type { CoachingError } from '../model/index.ts';
+import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '../model/index.ts';
 
 export type Load<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error' };
 
@@ -41,6 +41,23 @@ export function formatDateTime(instant: string): string {
 export function commandText(error: CommandError<CoachingError>): string {
   if (error.kind === 'offline') return t('error.offlineWrite');
   if (error.kind === 'unauthenticated') return t('auth.expired');
+  if (error.kind === 'invalid' && error.field === 'body' && error.code === 'too_long') return tooLongText();
   if (error.kind === 'invalid') return t('coach.textRequired');
   return t('error.generic');
+}
+
+/** "Textul poate avea cel mult 2.000 de caractere." (OPEN-401, Tasks 124 and 126). */
+function tooLongText(max: number = TEXT_MAX_LENGTH): string {
+  return t('coach.textTooLong', { max: new Intl.NumberFormat(LOCALE).format(max) });
+}
+
+/**
+ * Why the save action of a bounded text stays aria-disabled, or undefined when it can be sent (T-107): empty after
+ * trimming, or over `max` code points (OPEN-401). Without `max` only the empty rule applies.
+ */
+export function blockedTextReason(raw: string, max?: number): string | undefined {
+  const check = checkText(raw, max);
+  if (check.kind === 'empty') return t('coach.textRequired');
+  if (check.kind === 'too_long') return tooLongText(check.max);
+  return undefined;
 }

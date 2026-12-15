@@ -17,8 +17,8 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '../data/index.ts';
-import { sendableText, type PreparationNote } from '../model/index.ts';
-import { commandText, useLoad } from './shared.ts';
+import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '../model/index.ts';
+import { blockedTextReason, commandText, useLoad } from './shared.ts';
 import './coaching.css';
 
 export interface PreparationNotePanelProps {
@@ -64,8 +64,10 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
 
   const save = () => {
     if (!editor || editor.status === 'sending') return;
-    const body = sendableText(editor.text);
-    if (body === null) return;
+    // The cue holds at most TEXT_MAX_LENGTH characters (OPEN-401, Task 124); the server refuses the same.
+    const check = checkText(editor.text, TEXT_MAX_LENGTH);
+    if (check.kind !== 'ok') return;
+    const body = check.text;
     const current = editor;
     setEditor({ ...current, status: 'sending', message: null });
     void data
@@ -125,6 +127,8 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
     });
   };
 
+  const blocked = editor ? blockedTextReason(editor.text, TEXT_MAX_LENGTH) : undefined;
+
   return (
     <aside className="coaching__prep" aria-labelledby="prep-heading">
       <h2 id="prep-heading">{t('prep.heading')}</h2>
@@ -181,7 +185,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
                 variant="primary"
                 onPress={save}
                 busy={editor.status === 'sending'}
-                {...(sendableText(editor.text) === null ? { blockedReason: t('coach.textRequired') } : {})}
+                {...(blocked !== undefined ? { blockedReason: blocked } : {})}
               >
                 {t('action.save')}
               </Button>

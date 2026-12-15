@@ -337,8 +337,8 @@ decides. WP-084 also waits for WP-053 (OPEN-305) and WP-062 (OPEN-312); if those
 preparation, the owner either answers them or removes those packages from the release through a scope change
 (`change-management.md` §6), so that a blocked package never holds the release silently.
 
-55 of 66 packages are not blocked, directly or through a dependency, by OD-1..OD-5; 7 of 66 are
-free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): WP-003, WP-004, WP-010, WP-011, WP-012, WP-013, WP-014 (RV5-009).
+No package is blocked, directly or through a dependency, by OD-1..OD-5 (all decided, D-491); 60 of 72 are
+free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited), computed from `blockedBy` and `dependsOn` on 2026-12-15.
 
 ### 6.2 Parallel streams
 

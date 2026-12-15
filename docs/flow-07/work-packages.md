@@ -18,14 +18,14 @@
 - Eligible features covered: 32 of 32
 - Acceptance ids assigned: 168 FLOW 03 acceptance criteria (of 168) and 153 UI criteria (of 153 live; UIAC-SCR003-01 is retired)
 - Test assignments: 284 distinct tests (the 284 active of 285 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
-- Dependency edges: 146; packages with a direct blocker: 11; parallelizable: 60
+- Dependency edges: 146; packages with a direct blocker: 10; parallelizable: 60
 
 ## Register
 
 | WP | Phase | Title | Features | Depends on | Blocked by | Size | Parallel |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| WP-001 | 0 | Owner decisions OD-1..OD-5 | F-001 Accounts and sign-in, F-013 Pilot measurement event log, F-019 Workout draft recovery, F-020 Coaching invitation and connection | — | OD-1, OD-2, OD-3, OD-4, OD-5 | M | yes |
-| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 | S | yes |
+| WP-001 | 0 | Owner decisions OD-1..OD-5 | F-001 Accounts and sign-in, F-013 Pilot measurement event log, F-019 Workout draft recovery, F-020 Coaching invitation and connection | — | — | M | yes |
+| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | OPEN-312, OPEN-321 | S | yes |
 | WP-003 | 0 | Team security parameters | F-001 Accounts and sign-in, F-020 Coaching invitation and connection | — | — | S | yes |
 | WP-004 | 0 | Reconciliation list for FLOW 09 | F-003 Server-side authorization on every protected request, F-013 Pilot measurement event log, F-020 Coaching invitation and connection, F-060 Export a personal workout history CSV | — | — | M | yes |
 | WP-005 | 0 | Gate E: scope approval and freeze | — | WP-004 | — (GAP-004 resolved 2026-12-09, FLOW 10) | M | no |
@@ -73,7 +73,7 @@
 | WP-062 | 3 | Export format finalization | F-060 Export a personal workout history CSV | WP-061 | — | S | yes |
 | WP-063 | 3 | CSV import: preview and duplicates | F-023 Sheets CSV import | WP-060 | — | S | no |
 | WP-064 | 3 | CSV import: commit and result | F-023 Sheets CSV import | WP-063 | — | M | no |
-| WP-065 | 3 | Explicit consent capture (conditional, OD-5) | F-001 Accounts and sign-in, F-002 Pair relationship and consent-grant model | WP-026 | OD-5 | M | yes |
+| WP-065 | 3 | Explicit consent capture (conditional, OD-5) | F-001 Accounts and sign-in, F-002 Pair relationship and consent-grant model | WP-026 | — | M | yes |
 | WP-093 | 3 | Water tracking | F-091 Water tracking | WP-033 | — | M | yes |
 | WP-094 | 3 | Intermittent fasting timer | F-092 Intermittent fasting timer | WP-093 | — | M | no |
 | WP-096 | 3 | Personal goals | F-093 Personal calorie and macro goals | WP-093 | — | L | no |
@@ -86,16 +86,16 @@
 | WP-095 | 4 | Ad-free record | — | WP-071 | — | S | yes |
 | WP-075 | 4 | Event-write failure behaviour | F-013 Pilot measurement event log | WP-004, WP-028 | — | S | yes |
 | WP-077 | 4 | Auth security parameters applied | F-001 Accounts and sign-in | WP-026, WP-003 | — | S | yes |
-| WP-080 | 4 | Staging walking skeleton and deploy pipeline | — | WP-022, WP-024, WP-026, WP-029 | OD-1, OD-3, OA-10, OA-01, OA-02, OA-03 | L | yes |
-| WP-081 | 5 | Real email delivery | F-001 Accounts and sign-in | WP-080, WP-026 | OD-2, OA-06, OA-08 | S | yes |
+| WP-080 | 4 | Staging walking skeleton and deploy pipeline | — | WP-022, WP-024, WP-026, WP-029 | OA-10 | L | yes |
+| WP-081 | 5 | Real email delivery | F-001 Accounts and sign-in | WP-080, WP-026 | OA-06, OA-08 | S | yes |
 | WP-082 | 5 | Rollback rehearsals | — | WP-080 | — | M | yes |
-| WP-083 | 5 | Privacy and legal implementation | F-001 Accounts and sign-in | WP-026, WP-003 | OD-5, OPEN-314, OA-13 | M | yes |
-| WP-084 | 5 | Release candidate and Gate F | — | WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-081, WP-082, WP-083, WP-085, WP-086, WP-053, WP-062, WP-070, WP-087, WP-065 | OD-1, OD-2, OD-3, OD-4, OD-5, OA-11 | M | no |
+| WP-083 | 5 | Privacy and legal implementation | F-001 Accounts and sign-in | WP-026, WP-003 | OA-13 | M | yes |
+| WP-084 | 5 | Release candidate and Gate F | — | WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-081, WP-082, WP-083, WP-085, WP-086, WP-053, WP-062, WP-070, WP-087, WP-065 | OA-11 | M | no |
 | WP-085 | 5 | Device checks | F-019 Workout draft recovery | WP-043, WP-072, WP-029 | OA-14 | S | yes |
-| WP-086 | 5 | Backup restore rehearsal | — | WP-080, WP-087 | OD-4, OA-09 | S | yes |
-| WP-087 | 5 | Pre-migration dump | — | WP-080 | OD-4 | S | yes |
-| WP-090 | 6 | Production deployment and smoke | — | WP-084 | OD-1, OD-2, OD-3, OD-4, OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15 | M | no |
-| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OD-5, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 | M | no |
+| WP-086 | 5 | Backup restore rehearsal | — | WP-080, WP-087 | OA-09 | S | yes |
+| WP-087 | 5 | Pre-migration dump | — | WP-080 | — | S | yes |
+| WP-090 | 6 | Production deployment and smoke | — | WP-084 | OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15, OA-17 | M | no |
+| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OA-17, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 | M | no |
 
 ## Blockers
 
@@ -104,9 +104,9 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | Blocker | Blocks directly | Inherited by |
 | --- | --- | --- |
 | GAP-004 (resolved 2026-12-09, FLOW 10) | WP-005 | WP-020, WP-021, WP-022, WP-023, WP-024, WP-025, WP-026, WP-027, WP-028, WP-029, WP-031, WP-032, WP-033, WP-034, WP-035, WP-036, WP-040, WP-041, WP-042, WP-043, WP-044, WP-045, WP-046, WP-047, WP-048, WP-050, WP-058, WP-059, WP-051, WP-052, WP-053, WP-055, WP-056, WP-057, WP-060, WP-061, WP-062, WP-063, WP-064, WP-065, WP-070, WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-081, WP-082, WP-083, WP-084, WP-085, WP-086, WP-087, WP-090, WP-092 |
-| OA-01 | WP-080, WP-090 | WP-081, WP-082, WP-084, WP-086, WP-087, WP-092 |
-| OA-02 | WP-080, WP-090 | WP-081, WP-082, WP-084, WP-086, WP-087, WP-092 |
-| OA-03 | WP-080, WP-090 | WP-081, WP-082, WP-084, WP-086, WP-087, WP-092 |
+| OA-01 | WP-090 | WP-092 |
+| OA-02 | WP-090 | WP-092 |
+| OA-03 | WP-090 | WP-092 |
 | OA-04 | WP-090 | WP-092 |
 | OA-06 | WP-081 | WP-084, WP-090, WP-092 |
 | OA-07 | WP-090 | WP-092 |
@@ -118,19 +118,13 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | OA-14 | WP-085 | WP-084, WP-090, WP-092 |
 | OA-15 | WP-090 | WP-092 |
 | OA-16 | WP-092 | — |
-| OD-1 | WP-001, WP-080, WP-084, WP-090 | WP-081, WP-082, WP-086, WP-087, WP-092 |
-| OD-2 | WP-001, WP-081, WP-084, WP-090 | WP-092 |
-| OD-3 | WP-001, WP-080, WP-084, WP-090 | WP-081, WP-082, WP-086, WP-087, WP-092 |
-| OD-4 | WP-001, WP-084, WP-086, WP-087, WP-090 | WP-092 |
-| OD-5 | WP-001, WP-065, WP-083, WP-084, WP-092 | WP-090 |
-| OPEN-304 | WP-002, WP-092 | — |
-| OPEN-305 | WP-002, WP-053 | WP-084, WP-090, WP-092 |
-| OPEN-312 | WP-002, WP-092 | WP-084, WP-090 |
-| OPEN-314 | WP-002, WP-083 | WP-084, WP-090, WP-092 |
+| OPEN-304 | WP-092 | — |
+| OPEN-305 | WP-053 | WP-084, WP-090, WP-092 |
+| OPEN-312 | WP-002, WP-092 | — |
 | OPEN-316 | WP-092 | — |
 | OPEN-321 | WP-002, WP-092 | — |
 
-Packages not blocked, directly or inherited, by any of OD-1..OD-5: 55 of 66 (WP-002, WP-003, WP-004, WP-005, WP-010, WP-011, WP-012, WP-013, WP-014, WP-020, WP-021, WP-022, WP-023, WP-024, WP-025, WP-026, WP-027, WP-028, WP-029, WP-031, WP-032, WP-033, WP-034, WP-035, WP-036, WP-040, WP-041, WP-042, WP-043, WP-044, WP-045, WP-046, WP-047, WP-048, WP-050, WP-058, WP-059, WP-051, WP-052, WP-053, WP-055, WP-056, WP-057, WP-060, WP-061, WP-062, WP-063, WP-064, WP-070, WP-071, WP-072, WP-073, WP-075, WP-077, WP-085). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 7 of 66 (WP-003, WP-004, WP-010, WP-011, WP-012, WP-013, WP-014). Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
+No package is blocked, directly or inherited, by OD-1..OD-5: all five are decided (OD-1..OD-4 owner 2026-12-09; OD-5 owner 2026-12-15, D-487, D-491). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 60 of 72, computed from `blockedBy` and `dependsOn` on 2026-12-15. Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
 
 ## Coverage
 

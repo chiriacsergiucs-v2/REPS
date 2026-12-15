@@ -2838,12 +2838,7 @@
     "parallelizable": true,
     "size": "L",
     "blockedBy": [
-      "OD-1",
-      "OD-3",
-      "OA-10",
-      "OA-01",
-      "OA-02",
-      "OA-03"
+      "OA-10"
     ]
   },
   {
@@ -2880,7 +2875,6 @@
     "parallelizable": true,
     "size": "S",
     "blockedBy": [
-      "OD-2",
       "OA-06",
       "OA-08"
     ]
@@ -3017,10 +3011,6 @@
     "parallelizable": false,
     "size": "M",
     "blockedBy": [
-      "OD-1",
-      "OD-2",
-      "OD-3",
-      "OD-4",
       "OA-11"
     ]
   },
@@ -3092,7 +3082,6 @@
     "parallelizable": true,
     "size": "S",
     "blockedBy": [
-      "OD-4",
       "OA-09"
     ]
   },
@@ -3124,9 +3113,7 @@
     "docs": "Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).",
     "parallelizable": true,
     "size": "S",
-    "blockedBy": [
-      "OD-4"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-090",
@@ -3176,10 +3163,6 @@
     "parallelizable": false,
     "size": "M",
     "blockedBy": [
-      "OD-1",
-      "OD-2",
-      "OD-3",
-      "OD-4",
       "OA-01",
       "OA-02",
       "OA-03",

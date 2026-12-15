@@ -10,6 +10,9 @@
 - **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14, D-475):** SM-3 row 17 follows UI-D21: an
   unconfirmed finish cannot be discarded (`Unconfirmed --> Unconfirmed : discard not offered`); it leaves `Unconfirmed`
   only through Retry (rows 9, 11, 12). Row numbers are unchanged. Impact: T-220.
+- **Revision 2026-12-15 (G-141; change class C4, owner-approved in the 2026-12-15 session, D-486):** SM-3 row 18 names
+  the sign-in prompt: SCR-001 with the expired-session banner, returning to SCR-021; the draft is kept frozen (status
+  `unconfirmed`, Retry only). Impact: C-ST-08, T-220.
 
 ## SM-1 Pair connection and invitation
 
@@ -123,7 +126,7 @@ stateDiagram-v2
 | 15 | Conflict | Confirmed | client re-applies or drops change | — | Re-apply sends a new edit on the current revision | D-344 |
 | 16 | Discarded | [*] | — | — | — | — |
 | 17 | Unconfirmed | Unconfirmed | discard not offered | — | No discard control on SCR-020 or SCR-021 (UI-D21); a discard request is refused `unconfirmed` and the draft stays frozen until Retry gets a definitive answer | UI-D21; D-475 |
-| 18 | Finishing | SignInRequired | session expired | Server answers unauthenticated | Draft and `finishOperationId` kept; sign-in prompt | OPEN-404; FLOW 09 RV5-014 |
+| 18 | Finishing | SignInRequired | session expired | Server answers unauthenticated | Draft and `finishOperationId` kept, frozen (Retry only); sign-in prompt: SCR-001 with the expired-session banner, returning to SCR-021 | OPEN-404; FLOW 09 RV5-014; D-486 |
 | 19 | SignInRequired | Finishing | same account signs in again | Account = draft owner | Retry with the same operation id | BR-019 |
 | 20 | SignInRequired | InProgress | different account or sign-in abandoned | — | Draft stays on the device, hidden from other accounts (F-019 E2), status kept | F-019 |
 | 21 | Confirmed | Deleted | client deletes the session | Owner; confirmation | Session soft-deleted; leaves history, calendar and trainer reads with its notes and comments | D-347 |

@@ -23,7 +23,7 @@ import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
 import { err, ok } from '../../../src/shared/result.ts';
 import type { CivilDate, Instant } from '../../../src/shared/time.ts';
 
-export type FinishFault = 'offline' | 'unconfirmed' | 'lose_answer' | null;
+export type FinishFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'unauthenticated' | null;
 
 export type FakeStrength = StrengthData & {
   exercises: Exercise[];
@@ -90,6 +90,7 @@ export function fakeStrength(accountId: AccountId = '0b6a1e1c-6d1f-4b8e-9a51-3f3
       state.finishFault = null;
       if (fault === 'offline') return err({ kind: 'offline' });
       if (fault === 'unconfirmed') return err({ kind: 'unconfirmed' });
+      if (fault === 'unauthenticated') return err({ kind: 'unauthenticated' });
       const sessionId = payload.id as Uuid;
       const existing = sessions.get(sessionId);
       if (existing) {

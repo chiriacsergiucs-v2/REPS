@@ -11,6 +11,7 @@ import { t } from '../../../src/platform/i18n/index.ts';
 import type { Decimal } from '../../../src/shared/decimal.ts';
 import type { Uuid } from '../../../src/shared/ids.ts';
 import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
@@ -255,6 +256,71 @@ describe.each(WIDTHS)('SCR-021 at %i px', (width) => {
     expect({ ...second?.payload, elapsedMs: 0 }).toEqual({ ...first?.payload, elapsedMs: 0 });
     expect(strength.sessions.size).toBe(1);
     expect(strength.draft).toBeNull();
+  });
+
+  test('T-220 SM-3 rows 18-19 D-486 a finish answered unauthenticated opens sign-in with the expired banner and keeps the frozen draft; after sign-in Retry resends the same id', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
+    strength.finishFault = 'unauthenticated';
+    const identity = fakeIdentity({
+      stored: { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant },
+      accounts: { [CLIENT.email]: CLIENT.id },
+    });
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength, data: { identity } });
+    await user.click(await screen.findByRole('button', { name: t('active.finish') }));
+    // SM-3 row 18: the sign-in prompt is SCR-001 with the expired-session banner; the draft and its finish id stay.
+    expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
+    expect(screen.getByText(t('auth.expired'))).toBeTruthy();
+    expect(appPath()).toBe(`/autentificare?next=${encodeURIComponent('/antrenamente/activ')}`);
+    const first = strength.finishCalls[0];
+    expect([strength.draft?.status, strength.draft?.finishOperationId]).toEqual(['unconfirmed', first?.operationId]);
+    // SM-3 row 19: the same account signs in again; SCR-021 opens the frozen draft and Retry sends the same id.
+    await user.type(screen.getByLabelText(t('auth.email.label')), CLIENT.email);
+    await user.click(screen.getByRole('button', { name: t('auth.sendCode') }));
+    await screen.findByText(t('auth.codeSent', { email: CLIENT.email }));
+    await user.type(screen.getByLabelText(t('auth.code.label')), GOOD_CODE);
+    await user.click(screen.getByRole('button', { name: t('auth.verify') }));
+    expect(await screen.findByText(t('active.unconfirmedReadOnly'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('active.discard') })).toBeNull();
+    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t('session.title', { date: '8 dec. 2026' }) }),
+    ).toBeTruthy();
+    expect(strength.finishCalls.map((c) => c.operationId)).toEqual([first?.operationId, first?.operationId]);
+    expect({ ...strength.finishCalls[1]?.payload, elapsedMs: 0 }).toEqual({ ...first?.payload, elapsedMs: 0 });
+    expect(strength.sessions.size).toBe(1);
+    expect(strength.draft).toBeNull();
+  });
+
+  test('T-220 SM-3 row 20 D-486 after the expiry a different account signs in: the frozen draft is not shown and stays on the device', async () => {
+    const strength = fakeStrength();
+    const row = strength.seedExercise('Ramat cu bara');
+    startDraft(strength, [{ exercise: row, load: '30', reps: 8 }]);
+    strength.finishFault = 'unauthenticated';
+    const other = 'dan@example.test';
+    const identity = fakeIdentity({
+      stored: { accountId: CLIENT.id, email: CLIENT.email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant },
+      accounts: { [CLIENT.email]: CLIENT.id, [other]: '5c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f' as typeof CLIENT.id },
+    });
+    const { user } = renderStrength({ route: '/antrenamente/activ', width, strength, data: { identity } });
+    await user.click(await screen.findByRole('button', { name: t('active.finish') }));
+    expect(await screen.findByText(t('auth.expired'))).toBeTruthy();
+    const first = strength.finishCalls[0];
+    await user.type(screen.getByLabelText(t('auth.email.label')), other);
+    await user.click(screen.getByRole('button', { name: t('auth.sendCode') }));
+    await screen.findByText(t('auth.codeSent', { email: other }));
+    await user.type(screen.getByLabelText(t('auth.code.label')), GOOD_CODE);
+    await user.click(screen.getByRole('button', { name: t('auth.verify') }));
+    await waitFor(() => expect(screen.queryByText(t('auth.expired'))).toBeNull());
+    expect(screen.queryByText(t('active.unconfirmedReadOnly'))).toBeNull();
+    expect(screen.queryByText('30 kg × 8')).toBeNull();
+    expect(strength.finishCalls).toHaveLength(1);
+    expect([strength.draft?.accountId, strength.draft?.status, strength.draft?.finishOperationId]).toEqual([
+      CLIENT.id,
+      'unconfirmed',
+      first?.operationId,
+    ]);
   });
 
   test('UIAC-SCR021-07 D-317 offline finish keeps the draft on the device and sends nothing', async () => {

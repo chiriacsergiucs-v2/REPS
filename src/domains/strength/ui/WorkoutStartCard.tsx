@@ -60,6 +60,10 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
       case 'unconfirmed':
         setDraft(outcome.draft);
         return setMessage(t('active.unconfirmed'));
+      case 'unauthenticated':
+        // SM-3 row 18 (D-486): the draft stays frozen with its operation id; sign-in opens with the expired banner.
+        setDraft(outcome.draft);
+        return ctx.sessionEnded();
       case 'offline':
         return setMessage(t('active.offlineFinish'));
       case 'rejected':

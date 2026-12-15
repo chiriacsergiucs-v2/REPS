@@ -41,6 +41,11 @@ export interface StrengthContext {
   online: boolean;
   features: StrengthFeatures;
   /**
+   * SM-3 row 18 (D-486): the server answered `unauthenticated`. The shell ends the session on this device and opens
+   * SCR-001 with the expired-session banner, returning here after sign-in; the workout draft stays on the device.
+   */
+  sessionEnded: () => void;
+  /**
    * The client's unread trainer notes by session id (C-CH-13, D-463), filled by the shell when F-022 is built; absent
    * otherwise. A failed read answers an empty map: the indicator is a passive hint and never blocks a screen.
    */

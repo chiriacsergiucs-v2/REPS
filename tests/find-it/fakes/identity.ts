@@ -24,6 +24,8 @@ export interface FakeIdentityOptions {
   offline?: boolean;
   /** `requestSignInCode` answers `rate_limited`. */
   rateLimited?: boolean;
+  /** The account an address signs in to, when a test needs a known one (default: derived from the address). */
+  accounts?: Readonly<Record<string, AccountId>>;
 }
 
 const idFor = (email: string): AccountId =>
@@ -51,7 +53,11 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
       fake.calls.push('verifySignInCode');
       if (options.offline) return err({ kind: 'offline' });
       if (code !== GOOD_CODE) return err({ kind: 'code_invalid_or_expired' });
-      fake.session = { accountId: idFor(email), email, expiresAt: '2027-01-07T10:00:00.000Z' as Instant };
+      fake.session = {
+        accountId: options.accounts?.[email] ?? idFor(email),
+        email,
+        expiresAt: '2027-01-07T10:00:00.000Z' as Instant,
+      };
       return ok(fake.session);
     },
     async restoreSession() {

@@ -1,0 +1,1646 @@
+{
+  "goal": "Ritm approved PFs done in full",
+  "note": "PF to PT hierarchy; created 2026-12-15 from docs/research/ritm-feature-proposals.md, ritm-implementation-plan.md and docs/backlog.md",
+  "steps": [
+    {
+      "id": "PT-403",
+      "step": "PF-026 Personalised calorie and macro goals: Add the goals table, set-goal command and owner read",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-096 Personal goals Done: PR #130, CI run 49461658964 on main (T-269..T-279)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-404",
+      "step": "PF-026 Personalised calorie and macro goals: Add the goals model and data adapter with the progress comparison",
+      "needs": [
+        "PT-403"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-096 Personal goals Done: PR #130, CI run 49461658964 on main (T-269..T-279)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-405",
+      "step": "PF-026 Personalised calorie and macro goals: Add the goals screen, route and progress display with Romanian keys",
+      "needs": [
+        "PT-403",
+        "PT-404"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-096 Personal goals Done: PR #130, CI run 49461658964 on main (T-269..T-279)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-026",
+      "step": "PF-026 Personalised calorie and macro goals: close the proposal (approved, PM-04)",
+      "needs": [
+        "PT-403",
+        "PT-404",
+        "PT-405"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-523",
+      "step": "PF-020 Micronutrient tracking: Add micronutrient columns and extend the save functions",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-097 Nutrient values Done: PR #130, CI run 49461658964 (T-261..T-268)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-524",
+      "step": "PF-020 Micronutrient tracking: Add the nutrients model with typed units",
+      "needs": [
+        "PT-523"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-097 Nutrient values Done: PR #130, CI run 49461658964 (T-261..T-268)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-525",
+      "step": "PF-020 Micronutrient tracking: Add the more-nutrients group to the entry form and day view",
+      "needs": [
+        "PT-523",
+        "PT-524"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-097 Nutrient values Done: PR #130, CI run 49461658964 (T-261..T-268)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-020",
+      "step": "PF-020 Micronutrient tracking: close the proposal (approved, PM-05)",
+      "needs": [
+        "PT-523",
+        "PT-524",
+        "PT-525"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-603",
+      "step": "PF-028 Custom nutrient targets and per-day goals: Add the food_nutrient_targets table and its command",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-098 Nutrient and water targets Done: PR #130, CI run 49461658964 (T-280..T-285)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-604",
+      "step": "PF-028 Custom nutrient targets and per-day goals: Extend the goals model with nutrient targets and weekday resolution",
+      "needs": [
+        "PT-603"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-098 Nutrient and water targets Done: PR #130, CI run 49461658964 (T-280..T-285)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-605",
+      "step": "PF-028 Custom nutrient targets and per-day goals: Add the nutrient targets section to the goals screen",
+      "needs": [
+        "PT-603",
+        "PT-604"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-098 Nutrient and water targets Done: PR #130, CI run 49461658964 (T-280..T-285)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-028",
+      "step": "PF-028 Custom nutrient targets and per-day goals: close the proposal (approved, PM-06)",
+      "needs": [
+        "PT-603",
+        "PT-604",
+        "PT-605"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-606",
+      "step": "PF-040 Water tracking: Add the water entries table, day totals view and two commands",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-093 Water tracking Done: PR #126, CI run 49437536887 (T-247..T-249, T-254, T-256, T-257)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-607",
+      "step": "PF-040 Water tracking: Write the water model and data adapter",
+      "needs": [
+        "PT-606"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-093 Water tracking Done: PR #126, CI run 49437536887 (T-247..T-249, T-254, T-256, T-257)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-608",
+      "step": "PF-040 Water tracking: Add quick-add water buttons and the day total to the journal-today route",
+      "needs": [
+        "PT-607"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-093 Water tracking Done: PR #126, CI run 49437536887 (T-247..T-249, T-254, T-256, T-257)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-609",
+      "step": "PF-040 Water tracking: Add a daily water goal that reuses the nutrient target table",
+      "needs": [
+        "PT-603",
+        "PT-604",
+        "PT-606",
+        "PT-608"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-098 Done (water goal, PR #130)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-040",
+      "step": "PF-040 Water tracking: close the proposal (approved, PM-06)",
+      "needs": [
+        "PT-606",
+        "PT-607",
+        "PT-608",
+        "PT-609"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-715",
+      "step": "PF-042 Intermittent fasting: Add the fasts table and the fasting commands",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-094 Intermittent fasting timer Done: PR #126, CI run 49437536887 (T-250..T-253, T-255, T-258, T-259)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-716",
+      "step": "PF-042 Intermittent fasting: Add the fasting model and data adapter",
+      "needs": [
+        "PT-715"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-094 Intermittent fasting timer Done: PR #126, CI run 49437536887 (T-250..T-253, T-255, T-258, T-259)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-717",
+      "step": "PF-042 Intermittent fasting: Add the fasting screen, route and Romanian keys",
+      "needs": [
+        "PT-716"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-094 Intermittent fasting timer Done: PR #126, CI run 49437536887 (T-250..T-253, T-255, T-258, T-259)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-042",
+      "step": "PF-042 Intermittent fasting: close the proposal (approved, PM-07)",
+      "needs": [
+        "PT-715",
+        "PT-716",
+        "PT-717"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-536",
+      "step": "PF-085 Ad-free record: Propose recording whether Ritm shows advertising and confirm the network tests cover an ad origin",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-095 Ad-free record Done: PR #126, T-260 (D-479)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-085",
+      "step": "PF-085 Ad-free record: close the proposal (approved, PM-05)",
+      "needs": [
+        "PT-536"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-107",
+      "step": "PF-122 One-rep-max estimate (PR tracking): Add the one-rep-max estimate model",
+      "needs": [],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-099 Estimated one-rep max Done: PR #144 (T-300, AC-F055-01..03; Epley, D-498/D-499 recorded)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PT-108",
+      "step": "PF-122 One-rep-max estimate (PR tracking): Show the estimate on the session and history screens",
+      "needs": [
+        "PT-107"
+      ],
+      "output": "PR",
+      "status": "done",
+      "evidence": "WP-099 Done: PR #144, SCR-060 sets and estimates (T-301, UIAC-SCR060-01)",
+      "date": "2026-12-15",
+      "notes": "Recorded at goal creation from docs/backlog.md; not rerun."
+    },
+    {
+      "id": "PF-122",
+      "step": "PF-122 One-rep-max estimate (PR tracking): close the proposal (approved, PM-02)",
+      "needs": [
+        "PT-107",
+        "PT-108"
+      ],
+      "output": "docs",
+      "status": "done",
+      "evidence": "All its PTs done (see steps)",
+      "date": "2026-12-15",
+      "notes": "Proposal row update still to verify by docs check."
+    },
+    {
+      "id": "PT-001",
+      "step": "PF-002 Food diary with calorie and macro totals: Add the owner-only view of daily macro totals",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "ADR question (PA-005/PA-017) decided at package start (stop condition 7.2 item 1)."
+    },
+    {
+      "id": "PT-002",
+      "step": "PF-002 Food diary with calorie and macro totals: Show macro totals in the day summary",
+      "needs": [
+        "PT-001"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: confirm that macro rows extend selected F-017 Food journal day view and daily totals (stop condition 7.2 item 7). Also PA-005/PA-017 ADR question at package start."
+    },
+    {
+      "id": "PF-002",
+      "step": "PF-002 Food diary with calorie and macro totals: close the proposal (approved, PM-01)",
+      "needs": [
+        "PT-001",
+        "PT-002"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-039",
+      "step": "PF-099 Pilot measurement event log: Settle how the operator reaches the pilot read",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Authorization of a new reader audience (PA-020): stop condition 7.2 item 1. Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PT-040",
+      "step": "PF-099 Pilot measurement event log: Add the measurement model and operator data adapter",
+      "needs": [
+        "PT-039"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PT-041",
+      "step": "PF-099 Pilot measurement event log: Add the operator screen for pilot events",
+      "needs": [
+        "PT-040"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Owner items on WP-092 (OD-5, OPEN-304 answered D-489, OPEN-312 decided D-476, OPEN-316, OPEN-321) gate the pilot, not the build. Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PT-042",
+      "step": "PF-099 Pilot measurement event log: Add pilot event types as the measures are defined",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-099",
+      "step": "PF-099 Pilot measurement event log: close the proposal (approved, new)",
+      "needs": [
+        "PT-039",
+        "PT-040",
+        "PT-041",
+        "PT-042"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-043",
+      "step": "PF-100 Workout draft recovery: Close the remaining acceptance of draft recovery",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first: WP-043 is Done in the backlog; close only remaining acceptance. OPEN-320 and OPEN-308 status unverified. Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-100",
+      "step": "PF-100 Workout draft recovery: close the proposal (approved, new)",
+      "needs": [
+        "PT-043"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-044",
+      "step": "PF-101 Sheets CSV import: Add the total or plates-per-side choice per load column",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: OPEN-306 barbell load components in import (recommended: total or plates per side per load column) not decided."
+    },
+    {
+      "id": "PT-045",
+      "step": "PF-101 Sheets CSV import: Keep the import wizard state across a reload",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Needs ADR-010 amendment (PA-015 option c): stop condition, owner decides. Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-101",
+      "step": "PF-101 Sheets CSV import: close the proposal (approved, new)",
+      "needs": [
+        "PT-044",
+        "PT-045"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-046",
+      "step": "PF-102 Completed workout calendar: Close the remaining acceptance of the workout calendar",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-102",
+      "step": "PF-102 Completed workout calendar: close the proposal (approved, new)",
+      "needs": [
+        "PT-046"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-047",
+      "step": "PF-103 Set-triggered rest timer: Keep the screen awake during the rest countdown",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PT-048",
+      "step": "PF-103 Set-triggered rest timer: Audit the countdown against its acceptance",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PT-049",
+      "step": "PF-103 Set-triggered rest timer: Notify at the end of the rest",
+      "needs": [
+        "PT-038",
+        "PT-047"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "Needs PT-038 (opt-in web push, blocked) and a push credential owner item."
+    },
+    {
+      "id": "PF-103",
+      "step": "PF-103 Set-triggered rest timer: close the proposal (approved, new)",
+      "needs": [
+        "PT-047",
+        "PT-048",
+        "PT-049"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-050",
+      "step": "PF-104 Plate breakdown for a target load: Close the remaining acceptance of the plate breakdown",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-104",
+      "step": "PF-104 Plate breakdown for a target load: close the proposal (approved, new)",
+      "needs": [
+        "PT-050"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-051",
+      "step": "PF-105 Pending coaching invitations: Apply the invitation expiry rule",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: OPEN-305 invitation expiry duration not confirmed (comparator 7 days only)."
+    },
+    {
+      "id": "PT-052",
+      "step": "PF-105 Pending coaching invitations: Show valid and expired in the pending list",
+      "needs": [
+        "PT-051"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "Needs PT-051 (blocked by OPEN-305)."
+    },
+    {
+      "id": "PF-105",
+      "step": "PF-105 Pending coaching invitations: close the proposal (approved, new)",
+      "needs": [
+        "PT-051",
+        "PT-052"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-053",
+      "step": "PF-106 Pinned trainer preparation note: Add the length bound to preparation notes",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: OPEN-401 upper length bounds not decided; needs a constraint migration (PA-021)."
+    },
+    {
+      "id": "PT-054",
+      "step": "PF-106 Pinned trainer preparation note: Close the remaining acceptance of the preparation note",
+      "needs": [
+        "PT-053"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-106",
+      "step": "PF-106 Pinned trainer preparation note: close the proposal (approved, new)",
+      "needs": [
+        "PT-053",
+        "PT-054"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-055",
+      "step": "PF-107 Client comments on workout sessions: Add the length bound to client comments",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: OPEN-401 upper length bounds not decided; needs a constraint migration (PA-021)."
+    },
+    {
+      "id": "PT-056",
+      "step": "PF-107 Client comments on workout sessions: Finish the comments panel",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: OPEN-323 per-comment private option not decided."
+    },
+    {
+      "id": "PF-107",
+      "step": "PF-107 Client comments on workout sessions: close the proposal (approved, new)",
+      "needs": [
+        "PT-055",
+        "PT-056"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-057",
+      "step": "PF-108 Server-side authorization on every protected request: Add a denied-actor test for every new table and function of PM-01",
+      "needs": [
+        "PT-001",
+        "PT-009",
+        "PT-021",
+        "PT-025",
+        "PT-027",
+        "PT-031",
+        "PT-033"
+      ],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Extends to each new table/function as its PT is built (PT-001 now; others when their PFs are unblocked). Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-108",
+      "step": "PF-108 Server-side authorization on every protected request: close the proposal (approved, new)",
+      "needs": [
+        "PT-057"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-058",
+      "step": "PF-109 Journal persistence and save confirmation: Keep a pending save when the person leaves the form",
+      "needs": [],
+      "output": "PR",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Verify first against the Done work package; build only what is missing."
+    },
+    {
+      "id": "PF-109",
+      "step": "PF-109 Journal persistence and save confirmation: close the proposal (approved, new)",
+      "needs": [
+        "PT-058"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-514",
+      "step": "PF-011 Search, previous-meal and manual-entry logging: Add the catalog route and recent-entries read",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: catalog search serves F-005 Food catalog search (not selected); needs PT-500 (PF-001, not selected)."
+    },
+    {
+      "id": "PT-515",
+      "step": "PF-011 Search, previous-meal and manual-entry logging: Add the search, recent and manual tabs to the entry screen",
+      "needs": [
+        "PT-514"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: catalog search serves F-005 Food catalog search (not selected); needs PT-500 (PF-001, not selected)."
+    },
+    {
+      "id": "PF-011",
+      "step": "PF-011 Search, previous-meal and manual-entry logging: close the proposal (partly, PM-05)",
+      "needs": [
+        "PT-514",
+        "PT-515"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-008",
+      "step": "PF-034 Exercise, steps and activity logging: Record the scope decision and the ADR for activity entries",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PT-009",
+      "step": "PF-034 Exercise, steps and activity logging: Add the activity table and its commands",
+      "needs": [
+        "PT-008"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PT-010",
+      "step": "PF-034 Exercise, steps and activity logging: Write the SQL tests for activity entries",
+      "needs": [
+        "PT-009"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PT-011",
+      "step": "PF-034 Exercise, steps and activity logging: Add the activity model and validators",
+      "needs": [
+        "PT-008",
+        "PT-009"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PT-012",
+      "step": "PF-034 Exercise, steps and activity logging: Add the activity data adapter",
+      "needs": [
+        "PT-009",
+        "PT-011"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PT-013",
+      "step": "PF-034 Exercise, steps and activity logging: Add the activity list-and-form screen",
+      "needs": [
+        "PT-012"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PT-014",
+      "step": "PF-034 Exercise, steps and activity logging: Sync the docs and the matrix for activity entries",
+      "needs": [
+        "PT-009",
+        "PT-013"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
+    },
+    {
+      "id": "PF-034",
+      "step": "PF-034 Exercise, steps and activity logging: close the proposal (partly, PM-01)",
+      "needs": [
+        "PT-008",
+        "PT-009",
+        "PT-010",
+        "PT-011",
+        "PT-012",
+        "PT-013",
+        "PT-014"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-020",
+      "step": "PF-049 Data export: Settle the transfer-to-food boundary for a food export",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: food export serves F-037 Date-limited printable nutrition report (not selected); workout export F-060 is built."
+    },
+    {
+      "id": "PT-021",
+      "step": "PF-049 Data export: Add the owner-only food export read",
+      "needs": [
+        "PT-020"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: food export serves F-037 Date-limited printable nutrition report (not selected); workout export F-060 is built."
+    },
+    {
+      "id": "PT-022",
+      "step": "PF-049 Data export: Add the food export file builder",
+      "needs": [
+        "PT-021"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: food export serves F-037 Date-limited printable nutrition report (not selected); workout export F-060 is built."
+    },
+    {
+      "id": "PT-023",
+      "step": "PF-049 Data export: Extend the export screen with food and a date range",
+      "needs": [
+        "PT-022"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: food export serves F-037 Date-limited printable nutrition report (not selected); workout export F-060 is built."
+    },
+    {
+      "id": "PF-049",
+      "step": "PF-049 Data export: close the proposal (partly, PM-01)",
+      "needs": [
+        "PT-020",
+        "PT-021",
+        "PT-022",
+        "PT-023"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-1024",
+      "step": "PF-088 Privacy controls, account deletion and membership screen: Add the sharing-by-recipient view and screen",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision for not-selected F-064 (stop condition 7.2 item 7)."
+    },
+    {
+      "id": "PT-1025",
+      "step": "PF-088 Privacy controls, account deletion and membership screen: Add the delete-account function across domains",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER: no register row names account deletion; OD-5 legal (ADR-021) and scope decision needed; OPEN-314 retention is decided (D-487, D-488)."
+    },
+    {
+      "id": "PT-1026",
+      "step": "PF-088 Privacy controls, account deletion and membership screen: Add privileged auth-user removal and the in-app deletion flow",
+      "needs": [
+        "PT-1025"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "Needs PT-1025; OD-5 legal; OPEN-314."
+    },
+    {
+      "id": "PT-1027",
+      "step": "PF-088 Privacy controls, account deletion and membership screen: Add the membership screen with trial offer and billing date",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision; needs PT-1028 (entitlement read, outside this PF set)."
+    },
+    {
+      "id": "PF-088",
+      "step": "PF-088 Privacy controls, account deletion and membership screen: close the proposal (partly, PM-09)",
+      "needs": [
+        "PT-1024",
+        "PT-1025",
+        "PT-1026",
+        "PT-1027"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-032",
+      "step": "PF-092 Reminders: Decide the delivery path and write the ADR",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
+    },
+    {
+      "id": "PT-033",
+      "step": "PF-092 Reminders: Add the notification preferences table and save command",
+      "needs": [
+        "PT-032"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
+    },
+    {
+      "id": "PT-034",
+      "step": "PF-092 Reminders: Add the preferences model and adapter",
+      "needs": [
+        "PT-033"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
+    },
+    {
+      "id": "PT-035",
+      "step": "PF-092 Reminders: Add the reminders settings screen",
+      "needs": [
+        "PT-034"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
+    },
+    {
+      "id": "PT-036",
+      "step": "PF-092 Reminders: Add the scheduled job and the sending function",
+      "needs": [
+        "PT-032",
+        "PT-033"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also OA-06 email-provider account."
+    },
+    {
+      "id": "PT-037",
+      "step": "PF-092 Reminders: Test the reminder delivery end to end",
+      "needs": [
+        "PT-036"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
+    },
+    {
+      "id": "PT-038",
+      "step": "PF-092 Reminders: Add opt-in web push for installed apps",
+      "needs": [
+        "PT-036"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also push credential owner item."
+    },
+    {
+      "id": "PF-092",
+      "step": "PF-092 Reminders: close the proposal (partly, PM-01)",
+      "needs": [
+        "PT-032",
+        "PT-033",
+        "PT-034",
+        "PT-035",
+        "PT-036",
+        "PT-037",
+        "PT-038"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-003",
+      "step": "PF-014 Quick add and multi-day repeat logging: Record the multi-day repeat rule",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-004",
+      "step": "PF-014 Quick add and multi-day repeat logging: Add the idempotent repeat command",
+      "needs": [
+        "PT-003"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-005",
+      "step": "PF-014 Quick add and multi-day repeat logging: Add the repeat dialog with a date picker",
+      "needs": [
+        "PT-003",
+        "PT-004"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-014",
+      "step": "PF-014 Quick add and multi-day repeat logging: close the proposal (neighbour, PM-01)",
+      "needs": [
+        "PT-003",
+        "PT-004",
+        "PT-005"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-809",
+      "step": "PF-017 Combined food, exercise and weight logging: Add a weight card to the journal-today composition",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-810",
+      "step": "PF-017 Combined food, exercise and weight logging: Add the weight quick-entry on the combined view",
+      "needs": [
+        "PT-809"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-811",
+      "step": "PF-017 Combined food, exercise and weight logging: Keep weight out of the trainer view and record the decision",
+      "needs": [
+        "PT-809"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-017",
+      "step": "PF-017 Combined food, exercise and weight logging: close the proposal (neighbour, PM-08)",
+      "needs": [
+        "PT-809",
+        "PT-810",
+        "PT-811"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-211",
+      "step": "PF-019 Nutrient analysis and in-depth food analysis: Raise the OPEN item for reference intake values",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-212",
+      "step": "PF-019 Nutrient analysis and in-depth food analysis: Add the nutrient columns and the day nutrient view",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-213",
+      "step": "PF-019 Nutrient analysis and in-depth food analysis: Add the analysis model",
+      "needs": [
+        "PT-212"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-214",
+      "step": "PF-019 Nutrient analysis and in-depth food analysis: Capture the new nutrients in the label entry form",
+      "needs": [
+        "PT-212",
+        "PT-213"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-215",
+      "step": "PF-019 Nutrient analysis and in-depth food analysis: Add the analysis screen",
+      "needs": [
+        "PT-211",
+        "PT-213",
+        "PT-214"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-019",
+      "step": "PF-019 Nutrient analysis and in-depth food analysis: close the proposal (neighbour, PM-03)",
+      "needs": [
+        "PT-211",
+        "PT-212",
+        "PT-213",
+        "PT-214",
+        "PT-215"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-006",
+      "step": "PF-022 Macro totals and breakdown: Add the macro breakdown model",
+      "needs": [
+        "PT-001",
+        "PT-002"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-007",
+      "step": "PF-022 Macro totals and breakdown: Show the macro breakdown in the day summary",
+      "needs": [
+        "PT-002",
+        "PT-006"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-022",
+      "step": "PF-022 Macro totals and breakdown: close the proposal (neighbour, PM-01)",
+      "needs": [
+        "PT-006",
+        "PT-007"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-015",
+      "step": "PF-035 Workout ideas and videos: Decide who writes the workout idea texts and supply them",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-016",
+      "step": "PF-035 Workout ideas and videos: Add the typed workout idea data and its model",
+      "needs": [
+        "PT-015"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-017",
+      "step": "PF-035 Workout ideas and videos: Add the ideas list and detail screens",
+      "needs": [
+        "PT-016"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-018",
+      "step": "PF-035 Workout ideas and videos: Test and document the ideas slice",
+      "needs": [
+        "PT-017"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-019",
+      "step": "PF-035 Workout ideas and videos: Add step-by-step video to workout ideas",
+      "needs": [
+        "PT-017",
+        "PT-018"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-035",
+      "step": "PF-035 Workout ideas and videos: close the proposal (neighbour, PM-01)",
+      "needs": [
+        "PT-015",
+        "PT-016",
+        "PT-017",
+        "PT-018",
+        "PT-019"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-241",
+      "step": "PF-067 Recipes with calories and macros per portion: Add the portions column and the per-portion view",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-242",
+      "step": "PF-067 Recipes with calories and macros per portion: Show per-portion values and log one portion",
+      "needs": [
+        "PT-241"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-067",
+      "step": "PF-067 Recipes with calories and macros per portion: close the proposal (neighbour, PM-03)",
+      "needs": [
+        "PT-241",
+        "PT-242"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-024",
+      "step": "PF-076 Nutritionist or specialist collaboration: Decide the specialist position and write its ADR",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-025",
+      "step": "PF-076 Nutritionist or specialist collaboration: Add the specialist kind to the relationship and the predicate",
+      "needs": [
+        "PT-024"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-026",
+      "step": "PF-076 Nutritionist or specialist collaboration: Test the specialist authorization",
+      "needs": [
+        "PT-025"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-027",
+      "step": "PF-076 Nutritionist or specialist collaboration: Add the messages table and the send command",
+      "needs": [
+        "PT-025"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-028",
+      "step": "PF-076 Nutritionist or specialist collaboration: Test the messages table and command",
+      "needs": [
+        "PT-027"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-029",
+      "step": "PF-076 Nutritionist or specialist collaboration: Add the messages model and data adapter",
+      "needs": [
+        "PT-027"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-030",
+      "step": "PF-076 Nutritionist or specialist collaboration: Add the message thread screen",
+      "needs": [
+        "PT-029"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-031",
+      "step": "PF-076 Nutritionist or specialist collaboration: Add specialist feedback on a food day",
+      "needs": [
+        "PT-025",
+        "PT-029"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-076",
+      "step": "PF-076 Nutritionist or specialist collaboration: close the proposal (neighbour, PM-01)",
+      "needs": [
+        "PT-024",
+        "PT-025",
+        "PT-026",
+        "PT-027",
+        "PT-028",
+        "PT-029",
+        "PT-030",
+        "PT-031"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-740",
+      "step": "PF-078 Friends' diary sharing: Add the friend relationship kind with its table and policy",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-741",
+      "step": "PF-078 Friends' diary sharing: Add the friend request and accept functions and the friend read path",
+      "needs": [
+        "PT-740"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-742",
+      "step": "PF-078 Friends' diary sharing: Add the friends list and shared-diary view",
+      "needs": [
+        "PT-741"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-743",
+      "step": "PF-078 Friends' diary sharing: Add the copy-a-meal command and its action",
+      "needs": [
+        "PT-741",
+        "PT-742"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-078",
+      "step": "PF-078 Friends' diary sharing: close the proposal (neighbour, PM-07)",
+      "needs": [
+        "PT-740",
+        "PT-741",
+        "PT-742",
+        "PT-743"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    },
+    {
+      "id": "PT-249",
+      "step": "PF-079 Specialist plan export: Decide the plan entity, the file format and the new edge",
+      "needs": [],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-250",
+      "step": "PF-079 Specialist plan export: Add the coaching plan tables and read",
+      "needs": [
+        "PT-249"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-251",
+      "step": "PF-079 Specialist plan export: Add the coaching plan model and adapter",
+      "needs": [
+        "PT-250"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-252",
+      "step": "PF-079 Specialist plan export: Add the plan file builder using print",
+      "needs": [
+        "PT-249",
+        "PT-251"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PT-253",
+      "step": "PF-079 Specialist plan export: Add the export button and screen",
+      "needs": [
+        "PT-252"
+      ],
+      "output": "PR",
+      "status": "blocked",
+      "evidence": "",
+      "date": "",
+      "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
+    },
+    {
+      "id": "PF-079",
+      "step": "PF-079 Specialist plan export: close the proposal (neighbour, PM-03)",
+      "needs": [
+        "PT-249",
+        "PT-250",
+        "PT-251",
+        "PT-252",
+        "PT-253"
+      ],
+      "output": "docs",
+      "status": "pending",
+      "evidence": "",
+      "date": "",
+      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+    }
+  ]
+}

@@ -8,7 +8,9 @@ import {
   ActiveWorkoutScreen,
   CalendarScreen,
   ExerciseHistoryScreen,
+  exerciseProgress,
   exerciseRecords,
+  ProgressGraph,
   RecordsSection,
   SessionScreen,
   WorkoutsScreen,
@@ -106,6 +108,8 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
               exerciseId={id.value}
               // F-096 (WP-100): the records only in a build that enables them (T-201).
               records={__FEATURE_F_096__ ? { compute: exerciseRecords, Section: RecordsSection } : undefined}
+              // F-097 (WP-101): the progress graph only in a build that enables it (T-201).
+              progress={__FEATURE_F_097__ ? { compute: exerciseProgress, Graph: ProgressGraph } : undefined}
             />
           )}
         />

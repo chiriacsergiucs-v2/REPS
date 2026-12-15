@@ -2084,7 +2084,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Actions:** a point of the graph → opens that session (SCR-022); back to the session.
 - **Validation:** none.
 - **Outcomes:** read only.
-- **Copy:** `k:exerciseHistory.title` "Istoric exercițiu" (Exercise history) [P]; `k:exerciseHistory.records` "Recorduri" (Records) [P]; `k:exerciseHistory.heaviest` "Cea mai mare greutate" (Heaviest load) [P]; `k:exerciseHistory.bestVolume` "Cel mai bun volum într-o sesiune" (Best volume in one session) [P]; `k:exerciseHistory.bestEstimate` "Cea mai bună estimare a unei repetări maxime" (Best estimated one-rep max) [P]; `k:exerciseHistory.estimate` "Estimare modelată ({model} {version})" (Modeled estimate) [P]; `k:exerciseHistory.volume` "{value} kg·repetări" ({value} kg·reps) [P]; `k:exerciseHistory.recordAt` "{value} · {date}" ({value} on {date}) [P]; `k:exerciseHistory.newRecord` "Record nou" (New record) [P]; `k:exerciseHistory.sets` "Seturi" (Sets) [P]; `k:exerciseHistory.progress` "Progres" (Progress) [P]; `k:exerciseHistory.empty` "Niciun set înregistrat pentru acest exercițiu" (No logged sets for this exercise) [P].
+- **Copy:** `k:exerciseHistory.title` "Istoric exercițiu" (Exercise history) [P]; `k:exerciseHistory.records` "Recorduri" (Records) [P]; `k:exerciseHistory.heaviest` "Cea mai mare greutate" (Heaviest load) [P]; `k:exerciseHistory.bestVolume` "Cel mai bun volum într-o sesiune" (Best volume in one session) [P]; `k:exerciseHistory.bestEstimate` "Cea mai bună estimare a unei repetări maxime" (Best estimated one-rep max) [P]; `k:exerciseHistory.estimate` "Estimare modelată ({model} {version})" (Modeled estimate) [P]; `k:exerciseHistory.volume` "{value} kg·repetări" ({value} kg·reps) [P]; `k:exerciseHistory.recordAt` "{value} · {date}" ({value} on {date}) [P]; `k:exerciseHistory.newRecord` "Record nou" (New record) [P]; `k:exerciseHistory.sets` "Seturi" (Sets) [P]; `k:exerciseHistory.progress` "Progres" (Progress) [P]; `k:exerciseHistory.progressAxis` "Greutate ({unit})" (Load with its unit) [P]; `k:exerciseHistory.progressDate` "Data" (Date) [P]; `k:exerciseHistory.progressLoad` "Greutate" (Load) [P]; `k:exerciseHistory.empty` "Niciun set înregistrat pentru acest exercițiu" (No logged sets for this exercise) [P].
 - **States:** Loading — skeleton rows; Empty — `k:exerciseHistory.empty` and no graph; Error — retry; Partial — n/a; Offline — last loaded data with the offline banner.
 - **Accessibility:** the graph has a text table alternative listing date and load for each point; each point is a button named by its date and load; a new-record mark is visible text, not colour only; the estimate text always carries the model name and version.
 - **Responsive:** 390 px records stacked, graph full width 320 px high 160; 1280 px records beside the graph.
@@ -2952,6 +2952,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `exerciseHistory.heaviest` | Cea mai mare greutate | Heaviest load | proposed copy |
 | `exerciseHistory.newRecord` | Record nou | New record | proposed copy |
 | `exerciseHistory.progress` | Progres | Progress | proposed copy |
+| `exerciseHistory.progressAxis` | Greutate ({unit}) | Load with its unit | proposed copy |
+| `exerciseHistory.progressDate` | Data | Date | proposed copy |
+| `exerciseHistory.progressLoad` | Greutate | Load | proposed copy |
 | `exerciseHistory.recordAt` | {value} · {date} | {value} on {date} | proposed copy |
 | `exerciseHistory.records` | Recorduri | Records | proposed copy |
 | `exerciseHistory.sets` | Seturi | Sets | proposed copy |
@@ -3451,7 +3454,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 644 keys; 573 proposed copy, 61 approved by the owner, 10 observed in the baseline.
+Total: 647 keys; 576 proposed copy, 61 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

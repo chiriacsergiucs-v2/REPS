@@ -98,3 +98,5 @@ export type ExerciseRecords = {
   newRecordSetIds: ReadonlySet<Uuid>;
 };
 export type CalendarDay = { date: CivilDate; sessionCount: number };
+/** F-097 (D-496): one point of the progress graph, the heaviest counted set of one confirmed session. Stored value and unit. */
+export type ProgressPoint = RecordSource & { setId: Uuid; loadValue: Decimal; loadUnit: LoadUnit };

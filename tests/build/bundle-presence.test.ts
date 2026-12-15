@@ -15,6 +15,7 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-095': 'food-targets-title',
   'F-055': 'strength__estimate',
   'F-096': 'strength__records',
+  'F-097': 'strength__progress',
   'F-020': '/conexiuni',
 };
 
@@ -52,6 +53,12 @@ describe('T-201 disabled features are absent from the bundle', () => {
     const js = scripts(await buildApp({ disable: ['F-096'] }));
     expect(js).not.toContain('strength__records');
     expect(js).toContain('strength__estimate');
+  });
+
+  test('T-201 a build with F-097 disabled carries no progress graph while the records stay', async () => {
+    const js = scripts(await buildApp({ disable: ['F-097'] }));
+    expect(js).not.toContain('strength__progress');
+    expect(js).toContain('strength__records');
   });
 
   test('T-201 a build with F-020 disabled carries no F-020 code while the rest stays', async () => {

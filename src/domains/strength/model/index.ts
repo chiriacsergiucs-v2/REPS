@@ -13,6 +13,7 @@ export { addSet, deleteSet, editSet, exerciseOrder, finishPayload, newDraft, par
 export { selectResumeSet } from './prefill.ts';
 export { EPLEY_MODEL, ESTIMATE_MAX_REPS, estimateForSet, estimateOneRepMax } from './estimate.ts';
 export { exerciseRecords } from './records.ts';
+export { exerciseProgress } from './progress.ts';
 export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './load.ts';
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
 export { computePlateBreakdown, reachableSums, type PlateInput } from './plates.ts';

@@ -174,6 +174,11 @@ export const roStrength = {
   'exerciseHistory.volume': '{value} kg·repetări',
   'exerciseHistory.recordAt': '{value} · {date}',
   'exerciseHistory.newRecord': 'Record nou',
+  // F-097 Exercise progress graph (WP-101).
+  'exerciseHistory.progress': 'Progres',
+  'exerciseHistory.progressAxis': 'Greutate ({unit})',
+  'exerciseHistory.progressDate': 'Data',
+  'exerciseHistory.progressLoad': 'Greutate',
   'exerciseHistory.estimate': 'Estimare modelată ({model} {version})',
   'exerciseHistory.empty': 'Niciun set înregistrat pentru acest exercițiu',
   /** proposed here: a failed export read. */

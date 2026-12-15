@@ -1,4 +1,4 @@
-// T-306 (WP-100; F-096, BR-025, D-500): records, estimates and the new-record mark are owner-only. A trainer with a workout
+// T-306 and T-309 (WP-100 and WP-101; F-096, F-097, BR-025, D-500): records, the progress graph, estimates and the new-record mark are owner-only. A trainer with a workout
 // grant sees raw sets on the client's session (SCR-044), and the exercise history (SCR-060) is built only from the
 // signed-in account's own sessions, so a trainer who opens the client's exercise id finds nothing of the client.
 import { screen } from '@testing-library/react';
@@ -16,9 +16,10 @@ const OWNER_ONLY = [
   t('exerciseHistory.newRecord'),
   t('exerciseHistory.estimate', { model: 'Epley', version: 'v1' }),
   t('exerciseHistory.bestEstimate'),
+  t('exerciseHistory.progress'),
 ];
 
-describe.each(WIDTHS)('T-306 at %i px', (width) => {
+describe.each(WIDTHS)('T-306 and T-309 at %i px', (width) => {
   test('the trainer view of a session with a workout grant shows the raw sets and no record, estimate or graph', async () => {
     const world = trainerWorld();
     const session = sessionOn(world, '2026-12-08');
@@ -27,6 +28,7 @@ describe.each(WIDTHS)('T-306 at %i px', (width) => {
     expect(screen.getByText('30 kg × 10')).toBeTruthy();
     const text = document.body.textContent ?? '';
     for (const owner of OWNER_ONLY) expect(text).not.toContain(owner);
+    expect(screen.queryByRole('table')).toBeNull();
     // The exercise name is plain text for a trainer: no link to the client's exercise history.
     expect(screen.queryByRole('link', { name: 'Ramat cu haltera' })).toBeNull();
   });
@@ -44,5 +46,6 @@ describe.each(WIDTHS)('T-306 at %i px', (width) => {
     const text = document.body.textContent ?? '';
     for (const owner of OWNER_ONLY) expect(text).not.toContain(owner);
     expect(text).not.toContain('30 kg');
+    expect(screen.queryByRole('table')).toBeNull();
   });
 });

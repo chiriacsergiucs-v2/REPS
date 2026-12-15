@@ -137,3 +137,59 @@
     align-items: start;
   }
 }
+
+/* CMP-188 ProgressLine (F-097; design-system §10): inline SVG, points are buttons laid over it. */
+.strength__progress-plot {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 2 / 1;
+}
+
+.strength__progress-plot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.strength__progress-line {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+.strength__progress-dot {
+  fill: var(--primary);
+}
+
+.strength__progress-grid {
+  stroke: var(--ink-2);
+  stroke-opacity: 0.4;
+}
+
+.strength__progress-point {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.strength__progress-table {
+  border-collapse: collapse;
+  margin-top: var(--s-2);
+}
+
+.strength__progress-table th,
+.strength__progress-table td {
+  text-align: left;
+  padding: var(--s-1) var(--s-3) var(--s-1) 0;
+}
+
+@media (min-width: 1024px) {
+  .strength__progress-plot {
+    max-width: 640px;
+  }
+}

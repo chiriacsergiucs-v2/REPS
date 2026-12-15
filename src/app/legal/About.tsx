@@ -7,7 +7,6 @@ import { BackButton } from '../BackButton.tsx';
 import { href } from '../router.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { ControllerDetails } from './ControllerDetails.tsx';
-import './legal.css';
 
 export interface AboutProps {
   controller: ControllerResult;

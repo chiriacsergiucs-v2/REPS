@@ -57,7 +57,6 @@ import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '../../../platform/commands/index.ts';
 import { useSave } from './use-save.ts';
-import './food.css';
 
 export type LabelEntryMode =
   | { kind: 'new'; date: CivilDate | null }

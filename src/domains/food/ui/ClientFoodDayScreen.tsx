@@ -20,7 +20,6 @@ import type { FoodTrainerReads } from '../data/trainer.ts';
 import type { FoodEntry } from '../model/types.ts';
 import { energyText, entryName, portionText } from './shared.ts';
 import type { TrainerGoalFormProps } from './TrainerGoalForm.tsx';
-import './food.css';
 
 export interface ClientFoodDayScreenProps {
   data: FoodTrainerReads;

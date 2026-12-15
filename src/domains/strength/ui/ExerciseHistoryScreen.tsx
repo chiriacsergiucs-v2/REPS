@@ -18,7 +18,6 @@ import {
   type WorkoutSession,
 } from '../model/index.ts';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
-import './strength.css';
 
 type Row = { session: WorkoutSession; set: PerformedSet };
 

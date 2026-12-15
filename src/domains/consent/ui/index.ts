@@ -1,5 +1,3 @@
-import './consent.css';
-
 export { ConnectionBanner } from './ConnectionBanner.tsx';
 export { ConnectionsScreen, type ConnectionsScreenProps } from './ConnectionsScreen.tsx';
 export { clearHeldInvitation } from './held.ts';

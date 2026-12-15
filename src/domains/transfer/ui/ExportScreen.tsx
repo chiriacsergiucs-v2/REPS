@@ -9,7 +9,6 @@ import { civilDateAt } from '../../../shared/time.ts';
 import { Button } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '../model/index.ts';
 import type { TransferContext } from './shared.tsx';
-import './transfer.css';
 
 export const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),

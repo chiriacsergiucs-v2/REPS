@@ -44,7 +44,6 @@ import {
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
 import { inputText, newId, Problem, shortDate, setProblemText, setSummary, type StrengthContext } from './shared.tsx';
-import './strength.css';
 
 type FormValues = { load: string; unit: LoadUnit | null; reps: string };
 const EMPTY: FormValues = { load: '', unit: null, reps: '' };

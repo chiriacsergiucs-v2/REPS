@@ -85,7 +85,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-057 Health consent | `tests/find-it/identity/scr-057.test.tsx` | UIAC-SCR057-01, UIAC-SCR057-02, UIAC-SCR057-03 | AC-F001-05 | — |
 | SCR-058 Privacy notice | `tests/find-it/app/scr-058.test.tsx` | UIAC-SCR058-01, UIAC-SCR058-02, UIAC-SCR058-03 | — | — |
 | SCR-059 About | `tests/find-it/app/scr-059.test.tsx` | UIAC-SCR059-01, UIAC-SCR059-02 | — | — |
-| SCR-060 Exercise history | `tests/find-it/strength/exercise-history.test.tsx`, `tests/find-it/strength/records.test.tsx` | UIAC-SCR060-01, UIAC-SCR060-02, UIAC-SCR060-03, UIAC-SCR060-04, UIAC-SCR060-05 | AC-F055-01, AC-F055-02, AC-F055-03, AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-06, AC-F097-01, AC-F097-02, AC-F097-04 | — |
+| SCR-060 Exercise history | `tests/find-it/strength/exercise-history.test.tsx`, `tests/find-it/strength/records.test.tsx`, `tests/find-it/strength/progress.test.tsx` | UIAC-SCR060-01, UIAC-SCR060-02, UIAC-SCR060-03, UIAC-SCR060-04, UIAC-SCR060-05 | AC-F055-01, AC-F055-02, AC-F055-03, AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-06, AC-F097-01, AC-F097-02, AC-F097-04 | — |
 Totals and the AC coverage check are in `stage-report.md` › Validation evidence.
 
 ### Journey-level find-it tests

@@ -2,7 +2,7 @@
 // newest session first, each with its estimated one-rep max labelled with the model and its version. Everything is
 // computed on read from `listSessions` (C-ST-12); nothing is stored, the raw set is shown unchanged and a set without an
 // estimate shows none, never a zero (AC-F055-02). Owner-only: a trainer never reaches this screen (BR-025, D-500).
-// Personal records and the progress graph (F-096, F-097) join this screen in WP-100 and WP-101.
+// Personal records (F-096, WP-100) and the progress graph (F-097, WP-101) join this screen through optional slots.
 import { useEffect, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '../../../platform/i18n/index.ts';
 import type { Uuid } from '../../../shared/ids.ts';
@@ -14,6 +14,7 @@ import {
   type ExerciseRecords,
   type OneRepMaxEstimate,
   type PerformedSet,
+  type ProgressPoint,
   type WorkoutSession,
 } from '../model/index.ts';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
@@ -48,14 +49,26 @@ export type RecordsSlot = {
   Section: (props: { records: ExerciseRecords; today: CivilDate }) => ReactElement | null;
 };
 
+/** F-097 (WP-101): the progress series of the exercise and its graph, given by the shell only when the feature is enabled. */
+export type ProgressSlot = {
+  compute(input: { exerciseId: Uuid; sessions: ReadonlyArray<WorkoutSession> }): ProgressPoint[];
+  Graph: (props: {
+    points: ReadonlyArray<ProgressPoint>;
+    today: CivilDate;
+    onOpen(sessionId: string): void;
+  }) => ReactElement | null;
+};
+
 export function ExerciseHistoryScreen({
   ctx,
   exerciseId,
   records: slot,
+  progress,
 }: {
   ctx: StrengthContext;
   exerciseId: Uuid;
   records?: RecordsSlot | undefined;
+  progress?: ProgressSlot | undefined;
 }): ReactElement {
   const { data, nav, now, zone, sessionEnded } = ctx;
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
@@ -110,6 +123,15 @@ export function ExerciseHistoryScreen({
       ) : (
         <>
           {slot && records ? <slot.Section records={records} today={today} /> : null}
+          {progress ? (
+            <progress.Graph
+              points={progress.compute({ exerciseId, sessions })}
+              today={today}
+              onOpen={(id) => {
+                nav.go(nav.session(id as Uuid));
+              }}
+            />
+          ) : null}
           <h2>{t('exerciseHistory.sets')}</h2>
           <ol className="strength__sets">
             {rows.map(({ session, set }) => {

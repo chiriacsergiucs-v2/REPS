@@ -3682,9 +3682,9 @@
     ],
     "boundaries": "strength domain; one series only (heaviest load); inline SVG with no charting library (D-501); computed on read and not stored; owner-only (D-500); merges only after ADR-029 is Accepted.",
     "expectedModules": [
-      "src/domains/strength/model/progress.ts (to be created)",
-      "src/domains/strength/ui/ProgressGraph.tsx (to be created)",
-      "tests/find-it/strength/progress.test.tsx (to be created)"
+      "src/domains/strength/model/progress.ts",
+      "src/domains/strength/ui/ProgressGraph.tsx",
+      "tests/find-it/strength/progress.test.tsx"
     ],
     "contracts": [
       "C-ST-29 exerciseProgress"

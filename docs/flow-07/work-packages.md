@@ -1093,7 +1093,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F06
 - **Features:** F-097 Exercise progress graph · **Depends on:** WP-099 · **Blocked by:** — · **Parallelizable:** no
 - **Decisions:** D-496, D-500, D-501, ADR-029
 - **Boundaries:** strength domain; one series only (heaviest load); inline SVG with no charting library (D-501); computed on read and not stored; owner-only (D-500); merges only after ADR-029 is Accepted.
-- **Expected modules:** `src/domains/strength/model/progress.ts (to be created)`, `src/domains/strength/ui/ProgressGraph.tsx (to be created)`, `tests/find-it/strength/progress.test.tsx (to be created)`
+- **Expected modules:** `src/domains/strength/model/progress.ts`, `src/domains/strength/ui/ProgressGraph.tsx`, `tests/find-it/strength/progress.test.tsx`
 - **Contracts:** C-ST-29 exerciseProgress
 - **Tests:** T-307, T-308, T-309
 - **Acceptance:** AC-F097-01, AC-F097-02, AC-F097-03, AC-F097-04, AC-F097-05, UIAC-SCR060-04, UIAC-SCR060-05

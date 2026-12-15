@@ -494,20 +494,20 @@
       "step": "PF-103 Set-triggered rest timer: Keep the screen awake during the rest countdown",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Built in PR #96 (useWakeLock.ts; T-246 in scr-021-active.test.tsx, CI run 49406981093); five wake-lock tests pass locally 2026-12-15. Backlog WP-046 row.",
+      "date": "2026-12-15",
+      "notes": "Verified, nothing missing; no code change."
     },
     {
       "id": "PT-048",
       "step": "PF-103 Set-triggered rest timer: Audit the countdown against its acceptance",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Backlog WP-046 audit: AC-F048-01..04 map to T-137..T-140; strength tests pass locally 2026-12-15.",
+      "date": "2026-12-15",
+      "notes": "Verified, nothing missing; no code change."
     },
     {
       "id": "PT-049",
@@ -541,10 +541,10 @@
       "step": "PF-104 Plate breakdown for a target load: Close the remaining acceptance of the plate breakdown",
       "needs": [],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Backlog WP-047 audit: AC-F051-01..05 map to T-141..T-149, T-152; strength tests pass locally 2026-12-15.",
+      "date": "2026-12-15",
+      "notes": "Verified, nothing missing; no code change."
     },
     {
       "id": "PF-104",
@@ -610,10 +610,10 @@
         "PT-053"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Verify first against the Done work package; build only what is missing."
+      "status": "done",
+      "evidence": "Backlog WP-056: G-051 paid in PR #87; T-166..T-169, T-235 pass; tests/find-it/coaching and tests/domains/coaching pass locally 2026-12-15.",
+      "date": "2026-12-15",
+      "notes": "Verified, nothing missing; no code change."
     },
     {
       "id": "PF-106",

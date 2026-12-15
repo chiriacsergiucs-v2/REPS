@@ -29284,7 +29284,7 @@
       "number": 536,
       "title": "T-188 header half: `Content-Security-Policy: frame-ancestors 'none'` (or `X-Frame-Options: DENY`) as an HTTP response header; only the default in-app frame che…",
       "epic": 192,
-      "milestone": "mvp",
+      "milestone": "pilot",
       "status": "todo",
       "needs": {
         "questions": [
@@ -29300,6 +29300,10 @@
         {
           "date": "2026-12-15",
           "note": "Batch D (PR #162): not built. The hosting chosen by OD-3 is GitHub Pages (.github/workflows/pages.yml); ADR-018 records that it cannot send response headers, and the repository has no header configuration a Pages site would read (no _headers, no host config). A meta-tag CSP cannot carry frame-ancestors and X-Frame-Options is ignored in a meta tag. Owner action: choose a host or a proxy in front of the custom domain that sends 'Content-Security-Policy: frame-ancestors 'none'' (ADR-018 Option B, for example Cloudflare Pages or Netlify, pricing not verified); that is a new origin and host, so a new ADR first (stop condition, operating-model §7.2). Then add the header in that host's configuration and a T-188 header case. The in-app frame check (src/app/FrameGuard.tsx) stays the defence until then."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner chose: defer to pilot. The MVP keeps the in-app frame check; the host that can send a frame-ancestors header is decided before the pilot."
         }
       ],
       "was": [
@@ -29342,7 +29346,7 @@
       "title": "D-439 per-account parts: at most 100 failed code entries per hour and 100 consecutive on one account, with no reset by a new code. `supabase/config.toml` can o…",
       "epic": 1,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           1
@@ -29352,11 +29356,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
+      "evidence": "D-511 amends D-439 (owner accepted the per-IP limit); PR for owner answers after the MVP run",
       "history": [
         {
           "date": "2026-12-15",
           "note": "Batch D (PR #162): not built; a team or owner decision is needed (question for the next batch). Supabase's Auth Hooks page (read 2026-12-15) lists the available hooks: Before User Created, Custom Access Token, Send SMS, Send Email, MFA Verification Attempt and Password Verification Attempt (the last two on the Teams and Enterprise plans). No hook runs on an emailed-code verification, so a database counter cannot see a failed code entry; a counter the app reports itself would be skipped by anyone calling the provider's verify endpoint directly, so it would not enforce D-439 (no migration added; slot 20261220000140 unused). Whether the provider writes any row on a failed entry is unverified. Options for the owner: (a) accept the per-IP-address limit (96 per hour) as the D-439 bound by a new D row amending D-439; (b) ask the provider for a per-account limit on email-code verification; (c) another auth path that the database or a server function fully controls (ADR change). Recorded in docs/runbooks/hosted-auth-settings.md."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner chose: accept the provider per-IP limit (96 per hour). D-439 amended by D-511 in docs/flow-04/data-model.md; threat model TH-002 and the hosted-auth runbook updated."
         }
       ],
       "was": [
@@ -30116,7 +30124,7 @@
       "title": "Per-exercise history view (past sets of one exercise): no feature-register row (F-054 Reassign exercise history only moves history); competitor strength apps a…",
       "epic": 55,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -30128,11 +30136,15 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Screen built: SCR-060 Exercise history (RT-36) in PR #144, #145 and #148, hosting F-055 Estimated one-rep max, F-096 Personal records per exercise and F-097 Exercise progress graph; feature-register row not added (owner scope decision), PR #161",
+      "evidence": "SCR-060 Exercise history (PR #144, #145, #148) hosts F-055, F-096 and F-097",
       "history": [
         {
           "date": "2026-12-15",
           "note": "Batch C of 5 (D-730, Mixed). The per-exercise history view exists as SCR-060 (PR #144, #145, #148; `docs/flow-05/screens.md` › SCR-060) and serves F-055, F-096 and F-097. Left, not built (no scope invented): (1) QUESTION for the owner: add a feature-register row for the per-exercise history view (`docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`, scope manifest), or keep SCR-060 as the host screen of F-055, F-096 and F-097 with no row of its own; (2) first-party verification of the claim that competitor strength apps offer the view (G-148: unverified). Set partly done in PR #161."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Owner chose: no own feature-register row; the view is the SCR-060 screen that hosts F-055, F-096 and F-097. Done."
         }
       ],
       "was": [

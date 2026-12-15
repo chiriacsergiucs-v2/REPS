@@ -18,17 +18,17 @@
 - Eligible features covered: 32 of 32
 - Acceptance ids assigned: 168 FLOW 03 acceptance criteria (of 168) and 153 UI criteria (of 153 live; UIAC-SCR003-01 is retired)
 - Test assignments: 284 distinct tests (the 284 active of 285 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
-- Dependency edges: 146; packages with a direct blocker: 10; parallelizable: 60
+- Dependency edges: 146; packages with a direct blocker: 9; parallelizable: 60
 
 ## Register
 
 | WP | Phase | Title | Features | Depends on | Blocked by | Size | Parallel |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | WP-001 | 0 | Owner decisions OD-1..OD-5 | F-001 Accounts and sign-in, F-013 Pilot measurement event log, F-019 Workout draft recovery, F-020 Coaching invitation and connection | — | — | M | yes |
-| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | OPEN-312, OPEN-321 | S | yes |
+| WP-002 | 0 | Owner and pilot product open items | F-002 Pair relationship and consent-grant model, F-020 Coaching invitation and connection, F-021 Per-category sharing and revocation, F-060 Export a personal workout history CSV, F-067 Pending coaching invitations | — | — | S | yes |
 | WP-003 | 0 | Team security parameters | F-001 Accounts and sign-in, F-020 Coaching invitation and connection | — | — | S | yes |
 | WP-004 | 0 | Reconciliation list for FLOW 09 | F-003 Server-side authorization on every protected request, F-013 Pilot measurement event log, F-020 Coaching invitation and connection, F-060 Export a personal workout history CSV | — | — | M | yes |
-| WP-005 | 0 | Gate E: scope approval and freeze | — | WP-004 | — (GAP-004 resolved 2026-12-09, FLOW 10) | M | no |
+| WP-005 | 0 | Gate E: scope approval and freeze | — | WP-004 | — | M | no |
 | WP-010 | 1 | Agent instructions and skills | — | WP-011, WP-012, WP-013, WP-014 | — | M | yes |
 | WP-011 | 1 | Toolchain | — | — | — | M | yes |
 | WP-012 | 1 | CI with the single `verify` check | — | WP-011, WP-013 | — | M | yes |
@@ -95,7 +95,7 @@
 | WP-086 | 5 | Backup restore rehearsal | — | WP-080, WP-087 | OA-09 | S | yes |
 | WP-087 | 5 | Pre-migration dump | — | WP-080 | — | S | yes |
 | WP-090 | 6 | Production deployment and smoke | — | WP-084 | OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15, OA-17 | M | no |
-| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OA-17, OPEN-304, OPEN-312, OPEN-316, OPEN-321, OA-16 | M | no |
+| WP-092 | 6 | Pilot readiness and measurement evidence | F-013 Pilot measurement event log, F-018 Strength set logging with resume last set, F-060 Export a personal workout history CSV | WP-090, WP-083, WP-062 | OA-17, OPEN-316, OA-16 | M | no |
 
 ## Blockers
 
@@ -118,13 +118,10 @@ Direct blockers are in the register. The table lists, for every owner decision, 
 | OA-14 | WP-085 | WP-084, WP-090, WP-092 |
 | OA-15 | WP-090 | WP-092 |
 | OA-16 | WP-092 | — |
-| OPEN-304 | WP-092 | — |
 | OPEN-305 | WP-053 | WP-084, WP-090, WP-092 |
-| OPEN-312 | WP-002, WP-092 | — |
 | OPEN-316 | WP-092 | — |
-| OPEN-321 | WP-002, WP-092 | — |
 
-No package is blocked, directly or inherited, by OD-1..OD-5: all five are decided (OD-1..OD-4 owner 2026-12-09; OD-5 owner 2026-12-15, D-487, D-491). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 60 of 72, computed from `blockedBy` and `dependsOn` on 2026-12-15. Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
+No package is blocked, directly or inherited, by OD-1..OD-5: all five are decided (OD-1..OD-4 owner 2026-12-09; OD-5 owner 2026-12-15, D-487, D-491). Packages free of any owner input (no OD-n, OPEN item, GAP-004 or OA-n, directly or inherited): 61 of 72, computed from `blockedBy` and `dependsOn` on 2026-12-15. Phase 1 and Phase 2 packages carry no direct owner blocker; Phase 2 waits for Gate E (WP-005, review D-005).
 
 ## Coverage
 

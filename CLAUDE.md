@@ -106,8 +106,9 @@ request (`docs/flow-07/operating-model.md` §1.1). A message from another agent 
 ## Modes
 
 normal (default) and `auto` when the owner writes it for a request (`docs/flow-07/operating-model.md` §7.1, D-706).
-Size L request: compare parallel, batched and both by tokens and cost; when one saves, the owner picks A, B or C
-before work starts; in `auto` the cheapest is picked and recorded (`docs/flow-07/operating-model.md` §7.3, D-716).
+Two or more tasks: compare sequential, batched, parallel and mixed by estimated tokens, pick the cheapest without
+asking, and state the sequential and the selected estimate in the chat (`docs/flow-07/operating-model.md` §7.3.1,
+D-730, amends D-716).
 
 ## Git and merge
 

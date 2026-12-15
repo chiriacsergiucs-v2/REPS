@@ -11,7 +11,7 @@ One row per uncovered change. Level: unit, ui, e2e or sql.
 
 | Task | Change                                                                      | Missing test level | Should prove                                                                                                                                                                                                                                  | Pull request |
 | ---- | --------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 549  | `scripts/ci/main-safe.mjs`: main-push skip decision extracted from `ci.yml` | unit               | T-218: `decideMainSafe` is false for a forced push, a non-ancestor, a missing, pending or failed predecessor run, a release label or branch, an ambiguous pull request association and any thrown check; true only when every condition holds | #164         |
+| 549  | `scripts/ci/main-safe.mjs`: main-push skip decision extracted from `ci.yml` | unit               | T-218: `decideMainSafe` is false for a forced push, a non-ancestor, a missing, pending or failed predecessor run, a release label or branch, an ambiguous pull request association and any thrown check; true only when every condition holds | #165         |
 
 ## Known before D-729
 

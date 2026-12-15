@@ -100,3 +100,30 @@ export type ExerciseRecords = {
 export type CalendarDay = { date: CivilDate; sessionCount: number };
 /** F-097 (D-496): one point of the progress graph, the heaviest counted set of one confirmed session. Stored value and unit. */
 export type ProgressPoint = RecordSource & { setId: Uuid; loadValue: Decimal; loadUnit: LoadUnit };
+
+// Activity entries (PF-034; ADR-030, C-ST-30..C-ST-33, D-514): owner-only, apart from workout sessions (BR-042). No
+// calorie estimate is stored or typed here (ADR-030 Decision 4).
+export type ActivityInput = {
+  activityDate: CivilDate;
+  kind: string;
+  durationSeconds: number | null;
+  /** Metres as an exact decimal string (D-408). */
+  distanceM: Decimal | null;
+  steps: number | null;
+  note: string | null;
+};
+export type ActivityEntry = ActivityInput & {
+  id: Uuid;
+  clientId: AccountId;
+  revision: number;
+  deletedAt: Instant | null;
+};
+export type ActivityField = 'activityDate' | 'kind' | 'durationSeconds' | 'distanceM' | 'steps' | 'note' | 'measures';
+/** Codes: `not_a_date`, `required`, `too_long`, `negative`, `invalid` (as `private.strength_activity_invalid`). */
+export type ActivityProblem = Invalid<ActivityField>;
+export type ActivityError =
+  | ActivityProblem
+  | Invalid<'baseRevision' | 'operationId' | 'deleted'>
+  | NotFound
+  | StaleRevision<ActivityEntry>
+  | CommonCommandError;

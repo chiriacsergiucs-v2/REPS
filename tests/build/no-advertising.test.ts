@@ -1,4 +1,4 @@
-// T-260 (D-477, QG-08; PT-536): the app is ad-free. No advertising origin is allowed by the content security policy,
+// T-260 (D-479, QG-08; PT-536): the app is ad-free. No advertising origin is allowed by the content security policy,
 // none appears in the build, and no advertising SDK is a dependency. Together with T-176 (one network door) and T-178
 // (only the app and backend origins) this refuses an ad request at the source, in the policy and in the build.
 import { readFileSync } from 'node:fs';

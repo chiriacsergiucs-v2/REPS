@@ -133,8 +133,8 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
 Revision 2026-12-09 (FLOW 09), recounted by script over this file: 260 ids (T-001..T-260), of which T-185 is retired;
-259 active: ready 252, blocked 7 (T-159: OPEN-312; T-160: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
-is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and D-477 (no advertising).
+259 active: ready 253, blocked 6 (T-159: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
@@ -422,7 +422,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-157 | Export contains no notes, comments or food entries | security | N | AC-F060-02, BR-037, TH-031 | FX-02,FX-04,FX-07 | — | D4 | S3 | transfer | ready |
 | T-158 | Trainer request for a client export is denied | security | N | AC-F060-03, BR-037, TH-031 | FX-02 | — | D4 | S3 | transfer | ready |
 | T-159 | Exported file reconstructs the synthetic history in the participants' spreadsheet tools | pilot measurement | P | AC-F060-04 | FX-04 | — | observer protocol | S9 | transfer | blocked: OPEN-312 |
-| T-160 | Exercise names starting with =, +, - or @ are handled per the OPEN-312 decision | security | N,B | TH-032 | FX-07 | — | D1 | S1 | transfer | blocked: OPEN-312 |
+| T-160 | Exercise names starting with =, +, - or @ are handled per the OPEN-312 decision | security | N,B | TH-032 | FX-07 | — | D1 | S1 | transfer | ready |
 | T-161 | Export is an authenticated response, not a reusable link | security | N | BR-037, TH-044 | FX-04 | — | D4 | S3 | transfer | ready |
 
 ### F-067 Pending invitations
@@ -542,7 +542,7 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 
 | Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-220 | Workout session exits (SM-3 rows 17-22): discard while unconfirmed warns and removes the draft; sign-in expiry keeps draft and finish id and retries with the same id; a retry for an already confirmed id clears the draft; delete and Undo of a confirmed session | integration | P,N | BR-019, BR-021, D-317 | FX-04 | M-clock | D4 | S3,S5 | strength | ready |
+| T-220 | Workout session exits (SM-3 rows 17-22): discard is not offered while unconfirmed and a discard request is refused, the draft kept (UI-D21, D-475); sign-in expiry keeps draft and finish id and retries with the same id; a retry for an already confirmed id clears the draft; delete and Undo of a confirmed session | integration | P,N | BR-019, BR-021, D-317 | FX-04 | M-clock | D4 | S3,S5 | strength | ready |
 | T-221 | Food entry exits (SM-4 rows 15-17): leaving while unconfirmed warns; session expiry keeps the pending command and retries it with the same id after sign-in | component | P,N | BR-019 | FX-04 | M-backend | D1 | S2 | food | ready |
 | T-222 | Import exits (SM-5 rows 20-23): a server rejection returns to the preview with row errors and nothing stored; abandoning while unconfirmed warns; session expiry retries with the same id | integration | P,N | BR-019, BR-041 | FX-06 | — | D4 | S3 | transfer | ready |
 | T-223 | Finish retry for a confirmed session id: other operation id → `already_confirmed`; same id after its receipt was purged → `ok` with the session; one session stored (`sql-checks.sql` C5) | integration | N,B | BR-019, TV-022 | FX-04 | — | D4 | S3 | strength | ready |
@@ -569,20 +569,20 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-244 | A pending command survives a reload: the stored operation id is resent at launch and one record exists | persistence | P,B | BR-019, D-427 | FX-04 | M-idb, M-net | D1 | S2,S5 | platform | ready |
 | T-245 | An installed client older than `platform_min_client_version()` shows "Update required" and sends no command; a new build shows "A new version is ready — Reload" | end-to-end | N | D-428 | — | — | D1 | S5 | platform | ready |
 | T-246 | Screen Wake Lock: held while a countdown runs, released at its end, on Stop and while the page is hidden, requested again on return; a missing or refused lock leaves the remaining time correct | component | P,N | AC-F048-05 | FX-04 | M-clock | D2 | S2 | strength | ready |
-| T-247 | A water entry is readable by its owner only: another client and the author trainer with a nutrition grant read no row and no total | security | N | AC-F091-05, D-475 | FX-03 | — | D2 | S3 | food | ready |
+| T-247 | A water entry is readable by its owner only: another client and the author trainer with a nutrition grant read no row and no total | security | N | AC-F091-05, D-477 | FX-03 | — | D2 | S3 | food | ready |
 | T-248 | Saving 250 ml then 500 ml for a day gives a total of 750 ml; deleting the 250 ml entry gives 500 ml; restoring it gives 750 ml | integration | P | AC-F091-01, AC-F091-02 | FX-03 | M-clock | D2 | S3 | food | ready |
 | T-249 | An amount of 0, a negative amount or a non-integer returns `invalid` and stores nothing; the same operation id twice stores one entry | integration | N | AC-F091-03, AC-F091-04, BR-019 | FX-03 | — | D2 | S3 | food | ready |
 | T-250 | A fast starts open with its start instant; a second start while one is open returns `already_open` and changes nothing | integration | P,N | AC-F092-01, AC-F092-02 | FX-03 | M-clock | D2 | S3 | food | ready |
 | T-251 | Ending a fast stores an end instant not before its start; an end before the start returns `end_before_start` and stores nothing | integration | P,N | AC-F092-03 | FX-03 | M-clock | D2 | S3 | food | ready |
 | T-252 | Revising a finished fast stores the new instants with revision + 1; a stale base revision returns `stale_revision` with the current values | integration | P,N | AC-F092-04, BR-020 | FX-03 | M-clock | D2 | S3 | food | ready |
-| T-253 | A fast is readable by its owner only: another client and the author trainer with a nutrition grant read no row | security | N | AC-F092-05, D-476 | FX-03 | — | D2 | S3 | food | ready |
+| T-253 | A fast is readable by its owner only: another client and the author trainer with a nutrition grant read no row | security | N | AC-F092-05, D-478 | FX-03 | — | D2 | S3 | food | ready |
 | T-254 | `validateWaterAmount` accepts whole millilitres above zero and refuses 0, negative, decimal and empty text without rounding | unit | P,N | AC-F091-03 | — | — | D2 | S1 | food | ready |
 | T-255 | `fastDuration` gives whole minutes for open and finished fasts and an error for an end before the start | unit | P,N | AC-F092-03 | — | M-clock | D2 | S1 | food | ready |
 | T-256 | On the food day a quick-add button saves its amount and the water total updates after the save is confirmed, at 390 and 1280 px | component | P | AC-F091-01 | FX-04 | M-net | D2 | S2 | food | ready |
 | T-257 | Deleting a water entry updates the total and offers Undo; an invalid typed amount shows its typed error and sends nothing | component | P,N | AC-F091-02, AC-F091-03 | FX-04 | M-net | D2 | S2 | food | ready |
 | T-258 | The fasting section of the food day starts a fast, shows the elapsed time, ends it and shows the duration in hours and minutes, at 390 and 1280 px | component | P | AC-F092-01, AC-F092-03 | FX-04 | M-clock, M-net | D2 | S2 | food | ready |
 | T-259 | The fasting section of the food day refuses a second start and an end before the start with their typed errors, and a revision with a stale revision shows the current values | component | N | AC-F092-02, AC-F092-03, AC-F092-04 | FX-04 | M-clock, M-net | D2 | S2 | food | ready |
-| T-260 | An advertising origin is refused by the one network door and by the content security policy; no ad request is ever sent | security | N | D-477, QG-08 | — | M-net | D2 | S1 | platform | ready |
+| T-260 | An advertising origin is refused by the one network door and by the content security policy; no ad request is ever sent | security | N | D-479, QG-08 | — | M-net | D2 | S1 | platform | ready |
 
 ## Reverse index: acceptance criteria → tests
 

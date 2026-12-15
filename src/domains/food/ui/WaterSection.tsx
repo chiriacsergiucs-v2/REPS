@@ -1,4 +1,4 @@
-// Water section of SCR-011 (F-091; screens.md › SCR-011; D-475): the day's water total in millilitres, two quick-add
+// Water section of SCR-011 (F-091; screens.md › SCR-011; D-477): the day's water total in millilitres, two quick-add
 // amounts and a typed amount, delete with Undo. Owner-only; no goal, no target, no advice. The save is confirmed
 // before the total changes, as for food entries (F-004).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';

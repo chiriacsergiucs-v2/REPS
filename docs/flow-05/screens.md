@@ -403,7 +403,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   pentru post" (Options for the fast) [P]; `k:food.fasting.startedAt` "Început" (Start) [P]; `k:food.fasting.endedAt`
   "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
   [P]. Water and fasting text states
-  quantities and durations only: no target, no health claim, no advice (D-475, D-476).
+  quantities and durations only: no target, no health claim, no advice (D-477, D-478).
 - **Count rule:** the `{entries}` count covers entries of both units; when the day has only kJ entries the first line is
   "Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată" — key `k:food.day.totalKjOnly` "Energie
   înregistrată {kj} kJ · {entries} · acoperire neconfirmată" (Logged energy {kj} kJ · {entries} · coverage not

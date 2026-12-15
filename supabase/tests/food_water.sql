@@ -1,4 +1,4 @@
--- Water entries (WP-093; F-091 Water tracking; ADR-024, D-475): the server half of T-247, T-248, T-249. Synthetic
+-- Water entries (WP-093; F-091 Water tracking; ADR-025, D-477): the server half of T-247, T-248, T-249. Synthetic
 -- accounts only. Authorization first: the owner reads her rows and her total, an unrelated account and the author
 -- trainer with a nutrition grant read none, and every write is a command.
 begin;

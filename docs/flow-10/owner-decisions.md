@@ -15,7 +15,7 @@ the 51 packages whose whole dependency chain needs no owner input.
 | OD-5 | Controller, legal basis, GDPR Art. 9 question, processors, retention (ADR-021) | Legal review. Owner, 2026-12-09: gates the pilot, not Gate E ("No, gate the pilot"); required before any real participant data | WP-001 and the release packages |
 | OPEN-304 | Sharing history depth and access duration | All history until revoked, stated on the acceptance screen (65%, not adopted) | WP-002 (pilot start) |
 | OPEN-305 | Invitation expiry duration | 7 days, labelled as the comparator's value — **Answered by the owner 2026-12-14: 7 days** (D-462, WP-053 built); before this F-067 shipped without the valid/expired split | WP-002 |
-| OPEN-312 | Export file format (team and pilot item that WP-002 waits on) | Comma variant (RFC 4180, ISO dates, decimal point, UTF-8) first, tested with the participants' spreadsheet tools before release. **Formula cells decided by the owner 2026-12-14** (G-037, D-470): a text cell (exercise name, header names) starting `=`, `+`, `-` or `@` is written with a leading apostrophe `'` (OWASP CSV-injection guidance); numeric, date and unit cells are unaffected | WP-002 |
+| OPEN-312 | Export file format (team and pilot item that WP-002 waits on) | Comma variant (RFC 4180, ISO dates, decimal point, UTF-8) first, tested with the participants' spreadsheet tools before release. **Base format decided by the owner 2026-12-14: the comma variant** (D-476, WP-062); the check in the participants' tools (T-159) stays before release. **Formula cells decided by the owner 2026-12-14** (G-037, D-470): a text cell (exercise name, header names) starting `=`, `+`, `-` or `@` is written with a leading apostrophe `'` (OWASP CSV-injection guidance); numeric, date and unit cells are unaffected | WP-002 |
 | OPEN-314 | Account deletion, export rights, retention, legal basis | Decided with OD-5 | WP-002 |
 | OPEN-321 | Pilot time zone and roster freeze | Facts only the owner has; provide before kickoff [B:722] | WP-002 |
 | OA-01..OA-16 | Owner actions (accounts, secrets, domain, devices, approvals) | Listed in `flow-06/environments-and-operations.md` §11 and `flow-07/roadmap.md` §8 | Deploy, smoke, device and pilot packages |
@@ -30,12 +30,12 @@ later through `flow-07/change-management.md`.
 ## Scope change 2026-12-14 (change class C5): water, fasting, ad-free, AI scanning deferred
 
 Owner words, 2026-12-14: "Defer ai food scanning for now then proceed with (PT-606 to PT-609, PT-715 to PT-717, PT-536".
-Answers: batched execution; add to scope; one food-table ADR, owner-only (ADR-024); no advertising and neutral fasting
+Answers: batched execution; add to scope; one food-table ADR, owner-only (ADR-025); no advertising and neutral fasting
 text; two pull requests.
 
 - Added: F-091 Water tracking (PT-606..PT-608) and F-092 Intermittent fasting timer (PT-715..PT-717) in WP-093 and
-  WP-094; ad-free record (PT-536) in WP-095 (D-477).
-- Deferred, not cancelled: AI food scanning (PF-007, PT-800..PT-805): D-478. It needs its own owner decision and ADR
+  WP-094; ad-free record (PT-536) in WP-095 (D-479).
+- Deferred, not cancelled: AI food scanning (PF-007, PT-800..PT-805): D-480. It needs its own owner decision and ADR
   before work starts.
 - Pull request 2, not in this change: PT-609 water goal with PF-028 nutrient targets (PT-603..PT-605), PF-026 goals
   (client and trainer set; a trainer write path needs its own authorization ADR against BR-046) and PF-020
@@ -43,7 +43,7 @@ text; two pull requests.
 
 Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
 `docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-04/contracts.md`,
-`docs/flow-04/data-model.md`, ADR-024, `docs/flow-05/screens.md`, `docs/flow-05/ui-tests.md`,
+`docs/flow-04/data-model.md`, ADR-025, `docs/flow-05/screens.md`, `docs/flow-05/ui-tests.md`,
 `docs/flow-06/test-matrix.md`, `docs/flow-07/work-packages.*`, `docs/flow-07/roadmap.md`, `docs/backlog.md`.
 
 ## Not in scope

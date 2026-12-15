@@ -53,7 +53,7 @@ export interface FoodData {
     input: { entryId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
   ): FoodCommandResult<WaterEntry, WaterError>;
-  /** C-FO-15: the live entries of the day, oldest first, and the owner-only total (never a trainer read, D-475). */
+  /** C-FO-15: the live entries of the day, oldest first, and the owner-only total (never a trainer read, D-477). */
   getWaterDay(input: { date: CivilDate; accountId: AccountId }): Promise<Result<WaterDay, ReadError>>;
   /** C-FO-17 (F-092). */
   startFast(input: { startedAt: Instant }, opts: CommandOptions): FoodCommandResult<Fast, FastError>;

@@ -821,8 +821,8 @@ reads owned by consent, strength and food through their public interfaces.
 
 ## F-091 Water tracking
 
-Added by the owner on 2026-12-14 (change class C5; plan tasks PT-606 to PT-608; D-475). Domain: food. Owner-only: no
-trainer path and no consent category (D-475).
+Added by the owner on 2026-12-14 (change class C5; plan tasks PT-606 to PT-608; D-477). Domain: food. Owner-only: no
+trainer path and no consent category (D-477).
 
 - **Preconditions:** F-017 the food day (the day total sits beside the food total); F-004 save confirmation.
 - **Trigger:** The client taps a quick-add amount or types an amount on the food day.
@@ -845,7 +845,7 @@ trainer path and no consent category (D-475).
 - **Cancellation:** Closing the field before saving.
 - **Undo:** Delete; the entry can be restored from the toast, as for food entries.
 - **Persistence:** Server; no device draft.
-- **Cross-domain interactions:** None. A trainer with a nutrition grant does not see water (D-475).
+- **Cross-domain interactions:** None. A trainer with a nutrition grant does not see water (D-477).
 - **Acceptance criteria:**
   - AC-F091-01: Given a signed-in client, When she adds 250 ml for a day, Then one water entry of 250 ml for that day is stored after the save is confirmed and the day total shows 250 ml.
   - AC-F091-02: Given entries of 250 ml and 500 ml on a day, When she deletes the 250 ml entry, Then the day total is 500 ml.
@@ -856,8 +856,8 @@ trainer path and no consent category (D-475).
 
 ## F-092 Intermittent fasting timer
 
-Added by the owner on 2026-12-14 (change class C5; plan tasks PT-715 to PT-717; D-476). Domain: food. Owner-only: no
-trainer path (D-476). The screen shows durations only and makes no health or medical claim (D-476).
+Added by the owner on 2026-12-14 (change class C5; plan tasks PT-715 to PT-717; D-478). Domain: food. Owner-only: no
+trainer path (D-478). The screen shows durations only and makes no health or medical claim (D-478).
 
 - **Preconditions:** F-001 signed-in client; F-004 save confirmation.
 - **Trigger:** The client opens the fasting screen and taps "Începe postul".
@@ -879,14 +879,14 @@ trainer path (D-476). The screen shows durations only and makes no health or med
 - **Cancellation:** Leaving the screen before confirming a revision.
 - **Undo:** A revision restores earlier times by another revision.
 - **Persistence:** Server; the running elapsed time is computed on the device from the stored start (ADR-013 UTC).
-- **Cross-domain interactions:** None; a trainer never sees fasts (D-476).
+- **Cross-domain interactions:** None; a trainer never sees fasts (D-478).
 - **Acceptance criteria:**
   - AC-F092-01: Given no open fast, When the client starts a fast, Then one open fast with its start instant is stored and the elapsed time is shown from that instant; no target length is preselected.
   - AC-F092-02: Given an open fast, When the client starts another, Then a typed error is returned and the open fast is unchanged.
   - AC-F092-03: Given an open fast, When the client ends it, Then the fast has an end instant not before its start and its duration is shown in hours and minutes; Given an end before the start, Then a typed error is shown and nothing is stored.
   - AC-F092-04: Given a finished fast, When the client revises its start or end, Then the revised instants are stored with a new revision and the duration is recomputed; Given a stale revision, Then a stale-revision error returns the current values.
   - AC-F092-05: Given a trainer with a nutrition grant for the client, When the trainer reads the client's journal, Then no fast is returned.
-- **Open items:** None. The screen text states durations only (D-476).
+- **Open items:** None. The screen text states durations only (D-478).
 
 ## Features not specified here
 

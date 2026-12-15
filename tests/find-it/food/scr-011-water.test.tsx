@@ -1,6 +1,6 @@
 // SCR-011 water section (F-091; screens.md; ui-tests.md §3): UIAC-SCR011-07 and UIAC-SCR011-08 at 390 and 1280 px with
 // the in-memory food `data/` fake, T-256 (quick add and total after a confirmed save) and T-257 (delete with Undo, the
-// typed error for an invalid amount). Water is owner-only and has no goal or advice text (D-475).
+// typed error for an invalid amount). Water is owner-only and has no goal or advice text (D-477).
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';

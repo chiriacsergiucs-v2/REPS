@@ -1,5 +1,5 @@
-// C-TR-08 formatExportCsv (F-060, BR-037, D-418). PROVISIONAL FORMAT: the export format is OPEN-312 (owner decision,
-// WP-062 blocked). This is the recommended interim "comma variant" of docs/flow-10/owner-decisions.md: RFC 4180
+// C-TR-08 formatExportCsv (F-060, BR-037, D-418). Base format decided by the owner 2026-12-14 (OPEN-312,
+// D-476, WP-062): the "comma variant" of docs/flow-10/owner-decisions.md: RFC 4180
 // (comma, CRLF line ends, fields quoted when they hold a comma, quote, CR or LF, quotes doubled), ISO dates, decimal
 // point, UTF-8. Formula cells (G-037, owner-approved 2026-12-14, OWASP): a TEXT cell (the exercise name and
 // the header names) whose first character is `=`, `+`, `-` or `@` is written with a leading apostrophe. Numeric
@@ -8,7 +8,7 @@
 import type { CivilDate } from '../../../shared/time.ts';
 import type { ExportRow } from './types.ts';
 
-export const EXPORT_FORMAT = { status: 'provisional', decision: 'OPEN-312', variant: 'comma' } as const;
+export const EXPORT_FORMAT = { status: 'decided', decision: 'D-476', variant: 'comma' } as const;
 
 export type ExportHeaders = Record<keyof ExportRow, string>;
 export const EXPORT_COLUMNS: ReadonlyArray<keyof ExportRow> = [

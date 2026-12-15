@@ -2425,9 +2425,7 @@
     "docs": "Backlog row (`docs/backlog.md`, to be created by WP-014); `test-matrix.md` status of each listed test; traceability (AC → T → WP) kept by the coverage script (QG-24); `contracts.md` only if a contract changes (change-management.md).",
     "parallelizable": true,
     "size": "S",
-    "blockedBy": [
-      "OPEN-312"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-063",
@@ -3264,8 +3262,8 @@
       "WP-033"
     ],
     "decisions": [
-      "D-475",
-      "ADR-024"
+      "D-477",
+      "ADR-025"
     ],
     "boundaries": "food domain; no trainer path (AC-F091-05); no water goal, which is PT-609 in a later pull request.",
     "expectedModules": [
@@ -3318,8 +3316,8 @@
       "WP-093"
     ],
     "decisions": [
-      "D-476",
-      "ADR-024"
+      "D-478",
+      "ADR-025"
     ],
     "boundaries": "food domain; no trainer path (AC-F092-05); no fasting protocol, target or advice.",
     "expectedModules": [
@@ -3366,13 +3364,13 @@
     "id": "WP-095",
     "phase": 4,
     "featureIds": [],
-    "objective": "Ad-free record: no advertising origin or ad request exists (D-477); a test proves the one network door and the content security policy refuse an advertising origin.",
+    "objective": "Ad-free record: no advertising origin or ad request exists (D-479); a test proves the one network door and the content security policy refuse an advertising origin.",
     "justification": "Owner request 2026-12-14 (PT-536). Size S: one test.",
     "dependsOn": [
       "WP-071"
     ],
     "decisions": [
-      "D-477"
+      "D-479"
     ],
     "boundaries": "platform; no product change; adding any ad origin needs an owner decision and a new ADR.",
     "expectedModules": [

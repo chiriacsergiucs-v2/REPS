@@ -37,7 +37,7 @@
 | [ADR-020](ADR-020-backup-and-recovery.md) | Backup and recovery | Accepted (owner, 2026-12-09) | 80% | Provider daily backups (paid plan) + pre-migration dump; restore rehearsal | 005, 021 |
 | [ADR-021](ADR-021-privacy-and-security-baseline.md) | Privacy and security | **Proposed (owner decision required)** | recommendation 85% | Privacy-by-design baseline now; GDPR obligations (incl. Article 9 question) specified in FLOW 06 | 005 |
 | [ADR-022](ADR-022-repository-structure-and-boundary-enforcement.md) | Repository and boundaries | Accepted (autonomous) | 87% | `src/domains/<d>/{model,data,ui,index.ts}`, platform, shared, app; ESLint + architecture tests + SQL RLS test | 001, 003, 004 |
-| [ADR-024](ADR-024-additive-owner-only-food-tables.md) | Additive owner-only food tables | Accepted (owner, 2026-12-14) | 85% | One pattern: owner-only RLS, receipt-backed commands, base revisions, soft delete, no trainer path; each feature cites it | 009, 012, 013, 016 |
+| [ADR-025](ADR-025-additive-owner-only-food-tables.md) | Additive owner-only food tables | Accepted (owner, 2026-12-14) | 85% | One pattern: owner-only RLS, receipt-backed commands, base revisions, soft delete, no trainer path; each feature cites it | 009, 012, 013, 016 |
 
 Totals: 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).
@@ -45,6 +45,8 @@ late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 
 ## Proposed independent workspace extension (2026-12-12)
 
 [ADR-023](ADR-023-workspace-execution-control-plane.md) — proposed, pending mandatory C4 approval and independent security review. Separate internal workspace release; no change to the original 22 product decisions or their historical totals. See the [workspace specification](../../research/dashboard/workspace-specification.md). This entry is a review proposal, not implementation authorization.
+
+[ADR-024](ADR-024-unconfirmed-finish-retry-only.md) — Accepted (owner, 2026-12-14): an unconfirmed workout finish is Retry only (D-475, G-141). Supersedes one clause of ADR-010 ("Retry or Discard only"); ADR-010 is otherwise unchanged and not edited (D-703). No change to the original 22 product decisions or their historical totals.
 
 ## Dependency order
 

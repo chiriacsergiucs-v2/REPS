@@ -17,10 +17,10 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
 | features | `docs/flow-02/features.json` | `737bdcec7972c7dc` |
-| specs | `docs/flow-03/functional-specs.md` | `e861da387bbc6e49` |
+| specs | `docs/flow-03/functional-specs.md` | `c9bead8cb4f39ea8` |
 | decisions | `docs/flow-03/decisions.md` | `4b56bc70d445663e` |
-| tests | `docs/flow-06/test-matrix.md` | `c358278b215a26e5` |
-| workPackages | `docs/flow-07/work-packages.json` | `4bff455e67517f97` |
+| tests | `docs/flow-06/test-matrix.md` | `c9e6ee70f974c559` |
+| workPackages | `docs/flow-07/work-packages.json` | `6d3b86323ee65a9d` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -76,7 +76,7 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 | 5 | WP-081, WP-082, WP-083, WP-085, WP-087, WP-086, WP-084 |
 | 6 | WP-090, WP-092 |
 
-55 packages have no direct owner blocker; each still waits for the packages it depends on.
+56 packages have no direct owner blocker; each still waits for the packages it depends on.
 
 ## Blockers on in-scope packages
 
@@ -103,7 +103,7 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 | OD-5 | 5 | WP-001, WP-065, WP-083, WP-084, WP-092 |
 | OPEN-304 | 2 | WP-002, WP-092 |
 | OPEN-305 | 2 | WP-002, WP-053 |
-| OPEN-312 | 3 | WP-002, WP-062, WP-092 |
+| OPEN-312 | 2 | WP-002, WP-092 |
 | OPEN-314 | 2 | WP-002, WP-083 |
 | OPEN-316 | 1 | WP-092 |
 | OPEN-321 | 2 | WP-002, WP-092 |

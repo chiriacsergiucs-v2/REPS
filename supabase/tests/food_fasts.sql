@@ -1,4 +1,4 @@
--- Fasts (WP-094; F-092 Intermittent fasting timer; ADR-024, D-476): the server half of T-250..T-253. Synthetic accounts
+-- Fasts (WP-094; F-092 Intermittent fasting timer; ADR-025, D-478): the server half of T-250..T-253. Synthetic accounts
 -- only. One open fast per owner; end not before start; stale revisions refused; owner-only reads.
 begin;
 \ir _helpers.psql

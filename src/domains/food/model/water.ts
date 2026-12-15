@@ -1,4 +1,4 @@
-// Water (F-091; contracts.md §2.4 C-FO-13..C-FO-16; ADR-024, D-475). Whole millilitres above zero, never rounded or
+// Water (F-091; contracts.md §2.4 C-FO-13..C-FO-16; ADR-025, D-477). Whole millilitres above zero, never rounded or
 // clamped (QG-15). Owner-only: no trainer type exists in this file.
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '../../../shared/errors.ts';
 import type { AccountId, Uuid } from '../../../shared/ids.ts';
@@ -22,7 +22,7 @@ export type WaterError =
   | CommonCommandError;
 export type WaterDay = { entries: WaterEntry[]; totalMl: number };
 
-/** The quick-add amounts of the food day, in millilitres (D-475; screen defaults, not goals). */
+/** The quick-add amounts of the food day, in millilitres (D-477; screen defaults, not goals). */
 export const WATER_QUICK_ML: readonly number[] = [250, 500];
 
 /** C-FO-16: "250" is valid; "", "0", "-5", "2,5" and "2.5" are refused with their field and code, nothing rounded. */

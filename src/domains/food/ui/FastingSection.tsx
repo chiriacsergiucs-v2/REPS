@@ -1,4 +1,4 @@
-// Fasting section of SCR-011 (F-092; screens.md › SCR-011; D-476): start and end a fast, the elapsed time of the open
+// Fasting section of SCR-011 (F-092; screens.md › SCR-011; D-478): start and end a fast, the elapsed time of the open
 // fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
 // target, protocol or advice. Owner-only.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';

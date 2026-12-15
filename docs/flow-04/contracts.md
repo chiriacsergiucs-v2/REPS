@@ -16,7 +16,9 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
-- **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C4, owner-approved in the 2026-12-14 session; D-475, D-476, ADR-024):** §2.4 adds C-FO-13 to C-FO-21 (water entries, fasting) with the types `WaterEntry`, `WaterError`, `Fast` and `FastError`; both are owner-only. Impact: C-FO-13..21 → T-247 to T-260 → WP-093, WP-094.
+- **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C4, owner-approved in the 2026-12-14 session; D-477, D-478, ADR-025):** §2.4 adds C-FO-13 to C-FO-21 (water entries, fasting) with the types `WaterEntry`, `WaterError`, `Fast` and `FastError`; both are owner-only. Impact: C-FO-13..21 → T-247 to T-260 → WP-093, WP-094.
+- **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** C-ST-08 keeps an unconfirmed
+  draft frozen with Retry only; discarding it is not offered (UI-D21).
 - **Revision 2026-12-14 (G-133; change class C2, owner-approved in the 2026-12-14 session; D-472):** the device store is
   IndexedDB version 3: `importResultStore` (`importResults`, the kept result of a resent import, one per account, owned by
   `transfer`: `parseSentImport`) follows C-PL-03's pattern; at launch the import records of any account but the signed-in
@@ -260,7 +262,7 @@ export type FoodError = Invalid<FoodField | 'route' | 'macros' | 'baseRevision'>
   | CommonCommandError;   // Offline: nothing stored, the form keeps its values (D-345)
 export type DayTotals = { journalDate: CivilDate; lines: { unit: EnergyUnit; totalUnrounded: Decimal; entryCount: number }[] };
 export type DayTotalLine = { unit: EnergyUnit; displayTotal: string; entryCount: number };  // [] = "No entries"
-// F-091 Water tracking and F-092 Intermittent fasting (ADR-024, D-475, D-476): owner-only.
+// F-091 Water tracking and F-092 Intermittent fasting (ADR-025, D-477, D-478): owner-only.
 export type WaterEntry = { id: Uuid; clientId: AccountId; journalDate: CivilDate; amountMl: number; entryZone: IanaZone;
   deletedAt: Instant | null; revision: number };
 export type WaterError = Invalid<'amountMl' | 'journalDate' | 'entryZone' | 'baseRevision'> | NotFound
@@ -284,14 +286,14 @@ export type FastError = Invalid<'startedAt' | 'endedAt' | 'baseRevision'> | { ki
 | C-FO-10 | `validateFoodEntryInput` | model | device | `Partial<FoodEntryInput>` → `Result<FoodEntryInput, Invalid<FoodField>[]>`; Save is enabled only on `ok` | as typed | — | Pure; same vectors as the SQL checks (TV-001..TV-014) | `food/model` | AC-F014-02, AC-F014-04, AC-F014-05, AC-F033-02 |
 | C-FO-11 | `formatDayTotals` / `formatEnergy` | model | device | `DayTotals` → `DayTotalLine[]`; `Decimal` → display string (0 dp, half away from zero; `ro-RO`) | — | — | Pure (BR-006, BR-012, D-308 label) | `food/model` | AC-F006-03, AC-F014-06, AC-F017-03, AC-F017-05, AC-F017-07, AC-F033-03 |
 | C-FO-12 | `prefillCopy` | model | device | `(source: FoodEntry, today: CivilDate)` → draft `LabelEntryInput` with `copiedFrom` and "Copied from" markers; nothing is written | — | — | Pure (D-340, BR-014) | `food/model` | AC-F032-01, AC-F032-02 |
-| C-FO-13 | `saveWaterEntry` | command | client | `{ journalDate: CivilDate; amountMl: number; entryZone: IanaZone }` → `WaterEntry` | `WaterError` | Owner = actor (ADR-024) | `operationId` | `food_save_water` | AC-F091-01, AC-F091-03, AC-F091-04 |
+| C-FO-13 | `saveWaterEntry` | command | client | `{ journalDate: CivilDate; amountMl: number; entryZone: IanaZone }` → `WaterEntry` | `WaterError` | Owner = actor (ADR-025) | `operationId` | `food_save_water` | AC-F091-01, AC-F091-03, AC-F091-04 |
 | C-FO-14 | `deleteWaterEntry` | command | client | `{ entryId; baseRevision; deleted: boolean }` → `WaterEntry` (`deleted: false` restores) | `WaterError` | Owner only | `operationId` + `baseRevision` | `food_set_water_deleted` | AC-F091-02 |
-| C-FO-15 | `getWaterDay` | query | client | `{ date: CivilDate; accountId }` → `{ entries: WaterEntry[]; totalMl: number }` | `Unauthenticated` | Own rows only; no trainer read (D-475) | — | table `food_water_entries` + view `food_water_day_totals` | AC-F091-01, AC-F091-02, AC-F091-05 |
+| C-FO-15 | `getWaterDay` | query | client | `{ date: CivilDate; accountId }` → `{ entries: WaterEntry[]; totalMl: number }` | `Unauthenticated` | Own rows only; no trainer read (D-477) | — | table `food_water_entries` + view `food_water_day_totals` | AC-F091-01, AC-F091-02, AC-F091-05 |
 | C-FO-16 | `validateWaterAmount` | model | device | `string` → `Result<number, Invalid<'amountMl'>>`: whole millilitres above zero, never rounded or clamped | as typed | — | Pure; same vectors as the SQL check | `food/model` | AC-F091-03 |
-| C-FO-17 | `startFast` | command | client | `{ startedAt: Instant }` → `Fast` | `FastError` (`already_open`) | Owner = actor (ADR-024) | `operationId` | `food_start_fast` | AC-F092-01, AC-F092-02 |
+| C-FO-17 | `startFast` | command | client | `{ startedAt: Instant }` → `Fast` | `FastError` (`already_open`) | Owner = actor (ADR-025) | `operationId` | `food_start_fast` | AC-F092-01, AC-F092-02 |
 | C-FO-18 | `endFast` | command | client | `{ fastId; endedAt: Instant }` → `Fast` | `FastError` (`end_before_start`, `not_open`) | Owner only | `operationId` | `food_end_fast` | AC-F092-03 |
 | C-FO-19 | `reviseFast` | command | client | `{ fastId; baseRevision; startedAt: Instant; endedAt: Instant \| null }` → `Fast` | `FastError` (`stale_revision`, `end_before_start`) | Owner only | `operationId` + `baseRevision` | `food_revise_fast` | AC-F092-04 |
-| C-FO-20 | `getFasts` | query | client | `()` → `Fast[]`, newest first | `Unauthenticated` | Own rows only; no trainer read (D-476) | — | table `food_fasts` | AC-F092-01, AC-F092-05 |
+| C-FO-20 | `getFasts` | query | client | `()` → `Fast[]`, newest first | `Unauthenticated` | Own rows only; no trainer read (D-478) | — | table `food_fasts` | AC-F092-01, AC-F092-05 |
 | C-FO-21 | `fastDuration` | model | device | `{ startedAt; endedAt: Instant \| null; now: Instant }` → `{ minutes: number; open: boolean }`; an end before the start is an error | as typed | — | Pure | `food/model` | AC-F092-03 |
 
 ### 2.5 strength (F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056)
@@ -336,7 +338,7 @@ export type Reminder = { exerciseId: Uuid; body: string; revision: number; delet
 | C-ST-05 | `saveDraftSet` / `editDraftSet` / `deleteDraftSet` | device | client | `{ set: SetInput }` → `Result<WorkoutDraft, Invalid<SetField> \| DraftError>`; written before "Saved on this device" (D-316); a prefill is never saved by itself (BR-017) | as typed | — | Set id is stable | `strength/model` `validateSet` + C-PL-03 | AC-F008-02, AC-F018-02, AC-F018-03 |
 | C-ST-06 | `recoverDraft` | device | client | `(accountId)` → `Result<WorkoutDraft \| null, DraftError>`; sets in order, units kept, no duplicates (BR-021); an `unconfirmed` draft triggers C-ST-08 with its stored id (D-317) | as typed | Same account only (F-019 E2) | — | C-PL-03 | AC-F019-01, AC-F019-02 |
 | C-ST-07 | `discardDraft` | device | client | `(accountId)` → `void`; never returns (BR-021) | `storage_unavailable` | — | Yes | C-PL-03 | AC-F008-03, AC-F019-04 |
-| C-ST-08 | `finishWorkout` | command | client | `{ draft: WorkoutDraft }` → `{ sessionId; revision: 1; confirmedAt; setCount }`; assigns and stores `finishOperationId` before sending; on `Unconfirmed` marks the draft `unconfirmed`; on `Offline` refuses (D-317); on success removes the draft | `StrengthError`; `AlreadyConfirmed` (session id confirmed under another operation id) is treated as confirmed: the draft is removed (D-426) | Owner = actor; ≥ 1 set (D-314) | Stored `finishOperationId` reused for every retry, manual or at next launch (BR-019); while the draft is `unconfirmed` it is frozen: only Retry or Discard (SM-3 rows 9, 12, 17) | `strength_finish_session` | AC-F004-01, AC-F004-02, AC-F004-03, AC-F008-01, AC-F008-03, AC-F018-02, AC-F018-07 |
+| C-ST-08 | `finishWorkout` | command | client | `{ draft: WorkoutDraft }` → `{ sessionId; revision: 1; confirmedAt; setCount }`; assigns and stores `finishOperationId` before sending; on `Unconfirmed` marks the draft `unconfirmed`; on `Offline` refuses (D-317); on success removes the draft | `StrengthError`; `AlreadyConfirmed` (session id confirmed under another operation id) is treated as confirmed: the draft is removed (D-426) | Owner = actor; ≥ 1 set (D-314) | Stored `finishOperationId` reused for every retry, manual or at next launch (BR-019); while the draft is `unconfirmed` it is frozen: only Retry, discarding is not offered (SM-3 rows 9, 12, 17; D-475) | `strength_finish_session` | AC-F004-01, AC-F004-02, AC-F004-03, AC-F008-01, AC-F008-03, AC-F018-02, AC-F018-07 |
 | C-ST-09 | `reviseWorkoutSession` | command | client | `{ sessionId; baseRevision; sessionDate; sets: SetInput[] }` → `WorkoutSession`; one set edit, delete or its Undo is a revision of the whole set list (the device keeps the previous list for Undo, D-406) | `StrengthError` (stale returns the current session, D-344; zero sets → `Invalid<'sets'>` code `delete_session_instead`, D-347) | Owner only (BR-046) | `operationId` + `baseRevision` | `strength_revise_session` | AC-F003-03, AC-F004-04, AC-F018-06, AC-F018-08, AC-F045-03 |
 | C-ST-10 | `deleteWorkoutSession` / `undoDeleteWorkoutSession` | command | client | `{ sessionId; baseRevision }` → `WorkoutSession` | `StrengthError` | Owner only (BR-046) | `operationId` + `baseRevision` | `strength_set_session_deleted`; the session's notes and comments leave every trainer read with it and return on Undo (D-347) | AC-F003-03, AC-F018-09 |
 | C-ST-11 | `getResumePrefill` | query + model | client | `{ exerciseId; draft: WorkoutDraft }` → `ResumePrefill` (draft first, then server) | `Unauthenticated` | Own rows | — | `strength/model` `selectResumeSet` + `strength_resume_set`; imported sets prefill as recorded (D-346) | AC-F018-01, AC-F018-04, AC-F018-05, AC-F023-09 |
@@ -670,16 +672,16 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F090-08 | C-CO-10, C-CO-12, C-ST-12 | |
 | AC-F090-06 | C-CO-10, C-ST-12 | |
 | AC-F090-07 | C-FO-08 | D-302 |
-| AC-F091-01 | C-FO-13, C-FO-15 | D-475 |
+| AC-F091-01 | C-FO-13, C-FO-15 | D-477 |
 | AC-F091-02 | C-FO-14, C-FO-15 | |
 | AC-F091-03 | C-FO-13, C-FO-16 | QG-15 |
 | AC-F091-04 | C-FO-13 | BR-019 |
-| AC-F091-05 | C-FO-15 | Owner-only, D-475 |
-| AC-F092-01 | C-FO-17, C-FO-20 | D-476 |
+| AC-F091-05 | C-FO-15 | Owner-only, D-477 |
+| AC-F092-01 | C-FO-17, C-FO-20 | D-478 |
 | AC-F092-02 | C-FO-17 | |
 | AC-F092-03 | C-FO-18, C-FO-21 | QG-15 |
 | AC-F092-04 | C-FO-19 | BR-020 |
-| AC-F092-05 | C-FO-20 | Owner-only, D-476 |
+| AC-F092-05 | C-FO-20 | Owner-only, D-478 |
 
 ### Uncovered acceptance criteria
 

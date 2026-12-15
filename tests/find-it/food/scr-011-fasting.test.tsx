@@ -1,6 +1,6 @@
 // SCR-011 fasting section (F-092; screens.md; ui-tests.md §3): UIAC-SCR011-09, -10 and -11 at 390 and 1280 px with the
 // in-memory food `data/` fake, T-258 (start, elapsed, end, duration) and T-259 (second start, end before start, stale
-// revision). Durations only: no target, protocol or advice text (D-476).
+// revision). Durations only: no target, protocol or advice text (D-478).
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '../../../src/platform/i18n/index.ts';

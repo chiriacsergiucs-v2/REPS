@@ -1,4 +1,4 @@
-# ADR-024: Additive owner-only food tables: one pattern, cited by each feature
+# ADR-025: Additive owner-only food tables: one pattern, cited by each feature
 
 - Status: Accepted (owner, 2026-12-14; PA-017 option b)
 - Date: 2026-12-14 · Stage: owner-added features F-091 Water tracking and F-092 Intermittent fasting (change class C5)
@@ -47,7 +47,7 @@ Records the owner's choice "One food-table ADR, owner-only" of 2026-12-14.
 
 ## Consequences
 
-- F-091 Water tracking and F-092 Intermittent fasting cite this ADR (D-475, D-476).
+- F-091 Water tracking and F-092 Intermittent fasting cite this ADR (D-477, D-478).
 - A trainer view of water or fasting later is a new consent category and a new ADR (ADR-009).
 
 ## Risks

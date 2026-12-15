@@ -1,7 +1,7 @@
 -- food_water_entries and food_fasts (WP-093, WP-094; F-091 Water tracking, F-092 Intermittent fasting). Source:
--- docs/flow-04/data-model.md §4.4 (water and fasting tables), contracts C-FO-13..C-FO-21, ADR-024, D-475, D-476.
+-- docs/flow-04/data-model.md §4.4 (water and fasting tables), contracts C-FO-13..C-FO-21, ADR-025, D-477, D-478.
 -- Owner-only: no trainer policy and no can_read call exist on either table (AC-F091-05, AC-F092-05). Reads go through
--- row-level security; writes go only through the commands below, each with an operation receipt (ADR-024).
+-- row-level security; writes go only through the commands below, each with an operation receipt (ADR-025).
 
 create table public.food_water_entries (
   id                   uuid primary key default gen_random_uuid(),

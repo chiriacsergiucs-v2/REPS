@@ -221,6 +221,32 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
         return ok({ replacement, replacedId: cur.id });
       });
     },
+    repeatFoodEntry({ sourceId, dates }, { operationId }) {
+      // C-FO-34 (BR-049, D-513): 1 to 7 distinct dates, more refused and never cut; one copy per date.
+      return command('repeatFoodEntry', operationId, { sourceId, dates }, () => {
+        if (dates.length === 0) return err({ kind: 'invalid' as const, field: 'dates' as const, code: 'required' });
+        if (dates.length > 7) return err({ kind: 'invalid' as const, field: 'dates' as const, code: 'too_many' });
+        if (new Set(dates).size !== dates.length)
+          return err({ kind: 'invalid' as const, field: 'dates' as const, code: 'duplicate' });
+        const source = live(sourceId);
+        if (!source) return err({ kind: 'not_found' as const });
+        const created = [...dates].sort().map((journalDate) => {
+          const copy: FoodEntry = {
+            ...source,
+            id: nextId(),
+            route: source.route === 'energy_only' ? 'energy_only' : 'copy',
+            journalDate,
+            copiedFrom: source.id,
+            recordedAt: at(),
+            updatedAt: null,
+            revision: 1,
+          };
+          fake.entries.set(copy.id, copy);
+          return copy;
+        });
+        return ok(created);
+      });
+    },
     async getFoodDay({ date, accountId }) {
       fake.calls.push({ name: 'getFoodDay', payload: date });
       if (fake.offline) return err({ kind: 'offline' });

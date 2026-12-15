@@ -27,6 +27,14 @@ export {
 export { reconstructBarbellTotal } from './barbell.ts';
 export { EXPORT_COLUMNS, EXPORT_FORMAT, formatExportCsv, type ExportHeaders } from './export-csv.ts';
 export {
+  FOOD_EXPORT_COLUMNS,
+  formatFoodExportCsv,
+  type FoodExport,
+  type FoodExportColumn,
+  type FoodExportHeaders,
+  type FoodExportTotal,
+} from './export-food-csv.ts';
+export {
   parseImportDraft,
   parseSentImport,
   type ImportDraft,

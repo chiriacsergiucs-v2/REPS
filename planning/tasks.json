@@ -29213,7 +29213,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "PR #168, CI run pending: checked both files against docs/flow-10/scope-manifest.md; no unselected-feature detail to move",
+      "evidence": "PR #168, CI run 49588379264: checked both files against docs/flow-10/scope-manifest.md; no unselected-feature detail to move",
       "history": [
         {
           "date": "2026-12-15",

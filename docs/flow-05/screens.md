@@ -1000,8 +1000,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Șterge antrenamentul" (Delete the workout) [P] in the title menu → CMP-013 `k:session.deleteConfirm` "Ștergi
   antrenamentul? Notițele și comentariile lui dispar odată cu el." (Delete the workout? Its notes and comments go with
   it.) [P] → SCR-020 (`replace`) with the toast `k:session.deleted` "Antrenament șters" (Workout deleted) [P] and
-  "Anulează ștergerea", which restores the session with its notes and comments (D-347, D-342, AC-F018-09); `k:comment.add` "Adaugă comentariu" (Add comment) [P] opens the composer; `k:comment.save` "Salvează
-  comentariul" (Save comment) [P]; comment menu edit/delete with Undo (D-342).
+  "Anulează ștergerea", which restores the session with its notes and comments (D-347, D-342, AC-F018-09); `k:comment.add` "Adaugă comentariu" (Add comment) [A:2026-12-15] opens the composer; `k:comment.save` "Salvează
+  comentariul" (Save comment) [A:2026-12-15]; comment menu edit/delete with Undo (D-342).
 - **Validation:** set rules as SCR-021; comment non-empty after trimming (BR-030; the save button is `aria-disabled`
   while empty).
 - **Outcomes:** a correction updates this session only (BR-018); notes on it show the BR-029 label.
@@ -1009,10 +1009,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   antrenorului" (Trainer notes) [P] (glossary term "Notiță" [B:894]); `k:note.meta` "{author} · {datetime}" (author · date and time) [P];
   `k:note.edited` "Editată" (Edited) [P]; `k:note.changedAfter` "Antrenamentul a fost modificat după această notiță"
   (Workout changed after this note) [P]; `k:session.noNotes` "Nicio notiță." (No notes.) [P]; `k:session.comments`
-  "Comentariile tale" (Your comments) [P]; `k:comment.label` "Comentariu" (Comment) [P]; `k:comment.visibleTo` "Vizibil
-  pentru {trainers} cât timp antrenamentele sunt partajate" (Visible to {trainers} while workouts are shared) [P];
-  `k:comment.onlyYou` "Vizibil doar pentru tine" (Visible only to you) [P]; `k:comment.deleted` "Comentariu șters"
-  (Comment deleted) [P].
+  "Comentariile tale" (Your comments) [P]; `k:comment.label` "Comentariu" (Comment) [A:2026-12-15]; `k:comment.visibleTo` "Vizibil
+  pentru {trainers} cât timp antrenamentele sunt partajate" (Visible to {trainers} while workouts are shared) [A:2026-12-15];
+  `k:comment.onlyYou` "Vizibil doar pentru tine" (Visible only to you) [A:2026-12-15]; `k:comment.deleted` "Comentariu șters"
+  (Comment deleted) [A:2026-12-15].
 - **States:**
 
 | State | Visible |
@@ -1844,7 +1844,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Outcomes:** one `SessionNote` per publish; the client sees it with author and time.
 - **Copy:** `k:note.mine` "Notițele tale" (Your notes) [P]; `k:note.label` "Notița ta" (Your note) [P];
   `k:note.clientComments` "Comentariile clientului" (The client's comments) [P]; `k:comment.authorTrainerView`
-  "{label} ({email})" (the trainer's label for the client and the client's account email) [P] (UI-D27, RV3-015); `k:trainer.previousSession`
+  "{label} ({email})" (the trainer's label for the client and the client's account email) [A:2026-12-15] (UI-D27, RV3-015); `k:trainer.previousSession`
   "Data trecută ({date}):" (Last time, on {date}:) [P] (D-353); `k:note.deniedPublish` "Nu mai ai acces
   la acest antrenament." (You no longer have access to this workout.) [P] (F-022 E1); `k:note.published` "Notiță
   adăugată" (Note added) [P].
@@ -2893,13 +2893,13 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `code.invalid` | Codul nu este valid. Verifică-l sau cere-i antrenorului unul nou. | The code is not valid. Check it or ask your trainer for a new one. | proposed copy |
 | `code.label` | Codul primit de la antrenor | The code you received from your trainer | proposed copy |
 | `code.title` | Cod de invitație | Invitation code | proposed copy |
-| `comment.add` | Adaugă comentariu | Add comment | proposed copy |
-| `comment.authorTrainerView` | {label} ({email}) | the trainer's label for the client and the client's account email | proposed copy |
-| `comment.deleted` | Comentariu șters | Comment deleted | proposed copy |
-| `comment.label` | Comentariu | Comment | proposed copy |
-| `comment.onlyYou` | Vizibil doar pentru tine | Visible only to you | proposed copy |
-| `comment.save` | Salvează comentariul | Save comment | proposed copy |
-| `comment.visibleTo` | Vizibil pentru {trainers} cât timp antrenamentele sunt partajate | Visible to {trainers} while workouts are shared | proposed copy |
+| `comment.add` | Adaugă comentariu | Add comment | approved (owner, 2026-12-15) |
+| `comment.authorTrainerView` | {label} ({email}) | the trainer's label for the client and the client's account email | approved (owner, 2026-12-15) |
+| `comment.deleted` | Comentariu șters | Comment deleted | approved (owner, 2026-12-15) |
+| `comment.label` | Comentariu | Comment | approved (owner, 2026-12-15) |
+| `comment.onlyYou` | Vizibil doar pentru tine | Visible only to you | approved (owner, 2026-12-15) |
+| `comment.save` | Salvează comentariul | Save comment | approved (owner, 2026-12-15) |
+| `comment.visibleTo` | Vizibil pentru {trainers} cât timp antrenamentele sunt partajate | Visible to {trainers} while workouts are shared | approved (owner, 2026-12-15) |
 | `conflict.current` | Valoarea actuală | Current value | proposed copy |
 | `conflict.drop` | Renunță la modificarea mea | Drop my change | proposed copy |
 | `conflict.mine` | Modificarea ta | Your change | proposed copy |
@@ -3454,7 +3454,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 647 keys; 576 proposed copy, 61 approved by the owner, 10 observed in the baseline.
+Total: 647 keys; 569 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

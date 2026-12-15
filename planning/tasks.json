@@ -11779,7 +11779,7 @@
       "title": "Add the total or plates-per-side choice per load column",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           10
@@ -11803,7 +11803,7 @@
           "T-194"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in PR #94 (G-004, G-027, G-073, G-123: owner-decided medium gaps; CI run 49403968909 green on its head) and PR #101 (G-136, D-474: reading kept in the import draft); confirmed against the owner answer to question 10 in PR #161 (no code change)",
       "history": [
         {
           "date": "",
@@ -11818,6 +11818,10 @@
             "date": "",
             "notes": "OWNER: OPEN-306 barbell load components in import (recommended: total or plates per side per load column) not decided."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Batch C of 5 (D-730, Mixed). Found already built: SCR-051 offers \"Total pe bară\" / \"Plăci pe o parte\" for the load column (the import maps one load column), `applyLoadInterpretation` calls `reconstructBarbellTotal` (B + 2 × S + K, exact decimals), bar and collar masses typed by the client with no default (acceptance 4), invalid masses block \"Continuă\"; the preview keeps each row's original cells beside the interpreted load (acceptance 2); with no choice the loads stay as recorded and `excludedFromComparison` stays true (D-346, D-474; acceptance 3). Logging keeps D-311 (total load), as the owner answered (question 10). Acceptance 1 reads \"required before preview\"; the approved SCR-051 spec (`docs/flow-05/screens.md` › Load reading) leaves nothing checked so that an unknown convention imports as recorded, which is acceptance 3; the import cannot tell a barbell load from another, so no change was made. Marked done in PR #161."
         }
       ],
       "was": [
@@ -11946,7 +11950,7 @@
       "title": "Apply the invitation expiry rule",
       "epic": 67,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           9
@@ -11970,7 +11974,7 @@
           "T-091"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in PR #93 (G-001, G-006, G-009, G-010, G-025, G-028, G-037, G-074, G-075, G-091: owner-decided small gaps; CI run 49403560639 green on its head): migration `20261214130210_invitation_expiry.sql`, D-462 (7 days from issue, question 9); T-088, T-163 SQL cases in `consent_invitations.sql` (see task 41); confirmed in PR #161 (no code change)",
       "history": [
         {
           "date": "",
@@ -11985,6 +11989,10 @@
             "date": "",
             "notes": "OWNER: OPEN-305 invitation expiry duration not confirmed (comparator 7 days only)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Batch C of 5 (D-730, Mixed). Found already built by task 41 (WP-053) in PR #93: create and reissue set `expires_at = now() + 7 days` in the database (D-462, owner answer to question 9); preview and accept answer `invitation_expired` for a pending invitation past `expires_at` without counting an attempt (acceptance 1); an expired invitation stays pending and can be reissued, the reissue inserts a new row with a new token and code hash so the old one stays invalid (acceptance 2); accepted and cancelled rows are not pending and are unaffected (acceptance 3); the rule is decision row D-462 in `docs/flow-04/data-model.md` (acceptance 4); the migration is a new forward-only file (acceptance 5). No later migration redefines these functions. Marked done in PR #161."
         }
       ],
       "was": [
@@ -30036,7 +30044,7 @@
       "title": "Per-exercise history view (past sets of one exercise): no feature-register row (F-054 Reassign exercise history only moves history); competitor strength apps a…",
       "epic": 55,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -30048,8 +30056,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Session search 2026-12-15; `docs/flow-02/features.json` has no history-view row",
-      "history": [],
+      "evidence": "Screen built: SCR-060 Exercise history (RT-36) in PR #144, #145 and #148, hosting F-055 Estimated one-rep max, F-096 Personal records per exercise and F-097 Exercise progress graph; feature-register row not added (owner scope decision), PR #161",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Batch C of 5 (D-730, Mixed). The per-exercise history view exists as SCR-060 (PR #144, #145, #148; `docs/flow-05/screens.md` › SCR-060) and serves F-055, F-096 and F-097. Left, not built (no scope invented): (1) QUESTION for the owner: add a feature-register row for the per-exercise history view (`docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`, scope manifest), or keep SCR-060 as the host screen of F-055, F-096 and F-097 with no row of its own; (2) first-party verification of the claim that competitor strength apps offer the view (G-148: unverified). Set partly done in PR #161."
+        }
+      ],
       "was": [
         "G-148"
       ],

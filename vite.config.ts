@@ -4,6 +4,7 @@ import { join, relative, sep } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { featureDefines } from './src/app/features.ts';
+import { readControllerIdentity } from './src/platform/controller.ts';
 
 // Served from the repository's GitHub Pages path (ADR-018).
 const BASE = '/RitM/';
@@ -34,6 +35,18 @@ export function cspContent(backend: string | null): string {
   ].join('; ');
 }
 
+/**
+ * The data controller's identity (ADR-027, WP-083): a malformed release value fails the build with the setting's name
+ * (never its value); placeholders do not, because the release checklist, not the build, gates them (ADR-027 option A).
+ * The fact is written to <html data-controller="placeholder|set"> so the release record can read it from the build.
+ */
+export function controllerState(env: NodeJS.ProcessEnv = process.env): 'placeholder' | 'set' {
+  const controller = readControllerIdentity(env);
+  if (!controller.ok)
+    throw new Error(`${controller.error.setting} must be one line of text (ADR-027); fix the release setting`);
+  return controller.value.isPlaceholder ? 'placeholder' : 'set';
+}
+
 function securityHeaders(): Plugin {
   return {
     name: 'ritm-csp',
@@ -42,7 +55,10 @@ function securityHeaders(): Plugin {
       order: 'post',
       handler: (html) =>
         html
-          .replace('<html lang="ro">', `<html lang="ro" data-build="${process.env.VITE_BUILD_SHA ?? 'dev'}">`)
+          .replace(
+            '<html lang="ro">',
+            `<html lang="ro" data-build="${process.env.VITE_BUILD_SHA ?? 'dev'}" data-controller="${controllerState()}">`,
+          )
           .replace(
             '<meta charset="UTF-8" />',
             `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${cspContent(backendOrigin())}" />\n    <meta name="referrer" content="no-referrer" />`,

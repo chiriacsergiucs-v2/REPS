@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "404d04cac0fcade8bc0771c9a946ab8aada1256ccdd2091eb558cc67083bd913"
+      "sha256": "784c67a66423814fb724d7bd0a089be217aab43f0fb88df361ecc62dfb65bd2c"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "50e79ce57803955c56a27c501739e9cfa7f5cbd5a514bc5b82ffab5d66a23f22"
+      "sha256": "78e822ba58a640cfe3d6da84cf8ba4d7d676b3cd24e1d43df4ab28c0b206f0af"
     }
   },
   "selected": [
@@ -712,9 +712,15 @@
       "T-290",
       "T-291",
       "T-292",
-      "T-293"
+      "T-293",
+      "T-294",
+      "T-295",
+      "T-296",
+      "T-297",
+      "T-298",
+      "T-299"
     ],
-    "testCount": 292
+    "testCount": 298
   },
   "blockers": {
     "OA-01": [
@@ -742,9 +748,6 @@
     "OA-09": [
       "WP-086",
       "WP-090"
-    ],
-    "OA-10": [
-      "WP-080"
     ],
     "OA-11": [
       "WP-084"
@@ -833,6 +836,7 @@
     "WP-073",
     "WP-075",
     "WP-077",
+    "WP-080",
     "WP-095",
     "WP-082",
     "WP-087"

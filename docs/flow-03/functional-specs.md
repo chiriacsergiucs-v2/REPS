@@ -866,8 +866,9 @@ trainer path (D-476). The screen shows durations only and makes no health or med
 - **Happy path:**
   1. The client starts a fast; the start instant is stored and the elapsed time shows.
   2. The client ends the fast; the end instant is stored and the duration shows in hours and minutes.
-  3. The client can revise the start or end of a finished fast.
-- **Alternatives:** A1 A start time earlier than now can be entered when starting (a forgotten start).
+  3. The client can revise the start or end of a fast (open or finished).
+- **Alternatives:** A1 A forgotten start: the start of the open fast is corrected by a revision (step 3), also while the
+  fast is open.
 - **Exceptions:** E1 Starting while a fast is open: refused with a typed error, the open fast unchanged. E2 An end
   before the start: refused with a typed error, nothing changed (QG-15). E3 No answer within the save timeout:
   unconfirmed, retried with the same operation id (BR-019).

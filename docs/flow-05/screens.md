@@ -395,7 +395,14 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:food.fasting.end` "Încheie postul" (End the fast) [P]; `k:food.fasting.elapsed` "Durată: {h} h {m} min" (Duration:
   {h} h {m} min) [P]; `k:food.fasting.alreadyOpen` "Ai deja un post început." (A fast is already started.) [P];
   `k:food.fasting.endBeforeStart` "Sfârșitul nu poate fi înainte de început." (The end cannot be before the start.)
-  [P]; `k:food.fasting.empty` "Niciun post înregistrat" (No fast recorded) [P]. Water and fasting text states
+  [P]; `k:food.fasting.empty` "Niciun post înregistrat" (No fast recorded) [P];
+  `k:food.water.row` "{ml} ml" ({ml} ml) [P]; `k:food.water.menu` "Opțiuni pentru apă {ml} ml" (Options for water {ml} ml)
+  [P]; `k:food.fasting.open` "Post început: {time}" (Fast started: {time}) [P]; `k:food.fasting.row` "{start} – {end} ·
+  {duration}" ({start} – {end} · {duration}) [P]; `k:food.fasting.notOpen` "Postul nu mai este în desfășurare." (The
+  fast is no longer running.) [P]; `k:food.fasting.edit` "Corectează" (Correct) [P]; `k:food.fasting.menu` "Opțiuni
+  pentru post" (Options for the fast) [P]; `k:food.fasting.startedAt` "Început" (Start) [P]; `k:food.fasting.endedAt`
+  "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
+  [P]. Water and fasting text states
   quantities and durations only: no target, no health claim, no advice (D-475, D-476).
 - **Count rule:** the `{entries}` count covers entries of both units; when the day has only kJ entries the first line is
   "Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată" — key `k:food.day.totalKjOnly` "Energie
@@ -441,6 +448,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     open, Then "Ai deja un post început." is found.
   - UIAC-SCR011-10: Given an open fast, When "Încheie postul" is pressed, Then the finished fast shows its duration in
     hours and minutes and "Începe postul" returns.
+  - UIAC-SCR011-11: Given a finished fast, When "Corectează" is chosen from its menu and the start is changed and saved,
+    Then the new start and the recomputed duration are found; Given the fast was changed elsewhere meanwhile, Then the
+    stale-revision text "Între timp, înregistrarea a fost modificată. Modificarea ta nu a fost salvată." is found.
 
 ## SCR-012 Label entry
 
@@ -2542,11 +2552,19 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.entry.menu` | Opțiuni pentru {name} | Options for {name} | proposed copy |
 | `food.entry.unnamed` | Fără denumire | No name | proposed copy |
 | `food.fasting.alreadyOpen` | Ai deja un post început. | A fast is already started. | proposed copy |
+| `food.fasting.edit` | Corectează | Correct | proposed copy |
 | `food.fasting.elapsed` | Durată: {h} h {m} min | Duration: {h} h {m} min | proposed copy |
 | `food.fasting.empty` | Niciun post înregistrat | No fast recorded | proposed copy |
 | `food.fasting.end` | Încheie postul | End the fast | proposed copy |
 | `food.fasting.endBeforeStart` | Sfârșitul nu poate fi înainte de început. | The end cannot be before the start. | proposed copy |
+| `food.fasting.endedAt` | Sfârșit | End | proposed copy |
+| `food.fasting.invalidTime` | Introdu o dată și o oră valide. | Enter a valid date and time. | proposed copy |
+| `food.fasting.menu` | Opțiuni pentru post | Options for the fast | proposed copy |
+| `food.fasting.notOpen` | Postul nu mai este în desfășurare. | The fast is no longer running. | proposed copy |
+| `food.fasting.open` | Post început: {time} | Fast started: {time} | proposed copy |
+| `food.fasting.row` | {start} – {end} · {duration} | {start} – {end} · {duration} | proposed copy |
 | `food.fasting.start` | Începe postul | Start the fast | proposed copy |
+| `food.fasting.startedAt` | Început | Start | proposed copy |
 | `food.fasting.title` | Post | Fast | proposed copy |
 | `food.form.basis` | La ce se referă valoarea de pe etichetă | What the label value refers to | proposed copy |
 | `food.form.basisRequired` | Alege la ce se referă valoarea de pe etichetă | Choose what the label value refers to | proposed copy |
@@ -2594,7 +2612,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.water.deleted` | Apă ștearsă | Water deleted | proposed copy |
 | `food.water.empty` | Nicio apă înregistrată | No water recorded | proposed copy |
 | `food.water.invalid` | Introdu un număr întreg de mililitri, mai mare decât 0. | Enter a whole number of millilitres, above 0. | proposed copy |
+| `food.water.menu` | Opțiuni pentru apă {ml} ml | Options for water {ml} ml | proposed copy |
 | `food.water.quick` | Adaugă {ml} ml | Add {ml} ml | proposed copy |
+| `food.water.row` | {ml} ml | {ml} ml | proposed copy |
 | `food.water.title` | Apă | Water | proposed copy |
 | `food.water.total` | Apă: {ml} ml | Water: {ml} ml | proposed copy |
 | `form.discardText` | Renunți la textul scris? | Discard the text you wrote? | proposed copy |
@@ -2889,7 +2909,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 512 keys; 464 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 522 keys; 474 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

@@ -3351,7 +3351,8 @@
       "AC-F092-04",
       "AC-F092-05",
       "UIAC-SCR011-09",
-      "UIAC-SCR011-10"
+      "UIAC-SCR011-10",
+      "UIAC-SCR011-11"
     ],
     "evidence": "Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.",
     "risks": [],

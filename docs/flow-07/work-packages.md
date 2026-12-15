@@ -14,7 +14,7 @@
 - By phase: 0: 5, 1: 5, 2: 10, 3: 32, 4: 8, 5: 7, 6: 2
 - Sizes: S 28, M 34, L 7
 - Eligible features covered: 29 of 29
-- Acceptance ids assigned: 148 FLOW 03 acceptance criteria (of 148) and 142 UI criteria (of 142 live; UIAC-SCR003-01 is retired)
+- Acceptance ids assigned: 148 FLOW 03 acceptance criteria (of 148) and 143 UI criteria (of 143 live; UIAC-SCR003-01 is retired)
 - Test assignments: 259 distinct tests (the 259 active of 260 in `test-matrix.md`; T-185 is retired and assigned to none), each assigned to exactly one package
 - Dependency edges: 142; packages with a direct blocker: 14; parallelizable: 60
 
@@ -997,7 +997,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Expected modules:** `supabase/tests/food_fasts.sql (to be created)`, `src/domains/food/model/fasting.ts (to be created)`, `src/domains/food/ui/FastingSection.tsx (to be created)`, `tests/find-it/food/scr-011-fasting.test.tsx (to be created)`
 - **Contracts:** C-FO-17 startFast, C-FO-18 endFast, C-FO-19 reviseFast, C-FO-20 getFasts, C-FO-21 fastDuration
 - **Tests:** T-250, T-251, T-252, T-253, T-255, T-258, T-259
-- **Acceptance:** AC-F092-01, AC-F092-02, AC-F092-03, AC-F092-04, AC-F092-05, UIAC-SCR011-09, UIAC-SCR011-10
+- **Acceptance:** AC-F092-01, AC-F092-02, AC-F092-03, AC-F092-04, AC-F092-05, UIAC-SCR011-09, UIAC-SCR011-10, UIAC-SCR011-11
 - **Evidence:** Pull request number; `verify` run id on the head sha (all jobs green); the job summary lists every listed T-### as passed; find-it files pass at 390 and 1280 px; backlog row with the evidence column filled.
 - **Risks:** —
 - **Rollback:** Remove the feature id from `src/app/features.ts` and revert the client commit (ADR-015); its tables stay and its functions are revoked by a forward migration, never dropped (`data-model.md` §6.3).

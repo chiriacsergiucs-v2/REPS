@@ -22,6 +22,8 @@ import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
 import { formatDayTotals } from '../model/index.ts';
 import type { DayTotals, FoodEntry } from '../model/types.ts';
 import type { FoodDay } from '../data/index.ts';
+import { FastingSection } from './FastingSection.tsx';
+import { WaterSection } from './WaterSection.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -250,6 +252,8 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           ))}
         </ul>
       ) : null}
+      <WaterSection {...props} />
+      <FastingSection {...props} />
       <ConfirmDialog
         open={confirm !== null}
         title={t('food.delete.title')}

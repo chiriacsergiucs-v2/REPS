@@ -5,7 +5,6 @@ import { useEffect, useRef, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { WizardPage, type TransferContext } from './shared.tsx';
 import { dropSentImport, useSentImport, useWizard } from './wizard.ts';
-import './transfer.css';
 
 export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);

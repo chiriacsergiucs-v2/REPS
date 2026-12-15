@@ -36,10 +36,7 @@ describe.each(WIDTHS)('SCR-011 goals at %i px', (width) => {
     food.seed({ journalDate: '2026-12-08', energyValue: '150' });
     food.seed({ journalDate: '2026-12-09', energyValue: '600', energyUnit: 'kJ' });
     const { unmount } = renderApp({ route: ROUTE, width, account: CLIENT, data: { food } });
-    const line = (await screen.findByText(t('food.progress.goalOf', { goal: '2.000 kcal' }))).closest('p');
-    expect(line?.textContent).toBe(
-      `${t('food.progress.goalLead')} 150 ${t('food.progress.goalOf', { goal: '2.000 kcal' })}`,
-    );
+    expect(await screen.findByText(t('food.progress.goal', { logged: '150', goal: '2.000 kcal' }))).toBeTruthy();
     expect(screen.getByRole('link', { name: t('food.goals.link') })).toBeTruthy();
     expectHeadingOutline();
     unmount();

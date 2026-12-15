@@ -18,6 +18,10 @@ selected scope: `docs/flow-10/scope-manifest.md`.
 4. `docs/flow-04/domains.md` — domains, edges, EN checks
 5. `docs/flow-04/adr/ADR-000-index.md` — the ADR register
 
+## Design source
+
+The look comes from the Ritm design-system artifact (claude.ai artifact `b3e13caa-4dd6-408f-9d9d-4ba2b813bfae`; owner decision 2026-12-15), not from the repo. Screen drawings and the UI inventory: `docs/ui-inventory/`.
+
 ## Stack
 
 - Installable phone-first web app (ADR-002)

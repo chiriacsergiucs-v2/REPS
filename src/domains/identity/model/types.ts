@@ -9,9 +9,9 @@ export type Profile = { id: AccountId; email: string; displayName: string | null
 export type SignInError = { kind: 'code_invalid_or_expired' } | { kind: 'rate_limited' } | Transport;
 export type Session = { accountId: AccountId; email: string; expiresAt: Instant };
 
-/** The keys of `app_settings` (ADR-031): the admin's defaults and one limit. */
+/** The keys of `identity_app_settings` (ADR-031): the admin's defaults and one limit. */
 export type AppSettingKey = 'default_surface' | 'default_mode' | 'glass_allowed';
-/** One row of `app_settings`; `value` is text and `revision` is the base of the next write (ADR-012). */
+/** One row of `identity_app_settings`; `value` is text and `revision` is the base of the next write (ADR-012). */
 export type AppSetting = { key: AppSettingKey; value: string; revision: number };
 /** The defaults and the glass limit (the same shape as the platform's appearance defaults). */
 export type AppDefaults = {

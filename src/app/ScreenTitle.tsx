@@ -1,4 +1,4 @@
-// The screen's one h1 (design-system.md §12 rule 2). It takes focus after a route change (§11) and names the
+// The screen's one h1 (the Ritm design-system artifact). It takes focus after a route change (§11) and names the
 // document.
 import { useEffect, type ReactElement } from 'react';
 import { t } from '../platform/i18n/index.ts';

@@ -37413,37 +37413,57 @@
     },
     {
       "number": 697,
-      "title": "Match the design-system artifact's glass: blur, saturation, 26 px radius, glass cards, specular highlight, display numeral token",
+      "title": "Remove repo UI styling; Ritm design-system artifact is the design source",
       "epic": 1,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
-        "tasks": [
-          695
-        ],
+        "tasks": [],
         "legal": [],
         "acceptance": [
-          "Given the glass surface in light or dark, When a card (sign-in, import) is shown, Then it has a 22 px blur at 180 % saturation, a bright edge and an inset top highlight; solid has none.",
-          "Given any theme, When dialogs and cards are shown, Then their radius is 26 px (--r-lg).",
-          "Given any theme, When text sits on glass, Then contrast stays at least 4.5:1 (tests/design/contrast.test.ts passes).",
-          "Given the food goal line, When it is shown, Then the logged figure is a display numeral (34 px, weight 800) between the typed keys food.progress.goalLead and food.progress.goalOf."
+          "No stylesheet, token file or design test remains in the repo; the app is unstyled until the artifact look is re-implemented (Task 695, Task 696).",
+          "Docs and code comments point to the Ritm design-system artifact, not the deleted design-system.md."
         ],
         "tests": []
       },
-      "evidence": "Pull request #177: glass blur 22 px at 180 % saturation; --r-lg 26 px; glass cards (sign-in, import) with edge and --glass-highlight; display numeral on the food goal line (key split into goalLead and goalOf, find-it test scr-011 updated); UI-D30 revised. lint, format:check, typecheck, docs:check (13 of 13), plan:check, tests/design and tests/find-it/food (204 tests) pass locally; not viewed in a browser. Not built: other card primitives (Task 696). New tests deferred (D-729): row in planning/test-gaps.md.",
+      "evidence": "PR 176: stylesheets, tests/design and docs/flow-05/design-system.md deleted; pnpm build, lint, typecheck, format:check and check-flow05 pass. Inventory of 41 screens drawn in 4 themes: docs/ui-inventory.",
       "history": [
         {
           "date": "2026-12-15",
-          "note": "Created from the owner's request to match the design-system artifact (Apple Fitness + glass + light/dark). Tokens and CSS only; no dependency and no ADR. Overlaps Task 696 on glass cards; display numerals on the goal line need a copy split."
+          "note": "Created and done in PR 176 on the owner's request."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 698,
+      "title": "Match the design-system artifact's glass: blur, saturation, 26 px radius, glass cards, specular highlight, display numeral",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "dropped",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          695,
+          697
+        ],
+        "legal": [],
+        "acceptance": [
+          "Dropped: Task 697 removed all repo styling; the design lives only in the Ritm design-system artifact (owner decision 2026-12-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #177 changed tokens.css, styles.css and food.css, which pull request #176 (Task 697) deleted. The owner chose to drop it; none of its code is on main. The look is rebuilt from the artifact in later tasks.",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created from the owner's request to match the artifact's glass; built in pull request #177 as Task 697 (number later taken by #176)."
         },
         {
           "date": "2026-12-15",
-          "note": "Built in pull request #177 (expected number); display numerals not applied."
-        },
-        {
-          "date": "2026-12-15",
-          "note": "Display numeral applied to the food goal line after the owner chose the copy split."
+          "note": "Dropped by the owner after #176 removed the repo styling."
         }
       ],
       "was": [],

@@ -10,7 +10,6 @@ import type { Exercise } from '../../strength/index.ts';
 import { distinctLabels, suggestExactMatches } from '../model/index.ts';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { rowsOf, stepReady, updateWizard, useWizard } from './wizard.ts';
-import './transfer.css';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 

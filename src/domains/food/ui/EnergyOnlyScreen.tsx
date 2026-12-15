@@ -28,7 +28,6 @@ import {
 } from './shared.ts';
 import { pendingKey } from '../../../platform/commands/index.ts';
 import { useSave } from './use-save.ts';
-import './food.css';
 
 export interface EnergyOnlyScreenProps extends FoodContext {
   /** `?data=`: the journal date to start from (D-306 default: today). */

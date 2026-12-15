@@ -31,7 +31,6 @@ import {
   type SessionNote,
 } from '../model/index.ts';
 import { blockedTextReason, commandText, formatDateTime, useLoad } from './shared.ts';
-import './coaching.css';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
 

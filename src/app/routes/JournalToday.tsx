@@ -12,7 +12,6 @@ import { useFoodContext } from '../context-food.ts';
 import { deviceZone, useStrengthContext } from '../context-strength.ts';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
-import './journal.css';
 
 /** "marți, 8 dec.": today's date under the title, not part of the h1 (RV3-022). */
 function dayLine(date: CivilDate): string {

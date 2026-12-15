@@ -16,7 +16,6 @@ import {
 import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
 import { columnName, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { EMPTY_MAPPING, updateWizard, useWizard } from './wizard.ts';
-import './transfer.css';
 
 const PREVIEW_ROWS = 10; // display only (screens.md SCR-050)
 

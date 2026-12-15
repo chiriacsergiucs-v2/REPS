@@ -1,7 +1,7 @@
 # FLOW 05 — Screen register
 
 - Stage: RUN FLOW 05, run 2026-12-08. Baseline sha256 `296dccef…bc0c7`. Routes and shell: `navigation.md`. Tokens and
-  controls: `design-system.md`. Component contracts: `components.md`. Tests: `ui-tests.md`.
+  controls: the Ritm design-system artifact (the repo copy was removed, 2026-12-15). Component contracts: `components.md`. Tests: `ui-tests.md`.
 - Scope: screens for the 27 eligible features only (26 at FLOW 05, plus F-090 "Trainer reads an authorized client journal",
   added by FLOW 09 RV1-001 and served by SCR-030, SCR-042, SCR-044 and SCR-045). Deferred, conditional and blocked
   features have no screen.
@@ -58,7 +58,7 @@
 - **Accessibility rule (all screens).** One `h1` per screen = the screen title; landmarks `banner`, `navigation`,
   `main`; every control has a visible label (placeholder text is never the only label); errors are tied to fields with
   `aria-describedby` and announced by a form summary on submit; focus moves to the `h1` after route change; focus is
-  visible (`design-system.md` › Focus); touch targets ≥ 44 × 44 px.
+  visible (the Ritm design-system artifact › Focus); touch targets ≥ 44 × 44 px.
 - **Responsive rule (all screens).** 390 px: one column, no horizontal page scroll (tables become stacked rows).
   1280 px: content column max 720 px unless the screen states two panes; navigation rail on the left.
 - **Acceptance.** "Proves" lists FLOW 03 acceptance criteria whose observable outcome is on the screen. `UIAC-SCRnnn-mm`
@@ -439,8 +439,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
   [P]. Water and fasting text states
   quantities and durations only: no health claim, no advice (D-477, D-478). Goal and target text states the amounts
-  the person set, never a recommendation (D-482, D-484): `k:food.progress.goalLead` "Obiectiv:" (Goal:) [P]; `k:food.progress.goalOf` "din {goal}" (of {goal}) [P]; the logged
-  figure sits between them as a display numeral (Task 697); `k:food.progress.target` "{nutrient}: {logged} din {target} {unit}"
+  the person set, never a recommendation (D-482, D-484): `k:food.progress.goal` "Obiectiv: {logged} din {goal}"
+  (Goal: {logged} of {goal}) [P]; `k:food.progress.target` "{nutrient}: {logged} din {target} {unit}"
   ({nutrient}: {logged} of {target} {unit}) [P]; `k:food.nutrient.total` "{nutrient}: {amount} {unit}"
   ({nutrient}: {amount} {unit}) [P]; `k:food.nutrient.withoutOne` "1 intrare fără valoare" (1 entry without a value)
   [P]; `k:food.nutrient.withoutMany` "{n} intrări fără valoare" ({n} entries without a value) [P];
@@ -2515,7 +2515,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```
 
 - **Components:** CMP-001, CMP-002, CMP-005, CMP-016.
-- **Data dependencies:** `identity_is_admin` (C-ID-10, the guard), `app_settings` (C-ID-11), `admin_set_app_setting`
+- **Data dependencies:** `identity_is_admin` (C-ID-10, the guard), `identity_app_settings` (C-ID-11), `admin_set_app_setting`
   (C-ID-12). The database refuses a write from a non-admin (`denied`); the guard only decides what is shown.
 - **State ownership:** the screen holds the settings read and the revision of each key; the defaults are cached on the
   device after each read.
@@ -3142,8 +3142,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.prep.asSold` | așa cum se vinde | as sold | proposed copy |
 | `food.prep.notStated` | nespecificată pe etichetă | not stated on the label | proposed copy |
 | `food.prep.prepared` | preparat conform instrucțiunilor | prepared as directed | proposed copy |
-| `food.progress.goalLead` | Obiectiv: | Goal: | proposed copy |
-| `food.progress.goalOf` | din {goal} | of {goal} | proposed copy |
+| `food.progress.goal` | Obiectiv: {logged} din {goal} | Goal: {logged} of {goal} | proposed copy |
 | `food.progress.target` | {nutrient}: {logged} din {target} {unit} | {nutrient}: {logged} of {target} {unit} | proposed copy |
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
@@ -3510,7 +3509,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 658 keys; 580 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 657 keys; 579 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

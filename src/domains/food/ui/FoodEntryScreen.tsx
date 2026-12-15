@@ -21,7 +21,6 @@ import {
   UNIT_KEY,
   type FoodContext,
 } from './shared.ts';
-import './food.css';
 
 export interface FoodEntryScreenProps extends FoodContext {
   entryId: Uuid;

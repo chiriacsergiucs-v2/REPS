@@ -1,7 +1,7 @@
-// G-002: the FLOW 05 validators (screens, UIAC, components, routes, acceptance, copy register, contrast) run on the
+// G-002: the FLOW 05 validators (screens, UIAC, components, routes, acceptance, copy register) run on the
 // real files and reject corrupted copies of them.
 import { describe, expect, test } from 'vitest';
-import { analyze, contrast, copyKeys, load, ratio, registerBlock, selfTest } from '../../scripts/check-flow05.mjs';
+import { analyze, copyKeys, load, registerBlock, selfTest } from '../../scripts/check-flow05.mjs';
 
 const files = load();
 
@@ -9,7 +9,7 @@ describe('G-002 FLOW 05 validators', () => {
   test('every check passes on the real FLOW 05 files and the negative self-test catches each seeded defect', () => {
     const rows = analyze(files);
     expect(rows.filter(([status]) => status === 'FAIL')).toEqual([]);
-    expect(rows.length).toBeGreaterThanOrEqual(19);
+    expect(rows.length).toBeGreaterThanOrEqual(16);
     expect(selfTest(files)).toEqual([]);
   });
 
@@ -31,12 +31,5 @@ describe('G-002 FLOW 05 validators', () => {
     expect(block).toContain('| `a.one` | Unu | one | approved (owner, 2026-12-15) |');
     expect(block).toContain('| `a.two` | Doi | two | approved (owner, 2026-12-14) |');
     expect(copyKeys({ screens: '`k:a.bad` "Rău" (bad) [A:x]', navigation: '' }).map.size).toBe(0);
-  });
-
-  test('the contrast ratios are recomputed from the hex values and match the table', () => {
-    expect(ratio('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
-    const result = contrast(files.designSystem);
-    expect(result).toMatchObject({ fail: 0, mismatches: [] });
-    expect(result.rows).toBeGreaterThan(40);
   });
 });

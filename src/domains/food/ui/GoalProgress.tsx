@@ -38,9 +38,10 @@ export function GoalProgress(
           <p className="food__totals">
             {setBy === 'trainer' ? <span>{t('food.goals.trainerLabel')}</span> : null}
             {setBy === 'trainer' ? ' ' : null}
-            <span>{t('food.progress.goalLead')}</span>{' '}
-            <span className="food__figure">{formatEnergy(progress.total)}</span>{' '}
-            <span>{t('food.progress.goalOf', { goal: energyText(goal.energy.value, goal.energy.unit) })}</span>
+            {t('food.progress.goal', {
+              logged: formatEnergy(progress.total),
+              goal: energyText(goal.energy.value, goal.energy.unit),
+            })}
           </p>
         </div>
       ))}

@@ -17,10 +17,10 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
 | features | `docs/flow-02/features.json` | `50a566ddcdfd5c12` |
-| specs | `docs/flow-03/functional-specs.md` | `e095b28c61330ffc` |
+| specs | `docs/flow-03/functional-specs.md` | `92034a03b0c580e5` |
 | decisions | `docs/flow-03/decisions.md` | `dfd63e4017e5c457` |
-| tests | `docs/flow-06/test-matrix.md` | `4be83d9d1c0d2371` |
-| workPackages | `docs/flow-07/work-packages.json` | `b537419be4be1a0e` |
+| tests | `docs/flow-06/test-matrix.md` | `404d04cac0fcade8` |
+| workPackages | `docs/flow-07/work-packages.json` | `50e79ce57803955c` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -29,7 +29,7 @@ A change to any frozen source after this point goes through impact analysis
 
 | Feature | Name | Domain | Classification | ACs |
 | --- | --- | --- | --- | --- |
-| F-001 | Accounts and sign-in | platform | foundational | 4 |
+| F-001 | Accounts and sign-in | platform | foundational | 9 |
 | F-002 | Pair relationship and consent-grant model | consent | foundational | 4 |
 | F-003 | Server-side authorization on every protected request | consent | foundational | 5 |
 | F-004 | Journal persistence and save confirmation | platform | foundational | 4 |
@@ -105,6 +105,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-168 acceptance criteria across 32 features (per-feature list in the
-JSON) and 284 tests (T-001…T-285), frozen with the sources above.
+173 acceptance criteria across 32 features (per-feature list in the
+JSON) and 292 tests (T-001…T-293), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

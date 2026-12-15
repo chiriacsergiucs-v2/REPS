@@ -14,6 +14,9 @@ import type { Instant } from '../../shared/time.ts';
 /** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
 export type CommandName =
   | 'identity_update_display_name'
+  // health consent (WP-065)
+  | 'identity_give_health_consent'
+  | 'identity_withdraw_health_consent'
   // food (WP-031..WP-035)
   | 'food_save_entry'
   | 'food_revise_entry'

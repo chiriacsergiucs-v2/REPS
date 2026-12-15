@@ -14,9 +14,10 @@ import {
 } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError } from '../../../platform/commands/index.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Invalid, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import type { AccountId, OperationId } from '../../../shared/ids.ts';
+import type { Invalid, NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
+import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
 import type { Instant } from '../../../shared/time.ts';
+import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type { Profile, Session, SignInError } from '../model/types.ts';
 
 export interface IdentityData {
@@ -35,6 +36,18 @@ export interface IdentityData {
     input: { displayName: string | null },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<Profile, CommandError<Invalid<'displayName'>>>>;
+  /** C-ID-09. Every health consent record of the account (own rows only, row-level security). */
+  getHealthConsents(): Promise<Result<HealthConsent[], Unauthenticated | Transport>>;
+  /** C-ID-07. Gives consent to the text version shown (`HEALTH_CONSENT_VERSION`); answers the current record. */
+  giveHealthConsent(opts: {
+    operationId: OperationId;
+    accountId: AccountId;
+  }): Promise<Result<HealthConsent, CommandError<Invalid<'textVersion'>>>>;
+  /** C-ID-08. Withdraws the current consent; `not_found` when none is current. */
+  withdrawHealthConsent(opts: {
+    operationId: OperationId;
+    accountId: AccountId;
+  }): Promise<Result<HealthConsent, CommandError<NotFound>>>;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
@@ -46,6 +59,7 @@ function signInError(e: AuthRefusal | Transport): SignInError {
 }
 
 type ProfileRow = { id: string; email: string; display_name: string | null; created_at: string };
+type ConsentRow = { id: string; text_version: string; given_at: string; withdrawn_at: string | null };
 
 export const identityData: IdentityData = {
   async requestSignInCode({ email }) {
@@ -84,6 +98,31 @@ export const identityData: IdentityData = {
       { p_display_name: displayName },
       opts,
     );
+  },
+  async getHealthConsents() {
+    const rows = await query<ConsentRow>('identity_health_consents', 'id, text_version, given_at, withdrawn_at');
+    if (!rows.ok) {
+      const e = rows.error;
+      return err(e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e);
+    }
+    return ok(
+      rows.value.map((row) => ({
+        id: row.id as Uuid,
+        textVersion: row.text_version,
+        givenAt: row.given_at as Instant,
+        withdrawnAt: row.withdrawn_at as Instant | null,
+      })),
+    );
+  },
+  giveHealthConsent(opts) {
+    return runCommand<HealthConsent, Invalid<'textVersion'>>(
+      'identity_give_health_consent',
+      { p_text_version: HEALTH_CONSENT_VERSION },
+      opts,
+    );
+  },
+  withdrawHealthConsent(opts) {
+    return runCommand<HealthConsent, NotFound>('identity_withdraw_health_consent', {}, opts);
   },
   watchSession(notify) {
     return onSessionChange((session) => notify(session ? toSession(session) : null));

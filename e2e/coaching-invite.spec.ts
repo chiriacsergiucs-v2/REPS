@@ -6,6 +6,7 @@
 // public settings and RITM_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5); without a stack it is skipped.
 // RITM_SHOTS, when set, is a directory for the screenshots of each step.
 import { expect, test, type Page } from '@playwright/test';
+import { giveConsent } from './support/stack.ts';
 
 const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
 const SHOTS = process.env.RITM_SHOTS ?? '';
@@ -57,6 +58,7 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   // Trainer: sign in, create the invitation (asked for a display name, since the account has none).
   await trainer.goto('');
   await signInHere(trainer, trainerEmail);
+  await giveConsent(trainer);
   await expect(trainer).toHaveURL(/\/RitM\/jurnal$/);
   await trainer.goto('conexiuni');
   await expect(trainer.getByRole('heading', { level: 1, name: 'Conexiuni' })).toBeVisible();
@@ -87,6 +89,7 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   await expect(food).not.toBeChecked();
   await shot(client, '3-client-invitation-unticked');
   await client.getByRole('button', { name: 'Accept invitația' }).click();
+  await giveConsent(client);
   await expect(client).toHaveURL(/\/RitM\/jurnal$/);
 
   // Client: the connection exists with nothing shared; share workouts, then revoke them.

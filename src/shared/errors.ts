@@ -15,4 +15,6 @@ export type Unconfirmed = { kind: 'unconfirmed' };
 /** Not sent: the device reports no connection (D-317). */
 export type Offline = { kind: 'offline' };
 export type Transport = Unconfirmed | Offline;
-export type CommonCommandError = Unauthenticated | OperationConflict | Transport;
+/** D-494: a journal write without a current health consent; nothing was stored and no receipt was written. */
+export type ConsentRequired = { kind: 'consent_required' };
+export type CommonCommandError = Unauthenticated | OperationConflict | ConsentRequired | Transport;

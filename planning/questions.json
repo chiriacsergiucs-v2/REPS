@@ -244,8 +244,9 @@
       "number": 13,
       "title": "Finishing a workout offline.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Keep D-317 for V1 and the pilot: a Finish with no connection is refused and nothing is queued (ADR-010, ADR-024); F-059 Finish a workout without connectivity stays conditional and unselected. Auto-selected at 92% confidence under the owner's 2026-12-15 rule (confidence above 90%): ADR-010 and ADR-024 are accepted, CLAUDE.md hard rule 'offline finishing is not built', F-059 absent from docs/flow-10/scope-manifest.md. Reversible: pilot-gym evidence [B:831] can reopen it as a scope question for F-059.",
+      "answeredOn": "2026-12-15",
       "was": [
         "OPEN-309",
         "PO-003"
@@ -1180,8 +1181,9 @@
       "number": 61,
       "title": "Is a native or hybrid shell in scope at all?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "No native or hybrid shell in the pilot or V1: stay an installable PWA (ADR-002 option A; PF-036 path A, file import only). Option C (Capacitor) is revisited only when a native-only feature is selected into scope. Auto-selected at 92% confidence under the owner's 2026-12-15 rule (confidence above 90%): ADR-002 is accepted and says option C is 'only justified by a native-only feature'; the pilot core path needs no native API (ADR-002 lines 51-56). Reversible: ADR-002 keeps option C open.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PA-014"
       ],
@@ -2402,8 +2404,9 @@
       "number": 130,
       "title": "May a per-portion value be divided on the device, or must a SQL view derive it (derived-values rule)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "A per-portion value is derived by a SQL view (option a), not divided on the device. Auto-selected at 92% confidence under the owner's 2026-12-15 rule (confidence above 90%): docs/flow-04/domains.md 'Derived values' (RV2-026) says derived values have one source, the SQL views; device code formats them and never recomputes them; a device preview before Save is allowed only if labelled as a preview.",
+      "answeredOn": "2026-12-15",
       "was": [
         "PO-056"
       ],

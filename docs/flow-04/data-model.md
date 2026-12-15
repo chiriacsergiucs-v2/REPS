@@ -156,7 +156,7 @@ withdrawal, and a new consent is a new row (Art. 7(1), D-494). Owner-only select
 C-ID-08. Without a current consent every `food_*`, `strength_*` and `transfer_import_batch` command answers
 `consent_required`, except a delete (D-494).
 
-### Entity: AppSetting (`app_settings`) and Admin (`private.admins`) — owner: identity (F-001; Task 694, ADR-031)
+### Entity: AppSetting (`identity_app_settings`) and Admin (`private.admins`) — owner: identity (F-001; Task 694, ADR-031)
 
 | Field | Type | Null | Notes |
 | --- | --- | --- | --- |

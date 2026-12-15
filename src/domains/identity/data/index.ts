@@ -83,7 +83,7 @@ type ProfileRow = { id: string; email: string; display_name: string | null; crea
 type SettingRow = { key: string; value: string; revision: number };
 type ConsentRow = { id: string; text_version: string; given_at: string; withdrawn_at: string | null };
 
-/** The rows of `app_settings` as the app's settings; a missing or unknown row keeps the fallback (ADR-031 point 7). */
+/** The rows of `identity_app_settings` as the app's settings; a missing or unknown row keeps the fallback (ADR-031 point 7). */
 export function toAppSettings(rows: ReadonlyArray<SettingRow>): AppSettings {
   const by = new Map(rows.map((r) => [r.key, r] as const));
   const mode = by.get('default_mode')?.value;
@@ -175,7 +175,7 @@ export const identityData: IdentityData = {
     return body.ok === true ? ok(body.value?.isAdmin === true) : err({ kind: 'unauthenticated' });
   },
   async getAppSettings() {
-    const rows = await query<SettingRow>('app_settings', 'key, value, revision');
+    const rows = await query<SettingRow>('identity_app_settings', 'key, value, revision');
     if (!rows.ok) {
       const e = rows.error;
       return err(e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e);

@@ -1,6 +1,6 @@
 // Appearance (Task 694, ADR-031): the light, dark or follow-system mode and the glass or solid surface. Everyone chooses
 // on their own device; the choice is kept on this device only and is never sent anywhere (ADR-031 point 7, Question 162).
-// A device with no choice uses the admin defaults (`app_settings`), cached here after the last read. `glassAllowed:
+// A device with no choice uses the admin defaults (`identity_app_settings`), cached here after the last read. `glassAllowed:
 // false` and a device that asks for less transparency always give solid. The result is written to the root element as
 // `data-mode` (light or dark) and `data-surface` (glass or solid); tokens.css does the rest.
 export type Mode = 'system' | 'light' | 'dark';
@@ -10,7 +10,7 @@ export const SURFACES: ReadonlyArray<Surface> = ['glass', 'solid'];
 
 /** What this device chose; `null` means no choice, so the admin default applies. */
 export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
-/** The admin defaults and limit (`app_settings`). */
+/** The admin defaults and limit (`identity_app_settings`). */
 export type AppDefaults = { mode: Mode; surface: Surface; glassAllowed: boolean };
 /** What the screen shows. */
 export type Resolved = { mode: 'light' | 'dark'; surface: Surface };

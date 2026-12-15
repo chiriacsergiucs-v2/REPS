@@ -57,7 +57,7 @@ select is_empty($$
      and c.conrelid::regclass::text not in ('identity_profiles')
      and not exists (select 1 from pg_attribute a where a.attrelid = c.conrelid and a.attnum = any (c.conkey)
                       and a.attname in ('client_id', 'trainer_id', 'actor_id', 'account_id', 'changed_by', 'set_by',
-                                        'accepted_by')) $$,
+                                        'accepted_by', 'updated_by', 'granted_by')) $$,
   'T-299 every foreign key to identity_profiles uses an identity column the export reads');
 
 select is(tap.export('7e000000-0000-4000-8000-0000000000ff') #>> '{error,kind}', 'not_found',

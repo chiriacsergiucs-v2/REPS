@@ -155,6 +155,8 @@ export function fakeTransfer(strength?: Pick<StrengthData, 'listSessions'>): Fak
       return ok(summary);
     },
     listSessions: (from, to) => (strength ? strength.listSessions(from, to) : Promise.resolve(ok([]))),
+    // C-TR-10: this fake holds no food journal, so the answer is an empty export (tests are deferred, D-729).
+    exportFood: () => Promise.resolve(ok({ entries: [], totals: [] })),
     async exportWorkouts() {
       fake.exportCalls += 1;
       const found = await fake.listSessions(null, null);

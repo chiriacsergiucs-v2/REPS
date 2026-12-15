@@ -10085,7 +10085,7 @@
       "title": "Add the activity data adapter",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -10104,7 +10104,7 @@
           "T-021"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #186",
       "history": [
         {
           "date": "",
@@ -10122,6 +10122,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #186 (run plan: Mixed (D-730), run 4): ActivityServer and backendActivityServer in src/domains/strength/data/activity.ts over C-ST-30..C-ST-33, exported through the strength index (EN-3). Each command goes through runCommand with the caller's operation id, so a retry with the same id returns the first result (AC 1); offline and unconfirmed come back as those values, never success (AC 2); stale_revision carries the current record (AC 3); the reads and writes use only the platform backend door (AC 4, EN-5). The distance text is turned into a canonical decimal (D-408). No screen uses it yet (Task 88). Kept apart from StrengthServer so the owner's strength screens and their fakes are unchanged. Unit tests deferred by D-729: rows in planning/test-gaps.md."
         }
       ],
       "was": [
@@ -10657,7 +10661,8 @@
       "status": "done",
       "needs": {
         "questions": [
-          16
+          16,
+          164
         ],
         "tasks": [
           96,
@@ -10697,6 +10702,10 @@
         {
           "date": "2026-12-15",
           "note": "Done in PR #181 (run plan: Mixed (D-730), batch A of 2): formatFoodExportCsv (C-TR-11) in src/domains/transfer/model/export-food-csv.ts, a pure builder over the C-TR-10 answer: one row per entry with its food_day_totals row as read (never recomputed; absent is an empty cell), the comma variant of OPEN-312 (D-476, Question 16) with a UTF-8 byte-order mark first (PT-022), formula cells with a leading apostrophe (G-037, D-470). It imports the food index types, so the V1 TypeScript edge transfer -> food and its EN-7 matrix row are added (domains.md, tests/architecture/rules.ts). The column set follows the C-TR-10 fields; no source names one, so it is recorded in contracts.md C-TR-11 for the owner to review; the export screen that offers the file is not part of this task. Legal 31 (export rights, retention, legal basis) acknowledged by the owner on 2026-12-15 for this build; it stays open. No new tests (D-729): rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Question 164 recorded (run 4, PR #186): no source names the columns of the food export file (C-TR-11); the build followed the fields of the export read. Task 97 stays done; the answer may change the column set."
         }
       ],
       "was": [
@@ -10714,7 +10723,7 @@
       "title": "Extend the export screen with food and a date range",
       "epic": 142,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           16,
@@ -10737,7 +10746,7 @@
           "T-157"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #186",
       "history": [
         {
           "date": "",
@@ -10754,6 +10763,10 @@
             "date": "",
             "notes": "OWNER scope decision: food export serves F-037 Date-limited printable nutrition report (not selected); workout export F-060 is built."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #186 (run plan: Mixed (D-730), run 4): SCR-055 gets a food section: from and to dates, a scope text that excludes notes, comments and workouts, and a download built on the device with formatFoodExportCsv (C-TR-11) over TransferData.exportFood (C-TR-10, transfer_export_food). Both dates are required and the end may not be before the start (typed message, button blocked with its reason); an empty range shows exportFood.none and writes no file; offline blocks the button. The workout export and its title are unchanged; the food section is a second section on the same screen and route (RT-31). The food section (src/domains/transfer/ui/FoodExportSection.tsx), its Romanian text (src/platform/i18n/ro-export-food.ts, typed keys) and the exportFood read (data/export-food.ts) load as their own chunks, so the start bundle stays within its budget (119,200 of 119,429 gzip bytes, D-481). The food button reads \"Descarcă mâncarea\" so the workout journey UIJ-09 still finds one \"Descarcă fișierul\" button. The column header names are provisional Romanian copy (Question 164 on Task 97). Tests deferred by D-729: rows in planning/test-gaps.md."
         }
       ],
       "was": [

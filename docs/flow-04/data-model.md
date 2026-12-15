@@ -289,7 +289,7 @@ data only; real-pair use waits on OPEN-304 [B:47], [B:807].
 | whole_portion_confirmed | boolean | no | True only for energy-only (D-341) |
 | journal_date | date | no | Client-confirmed (BR-010, D-306) |
 | entry_zone | text | no | IANA zone of the device at creation (context only) |
-| copied_from | uuid | yes | Source entry for route `copy` (BR-014); set null if the source is absent |
+| copied_from | uuid | yes | Source entry for route `copy` (BR-014), or for an `energy_only` repeat of an energy-only entry (D-513); set null if the source is absent |
 | replaced_by | uuid | yes | Detailed entry that replaced this energy-only entry (BR-013) |
 | recorded_at | instant | no | First save (server); never changed by edits (BR-011) |
 | updated_at | instant | yes | Last confirmed edit |
@@ -374,9 +374,10 @@ Invariants: one cue per client per exercise (D-335); readable only by the owner,
 
 ### Entity: ActivityEntry (`strength_activity_entries`) — owner: strength (PF-034; ADR-030, Task 84)
 
-Fields: `id uuid`, `client_id uuid`, `activity_date date` (civil date, ADR-013), `kind text` (not blank; the offered
-kinds are open, ADR-030), `duration_seconds integer?` (≥ 0), `distance_m decimal?` (≥ 0), `steps integer?` (≥ 0),
-`note text?`, `revision`, `created_at`, `updated_at`, `deleted_at?`. Invariants: owner-only, no trainer path
+Fields: `id uuid`, `client_id uuid`, `activity_date date` (civil date, ADR-013), `kind text` (not blank, at most
+200 characters, D-514; the offered kinds are open, ADR-030), `duration_seconds integer?` (≥ 0), `distance_m decimal?`
+(≥ 0), `steps integer?` (≥ 0), at least one of the three present (D-514), `note text?` (at most 2,000 characters,
+D-514), `revision`, `created_at`, `updated_at`, `deleted_at?`. Invariants: owner-only, no trainer path
 (ADR-030 Decision 2); written only through the commands; apart from workout sessions and the calendar count (BR-042);
 no calorie estimate is stored (ADR-030 Decision 3).
 
@@ -1053,7 +1054,7 @@ create table public.food_entries (
   -- BR-001 E = V × P / Q, written as an exact numeric product (D-408)
   check (basis = 'whole_portion' or energy_value =
          label_energy_value * portion_quantity * case basis when 'per_serving' then 1 else 0.01 end),
-  check (copied_from is null or route = 'copy'),
+  check (copied_from is null or route in ('copy', 'energy_only')),   -- D-513, migration 20261220000240
   check (replaced_by is null or (route = 'energy_only' and deleted_at is not null))
 );
 alter table public.food_entries enable row level security;
@@ -1517,6 +1518,8 @@ create function public.strength_revise_activity(p_operation_id uuid, p_activity_
 create function public.strength_set_activity_deleted(p_operation_id uuid, p_activity_id uuid, p_base_revision int,
   p_deleted boolean) returns jsonb ...;      -- soft delete or restore; revision + 1
 create function public.strength_list_activities(p_from date, p_to date) returns jsonb ...;   -- invoker, owner rows
+-- 20261220000241_strength_activity_bounds.sql (Task 84, D-514): kind ≤ 200 and note ≤ 2,000 characters
+-- (char_length), at least one of duration_seconds, distance_m, steps; the same rules in private.strength_activity_invalid
 ```
 
 ### 4.6 Coaching
@@ -2113,6 +2116,10 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-503 | New-record mark (F-096, owner 2026-12-15, "Heaviest load or best estimate"): a counted set carries the mark when it beats every earlier counted set of the exercise in load (compared in kg, BR-015) or in estimated one-rep max (D-497); "earlier" is session date, then confirmation time, then position in the session; a first set and a tie carry none. The best session volume is a total of a session, not of a set, so it never marks a set. A counted set has a load above 0: a body-weight set is not ranked and never shown as zero. | Heaviest load only | D-495; AC-F096-04 | Owner | Yes, computed on read |
 | D-510 | Upper length bound (OPEN-401, owner 2026-12-15, planning question 29): 200 characters for names and labels, 2,000 for notes, comments and cues, counted as characters (code points, SQL `char_length`) after trimming. Built for the preparation note and the client session comment (Tasks 124, 126; forward migration `20261220000110`): a check constraint on the stored `body`, the same bound in `coaching_save_prep_note`, `coaching_add_comment` and `coaching_edit_comment` answering `Invalid { field: 'body', code: 'too_long' }`, and the same rule in the coaching model; refused, never clamped (ADR-012). The migration stops when a stored row is over the bound (PA-021). Other text columns get the bound in their own tasks | Provisional bounds of WP-003 only; client-side check only | ADR-012; OPEN-401; PA-021 | Owner | Yes, by a new forward migration |
 | D-511 | Amends D-439 (owner 2026-12-15, Task 538): the failed-code limit is the provider's per-IP limit of 8 verifications per 5 minutes (96 per hour, `supabase/config.toml` `[auth.rate_limit] token_verifications`). The per-account parts of D-439 (100 failed entries per hour and 100 consecutive on one account, no reset by a new code) are withdrawn: the provider exposes no hook on an emailed-code check, so the database cannot count them. Code lifetime and single use stay as D-439 says. |
+| D-512 | Macro energy factors (owner 2026-12-15, Task 81, "Adopt 4/9/4"): protein 4, fat 9, carbohydrate 4 kcal per gram, the Regulation (EU) No 1169/2011 Annex XIV figures quoted in `docs/flow-06/legal-and-privacy.md` LEG-24 (protein, fat) and the baseline [B:138] (carbohydrate). `macroBreakdown` (C-FO-33) uses them by default (`MACRO_ENERGY_FACTORS`), so a kcal day shows each macro's share of the macro energy; a day with any kJ entry still gets no share (D-302, owner confirmed); exact decimals and half-away-from-zero rounding are unchanged. The `factors_not_recorded` value is withdrawn | Keep no factor in code | LEG-24; [B:138]; Question 5 | Owner | Yes, by a code change |
+| D-513 | Energy-only repeat (owner 2026-12-15, Task 79, "Copy as is"): `food_repeat_entry` repeats an energy-only source by copying its stored energy value exactly into an `energy_only` row (basis `whole_portion`, `copied_from` = the source), guessing nothing. D-301 holds because nothing is derived. The `food_entries` check on `copied_from` now allows route `copy` or `energy_only` (forward migration `20261220000240`); the refusal `energy_only_source` is withdrawn | Keep refusing an energy-only source | D-301; BR-008; BR-013; BR-049 | Owner | Yes, by a new forward migration |
+| D-514 | Activity entry bounds (owner 2026-12-15, Task 84, "Limits + one value required"): `kind` stays free non-blank text of at most 200 characters, `note` at most 2,000 characters (code points, `char_length`, after trimming, as D-510), and an entry has at least one of duration, distance or steps. Check constraints on `strength_activity_entries` and the same rules in `strength_log_activity` and `strength_revise_activity` answering `Invalid` `kind`/`note` `too_long` and `measures` `required`; refused, never clamped (ADR-012). The migration (`20261220000241`) stops when a stored row breaks a rule (PA-021) | Any non-blank kind, no length limit, all measures optional | D-510; ADR-012; PA-021 | Owner | Yes, by a new forward migration |
+| D-515 | Ready rule (owner 2026-12-15, Task 93, "Drop 93 + fix rule"): a task is not ready when it needs tasks and every one of them is dropped; a mix of done and dropped still counts as ready. Built in `scripts/planning/ready.mjs` (`readyTasks`) and stated in `planning/README.md`. Task 93 is dropped (Tasks 91 and 92 are dropped) | Ready when every needed task is done or dropped | D-728 | Owner | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

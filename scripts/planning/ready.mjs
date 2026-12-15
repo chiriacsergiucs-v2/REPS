@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // `pnpm plan:ready [--milestone mvp|pilot|v1|v2] [--json]`: the tasks that can start now (planning/README.md, D-728).
-// A task is ready when it is not done or dropped, every question it needs is answered and every task it needs is done
-// or dropped. Legal items are warnings and never make a task unready (operating-model §7.4). `goals/run.md` reads this
-// list at the start of a run.
+// A task is ready when it is not done or dropped, every question it needs is answered, every task it needs is done or
+// dropped, and not every task it needs is dropped (owner 2026-12-15, D-515: a task whose needed tasks were all dropped
+// has nothing to build on; a mix of done and dropped is ready). Legal items are warnings and never make a task unready
+// (operating-model §7.4). `goals/run.md` reads this list at the start of a run.
 import { pathToFileURL } from 'node:url';
 import { readJson } from './lib.mjs';
 
@@ -15,6 +16,7 @@ export function readyTasks(store, milestone) {
     .filter((t) => !closed(t) && (!milestone || t.milestone === milestone))
     .filter((t) => t.needs.questions.every((n) => questions.get(n)?.status === 'answered'))
     .filter((t) => t.needs.tasks.every((n) => tasks.has(n) && closed(tasks.get(n))))
+    .filter((t) => t.needs.tasks.length === 0 || t.needs.tasks.some((n) => tasks.get(n).status !== 'dropped'))
     .sort((a, b) => a.number - b.number);
 }
 

@@ -42,6 +42,14 @@ export {
 } from './water.ts';
 export { formatAmount } from './amount.ts';
 export {
+  MACRO_KEYS,
+  macroSummary,
+  type DayMacroLine,
+  type DayMacros,
+  type MacroKey,
+  type MacroSummaryLine,
+} from './totals.ts';
+export {
   NUTRIENT_KEYS,
   NUTRIENT_UNIT,
   perBasisField,

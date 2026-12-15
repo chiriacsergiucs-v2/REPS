@@ -17,7 +17,7 @@ import {
   type NutrientTarget,
   type WaterEntry,
 } from '../../../src/domains/food/index.ts';
-import { multiplyDecimals, perBasisField } from '../../../src/domains/food/model/index.ts';
+import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '../../../src/domains/food/model/index.ts';
 import type { Decimal } from '../../../src/shared/decimal.ts';
 import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
 import { err, ok } from '../../../src/shared/result.ts';
@@ -352,6 +352,28 @@ export function fakeFood(options: { offline?: boolean } = {}): FakeFood {
             withValue += 1;
           }
           lines.push({ nutrient, total, entriesWithValue: withValue, entriesWithout: entries.length - withValue });
+        }
+      }
+      return ok({ journalDate: date, lines });
+    },
+    async getDayMacros({ date, accountId }) {
+      if (fake.offline) return err({ kind: 'offline' });
+      const entries = [...fake.entries.values()].filter(
+        (e) => e.clientId === accountId && e.journalDate === date && e.deletedAt === null,
+      );
+      const lines: DayMacros['lines'] = [];
+      if (entries.length > 0) {
+        for (const macro of MACRO_KEYS) {
+          let total = '0' as Decimal;
+          let withValue = 0;
+          for (const entry of entries) {
+            const value = entry[`${macro}PerBasis`];
+            if (value === null || entry.portionQuantity === null) continue;
+            const factor = (entry.basis === 'per_serving' ? '1' : '0.01') as Decimal;
+            total = addDecimals(total, multiplyDecimals(multiplyDecimals(value, entry.portionQuantity), factor));
+            withValue += 1;
+          }
+          lines.push({ macro, total, entriesWithValue: withValue, entriesWithout: entries.length - withValue });
         }
       }
       return ok({ journalDate: date, lines });

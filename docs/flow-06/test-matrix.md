@@ -129,13 +129,14 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Family | Defined in FLOW 03 | Mapped to ≥ 1 test | Unmapped | Mapped only to blocked tests |
 | --- | --- | --- | --- | --- |
 | Acceptance criteria (AC) | 188 | 188 / 188 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
-| Business rules (BR) | 48 | 48 / 48 | none | none |
-| Test vectors (TV) | 38 | 38 / 38 | none | none |
+| Business rules (BR) | 49 | 49 / 49 | none | none |
+| Test vectors (TV) | 41 | 41 / 41 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 312 ids (T-001..T-312), of which T-185 is retired;
-311 active: ready 307, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 315 ids (T-001..T-315), of which T-185 is retired;
+314 active: ready 310, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-19 (plan task PT-001, ADR-025): T-311 and T-312 added for the view `food_day_macro_totals`. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
+Revision 2026-12-15 (Task 78, BR-049): T-313..T-315 added for the multi-day repeat (TV-039..TV-041), assigned to Tasks 79 and 80 in `planning/tasks.json`, since the work packages are frozen (D-728).
 Revision 2026-12-15 (owner scope change C5, WP-099..WP-101): T-300..T-309 added for AC-F055-01..03, AC-F096-01..07 and AC-F097-01..05 (D-495..D-497).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 Revision 2026-12-15 (WP-083, owner answers D-487, D-488 and D-491): T-189 and T-190 are ready (OD-5 answered for the
@@ -658,6 +659,17 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-310 | A journal write answered `consent_required` shows the approved consent message where it failed (water save, workout finish, the launch retry of an unconfirmed finish, import; food, goal and strength mappers); a trainer's goal names the client's consent; the controller line follows the release settings; at 390 and 1280 px | component | P | AC-F001-06, AC-F001-07 | — | — | D1 | S2 | identity | ready |
 | T-311 | The view `food_day_macro_totals` totals protein, fat and carbohydrate from entered values per portion, counts the entries without a value instead of summing them as 0, excludes deleted entries and leaves the energy total of `food_day_totals` unchanged | integration | P | AC-F017-03 | FX-03 | M-clock | D2 | S3 | food | ready |
 | T-312 | Another account and a trainer read no row of `food_day_macro_totals`, with or without a nutrition grant | security | N | AC-F003-04 | FX-02 | — | D4 | S3 | food | ready |
+
+### Multi-day repeat (Epic 107; Task 78, BR-049)
+
+The rule is recorded by Task 78; the tests are written by the tasks that build the repeat (Task 79 the command, Task 80
+the dialog), which list them in `needs.tests`.
+
+| Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-313 | A confirmed repeat of the 7 Dec yogurt (90 kcal) to 8..14 Dec stores seven entries of 90 kcal with `copiedFrom` = the source and leaves the source unchanged (TV-039) | integration | P,B | BR-049, TV-039 | FX-03 | — | D4 | S3 | food | ready |
+| T-314 | A repeat to 8 dates is refused as invalid with nothing stored and is never cut to 7 (TV-040) | integration | N,B | BR-049, TV-040 | FX-03 | — | D4 | S3 | food | ready |
+| T-315 | The repeat dialog lists every destination date in a preview and stores nothing until Confirm; Cancel stores nothing (TV-041), at 390 and 1280 px | component | P,N | BR-049, BR-014, TV-041 | FX-03 | M-backend | D1 | S2 | food | ready |
 
 ## Reverse index: acceptance criteria → tests
 

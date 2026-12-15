@@ -2,7 +2,9 @@
 // Traceability coverage (QG-24, D-603; WP-013): every acceptance criterion (AC), business rule (BR) and test vector
 // (TV) defined in FLOW 03 is covered by at least one active test in docs/flow-06/test-matrix.md; every id a test covers
 // is defined; every active T-### is assigned to exactly one work package and a retired one to none; the coverage table
-// and the status counts in test-matrix.md agree with the rows. A negative self-test runs first: corrupted in-memory
+// and the status counts in test-matrix.md agree with the rows. The work packages are frozen since D-728
+// (`planning/README.md`): a test added after the freeze is in no work package and is assigned instead to exactly one
+// planning task through that task's `needs.tests` in `planning/tasks.json`. A negative self-test runs first: corrupted in-memory
 // copies of the real data must fail.
 import { readFileSync } from 'node:fs';
 
@@ -14,6 +16,7 @@ export function load() {
     rules: read('docs/flow-03/business-rules.md'),
     matrix: read('docs/flow-06/test-matrix.md'),
     wps: JSON.parse(read('docs/flow-07/work-packages.json')),
+    tasks: JSON.parse(read('planning/tasks.json')).tasks,
   };
 }
 
@@ -65,12 +68,21 @@ export function analyze(data) {
     const unmapped = [...set].filter((id) => !mapped.has(id));
     if (unmapped.length) errors.push(`${fam} not covered by an active test: ${unmapped.join(', ')}`);
   }
-  // Every active test in exactly one work package; retired tests in none; packages cite only matrix tests.
+  // Every active test in exactly one work package, or, when it was added after the D-728 freeze and so is in no work
+  // package, in exactly one planning task; retired tests in none; packages cite only matrix tests.
   const where = {};
   for (const w of data.wps) for (const t of w.tests ?? []) (where[t] ??= []).push(w.id);
+  const inTasks = {};
+  for (const task of data.tasks ?? []) for (const t of task.needs?.tests ?? []) (inTasks[t] ??= []).push(task.number);
   for (const t of active) {
     const n = where[t.id]?.length ?? 0;
-    if (n !== 1) errors.push(`${t.id} is in ${n} work packages${n ? ` (${where[t.id].join(', ')})` : ''}; expected 1`);
+    const k = inTasks[t.id]?.length ?? 0;
+    if (n === 0 && k === 1) continue;
+    if (n !== 1)
+      errors.push(
+        `${t.id} is in ${n} work packages${n ? ` (${where[t.id].join(', ')})` : ''}; expected 1` +
+          (n === 0 ? ` (or, added after the D-728 freeze, in 1 planning task; it is in ${k})` : ''),
+      );
   }
   for (const id of retired) if (where[id]) errors.push(`${id} is retired but assigned to ${where[id].join(', ')}`);
   for (const id of Object.keys(where))
@@ -112,7 +124,7 @@ export function analyze(data) {
 }
 
 export function selfTest(real) {
-  const clone = () => ({ ...real, wps: structuredClone(real.wps) });
+  const clone = () => ({ ...real, wps: structuredClone(real.wps), tasks: structuredClone(real.tasks) });
   const cases = [];
   // 1. An AC that no test covers.
   const anAc = real.specs.match(/^\s*[-*]\s+\**(AC-F\d{3}-\d{2})\**:/m)[1];
@@ -129,6 +141,11 @@ export function selfTest(real) {
   const w3 = c3.wps.find((w) => w.tests.length);
   const t3 = w3.tests.shift();
   cases.push(['a test in no package', c3, t3]);
+  // 3b. A test in no package that two planning tasks claim.
+  const c3b = clone();
+  const t3b = c3b.wps.find((w) => w.tests.length).tests.shift();
+  for (const task of c3b.tasks.slice(0, 2)) task.needs.tests.push(t3b);
+  cases.push(['a test in no package and two planning tasks', c3b, t3b]);
   // 4. A BR definition removed while tests still cite it.
   const aBr = real.rules.match(/^\|\s*(BR-\d{3})\s*\|/m)[1];
   const c4 = clone();
@@ -151,5 +168,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(all.map((e) => `FAIL ${e}`).join('\n'));
     process.exit(1);
   }
-  console.log(`coverage: self-test passed (4 injected defects caught); ${summary}`);
+  console.log(`coverage: self-test passed (5 injected defects caught); ${summary}`);
 }

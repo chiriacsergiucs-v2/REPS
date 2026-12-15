@@ -9,8 +9,11 @@ and removes each row together with the pull request that adds its test.
 
 One row per uncovered change. Level: unit, ui, e2e or sql.
 
-| Task | Change | Missing test level | Should prove | Pull request |
-| ---- | ------ | ------------------ | ------------ | ------------ |
+| Task | Change                                                                                    | Missing test level | Should prove                                                                                                                                                                                                                                                 | Pull request |
+| ---- | ----------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 77   | `macroSummary` in `src/domains/food/model/totals.ts`                                      | unit               | Lines in the order carbohydrate, protein, fat; no line for a day with no entries; `total` null (unknown, never 0) when no entry carries the macro; `entriesWithout` kept for the incomplete state                                                            | #164         |
+| 77   | `getDayMacros` (C-FO-32) in `src/domains/food/data/index.ts` over `food_day_macro_totals` | unit               | Reads the one journal date, maps `total_unrounded` to a canonical decimal and the counts to numbers, returns `offline` or `unauthenticated` as typed errors                                                                                                  | #164         |
+| 77   | Macro rows (`MacroTotals`) on SCR-011 Food day and the SCR-010 food summary               | ui                 | Grams per macro in ro-RO for a day with macros; "Total incomplet" when some entries lack a macro; "necunoscut", never 0, when none carries it; an empty day shows "Nicio intrare" and no macro line; the kcal and kJ lines stay separate; at 390 and 1280 px | #164         |
 
 ## Known before D-729
 

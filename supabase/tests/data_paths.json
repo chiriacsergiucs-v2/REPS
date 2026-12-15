@@ -12,7 +12,7 @@
     "strength_sets": "authorization_four_states.sql"
   },
   "other": [
-    "app_settings",
+    "identity_app_settings",
     "consent_counterpart_profiles",
     "consent_current_grants",
     "consent_grant_versions",

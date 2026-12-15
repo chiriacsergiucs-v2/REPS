@@ -1,14 +1,20 @@
-# Goals (retired)
+# Goals
 
-Goal runs are retired (owner decision 2026-12-15, D-728 in `docs/flow-07/operating-model.md` §9). Work is planned and
+The earlier goal runs are retired (owner decision 2026-12-15, D-728 in `docs/flow-07/operating-model.md` §9). Work is planned and
 tracked in one store, `planning/`; read `planning/README.md`.
 
 ## `run goals`
 
-`run goals`, `run goal` and `run goals status` no longer run anything. When the owner says one of them, reply that goal
-runs are retired and point to the planning store: pick a milestone, an epic or a task in the dashboard, or say
+`run goals` and `run goal` follow `goals/run.md` (below); the frozen goal files no longer run. Outside a run, point to
+the planning store: pick a milestone, an epic or a task in the dashboard, or say
 "implement task 44" or "implement epic 17". The task's open questions are asked in one batch before work starts; the
 owner may answer or proceed anyway (`docs/flow-07/operating-model.md` §7.4).
+
+## The live goal file
+
+`goals/run.md` (owner decision 2026-12-15) is the one goal file that is not frozen: it runs the ready tasks of a target
+the owner picks (now: every ready task in mvp), with the cheapest execution plan (D-730), deferred tests (D-729) and
+merge when green. When the owner says `run goals` or `run goal`, follow `goals/run.md`.
 
 ## Goal files
 

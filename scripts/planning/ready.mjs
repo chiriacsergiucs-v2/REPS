@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// `pnpm plan:ready [--milestone mvp|pilot|v1|v2] [--json]`: the tasks that can start now (planning/README.md, D-728).
+// A task is ready when it is not done or dropped, every question it needs is answered and every task it needs is done
+// or dropped. Legal items are warnings and never make a task unready (operating-model §7.4). `goals/run.md` reads this
+// list at the start of a run.
+import { pathToFileURL } from 'node:url';
+import { readJson } from './lib.mjs';
+
+/** The ready tasks of a store, optionally of one milestone, in task-number order. */
+export function readyTasks(store, milestone) {
+  const questions = new Map(store.questions.map((q) => [q.number, q]));
+  const tasks = new Map(store.tasks.map((t) => [t.number, t]));
+  const closed = (t) => t.status === 'done' || t.status === 'dropped';
+  return store.tasks
+    .filter((t) => !closed(t) && (!milestone || t.milestone === milestone))
+    .filter((t) => t.needs.questions.every((n) => questions.get(n)?.status === 'answered'))
+    .filter((t) => t.needs.tasks.every((n) => tasks.has(n) && closed(tasks.get(n))))
+    .sort((a, b) => a.number - b.number);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const milestone = args.includes('--milestone') ? args[args.indexOf('--milestone') + 1] : undefined;
+  const store = {
+    tasks: readJson('planning/tasks.json').tasks,
+    questions: readJson('planning/questions.json').questions,
+    epics: readJson('planning/epics.json').epics,
+  };
+  const ready = readyTasks(store, milestone);
+  const epic = new Map(store.epics.map((e) => [e.number, e.title]));
+  if (args.includes('--json')) {
+    console.log(
+      JSON.stringify(ready.map((t) => ({ task: t.number, title: t.title, epic: t.epic, legal: t.needs.legal }))),
+    );
+  } else {
+    for (const t of ready)
+      console.log(
+        `Task ${t.number} [${t.milestone}] ${t.title} (epic ${t.epic}: ${epic.get(t.epic)})` +
+          (t.status === 'todo' ? '' : ` (${t.status})`) +
+          (t.needs.legal.length ? ` warning: legal ${t.needs.legal.join(', ')}` : ''),
+      );
+    console.log(`${ready.length} ready${milestone ? ` in ${milestone}` : ''}`);
+  }
+}

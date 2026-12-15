@@ -694,7 +694,7 @@ describe('WS-21 on the full published dataset', () => {
   }, 120_000);
 
   /** The product packages that pass every repository check, so the only ones passing live fixtures would allow. */
-  const ALLOWED = ['WP-022', 'WP-041', 'WP-059'];
+  const ALLOWED = ['WP-022', 'WP-041', 'WP-070'];
   const ask = (packageKey: string, baseSha: string) =>
     evaluateDispatch({ operationId: `op-${packageKey}`, packageKey, provider: 'provider-a', baseSha }, evidence);
 
@@ -779,7 +779,7 @@ describe('WS-21 on the full published dataset', () => {
       expect(result.decision).toBe(clear.includes(id) ? 'allow' : 'deny');
       if (result.decision === 'allow') allowed.push(id);
     }
-    // Recomputed on the tree of this change: WP-044, WP-046 and WP-048 are Done (batch B3); WP-041 stays Partially done (G-141).
+    // Recomputed on the tree of this change: WP-059 is Done (batch B6), so WP-070 passes its dependency check.
     expect(allowed).toEqual(ALLOWED);
     expect(clear).toEqual(ALLOWED);
     expect(ask('WS-21', revision).checks.find(({ check }) => check === 'dependencies')).toMatchObject({

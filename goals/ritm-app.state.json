@@ -161,7 +161,7 @@
       ],
       "output": "PR",
       "status": "pending",
-      "evidence": "PR pending (batch B3)",
+      "evidence": "PR #121",
       "date": "2026-12-14",
       "notes": "backlog: Partially done; open gaps: G-141 (SM-3 row 18 sign-in prompt not built; row 17 decided D-475)"
     },
@@ -172,7 +172,7 @@
       "needs": [],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B3)",
+      "evidence": "PR #121",
       "date": "2026-12-14",
       "notes": "WP-044 Done: every AC-F045 and UIAC-SCR023 maps to a passing test; G-031 paid; nothing open"
     },
@@ -196,7 +196,7 @@
       "needs": [],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B3)",
+      "evidence": "PR #121",
       "date": "2026-12-14",
       "notes": "WP-046 Done: AC-F048-01..05 proven, AC-F048-05 by T-246 (PT-047, PR #96); G-030, G-031 paid"
     },
@@ -209,7 +209,7 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B3)",
+      "evidence": "PR #121",
       "date": "2026-12-14",
       "notes": "WP-047 Done: AC-F051-01..05 map to T-141..T-149, T-152; G-030, G-031 paid"
     },
@@ -220,7 +220,7 @@
       "needs": [],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (batch B3)",
+      "evidence": "PR #121",
       "date": "2026-12-14",
       "notes": "WP-048 Done: T-153..T-155 and UIAC-SCR027-01..02, UIAC-SCR021-08 pass; G-030, G-031 paid"
     },
@@ -298,10 +298,10 @@
         "S23"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B6)",
+      "date": "2026-12-14",
+      "notes": "WP-059 Done: G-053, G-054, G-056, G-057 paid; T-083/T-241 e2e local only (G-124)"
     },
     {
       "id": "S25",
@@ -311,10 +311,10 @@
         "S24"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B6)",
+      "date": "2026-12-14",
+      "notes": "WP-055 Done: G-051 paid in PR #87, G-052 in PR #93, G-055 in PR #17"
     },
     {
       "id": "S26",
@@ -324,10 +324,10 @@
         "S24"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B6)",
+      "date": "2026-12-14",
+      "notes": "WP-056 Done: G-051 paid in PR #87"
     },
     {
       "id": "S27",
@@ -337,10 +337,10 @@
         "S24"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B6)",
+      "date": "2026-12-14",
+      "notes": "WP-057 Done: G-052 paid in PR #93"
     },
     {
       "id": "S28",

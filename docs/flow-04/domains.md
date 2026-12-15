@@ -13,6 +13,8 @@
   the domain edges and `CATEGORIES` moves to `src/shared` (RV2-021); the UI kit is outside the kernel and EN-4 allows only
   the kernel files (RV2-022); derived values have one source, the SQL views (RV2-026); the validation was re-run after
   the FLOW 09 `features.json` changes (RV2-001).
+- **Revision 2026-12-15 (Task 95, owner answers to Questions 49 and 86):** a food export's transfer → food edge is
+  decided per feature; no edge is added now (_Notes on the edges_).
 
 ## Method
 
@@ -67,6 +69,19 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   that cannot roll the command back (ADR-016, R-11), for example invitation acceptance [B:627-633], session finished
   [B:671-675], note published [B:722-724]. This is a SQL-level edge; no V1 TypeScript import needs it (see below).
 - **discovery → food** comes from conditional F-026 Stories (→ F-017) [B:581].
+- **transfer → food for a food export: decided per feature, no edge yet (Task 95, 2026-12-15).** A food export (Epic
+  142 Data export, Tasks 96 to 98) moves the client's own food records out, which the transfer row above does not allow
+  (food is in its "Must not depend on" column) and the transfer invariant limits to "the signed-in client's own strength
+  records". Owner answers of 2026-12-15 to Question 49 and Question 86: keep the ADR-022 rule and decide per feature
+  (option a); the change that first needs a domain edge adds its matrix row and its architecture-test row together.
+  So this note adds no edge: the transfer row, the V1 TypeScript edges, the dependency graph, the EN-7 data and the
+  invariant stay as they are. The first of Tasks 96 to 98 that makes transfer import food's `index.ts` or makes a
+  transfer-owned SQL object read a food table moves `food` from the transfer row's forbidden column to its allowed
+  dependencies, adds the transfer → food row to the V1 TypeScript edges with the imports it needs, adds the edge to the
+  graph, and widens the invariant to "the signed-in client's own strength and food records", all in one pull request
+  that EN-1, EN-2, EN-7 and EN-8 check. A food export that food or `src/app` builds alone needs none of this: `src/app`
+  may import every domain's `index.ts` (V1 TypeScript edges below). An edge alone is not an ADR trigger (Question 86);
+  a new table, view or command for the export cites ADR-025 (Question 53).
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the
   server rules of F-003 and F-021 still hold and nothing else breaks; F-022 cannot be selected without F-090

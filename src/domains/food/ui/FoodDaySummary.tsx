@@ -1,11 +1,12 @@
 // The food part of SCR-010 Journal today (F-017; screens.md SCR-010): today's logged-energy total (CMP-100, nothing
-// numeric for a day with no entries, AC-F017-05), the add menu (CMP-104) and "Vezi ziua" (SCR-011). It loads and fails
+// numeric for a day with no entries, AC-F017-05), the macro totals (Task 77), the add menu (CMP-104) and "Vezi ziua" (SCR-011). It loads and fails
 // on its own, so the workout section stays usable when this one fails (SCR-010 Error state).
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '../data/index.ts';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
+import { MacroTotals } from './MacroTotals.tsx';
 import type { FoodContext } from './shared.ts';
 import './food.css';
 
@@ -50,6 +51,9 @@ export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
       {load.kind === 'offline' ? <EmptyState text={t('food.day.offlineNotLoaded')} /> : null}
       {load.kind === 'ready' && load.day.entries.length === 0 ? <EmptyState text={t('journal.food.empty')} /> : null}
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
+      {load.kind === 'ready' && load.day.entries.length > 0 ? (
+        <MacroTotals {...props} date={today} reloadKey={attempt} />
+      ) : null}
       <AddFoodMenu {...props} date={today} items={props.addItems} />
       <a className="link link--standalone" href={nav.href(nav.day(today))}>
         {t('journal.seeDay')}

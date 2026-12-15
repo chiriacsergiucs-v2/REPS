@@ -15,6 +15,7 @@ import type { WaterDay, WaterEntry, WaterEntryInput, WaterError } from '../model
 import type { FoodGoal, GoalError, GoalInput } from '../model/goals.ts';
 import type { DayNutrientLine, DayNutrients, NutrientKey } from '../model/nutrients.ts';
 import type { NutrientTarget, TargetError, TargetInput } from '../model/targets.ts';
+import type { DayMacroLine, DayMacros, MacroKey } from '../model/totals.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 type FoodCommandResult<T, E extends { kind: string } = FoodError> = Promise<Result<T, CommandError<E>>>;
@@ -75,6 +76,11 @@ export interface FoodData {
   getGoals(): Promise<Result<FoodGoal[], ReadError>>;
   /** C-FO-28 (F-094): per nutrient, the day total of entered values and the entries with and without a value. */
   getDayNutrients(input: { date: CivilDate; accountId: AccountId }): Promise<Result<DayNutrients, ReadError>>;
+  /**
+   * C-FO-32 (F-017, Task 77): per macro, the day total of entered values and the entries with and without a value,
+   * from the owner-only view `food_day_macro_totals` (never a trainer read, AC-F003-04).
+   */
+  getDayMacros(input: { date: CivilDate; accountId: AccountId }): Promise<Result<DayMacros, ReadError>>;
   /** C-FO-29 (F-095). */
   saveNutrientTarget(input: TargetInput, opts: CommandOptions): FoodCommandResult<NutrientTarget, TargetError>;
   /** C-FO-30: the owner's targets, newest start first (never a trainer read, D-484). */
@@ -207,6 +213,16 @@ const NUTRIENT_COLUMNS =
 type NutrientRow = {
   journalDate: CivilDate;
   nutrient: NutrientKey;
+  total: string;
+  entriesWithValue: number;
+  entriesWithout: number;
+};
+
+const MACRO_COLUMNS =
+  'journalDate:journal_date,macro,total:total_unrounded::text,entriesWithValue:entries_with_value,entriesWithout:entries_without';
+type MacroRow = {
+  journalDate: CivilDate;
+  macro: MacroKey;
   total: string;
   entriesWithValue: number;
   entriesWithout: number;
@@ -386,6 +402,21 @@ export const foodData: FoodData = {
       .filter((row) => row.journalDate === date)
       .map((row) => ({
         nutrient: row.nutrient,
+        total: canonical(row.total) as Decimal,
+        entriesWithValue: Number(row.entriesWithValue),
+        entriesWithout: Number(row.entriesWithout),
+      }));
+    return ok({ journalDate: date, lines });
+  },
+  async getDayMacros({ date, accountId }) {
+    // The view already filters on the caller (owner-only); the date narrows the read (G-026).
+    void accountId;
+    const rows = await query<MacroRow>('food_day_macro_totals', MACRO_COLUMNS, { journal_date: date });
+    if (!rows.ok) return err(readError(rows.error));
+    const lines: DayMacroLine[] = rows.value
+      .filter((row) => row.journalDate === date)
+      .map((row) => ({
+        macro: row.macro,
         total: canonical(row.total) as Decimal,
         entriesWithValue: Number(row.entriesWithValue),
         entriesWithout: Number(row.entriesWithout),

@@ -22,6 +22,7 @@ import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
 import { formatDayTotals } from '../model/index.ts';
 import type { DayTotals, FoodEntry } from '../model/types.ts';
 import type { FoodDay } from '../data/index.ts';
+import { MacroTotals } from './MacroTotals.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 import './food.css';
 
@@ -228,6 +229,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         ) : null}
       </div>
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
+      {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
       {props.GoalSlot ? (
         <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
       ) : null}

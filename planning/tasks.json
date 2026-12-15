@@ -9444,7 +9444,7 @@
       "title": "Show macro totals in the day summary",
       "epic": 98,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           5,
@@ -9470,7 +9470,7 @@
           "T-198"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #164 (Tasks 77, 78, 95), CI run 49576166216 green (verify)",
       "history": [
         {
           "date": "",
@@ -9487,6 +9487,10 @@
             "date": "",
             "notes": "OWNER: confirm that macro rows extend selected F-017 Food journal day view and daily totals (stop condition 7.2 item 7). Also PA-005/PA-017 ADR question at package start."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in PR #164: macro rows (carbohydrate, protein, fat in g, ro-RO) on SCR-011 Food day and the SCR-010 food summary from the owner-only view food_day_macro_totals (C-FO-32 getDayMacros, Task 76); pure helper src/domains/food/model/totals.ts (macroSummary); keys food.day.macros.*; unknown when no entry carries a macro, \"Total incomplet\" when some lack it, nothing for an empty day; kcal and kJ lines unchanged (D-302; Question 5 answered: no conversion). Scope: macro rows extend F-017 Food journal day view and daily totals (Question 90: the owner's pick selects). No new tests (D-729): rows in planning/test-gaps.md. Run plan: Mixed (D-730), batch B of 5."
         }
       ],
       "was": [
@@ -9504,7 +9508,7 @@
       "title": "Record the multi-day repeat rule",
       "epic": 107,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -9519,7 +9523,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #164 (Tasks 77, 78, 95), CI run 49576166216 green (verify)",
       "history": [
         {
           "date": "",
@@ -9534,6 +9538,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Recorded in PR #164: BR-049 (repeat to at most 7 destination dates, preview of the dates, Confirm before saving; more than 7 refused, never cut) from the owner answer to Question 94; BR-014 states the repeat's Confirm is its explicit Save; TV-039..TV-041; test-matrix rows T-313..T-315 assigned to Task 79 (T-313, T-314) and Task 80 (T-315). decisions.md and backlog.md are frozen (D-728), so the decision stays in Question 94. check-coverage now accepts a post-freeze test assigned to exactly one planning task (work packages are frozen). QUESTION for the owner (not invented, next batch): the answer says \"up to 7 days\"; BR-049 reads it as 7 destination dates, not counting the source's own date, and allows any dates (not only consecutive ones). Confirm or correct this reading before Task 79. Run plan: Mixed (D-730), batch B of 5."
         }
       ],
       "was": [
@@ -9571,7 +9579,9 @@
           "T-023",
           "T-026",
           "T-018",
-          "T-057"
+          "T-057",
+          "T-313",
+          "T-314"
         ]
       },
       "evidence": "",
@@ -9626,7 +9636,8 @@
           "T-125",
           "T-229",
           "T-194",
-          "T-195"
+          "T-195",
+          "T-315"
         ]
       },
       "evidence": "",
@@ -10443,7 +10454,7 @@
       "title": "Settle the transfer-to-food boundary for a food export",
       "epic": 142,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -10463,7 +10474,7 @@
           "T-176"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #164 (Tasks 77, 78, 95), CI run 49576166216 green (verify)",
       "history": [
         {
           "date": "",
@@ -10478,6 +10489,10 @@
             "date": "",
             "notes": "OWNER scope decision: food export serves F-037 Date-limited printable nutrition report (not selected); workout export F-060 is built."
           }
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Decided in PR #164: docs/flow-04/domains.md (Notes on the edges, revision line) records the owner answers to Questions 49 and 86: per feature under ADR-022 (option a); no transfer -> food edge is added now; the first of Tasks 96 to 98 that needs it adds the matrix row, the V1 TypeScript edge, the graph edge, the EN-7 data and the widened invariant (\"own strength and food records\") together. The invariant \"own strength records only\" is unchanged meanwhile. No ADR: an edge alone is not an ADR trigger (Question 86); export objects cite ADR-025 (Question 53). Run plan: Mixed (D-730), batch B of 5."
         }
       ],
       "was": [

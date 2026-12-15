@@ -181,7 +181,7 @@ Test T-206 is this rehearsal; T-207 rehearses a client rollback; T-208 a forward
   and, when the release raises the minimum, the value written. Unset, it is 0 and no client is ever asked to update. Pushed ≠ merged ≠ deployed ≠
   live-verified (FB practice, ER §D).
 - Firm identity (ADR-027, owner 2026-12-15): the firm's legal name, fiscal code (CUI) and Trade Register number
-  (Nr. Reg. Com.) are filled in, none a placeholder (the pre-release placeholders are the name `RitM` and the CUI `12344567`, D-491), before the owner approves a production release; the release record
+  (Nr. Reg. Com.) are filled in, none a placeholder (the pre-release placeholders are the name `RitM` and the CUI `12344567` and the Reg. Com. text `în curs de înregistrare`, D-491), before the owner approves a production release; the release record
   names the values the build carries. No package or staging deploy waits on them.
 
 ## 11. Owner actions (FLOW 09 RV4-010)

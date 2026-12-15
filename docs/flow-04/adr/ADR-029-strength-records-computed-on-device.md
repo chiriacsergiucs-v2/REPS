@@ -1,6 +1,6 @@
 # ADR-029: Strength records, estimate and progress computed on the device
 
-- Status: Proposed (owner acceptance: merging the pull request that adds it)
+- Status: Accepted (owner, 2026-12-15: the owner merged the pull request that adds it, #142)
 - Date: 2026-12-15 · Stage: owner-added features F-055 Estimated one-rep max, F-096 Personal records per exercise, F-097
   Exercise progress graph (change class C5; this ADR is class C4)
 
@@ -48,3 +48,4 @@ item 1), so an ADR is needed. The question is where the values are computed and 
 ## Status log
 
 - 2026-12-15: drafted with the C5 scope change; Proposed until the pull request is merged by the owner.
+- 2026-12-15: Accepted. The owner merged the pull request that adds it (#142), which was the acceptance rule stated above; WP-099 builds the first part (F-055).

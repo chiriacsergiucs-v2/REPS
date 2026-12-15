@@ -197,7 +197,15 @@ export function SessionScreen({
           {exercises.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
           {exercises.map(([exerciseId, name]) => (
             <section key={exerciseId} className="strength__block">
-              <h2>{name}</h2>
+              <h2>
+                {nav.exerciseHistory ? (
+                  <a className="link" href={nav.href(nav.exerciseHistory(exerciseId))}>
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
+              </h2>
               <ol className="strength__sets">
                 {current.sets
                   .filter((s) => s.exerciseId === exerciseId)

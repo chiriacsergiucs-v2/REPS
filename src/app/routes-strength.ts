@@ -1,5 +1,5 @@
 // Mounted strength routes (FLOW 12), each inside its feature constant's branch (T-201). Kept apart so domain work does
-// not collide in routes.ts. navigation.md §4: RT-12..RT-14 (F-018), RT-15 and RT-16 (F-045).
+// not collide in routes.ts. navigation.md §4: RT-12..RT-14 (F-018), RT-15 and RT-16 (F-045), RT-36 (F-055).
 import type { RouteDef } from './route-def.ts';
 
 export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
@@ -9,6 +9,9 @@ export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-13', pattern: '/antrenamente/activ', auth: 'signedIn' },
         { id: 'RT-14', pattern: '/antrenamente/sesiune/:id', auth: 'signedIn' },
       ] as const)
+    : []),
+  ...(__FEATURE_F_018__ && __FEATURE_F_055__
+    ? ([{ id: 'RT-36', pattern: '/antrenamente/exercitiu/:id', auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_018__ && __FEATURE_F_045__
     ? ([

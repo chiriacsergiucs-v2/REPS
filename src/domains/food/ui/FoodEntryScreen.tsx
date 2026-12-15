@@ -1,5 +1,6 @@
 // SCR-014 Food entry (F-006, F-017, F-032, F-033; screens.md): one saved entry with every stored input, its energy and
-// its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, replace and delete actions.
+// its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, repeat, replace and delete
+// actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
 import { Fragment, useEffect, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '../../../platform/i18n/index.ts';
@@ -8,6 +9,7 @@ import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { Uuid } from '../../../shared/ids.ts';
 import type { FoodEntry } from '../model/types.ts';
+import { RepeatEntryDialog } from './RepeatEntryDialog.tsx';
 import {
   BASIS_KEY,
   commandMessage,
@@ -26,6 +28,8 @@ export interface FoodEntryScreenProps extends FoodContext {
   entryId: Uuid;
   /** The actions of the enabled features (copy F-032, replace F-033). */
   canCopy: boolean;
+  /** Repeat over several days (Task 80, BR-049): a copy to more than one date (BR-014), so it follows F-032. */
+  canRepeat?: boolean;
   canReplace: boolean;
 }
 
@@ -113,6 +117,8 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
   const [copiedFrom, setCopiedFrom] = useState<FoodEntry | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState<MessageKey | null>(null);
+  const [repeating, setRepeating] = useState(false);
+  const [repeated, setRepeated] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -228,6 +234,17 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
               <span className="btn__label">{t('food.entry.copy')}</span>
             </a>
           ) : null}
+          {props.canRepeat ? (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                setRepeated(null);
+                setRepeating(true);
+              }}
+            >
+              {t('food.repeat.action')}
+            </Button>
+          ) : null}
           <Button variant="danger" onPress={() => (online ? setConfirm(true) : setMessage('error.offlineWrite'))}>
             {t('action.delete')}
           </Button>
@@ -238,6 +255,23 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
           ) : null}
         </div>
       )}
+      {repeated !== null ? (
+        <p role="status">
+          {repeated === 1 ? t('food.repeat.savedOne') : t('food.repeat.savedMany', { n: String(repeated) })}
+        </p>
+      ) : null}
+      {props.canRepeat && !deleted ? (
+        <RepeatEntryDialog
+          {...props}
+          open={repeating}
+          entry={entry}
+          onClose={() => setRepeating(false)}
+          onRepeated={(created) => {
+            setRepeating(false);
+            setRepeated(created.length);
+          }}
+        />
+      ) : null}
       <ConfirmDialog
         open={confirm}
         title={t('food.delete.title')}

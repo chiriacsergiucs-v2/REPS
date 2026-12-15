@@ -338,6 +338,12 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:journal.connected` "Conexiune cu {trainer} · Partajat: {categories}" (Connection with {trainer} · Shared:
   {categories}) [P] (gender-neutral, RV3-027); `k:category.none` "nimic" (nothing) [P]; `k:category.workouts` "antrenamente" (workouts) [P];
   `k:category.food` "jurnalul de mâncare" (the food journal) [P].
+- **Macro breakdown (Task 82, C-FO-33, D-512):** each macro line of the food section also shows its share of the macro
+  energy as text, `k:food.day.breakdown.share` "{percent} din energia macronutrienților" ({percent} of the macro energy)
+  [P]; an incomplete day adds `k:food.day.breakdown.partial` "Procentele țin cont doar de intrările care au valori."
+  (The percentages count only the entries that have values.) [P]; a day with any kJ entry shows no percentage and
+  `k:food.day.breakdown.kj` "Procentele nu se afișează într-o zi cu intrări în kJ." (Percentages are not shown on a day
+  with kJ entries.) [P]. An unknown macro is never shown as 0 and gets no share.
 - **States:**
 
 | State | Visible |
@@ -721,6 +727,21 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   screen **stays** on SCR-014 in a deleted state (UI-D26, RV3-004): `k:food.detail.deleted` "Intrarea a fost ștearsă."
   (The entry was deleted.) [P], "Anulează ștergerea" and the link `k:food.detail.goToDay` "Mergi la ziua {date}" (Go
   to the day {date}) [P]; Undo stays possible until the person leaves the screen, as D-342 states.
+- **Repeat (Task 80, BR-049, C-FO-34):** `k:food.repeat.action` "Repetă în alte zile" (Repeat on other days) [P]
+  opens CMP-012 `k:food.repeat.title` "Repetă intrarea" (Repeat the entry) [P] with `k:food.repeat.intro` "Alege până
+  la {max} zile. Intrarea se adaugă în fiecare zi aleasă după ce confirmi." (Pick up to {max} days. The entry is added
+  on each chosen day after you confirm.) [P], a date field `k:food.repeat.date` "Zi" (Day) [P] and
+  `k:food.repeat.add` "Adaugă ziua" (Add the day) [P]; the list `k:food.repeat.chosen` "Zile alese" (Chosen days) [P]
+  (empty: `k:food.repeat.none` "Nicio zi aleasă." (No day chosen.) [P]) with `k:food.repeat.remove` "Elimină {date}"
+  (Remove {date}) [P] per date; the count `k:food.repeat.countOne` "Se va crea 1 intrare." (1 entry will be created.)
+  [P] or `k:food.repeat.countMany` "Se vor crea {n} intrări." ({n} entries will be created.) [P]; Cancel and
+  `k:food.repeat.confirm` "Confirmă" (Confirm) [P]. Refusals: `k:food.repeat.pickDate` "Alege o zi." (Pick a day.)
+  [P]; `k:food.repeat.sameDay` "Alege o altă zi decât cea a intrării." (Pick a day other than the entry's.) [P];
+  `k:food.repeat.duplicate` "Ziua este deja aleasă." (The day is already chosen.) [P]; at 7 dates the field and Add are
+  blocked with `k:food.repeat.limit` "Poți alege cel mult 7 zile." (You can pick at most 7 days.) [P]. After Confirm:
+  `k:food.repeat.savedOne` "Intrarea a fost adăugată într-o zi." (The entry was added on one day.) [P] or
+  `k:food.repeat.savedMany` "Intrarea a fost adăugată în {n} zile." (The entry was added on {n} days.) [P]. A failed or
+  unconfirmed save keeps the dates and retries with the same operation id.
 - **Validation:** none.
 - **Outcomes:** read only.
 - **Copy:** `k:food.detail.labelValue` "Valoare pe etichetă" (Label value) [P]; `k:food.detail.state` "Stare" (State)
@@ -3035,6 +3056,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.basis.per100g` | la 100 g | per 100 g | proposed copy |
 | `food.basis.per100ml` | la 100 ml | per 100 mL | proposed copy |
 | `food.basis.perServing` | la o porție | per serving | proposed copy |
+| `food.day.breakdown.kj` | Procentele nu se afișează într-o zi cu intrări în kJ. | Percentages are not shown on a day with kJ entries. | proposed copy |
+| `food.day.breakdown.partial` | Procentele țin cont doar de intrările care au valori. | The percentages count only the entries that have values. | proposed copy |
+| `food.day.breakdown.share` | {percent} din energia macronutrienților | {percent} of the macro energy | proposed copy |
 | `food.day.empty` | Nicio intrare | No entries | proposed copy |
 | `food.day.offlineNotLoaded` | Ziua aceasta nu a fost încărcată înainte. Revino când ai conexiune. | This day was not loaded before. Come back when you are online. | proposed copy |
 | `food.day.title` | Mâncare | Food | proposed copy |
@@ -3144,6 +3168,23 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.prep.prepared` | preparat conform instrucțiunilor | prepared as directed | proposed copy |
 | `food.progress.goal` | Obiectiv: {logged} din {goal} | Goal: {logged} of {goal} | proposed copy |
 | `food.progress.target` | {nutrient}: {logged} din {target} {unit} | {nutrient}: {logged} of {target} {unit} | proposed copy |
+| `food.repeat.action` | Repetă în alte zile | Repeat on other days | proposed copy |
+| `food.repeat.add` | Adaugă ziua | Add the day | proposed copy |
+| `food.repeat.chosen` | Zile alese | Chosen days | proposed copy |
+| `food.repeat.confirm` | Confirmă | Confirm | proposed copy |
+| `food.repeat.countMany` | Se vor crea {n} intrări. | {n} entries will be created. | proposed copy |
+| `food.repeat.countOne` | Se va crea 1 intrare. | 1 entry will be created. | proposed copy |
+| `food.repeat.date` | Zi | Day | proposed copy |
+| `food.repeat.duplicate` | Ziua este deja aleasă. | The day is already chosen. | proposed copy |
+| `food.repeat.intro` | Alege până la {max} zile. Intrarea se adaugă în fiecare zi aleasă după ce confirmi. | Pick up to {max} days. The entry is added on each chosen day after you confirm. | proposed copy |
+| `food.repeat.limit` | Poți alege cel mult 7 zile. | You can pick at most 7 days. | proposed copy |
+| `food.repeat.none` | Nicio zi aleasă. | No day chosen. | proposed copy |
+| `food.repeat.pickDate` | Alege o zi. | Pick a day. | proposed copy |
+| `food.repeat.remove` | Elimină {date} | Remove {date} | proposed copy |
+| `food.repeat.sameDay` | Alege o altă zi decât cea a intrării. | Pick a day other than the entry's. | proposed copy |
+| `food.repeat.savedMany` | Intrarea a fost adăugată în {n} zile. | The entry was added on {n} days. | proposed copy |
+| `food.repeat.savedOne` | Intrarea a fost adăugată într-o zi. | The entry was added on one day. | proposed copy |
+| `food.repeat.title` | Repetă intrarea | Repeat the entry | proposed copy |
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
 | `food.saved` | Intrare salvată | Entry saved | proposed copy |
@@ -3509,7 +3550,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 657 keys; 579 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 677 keys; 599 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

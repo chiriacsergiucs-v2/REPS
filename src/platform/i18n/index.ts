@@ -65,3 +65,8 @@ export function formatMonth(month: CivilMonth): string {
     new Date(Date.UTC(y, m - 1, 1)),
   );
 }
+
+/** A whole percent as Romanian text, e.g. 48 → "48 %" (Task 82; the number is formatted as given, never rounded here). */
+export function formatPercent(whole: number): string {
+  return new Intl.NumberFormat(LOCALE, { style: 'unit', unit: 'percent', maximumFractionDigits: 20 }).format(whole);
+}

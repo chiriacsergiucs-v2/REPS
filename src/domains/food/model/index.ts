@@ -93,3 +93,4 @@ export {
   type MacroShare,
   type NoShareReason,
 } from './breakdown.ts';
+export { addRepeatDate, REPEAT_MAX_DATES, type RepeatDateProblem } from './repeat.ts';

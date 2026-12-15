@@ -47,7 +47,7 @@ export {
   type NutrientTarget,
   type TargetInput,
 } from './model/index.ts';
-export { foodData, type FoodData, type FoodDay } from './data/index.ts';
+export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export {
   ClientFoodDayScreen,

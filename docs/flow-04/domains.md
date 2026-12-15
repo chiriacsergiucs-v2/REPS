@@ -20,6 +20,10 @@
   transfer row's allowed dependencies, the graph gains the edge, the transfer invariant reads "own strength and food
   records", and the EN-8 edge data (`supabase/tests/rls_everywhere.sql`) gains the row. No V1 TypeScript edge yet: the
   read imports no food code (_Notes on the edges_).
+- **Revision 2026-12-15 (Task 97, as Tasks 95 and 96 recorded):** the food export file builder
+  (`src/domains/transfer/model/export-food-csv.ts`) imports the food index types `FoodEntry` and `EnergyUnit`, so the
+  V1 TypeScript edges gain transfer → food and the EN-7 matrix constant (`tests/architecture/rules.ts`) gains it in the
+  same pull request.
 
 ## Method
 
@@ -101,7 +105,7 @@ EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accid
 | --- | --- | --- |
 | identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in `src/shared/categories.ts`; `PilotEventType` is used only by SQL tests, so measurement has no `src` folder in V1) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
-| transfer | strength | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060) |
+| transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
 
 A domain edge that is not a V1 TypeScript edge is added to the matrix by the change that first needs it, with EN-7

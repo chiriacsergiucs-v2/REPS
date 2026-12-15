@@ -110,7 +110,15 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
   const entryId = uuidParam(id);
   if (!entryId) return <NotFound />;
   if (!ctx) return null;
-  return <FoodEntryScreen {...ctx} entryId={entryId} canCopy={__FEATURE_F_032__} canReplace={__FEATURE_F_033__} />;
+  return (
+    <FoodEntryScreen
+      {...ctx}
+      entryId={entryId}
+      canCopy={__FEATURE_F_032__}
+      canRepeat={__FEATURE_F_032__}
+      canReplace={__FEATURE_F_033__}
+    />
+  );
 }
 
 export function foodScreen(routeId: string, params: Record<string, string>): ReactElement | null {

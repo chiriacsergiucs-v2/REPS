@@ -5,7 +5,7 @@
 import { callFunction, query } from '../../../platform/backend/index.ts';
 import { runCommand, type CommandError, type CommandName } from '../../../platform/commands/index.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
-import type { NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
+import type { Invalid, NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
 import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { CivilDate, Instant } from '../../../shared/time.ts';
@@ -21,6 +21,8 @@ export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 type FoodCommandResult<T, E extends { kind: string } = FoodError> = Promise<Result<T, CommandError<E>>>;
 export type ReadError = Unauthenticated | Transport;
 export type FoodDay = { entries: FoodEntry[]; totals: DayTotals };
+/** C-FO-34 errors: the food errors and the date list's own (`required`, `too_many` above 7, `duplicate`; BR-049). */
+export type RepeatError = FoodError | Invalid<'dates'>;
 
 export interface FoodData {
   /** C-FO-01. */
@@ -42,6 +44,14 @@ export interface FoodData {
     input: { entryId: Uuid; baseRevision: number; input: LabelEntryInput },
     opts: CommandOptions,
   ): FoodCommandResult<{ replacement: FoodEntry; replacedId: Uuid }>;
+  /**
+   * C-FO-34 (Task 80, BR-049): one new entry per destination date (1 to 7, the source's own day not counted), saved
+   * only on the dialog's Confirm; more than 7 is refused by the database, never cut.
+   */
+  repeatFoodEntry(
+    input: { sourceId: Uuid; dates: CivilDate[] },
+    opts: CommandOptions,
+  ): FoodCommandResult<FoodEntry[], RepeatError>;
   /**
    * C-FO-06: the live entries of the day, oldest first, and the per-unit totals of the owner-only view. `accountId`
    * narrows the read to the owner's own rows: an account that is also a trainer can read a client's shared entries
@@ -99,6 +109,7 @@ const END_FAST: CommandName = 'food_end_fast';
 const REVISE_FAST: CommandName = 'food_revise_fast';
 const SAVE_GOAL: CommandName = 'food_save_goal';
 const SAVE_TARGET: CommandName = 'food_save_target';
+const REPEAT: CommandName = 'food_repeat_entry';
 
 const WATER_COLUMNS =
   'id,clientId:client_id,journalDate:journal_date,amountMl:amount_ml,entryZone:entry_zone,deletedAt:deleted_at,revision,recordedAt:recorded_at';
@@ -292,6 +303,14 @@ export const foodData: FoodData = {
     return done.ok
       ? ok({ replacement: toEntry(done.value.replacement as EntryRow), replacedId: done.value.replacedId })
       : done;
+  },
+  async repeatFoodEntry({ sourceId, dates }, opts) {
+    const done = await runCommand<{ entries: EntryRow[] }, RepeatError>(
+      REPEAT,
+      { p_source_id: sourceId, p_dates: dates },
+      opts,
+    );
+    return done.ok ? ok(done.value.entries.map(toEntry)) : done;
   },
   async getFoodDay({ date, accountId }) {
     // Both reads ask for the one journal date (G-026); the entries also ask for the owner's rows only (G-050). The

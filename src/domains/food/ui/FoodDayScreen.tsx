@@ -22,7 +22,7 @@ import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
 import { formatDayTotals } from '../model/index.ts';
 import type { DayTotals, FoodEntry } from '../model/types.ts';
 import type { FoodDay } from '../data/index.ts';
-import { MacroTotals } from './MacroTotals.tsx';
+import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 
 export interface FoodDayScreenProps extends FoodContext {

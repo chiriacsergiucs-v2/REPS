@@ -17,7 +17,7 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   food: [],
   strength: [],
   coaching: ['strength', 'food', 'consent'],
-  transfer: ['strength'],
+  transfer: ['strength', 'food'],
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022). */

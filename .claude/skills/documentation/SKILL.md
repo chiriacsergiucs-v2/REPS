@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: Keep the docs in step with a change in the same pull request — the planning task's status and evidence, test-matrix status, change-management steps for the change class (ADR, revision line, impact list) and unbuilt work as tasks — then run the docs checks. Use at lifecycle step 14 of every package and for any change to a spec, ADR, ledger or the operating model. Do not use to write code or tests (use build or test) or to edit an implemented ADR (write a new one).
+description: Keep the docs in step with a change in the same pull request — the planning task's status and evidence, test-matrix status, change-management steps for the change class (ADR, revision line, impact list) and unbuilt work as tasks — then run the docs checks. Use when a package reaches lifecycle step 14 and for any change to a spec, ADR, ledger or the operating model. Do not use when the task is to write code or tests (use build or test) or to edit an implemented ADR (write a new one).
 ---
 
 # documentation

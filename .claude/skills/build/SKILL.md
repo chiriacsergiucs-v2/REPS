@@ -1,6 +1,6 @@
 ---
 name: build
-description: Default development flow for one planning task — select, gather context, plan, implement (directly or through the feature skill), test, review, document, open the pull request and drive verify to green. Use when asked to implement, fix or change something, or to "implement task 44" or an epic. Do not use for a release (use release), a read-only review (use review) or a docs-only ledger update with no package work (use documentation).
+description: Default development flow for one planning task — select, gather context, plan, implement (directly or through the feature skill), test, review, document, open the pull request and drive verify to green. Use when asked to implement, fix or change something, or to "implement task 44" or an epic. Do not use when the work is a release (use release), a read-only review (use review), a docs-only ledger update with no package work (use documentation) or a vertical slice that adds a user-visible capability (use feature, called from build).
 ---
 
 # build

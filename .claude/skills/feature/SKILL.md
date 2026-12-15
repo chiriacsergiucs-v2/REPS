@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Build one vertical slice that adds a user-visible capability — migration and SQL with RLS, SQL tests, domain model, data adapter, screens with typed text keys, find-it tests, feature registry entry and docs — in one pull request. Use for a Phase 3 package or any package that adds a user-visible capability, called from build. Do not use for foundation, tooling or docs-only packages (use build directly) or for a release (use release).
+description: Build one vertical slice that adds a user-visible capability — migration and SQL with RLS, SQL tests, domain model, data adapter, screens with typed text keys, find-it tests, feature registry entry and docs — in one pull request. Use when a Phase 3 package or any other package adds a user-visible capability, called from build. Do not use when the package is foundation, tooling or docs-only (use build directly) or a release (use release).
 ---
 
 # feature

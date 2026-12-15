@@ -138,6 +138,7 @@ Result: **54 of 54 rows pass** (52 at FLOW 05; FLOW 09 added the active-navigati
 | `--fs-lg` | 18 px / 26 px | 600 | `h2` section headings, row titles |
 | `--fs-xl` | 22 px / 28 px | 700 | `h1` screen titles |
 | `--fs-2xl` | 28 px / 34 px | 700 | Key numbers: portion energy preview, plate result, timer |
+| `--fs-display` | 34 px / 36 px | 800 (`--fw-display`) | Display numerals of the Fitness look (Task 697): token only until a screen splits the figure from its unit |
 
 - Text never overflows its container at 200% zoom (WCAG 1.4.4) and at 390 px; long Romanian words wrap with
   `overflow-wrap: anywhere` only in user-provided text (names, labels, notes), never in controls, whose labels must fit
@@ -162,7 +163,7 @@ Result: **54 of 54 rows pass** (52 at FLOW 05; FLOW 09 added the active-navigati
 | --- | --- | --- |
 | `--r-sm` | 6 px | Inputs, buttons, badges |
 | `--r` | 10 px | Cards, list groups |
-| `--r-lg` | 16 px | Dialogs, bottom sheets (top corners only on phone) |
+| `--r-lg` | 26 px | Dialogs, bottom sheets (top corners only on phone), the glass cards. Revised 2026-12-15 (Task 697): was 16 px |
 | `--r-pill` | 999 px | Status tags |
 | `--shadow-1` | `0 1px 2px rgb(0 0 0 / 0.08)` | Cards (light); dark uses `--surface-2` borders instead of shadow |
 | `--shadow-2` | `0 4px 12px rgb(0 0 0 / 0.12)` | Menus, toasts |
@@ -301,4 +302,4 @@ not offered (BR-025, D-500) and the calendar (F-045) is a date grid.
 | UI-D20 | Romanian glyph rendering verified on pilot devices before release | Assume system fonts support ș and ț | Device fonts were not checked in this session | 85% | Yes |
 | UI-D28 | The active navigation item is marked by a 3 px `--primary` bar plus weight 600 (FLOW 09 RV3-018) | `--primary-soft` pill only | A state indicator needs 3:1 (WCAG 1.4.11); the pill is 1.23:1 light and 1.35:1 dark | 90% | Yes |
 | UI-D29 | Navigation labels may wrap to two lines; the bar height follows content (FLOW 09 RV3-017) | Never wrap; icon-only at large text | At 200 % text "Antrenamente" cannot fit 97.5 px on one line; truncation hides the name (WCAG 1.4.4, 1.4.10) | 85% | Yes |
-| UI-D30 | Glass surface: the shell's bars, menus and dialogs are translucent with a blur, over a soft ambient colour behind the page; progress rings and bold numerals carry the Fitness look. Solid has none of these. Task 695, ADR-031 | Glass everywhere; no ambient colour | One look across the app; solid stays plain for slow devices, reduced transparency and the admin lock | 80% | Yes |
+| UI-D30 | Glass surface: the shell's bars, menus, dialogs and cards (the sign-in card and the import card) are translucent with a 22 px blur at 180 % saturation, a bright edge and an inset top highlight (`--glass-highlight`), over a soft ambient colour behind the page; progress rings and bold numerals carry the Fitness look. Solid has none of these. Task 695, ADR-031; revised 2026-12-15 (owner, Task 697): blur 20 px to 22 px, saturation 160 % to 180 %, cards and highlight added | Glass everywhere; no ambient colour | One look across the app; solid stays plain for slow devices, reduced transparency and the admin lock | 80% | Yes |

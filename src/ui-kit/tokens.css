@@ -32,6 +32,8 @@
   --ring-exercise: #5aa80f;
   --ring-stand: #12b5c0;
   --backdrop: rgb(0 0 0 / 0.4);
+  /* Specular top edge of a glass surface (UI-D30): white in light, a soft white in dark. */
+  --glass-highlight: #ffffff;
   --shadow-color: rgb(0 0 0 / 0.08);
   --shadow-color-2: rgb(0 0 0 / 0.12);
   --shadow-color-3: rgb(0 0 0 / 0.18);
@@ -49,6 +51,10 @@
   --lh-xl: 1.75rem;
   --fs-2xl: 1.75rem;
   --lh-2xl: 2.125rem;
+  /* Display numerals of the Fitness look (UI-D30): big figures such as energy and minutes. */
+  --fs-display: 2.125rem;
+  --lh-display: 2.25rem;
+  --fw-display: 800;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -61,7 +67,7 @@
 
   --r-sm: 6px;
   --r: 10px;
-  --r-lg: 16px;
+  --r-lg: 26px;
   --r-pill: 999px;
   --shadow-1: 0 1px 2px var(--shadow-color);
   --shadow-2: 0 4px 12px var(--shadow-color-2);
@@ -110,6 +116,7 @@
     /* Dark cards use a --line border instead of a shadow (§4). */
     --shadow-1: none;
     --card-border: var(--line);
+    --glass-highlight: rgb(255 255 255 / 0.35);
   }
 }
 
@@ -144,6 +151,7 @@
   /* Dark cards use a --line border instead of a shadow (§4). */
   --shadow-1: none;
   --card-border: var(--line);
+  --glass-highlight: rgb(255 255 255 / 0.35);
 }
 
 :root[data-mode='light'] {
@@ -163,7 +171,7 @@
 }
 :root[data-surface='glass'] {
   --glass-bg: color-mix(in srgb, var(--surface) 72%, transparent);
-  --glass-blur: 20px;
+  --glass-blur: 22px;
   --glass-edge: color-mix(in srgb, var(--ink) 14%, transparent);
   --ambient:
     radial-gradient(60% 40% at 10% 8%, color-mix(in srgb, var(--ring-move) 30%, transparent), transparent),

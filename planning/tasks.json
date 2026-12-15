@@ -37410,6 +37410,40 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 697,
+      "title": "Match the design-system artifact's glass: blur, saturation, 26 px radius, glass cards, specular highlight, display numeral token",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          695
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the glass surface in light or dark, When a card (sign-in, import) is shown, Then it has a 22 px blur at 180 % saturation, a bright edge and an inset top highlight; solid has none.",
+          "Given any theme, When dialogs and cards are shown, Then their radius is 26 px (--r-lg).",
+          "Given any theme, When text sits on glass, Then contrast stays at least 4.5:1 (tests/design/contrast.test.ts passes).",
+          "Given the display numeral token, When a screen uses it, Then it is 34 px at weight 800 (not yet applied: the goal sentence needs a split of figure and unit, a copy change)."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #177: glass blur 22 px at 180 % saturation; --r-lg 26 px; glass cards (sign-in, import) with edge and --glass-highlight; --fs-display token (34 px, weight 800); UI-D30 revised in design-system.md. lint, format:check, typecheck, docs:check, plan:check and tests/design pass locally; not viewed in a browser. Not built: applying --fs-display (the goal sentence needs a copy split) and any card primitive beyond sign-in and import (Task 696). New tests deferred (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created from the owner's request to match the design-system artifact (Apple Fitness + glass + light/dark). Tokens and CSS only; no dependency and no ADR. Overlaps Task 696 on glass cards; display numerals on the goal line need a copy split."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built in pull request #177 (expected number); display numerals not applied."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

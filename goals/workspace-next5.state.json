@@ -103,10 +103,10 @@
         "S08"
       ],
       "output": "PR",
-      "status": "in_progress",
-      "evidence": null,
-      "date": null,
-      "notes": ""
+      "status": "done",
+      "evidence": "PR #124",
+      "date": "2026-12-15",
+      "notes": "WS-20 Partially done (G-129 narrowed): logic and state records only; live webhook, GitHub App, real secret, deployed function, live main-sha verification, owner stale-after value open; two review rounds (security + database): 3 blockers and 7 majors fixed, minors fixed or recorded; SQL tests ran in a scratch Postgres (82/82), CI is the first real run"
     },
     {
       "id": "S10",

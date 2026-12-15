@@ -70,7 +70,12 @@ insert into tap.exposed_function values
   ('public.workspace_record_execution_intent(smallint,uuid,jsonb)'),  -- WS-23 execution control (DP-06)
   ('public.workspace_claim_execution(smallint,uuid,uuid,integer)'),   -- WS-23 execution control (DP-06)
   ('public.workspace_take_execution_lease(smallint,uuid,integer)'),   -- WS-23 execution control (DP-06)
-  ('public.workspace_apply_execution_event(smallint,uuid,bigint,text)'); -- WS-23 execution control (DP-06)
+  ('public.workspace_apply_execution_event(smallint,uuid,bigint,text)'), -- WS-23 execution control (DP-06)
+  ('public.workspace_record_repository_delivery(smallint,text,jsonb)'),                -- WS-20 repository sync (DP-05)
+  ('public.workspace_record_repository_snapshot(smallint,text,text,text,jsonb)'),      -- WS-20 repository sync (DP-05)
+  ('public.workspace_advance_repository_pointer(smallint,text,bigint,text)'),          -- WS-20 repository sync (DP-05)
+  ('public.workspace_reconcile_repository_pointer(smallint,text,bigint)'),             -- WS-20 repository sync (DP-05)
+  ('public.workspace_record_repository_attempt(smallint,uuid,text,text,text)');        -- WS-20 repository sync (DP-05)
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,
@@ -146,7 +151,10 @@ select is_empty(
          proname in ('workspace_get_planning', 'workspace_mutate_planning', 'workspace_preview_legacy', 'workspace_import_legacy',
                      'workspace_reconcile_planning', 'workspace_list_views', 'workspace_save_view',
                      'workspace_record_execution_intent', 'workspace_claim_execution',
-                     'workspace_take_execution_lease', 'workspace_apply_execution_event')
+                     'workspace_take_execution_lease', 'workspace_apply_execution_event',
+                     'workspace_record_repository_delivery', 'workspace_record_repository_snapshot',
+                     'workspace_advance_repository_pointer', 'workspace_reconcile_repository_pointer',
+                     'workspace_record_repository_attempt')
          and prosrc ~ 'begin\s+perform workspace_private\.require_owner\(\);'
        ) $$,
   'T-186 public security definers derive the actor from auth.uid() directly or via the Workspace owner guard');

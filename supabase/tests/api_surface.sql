@@ -86,7 +86,10 @@ insert into tap.exposed_function values
   ('public.workspace_record_repository_snapshot(smallint,text,text,text,jsonb)'),      -- WS-20 repository sync (DP-05)
   ('public.workspace_advance_repository_pointer(smallint,text,bigint,text)'),          -- WS-20 repository sync (DP-05)
   ('public.workspace_reconcile_repository_pointer(smallint,text,bigint)'),             -- WS-20 repository sync (DP-05)
-  ('public.workspace_record_repository_attempt(smallint,uuid,text,text,text)');        -- WS-20 repository sync (DP-05)
+  ('public.workspace_record_repository_attempt(smallint,uuid,text,text,text)'),        -- WS-20 repository sync (DP-05)
+  ('public.workspace_request_wp(smallint,uuid,jsonb)'),                                -- WS-24 work-package request
+  ('public.workspace_settle_wp_request(smallint,uuid,text,text)'),                     -- WS-24 work-package request
+  ('public.workspace_list_wp_requests(smallint)');                                     -- WS-24 work-package request
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,
@@ -165,7 +168,8 @@ select is_empty(
                      'workspace_take_execution_lease', 'workspace_apply_execution_event',
                      'workspace_record_repository_delivery', 'workspace_record_repository_snapshot',
                      'workspace_advance_repository_pointer', 'workspace_reconcile_repository_pointer',
-                     'workspace_record_repository_attempt')
+                     'workspace_record_repository_attempt', 'workspace_request_wp',
+                     'workspace_settle_wp_request', 'workspace_list_wp_requests')
          and prosrc ~ 'begin\s+perform workspace_private\.require_owner\(\);'
        ) $$,
   'T-186 public security definers derive the actor from auth.uid() directly or via the Workspace owner guard');

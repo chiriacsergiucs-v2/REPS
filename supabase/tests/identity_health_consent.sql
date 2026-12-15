@@ -1,4 +1,4 @@
--- Health consent and the consent gate (WP-065; F-001 Accounts and sign-in; ADR-028, D-487, D-493): T-286..T-290.
+-- Health consent and the consent gate (WP-065; F-001 Accounts and sign-in; ADR-028, D-487, D-494): T-286..T-290.
 -- Synthetic accounts only. Authorization first: an account reads only its own consent rows and writes them only
 -- through C-ID-07 and C-ID-08; without a current consent every journal write answers `consent_required` and stores
 -- nothing, a delete stays open, and a trainer's goal for a client follows the client's consent.

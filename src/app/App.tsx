@@ -219,7 +219,7 @@ function Outlet(): ReactElement | null {
     default:
       screen = match ? domainScreen(match.route.id, match.params) : <NotFound />;
   }
-  // The consent gate (D-493): before the first journal use the consent step opens; after a withdrawal the journal stays
+  // The consent gate (D-494): before the first journal use the consent step opens; after a withdrawal the journal stays
   // readable with a banner. While the record loads, and when the read fails, the screen shows: the server refuses every
   // journal write without consent, so nothing is stored before the step (F-003).
   if (account && match && isJournalPath(path)) {

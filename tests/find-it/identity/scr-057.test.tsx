@@ -1,4 +1,4 @@
-// SCR-057 Health consent (screens.md; ui-tests.md §3; WP-065, ADR-028, D-493): T-291 at 390 and 1280 px.
+// SCR-057 Health consent (screens.md; ui-tests.md §3; WP-065, ADR-028, D-494): T-291 at 390 and 1280 px.
 // UIAC-SCR057-01: before the first journal use the consent step opens; UIAC-SCR057-02: "Sunt de acord" gives consent
 // and opens the journal route that led there; UIAC-SCR057-03: offline nothing is given and the step says so; "Nu acum"
 // opens the account; a non-journal route (connections) is not gated.

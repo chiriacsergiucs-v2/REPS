@@ -1,4 +1,4 @@
--- identity_health_consents and the consent gate (WP-065; F-001 Accounts and sign-in). Source: ADR-028, D-487, D-493,
+-- identity_health_consents and the consent gate (WP-065; F-001 Accounts and sign-in). Source: ADR-028, D-487, D-494,
 -- docs/flow-04/data-model.md §4.1 (health consent), contracts C-ID-07..C-ID-09. The legal basis for journal data is
 -- explicit consent under GDPR Art. 9(2)(a) (OD-5 as answered by the owner, D-487). A consent row is the record of one
 -- consent: the text version shown, when it was given and when it was withdrawn. Rows are never deleted or rewritten
@@ -22,7 +22,7 @@ grant select on public.identity_health_consents to authenticated;
 create policy identity_health_consents_owner on public.identity_health_consents
   for select to authenticated using (account_id = (select auth.uid()));
 
--- The consent text version the server accepts (D-493). A client that shows an older text gets `invalid`
+-- The consent text version the server accepts (D-494). A client that shows an older text gets `invalid`
 -- (`textVersion`, `stale`) and must show the current one; changing the text is a forward migration that replaces this.
 create function private.health_consent_version() returns text language sql immutable set search_path = '' as
   $$ select 'ro-2026-12-15' $$;
@@ -39,7 +39,7 @@ set search_path = '' as $$
     'withdrawnAt', c.withdrawn_at);
 $$;
 
--- D-493: which commands the gate covers. Every food and strength command and the import write journal data; a delete
+-- D-494: which commands the gate covers. Every food and strength command and the import write journal data; a delete
 -- (`deleted` true) is erasure and stays open after a withdrawal (Art. 17), a restore (`deleted` false) is a write.
 -- `food_set_trainer_goal` is decided by the client's consent, since the goal is the client's data (AC-F001-08); the
 -- gate applies only once the caller may read the client's nutrition, so a caller without a grant gets the command's own
@@ -72,7 +72,7 @@ begin
   return auth.uid();
 end $$;
 
--- C-PL-01 receipt start, as in 20261209000100_identity_foundation.sql, with the consent gate in front (D-493). A
+-- C-PL-01 receipt start, as in 20261209000100_identity_foundation.sql, with the consent gate in front (D-494). A
 -- receipt that already exists is answered first, so a command confirmed before a withdrawal replays its stored answer
 -- (BR-019). A refusal writes no receipt: after consent is given the same operation id is accepted once (AC-F001-06).
 create or replace function private.op_begin(p_operation_id uuid, p_command text, p_input jsonb)
@@ -131,7 +131,7 @@ begin
 end $$;
 
 -- C-ID-08 withdrawHealthConsent (AC-F001-07). Sets `withdrawn_at` on the current consent; with none current it answers
--- `not_found`. Journal data stays (D-488); deleting entries stays possible (D-493).
+-- `not_found`. Journal data stays (D-488); deleting entries stays possible (D-494).
 create function public.identity_withdraw_health_consent(p_operation_id uuid)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare

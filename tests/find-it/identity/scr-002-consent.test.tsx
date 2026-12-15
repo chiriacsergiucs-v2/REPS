@@ -1,4 +1,4 @@
-// SCR-002 health consent section (screens.md; ui-tests.md §3; WP-065, AC-F001-07, D-493): T-292 at 390 and 1280 px.
+// SCR-002 health consent section (screens.md; ui-tests.md §3; WP-065, AC-F001-07, D-494): T-292 at 390 and 1280 px.
 // UIAC-SCR002-03: "Retrage acordul" asks one confirmation, then shows the withdrawal date; UIAC-SCR002-04: after a
 // withdrawal the journal stays readable with the withdrawn banner and its "Dă din nou acordul" link.
 import { screen, within } from '@testing-library/react';

@@ -145,15 +145,15 @@ Invariants: one account per person, one account type (ADR-007); every journal re
 | --- | --- | --- | --- |
 | id | uuid | no | PK |
 | account_id | uuid | no | The account that gave consent; FK to `identity_profiles`, cascade on account deletion |
-| text_version | text | no | The consent text shown, 1..40 characters; only the server's current version is accepted (D-493) |
+| text_version | text | no | The consent text shown, 1..40 characters; only the server's current version is accepted (D-494) |
 | given_at | instant | no | Server time |
 | withdrawn_at | instant | yes | Set once by a withdrawal; never cleared |
 | created_operation_id | uuid | no | Unique; the operation that gave consent (BR-019) |
 
 Invariants: at most one row with `withdrawn_at` null per account (the current consent); rows are kept after a
-withdrawal, and a new consent is a new row (Art. 7(1), D-493). Owner-only select; writes only through C-ID-07 and
+withdrawal, and a new consent is a new row (Art. 7(1), D-494). Owner-only select; writes only through C-ID-07 and
 C-ID-08. Without a current consent every `food_*`, `strength_*` and `transfer_import_batch` command answers
-`consent_required`, except a delete (D-493).
+`consent_required`, except a delete (D-494).
 
 ### Entity: OperationReceipt (`platform_operations`) — owner: identity/platform (F-004)
 
@@ -580,7 +580,7 @@ Health consent (WP-065, ADR-028, migration `20261217000100_identity_health_conse
 owner-only select policy; `private.health_consent_version()`, `private.has_health_consent(uuid)`,
 `private.health_consent_subject(text, jsonb)`; `public.identity_give_health_consent(uuid, text)` (C-ID-07) and
 `public.identity_withdraw_health_consent(uuid)` (C-ID-08); and `private.op_begin` replaced so that the consent gate runs
-before a new receipt is written (D-493).
+before a new receipt is written (D-494).
 
 Errors that are values (ADR-012, D-403) cover every input a function validates. Every command validates each field it
 writes before the insert (types, enumerations, ranges, nulls), so a constraint error is a programming fault. The raised
@@ -2038,7 +2038,9 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-489 | OPEN-304 answered by the owner 2026-12-15 ("All until revoked"): an accepted grant shows the full history of each shared category until it is revoked, and the acceptance screen states this (AC-F020-09); this is the behaviour already built, so real pairs no longer wait on OPEN-304 | Only entries dated from acceptance; a time-bounded window | Owner choice of the recommendation on file (FLOW 09 RV1-003) | Owner | Yes, for future grants |
 | D-490 | OPEN-321 answered in part by the owner 2026-12-15: the pilot time zone is `Europe/Bucharest`; the roster freeze date stays open until kickoff [B:722] | Each user's device zone | Owner choice ("Europe/Bucharest") | Owner | Yes, before kickoff |
 | D-491 | OD-5 remainder, owner 2026-12-15 ("the firm registration takes 2 months"; ADR-027): the controller's legal identity (legal name, CUI, Reg. Com. number of the company being registered) is owner action OA-17, needed before the production approval and before real participant data, not a decision that blocks work. OD-5 is decided (D-487); WP-001, WP-065, WP-083 and WP-084 no longer wait on it. WP-083 builds the privacy notice and an About screen that read the identity from release configuration. Until the production release the placeholders are the name `RitM` and the CUI `12344567` (owner, 2026-12-15); the Reg. Com. number shows the text `în curs de înregistrare`; no real participant data is used before then (owner, 2026-12-15; D-601 synthetic only); the Gate F checklist refuses a release that still carries a placeholder (ADR-027) | Keep OD-5 open until the firm is registered, blocking WP-001, WP-065, WP-083 and WP-084 for about two months | Only the identity is missing and it changes no code (ADR-027) | Owner | Yes |
-| D-493 | Health consent gate (WP-065, ADR-028): the record table `identity_health_consents` and the gate in `private.op_begin`. Without a current consent a new `food_*`, `strength_*` or `transfer_import_batch` operation answers `consent_required` and writes no receipt; the subject is the caller, or the client for `food_set_trainer_goal`; a `*_set_*_deleted` with `deleted` true is not gated (erasure), a restore is; a stored receipt replays first. Only the server's current text version (`ro-2026-12-15`) is accepted. Owner-approved in the 2026-12-15 session ("Before first journal use", "In the database", "Block new entries, keep data", "Yes, deletes allowed", "The client's consent") | A client-only gate; a check copied into each command | ADR-028; F-003; BR-019; Art. 7(3), 9(2)(a) | Owner | Yes, by a forward migration |
+| D-492 | Owner 2026-12-15 ("clear OPEN-304 and OPEN-312 blockers"): OPEN-304 is answered (D-489) and OPEN-312's file format is decided (D-476), so neither blocks WP-002 or WP-092. The check that an exported file opens in the participants' spreadsheet tools (T-159, AC-F060-04) is a pilot observation of WP-092 (stage S9, never merge-blocking), not a blocker; it still waits for real participants | Keep OPEN-312 as a WP-092 blocker until the pilot check | Only the pilot can supply the observation; the format is decided and built | Owner | Yes |
+| D-493 | OPEN-321 remainder, owner 2026-12-15: the pilot kickoff date is TBD and the roster is frozen at kickoff by the operator command `freezePilot` (C-ME-03), which stays refused after `frozen_at`. Only the participant count and the freeze date are recorded in the documents; names, emails and ids of participants are never written to the repository (QG-05, D-601). The time zone stays `Europe/Bucharest` (D-490). OPEN-321 no longer blocks WP-002; the freeze and kickoff remain owner action OA-16 on WP-092 | Keep OPEN-321 as a blocker until a date exists | The date and the roster are facts only the owner has and nothing in the build waits on them | Owner | Yes, before kickoff |
+| D-494 | Health consent gate (WP-065, ADR-028): the record table `identity_health_consents` and the gate in `private.op_begin`. Without a current consent a new `food_*`, `strength_*` or `transfer_import_batch` operation answers `consent_required` and writes no receipt; the subject is the caller, or the client for `food_set_trainer_goal`; a `*_set_*_deleted` with `deleted` true is not gated (erasure), a restore is; a stored receipt replays first. Only the server's current text version (`ro-2026-12-15`) is accepted. Owner-approved in the 2026-12-15 session ("Before first journal use", "In the database", "Block new entries, keep data", "Yes, deletes allowed", "The client's consent") | A client-only gate; a check copied into each command | ADR-028; F-003; BR-019; Art. 7(3), 9(2)(a) | Owner | Yes, by a forward migration |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

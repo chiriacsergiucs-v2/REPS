@@ -63,7 +63,9 @@
       "OPEN-312",
       "OPEN-314",
       "OPEN-321",
-      "D-610"
+      "D-610",
+      "D-492",
+      "D-493"
     ],
     "boundaries": "Decision records in `docs/flow-03/decisions.md` (by FLOW 09) only; no code.",
     "expectedModules": [],
@@ -79,10 +81,7 @@
     "docs": "`docs/flow-03/decisions.md`, affected ACs in `functional-specs.md`, `test-matrix.md` status of T-088, T-159, T-160, T-163.",
     "parallelizable": true,
     "size": "S",
-    "blockedBy": [
-      "OPEN-312",
-      "OPEN-321"
-    ]
+    "blockedBy": []
   },
   {
     "id": "WP-003",
@@ -2526,7 +2525,7 @@
       "F-001",
       "F-002"
     ],
-    "objective": "Explicit consent capture (RV4-013): OD-5 answered in part by the owner 2026-12-15 (D-487): the basis is explicit consent under GDPR Art. 9(2)(a). A consent record, a consent step before the first journal use (SCR-057), withdrawal in the account (SCR-002) and the consent gate on every journal write in the database (ADR-028, D-493).",
+    "objective": "Explicit consent capture (RV4-013): OD-5 answered in part by the owner 2026-12-15 (D-487): the basis is explicit consent under GDPR Art. 9(2)(a). A consent record, a consent step before the first journal use (SCR-057), withdrawal in the account (SCR-002) and the consent gate on every journal write in the database (ADR-028, D-494).",
     "justification": "RISK-020: the legal outcome would change onboarding and the data model; without a package the change would land late on the release path. Size M (conditional).",
     "dependsOn": [
       "WP-026"
@@ -2536,7 +2535,7 @@
       "D-487",
       "D-488",
       "D-491",
-      "D-493",
+      "D-494",
       "ADR-021",
       "ADR-027",
       "ADR-028"
@@ -3227,7 +3226,9 @@
       "OPEN-316",
       "OPEN-321",
       "OD-5",
-      "D-491"
+      "D-491",
+      "D-492",
+      "D-493"
     ],
     "boundaries": "Observation protocol [B:726]; no product change except through a new change request.",
     "expectedModules": [
@@ -3256,10 +3257,7 @@
     "size": "M",
     "blockedBy": [
       "OA-17",
-      "OPEN-304",
-      "OPEN-312",
       "OPEN-316",
-      "OPEN-321",
       "OA-16"
     ]
   },

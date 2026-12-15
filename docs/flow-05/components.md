@@ -613,7 +613,7 @@ onNotNow(): void }`; the consent texts, CMP-010 "Sunt de acord" (busy while send
 onChanged(c: HealthConsent): void }`; the record line, CMP-010 "Retrage acordul" and CMP-013 to confirm, or the "Dă din
 nou acordul" link.
 
-**CMP-212 ConsentWithdrawnBanner** — journal routes after a withdrawal (WP-065, D-493): a `role=status` line and the "Dă
+**CMP-212 ConsentWithdrawnBanner** — journal routes after a withdrawal (WP-065, D-494): a `role=status` line and the "Dă
 din nou acordul" link to SCR-057; not dismissible.
 
 ## 4. Data hooks (orchestration, per domain `ui/hooks`)

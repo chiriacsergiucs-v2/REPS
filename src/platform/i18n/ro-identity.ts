@@ -1,4 +1,4 @@
-// Romanian keys of the health consent step and its account section (WP-065; SCR-057, SCR-002; ADR-028, D-487, D-493).
+// Romanian keys of the health consent step and its account section (WP-065; SCR-057, SCR-002; ADR-028, D-487, D-494).
 // Proposed here: drafted for the owner's approval of the consent texts (OA-13); not yet in the FLOW 05 copy register.
 // The controller's legal name is not decided yet (D-487, G-143): `consent.controller` says so until it is.
 export const roIdentity = {

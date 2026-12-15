@@ -51,7 +51,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-01', pattern: PATHS.root, auth: 'any' },
         { id: 'RT-02', pattern: PATHS.signIn, auth: 'signedOut' },
         { id: 'RT-03', pattern: PATHS.account, auth: 'signedIn' },
-        // SCR-057 Health consent (WP-065, D-493).
+        // SCR-057 Health consent (WP-065, D-494).
         { id: 'RT-33', pattern: PATHS.consent, auth: 'signedIn' },
       ] as const)
     : []),

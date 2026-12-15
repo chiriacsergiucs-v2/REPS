@@ -134,7 +134,7 @@ export type OperationConflict = { kind: 'operation_conflict' };                 
 export type Unconfirmed = { kind: 'unconfirmed' };   // request sent, no acknowledgement (D-317, SM-3 row 10)
 export type Offline = { kind: 'offline' };           // not sent: the device reports no connection (D-317)
 export type Transport = Unconfirmed | Offline;
-export type ConsentRequired = { kind: 'consent_required' };   // journal write without a current health consent (D-493)
+export type ConsentRequired = { kind: 'consent_required' };   // journal write without a current health consent (D-494)
 export type CommonCommandError = Unauthenticated | OperationConflict | ConsentRequired | Transport;
 
 // src/platform/device-store — a command waiting for a definitive answer (D-427)
@@ -179,7 +179,7 @@ export type ConsentStatus = 'none' | 'given' | 'withdrawn';   // from the latest
 | C-ID-09 | `getHealthConsents` | query | signed-in | `()` → `Result<HealthConsent[], Unauthenticated \| Transport>` | as typed | Own rows only (RLS) | — | table `identity_health_consents` | AC-F001-05, AC-F001-09 |
 
 Every `food_*`, `strength_*` and `transfer_import_batch` command answers `ConsentRequired` without a current consent of
-its subject and stores nothing (D-493, AC-F001-06); a delete stays open after a withdrawal (AC-F001-07).
+its subject and stores nothing (D-494, AC-F001-06); a delete stays open after a withdrawal (AC-F001-07).
 
 `returnTo` (C-ID-01) carries the invitation route so the app returns to it after sign-in (AC-F001-04); the invitation
 token stays in the URL fragment and in memory, never in the email (D-410).

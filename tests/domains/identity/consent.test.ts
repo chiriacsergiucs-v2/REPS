@@ -1,4 +1,4 @@
-// Health consent status (WP-065; T-293; AC-F001-05, AC-F001-07; D-493): the latest record decides the status, and the
+// Health consent status (WP-065; T-293; AC-F001-05, AC-F001-07; D-494): the latest record decides the status, and the
 // gate covers the journal routes only.
 import { describe, expect, test } from 'vitest';
 import { isJournalPath } from '../../../src/app/HealthConsent.tsx';

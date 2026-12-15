@@ -1,4 +1,4 @@
-// SCR-057 Health consent (screens.md; F-001 Accounts and sign-in; WP-065, ADR-028, D-487, D-493): the consent step
+// SCR-057 Health consent (screens.md; F-001 Accounts and sign-in; WP-065, ADR-028, D-487, D-494): the consent step
 // before the first journal use. "Sunt de acord" gives consent to the text version shown (C-ID-07) and only a confirmed
 // answer opens the journal (online-first, ADR-010); "Nu acum" opens the account, from where the person can sign out.
 // The server refuses journal writes without consent whatever this screen shows (F-003).

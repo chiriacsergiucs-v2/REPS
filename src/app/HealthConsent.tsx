@@ -1,5 +1,5 @@
 // The health consent state of the signed-in account and the consent gate in front of the journal routes (WP-065;
-// F-001 Accounts and sign-in; ADR-028, D-493). The server is the authority: it refuses every journal write without a
+// F-001 Accounts and sign-in; ADR-028, D-494). The server is the authority: it refuses every journal write without a
 // current consent (F-003). The shell reads the latest record once per sign-in to show the consent step before the
 // first journal use (AC-F001-05) and the withdrawn banner after a withdrawal (AC-F001-07). A read that fails (offline,
 // unconfirmed) does not gate: the journal opens and the server still decides each write.
@@ -32,7 +32,7 @@ const ConsentContext = createContext<ConsentApi>({ view: { status: 'unknown' }, 
 export const CONSENT_PATH = PATHS.consent;
 
 /**
- * The journal routes (D-493): the journal, food, workouts and the import, which writes workouts. Each path is written
+ * The journal routes (D-494): the journal, food, workouts and the import, which writes workouts. Each path is written
  * inside its feature constant's branch, so a build that disables the feature does not carry it (T-201).
  */
 const JOURNAL_ROOTS: ReadonlyArray<string> = [
@@ -99,7 +99,7 @@ export function ConsentRedirect(): null {
   return null;
 }
 
-/** After a withdrawal: the journal stays readable and deletable; new entries are refused by the server (D-493). */
+/** After a withdrawal: the journal stays readable and deletable; new entries are refused by the server (D-494). */
 export function ConsentWithdrawnBanner(): ReactElement {
   return (
     <div className="consent-banner" role="status">

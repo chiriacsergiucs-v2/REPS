@@ -1980,7 +1980,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ## SCR-057 Health consent
 
 - **Objective:** ask for explicit consent to the processing of health data before the first journal use (WP-065,
-  F-001; GDPR Art. 9(2)(a) as answered by the owner, D-487; ADR-028, D-493). The texts are drafts for the owner's
+  F-001; GDPR Art. 9(2)(a) as answered by the owner, D-487; ADR-028, D-494). The texts are drafts for the owner's
   approval (OA-13); the controller's legal name is not decided (G-143).
 - **Features:** F-001. **Route:** RT-33. **Entry:** a journal route (`/jurnal`, `/mancare…`, `/antrenamente…`,
   `/cont/import…`) opened by an account with no consent record (with `next`); SCR-002 "Dă din nou acordul"; CMP-212.

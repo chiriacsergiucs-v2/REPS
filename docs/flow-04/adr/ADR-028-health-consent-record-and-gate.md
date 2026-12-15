@@ -30,7 +30,7 @@ is an ADR (operating-model §7.2: data model and contract types).
 
 ## Decision
 
-Option C (D-493).
+Option C (D-494).
 
 1. **Record.** Table `identity_health_consents` (owner-only select under row-level security, no direct write): one row
    per consent with `text_version`, `given_at`, `withdrawn_at` and the operation id; at most one current row per
@@ -68,4 +68,4 @@ same action.
 
 ## Links
 
-D-487, D-488, D-493, OD-5, ADR-009, ADR-012, ADR-021, WP-065, AC-F001-05..AC-F001-09, LEG-02, LEG-03, LEG-12.
+D-487, D-488, D-494, OD-5, ADR-009, ADR-012, ADR-021, WP-065, AC-F001-05..AC-F001-09, LEG-02, LEG-03, LEG-12.

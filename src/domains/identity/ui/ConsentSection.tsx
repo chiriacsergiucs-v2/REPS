@@ -1,6 +1,6 @@
 // SCR-002 health consent section (WP-065; AC-F001-07; Art. 7(3): as easy to withdraw as to give). Shows when consent
 // was given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din
-// nou acordul" opens SCR-057. Journal data stays (D-488); the server refuses new journal writes (D-493).
+// nou acordul" opens SCR-057. Journal data stays (D-488); the server refuses new journal writes (D-494).
 import { useState, type ReactElement } from 'react';
 import { formatCivilDate, t } from '../../../platform/i18n/index.ts';
 import { newOperationId } from '../../../platform/commands/index.ts';

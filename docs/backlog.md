@@ -8,8 +8,8 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 
 | ID | Item | Status | Evidence |
 | --- | --- | --- | --- |
-| WP-001 | Owner decisions OD-1..OD-5 | Blocked | Blocked by OD-5 (OD-1..OD-4 accepted by the owner 2026-12-09) |
-| WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-304, OPEN-305, OPEN-312, OPEN-314, OPEN-321 (owner answers) |
+| WP-001 | Owner decisions OD-1..OD-5 | Blocked | Blocked by OD-5: the controller's legal name (a company being registered). OD-1..OD-4 accepted by the owner 2026-12-09; OD-5 legal basis, retention and processors answered by the owner 2026-12-15 (D-487) |
+| WP-002 | Owner and pilot product open items | Blocked | Blocked by OPEN-312 (the check in the participants' tools, T-159), OPEN-321 (roster freeze date) and OD-5 (controller name, which OPEN-314 follows). Answered: OPEN-305 (D-462), OPEN-312 base format (D-476), OPEN-304 (D-489), OPEN-314 retention (D-488), OPEN-321 time zone (D-490) |
 | WP-003 | Team security parameters | Done | CI run 48245148287 (PR #3, 730f87a); D-439..D-441; OPEN-401/402/403 stay open with provisional bounds per the WP boundary |
 | WP-004 | Reconciliation list for FLOW 09 | Done | CI run 48245148287 (PR #3, 730f87a); reconciliation.md §5, no open remainder; G-008 closed in PR #56, G-007 in PR #64 |
 | WP-005 | Gate E: scope approval and freeze | Done | PR #2 merged c3bb664 (FLOW 10 scope approval, Gate E) |
@@ -74,9 +74,9 @@ or skipped items go to `docs/gaps.md`. Checked by `node scripts/check-ledgers.mj
 | WP-087 | Pre-migration dump | Partially done | Merged in PR #5 (7f9cc35, 2026-12-09): `docs/runbooks/pre-migration-dump.md` (OA-07 steps, release-checklist row with file name and SHA-256 only); staging rehearsal not run (blocked by OA-01, OA-09); open: G-107 |
 | WP-090 | Production deployment and smoke | Not started | — |
 | WP-092 | Pilot readiness and measurement evidence | Not started | — |
-| WP-093 | Water tracking | Not started | — |
-| WP-094 | Intermittent fasting timer | Not started | — |
-| WP-096 | Personal goals | Not started | — |
-| WP-097 | Nutrient values | Not started | — |
-| WP-098 | Nutrient and water targets | Not started | — |
-| WP-095 | Ad-free record | Not started | — |
+| WP-093 | Water tracking | Done | CI run 49437530477 green on the head sha of PR #126 (merged 427d415; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49437536887 on main: T-247..T-249 (`food_water.sql`, S3), T-254 (unit), T-256, T-257 (find-it); AC-F091-01..05, UIAC-SCR011-07, UIAC-SCR011-08; water goal (PT-609) delivered under WP-098 |
+| WP-094 | Intermittent fasting timer | Done | CI run 49437530477 green on the head sha of PR #126 (merged 427d415; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49437536887 on main: T-250..T-253 (`food_fasts.sql`, S3), T-255 (unit), T-258, T-259 (find-it); AC-F092-01..05, UIAC-SCR011-09..11 |
+| WP-096 | Personal goals | Done | CI run 49461653192 green on the head sha of PR #130 (merged c5700cf; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49461658964 on main: T-269..T-279 (`food_goals.sql`, S3; `goals-targets.test.ts`; `scr-056.test.tsx`, `scr-011-goals.test.tsx`, `scr-043-045.test.tsx`); AC-F093-01..08, UIAC-SCR056-01..05, UIAC-SCR011-12, UIAC-SCR045-04 |
+| WP-097 | Nutrient values | Done | CI run 49461653192 green on the head sha of PR #130 (merged c5700cf; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49461658964 on main: T-261..T-268 (`food_nutrients.sql`, S3; `scr-012.test.tsx`); AC-F094-01..06, UIAC-SCR012-10, UIAC-SCR011-13 |
+| WP-098 | Nutrient and water targets | Done | CI run 49461653192 green on the head sha of PR #130 (merged c5700cf; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49461658964 on main: T-280..T-285 (`food_targets.sql`, S3; `scr-056.test.tsx`); AC-F095-01..06, UIAC-SCR011-14; includes the water goal (PT-609) |
+| WP-095 | Ad-free record | Done | CI run 49437530477 green on the head sha of PR #126 (merged 427d415; S0-S4 and `verify` pass, S5 skipped, G-124); CI run 49437536887 on main: T-260 (D-479, an advertising origin is refused) |

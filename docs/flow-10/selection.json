@@ -26,6 +26,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-055",
     "F-056",
     "F-060",
     "F-067",
@@ -36,7 +37,9 @@
     "F-092",
     "F-093",
     "F-094",
-    "F-095"
+    "F-095",
+    "F-096",
+    "F-097"
   ],
   "additions": [
     {
@@ -58,6 +61,17 @@
       "approvedBy": "Owner (repository owner, in the Claude Code session)",
       "approvedOn": "2026-12-15",
       "approvalText": "Answered \"Add all three features\" (goals, micronutrients, nutrient targets), \"Trainer may also set goals\", \"Add cholesterol and sodium\" and \"Yes, add to scope\" in the session of 2026-12-14 and 2026-12-15; later answers: separate trainer goal, absolute units only, optional weekday, optional fields on the label form",
+      "changeClass": "C5"
+    },
+    {
+      "features": [
+        "F-055",
+        "F-096",
+        "F-097"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-15",
+      "approvalText": "\"promote PR tracking and progress graphs into the register\"; answered \"Full add to scope (v1-standalone)\", \"Heaviest weight, best volume and best estimated 1RM\", \"Per exercise: top set weight over time\", Epley weight x (1 + reps/30), \"Best total in one session for an exercise: sum of weight x reps\", and \"Per-exercise record list plus a new record mark on the set\"",
       "changeClass": "C5"
     }
   ]

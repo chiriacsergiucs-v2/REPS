@@ -14,11 +14,11 @@
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "50a566ddcdfd5c123c7bff0b9b3cb1a15554db76209a1be1a536269acf2f9dec"
+      "sha256": "75a01ae26763755e9343b88e83dbcfb91d58a825b08d9c9237c76cb121748b90"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "92034a03b0c580e53c8b5d4f1d42dbaf6437f3a1da0208870561f639a8b88267"
+      "sha256": "ac2a1bb9871ce84e2d4f220b1d6d57c8ed5c285e6788351bbd02bb3743e99309"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "404d04cac0fcade8bc0771c9a946ab8aada1256ccdd2091eb558cc67083bd913"
+      "sha256": "c765fbbab864221ccf2909685483a0c4eeaf6c5d317192979194d76a4ff21373"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "50e79ce57803955c56a27c501739e9cfa7f5cbd5a514bc5b82ffab5d66a23f22"
+      "sha256": "37feb8f27f3216b133ebdce8655f110b0a12fe3054bac23c72eaf5510f31c3c6"
     }
   },
   "selected": [
@@ -55,6 +55,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-055",
     "F-056",
     "F-060",
     "F-067",
@@ -65,7 +66,9 @@
     "F-092",
     "F-093",
     "F-094",
-    "F-095"
+    "F-095",
+    "F-096",
+    "F-097"
   ],
   "closure": [
     "F-001",
@@ -89,6 +92,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-055",
     "F-056",
     "F-060",
     "F-067",
@@ -99,7 +103,9 @@
     "F-092",
     "F-093",
     "F-094",
-    "F-095"
+    "F-095",
+    "F-096",
+    "F-097"
   ],
   "addedPrerequisites": [],
   "workPackages": {
@@ -159,6 +165,9 @@
       "WP-096",
       "WP-097",
       "WP-098",
+      "WP-099",
+      "WP-100",
+      "WP-101",
       "WP-070",
       "WP-071",
       "WP-072",
@@ -338,6 +347,11 @@
         "AC-F051-04",
         "AC-F051-05"
       ],
+      "F-055": [
+        "AC-F055-01",
+        "AC-F055-02",
+        "AC-F055-03"
+      ],
       "F-056": [
         "AC-F056-01",
         "AC-F056-02",
@@ -417,9 +431,25 @@
         "AC-F095-04",
         "AC-F095-05",
         "AC-F095-06"
+      ],
+      "F-096": [
+        "AC-F096-01",
+        "AC-F096-02",
+        "AC-F096-03",
+        "AC-F096-04",
+        "AC-F096-05",
+        "AC-F096-06",
+        "AC-F096-07"
+      ],
+      "F-097": [
+        "AC-F097-01",
+        "AC-F097-02",
+        "AC-F097-03",
+        "AC-F097-04",
+        "AC-F097-05"
       ]
     },
-    "criteriaCount": 173,
+    "criteriaCount": 188,
     "tests": [
       "T-001",
       "T-002",
@@ -712,9 +742,19 @@
       "T-290",
       "T-291",
       "T-292",
-      "T-293"
+      "T-293",
+      "T-294",
+      "T-295",
+      "T-296",
+      "T-297",
+      "T-298",
+      "T-299",
+      "T-300",
+      "T-301",
+      "T-302",
+      "T-303"
     ],
-    "testCount": 292
+    "testCount": 302
   },
   "blockers": {
     "OA-01": [
@@ -827,6 +867,9 @@
     "WP-096",
     "WP-097",
     "WP-098",
+    "WP-099",
+    "WP-100",
+    "WP-101",
     "WP-070",
     "WP-071",
     "WP-072",

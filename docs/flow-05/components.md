@@ -450,6 +450,10 @@ interface MonthCalendarProps { month: `${number}-${number}`; counts: ReadonlyMap
 Weeks start Monday (D-334); weekday names from `Intl` `ro-RO`. Tests: U — grid generation for months starting on each
 weekday; C — grid keyboard pattern; F — UIAC-SCR023-01..04.
 
+**CMP-187 RecordList** — used by SCR-058: `{ records: ExerciseRecords; unit: 'kg' | 'lb' }`. Shows the heaviest load, the best session volume and the best estimated one-rep max with their dates; the estimate carries the model name and version. Tests: U — formatting; C — labels; F — UIAC-SCR058-02.
+
+**CMP-188 ProgressLine** — used by SCR-058: `{ points: readonly { date: CivilDate; load: number; sessionId: string }[]; onOpen(sessionId: string): void }`. A line of one point per confirmed session with a text-table alternative; each point is a button. Tests: C — keyboard and table alternative; F — UIAC-SCR058-04.
+
 **CMP-134 WorkoutStartCard** — used by SCR-010, SCR-020.
 ```ts
 interface WorkoutStartCardProps { draft: { status: 'none' | 'active' | 'unconfirmed' | 'unreadable' };

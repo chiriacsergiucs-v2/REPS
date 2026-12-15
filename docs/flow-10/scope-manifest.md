@@ -7,7 +7,7 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 32 features. Closure: 32. Prerequisites added by the closure:
+- Selected: 35 features. Closure: 35. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Frozen source revision
@@ -16,11 +16,11 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 | --- | --- | --- |
 | apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
 | baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
-| features | `docs/flow-02/features.json` | `50a566ddcdfd5c12` |
-| specs | `docs/flow-03/functional-specs.md` | `92034a03b0c580e5` |
+| features | `docs/flow-02/features.json` | `75a01ae26763755e` |
+| specs | `docs/flow-03/functional-specs.md` | `ac2a1bb9871ce84e` |
 | decisions | `docs/flow-03/decisions.md` | `dfd63e4017e5c457` |
-| tests | `docs/flow-06/test-matrix.md` | `404d04cac0fcade8` |
-| workPackages | `docs/flow-07/work-packages.json` | `50e79ce57803955c` |
+| tests | `docs/flow-06/test-matrix.md` | `c765fbbab864221c` |
+| workPackages | `docs/flow-07/work-packages.json` | `37feb8f27f3216b1` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.
@@ -50,6 +50,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-045 | Completed workout calendar | strength | v1-prereq | 4 |
 | F-048 | Set-triggered rest timer | strength | v1-prereq | 5 |
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 5 |
+| F-055 | Estimated one-rep max | strength | v1-standalone | 3 |
 | F-056 | Personal exercise reminder | strength | v1-prereq | 3 |
 | F-060 | Export a personal workout history CSV | import | v1-prereq | 4 |
 | F-067 | Pending coaching invitations | consent | v1-prereq | 4 |
@@ -61,25 +62,27 @@ A change to any frozen source after this point goes through impact analysis
 | F-093 | Personal calorie and macro goals | food | v1-standalone | 8 |
 | F-094 | Nutrient values on food entries | food | v1-standalone | 6 |
 | F-095 | Nutrient and water targets | food | v1-standalone | 6 |
+| F-096 | Personal records per exercise | strength | v1-standalone | 7 |
+| F-097 | Exercise progress graph | strength | v1-standalone | 5 |
 
 ## Revised plan
 
-72 work packages in scope, 0 out of scope.
+75 work packages in scope, 0 out of scope.
 Implementation order (dependencies first, then phase, then id):
 
-WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-012 → WP-014 → WP-010 → WP-020 → WP-021 → WP-022 → WP-023 → WP-024 → WP-025 → WP-026 → WP-027 → WP-028 → WP-029 → WP-031 → WP-032 → WP-033 → WP-034 → WP-035 → WP-040 → WP-041 → WP-042 → WP-043 → WP-044 → WP-045 → WP-046 → WP-047 → WP-048 → WP-050 → WP-052 → WP-053 → WP-058 → WP-051 → WP-059 → WP-036 → WP-055 → WP-056 → WP-057 → WP-060 → WP-061 → WP-062 → WP-063 → WP-064 → WP-065 → WP-093 → WP-094 → WP-096 → WP-097 → WP-098 → WP-070 → WP-071 → WP-072 → WP-073 → WP-075 → WP-077 → WP-080 → WP-095 → WP-081 → WP-082 → WP-083 → WP-085 → WP-087 → WP-086 → WP-084 → WP-090 → WP-092
+WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-012 → WP-014 → WP-010 → WP-020 → WP-021 → WP-022 → WP-023 → WP-024 → WP-025 → WP-026 → WP-027 → WP-028 → WP-029 → WP-031 → WP-032 → WP-033 → WP-034 → WP-035 → WP-040 → WP-041 → WP-042 → WP-043 → WP-044 → WP-045 → WP-046 → WP-047 → WP-048 → WP-050 → WP-052 → WP-053 → WP-058 → WP-051 → WP-059 → WP-036 → WP-055 → WP-056 → WP-057 → WP-060 → WP-061 → WP-062 → WP-063 → WP-064 → WP-065 → WP-093 → WP-094 → WP-096 → WP-097 → WP-098 → WP-099 → WP-100 → WP-101 → WP-070 → WP-071 → WP-072 → WP-073 → WP-075 → WP-077 → WP-080 → WP-095 → WP-081 → WP-082 → WP-083 → WP-085 → WP-087 → WP-086 → WP-084 → WP-090 → WP-092
 
 | Phase | Packages (in order) |
 | --- | --- |
 | 0 | WP-001, WP-002, WP-003, WP-004, WP-005 |
 | 1 | WP-011, WP-013, WP-012, WP-014, WP-010 |
 | 2 | WP-020, WP-021, WP-022, WP-023, WP-024, WP-025, WP-026, WP-027, WP-028, WP-029 |
-| 3 | WP-031, WP-032, WP-033, WP-034, WP-035, WP-040, WP-041, WP-042, WP-043, WP-044, WP-045, WP-046, WP-047, WP-048, WP-050, WP-052, WP-053, WP-058, WP-051, WP-059, WP-036, WP-055, WP-056, WP-057, WP-060, WP-061, WP-062, WP-063, WP-064, WP-065, WP-093, WP-094, WP-096, WP-097, WP-098 |
+| 3 | WP-031, WP-032, WP-033, WP-034, WP-035, WP-040, WP-041, WP-042, WP-043, WP-044, WP-045, WP-046, WP-047, WP-048, WP-050, WP-052, WP-053, WP-058, WP-051, WP-059, WP-036, WP-055, WP-056, WP-057, WP-060, WP-061, WP-062, WP-063, WP-064, WP-065, WP-093, WP-094, WP-096, WP-097, WP-098, WP-099, WP-100, WP-101 |
 | 4 | WP-070, WP-071, WP-072, WP-073, WP-075, WP-077, WP-080, WP-095 |
 | 5 | WP-081, WP-082, WP-083, WP-085, WP-087, WP-086, WP-084 |
 | 6 | WP-090, WP-092 |
 
-63 packages have no direct owner blocker; each still waits for the packages it depends on.
+66 packages have no direct owner blocker; each still waits for the packages it depends on.
 
 ## Blockers on in-scope packages
 
@@ -105,6 +108,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-173 acceptance criteria across 32 features (per-feature list in the
-JSON) and 292 tests (T-001…T-293), frozen with the sources above.
+188 acceptance criteria across 35 features (per-feature list in the
+JSON) and 302 tests (T-001…T-303), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

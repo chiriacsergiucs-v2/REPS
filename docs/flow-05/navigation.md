@@ -81,6 +81,7 @@ Signed in (any account)
 │   └── /mancare/intrare/:id/editeaza ..... SCR-012 Label entry (edit mode)
 ├── /antrenamente ......................... SCR-020 Workouts (start/continue, history)
 │   ├── /antrenamente/activ ............... SCR-021 Active workout
+│   ├── /antrenamente/exercitiu/:id ....... SCR-058 Exercise history
 │   │     dialogs: SCR-024 exercise picker, SCR-025 plates, SCR-026 rest timer, SCR-027 reminder, SCR-028 rename
 │   ├── /antrenamente/sesiune/:id ......... SCR-022 Session (client)
 │   └── /antrenamente/calendar/:luna ...... SCR-023 Calendar (luna = YYYY-MM; /antrenamente/calendar → current month)
@@ -149,6 +150,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-31 | `/cont/export` | SCR-055 | S | client | F-060 | transfer | — |
 | RT-32 | `/mancare/obiective` | SCR-056 | S | client | F-093, F-095 | food | — |
 | RT-33 | `/cont/acord` | SCR-057 | S | any | F-001 | identity | — |
+| RT-34 | `/antrenamente/exercitiu/:id` | SCR-058 | S | client | F-055, F-096, F-097 | strength | `:id` |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

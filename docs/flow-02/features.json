@@ -5089,7 +5089,8 @@
     "domain": "strength",
     "sources": [
       "B:772",
-      "B:292-300"
+      "B:292-300",
+      "OWNER:2026-12-15"
     ],
     "source": "baseline",
     "phase": null,
@@ -5162,11 +5163,9 @@
     },
     "weightedScore": 66.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:294) and the candidate carries a material risk or an unresolved dependency. Model choice open [B:839].",
-    "openDecisions": [
-      "B:839"
-    ],
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-15 (C5): estimated one-rep max with the Epley model (D-497), needed by F-096; model choice B:839 answered by the owner.",
+    "openDecisions": [],
     "confidence": "medium"
   },
   {
@@ -8819,6 +8818,184 @@
     "scoreCoverage": 1,
     "classification": "v1-standalone",
     "classificationReason": "Owner approved adding custom nutrient targets and the water goal (PT-609) on 2026-12-15 (C5); additive table, ADR-026.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-096",
+    "name": "Personal records per exercise",
+    "domain": "strength",
+    "sources": [
+      "OWNER:2026-12-15",
+      "G-146"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Strength apps show a lifter the best weight, session volume and estimated one-rep max they reached on an exercise; Ritm shows only raw sets (G-146).",
+    "outcome": "For each exercise the client sees the heaviest weight, the best total volume in one session and the best estimated one-rep max, and a new-record mark on the set that beat the previous best.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Exercise history (strength)"
+    ],
+    "flowOutline": [
+      "Open an exercise in history",
+      "See the three records with the date of each",
+      "Save a set that beats a record and see the new-record mark"
+    ],
+    "requiredInput": [],
+    "defaults": [
+      "None"
+    ],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Records derive from confirmed sets only; nothing is stored separately",
+      "Volume is the sum of reps x load of the exercise in one confirmed session (BR-036, D-495)",
+      "Estimated one-rep max follows F-055 (Epley, D-497)"
+    ],
+    "data": [
+      "Exercise record (derived)"
+    ],
+    "dependsOn": [
+      "F-018",
+      "F-055"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Set edited or deleted after a record",
+      "Mixed kg and lb sets"
+    ],
+    "acceptanceOutline": [
+      "Three records per exercise from entered sets",
+      "A beaten record marks the set"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Hypothesis: a visible best keeps the client logging sets.",
+    "scores": {
+      "value": 7,
+      "setup": 10,
+      "standalone": 7,
+      "independence": 7,
+      "feasibility": 7,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 75.5,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding PR tracking to scope on 2026-12-15 (C5); derived from set data, no new stored fact.",
+    "openDecisions": [],
+    "confidence": "medium"
+  },
+  {
+    "id": "F-097",
+    "name": "Exercise progress graph",
+    "domain": "strength",
+    "sources": [
+      "OWNER:2026-12-15",
+      "G-147"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Strength apps chart an exercise over time; Ritm lists sets and a calendar but no chart (G-147).",
+    "outcome": "For one exercise the client sees the heaviest weight of each confirmed session as a line over time.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Exercise history (strength)"
+    ],
+    "flowOutline": [
+      "Open an exercise in history",
+      "See the top set weight per session over time",
+      "Tap a point to open the session"
+    ],
+    "requiredInput": [],
+    "defaults": [
+      "None"
+    ],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "One point per confirmed session: the heaviest set weight of the exercise in that session",
+      "Weights of both units are shown in one unit by display conversion only (BR-015)"
+    ],
+    "data": [
+      "None stored"
+    ],
+    "dependsOn": [
+      "F-018"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Exercise with one session only",
+      "Mixed kg and lb sets"
+    ],
+    "acceptanceOutline": [
+      "One point per confirmed session",
+      "A point opens its session"
+    ],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Hypothesis: seeing the line rise motivates the next session.",
+    "scores": {
+      "value": 6,
+      "setup": 10,
+      "standalone": 7,
+      "independence": 7,
+      "feasibility": 7,
+      "reliability": 7,
+      "opsBurden": 9,
+      "extensibility": 4
+    },
+    "scoreRationale": {
+      "value": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "setup": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "standalone": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "independence": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "feasibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "reliability": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
+      "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
+    },
+    "weightedScore": 73.0,
+    "scoreCoverage": 1,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding the exercise progress graph to scope on 2026-12-15 (C5); one series, derived from set data.",
     "openDecisions": [],
     "confidence": "medium"
   }

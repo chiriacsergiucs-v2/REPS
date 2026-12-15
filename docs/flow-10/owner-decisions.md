@@ -65,6 +65,27 @@ Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `
 `docs/flow-05/components.md`, `docs/flow-05/ui-tests.md`, `docs/flow-06/test-matrix.md`, `docs/flow-07/work-packages.*`,
 `docs/flow-07/roadmap.md`, `docs/backlog.md`.
 
+## Scope change 2026-12-15 (change class C5): estimated one-rep max, personal records and exercise progress graph
+
+Owner words, 2026-12-15: "promote PR tracking and progress graphs into the register". Answers, same session: full add to
+scope (v1-standalone); the personal record covers the heaviest load, the best volume and the best estimated one-rep max;
+the graph plots the heaviest set load per confirmed session; the model is Epley, load x (1 + reps / 30); the best volume
+is the sum of reps x load of one exercise in one confirmed session; a record list per exercise plus a new-record mark on
+the set.
+
+- Added: F-096 Personal records per exercise (G-146, D-495, WP-100), F-097 Exercise progress graph (G-147, D-496,
+  WP-101); F-055 Estimated one-rep max moved from conditional to v1-standalone (D-497, WP-099), because F-096 needs it.
+  BR-036 is revised: F-096 shows the session volume.
+- Not decided: the rep ceiling for eligible sets (OPEN-405) and the working-set scope of volume ([B:857]).
+- Not written yet: contract types, data-model text, screens, navigation and UI criteria. Each package decides at its
+  start whether an ADR is needed (operating-model §7.2 item 1). G-148 (the per-exercise history view that hosts both
+  features) stays open.
+
+Impact list: `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
+`docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-03/business-rules.md`,
+`docs/flow-04/data-model.md` (D-495..D-497, OPEN-405), `docs/flow-06/test-matrix.md`, `docs/flow-07/work-packages.*`,
+`docs/flow-07/roadmap.md`, `docs/backlog.md`, `docs/gaps.md`.
+
 ## Not in scope
 
 OPEN-322 (food catalog provider) concerns only blocked features (F-005 and its dependents), none of which is selected.

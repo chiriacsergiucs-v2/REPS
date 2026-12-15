@@ -1016,6 +1016,96 @@ percent, absolute units only"). A target may apply to every day or to one weekda
   - AC-F095-06: Given another client or a trainer with a nutrition grant, When they read the client's targets, Then no target is returned.
 - **Open items:** None. No recommended value is shown.
 
+## F-055 Estimated one-rep max
+
+Added to scope by the owner on 2026-12-15 (change class C5; D-497). Domain: strength. The owner chose the model: Epley,
+estimate = load x (1 + reps / 30). The model name and version are shown with every estimate (baseline [B:294]).
+
+- **Preconditions:** F-018 confirmed sets.
+- **Trigger:** The client opens the history of an exercise (SCR-058).
+- **Actors:** Client; a trainer with a workout grant reads the same estimate.
+- **Initial state:** Raw sets shown as entered.
+- **Happy path:**
+  1. Beside each confirmed set with a load above 0 and reps of 1 or more, the app shows the estimate labelled as a modeled estimate, with the model name and version ("Epley v1").
+  2. The raw load and reps stay visible and unchanged.
+- **Alternatives:** A1 A set in lb is estimated in lb; a comparison across units converts for display only (BR-015).
+- **Exceptions:** E1 A set with no load, a load of 0 or reps below 1 shows no estimate, never a zero.
+- **Validation:** Load above 0; reps a whole number of 1 or more.
+- **State transitions:** None; the estimate is computed on read.
+- **Postconditions:** Nothing is stored.
+- **Failure recovery:** None.
+- **Cancellation:** None.
+- **Undo:** None.
+- **Persistence:** None; derived from the set.
+- **Cross-domain interactions:** F-096 uses the estimate as one record; a trainer reads it with the workout grant.
+- **Acceptance criteria:**
+  - AC-F055-01: Given a confirmed set of 100 kg x 5, When the exercise history opens, Then the raw 100 kg x 5 is shown with an estimate of 116.67 kg labelled as a modeled estimate by Epley v1.
+  - AC-F055-02: Given a set with a load of 0 or no load, or reps of 0, When the exercise history opens, Then no estimate is shown for it and no zero is shown.
+  - AC-F055-03: Given the estimate is shown, When the set is edited, Then the estimate follows the new values and the raw values are never replaced by it.
+- **Open items:** OPEN-405: whether sets above a rep count are excluded from the estimate; until decided, every set with a load above 0 and reps of 1 or more is used.
+
+## F-096 Personal records per exercise
+
+Added by the owner on 2026-12-15 (change class C5; D-495, D-497). Domain: strength. Records are derived from confirmed
+sets and are not stored. Volume follows BR-036 as revised by D-495.
+
+- **Preconditions:** F-018 confirmed sets; F-055 estimate.
+- **Trigger:** The client opens an exercise in history, or confirms a set.
+- **Actors:** Client; a trainer with a workout grant reads the same records.
+- **Initial state:** No record before the first confirmed set of the exercise.
+- **Happy path:**
+  1. The exercise shows three records with the date of each: the heaviest load, the best total volume in one session (sum of reps x load of that exercise in one confirmed session) and the best estimated one-rep max (F-055).
+  2. When the client confirms a set that beats an earlier record, that set carries a new-record mark.
+- **Alternatives:** A1 Sets of both units are compared after display conversion (BR-015); the stored value and unit are shown. A2 A tie with an earlier record is not a new record.
+- **Exceptions:** E1 The first confirmed set of an exercise has nothing to beat and is not marked. E2 A set edited or deleted after confirmation recomputes the records from the current sets.
+- **Validation:** Only confirmed sessions count; drafts and discarded sets never count (BR-042).
+- **State transitions:** None; records are computed on read.
+- **Postconditions:** Nothing is stored.
+- **Failure recovery:** None.
+- **Cancellation:** None.
+- **Undo:** Deleting a set removes its effect on the records.
+- **Persistence:** None; derived from sets.
+- **Cross-domain interactions:** Workout grant; a trainer reads records only with it.
+- **Acceptance criteria:**
+  - AC-F096-01: Given confirmed sets of 80 kg x 5 and 90 kg x 3 for one exercise, When its history opens, Then the heaviest load shows 90 kg with its date.
+  - AC-F096-02: Given one session with 80 kg x 5 and 80 kg x 5 and another with 90 kg x 3, When its history opens, Then the best session volume shows 800 kg·reps from the first session.
+  - AC-F096-03: Given the sets of AC-F096-01, When its history opens, Then the best estimated one-rep max shows 99 kg (90 kg x 3) with the model name and version.
+  - AC-F096-04: Given a heaviest record of 90 kg, When the client confirms a set of 92.5 kg, Then that set carries a new-record mark; Given a first confirmed set of an exercise or a tie with the record, Then no mark is shown.
+  - AC-F096-05: Given a draft session or a discarded set heavier than any confirmed set, When the records are computed, Then it is not counted.
+  - AC-F096-06: Given a record set is deleted, When the exercise history opens, Then the records show the next best confirmed values.
+  - AC-F096-07: Given another client or a trainer without a workout grant, When they read the records, Then none is returned.
+- **Open items:** OPEN-405 (rep ceiling for the estimate, F-055).
+
+## F-097 Exercise progress graph
+
+Added by the owner on 2026-12-15 (change class C5; D-496). Domain: strength. One series only: the heaviest set load
+of the exercise in each confirmed session. No volume series and no estimate series in this version.
+
+- **Preconditions:** F-018 confirmed sessions.
+- **Trigger:** The client opens the graph of an exercise in history.
+- **Actors:** Client; a trainer with a workout grant reads the same graph data.
+- **Initial state:** One point per confirmed session containing the exercise.
+- **Happy path:**
+  1. The app plots one point per confirmed session at the session date: the heaviest set load of the exercise in that session.
+  2. The client taps a point and the session opens.
+- **Alternatives:** A1 Sets in both units are shown in one unit by display conversion only (BR-015).
+- **Exceptions:** E1 An exercise with no confirmed session shows "No logged sets for this exercise" and no graph. E2 One session shows a single point.
+- **Validation:** Only confirmed sessions count (BR-042).
+- **State transitions:** None; computed on read.
+- **Postconditions:** Nothing is stored.
+- **Failure recovery:** None.
+- **Cancellation:** None.
+- **Undo:** None.
+- **Persistence:** None.
+- **Cross-domain interactions:** Workout grant for a trainer.
+- **Acceptance criteria:**
+  - AC-F097-01: Given three confirmed sessions with heaviest loads of 80, 85 and 82.5 kg on three dates, When the graph opens, Then three points show those values at those dates in date order.
+  - AC-F097-02: Given an exercise with no confirmed session, When the graph opens, Then the empty message is shown and no graph.
+  - AC-F097-03: Given a draft session heavier than any confirmed one, When the graph opens, Then the draft is not plotted.
+  - AC-F097-04: Given a point, When the client taps it, Then that session opens.
+  - AC-F097-05: Given another client or a trainer without a workout grant, When they read the graph data, Then none is returned.
+- **Open items:** None.
+
 ## Features not specified here
 
 | ID | Name | Status |
@@ -1053,7 +1143,6 @@ percent, absolute units only"). A target may apply to every day or to one weekda
 | F-052 | Equipment profiles by training location | not specified: conditional |
 | F-053 | Undo a workout import batch | not specified: conditional |
 | F-054 | Reassign exercise history | not specified: conditional |
-| F-055 | Estimated one-rep max | not specified: conditional |
 | F-057 | Previous set reference by routine | not specified: conditional |
 | F-058 | Keep workout changes separate from the routine | not specified: conditional |
 | F-059 | Finish a workout without connectivity | not specified: conditional |

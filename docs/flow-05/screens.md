@@ -2036,6 +2036,48 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 ---
 
+## SCR-058 Exercise history
+
+- **Objective:** see the confirmed sets of one exercise with their estimated one-rep max, the personal records and a progress graph (F-055, F-096, F-097).
+- **Features:** F-055, F-096, F-097. **Route:** RT-34. **Entry:** SCR-022, the exercise name of a session.
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ ◀ h1 Împins la piept         │
+│ Recorduri                    │ CMP-187 RecordList
+│  Cea mai mare greutate       │
+│  90 kg · 7 dec.              │
+│  Cel mai bun volum într-o    │
+│  sesiune 800 kg·repetări     │
+│  Cea mai bună estimare 99 kg │
+│ Progres                      │ CMP-188 ProgressLine
+│  ·──·──·  (points per        │
+│  session, date on x)         │
+│ Seturi                       │
+│  7 dec. 90 kg × 3 · Record   │ new-record mark
+│  Estimare modelată: 99 kg    │ (Epley v1)
+└──────────────────────────────┘
+```
+
+- **Components:** CMP-187, CMP-188, CMP-019, CMP-020.
+- **Data dependencies:** confirmed sessions of the exercise from `listSessions` (C-ST-12) and the sets of each; records, the series and the estimates are computed on read from those sets by the strength model (F-096, F-097, F-055); nothing is stored. The contract text for any new read is written in WP-100 and WP-101.
+- **State ownership:** URL `:id` (the exercise); server query `['strength','exercise-history',id]`.
+- **Actions:** a point of the graph → opens that session (SCR-022); back to the session.
+- **Validation:** none.
+- **Outcomes:** read only.
+- **Copy:** `k:exerciseHistory.title` "Istoric exercițiu" (Exercise history) [P]; `k:exerciseHistory.records` "Recorduri" (Records) [P]; `k:exerciseHistory.heaviest` "Cea mai mare greutate" (Heaviest load) [P]; `k:exerciseHistory.bestVolume` "Cel mai bun volum într-o sesiune" (Best volume in one session) [P]; `k:exerciseHistory.bestEstimate` "Cea mai bună estimare a unei repetări maxime" (Best estimated one-rep max) [P]; `k:exerciseHistory.estimate` "Estimare modelată ({model} {version})" (Modeled estimate) [P]; `k:exerciseHistory.newRecord` "Record nou" (New record) [P]; `k:exerciseHistory.progress` "Progres" (Progress) [P]; `k:exerciseHistory.empty` "Niciun set înregistrat pentru acest exercițiu" (No logged sets for this exercise) [P].
+- **States:** Loading — skeleton rows; Empty — `k:exerciseHistory.empty` and no graph; Error — retry; Partial — n/a; Offline — last loaded data with the offline banner.
+- **Accessibility:** the graph has a text table alternative listing date and load for each point; each point is a button named by its date and load; a new-record mark is visible text, not colour only; the estimate text always carries the model name and version.
+- **Responsive:** 390 px records stacked, graph full width 320 px high 160; 1280 px records beside the graph.
+- **Proves:** AC-F055-01, AC-F055-02, AC-F055-03, AC-F096-01, AC-F096-02, AC-F096-03, AC-F096-04, AC-F096-06, AC-F097-01, AC-F097-02, AC-F097-04.
+- **UIAC:**
+  - UIAC-SCR058-01: Given a set of 100 kg × 5, When the history opens, Then "Estimare modelată (Epley v1)" and 116,67 kg are found beside the unchanged set.
+  - UIAC-SCR058-02: Given sets of 80 kg × 5 and 90 kg × 3, When the history opens, Then the records show 90 kg and 99 kg.
+  - UIAC-SCR058-03: Given a set above the heaviest record, When the history opens, Then that set shows "Record nou".
+  - UIAC-SCR058-04: Given three sessions, When the history opens, Then three points are found and pressing one opens its session.
+  - UIAC-SCR058-05: Given no confirmed set, When the history opens, Then "Niciun set înregistrat pentru acest exercițiu" is found and no graph.
+
 ## Import wizard (SCR-050..SCR-054), shared parts
 
 - **Container:** `CMP-200 ImportWizard` mounted on `/cont/import/*`; holds the SM-5 state in component state (file
@@ -2300,6 +2342,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F001-02 | SCR-010 |
 | AC-F001-04 | SCR-001, SCR-032 |
 | AC-F001-05 | SCR-057 |
+| SCR-058 | Exercise history | `/antrenamente/exercitiu/:id` | strength | F-055, F-096, F-097 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |
@@ -2439,6 +2482,17 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F095-02 | SCR-056 |
 | AC-F095-04 | SCR-011 |
 | AC-F095-05 | SCR-011 |
+| AC-F055-01 | SCR-058 |
+| AC-F055-02 | SCR-058 |
+| AC-F055-03 | SCR-058 |
+| AC-F096-01 | SCR-058 |
+| AC-F096-02 | SCR-058 |
+| AC-F096-03 | SCR-058 |
+| AC-F096-04 | SCR-058 |
+| AC-F096-06 | SCR-058 |
+| AC-F097-01 | SCR-058 |
+| AC-F097-02 | SCR-058 |
+| AC-F097-04 | SCR-058 |
 
 ### Unmapped criteria (not UI-visible)
 
@@ -2474,6 +2528,10 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F094-06 | A trainer's read returns the nutrient values with the entry; no trainer screen shows them | SQL policy test (T-265) |
 | AC-F095-03 | Same operation id sent twice; server idempotency | SQL function test (T-280) |
 | AC-F095-06 | Reads by another client or a trainer; no screen issues them | SQL policy test (T-282) |
+| AC-F096-05 | Draft and discarded sets are not counted; no screen issues them | Unit test (T-298) |
+| AC-F096-07 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-300) |
+| AC-F097-03 | A draft is not plotted; no screen issues it | Unit test (T-301) |
+| AC-F097-05 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-303) |
 
 ## Decisions of this document
 
@@ -2719,6 +2777,15 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `exercise.reminder` | Memento personal | Personal reminder | proposed copy |
 | `exercise.rename` | Redenumește | Rename | proposed copy |
 | `exercise.restTimer` | Cronometru de pauză | Rest timer | proposed copy |
+| `exerciseHistory.bestEstimate` | Cea mai bună estimare a unei repetări maxime | Best estimated one-rep max | proposed copy |
+| `exerciseHistory.bestVolume` | Cel mai bun volum într-o sesiune | Best volume in one session | proposed copy |
+| `exerciseHistory.empty` | Niciun set înregistrat pentru acest exercițiu | No logged sets for this exercise | proposed copy |
+| `exerciseHistory.estimate` | Estimare modelată ({model} {version}) | Modeled estimate | proposed copy |
+| `exerciseHistory.heaviest` | Cea mai mare greutate | Heaviest load | proposed copy |
+| `exerciseHistory.newRecord` | Record nou | New record | proposed copy |
+| `exerciseHistory.progress` | Progres | Progress | proposed copy |
+| `exerciseHistory.records` | Recorduri | Records | proposed copy |
+| `exerciseHistory.title` | Istoric exercițiu | Exercise history | proposed copy |
 | `export.col.exercise` | exercitiu | CSV header: exercise | approved (owner, 2026-12-14) |
 | `export.col.load` | greutate | CSV header: load | approved (owner, 2026-12-14) |
 | `export.col.reps` | repetari | CSV header: repetitions | approved (owner, 2026-12-14) |
@@ -3174,7 +3241,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 591 keys; 543 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 600 keys; 552 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

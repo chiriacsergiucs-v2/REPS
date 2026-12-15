@@ -143,6 +143,8 @@ describe.each(WIDTHS)('SCR-014 at %i px', (width) => {
       account: CLIENT,
       data: { food: fakeFood() },
     });
-    expect(await screen.findByRole('heading', { level: 1, name: t('food.detail.missing') })).toBeTruthy();
+    // The missing state is an EmptyState under the screen's h1, with a button back to the day (stage-5 design).
+    expect(await screen.findByRole('heading', { level: 1, name: t('food.day.title') })).toBeTruthy();
+    expect(screen.getByText(t('food.detail.missing'))).toBeTruthy();
   });
 });

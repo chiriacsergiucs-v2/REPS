@@ -44,7 +44,7 @@ export function GoalSection(props: FoodContext): ReactElement {
   const own = goals ? resolveGoal({ goals, date: today, setBy: 'client' }) : null;
   const trainer = goals ? resolveGoal({ goals, date: today, setBy: 'trainer' }) : null;
   return (
-    <section className="card food__section" aria-label={t('food.goals.title')}>
+    <section id="food-goals-title" className="card food__section" aria-label={t('food.goals.title')}>
       {failed ? <ErrorState onRetry={reload} /> : null}
       {!goals && !failed ? <LoadingState rows={2} /> : null}
       {goals && !own && !trainer ? <EmptyState text={t('food.goals.none')} /> : null}

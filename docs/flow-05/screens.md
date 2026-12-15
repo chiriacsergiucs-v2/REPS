@@ -72,7 +72,7 @@
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
 | SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020 | page |
-| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-091, F-092 | page |
+| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-091, F-092, F-093, F-094, F-095 | page |
 | SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
 | SCR-014 | Food entry | `/mancare/intrare/:id` | food | F-006, F-017, F-032, F-033 | page |
@@ -96,13 +96,14 @@
 | SCR-042 | Client page | `/conexiuni/client/:relatieId` | app (F-090; consent header, strength list, coaching slot) | F-020, F-021, F-068, F-090 | page |
 | SCR-043 | Preparation note | dialog | coaching | F-068 | dialog |
 | SCR-044 | Client session (trainer) | `/conexiuni/client/:relatieId/sesiune/:sesiuneId` | app (F-090; strength read view, coaching slot) | F-021, F-022, F-048, F-056, F-069, F-090 | page |
-| SCR-045 | Client food day (trainer) | `/conexiuni/client/:relatieId/mancare/:data` | food | F-003, F-017, F-021, F-090 | page |
+| SCR-045 | Client food day (trainer) | `/conexiuni/client/:relatieId/mancare/:data` | food | F-003, F-017, F-021, F-090, F-093 | page |
 | SCR-050 | Import 1/5 file and format | `/cont/import` | transfer | F-023 | page |
 | SCR-051 | Import 2/5 columns | `/cont/import/coloane` | transfer | F-023 | page |
 | SCR-052 | Import 3/5 exercises | `/cont/import/exercitii` | transfer | F-023 | page |
 | SCR-053 | Import 4/5 preview | `/cont/import/previzualizare` | transfer | F-023 | page |
 | SCR-054 | Import 5/5 result | `/cont/import/rezultat` | transfer | F-023 | page |
 | SCR-055 | Export workouts | `/cont/export` | transfer | F-060 | page |
+| SCR-056 | Goals and targets | `/mancare/obiective` | food | F-093, F-095 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -336,7 +337,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** see and correct one journal day of food entries with its logged-energy total (F-017).
 - **Features:** F-017, F-032 (copy entry point), F-033 (add entry point), F-091 (water section), F-092 (fasting
-  section). **Route:** RT-07. **Entry:** nav "Mâncare"
+  section), F-093 (goal progress), F-094 (nutrient totals), F-095 (target progress). **Route:** RT-07. **Entry:** nav "Mâncare"
   (today); SCR-010 "Vezi ziua"; after save in SCR-012/013; date links.
 - **Layout:**
 
@@ -356,6 +357,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │ Gustare  doar energie    │ │ CMP-029 tag
 │ │ 500 kcal             [⋮] │ │
 │ └──────────────────────────┘ │
+│ Obiectiv: 150 din 2000 kcal  │ goal progress (F-093), a link "Obiective și ținte" → SCR-056
+│ Fibre: 4 g · 1 intrare fără valoare │ nutrient totals (F-094)
+│ Fibre: 4 din 25 g            │ target progress (F-095)
 │ h2 Apă · Apă: 750 ml         │ water section (F-091)
 │ [Adaugă 250 ml][Adaugă 500 ml]│ quick add; "Cantitate în ml" + "Adaugă apă"
 │ 250 ml                  [⋮]  │ row menu: Șterge
@@ -403,7 +407,14 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   pentru post" (Options for the fast) [P]; `k:food.fasting.startedAt` "Început" (Start) [P]; `k:food.fasting.endedAt`
   "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
   [P]. Water and fasting text states
-  quantities and durations only: no target, no health claim, no advice (D-477, D-478).
+  quantities and durations only: no health claim, no advice (D-477, D-478). Goal and target text states the amounts
+  the person set, never a recommendation (D-481, D-483): `k:food.progress.goal` "Obiectiv: {logged} din {goal}"
+  (Goal: {logged} of {goal}) [P]; `k:food.progress.target` "{nutrient}: {logged} din {target} {unit}"
+  ({nutrient}: {logged} of {target} {unit}) [P]; `k:food.nutrient.total` "{nutrient}: {amount} {unit}"
+  ({nutrient}: {amount} {unit}) [P]; `k:food.nutrient.withoutOne` "1 intrare fără valoare" (1 entry without a value)
+  [P]; `k:food.nutrient.withoutMany` "{n} intrări fără valoare" ({n} entries without a value) [P];
+  `k:food.goals.link` "Obiective și ținte" (Goals and targets) [P]; `k:food.goals.trainerLabel` "Obiectiv stabilit de
+  antrenor" (Goal set by your trainer) [P].
 - **Count rule:** the `{entries}` count covers entries of both units; when the day has only kJ entries the first line is
   "Energie înregistrată {kj} kJ · {entries} · acoperire neconfirmată" — key `k:food.day.totalKjOnly` "Energie
   înregistrată {kj} kJ · {entries} · acoperire neconfirmată" (Logged energy {kj} kJ · {entries} · coverage not
@@ -426,7 +437,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   shown inline as text buttons.
 - **Proves:** AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-05, AC-F017-06, AC-F017-07, AC-F032-02,
   AC-F032-04, AC-F033-01, AC-F033-04, AC-F091-01, AC-F091-02, AC-F091-03, AC-F092-01, AC-F092-02, AC-F092-03,
-  AC-F092-04.
+  AC-F092-04, AC-F093-04, AC-F093-05, AC-F094-04, AC-F095-04, AC-F095-05.
 - **UIAC:**
   - UIAC-SCR011-01: Given TV-013 at 390 and 1280 px, When the day opens, Then the text "Energie înregistrată 150 kcal · 2
     intrări · acoperire neconfirmată" is found.
@@ -451,6 +462,12 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR011-11: Given a finished fast, When "Corectează" is chosen from its menu and the start is changed and saved,
     Then the new start and the recomputed duration are found; Given the fast was changed elsewhere meanwhile, Then the
     stale-revision text "Între timp, înregistrarea a fost modificată. Modificarea ta nu a fost salvată." is found.
+  - UIAC-SCR011-12: Given an own goal of 2000 kcal and 150 kcal logged, When the day opens, Then "Obiectiv: 150 din 2000
+    kcal" is found; Given a day with only kJ entries, Then no goal line is found.
+  - UIAC-SCR011-13: Given two entries with fibre 4 g and 2 g and one without, When the day opens, Then "Fibre: 6 g" and
+    "1 intrare fără valoare" are found and "Fibre: 6 g" is not shown as complete.
+  - UIAC-SCR011-14: Given a fibre target of 25 g and a water target of 2000 ml, When the day opens, Then "Fibre: 6 din
+    25 g" and "Apă: 750 din 2000 ml" are found.
 
 ## SCR-012 Label entry
 
@@ -538,7 +555,15 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:food.form.sourceDeleted` "Intrarea originală a fost ștearsă. Valorile copiate au rămas." (The original entry was
   deleted. The copied values remain.) [P]; `k:food.form.replaces` "Această intrare va înlocui intrarea „doar energie”
   din {date}." (This entry will replace the energy-only entry from {date}.) [P]; `k:food.form.unconfirmed` "Intrarea nu
-  este confirmată încă. Valorile sunt păstrate." (The entry is not confirmed yet. Your values are kept.) [P].
+  este confirmată încă. Valorile sunt păstrate." (The entry is not confirmed yet. Your values are kept.) [P];
+  `k:food.nutrient.section` "Valori nutriționale (opțional)" (Nutrient values, optional) [P];
+  `k:food.nutrient.invalid` "Introdu un număr, zero sau mai mare." (Enter a number, zero or more.) [P]; nutrient names
+  `k:food.nutrient.fibre` "Fibre" (Fibre) [P], `k:food.nutrient.sugars` "Zaharuri" (Sugars) [P],
+  `k:food.nutrient.salt` "Sare" (Salt) [P], `k:food.nutrient.saturated_fat` "Grăsimi saturate" (Saturated fat) [P],
+  `k:food.nutrient.cholesterol` "Colesterol" (Cholesterol) [P], `k:food.nutrient.sodium` "Sodiu" (Sodium) [P],
+  `k:food.nutrient.water` "Apă" (Water) [P]. The six values are optional, per the same basis as the energy value
+  (g for fibre, sugars, salt and saturated fat; mg for cholesterol and sodium); an empty field is stored as no value,
+  never as zero (D-482).
 - **States:**
 
 | State | Visible |
@@ -558,7 +583,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (fields 60%, segmented 40%); 1280 px the same form at 560 px wide.
 - **Proves:** AC-F006-01, AC-F014-01, AC-F014-02, AC-F014-03, AC-F014-04, AC-F014-05, AC-F014-06, AC-F014-07,
   AC-F017-02 (date edit), AC-F017-08 (offline save refused, D-345), AC-F032-01, AC-F032-02, AC-F032-03, AC-F032-04,
-  AC-F033-04.
+  AC-F033-04, AC-F094-01, AC-F094-02, AC-F094-03, AC-F094-05.
 - **UIAC:**
   - UIAC-SCR012-01: Given value 60, kcal, "la 100 g" and portion 150 g, When typed, Then "90 kcal" is shown in "Energia
     porției"; When portion becomes 100, Then "60 kcal" is shown, without saving.
@@ -578,6 +603,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR012-09: Given a save left unconfirmed, When the person presses Back, Then "Intrarea poate fi deja salvată.
     Verifică ziua înainte de a o adăuga din nou." is shown instead of "Renunți la această intrare?", and a retry after
     "Rămâi aici" carries the same operation id (RV3-005).
+  - UIAC-SCR012-10: Given the optional section "Valori nutriționale (opțional)", When only "Fibre" is filled with "2,5"
+    and the entry is saved, Then the payload carries fibre 2.5 and null for the other five nutrient values; When "-1"
+    is typed in "Sare", Then "Introdu un număr, zero sau mai mare." is found and nothing is sent.
 
 ## SCR-013 Energy only
 
@@ -1828,7 +1856,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** read the client's food entries for a day when nutrition is shared — entries only, **no** total, count
   or average (BR-025, F-017 cross-domain).
-- **Features:** F-090 (read path), F-003 (visible effect), F-017, F-021. **Route:** RT-23. **Entry:** SCR-042.
+- **Features:** F-090 (read path), F-003 (visible effect), F-017, F-021, F-093 (trainer goal). **Route:** RT-23.
+  **Entry:** SCR-042.
 - **Layout:**
 
 ```text
@@ -1838,6 +1867,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ CMP-101 FoodEntryList (readOnly, no totals) │
 │  Iaurt natural · 150 g · 90 kcal │
 │  Gustare · doar energie · 500 kcal │
+│ h2 Obiectiv pentru client    │ goal form (F-093): energy, unit, protein, carbs, fat, from
+│ [ Salvează obiectivul clientului ] │
 └──────────────────────────────┘
 ```
 
@@ -1845,8 +1876,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Data dependencies:** `getClientFoodDay({ clientId; date })` (C-FO-08; passes `canRead` for nutrition, C-CO-10;
   returns entries without any aggregate).
 - **State ownership:** URL params; server query refetched on mount/focus; cleared on denial.
-- **Actions:** day stepper only.
-- **Copy:** `k:tfood.title` "{label} · mâncare" (label · food) [P]; empty: `k:food.day.empty`.
+- **Actions:** day stepper; save the trainer goal (`saveTrainerGoal`, C-FO-23).
+- **Copy:** `k:tfood.goal.title` "Obiectiv pentru client" (Goal for the client) [P]; `k:tfood.goal.save` "Salvează obiectivul clientului" (Save the client's goal) [P]; `k:tfood.goal.saved` "Obiectivul clientului a fost salvat." (The client's goal is saved.) [P]; the form reuses `k:food.goals.*` field labels; `k:tfood.title` "{label} · mâncare" (label · food) [P]; empty: `k:food.day.empty`.
 - **States:** Loading — skeleton; Empty — "Nicio intrare" (no number); Error — retry; Denied — CMP-025 `k:error.denied`
   (nutrition not shared or revoked); Partial — n/a; Offline — `k:client.offline`, nothing from cache. Provisional,
   **depends on OPEN-304**: if a history window is adopted, a date outside it shows `k:tfood.outsideWindow` "Această zi
@@ -1854,7 +1885,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   instead of `k:error.denied` ("no longer" would be wrong for data never shared, RV3-020).
 - **Accessibility:** as SCR-011 without menus.
 - **Responsive:** as SCR-011.
-- **Proves:** AC-F003-04 (no trainer aggregate), AC-F021-03, AC-F090-02 (nutrition day), AC-F090-03 (day), AC-F090-07.
+- **Proves:** AC-F003-04 (no trainer aggregate), AC-F021-03, AC-F090-02 (nutrition day), AC-F090-03 (day), AC-F090-07,
+  AC-F093-06, AC-F093-07.
 - **UIAC:**
   - UIAC-SCR045-01: Given nutrition shared and two entries, When the trainer opens the day, Then both rows are found and
     no text "Energie înregistrată" or "intrări" exists.
@@ -1862,6 +1894,69 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     are shown (AC-F021-03).
   - UIAC-SCR045-03: Given entries of 90 kcal and 375 kJ, When the trainer opens the day, Then "90 kcal" and "375 kJ" are
     found in their own rows and no total line exists (AC-F090-07).
+  - UIAC-SCR045-04: Given nutrition shared, When the trainer enters 2200 kcal and saves "Salvează obiectivul
+    clientului", Then "Obiectivul clientului a fost salvat." is found; Given the grant is revoked, When the trainer
+    saves again, Then the denied text is found and no goal is shown.
+
+---
+
+## SCR-056 Goals and targets
+
+- **Objective:** set a personal daily energy and macro goal and nutrient and water targets; see a goal set by the
+  trainer next to it (F-093, F-095). Amounts only: no recommendation, no reference value, no percent (D-481, D-483).
+- **Features:** F-093, F-095. **Route:** RT-32. **Entry:** SCR-011 link "Obiective și ținte".
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ h1 Obiective                 │
+│ Obiectivul tău: 2000 kcal pe zi │ or "Niciun obiectiv stabilit"
+│ Obiectiv stabilit de antrenor: 2200 kcal pe zi │ only while the grant stands
+│ [Energie pe zi][kcal|kJ] [Proteine (g)] [Carbohidrați (g)] [Grăsimi (g)] [Valabil din]
+│ [ Salvează obiectivul ]      │
+│ h2 Ținte pentru nutrienți    │
+│  Fibre: 25 g · În fiecare zi │
+│ [Nutrient ▾][Cantitate][Zi ▾] [ Adaugă ținta ] │
+└──────────────────────────────┘
+```
+
+- **Components:** CMP-015, CMP-019, CMP-020, CMP-013, CMP-026.
+- **Data dependencies:** `getGoals` (C-FO-24), `saveGoal` (C-FO-22), `getNutrientTargets` (C-FO-30),
+  `saveNutrientTarget` (C-FO-29), `validateGoalInput` and `validateTargetInput` (C-FO-26, C-FO-31 model side).
+- **State ownership:** form state local; the lists are server queries refetched after a confirmed save.
+- **Actions:** save the goal; add a target; both online-first with an operation id.
+- **Copy:** `k:food.goals.title` "Obiective" (Goals) [P]; `k:food.goals.current` "Obiectivul tău: {energy} pe zi"
+  (Your goal: {energy} a day) [P]; `k:food.goals.trainer` "Obiectiv stabilit de antrenor: {energy} pe zi" (Goal set by
+  your trainer: {energy} a day) [P]; `k:food.goals.none` "Niciun obiectiv stabilit" (No goal set) [P];
+  `k:food.goals.energy` "Energie pe zi" (Energy a day) [P]; `k:food.goals.protein` "Proteine (g)" (Protein, g) [P];
+  `k:food.goals.carbs` "Carbohidrați (g)" (Carbohydrate, g) [P]; `k:food.goals.fat` "Grăsimi (g)" (Fat, g) [P];
+  `k:food.goals.from` "Valabil din" (Valid from) [P]; `k:food.goals.save` "Salvează obiectivul" (Save the goal) [P];
+  `k:food.goals.saved` "Obiectivul a fost salvat." (The goal is saved.) [P]; `k:food.goals.invalid` "Introdu o energie
+  mai mare decât 0 și grame fără valori negative." (Enter an energy above 0 and grams without negative values.) [P];
+  `k:food.targets.title` "Ținte pentru nutrienți" (Nutrient targets) [P]; `k:food.targets.nutrient` "Nutrient"
+  (Nutrient) [P]; `k:food.targets.amount` "Cantitate" (Amount) [P]; `k:food.targets.weekday` "Zi a săptămânii"
+  (Weekday) [P]; `k:food.targets.everyDay` "În fiecare zi" (Every day) [P]; `k:food.targets.add` "Adaugă ținta" (Add
+  the target) [P]; `k:food.targets.invalid` "Introdu o cantitate mai mare decât 0." (Enter an amount above 0.) [P];
+  `k:food.targets.row` "{nutrient}: {amount} {unit} · {day}" ({nutrient}: {amount} {unit} · {day}) [P];
+  `k:food.targets.empty` "Nicio țintă stabilită" (No target set) [P]; `k:food.targets.saved` "Ținta a fost salvată."
+  (The target is saved.) [P].
+- **States:** Loading — CMP-020 skeletons; Empty — "Niciun obiectiv stabilit" and "Nicio țintă stabilită"; Error —
+  retry; Denied — n/a (owner data); Partial — n/a; Offline — `k:client.offline`, saving refused (D-345 pattern).
+- **Accessibility:** one `h1`, a `h2` for targets, labelled fields, error summary `role=alert`, the saved text polite.
+- **Responsive:** 390 px single column; 1280 px 560 px wide.
+- **Proves:** AC-F093-01, AC-F093-02, AC-F093-06, AC-F095-01, AC-F095-02.
+- **UIAC:**
+  - UIAC-SCR056-01: Given no goal, When 2000 and kcal are typed and "Salvează obiectivul" is pressed and the save is
+    confirmed, Then "Obiectivul tău: 2000 kcal pe zi" is found.
+  - UIAC-SCR056-02: Given the energy "0", When saved, Then "Introdu o energie mai mare decât 0 și grame fără valori
+    negative." is found and nothing is sent.
+  - UIAC-SCR056-03: Given a trainer goal of 2200 kcal with nutrition shared, When the screen opens, Then both "Obiectivul
+    tău: 2000 kcal pe zi" and "Obiectiv stabilit de antrenor: 2200 kcal pe zi" are found; Given the grant is revoked,
+    Then the trainer line is gone.
+  - UIAC-SCR056-04: Given "Fibre", 25 and "În fiecare zi", When "Adaugă ținta" is pressed and the save is confirmed,
+    Then "Fibre: 25 g · În fiecare zi" is found; a water target of 2000 is shown with "ml".
+  - UIAC-SCR056-05: Given the amount "0", When "Adaugă ținta" is pressed, Then "Introdu o cantitate mai mare decât 0."
+    is found and nothing is sent.
 
 ---
 
@@ -2251,6 +2346,21 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F092-02 | SCR-011 |
 | AC-F092-03 | SCR-011 |
 | AC-F092-04 | SCR-011 |
+| AC-F093-01 | SCR-056 |
+| AC-F093-02 | SCR-056 |
+| AC-F093-04 | SCR-011 |
+| AC-F093-05 | SCR-011 |
+| AC-F093-06 | SCR-045, SCR-056 |
+| AC-F093-07 | SCR-045 |
+| AC-F094-01 | SCR-012 |
+| AC-F094-02 | SCR-012 |
+| AC-F094-03 | SCR-012 |
+| AC-F094-04 | SCR-011 |
+| AC-F094-05 | SCR-012 |
+| AC-F095-01 | SCR-056 |
+| AC-F095-02 | SCR-056 |
+| AC-F095-04 | SCR-011 |
+| AC-F095-05 | SCR-011 |
 
 ### Unmapped criteria (not UI-visible)
 
@@ -2278,6 +2388,11 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F091-04 | Same operation id sent twice; server idempotency | SQL function test (T-249) |
 | AC-F091-05 | A trainer's read returns no water; no trainer screen shows water | SQL policy test (T-247) |
 | AC-F092-05 | A trainer's read returns no fast; no trainer screen shows fasts | SQL policy test (T-253) |
+| AC-F093-03 | Same operation id sent twice; server idempotency | SQL function test (T-270) |
+| AC-F093-08 | Reads by another client or an ungranted trainer; no screen issues them | SQL policy test (T-273) |
+| AC-F094-06 | A trainer's read returns the nutrient values with the entry; no trainer screen shows them | SQL policy test (T-265) |
+| AC-F095-03 | Same operation id sent twice; server idempotency | SQL function test (T-280) |
+| AC-F095-06 | Reads by another client or a trainer; no screen issues them | SQL policy test (T-282) |
 
 ## Decisions of this document
 
@@ -2598,15 +2713,53 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `food.form.unitRequired` | Alege unitatea: kcal sau kJ | Choose the unit: kcal or kJ | proposed copy |
 | `food.form.value` | Valoarea energetică de pe etichetă | Energy value on the label | proposed copy |
 | `food.form.weighedPrepared` | Am cântărit porția preparată | I weighed the portion prepared | proposed copy |
+| `food.goals.carbs` | Carbohidrați (g) | Carbohydrate, g | proposed copy |
+| `food.goals.current` | Obiectivul tău: {energy} pe zi | Your goal: {energy} a day | proposed copy |
+| `food.goals.energy` | Energie pe zi | Energy a day | proposed copy |
+| `food.goals.fat` | Grăsimi (g) | Fat, g | proposed copy |
+| `food.goals.from` | Valabil din | Valid from | proposed copy |
+| `food.goals.invalid` | Introdu o energie mai mare decât 0 și grame fără valori negative. | Enter an energy above 0 and grams without negative values. | proposed copy |
+| `food.goals.link` | Obiective și ținte | Goals and targets | proposed copy |
+| `food.goals.none` | Niciun obiectiv stabilit | No goal set | proposed copy |
+| `food.goals.protein` | Proteine (g) | Protein, g | proposed copy |
+| `food.goals.save` | Salvează obiectivul | Save the goal | proposed copy |
+| `food.goals.saved` | Obiectivul a fost salvat. | The goal is saved. | proposed copy |
+| `food.goals.title` | Obiective | Goals | proposed copy |
+| `food.goals.trainer` | Obiectiv stabilit de antrenor: {energy} pe zi | Goal set by your trainer: {energy} a day | proposed copy |
+| `food.goals.trainerLabel` | Obiectiv stabilit de antrenor | Goal set by your trainer | proposed copy |
 | `food.measure.g` | g | grams | proposed copy |
 | `food.measure.ml` | ml | millilitres | proposed copy |
 | `food.measure.servings` | porții | servings | proposed copy |
+| `food.nutrient.cholesterol` | Colesterol | Cholesterol | proposed copy |
+| `food.nutrient.fibre` | Fibre | Fibre | proposed copy |
+| `food.nutrient.invalid` | Introdu un număr, zero sau mai mare. | Enter a number, zero or more. | proposed copy |
+| `food.nutrient.salt` | Sare | Salt | proposed copy |
+| `food.nutrient.saturated_fat` | Grăsimi saturate | Saturated fat | proposed copy |
+| `food.nutrient.section` | Valori nutriționale (opțional) | Nutrient values, optional | proposed copy |
+| `food.nutrient.sodium` | Sodiu | Sodium | proposed copy |
+| `food.nutrient.sugars` | Zaharuri | Sugars | proposed copy |
+| `food.nutrient.total` | {nutrient}: {amount} {unit} | {nutrient}: {amount} {unit} | proposed copy |
+| `food.nutrient.water` | Apă | Water | proposed copy |
+| `food.nutrient.withoutMany` | {n} intrări fără valoare | {n} entries without a value | proposed copy |
+| `food.nutrient.withoutOne` | 1 intrare fără valoare | 1 entry without a value | proposed copy |
 | `food.prep.asSold` | așa cum se vinde | as sold | proposed copy |
 | `food.prep.notStated` | nespecificată pe etichetă | not stated on the label | proposed copy |
 | `food.prep.prepared` | preparat conform instrucțiunilor | prepared as directed | proposed copy |
+| `food.progress.goal` | Obiectiv: {logged} din {goal} | Goal: {logged} of {goal} | proposed copy |
+| `food.progress.target` | {nutrient}: {logged} din {target} {unit} | {nutrient}: {logged} of {target} {unit} | proposed copy |
 | `food.route.copy` | copie | copy | proposed copy |
 | `food.route.label` | din etichetă | from a label | proposed copy |
 | `food.saved` | Intrare salvată | Entry saved | proposed copy |
+| `food.targets.add` | Adaugă ținta | Add the target | proposed copy |
+| `food.targets.amount` | Cantitate | Amount | proposed copy |
+| `food.targets.empty` | Nicio țintă stabilită | No target set | proposed copy |
+| `food.targets.everyDay` | În fiecare zi | Every day | proposed copy |
+| `food.targets.invalid` | Introdu o cantitate mai mare decât 0. | Enter an amount above 0. | proposed copy |
+| `food.targets.nutrient` | Nutrient | Nutrient | proposed copy |
+| `food.targets.row` | {nutrient}: {amount} {unit} · {day} | {nutrient}: {amount} {unit} · {day} | proposed copy |
+| `food.targets.saved` | Ținta a fost salvată. | The target is saved. | proposed copy |
+| `food.targets.title` | Ținte pentru nutrienți | Nutrient targets | proposed copy |
+| `food.targets.weekday` | Zi a săptămânii | Weekday | proposed copy |
 | `food.water.add` | Adaugă apă | Add water | proposed copy |
 | `food.water.amount` | Cantitate în ml | Amount in ml | proposed copy |
 | `food.water.deleted` | Apă ștearsă | Water deleted | proposed copy |
@@ -2881,6 +3034,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `state.savedOnDevice` | Salvat pe acest dispozitiv | Saved on this device | proposed copy |
 | `state.saving` | Se salvează… | Saving… | proposed copy |
 | `state.unconfirmed` | Neconfirmat încă | Not yet confirmed | proposed copy |
+| `tfood.goal.save` | Salvează obiectivul clientului | Save the client's goal | proposed copy |
+| `tfood.goal.saved` | Obiectivul clientului a fost salvat. | The client's goal is saved. | proposed copy |
+| `tfood.goal.title` | Obiectiv pentru client | Goal for the client | proposed copy |
 | `tfood.outsideWindow` | Această zi nu este inclusă în ce îți partajează clientul. | This day is not included in what the client shares with you. | proposed copy |
 | `tfood.title` | {label} · mâncare | label · food | proposed copy |
 | `timer.done` | Pauza s-a încheiat | Rest over | proposed copy |
@@ -2909,7 +3065,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 522 keys; 474 proposed copy, 38 approved by the owner, 10 observed in the baseline.
+Total: 563 keys; 515 proposed copy, 38 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

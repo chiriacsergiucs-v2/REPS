@@ -128,13 +128,13 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 
 | Family | Defined in FLOW 03 | Mapped to ≥ 1 test | Unmapped | Mapped only to blocked tests |
 | --- | --- | --- | --- | --- |
-| Acceptance criteria (AC) | 148 | 148 / 148 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
+| Acceptance criteria (AC) | 168 | 168 / 168 | none | AC-F020-06, AC-F060-04, AC-F067-02 |
 | Business rules (BR) | 48 | 48 / 48 | none | none |
 | Test vectors (TV) | 38 | 38 / 38 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 260 ids (T-001..T-260), of which T-185 is retired;
-259 active: ready 253, blocked 6 (T-159: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
-is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479).
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 285 ids (T-001..T-285), of which T-185 is retired;
+284 active: ready 278, blocked 6 (T-159: OPEN-312; T-189: OD-5 (LEG-06, LEG-08); T-190: OD-5 (LEG-11); T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
+is no longer blocked. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-481..D-484).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
 By level: integration 73, security 46, component 40, unit 22, calculation 17, production smoke 7, recovery 7,
 end-to-end 6, invariant 4, persistence 4, accessibility 4, contract 3, migration 3, pilot measurement 2, responsive 2,
@@ -583,6 +583,31 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | T-258 | The fasting section of the food day starts a fast, shows the elapsed time, ends it and shows the duration in hours and minutes, at 390 and 1280 px | component | P | AC-F092-01, AC-F092-03 | FX-04 | M-clock, M-net | D2 | S2 | food | ready |
 | T-259 | The fasting section of the food day refuses a second start and an end before the start with their typed errors, and a revision with a stale revision shows the current values | component | N | AC-F092-02, AC-F092-03, AC-F092-04 | FX-04 | M-clock, M-net | D2 | S2 | food | ready |
 | T-260 | An advertising origin is refused by the one network door and by the content security policy; no ad request is ever sent | security | N | D-479, QG-08 | — | M-net | D2 | S1 | platform | ready |
+| T-261 | A label entry saved with fibre 3 g and sodium 400 mg per 100 g stores both values unrounded and the four others as null, never 0 | integration | P | AC-F094-01, AC-F094-02, BR-007 | FX-03 | — | D2 | S3 | food | ready |
+| T-262 | A negative nutrient value returns `invalid` naming the field and stores nothing | integration | N | AC-F094-03 | FX-03 | — | D2 | S3 | food | ready |
+| T-263 | Revising a nutrient value with the current revision stores it with a new revision; a stale revision returns `stale_revision` and changes nothing | integration | P,N | AC-F094-05 | FX-03 | — | D2 | S3 | food | ready |
+| T-264 | The view `food_day_nutrients` totals each nutrient from entered values per portion and counts the entries without a value, deleted entries excluded | integration | P | AC-F094-04 | FX-03 | M-clock | D2 | S3 | food | ready |
+| T-265 | A trainer with a nutrition grant reads the entries with their nutrient values; without a grant or after a revoke the read returns nothing | security | N | AC-F094-06, AC-F003-04 | FX-03 | — | D2 | S3 | food | ready |
+| T-266 | `validateFoodEntryInput` accepts empty nutrient fields as null, accepts zero, refuses negative and non-numeric values with `invalid` naming the field | unit | P,N,B | AC-F094-01, AC-F094-02, AC-F094-03 | — | — | D2 | S1 | food | ready |
+| T-267 | The label form shows the optional nutrient section, sends only the filled fields and refuses a negative value with its message, at 390 and 1280 px | component | P,N | AC-F094-01, AC-F094-02, AC-F094-03, AC-F094-05 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-268 | The food day shows each nutrient total and `1 intrare fără valoare` for an entry without a value | component | P | AC-F094-04 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-269 | A client saves a goal with energy, macros and a start date; it is stored as the client's own record with set_by the client | integration | P | AC-F093-01 | FX-03 | — | D2 | S3 | food | ready |
+| T-270 | An energy of 0 or less, a non-numeric value or a negative macro returns `invalid` and stores nothing; the same operation id twice stores one goal | integration | N | AC-F093-02, AC-F093-03 | FX-03 | — | D2 | S3 | food | ready |
+| T-271 | A trainer with a nutrition grant saves a goal for the client; it is a separate record with set_by the trainer and the client's own goal is unchanged | integration | P | AC-F093-06 | FX-03 | — | D2 | S3 | food | ready |
+| T-272 | A trainer without a grant, with a revoked grant or for an unconnected client gets `denied` and nothing is stored; after a revoke the trainer goal is no longer readable by the client or the trainer | security | N | AC-F093-07, AC-F003-03 | FX-03 | — | D2 | S3 | food | ready |
+| T-273 | Another client and a trainer without a grant read no goal; the owner and a trainer with a grant read it | security | N | AC-F093-08 | FX-03 | — | D2 | S3 | food | ready |
+| T-274 | `resolveGoal` returns the latest goal starting on or before the day, none before the first start, and prefers none over a guess | unit | P,N,B | AC-F093-05 | — | — | D2 | S1 | food | ready |
+| T-275 | `goalProgress` gives logged and goal energy for the same unit and no progress for a kJ day or a missing goal | unit | P,N | AC-F093-04 | — | — | D2 | S1 | food | ready |
+| T-276 | The goals screen saves a goal and shows it, refuses an energy of 0 with its message, at 390 and 1280 px | component | P,N | AC-F093-01, AC-F093-02 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-277 | The food day shows `Obiectiv: 150 din 2000 kcal` for a day with a goal and no goal line for a kJ-only day | component | P,N | AC-F093-04, AC-F093-05 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-278 | The client sees a trainer goal labelled `Obiectiv stabilit de antrenor` next to their own; it disappears after a revoke | component | P,N | AC-F093-06 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-279 | The trainer saves a goal on the client's food day; a denial shows the denied text and no goal | component | P,N | AC-F093-06, AC-F093-07 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-280 | A client saves a nutrient or water target; it is stored for the client and the same operation id twice stores one target | integration | P | AC-F095-01, AC-F095-03 | FX-03 | — | D2 | S3 | food | ready |
+| T-281 | An amount of 0 or less, a unit that does not fit the nutrient and a weekday outside 1..7 return `invalid` and store nothing | integration | N | AC-F095-02 | FX-03 | — | D2 | S3 | food | ready |
+| T-282 | Another client and a trainer with a nutrition grant read no target of the client | security | N | AC-F095-06 | FX-03 | — | D2 | S3 | food | ready |
+| T-283 | `resolveTarget` prefers the weekday target over the every-day target and the latest start on or before the day | unit | P,N,B | AC-F095-04 | — | — | D2 | S1 | food | ready |
+| T-284 | The targets section adds a fibre target and a water target and lists them with their units, and refuses an amount of 0, at 390 and 1280 px | component | P,N | AC-F095-01, AC-F095-02 | FX-04 | M-net | D2 | S2 | food | ready |
+| T-285 | The food day shows nutrient and water progress against the resolved targets, with the weekday target on its weekday | component | P | AC-F095-04, AC-F095-05 | FX-04 | M-clock, M-net | D2 | S2 | food | ready |
 
 ## Reverse index: acceptance criteria → tests
 
@@ -598,8 +623,8 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F002-04 | T-009 |
 | AC-F003-01 | T-010, T-011, T-012 |
 | AC-F003-02 | T-013 |
-| AC-F003-03 | T-014 |
-| AC-F003-04 | T-015 |
+| AC-F003-03 | T-014, T-272 |
+| AC-F003-04 | T-015, T-265 |
 | AC-F003-05 | T-016 |
 | AC-F004-01 | T-021, T-022, T-193 |
 | AC-F004-02 | T-023 |
@@ -736,6 +761,26 @@ as verifiable until the item closes. FLOW 13 reports verified coverage separatel
 | AC-F092-03 | T-251, T-255, T-258, T-259 |
 | AC-F092-04 | T-252, T-259 |
 | AC-F092-05 | T-253 |
+| AC-F093-01 | T-269, T-276 |
+| AC-F093-02 | T-270, T-276 |
+| AC-F093-03 | T-270 |
+| AC-F093-04 | T-275, T-277 |
+| AC-F093-05 | T-274, T-277 |
+| AC-F093-06 | T-271, T-278, T-279 |
+| AC-F093-07 | T-272, T-279 |
+| AC-F093-08 | T-273 |
+| AC-F094-01 | T-261, T-266, T-267 |
+| AC-F094-02 | T-261, T-266, T-267 |
+| AC-F094-03 | T-262, T-266, T-267 |
+| AC-F094-04 | T-264, T-268 |
+| AC-F094-05 | T-263, T-267 |
+| AC-F094-06 | T-265 |
+| AC-F095-01 | T-280, T-284 |
+| AC-F095-02 | T-281, T-284 |
+| AC-F095-03 | T-280 |
+| AC-F095-04 | T-283, T-285 |
+| AC-F095-05 | T-285 |
+| AC-F095-06 | T-282 |
 
 ## Reverse index: business rules → tests
 

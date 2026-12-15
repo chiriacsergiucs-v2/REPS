@@ -2,16 +2,16 @@
 
 Sources: `docs/flow-05/screens.md` (screen index), `docs/flow-05/components.md` (components), `docs/flow-02/feature-register.md` (feature names), `docs/flow-10/scope-manifest.json` (scope).
 Design: the "Ritm" design-system artifact (owner decision): Fitness Glass, dark/light × glass/solid. Where it differs from `docs/flow-05/design-system.md` and `src/ui-kit/tokens.css`, the artifact wins and the repo files need a same-PR correction (precedence).
-Drawings: design canvas https://claude.ai/artifact/Wmi4CqvBEPiVDLMuk3Wh1p (UI-001 drawn; the rest not drawn).
+Drawings: design canvas https://claude.ai/artifact/Wmi4CqvBEPiVDLMuk3Wh1p (UI-001 to UI-004 drawn; the rest not drawn).
 Role is derived from route and owner domain, not stated in the register: [VERIFY].
 Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `src/app/features.ts`. A screen is in scope if all its features are selected, partial if some; a component follows the screens that use it.
 
 | id | name | type | role | features | domain | source | status | scope |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UI-001 | Sign in (SCR-001) /autentificare | page | signed-out | F-001 Accounts and sign-in | identity | screens.md › SCR-001 | drawn (3 artboards) | in scope |
-| UI-002 | Account (SCR-002) /cont | page | any signed-in | F-001 Accounts and sign-in; F-023 Sheets CSV import; F-060 Export a personal workout history CSV | identity | screens.md › SCR-002 | not drawn | in scope |
-| UI-003 | Page not found (SCR-003) * | page | any | — | app | screens.md › SCR-003 | not drawn | in scope (shell, no feature) |
-| UI-004 | Journal today (SCR-010) /jurnal | page | athlete | F-017 Food journal day view and daily totals; F-018 Strength set logging with resume last set; F-019 Workout draft recovery; F-020 Coaching invitation and connection | app (composes food, strength, consent) | screens.md › SCR-010 | not drawn | in scope |
+| UI-002 | Account (SCR-002) /cont | page | any signed-in | F-001 Accounts and sign-in; F-023 Sheets CSV import; F-060 Export a personal workout history CSV | identity | screens.md › SCR-002 | drawn | in scope |
+| UI-003 | Page not found (SCR-003) * | page | any | — | app | screens.md › SCR-003 | drawn | in scope (shell, no feature) |
+| UI-004 | Journal today (SCR-010) /jurnal | page | athlete | F-017 Food journal day view and daily totals; F-018 Strength set logging with resume last set; F-019 Workout draft recovery; F-020 Coaching invitation and connection | app (composes food, strength, consent) | screens.md › SCR-010 | drawn | in scope |
 | UI-005 | Food day (SCR-011) /mancare/:data | page | athlete | F-017 Food journal day view and daily totals; F-032 Copy a previous diary entry; F-033 Direct energy entry; F-091 Water tracking; F-092 Intermittent fasting timer; F-093 Personal calorie and macro goals; F-094 Nutrient values on food entries; F-095 Nutrient and water targets | food | screens.md › SCR-011 | not drawn | in scope |
 | UI-006 | Label entry (SCR-012) /mancare/adauga`, `/mancare/intrare/:id/editeaza | page | athlete | F-006 Food journal entry model; F-014 Manual label entry and portion calculation; F-032 Copy a previous diary entry; F-033 Direct energy entry | food | screens.md › SCR-012 | not drawn | in scope |
 | UI-007 | Energy only (SCR-013) /mancare/energie | page | athlete | F-033 Direct energy entry | food | screens.md › SCR-013 | not drawn | in scope |
@@ -135,6 +135,6 @@ Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `s
 | UI-125 | ReminderForm (CMP-130) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent SCR-027) |
 | UI-126 | RenameExerciseForm (CMP-131) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent SCR-028) |
 
-Totals: 41 screens and dialogs, 85 components, 126 items; 1 drawn. Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
+Totals: 41 screens and dialogs, 85 components, 126 items; 4 drawn (UI-001 to UI-004). Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
 
 Notes: CMP-027 is deliberately unassigned (components.md). SCR-057 has a section and route RT-33 but no screen-index row: a gap in screens.md. Domain components with no parent named are marked by their screens. Role is derived, not stated: [VERIFY].

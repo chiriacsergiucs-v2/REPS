@@ -161,9 +161,9 @@
       ],
       "output": "PR",
       "status": "done",
-      "evidence": "PR pending (G-141)",
+      "evidence": "PR #129",
       "date": "2026-12-15",
-      "notes": "WP-041 Done: G-141 paid (D-486, C-ST-08 outcome unauthenticated; SM-3 row 18 sign-in prompt keeps the frozen draft); commit 158c5bb on branch g141"
+      "notes": "WP-041 Done: G-141 paid (D-486, C-ST-08 outcome unauthenticated; SM-3 row 18 sign-in prompt keeps the frozen draft)"
     },
     {
       "id": "S14",
@@ -656,10 +656,10 @@
       "wp": null,
       "needs": [],
       "output": "goals/reports/ritm-app-YYYY-MM-DD.md",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "Runs when no other step is pending with its needs done"
+      "status": "done",
+      "evidence": "goals/reports/ritm-app-2026-12-15.md",
+      "date": "2026-12-15",
+      "notes": "Report: 32 steps done, 16 blocked with a named owner item, device or provider gap"
     }
   ]
 }

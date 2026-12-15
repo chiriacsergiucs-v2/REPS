@@ -890,7 +890,7 @@ trainer path (D-478). The screen shows durations only and makes no health or med
 
 ## F-093 Personal calorie and macro goals
 
-Added by the owner on 2026-12-15 (change class C5; plan task PF-026; D-481). Domain: food. The client sets a goal of her
+Added by the owner on 2026-12-15 (change class C5; plan task PF-026; D-482). Domain: food. The client sets a goal of her
 own; a trainer with an active nutrition grant may set a separate goal that the client sees labelled as the trainer's
 (owner answer "Trainer may also set goals", "Separate trainer goal, client keeps own"). The trainer write path is new and
 is decided in ADR-026 (BR-046 says a trainer never edits a client's record: a trainer goal is the trainer's own record,
@@ -937,7 +937,7 @@ never an edit of the client's).
 
 ## F-094 Nutrient values on food entries
 
-Added by the owner on 2026-12-15 (change class C5; plan task PF-020; D-482). Domain: food. Six optional values per
+Added by the owner on 2026-12-15 (change class C5; plan task PF-020; D-483). Domain: food. Six optional values per
 entry: fibre, sugars, salt and saturated fat in grams, cholesterol and sodium in milligrams (owner answer "Add
 cholesterol and sodium"). The FoodEntry contract gains six optional fields (ADR-026).
 
@@ -974,7 +974,7 @@ cholesterol and sodium"). The FoodEntry contract gains six optional fields (ADR-
 
 ## F-095 Nutrient and water targets
 
-Added by the owner on 2026-12-15 (change class C5; plan tasks PF-028 and PT-609; D-483). Domain: food. Owner-only: no
+Added by the owner on 2026-12-15 (change class C5; plan tasks PF-028 and PT-609; D-484). Domain: food. Owner-only: no
 trainer path in this version. Units are grams, milligrams and millilitres only; no percent of energy (owner answer "No
 percent, absolute units only"). A target may apply to every day or to one weekday.
 

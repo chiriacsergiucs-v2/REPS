@@ -16,7 +16,7 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
-- **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C4, owner-approved in the 2026-12-15 session; D-481..D-484, ADR-026):** §2.4 adds six optional nutrient fields to `LabelEntryInput` and `FoodEntry` (C-FO-01, C-FO-02, C-FO-06, C-FO-07, C-FO-08), the types `FoodGoal`, `GoalError`, `NutrientTarget`, `TargetError` and `DayNutrients`, and C-FO-22 to C-FO-31. Impact: C-FO-22..31 → T-261 to T-285 → WP-096, WP-097, WP-098.
+- **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C4, owner-approved in the 2026-12-15 session; D-482..D-485, ADR-026):** §2.4 adds six optional nutrient fields to `LabelEntryInput` and `FoodEntry` (C-FO-01, C-FO-02, C-FO-06, C-FO-07, C-FO-08), the types `FoodGoal`, `GoalError`, `NutrientTarget`, `TargetError` and `DayNutrients`, and C-FO-22 to C-FO-31. Impact: C-FO-22..31 → T-261 to T-285 → WP-096, WP-097, WP-098.
 - **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C4, owner-approved in the 2026-12-14 session; D-477, D-478, ADR-025):** §2.4 adds C-FO-13 to C-FO-21 (water entries, fasting) with the types `WaterEntry`, `WaterError`, `Fast` and `FastError`; both are owner-only. Impact: C-FO-13..21 → T-247 to T-260 → WP-093, WP-094.
 - **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** C-ST-08 keeps an unconfirmed
   draft frozen with Retry only; discarding it is not offered (UI-D21).
@@ -276,7 +276,7 @@ export type WaterError = Invalid<'amountMl' | 'journalDate' | 'entryZone' | 'bas
 export type Fast = { id: Uuid; clientId: AccountId; startedAt: Instant; endedAt: Instant | null; revision: number };
 export type FastError = Invalid<'startedAt' | 'endedAt' | 'baseRevision'> | { kind: 'already_open'; current: Fast }
   | { kind: 'end_before_start' } | { kind: 'not_open' } | NotFound | StaleRevision<Fast> | CommonCommandError;
-// F-093 goals, F-094 day nutrients, F-095 targets (ADR-026, D-481..D-484).
+// F-093 goals, F-094 day nutrients, F-095 targets (ADR-026, D-482..D-485).
 export type GoalEnergy = { value: Decimal; unit: EnergyUnit };
 export type FoodGoal = { id: Uuid; clientId: AccountId; setBy: AccountId; energy: GoalEnergy; proteinG: Decimal | null;
   fatG: Decimal | null; carbohydrateG: Decimal | null; effectiveFrom: CivilDate; revision: number };
@@ -325,7 +325,7 @@ export type DayNutrients = { journalDate: CivilDate; lines: { nutrient: Nutrient
 | C-FO-27 | `goalProgress` | model | device | `{ goal; totals: DayTotals }` → `{ unit; total; goal } \| null` (null when the day has no line in the goal's unit; no conversion, D-302) | — | — | Pure | `food/model` | AC-F093-04 |
 | C-FO-28 | `getDayNutrients` | query | client | `{ date: CivilDate }` → `DayNutrients` | `Unauthenticated` | Owner-only view (BR-025) | — | view `food_day_nutrients` | AC-F094-01, AC-F094-04 |
 | C-FO-29 | `saveNutrientTarget` | command | client | `TargetInput` → `NutrientTarget` | `TargetError` | Owner = actor (ADR-025) | `operationId` | `food_save_target` | AC-F095-01, AC-F095-02, AC-F095-03 |
-| C-FO-30 | `getNutrientTargets` | query | client | `{ accountId }` → `NutrientTarget[]` | `Unauthenticated` | Own rows only; no trainer read (D-483) | — | table `food_nutrient_targets` | AC-F095-01, AC-F095-06 |
+| C-FO-30 | `getNutrientTargets` | query | client | `{ accountId }` → `NutrientTarget[]` | `Unauthenticated` | Own rows only; no trainer read (D-484) | — | table `food_nutrient_targets` | AC-F095-01, AC-F095-06 |
 | C-FO-31 | `resolveTarget` | model | device | `{ targets; nutrient; date }` → `NutrientTarget \| null`: a weekday target of the date's weekday wins over an every-day target; the latest start not after the date | — | — | Pure | `food/model` | AC-F095-04, AC-F095-05 |
 
 ### 2.5 strength (F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056)
@@ -728,12 +728,12 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F094-04 | C-FO-28 | ADR-026 |
 | AC-F094-05 | C-FO-02 | ADR-026 |
 | AC-F094-06 | C-FO-08 | ADR-026 |
-| AC-F095-01 | C-FO-29, C-FO-30 | D-483 |
-| AC-F095-02 | C-FO-29 | D-483 |
-| AC-F095-03 | C-FO-29 | D-483 |
-| AC-F095-04 | C-FO-31 | D-483 |
-| AC-F095-05 | C-FO-28, C-FO-31 | D-483 |
-| AC-F095-06 | C-FO-30 | D-483 |
+| AC-F095-01 | C-FO-29, C-FO-30 | D-484 |
+| AC-F095-02 | C-FO-29 | D-484 |
+| AC-F095-03 | C-FO-29 | D-484 |
+| AC-F095-04 | C-FO-31 | D-484 |
+| AC-F095-05 | C-FO-28, C-FO-31 | D-484 |
+| AC-F095-06 | C-FO-30 | D-484 |
 
 ### Uncovered acceptance criteria
 

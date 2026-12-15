@@ -408,7 +408,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Sfârșit" (End) [P]; `k:food.fasting.invalidTime` "Introdu o dată și o oră valide." (Enter a valid date and time.)
   [P]. Water and fasting text states
   quantities and durations only: no health claim, no advice (D-477, D-478). Goal and target text states the amounts
-  the person set, never a recommendation (D-481, D-483): `k:food.progress.goal` "Obiectiv: {logged} din {goal}"
+  the person set, never a recommendation (D-482, D-484): `k:food.progress.goal` "Obiectiv: {logged} din {goal}"
   (Goal: {logged} of {goal}) [P]; `k:food.progress.target` "{nutrient}: {logged} din {target} {unit}"
   ({nutrient}: {logged} of {target} {unit}) [P]; `k:food.nutrient.total` "{nutrient}: {amount} {unit}"
   ({nutrient}: {amount} {unit}) [P]; `k:food.nutrient.withoutOne` "1 intrare fără valoare" (1 entry without a value)
@@ -563,7 +563,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:food.nutrient.cholesterol` "Colesterol" (Cholesterol) [P], `k:food.nutrient.sodium` "Sodiu" (Sodium) [P],
   `k:food.nutrient.water` "Apă" (Water) [P]. The six values are optional, per the same basis as the energy value
   (g for fibre, sugars, salt and saturated fat; mg for cholesterol and sodium); an empty field is stored as no value,
-  never as zero (D-482).
+  never as zero (D-483).
 - **States:**
 
 | State | Visible |
@@ -1903,7 +1903,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ## SCR-056 Goals and targets
 
 - **Objective:** set a personal daily energy and macro goal and nutrient and water targets; see a goal set by the
-  trainer next to it (F-093, F-095). Amounts only: no recommendation, no reference value, no percent (D-481, D-483).
+  trainer next to it (F-093, F-095). Amounts only: no recommendation, no reference value, no percent (D-482, D-484).
 - **Features:** F-093, F-095. **Route:** RT-32. **Entry:** SCR-011 link "Obiective și ținte".
 - **Layout:**
 

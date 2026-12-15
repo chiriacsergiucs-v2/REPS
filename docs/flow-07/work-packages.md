@@ -1013,7 +1013,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Objective:** Personal calorie and macro goals (SCR-056, SCR-011, SCR-045): `food_goals` table, `saveGoal`, `saveTrainerGoal`, `getGoals`, `getClientGoals`, `resolveGoal`, `goalProgress`; the client keeps their own goal and a trainer with a nutrition grant sets a separate one, decided in SQL.
 - **Justification and size (L):** F-093 owner-added 2026-12-15 (change class C5, C4); PF-026. Size L: eleven tests, a new screen, a trainer write path.
 - **Features:** F-093 Personal calorie and macro goals · **Depends on:** WP-093 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-481, D-484, ADR-026
+- **Decisions:** D-482, D-485, ADR-026
 - **Boundaries:** food domain; reference intake values and calculation formulas are not coded; no goal for a kJ day (D-302).
 - **Expected modules:** `supabase/migrations/<ts>_food_goals_nutrients_targets.sql (to be created)`, `supabase/tests/food_goals.sql (to be created)`, `src/domains/food/model/goals.ts (to be created)`, `src/domains/food/ui/GoalsScreen.tsx (to be created)`, `tests/find-it/food/scr-056.test.tsx (to be created)`
 - **Contracts:** C-FO-22 saveGoal, C-FO-23 saveTrainerGoal, C-FO-24 getGoals, C-FO-25 getClientGoals, C-FO-26 resolveGoal, C-FO-27 goalProgress
@@ -1029,8 +1029,8 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Objective:** Nutrient values on food entries (SCR-012, SCR-011): six optional per-basis columns on `food_entries`, the view `food_day_nutrients`, `getDayNutrients`, label form fields, day totals with the count of entries without a value.
 - **Justification and size (M):** F-094 owner-added 2026-12-15 (change class C5, C4); PF-020. Size M: eight tests, one form section, one totals block.
 - **Features:** F-094 Nutrient values on food entries · **Depends on:** WP-096 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-482, ADR-026
-- **Boundaries:** food domain; values are never coerced to zero and no reference value or percent is coded (D-482).
+- **Decisions:** D-483, ADR-026
+- **Boundaries:** food domain; values are never coerced to zero and no reference value or percent is coded (D-483).
 - **Expected modules:** `supabase/tests/food_nutrients.sql (to be created)`, `src/domains/food/ui/NutrientFields.tsx (to be created)`, `src/domains/food/ui/NutrientTotals.tsx (to be created)`, `tests/find-it/food/scr-012-nutrients.test.tsx (to be created)`
 - **Contracts:** C-FO-28 getDayNutrients
 - **Tests:** T-261, T-262, T-263, T-264, T-265, T-266, T-267, T-268
@@ -1045,7 +1045,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F020-06 and AC-F06
 - **Objective:** Nutrient and water targets (SCR-056, SCR-011): `food_nutrient_targets` table, `saveNutrientTarget`, `getNutrientTargets`, `resolveTarget`, absolute units, optional weekday, progress on the food day including the water goal (PT-609).
 - **Justification and size (M):** F-095 owner-added 2026-12-15 (change class C5, C4); PF-028, PT-609. Size M: six tests, one section, one progress block.
 - **Features:** F-095 Nutrient and water targets · **Depends on:** WP-096, WP-097 · **Blocked by:** — · **Parallelizable:** no
-- **Decisions:** D-483, ADR-026
+- **Decisions:** D-484, ADR-026
 - **Boundaries:** food domain; owner-only; no percent unit and no reference value.
 - **Expected modules:** `supabase/tests/food_targets.sql (to be created)`, `src/domains/food/model/targets.ts (to be created)`, `src/domains/food/ui/TargetsSection.tsx (to be created)`, `tests/find-it/food/scr-056-targets.test.tsx (to be created)`
 - **Contracts:** C-FO-29 saveNutrientTarget, C-FO-30 getNutrientTargets, C-FO-31 resolveTarget

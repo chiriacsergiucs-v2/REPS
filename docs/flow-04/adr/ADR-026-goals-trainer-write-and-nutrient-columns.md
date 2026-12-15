@@ -72,6 +72,6 @@ first: trainer without a grant, with a grant, after revocation; owner-only targe
 
 ## Dependencies
 
-ADR-009, ADR-012, ADR-013, ADR-025. Decisions: D-481..D-484. Owner answers of 2026-12-15 ("Trainer may also set goals",
+ADR-009, ADR-012, ADR-013, ADR-025. Decisions: D-482..D-485. Owner answers of 2026-12-15 ("Trainer may also set goals",
 "Separate trainer goal, client keeps own", "No percent, absolute units only", "Yes, optional weekday per target",
 "Optional fields on the label form, per basis", "Add cholesterol and sodium").

@@ -3372,8 +3372,8 @@
       "WP-093"
     ],
     "decisions": [
-      "D-481",
-      "D-484",
+      "D-482",
+      "D-485",
       "ADR-026"
     ],
     "boundaries": "food domain; reference intake values and calculation formulas are not coded; no goal for a kJ day (D-302).",
@@ -3440,10 +3440,10 @@
       "WP-096"
     ],
     "decisions": [
-      "D-482",
+      "D-483",
       "ADR-026"
     ],
-    "boundaries": "food domain; values are never coerced to zero and no reference value or percent is coded (D-482).",
+    "boundaries": "food domain; values are never coerced to zero and no reference value or percent is coded (D-483).",
     "expectedModules": [
       "supabase/tests/food_nutrients.sql (to be created)",
       "src/domains/food/ui/NutrientFields.tsx (to be created)",
@@ -3494,7 +3494,7 @@
       "WP-097"
     ],
     "decisions": [
-      "D-483",
+      "D-484",
       "ADR-026"
     ],
     "boundaries": "food domain; owner-only; no percent unit and no reference value.",

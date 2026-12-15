@@ -54,8 +54,8 @@ separate record while the client keeps their own; add cholesterol and sodium (fi
 grams, cholesterol and sodium in milligrams); absolute units only, no percent; an optional weekday per target; the
 nutrient fields are optional on the label form, per basis; one pull request.
 
-- Added: F-093 Personal calorie and macro goals (PF-026, WP-096, D-481, D-484), F-094 Nutrient values on food entries
-  (PF-020, WP-097, D-482) and F-095 Nutrient and water targets (PF-028, PT-609, WP-098, D-483). ADR-026 records the
+- Added: F-093 Personal calorie and macro goals (PF-026, WP-096, D-482, D-485), F-094 Nutrient values on food entries
+  (PF-020, WP-097, D-483) and F-095 Nutrient and water targets (PF-028, PT-609, WP-098, D-484). ADR-026 records the
   trainer write path against BR-046 and the nutrient columns.
 - Not coded: reference intake values and calculation formulas; they stay OPEN items.
 

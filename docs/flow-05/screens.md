@@ -2515,7 +2515,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```
 
 - **Components:** CMP-001, CMP-002, CMP-005, CMP-016.
-- **Data dependencies:** `identity_is_admin` (C-ID-10, the guard), `app_settings` (C-ID-11), `admin_set_app_setting`
+- **Data dependencies:** `identity_is_admin` (C-ID-10, the guard), `identity_app_settings` (C-ID-11), `admin_set_app_setting`
   (C-ID-12). The database refuses a write from a non-admin (`denied`); the guard only decides what is shown.
 - **State ownership:** the screen holds the settings read and the revision of each key; the defaults are cached on the
   device after each read.

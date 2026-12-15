@@ -108,3 +108,12 @@ tables.
 ## Dependencies
 
 ADR-007, ADR-009, ADR-010, ADR-012, ADR-014, ADR-016, ADR-021, ADR-025. Decisions: Questions 157 to 163. Task 694.
+
+## Revision 2026-12-15 (S3 sql fix)
+
+- The settings table is `public.identity_app_settings`, not `app_settings`: D-402 names a table's owning domain by
+  prefix (T-017). Migration `20261221000200` renames it and leaves `20261221000100` as applied. Point 3 above reads with
+  the new name; nothing else in the decision changes.
+- `private.export_account` also reads `updated_by` and `granted_by`, so the last change an account made to a setting is
+  in its copy (LEG-11, T-299). `private.admins` is not a public table and stays outside the copy, as the other private
+  tables do.

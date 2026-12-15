@@ -156,6 +156,21 @@ withdrawal, and a new consent is a new row (Art. 7(1), D-494). Owner-only select
 C-ID-08. Without a current consent every `food_*`, `strength_*` and `transfer_import_batch` command answers
 `consent_required`, except a delete (D-494).
 
+### Entity: AppSetting (`app_settings`) and Admin (`private.admins`) — owner: identity (F-001; Task 694, ADR-031)
+
+| Field | Type | Null | Notes |
+| --- | --- | --- | --- |
+| key | text | no | PK; one of `default_surface`, `default_mode`, `glass_allowed` |
+| value | text | no | `glass` or `solid`; `system`, `light` or `dark`; `true` or `false`, by key |
+| revision | integer | no | Starts at 1; the base of the next write (ADR-012) |
+| updated_at, updated_by | instant, uuid | no, yes | Server time; the admin account |
+
+Invariants: every signed-in account reads; nobody writes directly; the only write is C-ID-12, which requires
+`private.is_admin()` and records an audit row in `private.app_settings_audit` (no journal content). `private.admins(account_id,
+granted_at, granted_by)` is readable and writable by no API role; a row is added by the operator, never by the app. The
+admin role grants nothing on journal tables: `can_read` and every journal policy are unchanged (ADR-031). This does not
+add a role column to the profile (D-318).
+
 ### Entity: OperationReceipt (`platform_operations`) — owner: identity/platform (F-004)
 
 | Field | Type | Null | Notes |

@@ -106,6 +106,7 @@
 | SCR-056 | Goals and targets | `/mancare/obiective` | food | F-093, F-095 | page |
 | SCR-058 | Privacy notice | `/confidentialitate` | app (legal) | F-001 | page |
 | SCR-059 | About | `/despre` | app (legal) | F-001 | page |
+| SCR-061 | Admin | `/admin` | app | F-001 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -2494,6 +2495,48 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     contact line.
   - UIAC-SCR059-02: Given About, When "Informare privind confidențialitatea" is followed, Then SCR-058 opens.
 
+## SCR-061 Admin
+
+- **Objective:** let an admin set the appearance defaults for devices with no choice, and turn the glass surface off for
+  everyone (Task 694, ADR-031). Reached from a row on SCR-002 that shows only for an admin.
+- **Features:** F-001. **Route:** RT-37 (signed in). **Entry points:** SCR-002 row "Administrare" (admins only).
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ h1 Administrare              │
+│ Valorile de mai jos se aplică│
+│ dispozitivelor fără alegere. │
+│ Mod implicit                 │  CMP-016 ChoiceGroup: Sistem / Luminos / Întunecat
+│ Suprafață implicită          │  CMP-016 ChoiceGroup: Sticlă / Solid
+│ Suprafața de sticlă permisă  │  CMP-016 ChoiceGroup: Da / Nu
+│ Salvat.                      │  status line (role=status)
+└──────────────────────────────┘
+```
+
+- **Components:** CMP-001, CMP-002, CMP-005, CMP-016.
+- **Data dependencies:** `identity_is_admin` (C-ID-10, the guard), `app_settings` (C-ID-11), `admin_set_app_setting`
+  (C-ID-12). The database refuses a write from a non-admin (`denied`); the guard only decides what is shown.
+- **State ownership:** the screen holds the settings read and the revision of each key; the defaults are cached on the
+  device after each read.
+- **Actions:** pressing an option sends one command with the revision read; the screen reads the settings again after an
+  answer.
+- **Copy:** `k:admin.title` "Administrare" (Administration) [P]; `k:admin.intro` "Valorile de mai jos se aplică
+  dispozitivelor care nu și-au ales singure aspectul." (the values apply to devices that did not choose) [P];
+  `k:admin.defaultMode` "Mod implicit" (default mode) [P]; `k:admin.defaultSurface` "Suprafață implicită" (default
+  surface) [P]; `k:admin.glassAllowed` "Suprafața de sticlă este permisă" (the glass surface is allowed) [P];
+  `k:admin.yes` "Da" (yes) [P]; `k:admin.no` "Nu" (no) [P]; `k:admin.saved` "Salvat." (saved) [P]; `k:admin.stale`
+  "Setarea s-a schimbat între timp. Am încărcat valoarea curentă." (the setting changed meanwhile) [P];
+  `k:admin.denied` "Nu ai acces la această acțiune." (no access) [P].
+- **Validation:** none in the client; the database accepts only the fixed keys and values.
+- **Outcomes:** saved, stale (current value shown), denied, generic error with "Reîncearcă".
+- **States:** loading; error with retry; for a non-admin SCR-003 opens instead.
+- **Accessibility:** one `h1`; each group a radiogroup with a visible legend; the status line is `role="status"`.
+- **Responsive:** one column at both widths.
+- **Proves:** — (ADR-031).
+- **UIAC:** none assigned: the work-package ledger that holds UIAC ids is frozen (D-728). The acceptance criteria are on
+  Task 694 in `planning/tasks.json`; the find-it test is listed in `planning/test-gaps.md`.
+
 ---
 
 ## Acceptance coverage
@@ -2862,6 +2905,16 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.unconfirmedNoDiscard` | Antrenamentul poate fi deja salvat. Nu îl poți șterge înainte de răspuns. | The workout may already be saved. You cannot discard it before an answer. | proposed copy |
 | `active.unconfirmedReadOnly` | Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns. | The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer. | proposed copy |
 | `active.unitRequired` | Alege unitatea. | Choose the unit. | approved (owner, 2026-12-14) |
+| `admin.defaultMode` | Mod implicit | default mode | proposed copy |
+| `admin.defaultSurface` | Suprafață implicită | default surface | proposed copy |
+| `admin.denied` | Nu ai acces la această acțiune. | no access | proposed copy |
+| `admin.glassAllowed` | Suprafața de sticlă este permisă | the glass surface is allowed | proposed copy |
+| `admin.intro` | Valorile de mai jos se aplică dispozitivelor care nu și-au ales singure aspectul. | the values apply to devices that did not choose | proposed copy |
+| `admin.no` | Nu | no | proposed copy |
+| `admin.saved` | Salvat. | saved | proposed copy |
+| `admin.stale` | Setarea s-a schimbat între timp. Am încărcat valoarea curentă. | the setting changed meanwhile | proposed copy |
+| `admin.title` | Administrare | Administration | proposed copy |
+| `admin.yes` | Da | yes | proposed copy |
 | `auth.changeEmail` | Schimbă adresa | Change the address | proposed copy |
 | `auth.code.label` | Codul primit pe e-mail | The code you received by email | proposed copy |
 | `auth.codeSent` | Am trimis un e-mail la {email}. Deschide linkul din el pe acest dispozitiv sau scrie codul, dacă îl conține. | We sent an email to {email}. Open its link on this device or type the code, if it has one; ADR-007 R-03. | proposed copy |
@@ -3456,7 +3509,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 647 keys; 569 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 657 keys; 579 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

@@ -107,3 +107,7 @@ ADR-005, ADR-007. Realized through ADR-006 (write functions) and used by every d
   (FLOW 03 D-349).
 - **Windows.** OPEN-304 stays open (owner, pilot-gating). Provisional behaviour: no window, all history until revoked,
   allowed with test accounts only; the acceptance screen states the scope (AC-F020-09). Status and confidence unchanged.
+
+## Revision 2026-12-15 (ADR-031)
+
+- ADR-031 adds an admin role for app-wide settings. It grants no journal access: `can_read` and every journal policy are unchanged. Status of ADR-009 is unchanged.

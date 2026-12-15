@@ -32,4 +32,27 @@ export const roIdentity = {
   'account.consent.withdrawBody':
     'Nu vei mai putea adăuga înregistrări în jurnal. Cele existente rămân până le ștergi sau îți ștergi contul.',
   'account.consent.withdrawn.toast': 'Acordul a fost retras.',
+  // Appearance (Task 694, ADR-031): per device, for everyone.
+  'account.appearance.title': 'Aspect',
+  'appearance.mode': 'Mod',
+  'appearance.mode.system': 'Sistem',
+  'appearance.mode.light': 'Luminos',
+  'appearance.mode.dark': 'Întunecat',
+  'appearance.surface': 'Suprafață',
+  'appearance.surface.glass': 'Sticlă',
+  'appearance.surface.solid': 'Solid',
+  'appearance.note': 'Alegerea rămâne pe acest dispozitiv.',
+  'appearance.glassOff': 'Suprafața de sticlă este oprită de administrator. Se folosește suprafața solidă.',
+  // Admin dashboard (Task 694, ADR-031): defaults and a limit for every device.
+  'account.admin': 'Administrare',
+  'admin.title': 'Administrare',
+  'admin.intro': 'Valorile de mai jos se aplică dispozitivelor care nu și-au ales singure aspectul.',
+  'admin.defaultMode': 'Mod implicit',
+  'admin.defaultSurface': 'Suprafață implicită',
+  'admin.glassAllowed': 'Suprafața de sticlă este permisă',
+  'admin.yes': 'Da',
+  'admin.no': 'Nu',
+  'admin.saved': 'Salvat.',
+  'admin.stale': 'Setarea s-a schimbat între timp. Am încărcat valoarea curentă.',
+  'admin.denied': 'Nu ai acces la această acțiune.',
 } as const satisfies Record<string, string>;

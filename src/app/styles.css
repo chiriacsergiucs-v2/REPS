@@ -320,3 +320,15 @@
     margin: 0 auto;
   }
 }
+
+/* Glass surface (Task 694, ADR-031): the shell's bars, menus, dialogs and toasts blur what is behind them. Solid, and a
+   device that asks for less transparency, keep the plain surface. */
+:root[data-surface='glass'] .topbar,
+:root[data-surface='glass'] .nav,
+:root[data-surface='glass'] .menu,
+:root[data-surface='glass'] .dialog,
+:root[data-surface='glass'] .toast {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}

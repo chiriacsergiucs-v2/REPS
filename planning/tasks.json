@@ -37300,6 +37300,84 @@
           "text": "# Goal: Workspace (command center): execution integration, evidence and monitoring (WS-24 to WS-28)"
         }
       ]
+    },
+    {
+      "number": 694,
+      "title": "Appearance settings (surface, light/dark/system) and admin guards",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The menu offers Mod (Sistem, Luminos, Întunecat) and Suprafață (Sticlă, Solid) to every user; the choice is kept on the device only.",
+          "Sistem follows the device colour scheme and updates live; reduced-transparency devices always get solid.",
+          "Only an admin can read the admin dashboard or change app settings (default surface, default mode, glass allowed); the check is a row-level-security policy and an admin predicate, never the client.",
+          "When glass is not allowed, every device uses solid; a device with no choice uses the admin defaults.",
+          "The admin role reads no journal data. Text is Romanian through t() with typed keys. The migration is forward-only."
+        ],
+        "tests": []
+      },
+      "evidence": "Built on branch task-694-appearance-admin (pull request #174): migration 20261221000100 (admins, app_settings, admin_set_app_setting), applied in a rolled-back transaction on the local database with the cases of the SQL gap row; appearance model and menu section on SCR-002; admin guard and SCR-061; ADR-031 accepted; docs, contracts C-ID-10..12 and UI-D16 updated. pnpm typecheck, lint, docs:check and the related vitest files pass. Not done: SQL tests (pnpm test:sql not run), new tests (D-729, rows in planning/test-gaps.md), a look at the screens in a browser, the Fitness restyle of the app (Task 695).",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created from the Design System decision: Fitness Glass default, Fitness Solid switchable. Blocked until Questions 157 to 160 are answered; an in-app admin role needs an ADR (stop condition, operating-model section 7.2). Epic and milestone are placeholders until Question 157 is answered."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Plan changed by the owner: the toggles are per user in the menu, plus light/dark/system; the admin role, prerequisites and guards stay and now set defaults and limits. ADR-031 revised and still Proposed. Work paused: no code until the ADR is accepted."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "ADR-031 accepted by the owner; the pause is lifted and Task 694 can start (architecture-validation first)."
+        },
+        {
+          "date": "2026-12-15",
+          "note": "Built; status partly done: tests deferred by D-729, SQL suite not run, no browser check, Fitness restyle is Task 695."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 695,
+      "title": "Apply the Fitness look (rings, bold numerals, glass cards) to the app screens",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          694
+        ],
+        "legal": [],
+        "acceptance": [
+          "The app screens use the Fitness Glass and Fitness Solid design, dark and light, from the design-system artifact (tokens, rings, bold numerals, floating nav).",
+          "Mode and surface switch live through data-mode and data-surface; contrast is at least 4.5:1 for text in all four combinations.",
+          "Motion follows the design system spec and respects reduced motion."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-15",
+          "note": "Created from Task 694: that task adds the mechanism (attributes, tokens, glass bars); this task restyles the screens. Epic and milestone are placeholders."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

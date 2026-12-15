@@ -97,6 +97,7 @@ Signed in (any account)
 ├── /invitatie#<token> .................... SCR-032 Invitation acceptance (deep link; token in the fragment, D-410)
 └── /cont ................................. SCR-002 Account
     ├── /cont/acord ....................... SCR-057 Health consent (before the first journal use, WP-065)
+    ├── /admin ............................ SCR-061 Admin: appearance defaults (Task 694, ADR-031; admins only)
     ├── /cont/import ...................... SCR-050 Import 1/5: file and format
     │   ├── /cont/import/coloane .......... SCR-051 Import 2/5: column mapping
     │   ├── /cont/import/exercitii ........ SCR-052 Import 3/5: exercise links
@@ -156,6 +157,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-34 | `/confidentialitate` | SCR-058 | any (S or signed out) | any | F-001 | app | — |
 | RT-35 | `/despre` | SCR-059 | any (S or signed out) | any | F-001 | app | — |
 | RT-36 | `/antrenamente/exercitiu/:id` | SCR-060 | S | client | F-055, F-096, F-097 | strength | `:id` |
+| RT-37 | `/admin` | SCR-061 | S | any (the database asks `identity_is_admin`; a non-admin sees SCR-003) | F-001 | app | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

@@ -2829,6 +2829,73 @@
           "text": "| GAP-005 | Access | Production hosting target and credentials are unknown. | FLOW 14 | Not defined anywhere reachable | Owner decision (FLOW 04/06) | M |"
         }
       ]
+    },
+    {
+      "number": 157,
+      "title": "Is an app-wide surface switch (Fitness Glass or Fitness Solid) in scope? If yes, which epic and milestone?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Yes. In scope, milestone v1, under Epic 1.",
+      "answeredOn": "2026-12-15",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 158,
+      "title": "Who is an admin: the owner only through a separate operator sign-in, or a new in-app role? A new role needs an ADR that amends ADR-009.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "New in-app admin role. Needs an ADR amending ADR-009 before any migration.",
+      "answeredOn": "2026-12-15",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 159,
+      "title": "Where does the admin dashboard live: a route inside the app, or a separate app with its own sign-in?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "A route inside the app, behind the admin check.",
+      "answeredOn": "2026-12-15",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 160,
+      "title": "Confirm the surface is set app-wide by an admin, with no per-user toggle (reduced-transparency devices always get solid).",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Revised 2026-12-15: the surface and light/dark/system are per-user toggles in the menu, available to everyone. Earlier answer (app-wide, admin-set) withdrawn.",
+      "answeredOn": "2026-12-15",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 161,
+      "title": "With per-user appearance toggles, what does the admin role still control?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "The default for new users (surface and mode) and the option to lock or disable glass for everyone.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 162,
+      "title": "Where is each user's appearance choice stored?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "On this device only (device store); no account table.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 163,
+      "title": "Should the light theme (Fitness Light and light glass) be designed in the design system now?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Yes, now.",
+      "was": [],
+      "sources": []
     }
   ]
 }

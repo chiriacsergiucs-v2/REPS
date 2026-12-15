@@ -60,6 +60,21 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
       fake.session = null;
       for (const notify of listeners) notify(null);
     },
+    async isAdmin() {
+      fake.calls.push('isAdmin');
+      return ok(false);
+    },
+    async getAppSettings() {
+      fake.calls.push('getAppSettings');
+      return ok({
+        defaults: { mode: 'system', surface: 'glass', glassAllowed: true },
+        revisions: { default_mode: 1, default_surface: 1, glass_allowed: 1 },
+      });
+    },
+    async setAppSetting() {
+      fake.calls.push('setAppSetting');
+      return err({ kind: 'denied' });
+    },
     async requestSignInCode() {
       fake.calls.push('requestSignInCode');
       if (options.offline) return err({ kind: 'offline' });

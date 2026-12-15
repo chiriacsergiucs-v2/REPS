@@ -19,7 +19,7 @@ select is_empty(
 select is_empty(
   $$ select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname in ('public', 'private') and has_function_privilege('workspace_executor', p.oid, 'EXECUTE')
-       -- The Workspace RPCs (DP-01, WS-15, WS-20, WS-23) are owned by the executor; every other function is journal or platform code.
+       -- The Workspace RPCs (DP-01, WS-15, WS-20, WS-23, WS-24) are owned by the executor; every other function is journal or platform code.
        and p.oid::regprocedure::text not in (
          'workspace_get_planning(smallint,text,text[],bigint)',
          'workspace_mutate_planning(smallint,uuid,text,text,bigint,jsonb)',
@@ -36,7 +36,10 @@ select is_empty(
          'workspace_record_repository_snapshot(smallint,text,text,text,jsonb)',
          'workspace_advance_repository_pointer(smallint,text,bigint,text)',
          'workspace_reconcile_repository_pointer(smallint,text,bigint)',
-         'workspace_record_repository_attempt(smallint,uuid,text,text,text)') $$,
+         'workspace_record_repository_attempt(smallint,uuid,text,text,text)',
+         'workspace_request_wp(smallint,uuid,jsonb)',
+         'workspace_settle_wp_request(smallint,uuid,text,text)',
+         'workspace_list_wp_requests(smallint)') $$,
   'WS-T-02-05 executor executes no journal function');
 select is_empty(
   $$ select r.rolname || ' ' || v.p from (values ('anon'), ('authenticated'), ('service_role')) r(rolname)

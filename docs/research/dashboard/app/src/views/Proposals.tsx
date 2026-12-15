@@ -1,5 +1,6 @@
 // Proposals: filterable cards with the plain explanation first; the proposal page; the task page.
 import { useState, type ReactElement } from 'react';
+import { WpRequestPanel } from '../components/WpRequestPanel.tsx';
 import { useApp, useLocale, useT } from '../ctx.tsx';
 import { band, needsFirst, type Entry, type NeedsAdr, type ScopeClass, type Task } from '../data.ts';
 import { replaceParams, to } from '../router.ts';
@@ -550,6 +551,7 @@ export function TaskDetail({ id }: { id: string }): ReactElement {
           <Prose text={f.Dependencies} known={known} />
         </Panel>
       </section>
+      <WpRequestPanel taskKey={id} title={task.title} />
       <details className="sec panel">
         <summary>{t('technical')}</summary>
         <Field label={t('areas')}>

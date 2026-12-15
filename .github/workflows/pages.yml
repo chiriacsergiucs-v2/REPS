@@ -53,6 +53,11 @@ jobs:
           VITE_CONTROLLER_CONTACT: ${{ vars.VITE_CONTROLLER_CONTACT }}
       - name: Plan dashboard build (docs/research/dashboard)
         run: pnpm plan:build
+        env:
+          # Workspace backend (WS-02, G-117): unset until the owner activates the Workspace; then the plan dashboard
+          # signs the owner in and offers "Aprobă și creează WP" (WS-24). Public client settings, like the app's.
+          VITE_WORKSPACE_API_URL: ${{ vars.VITE_WORKSPACE_API_URL }}
+          VITE_WORKSPACE_PUBLISHABLE_KEY: ${{ vars.VITE_WORKSPACE_PUBLISHABLE_KEY }}
       - name: Assemble the site (app at the root, dashboards under dashboard/ and dashboard/plan/)
         run: |
           mkdir -p site/dashboard/plan

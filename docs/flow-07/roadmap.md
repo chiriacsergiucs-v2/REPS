@@ -397,6 +397,7 @@ review, legal approval, device and pilot actions that the operations file does n
 | OA-15 | Approve the production deploy and decide any rollback that needs a forward-fix migration | this section | WP-090 | WP-092 | RV4-010 |
 | OA-16 | Freeze the roster, set the pilot zone and kickoff, assign the two observers | this section | WP-092 | — | RV4-025 |
 | OA-17 | Supply the controller's legal name, fiscal code (CUI) and Trade Register number (Nr. Reg. Com.) once the company is registered, and fill the Gate F checklist row (ADR-027, D-491) | this section | WP-090, WP-092 | — | ADR-027 |
+| OA-18 | Activate the plan dashboard's "Aprobă și creează WP" (WS-24, PR #147): set the function secrets `GITHUB_DISPATCH_TOKEN` (fine-grained, this repository, Actions write only) and `WORKSPACE_ALLOWED_ORIGIN` on the Workspace backend, the repository secret `CLAUDE_CODE_OAUTH_TOKEN`, and the repository variables `VITE_WORKSPACE_API_URL` and `VITE_WORKSPACE_PUBLISHABLE_KEY`, then rebuild Pages; names only, values never in the repository (G-149) | this section | — | — | ADR-023, G-149 |
 
 OA-12 blocks no package: it is the review queue for merges that hit a stop condition, an ADR, an authentication or
 authorization model change or a non-additive migration (D-710, about the 26 packages that touch `supabase/` or

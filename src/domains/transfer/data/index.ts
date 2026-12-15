@@ -20,11 +20,13 @@ import type { AccountId, OperationId } from '../../../shared/ids.ts';
 import { err, ok, type Result } from '../../../shared/result.ts';
 import type { Decimal } from '../../../shared/decimal.ts';
 import type { CivilDate } from '../../../shared/time.ts';
+import type { FoodExportError } from './export-food.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '../../strength/index.ts';
 import {
   parseImportDraft,
   parseSentImport,
   type ExportRow,
+  type FoodExport,
   type ImportBatchPayload,
   type ImportCandidates,
   type ImportDraft,
@@ -33,6 +35,7 @@ import {
   type TransferError,
 } from '../model/index.ts';
 
+export type { FoodExportError };
 export type ReadError = Unauthenticated | Transport;
 
 export interface TransferData {
@@ -61,6 +64,8 @@ export interface TransferData {
   listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-TR-07: the caller's own rows; no client id is sent (AC-F060-03). One call is one export event. */
   exportWorkouts(): Promise<Result<ExportRow[], ReadError>>;
+  /** C-TR-10: the caller's own live food entries between two civil dates and the day totals as read; no client id. */
+  exportFood(from: CivilDate, to: CivilDate): Promise<Result<FoodExport, FoodExportError>>;
 }
 
 const IMPORT: CommandName = 'transfer_import_batch';
@@ -103,5 +108,9 @@ export const transferData: TransferData = {
     const body = outcome.body as { ok: boolean; value?: { rows: (Omit<ExportRow, 'load'> & { load: string })[] } };
     if (!body.ok || !body.value) return err({ kind: 'unauthenticated' });
     return ok(body.value.rows.map((r) => ({ ...r, load: canonical(r.load) })));
+  },
+  // Its own chunk: only the export screen reads food, so the start bundle stays within its budget (QG-18, D-481).
+  async exportFood(from, to) {
+    return (await import('./export-food.ts')).readFoodExport(from, to);
   },
 };

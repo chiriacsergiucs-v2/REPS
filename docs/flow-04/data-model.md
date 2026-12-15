@@ -26,6 +26,9 @@
   soft-deleted (FLOW 03 D-348, RV1-011). New decisions D-426..D-438.
 - **Revision 2026-12-14 (G-141; change class C3, owner decision 2026-12-14; D-475):** an unconfirmed finish is
   Retry only, never discarded (UI-D21); D-426 and SM-3 row 17 follow. Impact: C-ST-08, T-220; ADR-024 supersedes the ADR-010 clause.
+- **Revision 2026-12-14 (G-137; owner decision 2026-12-14; D-477):** a hard start-chunk gzip budget, baseline (PR #94)
+  plus 10 %, replaces D-604's report-only rule in S4. Impact: QG-18 → T-201 (`bundle-split.test.ts`,
+  `scripts/ci/bundle-size.mjs`, S4 step).
 - **Revision 2026-12-14 (OPEN-312 base format; owner decision in the 2026-12-14 session; D-476):** the CSV export base
   format is the comma variant (RFC 4180, ISO dates, decimal point, UTF-8). Impact: C-TR-08 → T-160 ready; T-159 stays a
   pilot step.
@@ -1902,6 +1905,7 @@ revoke all on public.measurement_event_gaps from anon, authenticated;
 | D-474 | Import load reading (G-073, G-136): bar and collar masses are read in each row's own unit, with no kg/lb conversion; `excludedFromComparison` stays true after reconstruction (D-346); the chosen reading is kept in the import draft and restored on resume. Owner-approved in the 2026-12-14 session (G-136) | Convert units; set the flag false where BR-035 allows | D-346; BR-035; G-136 | 80% | Yes |
 | D-475 | An unconfirmed workout finish cannot be discarded: SCR-021 offers only Retry with the stored operation id, the SCR-020 start dialog shows Discard blocked, and `discardDraft` refuses `unconfirmed` until a definitive answer (UI-D21 kept; revises D-426's "Retry or Discard only" and SM-3 row 17). Owner decision 2026-12-14 (G-141); ADR-024 | Discard after a warning that the workout could already be saved (SM-3 row 17 before this revision) | A discarded draft could differ from a session the server already saved (UI-D21, RV3-003); D-426; G-141 | 90% | Yes |
 | D-476 | CSV export base format (OPEN-312, C-TR-08, F-060): the comma variant of RFC 4180, ISO 8601 dates, a decimal point and UTF-8, as built in `formatExportCsv`. Owner decision in the 2026-12-14 session (goal ritm-app, WP-062). The check that the file opens in the participants' spreadsheet tools (T-159, AC-F060-04) stays a pilot step before release | A semicolon variant; a decimal comma | The recommendation of `docs/flow-10/owner-decisions.md` (OPEN-312) and the format already built and tested in WP-061 | 85% | Yes |
+| D-477 | Start chunk size budget (G-137, QG-18; revises D-604's "no budget"): S4 fails when the gzip size of the JavaScript `index.html` loads at start exceeds the measured baseline plus 10 %. Baseline: the head of PR #94, `index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it, which is 108,572 gzip bytes as `scripts/ci/bundle-size.mjs` measures the same build (Node zlib); ceiling 119,429 bytes (120.64 kB in Vite's figure). Checked by the S4 step `bundle-size.mjs budget` and T-201 `bundle-split.test.ts`. Owner decision 2026-12-14 (goal ritm-app, WP-073) | Report only (D-604); a fixed round ceiling; a budget on the whole start total with CSS | The baseline D-604 asked for, measured and cited in G-137; a raise needs a new decision record (`change-management.md`) | 85% | Yes |
 
 D-411 and D-422 were drafted and not adopted: the invitation code format became OPEN-402 and text upper bounds became
 OPEN-401. The numbers are not reused.

@@ -427,10 +427,10 @@
         "S24"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done"
+      "status": "done",
+      "evidence": "PR pending (batch B8)",
+      "date": "2026-12-15",
+      "notes": "WP-070 Done: G-091 paid in PR #93 (D-460); T-003, T-014, T-015, T-016, T-224 in S3 of CI run 49420506207 (main, after PR #93), 25 files 761 tests PASS"
     },
     {
       "id": "S35",
@@ -454,10 +454,10 @@
         "S24"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Partially done; open gaps: G-080"
+      "notes": "backlog: Partially done; open gap G-080 (frame header needs OD-3, a header-capable host); G-081 and G-085 paid"
     },
     {
       "id": "S36",
@@ -467,10 +467,10 @@
         "S35"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Partially done; open gaps: G-082"
+      "notes": "backlog: Partially done; open gap G-082 (A-14 and B7 need real devices, FLOW 13 device check)"
     },
     {
       "id": "S37",
@@ -481,10 +481,10 @@
         "S25"
       ],
       "output": "PR",
-      "status": "pending",
-      "evidence": "",
-      "date": "",
-      "notes": "backlog: Partially done; open gaps: G-137"
+      "status": "done",
+      "evidence": "PR pending (batch B8)",
+      "date": "2026-12-15",
+      "notes": "WP-073 Done: G-137 paid by D-477 (start gzip budget = PR #94 baseline + 10 %, 119,429 bytes, S4 step and T-201); local build 108,938 bytes"
     },
     {
       "id": "S38",
@@ -494,10 +494,10 @@
         "S05"
       ],
       "output": "PR",
-      "status": "pending",
+      "status": "blocked",
       "evidence": "",
       "date": "",
-      "notes": "backlog: Partially done; open gaps: G-090, G-093"
+      "notes": "backlog: Partially done; open gaps G-090 (per-account limits, provider configuration) and G-093 (staging push needs the operator provider access token)"
     },
     {
       "id": "S39",

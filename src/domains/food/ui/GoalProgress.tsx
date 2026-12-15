@@ -38,7 +38,7 @@ export function GoalProgress(
           })}
         </p>
       ))}
-      <a className="link" href={nav.href(nav.goals())}>
+      <a className="link link--standalone" href={nav.href(nav.goals())}>
         {t('food.goals.link')}
       </a>
     </div>

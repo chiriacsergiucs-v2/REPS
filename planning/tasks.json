@@ -37660,7 +37660,7 @@
       "title": "Multi-client phase 0: write the multi-client ADR and change request, and record the planning items",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           169
@@ -37674,11 +37674,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Draft pull request #202 is open and draft (REST check, 2026-12-16, head claude/peaceful-cannon-g2m7rp). ADR-032 is written as Proposed (docs/adr/ADR-032-multi-client-workspace-and-native-clients.md); docs/adr/ADR-000-index.md has the ADR-032 Lifecycle row (in progress, draft PR #202, Task 702), the Totals line (32 ADRs; 22 done, 9 pending, 1 in progress) and the Register row. Local checks exit 0 in the session: pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm plan:check, node .claude/scripts/check-agent-files.mjs. Acceptance 1 and 2 are met by ADR-032 and ADR-000-index.md; acceptance 3 by those runs. Open: owner approval of ADR-032 and the scope change request (Question 169); store accounts and bundle ids (Question 170); minimum versions (Question 171). Not done: phases 1 to 3 (no code, no package moved).",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status in progress: ADR-032 drafted as Proposed with the scope change request; owner approval pending (Question 169)."
         }
       ],
       "was": [],

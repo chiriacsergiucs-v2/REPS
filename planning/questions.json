@@ -2994,6 +2994,24 @@
     },
     {
       "number": 174,
+      "title": "App name: the owner chose REPS on 2026-12-16 to replace the provisional name RitM (D-491). REPS stays provisional until the domain and trademark checks of Question 175 and Legal 49 are settled.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-16, in chat: the name will be REPS. Chosen from the owner shortlist of 2026-12-16 (DuoFit, PACT, Trainr, PACE, HiFive, NEXUS, REPS, PlusOne, Dojo, CrewFit, Groove). Not applied yet: the placeholder RitM stays in code, copy and documents until Question 175 is answered.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 175,
+      "title": "Secure the name REPS: (a) the domain reps.ro; (b) a trademark search at OSIM and EUIPO; (c) when to rename code, copy and documents (Question 174).",
+      "kind": "action",
+      "status": "open",
+      "answer": "Seen on 2026-12-16 (tool results, unverified by a registrar): reps.ro registry status PendingDelete, registrar Tool Domains Ltd, registered 2018-11-28, parked; reps.com, reps.app and reps.fit taken. A daily local check named check-reps-ro-status reports when reps.ro changes. No domain variant, no OSIM or EUIPO search and no rename has been done.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 176,
       "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
       "kind": "decision",
       "status": "open",
@@ -3002,7 +3020,7 @@
       "sources": []
     },
     {
-      "number": 175,
+      "number": 177,
       "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
       "kind": "decision",
       "status": "open",
@@ -3011,7 +3029,7 @@
       "sources": []
     },
     {
-      "number": 176,
+      "number": 178,
       "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
       "kind": "decision",
       "status": "open",
@@ -3020,7 +3038,7 @@
       "sources": []
     },
     {
-      "number": 177,
+      "number": 179,
       "title": "Legal basis, retention period and controller duties for storing trainer-client conversations: not stated in the repo, so owner or counsel must supply them (never invented). This now includes photos and video of the client's body and training, which are stored with the conversation.",
       "kind": "risk",
       "status": "open",

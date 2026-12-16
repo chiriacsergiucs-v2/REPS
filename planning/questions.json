@@ -2945,6 +2945,42 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 169,
+      "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 170,
+      "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 171,
+      "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 172,
+      "title": "Legal basis, retention period and controller duties for storing trainer-client conversations: not stated in the repo, so owner or counsel must supply them (never invented). This now includes photos and video of the client's body and training, which are stored with the conversation.",
+      "kind": "risk",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

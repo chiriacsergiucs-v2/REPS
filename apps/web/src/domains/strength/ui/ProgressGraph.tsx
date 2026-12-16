@@ -7,7 +7,7 @@ import type { ReactElement } from 'react';
 import { formatDecimal, t } from '@ritm/i18n';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { CivilDate } from '@ritm/shared/time';
-import { convertLoad, type LoadUnit, type ProgressPoint } from '../model/index.ts';
+import { convertLoad, type LoadUnit, type ProgressPoint } from '@ritm/domain-strength/model';
 import { shortDate } from './shared.tsx';
 
 const W = 320;

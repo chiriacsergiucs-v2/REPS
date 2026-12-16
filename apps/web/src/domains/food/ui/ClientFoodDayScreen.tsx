@@ -16,8 +16,8 @@ import {
   LoadingState,
   StatusTag,
 } from '../../../ui-kit/index.ts';
-import type { FoodTrainerReads } from '../data/trainer.ts';
-import type { FoodEntry } from '../model/types.ts';
+import type { FoodTrainerReads } from '@ritm/domain-food';
+import type { FoodEntry } from '@ritm/domain-food/model';
 import { energyText, entryName, portionText } from './shared.ts';
 import type { TrainerGoalFormProps } from './TrainerGoalForm.tsx';
 

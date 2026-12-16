@@ -13,7 +13,7 @@ vi.mock('@ritm/backend/backend', () => ({
   verifyEmailCode: vi.fn(),
 }));
 
-const { toAppSettings } = await import('../../../apps/web/src/domains/identity/data/index.ts');
+const { toAppSettings } = await import('@ritm/domain-identity/data');
 
 const row = (key: string, value: string, revision = 1) => ({ key, value, revision });
 const FALLBACK = { mode: 'system', surface: 'glass', glassAllowed: true };

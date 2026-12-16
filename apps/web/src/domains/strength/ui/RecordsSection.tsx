@@ -6,7 +6,7 @@ import type { ReactElement } from 'react';
 import { formatDecimal, t } from '@ritm/i18n';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { CivilDate } from '@ritm/shared/time';
-import { EPLEY_MODEL, type ExerciseRecords, type LoadUnit } from '../model/index.ts';
+import { EPLEY_MODEL, type ExerciseRecords, type LoadUnit } from '@ritm/domain-strength/model';
 import { shortDate } from './shared.tsx';
 
 const load = (value: Decimal, unit: LoadUnit): string => `${formatDecimal(value)} ${unit}`;

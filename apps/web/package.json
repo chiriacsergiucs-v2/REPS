@@ -18,6 +18,13 @@
   "dependencies": {
     "@ritm/backend": "workspace:*",
     "@ritm/device": "workspace:*",
+    "@ritm/domain-coaching": "workspace:*",
+    "@ritm/domain-consent": "workspace:*",
+    "@ritm/domain-food": "workspace:*",
+    "@ritm/domain-identity": "workspace:*",
+    "@ritm/domain-measurement": "workspace:*",
+    "@ritm/domain-strength": "workspace:*",
+    "@ritm/domain-transfer": "workspace:*",
     "@ritm/i18n": "workspace:*",
     "@ritm/shared": "workspace:*",
     "react": "19.3.1",

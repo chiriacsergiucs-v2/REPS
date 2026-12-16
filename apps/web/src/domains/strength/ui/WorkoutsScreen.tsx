@@ -5,7 +5,7 @@ import { t } from '@ritm/i18n';
 import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
 import { civilDateAt } from '@ritm/shared/time';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
-import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
+import type { WorkoutDraft, WorkoutSession } from '@ritm/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 

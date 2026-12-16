@@ -19,9 +19,8 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
-import { formatDayTotals } from '../model/index.ts';
-import type { DayTotals, FoodEntry } from '../model/types.ts';
-import type { FoodDay } from '../data/index.ts';
+import { type DayTotals, type FoodEntry, formatDayTotals } from '@ritm/domain-food/model';
+import type { FoodDay } from '@ritm/domain-food/data';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 

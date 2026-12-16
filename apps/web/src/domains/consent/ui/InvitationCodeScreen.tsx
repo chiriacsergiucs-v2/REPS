@@ -3,9 +3,13 @@
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { Button, TextField } from '../../../ui-kit/index.ts';
-import type { ConsentData } from '../data/index.ts';
-import { readInvitationSecret } from '../model/invitation.ts';
-import type { InvitationError, InvitationPreview, InvitationSecret } from '../model/types.ts';
+import type { ConsentData } from '@ritm/domain-consent/data';
+import {
+  type InvitationError,
+  type InvitationPreview,
+  type InvitationSecret,
+  readInvitationSecret,
+} from '@ritm/domain-consent/model';
 import { Title } from './parts.tsx';
 
 export type Found = { secret: InvitationSecret; preview: InvitationPreview | null; error: InvitationError | null };

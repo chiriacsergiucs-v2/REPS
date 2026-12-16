@@ -6,7 +6,7 @@ import type { Decimal } from '@ritm/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@ritm/shared/errors';
 import { err, ok, type Result } from '@ritm/shared/result';
 import type { CivilDate } from '@ritm/shared/time';
-import type { FoodEntry } from '../../food/index.ts';
+import type { FoodEntry } from '@ritm/domain-food';
 import type { FoodExport } from '../model/index.ts';
 
 /** C-TR-10 refuses a range that is missing a bound or ends before it starts, as a typed value. */

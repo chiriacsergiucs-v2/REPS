@@ -15,7 +15,7 @@ vi.mock('@ritm/backend/backend', () => ({
   callFunction: vi.fn(),
 }));
 
-const { foodData } = await import('../../../apps/web/src/domains/food/data/index.ts');
+const { foodData } = await import('@ritm/domain-food/data');
 import type { AccountId } from '@ritm/shared/ids';
 import type { CivilDate } from '@ritm/shared/time';
 

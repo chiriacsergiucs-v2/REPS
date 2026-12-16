@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LOCALE, t } from '@ritm/i18n';
 import type { CommandError } from '@ritm/backend';
 import type { Result } from '@ritm/shared/result';
-import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '../model/index.ts';
+import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@ritm/domain-coaching/model';
 
 export type Load<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error' };
 

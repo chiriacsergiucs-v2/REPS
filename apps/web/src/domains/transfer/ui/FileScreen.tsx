@@ -12,7 +12,7 @@ import {
   type DateOrder,
   type DecimalMark,
   type Delimiter,
-} from '../model/index.ts';
+} from '@ritm/domain-transfer/model';
 import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
 import { columnName, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { EMPTY_MAPPING, updateWizard, useWizard } from './wizard.ts';

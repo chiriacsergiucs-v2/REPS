@@ -3,7 +3,7 @@
 // rows and the SCR-042 header). Nothing shared reads "Nimic partajat".
 import type { ReactElement } from 'react';
 import { t } from '@ritm/i18n';
-import type { Category } from '../model/types.ts';
+import type { Category } from '@ritm/domain-consent/model';
 import { categoryList } from './format.ts';
 
 export type SharingPerspective = 'client' | 'trainer';

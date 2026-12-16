@@ -6,7 +6,7 @@ import { t } from '@ritm/i18n';
 import { tFood } from '../../../../../../packages/i18n/src/ro-export-food.ts';
 import { civilDateAt, parseCivilDate } from '@ritm/shared/time';
 import { Button, TextField } from '../../../ui-kit/index.ts';
-import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '../model/index.ts';
+import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@ritm/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 
 export const foodExportHeaders = (): FoodExportHeaders =>

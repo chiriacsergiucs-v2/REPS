@@ -12,7 +12,7 @@ describe('T-176 one network door', () => {
       'apps/web/src/app/c.ts': "new WebSocket('wss://x');",
       'apps/web/src/app/d.ts': "navigator.sendBeacon('/x');",
       'apps/web/src/app/e.ts': "new EventSource('/x');",
-      'apps/web/src/domains/food/data/f.ts': "import { createClient } from '@supabase/supabase-js';",
+      'packages/domain-food/src/data/f.ts': "import { createClient } from '@supabase/supabase-js';",
       'packages/shared/src/g.ts': "await fetch('/x');",
       'packages/device/src/h.ts': "navigator.sendBeacon('/x');",
     };
@@ -24,7 +24,7 @@ describe('T-176 one network door', () => {
       'apps/web/src/app/e.ts',
       'packages/shared/src/g.ts',
       'packages/device/src/h.ts',
-      "apps/web/src/domains/food/data/f.ts imports '@supabase/supabase-js'",
+      "packages/domain-food/src/data/f.ts imports '@supabase/supabase-js'",
     ]);
   });
 

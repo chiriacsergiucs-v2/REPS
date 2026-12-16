@@ -4,7 +4,7 @@
 import { useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { Button } from '../../../ui-kit/index.ts';
-import { CATEGORIES } from '../model/types.ts';
+import { CATEGORIES } from '@ritm/domain-consent/model';
 import { categoryList } from './format.ts';
 import { acceptedNote, dismissAccepted } from './held.ts';
 

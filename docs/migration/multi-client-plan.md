@@ -142,6 +142,22 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   `main.tsx` calls it first. The package holds no `window`, `document`, `navigator`, `localStorage` or `import.meta`.
   (e) `packages/tokens` is deferred, not built: no stylesheet exists in the repo (Question 172); the web look comes from
   the design-system artifact. (f) Step (3), the domain packages, is Task 704b.
+- Task 704b record (2026-12-16; second half of this phase, authorised by Accepted ADR-032): step (3) is done. Each of the
+  seven domains' platform-neutral `model/` and `data/` moved (`git mv`) to `packages/domain-<d>`
+  (`@ritm/domain-<d>`, source-only; `exports` `.`, `./model`, `./data`; `sideEffects: false`); `ui/` stays in
+  `apps/web/src/domains/<d>/ui` and `apps/web/src/domains/<d>/index.ts` is the web composition (`export * from
+  '@ritm/domain-<d>'` plus the screens). Each package's dependencies are the domain matrix plus `@ritm/shared`,
+  `@ritm/backend` and `@ritm/device` where the code needs them (`DOMAIN_MATRIX` stays in `eslint.config.js` and
+  `tests/architecture/rules.ts`, equal to `docs/flow-04/domains.md`, EN-7). (a) Identity's data read `MODES`, `SURFACES`
+  and `FALLBACK_DEFAULTS` from `apps/web/src/platform/appearance`, which a package may not import; the three constants and
+  their types moved to `@ritm/shared/appearance`, and the platform file re-exports them (no behaviour change). (b) Without
+  `sideEffects: false` in the domain packages the start chunk grew by 1,926 gzip bytes (barrel re-exports kept whole
+  modules); with it the start chunk is 11 bytes above the Task 704a build, the chunk list and byte total unchanged.
+  (c) `tests/integration/stack.ts` imports the identity consent constant by relative path so `sqlClosure` in
+  `scripts/ci/impact-matcher.mjs` still sees it; the matcher's product and SQL-free patterns now also name
+  `packages/domain-*/src/{model,data}` and `.../src/model`. (d) Enforcement (EN-1 to EN-7) runs over `apps/web/src` and
+  every `packages/*/src`, and `tests/architecture` reads each domain package.json so the package graph must equal the
+  matrix. Step (6) stays deferred.
 - Depends on: Phase 1. Rollback: revert per package; each keeps its public `index.ts`. Risk: cycles and the domain
   edge matrix; the architecture tests must pass after every move. Size: L.
 

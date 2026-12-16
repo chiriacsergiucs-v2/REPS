@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { Button } from '../../../ui-kit/index.ts';
-import type { ImportDraft } from '../model/index.ts';
+import type { ImportDraft } from '@ritm/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
 import { draftOf, restoreWizard, stepReady, useSentImport, useWizard, wizardState } from './wizard.ts';
 

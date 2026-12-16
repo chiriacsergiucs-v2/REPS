@@ -5,9 +5,20 @@ import type { CommandError } from '@ritm/backend';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { AccountId, Uuid } from '@ritm/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
-import { formatEnergy, readDecimal, type TargetNutrient, type TargetUnit, type Weekday } from '../model/index.ts';
-import type { Basis, EnergyUnit, FoodEntry, FoodError, PortionMeasure, PreparationState } from '../model/types.ts';
-import type { FoodData } from '../data/index.ts';
+import {
+  type Basis,
+  type EnergyUnit,
+  type FoodEntry,
+  type FoodError,
+  formatEnergy,
+  type PortionMeasure,
+  type PreparationState,
+  readDecimal,
+  type TargetNutrient,
+  type TargetUnit,
+  type Weekday,
+} from '@ritm/domain-food/model';
+import type { FoodData } from '@ritm/domain-food/data';
 
 /** In-app paths of the food routes, built by src/app from its route constants (UI-D02). */
 export interface FoodNav {

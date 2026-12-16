@@ -20,25 +20,23 @@ import {
 import type { OperationId, Uuid } from '@ritm/shared/ids';
 import type { CivilDate } from '@ritm/shared/time';
 import {
+  type Basis,
   BASIS_MEASURE,
   computePortionEnergy,
   draftFromEntry,
-  prefillCopy,
+  type EnergyUnit,
+  type FoodEntry,
+  type FoodField,
+  type LabelEntryDraft,
+  type LabelEntryInput,
   NUTRIENT_KEYS,
+  type NutrientKey,
+  type PortionMeasure,
+  prefillCopy,
+  type PreparationState,
   readDecimal,
   validateFoodEntryInput,
-  type LabelEntryDraft,
-  type NutrientKey,
-} from '../model/index.ts';
-import type {
-  Basis,
-  EnergyUnit,
-  FoodEntry,
-  FoodField,
-  LabelEntryInput,
-  PortionMeasure,
-  PreparationState,
-} from '../model/types.ts';
+} from '@ritm/domain-food/model';
 import {
   afterDialogClosed,
   BASIS_KEY,

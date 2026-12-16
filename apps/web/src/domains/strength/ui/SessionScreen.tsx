@@ -18,8 +18,8 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } from '../model/index.ts';
-import type { RevisedSet } from '../data/index.ts';
+import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } from '@ritm/domain-strength/model';
+import type { RevisedSet } from '@ritm/domain-strength/data';
 import { SetFields } from './ActiveWorkoutScreen.tsx';
 import { commandText, inputText, Problem, setSummary, type StrengthContext } from './shared.tsx';
 

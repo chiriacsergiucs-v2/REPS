@@ -2,7 +2,7 @@
 // stores the trimmed text. Upper bound (OPEN-401, owner answer 2026-12-15): a preparation note and a client comment hold
 // at most 2,000 characters after trimming, counted as Unicode code points like SQL char_length (Tasks 124, 126). The
 // bound refuses, never clamps (ADR-012). Session notes have no bound here yet (out of scope of Tasks 124 and 126).
-import type { Connection } from '../../consent/index.ts';
+import type { Connection } from '@ritm/domain-consent';
 
 /** OPEN-401: the upper bound of a note, comment or cue, in code points after trimming. */
 export const TEXT_MAX_LENGTH = 2000;

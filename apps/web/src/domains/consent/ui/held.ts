@@ -1,7 +1,7 @@
 // The invitation secret held across sign-in (UI-D25, RV3-001): in memory and in this tab's session storage, never in a
 // path, query, `next`, log or the device's IndexedDB; cleared on accept, decline or sign-out. Also the one-shot note
 // that SCR-010 shows its connection banner right after an acceptance (CMP-169).
-import type { GrantState, InvitationSecret } from '../model/types.ts';
+import type { GrantState, InvitationSecret } from '@ritm/domain-consent/model';
 
 const SECRET_KEY = 'ritm.invitation';
 const ACCEPTED_KEY = 'ritm.invitation.accepted';

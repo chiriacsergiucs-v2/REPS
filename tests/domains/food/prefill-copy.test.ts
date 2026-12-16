@@ -1,12 +1,7 @@
 // prefillCopy (C-FO-12; F-032, D-340, BR-014, D-306): a draft with every source input, today's date and the lineage;
 // nothing is written, and the source value is never changed.
 import { describe, expect, test } from 'vitest';
-import {
-  computePortionEnergy,
-  prefillCopy,
-  validateFoodEntryInput,
-  type FoodEntry,
-} from '../../../apps/web/src/domains/food/model/index.ts';
+import { computePortionEnergy, prefillCopy, validateFoodEntryInput, type FoodEntry } from '@ritm/domain-food/model';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { AccountId, Uuid } from '@ritm/shared/ids';
 import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';

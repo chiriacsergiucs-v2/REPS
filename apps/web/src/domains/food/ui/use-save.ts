@@ -6,7 +6,7 @@ import type { SaveState } from '../../../ui-kit/index.ts';
 import { runWithPending, type CommandError } from '@ritm/backend';
 import type { OperationId } from '@ritm/shared/ids';
 import type { Result } from '@ritm/shared/result';
-import type { FoodEntry, FoodError } from '../model/types.ts';
+import type { FoodEntry, FoodError } from '@ritm/domain-food/model';
 import { commandMessage } from './shared.ts';
 
 type Send<T> = (operationId: OperationId) => Promise<Result<T, CommandError<FoodError>>>;

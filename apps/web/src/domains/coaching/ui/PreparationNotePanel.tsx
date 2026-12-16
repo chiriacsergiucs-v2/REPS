@@ -16,8 +16,8 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { CoachingData } from '../data/index.ts';
-import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '../model/index.ts';
+import type { CoachingData } from '@ritm/domain-coaching/data';
+import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '@ritm/domain-coaching/model';
 import { blockedTextReason, commandText, useLoad } from './shared.ts';
 
 export interface PreparationNotePanelProps {

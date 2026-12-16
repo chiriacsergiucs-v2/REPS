@@ -1,4 +1,3 @@
-// measurement public surface (EN-3: other areas reach it only through this file). Read-only operator values and the
-// port that reads them (Task 115); no screen, no recording call from the client, no new table.
-export * from './model/index.ts';
-export { createMeasurementReads, type DoorAnswer, type MeasurementDoor, type MeasurementReads } from './data/index.ts';
+// measurement web composition (ADR-032, Task 704b): the platform-neutral model and data come from @ritm/domain-measurement; the screens
+// stay here (apps/web/src/domains/measurement/ui). Other areas reach measurement only through this file (EN-3).
+export * from '@ritm/domain-measurement';

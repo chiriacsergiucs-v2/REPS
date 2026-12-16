@@ -9,9 +9,8 @@ import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
 import { formatCivilDate, t, type MessageKey } from '@ritm/i18n';
 import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import { Button, Dialog, TextField } from '../../../ui-kit/index.ts';
-import type { RepeatError } from '../data/index.ts';
-import { addRepeatDate, REPEAT_MAX_DATES, type RepeatDateProblem } from '../model/repeat.ts';
-import type { FoodEntry } from '../model/types.ts';
+import type { RepeatError } from '@ritm/domain-food/data';
+import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@ritm/domain-food/model';
 import { commandMessage, type FoodContext } from './shared.ts';
 
 export interface RepeatEntryDialogProps extends FoodContext {

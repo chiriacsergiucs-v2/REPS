@@ -8,7 +8,7 @@ import {
   normalizeCode,
   readInvitationSecret,
 } from '../../../apps/web/src/domains/consent/index.ts';
-import { sharedCategories } from '../../../apps/web/src/domains/consent/model/index.ts';
+import { sharedCategories } from '@ritm/domain-consent/model';
 
 const TOKEN = 'Tk3n_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-a';
 

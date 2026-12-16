@@ -1,6 +1,6 @@
 // C-TR-09 suggestExactMatches, C-TR-05 buildImportPreview and the C-TR-06 payload (F-023 steps 4-6; BR-040, BR-041,
 // D-333, D-346, UI-D12). Pure: the candidates come from the C-TR-04 read; ids for the payload are passed in.
-import type { Exercise } from '../../strength/index.ts';
+import type { Exercise } from '@ritm/domain-strength';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { Uuid } from '@ritm/shared/ids';
 import type { CivilDate, IanaZone } from '@ritm/shared/time';

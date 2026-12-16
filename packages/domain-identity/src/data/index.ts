@@ -28,7 +28,7 @@ import type {
   Session,
   SignInError,
 } from '../model/types.ts';
-import { FALLBACK_DEFAULTS, MODES, SURFACES } from '../../../platform/appearance/index.ts';
+import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@ritm/shared/appearance';
 
 export interface IdentityData {
   /** C-ID-01. `returnTo` stays in the app's URL (`next`); it is not sent, since the code is typed in the app. */

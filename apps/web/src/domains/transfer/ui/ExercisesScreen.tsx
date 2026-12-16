@@ -6,8 +6,8 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import type { Uuid } from '@ritm/shared/ids';
 import { Button, ChoiceGroup, Dialog, LoadingState } from '../../../ui-kit/index.ts';
-import type { Exercise } from '../../strength/index.ts';
-import { distinctLabels, suggestExactMatches } from '../model/index.ts';
+import type { Exercise } from '@ritm/domain-strength';
+import { distinctLabels, suggestExactMatches } from '@ritm/domain-transfer/model';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { rowsOf, stepReady, updateWizard, useWizard } from './wizard.ts';
 

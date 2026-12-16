@@ -12,7 +12,7 @@ import {
   type NutrientTarget,
   type TargetDraft,
   type TargetError,
-} from '../model/index.ts';
+} from '@ritm/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;

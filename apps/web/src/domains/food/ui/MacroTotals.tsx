@@ -18,7 +18,7 @@ import {
   type MacroBreakdown,
   type MacroKey,
   type MacroSummaryLine,
-} from '../model/index.ts';
+} from '@ritm/domain-food/model';
 import { withoutText } from './NutrientTotals.tsx';
 import type { FoodContext } from './shared.ts';
 

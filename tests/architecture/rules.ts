@@ -1,8 +1,9 @@
 // The architecture rules EN-1..EN-7 (domains.md › Enforcement; ADR-022 and its FLOW 09 revision) as pure functions
 // over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree. Since
 // Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@ritm/*` specifiers
-// resolve to the package files their `exports` name.
-import { cycles, imports, type Import, type SourceTree } from './source.ts';
+// resolve to the package files their `exports` name. Since Task 704b a domain is the package `@ritm/domain-<d>`
+// (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
+import { cycles, imports, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
 export const SRC_DOMAINS = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
@@ -40,6 +41,8 @@ export const PACKAGE_EDGES: Record<string, readonly string[]> = {
   device: ['shared'],
   backend: ['shared', 'device'],
 };
+/** The non-domain packages a domain package may use (ADR-032, Task 704b). */
+export const DOMAIN_PACKAGE_USES = ['shared', 'backend', 'device'];
 export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
 export const BACKEND_SDK = /^@supabase\//;
 
@@ -52,15 +55,22 @@ const PACKAGES: Record<string, RegExp> = {
   main: /^react(?:-dom)?$/,
   domain: /^react(?:-dom)?$/,
   model: /^$/,
+  'domain-package': /^$/,
 };
 
 export type Area =
   | { kind: 'main' | 'app' | 'ui-kit' | 'other' }
   | { kind: 'package'; name: string }
   | { kind: 'platform'; sub: string }
-  | { kind: 'domain'; domain: string; sub: string };
+  | { kind: 'domain'; domain: string; sub: string; pkg?: true };
 
 export function areaOf(path: string): Area {
+  // A domain package (Task 704b): packages/domain-<d>/src/{index.ts, model/, data/}; sub is the folder, '' for the index.
+  const domainPkg = /^packages\/domain-([^/]+)\/src\/(?:([^/]+)\/)?/.exec(path);
+  if (domainPkg) {
+    const folder = domainPkg[2] ?? '';
+    return { kind: 'domain', domain: domainPkg[1] ?? '', sub: folder, pkg: true };
+  }
   const pkg = /^packages\/([^/]+)\/src\//.exec(path);
   if (pkg) return { kind: 'package', name: pkg[1] ?? '' };
   // Below apps/web, a source path reads src/<area>/...; parts[1] is the area.
@@ -75,7 +85,9 @@ export function areaOf(path: string): Area {
   return { kind: 'other' };
 }
 
-const isIndex = (path: string) => /^apps\/web\/src\/domains\/[^/]+\/index\.tsx?$/.test(path);
+/** A domain's public entry: the package root (`@ritm/domain-<d>`) or the web composition (EN-3). */
+const isIndex = (path: string) =>
+  /^apps\/web\/src\/domains\/[^/]+\/index\.tsx?$/.test(path) || /^packages\/domain-[^/]+\/src\/index\.ts$/.test(path);
 const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
 
 export type Violation = { rule: string; detail: string };
@@ -90,7 +102,13 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     if (area.kind === 'domain' && !(SRC_DOMAINS as readonly string[]).includes(area.domain)) {
       out.push({
         rule: 'QG-23',
-        detail: `${path}: apps/web/src/domains/${area.domain} is not a V1 domain folder (ADR-022)`,
+        detail: `${path}: ${area.pkg ? `packages/domain-${area.domain}` : `apps/web/src/domains/${area.domain}`} is not a V1 domain (ADR-022)`,
+      });
+    }
+    if (area.kind === 'domain' && area.pkg && !['', 'model', 'data'].includes(area.sub)) {
+      out.push({
+        rule: 'layer',
+        detail: `${path}: a domain package holds only model/ and data/, never ${area.sub}/ (ADR-032)`,
       });
     }
   }
@@ -98,7 +116,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     const from = areaOf(i.from);
     const model = from.kind === 'domain' && from.sub === 'model';
     if (i.external !== null) {
-      const key = model ? 'model' : from.kind;
+      const key = model ? 'model' : from.kind === 'domain' && from.pkg ? 'domain-package' : from.kind;
       const allowed = PACKAGES[key];
       // The backend door is the one package that imports the backend SDK (EN-5); no other package imports anything.
       const door = from.kind === 'package' && from.name === 'backend' && BACKEND_SDK.test(i.external);
@@ -142,6 +160,17 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
         out.push({
           rule: 'layer',
           detail: `${describe(i)}: @ritm/${from.name} imports only itself and ${(PACKAGE_EDGES[from.name] ?? []).map((n) => `@ritm/${n}`).join(', ') || 'no other package'} (ADR-032)`,
+        });
+      }
+    }
+    if (from.kind === 'domain' && from.pkg) {
+      // A domain package imports the kernel, the device port, the backend door and other domain packages (the matrix).
+      const ok =
+        (to.kind === 'package' && DOMAIN_PACKAGE_USES.includes(to.name)) || (to.kind === 'domain' && to.pkg === true);
+      if (!ok) {
+        out.push({
+          rule: 'layer',
+          detail: `${describe(i)}: a domain package imports only ${DOMAIN_PACKAGE_USES.map((n) => `@ritm/${n}`).join(', ')} and its matrix edges (ADR-032)`,
         });
       }
     }
@@ -269,5 +298,64 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
   }
   if (Object.keys(domainEdges).length !== 9)
     out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 9 expected` });
+  return out;
+}
+
+/**
+ * ADR-032, Task 704b: the package graph IS the domain matrix. Each `@ritm/domain-<d>` declares exactly the matrix's
+ * domain packages as dependencies, only workspace packages besides, the three exports (`.`, `./model`, `./data`), and
+ * is a dependency of apps/web and of the root; every `@ritm/domain-<x>` it imports in source is one it declares.
+ * `manifests` maps a repository-relative package.json path to its parsed content.
+ */
+export function checkPackageGraph(
+  manifests: Record<string, Manifest>,
+  tree: SourceTree,
+  matrix: Record<string, readonly string[]> = MATRIX,
+): Violation[] {
+  const out: Violation[] = [];
+  const edge = (detail: string) => out.push({ rule: 'EN-1/EN-2', detail });
+  for (const [domain, edges] of Object.entries(matrix)) {
+    const path = `packages/domain-${domain}/package.json`;
+    const m = manifests[path];
+    if (!m) {
+      edge(`${path}: missing`);
+      continue;
+    }
+    const deps = m.dependencies ?? {};
+    const declared = Object.keys(deps)
+      .filter((n) => n.startsWith('@ritm/domain-'))
+      .map((n) => n.slice('@ritm/domain-'.length))
+      .sort();
+    if (declared.join(',') !== [...edges].sort().join(',')) {
+      edge(`${path}: domain dependencies [${declared.join(', ')}] ≠ matrix [${[...edges].sort().join(', ')}]`);
+    }
+    for (const [name, range] of Object.entries(deps)) {
+      const allowed = name.startsWith('@ritm/domain-') || DOMAIN_PACKAGE_USES.some((n) => name === `@ritm/${n}`);
+      if (!allowed || range !== 'workspace:*')
+        out.push({
+          rule: 'layer',
+          detail: `${path}: dependency ${name}@${range} is not a workspace domain-package use`,
+        });
+    }
+    if (m.devDependencies && Object.keys(m.devDependencies).length > 0)
+      out.push({ rule: 'layer', detail: `${path}: no devDependencies (ADR-004 exact pins, source-only package)` });
+    const keys = Object.keys(m.exports ?? {})
+      .sort()
+      .join(',');
+    if (keys !== '.,./data,./model')
+      out.push({ rule: 'layer', detail: `${path}: exports must be ".", "./model" and "./data", found [${keys}]` });
+    const prefix = `packages/domain-${domain}/src/`;
+    for (const i of imports(tree)) {
+      const to = /^@ritm\/domain-([^/]+)/.exec(i.specifier)?.[1];
+      if (i.from.startsWith(prefix) && to && to !== domain && !(`@ritm/domain-${to}` in deps))
+        edge(`${describe(i)}: @ritm/domain-${to} is not declared in ${path}`);
+    }
+    for (const consumer of ['apps/web/package.json', 'package.json']) {
+      const c = manifests[consumer];
+      const all = { ...c?.dependencies, ...c?.devDependencies };
+      if (all[`@ritm/domain-${domain}`] !== 'workspace:*')
+        out.push({ rule: 'layer', detail: `${consumer}: @ritm/domain-${domain} must be a workspace:* dependency` });
+    }
+  }
   return out;
 }

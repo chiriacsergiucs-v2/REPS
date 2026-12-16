@@ -1,54 +1,6 @@
-// food public surface (contracts.md §4; F-006, F-014, F-017, F-032, F-033). Other areas reach food only through this
-// file (EN-3).
-export type {
-  Basis,
-  DayTotalLine,
-  DayTotals,
-  EnergyOnlyInput,
-  EnergyUnit,
-  FoodEntry,
-  FoodEntryInput,
-  FoodError,
-  LabelEntryInput,
-  PreparationState,
-  Fast,
-  FastError,
-  WaterDay,
-  WaterEntry,
-  WaterEntryInput,
-  WaterError,
-} from './model/index.ts';
-export {
-  addDecimals,
-  computePortionEnergy,
-  fastDuration,
-  formatDayTotals,
-  formatEnergy,
-  prefillCopy,
-  validateFoodEntryInput,
-  validateWaterAmount,
-  WATER_QUICK_ML,
-  type EnergyOnlyDraft,
-  type FoodEntryDraft,
-  type LabelEntryDraft,
-} from './model/index.ts';
-export {
-  formatAmount,
-  goalProgress,
-  NUTRIENT_KEYS,
-  resolveGoal,
-  resolveTarget,
-  validateGoalInput,
-  validateTargetInput,
-  type DayNutrients,
-  type FoodGoal,
-  type GoalInput,
-  type NutrientKey,
-  type NutrientTarget,
-  type TargetInput,
-} from './model/index.ts';
-export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
-export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
+// food web composition (ADR-032, Task 704b): the platform-neutral model and data come from @ritm/domain-food; the screens
+// stay here (apps/web/src/domains/food/ui). Other areas reach food only through this file (EN-3).
+export * from '@ritm/domain-food';
 export {
   ClientFoodDayScreen,
   EnergyOnlyScreen,

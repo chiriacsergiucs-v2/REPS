@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@ritm/i18n';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
-import type { IdentityData } from '../data/index.ts';
+import type { IdentityData } from '@ritm/domain-identity/data';
 import { AccountPanel } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';

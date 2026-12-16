@@ -10,7 +10,7 @@ import {
   TARGET_NUTRIENTS,
   type DayNutrients,
   type NutrientTarget,
-} from '../model/index.ts';
+} from '@ritm/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);

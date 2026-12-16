@@ -22,7 +22,7 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { ActivityServer } from '../data/index.ts';
+import type { ActivityServer } from '@ritm/domain-strength/data';
 import {
   activityProblemKey,
   validateActivity,
@@ -31,7 +31,7 @@ import {
   type ActivityField,
   type ActivityFormValues,
   type ActivityProblem,
-} from '../model/index.ts';
+} from '@ritm/domain-strength/model';
 import { inputText, type StrengthContext } from './shared.tsx';
 
 type Values = {

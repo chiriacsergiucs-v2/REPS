@@ -3,9 +3,8 @@
 // typed address is kept in tab session storage so a reload on the code step keeps it (SCR-001 Partial).
 import { useEffect, useId, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@ritm/i18n';
-import type { IdentityData } from '../data/index.ts';
-import { validateCode, validateEmail } from '../model/validate.ts';
-import type { Session, SignInError } from '../model/types.ts';
+import type { IdentityData } from '@ritm/domain-identity/data';
+import { type Session, type SignInError, validateCode, validateEmail } from '@ritm/domain-identity/model';
 import { SignInForm } from './SignInForm.tsx';
 
 export interface SignInScreenProps {

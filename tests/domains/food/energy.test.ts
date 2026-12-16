@@ -9,7 +9,7 @@ import {
   formatEnergy,
   roundHalfAwayFromZero,
   type Basis,
-} from '../../../apps/web/src/domains/food/model/index.ts';
+} from '@ritm/domain-food/model';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { CivilDate } from '@ritm/shared/time';
 

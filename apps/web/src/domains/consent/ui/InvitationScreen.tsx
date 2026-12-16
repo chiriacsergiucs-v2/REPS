@@ -6,8 +6,13 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import type { AccountId, OperationId } from '@ritm/shared/ids';
 import { Button, Checkbox, LoadingState } from '../../../ui-kit/index.ts';
-import { newConsentOperationId, type ConsentData } from '../data/index.ts';
-import type { AcceptedConnection, InvitationError, InvitationPreview, InvitationSecret } from '../model/types.ts';
+import { newConsentOperationId, type ConsentData } from '@ritm/domain-consent/data';
+import type {
+  AcceptedConnection,
+  InvitationError,
+  InvitationPreview,
+  InvitationSecret,
+} from '@ritm/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
 
 export interface InvitationScreenProps {

@@ -4,9 +4,8 @@
 // secret, or SCR-031 asks for a code when none is held.
 import { useEffect, useState, type ReactElement } from 'react';
 import type { AccountId } from '@ritm/shared/ids';
-import type { ConsentData } from '../data/index.ts';
-import { readInvitationSecret } from '../model/invitation.ts';
-import type { AcceptedConnection, InvitationSecret } from '../model/types.ts';
+import type { ConsentData } from '@ritm/domain-consent/data';
+import { type AcceptedConnection, type InvitationSecret, readInvitationSecret } from '@ritm/domain-consent/model';
 import { clearHeldInvitation, heldSecret, holdSecret, noteAccepted } from './held.ts';
 import { InvitationCodeScreen, type Found } from './InvitationCodeScreen.tsx';
 import { InvitationScreen } from './InvitationScreen.tsx';

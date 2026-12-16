@@ -6,7 +6,7 @@ import { useState, type FormEvent, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
 import { Button, TextField } from '../../../ui-kit/index.ts';
-import { newConsentOperationId, type ConsentData } from '../data/index.ts';
+import { newConsentOperationId, type ConsentData } from '@ritm/domain-consent/data';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { Title } from './parts.tsx';
 

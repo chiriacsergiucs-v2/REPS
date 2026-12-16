@@ -56,8 +56,9 @@ const dashboard = new Set([
 // plan:check) always run, so a dashboard-only run still checks them.
 const planning = [/^planning\/[^/]+\.(?:json|md)$/, /^scripts\/planning\/[^/]+\.mjs$/, /^tests\/planning\/[\w./-]+$/];
 
+// Since Task 704b a domain's model and data live in packages/domain-<d>/src (ADR-032); its screens stay in apps/web.
 const product =
-  /^apps\/web\/src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)\/[\w./-]+\.(?:ts|tsx)$/;
+  /^(?:apps\/web\/src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)|packages\/domain-(?:identity|measurement|consent|food|strength|coaching|transfer)\/src\/(?:model|data))\/[\w./-]+\.(?:ts|tsx)$/;
 
 // Workspace files (ADR-032): every app and package, the workspace file and the TypeScript configs. Apart from the
 // product source above they change what is built or checked, so they never qualify for a reduced run. Unknown paths
@@ -129,6 +130,7 @@ const SQL_FREE = [
   /^e2e\//,
   /^apps\/web\/src\/(?:app|ui-kit)\//,
   /^apps\/web\/src\/domains\/[^/]+\/(?:model|ui)\//,
+  /^packages\/domain-[^/]+\/src\/model\//,
   /^tests\/(?!integration\/)/,
   /^docs\/(?!.*\.(?:sql|psql)$)/,
 ];

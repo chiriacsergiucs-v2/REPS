@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { pendingKey, runWithPending } from '@ritm/backend';
 import { EmptyState } from '../../../ui-kit/index.ts';
-import { resolveGoal, type FoodGoal, type GoalInput } from '../model/index.ts';
+import { resolveGoal, type FoodGoal, type GoalInput } from '@ritm/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
 

@@ -5,7 +5,7 @@
 import { useEffect, useId, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@ritm/i18n';
 import { ChoiceGroup, TextField } from '../../../ui-kit/index.ts';
-import type { LoadUnit } from '../model/index.ts';
+import type { LoadUnit } from '@ritm/domain-transfer/model';
 import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
   headerOf,

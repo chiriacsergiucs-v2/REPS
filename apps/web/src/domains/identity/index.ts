@@ -1,15 +1,4 @@
-// identity public surface (domains.md › Public interfaces; F-001). Other areas reach identity only through this file
-// (EN-3).
-export type {
-  AppSetting,
-  AppSettingKey,
-  AppSettings,
-  ConsentStatus,
-  HealthConsent,
-  Profile,
-  Session,
-  SignInError,
-} from './model/index.ts';
-export { consentStatus, HEALTH_CONSENT_VERSION, latestConsent, validateCode, validateEmail } from './model/index.ts';
-export { identityData, type IdentityData } from './data/index.ts';
+// identity web composition (ADR-032, Task 704b): the platform-neutral model and data come from @ritm/domain-identity; the screens
+// stay here (apps/web/src/domains/identity/ui). Other areas reach identity only through this file (EN-3).
+export * from '@ritm/domain-identity';
 export { AccountScreen, AdminScreen, ConsentScreen, SignInScreen } from './ui/index.ts';

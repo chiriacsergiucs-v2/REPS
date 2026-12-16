@@ -4,7 +4,7 @@
 import { useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { Button, TextField } from '../../../ui-kit/index.ts';
-import { formatCode, invitationLink } from '../model/invitation.ts';
+import { formatCode, invitationLink } from '@ritm/domain-consent/model';
 
 export interface InviteLinkPanelProps {
   token: string;

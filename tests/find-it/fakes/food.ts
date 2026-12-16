@@ -17,12 +17,7 @@ import {
   type NutrientTarget,
   type WaterEntry,
 } from '../../../apps/web/src/domains/food/index.ts';
-import {
-  MACRO_KEYS,
-  multiplyDecimals,
-  perBasisField,
-  type DayMacros,
-} from '../../../apps/web/src/domains/food/model/index.ts';
+import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '@ritm/domain-food/model';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
 import { err, ok } from '@ritm/shared/result';

@@ -7,8 +7,8 @@ import { newOperationId } from '@ritm/backend';
 import type { AccountId } from '@ritm/shared/ids';
 import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@ritm/shared/time';
 import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
-import type { IdentityData } from '../data/index.ts';
-import { consentStatus, type HealthConsent } from '../model/consent.ts';
+import type { IdentityData } from '@ritm/domain-identity/data';
+import { consentStatus, type HealthConsent } from '@ritm/domain-identity/model';
 
 export interface ConsentSectionProps {
   identity: IdentityData;

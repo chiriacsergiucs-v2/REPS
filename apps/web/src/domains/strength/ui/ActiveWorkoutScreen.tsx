@@ -40,7 +40,7 @@ import {
   type RestTimer,
   type SetProblem,
   type WorkoutDraft,
-} from '../model/index.ts';
+} from '@ritm/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
 import { inputText, newId, Problem, shortDate, setProblemText, setSummary, type StrengthContext } from './shared.tsx';

@@ -8,7 +8,7 @@ import {
   parseCsvText,
   type FoodExport,
   type FoodExportHeaders,
-} from '../../apps/web/src/domains/transfer/model/index.ts';
+} from '@ritm/domain-transfer/model';
 import type { FoodEntry } from '../../apps/web/src/domains/food/index.ts';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { AccountId, Uuid } from '@ritm/shared/ids';

@@ -8,8 +8,8 @@ import { newOperationId } from '@ritm/backend';
 import { CONTROLLER_PLACEHOLDER, type ControllerResult } from '../../../platform/controller.ts';
 import type { AccountId, OperationId } from '@ritm/shared/ids';
 import { Button } from '../../../ui-kit/index.ts';
-import type { IdentityData } from '../data/index.ts';
-import type { HealthConsent } from '../model/consent.ts';
+import type { IdentityData } from '@ritm/domain-identity/data';
+import type { HealthConsent } from '@ritm/domain-identity/model';
 
 export interface ConsentScreenProps {
   identity: IdentityData;

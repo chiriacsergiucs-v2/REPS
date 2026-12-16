@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
-import type { FoodDay } from '../data/index.ts';
+import type { FoodDay } from '@ritm/domain-food/data';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import type { FoodContext } from './shared.ts';

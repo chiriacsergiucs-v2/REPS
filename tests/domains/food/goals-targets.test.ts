@@ -14,7 +14,7 @@ import {
   type FoodGoal,
   type LabelEntryDraft,
   type NutrientTarget,
-} from '../../../apps/web/src/domains/food/model/index.ts';
+} from '@ritm/domain-food/model';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { AccountId, Uuid } from '@ritm/shared/ids';
 import type { CivilDate } from '@ritm/shared/time';

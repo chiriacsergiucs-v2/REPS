@@ -16,7 +16,7 @@ import {
   type PerformedSet,
   type ProgressPoint,
   type WorkoutSession,
-} from '../model/index.ts';
+} from '@ritm/domain-strength/model';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
 
 type Row = { session: WorkoutSession; set: PerformedSet };

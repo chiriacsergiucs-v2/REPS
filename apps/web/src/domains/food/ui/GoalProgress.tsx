@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { ProgressRing } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@ritm/shared/time';
-import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '../model/index.ts';
+import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '@ritm/domain-food/model';
 import { energyText, type FoodContext } from './shared.ts';
 
 export function GoalProgress(

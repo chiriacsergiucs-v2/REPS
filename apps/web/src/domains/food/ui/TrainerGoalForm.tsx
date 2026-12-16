@@ -6,8 +6,8 @@ import { t } from '@ritm/i18n';
 import { pendingKey, runWithPending } from '@ritm/backend';
 import type { AccountId } from '@ritm/shared/ids';
 import type { CivilDate } from '@ritm/shared/time';
-import type { FoodTrainerReads } from '../data/trainer.ts';
-import type { GoalInput } from '../model/index.ts';
+import type { FoodTrainerReads } from '@ritm/domain-food';
+import type { GoalInput } from '@ritm/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 
 export interface TrainerGoalFormProps {

@@ -7,7 +7,7 @@ import { LOCALE, t, type MessageKey } from '@ritm/i18n';
 import type { AccountId } from '@ritm/shared/ids';
 import type { IanaZone, Instant } from '@ritm/shared/time';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
-import type { TransferData } from '../data/index.ts';
+import type { TransferData } from '@ritm/domain-transfer/data';
 import { resetWizard, type WizardState } from './wizard.ts';
 
 /** In-app paths, built by src/app from its route constants (UI-D02). */

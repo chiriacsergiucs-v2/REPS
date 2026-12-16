@@ -3,7 +3,7 @@
 import type { Denied, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
 import type { AccountId, Uuid } from '@ritm/shared/ids';
 import type { CivilDate, Instant } from '@ritm/shared/time';
-import type { PerformedSet } from '../../strength/index.ts';
+import type { PerformedSet } from '@ritm/domain-strength';
 
 export type SessionNote = {
   id: Uuid;

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import type { CivilDate } from '@ritm/shared/time';
-import { formatAmount, NUTRIENT_UNIT, type DayNutrients } from '../model/index.ts';
+import { formatAmount, NUTRIENT_UNIT, type DayNutrients } from '@ritm/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 
 export function withoutText(count: number): string {

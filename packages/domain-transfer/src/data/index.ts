@@ -21,7 +21,7 @@ import { err, ok, type Result } from '@ritm/shared/result';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { CivilDate } from '@ritm/shared/time';
 import type { FoodExportError } from './export-food.ts';
-import { backendServer, type Exercise, type WorkoutSession } from '../../strength/index.ts';
+import { backendServer, type Exercise, type WorkoutSession } from '@ritm/domain-strength';
 import {
   parseImportDraft,
   parseSentImport,

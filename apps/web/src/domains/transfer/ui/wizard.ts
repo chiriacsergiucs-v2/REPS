@@ -24,7 +24,7 @@ import {
   type PreviewRow,
   type RawTable,
   type RowFix,
-} from '../model/index.ts';
+} from '@ritm/domain-transfer/model';
 
 export type { MappingDraft };
 

@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@ritm/i18n';
 import { civilDateAt } from '@ritm/shared/time';
 import { Button } from '../../../ui-kit/index.ts';
-import { formatExportCsv, type ExportHeaders } from '../model/index.ts';
+import { formatExportCsv, type ExportHeaders } from '@ritm/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).

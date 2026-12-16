@@ -10,10 +10,11 @@ const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.r
 
 const tree: SourceTree = {
   'packages/shared/src/result.ts': 'export type R = 1;',
-  'apps/web/src/domains/food/index.ts': "export * from './model/types.ts';",
-  'apps/web/src/domains/food/model/types.ts': 'export type FoodEntry = 1;',
-  'apps/web/src/domains/transfer/index.ts': "export * from './model/export.ts';",
-  'apps/web/src/domains/transfer/model/export.ts': "import type { FoodEntry } from '../../food/index.ts';",
+  'packages/domain-food/src/index.ts': "export * from './model/index.ts';",
+  'packages/domain-food/src/model/index.ts': "export * from './types.ts';",
+  'packages/domain-food/src/model/types.ts': 'export type FoodEntry = 1;',
+  'packages/domain-transfer/src/index.ts': "export * from './model/export.ts';",
+  'packages/domain-transfer/src/model/export.ts': "import type { FoodEntry } from '@ritm/domain-food';",
 };
 
 describe('V1 edge transfer -> food', () => {
@@ -22,11 +23,11 @@ describe('V1 edge transfer -> food', () => {
   });
 
   test('the edge is not open the other way, and a deep import into food still fails', () => {
-    const reverse: SourceTree = { ...tree, 'apps/web/src/domains/food/ui/F.tsx': "import '../../transfer/index.ts';" };
+    const reverse: SourceTree = { ...tree, 'packages/domain-food/src/data/F.ts': "import '@ritm/domain-transfer';" };
     expect(rules(checkBoundaries(reverse))).toContain('EN-1/EN-2');
     const deep: SourceTree = {
       ...tree,
-      'apps/web/src/domains/transfer/model/deep.ts': "import '../../food/model/types.ts';",
+      'packages/domain-transfer/src/model/deep.ts': "import '@ritm/domain-food/model';",
     };
     expect(rules(checkBoundaries(deep))).toContain('EN-3');
   });
@@ -42,10 +43,10 @@ describe('V1 edge transfer -> food', () => {
     expect(rules(checkDocs(domainsDoc, { ...MATRIX, transfer: ['strength'] }))).toContain('EN-7');
   });
 
-  test('the real transfer model imports the food index, not a food file, and the real tree passes', () => {
+  test('the real transfer model imports the food package root, not a food file, and the real tree passes', () => {
     const real = readWorkspaceTree();
-    const source = real['apps/web/src/domains/transfer/model/export-food-csv.ts'] ?? '';
-    expect(source).toContain("from '../../food/index.ts'");
+    const source = real['packages/domain-transfer/src/model/export-food-csv.ts'] ?? '';
+    expect(source).toContain("from '@ritm/domain-food'");
     expect(checkBoundaries(real)).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@ import {
   useLeaveGuard,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { CoachingData } from '../data/index.ts';
+import type { CoachingData } from '@ritm/domain-coaching/data';
 import {
   checkText,
   sendableText,
@@ -29,7 +29,7 @@ import {
   type CoachingError,
   type SessionComment,
   type SessionNote,
-} from '../model/index.ts';
+} from '@ritm/domain-coaching/model';
 import { blockedTextReason, commandText, formatDateTime, useLoad } from './shared.ts';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };

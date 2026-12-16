@@ -12,7 +12,7 @@ import {
   type WaterDay,
   type WaterEntry,
   type WaterError,
-} from '../model/index.ts';
+} from '@ritm/domain-food/model';
 import type { FoodContext } from './shared.ts';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);

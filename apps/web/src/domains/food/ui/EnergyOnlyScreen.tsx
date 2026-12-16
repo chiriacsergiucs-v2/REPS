@@ -15,8 +15,14 @@ import {
 } from '../../../ui-kit/index.ts';
 import type { OperationId } from '@ritm/shared/ids';
 import type { CivilDate } from '@ritm/shared/time';
-import { validateFoodEntryInput, type EnergyOnlyDraft } from '../model/index.ts';
-import type { EnergyOnlyInput, EnergyUnit, FoodEntry, FoodField } from '../model/types.ts';
+import {
+  type EnergyOnlyDraft,
+  type EnergyOnlyInput,
+  type EnergyUnit,
+  type FoodEntry,
+  type FoodField,
+  validateFoodEntryInput,
+} from '@ritm/domain-food/model';
 import {
   afterDialogClosed,
   dateOr,

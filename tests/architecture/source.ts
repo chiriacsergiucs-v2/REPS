@@ -15,6 +15,14 @@ export type Import = {
   external: string | null;
 };
 
+/** The parts of a package.json the architecture checks read. */
+export type Manifest = {
+  name?: string;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  exports?: Record<string, string>;
+};
+
 const SOURCE = /\.(?:ts|tsx|js|mjs|css)$/;
 
 export function readTree(root = 'apps/web/src'): SourceTree {
@@ -45,6 +53,20 @@ export function workspaceRoots(): string[] {
 /** The web app's source and every package's source as one tree, keyed by repository-relative path. */
 export function readWorkspaceTree(): SourceTree {
   return Object.assign({}, ...workspaceRoots().map((root) => readTree(root)));
+}
+
+/** Every workspace package.json the architecture checks read: the root, apps/web and each packages/*, keyed by path. */
+export function readManifests(): Record<string, Manifest> {
+  const paths = [
+    'package.json',
+    'apps/web/package.json',
+    ...(existsSync('packages')
+      ? readdirSync('packages')
+          .sort()
+          .map((name) => `packages/${name}/package.json`)
+      : []),
+  ].filter((p) => existsSync(p));
+  return Object.fromEntries(paths.map((p) => [p, JSON.parse(readFileSync(p, 'utf8')) as Manifest]));
 }
 
 /** Every static, re-export, side-effect, dynamic and CSS @import specifier in a file. */

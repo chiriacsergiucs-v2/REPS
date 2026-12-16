@@ -8,7 +8,7 @@ import { pendingKey, runWithPending } from '@ritm/backend';
 import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { Uuid } from '@ritm/shared/ids';
-import type { FoodEntry } from '../model/types.ts';
+import type { FoodEntry } from '@ritm/domain-food/model';
 import { RepeatEntryDialog } from './RepeatEntryDialog.tsx';
 import {
   BASIS_KEY,

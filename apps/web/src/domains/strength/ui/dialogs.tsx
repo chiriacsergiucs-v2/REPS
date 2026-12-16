@@ -19,7 +19,7 @@ import {
   type PlateResult,
   type Reminder,
   type RestTimer,
-} from '../model/index.ts';
+} from '@ritm/domain-strength/model';
 import { commandText, inputText, Problem, type StrengthContext } from './shared.tsx';
 
 const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));

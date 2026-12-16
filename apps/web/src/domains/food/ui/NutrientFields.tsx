@@ -4,7 +4,7 @@
 import type { ReactElement } from 'react';
 import { t, type MessageKey } from '@ritm/i18n';
 import { NumberField } from '../../../ui-kit/index.ts';
-import { NUTRIENT_KEYS, NUTRIENT_UNIT, type NutrientDraft, type NutrientKey } from '../model/index.ts';
+import { NUTRIENT_KEYS, NUTRIENT_UNIT, type NutrientDraft, type NutrientKey } from '@ritm/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
 
 export interface NutrientFieldsProps {

@@ -6,8 +6,8 @@ import type { CommandError } from '@ritm/backend';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { AccountId, Uuid } from '@ritm/shared/ids';
 import type { CivilDate, CivilMonth, IanaZone, Instant } from '@ritm/shared/time';
-import type { StrengthData } from '../data/index.ts';
-import type { LoadUnit, SetProblem, StrengthError } from '../model/index.ts';
+import type { StrengthData } from '@ritm/domain-strength/data';
+import type { LoadUnit, SetProblem, StrengthError } from '@ritm/domain-strength/model';
 
 /** In-app paths of the strength routes, built by src/app from its route constants (UI-D02). */
 export interface StrengthNav {

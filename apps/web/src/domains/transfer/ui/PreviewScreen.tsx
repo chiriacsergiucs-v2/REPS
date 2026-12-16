@@ -30,7 +30,7 @@ import {
   type PreviewRow,
   type RowFix,
   type RowStatus,
-} from '../model/index.ts';
+} from '@ritm/domain-transfer/model';
 import { RawRowsTable } from './FileScreen.tsx';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { mappingOf, rowsOf, stepReady, updateWizard, useWizard, wizardState } from './wizard.ts';

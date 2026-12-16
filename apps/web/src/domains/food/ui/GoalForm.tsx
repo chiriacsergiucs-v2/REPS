@@ -6,7 +6,13 @@ import { t, type MessageKey } from '@ritm/i18n';
 import type { CommandError } from '@ritm/backend';
 import type { CivilDate } from '@ritm/shared/time';
 import { Button, ChoiceGroup, NumberField, TextField } from '../../../ui-kit/index.ts';
-import { validateGoalInput, type EnergyUnit, type GoalDraft, type GoalError, type GoalInput } from '../model/index.ts';
+import {
+  validateGoalInput,
+  type EnergyUnit,
+  type GoalDraft,
+  type GoalError,
+  type GoalInput,
+} from '@ritm/domain-food/model';
 import { UNIT_KEY } from './shared.ts';
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];

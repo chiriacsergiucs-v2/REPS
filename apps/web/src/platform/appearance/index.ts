@@ -3,21 +3,18 @@
 // A device with no choice uses the admin defaults (`identity_app_settings`), cached here after the last read. `glassAllowed:
 // false` and a device that asks for less transparency always give solid. The result is written to the root element as
 // `data-mode` (light or dark) and `data-surface` (glass or solid); the design-system artifact defines the look.
-export type Mode = 'system' | 'light' | 'dark';
-export type Surface = 'glass' | 'solid';
-export const MODES: ReadonlyArray<Mode> = ['system', 'light', 'dark'];
-export const SURFACES: ReadonlyArray<Surface> = ['glass', 'solid'];
+import { FALLBACK_DEFAULTS, MODES, SURFACES, type AppDefaults, type Mode, type Surface } from '@ritm/shared/appearance';
+
+// The vocabulary lives in @ritm/shared/appearance (ADR-032, Task 704b), so the identity data package reads it without
+// importing the platform; it is re-exported here for the web app.
+export { FALLBACK_DEFAULTS, MODES, SURFACES };
+export type { AppDefaults, Mode, Surface };
 
 /** What this device chose; `null` means no choice, so the admin default applies. */
 export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
-/** The admin defaults and limit (`identity_app_settings`). */
-export type AppDefaults = { mode: Mode; surface: Surface; glassAllowed: boolean };
 /** What the screen shows. */
 export type Resolved = { mode: 'light' | 'dark'; surface: Surface };
 export type Environment = { systemDark: boolean; reducedTransparency: boolean };
-
-/** Used before any read: ADR-031 point 7 ("system and glass"). */
-export const FALLBACK_DEFAULTS: AppDefaults = { mode: 'system', surface: 'glass', glassAllowed: true };
 
 export const CHOICE_KEY = 'ritm-appearance';
 export const DEFAULTS_KEY = 'ritm-app-defaults';

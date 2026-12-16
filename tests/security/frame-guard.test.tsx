@@ -5,8 +5,8 @@
 import { render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { FrameRefusal, isFramed } from '../../src/app/FrameGuard.tsx';
-import { t } from '../../src/platform/i18n/index.ts';
+import { FrameRefusal, isFramed } from '../../apps/web/src/app/FrameGuard.tsx';
+import { t } from '@ritm/i18n';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -44,7 +44,7 @@ describe('T-188 in-app frame check', () => {
     vi.spyOn(window, 'top', 'get').mockReturnValue({} as Window);
     const register = vi.fn();
     vi.resetModules();
-    vi.doMock('../../src/app/pwa/update.ts', async (original) => ({
+    vi.doMock('../../apps/web/src/app/pwa/update.ts', async (original) => ({
       ...(await original<object>()),
       registerServiceWorker: register,
     }));
@@ -52,19 +52,19 @@ describe('T-188 in-app frame check', () => {
     root.id = 'root';
     document.body.append(root);
     await act(async () => {
-      await import('../../src/main.tsx');
+      await import('../../apps/web/src/main.tsx');
     });
     expect(screen.getByRole('heading', { level: 1, name: t('security.framed.title') })).toBeTruthy();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('banner')).toBeNull();
     expect(register).not.toHaveBeenCalled();
-    vi.doUnmock('../../src/app/pwa/update.ts');
+    vi.doUnmock('../../apps/web/src/app/pwa/update.ts');
   });
 
   test('T-188 control: at the top level the same entry mounts the app and registers the service worker', async () => {
     const register = vi.fn();
     vi.resetModules();
-    vi.doMock('../../src/app/pwa/update.ts', async (original) => ({
+    vi.doMock('../../apps/web/src/app/pwa/update.ts', async (original) => ({
       ...(await original<object>()),
       registerServiceWorker: register,
     }));
@@ -72,11 +72,11 @@ describe('T-188 in-app frame check', () => {
     root.id = 'root';
     document.body.append(root);
     await act(async () => {
-      await import('../../src/main.tsx');
+      await import('../../apps/web/src/main.tsx');
     });
     expect(screen.queryByRole('heading', { name: t('security.framed.title') })).toBeNull();
     expect(screen.getByRole('banner')).toBeTruthy();
     expect(register).toHaveBeenCalledTimes(1);
-    vi.doUnmock('../../src/app/pwa/update.ts');
+    vi.doUnmock('../../apps/web/src/app/pwa/update.ts');
   });
 });

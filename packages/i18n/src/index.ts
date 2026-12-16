@@ -1,0 +1,72 @@
+// t() over the typed Romanian key table and Intl formatting in ro-RO (ADR-014, QG-07).
+import type { CivilDate, CivilMonth } from '@ritm/shared/time';
+import type { Decimal } from '@ritm/shared/decimal';
+import { ro } from './ro.ts';
+
+export const LOCALE = 'ro-RO';
+export type Key = keyof typeof ro;
+/** A copy key (components.md common types). */
+export type MessageKey = Key;
+
+type Params<K extends Key> = (typeof ro)[K] extends `${string}{${string}}${string}`
+  ? [params: Record<string, string>]
+  : [];
+
+/** Romanian text for a key; `{name}` placeholders are filled from `params` (the text is never parsed as markup). */
+export function t<K extends Key>(key: K, ...args: Params<K>): string {
+  const text: string = ro[key];
+  const params = args[0];
+  return params ? text.replace(/\{(\w+)\}/g, (whole, name: string) => params[name] ?? whole) : text;
+}
+
+/** A canonical decimal in ro-RO notation ("37.5" → "37,5"); the string is formatted exactly, never through a float. */
+export function formatDecimal(value: Decimal, maximumFractionDigits = 20): string {
+  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits }).format(value as Intl.StringNumericLiteral);
+}
+
+export type MassUnit = 'kg' | 'lb' | 'g';
+const UNIT = { kg: 'kilogram', lb: 'pound', g: 'gram' } as const;
+
+/** A quantity with its unit, e.g. "37,5 kg" (BR-015: display only, the stored value is unchanged). */
+export function formatQuantity(value: Decimal, unit: MassUnit): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'unit',
+    unit: UNIT[unit],
+    maximumFractionDigits: 20,
+  }).format(value as Intl.StringNumericLiteral);
+}
+
+/**
+ * A civil date as Romanian text: 'short' "7 dec. 2026", 'long' "7 decembrie 2026", 'dayMonth' "7 dec." (no year);
+ * formatted in UTC so no zone can shift the day (D-307).
+ */
+export function formatCivilDate(date: CivilDate, style: 'short' | 'long' | 'dayMonth' = 'short'): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(LOCALE, {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: style === 'long' ? 'long' : 'short',
+    ...(style === 'dayMonth' ? {} : { year: 'numeric' }),
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** Romanian plural forms: one (1), few (0, 2-19, …02-…19) and other (20+, "de" form). */
+export type PluralForms = { one: string; few: string; other: string };
+const plurals = new Intl.PluralRules(LOCALE);
+export function plural(count: number, forms: PluralForms): string {
+  const category = plurals.select(count);
+  return category === 'one' || category === 'few' ? forms[category] : forms.other;
+}
+
+/** A calendar month as Romanian text, e.g. "decembrie 2026". */
+export function formatMonth(month: CivilMonth): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(
+    new Date(Date.UTC(y, m - 1, 1)),
+  );
+}
+
+/** A whole percent as Romanian text, e.g. 48 → "48 %" (Task 82; the number is formatted as given, never rounded here). */
+export function formatPercent(whole: number): string {
+  return new Intl.NumberFormat(LOCALE, { style: 'unit', unit: 'percent', maximumFractionDigits: 20 }).format(whole);
+}

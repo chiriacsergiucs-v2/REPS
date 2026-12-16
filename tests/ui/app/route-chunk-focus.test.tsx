@@ -3,12 +3,12 @@
 // the previous screen's hidden h1 or fall to the body. The route chunks are not preloaded in this file.
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { App } from '../../../src/app/App.tsx';
-import { href } from '../../../src/app/router.tsx';
-import type { Account, AppData } from '../../../src/app/services.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { App } from '../../../apps/web/src/app/App.tsx';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import type { Account, AppData } from '../../../apps/web/src/app/services.tsx';
+import { t } from '@ritm/i18n';
+import type { AccountId } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 import { fakeCoaching, fakeTrainerReads } from '../../find-it/fakes/coaching.ts';
 import { fakeConsent } from '../../find-it/fakes/consent.ts';
 import { fakeFood } from '../../find-it/fakes/food.ts';
@@ -22,7 +22,7 @@ const chunk = vi.hoisted(() => {
   const gate = new Promise<void>((resolve) => (release = resolve));
   return { gate, release: () => release() };
 });
-vi.mock('../../../src/app/screens-coaching.tsx', async (original) => {
+vi.mock('../../../apps/web/src/app/screens-coaching.tsx', async (original) => {
   await chunk.gate;
   return original();
 });

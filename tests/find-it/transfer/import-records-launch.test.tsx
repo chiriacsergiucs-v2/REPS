@@ -3,10 +3,10 @@
 // SCR-054, and seeing it removes the kept copy.
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { clearImportSession, type ImportSummary } from '../../../src/domains/transfer/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { clearImportSession, type ImportSummary } from '../../../apps/web/src/domains/transfer/index.ts';
+import { t } from '@ritm/i18n';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';

@@ -1,0 +1,177 @@
+// SCR-042 Client page (trainer; F-090, F-021, F-068; screens.md): one accepted client of the signed-in trainer. The h1
+// and the account email come first, then the preparation note `aside` (RV3-023), then a section per category. Every
+// read passes `private.can_read` on the server (ADR-009, BR-023); this page only decides which read to send from the
+// server-confirmed grants (C-CO-12). Session rows show the date and the exercise names, never a count (BR-025, D-353).
+// Offline, no client data is shown from cache (ADR-011); a revocation seen on refetch removes the rows (BR-024).
+// 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { PreparationNotePanel } from '../domains/coaching/index.ts';
+import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
+import type { WorkoutSession } from '../domains/strength/index.ts';
+import { t } from '@ritm/i18n';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { civilDateAt, type CivilDate } from '@ritm/shared/time';
+import { Button, DeniedState, EmptyState, ListRow, LoadingState } from '../ui-kit/index.ts';
+import { href } from './router.tsx';
+import { useOnlineStatus, useServices } from './services.tsx';
+import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
+
+export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
+
+type Conn =
+  { status: 'loading' } | { status: 'ready'; value: Connection } | { status: 'missing' } | { status: 'error' };
+
+/** The pair as the trainer of it, refetched on focus; any other answer is "not found" (D-424). */
+export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
+  const { data } = useServices();
+  const [state, setState] = useState<Conn>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void data.consent.getConnection({ relationshipId }).then((found) => {
+      if (!live) return;
+      if (found.ok)
+        setState(
+          found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
+        );
+      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error' });
+    });
+    return () => {
+      live = false;
+    };
+  }, [data.consent, relationshipId, attempt]);
+  useEffect(() => {
+    const onFocus = () => setAttempt((n) => n + 1);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  return [state, reload];
+}
+
+export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactElement | null {
+  const { account, now, data } = useServices();
+  const online = useOnlineStatus();
+  const [conn, reload] = useTrainerConnection(relationshipId);
+  const today = civilDateAt(now(), deviceZone());
+  const switches = coachingSwitches();
+
+  if (!account) return null;
+  if (conn.status === 'loading') return <LoadingState rows={3} />;
+  if (conn.status === 'missing') return <DeniedState backTo={href('/conexiuni')} />;
+  if (conn.status === 'error') {
+    return (
+      <div className="screen">
+        <p role="alert">{t('error.generic')}</p>
+        <Button variant="secondary" onPress={reload}>
+          {t('action.retry')}
+        </Button>
+      </div>
+    );
+  }
+  const c = conn.value;
+  const label = clientLabel(c);
+  return (
+    <div className="screen client">
+      <header className="client__head">
+        <h1 tabIndex={-1} className="screen__title">
+          {label}
+        </h1>
+        <p>{c.clientEmail}</p>
+      </header>
+      <div className="client__panes">
+        <div className="client__pane">
+          {switches.prep ? (
+            <PreparationNotePanel data={data.coaching} accountId={account.id} relationshipId={c.relationshipId} />
+          ) : null}
+          {/* CMP-170: what the client shares now, from the server-confirmed grants (C-CO-12, D-322). */}
+          <SharingSummary perspective="trainer" shared={sharedCategories(c.grants)} />
+        </div>
+        <div className="client__pane">
+          <Workouts connection={c} online={online} today={today} />
+          <section className="client__section" aria-labelledby="client-food">
+            <h2 id="client-food">{t('client.food')}</h2>
+            {!online ? (
+              <p>{t('client.offline')}</p>
+            ) : c.grants.nutrition.state !== 'shared' ? (
+              <p>{t('client.foodNotShared')}</p>
+            ) : __FEATURE_F_017__ ? (
+              <a className="link" href={href(`${clientPath(c.relationshipId)}/mancare/${today}`)}>
+                {t('client.foodToday')}
+              </a>
+            ) : null}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error' };
+
+function Workouts({ connection, online, today }: { connection: Connection; online: boolean; today: CivilDate }) {
+  const { data } = useServices();
+  const shared = connection.grants.workouts.state === 'shared';
+  // BR-024: a share seen earlier and then confirmed revoked shows the denied line, and the cached rows go with it.
+  const [seenShared, setSeenShared] = useState(shared);
+  const [revoked, setRevoked] = useState(false);
+  if (seenShared !== shared) {
+    setSeenShared(shared);
+    setRevoked(!shared);
+  }
+  const [rows, setRows] = useState<Rows>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const clientId: AccountId = connection.clientId;
+
+  useEffect(() => {
+    if (!shared || !online) return;
+    let live = true;
+    void data.strengthTrainer.listClientSessions(clientId).then((found) => {
+      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error' });
+    });
+    return () => {
+      live = false;
+    };
+  }, [clientId, shared, online, attempt, connection, data]);
+
+  const retry = () => {
+    setRows({ status: 'loading' });
+    setAttempt((n) => n + 1);
+  };
+
+  return (
+    <section className="client__section" aria-labelledby="client-workouts">
+      <h2 id="client-workouts">{t('client.workouts')}</h2>
+      {!online ? (
+        <p>{t('client.offline')}</p>
+      ) : revoked ? (
+        <p role="alert">{t('error.denied')}</p>
+      ) : !shared ? (
+        <p>{t('client.workoutsNotShared')}</p>
+      ) : rows.status === 'loading' ? (
+        <LoadingState rows={2} />
+      ) : rows.status === 'error' ? (
+        <p>
+          <span>{t('error.generic')}</span>{' '}
+          <Button variant="text" onPress={retry}>
+            {t('action.retry')}
+          </Button>
+        </p>
+      ) : rows.value.length === 0 ? (
+        <EmptyState text={t('client.noSessions')} />
+      ) : (
+        <ul className="list">
+          {rows.value.map((s) => (
+            <li key={s.id}>
+              <ListRow
+                to={href(`${clientPath(connection.relationshipId)}/sesiune/${s.id}`)}
+                title={dayText(s.sessionDate, today)}
+                meta={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

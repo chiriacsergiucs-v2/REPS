@@ -1,7 +1,7 @@
-// T-201 (QG-18, ADR-015): features not enabled in src/app/features.ts are absent from the build; route chunk sizes are
+// T-201 (QG-18, ADR-015): features not enabled in apps/web/src/app/features.ts are absent from the build; route chunk sizes are
 // reported (report only: no size budget until FLOW 13 measures a baseline).
 import { describe, expect, test } from 'vitest';
-import { ELIGIBLE_FEATURES, ENABLED_FEATURES, type FeatureId } from '../../src/app/features.ts';
+import { ELIGIBLE_FEATURES, ENABLED_FEATURES, type FeatureId } from '../../apps/web/src/app/features.ts';
 import { buildApp, scripts } from './build.ts';
 
 // Code that exists today behind a feature constant, and a string only that code carries (navigation.md §1).

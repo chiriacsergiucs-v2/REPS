@@ -4,7 +4,7 @@
 // How: the Vite dev server answers those two paths, signs the demo account in against the LOCAL backend with the
 // password grant (the demo password is fake and lives only here and in supabase/demo/seed.sql), and redirects to the
 // role's landing screen with the session in the URL fragment. The app already takes a session from the fragment at
-// launch (platform/backend `captureLaunchLink`, the email-link path), so nothing about sign-in changes in the client and
+// launch (`captureLaunchLink` in packages/backend, run by platform/setup.ts, the email-link path), so nothing about sign-in changes in the client and
 // every read and write still runs as that user under row-level security (F-003, ADR-009, QG-13).
 //
 // Gates: `apply: 'serve'` means the plugin does not exist in `vite build`, so no production artifact has these routes

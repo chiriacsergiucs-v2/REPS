@@ -1,0 +1,340 @@
+// The composition root: services, router, shell and the mounted routes (ADR-015). An unmatched path renders SCR-003.
+// Screens are composed here from each domain's public index (EN-3); links between domains are built from the route
+// constants (UI-D02). Each domain's screens load on demand in their own route chunk (G-092); the start chunk holds the
+// shell, sign-in, the account screen and the journal.
+import { Fragment, Suspense, useEffect, type ReactElement } from 'react';
+import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.ts';
+import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
+import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
+import { config } from '../platform/config.ts';
+import type { MessageKey } from '@ritm/i18n';
+import { AppShell } from './AppShell.tsx';
+import {
+  ConsentRedirect,
+  ConsentWithdrawnBanner,
+  HealthConsentProvider,
+  isJournalPath,
+  useHealthConsent,
+} from './HealthConsent.tsx';
+import { About } from './legal/About.tsx';
+import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
+import { NotFound } from './NotFound.tsx';
+import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
+import { lazyRoute } from './lazy-route.tsx';
+import { RouteGuard } from './RouteGuard.tsx';
+import { JournalToday } from './routes/JournalToday.tsx';
+import { matchRoute, PATHS, safeNext } from './routes.ts';
+import { COACHING_ROUTES } from './routes-coaching.ts';
+import { FOOD_ROUTES } from './routes-food.ts';
+import { STRENGTH_ROUTES } from './routes-strength.ts';
+import { TRANSFER_ROUTES } from './routes-transfer.ts';
+import type { RouteDef } from './route-def.ts';
+import { href, RouterProvider, useRouter } from './router.tsx';
+import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
+
+/**
+ * SCR-010's banner slot (RV4-018): consent's CMP-169 after an acceptance in this tab (WP-058, UIAC-SCR010-03). Its link
+ * opens SCR-033 for that trainer, or SCR-030 when F-021 is off and SCR-033 is not mounted (UI-D02).
+ */
+function JournalBanner(): ReactElement {
+  return (
+    <ConnectionBanner
+      sharingHref={(id) =>
+        __FEATURE_F_021__ ? href(`/conexiuni/antrenor/${encodeURIComponent(id)}`) : href('/conexiuni')
+      }
+    />
+  );
+}
+
+// The route chunks (G-092). A chunk that fails to load throws to RouteErrorBoundary, which offers a retry.
+const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.FoodRoute));
+const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
+const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
+const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
+const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
+
+/** Loads every route chunk now (tests render routes synchronously after it). */
+export function preloadRouteChunks(): Promise<unknown> {
+  return Promise.all(
+    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute].map((route) => route.preload()),
+  );
+}
+
+const owns = (routes: ReadonlyArray<RouteDef>, id: string) => routes.some((r) => r.id === id);
+
+/** The screen of a route a domain owns, from its route chunk; SCR-003 for an id no domain owns. */
+function domainScreen(id: string, params: Record<string, string>): ReactElement {
+  if (owns(FOOD_ROUTES, id)) return <FoodRoute routeId={id} params={params} />;
+  if (owns(STRENGTH_ROUTES, id)) return <StrengthRoute routeId={id} params={params} />;
+  if (owns(COACHING_ROUTES, id)) return <CoachingRoute routeId={id} params={params} />;
+  if (owns(TRANSFER_ROUTES, id)) return <TransferRoute routeId={id} />;
+  return <NotFound />;
+}
+
+/**
+ * RT-01: `/` opens the journal when signed in, sign-in otherwise. With a workout draft of the account on the device it
+ * opens SCR-021 instead, without a tap (UI-D23, RV3-008, UIAC-SCR021-04); an unreadable draft opens the journal, whose
+ * workout card says so.
+ */
+function RootRedirect(): null {
+  const { account, data } = useServices();
+  const { navigate } = useRouter();
+  useEffect(() => {
+    if (!account) return navigate(PATHS.signIn, { replace: true });
+    if (!__FEATURE_F_018__) return navigate(PATHS.journal, { replace: true });
+    let live = true;
+    void data.strength.loadDraft(account.id).then((draft) => {
+      if (live) navigate(draft.ok && draft.value ? '/antrenamente/activ' : PATHS.journal, { replace: true });
+    });
+    return () => {
+      live = false;
+    };
+  }, [account, data, navigate]);
+  return null;
+}
+
+/** RT-02 SCR-001: after sign-in, open `next` when it is a same-origin path (navigation.md §8), else the journal. */
+function SignInRoute(): ReactElement {
+  const { data, signedIn } = useServices();
+  const { search, navigate } = useRouter();
+  const next = safeNext(new URLSearchParams(search).get('next'));
+  const haveCodeHref = __FEATURE_F_020__ ? href(`${PATHS.signIn}?next=${encodeURIComponent(PATHS.invitation)}`) : null;
+  const onSignedIn = (session: Session) => {
+    // One update: the route changes and the account is set together, so no guard sees one without the other.
+    navigate(next ?? PATHS.journal, { replace: true });
+    signedIn(session);
+  };
+  return (
+    <SignInScreen
+      identity={data.identity}
+      invitationContext={next === PATHS.invitation}
+      haveCodeHref={haveCodeHref}
+      privacyHref={href(PATHS.privacy)}
+      onSignedIn={onSignedIn}
+    />
+  );
+}
+
+/**
+ * SCR-002 rows: the import (F-023) and export (F-060) entries of the enabled features (ADR-015), then the privacy
+ * notice (SCR-058, LEG-04) and About (SCR-059, ADR-027).
+ */
+const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
+  ...(__FEATURE_F_023__ ? [{ to: href('/cont/import'), labelKey: 'account.import' } as const] : []),
+  ...(__FEATURE_F_060__ ? [{ to: href('/cont/export'), labelKey: 'account.export' } as const] : []),
+  { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
+  { to: href(PATHS.about), labelKey: 'legal.aboutLink' },
+];
+
+/** RT-34 SCR-058 and RT-35 SCR-059: open signed in and signed out; "Înapoi" leads to Cont or to sign-in. */
+function LegalRoute({ screen }: { screen: 'privacy' | 'about' }): ReactElement {
+  const { account } = useServices();
+  const parent = account ? PATHS.account : PATHS.signIn;
+  return screen === 'privacy' ? (
+    <PrivacyNotice controller={config.controller} parent={parent} />
+  ) : (
+    <About
+      controller={config.controller}
+      clientBuild={config.clientBuild}
+      buildSha={config.buildSha}
+      parent={parent}
+      privacyPath={PATHS.privacy}
+    />
+  );
+}
+
+/**
+ * RT-03 SCR-002. Sign-out drops the held invitation secret (UI-D25); with a workout draft on the device it first warns
+ * that the draft stays here (UIAC-SCR002-02); the draft is never removed (F-001 E2).
+ */
+function AccountRoute(): ReactElement {
+  const { account, data, signOut } = useServices();
+  const { navigate } = useRouter();
+  const { view, set } = useHealthConsent();
+  const draftOnDevice = async () => {
+    if (!__FEATURE_F_018__ || !account) return false;
+    const draft = await data.strength.loadDraft(account.id);
+    return draft.ok && draft.value !== null;
+  };
+  return (
+    <AccountScreen
+      identity={data.identity}
+      sessionEmail={account?.email ?? ''}
+      links={ACCOUNT_LINKS}
+      adminHref={href(PATHS.admin)}
+      draftOnDevice={draftOnDevice}
+      {...(account
+        ? {
+            consent: {
+              accountId: account.id,
+              latest: 'latest' in view ? view.latest : undefined,
+              giveAgainHref: href(PATHS.consent),
+              onChanged: set,
+            },
+          }
+        : {})}
+      onSignOut={() =>
+        signOut(() => {
+          if (__FEATURE_F_020__) clearHeldInvitation();
+          navigate(PATHS.signIn, { replace: true });
+        })
+      }
+    />
+  );
+}
+
+/**
+ * Keeps the appearance current (Task 694): applies it at start, when the system colour scheme or transparency setting
+ * changes, and after each sign-in reads the admin defaults into the device cache.
+ */
+function AppearanceSync(): null {
+  const { account, data } = useServices();
+  useEffect(() => {
+    applyAppearance();
+    return watchEnvironment(() => {
+      applyAppearance();
+    });
+  }, []);
+  useEffect(() => {
+    if (!account) return;
+    let live = true;
+    void data.identity.getAppSettings().then((read) => {
+      if (!live || !read.ok) return;
+      saveDefaults(read.value.defaults);
+      applyAppearance();
+    });
+    return () => {
+      live = false;
+    };
+  }, [account, data]);
+  return null;
+}
+
+/**
+ * RT-33 SCR-057 (WP-065, AC-F001-05): the consent step. A confirmed consent opens `next` (the journal route that led
+ * here) or the journal; "Nu acum" opens the account.
+ */
+function ConsentRoute(): ReactElement | null {
+  const { account, data } = useServices();
+  const { search, navigate } = useRouter();
+  const { set } = useHealthConsent();
+  const raw = safeNext(new URLSearchParams(search).get('next'));
+  // `next` never points back at the consent step itself.
+  const next = raw?.split('?')[0] === PATHS.consent ? null : raw;
+  if (!account) return null;
+  return (
+    <ConsentScreen
+      identity={data.identity}
+      accountId={account.id}
+      onGiven={(consent) => {
+        set(consent);
+        navigate(next ?? PATHS.journal, { replace: true });
+      }}
+      onNotNow={() => navigate(PATHS.account)}
+      controller={config.controller}
+    />
+  );
+}
+
+function Outlet(): ReactElement | null {
+  const { path } = useRouter();
+  const { restoring, account } = useServices();
+  const consent = useHealthConsent();
+  if (restoring) return null;
+  const match = matchRoute(path);
+  let screen: ReactElement;
+  switch (match?.route.id) {
+    case 'RT-01':
+      screen = <RootRedirect />;
+      break;
+    case 'RT-02':
+      screen = (
+        <RouteGuard auth="signedOut" features={['F-001']}>
+          <SignInRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-03':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-001']}>
+          <AccountRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-33':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-001']}>
+          <ConsentRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-34':
+      screen = (
+        <RouteGuard auth="any" features={['F-001']}>
+          <LegalRoute screen="privacy" />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-35':
+      screen = (
+        <RouteGuard auth="any" features={['F-001']}>
+          <LegalRoute screen="about" />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-37':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-001']}>
+          <AdminRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-05':
+      screen = (
+        <RouteGuard auth="signedIn" features={__FEATURE_F_017__ ? ['F-017'] : ['F-018']}>
+          <JournalToday banner={__FEATURE_F_020__ ? <JournalBanner /> : null} />
+        </RouteGuard>
+      );
+      break;
+    default:
+      screen = match ? domainScreen(match.route.id, match.params) : <NotFound />;
+  }
+  // The consent gate (D-494): before the first journal use the consent step opens; after a withdrawal the journal stays
+  // readable with a banner. While the record loads, and when the read fails, the screen shows: the server refuses every
+  // journal write without consent, so nothing is stored before the step (F-003).
+  if (account && match && isJournalPath(path)) {
+    if (consent.view.status === 'none') screen = <ConsentRedirect />;
+    else if (consent.view.status === 'withdrawn') {
+      screen = (
+        <>
+          <ConsentWithdrawnBanner />
+          {screen}
+        </>
+      );
+    }
+  }
+  return (
+    <RouteErrorBoundary resetKey={path}>
+      {/* Keyed by path: each route's guard and local state start fresh, and a route whose chunk is loading never keeps
+          the previous screen mounted and hidden. Nothing shows while a route chunk loads. */}
+      <Suspense key={path} fallback={null}>
+        <Fragment key={path}>{screen}</Fragment>
+      </Suspense>
+    </RouteErrorBoundary>
+  );
+}
+
+export function App({ services = defaultServices }: { services?: AppServices }): ReactElement {
+  return (
+    <ServicesProvider value={services}>
+      <HealthConsentProvider>
+        <RouterProvider>
+          <AppShell>
+            <AppearanceSync />
+            <Outlet />
+          </AppShell>
+        </RouterProvider>
+      </HealthConsentProvider>
+    </ServicesProvider>
+  );
+}

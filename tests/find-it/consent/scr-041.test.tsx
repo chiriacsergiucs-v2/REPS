@@ -4,7 +4,7 @@
 // (AC-F067-04), T-087 (reissue, AC-F020-05) and T-093 (cancel).
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { ALEX, fakeConsent, invitation } from '../fakes/consent.ts';
 import { expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

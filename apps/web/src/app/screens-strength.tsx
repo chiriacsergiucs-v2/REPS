@@ -1,0 +1,140 @@
+// The strength screens mounted by route id (FLOW 12). Each case wraps its screen in a RouteGuard with its features; kept
+// apart so domain work does not collide in App.tsx. Returns null for a route id this domain does not own. Each case is
+// inside its feature constant's branch, so a build without the feature carries no strength path (T-201).
+// This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in
+// context-strength.ts so the journal (RT-05, in the start chunk) does not pull these screens in.
+import { use, useEffect, type ReactElement } from 'react';
+import {
+  ActiveWorkoutScreen,
+  ActivityScreen,
+  loadActivityServer,
+  CalendarScreen,
+  ExerciseHistoryScreen,
+  exerciseProgress,
+  exerciseRecords,
+  ProgressGraph,
+  RecordsSection,
+  SessionScreen,
+  WorkoutsScreen,
+  type StrengthContext,
+} from '../domains/strength/index.ts';
+import { parseUuid } from '@ritm/shared/ids';
+import { civilDateAt, parseCivilMonth } from '@ritm/shared/time';
+import { deviceZone, STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
+import { NotFound } from './NotFound.tsx';
+import { SessionCoachingSlot } from './screens-coaching.tsx';
+import { RouteGuard } from './RouteGuard.tsx';
+import { useRouter } from './router.tsx';
+import { useServices } from './services.tsx';
+
+function Screen({ render }: { render: (ctx: StrengthContext) => ReactElement }): ReactElement | null {
+  const ctx = useStrengthContext();
+  return ctx ? render(ctx) : null;
+}
+
+/** SCR-062 (Task 88): the activity server comes from the app data; production uses the backend one. */
+function ActivityRoute(): ReactElement | null {
+  const { data } = useServices();
+  const server = data.activity ?? use(loadActivityServer());
+  return <Screen render={(ctx) => <ActivityScreen ctx={ctx} server={server} />} />;
+}
+
+function CurrentMonth(): null {
+  const { now, data } = useServices();
+  const { navigate } = useRouter();
+  useEffect(() => {
+    const month = civilDateAt(now(), data.zone ?? deviceZone()).slice(0, 7);
+    navigate(`${BASE}/calendar/${month}`, { replace: true });
+  }, [now, data, navigate]);
+  return null;
+}
+
+export function strengthScreen(routeId: string, params: Record<string, string>): ReactElement | null {
+  if (__FEATURE_F_018__) {
+    switch (routeId) {
+      case 'RT-12':
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <Screen render={(ctx) => <WorkoutsScreen ctx={ctx} />} />
+          </RouteGuard>
+        );
+      case 'RT-13':
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <Screen render={(ctx) => <ActiveWorkoutScreen ctx={ctx} />} />
+          </RouteGuard>
+        );
+      case 'RT-38':
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <ActivityRoute />
+          </RouteGuard>
+        );
+      case 'RT-14': {
+        const id = parseUuid(params.id ?? '');
+        if (!id.ok) return <NotFound />;
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <Screen
+              render={(ctx) => (
+                <SessionScreen
+                  ctx={ctx}
+                  sessionId={id.value}
+                  // The coaching slot (WP-055, WP-057; RV2-016): notes and comments when F-022 or F-069 is on.
+                  coaching={
+                    __FEATURE_F_022__ || __FEATURE_F_069__ ? <SessionCoachingSlot sessionId={id.value} /> : null
+                  }
+                />
+              )}
+            />
+          </RouteGuard>
+        );
+      }
+    }
+  }
+  if (__FEATURE_F_018__ && __FEATURE_F_045__) {
+    switch (routeId) {
+      case 'RT-15':
+        return (
+          <RouteGuard auth="signedIn" features={['F-018', 'F-045']}>
+            <CurrentMonth />
+          </RouteGuard>
+        );
+      case 'RT-16': {
+        const month = parseCivilMonth(params.luna ?? '');
+        if (!month.ok) return <NotFound />;
+        return (
+          <RouteGuard auth="signedIn" features={['F-018', 'F-045']}>
+            <Screen render={(ctx) => <CalendarScreen ctx={ctx} month={month.value} />} />
+          </RouteGuard>
+        );
+      }
+    }
+  }
+  if (__FEATURE_F_018__ && __FEATURE_F_055__ && routeId === 'RT-36') {
+    const id = parseUuid(params.id ?? '');
+    if (!id.ok) return <NotFound />;
+    return (
+      <RouteGuard auth="signedIn" features={['F-018', 'F-055']}>
+        <Screen
+          render={(ctx) => (
+            <ExerciseHistoryScreen
+              ctx={ctx}
+              exerciseId={id.value}
+              // F-096 (WP-100): the records only in a build that enables them (T-201).
+              records={__FEATURE_F_096__ ? { compute: exerciseRecords, Section: RecordsSection } : undefined}
+              // F-097 (WP-101): the progress graph only in a build that enables it (T-201).
+              progress={__FEATURE_F_097__ ? { compute: exerciseProgress, Graph: ProgressGraph } : undefined}
+            />
+          )}
+        />
+      </RouteGuard>
+    );
+  }
+  return null;
+}
+
+/** The lazily loaded strength route (App.tsx, G-092): the screen of a strength route id, SCR-003 otherwise. */
+export function StrengthRoute({ routeId, params }: { routeId: string; params: Record<string, string> }): ReactElement {
+  return strengthScreen(routeId, params) ?? <NotFound />;
+}

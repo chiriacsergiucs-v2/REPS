@@ -1,0 +1,12 @@
+// @ritm/domain-coaching: the platform-neutral model and data of the coaching domain (ADR-032, Task 704b; source-only, no UI). Other
+// areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/coaching/index.ts.
+export type {
+  CoachingError,
+  ComparisonSets,
+  PreparationNote,
+  SessionComment,
+  SessionNote,
+  UnreadNoteCount,
+} from './model/index.ts';
+export { commentAudience, selectComparisonSets, sendableText } from './model/index.ts';
+export { coachingData, type CoachingData } from './data/index.ts';

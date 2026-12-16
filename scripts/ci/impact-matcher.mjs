@@ -56,8 +56,14 @@ const dashboard = new Set([
 // plan:check) always run, so a dashboard-only run still checks them.
 const planning = [/^planning\/[^/]+\.(?:json|md)$/, /^scripts\/planning\/[^/]+\.mjs$/, /^tests\/planning\/[\w./-]+$/];
 
+// Since Task 704b a domain's model and data live in packages/domain-<d>/src (ADR-032); its screens stay in apps/web.
 const product =
-  /^src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)\/[\w./-]+\.(?:ts|tsx)$/;
+  /^(?:apps\/web\/src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)|packages\/domain-(?:identity|measurement|consent|food|strength|coaching|transfer)\/src\/(?:model|data))\/[\w./-]+\.(?:ts|tsx)$/;
+
+// Workspace files (ADR-032): every app and package, the workspace file and the TypeScript configs. Apart from the
+// product source above they change what is built or checked, so they never qualify for a reduced run. Unknown paths
+// fall through to the same answer; this names the case so a later documentation rule cannot swallow it.
+const workspace = /^(?:apps\/[^/]+\/|packages\/[^/]+\/|pnpm-workspace\.yaml$|tsconfig(?:\.[\w-]+)?\.json$)/;
 
 // Paths of an added or modified-only diff, or null when the diff is empty, large, renamed, deleted or malformed.
 function paths(input) {
@@ -98,6 +104,8 @@ export function classify(input, event, release = false, mainSafe = false) {
     } else if (product.test(path)) {
       if (mode !== DOC && mode !== PRODUCT) return FULL;
       mode = PRODUCT;
+    } else if (workspace.test(path)) {
+      return FULL;
     } else if (
       /^docs\/research\/dashboard\/(?:README\.md|workspace-specification\.md|workspace\/[^/]+\.md)$/.test(path) ||
       /^docs\/flow-(?:01|08)\/.+\.md$/.test(path) ||
@@ -120,8 +128,9 @@ const SQL_FREE = [
   /^goals\//,
   /^\.claude\//,
   /^e2e\//,
-  /^src\/(?:app|ui-kit)\//,
-  /^src\/domains\/[^/]+\/(?:model|ui)\//,
+  /^apps\/web\/src\/(?:app|ui-kit)\//,
+  /^apps\/web\/src\/domains\/[^/]+\/(?:model|ui)\//,
+  /^packages\/domain-[^/]+\/src\/model\//,
   /^tests\/(?!integration\/)/,
   /^docs\/(?!.*\.(?:sql|psql)$)/,
 ];

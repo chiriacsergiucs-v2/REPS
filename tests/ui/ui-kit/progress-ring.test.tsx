@@ -2,7 +2,7 @@
 // ring is hidden from assistive technology (the figures stay as text beside it, WCAG 1.4.1).
 import { render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { ProgressRing } from '../../../src/ui-kit/index.ts';
+import { ProgressRing } from '../../../apps/web/src/ui-kit/index.ts';
 
 const CIRCUMFERENCE = 2 * Math.PI * 45;
 

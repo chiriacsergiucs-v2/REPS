@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Secret scan (T-177; QG-12, TH-039): no service key, secret variable or private key pattern in src/ or the build
+// Secret scan (T-177; QG-12, TH-039): no service key, secret variable or private key pattern in apps/web/src/, packages/ or the build
 // output. Only the publishable key and the backend URL are public settings (ADR-015, ADR-021). A negative self-test
 // runs first on synthetic fixtures, so a broken scanner cannot pass silently.
-// Usage: node scripts/scan-secrets.mjs [dir ...] (default: src dist). Exit 0 = no match.
+// Usage: node scripts/scan-secrets.mjs [dir ...] (default: apps/web/src packages apps/web/dist). Exit 0 = no match.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -75,7 +75,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error('scan-secrets: self-test FAILED', { missed, falsePositives });
     process.exit(2);
   }
-  const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['src', 'dist'];
+  const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['apps/web/src', 'packages', 'apps/web/dist'];
   const hits = scan(dirs);
   for (const hit of hits) console.error(`T-177 secret pattern "${hit.pattern}" at ${hit.file}:${hit.line}`);
   console.log(`scan-secrets: self-test pass; ${dirs.join(', ')}: ${hits.length} match(es)`);

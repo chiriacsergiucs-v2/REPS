@@ -2,8 +2,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { CivilDate, CivilMonth } from '../../../src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { CivilDate, CivilMonth } from '@ritm/shared/time';
 import {
   ConflictPanel,
   DateStepper,
@@ -15,7 +15,7 @@ import {
   LoadingState,
   SaveStatus,
   StatusTag,
-} from '../../../src/ui-kit/index.ts';
+} from '../../../apps/web/src/ui-kit/index.ts';
 
 describe('CMP-019 EmptyState', () => {
   test('a sentence and an optional action', () => {

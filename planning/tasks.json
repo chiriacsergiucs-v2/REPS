@@ -37654,6 +37654,309 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 702,
+      "title": "Multi-client phase 0: write the multi-client ADR and change request, and record the planning items",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given docs/adr and docs/adr-done, when the new ADR is read, then it records the owner decisions of 2026-12-16 (Expo with Expo Router, one role-aware app, shared model, data, i18n and tokens with separate UI, phases 0 to 2 first), the alternatives, the superseded ADR parts and the scope change.",
+          "Given docs/adr/ADR-000-index.md, when its Lifecycle table is read, then the new ADR has one row.",
+          "Given pnpm docs:check, pnpm check:ids, pnpm plan:check and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #202 is open and ready for review (REST check, 2026-12-16, head claude/peaceful-cannon-g2m7rp). ADR-032 is written and Accepted by the owner (Question 169 answered 2026-12-16) (docs/adr/ADR-032-multi-client-workspace-and-native-clients.md); docs/adr/ADR-000-index.md has the ADR-032 Lifecycle row (in progress, draft PR #202, Task 702), the Totals line (32 ADRs; 22 done, 9 pending, 1 in progress) and the Register row. Local checks exit 0 in the session: pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm plan:check, node .claude/scripts/check-agent-files.mjs. Acceptance 1 and 2 are met by ADR-032 and ADR-000-index.md; acceptance 3 by those runs. Open: store accounts and bundle ids (Question 170); minimum versions (Question 171). Not done: phases 1 to 3 (no code, no package moved).",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status in progress: ADR-032 drafted as Proposed with the scope change request; owner approval pending (Question 169)."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Independent review of PR #202 (QG-25): safe to merge. Stale Proposed and open wording refreshed after Question 169 was answered."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 703,
+      "title": "Multi-client phase 1: pnpm workspace skeleton and move the web app to apps/web",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [
+          702
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a clean checkout, when pnpm install --frozen-lockfile, pnpm build and pnpm typecheck run from the root, then they build apps/web and exit 0 with the same output as before the move.",
+          "Given the repository, when the old src/ paths are searched in scripts, tests, workflows, ESLint config and docs, then every reference points to the new location and the impact matcher classifies apps/web and packages/* paths.",
+          "Given pnpm lint, pnpm format:check, pnpm docs:check, pnpm check:ids and pnpm test:ci-matchers, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: pnpm-workspace.yaml packages apps/* and packages/* (strictDepBuilds and the empty allowlist kept); tsconfig.base.json (compiler options moved from tsconfig.json) and a root tsconfig.json that extends it and checks the same files as before, with src and vite.config.ts re-pointed to apps/web; git mv of src/, index.html, public/ and vite.config.ts into apps/web; apps/web/package.json (@ritm/web) and apps/web/tsconfig.json; root scripts dev, demo, build and preview run through pnpm --filter @ritm/web, every script name kept. Paths re-pointed in tests/, e2e/, scripts/, .github/workflows, eslint.config.js, vitest.config.ts, CLAUDE.md, docs/flow-04/domains.md (tree, Enforcement, revision line), operating-model.md, skills.md, planning/test-gaps.md and the two review skills; scripts/ci/impact-matcher.mjs and its test updated (product and SQL-free regexes at apps/web/src; apps/*, packages/*, pnpm-workspace.yaml and tsconfig*.json classify as full); tests/build builds with root apps/web; T-260 now reads the root and apps/web package.json. pnpm install (not frozen): lockfile 40 insertions and 10 deletions, importers only (root dependencies moved to devDependencies, new apps/web importer), no package version changed. Exit 0 for: pnpm lint, pnpm format:check, pnpm typecheck (covers the moved tests, e2e and configs), pnpm build, pnpm docs:check (13 of 13), pnpm check:ids, pnpm test:ci-matchers (225 tests, 11 files), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences (240 installed, 12 runtime, as before the move), pnpm check:workflows, pnpm scan:secrets. pnpm build writes apps/web/dist (index.html, 404.html, sw.js, assets, icons, manifest.webmanifest); a build of the previous commit extracted to a scratch folder and the new apps/web/dist compare byte-identical with diff -r (CSP meta, data-build and the sw.js precache list included). pnpm preview and pnpm dev answered 200 under /RitM/. A one-off script ran the EN-1 to EN-7 functions of tests/architecture/rules.ts over apps/web/src and docs/flow-04/domains.md: 234 files, 0 violations. Not verified: vitest unit, ui and build projects, Playwright, SQL tests, CI on Node 24 (all CI). Not changed on purpose: docs/flow-06/test-matrix.md (an input hashed by the scope manifest), frozen files, accepted ADR bodies, historical research and stage documents that cite src/ paths. Open: Phase 1 is not merged; pushed, merged, deployed and live-verified are all not done.",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status in progress: phase 1 built locally on branch claude/peaceful-cannon-g2m7rp (workspace skeleton, web app moved to apps/web, paths re-pointed, impact matcher extended); local checks exit 0, CI not yet run, not pushed."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 704,
+      "title": "Multi-client phase 2: shared packages for the shared kernel, i18n, domain model and data, backend client and storage ports",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [
+          169,
+          172
+        ],
+        "tasks": [
+          703
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given packages/, when each package is imported by apps/web, then the web app builds and behaves as before and no package imports React DOM, a browser API or src/app.",
+          "Given the domain dependency matrix, when ESLint and the architecture test run, then both enforce the same matrix on the package paths and the matrix in docs/flow-04/domains.md equals them.",
+          "Given the backend package, when it is searched for network calls and Supabase imports, then it is the only importer of the SDK and the only network door, with storage injected through a port.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and pnpm check:licences, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "Task 704a (first half of phase 2), local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: source-only workspace packages (package.json exports point at src, no build step) packages/shared (@ritm/shared: decimal, errors, ids, result, time and logger, the one console writer), packages/i18n (@ritm/i18n), packages/device (@ritm/device: the same-device store port with registerDeviceStore; stores answer storage_unavailable until one is registered), packages/backend (@ritm/backend: the network door and the commands, configured by configureBackend with settings, a SessionStore and an Environment; not configured: signed out, nothing sent). 22 files git mv'd, 9 package files and apps/web/src/platform/setup.ts created; apps/web/src/platform/device-store/index.ts stays as the IndexedDB adapter and registers itself; appearance and read-cache stay in apps/web. main.tsx calls setupPlatform() first. Importers in apps/web/src, tests, scripts re-pointed to package imports. pnpm install (not frozen): lockfile importers and workspace links only, supabase-js moved from apps/web to packages/backend (same exact version). eslint.config.js: package blocks (edges, no browser global, no import.meta, no network API outside packages/backend, console only in packages/shared/src/logger.ts, EN-4 and ui-kit named for @ritm/*); tests/architecture rules.ts and source.ts read apps/web/src and packages/*/src and resolve @ritm/* through each package's exports; docs/flow-04/domains.md (tree, Enforcement, Task 704 revision line), CLAUDE.md layout, docs/migration/multi-client-plan.md phase 2 record, scripts/scan-secrets.mjs now scans packages/ too. Exit 0 for: pnpm install --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm build, pnpm docs:check (13 of 13; 711 copy keys), pnpm check:ids, pnpm test:ci-matchers (225 tests), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences, pnpm check:workflows, pnpm scan:secrets. A one-off script ran the EN-1 to EN-7 functions over 237 files (apps/web/src and packages/*/src) and docs/flow-04/domains.md: 0 violations. Build compared with the previous commit built in a scratch folder: same chunk names (hashes differ), index.html, 404.html, CSP meta, data-build and the sw.js template output equal apart from hashes. Grep: no relative import of a moved path remains; the four packages hold no window, document, navigator, localStorage or import.meta; only packages/backend imports @supabase/supabase-js. packages/tokens not built: no stylesheet under apps/web/src or apps/web/public (Question 172). CI fixes after run 49858963223 (local run, vitest only for the named CI-fix projects): (1) T-175 EN-4: tests/architecture/rules.ts now decides EN-4 for a model file from the specifier and target path before the tree is asked whether the file exists (an unresolved forbidden import is EN-4, not resolve); the real-tree check is unchanged; vitest run --project unit tests/architecture: 4 files, 29 tests pass. (2) T-244: the failure reproduced locally (report was {ok:false, error:{kind:'storage_unavailable'}}); cause: vi.resetModules() gives the relaunched @ritm/backend a fresh @ritm/device module whose store was never registered (the web adapter used to register itself when its module loaded; main.tsx calls setupPlatform() at launch); production code is right, the test now calls setupPlatform() from a fresh import of platform/setup.ts after the reset, as a launch does; vitest run --project ui tests/ui/platform: 10 files, 66 tests pass. (3) Start chunk budget (D-481 unchanged): ResumeOrDiscardDialog moved from strength/ui/dialogs.tsx to its own file, so the journal's WorkoutStartCard no longer drags the other strength dialogs and their models into the start chunk (they load with the existing lazy screens-strength chunk); measured start gzip 119,925 -> 116,549 bytes (-3,376), headroom 2,880 under 119,429; pnpm build and bundle-size budget exit 0; no behaviour change. Exit 0 also: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files, plan:check, check:licences, check:workflows. (Earlier, before the fix:) the start chunk gzip budget (D-481, scripts/ci/bundle-size.mjs budget) failed: 119,925 bytes against 119,429 (the previous commit measured 119,317); the injection layer added 608 gzip bytes. Not verified: vitest unit, ui, build and integration projects, Playwright, SQL tests, CI on Node 24. Not done: Task 704b (domain packages); pushed, merged, deployed and live-verified are all not done. || Task 704b (second half of phase 2), local run in the session (Node v22.23.5, pnpm 10.28.0; engine warning; vitest suites other than `pnpm exec vitest run --project unit tests/architecture` and Playwright not run, D-729; CI runs them). Built: seven source-only packages packages/domain-{identity,measurement,consent,food,strength,coaching,transfer} (@ritm/domain-<d>; exports \".\", \"./model\", \"./data\"; sideEffects false; dependencies workspace:* = the domain matrix plus @ritm/shared, @ritm/backend, @ritm/device as the code needs). 65 files git mv'd (each domain's model/ and data/), 22 created (21 package files, packages/shared/src/appearance.ts). apps/web/src/domains/<d>/index.ts is now `export * from '@ritm/domain-<d>'` plus the existing ui exports; ui/ stays; ui imports re-pointed to @ritm/domain-<d>/model, /data or the other domain's root. Deviation: identity data imported MODES, SURFACES, FALLBACK_DEFAULTS from apps/web/src/platform/appearance (a package may not import the platform), so they moved to @ritm/shared/appearance and platform/appearance re-exports them. Added the seven packages as workspace:* to apps/web and the root devDependencies; pnpm install (not frozen) changed the lockfile by 123 added lines (importers and workspace links only). eslint.config.js: DOMAIN_PACKAGE_BLOCKS, DOMAIN_BLOCKS and MODEL_BLOCKS key on packages/domain-<d>/src and @ritm/domain-* specifiers (EN-1 by package name, EN-3 root only, EN-4 model imports @ritm/shared and allowed domains' root), app, platform and ui-kit blocks forbid domain subpaths or packages; DOMAIN_MATRIX unchanged. A throwaway fixture of 9 forbidden imports (model to a non-edge domain, model to backend, model to ../data, react, @supabase, @ritm/i18n, window, domain-package to ui and apps, /model and /data deep imports from a package, from a screen and from apps/web/src/app, platform, ui-kit and shared to a domain package) was rejected by eslint with 26 errors, then deleted. tests/architecture: rules.ts, source.ts and the three tests edited so EN-1..EN-7 read apps/web/src and packages/*/src with the domain packages as domains, plus a package.json dependency-edge check inside boundaries.test.ts (package graph must equal DOMAIN_MATRIX; enforcement of the changed layout, not a new feature test); a throwaway forbidden model import plus an extra package dependency made 3 tests fail, both reverted; `pnpm exec vitest run --project unit tests/architecture`: 4 files, 33 tests pass, exit 0. Existing tests edited only for paths and specifiers: tests/domains/** (12), tests/transfer (2), tests/find-it/fakes/food.ts, tests/integration/stack.ts (relative path kept so sqlClosure sees it), tests/architecture (5). scripts/ci/impact-matcher.mjs patterns now also name packages/domain-*/src/{model,data} (gap row in planning/test-gaps.md). Start chunk (D-481): without sideEffects false in the domain packages 118,475 gzip bytes (+1,926); with it 116,560 against 116,549 before (+11), 15 files and 786,288 bytes total identical to the previous commit built in a scratch worktree; budget 119,429, exit 0. Exit 0: pnpm install, lint, format:check, typecheck, build, bundle-size report and budget, docs:check (13 of 13), check:ids, test:ci-matchers (225 tests), check-agent-files, plan:check, check:licences, check:workflows, scan:secrets. Grep proofs: no relative import into a moved model or data path, no ui import and no react, window, document, navigator, localStorage, import.meta or @supabase in packages/domain-*, network APIs and the SDK only in packages/backend. Not verified: vitest unit (other than architecture), ui, build and integration projects, Playwright, SQL tests, CI on Node 24. Not done: pushed, merged, deployed and live-verified.",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status in progress: Task 704a built locally (packages shared, i18n, device, backend); local checks exit 0 including the start chunk budget (D-481, 116,549 of 119,429 gzip bytes after the CI fixes); not pushed."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Task 704b built locally: domain packages packages/domain-<d> hold each domain's model and data, ui stays in apps/web; lint, typecheck, build, the architecture test and the start chunk budget (116,560 of 119,429 gzip bytes) pass locally; status stays in progress; not pushed."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 705,
+      "title": "Multi-client phase 3: Expo app shell for Android and iPhone, design tokens, native UI kit and native storage adapters, following reserv",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          170,
+          171,
+          172,
+          173
+        ],
+        "tasks": [
+          704
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given apps/mobile, when pnpm --filter @ritm/mobile run export:check runs, then Expo bundles the app for iOS and Android and exits 0.",
+          "Given the app config, when it is read, then the Android application id and the iOS bundle identifier are named placeholders marked for the owner, no signing material is in the repository, and the build profiles development, preview and production exist as in reserv's eas.json.",
+          "Given packages/tokens, when its generator runs, then the web-neutral tokens JSON copied from the design-system artifact produces a typed native theme and its check passes.",
+          "Given the app shell, when it starts signed out, then every visible text goes through t() with a typed key, the Supabase session is held in expo-secure-store and the app calls only the hosts in its config through packages/backend.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 706,
+      "title": "Multi-client phase 5: CI and checks for the mobile app (export check, Maestro flows check, impact matcher, EAS build workflow on demand)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          705
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a pull request that changes apps/mobile or a shared package, when CI runs, then the impact matcher selects the mobile checks and the bundle export for iOS and Android runs.",
+          "Given the mobile workflows, when pnpm check:workflows runs, then actions are pinned by SHA, permissions are least privilege and no secret or signing material is in the repository.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 707,
+      "title": "Multi-client phase 4a: native screens for identity and consent (sign-in by code, account, health consent, invitations, sharing)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          706
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the app, when a person signs in by email code, then the session is created through packages/backend and the account screen shows their profile in Romanian.",
+          "Given the consent flow, when an invitation is accepted or a sharing grant is revoked, then the same domain-consent data calls as the web run and authorization is decided by the database.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 708,
+      "title": "Multi-client phase 4b: native screens for food and strength (food journal, label entry, goals, workouts, sets, same-device draft, rest timer)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          707
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the food journal, when an entry is saved, then the day totals equal the web app's for the same input.",
+          "Given an active workout, when the app is closed and reopened on the same device, then the draft is recovered from the native device store and finishing needs the connection (ADR-010).",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 709,
+      "title": "Multi-client phase 4c: native screens for coaching and transfer (client list, session note, comments, import preview and confirmation, export)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          708
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a trainer with consent, when they open a client's journal, then only the shared categories are readable, decided by the database.",
+          "Given a CSV import, when the preview is confirmed, then the result equals the web app's for the same file.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 710,
+      "title": "Scope: new selection run and impact analysis that adds the native clients (frozen scope sources, change class C5)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [
+          702
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given docs/flow-10/selection.json and the scope manifest, when the selection run is repeated with the native clients, then the scope manifest, its hash lines and the work-package sources are regenerated by the repo's own scripts and every check exits 0.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

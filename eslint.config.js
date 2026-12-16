@@ -220,7 +220,8 @@ const MODEL_BLOCKS = SRC_DOMAINS.map((domain) => {
 // Since Task 704 the kernel, the copy, the device port and the backend door are workspace packages (ADR-032): each imports
 // only the packages in PACKAGE_EDGES (mirrored by tests/architecture/rules.ts), no domain, no app, no UI kit, and only
 // `backend` the backend SDK.
-const PACKAGE_EDGES = { shared: [], i18n: ['shared'], device: ['shared'], backend: ['shared', 'device'] };
+// Task 705 adds `tokens` (pure data and types) here; `ui-native` (React Native kit) has its own block below.
+const PACKAGE_EDGES = { shared: [], i18n: ['shared'], device: ['shared'], backend: ['shared', 'device'], tokens: [] };
 const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
   files: [`packages/${name}/src/**/*.{ts,tsx}`],
   rules: {
@@ -247,8 +248,38 @@ const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
   },
 }));
 
+// Task 705 (ADR-032): the React Native kit. Like the other packages it imports no domain, no app and no backend, device or
+// copy package (text comes in through props, QG-07); it imports @ritm/tokens, react, react-native and its safe-area
+// library, and no DOM library or backend SDK. tests/architecture/rules.ts mirrors this (PACKAGE_EDGES, PACKAGE_EXTERNALS).
+const UI_NATIVE_BLOCK = {
+  files: ['packages/ui-native/src/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          restrict(
+            ['domains', 'app', 'ui-kit', 'platform'],
+            '@ritm/ui-native imports no domain, app, UI kit or platform.',
+          ),
+          { regex: '(?:^|/)(?:apps|packages)/', message: '@ritm/ui-native reaches another package only by its name.' },
+          {
+            regex: '^@ritm/(?!(?:ui-native|tokens)(?:/|$))',
+            message: '@ritm/ui-native imports only itself and @ritm/tokens (ADR-032); its text comes in through props.',
+          },
+          {
+            regex: '^(?:react-dom|@supabase/)',
+            message: '@ritm/ui-native imports no DOM library and no backend SDK.',
+          },
+        ],
+      },
+    ],
+  },
+};
+
 const LAYER_BLOCKS = [
   ...PACKAGE_BLOCKS,
+  UI_NATIVE_BLOCK,
   {
     files: ['apps/web/src/platform/**/*.{ts,tsx}'],
     rules: {
@@ -323,6 +354,52 @@ const NETWORK = [
   },
 ];
 
+// Task 705 (ADR-032): the mobile app. React Native globals, not the DOM; the same text, network and log rules as the web
+// app; @ritm/backend and @ritm/device only from src/platform (EN-5, the native counterpart of apps/web/src/platform).
+const MOBILE_FILES = ['apps/mobile/app/**/*.{ts,tsx}', 'apps/mobile/src/**/*.{ts,tsx}'];
+const MOBILE_COMMON_PATTERNS = [
+  { regex: '^@supabase/', message: 'EN-5: only @ritm/backend imports the backend SDK.' },
+  { regex: '(?:^|/)apps/web/', message: 'apps/mobile never imports apps/web.' },
+  {
+    regex: '^@ritm/domain-[a-z]+/',
+    message: 'EN-3: another area reaches a domain only through @ritm/domain-<x>, never /model or /data.',
+  },
+];
+const MOBILE_BLOCKS = [
+  {
+    files: MOBILE_FILES,
+    languageOptions: { globals: { __DEV__: 'readonly', process: 'readonly' } },
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NETWORK],
+      'no-restricted-globals': [
+        'error',
+        ...BROWSER_GLOBALS.map((name) => ({
+          name,
+          message: 'ADR-032: the mobile app runs on React Native; it uses no browser global.',
+        })),
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@ritm/(?:backend|device)(?:/|$)',
+              message: 'EN-5: @ritm/backend and @ritm/device are imported only from apps/mobile/src/platform.',
+            },
+            ...MOBILE_COMMON_PATTERNS,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/mobile/src/platform/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: MOBILE_COMMON_PATTERNS }] },
+  },
+];
+
 // D-WS-59: network APIs in the plan dashboard only in its adapter (also checked by
 // tests/architecture/dashboard-network.test.ts).
 const DASHBOARD_NETWORK = NETWORK.map((rule) => ({
@@ -335,6 +412,7 @@ export default defineConfig(
     ignores: [
       'dist/',
       'apps/*/dist/',
+      'apps/mobile/.expo/',
       'node_modules/',
       '.pnpm-store/',
       'coverage/',
@@ -433,12 +511,19 @@ export default defineConfig(
   ...DOMAIN_PACKAGE_BLOCKS,
   ...DOMAIN_BLOCKS,
   ...LAYER_BLOCKS,
+  ...MOBILE_BLOCKS,
   ...MODEL_BLOCKS,
   {
     // The service worker template (WP-029): a classic worker script, written to apps/web/dist/sw.js by vite.config.ts.
     files: ['apps/web/src/app/pwa/sw.js'],
     languageOptions: { globals: { ...globals.serviceworker, __RITM_PRECACHE__: 'readonly' }, sourceType: 'script' },
     rules: { 'no-restricted-syntax': ['error', ...NETWORK] },
+  },
+  {
+    // Task 705: Expo's tooling loads these two files as CommonJS (`require`, `module.exports`; Metro and the fingerprint
+    // tool have no ESM config), so the CommonJS-import rule is off for exactly these files and no others.
+    files: ['apps/mobile/metro.config.js', 'apps/mobile/fingerprint.config.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   { files: LOGGER_FILES, rules: { 'no-console': 'off' } },
   {
@@ -452,7 +537,15 @@ export default defineConfig(
   },
   {
     // Repository tools print their results; they never ship to the client.
-    files: ['scripts/**/*.{js,mjs}', '*.config.{js,ts}', 'eslint.config.js', 'tests/build/**/*.ts', 'e2e/**/*.ts'],
+    files: [
+      'scripts/**/*.{js,mjs}',
+      '*.config.{js,ts}',
+      'apps/mobile/*.{js,ts}',
+      'packages/tokens/scripts/*.mjs',
+      'eslint.config.js',
+      'tests/build/**/*.ts',
+      'e2e/**/*.ts',
+    ],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'off' },
   },

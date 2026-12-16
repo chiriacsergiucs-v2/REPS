@@ -9,7 +9,20 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 // Permissive licences accepted for any dependency, runtime or dev.
-export const ALLOWED = new Set(['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'BlueOak-1.0.0']);
+export const ALLOWED = new Set([
+  'MIT',
+  'ISC',
+  'Apache-2.0',
+  'BSD-2-Clause',
+  'BSD-3-Clause',
+  '0BSD',
+  'BlueOak-1.0.0',
+  // Owner decision 2026-12-16 (Task 705, "Allow permissive + build-tool exceptions"): permissive licences pulled in by
+  // the Expo toolchain (xcode, xcpretty, @csstools).
+  'MIT-0',
+  'Unlicense',
+  'Python-2.0',
+]);
 
 // Dev and build-time exceptions: package name pattern → licence and reason. Never valid for a runtime dependency.
 export const DEV_EXCEPTIONS = [
@@ -31,6 +44,14 @@ export const DEV_EXCEPTIONS = [
       'Accessibility rules engine for the T-191 tests (jsdom find-it and Playwright), unmodified; a devDependency, ' +
       'nothing of it ships in the bundle',
   },
+];
+
+// Build-tool exceptions (owner decision 2026-12-16, Task 705): the same two tools as above, which pnpm counts as runtime
+// once they sit under expo or react-native. They run only in the Expo/Metro/Babel toolchain, unmodified; nothing of
+// them ships in the app. Valid for these names and licences only, never for another package.
+export const BUILD_TOOL_EXCEPTIONS = [
+  { name: /^lightningcss(-[a-z0-9-]+)?$/, licence: 'MPL-2.0' },
+  { name: /^caniuse-lite$/, licence: 'CC-BY-4.0' },
 ];
 
 // Analytics, telemetry, session-replay and error-reporting packages (ADR-016, ADR-021: no third-party telemetry).
@@ -96,6 +117,7 @@ export function checkLicences(all, prod) {
       const isRuntime = runtime.has(pkg.name);
       const ok = licenceAccepted(licence, (alt) => {
         if (ALLOWED.has(alt)) return true;
+        if (BUILD_TOOL_EXCEPTIONS.some((e) => e.licence === alt && e.name.test(pkg.name))) return true;
         return !isRuntime && DEV_EXCEPTIONS.some((e) => e.licence === alt && e.name.test(pkg.name));
       });
       if (!ok) {
@@ -130,10 +152,12 @@ function selfTest() {
   const pkg = (name) => [{ name, versions: ['1.0.0'] }];
   expectFail('GPL-3.0 dependency', checkLicences({ 'GPL-3.0': pkg('x') }, {}));
   expectFail('unknown licence', checkLicences({ Unknown: pkg('x') }, {}));
-  expectFail(
-    'dev exception used at runtime',
-    checkLicences({ 'MPL-2.0': pkg('lightningcss') }, { MIT: pkg('lightningcss') }),
+  expectPass(
+    'build-tool exception at runtime',
+    checkLicences({ 'MPL-2.0': pkg('lightningcss') }, { 'MPL-2.0': pkg('lightningcss') }),
   );
+  expectFail('build-tool exception for another package', checkLicences({ 'MPL-2.0': pkg('other-mpl') }, {}));
+  expectFail('GPL-3.0 as a build tool', checkLicences({ 'GPL-3.0': pkg('lightningcss') }, {}));
   expectFail('AND with a denied term', checkLicences({ 'MIT AND GPL-2.0': pkg('x') }, {}));
   expectPass('MIT dependency', checkLicences({ MIT: pkg('x') }, {}));
   expectPass('OR with one allowed term', checkLicences({ '(MIT OR GPL-3.0)': pkg('x') }, {}));

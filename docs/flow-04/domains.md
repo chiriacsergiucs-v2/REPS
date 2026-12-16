@@ -123,6 +123,19 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   matrix. The appearance vocabulary (`MODES`, `SURFACES`, `FALLBACK_DEFAULTS`) moves to `@ritm/shared/appearance`
   because identity's data read it from `apps/web/src/platform`, which a package may not import. The earlier revision
   lines keep the paths of their day.
+- **Revision 2026-12-16 (Task 705, ADR-032 phase 3; change class C4 under ADR-032):** the Expo app shell and the two
+  packages it needs are created. `apps/mobile` (`@ritm/mobile`) is the one role-aware mobile app (ADR-032 D2): Expo Router
+  routes in `app/`, source in `src/`, and `src/platform` the native counterpart of `apps/web/src/platform` (it configures
+  `@ritm/backend` with the session in `expo-secure-store`, the connection state from `expo-network`, the launch link from
+  `expo-linking`, and registers the AsyncStorage `@ritm/device` implementation). `packages/tokens` (`@ritm/tokens`) holds the
+  design-system artifact's `tokens.json` unchanged and a generated typed native theme (`src/native.ts`, four themes, checked
+  fresh by its `check` script); `packages/ui-native` (`@ritm/ui-native`) is the React Native kit built from it and takes its
+  text through props. The domains, the V1 TypeScript edges and EN-1 to EN-8 do not change. New package edges: tokens none;
+  ui-native tokens. New rules: only `apps/mobile/src/platform` imports `@ritm/backend` and `@ritm/device` (EN-5 for the mobile
+  app); `apps/web` never imports `apps/mobile`; the mobile app imports `@ritm/shared`, `@ritm/i18n`, `@ritm/tokens` and
+  `@ritm/ui-native` anywhere and a domain only through `@ritm/domain-<x>` (EN-3). EN-1 to EN-7 now also read `apps/mobile/src`,
+  `apps/mobile/app`, `packages/tokens/src` and `packages/ui-native/src` (the existing checks, extended; no new test). The
+  earlier revision lines keep the paths of their day.
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the
   server rules of F-003 and F-021 still hold and nothing else breaks; F-022 cannot be selected without F-090
@@ -227,42 +240,47 @@ vertical domains (ADR-022). Only folders with a justifying feature or decision a
 ```text
 RitM/
 ├── apps/
-│   └── web/                          the web app, package @ritm/web (ADR-032): index.html, public/, vite.config.ts, package.json
-│       └── src/                      application source; the platform-neutral parts live in packages/ (ADR-032, Task 704)
-│           ├── main.tsx                      app entry (ADR-003)
-│           ├── app/                          shell, routes, providers, composition of domain screens (ADR-001, ADR-011)
-│           │   └── features.ts               enabled feature ids for this build (ADR-015)
-│           ├── platform/                     web-only technical services, no business rules
-│           │   ├── setup.ts                  builds the browser implementations and hands them to the packages; main.tsx calls it first (Task 704)
-│           │   ├── device-store/             IndexedDB adapter of the @ritm/device port, registers itself (F-019, ADR-010, D-427)
-│           │   ├── appearance/ read-cache/   web-only, used only by web code (stay here, Task 704)
-│           │   └── config.ts                 public build settings (ADR-015)
-│           ├── ui-kit/                       shared presentational components (FLOW 05); may import @ritm/shared and @ritm/i18n, never a domain
-│           └── domains/                      the screens of each domain and its web composition (model/ and data/ are in packages/domain-<d>, Task 704b)
-│               ├── identity/                 F-001
-│               │   ├── ui/                   sign-in by code, account screen
-│               │   └── index.ts              `export * from '@ritm/domain-identity'` plus the screens
-│               ├── measurement/              F-013 (Task 115: read-only operator model and data port in the package; no ui/, no caller yet)
-│               │   └── index.ts
-│               ├── consent/                  F-002, F-003, F-020, F-021, F-067
-│               │   ├── ui/                   invitation, accept with category choice, sharing and revoke
-│               │   └── index.ts
-│               ├── food/                     F-006, F-014, F-017, F-032, F-033
-│               │   ├── ui/                   label entry, day view, client day view for trainers
-│               │   └── index.ts
-│               ├── strength/                 F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056
-│               │   ├── ui/                   set logging, draft recovery, calendar, rest timer
-│               │   └── index.ts
-│               ├── coaching/                 F-022, F-068, F-069, F-090
-│               │   ├── ui/                   client list and journal reads (F-090), session note, comments, preparation note
-│               │   └── index.ts
-│               └── transfer/                 F-023, F-060
-│                   ├── ui/                   import preview and confirmation, export
-│                   └── index.ts
+│   ├── web/                          the web app, package @ritm/web (ADR-032): index.html, public/, vite.config.ts, package.json
+│   │   └── src/                      application source; the platform-neutral parts live in packages/ (ADR-032, Task 704)
+│   │       ├── main.tsx                      app entry (ADR-003)
+│   │       ├── app/                          shell, routes, providers, composition of domain screens (ADR-001, ADR-011)
+│   │       │   └── features.ts               enabled feature ids for this build (ADR-015)
+│   │       ├── platform/                     web-only technical services, no business rules
+│   │       │   ├── setup.ts                  builds the browser implementations and hands them to the packages; main.tsx calls it first (Task 704)
+│   │       │   ├── device-store/             IndexedDB adapter of the @ritm/device port, registers itself (F-019, ADR-010, D-427)
+│   │       │   ├── appearance/ read-cache/   web-only, used only by web code (stay here, Task 704)
+│   │       │   └── config.ts                 public build settings (ADR-015)
+│   │       ├── ui-kit/                       shared presentational components (FLOW 05); may import @ritm/shared and @ritm/i18n, never a domain
+│   │       └── domains/                      the screens of each domain and its web composition (model/ and data/ are in packages/domain-<d>, Task 704b)
+│   │           ├── identity/                 F-001
+│   │           │   ├── ui/                   sign-in by code, account screen
+│   │           │   └── index.ts              `export * from '@ritm/domain-identity'` plus the screens
+│   │           ├── measurement/              F-013 (Task 115: read-only operator model and data port in the package; no ui/, no caller yet)
+│   │           │   └── index.ts
+│   │           ├── consent/                  F-002, F-003, F-020, F-021, F-067
+│   │           │   ├── ui/                   invitation, accept with category choice, sharing and revoke
+│   │           │   └── index.ts
+│   │           ├── food/                     F-006, F-014, F-017, F-032, F-033
+│   │           │   ├── ui/                   label entry, day view, client day view for trainers
+│   │           │   └── index.ts
+│   │           ├── strength/                 F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056
+│   │           │   ├── ui/                   set logging, draft recovery, calendar, rest timer
+│   │           │   └── index.ts
+│   │           ├── coaching/                 F-022, F-068, F-069, F-090
+│   │           │   ├── ui/                   client list and journal reads (F-090), session note, comments, preparation note
+│   │           │   └── index.ts
+│   │           └── transfer/                 F-023, F-060
+│   │               ├── ui/                   import preview and confirmation, export
+│   │               └── index.ts
+│   └── mobile/                       the mobile app, package @ritm/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
+│       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome), sign-in (stub until Task 707)
+│       └── src/platform/                 native services, no business rules: setup.ts, session-store.ts (expo-secure-store), network.ts, launch-url.ts, device-store.ts (AsyncStorage adapter of @ritm/device); the only mobile code that imports @ritm/backend or @ritm/device
 ├── packages/                         source-only workspace packages (ADR-032; no build step, `exports` point at src/*.ts)
 │   ├── shared/                       @ritm/shared: result, errors, ids, time, decimal (ADR-012, ADR-013) and logger, the one console writer (QG-05)
 │   ├── i18n/                         @ritm/i18n: t(), typed Romanian key table, Intl formatting (ADR-014); imports shared
 │   ├── device/                       @ritm/device: the same-device store port (drafts, pending commands); imports shared; no storage code
+│   ├── tokens/                       @ritm/tokens (Task 705): tokens.json from the design-system artifact, unchanged, and the generated typed native theme (src/native.ts); imports nothing
+│   ├── ui-native/                    @ritm/ui-native (Task 705): React Native kit (ThemeProvider, Screen, AppText, Button, TextField, ListRow, banners) from the tokens; text through props; imports tokens
 │   ├── domain-identity/              @ritm/domain-identity (F-001): src/{model,data,index.ts}; imports shared, backend (Task 704b)
 │   ├── domain-measurement/           @ritm/domain-measurement (F-013): model PilotEvent, EventGap, whitelisted attributes (BR-044); typed read port; imports shared
 │   ├── domain-consent/               @ritm/domain-consent: access states, invitation states [B:42-45]; imports shared, backend
@@ -286,7 +304,7 @@ RitM/
 ```
 
 Not created now: `apps/web/src/domains/discovery`, `apps/web/src/domains/commerce` (deferred),
-`apps/mobile` (ADR-032 phase 3),
+`apps/mobile/src/domains` (the native screens, ADR-032 phase 4), `packages/ui-web` (ADR-032),
 a global store (ADR-011), any `utils/` folder ([APF:16]).
 
 ## Enforcement
@@ -305,7 +323,7 @@ aggregate job (ER §C; ADR-019).
 | EN-7 | Docs and code agree | The boundaries test parses the _Domain table_ "Allowed dependencies" column and the _V1 TypeScript edges_ table of this file, compares the latter with the matrix constant and checks that every TypeScript edge is a domain edge | The tables and the code differ | ADR-022 risk "matrix drifting" |
 | EN-8 | Server boundary | `supabase/tests/rls_everywhere`: every table in exposed schemas has row-level security enabled, client roles hold no direct write grants, and every foreign key between tables of different owning domains follows an allowed edge (owning domain from the table name prefix) | A table without RLS, a client write grant, or a backward cross-domain reference | ADR-006, ADR-009; FB G-544 incident (`supabase/migrations/20261127000000_records_writes_via_functions.sql:1-3`) |
 
-EN-1 to EN-7 read `apps/web/src` and every `packages/*/src` (`readWorkspaceTree`; Task 704), the domain packages included. The same boundaries test also reads each `packages/domain-<d>/package.json` (Task 704b): its `@ritm/domain-*` dependencies must equal the domain's matrix row, its other dependencies only `@ritm/shared`, `@ritm/backend` and `@ritm/device`, and every domain package must be a dependency of `apps/web` and of the root, so the package graph is the matrix. The packages also carry lint rules: each imports only the packages its edge names (shared none; i18n, device shared; backend shared, device), no domain, app, UI kit or platform, no browser global or `import.meta`, no network API outside `packages/backend`, and the console only in `packages/shared/src/logger.ts` (QG-05); a domain package imports no UI, app, UI kit, platform, `react` or backend SDK, only the packages above and its matrix edges, and `apps/web/src/app`, `platform` and `ui-kit` never import a `@ritm/domain-<x>/model` or `/data` subpath (EN-3). EN-1 to EN-7 run in the Vitest `unit` project; EN-8 runs with the SQL tests against a local backend (ADR-017). Each
+EN-1 to EN-7 read `apps/web/src`, `apps/mobile/src`, `apps/mobile/app` and every `packages/*/src` (`readWorkspaceTree`; Tasks 704 and 705), the domain packages included. The mobile app imports the backend door and the device port only from `apps/mobile/src/platform` and is imported by nothing in `apps/web` or a package (`tests/architecture/rules.ts`, `eslint.config.js`). The same boundaries test also reads each `packages/domain-<d>/package.json` (Task 704b): its `@ritm/domain-*` dependencies must equal the domain's matrix row, its other dependencies only `@ritm/shared`, `@ritm/backend` and `@ritm/device`, and every domain package must be a dependency of `apps/web` and of the root, so the package graph is the matrix. The packages also carry lint rules: each imports only the packages its edge names (shared none; i18n, device shared; backend shared, device; tokens none; ui-native tokens, and `react`, `react-native` and its safe-area library), no domain, app, UI kit or platform, no browser global or `import.meta`, no network API outside `packages/backend`, and the console only in `packages/shared/src/logger.ts` (QG-05); a domain package imports no UI, app, UI kit, platform, `react` or backend SDK, only the packages above and its matrix edges, and `apps/web/src/app`, `platform` and `ui-kit` never import a `@ritm/domain-<x>/model` or `/data` subpath (EN-3). EN-1 to EN-7 run in the Vitest `unit` project; EN-8 runs with the SQL tests against a local backend (ADR-017). Each
 check is proven in FLOW 11 by a throwaway commit that breaks it and fails CI, then reverted.
 
 ## Validation

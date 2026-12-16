@@ -176,7 +176,7 @@ Task effort sum: 11 (entry effort in S23: 13; sum capped at 100 for the feature 
   owner-only; reuse of the existing workouts category is an owner choice that needs PA-020.
 - Out: No code, no migration. No calorie-burn estimate: its formula is a domain fact left as an OPEN item. No device
   sync (PF-036).
-- Areas touched: a new ADR file under `docs/flow-04/adr/` with its index row; `docs/flow-04/contracts.md`;
+- Areas touched: a new ADR file under `docs/adr/` with its index row; `docs/flow-04/contracts.md`;
   `docs/flow-10/selection.json` is changed only by the owner at approval, not by this task.
 - Acceptance criteria: (1) the ADR names the type, tables and commands of PT-009; (2) the scope decision is recorded
   with the owner's name and date; (3) the trainer-read choice is stated as owner-only or as a category change;
@@ -396,7 +396,7 @@ Task effort sum: 28 (entry effort in S23: 28; sum capped at 100 for the feature 
   import every domain index. Writes the ADR or the recorded owner answer.
 - Out: No export code. No xlsx library, no email delivery.
 - Areas touched: `docs/flow-04/domains.md` (matrix row and invariant text), the architecture test data (EN-7 matrix) if
-  an edge is added [VERIFY file], a new ADR file under `docs/flow-04/adr/`.
+  an edge is added [VERIFY file], a new ADR file under `docs/adr/`.
 - Acceptance criteria: (1) the chosen option is written with the matrix row and test row changed together, or a note
   that no edge is added; (2) the transfer invariant "own strength records only" is updated or kept consistent;
   (3) EN-1 to EN-3, EN-7 and EN-8 pass on the source; (4) the docs checks pass.
@@ -465,7 +465,7 @@ Task effort sum: 17 (entry effort in S23: 17; sum capped at 100 for the feature 
   relationship (a `kind` on `consent_relationships`, values trainer and specialist) and what the predicate
   `private.can_read` may let a specialist read. States that messages are read by polling, not a realtime connection.
 - Out: No migration or code. No paid side (commerce). No meal plans (a later entry).
-- Areas touched: a new ADR file under `docs/flow-04/adr/` (it amends the authorization model in the way chosen);
+- Areas touched: a new ADR file under `docs/adr/` (it amends the authorization model in the way chosen);
   `docs/flow-04/contracts.md`, `docs/flow-04/data-model.md`, `docs/flow-04/domains.md` (identity invariant on
   "trainer is a position").
 - Acceptance criteria: (1) the ADR states the allowed categories and actions for each kind; (2) the database stays the
@@ -608,7 +608,7 @@ Task effort sum: 37 (entry effort in S23: 37; sum capped at 100 for the feature 
   the owner's SMTP provider, where the secrets are held, and whether web push is in or out.
 - Out: No code. No water reminder (it needs a water log, a later entry). No custom free-text notifications beyond what
   the ADR allows [VERIFY].
-- Areas touched: a new ADR file under `docs/flow-04/adr/`; `docs/flow-04/contracts.md`; `docs/flow-04/domains.md`
+- Areas touched: a new ADR file under `docs/adr/`; `docs/flow-04/contracts.md`; `docs/flow-04/domains.md`
   (identity entity NotificationPreference); `docs/flow-07/operating-model.md` is not changed.
 - Acceptance criteria: (1) the ADR names the runtime, the job trigger and where each secret lives (QG-12); (2) the
   availability of `pg_cron` on the chosen plan is checked or stated as an OPEN item, not assumed; (3) the message
@@ -734,7 +734,7 @@ Task effort sum: 52 (entry effort in S23: 52; sum capped at 100 for the feature 
   operator-only and how the role is held is [VERIFY]) and writes the ADR or note. Confirms that no client or trainer
   view of events is built.
 - Out: No code. No client call that records events (the commands write them in their own transaction, ADR-016).
-- Areas touched: a new ADR file under `docs/flow-04/adr/` or a recorded owner answer; `docs/flow-04/domains.md`
+- Areas touched: a new ADR file under `docs/adr/` or a recorded owner answer; `docs/flow-04/domains.md`
   (measurement row: the V1 TypeScript table says measurement has no `src` folder, so adding one changes that table).
 - Acceptance criteria: (1) the way the operator is identified is written; (2) the denied case for any other account is
   stated; (3) the change to the V1 TypeScript edges is made together with the matrix test row; (4) the docs checks

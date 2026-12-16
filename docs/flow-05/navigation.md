@@ -3,7 +3,7 @@
 - Stage: RUN FLOW 05 (senior UI engineering), run 2026-12-08. Baseline `docs/baseline/Ritm-baseline.md`, sha256
   `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`.
 - Inputs: `docs/flow-03/*` (functional specs, rules, journeys, state models, decisions), `docs/flow-04/domains.md`,
-  `docs/flow-04/adr/*`, `docs/flow-02/features.json` (26 eligible features). FLOW 04 data model and contracts were being
+  `docs/adr/*`, `docs/flow-02/features.json` (26 eligible features). FLOW 04 data model and contracts were being
   written in parallel and were not read at the time; since the FLOW 09 revision the use-case names follow
   `docs/flow-04/contracts.md`.
 - Citation form: `[B:n]` baseline line; `F-nnn` feature; `AC-…`, `BR-…`, `D-3xx`, `OPEN-3xx` from FLOW 03; `ADR-0NN` from

@@ -28,7 +28,7 @@
 | `docs/flow-01/delivery-trace.md` | In full |
 | `docs/flow-02/feature-register.md` | Register table (first 60 lines; classifications of the 26 eligible features) |
 | `docs/flow-03/*` | `functional-specs.md`, `business-rules.md`, `decisions.md`, `journeys.md`, `state-models.md`, `stage-report.md`, all in full |
-| `docs/flow-04/adr/*` | ADR-000 index and ADR-001..022: ADR-001, 002, 004-010, 012, 015-022 in full; ADR-003, 011, 013, 014 in full except their verification/dependency tails (first 60 lines each) |
+| `docs/adr/*` | ADR-000 index and ADR-001..022: ADR-001, 002, 004-010, 012, 015-022 in full; ADR-003, 011, 013, 014 in full except their verification/dependency tails (first 60 lines each) |
 | `docs/flow-04/domains.md` | In full |
 | Baseline `docs/baseline/Ritm-baseline.md` | Lines 1-90 (roles and consent [B:24-77], including the access-check table [B:40-45], file links [B:61-65], location metadata [B:67-71], derived summaries [B:73-77]); 607-733 (pilot); targeted lines 438, 486, 498, 528, 807, 808, 854, 862; a keyword scan for privacy, retention, deletion and consent |
 | `scripts/check-docs.mjs`, `scripts/check-refs.mjs` | Read to make the outputs pass the existing checks |
@@ -46,13 +46,13 @@
 | `docs/flow-03/journeys.md` | `2e5de11bd70d1bcb917ae703ac3d10d21ba4a2c071176e7dd397e40e51704521` |
 | `docs/flow-03/state-models.md` | `0f97e999e1a3256aa1aa0edaa7f853502a159f6c6f05419291e38eac72f903a6` |
 | `docs/flow-04/domains.md` | `03f2299f271cdc545058f76150f7a7675aaf630ecf80a62cb3881a8fd617f501` |
-| `docs/flow-04/adr/ADR-009-authorization-model.md` | `4290fe330939cc99a77c71ba4a993ceca77f6361c21a290781f829e0602ae15f` |
-| `docs/flow-04/adr/ADR-016-logs-monitoring-and-pilot-measurement.md` | `05601180cec6dbb3f837f045ce115d24d44c8595468ac0de5b9328f6e9b04815` |
-| `docs/flow-04/adr/ADR-017-test-strategy.md` | `2bbd69e7c7b34cf128edcc0d7ab3fe0eb4004fea3cc7051d52f7519e613f2fcd` |
-| `docs/flow-04/adr/ADR-019-deployment-and-environments.md` | `66b6e954f27d0706c77a6e6c7d8eb1990b4ba5bde3804bda05b41917e18b0998` |
-| `docs/flow-04/adr/ADR-020-backup-and-recovery.md` | `e760a8e40f810a6538218039726b3f55a250d5c2cc2a8532cf1fc3963f0a27cd` |
-| `docs/flow-04/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3e12bfeca2ffc604783c83805127672b6b5deb663988cfeba` |
-| `docs/flow-04/adr/ADR-005-backend-and-database.md` | `5e27ecd1da2e794d438bdc28f49c85c43890fe1881a1495d32d635d08ed3fd6c` |
+| `docs/adr-done/ADR-009-authorization-model.md` | `4290fe330939cc99a77c71ba4a993ceca77f6361c21a290781f829e0602ae15f` |
+| `docs/adr/ADR-016-logs-monitoring-and-pilot-measurement.md` | `05601180cec6dbb3f837f045ce115d24d44c8595468ac0de5b9328f6e9b04815` |
+| `docs/adr-done/ADR-017-test-strategy.md` | `2bbd69e7c7b34cf128edcc0d7ab3fe0eb4004fea3cc7051d52f7519e613f2fcd` |
+| `docs/adr/ADR-019-deployment-and-environments.md` | `66b6e954f27d0706c77a6e6c7d8eb1990b4ba5bde3804bda05b41917e18b0998` |
+| `docs/adr/ADR-020-backup-and-recovery.md` | `e760a8e40f810a6538218039726b3f55a250d5c2cc2a8532cf1fc3963f0a27cd` |
+| `docs/adr/ADR-021-privacy-and-security-baseline.md` | `a3fab17503d32af3e12bfeca2ffc604783c83805127672b6b5deb663988cfeba` |
+| `docs/adr-done/ADR-005-backend-and-database.md` | `5e27ecd1da2e794d438bdc28f49c85c43890fe1881a1495d32d635d08ed3fd6c` |
 | `docs/flow-01/engineering-reference.md` | `b3362180dee4533fb4d921bb9f2f733ea129fe6eb261dec7e317a4661ec5fced` |
 
 Whether the baseline copy is the latest library revision remains unverified (GAP-006, carried from FLOW 01).

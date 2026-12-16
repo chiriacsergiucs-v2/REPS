@@ -11,7 +11,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-1 | ADR-005 | Backend provider and region; plan for the pilot; **plan for staging** (added FLOW 09 RV2-023, RV4-014) | Supabase, EU region, owner's account; Pro for production during the pilot (from $25/month per supabase.com/pricing on 2026-12-08; usage charges not verified). Staging: not recommended by this stage; the owner chooses between a paid staging project and Free (paused after a week of inactivity, so the deploy workflow checks it first, FM-12) | Provider choice, money, processor of personal data |"
         },
         {
@@ -35,7 +35,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-2 | ADR-008 | Transactional email provider and sending domain | An EU-agreement SMTP provider, owner's domain, tracking off (prices not verified) | Provider choice, possible cost, processor |"
         },
         {
@@ -55,7 +55,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-3 | ADR-018 | Production hosting target and URL (GAP-005) | GitHub Pages, custom domain if available | Account access, repository visibility/plan, possible cost |"
         },
         {
@@ -75,7 +75,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-4 | ADR-020 | Backup approach; **where pre-migration dumps are stored**; **whether staging gets provider backups for the restore rehearsal** (added FLOW 09 RV4-002, RV4-015) | Provider daily backups (paid plan) + pre-migration dump to owner-controlled encrypted storage (OA-07). Staging backups: not recommended by this stage; without them the rehearsal uses a logical dump and the provider restore path is first exercised in production (RISK-023) | Money, or a second location for personal data |"
         },
         {

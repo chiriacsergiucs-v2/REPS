@@ -49,7 +49,8 @@ export function load() {
     ]
       .map(read)
       .join('\n'),
-    adrs: readdirSync('docs/flow-04/adr')
+    adrs: ['docs/adr', 'docs/adr-done']
+      .flatMap((dir) => readdirSync(dir))
       .map((n) => n.match(/^ADR-0\d{2}/)?.[0])
       .filter(Boolean),
   };

@@ -115,8 +115,8 @@ corrected by the alternative it offered (RV2-029 kept the columns, the finding's
 | OPEN-324 (RV1-018) | Recording a declined invitation; privacy angle | `docs/flow-03/decisions.md` |
 | OPEN-325 (RV1-010) | Trainer-side removal of a client (reduced F-065 or manual procedure, RISK-022) | `docs/flow-03/decisions.md` |
 | OPEN-326 (RV5-017) | Launch market and UI language (ADR-014 conditional) | `docs/flow-03/decisions.md` |
-| OD-1 staging plan (RV2-023, RV4-014) | Paid staging project or Free with the pause check | `docs/flow-04/adr/ADR-000-index.md` |
-| OD-4 dump storage and staging backups (RV4-002, RV4-015) | Where dumps are stored; whether staging gets provider backups (RISK-023) | `docs/flow-04/adr/ADR-000-index.md` |
+| OD-1 staging plan (RV2-023, RV4-014) | Paid staging project or Free with the pause check | `docs/adr/ADR-000-index.md` |
+| OD-4 dump storage and staging backups (RV4-002, RV4-015) | Where dumps are stored; whether staging gets provider backups (RISK-023) | `docs/adr/ADR-000-index.md` |
 | GAP-003, GAP-006 (RV5-001) | Writable baseline store; currency of the uploaded baseline | `docs/flow-01/gap-register.md` (not edited) |
 
 ## SQL verification

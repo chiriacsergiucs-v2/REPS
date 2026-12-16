@@ -49,10 +49,11 @@ for (const [fam, re] of Object.entries(FAMILIES)) {
   defined[fam] = new Set();
   for (const t of Object.values(text)) for (const m of t.matchAll(defRe(re))) defined[fam].add(m[1]);
 }
-// ADRs are defined by their files.
+// ADRs are defined by their files, in docs/adr (pending, in progress) and docs/adr-done (merged); D-731.
 FAMILIES.ADR = /\bADR-0\d{2}\b/g;
 defined.ADR = new Set(
-  readdirSync('docs/flow-04/adr')
+  ['docs/adr', 'docs/adr-done']
+    .flatMap((d) => readdirSync(d))
     .map((n) => n.match(/^ADR-0\d{2}/)?.[0])
     .filter(Boolean),
 );

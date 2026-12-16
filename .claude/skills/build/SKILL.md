@@ -37,7 +37,9 @@ Implements `docs/flow-07/skills.md` §2.1 and the lifecycle of `docs/flow-07/ope
 4. Write a short plan: files, contracts, tests, risks, rollback; ask one batch of questions only when confidence is low
    (step 5). If the plan implements something with a clear legal issue (`needs.legal`, `planning/legal.json`), warn
    the owner, ask for acknowledgment and suggest a legal item; never restrict the work (operating-model §7.4).
-5. Copy the package's AC and UIAC ids into the pull request checklist (step 6).
+5. Copy the package's AC and UIAC ids into the pull request checklist (step 6). If the task implements an ADR in
+   `docs/adr/`, claim it first with a draft pull request, and when this pull request finishes it move it to
+   `docs/adr-done/` (`docs/flow-07/change-management.md` §5.1, D-731).
 6. Implement: `feature` for a user-visible capability, otherwise the smallest slice directly (step 7).
 7. Run `test` for the package's T ids (step 8). While D-729 holds (`docs/flow-07/operating-model.md` §7.5), write and
    run no new tests: add a row per uncovered change to `planning/test-gaps.md` instead.

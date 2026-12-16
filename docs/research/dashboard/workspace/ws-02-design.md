@@ -1,6 +1,6 @@
 # WS-02 owner authorization design and local test plan
 
-Status is proposed for review. WS-00 is complete. WS-02 design and local test planning are authorized. Implementation of the physical authorization contract requires approval. Live owner binding remains a Workspace activation requirement. See [the Workspace specification](../workspace-specification.md), [ADR-023](../../../flow-04/adr/ADR-023-workspace-execution-control-plane.md), and [ADR-009](../../../flow-04/adr/ADR-009-authorization-model.md).
+Status is proposed for review. WS-00 is complete. WS-02 design and local test planning are authorized. Implementation of the physical authorization contract requires approval. Live owner binding remains a Workspace activation requirement. See [the Workspace specification](../workspace-specification.md), [ADR-023](../../../adr/ADR-023-workspace-execution-control-plane.md), and [ADR-009](../../../adr-done/ADR-009-authorization-model.md).
 
 ## Proposed contract
 

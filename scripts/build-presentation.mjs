@@ -46,7 +46,7 @@ function tasksAndEpics(root) {
 // The register table of ADR-000: topic and decision only; status and confidence say how settled a decision is.
 function adrs(root) {
   const rows = [];
-  for (const line of readFileSync(`${root}/docs/flow-04/adr/ADR-000-index.md`, 'utf8').split('\n')) {
+  for (const line of readFileSync(`${root}/docs/adr/ADR-000-index.md`, 'utf8').split('\n')) {
     const cells = line.split('|').map((c) => c.trim());
     const id = /^\[(ADR-\d{3})\]/.exec(cells[1] ?? '')?.[1];
     if (id) rows.push({ id, topic: cells[2], decision: cells[5] });

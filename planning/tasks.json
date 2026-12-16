@@ -7371,7 +7371,12 @@
       "milestone": "pilot",
       "status": "partly done",
       "needs": {
-        "questions": [],
+        "questions": [
+          33,
+          34,
+          35,
+          42
+        ],
         "tasks": [
           57
         ],
@@ -7382,7 +7387,7 @@
           "T-208"
         ]
       },
-      "evidence": "Merged in PR #5 (7f9cc35, 2026-12-09): `docs/runbooks/rollback.md` (T-207 and T-208 procedures, record table) and the rollback input of `.github/workflows/deploy.yml`; rehearsals not run (blocked by OA-01, OA-02, OA-03, OA-10); open: G-106, G-105",
+      "evidence": "Merged in PR #5 (7f9cc35, 2026-12-09): `docs/runbooks/rollback.md` (T-207 and T-208 procedures, record table) and the rollback input of `.github/workflows/deploy.yml`; rehearsals not run (blocked by OA-01, OA-02, OA-03, OA-10); open: G-106, G-105; PR #192 adds scripts/ops/rollback-preflight.mjs (offline preflight only, rehearsals still not run)",
       "history": [
         {
           "date": "",
@@ -7400,6 +7405,10 @@
             "date": "",
             "notes": "backlog: Partially done; G-105 needs OA-03, OA-10; G-106 needs a working staging deploy (G-100: OA-01, OA-02, OA-03, OA-10)"
           }
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Run 5 (PR #192): built scripts/ops/rollback-preflight.mjs, an offline read-only helper that names N and P for T-207 from git and runs the deploy guard decision function (checkRollback) on the git-decidable negative cases (short sha, empty, sha not on main); run in this sandbox, all four cases as expected. docs/runbooks/rollback.md step 2 and Status updated. NOT done and not claimed: T-207 and T-208 on staging, verification that the production environment has the owner as required reviewer (G-105), the Deploy runs and the record table. They need the staging project, GitHub environments and settings (Questions 33, 34, 35, 42) and the owner to approve in the production environment; no hosted access exists here. Remains open: G-105, G-106. No new tests (D-729): row in planning/test-gaps.md."
         }
       ],
       "was": [
@@ -7470,7 +7479,9 @@
           3
         ],
         "legal": [
-          34
+          34,
+          33,
+          35
         ],
         "acceptance": [
           {
@@ -7507,7 +7518,7 @@
           "T-299"
         ]
       },
-      "evidence": "PR #139 (`verify` run 49483667034 on the head; merged debc8a7, CI run 49483672890 on main, deploy run 49483949688): T-189, T-190, T-227, T-294..T-299, UIAC-SCR001-06, UIAC-SCR002-05, UIAC-SCR058-01..03, UIAC-SCR059-01..02 (`account_deletion.sql`, `access_export.sql`, `controller.test.ts`, `legal-text.test.ts`, find-it scr-058/scr-059); the controller identity is the placeholder until OA-17 and the texts await OA-13 (G-143); the purge functions wait on OPEN-403",
+      "evidence": "PR #139 (`verify` run 49483667034 on the head; merged debc8a7, CI run 49483672890 on main, deploy run 49483949688): T-189, T-190, T-227, T-294..T-299, UIAC-SCR001-06, UIAC-SCR002-05, UIAC-SCR058-01..03, UIAC-SCR059-01..02 (`account_deletion.sql`, `access_export.sql`, `controller.test.ts`, `legal-text.test.ts`, find-it scr-058/scr-059); the controller identity is the placeholder until OA-17 and the texts await OA-13 (G-143); the purge functions wait on OPEN-403; PR #192: no build, remaining items wait on Legal 33, 34, 35",
       "history": [
         {
           "date": "",
@@ -7525,6 +7536,10 @@
             "date": "",
             "notes": "backlog: Partially done (PR #139 merged); open: G-143 (firm identity, OA-17) and the privacy-notice texts (OA-13); the purge functions wait on OPEN-403"
           }
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Run 5 (PR #192): no new build; what is left was checked against the repo and all of it needs the owner. (1) Legal 35 (OA-17): the controller identity stays the placeholder name RitM and CUI 12344567 in the privacy notice and the About screen until the company is registered and the owner supplies the legal name, CUI and Reg. Com. number (G-143, ADR-027). (2) Legal 34 (OA-13): the Romanian privacy notice and the record of processing are not approved; the texts shipped in PR #139 are unapproved drafts. (3) Legal 33 (OPEN-403): the purge period for operation receipts and soft-deleted rows is undecided, so the purge functions are not scheduled. LEGAL WARNING for the owner (legal 34, with 33 and 35): the app should not reach real participants with the placeholder identity or unapproved privacy texts. This never blocks building; the owner is asked to acknowledge it and decide. Legal items 33, 34 and 35 already exist and stay open, so no new legal item is suggested; 33 and 35 are added to the task needs. Status stays partly done."
         }
       ],
       "was": [
@@ -7963,7 +7978,11 @@
       "milestone": "pilot",
       "status": "partly done",
       "needs": {
-        "questions": [],
+        "questions": [
+          33,
+          39,
+          41
+        ],
         "tasks": [
           57
         ],
@@ -7971,7 +7990,7 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "Merged in PR #5 (7f9cc35, 2026-12-09): `docs/runbooks/pre-migration-dump.md` (OA-07 steps, release-checklist row with file name and SHA-256 only); staging rehearsal not run (blocked by OA-01, OA-09); open: G-107",
+      "evidence": "Merged in PR #5 (7f9cc35, 2026-12-09): `docs/runbooks/pre-migration-dump.md` (OA-07 steps, release-checklist row with file name and SHA-256 only); staging rehearsal not run (blocked by OA-01, OA-09); open: G-107; PR #192 adds scripts/ops/pre-migration-dump.sh, rehearsed on a local scratch PostgreSQL only (not staging)",
       "history": [
         {
           "date": "",
@@ -7989,6 +8008,10 @@
             "date": "",
             "notes": "backlog: Partially done; G-107 needs OA-01 (staging project) and OA-09 (OD-4 storage)"
           }
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Run 5 (PR #192): built scripts/ops/pre-migration-dump.sh (runbook steps as one script: connection string from RITM_DUMP_DB_URL only and never printed, refuses an output directory inside a git checkout, pg_dump version check, custom format without ownership, pg_restore --list, prints only the checklist row with file name and SHA-256, optional restore check into a scratch database that must differ from the source). Rehearsed here against a throwaway local PostgreSQL 16.15 with 100 synthetic rows in two schemas, labelled environment local-rehearsal: dump taken, archive readable, restored into a scratch database with a matching table count (2); the refusal cases (inside the repository, short sha) exit 1. This is not the staging rehearsal and not the WP-086 restore (T-206): it used no provider project, so the provider connection mode for pg_dump and the pg_restore options for a provider-managed database stay unverified (G-107). Remaining: the staging rehearsal and its checklist row need the staging project (Question 33) and the OD-4 storage (Questions 39, 41). No new tests (D-729): row in planning/test-gaps.md."
         }
       ],
       "was": [

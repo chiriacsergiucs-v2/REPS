@@ -3,9 +3,11 @@
 // inside its feature constant's branch, so a build without the feature carries no strength path (T-201).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in
 // context-strength.ts so the journal (RT-05, in the start chunk) does not pull these screens in.
-import { useEffect, type ReactElement } from 'react';
+import { use, useEffect, type ReactElement } from 'react';
 import {
   ActiveWorkoutScreen,
+  ActivityScreen,
+  loadActivityServer,
   CalendarScreen,
   ExerciseHistoryScreen,
   exerciseProgress,
@@ -28,6 +30,13 @@ import { useServices } from './services.tsx';
 function Screen({ render }: { render: (ctx: StrengthContext) => ReactElement }): ReactElement | null {
   const ctx = useStrengthContext();
   return ctx ? render(ctx) : null;
+}
+
+/** SCR-062 (Task 88): the activity server comes from the app data; production uses the backend one. */
+function ActivityRoute(): ReactElement | null {
+  const { data } = useServices();
+  const server = data.activity ?? use(loadActivityServer());
+  return <Screen render={(ctx) => <ActivityScreen ctx={ctx} server={server} />} />;
 }
 
 function CurrentMonth(): null {
@@ -53,6 +62,12 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
             <Screen render={(ctx) => <ActiveWorkoutScreen ctx={ctx} />} />
+          </RouteGuard>
+        );
+      case 'RT-38':
+        return (
+          <RouteGuard auth="signedIn" features={['F-018']}>
+            <ActivityRoute />
           </RouteGuard>
         );
       case 'RT-14': {

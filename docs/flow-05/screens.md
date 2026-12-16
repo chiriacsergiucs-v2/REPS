@@ -107,6 +107,7 @@
 | SCR-058 | Privacy notice | `/confidentialitate` | app (legal) | F-001 | page |
 | SCR-059 | About | `/despre` | app (legal) | F-001 | page |
 | SCR-061 | Admin | `/admin` | app | F-001 | page |
+| SCR-062 | Activity | `/antrenamente/activitate` | strength | F-018 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -801,6 +802,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   import card dismissed (persisted in `localStorage` key `ritm.importOfferDismissed.<accountId>`, a display preference,
   no journal data).
 - **Actions:** start / continue; row → SCR-022; `k:workouts.calendar` "Calendar" (Calendar) [P] → SCR-023;
+  `k:activity.link` "Activitate" (Activity) [P] → SCR-062 (Task 88);
   `k:workouts.importOffer` "Ai antrenamentele într-o foaie de calcul? Importă-le (CSV)" (Have your workouts in a
   spreadsheet? Import them, CSV) [P] → SCR-050; `k:workouts.importDismiss` "Nu acum" (Not now) [P]; load more.
 - **Validation:** BR-022 via SCR-029.
@@ -2558,6 +2560,85 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:** none assigned: the work-package ledger that holds UIAC ids is frozen (D-728). The acceptance criteria are on
   Task 694 in `planning/tasks.json`; the find-it test is listed in `planning/test-gaps.md`.
 
+## SCR-062 Activity
+
+- **Objective:** let the person add, edit and delete manual activity entries (a kind and at least one of duration,
+  distance or steps, with an optional note) and see the entries of one day (Task 88, Epic 127, ADR-030). Owner-only: a
+  trainer never sees these entries (ADR-030 Decision 2). No calorie estimate: it is a later task and its inputs are open
+  (ADR-030 Decision 4).
+- **Features:** F-018 (the strength feature, which holds the activity table; steps and activity have no register row of
+  their own, owner question on Task 88). **Route:** RT-38 (signed in). **Entry points:** SCR-020 link "Activitate".
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ h1 Activitate                │
+│ Notează activitățile tale…   │
+│ ‹  7 decembrie 2026  ›       │  CMP-022 DateStepper (day)
+│ [ Adaugă activitate ]        │  CMP-010 primary
+│ ┌ Activitate nouă ─────────┐ │  form, shown after "Adaugă activitate" or "Editează"
+│ │ Data / Tip de activitate │ │  CMP-011 TextField, error text under each field
+│ │ Durată, minute / secunde │ │
+│ │ Distanță, metri / Pași   │ │
+│ │ Notă                     │ │
+│ │ status · [Salvează] [Anulează] │
+│ └──────────────────────────┘ │
+│ h2 Activitățile zilei        │
+│ Alergare  45 min · 5.000 m   │  CMP-021 ListRow, "Editează" and "Șterge" beside it
+│ (empty: Nicio activitate…)   │  CMP-019 EmptyState
+└──────────────────────────────┘
+```
+
+- **Components:** CMP-001, CMP-002, CMP-005, CMP-010, CMP-011, CMP-013, CMP-015, CMP-019, CMP-020, CMP-021, CMP-022,
+  CMP-023, CMP-024.
+- **Data dependencies:** `listActivities` (C-ST-33), `logActivity` (C-ST-30), `reviseActivity` (C-ST-31),
+  `deleteActivity` and `undoDeleteActivity` (C-ST-32), through `strength/data/activity.ts` (Task 87).
+- **State ownership:** the screen holds the day, the entries read for it, the open form and its typed values; the
+  operation id of an unconfirmed save is kept for this tab until a definite answer (BR-019).
+- **Actions:** the day arrows change the day; "Adaugă activitate" opens the form on the shown day; "Editează" opens it
+  with the entry; "Salvează" checks the values with `validateActivity` and sends one command; "Șterge" asks first
+  (CMP-013) and shows a toast with Undo (D-342).
+- **Copy:** `k:activity.title` "Activitate" (Activity) [P]; `k:activity.link` "Activitate" (Activity) [P];
+  `k:activity.intro` "Notează activitățile tale de peste zi. Le vezi doar tu." (Note your activities of the day; only
+  you see them) [P]; `k:activity.listTitle` "Activitățile zilei" (The activities of the day) [P]; `k:activity.empty`
+  "Nicio activitate în această zi." (No activity on this day) [P]; `k:activity.add` "Adaugă activitate" (Add an
+  activity) [P]; `k:activity.form.newTitle` "Activitate nouă" (New activity) [P]; `k:activity.form.editTitle`
+  "Editează activitatea" (Edit the activity) [P]; `k:activity.field.date` "Data" (Date) [P]; `k:activity.field.kind`
+  "Tip de activitate" (Kind of activity) [P]; `k:activity.field.minutes` "Durată, minute" (Duration, minutes) [P];
+  `k:activity.field.seconds` "Durată, secunde" (Duration, seconds) [P]; `k:activity.field.distance` "Distanță, metri"
+  (Distance, metres) [P]; `k:activity.field.steps` "Pași" (Steps) [P]; `k:activity.field.note` "Notă" (Note) [P];
+  `k:activity.measuresHint` "Completează cel puțin una dintre durată, distanță sau pași." (Fill in at least one of
+  duration, distance or steps) [P]; `k:activity.summary.minutes` "{value} min" (minutes of an entry) [P];
+  `k:activity.summary.seconds` "{value} s" (seconds of an entry) [P]; `k:activity.summary.distance` "Distanță {value}
+  m" (metres of an entry) [P]; `k:activity.summary.steps` "{value} pași" (steps of an entry) [P]; `k:activity.saved`
+  "Activitate salvată." (Activity saved) [P]; `k:activity.deleted` "Activitate ștearsă." (Activity deleted) [P];
+  `k:activity.deleteTitle` "Ștergi această activitate?" (Delete this activity) [P]; `k:activity.deleteConfirm`
+  "Șterge activitatea" (Delete the activity) [P]; `k:activity.loadFailed` "Activitățile nu s-au putut încărca."
+  (The activities could not be loaded) [P]; `k:activity.notFound` "Activitatea nu mai există." (The activity no longer
+  exists) [P]; the existing keys `k:action.save`, `k:action.saveChanges`, `k:action.edit`, `k:action.delete`,
+  `k:action.undoDelete`, `k:action.cancel`, `k:action.retry` and the conflict keys.
+- **Validation:** D-514 and `validateActivity` (Task 86): the date is a real day (`k:activity.dateInvalid` "Alege o
+  dată validă." (Choose a valid date) [P]); the kind is not blank (`k:activity.kindRequired` "Scrie tipul
+  activității." (Write the kind of activity) [P]) and at most 200 characters (`k:activity.kindTooLong` "Tipul poate
+  avea cel mult 200 de caractere." (The kind can have at most 200 characters) [P]); the note at most 2,000 characters
+  (`k:activity.noteTooLong` "Nota poate avea cel mult 2.000 de caractere." (The note can have at most 2,000
+  characters) [P]); at least one of duration, distance or steps (`k:activity.measuresRequired` "Completează durata,
+  distanța sau pașii." (Fill in the duration, the distance or the steps) [P]); a value below 0 is refused
+  (`k:activity.notNegative` "Valoarea nu poate fi negativă." (The value cannot be negative) [P]); duration and steps are
+  whole numbers (`k:activity.wholeNumber` "Scrie un număr întreg." (Write a whole number) [P]); the distance is a number
+  in metres (`k:activity.number` "Scrie un număr." (Write a number) [P]). Minutes and seconds are added into one
+  duration in seconds. Nothing is clamped or rounded (ADR-012); each problem shows under its field.
+- **Outcomes:** saved (toast, the list shows the entry on its date); the server's Invalid answer shows under the same
+  field; offline, unconfirmed (status line with "Încearcă din nou", same operation id), stale revision (CMP-024 with the
+  current entry), denied or consent withdrawn (the shared messages).
+- **States:** loading; empty list with the empty-state text, never a zero; read error with retry.
+- **Accessibility:** one `h1`; the form is a labelled `form`; every field has a visible label and its error linked by
+  `aria-describedby`; the entries are a list; status text is announced.
+- **Responsive:** one column at both widths; no horizontal scroll at 320 CSS px.
+- **Proves:** — (ADR-030; Task 88).
+- **UIAC:** none assigned: the work-package ledger that holds UIAC ids is frozen (D-728). The acceptance criteria are on
+  Task 88 in `planning/tasks.json`; the find-it test is listed in `planning/test-gaps.md`.
+
 ---
 
 ## Acceptance coverage
@@ -2926,6 +3007,40 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `active.unconfirmedNoDiscard` | Antrenamentul poate fi deja salvat. Nu îl poți șterge înainte de răspuns. | The workout may already be saved. You cannot discard it before an answer. | proposed copy |
 | `active.unconfirmedReadOnly` | Antrenamentul a fost trimis, dar confirmarea nu a sosit. Seturile nu se mai pot modifica până la răspuns. | The workout was sent but no confirmation arrived. The sets cannot be changed until there is an answer. | proposed copy |
 | `active.unitRequired` | Alege unitatea. | Choose the unit. | approved (owner, 2026-12-14) |
+| `activity.add` | Adaugă activitate | Add an activity | proposed copy |
+| `activity.dateInvalid` | Alege o dată validă. | Choose a valid date | proposed copy |
+| `activity.deleteConfirm` | Șterge activitatea | Delete the activity | proposed copy |
+| `activity.deleted` | Activitate ștearsă. | Activity deleted | proposed copy |
+| `activity.deleteTitle` | Ștergi această activitate? | Delete this activity | proposed copy |
+| `activity.empty` | Nicio activitate în această zi. | No activity on this day | proposed copy |
+| `activity.field.date` | Data | Date | proposed copy |
+| `activity.field.distance` | Distanță, metri | Distance, metres | proposed copy |
+| `activity.field.kind` | Tip de activitate | Kind of activity | proposed copy |
+| `activity.field.minutes` | Durată, minute | Duration, minutes | proposed copy |
+| `activity.field.note` | Notă | Note | proposed copy |
+| `activity.field.seconds` | Durată, secunde | Duration, seconds | proposed copy |
+| `activity.field.steps` | Pași | Steps | proposed copy |
+| `activity.form.editTitle` | Editează activitatea | Edit the activity | proposed copy |
+| `activity.form.newTitle` | Activitate nouă | New activity | proposed copy |
+| `activity.intro` | Notează activitățile tale de peste zi. Le vezi doar tu. | Note your activities of the day; only you see them | proposed copy |
+| `activity.kindRequired` | Scrie tipul activității. | Write the kind of activity | proposed copy |
+| `activity.kindTooLong` | Tipul poate avea cel mult 200 de caractere. | The kind can have at most 200 characters | proposed copy |
+| `activity.link` | Activitate | Activity | proposed copy |
+| `activity.listTitle` | Activitățile zilei | The activities of the day | proposed copy |
+| `activity.loadFailed` | Activitățile nu s-au putut încărca. | The activities could not be loaded | proposed copy |
+| `activity.measuresHint` | Completează cel puțin una dintre durată, distanță sau pași. | Fill in at least one of duration, distance or steps | proposed copy |
+| `activity.measuresRequired` | Completează durata, distanța sau pașii. | Fill in the duration, the distance or the steps | proposed copy |
+| `activity.noteTooLong` | Nota poate avea cel mult 2.000 de caractere. | The note can have at most 2,000 characters | proposed copy |
+| `activity.notFound` | Activitatea nu mai există. | The activity no longer exists | proposed copy |
+| `activity.notNegative` | Valoarea nu poate fi negativă. | The value cannot be negative | proposed copy |
+| `activity.number` | Scrie un număr. | Write a number | proposed copy |
+| `activity.saved` | Activitate salvată. | Activity saved | proposed copy |
+| `activity.summary.distance` | Distanță {value} m | metres of an entry | proposed copy |
+| `activity.summary.minutes` | {value} min | minutes of an entry | proposed copy |
+| `activity.summary.seconds` | {value} s | seconds of an entry | proposed copy |
+| `activity.summary.steps` | {value} pași | steps of an entry | proposed copy |
+| `activity.title` | Activitate | Activity | proposed copy |
+| `activity.wholeNumber` | Scrie un număr întreg. | Write a whole number | proposed copy |
 | `admin.defaultMode` | Mod implicit | default mode | proposed copy |
 | `admin.defaultSurface` | Suprafață implicită | default surface | proposed copy |
 | `admin.denied` | Nu ai acces la această acțiune. | no access | proposed copy |
@@ -3550,7 +3665,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 677 keys; 599 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

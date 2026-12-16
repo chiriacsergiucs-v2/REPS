@@ -2,6 +2,7 @@
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '../../../platform/i18n/index.ts';
+import { tActivity } from '../../../platform/i18n/ro-activity.ts';
 import { civilDateAt } from '../../../shared/time.ts';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
@@ -133,20 +134,21 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
           </Button>
         </section>
       ) : null}
-      {nav.calendar || nav.exportPath ? (
-        <nav className="strength__links" aria-label={t('workouts.links')}>
-          {nav.calendar ? (
-            <a className="link link--standalone" href={nav.href(nav.calendar())}>
-              {t('workouts.calendar')}
-            </a>
-          ) : null}
-          {nav.exportPath ? (
-            <a className="link link--standalone" href={nav.href(nav.exportPath)}>
-              {t('workouts.export')}
-            </a>
-          ) : null}
-        </nav>
-      ) : null}
+      <nav className="strength__links" aria-label={t('workouts.links')}>
+        {nav.calendar ? (
+          <a className="link link--standalone" href={nav.href(nav.calendar())}>
+            {t('workouts.calendar')}
+          </a>
+        ) : null}
+        {nav.exportPath ? (
+          <a className="link link--standalone" href={nav.href(nav.exportPath)}>
+            {t('workouts.export')}
+          </a>
+        ) : null}
+        <a className="link link--standalone" href={nav.href(`${nav.workouts}/activitate`)}>
+          {tActivity('activity.link')}
+        </a>
+      </nav>
       <h2 ref={historyRef} tabIndex={-1}>
         {t('workouts.history')}
       </h2>

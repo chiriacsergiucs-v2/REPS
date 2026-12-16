@@ -81,6 +81,7 @@ Signed in (any account)
 │   └── /mancare/intrare/:id/editeaza ..... SCR-012 Label entry (edit mode)
 ├── /antrenamente ......................... SCR-020 Workouts (start/continue, history)
 │   ├── /antrenamente/activ ............... SCR-021 Active workout
+│   ├── /antrenamente/activitate .......... SCR-062 Activity (Task 88, ADR-030)
 │   ├── /antrenamente/exercitiu/:id ....... SCR-060 Exercise history
 │   │     dialogs: SCR-024 exercise picker, SCR-025 plates, SCR-026 rest timer, SCR-027 reminder, SCR-028 rename
 │   ├── /antrenamente/sesiune/:id ......... SCR-022 Session (client)
@@ -158,6 +159,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-35 | `/despre` | SCR-059 | any (S or signed out) | any | F-001 | app | — |
 | RT-36 | `/antrenamente/exercitiu/:id` | SCR-060 | S | client | F-055, F-096, F-097 | strength | `:id` |
 | RT-37 | `/admin` | SCR-061 | S | any (the database asks `identity_is_admin`; a non-admin sees SCR-003) | F-001 | app | — |
+| RT-38 | `/antrenamente/activitate` | SCR-062 | S | client | F-018 | strength | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

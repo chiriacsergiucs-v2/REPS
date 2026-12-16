@@ -24,6 +24,12 @@
   (`src/domains/transfer/model/export-food-csv.ts`) imports the food index types `FoodEntry` and `EnergyUnit`, so the
   V1 TypeScript edges gain transfer → food and the EN-7 matrix constant (`tests/architecture/rules.ts`) gains it in the
   same pull request.
+- **Revision 2026-12-16 (Task 115, PF-099; change class C3):** measurement gets a `src/domains/measurement/` folder (`model/`,
+  `data/`, `index.ts`; no `ui/`): the read-only types of a pilot event and of a gap row, and a typed read port over the
+  operator read. No new domain edge (the matrix row stays empty), no screen, no recording call from the client, no new
+  table. The port has no backend binding and no caller: the operator reads stay on the service role or the provider
+  SQL console (owner decision 2026-12-15, PA-010 and PA-020 option b); the question of how a client could reach the
+  operator read is open on Task 115. Tests deferred (D-729, `planning/test-gaps.md`).
 
 ## Method
 
@@ -103,7 +109,7 @@ EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accid
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in `src/shared/categories.ts`; `PilotEventType` is used only by SQL tests, so measurement has no `src` folder in V1) |
+| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in `src/shared/categories.ts`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
@@ -209,7 +215,10 @@ RitM/
 │       │   ├── data/                 account and profile queries (ADR-007)
 │       │   ├── ui/                   sign-in by code, account screen
 │       │   └── index.ts
-│       │                             (no measurement/ folder in V1: F-013 is server-side SQL only, ADR-016, RV2-021)
+│       ├── measurement/              F-013 (Task 115: read-only operator model and data port; no ui/, no caller yet)
+│       │   ├── model/                PilotEvent, EventGap, whitelisted attributes (BR-044)
+│       │   ├── data/                 typed read port over the operator read (no backend binding, owner question on Task 115)
+│       │   └── index.ts
 │       ├── consent/                  F-002, F-003, F-020, F-021, F-067
 │       │   ├── model/                access states, invitation states [B:42-45]
 │       │   ├── data/

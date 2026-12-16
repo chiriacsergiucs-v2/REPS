@@ -2918,6 +2918,33 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 166,
+      "title": "Steps and general activity have no row in the feature register (F-061 is imported cardio and is not selected), so the activity screen (SCR-062, route RT-38) was gated by F-018, the strength feature that holds the table. Which feature id should gate the activity screen, and should a register row be added for manual activity and steps?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 167,
+      "title": "The activity screen takes the kind as free text (ADR-030 leaves the offered kinds and the kind to Compendium MET mapping open) and the duration as minutes and seconds. Does the owner want an offered list of kinds, and a different way to enter the duration?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 168,
+      "title": "Task 115 was built as the read-only measurement model and a typed read port with no backend binding and no caller, because the owner decided on 2026-12-15 (PA-010, PA-020 option b) that the pilot operator stays outside the app, the read function is private and service-role only, and the gaps view has no client grant. Should PA-010 be reopened for PF-099 so a client reaches the operator read (it needs an operator-checked public function, an authorization change with its own ADR, and the operator screen of Task 116), or should the port stay unused or be removed?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

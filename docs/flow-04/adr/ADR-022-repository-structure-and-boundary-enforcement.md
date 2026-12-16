@@ -68,3 +68,9 @@ ADR-001, ADR-003, ADR-004. Specified by `docs/flow-04/domains.md`.
 - **UI kit outside the kernel (RV2-022).** Shared presentational components live in `src/ui-kit`, which may import
   `src/shared` and never a domain; EN-4 allows `model/` files only the kernel files
   `src/shared/{result,errors,ids,time,decimal,categories}`. Status and confidence unchanged.
+
+## Revision 2026-12-16 (Task 115)
+
+- measurement gets a `src/domains/measurement/` folder (`model/`, `data/`, `index.ts`) with no TypeScript edge: the V1
+  matrix row stays empty and `SRC_DOMAINS` in `tests/architecture/rules.ts` lists it. The RV2-021 line "measurement has
+  no `src` folder in V1" no longer holds. Status and confidence unchanged.

@@ -10166,9 +10166,12 @@
       "title": "Add the activity list-and-form screen",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
-        "questions": [],
+        "questions": [
+          166,
+          167
+        ],
         "tasks": [
           87
         ],
@@ -10188,7 +10191,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #193",
       "history": [
         {
           "date": "",
@@ -10205,6 +10208,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Built in PR #193 (run 5): SCR-062 Activity at /antrenamente/activitate (RT-38, behind F-018; Question 166), linked from SCR-020. src/domains/strength/ui/ActivityScreen.tsx shows one day (day stepper) over listActivities, with add and edit in a form and delete with a confirm dialog and Undo. The form takes minutes and seconds and adds them into the duration in seconds, checks with validateActivity (D-514, Task 86) and shows each typed message next to its field; the server's Invalid answer shows the same way; a save runs through runWithPending so an unconfirmed answer keeps the operation id and Retry resends it; a stale revision shows the conflict panel. An empty day shows an empty-state text, not a zero. No calorie estimate and no kind list or MET mapping (ADR-030 open items; Question 167); body weight stays the optional profile field of Task 83. Copy: src/platform/i18n/ro-activity.ts (typed keys, loaded with the strength route chunk); the keys are proposed copy in the generated register (711 keys). The backend adapter loads on demand through loadActivityServer so the start bundle is 119,317 of 119,429 gzip bytes (D-481; a static import moved the runtime helpers into a second start chunk). flow-05 navigation and screens document RT-38 and SCR-062; the route-count check is now 38. AC 5 (QG-18): the route entry is inside the F-018 branch and the copy is in the strength chunk. Unit and ui tests deferred by D-729: rows in planning/test-gaps.md."
         }
       ],
       "was": [
@@ -11704,15 +11711,19 @@
       "title": "Add the measurement model and operator data adapter",
       "epic": 13,
       "milestone": "pilot",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
-        "questions": [],
+        "questions": [
+          168
+        ],
         "tasks": [
           114,
           19,
           55
         ],
-        "legal": [],
+        "legal": [
+          6
+        ],
         "acceptance": [
           {
             "text": "(1) the adapter returns events and gap rows as typed values; (2) a denied read returns the typed denied value with no content; (3) no event holds note text, load, reps or energy values; (4) the folder obeys EN-1 to EN-8."
@@ -11725,7 +11736,7 @@
           "T-176"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #193",
       "history": [
         {
           "date": "",
@@ -11742,6 +11753,10 @@
             "date": "",
             "notes": "Not built by owner decision 2026-12-15 (operator reads outside the app): a client adapter would have no caller and could not read events. Needs the owner to reopen PA-010 for PF-099."
           }
+        },
+        {
+          "date": "2026-12-16",
+          "note": "PARTIAL: model and read port built, no backend binding, blocked by Question 168. Built in PR #193 (run 5): src/domains/measurement/{model,data,index.ts}. The model has the 16 event types of migration 20261209000200, the attribute whitelist and the id columns, PilotEvent and EventGap, and parsePilotEvent and parseEventGap, which refuse an attribute key outside the whitelist and read only the known columns, so an event cannot hold note text, load, reps or energy values (AC 1, AC 3). The data port createMeasurementReads(door) turns the rows of the operator read and of the view measurement_event_gaps into typed values; a denied, unauthenticated, offline or unconfirmed answer becomes an error that carries its kind only, never rows or text (AC 2). The folder follows EN-1 to EN-8: no domain edge (the matrix row stays empty), the SRC_DOMAINS list, domains.md, ADR-022 and architecture.md updated. Not built, by the owner's decision of 2026-12-15 (PA-010, PA-020 option b, Task 114): a backend door. private.measurement_read_pilot_events is in the private schema and granted to the service role only (migration 20261209000300), and measurement_event_gaps has no grant to an API role (20261212000200), so a client call could only be refused; a binding needs an operator-checked public function, which is an authorization change (operating model §7.2 item 1). Nothing in src/app uses the port and no event is written by the client (C-ME-01 stays server-internal). No telemetry, no new origin, no new table. What is measured (16 types, whitelisted attributes), who reads it (the operator, outside the app) and the purpose (Legal 6, recorded) are as the repository states them. Question 168 asks whether to reopen PA-010 for PF-099. Unit tests deferred by D-729: rows in planning/test-gaps.md."
         }
       ],
       "was": [

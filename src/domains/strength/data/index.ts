@@ -12,11 +12,18 @@ import { err, type Result } from '../../../shared/result.ts';
 import type { IanaZone, Instant } from '../../../shared/time.ts';
 import { finishPayload, newDraft, parseDraft, selectResumeSet } from '../model/index.ts';
 import type { DraftError, ResumePrefill, StrengthError, WorkoutDraft } from '../model/types.ts';
+import type { ActivityServer } from './activity.ts';
 import { backendServer, type StrengthServer } from './server.ts';
 
 export type { CommandOptions, FinishAnswer, ReadError, RevisedSet, StrengthServer } from './server.ts';
 export { backendServer, canonical } from './server.ts';
-export { backendActivityServer, toActivity, type ActivityServer } from './activity.ts';
+export type { ActivityServer } from './activity.ts';
+
+let activityServer: Promise<ActivityServer> | null = null;
+/** The backend activity adapter, loaded on first use so it stays out of the start chunk (D-481, Task 88). */
+export function loadActivityServer(): Promise<ActivityServer> {
+  return (activityServer ??= import('./activity.ts').then((m) => m.backendActivityServer));
+}
 export { strengthTrainerReads, type StrengthTrainerReads } from './trainer.ts';
 
 /** The device draft store as strength uses it (production: the platform's IndexedDB store). */

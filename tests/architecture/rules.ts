@@ -40,7 +40,20 @@ export const PACKAGE_EDGES: Record<string, readonly string[]> = {
   i18n: ['shared'],
   device: ['shared'],
   backend: ['shared', 'device'],
+  // Task 705: the design tokens (pure data and types) and the React Native kit built from them.
+  tokens: [],
+  'ui-native': ['tokens'],
 };
+/** The external packages a non-domain package may import besides its @ritm edges (default: none). */
+export const PACKAGE_EXTERNALS: Record<string, RegExp> = {
+  'ui-native': /^(?:react|react-native|react-native-safe-area-context)$/,
+};
+/**
+ * The mobile app (apps/mobile/src and apps/mobile/app, Task 705): which `@ritm` packages it imports. Only its
+ * `src/platform` folder may import the backend door and the device port (EN-5); apps/web never imports the mobile app.
+ */
+export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native'];
+export const MOBILE_PLATFORM_PACKAGES = ['backend', 'device'];
 /** The non-domain packages a domain package may use (ADR-032, Task 704b). */
 export const DOMAIN_PACKAGE_USES = ['shared', 'backend', 'device'];
 export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
@@ -54,12 +67,16 @@ const PACKAGES: Record<string, RegExp> = {
   app: /^react(?:-dom)?$/,
   main: /^react(?:-dom)?$/,
   domain: /^react(?:-dom)?$/,
+  // The mobile app: React, React Native and the Expo and storage libraries of its package.json.
+  mobile:
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage)$/,
   model: /^$/,
   'domain-package': /^$/,
 };
 
 export type Area =
   | { kind: 'main' | 'app' | 'ui-kit' | 'other' }
+  | { kind: 'mobile'; platform: boolean }
   | { kind: 'package'; name: string }
   | { kind: 'platform'; sub: string }
   | { kind: 'domain'; domain: string; sub: string; pkg?: true };
@@ -73,6 +90,9 @@ export function areaOf(path: string): Area {
   }
   const pkg = /^packages\/([^/]+)\/src\//.exec(path);
   if (pkg) return { kind: 'package', name: pkg[1] ?? '' };
+  // The mobile app (Task 705): apps/mobile/{app,src}; `platform` is its src/platform folder, the native set-up.
+  if (path.startsWith('apps/mobile/'))
+    return { kind: 'mobile', platform: path.startsWith('apps/mobile/src/platform/') };
   // Below apps/web, a source path reads src/<area>/...; parts[1] is the area.
   const parts = path.replace(/^apps\/web\//, '').split('/');
   if (path === 'apps/web/src/main.tsx') return { kind: 'main' };
@@ -117,7 +137,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     const model = from.kind === 'domain' && from.sub === 'model';
     if (i.external !== null) {
       const key = model ? 'model' : from.kind === 'domain' && from.pkg ? 'domain-package' : from.kind;
-      const allowed = PACKAGES[key];
+      const allowed = from.kind === 'package' ? (PACKAGE_EXTERNALS[from.name] ?? PACKAGES.package) : PACKAGES[key];
       // The backend door is the one package that imports the backend SDK (EN-5); no other package imports anything.
       const door = from.kind === 'package' && from.name === 'backend' && BACKEND_SDK.test(i.external);
       if (allowed && !allowed.test(i.external) && !door) {
@@ -153,6 +173,22 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
         rule: 'layer',
         detail: `${describe(i)}: only apps/web/src/main.tsx and apps/web/src/app import apps/web/src/app`,
       });
+    }
+    if (to.kind === 'mobile' && from.kind !== 'mobile') {
+      out.push({ rule: 'layer', detail: `${describe(i)}: only apps/mobile imports apps/mobile (Task 705)` });
+    }
+    if (from.kind === 'mobile') {
+      const ok =
+        to.kind === 'mobile' ||
+        (to.kind === 'package' &&
+          (MOBILE_PACKAGES.includes(to.name) || (from.platform && MOBILE_PLATFORM_PACKAGES.includes(to.name)))) ||
+        (to.kind === 'domain' && to.pkg === true);
+      if (!ok) {
+        out.push({
+          rule: 'layer',
+          detail: `${describe(i)}: apps/mobile imports its own files, ${MOBILE_PACKAGES.map((n) => `@ritm/${n}`).join(', ')}, and from src/platform only ${MOBILE_PLATFORM_PACKAGES.map((n) => `@ritm/${n}`).join(', ')} (EN-5, Task 705)`,
+        });
+      }
     }
     if (from.kind === 'package') {
       const ok = to.kind === 'package' && (to.name === from.name || (PACKAGE_EDGES[from.name] ?? []).includes(to.name));

@@ -175,6 +175,23 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   `packages/backend`; the exact hosts the app calls are listed in config; (7) `pnpm-workspace.yaml` `allowBuilds`
   entries for any native tooling that needs an install script, each with a reason (QG-08); (8) root scripts
   `mobile:ios`, `mobile:android`, `mobile:export`.
+- Task 705 record (2026-12-16; authorised by Accepted ADR-032 and its 2026-12-16 revision): `apps/mobile`, `packages/tokens`
+  and `packages/ui-native` are created. (a) Expo SDK 58 and the library versions of reserv's `apps/mobile`, pinned exactly
+  (react and react-native at 19.3.0 and 0.88.0, as React Native's renderer needs; `@react-native/metro-config` 0.88.0 added
+  so pnpm does not auto-install 0.89.1); no Sentry, no EAS Update (`updates`, `runtimeVersion`), no i18next, no TanStack
+  Query. (b) Step (2): the session is held in `expo-secure-store` through its synchronous `getItem` and `setItem` (no
+  synchronous delete: a removal is tombstoned and written through). (c) Step (3): the device store is
+  AsyncStorage with the web adapter's semantics (`unreadable`, `storage_unavailable`, keys scoped by account id).
+  (d) Step (4): `@ritm/tokens` copies the artifact's `tokens.json` unchanged and generates a typed native theme (four
+  themes, dark glass default, glass drawn as solid until blur is decided); `@ritm/ui-native` is the kit. No web stylesheet
+  is generated. (e) Step (5): the QG-07 rule, the network rules and the DOM-global ban apply to `.tsx` under `apps/mobile`;
+  only `apps/mobile/src/platform` imports `@ritm/backend` and `@ritm/device`. (f) Step (7): one install script is
+  allowed, `@parcel/watcher`, because pnpm 10.28's `strictDepBuilds` also fails on an ignored one (its script does nothing
+  without `npm_config_build_from_source`). (g) Step (8): root scripts `mobile:*` and `tokens:*`. (h) Typecheck: the root
+  program excludes `apps/mobile` and `packages/ui-native`, because React Native's and Expo's global types redeclare
+  `process.env`; the root `typecheck` script runs their own `tsc` after it. (i) Not done: the licence check fails on the
+  Expo toolchain packages (Task 705 report; an owner decision), no device, simulator, EAS or store build was possible,
+  and the mobile jest tests are deferred (D-729, Task 715). Follow-up Tasks 711 to 716.
 - Depends on: Phase 2, D1, D2, D5. Rollback: delete `apps/mobile`; the web is untouched. Risk: Expo SDK and React
   Native versions against the exact-pin and install-script rules; pnpm release-age rules (reserv needed exclusions,
   `reserv/pnpm-workspace.yaml`). Size: L.

@@ -3,14 +3,16 @@
 // /RitM/dashboard-technical/, .github/workflows/pages.yml). Usage: node scripts/build-presentation.mjs <out.html>.
 // The page shows the four milestones, the design choices, a task-to-milestone picker, the theme picker and every
 // drawn screen. It must show no sign of delivery state: the data embedded below is an allow-list of fields (task
-// number, title, epic, milestone), never status, evidence or history; dropped tasks are not planned work and are left
-// out. tests/docs/presentation.test.mjs checks both.
+// number, title, epic, milestone), never status, evidence or history; dropped tasks are not planned work and the tooling epics
+// (HIDDEN_EPICS) are internal, so both are left out. tests/docs/presentation.test.mjs checks both.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const TEMPLATE = 'scripts/presentation/page.template.html';
 const DRAWINGS = 'docs/ui-inventory/drawings';
+// Epics about internal tooling (owner answer 2026-12-16): their tasks say how the project is run, not what it builds.
+export const HIDDEN_EPICS = new Set([192, 193]);
 const THEME_ORDER = ['dark glass', 'dark solid', 'light glass', 'light solid'];
 
 // Romanian one-line descriptions of the four milestones, translated from planning/milestones.json (the source text
@@ -34,7 +36,7 @@ function milestones(root) {
 function tasksAndEpics(root) {
   const epicTitle = new Map(readJson(`${root}/planning/epics.json`).epics.map((e) => [e.number, e.title]));
   const tasks = readJson(`${root}/planning/tasks.json`)
-    .tasks.filter((t) => t.status !== 'dropped')
+    .tasks.filter((t) => t.status !== 'dropped' && !HIDDEN_EPICS.has(t.epic))
     .map((t) => ({ n: t.number, t: t.title, e: t.epic, m: t.milestone }));
   const used = [...new Set(tasks.map((t) => t.e))].sort((a, b) => a - b);
   const epics = Object.fromEntries(used.map((n) => [n, epicTitle.get(n) ?? `Epic ${n}`]));

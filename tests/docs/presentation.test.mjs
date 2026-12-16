@@ -2,7 +2,7 @@
 // delivery state, and never names its audience (owner instruction 2026-12-16).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { buildPresentation } from '../../scripts/build-presentation.mjs';
+import { buildPresentation, HIDDEN_EPICS } from '../../scripts/build-presentation.mjs';
 
 const html = buildPresentation('.');
 const data = JSON.parse(/<script type="application\/json" id="data">\s*([\s\S]*?)\s*<\/script>/.exec(html)[1]);
@@ -21,11 +21,11 @@ describe('presentation page', () => {
     expect(block).not.toMatch(/"(?:status|evidence|history)"/);
   });
 
-  test('carries no evidence text and leaves dropped tasks out', () => {
+  test('carries no evidence text and leaves dropped tasks and the tooling epics out', () => {
     for (const task of planning) {
       if (task.evidence.length > 30) expect(html).not.toContain(task.evidence.slice(0, 40));
     }
-    const planned = planning.filter((task) => task.status !== 'dropped');
+    const planned = planning.filter((task) => task.status !== 'dropped' && !HIDDEN_EPICS.has(task.epic));
     expect(data.tasks.map((task) => task.n)).toEqual(planned.map((task) => task.number));
   });
 

@@ -37609,7 +37609,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) are left out as not planned work. Category = epic title (owner answer). Uncovered items are rows in planning/test-gaps.md.",
+      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) and the tooling epics 192 and 193 are left out (owner answers). Category = epic title (owner answer). Uncovered items are rows in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-16",

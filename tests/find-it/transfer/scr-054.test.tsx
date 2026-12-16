@@ -4,8 +4,8 @@
 // (T-116).
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { resetWizard } from '../../../src/domains/transfer/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { resetWizard } from '../../../apps/web/src/domains/transfer/index.ts';
+import { t } from '@ritm/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, toPreview } from './transfer-render.tsx';

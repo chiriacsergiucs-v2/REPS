@@ -3,16 +3,16 @@
 // fakes join the services as each domain lands (no domain data interface exists yet). Queries are by role, label and
 // visible text only (ESLint refuses selectors in tests/find-it). Every find-it test ends with the automated
 // accessibility check of the rendered screen (layer A, ui-tests.md §3 rule 5 and §4 A-01; T-191 in jsdom).
-import { clearPendingStore } from '../../src/platform/commands/index.ts';
+import { clearPendingStore } from '@ritm/backend';
 import { cleanup, render, screen, type RenderResult } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeAll, expect } from 'vitest';
-import { App, preloadRouteChunks } from '../../src/app/App.tsx';
-import { href } from '../../src/app/router.tsx';
-import type { Account, AppData } from '../../src/app/services.tsx';
-import type { AccountId } from '../../src/shared/ids.ts';
-import type { Instant } from '../../src/shared/time.ts';
+import { App, preloadRouteChunks } from '../../apps/web/src/app/App.tsx';
+import { href } from '../../apps/web/src/app/router.tsx';
+import type { Account, AppData } from '../../apps/web/src/app/services.tsx';
+import type { AccountId } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 import { fakeCoaching, fakeTrainerReads } from './fakes/coaching.ts';
 import { fakeConsent } from './fakes/consent.ts';
 import { fakeFood } from './fakes/food.ts';

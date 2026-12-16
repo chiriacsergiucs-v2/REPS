@@ -51,7 +51,7 @@ describe('T-177 secret scan', () => {
 
   test('T-177 no secret pattern in src/ or in the build output', async () => {
     const built = await buildApp({ env: { VITE_BACKEND_URL: BACKEND } });
-    expect(scan(['src', built.dir])).toEqual([]);
+    expect(scan(['apps/web/src', 'packages', built.dir])).toEqual([]);
   });
 });
 
@@ -89,6 +89,8 @@ describe('T-178 CSP and origins', () => {
   });
 
   test('T-178 the source page loads nothing from another origin', () => {
-    expect(thirdPartyOrigins({ dir: '', files: { 'index.html': readFileSync('index.html', 'utf8') } }, [])).toEqual([]);
+    expect(
+      thirdPartyOrigins({ dir: '', files: { 'index.html': readFileSync('apps/web/index.html', 'utf8') } }, []),
+    ).toEqual([]);
   });
 });

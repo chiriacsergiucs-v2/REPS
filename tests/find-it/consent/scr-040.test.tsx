@@ -2,11 +2,11 @@
 // `<origin><base>/invitatie#<token>` (T-225, D-410) and the code is shown once in two groups of five (D-441).
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Profile } from '../../../src/domains/identity/index.ts';
-import { ok } from '../../../src/shared/result.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '@ritm/i18n';
+import type { Profile } from '../../../apps/web/src/domains/identity/index.ts';
+import { ok } from '@ritm/shared/result';
+import type { Instant } from '@ritm/shared/time';
 import { fakeConsent } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';

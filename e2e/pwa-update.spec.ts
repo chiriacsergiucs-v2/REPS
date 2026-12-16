@@ -11,10 +11,14 @@ import { startStaticHost, type StaticHost } from './support/static-host.ts';
 
 function buildWithSha(sha: string): string {
   const dir = mkdtempSync(join(tmpdir(), `ritm-${sha}-`));
-  execFileSync('pnpm', ['exec', 'vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'], {
-    env: { ...process.env, VITE_BUILD_SHA: sha },
-    stdio: 'inherit',
-  });
+  execFileSync(
+    'pnpm',
+    ['--filter', '@ritm/web', 'exec', 'vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'],
+    {
+      env: { ...process.env, VITE_BUILD_SHA: sha },
+      stdio: 'inherit',
+    },
+  );
   return dir;
 }
 

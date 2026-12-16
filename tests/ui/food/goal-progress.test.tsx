@@ -3,13 +3,13 @@
 // is not on SCR-010's food summary). Rendered directly with the in-memory food fake; no network.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { GoalProgress } from '../../../src/domains/food/index.ts';
-import type { DayTotals, FoodGoal } from '../../../src/domains/food/index.ts';
-import type { FoodNav } from '../../../src/domains/food/ui/shared.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../src/shared/time.ts';
+import { GoalProgress } from '../../../apps/web/src/domains/food/index.ts';
+import type { DayTotals, FoodGoal } from '../../../apps/web/src/domains/food/index.ts';
+import type { FoodNav } from '../../../apps/web/src/domains/food/ui/shared.ts';
+import { t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 import { fakeFood, OWNER } from '../../find-it/fakes/food.ts';
 
 const CIRCUMFERENCE = 2 * Math.PI * 45;

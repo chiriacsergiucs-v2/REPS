@@ -4,8 +4,8 @@
 // tests/find-it/strength/scr-021-active.test.tsx: the active workout screen has no coaching slot.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { Instant } from '@ritm/shared/time';
 import { fakeCoaching, note, type FakeCoaching } from '../fakes/coaching.ts';
 import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { fakeStrength } from '../fakes/strength.ts';

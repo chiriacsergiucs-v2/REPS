@@ -3,7 +3,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { Button, Checkbox, ChoiceGroup, ErrorSummary, NumberField, TextField } from '../../../src/ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  ErrorSummary,
+  NumberField,
+  TextField,
+} from '../../../apps/web/src/ui-kit/index.ts';
 
 describe('CMP-010 Button', () => {
   test('busy blocks a second press and keeps focus (aria-busy, no native disabled)', async () => {

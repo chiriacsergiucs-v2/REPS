@@ -2948,16 +2948,17 @@
     },
     {
       "number": 169,
-      "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
+      "title": "Approve the multi-client ADR: it supersedes ADR-002 (web only), ADR-004 (single package) and the paths of ADR-022 and ADR-018, and it adds native Android and iPhone clients to the scope manifest through a change request and a new selection run. Phases 0 to 2 move files but add no native app. Do you approve it as written?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Approved by the owner in the Claude Code session, 2026-12-16 ('Approve ADR-032 as written and continue'), on PR #202 at commit d24ad06.",
+      "answeredOn": "2026-12-16",
       "was": [],
       "sources": []
     },
     {
       "number": 170,
-      "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
+      "title": "Phase 3 (the Expo app) needs the Android application id, the iOS bundle identifier, the Apple Developer Program and Google Play Console accounts with their owner, and the first store submission date. Which of these exist, who owns them, and when is submission wanted? None of them is assumed.",
       "kind": "decision",
       "status": "open",
       "answer": null,
@@ -2966,6 +2967,51 @@
     },
     {
       "number": 171,
+      "title": "Which minimum Android and iOS versions should the mobile app support? Not found in the repo.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 172,
+      "title": "Phase 2 found no stylesheet and no design tokens in the repository: apps/web uses class names such as btn and btn--primary with no CSS under apps/web/src or apps/web/public, and the look comes from the Ritm design-system artifact (CLAUDE.md, Design source). Where should packages/tokens get its values: exported from the design-system artifact into the repo as a tokens JSON, or defined by hand? Until you answer, no tokens package is built and the Expo app (phase 3) has no theme source.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 173,
+      "title": "The owner asked to follow reserv's infrastructure and app-building logic exactly. Reserv uses Sentry error reporting, EAS Update over-the-air updates, i18next and TanStack Query; Ritm forbids telemetry and unlisted origins (QG-08, EN-5, ADR-016), has its own t() (ADR-014) and its own commands and data layer. Should the mobile app follow reserv except for Sentry, EAS Update, i18next and TanStack Query (recommended), or do you decide to allow any of them (each needs its own ADR)?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 174,
+      "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 175,
+      "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 176,
       "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
       "kind": "decision",
       "status": "open",
@@ -2974,7 +3020,7 @@
       "sources": []
     },
     {
-      "number": 172,
+      "number": 177,
       "title": "Legal basis, retention period and controller duties for storing trainer-client conversations: not stated in the repo, so owner or counsel must supply them (never invented). This now includes photos and video of the client's body and training, which are stored with the conversation.",
       "kind": "risk",
       "status": "open",

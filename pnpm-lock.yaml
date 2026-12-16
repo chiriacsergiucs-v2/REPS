@@ -7,16 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@supabase/supabase-js':
-        specifier: 2.120.0
-        version: 2.120.0
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
-      react-dom:
-        specifier: 19.3.1
-        version: 19.3.1(react@19.3.1)
     devDependencies:
       '@accesslint/vitest':
         specifier: 0.3.2
@@ -27,6 +17,42 @@ importers:
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:packages/backend
+      '@ritm/device':
+        specifier: workspace:*
+        version: link:packages/device
+      '@ritm/domain-coaching':
+        specifier: workspace:*
+        version: link:packages/domain-coaching
+      '@ritm/domain-consent':
+        specifier: workspace:*
+        version: link:packages/domain-consent
+      '@ritm/domain-food':
+        specifier: workspace:*
+        version: link:packages/domain-food
+      '@ritm/domain-identity':
+        specifier: workspace:*
+        version: link:packages/domain-identity
+      '@ritm/domain-measurement':
+        specifier: workspace:*
+        version: link:packages/domain-measurement
+      '@ritm/domain-strength':
+        specifier: workspace:*
+        version: link:packages/domain-strength
+      '@ritm/domain-transfer':
+        specifier: workspace:*
+        version: link:packages/domain-transfer
+      '@ritm/i18n':
+        specifier: workspace:*
+        version: link:packages/i18n
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:packages/shared
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -69,6 +95,12 @@ importers:
       prettier:
         specifier: 3.10.2
         version: 3.10.2
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
       supabase:
         specifier: 2.122.1
         version: 2.122.1
@@ -84,6 +116,174 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.4)(jsdom@31.0.1(@noble/hashes@1.8.2))(vite@8.4.2(@types/node@24.19.4))
+
+  apps/web:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../../packages/backend
+      '@ritm/device':
+        specifier: workspace:*
+        version: link:../../packages/device
+      '@ritm/domain-coaching':
+        specifier: workspace:*
+        version: link:../../packages/domain-coaching
+      '@ritm/domain-consent':
+        specifier: workspace:*
+        version: link:../../packages/domain-consent
+      '@ritm/domain-food':
+        specifier: workspace:*
+        version: link:../../packages/domain-food
+      '@ritm/domain-identity':
+        specifier: workspace:*
+        version: link:../../packages/domain-identity
+      '@ritm/domain-measurement':
+        specifier: workspace:*
+        version: link:../../packages/domain-measurement
+      '@ritm/domain-strength':
+        specifier: workspace:*
+        version: link:../../packages/domain-strength
+      '@ritm/domain-transfer':
+        specifier: workspace:*
+        version: link:../../packages/domain-transfer
+      '@ritm/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: 24.19.4
+        version: 24.19.4
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: 6.3.1
+        version: 6.3.1(vite@8.4.2(@types/node@24.19.4))
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@24.19.4)
+
+  packages/backend:
+    dependencies:
+      '@ritm/device':
+        specifier: workspace:*
+        version: link:../device
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@supabase/supabase-js':
+        specifier: 2.120.0
+        version: 2.120.0
+
+  packages/device:
+    dependencies:
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-coaching:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@ritm/domain-consent':
+        specifier: workspace:*
+        version: link:../domain-consent
+      '@ritm/domain-food':
+        specifier: workspace:*
+        version: link:../domain-food
+      '@ritm/domain-strength':
+        specifier: workspace:*
+        version: link:../domain-strength
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-consent:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-food:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-identity:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-measurement:
+    dependencies:
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-strength:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@ritm/device':
+        specifier: workspace:*
+        version: link:../device
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/domain-transfer:
+    dependencies:
+      '@ritm/backend':
+        specifier: workspace:*
+        version: link:../backend
+      '@ritm/device':
+        specifier: workspace:*
+        version: link:../device
+      '@ritm/domain-food':
+        specifier: workspace:*
+        version: link:../domain-food
+      '@ritm/domain-strength':
+        specifier: workspace:*
+        version: link:../domain-strength
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/i18n:
+    dependencies:
+      '@ritm/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/shared: {}
 
 packages:
 

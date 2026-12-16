@@ -11,11 +11,11 @@ import type {
   GrantVersion,
   InvitationSecret,
   PendingInvitation,
-} from '../../../src/domains/consent/index.ts';
-import { normalizeCode } from '../../../src/domains/consent/index.ts';
-import { err, ok, type Result } from '../../../src/shared/result.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/consent/index.ts';
+import { normalizeCode } from '../../../apps/web/src/domains/consent/index.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 export const ALEX = {
   id: '0c0c0c0c-0000-4000-8000-00000000a1e0' as AccountId,

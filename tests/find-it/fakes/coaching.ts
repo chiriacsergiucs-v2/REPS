@@ -8,13 +8,17 @@ import type {
   PreparationNote,
   SessionComment,
   SessionNote,
-} from '../../../src/domains/coaching/index.ts';
-import type { FoodEntry, FoodGoal, FoodTrainerReads } from '../../../src/domains/food/index.ts';
-import type { PerformedSet, StrengthTrainerReads, WorkoutSession } from '../../../src/domains/strength/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
-import { err, ok, type Result } from '../../../src/shared/result.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/coaching/index.ts';
+import type { FoodEntry, FoodGoal, FoodTrainerReads } from '../../../apps/web/src/domains/food/index.ts';
+import type {
+  PerformedSet,
+  StrengthTrainerReads,
+  WorkoutSession,
+} from '../../../apps/web/src/domains/strength/index.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 import { ALEX } from './consent.ts';
 
 export type CoachCall = { name: string; args: unknown; operationId?: OperationId };

@@ -3,10 +3,10 @@
 // totals with "without value" count), T-285 (target progress). Nothing is converted or summed across units (D-302).
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import type { CivilDate } from '@ritm/shared/time';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

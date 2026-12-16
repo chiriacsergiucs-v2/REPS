@@ -5,7 +5,7 @@
 // supabase/tests/consent_invitations.sql (T-006, T-008, T-092).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { ALEX, connection, fakeConsent, invitation, TOKEN } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { appPath, signIn } from './helpers.ts';

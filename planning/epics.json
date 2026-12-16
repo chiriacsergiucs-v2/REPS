@@ -8388,13 +8388,32 @@
     },
     {
       "number": 196,
+      "title": "Multi-client platform: web, Android and iPhone",
+      "summary": "Restructure the repository into a pnpm workspace (apps/web, apps/mobile, shared packages) so the same domains serve a web app, an Android app and an iPhone app. Plan: docs/migration/multi-client-plan.md (PR #202). Owner decisions 2026-12-16: Expo with Expo Router, one role-aware mobile app, shared model, data, i18n and tokens with separate UI per client, and start with phases 0 to 2 only.",
+      "feature": null,
+      "questions": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from the migration plan, PR #202."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Owner scope decision (Claude Code session): native Android and iPhone clients are in scope; phases 3 to 5 and the native screens start, following reserv's infrastructure and app-building logic (Question 173 lists the exceptions)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 197,
       "title": "Realtime trainer-client chat with photos and video",
       "summary": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video.",
       "feature": null,
       "questions": [
-        169,
-        170,
-        171
+        174,
+        175,
+        176
       ],
       "history": [],
       "was": [],

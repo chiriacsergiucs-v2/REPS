@@ -2,8 +2,8 @@
 // value and no invented fact. The firm's name, CUI, Reg. Com. number and contact come only from release configuration,
 // never from the translation table; the draft states no retention period, deadline or address that no decision gives.
 import { describe, expect, test } from 'vitest';
-import { CONTROLLER_PLACEHOLDER } from '../../src/platform/controller.ts';
-import { roLegal } from '../../src/platform/i18n/ro-legal.ts';
+import { CONTROLLER_PLACEHOLDER } from '../../apps/web/src/platform/controller.ts';
+import { roLegal } from '../../packages/i18n/src/ro-legal.ts';
 
 const texts = Object.entries(roLegal);
 

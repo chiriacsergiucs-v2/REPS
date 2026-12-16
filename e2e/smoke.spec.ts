@@ -43,7 +43,7 @@ for (const width of WIDTHS) {
 test('B3 a deep path such as /nu-exista loads the app through the GitHub Pages 404 fallback (RV4-006)', async ({
   page,
 }) => {
-  const host = await startStaticHost('dist');
+  const host = await startStaticHost('apps/web/dist');
   try {
     const response = await page.goto(`${host.url}nu-exista`);
     expect(response?.status()).toBe(404);

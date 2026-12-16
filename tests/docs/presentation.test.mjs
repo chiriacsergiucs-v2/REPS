@@ -41,6 +41,14 @@ describe('presentation page', () => {
     expect(data.boards).toHaveLength(Object.keys(canvas).length);
   });
 
+  test('maps every drawn screen to its epics, so screens group by milestone', () => {
+    const ids = [...new Set(data.boards.map((b) => b.id))];
+    expect(Object.keys(data.screenEpics).sort()).toEqual(ids);
+    const known = new Set(planning.map((t) => String(t.epic)));
+    for (const epics of Object.values(data.screenEpics)) for (const e of epics) expect(known.has(String(e))).toBe(true);
+    expect(html).toContain('id="shots"');
+  });
+
   test('has the theme picker, the planner and the milestone-by-category table', () => {
     for (const id of ['stage', 'groups', 'plan', 'grid', 'shots']) expect(html).toContain(`id="${id}"`);
   });

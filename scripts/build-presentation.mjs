@@ -54,6 +54,23 @@ function adrs(root) {
   return rows;
 }
 
+// Screen id -> the epics of its features (inventory.md lists the features of each screen). The page places a screen in
+// the earliest milestone that has a task in one of those epics, so a task moved in the planner moves the screen too.
+function screenEpics(root, epics) {
+  const byFeature = new Map();
+  for (const e of readJson(`${root}/planning/epics.json`).epics) {
+    if (e.feature && epics[e.number]) byFeature.set(e.feature, [...(byFeature.get(e.feature) ?? []), e.number]);
+  }
+  const out = {};
+  for (const line of readFileSync(`${root}/docs/ui-inventory/inventory.md`, 'utf8').split('\n')) {
+    const cells = line.split('|').map((c) => c.trim());
+    if (!/^UI-\d{3}$/.test(cells[1] ?? '')) continue;
+    const found = (cells[5] ?? '').match(/F-\d{3}/g) ?? [];
+    out[cells[1]] = [...new Set(found.flatMap((f) => byFeature.get(f) ?? []))].sort((a, b) => a - b);
+  }
+  return out;
+}
+
 function boards(root) {
   const canvas = readJson(`${root}/${DRAWINGS}/canvas.json`).boards;
   const list = Object.entries(canvas).map(([file, b], index) => {
@@ -83,6 +100,9 @@ export function buildPresentation(root = '.') {
     epics,
     tasks,
     adrs: adrs(root),
+    screenEpics: Object.fromEntries(
+      Object.entries(screenEpics(root, epics)).filter(([id]) => bs.some((b) => b.id === id)),
+    ),
     boards: bs.map(({ file, id, state, theme }) => ({ f: file, id, state, theme })),
     themeOrder: THEME_ORDER,
   };

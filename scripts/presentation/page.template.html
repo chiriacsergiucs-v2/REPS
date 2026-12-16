@@ -407,6 +407,39 @@
         padding: 8px 4px;
       }
 
+      /* Milestone groups */
+      .pz-grp {
+        padding-top: 24px;
+      }
+      .pz-grp > h3 {
+        font-size: 20px;
+        margin-bottom: 12px;
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+      }
+      .pz-grp > h3 span {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .pz-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .pz-chips a {
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 0 14px;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        background: var(--seg);
+      }
+
       /* Screens */
       .pz-shots {
         --s: 0.68;
@@ -1324,7 +1357,7 @@
       <section class="pz-sec" id="ecrane" aria-labelledby="ecrane-h">
         <h2 id="ecrane-h">Toate ecranele</h2>
         <p class="pz-lead" id="ecrane-lead"></p>
-        <div class="pz-shots" id="shots"></div>
+        <div id="shots"></div>
       </section>
 
       <section class="pz-sec" id="tabel" aria-labelledby="tabel-h">
@@ -1333,6 +1366,7 @@
           Aceleași sarcini, într-un tabel: întâi etapa, apoi categoria. Titlurile sarcinilor și ale categoriilor sunt în
           limba engleză, ca în sursă.
         </p>
+        <div class="pz-chips" id="tabel-chips" style="margin-bottom: 12px"></div>
         <div class="pz-wrap">
           <table class="pz-t" aria-label="Sarcini pe etape și categorii">
             <thead>
@@ -1563,7 +1597,7 @@
             var groups = by[m.id] || {};
             var keys = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; });
             var total = keys.reduce(function (s, k) { return s + groups[k].length; }, 0);
-            return '<tr class="ms"><th scope="colgroup" colspan="2">' + esc(m.name) + '<span>' + total + ' sarcini</span></th></tr>' +
+            return '<tr class="ms" id="tabel-' + m.id + '"><th scope="colgroup" colspan="2">' + esc(m.name) + '<span>' + total + ' sarcini</span></th></tr>' +
               keys.map(function (e) {
                 return '<tr class="cat"><th scope="colgroup" colspan="2">' + esc(D.epics[e]) + '<span>' + groups[e].length + '</span></th></tr>' +
                   groups[e].map(function (t) {
@@ -1573,9 +1607,11 @@
           }).join('');
         }
         function renderAll(focusN) {
+          $('tabel-chips').innerHTML = D.milestones.map(function (m) { return '<a href="#tabel-' + m.id + '">' + esc(m.name) + '</a>'; }).join('');
           renderMilestones();
           renderPlanner(focusN);
           renderGrid();
+          if (typeof screenSig === 'function' && lastSig !== null && lastSig !== screenSig()) renderScreens();
         }
 
         /* ---- screens: one card per drawn screen, in the active theme ---- */
@@ -1603,21 +1639,50 @@
           var root = host.attachShadow({ mode: 'open' });
           root.innerHTML = '<style>:host{display:block;width:390px;height:844px;font-family:-apple-system,system-ui,"Segoe UI",sans-serif}</style>' + tpl.innerHTML;
         }
+        // A screen sits in the earliest milestone that has a task in one of its epics; a screen with none sits in the first.
+        function screenMs(g) {
+          var eps = D.screenEpics[g.id] || [], best = null;
+          D.tasks.forEach(function (t) {
+            if (eps.indexOf(t.e) < 0) return;
+            var o = msById[msOf(t)].order;
+            if (best === null || o < best) best = o;
+          });
+          return best === null ? D.milestones[0].id : D.milestones.filter(function (m) { return m.order === best; })[0].id;
+        }
+        function chips(target) {
+          return '<nav class="pz-chips" aria-label="Etape">' + D.milestones.map(function (m) {
+            return '<a href="#' + target + '-' + m.id + '">' + esc(m.name) + '</a>';
+          }).join('') + '</nav>';
+        }
+        var lastSig = null;
+        function screenSig() {
+          return groups.map(screenMs).join();
+        }
         function renderScreens() {
+          lastSig = screenSig();
           var want = themeId().replace('-', ' ');
           var shots = $('shots');
           if (io) io.disconnect();
-          shots.innerHTML = groups.map(function (g) {
-            var theme = g.v[want] ? want : D.themeOrder.filter(function (t) { return g.v[t]; })[0];
-            var label = g.id + ' · ' + g.state + ' · ' + theme;
-            return '<figure class="pz-fig"><div class="pz-shot" role="img" aria-label="' + esc(label) + '"><div class="pz-scale"><div class="pz-host" inert data-f="' +
-              esc(g.v[theme]) + '"></div></div></div><figcaption>' + esc(label) + '</figcaption></figure>';
+          var by = {};
+          groups.forEach(function (g) { (by[screenMs(g)] = by[screenMs(g)] || []).push(g); });
+          shots.innerHTML = chips('ecrane') + D.milestones.map(function (m, i) {
+            var list = by[m.id] || [];
+            var figs = list.map(function (g) {
+              var theme = g.v[want] ? want : D.themeOrder.filter(function (t) { return g.v[t]; })[0];
+              var label = g.id + ' · ' + g.state + ' · ' + theme;
+              return '<figure class="pz-fig"><div class="pz-shot" role="img" aria-label="' + esc(label) + '"><div class="pz-scale"><div class="pz-host" inert data-f="' +
+                esc(g.v[theme]) + '"></div></div></div><figcaption>' + esc(label) + '</figcaption></figure>';
+            }).join('');
+            var n = {};
+            list.forEach(function (g) { n[g.id] = 1; });
+            return '<section class="pz-grp" id="ecrane-' + m.id + '" aria-labelledby="ecrane-' + m.id + '-h"><h3 id="ecrane-' + m.id + '-h">Etapa ' + (i + 1) + ': ' + esc(m.name) +
+              ' <span>' + Object.keys(n).length + ' ecrane</span></h3>' + (figs ? '<div class="pz-shots">' + figs + '</div>' : '<p class="pz-empty">Niciun ecran în această etapă.</p>') + '</section>';
           }).join('');
           var hosts = shots.querySelectorAll('.pz-host');
           for (var i = 0; i < hosts.length; i++) io ? io.observe(hosts[i]) : attach(hosts[i]);
           var ids = {};
           groups.forEach(function (g) { ids[g.id] = 1; });
-          $('ecrane-lead').textContent = Object.keys(ids).length + ' de ecrane, desenate în patru teme; se afișează tema activă.';
+          $('ecrane-lead').textContent = Object.keys(ids).length + ' de ecrane, desenate în patru teme, grupate pe etape; se afișează tema activă.';
         }
 
         /* ---- page theme and the picker's phones ---- */

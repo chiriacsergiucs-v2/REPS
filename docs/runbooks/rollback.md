@@ -4,7 +4,9 @@ How a release is rolled back (`docs/flow-06/environments-and-operations.md` §8,
 staging are run: T-207 client rollback and T-208 forward-fix migration (D-609). Staging only, synthetic accounts only
 (D-601).
 
-Status: written, not run (G-106). The deploy workflow and its rollback input exist (`.github/workflows/deploy.yml`,
+Status: written, not run (G-106). `node scripts/ops/rollback-preflight.mjs` (offline, read-only) names the shas of
+step 1-2 and runs the guard's decision function on the negative cases git can decide; it is a preflight, not a
+rehearsal. The deploy workflow and its rollback input exist (`.github/workflows/deploy.yml`,
 WP-080). OA-10 is answered (GitHub plan Free, repository public, 2026-12-15), so environment protection and required
 reviewers are available. Whether the staging project, the GitHub environments and their settings exist is owner action
 OA-01..OA-03 and is not recorded as done; check the prerequisites below before the first run.
@@ -51,6 +53,7 @@ A rollback is verified by rerunning the smoke and the four-state check (T-012 in
 1. Note the current `main` tip `N` and its green Deploy run (S6 passed).
 2. Pick the previous `main` commit `P` with a green `verify`: `git log --first-parent --format=%H -n 2 origin/main`.
    Read both shas again on the day: `main` moves with every merged pull request, so a sha written in advance is stale.
+   `node scripts/ops/rollback-preflight.mjs` prints both and the dispatch command; it does not check that `verify` was green.
 3. Dispatch Deploy with `sha=P`; approve in the `production` environment when asked.
 4. Pass: the guard accepts `P`, the `staging` job's step summary shows `staging rollback: sha P`, and the browser smoke
    passes.

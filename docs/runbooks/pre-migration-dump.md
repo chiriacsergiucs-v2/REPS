@@ -4,8 +4,23 @@ Owner-run step before every production migration (ADR-019 revision RV4-002, ADR-
 of owner action OA-07 (`docs/flow-06/environments-and-operations.md` §11); the dump runs from the release operator's own
 machine, never in CI, and the file never enters the repository, a CI artifact, a log or a chat (QG-12, QG-14).
 
-Status: written, not run. No provider project exists yet (OA-01), and the storage of OD-4 is not set up (OA-09). The
-one rehearsal on staging with synthetic data, and its restore in WP-086, are open (G-107).
+Status: written; `scripts/ops/pre-migration-dump.sh` runs the steps below as one script. Run once on 2026-12-16 against
+a throwaway local PostgreSQL 16 with synthetic rows (environment name `local-rehearsal`): archive readable, restored into
+a scratch database with a matching table count. That is not the staging rehearsal: no provider project exists yet
+(OA-01), and the storage of OD-4 is not set up (OA-09). The one rehearsal on staging with synthetic data, and its
+restore in WP-086, are open (G-107).
+
+## The script
+
+```bash
+read -rs RITM_DUMP_DB_URL && export RITM_DUMP_DB_URL
+scripts/ops/pre-migration-dump.sh <staging|production> <40-hex release sha> <directory in the encrypted storage>
+```
+
+It refuses an output directory inside a git checkout, a short sha and a missing connection string; it never prints the
+connection string; it prints only the checklist row fields (file name and SHA-256). Setting `RITM_RESTORE_CHECK_DB_URL`
+to an empty scratch database (never the source) also restores the archive there and compares the table count. The
+manual steps below stay the reference.
 
 ## Who and when
 

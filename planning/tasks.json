@@ -37624,7 +37624,7 @@
       "title": "Move ADRs to docs/adr and docs/adr-done with a draft pull request claim (D-731)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -37637,7 +37637,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #196: local checks listed in the pull request. Not merged.",
+      "evidence": "CI run 49803080747 green on 6c85636 (PR #196, merged 65fcc04 on 2026-12-16): docs/adr (ADR-000 index with the Lifecycle table, 9 pending ADRs) and docs/adr-done (22 done ADRs); change-management.md §5.1 and D-731; refs, ids, work-package, integrated and presentation builds read the new folders. Local checks (lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files) exit 0. Deployed: not applicable (docs and scripts). No uncovered test item: no behaviour change.",
       "history": [
         {
           "date": "2026-12-16",
@@ -37646,6 +37646,10 @@
         {
           "date": "2026-12-16",
           "note": "Renumbered from 700 to 701 when merging main: Task 700 was taken by PR #197."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Merged in PR #196 after merging main (Task 700 taken by PR #197; scripts/build-presentation.mjs moved to the new index path). Status done."
         }
       ],
       "was": [],

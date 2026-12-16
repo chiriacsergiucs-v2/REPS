@@ -54,7 +54,7 @@ later features that only follow it do not count.
 | ADR-029 | `docs/adr-done/` | done (Tasks 72, 73, 74, 650, 651; last PR #148) |
 | ADR-030 | `docs/adr-done/` | done (Tasks 83, 84, 88; last PR #193) |
 | ADR-031 | `docs/adr/` | pending, partly built; remaining: Task 694 |
-| ADR-032 | `docs/adr/` | in progress (draft PR #202, Task 702) |
+| ADR-032 | `docs/adr/` | in progress (PR #202, Task 702) |
 
 Totals on 2026-12-16: 32 ADRs; 22 done, 9 pending, 1 in progress. A new ADR takes the number after ADR-032.
 

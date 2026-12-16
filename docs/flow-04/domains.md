@@ -56,7 +56,7 @@ the F-060 and F-063 reassignments into `features.json` (domain `import`, which t
 ## Domain table
 
 "V1-eligible" = foundational, v1-standalone or v1-prereq in `features.json`. Allowed dependencies point inward (toward
-identity and platform). Every domain may also use `apps/web/src/shared` and `apps/web/src/platform`, which are not domains.
+identity and platform). Every domain may also use `packages/shared/src` (`@ritm/shared`) and, for the web screens, `apps/web/src/platform`, which are not domains.
 
 | Domain | Purpose | Owned features (V1-eligible in bold) | Entities (names only) | Invariants | Allowed dependencies | Forbidden imports |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accid
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in `apps/web/src/shared/categories.ts`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
+| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
 | `apps/web/src/app` | every domain's `index.ts` | routes and composition (ADR-015) |

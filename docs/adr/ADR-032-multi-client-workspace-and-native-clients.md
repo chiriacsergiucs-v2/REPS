@@ -4,12 +4,12 @@
 - Date: 2026-12-16 · Stage: Task 702 (multi-client phase 0), Epic 196 · Plan: `docs/migration/multi-client-plan.md`
 - Change class: C4 (architecture, new runtime origins and client platform) and C5 (scope: native clients are not in the
   selected V1 scope). The highest class applies (`docs/flow-07/change-management.md` §3). Scope change request: §12.
-- Lifecycle: `in progress (draft PR #202, Task 702)` in `docs/adr/ADR-000-index.md` (claim per `change-management.md` §5.1).
+- Lifecycle: `in progress (PR #202, Task 702)` in `docs/adr/ADR-000-index.md` (claim per `change-management.md` §5.1).
 
 ## Scope decision
 
 Owner decisions, Claude Code session, 2026-12-16. The wording below is the decision as recorded for this ADR; the
-owner's exact message is not in the repository (verify before acceptance).
+owner's choices were made through the session's question prompt; their text is quoted here and on PR #202 (a message in a chat session is not a file in the repository).
 
 - **D1, native stack:** "Expo with Expo Router." Plan row D1 recommended this (`docs/migration/multi-client-plan.md` §4).
 - **D2, one app:** "One role-aware mobile app" for the client and the trainer (plan §4, row D2). Not two apps.
@@ -18,8 +18,8 @@ owner's exact message is not in the repository (verify before acceptance).
 - **Scope of this ADR:** "Start phases 0 to 2 only": (0) this ADR and the change request, (1) the workspace skeleton and
   the web app move, (2) the shared packages. The Expo app (phase 3) waits for Question 170 (store accounts, bundle ids,
   submission date) and needs its own decision before it starts. Phases 4 to 6 are not authorised here.
-- **Question 169** asks the owner to approve this ADR as written (`planning/questions.json`, Question 169). Question 171
-  asks the minimum Android and iOS versions. Both are open.
+- **Question 169** (approve this ADR as written) is answered: approved by the owner, 2026-12-16, option "Approve ADR-032 as written and continue" (`planning/questions.json`, Question 169). Question 171 asks the minimum Android and iOS versions and is open.
+- **Later scope decision** (2026-12-16, recorded in the Revision history): the native clients enter the scope and phases 3 to 5 start. The "phases 0 to 2 only" line above is superseded by it.
 
 ## Problem
 

@@ -2950,8 +2950,9 @@
       "number": 169,
       "title": "Approve the multi-client ADR: it supersedes ADR-002 (web only), ADR-004 (single package) and the paths of ADR-022 and ADR-018, and it adds native Android and iPhone clients to the scope manifest through a change request and a new selection run. Phases 0 to 2 move files but add no native app. Do you approve it as written?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Approved by the owner in the Claude Code session, 2026-12-16 ('Approve ADR-032 as written and continue'), on PR #202 at commit d24ad06.",
+      "answeredOn": "2026-12-16",
       "was": [],
       "sources": []
     },

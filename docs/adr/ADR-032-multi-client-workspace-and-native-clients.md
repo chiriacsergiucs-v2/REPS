@@ -1,6 +1,6 @@
 # ADR-032: Multi-client workspace and native clients: a pnpm workspace, shared packages, and one Expo mobile app beside the web app
 
-- Status: Proposed (owner approval pending, Question 169). Not accepted; no code follows from it until the owner accepts it.
+- Status: Accepted (owner, 2026-12-16, Question 169: "Approve ADR-032 as written and continue", in the Claude Code session, on PR #202 at its commit d24ad06). Phases 0 to 2 may proceed; phase 3 still waits for Question 170.
 - Date: 2026-12-16 · Stage: Task 702 (multi-client phase 0), Epic 196 · Plan: `docs/migration/multi-client-plan.md`
 - Change class: C4 (architecture, new runtime origins and client platform) and C5 (scope: native clients are not in the
   selected V1 scope). The highest class applies (`docs/flow-07/change-management.md` §3). Scope change request: §12.
@@ -204,3 +204,4 @@ This is a request, not an edit. Frozen sources are not changed in this pull requ
 ## Revision history
 
 - 2026-12-16: first draft, Proposed, in draft pull request #202 (Task 702).
+- 2026-12-16: Accepted by the owner (Question 169) in the Claude Code session; Task 702 evidence updated.

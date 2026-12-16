@@ -54,8 +54,9 @@ later features that only follow it do not count.
 | ADR-029 | `docs/adr-done/` | done (Tasks 72, 73, 74, 650, 651; last PR #148) |
 | ADR-030 | `docs/adr-done/` | done (Tasks 83, 84, 88; last PR #193) |
 | ADR-031 | `docs/adr/` | pending, partly built; remaining: Task 694 |
+| ADR-032 | `docs/adr/` | in progress (PR #202, Task 702) |
 
-Totals on 2026-12-16: 31 ADRs; 22 done, 9 pending, 0 in progress. A new ADR takes the number after ADR-031.
+Totals on 2026-12-16: 32 ADRs; 22 done, 9 pending, 1 in progress. A new ADR takes the number after ADR-032.
 
 ## Register
 
@@ -90,6 +91,7 @@ Totals on 2026-12-16: 31 ADRs; 22 done, 9 pending, 0 in progress. A new ADR take
 | [ADR-029](../adr-done/ADR-029-strength-records-computed-on-device.md) | Strength records, estimate and progress computed on the device | Accepted (owner, 2026-12-15) | 85% | Pure device models over `listSessions`; nothing stored; owner-only; no migration | 009, 012 |
 | [ADR-030](../adr-done/ADR-030-activity-entries-owner-only.md) | Activity entries and calorie-burn estimate | Accepted (owner, 2026-12-15) | 85% | Owner-only `strength_activity_entries` with three commands and a read; no trainer path; burn estimate from the 2024 Compendium, corrected METs with age, sex and height, else MET × kg × hours with an info link to the profile | 006, 009, 012, 013, 025, 029 |
 | [ADR-031](ADR-031-admin-role-and-app-settings.md) | Admin role and app settings | Accepted (owner, 2026-12-15) | 75% | Admin table and `private.is_admin()`; `app_settings` (default surface, default mode, glass allowed) written only by an idempotent admin command; user appearance choice stays on the device; admin reads no journal data | 007, 009, 010, 012, 014, 016, 021, 025 |
+| [ADR-032](ADR-032-multi-client-workspace-and-native-clients.md) | Multi-client workspace and native clients | Accepted (owner, 2026-12-16, Question 169) | n/a (owner decision) | pnpm workspace with `apps/*` and `packages/*`; one Expo Router mobile app beside the web app; shared model, data, i18n and tokens, separate UI; phases 0 to 2 only; supersedes the native-shell, single-package, path and base-path parts of 002, 004, 022 and 018 | 002, 004, 005, 014, 018, 022 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

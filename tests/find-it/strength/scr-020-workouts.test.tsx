@@ -3,13 +3,13 @@
 // (T-037, D-315), and the import offer (UIAC-SCR020-03, F-023).
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { addSet, newDraft } from '../../../src/domains/strength/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import { err } from '../../../src/shared/result.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { addSet, newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import { err } from '@ritm/shared/result';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import { fakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';

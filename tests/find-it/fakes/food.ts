@@ -3,7 +3,7 @@
 // (BR-019), revisions (BR-020), soft delete and undo (D-342), copy lineage cleared for a deleted source (BR-014) and
 // the atomic energy-only replacement (BR-013). `offline` answers as the device does with no connection (D-345);
 // `dropAcks` stores the write and answers `unconfirmed`, as a lost acknowledgement does (D-317).
-import type { FoodData } from '../../../src/domains/food/index.ts';
+import type { FoodData } from '../../../apps/web/src/domains/food/index.ts';
 import {
   addDecimals,
   computePortionEnergy,
@@ -16,12 +16,12 @@ import {
   type Fast,
   type NutrientTarget,
   type WaterEntry,
-} from '../../../src/domains/food/index.ts';
-import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '../../../src/domains/food/model/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/food/index.ts';
+import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '@ritm/domain-food/model';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { err, ok } from '@ritm/shared/result';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 
 export const OWNER = '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId;
 

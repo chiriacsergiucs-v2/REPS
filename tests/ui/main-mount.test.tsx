@@ -8,7 +8,7 @@ test('the entry mounts the shell with its banner and main landmarks into #root',
   document.body.append(root);
 
   await act(async () => {
-    await import('../../src/main.tsx');
+    await import('../../apps/web/src/main.tsx');
   });
 
   const main = root.ownerDocument.getElementById('main');

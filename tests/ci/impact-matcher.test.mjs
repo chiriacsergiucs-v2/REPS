@@ -26,15 +26,20 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/workspace/pt-wp-mapping.json', 'full'],
     ['M\tdocs/research/dashboard/workspace/model/mapping.mjs', 'full'],
     ['M\tdocs/research/dashboard/workspace/model/progress.mjs', 'full'],
-    ['M\tsrc/domains/food/model/food.ts', 'product'],
-    ['M\tsrc/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
+    ['M\tapps/web/src/domains/food/model/food.ts', 'product'],
+    ['M\tapps/web/src/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
     ['M\tdocs/research/dashboard/app/vite.config.ts', 'full'],
     ['M\tdocs/research/dashboard/app/src/components/Unclassified.tsx', 'full'],
     ['M\tdocs/research/competitor-research.md', 'dashboard'],
     ['M\tpackage.json', 'full'],
+    ['M\tpnpm-workspace.yaml', 'full'],
+    ['M\ttsconfig.base.json', 'full'],
+    ['M\tapps/web/package.json', 'full'],
+    ['M\tpackages/shared/src/result.ts', 'full'],
+    ['M\tapps/web/src/domains/food/model/food.ts\nM\tapps/web/package.json', 'full'],
     ['M\t.github/workflows/ci.yml', 'full'],
     ['M\tscripts/ci/impact-matcher.mjs', 'full'],
-    ['M\tsrc/app/App.tsx', 'full'],
+    ['M\tapps/web/src/app/App.tsx', 'full'],
     ['M\tsupabase/migrations/001.sql', 'full'],
     ['M\tdocs/flow-06/test-matrix.md', 'full'],
     ['M\tdocs/research/dashboard/app/src/App.tsx\nM\tscripts/check-workspace-traceability.mjs', 'full'],
@@ -69,25 +74,32 @@ describe('T-218 impact matcher', () => {
 
 // D-722: S3 runs only when a changed path can reach the SQL tests or the local-stack integration tests.
 describe('T-218 S3 matcher', () => {
-  const closure = new Set(['vitest.config.ts', 'tests/integration/stack.ts', 'src/domains/identity/ui/SignInForm.tsx']);
+  const closure = new Set([
+    'vitest.config.ts',
+    'tests/integration/stack.ts',
+    'apps/web/src/domains/identity/ui/SignInForm.tsx',
+  ]);
   test.each([
     ['M\tdocs/flow-07/operating-model.md', false],
     ['M\tdocs/flow-07/work-packages.json\nM\tdocs/flow-08/dashboard.html', false],
     ['M\tgoals/reports/x.md\nA\t.claude/skills/build/SKILL.md', false],
-    ['M\tsrc/domains/food/ui/FoodScreen.tsx\nM\ttests/ui/food.test.tsx', false],
-    ['M\tsrc/domains/food/model/food.ts\nM\tsrc/ui-kit/Button.tsx\nM\tsrc/app/App.tsx', false],
+    ['M\tapps/web/src/domains/food/ui/FoodScreen.tsx\nM\ttests/ui/food.test.tsx', false],
+    [
+      'M\tapps/web/src/domains/food/model/food.ts\nM\tapps/web/src/ui-kit/Button.tsx\nM\tapps/web/src/app/App.tsx',
+      false,
+    ],
     ['M\te2e/smoke.spec.ts\nM\tdocs/research/dashboard/app/src/App.tsx', false],
     ['M\tdocs/flow-04/sql-checks.sql', true],
     ['M\tsupabase/migrations/001.sql', true],
     ['M\tsupabase/README.md', true],
     ['M\tsupabase/config.toml', true],
-    ['M\tsrc/domains/food/data/index.ts', true],
-    ['M\tsrc/domains/food/index.ts', true],
-    ['M\tsrc/platform/backend/index.ts', true],
-    ['M\tsrc/shared/result.ts', true],
+    ['M\tapps/web/src/domains/food/data/index.ts', true],
+    ['M\tapps/web/src/domains/food/index.ts', true],
+    ['M\tpackages/backend/src/backend.ts', true],
+    ['M\tpackages/shared/src/result.ts', true],
     ['M\ttests/integration/new.test.ts', true],
     ['M\ttests/integration/stack.ts', true],
-    ['M\tsrc/domains/identity/ui/SignInForm.tsx', true],
+    ['M\tapps/web/src/domains/identity/ui/SignInForm.tsx', true],
     ['M\tvitest.config.ts', true],
     ['M\tpackage.json', true],
     ['M\tpnpm-lock.yaml', true],
@@ -117,12 +129,12 @@ describe('T-218 S3 matcher', () => {
     for (const file of [
       'vitest.config.ts',
       'tests/integration/stack.ts',
-      'src/app/features.ts',
-      'src/platform/backend/index.ts',
-      'src/domains/identity/ui/SignInForm.tsx',
+      'apps/web/src/app/features.ts',
+      'apps/web/src/platform/setup.ts',
+      'apps/web/src/domains/identity/ui/SignInForm.tsx',
     ]) {
       expect(real.has(file)).toBe(true);
     }
-    expect(needsSql('M\tsrc/app/features.ts', 'pull_request')).toBe(true);
+    expect(needsSql('M\tapps/web/src/app/features.ts', 'pull_request')).toBe(true);
   });
 });

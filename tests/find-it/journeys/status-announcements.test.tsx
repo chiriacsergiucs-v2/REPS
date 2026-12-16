@@ -5,11 +5,11 @@
 // running is never announced (it would speak every second).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { addSet, newDraft, type Exercise } from '../../../src/domains/strength/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { addSet, newDraft, type Exercise } from '../../../apps/web/src/domains/strength/index.ts';
+import { t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';

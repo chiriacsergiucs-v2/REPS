@@ -2,7 +2,7 @@
 // settings give the placeholders and `isPlaceholder`; configured values are kept exactly (surrounding spaces aside);
 // a value with a line break or another control character is a typed error naming the setting, never trimmed into shape.
 import { describe, expect, test } from 'vitest';
-import { CONTROLLER_PLACEHOLDER, readControllerIdentity } from '../../src/platform/controller.ts';
+import { CONTROLLER_PLACEHOLDER, readControllerIdentity } from '../../apps/web/src/platform/controller.ts';
 
 const RELEASE = {
   VITE_CONTROLLER_NAME: 'Exemplu Sport SRL',

@@ -4,25 +4,36 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { DOMAIN_MATRIX } from '../../eslint.config.js';
-import { checkBoundaries, checkCycles, checkDocs, docsMatrix, MATRIX } from './rules.ts';
-import { readTree, specifiers, type SourceTree } from './source.ts';
+import { checkBoundaries, checkCycles, checkDocs, checkPackageGraph, docsMatrix, MATRIX } from './rules.ts';
+import { readManifests, readWorkspaceTree, specifiers, type Manifest, type SourceTree } from './source.ts';
 
-const tree = readTree('src');
+// EN-1..EN-7 read the web app and every package (ADR-032, Task 704).
+const tree = readWorkspaceTree();
 const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 
-// Synthetic trees: a minimal valid layout plus one violation each.
+// Synthetic trees: a minimal valid layout plus one violation each. Since Task 704b a domain is the package
+// `@ritm/domain-<d>` (model/, data/) plus its screens under apps/web/src/domains/<d>/ui, composed by the web index.
 const base: SourceTree = {
-  'src/shared/result.ts': 'export type R = 1;',
-  'src/shared/time.ts': "import type { R } from './result.ts';",
-  'src/platform/i18n/index.ts': "import '../../shared/result.ts';",
-  'src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '../platform/i18n/index.ts';",
-  'src/domains/strength/index.ts': "export * from './model/sets.ts';",
-  'src/domains/strength/model/sets.ts': "import type { R } from '../../../shared/result.ts';",
-  'src/domains/coaching/index.ts': "export * from './ui/Panel.tsx';",
-  'src/domains/coaching/ui/Panel.tsx': "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';",
-  'src/app/App.tsx': "import '../domains/coaching/index.ts';",
-  'src/main.tsx': "import './app/App.tsx';",
+  'packages/shared/src/result.ts': 'export type R = 1;',
+  'packages/shared/src/time.ts': "import type { R } from './result.ts';",
+  'packages/i18n/src/index.ts': "import '@ritm/shared/result';",
+  'packages/device/src/index.ts': "import '@ritm/shared/result';",
+  'packages/backend/src/index.ts': "export * from './backend.ts';",
+  'packages/backend/src/backend.ts':
+    "import '@ritm/shared/result';\nimport '@ritm/device';\nconst sdk = () => import('@supabase/supabase-js');",
+  'apps/web/src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '@ritm/i18n';",
+  'packages/domain-strength/src/index.ts': "export * from './model/index.ts';",
+  'packages/domain-strength/src/model/index.ts': "export * from './sets.ts';",
+  'packages/domain-strength/src/model/sets.ts': "import type { R } from '@ritm/shared/result';",
+  'packages/domain-strength/src/data/index.ts': "import { callFunction } from '@ritm/backend';",
+  'apps/web/src/domains/strength/index.ts': "export * from '@ritm/domain-strength';",
+  'apps/web/src/domains/strength/ui/Own.tsx': "import { x } from '@ritm/domain-strength/model';",
+  'apps/web/src/domains/coaching/index.ts': "export * from './ui/Panel.tsx';",
+  'apps/web/src/domains/coaching/ui/Panel.tsx':
+    "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';\nimport { y } from '@ritm/domain-strength';",
+  'apps/web/src/app/App.tsx': "import '../domains/coaching/index.ts';",
+  'apps/web/src/main.tsx': "import './app/App.tsx';",
 };
 const plus = (files: SourceTree): SourceTree => ({ ...base, ...files });
 
@@ -34,46 +45,83 @@ describe('T-174 domain boundaries on the source', () => {
 
   test('T-174 EN-1/EN-2 a domain outside its V1 edges fails (strength → food)', () => {
     const bad = plus({
-      'src/domains/food/index.ts': '',
-      'src/domains/strength/ui/S.tsx': "import '../../food/index.ts';",
+      'apps/web/src/domains/food/index.ts': '',
+      'apps/web/src/domains/strength/ui/S.tsx': "import '../../food/index.ts';",
     });
     expect(rules(checkBoundaries(bad))).toContain('EN-1/EN-2');
+    // The same edge between the packages, and from a screen to another domain's package root.
+    const pkg = plus({
+      'packages/domain-food/src/index.ts': '',
+      'packages/domain-strength/src/data/S.ts': "import '@ritm/domain-food';",
+      'apps/web/src/domains/strength/ui/T.tsx': "import '@ritm/domain-food';",
+    });
+    expect(rules(checkBoundaries(pkg)).filter((r) => r === 'EN-1/EN-2')).toHaveLength(2);
   });
 
   test('T-174 EN-2 dynamic and re-export specifiers are read too', () => {
     const bad = plus({
-      'src/domains/food/index.ts': '',
-      'src/domains/strength/ui/A.tsx': "const m = () => import('../../food/index.ts');",
-      'src/domains/strength/ui/B.ts': "export { x } from '../../food/index.ts';",
+      'apps/web/src/domains/food/index.ts': '',
+      'apps/web/src/domains/strength/ui/A.tsx': "const m = () => import('../../food/index.ts');",
+      'apps/web/src/domains/strength/ui/B.ts': "export { x } from '../../food/index.ts';",
     });
     expect(rules(checkBoundaries(bad)).filter((r) => r === 'EN-1/EN-2')).toHaveLength(2);
   });
 
   test('T-174 EN-3 a deep import into another domain fails', () => {
-    const bad = plus({ 'src/domains/coaching/ui/Deep.tsx': "import '../../strength/model/sets.ts';" });
+    const bad = plus({ 'apps/web/src/domains/coaching/ui/Deep.tsx': "import '@ritm/domain-strength/model';" });
     expect(rules(checkBoundaries(bad))).toContain('EN-3');
-    const fromApp = plus({ 'src/app/Deep.tsx': "import '../domains/strength/model/sets.ts';" });
+    const fromApp = plus({ 'apps/web/src/app/Deep.tsx': "import '@ritm/domain-strength/model';" });
     expect(rules(checkBoundaries(fromApp))).toContain('EN-3');
+    const fromPackage = plus({ 'packages/domain-coaching/src/data/Deep.ts': "import '@ritm/domain-strength/data';" });
+    expect(rules(checkBoundaries(fromPackage))).toContain('EN-3');
   });
 
-  test('T-174 layers: platform, shared and the UI kit never import a domain or the app', () => {
+  test('T-174 layers: platform, the packages and the UI kit never import a domain or the app', () => {
     for (const bad of [
-      plus({ 'src/platform/i18n/x.ts': "import '../../domains/strength/index.ts';" }),
-      plus({ 'src/shared/x.ts': "import '../platform/i18n/index.ts';" }),
-      plus({ 'src/ui-kit/x.tsx': "import '../domains/strength/index.ts';" }),
-      plus({ 'src/domains/strength/ui/x.tsx': "import '../../../app/App.tsx';" }),
+      plus({ 'apps/web/src/platform/x.ts': "import '../domains/strength/index.ts';" }),
+      plus({ 'packages/shared/src/x.ts': "import '../../../apps/web/src/domains/strength/index.ts';" }),
+      plus({ 'packages/i18n/src/x.ts': "import '../../../apps/web/src/app/App.tsx';" }),
+      plus({ 'packages/backend/src/x.ts': "import '../../../apps/web/src/ui-kit/Button.tsx';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import '../domains/strength/index.ts';" }),
+      plus({ 'apps/web/src/domains/strength/ui/x.tsx': "import '../../../app/App.tsx';" }),
+      plus({ 'packages/domain-strength/src/data/x.ts': "import '../../../../apps/web/src/app/App.tsx';" }),
+      plus({ 'packages/domain-strength/src/data/y.ts': "import '../../../../apps/web/src/ui-kit/Button.tsx';" }),
+      plus({ 'packages/domain-strength/src/ui/z.tsx': '' }),
+      plus({ 'apps/web/src/platform/x.ts': "import '@ritm/domain-strength';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import '@ritm/domain-strength';" }),
     ]) {
       expect(rules(checkBoundaries(bad))).toContain('layer');
     }
   });
 
+  test('T-174 layers: a package imports only the packages ADR-032 lets it, and only the backend one the SDK', () => {
+    for (const bad of [
+      plus({ 'packages/shared/src/x.ts': "import '@ritm/i18n';" }),
+      plus({ 'packages/i18n/src/x.ts': "import '@ritm/backend';" }),
+      plus({ 'packages/device/src/x.ts': "import '@ritm/backend';" }),
+      plus({ 'packages/shared/src/x.ts': "import { useState } from 'react';" }),
+      plus({ 'packages/device/src/x.ts': "import { createClient } from '@supabase/supabase-js';" }),
+      plus({ 'packages/backend/src/x.ts': "import { useState } from 'react';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import { callFunction } from '@ritm/backend';" }),
+      plus({ 'packages/domain-strength/src/data/x.ts': "import { useState } from 'react';" }),
+      plus({ 'packages/domain-strength/src/data/y.ts': "import { createClient } from '@supabase/supabase-js';" }),
+      plus({ 'packages/domain-strength/src/data/z.ts': "import '@ritm/i18n';" }),
+    ]) {
+      expect(checkBoundaries(bad), Object.values(bad).at(-1)).not.toEqual([]);
+    }
+  });
+
   test('T-174 QG-03/QG-23 no utils folder and no unknown domain folder', () => {
-    expect(rules(checkBoundaries(plus({ 'src/shared/utils/x.ts': '' })))).toContain('QG-03');
-    expect(rules(checkBoundaries(plus({ 'src/domains/commerce/index.ts': '' })))).toContain('QG-23');
+    expect(rules(checkBoundaries(plus({ 'packages/shared/src/utils/x.ts': '' })))).toContain('QG-03');
+    expect(rules(checkBoundaries(plus({ 'apps/web/src/domains/commerce/index.ts': '' })))).toContain('QG-23');
+    expect(rules(checkBoundaries(plus({ 'packages/domain-commerce/src/index.ts': '' })))).toContain('QG-23');
   });
 
   test('T-174 EN-6 a file cycle and a matrix cycle are found', () => {
-    const bad = plus({ 'src/shared/a.ts': "import './b.ts';", 'src/shared/b.ts': "import './a.ts';" });
+    const bad = plus({
+      'packages/shared/src/a.ts': "import './b.ts';",
+      'packages/shared/src/b.ts': "import './a.ts';",
+    });
     expect(rules(checkCycles(bad))).toContain('EN-6');
     expect(rules(checkCycles(base, { ...MATRIX, strength: ['coaching'] }))).toContain('EN-6');
   });
@@ -112,26 +160,83 @@ describe('T-174 domain boundaries on the source', () => {
 
 describe('T-175 pure model (EN-4)', () => {
   test('T-175 model files fail on React, the UI kit, the backend SDK, device storage or a non-kernel file', () => {
+    const model = 'packages/domain-strength/src/model/a.ts';
     const cases: SourceTree[] = [
-      { 'src/domains/strength/model/a.ts': "import { useState } from 'react';" },
-      { 'src/domains/strength/model/a.ts': "import '../../../ui-kit/Button.tsx';" },
-      { 'src/domains/strength/model/a.ts': "import { createClient } from '@supabase/supabase-js';" },
-      { 'src/domains/strength/model/a.ts': "import Dexie from 'dexie';" },
-      { 'src/domains/strength/model/a.ts': "import '../../../platform/i18n/index.ts';" },
-      { 'src/domains/coaching/model/a.ts': "import { x } from '../../strength/index.ts';" },
+      { [model]: "import { useState } from 'react';" },
+      { [model]: "import '../../../../apps/web/src/ui-kit/Button.tsx';" },
+      { [model]: "import { createClient } from '@supabase/supabase-js';" },
+      { [model]: "import Dexie from 'dexie';" },
+      { [model]: "import '@ritm/i18n';" },
+      { [model]: "import '@ritm/backend';" },
+      { [model]: "import '@ritm/device';" },
+      { [model]: "import '../data/index.ts';" },
+      { [model]: "import '../../../../apps/web/src/platform/setup.ts';" },
+      { 'packages/domain-coaching/src/model/a.ts': "import { x } from '@ritm/domain-strength';" },
+      { 'packages/domain-coaching/src/model/b.ts': "import type { x } from '@ritm/domain-strength/model';" },
     ];
     for (const files of cases) expect(rules(checkBoundaries(plus(files))), Object.values(files)[0]).toContain('EN-4');
   });
 
-  test('T-175 model files may import kernel files and other domains’ index types', () => {
+  test('T-175 model files may import kernel files and other domains’ root types', () => {
     const ok = plus({
-      'src/domains/coaching/model/a.ts':
-        "import type { x } from '../../strength/index.ts';\nimport { ok } from '../../../shared/result.ts';",
+      'packages/domain-coaching/src/model/a.ts':
+        "import type { x } from '@ritm/domain-strength';\nimport { ok } from '@ritm/shared/result';",
     });
     expect(checkBoundaries(ok)).toEqual([]);
   });
 
   test('T-175 the real tree: every model file is pure', () => {
     expect(checkBoundaries(tree).filter((v) => v.rule === 'EN-4')).toEqual([]);
+  });
+});
+
+// Task 704b: the package graph IS the domain matrix. This is enforcement of the changed layout (ADR-032, EN-1, EN-7),
+// not a new feature test: package.json dependencies are read as edges, beside the import graph above.
+describe('T-174 domain package graph (Task 704b)', () => {
+  const manifest = (deps: Record<string, string>): Manifest => ({
+    dependencies: deps,
+    exports: { '.': './src/index.ts', './model': './src/model/index.ts', './data': './src/data/index.ts' },
+  });
+  const ws = 'workspace:*';
+  const good = (): Record<string, Manifest> => {
+    const out: Record<string, Manifest> = {};
+    const all = Object.fromEntries(Object.keys(MATRIX).map((d) => [`@ritm/domain-${d}`, ws]));
+    out['apps/web/package.json'] = { dependencies: all };
+    out['package.json'] = { devDependencies: all };
+    for (const [d, edges] of Object.entries(MATRIX)) {
+      out[`packages/domain-${d}/package.json`] = manifest({
+        '@ritm/shared': ws,
+        ...Object.fromEntries(edges.map((e) => [`@ritm/domain-${e}`, ws])),
+      });
+    }
+    return out;
+  };
+
+  test('T-174 a package graph equal to the matrix passes', () => {
+    expect(checkPackageGraph(good(), {})).toEqual([]);
+  });
+
+  test('T-174 an extra, a missing or a non-workspace dependency fails', () => {
+    const extra = good();
+    extra['packages/domain-food/package.json'] = manifest({ '@ritm/shared': ws, '@ritm/domain-strength': ws });
+    expect(rules(checkPackageGraph(extra, {}))).toContain('EN-1/EN-2');
+    const missing = good();
+    missing['packages/domain-coaching/package.json'] = manifest({ '@ritm/shared': ws, '@ritm/domain-food': ws });
+    expect(rules(checkPackageGraph(missing, {}))).toContain('EN-1/EN-2');
+    const third = good();
+    third['packages/domain-food/package.json'] = manifest({ '@ritm/shared': ws, react: '19.3.1' });
+    expect(checkPackageGraph(third, {}).length).toBeGreaterThan(0);
+    const notConsumed = good();
+    notConsumed['apps/web/package.json'] = { dependencies: {} };
+    expect(checkPackageGraph(notConsumed, {}).length).toBeGreaterThan(0);
+  });
+
+  test('T-174 an import of a domain package its manifest does not declare fails', () => {
+    const tree = plus({ 'packages/domain-food/src/data/x.ts': "import '@ritm/domain-strength';" });
+    expect(rules(checkPackageGraph(good(), tree))).toContain('EN-1/EN-2');
+  });
+
+  test('T-174 the real package graph equals the domain matrix and the real packages import only what they declare', () => {
+    expect(checkPackageGraph(readManifests(), tree)).toEqual([]);
   });
 });

@@ -58,7 +58,7 @@ jobs:
       - name: Assemble the site (app at the root, presentation at dashboard/, technical dashboards under dashboard-technical/)
         run: |
           mkdir -p site/dashboard-technical/plan
-          cp -r dist/. site/
+          cp -r apps/web/dist/. site/
           node scripts/build-presentation.mjs site/dashboard/index.html
           cp docs/flow-08/dashboard.html site/dashboard-technical/index.html
           if [ -d docs/flow-08/screens ]; then cp -r docs/flow-08/screens site/dashboard-technical/screens; fi

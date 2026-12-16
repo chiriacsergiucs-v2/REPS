@@ -3,8 +3,8 @@
 // withdrawal the journal stays readable with the withdrawn banner and its "Dă din nou acordul" link.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '@ritm/i18n';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

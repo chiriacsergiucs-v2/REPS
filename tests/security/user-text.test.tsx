@@ -7,11 +7,11 @@
 // element it names exists, and nothing it would run has run. The lint half is tests/security/raw-html-lint.test.ts.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { addSet, newDraft } from '../../src/domains/strength/index.ts';
-import { t } from '../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../src/shared/decimal.ts';
-import type { Uuid } from '../../src/shared/ids.ts';
-import type { IanaZone, Instant } from '../../src/shared/time.ts';
+import { addSet, newDraft } from '../../apps/web/src/domains/strength/index.ts';
+import { t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import {
   clientRoute,
   renderTrainer,

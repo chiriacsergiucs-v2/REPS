@@ -1,10 +1,10 @@
 // Builds the production bundle into a temporary directory for the S4 checks (T-177, T-178, T-201), with optional
-// feature overrides and public build settings. The real vite.config.ts is used, so the checks see the shipped build.
+// feature overrides and public build settings. The real apps/web/vite.config.ts is used, so the checks see the shipped build.
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { build } from 'vite';
-import { featureConstant, type FeatureId } from '../../src/app/features.ts';
+import { featureConstant, type FeatureId } from '../../apps/web/src/app/features.ts';
 
 export type Built = { dir: string; files: Record<string, string> };
 
@@ -16,7 +16,8 @@ export async function buildApp(options: { disable?: FeatureId[]; env?: Record<st
   Object.assign(process.env, env);
   try {
     await build({
-      configFile: 'vite.config.ts',
+      root: 'apps/web',
+      configFile: 'apps/web/vite.config.ts',
       mode: 'production',
       logLevel: 'silent',
       build: { outDir: dir, emptyOutDir: true },

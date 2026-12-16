@@ -1,10 +1,10 @@
 // In-memory identity `data/` (ui-tests.md §2 rule 1): the same IdentityData interface as production, with a code
 // "mailbox" so a find-it test can type the code that was "sent". A wrong code and an unknown address give the same
 // answer, as the auth API does (F-001 E1).
-import type { HealthConsent, IdentityData, Profile, Session } from '../../../src/domains/identity/index.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import type { HealthConsent, IdentityData, Profile, Session } from '../../../apps/web/src/domains/identity/index.ts';
+import { err, ok } from '@ritm/shared/result';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 export const GOOD_CODE = '246810';
 

@@ -2,10 +2,10 @@
 // 1280 px (WP-059, WP-056). The fakes answer as row-level security would: a category not shared reads nothing.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 import { session, set } from '../fakes/coaching.ts';
 import { setOnline } from '../strength/strength-render.tsx';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';

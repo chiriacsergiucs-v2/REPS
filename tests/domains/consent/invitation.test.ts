@@ -2,8 +2,13 @@
 // device half: the token and code formats; the server half is supabase/tests/consent_invitations.sql) and T-225 (the
 // link carries the token only in its fragment).
 import { describe, expect, test } from 'vitest';
-import { formatCode, invitationLink, normalizeCode, readInvitationSecret } from '../../../src/domains/consent/index.ts';
-import { sharedCategories } from '../../../src/domains/consent/model/index.ts';
+import {
+  formatCode,
+  invitationLink,
+  normalizeCode,
+  readInvitationSecret,
+} from '../../../apps/web/src/domains/consent/index.ts';
+import { sharedCategories } from '@ritm/domain-consent/model';
 
 const TOKEN = 'Tk3n_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-a';
 

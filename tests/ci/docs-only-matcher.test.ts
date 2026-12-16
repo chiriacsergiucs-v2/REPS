@@ -19,7 +19,7 @@ describe('T-218 docs-only matcher', () => {
   });
 
   test.each([
-    ['source code', ['M\tsrc/main.tsx']],
+    ['source code', ['M\tapps/web/src/main.tsx']],
     ['docs plus code', ['M\tdocs/flow-01/stage-report.md', 'M\tpackage.json']],
     ['the lockfile', ['M\tpnpm-lock.yaml']],
     ['a workflow', ['M\t.github/workflows/ci.yml']],

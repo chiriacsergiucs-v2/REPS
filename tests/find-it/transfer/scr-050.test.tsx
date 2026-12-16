@@ -3,7 +3,7 @@
 // table (UIAC-SCR050-03) and hostile cells shown as text only (T-117).
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import {

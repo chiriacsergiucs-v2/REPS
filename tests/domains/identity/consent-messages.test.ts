@@ -1,12 +1,12 @@
 // T-310 (WP-065, G-144; D-502): the shared command-message mappers of the journal domains answer `consent_required`
 // with the approved consent message, never the generic error; the consent controller line follows the release settings.
 import { describe, expect, test } from 'vitest';
-import { goalMessage } from '../../../src/domains/food/ui/GoalForm.tsx';
-import { commandMessage } from '../../../src/domains/food/ui/shared.ts';
-import { controllerLine } from '../../../src/domains/identity/ui/ConsentScreen.tsx';
-import { commandText } from '../../../src/domains/strength/ui/shared.tsx';
-import { readControllerIdentity } from '../../../src/platform/controller.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { goalMessage } from '../../../apps/web/src/domains/food/ui/GoalForm.tsx';
+import { commandMessage } from '../../../apps/web/src/domains/food/ui/shared.ts';
+import { controllerLine } from '../../../apps/web/src/domains/identity/ui/ConsentScreen.tsx';
+import { commandText } from '../../../apps/web/src/domains/strength/ui/shared.tsx';
+import { readControllerIdentity } from '../../../apps/web/src/platform/controller.ts';
+import { t } from '@ritm/i18n';
 
 const refused = { kind: 'consent_required' } as const;
 

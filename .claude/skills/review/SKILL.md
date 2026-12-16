@@ -1,6 +1,6 @@
 ---
 name: review
-description: Independent, read-only review of a diff against its package, acceptance criteria, the quality-gate checklist and the threats it touches, reporting findings by severity with file, line and rule id. Use when a package reaches lifecycle step 12, on "review this", and always for changes under supabase/ or src/platform/backend. Do not use when the diff is one you wrote yourself (ask another agent), the question is about boundaries only (use architecture-validation) or the task is to fix findings (use build).
+description: Independent, read-only review of a diff against its package, acceptance criteria, the quality-gate checklist and the threats it touches, reporting findings by severity with file, line and rule id. Use when a package reaches lifecycle step 12, on "review this", and always for changes under supabase/ or apps/web/src/platform/backend. Do not use when the diff is one you wrote yourself (ask another agent), the question is about boundaries only (use architecture-validation) or the task is to fix findings (use build).
 ---
 
 # review
@@ -12,7 +12,7 @@ Implements `docs/flow-07/skills.md` §2.5. Common rules: `docs/flow-07/skills.md
 - Lifecycle step 12 of every package, started when the pull request opens and run in parallel with CI
   (`docs/flow-07/operating-model.md` §3, D-720).
 - "Review this", "is this ready".
-- Always for changes under `supabase/` or `src/platform/backend`.
+- Always for changes under `supabase/` or `apps/web/src/platform/backend`.
 
 ## When not to use
 
@@ -31,7 +31,7 @@ ids the diff touches in `docs/flow-06/threat-model.md`.
 1. For each AC of the package, find the test that proves it.
 2. Walk the QG checklist of the pull request template; mark each gate met, not met or not applicable.
 3. Security pass: RLS and grants, secrets, origins, input validation, logging.
-4. UI pass when the diff touches `src/ui-kit` or a domain's `ui/` folder (D-718): apply
+4. UI pass when the diff touches `apps/web/src/ui-kit` or a domain's `ui/` folder (D-718): apply
    `.claude/skills/web-design-guidelines/SKILL.md` and `.claude/skills/react-best-practices/SKILL.md`; a finding cites
    the vendored rule name, and is blocking only when it also breaks a QG id.
 5. Look for duplicated rule text (a rule restated instead of cited by id) and dead code.

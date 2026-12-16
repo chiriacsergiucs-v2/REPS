@@ -2945,6 +2945,24 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 169,
+      "title": "App name: the owner chose REPS on 2026-12-16 to replace the provisional name RitM (D-491). REPS stays provisional until the domain and trademark checks of Question 170 and Legal 49 are settled.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-16, in chat: the name will be REPS. Chosen from the owner shortlist of 2026-12-16 (DuoFit, PACT, Trainr, PACE, HiFive, NEXUS, REPS, PlusOne, Dojo, CrewFit, Groove). Not applied yet: the placeholder RitM stays in code, copy and documents until Question 170 is answered.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 170,
+      "title": "Secure the name REPS: (a) the domain reps.ro; (b) a trademark search at OSIM and EUIPO; (c) when to rename code, copy and documents (Question 169).",
+      "kind": "action",
+      "status": "open",
+      "answer": "Seen on 2026-12-16 (tool results, unverified by a registrar): reps.ro registry status PendingDelete, registrar Tool Domains Ltd, registered 2018-11-28, parked; reps.com, reps.app and reps.fit taken. A daily local check named check-reps-ro-status reports when reps.ro changes. No domain variant, no OSIM or EUIPO search and no rename has been done.",
+      "was": [],
+      "sources": []
     }
   ]
 }

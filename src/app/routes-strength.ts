@@ -1,5 +1,5 @@
 // Mounted strength routes (FLOW 12), each inside its feature constant's branch (T-201). Kept apart so domain work does
-// not collide in routes.ts. navigation.md §4: RT-12..RT-14 (F-018), RT-15 and RT-16 (F-045), RT-36 (F-055).
+// not collide in routes.ts. navigation.md §4: RT-12..RT-14 (F-018), RT-15 and RT-16 (F-045), RT-36 (F-055), RT-38 (F-018, Task 88).
 import type { RouteDef } from './route-def.ts';
 
 export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
@@ -8,6 +8,8 @@ export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-12', pattern: '/antrenamente', auth: 'signedIn' },
         { id: 'RT-13', pattern: '/antrenamente/activ', auth: 'signedIn' },
         { id: 'RT-14', pattern: '/antrenamente/sesiune/:id', auth: 'signedIn' },
+        // SCR-062 Activity (Task 88, ADR-030): behind the strength feature, which owns the activity table.
+        { id: 'RT-38', pattern: '/antrenamente/activitate', auth: 'signedIn' },
       ] as const)
     : []),
   ...(__FEATURE_F_018__ && __FEATURE_F_055__

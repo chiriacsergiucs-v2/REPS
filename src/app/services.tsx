@@ -20,6 +20,7 @@ import { foodData, foodTrainerReads, type FoodData, type FoodTrainerReads } from
 import { identityData, type IdentityData, type Session } from '../domains/identity/index.ts';
 import {
   strengthData,
+  type ActivityServer,
   strengthTrainerReads,
   type StrengthData,
   type StrengthTrainerReads,
@@ -47,6 +48,8 @@ export interface AppData {
   food: FoodData;
   consent: ConsentData;
   strength: StrengthData;
+  /** SCR-062 Activity (Task 88, ADR-030); absent in production (the route uses the backend adapter, keeping it out of the start chunk, D-481); tests may pass a fake. */
+  activity?: ActivityServer;
   /** The import wizard's and the workout export's `data/` (F-023, F-060; G-071, G-038). */
   transfer: TransferData;
   /** Notes, comments and preparation notes (F-022, F-068, F-069; G-054). */

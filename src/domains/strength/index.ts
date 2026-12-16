@@ -1,10 +1,10 @@
 // strength domain public surface (EN-3: other domains and src/app reach it only through this file).
 export * from './model/index.ts';
 export {
-  backendActivityServer,
   backendServer,
   createStrengthData,
   deviceDrafts,
+  loadActivityServer,
   strengthData,
   strengthTrainerReads,
   type ActivityServer,

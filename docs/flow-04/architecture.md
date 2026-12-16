@@ -134,7 +134,7 @@ flowchart BT
 ```
 
 The graph shows the allowed domain edges. V1 TypeScript code uses a subset (`domains.md` › V1 TypeScript edges: only
-coaching → strength, food, consent and transfer → strength), and measurement has no `src` folder in V1; EN-1 and EN-2
+coaching → strength, food, consent and transfer → strength), and measurement has a `src` folder with no edge since Task 115; EN-1 and EN-2
 enforce the subset (FLOW 09 RV2-021). Arrows point from the importer to the imported module. Every domain may also import `src/platform` and `src/shared`
 (drawn once for identity). No domain imports `src/app`; `src/platform` imports no domain (EN-1).
 

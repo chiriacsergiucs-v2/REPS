@@ -32,6 +32,10 @@
   cells as G-037, D-470; day totals as read, never recomputed); it imports the food index types, so the transfer → food
   V1 TypeScript edge is added (`domains.md`). C-FO-34 gets its device caller, the repeat dialog on SCR-014 (Task 80).
   Tests deferred (D-729, `planning/test-gaps.md`).
+- **Revision 2026-12-16 (Tasks 88, 115; change class C4):** Task 88 gives C-ST-30..C-ST-33 their device caller, SCR-062
+  Activity (route RT-38, `/antrenamente/activitate`), with no contract change. §2.2 notes the device-side read types and
+  typed read port of Task 115 (`src/domains/measurement/`), with no new function, no grant and no caller. Tests deferred
+  (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-15 (Epic 127 Exercise, steps and activity logging, PF-034; change class C4, owner scope decision 2026-12-15; ADR-030, Task 83):** planned, not built: the strength domain gets the owner-only `ActivityEntry` type, table `strength_activity_entries`, commands `strength_log_activity`, `strength_revise_activity`, `strength_set_activity_deleted` and the read `strength_list_activities(p_from, p_to)`. Their §2.5 rows are added by the tasks that build them (Tasks 84 and 86), so no contract row exists yet. No trainer path. The calorie-burn estimate is derived on read in two forms (ADR-030 decision 3) and is a later task.
 - **Revision 2026-12-15 (F-055 Estimated one-rep max, F-096 Personal records per exercise, F-097 Exercise progress graph; change class C4, owner-approved in the 2026-12-15 session; D-495..D-501, ADR-029):** §2.5 adds C-ST-27 to C-ST-29 (pure device models) and the types `OneRepMaxEstimate`, `ExerciseRecords`, `RecordSource` and `ProgressPoint`. No new server function, table or view: the models read `listSessions` (C-ST-12), whose authorization is decided in the database. Impact: C-ST-27..29 → AC-F055-01..03, AC-F096-01..06, AC-F097-01..03 → T-300..T-309.
 - **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C4, owner-approved in the 2026-12-15 session; D-482..D-485, ADR-026):** §2.4 adds six optional nutrient fields to `LabelEntryInput` and `FoodEntry` (C-FO-01, C-FO-02, C-FO-06, C-FO-07, C-FO-08), the types `FoodGoal`, `GoalError`, `NutrientTarget`, `TargetError` and `DayNutrients`, and C-FO-22 to C-FO-31. Impact: C-FO-22..31 → T-261 to T-285 → WP-096, WP-097, WP-098.
@@ -222,7 +226,10 @@ export type PilotEventType =
 | C-ME-03 | `freezePilot` | operator command | pilot operator | kickoff date, zone, roster, pairings (OPEN-321) | Refused after `frozen_at` | Service role only | — | tables `measurement_pilot_settings`, `measurement_pilot_roster`, `measurement_pilot_pairings` | — ([B:722]) |
 
 No client-facing measurement contract exists; the app has no event-sending code except the two command inputs of D-421
-(`elapsedMs`) and `recordNoteDisplayed` (C-CH-04).
+(`elapsedMs`) and `recordNoteDisplayed` (C-CH-04). Task 115 adds the device-side read types (`PilotEvent`, `EventGap`) and
+a typed read port in `src/domains/measurement/` for C-ME-02 and the view `measurement_event_gaps`; it has no backend
+binding and no caller (the operator stays outside the app), and an event type holds no note text, load, reps or energy
+value (BR-044). How a client could reach the operator read is an open owner question on Task 115.
 
 ### 2.3 consent (F-002, F-003, F-020, F-021, F-067)
 

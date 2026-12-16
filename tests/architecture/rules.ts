@@ -2,13 +2,13 @@
 // over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree.
 import { cycles, imports, type Import, type SourceTree } from './source.ts';
 
-/** Domains with a src folder in V1 (measurement has none, RV2-021; discovery and commerce are deferred). */
-export const SRC_DOMAINS = ['identity', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
+/** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
+export const SRC_DOMAINS = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
 export type SrcDomain = (typeof SRC_DOMAINS)[number];
 
 /**
  * The V1 TypeScript matrix (domains.md › V1 TypeScript edges). Changing it needs domains.md in the same pull request
- * (EN-7, QG-03). measurement is listed because the table lists it, with no edge.
+ * (EN-7, QG-03). measurement has a src folder since Task 115 and no edge.
  */
 export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   identity: [],

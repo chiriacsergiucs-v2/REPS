@@ -56,7 +56,7 @@ not merge."
 
 Checks: C1 `pnpm docs:check && pnpm check:refs && pnpm check:ids && pnpm check:coverage`; C2 `pnpm format:check`; C3 the
 `git diff --name-only origin/main...HEAD` over the scope manifest, feature register, `work-packages.json` and
-`docs/flow-04/adr` prints nothing; "C1 to C3 run after every step. C4 and C5 run at the end of each phase (after S13,
+`docs/adr/` prints nothing; "C1 to C3 run after every step. C4 and C5 run at the end of each phase (after S13,
 S16, S23, S30, S34)"; C5 needs "an independent reviewer samples at least 20 entries per phase". Limit: "Max loops: 3
 per step". "Fix the cause of a failure; never weaken a check (operating-model §5)."
 

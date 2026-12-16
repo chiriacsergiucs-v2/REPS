@@ -16,7 +16,7 @@ selected scope: `docs/flow-10/scope-manifest.md`.
 2. `planning/README.md` and `planning/tasks.json` — the task you work on, its epic and what it needs (D-728)
 3. `docs/flow-06/quality-gates.md` — the QG ids
 4. `docs/flow-04/domains.md` — domains, edges, EN checks
-5. `docs/flow-04/adr/ADR-000-index.md` — the ADR register
+5. `docs/adr/ADR-000-index.md` — the ADR register
 
 ## Design source
 
@@ -27,7 +27,7 @@ The look comes from the Ritm design-system artifact (claude.ai artifact `b3e13ca
 - Installable phone-first web app (ADR-002)
 - TypeScript strict and React 19 (ADR-003)
 - Vite, pnpm, Node 24, ESLint, Prettier, Vitest, exact pins (ADR-004)
-- Managed Postgres backend with row-level security: Proposed, owner decision OD-1 (ADR-005)
+- Managed Postgres backend with row-level security: Supabase, accepted by the owner 2026-12-09 (ADR-005)
 - Tests: Vitest unit and jsdom find-it, SQL policy tests, a small Playwright smoke (ADR-017)
 - Deploy after CI on the `main` tip; production behind owner approval (ADR-019)
 - Domain folders and boundary enforcement (ADR-022)
@@ -41,6 +41,7 @@ creates it.
   shared components; `src/domains/<d>/{model,data,ui,index.ts}` one folder per domain
 - `supabase/` migrations and SQL tests; `tests/` Vitest; `e2e/` Playwright smoke
 - `planning/` the planning store: milestones, epics, tasks, questions and legal items (D-728)
+- `docs/adr/` the ADR index and pending or in-progress ADRs; `docs/adr-done/` ADRs merged on `main` (D-731)
 - `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` retired goal files,
   frozen (`goals/README.md`)
 - `.claude/skills/` the seven skills; `.claude/settings.json` permissions for the Commands table

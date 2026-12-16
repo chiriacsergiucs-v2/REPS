@@ -31,7 +31,7 @@ never approves its own implementation.
 3. Check each new type, table, function or policy against `contracts.md` and `data-model.md`.
 4. Run the EN checks that exist (EN-1..EN-8; built by WP-023 and the SQL tests).
 5. Decide whether a stop condition of operating-model §7.2 applies. If it does, report that an ADR is required (next
-   number from `docs/flow-04/adr/ADR-000-index.md`, D-703); never self-approve it.
+   number from `docs/adr/ADR-000-index.md`, D-703; created pending in `docs/adr/`, D-731); never self-approve it.
 6. Report findings by severity: blocking, should fix, note.
 
 ## Checks

@@ -27,7 +27,7 @@ session is tagged `[VERIFY]`. Language: English (`goals/ritm-feature-plan.md:140
   text (`CLAUDE.md:3-5`).
 - "Read first" list (`CLAUDE.md:13-19`): 1 precedence (`docs/flow-07/operating-model.md` §1.1); 2
   `docs/flow-07/work-packages.json`; 3 `docs/flow-06/quality-gates.md`; 4 `docs/flow-04/domains.md`; 5
-  `docs/flow-04/adr/ADR-000-index.md`. All five were read in this session (section 5).
+  `docs/adr/ADR-000-index.md`. All five were read in this session (section 5).
 - Product: phone-first installable PWA in Romanian; an athlete keeps a nutrition and strength journal; a trainer reads it
   only with the athlete's consent (`CLAUDE.md:9-11`).
 - Stack (`CLAUDE.md:21-29`): PWA (ADR-002), TypeScript strict and React 19 (ADR-003), Vite, pnpm, Node 24, ESLint,
@@ -101,7 +101,7 @@ from an example.
 | --- | --- | --- | --- |
 | F-### | Feature | `docs/flow-02/features.json` (90 entries) and the register `docs/flow-02/feature-register.md:7-103` | F-090 |
 | WP-### | Work package | `docs/flow-07/work-packages.json` (66 packages) and `docs/backlog.md` rows | WP-092 (numbers are not contiguous) |
-| ADR-0## | Architecture decision | File names in `docs/flow-04/adr/` (22 ADR files plus the index) | ADR-022 (`scripts/refs-allow.json:10` says ADR-023 is the next free number, not yet written) |
+| ADR-0## | Architecture decision | File names in `docs/adr/` (22 ADR files plus the index) | ADR-022 (`scripts/refs-allow.json:10` says ADR-023 is the next free number, not yet written) |
 | QG-## | Quality gate | `docs/flow-06/quality-gates.md:30-60` | QG-27 |
 | EN-# | Architecture enforcement check | `docs/flow-04/domains.md:232-250` | EN-8 (`domains.md:246`; the EN ids found in that file are EN-1 to EN-8) |
 | T-### | Test | Matrix in `docs/flow-06/test-matrix.md` (checked by `scripts/check-coverage.mjs:26-39`) | T-245 |
@@ -110,7 +110,7 @@ from an example.
 | UIAC-SCR###-## | UI acceptance criterion | `docs/flow-05/` | UIAC-SCR055-02 |
 | BR-###, TV-### | Business rule, test vector | `docs/flow-03/business-rules.md` | BR-048, TV-038 |
 | D-### | Decision | `docs/apf/review.md` and `docs/flow-03/decisions.md` and other flow decision tables | D-803 |
-| OD-# | Owner decision | `docs/flow-04/adr/ADR-000-index.md:103-110` | OD-5 (OD-1 to OD-5) |
+| OD-# | Owner decision | `docs/adr/ADR-000-index.md:103-110` | OD-5 (OD-1 to OD-5) |
 | OPEN-### | Open item | `docs/flow-03/decisions.md` | OPEN-404 |
 | OA-## | Owner action | `docs/flow-07/work-packages.json` blockers | OA-16 |
 | G-### | Gap (ledger) | `docs/gaps.md` (53 open rows) and `docs/gaps-archive.md` (32 rows); header `docs/gaps.md:3-7` says ids are never reused and unique across both files | G-115 (highest row id in the two ledgers; ids are not contiguous; a larger G number in `docs/flow-01` is a Furniture Builder id) |
@@ -237,7 +237,7 @@ Goal checks (`goals/ritm-feature-plan.md:153-178`):
 | --- | --- | --- |
 | C1 docs consistent, no id collides | `pnpm docs:check && pnpm check:refs && pnpm check:ids && pnpm check:coverage` | After every step |
 | C2 formatted | `pnpm format:check` | After every step |
-| C3 scope-governing files untouched | `git diff --name-only origin/main...HEAD -- docs/flow-10/scope-manifest.md docs/flow-02/feature-register.md docs/flow-07/work-packages.json docs/flow-04/adr` prints nothing | After every step |
+| C3 scope-governing files untouched | `git diff --name-only origin/main...HEAD -- docs/flow-10/scope-manifest.md docs/flow-02/feature-register.md docs/flow-07/work-packages.json docs/adr/` prints nothing | After every step |
 | C4 phase outputs complete | Independent reviewer's findings list empty or fixed and re-reviewed | After S13, S16, S23, S30, S34 |
 | C5 every statement traces | Independent reviewer samples at least 20 entries per phase | After S13, S16, S23, S30, S34 |
 
@@ -356,14 +356,14 @@ Domain table` (59 Notes on the edges, 77 V1 TypeScript edges, 92 Derived values)
 `## System context`; 163 `## Proposed repository tree`; 232 `## Enforcement`; 251 `## Validation`; 262 `## Open items
 for the second pass (after FLOW 03)`.
 
-### 5.6 `docs/flow-04/adr/ADR-000-index.md`
+### 5.6 `docs/adr/ADR-000-index.md`
 
 Exists. 135 lines, 11275 bytes. Headings: 1 title; 14 `## Register` (22 ADRs, rows at `:18-39`: ADR-001 System shape
 to ADR-022 Repository and boundaries); 44 `## Dependency order`; 103 `## Owner decisions required` (OD-1 to OD-5); 113 `##
 Gate B status (first pass)`; 119 `## Revision 2026-12-08 (FLOW 04 second pass)`; 128 `## Revision 2026-12-09 (FLOW 09,
 corrections-A)`. Status mix from the register rows: ADR-005, ADR-008, ADR-018, ADR-020 "Accepted (owner, 2026-12-09)";
 ADR-021 "Proposed (owner decision required)" (`:38`); the rest Accepted (autonomous). The directory
-`docs/flow-04/adr/` holds 23 entries (`ls | wc -l`: the index and 22 ADR files).
+`docs/adr/` holds 23 entries (`ls | wc -l`: the index and 22 ADR files).
 
 ### 5.7 `docs/flow-07/work-packages.json`
 

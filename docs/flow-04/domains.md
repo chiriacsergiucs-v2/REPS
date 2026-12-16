@@ -5,7 +5,7 @@
 - Inputs: `docs/flow-02/features.json` (89 features, `domain` and `dependsOn` fields), `docs/flow-01/knowledge-audit.md`,
   `docs/flow-01/engineering-reference.md` (ER), baseline `docs/baseline/Ritm-baseline.md` (sha256 `296dccef…bc0c7`),
   Furniture Builder at `007b68ac` (read-only).
-- Citation form: `[B:n]` baseline line; `FB path:line` Furniture Builder; `ADR-0NN` files in `docs/flow-04/adr/`.
+- Citation form: `[B:n]` baseline line; `FB path:line` Furniture Builder; `ADR-0NN` files in `docs/adr/`.
 - Reviewer: an in-context analytical pass, not an independent agent.
 - **Revision 2026-12-09 (FLOW 09, corrections-A):** the trainer capability is gone from identity (D-414, RV2-018); the
   event wording follows R-11 (RV2-005); F-090 (coaching) is the trainer read path and the composition claim is restated

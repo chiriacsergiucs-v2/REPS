@@ -17,6 +17,8 @@ Implements `docs/flow-07/skills.md` §2.6. Common rules: `docs/flow-07/skills.md
 
 - Code or tests: `build`, `feature` or `test`.
 - An implemented ADR needs to change: supersede it with a new ADR that links the old one (D-703).
+- Moving an ADR between `docs/adr/` and `docs/adr-done/` follows `docs/flow-07/change-management.md` §5.1 (D-731) and
+  is done in the implementing pull request, not here.
 
 ## Preconditions
 

@@ -49,7 +49,7 @@ export function definitions(files) {
   const defs = new Map();
   const add = (id, where) => (defs.get(id) ?? defs.set(id, new Set()).get(id)).add(where);
   for (const [path, text] of Object.entries(files)) {
-    const adr = path.match(/^docs\/flow-04\/adr\/(ADR-0\d{2})/);
+    const adr = path.match(/^docs\/adr(?:-done)?\/(ADR-0\d{2})/);
     if (adr) add(adr[1], path);
     if (path === 'docs/flow-02/features.json' || path === 'docs/flow-07/work-packages.json') {
       for (const item of JSON.parse(text)) add(item.id, `${path}: ${JSON.stringify(item).slice(0, 200)}`);
@@ -84,8 +84,8 @@ function selfTest() {
   const clean = { 'docs/r.md': '| D-001 | old |\n| D-003 | added on the branch |\n' };
   const same = main; // the same commit on both sides is not a collision
   const run = (t) => collisions(definitions(t), definitions(base), definitions(main)).map((c) => c.id);
-  const adrMain = { 'docs/flow-04/adr/ADR-023-a.md': '' };
-  const adrBranch = { 'docs/flow-04/adr/ADR-023-b.md': '' };
+  const adrMain = { 'docs/adr/ADR-023-a.md': '' };
+  const adrBranch = { 'docs/adr/ADR-023-b.md': '' };
   const problems = [];
   if (JSON.stringify(run(clash)) !== '["D-002"]') problems.push('a row id added on both sides was not reported');
   if (run(clean).length) problems.push('a fresh id was reported as a collision');

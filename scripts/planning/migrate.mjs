@@ -40,7 +40,7 @@ const F = {
   decisions: 'docs/flow-03/decisions.md',
   dataModel: 'docs/flow-04/data-model.md',
   ownerDecisions: 'docs/flow-10/owner-decisions.md',
-  adrIndex: 'docs/flow-04/adr/ADR-000-index.md',
+  adrIndex: 'docs/adr/ADR-000-index.md',
   legal: 'docs/flow-06/legal-and-privacy.md',
   features: 'docs/flow-02/features.json',
   wsJson: 'docs/research/dashboard/workspace/work-packages.json',

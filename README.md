@@ -27,3 +27,19 @@ required check is `verify`.
 | Licences    | `pnpm check:licences`                     |
 | Ids         | `pnpm check:ids`                          |
 | Environment | `pnpm env:check`                          |
+
+## Demo routes (local preview)
+
+Open the app as the seeded demo athlete or trainer, with no sign-in screen (Task 699). Local stack and dev server only:
+nothing of this exists in `pnpm build`, and the dev server refuses a backend that is not on this machine.
+
+```bash
+pnpm exec supabase start
+pnpm demo:seed
+pnpm demo
+```
+
+Then open `http://localhost:5173/RitM/user` (athlete `atlet@demo.ritm.test`, opens the journal) or
+`http://localhost:5173/RitM/trainer` (trainer `antrenor@demo.ritm.test`, opens Conexiuni, where the athlete shares
+workouts and food). Both are synthetic accounts, password `ritm-demo-only`, seeded by `supabase/demo/seed.sql`; every
+read and write still runs as that user under row-level security. Run `pnpm demo:seed` again to refresh the dates.

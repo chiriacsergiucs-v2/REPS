@@ -277,6 +277,19 @@ export function storedSession(): BackendSession | null {
   }
 }
 
+/** The link's adoption while it runs; null when none is. A refused link answers null (the stored session is used). */
+let linkAdoption: Promise<Result<BackendSession | null, Transport> | null> | null = null;
+
+async function adoptLink(
+  api: SupabaseClient,
+  link: { access_token: string; refresh_token: string },
+): Promise<Result<BackendSession | null, Transport> | null> {
+  const { data, error } = await api.auth.setSession(link);
+  if (!error && data.session) return ok(toSession(data.session));
+  if (error && isTransportFailure(error)) return err({ kind: 'unconfirmed' });
+  return null;
+}
+
 /**
  * C-ID-03 transport: the session from an email sign-in link opened at launch, else the stored session, refreshed
  * silently when its access token has expired. A refused link falls back to the stored session.
@@ -289,9 +302,18 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
     const link = launchLink;
     launchLink = null;
     if (link) {
-      const { data, error } = await api.auth.setSession(link);
-      if (!error && data.session) return ok(toSession(data.session));
-      if (error && isTransportFailure(error)) return err({ kind: 'unconfirmed' });
+      // One adoption for the link, shared by every call made while it runs: the link is taken once, so a second
+      // restore (React strict mode runs the launch effect twice in development) must wait for it, not read the
+      // storage before it is written and conclude there is no session.
+      const adopting = adoptLink(api, link);
+      linkAdoption = adopting;
+      void adopting.finally(() => {
+        if (linkAdoption === adopting) linkAdoption = null;
+      });
+    }
+    if (linkAdoption) {
+      const adopted = await linkAdoption;
+      if (adopted) return adopted;
     }
     const { data, error } = await api.auth.getSession();
     if (error) return isTransportFailure(error) ? err({ kind: 'unconfirmed' }) : ok(null);
@@ -399,5 +421,6 @@ export function resetBackendForTests(): void {
   client?.auth.stopAutoRefresh().catch(() => undefined);
   client = null;
   launchLink = null;
+  linkAdoption = null;
   waitingListeners.clear();
 }

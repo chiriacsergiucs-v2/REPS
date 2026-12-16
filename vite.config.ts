@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { featureDefines } from './src/app/features.ts';
 import { readControllerIdentity } from './src/platform/controller.ts';
+import { demoRoutes } from './scripts/demo/demo-routes.ts';
 
 // Served from the repository's GitHub Pages path (ADR-018).
 const BASE = '/RitM/';
@@ -109,5 +110,5 @@ function pwaShell(): Plugin {
 export default defineConfig({
   base: BASE,
   define: featureDefines(),
-  plugins: [react(), securityHeaders(), pwaShell()],
+  plugins: [react(), securityHeaders(), pwaShell(), demoRoutes()],
 });

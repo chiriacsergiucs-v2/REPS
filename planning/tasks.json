@@ -37526,6 +37526,33 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 699,
+      "title": "Dev-preview demo routes /user and /trainer with seeded demo accounts",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the local stack is seeded (pnpm demo:seed) and the dev server runs (pnpm demo), when /RitM/user is opened, then the app opens the journal signed in as the demo athlete with no sign-in screen.",
+          "Given the same setup, when /RitM/trainer is opened, then the app opens Conexiuni signed in as the demo trainer, who reads the athlete's journal only through the seeded consent grant.",
+          "Given a production build, when it is inspected, then it holds neither route nor the demo password, and the dev plugin refuses a backend that is not on this machine."
+        ],
+        "tests": []
+      },
+      "evidence": "Verified locally with the local stack and a Playwright run (not CI): /RitM/user and /RitM/trainer redirect to /jurnal and /conexiuni signed in as the seeded accounts; the trainer lists the athlete and opens the shared workouts. lint, format:check, typecheck, check:ids, test:ci-matchers, check-agent-files pass; 76 related test files (918 tests) pass. Not pushed, merged, deployed or live-verified. Fixed in the same change: a second restore during an email-link launch read the session before it was stored (dev strict mode) — backend currentSession now shares one link adoption. Uncovered items are rows in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created and built on the owner's request: routes served by the Vite dev server (scripts/demo/demo-routes.ts), seed in supabase/demo/seed.sql; demo accounts are invented because the design-system artifact holds no users (owner chose fake users)."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

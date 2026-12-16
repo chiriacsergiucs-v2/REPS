@@ -37759,6 +37759,196 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 705,
+      "title": "Multi-client phase 3: Expo app shell for Android and iPhone, design tokens, native UI kit and native storage adapters, following reserv",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          170,
+          171,
+          172,
+          173
+        ],
+        "tasks": [
+          704
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given apps/mobile, when pnpm --filter @ritm/mobile run export:check runs, then Expo bundles the app for iOS and Android and exits 0.",
+          "Given the app config, when it is read, then the Android application id and the iOS bundle identifier are named placeholders marked for the owner, no signing material is in the repository, and the build profiles development, preview and production exist as in reserv's eas.json.",
+          "Given packages/tokens, when its generator runs, then the web-neutral tokens JSON copied from the design-system artifact produces a typed native theme and its check passes.",
+          "Given the app shell, when it starts signed out, then every visible text goes through t() with a typed key, the Supabase session is held in expo-secure-store and the app calls only the hosts in its config through packages/backend.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 706,
+      "title": "Multi-client phase 5: CI and checks for the mobile app (export check, Maestro flows check, impact matcher, EAS build workflow on demand)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          705
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a pull request that changes apps/mobile or a shared package, when CI runs, then the impact matcher selects the mobile checks and the bundle export for iOS and Android runs.",
+          "Given the mobile workflows, when pnpm check:workflows runs, then actions are pinned by SHA, permissions are least privilege and no secret or signing material is in the repository.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 707,
+      "title": "Multi-client phase 4a: native screens for identity and consent (sign-in by code, account, health consent, invitations, sharing)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          706
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the app, when a person signs in by email code, then the session is created through packages/backend and the account screen shows their profile in Romanian.",
+          "Given the consent flow, when an invitation is accepted or a sharing grant is revoked, then the same domain-consent data calls as the web run and authorization is decided by the database.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 708,
+      "title": "Multi-client phase 4b: native screens for food and strength (food journal, label entry, goals, workouts, sets, same-device draft, rest timer)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          707
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the food journal, when an entry is saved, then the day totals equal the web app's for the same input.",
+          "Given an active workout, when the app is closed and reopened on the same device, then the draft is recovered from the native device store and finishing needs the connection (ADR-010).",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 709,
+      "title": "Multi-client phase 4c: native screens for coaching and transfer (client list, session note, comments, import preview and confirmation, export)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          173
+        ],
+        "tasks": [
+          708
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a trainer with consent, when they open a client's journal, then only the shared categories are readable, decided by the database.",
+          "Given a CSV import, when the preview is confirmed, then the result equals the web app's for the same file.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 710,
+      "title": "Scope: new selection run and impact analysis that adds the native clients (frozen scope sources, change class C5)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [
+          702
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given docs/flow-10/selection.json and the scope manifest, when the selection run is repeated with the native clients, then the scope manifest, its hash lines and the work-package sources are regenerated by the repo's own scripts and every check exits 0.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

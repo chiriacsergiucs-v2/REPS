@@ -8396,6 +8396,10 @@
         {
           "date": "2026-12-16",
           "note": "Created from the migration plan, PR #202."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Owner scope decision (Claude Code session): native Android and iPhone clients are in scope; phases 3 to 5 and the native screens start, following reserv's infrastructure and app-building logic (Question 173 lists the exceptions)."
         }
       ],
       "was": [],

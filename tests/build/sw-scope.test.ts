@@ -1,6 +1,6 @@
-// The shipped service worker (WP-029) answers navigations in its scope with the app shell, except under `dashboard/`,
-// where the Pages workflow publishes the FLOW 08 dashboard (.github/workflows/pages.yml): a visitor who has opened the
-// app must still reach the dashboard. The built `sw.js` runs in a fake worker scope and its fetch handler is called.
+// The shipped service worker (WP-029) answers navigations in its scope with the app shell, except under `dashboard/` and
+// `dashboard-technical/`, where the Pages workflow publishes the presentation page and the FLOW 08 dashboard
+// (.github/workflows/pages.yml): a visitor who has opened the app must still reach them. The built `sw.js` runs in a fake worker scope and its fetch handler is called.
 import { runInNewContext } from 'node:vm';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { buildApp, type Built } from './build.ts';
@@ -41,9 +41,10 @@ describe('service worker scope', () => {
 
   test('a dashboard navigation and its files go to the network', () => {
     expect(answered('/RitM/dashboard/')).toBe(false);
-    // The feature-plan dashboard is published under the same prefix (docs/research/dashboard/README.md).
-    expect(answered('/RitM/dashboard/plan/')).toBe(false);
-    expect(answered('/RitM/dashboard/plan/data/plan.json', 'no-cors')).toBe(false);
-    expect(answered('/RitM/dashboard/screens/01-sign-in-390.png', 'no-cors')).toBe(false);
+    expect(answered('/RitM/dashboard-technical/')).toBe(false);
+    // The feature-plan dashboard is published under the technical prefix (docs/research/dashboard/README.md).
+    expect(answered('/RitM/dashboard-technical/plan/')).toBe(false);
+    expect(answered('/RitM/dashboard-technical/plan/data/plan.json', 'no-cors')).toBe(false);
+    expect(answered('/RitM/dashboard-technical/screens/01-sign-in-390.png', 'no-cors')).toBe(false);
   });
 });

@@ -3,11 +3,11 @@
 // bound and audience line, and no comment control on a draft (SCR-021).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { newDraft } from '../../../src/domains/strength/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import { err } from '../../../src/shared/result.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import { err } from '@ritm/shared/result';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import { fakeCoaching } from '../fakes/coaching.ts';
 import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { fakeStrength } from '../fakes/strength.ts';

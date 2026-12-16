@@ -33,10 +33,14 @@ function demote(text, by) {
     .join('\n');
 }
 
-const adrs = readdirSync('docs/flow-04/adr')
-  .filter((f) => f.endsWith('.md'))
-  .sort()
-  .map((f) => `docs/flow-04/adr/${f}`);
+// ADRs live in docs/adr (pending, in progress) and docs/adr-done (merged); D-731.
+const adrs = ['docs/adr', 'docs/adr-done']
+  .flatMap((d) =>
+    readdirSync(d)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => `${d}/${f}`),
+  )
+  .sort((a, b) => a.split('/').pop().localeCompare(b.split('/').pop()));
 
 // The 30 sections APF FLOW 09 requires, in its order, with the sources embedded in each.
 const SECTIONS = [

@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 // QG-05: production client code logs only through the allowlisted error-kind logger (created by WP-071).
-const LOGGER_FILES = ['src/platform/logger.ts'];
+const LOGGER_FILES = ['packages/shared/src/logger.ts'];
 
 // No raw HTML APIs (ADR-021, TH-033): untrusted text never reaches the DOM as markup.
 const RAW_HTML = [
@@ -27,6 +27,32 @@ const RAW_HTML = [
     message: 'DOMParser.parseFromString is a raw HTML API and is not allowed.',
   },
 ];
+
+// ADR-032 (Task 704): the platform-neutral packages (shared, i18n, device, backend) hold no browser or DOM code; the web
+// app hands them its window, storage and build variables (apps/web/src/platform/setup.ts). No browser global, no
+// `globalThis.<browser global>` and no `import.meta`.
+const BROWSER_GLOBALS = [
+  'window',
+  'document',
+  'navigator',
+  'localStorage',
+  'sessionStorage',
+  'indexedDB',
+  'location',
+  'history',
+  'self',
+];
+const NO_DOM = [
+  {
+    selector: `MemberExpression[object.name='globalThis'][property.name=/^(${BROWSER_GLOBALS.join('|')}|IDBFactory|caches|screen)$/]`,
+    message: 'ADR-032: platform-neutral packages use no browser global; the web app injects it (platform/setup.ts).',
+  },
+  {
+    selector: 'MetaProperty',
+    message: 'ADR-032: platform-neutral packages do not read import.meta; settings are injected.',
+  },
+];
+const PACKAGE_FILES = ['packages/*/src/**/*.{ts,tsx}'];
 
 // QG-07: visible text goes through t(); no text literal inside JSX.
 const JSX_TEXT = [
@@ -61,26 +87,85 @@ export const DOMAIN_MATRIX = {
   coaching: ['strength', 'food', 'consent'],
   transfer: ['strength', 'food'],
 };
-const SRC_DOMAINS = ['identity', 'consent', 'food', 'strength', 'coaching', 'transfer'];
-const ALL_DOMAINS = [...Object.keys(DOMAIN_MATRIX), 'discovery', 'commerce'];
+const SRC_DOMAINS = Object.keys(DOMAIN_MATRIX);
+const ALL_DOMAINS = [...SRC_DOMAINS, 'discovery', 'commerce'];
 const alt = (names) => names.join('|');
 
-/** A relative specifier that reaches any of `names` as a domain folder, or src/app. */
+/** A relative specifier that reaches any of `names` as a domain folder, or apps/web/src/app. */
 const restrict = (names, message) => ({
   regex: `^\\.{1,2}/(?:\\.\\./)*(?:domains/)?(?:${alt(names)})(?:/|$)`,
   message,
 });
 
-const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
-  const forbidden = ALL_DOMAINS.filter((d) => d !== domain && !DOMAIN_MATRIX[domain].includes(d));
+// Since Task 704b (ADR-032) a domain is two places: the platform-neutral package `@ritm/domain-<d>`
+// (packages/domain-<d>/src: `model/` and `data/`) and its screens (apps/web/src/domains/<d>/ui, composed by
+// apps/web/src/domains/<d>/index.ts). EN-1 and EN-3 are decided on the package name: another domain is reached only as
+// `@ritm/domain-<x>` (its root), never `/model` or `/data`.
+const domainEdgePatterns = (domain) => {
   const allowed = DOMAIN_MATRIX[domain];
+  const forbidden = ALL_DOMAINS.filter((d) => d !== domain && !allowed.includes(d));
+  return [
+    {
+      regex: `^@ritm/domain-(?:${alt(forbidden)})(?:/|$)`,
+      message: `EN-1: ${domain} may import only ${allowed.join(', ') || 'no other domain'} (domains.md).`,
+    },
+    {
+      regex: `^@ritm/domain-(?!${domain}(?:/|$))[a-z]+/`,
+      message:
+        'EN-3: another domain is reached only through its package root, @ritm/domain-<x>, never /model or /data.',
+    },
+  ];
+};
+
+// The domain package: no UI, no app, no kit, no platform, no framework or backend SDK, and only the packages the code
+// needs; its dependency edges are the matrix (tests/architecture/boundaries.test.ts reads package.json).
+const DOMAIN_PACKAGE_BLOCKS = SRC_DOMAINS.map((domain) => {
+  const allowed = DOMAIN_MATRIX[domain];
+  const packages = ['shared', 'backend', 'device', `domain-${domain}`, ...allowed.map((d) => `domain-${d}`)];
   return {
-    files: [`src/domains/${domain}/**/*.{ts,tsx}`],
+    files: [`packages/domain-${domain}/src/**/*.{ts,tsx}`],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
+            ...domainEdgePatterns(domain),
+            restrict(
+              ['domains', 'app', 'ui-kit', 'platform', 'ui'],
+              `@ritm/domain-${domain} imports no UI, app, UI kit or platform (ADR-032).`,
+            ),
+            {
+              regex: '(?:^|/)(?:apps|packages)/',
+              message: `@ritm/domain-${domain} reaches another package only by its name.`,
+            },
+            {
+              regex: `^@ritm/(?!(?:${alt(packages)})(?:/|$))`,
+              message: `@ritm/domain-${domain} imports only ${packages.map((n) => `@ritm/${n}`).join(', ')} (ADR-032).`,
+            },
+            {
+              regex: '^(?:react|react-dom|@supabase/)',
+              message: 'Domain packages import no UI framework and no backend SDK (only @ritm/backend does).',
+            },
+          ],
+        },
+      ],
+    },
+  };
+});
+
+// The web side of a domain (its screens and composition): EN-1 and EN-3 on the package names, relative reaches into
+// another domain's folder only through its index, and never the app.
+const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
+  const forbidden = ALL_DOMAINS.filter((d) => d !== domain && !DOMAIN_MATRIX[domain].includes(d));
+  const allowed = DOMAIN_MATRIX[domain];
+  return {
+    files: [`apps/web/src/domains/${domain}/**/*.{ts,tsx}`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...domainEdgePatterns(domain),
             restrict(
               forbidden,
               `EN-1: ${domain} may import only ${allowed.join(', ') || 'no other domain'} (domains.md).`,
@@ -89,7 +174,40 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
               regex: `^\\.{1,2}/(?:\\.\\./)*(?:${alt(allowed.length ? allowed : ['$^'])})/(?!index\\.tsx?$)`,
               message: 'EN-3: another domain is reached only through its index.ts.',
             },
-            { regex: '^\\.{1,2}/(?:\\.\\./)*app(?:/|$)', message: 'A domain never imports src/app (ADR-022).' },
+            {
+              regex: '^\\.{1,2}/(?:\\.\\./)*app(?:/|$)',
+              message: 'A domain never imports apps/web/src/app (ADR-022).',
+            },
+          ],
+        },
+      ],
+    },
+  };
+});
+
+// EN-4: a model file imports only @ritm/shared and other domains' root (its edges); it sees no `data/` or `ui/`.
+const MODEL_BLOCKS = SRC_DOMAINS.map((domain) => {
+  const allowed = DOMAIN_MATRIX[domain].map((d) => `domain-${d}`);
+  return {
+    files: [`packages/domain-${domain}/src/model/**/*.{ts,tsx}`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...domainEdgePatterns(domain),
+            {
+              regex: '^(?:react|react-dom|@supabase/|dexie|idb)',
+              message: 'EN-4: model code is pure (no React, SDK or storage).',
+            },
+            {
+              regex: `^@ritm/(?!(?:${alt(['shared', ...allowed])})(?:/|$))`,
+              message: 'EN-4: model code imports only the kernel, @ritm/shared (and other domains’ root).',
+            },
+            {
+              regex: '(?:^|/)(?:ui-kit|platform|app|ui|data)(?:/|$)',
+              message: 'EN-4: model code imports only the kernel, @ritm/shared.',
+            },
           ],
         },
       ],
@@ -99,47 +217,84 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
 
 // Layers (ADR-022 and its RV2-022 revision): platform and shared import no domain, no app and no UI kit; the UI kit
 // imports no domain and no app; model files import no framework, UI kit, backend SDK or device storage (EN-4).
+// Since Task 704 the kernel, the copy, the device port and the backend door are workspace packages (ADR-032): each imports
+// only the packages in PACKAGE_EDGES (mirrored by tests/architecture/rules.ts), no domain, no app, no UI kit, and only
+// `backend` the backend SDK.
+const PACKAGE_EDGES = { shared: [], i18n: ['shared'], device: ['shared'], backend: ['shared', 'device'] };
+const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
+  files: [`packages/${name}/src/**/*.{ts,tsx}`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          restrict(
+            ['domains', 'app', 'ui-kit', 'platform'],
+            `@ritm/${name} imports no domain, app, UI kit or platform.`,
+          ),
+          { regex: '(?:^|/)(?:apps|packages)/', message: `@ritm/${name} reaches another package only by its name.` },
+          {
+            regex: `^@ritm/(?!(?:${alt([name, ...allowed])})(?:/|$))`,
+            message: `@ritm/${name} imports only ${['itself', ...allowed.map((n) => `@ritm/${n}`)].join(', ')} (ADR-032).`,
+          },
+          {
+            regex: name === 'backend' ? '^(?:react|react-dom)(?:/|$)' : '^(?:react|react-dom|@supabase/)',
+            message: 'Platform-neutral packages import no UI framework, and only @ritm/backend the backend SDK.',
+          },
+        ],
+      },
+    ],
+  },
+}));
+
 const LAYER_BLOCKS = [
+  ...PACKAGE_BLOCKS,
   {
-    files: ['src/platform/**/*.{ts,tsx}', 'src/shared/**/*.{ts,tsx}'],
+    files: ['apps/web/src/platform/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
-            restrict(['domains', 'app', 'ui-kit'], 'src/platform and src/shared import no domain, app or UI kit.'),
+            restrict(['domains', 'app', 'ui-kit'], 'apps/web/src/platform imports no domain, app or UI kit.'),
+            { regex: '^@ritm/domain-', message: 'apps/web/src/platform imports no domain (ADR-022, ADR-032).' },
           ],
         },
       ],
     },
   },
   {
-    files: ['src/ui-kit/**/*.{ts,tsx}'],
+    files: ['apps/web/src/ui-kit/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
-            restrict(['domains', 'app'], 'src/ui-kit imports src/shared and i18n, never a domain or the app.'),
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ['src/domains/*/model/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
+            restrict(
+              ['domains', 'app'],
+              'apps/web/src/ui-kit imports @ritm/shared and @ritm/i18n, never a domain or the app.',
+            ),
             {
-              regex: '^(?:react|react-dom|@supabase/|dexie|idb)',
-              message: 'EN-4: model code is pure (no React, SDK or storage).',
+              regex: '^@ritm/(?:backend|device|domain-)',
+              message: 'apps/web/src/ui-kit imports only @ritm/shared and @ritm/i18n (RV2-022, ADR-032).',
             },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The app shell reaches a domain through apps/web/src/domains/<d>/index.ts or its package root (EN-3), never a subpath.
+    files: ['apps/web/src/app/**/*.{ts,tsx}', 'apps/web/src/main.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
             {
-              regex: '(?:^|/)(?:ui-kit|platform|app)(?:/|$)',
-              message: 'EN-4: model code imports only the kernel in src/shared.',
+              regex: '^@ritm/domain-[a-z]+/',
+              message:
+                'EN-3: another area reaches a domain only through its index or @ritm/domain-<x>, never /model or /data.',
             },
           ],
         },
@@ -148,20 +303,23 @@ const LAYER_BLOCKS = [
   },
 ];
 
-// EN-5: network APIs only in src/platform/backend (also checked by tests/architecture/network.test.ts).
+// EN-5: network APIs only in packages/backend (also checked by tests/architecture/network.test.ts).
 const NETWORK = [
-  { selector: "CallExpression[callee.name='fetch']", message: 'EN-5: requests go through src/platform/backend.' },
+  {
+    selector: "CallExpression[callee.name='fetch']",
+    message: 'EN-5: requests go through packages/backend.',
+  },
   {
     selector: "CallExpression[callee.property.name='fetch']",
-    message: 'EN-5: requests go through src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
   {
     selector: 'NewExpression[callee.name=/^(XMLHttpRequest|WebSocket|EventSource)$/]',
-    message: 'EN-5: requests go through src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
   {
     selector: "CallExpression[callee.property.name='sendBeacon']",
-    message: 'EN-5: requests go through src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
 ];
 
@@ -176,6 +334,7 @@ export default defineConfig(
   {
     ignores: [
       'dist/',
+      'apps/*/dist/',
       'node_modules/',
       '.pnpm-store/',
       'coverage/',
@@ -221,7 +380,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['apps/web/src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
     rules: {
@@ -250,14 +409,34 @@ export default defineConfig(
     rules: { 'no-console': 'off' },
   },
   {
-    files: ['src/platform/backend/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT] },
+    // The platform-neutral packages: no raw HTML, no visible-text literal, no browser global and no network API.
+    files: PACKAGE_FILES,
+    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NO_DOM, ...NETWORK] },
   },
+  {
+    // The one network door (EN-5): the only package that may make a request or import the backend SDK.
+    files: ['packages/backend/src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NO_DOM] },
+  },
+  {
+    files: PACKAGE_FILES,
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...BROWSER_GLOBALS.map((name) => ({
+          name,
+          message: 'ADR-032: platform-neutral packages use no browser global; the web app injects it.',
+        })),
+      ],
+    },
+  },
+  ...DOMAIN_PACKAGE_BLOCKS,
   ...DOMAIN_BLOCKS,
   ...LAYER_BLOCKS,
+  ...MODEL_BLOCKS,
   {
-    // The service worker template (WP-029): a classic worker script, written to dist/sw.js by vite.config.ts.
-    files: ['src/app/pwa/sw.js'],
+    // The service worker template (WP-029): a classic worker script, written to apps/web/dist/sw.js by vite.config.ts.
+    files: ['apps/web/src/app/pwa/sw.js'],
     languageOptions: { globals: { ...globals.serviceworker, __RITM_PRECACHE__: 'readonly' }, sourceType: 'script' },
     rules: { 'no-restricted-syntax': ['error', ...NETWORK] },
   },

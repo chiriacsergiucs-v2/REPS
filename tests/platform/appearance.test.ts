@@ -12,7 +12,7 @@ import {
   type AppDefaults,
   type AppearanceChoice,
   type Environment,
-} from '../../src/platform/appearance/index.ts';
+} from '../../apps/web/src/platform/appearance/index.ts';
 
 const NONE: AppearanceChoice = { mode: null, surface: null };
 const ENV: Environment = { systemDark: false, reducedTransparency: false };

@@ -3,7 +3,7 @@
 // the controller's placeholders show, marked as such (D-491).
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;

@@ -7,6 +7,8 @@
 - Revision 2026-12-15 (owner decision, D-728): planning moves to the store `planning/` (`planning/README.md`); the
   work-package, backlog and gaps rows of §1, §4 item 5, the backlog bullet of §5 and the last bullet of §6 now point
   to tasks and questions there. Owner questions never block; legal issues are warnings (`operating-model.md` §7.4).
+- Revision 2026-12-16 (owner decision, D-731): ADRs leave the FLOW 04 folder for `docs/adr/` and `docs/adr-done/`; §1
+  and §5 add the ADR lifecycle (pending, in progress claimed by a draft pull request, done when merged).
 
 ## 1. Revision tracking
 
@@ -14,7 +16,7 @@
 | --- | --- |
 | APF | Never edited by the team. Its sha256 is checked by `scripts/check-docs.mjs`; an owner change produces a new APF version and a new hash, recorded in the next stage report |
 | Stage artifacts (`docs/flow-NN/`) | Edited in place through pull requests; git history is the revision log. Each stage report lists the source hashes it read (`## Source versions`), so a later stage can tell whether its inputs moved |
-| ADRs | An Accepted ADR takes a dated `## Revision YYYY-MM-DD` section until its implementing package merges; after that it is immutable and a change is a new ADR that supersedes it (D-703; FB practice, ER §E) |
+| ADRs | An Accepted ADR takes a dated `## Revision YYYY-MM-DD` section until its implementing package merges; after that it is immutable and a change is a new ADR that supersedes it (D-703; FB practice, ER §E). Its lifecycle and folder (`docs/adr/`, `docs/adr-done/`) follow §5.1 (D-731) |
 | `features.json` | Fields change through pull requests; ids never change or get reused; a feature leaving the release keeps its row with its decision recorded |
 | `work-packages.json` | **Superseded by D-728 (2026-12-15): frozen (`planning/frozen.json`).** Edited through pull requests; the dependency graph in `roadmap.md` is regenerated in the same pull request; ids never reused |
 | Backlog and gaps ledgers | **Superseded by D-728 (2026-12-15): frozen.** Status changes only with evidence (command output or run id); Done gaps move to the archive (ER §F, §Q5) |
@@ -66,7 +68,8 @@ memory:
 ## 5. ADR, traceability and backlog updates; regression
 
 - **ADR.** Class C4 always writes an ADR in the same pull request as its first implementation (FB DT #403, Demonstrated).
-  An ADR that supersedes an implemented one links it, and the old ADR's index row points to the new one.
+  An ADR that supersedes an implemented one links it, and the old ADR's index row points to the new one. The ADR's
+  lifecycle is §5.1.
 - **Traceability.** The coverage script (QG-24) must stay green: every in-scope AC has at least one test, every test
   cites existing AC or TV ids, every package's acceptance list resolves. A change that breaks coverage is not merged.
 - **Planning.** Every change of class C1 or higher updates the task it touches in `planning/tasks.json` (the backlog
@@ -77,6 +80,35 @@ memory:
   - re-runs the authorization matrix (WP-070's tests) when it touches consent, sharing, roles or any SQL policy;
   - re-runs previous-release contract tests (WP-084) when it changes a contract a released client calls;
   - for a migration, runs the migration-from-empty and the previous-release upgrade tests (QG-10).
+
+
+### 5.1 ADR lifecycle and folders (D-731)
+
+Owner decision 2026-12-16: ADRs are general and independent of the FLOW stages, so they live directly under `docs/`.
+
+| Folder | Holds |
+| --- | --- |
+| `docs/adr/` | The index `ADR-000-index.md`, which registers every ADR in both folders, and every ADR that is `pending` or `in progress` |
+| `docs/adr-done/` | Every ADR that is `done`: its implementation is merged on `main` |
+
+The ADR's row in the index's Lifecycle table carries the state:
+
+1. **pending**: the ADR is written (Proposed or Accepted) and no open pull request implements it. A new ADR is created
+   here as pending, numbered after the highest number in the index and both folders. When some of its implementation
+   is already merged, the cell says so: `pending, partly built (Tasks NN; PR #N); remaining: Task NN`.
+2. **in progress**: the ADR is claimed. Before any implementation code, the first commit of a **draft** pull request
+   sets the cell to `in progress (draft PR #N, Task NN)` and is pushed at once, so the claim is visible on the branch
+   and in the pull request list. Before claiming, check the index on `main` and the open draft pull requests: an ADR
+   already in progress is not claimed a second time. The draft becomes ready for review under operating-model §3 step
+   15. If the pull request closes without merging, the cell returns to pending in the next pull request that touches
+   the ADR. If it merges while implementing tasks remain, the cell returns to `pending, partly built`.
+3. **done**: the pull request that merges the ADR's last implementing task, with `verify` green, moves the file with
+   `git mv` to `docs/adr-done/`, sets the cell to `done (Tasks NN; PR #N)` and fixes the relative links that point to the file.
+   A move and a link-path fix are not edits of an implemented ADR (D-703).
+
+The ADR's decision status (Proposed, Accepted, Superseded) stays in its own Status line and the index's Status column;
+the lifecycle state is separate. A folder for ADRs live in production is not created yet; adding one when the app is
+live needs its own owner decision.
 
 ## 6. Research versus approved scope
 

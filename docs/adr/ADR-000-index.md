@@ -1,0 +1,196 @@
+# ADR-000: Index of architecture decisions
+
+- Location (D-731, 2026-12-16): ADRs are general, not a FLOW 04 artifact. This index and every `pending` or
+  `in progress` ADR are in `docs/adr/`; every `done` ADR (implementation merged on `main`) is in `docs/adr-done/`. The
+  lifecycle and the draft pull request claim are in `docs/flow-07/change-management.md` §5.1. Until 2026-12-16 all
+  of them were in `docs/flow-04/adr/`; stage records and frozen files still cite that path.
+- Stage: RUN FLOW 04, first pass, 2026-12-08: technology decisions and domain boundaries. Data model and contracts are
+  the second pass, after FLOW 03.
+- Policy (APF autonomous decision policy [APF:21]; owner instruction for this stage): **Accepted (autonomous)** only when
+  confidence is above 80% and the decision is reversible; anything that costs money, picks a paid provider or creates
+  legal exposure is **Proposed (owner decision required)** with a recommendation. Confidence is this stage's estimate,
+  not a measurement.
+- Template: Title, Status, Problem, Constraints, Alternatives (at least 2), Decision, Rationale, Consequences, Risks,
+  Reversibility, Verification, Dependencies.
+- Domain boundaries: `docs/flow-04/domains.md`.
+- Reviewer: an in-context analytical pass, not an independent agent.
+
+## Lifecycle (D-731)
+
+One row per ADR; the state follows `docs/flow-07/change-management.md` §5.1. Sorted on 2026-12-16 from the
+implementing tasks in `planning/tasks.json`: an ADR is done when every task that builds the decision itself is done;
+later features that only follow it do not count.
+
+| ADR | Folder | Lifecycle |
+| --- | --- | --- |
+| ADR-001 | `docs/adr-done/` | done (Task 14; PR #3) |
+| ADR-002 | `docs/adr-done/` | done (Tasks 13, 20; last PR #162) |
+| ADR-003 | `docs/adr-done/` | done (Tasks 7, 12; last PR #18) |
+| ADR-004 | `docs/adr-done/` | done (Task 7; PR #3) |
+| ADR-005 | `docs/adr-done/` | done (Tasks 1, 15, 57; last PR #170) |
+| ADR-006 | `docs/adr-done/` | done (Tasks 15, 79; last PR #172) |
+| ADR-007 | `docs/adr-done/` | done (Tasks 4, 17, 56, 57; last PR #170) |
+| ADR-008 | `docs/adr/` | pending, partly built (Task 1; PR #134); remaining: Task 58 |
+| ADR-009 | `docs/adr-done/` | done (Tasks 15, 18, 26, 38, 39, 51; last PR #112) |
+| ADR-010 | `docs/adr-done/` | done (Tasks 16, 28, 30, 79, 87; last PR #186) |
+| ADR-011 | `docs/adr-done/` | done (Tasks 12, 13, 16, 20, 32; last PR #162) |
+| ADR-012 | `docs/adr-done/` | done (Tasks 11, 21, 84, 117; last PR #171) |
+| ADR-013 | `docs/adr-done/` | done (Tasks 11, 31; PR #3) |
+| ADR-014 | `docs/adr-done/` | done (Tasks 11, 583; last PR #18) |
+| ADR-015 | `docs/adr-done/` | done (Tasks 5, 11, 13 and the feature-registry entry of every feature task; last PR #162) |
+| ADR-016 | `docs/adr/` | pending, partly built (Tasks 4, 19, 55, 114); remaining: Tasks 115, 116, 66 |
+| ADR-017 | `docs/adr-done/` | done (Tasks 8, 13, 53; last PR #170) |
+| ADR-018 | `docs/adr/` | pending, partly built (Tasks 1, 52, 57); remaining: Task 536 |
+| ADR-019 | `docs/adr/` | pending, partly built (Tasks 8, 15, 18, 19, 20, 54, 55, 57); remaining: Tasks 59, 61, 65 |
+| ADR-020 | `docs/adr/` | pending, partly built (Task 1; PR #134); remaining: Tasks 63, 64, 65 |
+| ADR-021 | `docs/adr/` | pending, partly built (Tasks 1, 50, 52, 689); remaining: Task 60 |
+| ADR-022 | `docs/adr-done/` | done (Tasks 9, 11, 14, 95, 639; last PR #164) |
+| ADR-023 | `docs/adr/` | pending, partly built (Task 10; PR #147); remaining: Tasks 547, 560, 563 |
+| ADR-024 | `docs/adr-done/` | done (Tasks 16, 28, 30; last PR #129) |
+| ADR-025 | `docs/adr-done/` | done (Tasks 67, 68, 76, 79, 95, 96; last PR #172) |
+| ADR-026 | `docs/adr-done/` | done (Tasks 69, 70, 71; PR #130) |
+| ADR-027 | `docs/adr/` | pending, partly built (Tasks 1, 50, 649); remaining: Tasks 561, 65 |
+| ADR-028 | `docs/adr-done/` | done (Task 50; last PR #143) |
+| ADR-029 | `docs/adr-done/` | done (Tasks 72, 73, 74, 650, 651; last PR #148) |
+| ADR-030 | `docs/adr-done/` | done (Tasks 83, 84, 88; last PR #193) |
+| ADR-031 | `docs/adr/` | pending, partly built; remaining: Task 694 |
+| ADR-032 | `docs/adr/` | in progress (PR #202, Task 702) |
+
+Totals on 2026-12-16: 32 ADRs; 22 done, 9 pending, 1 in progress. A new ADR takes the number after ADR-032.
+
+## Register
+
+| ADR | Topic | Status | Confidence | Decision (short) | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| [ADR-001](../adr-done/ADR-001-modular-monolith.md) | System shape | Accepted (autonomous) | 88% | One web client + one managed backend, modular monolith by domain | — |
+| [ADR-002](../adr-done/ADR-002-application-platform.md) | Platform and devices | Accepted (autonomous) | 82% | Installable phone-first web app (PWA); camera via browser + JS decoder; email-first notifications; Health Connect needs a later Android shell | 001 |
+| [ADR-003](../adr-done/ADR-003-language-and-ui-framework.md) | Language and framework | Accepted (autonomous) | 90% | TypeScript strict, React 19 | 002 |
+| [ADR-004](../adr-done/ADR-004-build-and-package-tools.md) | Build and package tools | Accepted (autonomous) | 90% | Vite + vite-plugin-pwa, pnpm, Node 24, ESLint, Prettier, Vitest, exact pins | 003 |
+| [ADR-005](../adr-done/ADR-005-backend-and-database.md) | Backend and database | Accepted (owner, 2026-12-09) | 80% | Supabase (managed Postgres + RLS + auth), EU region, owner's account; plan choice (Free has no backups) | 001 |
+| [ADR-006](../adr-done/ADR-006-api-style.md) | API style | Accepted (autonomous), conditional on ADR-005 | 82% | Reads under RLS; every write through a named SQL function with operation id and revision | 005, 009, 010 |
+| [ADR-007](../adr-done/ADR-007-authentication.md) | Authentication | Accepted (autonomous) | 82% | One account type; passwordless email one-time code; trainer = position in an accepted relationship (no capability, R-02) | 005, 008 |
+| [ADR-008](ADR-008-transactional-email.md) | Email sender | Accepted (owner, 2026-12-09) | 85% | Transactional provider over SMTP on the owner's domain, tracking off; built-in sender unusable (team-only, 2/hour) | 005, 021 |
+| [ADR-009](../adr-done/ADR-009-authorization-model.md) | Authorization | Accepted (autonomous) | 85% | One database predicate `can_read(actor, client, category, entry date)`, reused for note publication; deny by default; no client grant cache | 005, 007 |
+| [ADR-010](../adr-done/ADR-010-offline-and-sync.md) | Offline and sync | Accepted (autonomous) | 85% | Online-first; idempotent commands; same-device durable workout draft; offline finishing (F-059) not built | 002, 005 |
+| [ADR-011](../adr-done/ADR-011-state-and-forms.md) | State and forms | Accepted (autonomous) | 82% | Component state for forms; TanStack Query for server data; no global store | 003, 009, 010 |
+| [ADR-012](../adr-done/ADR-012-validation-and-errors.md) | Validation and errors | Accepted (autonomous) | 82% | Pure TS validators + SQL constraints; errors as typed values; no silent clamping | 003, 006, 014 |
+| [ADR-013](../adr-done/ADR-013-dates-and-time-zones.md) | Dates and time zones | Accepted (autonomous); late-entry prompt is OPEN-302 (FLOW 03) | 85% | UTC instants; client-confirmed civil journal date + IANA zone | 003 |
+| [ADR-014](../adr-done/ADR-014-localization.md) | Localization | Accepted (autonomous), conditional on the launch market (OPEN-326) | 85% | Romanian UI only in V1; typed key table; `ro-RO` formatting | 003 |
+| [ADR-015](../adr-done/ADR-015-configuration-and-feature-composition.md) | Configuration | Accepted (autonomous) | 84% | Public build settings, server-held secrets, compile-time feature registry, no end-user configuration | 004, 022 |
+| [ADR-016](ADR-016-logs-monitoring-and-pilot-measurement.md) | Logs, monitoring, measurement | Accepted (autonomous) | 82% | Server-side pilot events in the command's transaction, in a subtransaction that never undoes the command (R-11), ids only; no third-party telemetry; uptime check | 005, 006, 013, 021 |
+| [ADR-017](../adr-done/ADR-017-test-strategy.md) | Tests | Accepted (autonomous) | 84% | Vitest unit/property, SQL policy tests in CI, jsdom find-it, small Playwright smoke | 004, 005, 009, 022 |
+| [ADR-018](ADR-018-hosting.md) | Hosting | Accepted (owner, 2026-12-09) | 75% | GitHub Pages (custom domain if provided); header-capable static host as fallback | 002, 004, 005, 021 |
+| [ADR-019](ADR-019-deployment-and-environments.md) | Deployment | Accepted (autonomous) for pipeline shape | 81% | `verify` gate; deploy after CI on main tip; staging auto, production behind owner approval; forward-only migrations | 004, 005, 015, 017, 018, 020 |
+| [ADR-020](ADR-020-backup-and-recovery.md) | Backup and recovery | Accepted (owner, 2026-12-09) | 80% | Provider daily backups (paid plan) + pre-migration dump; restore rehearsal | 005, 021 |
+| [ADR-021](ADR-021-privacy-and-security-baseline.md) | Privacy and security | Accepted (owner, 2026-12-15); controller identity is OA-17 (D-491) | 85% | Privacy-by-design baseline now; GDPR obligations (incl. Article 9 question) specified in FLOW 06 | 005 |
+| [ADR-022](../adr-done/ADR-022-repository-structure-and-boundary-enforcement.md) | Repository and boundaries | Accepted (autonomous) | 87% | `src/domains/<d>/{model,data,ui,index.ts}`, platform, shared, app; ESLint + architecture tests + SQL RLS test | 001, 003, 004 |
+| [ADR-025](../adr-done/ADR-025-additive-owner-only-food-tables.md) | Additive owner-only food tables | Accepted (owner, 2026-12-14) | 85% | One pattern: owner-only RLS, receipt-backed commands, base revisions, soft delete, no trainer path; each feature cites it | 009, 012, 013, 016 |
+| [ADR-026](../adr-done/ADR-026-goals-trainer-write-and-nutrient-columns.md) | Goals with a trainer-set record, nutrient columns, nutrient targets | Accepted (owner, 2026-12-15) | 80% | Separate trainer goal under an active nutrition grant, six nullable nutrient columns on food entries, owner-only nutrient targets | 009, 012, 013, 025 |
+| [ADR-027](ADR-027-firm-identity-required-at-release.md) | Firm identity required at release | Accepted (owner, 2026-12-15) | 85% | Firm legal name, CUI and Reg. Com. number required by the Gate F checklist on release day, not by any package; shown in the privacy notice and an About screen | 014, 015, 019, 021 |
+| [ADR-028](../adr-done/ADR-028-health-consent-record-and-gate.md) | Health consent record and gate | Accepted (owner, 2026-12-15) | 80% | Consent table, gate in `private.op_begin` on journal commands, deletes open after a withdrawal | 009, 012, 021 |
+| [ADR-029](../adr-done/ADR-029-strength-records-computed-on-device.md) | Strength records, estimate and progress computed on the device | Accepted (owner, 2026-12-15) | 85% | Pure device models over `listSessions`; nothing stored; owner-only; no migration | 009, 012 |
+| [ADR-030](../adr-done/ADR-030-activity-entries-owner-only.md) | Activity entries and calorie-burn estimate | Accepted (owner, 2026-12-15) | 85% | Owner-only `strength_activity_entries` with three commands and a read; no trainer path; burn estimate from the 2024 Compendium, corrected METs with age, sex and height, else MET × kg × hours with an info link to the profile | 006, 009, 012, 013, 025, 029 |
+| [ADR-031](ADR-031-admin-role-and-app-settings.md) | Admin role and app settings | Accepted (owner, 2026-12-15) | 75% | Admin table and `private.is_admin()`; `app_settings` (default surface, default mode, glass allowed) written only by an idempotent admin command; user appearance choice stays on the device; admin reads no journal data | 007, 009, 010, 012, 014, 016, 021, 025 |
+| [ADR-032](ADR-032-multi-client-workspace-and-native-clients.md) | Multi-client workspace and native clients | Accepted (owner, 2026-12-16, Question 169) | n/a (owner decision) | pnpm workspace with `apps/*` and `packages/*`; one Expo Router mobile app beside the web app; shared model, data, i18n and tokens, separate UI; phases 0 to 2 only; supersedes the native-shell, single-package, path and base-path parts of 002, 004, 022 and 018 | 002, 004, 005, 014, 018, 022 |
+
+Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
+late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).
+
+## Proposed independent workspace extension (2026-12-12)
+
+[ADR-023](ADR-023-workspace-execution-control-plane.md) — accepted by the owner 2026-12-15 (C4 approval, PR #147); the independent security review is still outstanding (G-116). Separate internal workspace release; no change to the original 22 product decisions or their historical totals. See the [workspace specification](../research/dashboard/workspace-specification.md).
+
+[ADR-024](../adr-done/ADR-024-unconfirmed-finish-retry-only.md) — Accepted (owner, 2026-12-14): an unconfirmed workout finish is Retry only (D-475, G-141). Supersedes one clause of ADR-010 ("Retry or Discard only"); ADR-010 is otherwise unchanged and not edited (D-703). No change to the original 22 product decisions or their historical totals.
+
+## Dependency order
+
+```mermaid
+flowchart LR
+  A001[ADR-001] --> A002[ADR-002]
+  A002[ADR-002] --> A003[ADR-003]
+  A003[ADR-003] --> A004[ADR-004]
+  A001[ADR-001] --> A005[ADR-005]
+  A005[ADR-005] --> A006[ADR-006]
+  A009[ADR-009] --> A006[ADR-006]
+  A010[ADR-010] --> A006[ADR-006]
+  A005[ADR-005] --> A007[ADR-007]
+  A008[ADR-008] --> A007[ADR-007]
+  A005[ADR-005] --> A008[ADR-008]
+  A021[ADR-021] --> A008[ADR-008]
+  A005[ADR-005] --> A009[ADR-009]
+  A007[ADR-007] --> A009[ADR-009]
+  A002[ADR-002] --> A010[ADR-010]
+  A005[ADR-005] --> A010[ADR-010]
+  A003[ADR-003] --> A011[ADR-011]
+  A009[ADR-009] --> A011[ADR-011]
+  A010[ADR-010] --> A011[ADR-011]
+  A003[ADR-003] --> A012[ADR-012]
+  A006[ADR-006] --> A012[ADR-012]
+  A014[ADR-014] --> A012[ADR-012]
+  A003[ADR-003] --> A013[ADR-013]
+  A003[ADR-003] --> A014[ADR-014]
+  A004[ADR-004] --> A015[ADR-015]
+  A022[ADR-022] --> A015[ADR-015]
+  A005[ADR-005] --> A016[ADR-016]
+  A006[ADR-006] --> A016[ADR-016]
+  A013[ADR-013] --> A016[ADR-016]
+  A021[ADR-021] --> A016[ADR-016]
+  A004[ADR-004] --> A017[ADR-017]
+  A005[ADR-005] --> A017[ADR-017]
+  A009[ADR-009] --> A017[ADR-017]
+  A022[ADR-022] --> A017[ADR-017]
+  A002[ADR-002] --> A018[ADR-018]
+  A004[ADR-004] --> A018[ADR-018]
+  A005[ADR-005] --> A018[ADR-018]
+  A021[ADR-021] --> A018[ADR-018]
+  A004[ADR-004] --> A019[ADR-019]
+  A005[ADR-005] --> A019[ADR-019]
+  A015[ADR-015] --> A019[ADR-019]
+  A017[ADR-017] --> A019[ADR-019]
+  A018[ADR-018] --> A019[ADR-019]
+  A020[ADR-020] --> A019[ADR-019]
+  A005[ADR-005] --> A020[ADR-020]
+  A021[ADR-021] --> A020[ADR-020]
+  A005[ADR-005] --> A021[ADR-021]
+  A001[ADR-001] --> A022[ADR-022]
+  A003[ADR-003] --> A022[ADR-022]
+  A004[ADR-004] --> A022[ADR-022]
+```
+
+An arrow points from a prerequisite to the decision that builds on it. Owner-decision nodes (005, 008, 018, 020, 021)
+can change the realization of the decisions downstream but not their rules: ADR-006, 007, 009, 010, 016, 017 and 019
+state the rule independently of the provider.
+
+## Owner decisions required
+
+| # | ADR | Decision needed | Recommendation | Why owner-level |
+| --- | --- | --- | --- | --- |
+| OD-1 | ADR-005 | Backend provider and region; plan for the pilot; **plan for staging** (added FLOW 09 RV2-023, RV4-014) | Supabase, EU region, owner's account; Pro for production during the pilot (from $25/month per supabase.com/pricing on 2026-12-08; usage charges not verified). Staging: not recommended by this stage; the owner chooses between a paid staging project and Free (paused after a week of inactivity, so the deploy workflow checks it first, FM-12) | Provider choice, money, processor of personal data |
+| OD-2 | ADR-008 | Transactional email provider and sending domain | An EU-agreement SMTP provider, owner's domain, tracking off (prices not verified) | Provider choice, possible cost, processor |
+| OD-3 | ADR-018 | Production hosting target and URL (GAP-005) | GitHub Pages, custom domain if available | Account access, repository visibility/plan, possible cost |
+| OD-4 | ADR-020 | Backup approach; **where pre-migration dumps are stored**; **whether staging gets provider backups for the restore rehearsal** (added FLOW 09 RV4-002, RV4-015) | Provider daily backups (paid plan) + pre-migration dump to owner-controlled encrypted storage (OA-07). Staging backups: not recommended by this stage; without them the rehearsal uses a logical dump and the provider restore path is first exercised in production (RISK-023) | Money, or a second location for personal data |
+| OD-5 | ADR-021 | Controller identity, legal basis (including whether journal data is "data concerning health", GDPR Article 9), processor agreements, retention, whether legal advice is sought. **Decided 2026-12-15 (D-487, D-488); the controller's legal identity is owner action OA-17 (D-491, ADR-027)** | Engineering baseline now; legal list in FLOW 06; synthetic data only until decided | Legal exposure |
+
+## Gate B status (first pass)
+
+Ownership and dependencies: every feature has one owning domain and the domain graph is acyclic (validated in
+`domains.md`). Decisions: 17 accepted, 5 explicitly blocked on the owner. Data model and contracts are not yet produced,
+so Gate B is **not passed**; it is evaluated after the second pass.
+
+## Revision 2026-12-08 (FLOW 04 second pass)
+
+- Six ADRs carry a dated revision after reconciliation with FLOW 03: ADR-007, ADR-009, ADR-010, ADR-013, ADR-015,
+  ADR-016 (`docs/flow-04/reconciliation.md`). No decision changed status; ADR-013 no longer has an open sub-item (the
+  late-entry prompt is OPEN-302).
+- The data model (`data-model.md`), contracts (`contracts.md`), architecture (`architecture.md`) and the Gate B
+  evaluation (`stage-report.md`) complete FLOW 04. The "Gate B status (first pass)" section above is superseded by
+  `stage-report.md` › Gate B.
+
+## Revision 2026-12-09 (FLOW 09, corrections-A)
+
+- Register rows aligned with the ADR revisions: ADR-007 (no trainer capability), ADR-009 (`can_read`), ADR-013
+  (late-entry prompt is OPEN-302), ADR-014 (conditional on OPEN-326), ADR-016 (R-11 wording) (FLOW 09 RV2-019,
+  RV5-005, RV5-017).
+- OD-1 gains the staging plan (RV2-023, RV4-014) and OD-4 the dump storage and staging backups (RV4-002, RV4-015). These
+  are owner questions; this stage records them and decides nothing.
+- ADR-010, ADR-015, ADR-016, ADR-019, ADR-020 and ADR-022 carry a dated FLOW 09 revision; no status changed.

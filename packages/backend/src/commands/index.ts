@@ -1,0 +1,253 @@
+// Commands (C-PL-01, C-PL-02; ADR-006, ADR-010, D-317, D-427, D-437). One operation id per intended action; the id,
+// the command name and its input are written to the device store before sending and removed on a definitive answer,
+// so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
+// refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
+import { backendSettings, callFunction, deviceOnline, withTimeout, type RpcOutcome } from '../backend.ts';
+import { logUnexpected } from '@ritm/shared/logger';
+import { pendingCommands, type DeviceStoreError } from '@ritm/device';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, OperationId } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
+
+/** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
+export type CommandName =
+  | 'identity_update_display_name'
+  // health consent (WP-065)
+  | 'identity_give_health_consent'
+  | 'identity_withdraw_health_consent'
+  // admin app settings (Task 694)
+  | 'admin_set_app_setting'
+  // food (WP-031..WP-035)
+  | 'food_save_entry'
+  | 'food_revise_entry'
+  | 'food_set_entry_deleted'
+  | 'food_replace_energy_only'
+  // food multi-day repeat (Task 79, BR-049)
+  | 'food_repeat_entry'
+  // food water and fasting (WP-093, WP-094)
+  | 'food_save_water'
+  | 'food_set_water_deleted'
+  | 'food_start_fast'
+  | 'food_end_fast'
+  | 'food_revise_fast'
+  // food goals and targets (WP-096, WP-098)
+  | 'food_save_goal'
+  | 'food_set_trainer_goal'
+  | 'food_save_target'
+  // consent (WP-050, WP-058, WP-051, WP-052)
+  | 'consent_create_invitation'
+  | 'consent_reissue_invitation'
+  | 'consent_cancel_invitation'
+  | 'consent_accept_invitation'
+  | 'consent_change_grant'
+  // strength (WP-040..WP-048)
+  | 'strength_create_exercise'
+  | 'strength_rename_exercise'
+  | 'strength_finish_session'
+  | 'strength_revise_session'
+  | 'strength_set_session_deleted'
+  | 'strength_set_rest_timer'
+  | 'strength_save_equipment'
+  | 'strength_save_reminder'
+  | 'strength_set_reminder_deleted'
+  // strength activity entries (Task 84, ADR-030)
+  | 'strength_log_activity'
+  | 'strength_revise_activity'
+  | 'strength_set_activity_deleted'
+  // transfer (WP-064)
+  | 'transfer_import_batch'
+  // coaching (WP-055, WP-056, WP-057)
+  | 'coaching_publish_note'
+  | 'coaching_edit_note'
+  | 'coaching_save_prep_note'
+  | 'coaching_set_prep_note_hidden'
+  | 'coaching_add_comment'
+  | 'coaching_edit_comment'
+  | 'coaching_set_comment_deleted';
+
+/** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
+export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;
+
+export type { CommandError } from './operation-id.ts';
+import type { CommandError } from './operation-id.ts';
+
+export interface RunOptions {
+  operationId: OperationId;
+  /** The signed-in account that owns the pending record (C-PL-04 is account-scoped). */
+  accountId: AccountId;
+  /** Defaults to the backend door. */
+  send?: Send;
+  /** The clock for `createdAt` (ADR-013). */
+  now?: () => Instant;
+}
+
+export { newOperationId } from './operation-id.ts';
+
+/** Diagnostics without payload (QG-05): the command name and the SQLSTATE only. */
+export type CommandLog = (entry: { command: string; sqlstate: string }) => void;
+let log: CommandLog = ({ command, sqlstate }) => logUnexpected({ source: command, code: `SQLSTATE ${sqlstate}` });
+/** Tests replace the log sink to check that no payload is written. */
+export function setCommandLog(next: CommandLog): CommandLog {
+  const previous = log;
+  log = next;
+  return previous;
+}
+
+const INVALID_STATES = new Set(['22P02', '22007', '22008', '23502', '23514']);
+
+/** D-437: a raised SQLSTATE becomes a value; nothing was stored (the transaction rolled back). */
+export function mapSqlState(command: string, sqlstate: string): Invalid | OperationConflict {
+  if (sqlstate === '23505') return { kind: 'operation_conflict' };
+  if (!INVALID_STATES.has(sqlstate)) log({ command, sqlstate });
+  return { kind: 'invalid', field: 'unknown', code: sqlstate };
+}
+
+type Body<T, E> = { ok: true; value: T } | { ok: false; error: E };
+
+function isBody<T, E>(body: unknown): body is Body<T, E> {
+  if (typeof body !== 'object' || body === null || !('ok' in body)) return false;
+  const value = body as { ok: unknown; value?: unknown; error?: unknown };
+  return value.ok === true ? 'value' in value : value.ok === false && typeof value.error === 'object';
+}
+
+/**
+ * C-PL-01: sends `name(p_operation_id, ...input)` and returns the server's typed result. Server errors pass through
+ * unchanged; the client adds only `Offline`, `Unconfirmed`, `unauthenticated` and the device-store error.
+ */
+export async function runCommand<T, E>(
+  name: CommandName,
+  input: Record<string, unknown>,
+  opts: RunOptions,
+): Promise<Result<T, CommandError<E>>> {
+  const send = opts.send ?? callFunction;
+  if (!deviceOnline()) return err({ kind: 'offline' });
+  const now = opts.now ?? (() => new Date().toISOString() as Instant);
+  const stored = await pendingCommands.put({
+    accountId: opts.accountId,
+    operationId: opts.operationId,
+    name,
+    input,
+    createdAt: now(),
+  });
+  if (!stored.ok) return err(stored.error);
+  return deliver<T, E>(name, input, opts.operationId, send);
+}
+
+async function deliver<T, E>(
+  name: string,
+  input: Record<string, unknown>,
+  operationId: OperationId,
+  send: Send,
+): Promise<Result<T, CommandError<E>>> {
+  // D-451: no answer within 30 seconds aborts the request; the result is `Unconfirmed` and the pending record stays,
+  // so Retry and the next launch resend the same operation id (BR-019).
+  const timed = await withTimeout((signal) => send(name, { ...input, p_operation_id: operationId }, signal));
+  const outcome: RpcOutcome = timed.timedOut ? { kind: 'unconfirmed' } : timed.value;
+  switch (outcome.kind) {
+    case 'offline':
+    case 'unconfirmed':
+    case 'unauthenticated':
+      // Not definitive: the pending record stays and is resent with the same id (Retry, next launch, re-sign-in).
+      return err(outcome);
+    case 'sql_error':
+      await pendingCommands.remove(operationId);
+      return err(mapSqlState(name, outcome.sqlstate));
+    case 'answer': {
+      await pendingCommands.remove(operationId);
+      if (!isBody<T, E>(outcome.body)) {
+        log({ command: name, sqlstate: 'shape' });
+        return err({ kind: 'invalid', field: 'unknown', code: 'shape' } as Invalid);
+      }
+      return outcome.body.ok ? ok(outcome.body.value) : err(outcome.body.error);
+    }
+  }
+}
+
+/** Retry of one command: the same id and the same input (BR-019). */
+export async function retryCommand<T, E>(
+  name: CommandName,
+  input: Record<string, unknown>,
+  operationId: OperationId,
+  send: Send = callFunction,
+): Promise<Result<T, CommandError<E>>> {
+  if (!deviceOnline()) return err({ kind: 'offline' });
+  return deliver<T, E>(name, input, operationId, send);
+}
+
+/** `answered`: a definitive answer arrived (confirmed, invalid, denied, conflict) and the record was removed. */
+export type ResendReport = {
+  resent: number;
+  answered: number;
+  stillPending: number;
+  /** The definitive answers (G-075: a resent import's result is shown on SCR-054), in the order they were resent. */
+  answers: ResendAnswer[];
+};
+export type ResendAnswer = { name: string; operationId: OperationId; result: Result<unknown, { kind: string }> };
+
+/** D-427: at launch, resends each pending command of the account with its stored id. */
+export async function resendPendingCommands(
+  accountId: AccountId,
+  send: Send = callFunction,
+): Promise<Result<ResendReport, DeviceStoreError>> {
+  const listed = await pendingCommands.list(accountId);
+  if (!listed.ok) return listed;
+  const report: ResendReport = { resent: 0, answered: 0, stillPending: 0, answers: [] };
+  for (const command of listed.value) {
+    report.resent += 1;
+    const result = await deliver<unknown, { kind: string }>(
+      command.name,
+      command.input as Record<string, unknown>,
+      command.operationId,
+      send,
+    );
+    const definitive = result.ok || !['offline', 'unconfirmed', 'unauthenticated'].includes(result.error.kind);
+    if (definitive) {
+      report.answered += 1;
+      report.answers.push({ name: command.name, operationId: command.operationId, result });
+    } else report.stillPending += 1;
+  }
+  return ok(report);
+}
+
+/**
+ * C-PL-05 (D-450): after sign-in, asks the server for the oldest supported client build. `supported` is false when this
+ * build is older, and the app then shows "Update required" and sends no command. Signed-in only: `anon` cannot call
+ * the function (data-model.md §4.8). A refused or malformed answer is not read as "unsupported": the check could not be
+ * made, so the caller carries on and checks again at the next launch or sign-in.
+ */
+export async function checkClientVersion(
+  opts: { send?: Send; build?: number } = {},
+): Promise<Result<{ supported: boolean }, Transport | Unauthenticated | Invalid>> {
+  const send = opts.send ?? callFunction;
+  const build = opts.build ?? backendSettings().clientBuild;
+  const outcome = await send('platform_min_client_version', {});
+  switch (outcome.kind) {
+    case 'offline':
+    case 'unconfirmed':
+    case 'unauthenticated':
+      return err(outcome);
+    case 'sql_error':
+      log({ command: 'platform_min_client_version', sqlstate: outcome.sqlstate });
+      return err({ kind: 'invalid', field: 'unknown', code: outcome.sqlstate });
+    case 'answer': {
+      const minimum = outcome.body;
+      if (typeof minimum !== 'number' || !Number.isInteger(minimum)) {
+        log({ command: 'platform_min_client_version', sqlstate: 'shape' });
+        return err({ kind: 'invalid', field: 'unknown', code: 'shape' });
+      }
+      return ok({ supported: build >= minimum });
+    }
+  }
+}
+
+// Per-tab pending-command store (G-027): the same operation id on a retry of an unconfirmed command.
+export {
+  clearPendingStore,
+  fingerprintOf,
+  hasPending,
+  operationIdFor,
+  pendingKey,
+  runWithPending,
+  settlePending,
+} from './pending-store.ts';

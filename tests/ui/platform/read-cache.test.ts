@@ -1,8 +1,8 @@
 // G-028 (D-452; T-065, QG-05): the last-loaded read cache keeps the last answer per account and key in memory, drops
 // everything on `clear` (sign-out), and writes nothing to storage.
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { readCache } from '../../../src/platform/read-cache/index.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
+import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
+import type { AccountId } from '@ritm/shared/ids';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const B = 'bbbbbbbb-0000-4000-8000-000000000002' as AccountId;

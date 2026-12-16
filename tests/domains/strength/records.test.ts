@@ -2,10 +2,14 @@
 // session and the best estimated one-rep max, the new-record mark and the sets that never count. Each test name carries
 // its T id.
 import { describe, expect, test } from 'vitest';
-import { exerciseRecords, type PerformedSet, type WorkoutSession } from '../../../src/domains/strength/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate, Instant } from '../../../src/shared/time.ts';
+import {
+  exerciseRecords,
+  type PerformedSet,
+  type WorkoutSession,
+} from '../../../apps/web/src/domains/strength/index.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate, Instant } from '@ritm/shared/time';
 
 const BENCH = 'eeeeeeee-0000-4000-8000-000000000001' as Uuid;
 const SQUAT = 'eeeeeeee-0000-4000-8000-000000000002' as Uuid;

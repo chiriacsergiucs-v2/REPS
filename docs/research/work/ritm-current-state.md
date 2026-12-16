@@ -451,7 +451,7 @@ w('| Domain | Purpose | Owned features | Entities | Allowed dependencies | domai
 for i,c in drows: w(f'| {c[0]} | {c[1]} | {c[2]} | {c[3]} | {c[5]} | {i} |')
 w(''); w('## Architecture decision records'); w('')
 w('| Topic | ADR file | Status | Confidence | Decision (short) | Depends on | Index line |'); w('| --- | --- | --- | --- | --- | --- | --- |')
-for i,c in rows('docs/flow-04/adr/ADR-000-index.md',r'^\[ADR-\d+\]'):
+for i,c in rows('docs/adr/ADR-000-index.md',r'^\[ADR-\d+\]'):
     m=re.match(r'\[(ADR-\d+)\]\(([^)]+)\)',c[0]); w(f'| {c[1]} | {m.group(1)} ({m.group(2)}) | {c[2]} | {c[3]} | {c[4]} | {c[5]} | {i} |')
 w(''); w('## Work packages'); w('')
 wp=json.load(open(R+'docs/flow-07/work-packages.json'))

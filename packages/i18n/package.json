@@ -1,0 +1,13 @@
+{
+  "name": "@ritm/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ritm copy: t(), the typed Romanian key tables and ro-RO formatting (ADR-014, ADR-032, source-only).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ritm/shared": "workspace:*"
+  }
+}

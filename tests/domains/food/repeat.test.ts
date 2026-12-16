@@ -1,8 +1,8 @@
 // Task 80 (BR-049, D-513): addRepeatDate and REPEAT_MAX_DATES, the device side of C-FO-34. A date is added in date order;
 // the source day, a repeated date and an eighth date are refused and the list is never cut.
 import { describe, expect, test } from 'vitest';
-import { addRepeatDate, REPEAT_MAX_DATES } from '../../../src/domains/food/model/index.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+import { addRepeatDate, REPEAT_MAX_DATES } from '@ritm/domain-food/model';
+import type { CivilDate } from '@ritm/shared/time';
 
 const SOURCE = '2026-12-10' as CivilDate;
 const d = (day: number) => `2026-12-${String(day).padStart(2, '0')}` as CivilDate;

@@ -1,6 +1,6 @@
 ---
 name: architecture-validation
-description: Read-only check of a plan or diff against the domain boundaries, contracts, data model and ADRs, ending with whether an ADR (a stop condition) is needed. Use when a package reaches lifecycle step 4, for any change to supabase/, src/platform, contract types, the device store or an origin, or on request. Do not use when the task is to review a whole change for quality (use review) or to write code (use build or feature).
+description: Read-only check of a plan or diff against the domain boundaries, contracts, data model and ADRs, ending with whether an ADR (a stop condition) is needed. Use when a package reaches lifecycle step 4, for any change to supabase/, apps/web/src/platform, contract types, the device store or an origin, or on request. Do not use when the task is to review a whole change for quality (use review) or to write code (use build or feature).
 ---
 
 # architecture-validation
@@ -11,7 +11,7 @@ never approves its own implementation.
 ## When to use
 
 - Lifecycle step 4 of every package (`docs/flow-07/operating-model.md` §3).
-- Any change under `supabase/`, `src/platform`, a type in `docs/flow-04/contracts.md`, the device store or an origin.
+- Any change under `supabase/`, `apps/web/src/platform`, a type in `docs/flow-04/contracts.md`, the device store or an origin.
 - On request ("does this respect the boundaries?").
 
 ## When not to use
@@ -31,7 +31,7 @@ never approves its own implementation.
 3. Check each new type, table, function or policy against `contracts.md` and `data-model.md`.
 4. Run the EN checks that exist (EN-1..EN-8; built by WP-023 and the SQL tests).
 5. Decide whether a stop condition of operating-model §7.2 applies. If it does, report that an ADR is required (next
-   number from `docs/flow-04/adr/ADR-000-index.md`, D-703); never self-approve it.
+   number from `docs/adr/ADR-000-index.md`, D-703; created pending in `docs/adr/`, D-731); never self-approve it.
 6. Report findings by severity: blocking, should fix, note.
 
 ## Checks

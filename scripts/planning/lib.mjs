@@ -84,7 +84,7 @@ export const DEFINITIONS = [
   { family: 'PO', file: 'docs/research/ritm-implementation-plan.md', row: /PO-\d+/ },
   { family: 'PRK', file: 'docs/research/ritm-implementation-plan.md', row: /PRK-\d+/ },
   { family: 'ED', file: 'docs/research/ritm-implementation-plan.md', heading: /^#### (ED-\d+) / },
-  { family: 'OD', file: 'docs/flow-04/adr/ADR-000-index.md', row: /OD-\d+/ },
+  { family: 'OD', file: 'docs/adr/ADR-000-index.md', row: /OD-\d+/ },
   { family: 'OD', file: 'docs/flow-10/owner-decisions.md', row: /OD-\d+/ },
   { family: 'OA', file: 'docs/flow-07/roadmap.md', row: /OA-\d+/ },
   { family: 'OA', file: 'docs/flow-06/environments-and-operations.md', row: /OA-\d+/ },

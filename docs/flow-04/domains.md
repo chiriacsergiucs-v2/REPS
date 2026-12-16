@@ -5,7 +5,7 @@
 - Inputs: `docs/flow-02/features.json` (89 features, `domain` and `dependsOn` fields), `docs/flow-01/knowledge-audit.md`,
   `docs/flow-01/engineering-reference.md` (ER), baseline `docs/baseline/Ritm-baseline.md` (sha256 `296dccef…bc0c7`),
   Furniture Builder at `007b68ac` (read-only).
-- Citation form: `[B:n]` baseline line; `FB path:line` Furniture Builder; `ADR-0NN` files in `docs/flow-04/adr/`.
+- Citation form: `[B:n]` baseline line; `FB path:line` Furniture Builder; `ADR-0NN` files in `docs/adr/`.
 - Reviewer: an in-context analytical pass, not an independent agent.
 - **Revision 2026-12-09 (FLOW 09, corrections-A):** the trainer capability is gone from identity (D-414, RV2-018); the
   event wording follows R-11 (RV2-005); F-090 (coaching) is the trainer read path and the composition claim is restated
@@ -48,7 +48,7 @@
 | --- | --- | --- | --- |
 | F-063 Per-activity detail visibility | consent | transfer | F-063 depends on F-061 (import) while F-061 depends on F-021 (consent), so keeping F-063 in consent makes consent → transfer → consent a cycle. F-063 hides fields of imported activities, so it belongs with them and calls the consent check like any other journal data. |
 | F-060 Export a personal workout history CSV | strength | transfer | The domain list for this stage names import/export as one domain; export and import share file formats, column mapping and the "downloaded copies leave access control" concern [B:438]. |
-| F-004 Journal persistence and save confirmation | platform | identity and platform (`src/platform`) | Unchanged domain; recorded because its mechanism (operation ids, revisions, draft store) is technical and used by every journal domain (ADR-010). |
+| F-004 Journal persistence and save confirmation | platform | identity and platform (`apps/web/src/platform`) | Unchanged domain; recorded because its mechanism (operation ids, revisions, draft store) is technical and used by every journal domain (ADR-010). |
 
 These are FLOW 04 decisions (confidence 85%, reversible). `features.json` is not edited by this stage. FLOW 09 integrated
 the F-060 and F-063 reassignments into `features.json` (domain `import`, which this file calls transfer).
@@ -56,11 +56,11 @@ the F-060 and F-063 reassignments into `features.json` (domain `import`, which t
 ## Domain table
 
 "V1-eligible" = foundational, v1-standalone or v1-prereq in `features.json`. Allowed dependencies point inward (toward
-identity and platform). Every domain may also use `src/shared` and `src/platform`, which are not domains.
+identity and platform). Every domain may also use `packages/shared/src` (`@ritm/shared`) and, for the web screens, `apps/web/src/platform`, which are not domains.
 
 | Domain | Purpose | Owned features (V1-eligible in bold) | Entities (names only) | Invariants | Allowed dependencies | Forbidden imports |
 | --- | --- | --- | --- | --- | --- | --- |
-| identity (with `src/platform`) | Who the actor is; the session; technical persistence helpers (operation ids, revisions, device draft store, backend client, i18n, config) | **F-001**, **F-004**, F-009 | Account, Session, OperationReceipt, Revision, PendingCommand, NotificationPreference, DeviceAuthorizationObservation | One account type per person; "trainer" is a position in an accepted relationship, not a capability or role (D-318, D-414; FLOW 09 RV2-018). Identity references no other domain (D-430). A client can start alone [B:3]. A retry with the same operation id returns the first result; a changed payload with the same id is a conflict [B:400-402]. A stale revision cannot silently replace a newer one [B:408]. A stored notification opt-in is not proof of eligibility; journals stay usable without notifications [B:710]. | none | measurement, consent, food, strength, coaching, transfer, discovery, commerce (identity is the bottom); `src/platform` imports no domain |
+| identity (with `apps/web/src/platform`) | Who the actor is; the session; technical persistence helpers (operation ids, revisions, device draft store, backend client, i18n, config) | **F-001**, **F-004**, F-009 | Account, Session, OperationReceipt, Revision, PendingCommand, NotificationPreference, DeviceAuthorizationObservation | One account type per person; "trainer" is a position in an accepted relationship, not a capability or role (D-318, D-414; FLOW 09 RV2-018). Identity references no other domain (D-430). A client can start alone [B:3]. A retry with the same operation id returns the first result; a changed payload with the same id is a conflict [B:400-402]. A stale revision cannot silently replace a newer one [B:408]. A stored notification opt-in is not proof of eligibility; journals stay usable without notifications [B:710]. | none | measurement, consent, food, strength, coaching, transfer, discovery, commerce (identity is the bottom); `apps/web/src/platform` imports no domain |
 | measurement | Pilot evidence: append-only events with ids and metadata, the frozen roster, kickoff date and pilot zone | **F-013** | PilotEvent, PilotRoster, PilotSettings | No note text or workout values in events [B:724]. Publication events carry the server time of first successful publication, the initiating actor and the sharing state at publication [B:722-724], [B:730]. Roster, pairings, kickoff date and pilot time zone are frozen before the pilot [B:722]. A missing event makes a trainer indeterminate, never "inactive" [B:724]. An event is written in the transaction of the command it describes; the command's rows and receipt commit together, and the event commits with them unless its own insert fails, which never rolls the command back (BR-044, R-11); gaps are counted by `measurement_event_gaps` (ADR-016, FLOW 09 RV2-005). | identity | consent, food, strength, coaching, transfer, discovery, commerce (and measurement has no `ui` folder) |
 | consent | Pair relationships, invitations, per-category grants and the authorization predicate used by every journal read and write | **F-002**, **F-003**, **F-020**, **F-021**, **F-067**, F-064, F-065 | Invitation, Relationship, CategoryGrantVersion, EffectiveScope (sharing windows only if OPEN-304 adopts them, [B:854]) | Deny when permission is missing; check actor, action and resource on every protected request [B:36]. Pending invitation or a trainer connected to another client: both categories and note publication denied [B:42]. Nutrition and workouts are independently shareable [B:472], private until the client chooses [B:29], [B:874]. After a confirmed revocation the next read and note attempt are denied, including from a view opened earlier [B:45]. Denied responses omit content; a denied write leaves no note [B:38]. A client can revoke after a note was sent [B:32]. Aggregates use only currently authorized inputs [B:77]. An expired invitation can be reissued [B:472]. | identity, measurement | food, strength, coaching, transfer, discovery, commerce (journal categories are consent-owned constants, so consent never needs a journal domain) |
 | food | The client's food journal: label values, portions, daily totals by journal date | **F-006**, **F-014**, **F-017**, **F-032**, **F-033**; conditional F-012, F-028, F-030, F-031, F-034, F-036, F-037, F-038, F-039, F-040, F-042, F-044; blocked F-005, F-015, F-027, F-029, F-035, F-041, F-043; deferred F-016 | FoodEntry, LabelValues, Portion, EnergyOnlyEntry, JournalDay (derived); later PersonalFood, CatalogProduct, Recipe, DayReview, MealPhoto | Portion energy = energy per 100 g × grams / 100 (60 kcal/100 g × 150 g = 90 kcal) [B:83]. An unknown or illegible calculation basis requires correction, never a guess [B:81]. The daily total uses the client-confirmed journal date; the save timestamp is kept separately; a date correction moves the contribution once [B:643-645]. Nutrition stays private unless the nutrition category is granted [B:44], [B:579]. Trainer reads pass the consent predicate (ADR-009). | consent, measurement, identity | strength, coaching, transfer, discovery, commerce |
@@ -95,12 +95,40 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   example Task 97, the food export file builder) adds the transfer → food row there with the imports it needs, which
   EN-7 accepts because the domain edge now exists. An edge alone is not an ADR trigger (Question 86); the export read
   cites ADR-025 (Question 53).
+- **Revision 2026-12-16 (Task 703, ADR-032 phase 1; change class C4 under ADR-032):** the application source moves from `src/`
+  to `apps/web/src/` and the repository becomes a pnpm workspace. The domains, the edges and the EN-1 to EN-8 rules do
+  not change; only their paths do (`tests/architecture`, `eslint.config.js` and the Enforcement table above name
+  `apps/web/src/...`). The earlier revision lines keep the paths of their day. `packages/` appears in phase 2.
+- **Revision 2026-12-16 (Task 704, ADR-032 phase 2, first half; change class C4 under ADR-032):** four source-only
+  workspace packages are extracted from `apps/web/src` (no build step; `exports` point at `src/*.ts`): `packages/shared`
+  (`@ritm/shared`: the kernel, `result`, `errors`, `ids`, `time`, `decimal`, and `logger`, the one console writer),
+  `packages/i18n` (`@ritm/i18n`), `packages/device` (`@ritm/device`: the same-device store as a port, with its types and
+  interfaces; the IndexedDB implementation stays in `apps/web/src/platform/device-store` and registers itself with
+  `registerDeviceStore`; `appearance` and `read-cache` stay in `apps/web/src/platform` because only web code uses them)
+  and `packages/backend` (`@ritm/backend`: the network door and the command layer, configured by injection with
+  `configureBackend`: settings, a session store and an environment; `apps/web/src/platform/setup.ts` builds the browser
+  implementations and `main.tsx` calls it first). The domains, the V1 TypeScript edges and EN-1 to EN-8 do not change;
+  EN-4 now names `@ritm/shared`, EN-5 names `packages/backend`, and EN-1 to EN-7 read `apps/web/src` and every
+  `packages/*/src`. Package edges: shared none; i18n and device shared; backend shared and device. The domain packages
+  are Task 704b. The earlier revision lines keep the paths of their day.
+- **Revision 2026-12-16 (Task 704, domain packages; ADR-032 phase 2, second half; change class C4 under ADR-032):** each
+  domain's platform-neutral `model/` and `data/` move from `apps/web/src/domains/<d>/` to a source-only workspace
+  package `packages/domain-<d>` (`@ritm/domain-<d>`, `exports` `.`, `./model`, `./data`; `sideEffects: false` so the web
+  bundle still drops unused exports). Its `index.ts` exports exactly the model and data surface the domain exported
+  before; `ui/` stays in `apps/web/src/domains/<d>/ui`, and `apps/web/src/domains/<d>/index.ts` is the web composition
+  (`export * from '@ritm/domain-<d>'` plus the screens), so code outside the domain imports as before. The domains, the V1
+  TypeScript edges and EN-1 to EN-8 do not change; only their paths and specifiers do: a domain package's dependencies
+  are the matrix edges (`@ritm/domain-<x>` by package name) plus `@ritm/shared`, `@ritm/backend` and `@ritm/device`
+  where the code needs them, and `tests/architecture` now requires the package.json dependency graph to equal the
+  matrix. The appearance vocabulary (`MODES`, `SURFACES`, `FALLBACK_DEFAULTS`) moves to `@ritm/shared/appearance`
+  because identity's data read it from `apps/web/src/platform`, which a package may not import. The earlier revision
+  lines keep the paths of their day.
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the
   server rules of F-003 and F-021 still hold and nothing else breaks; F-022 cannot be selected without F-090
   (`features.json`). Strength and food export their read views (`SessionView`, `ClientFoodDayView`); coaching composes
   them on its F-090 routes through their `index.ts`, and the client's own session screen composes the coaching panels in
-  `src/app` (FLOW 09 RV2-016).
+  `apps/web/src/app` (FLOW 09 RV2-016).
 
 ### V1 TypeScript edges (FLOW 09 RV2-021)
 
@@ -109,10 +137,10 @@ EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accid
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
-| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in `src/shared/categories.ts`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
+| identity, measurement, consent, food, strength | no other domain | — (`CATEGORIES` lives in the consent domain package, `packages/domain-consent/src/model`; measurement has a `src` folder since Task 115, a read-only operator model and port with no screen and no edge) |
 | coaching | strength, food, consent | F-090 (`SessionView`, `ClientFoodDayView`, `listSessions`, `getClientFoodDay`, `getConnection`), F-022 |
 | transfer | strength, food | `Exercise`, `normalizeExerciseName`, `searchExercises`, `createExercise` (F-023); `backendServer.listSessions`, `WorkoutSession` (F-060); food: the types `FoodEntry`, `EnergyUnit` (food export file builder, Task 97, Epic 142) |
-| `src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
+| `apps/web/src/app` | every domain's `index.ts` | routes and composition (ADR-015) |
 
 A domain edge that is not a V1 TypeScript edge is added to the matrix by the change that first needs it, with EN-7
 checking that it is also a domain edge.
@@ -198,52 +226,51 @@ vertical domains (ADR-022). Only folders with a justifying feature or decision a
 
 ```text
 RitM/
-├── src/
-│   ├── main.tsx                      app entry (ADR-003)
-│   ├── app/                          shell, routes, providers, composition of domain screens (ADR-001, ADR-011)
-│   │   └── features.ts               enabled feature ids for this build (ADR-015)
-│   ├── platform/                     technical services, no business rules
-│   │   ├── backend/                  the only importer of the backend SDK; session refresh (ADR-005, ADR-007, ADR-022)
-│   │   ├── commands/                 operation ids, revision preconditions, uncertain-outcome handling (F-004, ADR-010)
-│   │   ├── device-store/             IndexedDB access for drafts and pending commands (F-019, ADR-010, D-427)
-│   │   ├── i18n/                     t(), typed Romanian key table, Intl formatting (ADR-014)
-│   │   └── config.ts                 public build settings (ADR-015)
-│   ├── shared/                       small kernel, no UI: result, errors, ids, time, decimal, categories (ADR-012, ADR-013)
-│   ├── ui-kit/                       shared presentational components (FLOW 05); may import src/shared, never a domain
-│   └── domains/
-│       ├── identity/                 F-001
-│       │   ├── data/                 account and profile queries (ADR-007)
-│       │   ├── ui/                   sign-in by code, account screen
-│       │   └── index.ts
-│       ├── measurement/              F-013 (Task 115: read-only operator model and data port; no ui/, no caller yet)
-│       │   ├── model/                PilotEvent, EventGap, whitelisted attributes (BR-044)
-│       │   ├── data/                 typed read port over the operator read (no backend binding, owner question on Task 115)
-│       │   └── index.ts
-│       ├── consent/                  F-002, F-003, F-020, F-021, F-067
-│       │   ├── model/                access states, invitation states [B:42-45]
-│       │   ├── data/
-│       │   ├── ui/                   invitation, accept with category choice, sharing and revoke
-│       │   └── index.ts
-│       ├── food/                     F-006, F-014, F-017, F-032, F-033
-│       │   ├── model/                portion energy, label basis, journal-day totals [B:83], [B:645]
-│       │   ├── data/
-│       │   ├── ui/                   label entry, day view, client day view for trainers
-│       │   └── index.ts
-│       ├── strength/                 F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056
-│       │   ├── model/                sets, loads and units, plates per side [B:330], draft rules [B:390]
-│       │   ├── data/
-│       │   ├── ui/                   set logging, draft recovery, calendar, rest timer
-│       │   └── index.ts
-│       ├── coaching/                 F-022, F-068, F-069, F-090
-│       │   ├── model/                comparison with the previous readable session (F-090, C-CH-12)
-│       │   ├── data/
-│       │   ├── ui/                   client list and journal reads (F-090), session note, comments, preparation note
-│       │   └── index.ts
-│       └── transfer/                 F-023, F-060
-│           ├── model/                CSV parsing, date and decimal interpretation [B:354]
-│           ├── data/
-│           ├── ui/                   import preview and confirmation, export
-│           └── index.ts
+├── apps/
+│   └── web/                          the web app, package @ritm/web (ADR-032): index.html, public/, vite.config.ts, package.json
+│       └── src/                      application source; the platform-neutral parts live in packages/ (ADR-032, Task 704)
+│           ├── main.tsx                      app entry (ADR-003)
+│           ├── app/                          shell, routes, providers, composition of domain screens (ADR-001, ADR-011)
+│           │   └── features.ts               enabled feature ids for this build (ADR-015)
+│           ├── platform/                     web-only technical services, no business rules
+│           │   ├── setup.ts                  builds the browser implementations and hands them to the packages; main.tsx calls it first (Task 704)
+│           │   ├── device-store/             IndexedDB adapter of the @ritm/device port, registers itself (F-019, ADR-010, D-427)
+│           │   ├── appearance/ read-cache/   web-only, used only by web code (stay here, Task 704)
+│           │   └── config.ts                 public build settings (ADR-015)
+│           ├── ui-kit/                       shared presentational components (FLOW 05); may import @ritm/shared and @ritm/i18n, never a domain
+│           └── domains/                      the screens of each domain and its web composition (model/ and data/ are in packages/domain-<d>, Task 704b)
+│               ├── identity/                 F-001
+│               │   ├── ui/                   sign-in by code, account screen
+│               │   └── index.ts              `export * from '@ritm/domain-identity'` plus the screens
+│               ├── measurement/              F-013 (Task 115: read-only operator model and data port in the package; no ui/, no caller yet)
+│               │   └── index.ts
+│               ├── consent/                  F-002, F-003, F-020, F-021, F-067
+│               │   ├── ui/                   invitation, accept with category choice, sharing and revoke
+│               │   └── index.ts
+│               ├── food/                     F-006, F-014, F-017, F-032, F-033
+│               │   ├── ui/                   label entry, day view, client day view for trainers
+│               │   └── index.ts
+│               ├── strength/                 F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056
+│               │   ├── ui/                   set logging, draft recovery, calendar, rest timer
+│               │   └── index.ts
+│               ├── coaching/                 F-022, F-068, F-069, F-090
+│               │   ├── ui/                   client list and journal reads (F-090), session note, comments, preparation note
+│               │   └── index.ts
+│               └── transfer/                 F-023, F-060
+│                   ├── ui/                   import preview and confirmation, export
+│                   └── index.ts
+├── packages/                         source-only workspace packages (ADR-032; no build step, `exports` point at src/*.ts)
+│   ├── shared/                       @ritm/shared: result, errors, ids, time, decimal (ADR-012, ADR-013) and logger, the one console writer (QG-05)
+│   ├── i18n/                         @ritm/i18n: t(), typed Romanian key table, Intl formatting (ADR-014); imports shared
+│   ├── device/                       @ritm/device: the same-device store port (drafts, pending commands); imports shared; no storage code
+│   ├── domain-identity/              @ritm/domain-identity (F-001): src/{model,data,index.ts}; imports shared, backend (Task 704b)
+│   ├── domain-measurement/           @ritm/domain-measurement (F-013): model PilotEvent, EventGap, whitelisted attributes (BR-044); typed read port; imports shared
+│   ├── domain-consent/               @ritm/domain-consent: access states, invitation states [B:42-45]; imports shared, backend
+│   ├── domain-food/                  @ritm/domain-food: portion energy, label basis, journal-day totals [B:83], [B:645]; imports shared, backend
+│   ├── domain-strength/              @ritm/domain-strength: sets, loads and units, plates per side [B:330], draft rules [B:390]; imports shared, backend, device
+│   ├── domain-coaching/              @ritm/domain-coaching: comparison with the previous readable session (F-090, C-CH-12); imports strength, food, consent (the matrix) and shared, backend
+│   ├── domain-transfer/              @ritm/domain-transfer: CSV parsing, date and decimal interpretation [B:354]; imports strength, food (the matrix) and shared, backend, device
+│   └── backend/                      @ritm/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml
 │   ├── migrations/                   forward-only SQL, one series, file names prefixed by owning domain (ADR-019)
@@ -258,7 +285,8 @@ RitM/
 └── .github/workflows/                ci.yml with a single verify job; deploy.yml; db-migrate.yml with an approval gate (ADR-019)
 ```
 
-Not created now: `src/domains/discovery`, `src/domains/commerce` (deferred), `packages/` (no second consumer, ADR-004),
+Not created now: `apps/web/src/domains/discovery`, `apps/web/src/domains/commerce` (deferred),
+`apps/mobile` (ADR-032 phase 3),
 a global store (ADR-011), any `utils/` folder ([APF:16]).
 
 ## Enforcement
@@ -268,16 +296,16 @@ aggregate job (ER §C; ADR-019).
 
 | ID | Check | Mechanism | Fails when | Basis |
 | --- | --- | --- | --- | --- |
-| EN-1 | Domain matrix | ESLint `no-restricted-imports` with per-folder pattern blocks, one block per domain, listing every domain outside its _V1 TypeScript edges_ row | A file in domain A imports domain B outside A's allowed list | FB `eslint.config.js:6-8`, `:47` (the `restrict(patterns)` helper) |
+| EN-1 | Domain matrix | ESLint `no-restricted-imports` with per-folder pattern blocks, one block per domain for its package (`packages/domain-<d>/src`) and one for its screens (`apps/web/src/domains/<d>`), listing every `@ritm/domain-<x>` outside its _V1 TypeScript edges_ row (Task 704b) | A file in domain A imports domain B outside A's allowed list | FB `eslint.config.js:6-8`, `:47` (the `restrict(patterns)` helper) |
 | EN-2 | Same matrix, on the source | `tests/architecture/boundaries.test.ts` extracts every static, side-effect and dynamic import specifier (FB `tests/core-boundary.test.ts` technique: regex over source text, resolved without extension) and checks it against a matrix constant | Same as EN-1, even if the ESLint config is edited | FB `tests/core-boundary.test.ts:7-9`: re-checks the rules "so CI fails even if eslint.config.js … changes" |
-| EN-3 | Public index only | Same test: a cross-domain specifier must resolve to `src/domains/<d>/index.ts` | Deep import such as `domains/food/model/portion` from another domain | FB ADR-279 "reached by its name and exports, never by its files" (`tests/core-boundary.test.ts`, `DEEP` rule) |
-| EN-4 | Pure model | Same test: files under `*/model/` may import only the kernel files `src/shared/{result,errors,ids,time,decimal,categories}` and other domains' `index.ts` type exports; no `react`, `src/ui-kit`, backend SDK or IndexedDB (FLOW 09 RV2-022) | A framework, UI-kit or I/O import in model code | FB `CORE_PACKAGE` rule in `tests/core-boundary.test.ts` |
-| EN-5 | One network door | `tests/architecture/network.test.ts`: `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource` and the backend SDK appear only under `src/platform/backend` | Any request or SDK import elsewhere | FB `tests/network-boundary.test.ts` (ADR-126, ADR-233) |
+| EN-3 | Public index only | Same test: a cross-domain specifier must resolve to a domain's public entry, the package root `packages/domain-<d>/src/index.ts` (`@ritm/domain-<d>`) or the web composition `apps/web/src/domains/<d>/index.ts`; a domain's own screens may use its `@ritm/domain-<d>/model` and `/data` | Deep import such as `@ritm/domain-food/model` or `@ritm/domain-food/data` from another domain, or from `apps/web/src/app` | FB ADR-279 "reached by its name and exports, never by its files" (`tests/core-boundary.test.ts`, `DEEP` rule) |
+| EN-4 | Pure model | Same test: files under `packages/domain-<d>/src/model/` may import only the kernel files of `@ritm/shared` (`packages/shared/src/{result,errors,ids,time,decimal,categories}`), the same domain's model files and other domains' package root type exports (`@ritm/domain-<x>`); no `react`, `apps/web/src/ui-kit`, `data/`, `ui/`, other `@ritm/*` package, backend SDK or IndexedDB (FLOW 09 RV2-022; Tasks 704, 704b) | A framework, UI-kit or I/O import in model code | FB `CORE_PACKAGE` rule in `tests/core-boundary.test.ts` |
+| EN-5 | One network door | `tests/architecture/network.test.ts`: `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource` and the backend SDK appear only in `packages/backend` (`@ritm/backend`; Task 704) | Any request or SDK import elsewhere | FB `tests/network-boundary.test.ts` (ADR-126, ADR-233) |
 | EN-6 | Acyclic graph | Same boundaries test builds the actual module graph and runs a cycle search; it also checks the matrix constant itself is acyclic | Any import cycle between files or domains | [APF:16] "circular imports" |
 | EN-7 | Docs and code agree | The boundaries test parses the _Domain table_ "Allowed dependencies" column and the _V1 TypeScript edges_ table of this file, compares the latter with the matrix constant and checks that every TypeScript edge is a domain edge | The tables and the code differ | ADR-022 risk "matrix drifting" |
 | EN-8 | Server boundary | `supabase/tests/rls_everywhere`: every table in exposed schemas has row-level security enabled, client roles hold no direct write grants, and every foreign key between tables of different owning domains follows an allowed edge (owning domain from the table name prefix) | A table without RLS, a client write grant, or a backward cross-domain reference | ADR-006, ADR-009; FB G-544 incident (`supabase/migrations/20261127000000_records_writes_via_functions.sql:1-3`) |
 
-EN-1 to EN-7 run in the Vitest `unit` project; EN-8 runs with the SQL tests against a local backend (ADR-017). Each
+EN-1 to EN-7 read `apps/web/src` and every `packages/*/src` (`readWorkspaceTree`; Task 704), the domain packages included. The same boundaries test also reads each `packages/domain-<d>/package.json` (Task 704b): its `@ritm/domain-*` dependencies must equal the domain's matrix row, its other dependencies only `@ritm/shared`, `@ritm/backend` and `@ritm/device`, and every domain package must be a dependency of `apps/web` and of the root, so the package graph is the matrix. The packages also carry lint rules: each imports only the packages its edge names (shared none; i18n, device shared; backend shared, device), no domain, app, UI kit or platform, no browser global or `import.meta`, no network API outside `packages/backend`, and the console only in `packages/shared/src/logger.ts` (QG-05); a domain package imports no UI, app, UI kit, platform, `react` or backend SDK, only the packages above and its matrix edges, and `apps/web/src/app`, `platform` and `ui-kit` never import a `@ritm/domain-<x>/model` or `/data` subpath (EN-3). EN-1 to EN-7 run in the Vitest `unit` project; EN-8 runs with the SQL tests against a local backend (ADR-017). Each
 check is proven in FLOW 11 by a throwaway commit that breaks it and fails CI, then reverted.
 
 ## Validation

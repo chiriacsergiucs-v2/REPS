@@ -11,7 +11,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-1 | ADR-005 | Backend provider and region; plan for the pilot; **plan for staging** (added FLOW 09 RV2-023, RV4-014) | Supabase, EU region, owner's account; Pro for production during the pilot (from $25/month per supabase.com/pricing on 2026-12-08; usage charges not verified). Staging: not recommended by this stage; the owner chooses between a paid staging project and Free (paused after a week of inactivity, so the deploy workflow checks it first, FM-12) | Provider choice, money, processor of personal data |"
         },
         {
@@ -35,7 +35,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-2 | ADR-008 | Transactional email provider and sending domain | An EU-agreement SMTP provider, owner's domain, tracking off (prices not verified) | Provider choice, possible cost, processor |"
         },
         {
@@ -55,7 +55,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-3 | ADR-018 | Production hosting target and URL (GAP-005) | GitHub Pages, custom domain if available | Account access, repository visibility/plan, possible cost |"
         },
         {
@@ -75,7 +75,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-4 | ADR-020 | Backup approach; **where pre-migration dumps are stored**; **whether staging gets provider backups for the restore rehearsal** (added FLOW 09 RV4-002, RV4-015) | Provider daily backups (paid plan) + pre-migration dump to owner-controlled encrypted storage (OA-07). Staging backups: not recommended by this stage; without them the rehearsal uses a logical dump and the provider restore path is first exercised in production (RISK-023) | Money, or a second location for personal data |"
         },
         {
@@ -2940,6 +2940,52 @@
     {
       "number": 168,
       "title": "Task 115 was built as the read-only measurement model and a typed read port with no backend binding and no caller, because the owner decided on 2026-12-15 (PA-010, PA-020 option b) that the pilot operator stays outside the app, the read function is private and service-role only, and the gaps view has no client grant. Should PA-010 be reopened for PF-099 so a client reaches the operator read (it needs an operator-checked public function, an authorization change with its own ADR, and the operator screen of Task 116), or should the port stay unused or be removed?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 169,
+      "title": "Approve the multi-client ADR: it supersedes ADR-002 (web only), ADR-004 (single package) and the paths of ADR-022 and ADR-018, and it adds native Android and iPhone clients to the scope manifest through a change request and a new selection run. Phases 0 to 2 move files but add no native app. Do you approve it as written?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Approved by the owner in the Claude Code session, 2026-12-16 ('Approve ADR-032 as written and continue'), on PR #202 at commit d24ad06.",
+      "answeredOn": "2026-12-16",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 170,
+      "title": "Phase 3 (the Expo app) needs the Android application id, the iOS bundle identifier, the Apple Developer Program and Google Play Console accounts with their owner, and the first store submission date. Which of these exist, who owns them, and when is submission wanted? None of them is assumed.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 171,
+      "title": "Which minimum Android and iOS versions should the mobile app support? Not found in the repo.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 172,
+      "title": "Phase 2 found no stylesheet and no design tokens in the repository: apps/web uses class names such as btn and btn--primary with no CSS under apps/web/src or apps/web/public, and the look comes from the Ritm design-system artifact (CLAUDE.md, Design source). Where should packages/tokens get its values: exported from the design-system artifact into the repo as a tokens JSON, or defined by hand? Until you answer, no tokens package is built and the Expo app (phase 3) has no theme source.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 173,
+      "title": "The owner asked to follow reserv's infrastructure and app-building logic exactly. Reserv uses Sentry error reporting, EAS Update over-the-air updates, i18next and TanStack Query; Ritm forbids telemetry and unlisted origins (QG-08, EN-5, ADR-016), has its own t() (ADR-014) and its own commands and data layer. Should the mobile app follow reserv except for Sentry, EAS Update, i18next and TanStack Query (recommended), or do you decide to allow any of them (each needs its own ADR)?",
       "kind": "decision",
       "status": "open",
       "answer": null,

@@ -1,0 +1,286 @@
+// SCR-022 Session (F-018 revise, F-045 date; screens.md): one confirmed session of the owner. An edit sends the whole
+// ordered set list with the base revision (C-ST-09, D-344); a stale revision shows the conflict panel (BR-020). The
+// last set cannot be deleted alone (D-347): the session is deleted instead, with Undo until leaving (D-342). Trainer
+// notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
+// right pane (G-057).
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { formatCivilDate, t } from '@ritm/i18n';
+import { newOperationId } from '@ritm/backend';
+import type { Uuid } from '@ritm/shared/ids';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import {
+  Button,
+  ConfirmDialog,
+  ConflictPanel,
+  Dialog,
+  EmptyState,
+  LoadingState,
+  TextField,
+  useToast,
+} from '../../../ui-kit/index.ts';
+import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } from '@ritm/domain-strength/model';
+import type { RevisedSet } from '@ritm/domain-strength/data';
+import { SetFields } from './ActiveWorkoutScreen.tsx';
+import { commandText, inputText, Problem, setSummary, type StrengthContext } from './shared.tsx';
+
+type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
+const toRevised = (s: PerformedSet): RevisedSet => ({
+  id: s.id,
+  exerciseId: s.exerciseId,
+  position: s.position,
+  loadValue: s.loadValue,
+  loadUnit: s.loadUnit,
+  reps: s.reps,
+});
+
+export function SessionScreen({
+  ctx,
+  sessionId,
+  coaching,
+}: {
+  ctx: StrengthContext;
+  sessionId: Uuid;
+  coaching?: ReactNode;
+}): ReactElement {
+  const { data, accountId, nav } = ctx;
+  const toast = useToast();
+  const [session, setSession] = useState<WorkoutSession | 'loading' | 'missing' | 'failed'>('loading');
+  const [deleted, setDeleted] = useState<WorkoutSession | null>(null);
+  const [editing, setEditing] = useState<{
+    set: PerformedSet;
+    values: { load: string; unit: 'kg' | 'lb' | null; reps: string };
+    problems: SetProblem[];
+  } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [conflict, setConflict] = useState<{ current: WorkoutSession; mine: Edit } | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void data.getSession(sessionId).then((r) => {
+      if (!live) return;
+      setSession(r.ok ? r.value : r.error.kind === 'not_found' ? 'missing' : 'failed');
+    });
+    return () => {
+      live = false;
+    };
+  }, [data, sessionId]);
+
+  const opts = () => ({ operationId: newOperationId(), accountId });
+
+  if (session === 'loading') return <LoadingState rows={3} />;
+  if (session === 'missing' || session === 'failed') {
+    return (
+      <section className="strength">
+        <h1 tabIndex={-1} className="screen__title">
+          {session === 'missing' ? t('session.missing') : t('error.generic')}
+        </h1>
+        <a className="link" href={nav.href(nav.workouts)}>
+          {t('session.goToWorkouts')}
+        </a>
+      </section>
+    );
+  }
+  const current = session;
+
+  const revise = async (edit: Edit, base: WorkoutSession) => {
+    const done = await data.reviseSession(
+      { sessionId: base.id, baseRevision: base.revision, sessionDate: edit.sessionDate, sets: edit.sets },
+      opts(),
+    );
+    if (done.ok) {
+      setSession(done.value);
+      setConflict(null);
+      setMessage(null);
+      return true;
+    }
+    const e = done.error;
+    if (e.kind === 'stale_revision') {
+      setConflict({ current: e.current, mine: edit });
+      setEditing(null);
+      return false;
+    }
+    if (e.kind === 'invalid' && e.code === 'delete_session_instead') setMessage(t('session.lastSet'));
+    else setMessage(commandText(e));
+    return false;
+  };
+
+  const removeSet = (set: PerformedSet) => {
+    if (current.sets.length === 1) return setMessage(t('session.lastSet'));
+    const sets = current.sets.filter((s) => s.id !== set.id).map((s, i) => ({ ...toRevised(s), position: i + 1 }));
+    void revise({ sets, sessionDate: current.sessionDate }, current);
+  };
+
+  const saveEdit = () => {
+    if (!editing) return;
+    const valid = validateSet(editing.values);
+    if (!valid.ok) return setEditing({ ...editing, problems: valid.error });
+    const sets = current.sets.map((s) =>
+      s.id === editing.set.id ? { ...toRevised(s), ...valid.value } : toRevised(s),
+    );
+    void revise({ sets, sessionDate: current.sessionDate }, current).then((ok) => ok && setEditing(null));
+  };
+
+  const changeDate = (raw: string) => {
+    const parsed = parseCivilDate(raw);
+    if (parsed.ok && parsed.value !== current.sessionDate) {
+      void revise({ sets: current.sets.map(toRevised), sessionDate: parsed.value }, current);
+    }
+  };
+
+  const deleteSession = async () => {
+    setConfirmDelete(false);
+    const done = await data.setSessionDeleted(
+      { sessionId: current.id, baseRevision: current.revision, deleted: true },
+      opts(),
+    );
+    if (!done.ok)
+      return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
+    setDeleted(done.value);
+    toast.show({
+      text: t('session.deleted'),
+      tone: 'info',
+      action: {
+        label: t('action.undoDelete'),
+        onPress: () =>
+          void data
+            .setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, opts())
+            .then((back) => {
+              if (back.ok) {
+                setDeleted(null);
+                setSession(back.value);
+              }
+            }),
+      },
+    });
+  };
+
+  if (deleted) {
+    return (
+      <section className="strength">
+        <h1 tabIndex={-1} className="screen__title">
+          {t('session.deleted')}
+        </h1>
+        <a className="link" href={nav.href(nav.workouts)}>
+          {t('session.goToWorkouts')}
+        </a>
+      </section>
+    );
+  }
+
+  const exercises = [...new Map(current.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
+  return (
+    <section className="strength">
+      <h1 tabIndex={-1} className="screen__title">
+        {t('session.title', { date: formatCivilDate(current.sessionDate) })}
+      </h1>
+      <TextField label={t('active.date')} type="date" value={current.sessionDate} onChange={changeDate} />
+      {conflict ? (
+        <ConflictPanel
+          current={<SetList sets={conflict.current.sets} />}
+          mine={
+            <SetList sets={conflict.mine.sets.map((s) => ({ ...s, exerciseName: nameOf(current, s.exerciseId) }))} />
+          }
+          onReapply={() => {
+            setSession(conflict.current);
+            void revise(conflict.mine, conflict.current);
+          }}
+          onDrop={() => {
+            setSession(conflict.current);
+            setConflict(null);
+          }}
+        />
+      ) : null}
+      <div className={coaching ? 'strength__session' : 'strength__pane'}>
+        <div className="strength__pane">
+          {exercises.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
+          {exercises.map(([exerciseId, name]) => (
+            <section key={exerciseId} className="strength__block">
+              <h2>
+                {nav.exerciseHistory ? (
+                  <a className="link" href={nav.href(nav.exerciseHistory(exerciseId))}>
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
+              </h2>
+              <ol className="strength__sets">
+                {current.sets
+                  .filter((s) => s.exerciseId === exerciseId)
+                  .map((s) => (
+                    <li key={s.id} className="strength__set">
+                      <span>{setSummary(s)}</span>
+                      <span className="strength__set-actions">
+                        <Button
+                          variant="text"
+                          onPress={() =>
+                            setEditing({
+                              set: s,
+                              values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
+                              problems: [],
+                            })
+                          }
+                        >
+                          {t('active.editSet')}
+                        </Button>
+                        <Button variant="text" onPress={() => removeSet(s)}>
+                          {t('active.deleteSet')}
+                        </Button>
+                      </span>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+          ))}
+          <Problem text={message} />
+        </div>
+        {coaching ? <div className="strength__pane">{coaching}</div> : null}
+      </div>
+      <Button variant="danger" onPress={() => setConfirmDelete(true)}>
+        {t('session.delete')}
+      </Button>
+      {editing ? (
+        <Dialog
+          title={t('active.editSet')}
+          open
+          onClose={() => setEditing(null)}
+          footer={
+            <Button variant="primary" onPress={saveEdit}>
+              {t('action.saveChanges')}
+            </Button>
+          }
+        >
+          <SetFields
+            values={editing.values}
+            problems={editing.problems}
+            onChange={(values) => setEditing({ ...editing, values })}
+          />
+        </Dialog>
+      ) : null}
+      <ConfirmDialog
+        open={confirmDelete}
+        title={t('session.delete')}
+        body={t('session.deleteConfirm')}
+        confirmLabel={t('action.delete')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => void deleteSession()}
+        onCancel={() => setConfirmDelete(false)}
+      />
+    </section>
+  );
+}
+
+const nameOf = (session: WorkoutSession, exerciseId: Uuid): string =>
+  session.sets.find((s) => s.exerciseId === exerciseId)?.exerciseName ?? '';
+
+function SetList({ sets }: { sets: ReadonlyArray<RevisedSet & { exerciseName: string }> }): ReactElement {
+  return (
+    <ol className="strength__sets">
+      {sets.map((s) => (
+        <li key={s.id}>{[s.exerciseName, setSummary(s)].join(' · ')}</li>
+      ))}
+    </ol>
+  );
+}

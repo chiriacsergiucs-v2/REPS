@@ -2,7 +2,7 @@
 
 - Stage: RUN FLOW 06 (security, QA and production operations design), run 2026-12-08.
 - Inputs: FLOW 03 specs (`docs/flow-03/*`, functional-specs sha256 `7da5685d…d314`), FLOW 04a ADRs
-  (`docs/flow-04/adr/ADR-001..022`), `docs/flow-04/domains.md`, baseline `docs/baseline/Ritm-baseline.md` (sha256
+  (`docs/adr/ADR-001..022`), `docs/flow-04/domains.md`, baseline `docs/baseline/Ritm-baseline.md` (sha256
   `296dccef…bc0c7`). FLOW 04b (data model, contracts) and FLOW 05 (UI) were written in parallel and were not read; where a
   control needs a table, function or screen name this file cites the AC, BR or ADR instead. FLOW 09 reconciles.
 - Citation form: `[B:n]` baseline line; `AC-`, `BR-`, `TV-`, `D-3xx`, `OPEN-3xx` from FLOW 03; `ADR-0NN` from FLOW 04;

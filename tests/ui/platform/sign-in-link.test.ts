@@ -2,6 +2,7 @@
 // this app's start page as the link target, and a link opened at launch starts the session from the URL fragment, which
 // is removed from the address bar before anything else reads it. The SDK is replaced by a fake: no request leaves.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/setup.ts';
 
 const auth = {
   signInWithOtp: vi.fn(async () => ({ error: null })),
@@ -14,11 +15,17 @@ const auth = {
 };
 
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth }), isAuthApiError: () => false }));
-vi.mock('../../../src/platform/config.ts', () => ({
-  config: { basePath: '/RitM/', backendUrl: 'https://backend.example.test', backendKey: 'sb_publishable_test' },
-}));
+/** The backend settings of these tests (Task 704: injected into the door, no longer read from config.ts). */
+const settings = {
+  url: 'https://backend.example.test',
+  publishableKey: 'sb_publishable_test',
+  basePath: '/RitM/',
+  production: false,
+  clientBuild: 0,
+};
 
-const backend = await import('../../../src/platform/backend/index.ts');
+const backend = await import('@ritm/backend');
+backend.configureBackend({ settings, sessionStore: webSessionStore, environment: webEnvironment });
 
 beforeEach(() => {
   vi.clearAllMocks();

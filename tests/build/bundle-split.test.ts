@@ -9,7 +9,7 @@ import { buildApp, scripts, startFiles, startScripts } from './build.ts';
 
 // Strings only the SDK's realtime, storage and functions clients carry.
 const SDK_EXTRAS = ['phx_join', 'realtime/v1', 'storage/v1', 'functions/v1'];
-// The route modules loaded on demand (src/app/screens-*.tsx), by chunk name without the content hash.
+// The route modules loaded on demand (apps/web/src/app/screens-*.tsx), by chunk name without the content hash.
 const ROUTE_CHUNKS = ['screens-food', 'screens-strength', 'screens-coaching', 'screens-transfer'];
 
 const chunkName = (file: string) => file.replace(/^assets\//, '').replace(/-[A-Za-z0-9_-]{8}\.js$/, '');
@@ -33,7 +33,7 @@ describe('T-201 start chunks and route chunks', () => {
       expect(start.has(file ?? ''), `${name} loaded at start`).toBe(false);
     }
   });
-  // G-123: the domain screens are tree-shaken out of the start chunk (package.json `sideEffects: ["*.css"]`, so a screen
+  // G-123: the domain screens are tree-shaken out of the start chunk (apps/web/package.json `sideEffects: ["*.css"]`, so a screen
   // module nothing at start uses is dropped, not kept for its CSS import). Before: the route chunks held 1 to 11 kB of
   // composition code and the start chunk 440.8 kB; after: 22 to 44 kB of screens in them and 337.4 kB at start. No size
   // budget in this test (the start budget is the next test, D-481): the check is that each route chunk carries its screens.

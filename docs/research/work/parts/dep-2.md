@@ -1,7 +1,7 @@
 # Dependencies, conflicts and ADR marks, PF-049 to PF-096 (step S22, part 2)
 
 Part file for `docs/research/ritm-feature-proposals.md`. Sources read this session: the proposals file (table and
-entries), `CLAUDE.md`, `docs/flow-04/domains.md`, `docs/flow-04/adr/ADR-000-index.md` and the decision sections of
+entries), `CLAUDE.md`, `docs/flow-04/domains.md`, `docs/adr/ADR-000-index.md` and the decision sections of
 ADR-002, ADR-006, ADR-007, ADR-009, ADR-010, ADR-014, ADR-015, ADR-016, ADR-021 and ADR-022,
 `docs/flow-06/quality-gates.md`, `docs/flow-07/operating-model.md` section 7.2, `docs/flow-02/feature-register.md` and `docs/flow-03/decisions.md` (OPEN
 rows). "Stop condition N" means item N of operating-model section 7.2. "Scope" means the CLAUDE.md hard rule on scope:

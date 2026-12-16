@@ -359,7 +359,7 @@
       ],
       "sources": [
         {
-          "file": "docs/flow-04/adr/ADR-000-index.md",
+          "file": "docs/adr/ADR-000-index.md",
           "text": "| OD-5 | ADR-021 | Controller identity, legal basis (including whether journal data is \"data concerning health\", GDPR Article 9), processor agreements, retention, whether legal advice is sought. **Decided 2026-12-15 (D-487, D-488); the controller's legal identity is owner action OA-17 (D-491, ADR-027)** | Engineering baseline now; legal list in FLOW 06; synthetic data only until decided | Legal exposure |"
         },
         {

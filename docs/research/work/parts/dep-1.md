@@ -618,11 +618,11 @@ ids = set(re.findall(r'\b(ADR-\d{3}|QG-\d{2}|OD-\d|OPEN-\d{3}|F-\d{3}|WP-\d{3}|B
 for i in sorted(ids):
     fam = i.split('-')[0]
     ok = False
-    if fam == 'ADR': ok = os.path.exists(glob.glob(R + f'docs/flow-04/adr/{i}-*.md')[0]) if glob.glob(R + f'docs/flow-04/adr/{i}-*.md') else False
+    if fam == 'ADR': ok = os.path.exists(glob.glob(R + f'docs/adr/{i}-*.md')[0]) if glob.glob(R + f'docs/adr/{i}-*.md') else False
     elif fam == 'F': ok = f'"{i}"' in open(R + 'docs/flow-02/features.json').read()
     elif fam == 'WP': ok = f'"{i}"' in open(R + 'docs/flow-07/work-packages.json').read()
     elif fam == 'QG': ok = f'| {i} |' in open(R + 'docs/flow-06/quality-gates.md').read()
-    elif fam == 'OD': ok = f'| {i} |' in open(R + 'docs/flow-04/adr/ADR-000-index.md').read()
+    elif fam == 'OD': ok = f'| {i} |' in open(R + 'docs/adr/ADR-000-index.md').read()
     elif fam == 'OPEN': ok = f'| {i} |' in open(R + 'docs/flow-03/decisions.md').read()
     elif fam == 'BR': ok = f'| {i} |' in open(R + 'docs/flow-03/business-rules.md').read()
     elif fam == 'D': ok = f'| {i} |' in open(R + 'docs/flow-03/decisions.md').read()

@@ -1,0 +1,130 @@
+// CMP-134 WorkoutStartCard, the workout part of SCR-010 Journal today (F-018, F-019; screens.md SCR-010): "Începe
+// antrenamentul" with no draft, "Continuă antrenamentul" with one, and the read-only unconfirmed card (RV3-003, UI-D21)
+// whose "Încearcă din nou" resends the finish with its stored operation id (D-426, BR-019). The last confirmed session
+// is one line under it; if that read fails the card still offers its action (SCR-010 Partial state). A start that
+// meets a draft opens SCR-029 (BR-022, D-315).
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { t } from '@ritm/i18n';
+import { civilDateAt } from '@ritm/shared/time';
+import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
+import type { WorkoutDraft, WorkoutSession } from '@ritm/domain-strength/model';
+import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
+import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
+
+type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
+
+export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElement {
+  const { data, accountId, nav, now, zone, online } = ctx;
+  const [draft, setDraft] = useState<DraftState>('loading');
+  const [sessions, setSessions] = useState<WorkoutSession[]>([]);
+  const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const today = civilDateAt(now(), zone);
+
+  const loadSessions = useCallback(
+    () => data.listSessions(null, null).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
+    [data],
+  );
+  const unread = useUnreadNotes(ctx);
+
+  useEffect(() => {
+    let live = true;
+    void data.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
+    void loadSessions().then((found) => live && setSessions(found));
+    return () => {
+      live = false;
+    };
+  }, [data, accountId, loadSessions]);
+
+  const start = async () => {
+    setMessage(null);
+    const started = await data.startDraft({ accountId, now: now(), zone });
+    if (started.ok) return nav.go(nav.active);
+    if (started.error.kind === 'session_active') return setConflict(started.error.draft);
+    setMessage(started.error.kind === 'unreadable' ? t('workouts.draftUnreadable') : t('active.storageUnavailable'));
+  };
+
+  const retry = async (frozen: WorkoutDraft) => {
+    setMessage(null);
+    setBusy(true);
+    const outcome = await data.finishDraft(frozen, { now: now(), online });
+    setBusy(false);
+    switch (outcome.kind) {
+      case 'finished':
+      case 'already_confirmed':
+        setDraft(null);
+        setSessions(await loadSessions());
+        return;
+      case 'unconfirmed':
+        setDraft(outcome.draft);
+        return setMessage(t('active.unconfirmed'));
+      case 'unauthenticated':
+        // SM-3 row 18 (D-486): the draft stays frozen with its operation id; sign-in opens with the expired banner.
+        setDraft(outcome.draft);
+        return ctx.sessionEnded();
+      case 'offline':
+        return setMessage(t('active.offlineFinish'));
+      case 'rejected':
+        setDraft(outcome.draft);
+        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
+      case 'storage_unavailable':
+        return setMessage(t('active.storageFailed'));
+    }
+  };
+
+  const discardOther = async () => {
+    if (!conflict) return;
+    const done = await data.discardDraft(conflict);
+    setConflict(null);
+    if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
+    setDraft(null);
+  };
+
+  const current = typeof draft === 'object' ? draft : null;
+  const last = sessions[0] ?? null;
+  const withNote = sessions.find((s) => unread.has(s.id)) ?? null; // newest first (C-ST-12)
+  return (
+    <div className="strength__card">
+      {draft === 'loading' ? <LoadingState rows={1} /> : null}
+      {draft === 'unreadable' ? <p role="alert">{t('workouts.draftUnreadable')}</p> : null}
+      {current && current.status === 'unconfirmed' ? (
+        <>
+          <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} />
+          <p>{t('workouts.unconfirmedStartBlocked')}</p>
+          <Button variant="primary" busy={busy} onPress={() => void retry(current)}>
+            {t('action.retry')}
+          </Button>
+        </>
+      ) : current ? (
+        <a className="btn btn--primary" href={nav.href(nav.active)}>
+          <span className="btn__label">{t('journal.resumeWorkout')}</span>
+        </a>
+      ) : draft === null ? (
+        <Button variant="primary" onPress={() => void start()}>
+          {t('journal.startWorkout')}
+        </Button>
+      ) : null}
+      <Problem text={message} />
+      {last ? (
+        <p>
+          {t('journal.lastSession', { date: shortDate(last.sessionDate, today), sets: setsText(last.sets.length) })}
+        </p>
+      ) : null}
+      {withNote ? (
+        <p>
+          <a className="link" href={nav.href(nav.session(withNote.id))}>
+            {t('journal.newNote')}
+          </a>
+        </p>
+      ) : null}
+      <ResumeOrDiscardDialog
+        open={conflict !== null}
+        unconfirmed={conflict?.status === 'unconfirmed'}
+        onContinue={() => nav.go(nav.active)}
+        onDiscard={() => void discardOther()}
+        onClose={() => setConflict(null)}
+      />
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 // Source-text import graph for the architecture checks (ADR-022; domains.md › Enforcement). The technique follows
 // Furniture Builder's tests/core-boundary.test.ts: specifiers are read from the source text with regular expressions
 // and resolved without the bundler, so these checks keep failing even if eslint.config.js changes.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { posix } from 'node:path';
 
 /** Repository-relative path → source text. */
@@ -15,9 +15,18 @@ export type Import = {
   external: string | null;
 };
 
+/** The parts of a package.json the architecture checks read. */
+export type Manifest = {
+  name?: string;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  exports?: Record<string, string>;
+};
+
 const SOURCE = /\.(?:ts|tsx|js|mjs|css)$/;
 
-export function readTree(root = 'src'): SourceTree {
+export function readTree(root = 'apps/web/src'): SourceTree {
+  if (!existsSync(root)) return {};
   const walk = (dir: string): string[] =>
     readdirSync(dir).flatMap((name) => {
       const path = `${dir}/${name}`;
@@ -28,6 +37,36 @@ export function readTree(root = 'src'): SourceTree {
       .filter((f) => SOURCE.test(f) && !f.endsWith('.d.ts'))
       .map((f) => [f, readFileSync(f, 'utf8')]),
   );
+}
+
+/** The source folders EN-1..EN-7 read: the web app and every workspace package's `src` (ADR-032, Task 704). */
+export function workspaceRoots(): string[] {
+  const packages = existsSync('packages')
+    ? readdirSync('packages')
+        .filter((name) => statSync(`packages/${name}`).isDirectory())
+        .sort()
+        .map((name) => `packages/${name}/src`)
+    : [];
+  return ['apps/web/src', ...packages];
+}
+
+/** The web app's source and every package's source as one tree, keyed by repository-relative path. */
+export function readWorkspaceTree(): SourceTree {
+  return Object.assign({}, ...workspaceRoots().map((root) => readTree(root)));
+}
+
+/** Every workspace package.json the architecture checks read: the root, apps/web and each packages/*, keyed by path. */
+export function readManifests(): Record<string, Manifest> {
+  const paths = [
+    'package.json',
+    'apps/web/package.json',
+    ...(existsSync('packages')
+      ? readdirSync('packages')
+          .sort()
+          .map((name) => `packages/${name}/package.json`)
+      : []),
+  ].filter((p) => existsSync(p));
+  return Object.fromEntries(paths.map((p) => [p, JSON.parse(readFileSync(p, 'utf8')) as Manifest]));
 }
 
 /** Every static, re-export, side-effect, dynamic and CSS @import specifier in a file. */
@@ -49,11 +88,31 @@ export function specifiers(text: string): Array<{ specifier: string; typeOnly: b
 
 const EXTENSIONS = ['', '.ts', '.tsx', '.js', '.mjs', '/index.ts', '/index.tsx'];
 
+/**
+ * A `@ritm/<package>[/subpath]` specifier as the file the package's `exports` map names (source-only packages, no build
+ * step); null when the package or the subpath is not exported.
+ */
+export function workspaceTarget(specifier: string): string | null {
+  const [, name = '', ...rest] = /^@ritm\/([^/]+)(?:\/(.*))?$/.exec(specifier) ?? [];
+  const path = `packages/${name}/package.json`;
+  if (!name || !existsSync(path)) return null;
+  const exports = (JSON.parse(readFileSync(path, 'utf8')) as { exports?: Record<string, string> }).exports ?? {};
+  const subpath = rest[0] ? `./${rest[0]}` : '.';
+  const exact = exports[subpath];
+  const pattern = exports['./*'];
+  const file = exact ?? (pattern && subpath !== '.' ? pattern.replace('*', subpath.slice(2)) : undefined);
+  return file ? posix.normalize(`packages/${name}/${file}`) : null;
+}
+
 export function resolve(
   tree: SourceTree,
   from: string,
   specifier: string,
 ): { target: string | null; external: string | null } {
+  if (specifier.startsWith('@ritm/')) {
+    const target = workspaceTarget(specifier);
+    if (target) return { target, external: null };
+  }
   if (!specifier.startsWith('.') && !specifier.startsWith('/')) {
     const parts = specifier.split('/');
     return { target: null, external: specifier.startsWith('@') ? parts.slice(0, 2).join('/') : (parts[0] ?? '') };

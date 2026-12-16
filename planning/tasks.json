@@ -37609,11 +37609,15 @@
         ],
         "tests": []
       },
-      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) and the tooling epics 192 and 193 are left out (owner answers). Category = epic title (owner answer). Screens are grouped by milestone (earliest milestone with a task in one of the screen's feature epics) and the table has milestone jump links. Uncovered items are rows in planning/test-gaps.md.",
+      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) and the tooling epics 192 and 193 are left out (owner answers). Category = epic title (owner answer). Screens are grouped by milestone (earliest milestone with a task in one of the screen's feature epics) and the table has milestone jump links. Uncovered items are rows in planning/test-gaps.md. Design-language picker added: checked in Chromium (nine radios, scores, switch and reload persistence, no page errors); lint, format, typecheck, docs:check and presentation test pass locally. Not pushed, merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created and built on the owner's request: route move to dashboard-technical in pages.yml, plan dashboard base, service worker prefixes; new presentation page from planning/, ADR register and the UI inventory drawings."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Theme picker on /dashboard gained a design-language picker (nine languages, approximated colors and corner radii, scores as given by the owner; Radix Themes unscored); same picker published to the Ritm theme changer artifact."
         }
       ],
       "was": [],

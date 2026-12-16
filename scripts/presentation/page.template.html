@@ -510,6 +510,54 @@
         color: var(--muted);
         margin-bottom: 6px;
       }
+      .langs {
+        border: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      .langs legend {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .lang {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        min-height: 48px;
+        padding: 6px 8px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .lang:has(input:checked) {
+        background: var(--field);
+      }
+      .lang input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--ink);
+      }
+      .lang-t {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .lang-t b {
+        font-size: 14px;
+      }
+      .lang-t small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .lang-s {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        font-size: 13px;
+      }
       .group {
         display: flex;
         flex-direction: column;
@@ -1138,7 +1186,7 @@
         <h2 id="teme-h">Selector de teme</h2>
         <p class="pz-lead">
           Alege fiecare dintre cele nouă valori de culoare, în oricare dintre cele patru teme; trei ecrane se
-          redesenează pe loc. Modul și suprafața se schimbă din bara de sus.
+          redesenează pe loc. Alege și un limbaj de design; modul și suprafața se schimbă din bara de sus.
         </p>
         <div class="app">
           <div class="stage-wrap">
@@ -1309,6 +1357,11 @@
           </div>
 
           <aside class="panel" aria-label="Valori de culoare">
+            <fieldset class="langs">
+              <legend>Limbaj de design</legend>
+              <div id="langs"></div>
+              <p class="note">Culorile și rotunjirile sunt aproximări ale aspectului public al fiecărui limbaj, nu valori oficiale. Numărul este scorul din clasament.</p>
+            </fieldset>
             <div>
               <h4>Editare</h4>
               <p class="note" id="editing"></p>
@@ -1416,18 +1469,22 @@
           { n: 'accent', g: 'Accente', l: 'Inel Mișcare', u: 'Inelul Mișcare, insigna de serie. Nu pentru text.' },
           { n: 'fresh', g: 'Accente', l: 'Inel În picioare', u: 'Inelul În picioare, accente de nutriție.' },
         ];
-        var DEF = {
-          'dark-glass': { 'surface-100': '#050507', 'surface-200': '#ffffff14', 'card-border': '#ffffff2e', ink: '#ffffff', muted: '#ffffffa0', brand: '#92e82a', 'brand-ink': '#000000', accent: '#fa114f', fresh: '#1eeaef' },
-          'dark-solid': { 'surface-100': '#000000', 'surface-200': '#1c1c1e', 'card-border': '#2c2c2e', ink: '#ffffff', muted: '#8e8e93', brand: '#92e82a', 'brand-ink': '#000000', accent: '#fa114f', fresh: '#1eeaef' },
-          'light-glass': { 'surface-100': '#eef0f5', 'surface-200': '#ffffff9e', 'card-border': '#ffffffd9', ink: '#0b0b0f', muted: '#5f5f68', brand: '#92e82a', 'brand-ink': '#000000', accent: '#fa114f', fresh: '#12c5cf' },
-          'light-solid': { 'surface-100': '#f2f2f7', 'surface-200': '#ffffff', 'card-border': '#e5e5ea', ink: '#0b0b0f', muted: '#6b6b73', brand: '#92e82a', 'brand-ink': '#000000', accent: '#fa114f', fresh: '#12c5cf' },
-        };
+        // Design languages: the nine color values, per mode, and the corner radii. Values are approximations of each
+        // system's public look, not official tokens.
+        var LANGS = [{"id":"ritm","n":"Ritm (default)","s":null,"r":[26,14,999],"dark":{"s1":"#000000","s2":"#1c1c1e","b":"#2c2c2e","ink":"#ffffff","mu":"#8e8e93","br":"#92e82a","bi":"#000000","ac":"#fa114f","fr":"#1eeaef","g":"#050507"},"light":{"s1":"#f2f2f7","s2":"#ffffff","b":"#e5e5ea","ink":"#0b0b0f","mu":"#6b6b73","br":"#92e82a","bi":"#000000","ac":"#fa114f","fr":"#12c5cf","g":"#eef0f5","gmu":"#5f5f68"},"d":"Aspectul implicit Ritm: derivat din Fitness, cu sticlă sau solid."},{"id":"fitness","n":"Apple Fitness language","s":4.7,"r":[24,14,999],"dark":{"s1":"#000000","s2":"#1c1c1e","b":"#2c2c2e","ink":"#ffffff","mu":"#8e8e93","br":"#92e82a","bi":"#000000","ac":"#fa114f","fr":"#1eeaef"},"light":{"s1":"#f2f2f7","s2":"#ffffff","b":"#e5e5ea","ink":"#0b0b0f","mu":"#6b6b73","br":"#92e82a","bi":"#000000","ac":"#fa114f","fr":"#12c5cf"},"d":"Fundal negru, inele vii (roșu, verde, turcoaz), colțuri rotunjite mari."},{"id":"hig","n":"Apple HIG (iOS)","s":4.45,"r":[12,10,999],"dark":{"s1":"#000000","s2":"#1c1c1e","b":"#38383a","ink":"#ffffff","mu":"#98989f","br":"#0a84ff","bi":"#ffffff","ac":"#ff453a","fr":"#30d158"},"light":{"s1":"#f2f2f7","s2":"#ffffff","b":"#d1d1d6","ink":"#000000","mu":"#6c6c70","br":"#007aff","bi":"#ffffff","ac":"#ff3b30","fr":"#34c759"},"d":"Culori de sistem iOS: albastru de acțiune, roșu și verde de sistem."},{"id":"shadcn","n":"shadcn/ui + Motion","s":4.2,"r":[10,6,8],"dark":{"s1":"#09090b","s2":"#18181b","b":"#27272a","ink":"#fafafa","mu":"#a1a1aa","br":"#fafafa","bi":"#18181b","ac":"#f43f5e","fr":"#2dd4bf"},"light":{"s1":"#ffffff","s2":"#ffffff","b":"#e4e4e7","ink":"#09090b","mu":"#71717a","br":"#18181b","bi":"#fafafa","ac":"#e11d48","fr":"#0d9488"},"d":"Neutre zinc, acțiune aproape monocromă, colțuri mici."},{"id":"m3","n":"Material 3 Expressive","s":4.1,"r":[28,16,999],"dark":{"s1":"#141218","s2":"#211f26","b":"#49454f","ink":"#e6e0e9","mu":"#cac4d0","br":"#d0bcff","bi":"#381e72","ac":"#efb8c8","fr":"#ccc2dc"},"light":{"s1":"#fef7ff","s2":"#f3edf7","b":"#cac4d0","ink":"#1d1b20","mu":"#49454f","br":"#6750a4","bi":"#ffffff","ac":"#7d5260","fr":"#625b71"},"d":"Suprafețe tonale violet, colțuri foarte rotunjite."},{"id":"heroui","n":"HeroUI","s":4.1,"r":[14,8,12],"dark":{"s1":"#000000","s2":"#18181b","b":"#3f3f46","ink":"#ecedee","mu":"#a1a1aa","br":"#006fee","bi":"#ffffff","ac":"#f31260","fr":"#17c964"},"light":{"s1":"#ffffff","s2":"#f4f4f5","b":"#e4e4e7","ink":"#11181c","mu":"#687076","br":"#006fee","bi":"#ffffff","ac":"#f31260","fr":"#17c964"},"d":"Albastru primar, roz de pericol și verde de succes."},{"id":"lifesum","n":"Lifesum language","s":4.05,"r":[22,12,999],"dark":{"s1":"#0f1512","s2":"#18211c","b":"#26332b","ink":"#f2f5f3","mu":"#9fb0a6","br":"#5fd68a","bi":"#06210f","ac":"#ff7a66","fr":"#ffd166"},"light":{"s1":"#f7f5f0","s2":"#ffffff","b":"#ece8df","ink":"#1f2a24","mu":"#5d6b62","br":"#1f7a46","bi":"#ffffff","ac":"#e8604c","fr":"#f2b84b"},"d":"Verde cald orientat spre nutriție, fundal crem."},{"id":"konsta","n":"Konsta UI","s":3.85,"r":[10,8,10],"dark":{"s1":"#000000","s2":"#1c1c1d","b":"#38383a","ink":"#ffffff","mu":"#8e8e93","br":"#007aff","bi":"#ffffff","ac":"#ff2d55","fr":"#4cd964"},"light":{"s1":"#efeff4","s2":"#ffffff","b":"#c8c7cc","ink":"#000000","mu":"#6d6d72","br":"#007aff","bi":"#ffffff","ac":"#ff2d55","fr":"#4cd964"},"d":"Stil iOS pentru web mobil, colțuri mici."},{"id":"radix","n":"Radix Themes","s":null,"r":[12,6,6],"dark":{"s1":"#111113","s2":"#19191b","b":"#2e3135","ink":"#edeef0","mu":"#b0b4ba","br":"#3e63dd","bi":"#ffffff","ac":"#e5484d","fr":"#12a594"},"light":{"s1":"#fcfcfd","s2":"#ffffff","b":"#e0e1e6","ink":"#1c2024","mu":"#60646c","br":"#3e63dd","bi":"#ffffff","ac":"#e5484d","fr":"#12a594"},"d":"Gri neutru cu accent indigo, colțuri medii."}];
+        function buildDef(L){var out={};['dark','light'].forEach(function(m){var c=L[m],dk=m==='dark';
+  var base={ink:c.ink,brand:c.br,'brand-ink':c.bi,accent:c.ac,fresh:c.fr};
+  out[m+'-solid']=Object.assign({'surface-100':c.s1,'surface-200':c.s2,'card-border':c.b,muted:c.mu},base);
+  out[m+'-glass']=Object.assign({'surface-100':c.g||c.s1,'surface-200':dk?'#ffffff14':'#ffffff9e','card-border':dk?'#ffffff2e':'#ffffffd9',muted:c.gmu||(dk?c.ink+'a0':c.mu)},base)});return out}
+        var DEF = buildDef(LANGS[0]);
 
         /* ---- shared state: mode, surface, theme edits ---- */
         var KEY = 'ritm-presentation-v1';
         var PKEY = 'ritm-presentation-plan-v1';
         var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        var state = { mode: 'system', surf: 'glass', all: false, edits: {} };
+        var state = { mode: 'system', surf: 'glass', all: false, lang: 'ritm', editsByLang: {} };
+        function langOf(id) { return LANGS.filter(function (l) { return l.id === id; })[0] || LANGS[0]; }
+        function langEdits() { return state.editsByLang[state.lang] || (state.editsByLang[state.lang] = {}); }
         var plan = {};
         function parse(s) {
           if (typeof s !== 'string') return null;
@@ -1446,18 +1503,23 @@
               if (['system', 'light', 'dark'].indexOf(r.mode) > -1) state.mode = r.mode;
               if (['glass', 'solid'].indexOf(r.surf) > -1) state.surf = r.surf;
               state.all = r.all === true;
-              if (r.edits && typeof r.edits === 'object')
+              if (r.lang && LANGS.some(function (l) { return l.id === r.lang; })) state.lang = r.lang;
+              var readEdits = function (src, dest) {
+                if (!src || typeof src !== 'object') return;
                 THEMES.forEach(function (t) {
-                  var e = r.edits[t];
+                  var e = src[t];
                   if (!e || typeof e !== 'object') return;
                   TOKENS.forEach(function (k) {
                     var p = parse(e[k.n]);
-                    if (p) {
-                      state.edits[t] = state.edits[t] || {};
-                      state.edits[t][k.n] = p.hex;
-                    }
+                    if (p) { (dest[t] = dest[t] || {})[k.n] = p.hex; }
                   });
                 });
+              };
+              // Older saves kept one set of edits for the default look.
+              if (r.edits) readEdits(r.edits, (state.editsByLang.ritm = state.editsByLang.ritm || {}));
+              if (r.editsByLang && typeof r.editsByLang === 'object')
+                LANGS.forEach(function (l) { readEdits(r.editsByLang[l.id], (state.editsByLang[l.id] = state.editsByLang[l.id] || {})); });
+              DEF = buildDef(langOf(state.lang));
             }
             var p = JSON.parse(localStorage.getItem(PKEY) || 'null');
             if (p && typeof p === 'object') {
@@ -1489,7 +1551,7 @@
           return (dark ? 'dark' : 'light') + '-' + state.surf;
         }
         function val(t, k) {
-          var e = state.edits[t];
+          var e = langEdits()[t];
           return (e && e[k]) || DEF[t][k];
         }
 
@@ -1734,11 +1796,12 @@
             '--p-tabon': solid ? v('accent') : v('ink'),
             '--p-pill': solid ? 'transparent' : 'color-mix(in srgb,' + v('ink') + ' ' + (dark ? 20 : 8) + '%,transparent)',
             '--p-bo': solid ? '0' : dark ? '.75' : '.42',
+            '--r': langOf(state.lang).r[0] + 'px', '--rs': langOf(state.lang).r[1] + 'px', '--rb': langOf(state.lang).r[2] + 'px',
           };
           var ph = document.querySelectorAll('.phone');
           for (var i = 0; i < ph.length; i++) for (var k in X) ph[i].style.setProperty(k, X[k]);
           stage.setAttribute('data-surf', solid ? 'solid' : 'glass');
-          $('now').textContent = 'Activ: ' + THEME_NAME[t];
+          $('now').textContent = 'Activ: ' + langOf(state.lang).n + ' · ' + THEME_NAME[t];
           $('editing').textContent = state.all
             ? 'Modificările se aplică în toate cele patru teme.'
             : 'Modificările se aplică în ' + THEME_NAME[t] + '. Schimbă modul sau suprafața din bara de sus pentru a edita altă temă.';
@@ -1775,13 +1838,13 @@
         var rows = {};
         function put(t, id, hex) {
           if (hex === DEF[t][id]) {
-            if (state.edits[t]) {
-              delete state.edits[t][id];
-              if (!Object.keys(state.edits[t]).length) delete state.edits[t];
+            if (langEdits()[t]) {
+              delete langEdits()[t][id];
+              if (!Object.keys(langEdits()[t]).length) delete langEdits()[t];
             }
           } else {
-            state.edits[t] = state.edits[t] || {};
-            state.edits[t][id] = hex;
+            langEdits()[t] = langEdits()[t] || {};
+            langEdits()[t][id] = hex;
           }
         }
         function targets() { return state.all ? THEMES : [themeId()]; }
@@ -1834,7 +1897,7 @@
           var t = themeId();
           TOKENS.forEach(function (k) {
             var o = rows[k.n], cur = val(t, k.n), p = parse(cur);
-            var changed = !!(state.edits[t] && state.edits[t][k.n]);
+            var changed = !!(langEdits()[t] && langEdits()[t][k.n]);
             o.root.classList.toggle('changed', changed);
             o.rst.disabled = !changed;
             o.c.value = p.hex.slice(0, 7);
@@ -1859,10 +1922,10 @@
           });
         }
         $('all').addEventListener('change', function (e) { state.all = e.target.checked; save(); apply(); });
-        $('reset-theme').addEventListener('click', function () { delete state.edits[themeId()]; save(); refresh(); apply(); });
-        $('reset-all').addEventListener('click', function () { state.edits = {}; save(); refresh(); apply(); });
+        $('reset-theme').addEventListener('click', function () { delete langEdits()[themeId()]; save(); refresh(); apply(); });
+        $('reset-all').addEventListener('click', function () { state.editsByLang[state.lang] = {}; save(); refresh(); apply(); });
         function cssOut() {
-          var o = '/* Ritm color tokens */\n';
+          var o = '/* Ritm color tokens, ' + langOf(state.lang).n + ' */\n';
           THEMES.forEach(function (t) {
             var p = t.split('-');
             o += '[data-mode="' + p[0] + '"][data-surface="' + p[1] + '"]{\n';
@@ -1873,6 +1936,7 @@
         }
         function jsonOut() {
           return JSON.stringify({
+            language: state.lang,
             color: {
               themes: THEMES.map(function (t) { return { id: t, name: THEME_NAME[t] }; }),
               tokens: TOKENS.map(function (k) {
@@ -1904,7 +1968,21 @@
           });
         });
 
+        function renderLangs() {
+          $('langs').innerHTML = LANGS.map(function (l) {
+            return '<label class="lang"><input type="radio" name="lang" value="' + l.id + '"' + (l.id === state.lang ? ' checked' : '') + '>' +
+              '<span class="lang-t"><b>' + esc(l.n) + '</b><small>' + esc(l.d) + '</small></span>' +
+              '<span class="lang-s">' + (l.s === null ? '' : String(l.s.toFixed(2)).replace('.', ',')) + '</span></label>';
+          }).join('');
+        }
+        $('langs').addEventListener('change', function (e) {
+          if (!e.target.value) return;
+          state.lang = e.target.value;
+          DEF = buildDef(langOf(state.lang));
+          save(); refresh(); apply(); renderDesign();
+        });
         load();
+        renderLangs();
         $('all').checked = state.all;
         build(); seg('seg-mode', 'mode'); seg('seg-surf', 'surf'); sync();
         renderDesign(); renderAll(); refresh(); apply(); renderScreens();

@@ -1,9 +1,9 @@
 // C-ST-05 validateSet (F-008 validation, D-352, AC-F008-02): load a number >= 0 (0 for body weight) typed with a comma
 // or a point, reps a whole number >= 1, unit kg or lb. Nothing is clamped or rounded (ADR-012); each problem is a typed
 // value with its field. The server repeats the same checks (strength_finish_session, T-035).
-import { parseDecimalRo, type Decimal } from '../../../shared/decimal.ts';
-import type { Invalid } from '../../../shared/errors.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
+import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
+import type { Invalid } from '@ritm/shared/errors';
+import { err, ok, type Result } from '@ritm/shared/result';
 import type { LoadUnit } from './types.ts';
 
 export type SetFormValues = { load: string; unit: LoadUnit | null; reps: string };

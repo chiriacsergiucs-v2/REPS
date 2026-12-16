@@ -3,7 +3,7 @@
 // are this test build's: no VITE_CONTROLLER_* setting, so the placeholders, marked as such (D-491).
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;

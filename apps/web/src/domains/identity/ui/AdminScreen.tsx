@@ -11,9 +11,9 @@ import {
   type Mode,
   type Surface,
 } from '../../../platform/appearance/index.ts';
-import { newOperationId } from '../../../platform/commands/index.ts';
-import { t } from '../../../platform/i18n/index.ts';
-import type { AccountId } from '../../../shared/ids.ts';
+import { newOperationId } from '@ritm/backend';
+import { t } from '@ritm/i18n';
+import type { AccountId } from '@ritm/shared/ids';
 import { Button, ChoiceGroup } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import type { AppSettingKey, AppSettings } from '../model/index.ts';

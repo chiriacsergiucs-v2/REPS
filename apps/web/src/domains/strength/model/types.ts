@@ -1,9 +1,9 @@
 // strength types (contracts.md §2.5; F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056). Decimals are canonical
 // strings (D-408); dates are civil dates (D-307); ids are device-generated UUIDs (D-401).
-import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '../../../shared/errors.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../shared/time.ts';
+import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 
 export type LoadUnit = 'kg' | 'lb';
 export const LOAD_UNITS: ReadonlyArray<LoadUnit> = ['kg', 'lb'];

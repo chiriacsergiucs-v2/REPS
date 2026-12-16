@@ -2,8 +2,8 @@
 // explicit consent (GDPR Art. 9(2)(a)); the server records it and refuses journal writes without it. The client only
 // reads the latest record to decide whether the consent step or the withdrawn banner shows (the server stays the
 // authority, F-003).
-import type { Instant } from '../../../shared/time.ts';
-import type { Uuid } from '../../../shared/ids.ts';
+import type { Instant } from '@ritm/shared/time';
+import type { Uuid } from '@ritm/shared/ids';
 
 /**
  * The consent text version the client shows (SCR-057 copy). It must equal the server's `health_consent_version()`;

@@ -4,9 +4,9 @@
 // plotted in one unit by display conversion only (BR-015): the unit of the points when they share one, else kilograms.
 // The y axis starts at the lowest plotted load, not at zero. Points are spaced evenly in date order.
 import type { ReactElement } from 'react';
-import { formatDecimal, t } from '../../../platform/i18n/index.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { formatDecimal, t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate } from '@ritm/shared/time';
 import { convertLoad, type LoadUnit, type ProgressPoint } from '../model/index.ts';
 import { shortDate } from './shared.tsx';
 

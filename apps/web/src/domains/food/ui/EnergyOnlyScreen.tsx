@@ -2,7 +2,7 @@
 // the "whole portion" confirmation (D-341, BR-013); the entry's nutrients stay unknown (BR-008). Also the edit form
 // of a saved energy-only entry (C-FO-02 with its route unchanged).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import {
   Button,
   Checkbox,
@@ -13,8 +13,8 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { OperationId } from '../../../shared/ids.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import type { OperationId } from '@ritm/shared/ids';
+import type { CivilDate } from '@ritm/shared/time';
 import { validateFoodEntryInput, type EnergyOnlyDraft } from '../model/index.ts';
 import type { EnergyOnlyInput, EnergyUnit, FoodEntry, FoodField } from '../model/types.ts';
 import {
@@ -26,7 +26,7 @@ import {
   valueMessage,
   type FoodContext,
 } from './shared.ts';
-import { pendingKey } from '../../../platform/commands/index.ts';
+import { pendingKey } from '@ritm/backend';
 import { useSave } from './use-save.ts';
 
 export interface EnergyOnlyScreenProps extends FoodContext {

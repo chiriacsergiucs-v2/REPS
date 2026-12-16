@@ -1,7 +1,7 @@
 // CMP-024 ConflictPanel: after a stale revision, the current value and the person's change side by side (stacked at
 // 390 px) with "Aplică din nou modificarea mea" / "Renunță la modificarea mea" (BR-020).
 import type { ReactElement, ReactNode } from 'react';
-import { t } from '../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 
 export interface ConflictPanelProps {
   current: ReactNode;

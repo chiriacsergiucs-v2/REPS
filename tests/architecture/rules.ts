@@ -1,5 +1,7 @@
 // The architecture rules EN-1..EN-7 (domains.md › Enforcement; ADR-022 and its FLOW 09 revision) as pure functions
-// over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree.
+// over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree. Since
+// Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@ritm/*` specifiers
+// resolve to the package files their `exports` name.
 import { cycles, imports, type Import, type SourceTree } from './source.ts';
 
 /** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
@@ -20,19 +22,30 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   transfer: ['strength', 'food'],
 };
 
-/** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022). */
+/** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@ritm/shared`). */
 export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
-  (n) => `apps/web/src/shared/${n}.ts`,
+  (n) => `packages/shared/src/${n}.ts`,
 );
 
-/** EN-5: network APIs and the backend SDK; allowed only under apps/web/src/platform/backend. */
-export const NETWORK_DOOR = 'apps/web/src/platform/backend/';
+/** EN-5: network APIs and the backend SDK; allowed only in `@ritm/backend` (Task 704). */
+export const NETWORK_DOOR = 'packages/backend/src/';
+
+/**
+ * The platform-neutral packages and the packages each may import (ADR-032, Task 704); a package imports no domain, no
+ * app, no UI kit and no browser global (the last half is the lint rule NO_DOM in eslint.config.js).
+ */
+export const PACKAGE_EDGES: Record<string, readonly string[]> = {
+  shared: [],
+  i18n: ['shared'],
+  device: ['shared'],
+  backend: ['shared', 'device'],
+};
 export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
 export const BACKEND_SDK = /^@supabase\//;
 
 /** Packages each area may import (UI areas: react; tooling-free kernel and model: none). */
 const PACKAGES: Record<string, RegExp> = {
-  shared: /^$/,
+  package: /^$/,
   platform: /^$/,
   'ui-kit': /^react(?:-dom)?$/,
   app: /^react(?:-dom)?$/,
@@ -42,16 +55,18 @@ const PACKAGES: Record<string, RegExp> = {
 };
 
 export type Area =
-  | { kind: 'main' | 'app' | 'shared' | 'ui-kit' | 'other' }
+  | { kind: 'main' | 'app' | 'ui-kit' | 'other' }
+  | { kind: 'package'; name: string }
   | { kind: 'platform'; sub: string }
   | { kind: 'domain'; domain: string; sub: string };
 
 export function areaOf(path: string): Area {
+  const pkg = /^packages\/([^/]+)\/src\//.exec(path);
+  if (pkg) return { kind: 'package', name: pkg[1] ?? '' };
   // Below apps/web, a source path reads src/<area>/...; parts[1] is the area.
   const parts = path.replace(/^apps\/web\//, '').split('/');
   if (path === 'apps/web/src/main.tsx') return { kind: 'main' };
   if (parts[1] === 'app') return { kind: 'app' };
-  if (parts[1] === 'shared') return { kind: 'shared' };
   if (parts[1] === 'ui-kit') return { kind: 'ui-kit' };
   if (parts[1] === 'platform')
     return { kind: 'platform', sub: parts.length > 3 ? (parts[2] ?? '') : (parts[2] ?? '').replace(/\.tsx?$/, '') };
@@ -85,7 +100,9 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     if (i.external !== null) {
       const key = model ? 'model' : from.kind;
       const allowed = PACKAGES[key];
-      if (allowed && !allowed.test(i.external) && !(from.kind === 'platform' && from.sub === 'backend')) {
+      // The backend door is the one package that imports the backend SDK (EN-5); no other package imports anything.
+      const door = from.kind === 'package' && from.name === 'backend' && BACKEND_SDK.test(i.external);
+      if (allowed && !allowed.test(i.external) && !door) {
         out.push({ rule: model ? 'EN-4' : 'layer', detail: `${describe(i)}: package not allowed in ${key}` });
       }
       continue;
@@ -103,21 +120,28 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
         detail: `${describe(i)}: only apps/web/src/main.tsx and apps/web/src/app import apps/web/src/app`,
       });
     }
-    if (from.kind === 'shared' && to.kind !== 'shared')
-      out.push({ rule: 'layer', detail: `${describe(i)}: apps/web/src/shared imports only apps/web/src/shared` });
-    if (from.kind === 'platform' && to.kind !== 'platform' && to.kind !== 'shared') {
+    if (from.kind === 'package') {
+      const ok = to.kind === 'package' && (to.name === from.name || (PACKAGE_EDGES[from.name] ?? []).includes(to.name));
+      if (!ok) {
+        out.push({
+          rule: 'layer',
+          detail: `${describe(i)}: @ritm/${from.name} imports only itself and ${(PACKAGE_EDGES[from.name] ?? []).map((n) => `@ritm/${n}`).join(', ') || 'no other package'} (ADR-032)`,
+        });
+      }
+    }
+    if (from.kind === 'platform' && to.kind !== 'platform' && to.kind !== 'package') {
       out.push({
         rule: 'layer',
-        detail: `${describe(i)}: apps/web/src/platform imports only apps/web/src/platform and apps/web/src/shared`,
+        detail: `${describe(i)}: apps/web/src/platform imports only apps/web/src/platform and the packages`,
       });
     }
     if (
       from.kind === 'ui-kit' &&
-      !(to.kind === 'ui-kit' || to.kind === 'shared' || (to.kind === 'platform' && to.sub === 'i18n'))
+      !(to.kind === 'ui-kit' || (to.kind === 'package' && (to.name === 'shared' || to.name === 'i18n')))
     ) {
       out.push({
         rule: 'layer',
-        detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, apps/web/src/shared and apps/web/src/platform/i18n (RV2-022)`,
+        detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, @ritm/shared and @ritm/i18n (RV2-022)`,
       });
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
@@ -157,7 +181,7 @@ export function checkCycles(tree: SourceTree, matrix: Record<string, readonly st
   ];
 }
 
-/** EN-5: network APIs and the backend SDK only under apps/web/src/platform/backend. */
+/** EN-5: network APIs and the backend SDK only in `@ritm/backend` (packages/backend/src). */
 export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5'): Violation[] {
   const inDoor = (path: string) => (door.endsWith('/') ? path.startsWith(door) : path === door);
   const out: Violation[] = [];

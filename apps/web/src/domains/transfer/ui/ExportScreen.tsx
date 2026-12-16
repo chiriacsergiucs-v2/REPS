@@ -4,8 +4,8 @@
 // 2026-12-14 (OPEN-312, D-476; model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
 // behaviour (the root class is now `export`, with the same rules in transfer.css).
 import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import { civilDateAt } from '../../../shared/time.ts';
+import { t } from '@ritm/i18n';
+import { civilDateAt } from '@ritm/shared/time';
 import { Button } from '../../../ui-kit/index.ts';
 import { formatExportCsv, type ExportHeaders } from '../model/index.ts';
 import type { SaveFile, TransferContext } from './shared.tsx';

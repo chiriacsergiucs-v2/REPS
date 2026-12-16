@@ -12,8 +12,8 @@
 // in the UI language (QG-07). Imports only the kernel and the food index types (EN-4; transfer → food, domains.md).
 //
 // Legal 31 (export rights, retention, legal basis) stays open; the owner acknowledged it on 2026-12-15 for this build.
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate } from '@ritm/shared/time';
 import type { EnergyUnit, FoodEntry } from '../../food/index.ts';
 
 /** One `totals` row of C-TR-10: a `food_day_totals` row as read. */

@@ -3,9 +3,9 @@
 // revision). Durations only: no target, protocol or advice text (D-478).
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
-import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
-import { wallClock, type IanaZone, type Instant } from '../../../apps/web/src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import { wallClock, type IanaZone, type Instant } from '@ritm/shared/time';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

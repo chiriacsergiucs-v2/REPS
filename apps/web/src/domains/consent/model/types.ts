@@ -2,9 +2,9 @@
 // carries `revision` (the base of reissue and cancel, D-431), `expiresAt` and `validity` (D-462, OPEN-305);
 // `InvitationError` adds `rate_limited` (D-441 attempt cap); `Connection` adds the issuer's private `clientLabel`
 // (D-318, SCR-030 "Clienții mei").
-import type { Denied, Invalid, StaleRevision } from '../../../shared/errors.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import type { Instant } from '../../../shared/time.ts';
+import type { Denied, Invalid, StaleRevision } from '@ritm/shared/errors';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 /** The journal categories a client shares (BR-027); consent owns the constants. */
 export const CATEGORIES = ['workouts', 'nutrition'] as const;

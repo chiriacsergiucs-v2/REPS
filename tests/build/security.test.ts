@@ -51,7 +51,7 @@ describe('T-177 secret scan', () => {
 
   test('T-177 no secret pattern in src/ or in the build output', async () => {
     const built = await buildApp({ env: { VITE_BACKEND_URL: BACKEND } });
-    expect(scan(['apps/web/src', built.dir])).toEqual([]);
+    expect(scan(['apps/web/src', 'packages', built.dir])).toEqual([]);
   });
 });
 

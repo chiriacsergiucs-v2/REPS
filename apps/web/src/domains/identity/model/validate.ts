@@ -1,7 +1,7 @@
 // Local checks before a sign-in request (SCR-001 Validation): the email's syntax and a code of digits. The code length
 // is a provider setting and is not checked here (no invented length). The server stays the authority (ADR-012).
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Invalid } from '../../../shared/errors.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Invalid } from '@ritm/shared/errors';
 
 /** One "@", a non-empty local part, a dotted domain, no spaces; the address is trimmed, never otherwise repaired. */
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;

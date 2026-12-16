@@ -7,8 +7,8 @@
 // says why (D-302), an incomplete day says the shares cover only the entries with values. No bar: the text is the
 // breakdown.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatPercent, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { formatPercent, t, type MessageKey } from '@ritm/i18n';
+import type { CivilDate } from '@ritm/shared/time';
 import {
   formatAmount,
   macroBreakdown,

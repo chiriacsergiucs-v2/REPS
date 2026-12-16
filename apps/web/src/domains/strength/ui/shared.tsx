@@ -1,11 +1,11 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, formatDecimal, LOCALE, t } from '../../../platform/i18n/index.ts';
-import type { CommandError } from '../../../platform/commands/index.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import type { CivilDate, CivilMonth, IanaZone, Instant } from '../../../shared/time.ts';
+import { formatCivilDate, formatDecimal, LOCALE, t } from '@ritm/i18n';
+import type { CommandError } from '@ritm/backend';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate, CivilMonth, IanaZone, Instant } from '@ritm/shared/time';
 import type { StrengthData } from '../data/index.ts';
 import type { LoadUnit, SetProblem, StrengthError } from '../model/index.ts';
 

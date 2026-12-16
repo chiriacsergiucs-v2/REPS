@@ -7,9 +7,9 @@ import {
   validateFoodEntryInput,
   type FoodEntry,
 } from '../../../apps/web/src/domains/food/model/index.ts';
-import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../apps/web/src/shared/ids.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 
 const yogurt: FoodEntry = {
   id: '11111111-0000-4000-8000-000000000001' as Uuid,

@@ -1,9 +1,9 @@
 // C-ST-17 restCountdown (F-048, D-329, D-330, BR-033): the countdown is computed from its start timestamp, so a return
 // from background shows the right remaining time (AC-F048-04). No default duration and no step size (D-328): the
 // client types minutes and seconds, and the duration must be above 0 seconds (F-048 E1).
-import type { Invalid } from '../../../shared/errors.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Instant } from '../../../shared/time.ts';
+import type { Invalid } from '@ritm/shared/errors';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Instant } from '@ritm/shared/time';
 
 export function restCountdown(input: { startedAt: Instant; durationSeconds: number; now: Instant }): {
   remainingSeconds: number;

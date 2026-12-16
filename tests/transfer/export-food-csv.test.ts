@@ -10,9 +10,9 @@ import {
   type FoodExportHeaders,
 } from '../../apps/web/src/domains/transfer/model/index.ts';
 import type { FoodEntry } from '../../apps/web/src/domains/food/index.ts';
-import type { Decimal } from '../../apps/web/src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../apps/web/src/shared/ids.ts';
-import type { CivilDate, IanaZone, Instant } from '../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 
 const headers = Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, c])) as FoodExportHeaders;
 const TODAY = '2026-12-15' as CivilDate;

@@ -1,10 +1,10 @@
 // Text and error helpers shared by the food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO.
-import { formatCivilDate, LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import type { CommandError } from '../../../platform/commands/index.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '../../../shared/time.ts';
+import { formatCivilDate, LOCALE, t, type MessageKey } from '@ritm/i18n';
+import type { CommandError } from '@ritm/backend';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
 import { formatEnergy, readDecimal, type TargetNutrient, type TargetUnit, type Weekday } from '../model/index.ts';
 import type { Basis, EnergyUnit, FoodEntry, FoodError, PortionMeasure, PreparationState } from '../model/types.ts';
 import type { FoodData } from '../data/index.ts';

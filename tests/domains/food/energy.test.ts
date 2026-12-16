@@ -10,8 +10,8 @@ import {
   roundHalfAwayFromZero,
   type Basis,
 } from '../../../apps/web/src/domains/food/model/index.ts';
-import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
-import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate } from '@ritm/shared/time';
 
 const d = (s: string) => s as Decimal;
 const energy = (v: string | null, basis: Basis | null, p: string | null) =>

@@ -3,9 +3,9 @@
 // through t() (QG-07, ADR-014). "Anulează importul" and "Înapoi" are not rendered while the import is sending or
 // unconfirmed, because the import may already be committed (RV3-006).
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import type { AccountId } from '../../../shared/ids.ts';
-import type { IanaZone, Instant } from '../../../shared/time.ts';
+import { LOCALE, t, type MessageKey } from '@ritm/i18n';
+import type { AccountId } from '@ritm/shared/ids';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { TransferData } from '../data/index.ts';
 import { resetWizard, type WizardState } from './wizard.ts';

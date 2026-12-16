@@ -3,9 +3,9 @@
 // read-only and offers Retry with the same id and payload; offline sends nothing and keeps the values.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SaveState } from '../../../ui-kit/index.ts';
-import { runWithPending, type CommandError } from '../../../platform/commands/index.ts';
-import type { OperationId } from '../../../shared/ids.ts';
-import type { Result } from '../../../shared/result.ts';
+import { runWithPending, type CommandError } from '@ritm/backend';
+import type { OperationId } from '@ritm/shared/ids';
+import type { Result } from '@ritm/shared/result';
 import type { FoodEntry, FoodError } from '../model/types.ts';
 import { commandMessage } from './shared.ts';
 

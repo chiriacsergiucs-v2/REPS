@@ -129,6 +129,19 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   `apps/web`, add a native implementation in Phase 3; (6) `packages/tokens` after checking how the web styles are
   produced today (no `.css` under `src` or `public` was found); (7) keep EN-5 "one network door" as a lint rule scoped
   to `packages/backend`; (8) `pnpm-lock.yaml` and licence check (`pnpm check:licences`) updated.
+- Task 704a record (2026-12-16; first half of this phase, authorised by Accepted ADR-032): steps (1), (2), (4), the
+  storage port of step (5) for the device store, and the lint half of step (7) are done in `packages/shared`,
+  `packages/i18n`, `packages/device` and `packages/backend`. (a) Packages are source-only: `exports` point at
+  `./src/*.ts`, no build step; Vite, Vitest and tsc consume them through the existing Bundler resolution.
+  (b) `@ritm/device` is added: ports only (types and interfaces, `registerDeviceStore`); until an implementation is
+  registered every call answers `storage_unavailable`. The IndexedDB implementation stays in
+  `apps/web/src/platform/device-store`, implements the port and registers itself. (c) `appearance` and `read-cache`
+  stay in `apps/web/src/platform`: only web code uses them, so a port there would have no second client yet; a native
+  implementation decides this again in Phase 3. (d) `@ritm/backend` is configured by `configureBackend` with settings,
+  a session store and an environment; `apps/web/src/platform/setup.ts` builds the browser implementations and
+  `main.tsx` calls it first. The package holds no `window`, `document`, `navigator`, `localStorage` or `import.meta`.
+  (e) `packages/tokens` is deferred, not built: no stylesheet exists in the repo (Question 172); the web look comes from
+  the design-system artifact. (f) Step (3), the domain packages, is Task 704b.
 - Depends on: Phase 1. Rollback: revert per package; each keeps its public `index.ts`. Risk: cycles and the domain
   edge matrix; the architecture tests must pass after every move. Size: L.
 

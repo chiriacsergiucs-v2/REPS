@@ -5,11 +5,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
 import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
-import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
-import type { IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
+import type { Uuid } from '@ritm/shared/ids';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';

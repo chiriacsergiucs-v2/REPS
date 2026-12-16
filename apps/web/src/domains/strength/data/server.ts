@@ -2,13 +2,13 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, type RpcOutcome } from '../../../platform/backend/index.ts';
-import { runCommand, type CommandError, type CommandName } from '../../../platform/commands/index.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { NotFound, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { CivilDate, Instant } from '../../../shared/time.ts';
+import { callFunction, query, type RpcOutcome } from '@ritm/backend';
+import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { NotFound, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { CivilDate, Instant } from '@ritm/shared/time';
 import type {
   CalendarDay,
   Equipment,

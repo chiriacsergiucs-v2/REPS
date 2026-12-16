@@ -2,7 +2,7 @@
 // SCR-032 leaves in the tab session; dismissible. "Conexiune cu {trainer} · Partajat: {categories}", from the
 // server's answer to the acceptance (no optimistic value).
 import { useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Button } from '../../../ui-kit/index.ts';
 import { CATEGORIES } from '../model/types.ts';
 import { categoryList } from './format.ts';

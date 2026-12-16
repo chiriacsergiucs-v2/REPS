@@ -5,11 +5,11 @@
 // `already_confirmed`, D-426). Offline finishing is not built: offline refuses and keeps the draft (D-317). An
 // `unauthenticated` answer freezes the draft the same way but is its own outcome, so the screen can ask the person to
 // sign in again (SM-3 rows 18-19, D-486).
-import { draftStore, type DraftStoreError, type StorageUnavailable } from '../../../platform/device-store/index.ts';
-import { newOperationId, type CommandError } from '../../../platform/commands/index.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import { err, type Result } from '../../../shared/result.ts';
-import type { IanaZone, Instant } from '../../../shared/time.ts';
+import { draftStore, type DraftStoreError, type StorageUnavailable } from '@ritm/device';
+import { newOperationId, type CommandError } from '@ritm/backend';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { err, type Result } from '@ritm/shared/result';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 import { finishPayload, newDraft, parseDraft, selectResumeSet } from '../model/index.ts';
 import type { DraftError, ResumePrefill, StrengthError, WorkoutDraft } from '../model/types.ts';
 import type { ActivityServer } from './activity.ts';

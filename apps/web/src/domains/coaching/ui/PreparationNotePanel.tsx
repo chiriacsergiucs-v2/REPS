@@ -4,9 +4,9 @@
 // which shows the same text again (D-348, AC-F068-05). A second pin is impossible: a stale save opens the current cue
 // for editing (F-068 E2). The database decides who reads and writes the cue (ADR-009); no publication event (AC-F068-04).
 import { useCallback, useState, type ReactElement } from 'react';
-import { newOperationId } from '../../../platform/commands/index.ts';
-import { t } from '../../../platform/i18n/index.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
+import { newOperationId } from '@ritm/backend';
+import { t } from '@ritm/i18n';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
 import {
   afterDialogClosed,
   Button,

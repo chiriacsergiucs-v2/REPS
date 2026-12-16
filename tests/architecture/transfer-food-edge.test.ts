@@ -3,13 +3,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { checkBoundaries, checkDocs, docsMatrix, MATRIX } from './rules.ts';
-import { readTree, type SourceTree } from './source.ts';
+import { readWorkspaceTree, type SourceTree } from './source.ts';
 
 const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 
 const tree: SourceTree = {
-  'apps/web/src/shared/result.ts': 'export type R = 1;',
+  'packages/shared/src/result.ts': 'export type R = 1;',
   'apps/web/src/domains/food/index.ts': "export * from './model/types.ts';",
   'apps/web/src/domains/food/model/types.ts': 'export type FoodEntry = 1;',
   'apps/web/src/domains/transfer/index.ts': "export * from './model/export.ts';",
@@ -43,7 +43,7 @@ describe('V1 edge transfer -> food', () => {
   });
 
   test('the real transfer model imports the food index, not a food file, and the real tree passes', () => {
-    const real = readTree('apps/web/src');
+    const real = readWorkspaceTree();
     const source = real['apps/web/src/domains/transfer/model/export-food-csv.ts'] ?? '';
     expect(source).toContain("from '../../food/index.ts'");
     expect(checkBoundaries(real)).toEqual([]);

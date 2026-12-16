@@ -2,7 +2,7 @@
 // can be selected; copy buttons announce "Copiat" politely; "Trimite…" only where the Web Share API exists. The
 // secrets live in this component's props only (never cached, logged or stored, D-410).
 import { useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Button, TextField } from '../../../ui-kit/index.ts';
 import { formatCode, invitationLink } from '../model/invitation.ts';
 

@@ -6,7 +6,7 @@ import {
   parseSentImport,
   type ImportDraft,
 } from '../../apps/web/src/domains/transfer/model/index.ts';
-import type { AccountId, Uuid } from '../../apps/web/src/shared/ids.ts';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const draft: ImportDraft = {

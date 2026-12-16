@@ -2,7 +2,7 @@
 // "Continuă" and is announced (UIAC-SCR051-01); a chosen column shows a sample value.
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import {

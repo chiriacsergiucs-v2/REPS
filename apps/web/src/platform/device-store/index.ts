@@ -4,9 +4,21 @@
 // completed with strict durability, so "Salvat pe acest dispozitiv" is shown only for a record that is on the device
 // (T-082). A record that cannot be read is returned as `unreadable` with its raw value and never deleted (ADR-010,
 // FB ADR-012 "never delete rows the app cannot read"). Persistent storage is requested on the first write (D-429).
-import { err, ok, type Result } from '../../shared/result.ts';
-import type { AccountId, OperationId } from '../../shared/ids.ts';
-import type { Instant } from '../../shared/time.ts';
+//
+// This is the web adapter of the `@ritm/device` port (ADR-032, Task 704): the IndexedDB implementation, registered
+// through `registerWebDeviceStore` (called by apps/web/src/platform/setup.ts and once more when this module loads).
+import {
+  registerDeviceStore,
+  type AccountDraftStore,
+  type DeviceStore,
+  type DraftStoreError,
+  type PendingCommand,
+  type PendingCommandStore,
+  type StorageUnavailable,
+  type StoredDraft,
+} from '@ritm/device';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { AccountId, OperationId } from '@ritm/shared/ids';
 
 export const DB_NAME = 'ritm';
 /**
@@ -20,23 +32,6 @@ export const STORES = {
   importDrafts: 'importDrafts',
   importResults: 'importResults',
 } as const;
-
-export type StorageUnavailable = { kind: 'storage_unavailable' };
-export type Unreadable = { kind: 'unreadable'; raw: unknown };
-export type DeviceStoreError = StorageUnavailable;
-export type DraftStoreError = Unreadable | StorageUnavailable;
-
-/** C-PL-04 record (contracts.md §1). */
-export type PendingCommand = {
-  accountId: AccountId;
-  operationId: OperationId;
-  name: string;
-  input: unknown;
-  createdAt: Instant;
-};
-
-/** The minimum a stored draft carries: its owning account (the key). The content belongs to `strength`. */
-export type StoredDraft = { accountId: AccountId };
 
 const unavailable: StorageUnavailable = { kind: 'storage_unavailable' };
 let connection: Promise<IDBDatabase | null> | null = null;
@@ -138,7 +133,7 @@ async function read<T>(store: string, get: (s: IDBObjectStore) => IDBRequest): P
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 /** One record per account in one store: the reader and owner pattern of C-PL-03, shared by every same-device draft. */
-function accountDraftStore(store: string) {
+function accountDraftStore(store: string): AccountDraftStore {
   return {
     /**
      * The account's draft, `null` when there is none. `parse` is the owner's reader; a record it cannot read comes
@@ -169,20 +164,20 @@ function accountDraftStore(store: string) {
 }
 
 /** C-PL-03: one workout draft per account; explicit discard or a server-confirmed finish only (ADR-010). */
-export const draftStore = accountDraftStore(STORES.drafts);
+const draftStore = accountDraftStore(STORES.drafts);
 
 /** C-PL-03 for the import wizard's draft (G-075, D-453): removed when the import is sent and at sign-out. */
-export const importDraftStore = accountDraftStore(STORES.importDrafts);
+const importDraftStore = accountDraftStore(STORES.importDrafts);
 
 /** C-PL-03 for the answered result of an import resent at launch (G-133, D-472): kept until the owner has seen it. */
-export const importResultStore = accountDraftStore(STORES.importResults);
+const importResultStore = accountDraftStore(STORES.importResults);
 
 /**
  * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted (`null`:
  * nobody is signed in). They hold journal data and are not kept for an account whose session is gone. A record is
  * removed by its key, so another account's record is never read or parsed.
  */
-export async function purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>> {
+async function purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>> {
   for (const store of [STORES.importDrafts, STORES.importResults]) {
     const keys = await read<IDBValidKey[]>(store, (s) => s.getAllKeys());
     if (!keys.ok) return keys;
@@ -202,7 +197,7 @@ const isPending = (value: unknown): value is PendingCommand =>
   typeof value.name === 'string';
 
 /** C-PL-04: commands waiting for a definitive answer, keyed by operation id, listed per account. */
-export const pendingCommands = {
+const pendingCommands: PendingCommandStore = {
   async put(command: PendingCommand): Promise<Result<PendingCommand, StorageUnavailable>> {
     const written = await write(STORES.pending, (s) => s.put(command));
     return written.ok ? ok(command) : written;
@@ -218,3 +213,18 @@ export const pendingCommands = {
     return ok(found.value.filter(isPending).sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
   },
 };
+
+/** The IndexedDB implementation of the device-store port. */
+export const webDeviceStore: DeviceStore = {
+  draftStore,
+  importDraftStore,
+  importResultStore,
+  pendingCommands,
+  purgeImportRecordsExcept,
+};
+
+/** Registers the IndexedDB store with `@ritm/device`; safe to call more than once. */
+export function registerWebDeviceStore(): void {
+  registerDeviceStore(webDeviceStore);
+}
+registerWebDeviceStore();

@@ -1,7 +1,7 @@
 // A server read held in the screen's own state (ADR-011: no global store); `reload` refetches. A screen refetches when
 // the window regains focus, so a confirmed change made elsewhere shows at the next look (SCR-030 State ownership).
 import { useCallback, useEffect, useState } from 'react';
-import type { Result } from '../../../shared/result.ts';
+import type { Result } from '@ritm/shared/result';
 
 export type Load<T, E> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: E };
 

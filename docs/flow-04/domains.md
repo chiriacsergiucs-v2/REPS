@@ -99,6 +99,18 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   to `apps/web/src/` and the repository becomes a pnpm workspace. The domains, the edges and the EN-1 to EN-8 rules do
   not change; only their paths do (`tests/architecture`, `eslint.config.js` and the Enforcement table above name
   `apps/web/src/...`). The earlier revision lines keep the paths of their day. `packages/` appears in phase 2.
+- **Revision 2026-12-16 (Task 704, ADR-032 phase 2, first half; change class C4 under ADR-032):** four source-only
+  workspace packages are extracted from `apps/web/src` (no build step; `exports` point at `src/*.ts`): `packages/shared`
+  (`@ritm/shared`: the kernel, `result`, `errors`, `ids`, `time`, `decimal`, and `logger`, the one console writer),
+  `packages/i18n` (`@ritm/i18n`), `packages/device` (`@ritm/device`: the same-device store as a port, with its types and
+  interfaces; the IndexedDB implementation stays in `apps/web/src/platform/device-store` and registers itself with
+  `registerDeviceStore`; `appearance` and `read-cache` stay in `apps/web/src/platform` because only web code uses them)
+  and `packages/backend` (`@ritm/backend`: the network door and the command layer, configured by injection with
+  `configureBackend`: settings, a session store and an environment; `apps/web/src/platform/setup.ts` builds the browser
+  implementations and `main.tsx` calls it first). The domains, the V1 TypeScript edges and EN-1 to EN-8 do not change;
+  EN-4 now names `@ritm/shared`, EN-5 names `packages/backend`, and EN-1 to EN-7 read `apps/web/src` and every
+  `packages/*/src`. Package edges: shared none; i18n and device shared; backend shared and device. The domain packages
+  are Task 704b. The earlier revision lines keep the paths of their day.
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the
   server rules of F-003 and F-021 still hold and nothing else breaks; F-022 cannot be selected without F-090
@@ -204,18 +216,16 @@ vertical domains (ADR-022). Only folders with a justifying feature or decision a
 RitM/
 ├── apps/
 │   └── web/                          the web app, package @ritm/web (ADR-032): index.html, public/, vite.config.ts, package.json
-│       └── src/                      all application source; phase 2 extracts packages from it (ADR-032)
+│       └── src/                      application source; the platform-neutral parts live in packages/ (ADR-032, Task 704)
 │           ├── main.tsx                      app entry (ADR-003)
 │           ├── app/                          shell, routes, providers, composition of domain screens (ADR-001, ADR-011)
 │           │   └── features.ts               enabled feature ids for this build (ADR-015)
-│           ├── platform/                     technical services, no business rules
-│           │   ├── backend/                  the only importer of the backend SDK; session refresh (ADR-005, ADR-007, ADR-022)
-│           │   ├── commands/                 operation ids, revision preconditions, uncertain-outcome handling (F-004, ADR-010)
-│           │   ├── device-store/             IndexedDB access for drafts and pending commands (F-019, ADR-010, D-427)
-│           │   ├── i18n/                     t(), typed Romanian key table, Intl formatting (ADR-014)
+│           ├── platform/                     web-only technical services, no business rules
+│           │   ├── setup.ts                  builds the browser implementations and hands them to the packages; main.tsx calls it first (Task 704)
+│           │   ├── device-store/             IndexedDB adapter of the @ritm/device port, registers itself (F-019, ADR-010, D-427)
+│           │   ├── appearance/ read-cache/   web-only, used only by web code (stay here, Task 704)
 │           │   └── config.ts                 public build settings (ADR-015)
-│           ├── shared/                       small kernel, no UI: result, errors, ids, time, decimal, categories (ADR-012, ADR-013)
-│           ├── ui-kit/                       shared presentational components (FLOW 05); may import apps/web/src/shared, never a domain
+│           ├── ui-kit/                       shared presentational components (FLOW 05); may import @ritm/shared and @ritm/i18n, never a domain
 │           └── domains/
 │               ├── identity/                 F-001
 │               │   ├── data/                 account and profile queries (ADR-007)
@@ -250,6 +260,11 @@ RitM/
 │                   ├── data/
 │                   ├── ui/                   import preview and confirmation, export
 │                   └── index.ts
+├── packages/                         source-only workspace packages (ADR-032; no build step, `exports` point at src/*.ts)
+│   ├── shared/                       @ritm/shared: result, errors, ids, time, decimal (ADR-012, ADR-013) and logger, the one console writer (QG-05)
+│   ├── i18n/                         @ritm/i18n: t(), typed Romanian key table, Intl formatting (ADR-014); imports shared
+│   ├── device/                       @ritm/device: the same-device store port (drafts, pending commands); imports shared; no storage code
+│   └── backend/                      @ritm/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml
 │   ├── migrations/                   forward-only SQL, one series, file names prefixed by owning domain (ADR-019)
@@ -264,7 +279,7 @@ RitM/
 └── .github/workflows/                ci.yml with a single verify job; deploy.yml; db-migrate.yml with an approval gate (ADR-019)
 ```
 
-Not created now: `apps/web/src/domains/discovery`, `apps/web/src/domains/commerce` (deferred), `packages/` (created by ADR-032 phase 2),
+Not created now: `apps/web/src/domains/discovery`, `apps/web/src/domains/commerce` (deferred), the domain packages (ADR-032, Task 704b),
 `apps/mobile` (ADR-032 phase 3),
 a global store (ADR-011), any `utils/` folder ([APF:16]).
 
@@ -278,13 +293,13 @@ aggregate job (ER §C; ADR-019).
 | EN-1 | Domain matrix | ESLint `no-restricted-imports` with per-folder pattern blocks, one block per domain, listing every domain outside its _V1 TypeScript edges_ row | A file in domain A imports domain B outside A's allowed list | FB `eslint.config.js:6-8`, `:47` (the `restrict(patterns)` helper) |
 | EN-2 | Same matrix, on the source | `tests/architecture/boundaries.test.ts` extracts every static, side-effect and dynamic import specifier (FB `tests/core-boundary.test.ts` technique: regex over source text, resolved without extension) and checks it against a matrix constant | Same as EN-1, even if the ESLint config is edited | FB `tests/core-boundary.test.ts:7-9`: re-checks the rules "so CI fails even if eslint.config.js … changes" |
 | EN-3 | Public index only | Same test: a cross-domain specifier must resolve to `apps/web/src/domains/<d>/index.ts` | Deep import such as `domains/food/model/portion` from another domain | FB ADR-279 "reached by its name and exports, never by its files" (`tests/core-boundary.test.ts`, `DEEP` rule) |
-| EN-4 | Pure model | Same test: files under `*/model/` may import only the kernel files `apps/web/src/shared/{result,errors,ids,time,decimal,categories}` and other domains' `index.ts` type exports; no `react`, `apps/web/src/ui-kit`, backend SDK or IndexedDB (FLOW 09 RV2-022) | A framework, UI-kit or I/O import in model code | FB `CORE_PACKAGE` rule in `tests/core-boundary.test.ts` |
-| EN-5 | One network door | `tests/architecture/network.test.ts`: `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource` and the backend SDK appear only under `apps/web/src/platform/backend` | Any request or SDK import elsewhere | FB `tests/network-boundary.test.ts` (ADR-126, ADR-233) |
+| EN-4 | Pure model | Same test: files under `*/model/` may import only the kernel files of `@ritm/shared` (`packages/shared/src/{result,errors,ids,time,decimal,categories}`) and other domains' `index.ts` type exports; no `react`, `apps/web/src/ui-kit`, other `@ritm/*` package, backend SDK or IndexedDB (FLOW 09 RV2-022; Task 704) | A framework, UI-kit or I/O import in model code | FB `CORE_PACKAGE` rule in `tests/core-boundary.test.ts` |
+| EN-5 | One network door | `tests/architecture/network.test.ts`: `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource` and the backend SDK appear only in `packages/backend` (`@ritm/backend`; Task 704) | Any request or SDK import elsewhere | FB `tests/network-boundary.test.ts` (ADR-126, ADR-233) |
 | EN-6 | Acyclic graph | Same boundaries test builds the actual module graph and runs a cycle search; it also checks the matrix constant itself is acyclic | Any import cycle between files or domains | [APF:16] "circular imports" |
 | EN-7 | Docs and code agree | The boundaries test parses the _Domain table_ "Allowed dependencies" column and the _V1 TypeScript edges_ table of this file, compares the latter with the matrix constant and checks that every TypeScript edge is a domain edge | The tables and the code differ | ADR-022 risk "matrix drifting" |
 | EN-8 | Server boundary | `supabase/tests/rls_everywhere`: every table in exposed schemas has row-level security enabled, client roles hold no direct write grants, and every foreign key between tables of different owning domains follows an allowed edge (owning domain from the table name prefix) | A table without RLS, a client write grant, or a backward cross-domain reference | ADR-006, ADR-009; FB G-544 incident (`supabase/migrations/20261127000000_records_writes_via_functions.sql:1-3`) |
 
-EN-1 to EN-7 run in the Vitest `unit` project; EN-8 runs with the SQL tests against a local backend (ADR-017). Each
+EN-1 to EN-7 read `apps/web/src` and every `packages/*/src` (`readWorkspaceTree`; Task 704); the packages also carry lint rules: each imports only the packages its edge names (shared none; i18n, device shared; backend shared, device), no domain, app, UI kit or platform, no browser global or `import.meta`, no network API outside `packages/backend`, and the console only in `packages/shared/src/logger.ts` (QG-05). EN-1 to EN-7 run in the Vitest `unit` project; EN-8 runs with the SQL tests against a local backend (ADR-017). Each
 check is proven in FLOW 11 by a throwaway commit that breaks it and fails CI, then reverted.
 
 ## Validation

@@ -6,20 +6,20 @@
 // exercise list and the session list are strength's own reads (transfer → strength is a V1 edge). The export is a
 // read that records one event; it takes no parameter, so only the caller's own rows come back (AC-F060-03). The
 // find-it harness passes an in-memory `TransferData`.
-import { callFunction } from '../../../platform/backend/index.ts';
-import { runCommand, type CommandError, type CommandName } from '../../../platform/commands/index.ts';
+import { callFunction } from '@ritm/backend';
+import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
 import {
   importDraftStore,
   importResultStore,
   purgeImportRecordsExcept,
   type DraftStoreError,
   type StorageUnavailable,
-} from '../../../platform/device-store/index.ts';
-import type { Transport, Unauthenticated } from '../../../shared/errors.ts';
-import type { AccountId, OperationId } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+} from '@ritm/device';
+import type { Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, OperationId } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate } from '@ritm/shared/time';
 import type { FoodExportError } from './export-food.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '../../strength/index.ts';
 import {

@@ -1,9 +1,9 @@
 // What the coaching panels share: a server read held in the panel's own state (ADR-011: no global store, refetched on
 // focus), the ro-RO time text and the message of a command error. Every visible string goes through t() (QG-07).
 import { useCallback, useEffect, useState } from 'react';
-import { LOCALE, t } from '../../../platform/i18n/index.ts';
-import type { CommandError } from '../../../platform/commands/index.ts';
-import type { Result } from '../../../shared/result.ts';
+import { LOCALE, t } from '@ritm/i18n';
+import type { CommandError } from '@ritm/backend';
+import type { Result } from '@ritm/shared/result';
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '../model/index.ts';
 
 export type Load<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error' };

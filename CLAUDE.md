@@ -27,7 +27,7 @@ The look comes from the Ritm design-system artifact (claude.ai artifact `b3e13ca
 - Installable phone-first web app (ADR-002)
 - TypeScript strict and React 19 (ADR-003)
 - Vite, pnpm, Node 24, ESLint, Prettier, Vitest, exact pins (ADR-004)
-- pnpm workspace with `apps/web` now, shared packages and an Expo mobile app later (ADR-032)
+- pnpm workspace: `apps/web` and the source-only packages `packages/{shared,i18n,device,backend}`; domain packages and an Expo mobile app later (ADR-032)
 - Managed Postgres backend with row-level security: Supabase, accepted by the owner 2026-12-09 (ADR-005)
 - Tests: Vitest unit and jsdom find-it, SQL policy tests, a small Playwright smoke (ADR-017)
 - Deploy after CI on the `main` tip; production behind owner approval (ADR-019)
@@ -39,10 +39,13 @@ The target tree is `docs/flow-04/domains.md` › Proposed repository tree (ADR-0
 creates it.
 
 - pnpm workspace (`pnpm-workspace.yaml`: `apps/*`, `packages/*`; `tsconfig.base.json`; ADR-032): `apps/web` the web app
-  (`index.html`, `public/`, `vite.config.ts`, own `package.json`; build output `apps/web/dist`); `packages/` and
-  `apps/mobile` appear when their phases create them
-- `apps/web/src/app` shell and feature registry; `apps/web/src/platform` technical services; `apps/web/src/shared`
-  small kernel; `apps/web/src/ui-kit` shared components; `apps/web/src/domains/<d>/{model,data,ui,index.ts}` one
+  (`index.html`, `public/`, `vite.config.ts`, own `package.json`; build output `apps/web/dist`); `packages/shared`
+  (`@ritm/shared`: kernel and the one console logger), `packages/i18n` (`@ritm/i18n`), `packages/device`
+  (`@ritm/device`: the same-device store port; IndexedDB stays in `apps/web/src/platform/device-store`) and
+  `packages/backend` (`@ritm/backend`: the one network door and the commands, configured by `configureBackend`), all
+  source-only, no build step; domain packages and `apps/mobile` appear when their phases create them
+- `apps/web/src/app` shell and feature registry; `apps/web/src/platform` web-only services (`setup.ts` hands the browser
+  implementations to the packages); `apps/web/src/ui-kit` shared components; `apps/web/src/domains/<d>/{model,data,ui,index.ts}` one
   folder per domain
 - `supabase/` migrations and SQL tests; `tests/` Vitest (also at the root, for the whole workspace); `e2e/` Playwright
   smoke, driving the built app by URL

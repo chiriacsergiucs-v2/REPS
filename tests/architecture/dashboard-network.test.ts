@@ -1,6 +1,6 @@
 // WS-T-04-05 (D-WS-59, G-119): the plan dashboard has its own network door. fetch, XMLHttpRequest, WebSocket,
 // sendBeacon, EventSource and the backend SDK appear only in docs/research/dashboard/app/src/network.ts, with the
-// same rule EN-5 applies to apps/web/src/platform/backend. Proven first on synthetic violations; the lint half lints fixtures
+// same rule EN-5 applies to packages/backend. Proven first on synthetic violations; the lint half lints fixtures
 // with the repository's real ESLint config, with a negative control inside the adapter.
 import { ESLint } from 'eslint';
 import { describe, expect, test } from 'vitest';

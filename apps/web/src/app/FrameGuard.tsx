@@ -3,7 +3,7 @@
 // app does not start. Only this refusal renders: no route, no session restore, no consent control to overlay. The app
 // never frames itself, so every frame is a foreign one. The header half waits for OD-3 (docs/gaps.md G-080).
 import type { ReactElement } from 'react';
-import { t } from '../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 
 /** True when the page runs inside a frame. A window whose `top` cannot be read is treated as framed. */
 export function isFramed(win: { self: unknown; top: unknown }): boolean {

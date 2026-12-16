@@ -23,10 +23,10 @@ import {
   perBasisField,
   type DayMacros,
 } from '../../../apps/web/src/domains/food/model/index.ts';
-import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
-import type { AccountId, OperationId, Uuid } from '../../../apps/web/src/shared/ids.ts';
-import { err, ok } from '../../../apps/web/src/shared/result.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { err, ok } from '@ritm/shared/result';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 
 export const OWNER = '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId;
 

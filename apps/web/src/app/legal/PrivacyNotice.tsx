@@ -3,7 +3,7 @@
 // (D-487, D-488). The controller's identity comes from release configuration (ADR-027).
 import type { ReactElement } from 'react';
 import type { ControllerResult } from '../../platform/controller.ts';
-import { t, type MessageKey } from '../../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { ControllerDetails } from './ControllerDetails.tsx';

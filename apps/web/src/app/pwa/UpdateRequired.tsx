@@ -2,7 +2,7 @@
 // shell shows this in place of the screens and no command is sent. "Reîncarcă" activates a waiting new version or
 // reloads the page.
 import type { ReactElement } from 'react';
-import { t } from '../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { updateStore } from './update.ts';
 
 export function UpdateRequired(): ReactElement {

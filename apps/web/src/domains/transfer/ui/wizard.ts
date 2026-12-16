@@ -5,8 +5,8 @@
 // `WizardDraftKeeper` writes it, FileScreen offers to resume it), so leaving or reloading does not lose it. The import command itself is recorded by the platform's pending-command store
 // (C-PL-04), so an import left unconfirmed is still resent with its id at the next launch (D-427).
 import { useEffect, useSyncExternalStore } from 'react';
-import { parseDecimalRo, type Decimal } from '../../../shared/decimal.ts';
-import type { AccountId, OperationId } from '../../../shared/ids.ts';
+import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
+import type { AccountId, OperationId } from '@ritm/shared/ids';
 import {
   applyLoadInterpretation,
   applyRowFix,

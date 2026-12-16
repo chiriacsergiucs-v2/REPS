@@ -3,7 +3,7 @@
 // never from the translation table; the draft states no retention period, deadline or address that no decision gives.
 import { describe, expect, test } from 'vitest';
 import { CONTROLLER_PLACEHOLDER } from '../../apps/web/src/platform/controller.ts';
-import { roLegal } from '../../apps/web/src/platform/i18n/ro-legal.ts';
+import { roLegal } from '../../packages/i18n/src/ro-legal.ts';
 
 const texts = Object.entries(roLegal);
 

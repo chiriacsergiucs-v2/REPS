@@ -21,8 +21,8 @@ import {
   WaterSection,
   type LabelEntryMode,
 } from '../domains/food/index.ts';
-import { parseUuid, type Uuid } from '../shared/ids.ts';
-import { parseCivilDate, type CivilDate } from '../shared/time.ts';
+import { parseUuid, type Uuid } from '@ritm/shared/ids';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import { useFoodContext } from './context-food.ts';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';

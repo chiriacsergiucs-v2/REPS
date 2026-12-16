@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import {
   ConfirmDialog,
   Dialog,

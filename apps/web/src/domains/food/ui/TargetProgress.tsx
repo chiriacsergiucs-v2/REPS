@@ -2,8 +2,8 @@
 // amount against the target that applies to the date (a weekday target wins over an every-day target). Water comes from
 // the water entries (F-091). Amounts only: no recommendation. Passed to the day as a slot when F-095 is enabled.
 import { useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t } from '../../../platform/i18n/index.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { LOCALE, t } from '@ritm/i18n';
+import type { CivilDate } from '@ritm/shared/time';
 import {
   formatAmount,
   resolveTarget,

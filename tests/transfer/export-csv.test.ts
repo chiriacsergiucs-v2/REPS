@@ -7,9 +7,9 @@ import {
   formatExportCsv,
   type ExportHeaders,
 } from '../../apps/web/src/domains/transfer/index.ts';
-import type { Decimal } from '../../apps/web/src/shared/decimal.ts';
-import type { Uuid } from '../../apps/web/src/shared/ids.ts';
-import type { CivilDate } from '../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import type { CivilDate } from '@ritm/shared/time';
 
 const D = (v: string) => v as Decimal;
 const ROW = 'bbbbbbbb-0000-4000-8000-000000000001' as Uuid;

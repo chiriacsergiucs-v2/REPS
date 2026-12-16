@@ -3,7 +3,7 @@
 // operation id is resent and the server keeps one record.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { RpcOutcome } from '../../../apps/web/src/platform/backend/index.ts';
+import type { RpcOutcome } from '@ritm/backend';
 import {
   mapSqlState,
   newOperationId,
@@ -13,10 +13,11 @@ import {
   setCommandLog,
   type CommandLog,
   type Send,
-} from '../../../apps/web/src/platform/commands/index.ts';
-import { closeDeviceStore, pendingCommands } from '../../../apps/web/src/platform/device-store/index.ts';
-import type { AccountId, OperationId } from '../../../apps/web/src/shared/ids.ts';
-import type { Instant } from '../../../apps/web/src/shared/time.ts';
+} from '@ritm/backend';
+import { pendingCommands } from '@ritm/device';
+import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
+import type { AccountId, OperationId } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const MARKER = 'RITM-MARKER-0244';
@@ -180,7 +181,7 @@ describe('T-244 pending commands survive a reload', () => {
     // Reload: the connection and every in-memory value are gone; only the device store remains.
     await closeDeviceStore();
     vi.resetModules();
-    const relaunched = await import('../../../apps/web/src/platform/commands/index.ts');
+    const relaunched = await import('@ritm/backend');
     const report = await relaunched.resendPendingCommands(A, server.send);
 
     expect(report).toEqual({

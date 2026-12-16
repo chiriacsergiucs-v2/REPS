@@ -8,8 +8,8 @@
 // an API role (20261212000200); owner decision 2026-12-15 (PA-010, PA-020 option b) keeps the operator outside the app.
 // So no backend binding is made here and nothing in `src/app` uses this port. A binding needs an operator-checked public
 // function, which is an authorization change (operating model §7.2 item 1) and an owner decision.
-import type { Denied, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
+import type { Denied, Transport, Unauthenticated } from '@ritm/shared/errors';
+import { err, ok, type Result } from '@ritm/shared/result';
 import { parseEventGap, parsePilotEvent } from '../model/index.ts';
 import type { EventGap, EventRange, MeasurementReadError, PilotEvent, PilotRecordProblem } from '../model/types.ts';
 

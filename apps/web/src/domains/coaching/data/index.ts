@@ -4,12 +4,12 @@
 // a trainer only while the session is readable (BR-030); the cue for the pair's trainer only (BR-031). These reads do not
 // pass the door's equality filter (added for food in G-026), so a read keeps the asked session or pair on the device. Screens receive this
 // interface; the find-it harness passes an in-memory implementation (ui-tests.md §2).
-import { callFunction, query } from '../../../platform/backend/index.ts';
-import { runCommand, type CommandError, type RunOptions } from '../../../platform/commands/index.ts';
-import type { Denied, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Instant } from '../../../shared/time.ts';
+import { callFunction, query } from '@ritm/backend';
+import { runCommand, type CommandError, type RunOptions } from '@ritm/backend';
+import type { Denied, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Instant } from '@ritm/shared/time';
 import type { CoachingError, PreparationNote, SessionComment, SessionNote, UnreadNoteCount } from '../model/types.ts';
 
 export type ReadError = Unauthenticated | Transport;

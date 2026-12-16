@@ -34,11 +34,11 @@ import {
   type SaveFile,
   type TransferData,
 } from '../domains/transfer/index.ts';
-import { checkClientVersion, resendPendingCommands, type Send } from '../platform/commands/index.ts';
+import { checkClientVersion, resendPendingCommands, type Send } from '@ritm/backend';
 import { readCache } from '../platform/read-cache/index.ts';
-import type { AccountId } from '../shared/ids.ts';
-import type { Result } from '../shared/result.ts';
-import type { IanaZone, Instant } from '../shared/time.ts';
+import type { AccountId } from '@ritm/shared/ids';
+import type { Result } from '@ritm/shared/result';
+import type { IanaZone, Instant } from '@ritm/shared/time';
 
 export type Account = { id: AccountId; email: string };
 

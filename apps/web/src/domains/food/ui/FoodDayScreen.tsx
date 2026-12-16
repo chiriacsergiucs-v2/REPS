@@ -3,8 +3,8 @@
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
 import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import { pendingKey, runWithPending } from '../../../platform/commands/index.ts';
+import { t } from '@ritm/i18n';
+import { pendingKey, runWithPending } from '@ritm/backend';
 import { readCache } from '../../../platform/read-cache/index.ts';
 import {
   Button,
@@ -18,7 +18,7 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import { formatDayTotals } from '../model/index.ts';
 import type { DayTotals, FoodEntry } from '../model/types.ts';
 import type { FoodDay } from '../data/index.ts';

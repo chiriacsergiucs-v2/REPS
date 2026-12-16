@@ -2973,6 +2973,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 172,
+      "title": "Phase 2 found no stylesheet and no design tokens in the repository: apps/web uses class names such as btn and btn--primary with no CSS under apps/web/src or apps/web/public, and the look comes from the Ritm design-system artifact (CLAUDE.md, Design source). Where should packages/tokens get its values: exported from the design-system artifact into the repo as a tokens JSON, or defined by hand? Until you answer, no tokens package is built and the Expo app (phase 3) has no theme source.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

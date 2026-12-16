@@ -15,9 +15,9 @@ import {
   type LabelEntryDraft,
   type NutrientTarget,
 } from '../../../apps/web/src/domains/food/model/index.ts';
-import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../apps/web/src/shared/ids.ts';
-import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate } from '@ritm/shared/time';
 
 const CLIENT = '00000000-0000-4000-8000-0000000000c1' as AccountId;
 const TRAINER = '00000000-0000-4000-8000-0000000000a1' as AccountId;

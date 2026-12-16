@@ -33,9 +33,9 @@ import {
   updateWizard,
   wizardState,
 } from '../../apps/web/src/domains/transfer/ui/wizard.ts';
-import type { Decimal } from '../../apps/web/src/shared/decimal.ts';
-import type { Uuid } from '../../apps/web/src/shared/ids.ts';
-import type { CivilDate, IanaZone } from '../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import type { CivilDate, IanaZone } from '@ritm/shared/time';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const table = (text: string, delimiter: Delimiter): RawTable => {

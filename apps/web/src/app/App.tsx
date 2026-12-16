@@ -7,7 +7,7 @@ import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.
 import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
-import type { MessageKey } from '../platform/i18n/index.ts';
+import type { MessageKey } from '@ritm/i18n';
 import { AppShell } from './AppShell.tsx';
 import {
   ConsentRedirect,

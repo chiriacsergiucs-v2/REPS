@@ -5,11 +5,11 @@
 // conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both are open
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { newOperationId, pendingKey, runWithPending, type CommandError } from '../../../platform/commands/index.ts';
-import { formatCivilDate, formatDecimal, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { tActivity } from '../../../platform/i18n/ro-activity.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import { civilDateAt, type CivilDate } from '../../../shared/time.ts';
+import { newOperationId, pendingKey, runWithPending, type CommandError } from '@ritm/backend';
+import { formatCivilDate, formatDecimal, t, type MessageKey } from '@ritm/i18n';
+import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import { civilDateAt, type CivilDate } from '@ritm/shared/time';
 import {
   Button,
   ConfirmDialog,

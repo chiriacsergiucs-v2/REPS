@@ -3,7 +3,7 @@
 // signed-in account's own sessions, so a trainer who opens the client's exercise id finds nothing of the client.
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';

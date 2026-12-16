@@ -3,9 +3,9 @@
 // (BR-015); the estimate always carries the model name and version; a record that does not exist is not shown, never as
 // zero. Computed on read by `exerciseRecords` and never stored.
 import type { ReactElement } from 'react';
-import { formatDecimal, t } from '../../../platform/i18n/index.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { formatDecimal, t } from '@ritm/i18n';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate } from '@ritm/shared/time';
 import { EPLEY_MODEL, type ExerciseRecords, type LoadUnit } from '../model/index.ts';
 import { shortDate } from './shared.tsx';
 

@@ -34,9 +34,9 @@ describe('T-182 lint bans raw HTML APIs', () => {
     });
   }
 
-  test('T-182 the ban also covers apps/web/src/platform/backend and the domain folders', async () => {
+  test('T-182 the ban also covers packages/backend and the domain folders', async () => {
     const code = FIXTURES.innerHTML ?? '';
-    expect(await rawHtmlMessages(code, 'apps/web/src/platform/backend/x-raw-html-fixture.ts')).toHaveLength(1);
+    expect(await rawHtmlMessages(code, 'packages/backend/src/x-raw-html-fixture.ts')).toHaveLength(1);
     expect(await rawHtmlMessages(code, 'apps/web/src/domains/coaching/ui/x-raw-html-fixture.ts')).toHaveLength(1);
   });
 

@@ -4,8 +4,8 @@
 // unambiguously (no confirmed choice, text month names, thousands separators, a unit in the load cell, an unknown
 // unit, reps that are not a whole number ≥ 1, a negative load) makes the row "needs confirmation"; nothing is guessed,
 // rounded or clamped (ADR-012). Pure: no I/O, no clock.
-import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import type { Decimal } from '@ritm/shared/decimal';
 import { reconstructBarbellTotal } from './barbell.ts';
 import type {
   ColumnMapping,

@@ -1,9 +1,9 @@
 // SCR-020 Workouts (F-018, F-019; screens.md): start or continue the one workout draft, the unconfirmed-draft card, and
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import { tActivity } from '../../../platform/i18n/ro-activity.ts';
-import { civilDateAt } from '../../../shared/time.ts';
+import { t } from '@ritm/i18n';
+import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
+import { civilDateAt } from '@ritm/shared/time';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
 import { ResumeOrDiscardDialog } from './dialogs.tsx';

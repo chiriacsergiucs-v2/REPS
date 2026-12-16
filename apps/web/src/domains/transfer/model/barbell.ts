@@ -2,9 +2,9 @@
 // arithmetic on canonical strings (D-408), never through a float. SCR-051 offers "total" or "plates per side"
 // (G-073, owner decision 2026-12-14); `applyLoadInterpretation` calls this per row. Without a choice imported loads are
 // kept as recorded (D-346).
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Invalid } from '../../../shared/errors.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Invalid } from '@ritm/shared/errors';
+import type { Decimal } from '@ritm/shared/decimal';
 import type { BarbellConvention } from './types.ts';
 
 const CANONICAL = /^(0|[1-9]\d*)(?:\.(\d*[1-9]))?$/;

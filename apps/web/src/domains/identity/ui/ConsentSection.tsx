@@ -2,10 +2,10 @@
 // was given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din
 // nou acordul" opens SCR-057. Journal data stays (D-488); the server refuses new journal writes (D-494).
 import { useState, type ReactElement } from 'react';
-import { formatCivilDate, t } from '../../../platform/i18n/index.ts';
-import { newOperationId } from '../../../platform/commands/index.ts';
-import type { AccountId } from '../../../shared/ids.ts';
-import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '../../../shared/time.ts';
+import { formatCivilDate, t } from '@ritm/i18n';
+import { newOperationId } from '@ritm/backend';
+import type { AccountId } from '@ritm/shared/ids';
+import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@ritm/shared/time';
 import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '../data/index.ts';
 import { consentStatus, type HealthConsent } from '../model/consent.ts';

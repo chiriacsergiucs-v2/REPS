@@ -3,8 +3,8 @@
 // carries no secret, so the screen offers a new link (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the
 // operation id (one invitation).
 import { useState, type FormEvent, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
+import { t } from '@ritm/i18n';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
 import { Button, TextField } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '../data/index.ts';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';

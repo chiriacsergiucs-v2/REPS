@@ -2,7 +2,7 @@
 // nutrient and water targets. The two sections arrive as slots, each passed only when its feature is enabled, so a
 // disabled build carries no code for it (ADR-015, T-201).
 import { useEffect, type ComponentType, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import type { FoodContext } from './shared.ts';
 
 export interface GoalsScreenProps extends FoodContext {

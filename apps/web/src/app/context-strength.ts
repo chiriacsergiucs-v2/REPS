@@ -2,7 +2,7 @@
 // screens-strength.tsx so the journal, in the start chunk, does not load the strength route chunk (G-092).
 import { useMemo } from 'react';
 import type { StrengthContext } from '../domains/strength/index.ts';
-import { isIanaZone, type CivilMonth, type IanaZone } from '../shared/time.ts';
+import { isIanaZone, type CivilMonth, type IanaZone } from '@ritm/shared/time';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 

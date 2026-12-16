@@ -2,9 +2,9 @@
 // of a pilot event and of a gap row as the operator reads them. An event holds ids, a type, a time and whitelisted
 // attributes only: there is no field for note text, load, reps or energy values (BR-044, AC 3). Pure: no React, no
 // backend SDK (EN-4).
-import type { Denied, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import type { Uuid } from '../../../shared/ids.ts';
-import type { Instant } from '../../../shared/time.ts';
+import type { Denied, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 /** The event types the `measurement_events` check constraint accepts (migration 20261209000200). */
 export const PILOT_EVENT_TYPES = [

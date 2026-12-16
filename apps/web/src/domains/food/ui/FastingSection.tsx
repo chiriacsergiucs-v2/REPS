@@ -2,10 +2,10 @@
 // fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
 // target, protocol or advice. Owner-only.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { pendingKey, runWithPending, type CommandError } from '../../../platform/commands/index.ts';
+import { LOCALE, t, type MessageKey } from '@ritm/i18n';
+import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
 import { Button, EmptyState, MenuButton, TextField } from '../../../ui-kit/index.ts';
-import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '../../../shared/time.ts';
+import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
 import { fastDuration, type Fast, type FastError } from '../model/index.ts';
 import type { FoodContext } from './shared.ts';
 

@@ -2,9 +2,9 @@
 // and, labelled, against a goal a trainer set. A day with no entry in the goal's unit shows no line: nothing is
 // converted (D-302). The link opens SCR-056. Passed to the day as a slot only when F-093 is enabled (ADR-015).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { ProgressRing } from '../../../ui-kit/index.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import type { CivilDate } from '@ritm/shared/time';
 import { formatEnergy, goalProgress, resolveGoal, type DayTotals, type FoodGoal } from '../model/index.ts';
 import { energyText, type FoodContext } from './shared.ts';
 

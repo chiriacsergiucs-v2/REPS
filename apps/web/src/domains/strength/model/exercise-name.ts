@@ -1,8 +1,8 @@
 // C-ST-26 normalizeExerciseName: the device twin of the server name key `lower(NFC(trim(name)))` (D-416, D-309); the
 // SQL test strength_exercises.sql holds the parity vector. A name is valid when it is not empty after trimming
 // (F-007 E1).
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Invalid } from '../../../shared/errors.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Invalid } from '@ritm/shared/errors';
 import type { Exercise } from './types.ts';
 
 /** The stored form of a typed name: trimmed and NFC (data-model.md, strength_exercises.name). */

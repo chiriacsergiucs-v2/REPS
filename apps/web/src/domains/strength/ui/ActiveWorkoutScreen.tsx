@@ -5,10 +5,10 @@
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import { civilDateAt, parseCivilDate } from '../../../shared/time.ts';
-import type { Uuid } from '../../../shared/ids.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
+import { t } from '@ritm/i18n';
+import { civilDateAt, parseCivilDate } from '@ritm/shared/time';
+import type { Uuid } from '@ritm/shared/ids';
+import type { Decimal } from '@ritm/shared/decimal';
 import {
   Button,
   ChoiceGroup,

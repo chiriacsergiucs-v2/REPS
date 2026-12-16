@@ -6,8 +6,8 @@
 import { useEffect, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { FoodDaySummary } from '../../domains/food/index.ts';
 import { WorkoutStartCard } from '../../domains/strength/index.ts';
-import { LOCALE, t } from '../../platform/i18n/index.ts';
-import { civilDateAt, type CivilDate } from '../../shared/time.ts';
+import { LOCALE, t } from '@ritm/i18n';
+import { civilDateAt, type CivilDate } from '@ritm/shared/time';
 import { useFoodContext } from '../context-food.ts';
 import { deviceZone, useStrengthContext } from '../context-strength.ts';
 import { useRouter } from '../router.tsx';

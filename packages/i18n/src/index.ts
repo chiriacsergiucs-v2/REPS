@@ -1,6 +1,6 @@
 // t() over the typed Romanian key table and Intl formatting in ro-RO (ADR-014, QG-07).
-import type { CivilDate, CivilMonth } from '../../shared/time.ts';
-import type { Decimal } from '../../shared/decimal.ts';
+import type { CivilDate, CivilMonth } from '@ritm/shared/time';
+import type { Decimal } from '@ritm/shared/decimal';
 import { ro } from './ro.ts';
 
 export const LOCALE = 'ro-RO';

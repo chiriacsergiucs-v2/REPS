@@ -1,8 +1,8 @@
 // Portion energy and its display (C-FO-09, C-FO-11; BR-001, BR-006, BR-012, D-303, D-408). Arithmetic is exact: a
 // canonical decimal string becomes a scaled BigInt, so no binary float ever touches a value (RISK-019).
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { Invalid } from '../../../shared/errors.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Invalid } from '@ritm/shared/errors';
+import { err, ok, type Result } from '@ritm/shared/result';
 import type { Basis, DayTotalLine, DayTotals, EnergyUnit, FoodField } from './types.ts';
 
 /** value = n / 10^scale */

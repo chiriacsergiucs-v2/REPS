@@ -4,10 +4,10 @@
 // notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
 // right pane (G-057).
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { formatCivilDate, t } from '../../../platform/i18n/index.ts';
-import { newOperationId } from '../../../platform/commands/index.ts';
-import type { Uuid } from '../../../shared/ids.ts';
-import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
+import { formatCivilDate, t } from '@ritm/i18n';
+import { newOperationId } from '@ritm/backend';
+import type { Uuid } from '@ritm/shared/ids';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import {
   Button,
   ConfirmDialog,

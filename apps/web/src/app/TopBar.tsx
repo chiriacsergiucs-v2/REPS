@@ -1,6 +1,6 @@
 // CMP-002 TopBar: the wordmark link to /jurnal and, when signed in, "Cont" (navigation.md §1).
 import type { ReactElement } from 'react';
-import { t } from '../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Icon } from '../ui-kit/index.ts';
 import { PATHS } from './routes.ts';
 import { href } from './router.tsx';

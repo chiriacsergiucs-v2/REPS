@@ -8,9 +8,9 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { selectComparisonSets, SessionCoachingPanel, type ComparisonSets } from '../domains/coaching/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
-import { t } from '../platform/i18n/index.ts';
-import type { Uuid } from '../shared/ids.ts';
-import { civilDateAt } from '../shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import { civilDateAt } from '@ritm/shared/time';
 import { Button, DeniedState, LoadingState } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';

@@ -3,8 +3,8 @@
 // macro and counts the entries without it. This pure helper turns those rows into the summary lines: a fixed order,
 // nothing for a day with no entries, an unknown total when no entry carries the macro, and the incomplete state when
 // some entries lack it. A missing value is never read as 0 (AC-F094-02 reading, BR-012); nothing is clamped (QG-15).
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { CivilDate } from '@ritm/shared/time';
 
 export const MACRO_KEYS = ['carbohydrate', 'protein', 'fat'] as const;
 export type MacroKey = (typeof MACRO_KEYS)[number];

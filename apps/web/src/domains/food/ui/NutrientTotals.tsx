@@ -1,8 +1,8 @@
 // Nutrient totals of SCR-011 (F-094; screens.md › SCR-011; D-483): per nutrient the total of the entered values and
 // how many entries carry no value. A nutrient no entry has is not shown; a missing value is never counted as 0.
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { CivilDate } from '@ritm/shared/time';
 import { formatAmount, NUTRIENT_UNIT, type DayNutrients } from '../model/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 

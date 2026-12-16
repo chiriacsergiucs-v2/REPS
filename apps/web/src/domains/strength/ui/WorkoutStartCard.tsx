@@ -4,8 +4,8 @@
 // is one line under it; if that read fails the card still offers its action (SCR-010 Partial state). A start that
 // meets a draft opens SCR-029 (BR-022, D-315).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import { civilDateAt } from '../../../shared/time.ts';
+import { t } from '@ritm/i18n';
+import { civilDateAt } from '@ritm/shared/time';
 import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
 import { ResumeOrDiscardDialog } from './dialogs.tsx';

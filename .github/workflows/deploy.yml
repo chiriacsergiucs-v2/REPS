@@ -115,7 +115,7 @@ jobs:
           VITE_CONTROLLER_REG_COM: ${{ vars.VITE_CONTROLLER_REG_COM }}
           VITE_CONTROLLER_CONTACT: ${{ vars.VITE_CONTROLLER_CONTACT }}
         run: pnpm build
-      - name: Secret scan of apps/web/src/ and apps/web/dist/ (T-177)
+      - name: Secret scan of apps/web/src/, packages/ and apps/web/dist/ (T-177)
         run: pnpm scan:secrets
       # Owner decision 2026-12-14 (G-124): the browser smoke is paused for main deploys until the first production
       # release; a manual rollback still runs it (T-207).

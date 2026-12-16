@@ -14,11 +14,11 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { newOperationId } from '../../../platform/commands/index.ts';
-import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { parseDecimalRo } from '../../../shared/decimal.ts';
-import type { Uuid } from '../../../shared/ids.ts';
-import { parseCivilDate } from '../../../shared/time.ts';
+import { newOperationId } from '@ritm/backend';
+import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@ritm/i18n';
+import { parseDecimalRo } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import { parseCivilDate } from '@ritm/shared/time';
 import { Button, ChoiceGroup, Dialog, LoadingState, StatusTag, TextField } from '../../../ui-kit/index.ts';
 import {
   buildImportPayload,

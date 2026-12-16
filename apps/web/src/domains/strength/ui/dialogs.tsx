@@ -2,9 +2,9 @@
 // SCR-029 ResumeOrDiscard (screens.md). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
 import { useState, type ReactElement } from 'react';
-import { formatDecimal, t } from '../../../platform/i18n/index.ts';
-import { newOperationId } from '../../../platform/commands/index.ts';
-import { parseDecimalRo, type Decimal } from '../../../shared/decimal.ts';
+import { formatDecimal, t } from '@ritm/i18n';
+import { newOperationId } from '@ritm/backend';
+import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
 import { Button, Checkbox, ChoiceGroup, Dialog, NumberField, TextField, useToast } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,

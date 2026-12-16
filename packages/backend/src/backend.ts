@@ -7,11 +7,10 @@
 // which this app never uses, are not in the start chunk (they are still in the SDK chunk). It is still imported only
 // here, and it talks only to the backend origin.
 import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
-import { config } from '../config.ts';
-import { err, ok, type Result } from '../../shared/result.ts';
-import type { Offline, Transport, Unauthenticated } from '../../shared/errors.ts';
-import type { AccountId } from '../../shared/ids.ts';
-import type { Instant } from '../../shared/time.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Offline, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 /** The signed-in session as the app sees it; the tokens stay inside the SDK (ADR-007). */
 export type BackendSession = { accountId: AccountId; email: string; expiresAt: Instant };
@@ -23,7 +22,81 @@ export type AuthRefusal = { kind: 'code_invalid_or_expired' } | { kind: 'rate_li
 export type RpcOutcome =
   { kind: 'answer'; body: unknown } | { kind: 'sql_error'; sqlstate: string } | Unauthenticated | Transport;
 
-/** The SDK's storage key for the session on this device (localStorage, ADR-007). */
+/**
+ * What the client gives the door (ADR-032, Task 704): the package reads no browser global, storage or build variable itself.
+ * `configureBackend` is called once at start-up (the web app: apps/web/src/platform/setup.ts). Until it is called the
+ * door is not configured: the app stays signed out and sends nothing.
+ */
+export type BackendSettings = {
+  /** The backend URL; empty when the build has none (the app then stays signed out and sends nothing). */
+  url: string;
+  /** The backend's publishable key (row-level security decides every read and write, ADR-009). */
+  publishableKey: string;
+  /** The path the app is served under, e.g. '/RitM/' (ADR-018); the sign-in link returns to it. */
+  basePath: string;
+  production: boolean;
+  /** This build's number for the minimum-version check (C-PL-05, D-450). */
+  clientBuild: number;
+};
+
+/** Where the session lives on this device (the web app: the browser's persistent key-value storage). A store may throw; the door treats that as unavailable. */
+export interface SessionStore {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+  remove(key: string): void;
+}
+
+/** The address the app was opened at: the part an email sign-in link fills in. */
+export type LaunchLocation = { hash: string; pathname: string; search: string };
+
+/** What the door asks of the device it runs on (the web app: the page's location, history and connection state). */
+export interface Environment {
+  /** False only when the device reports no connection (D-317); then nothing is sent. */
+  isOnline(): boolean;
+  /** The address the app was opened at; null where there is none. */
+  launchLocation(): LaunchLocation | null;
+  /** Replaces the current address with this path and query (drops the fragment), keeping the history state. */
+  replaceLaunchPath(pathAndQuery: string): void;
+  /** Where the sign-in email's link opens: this app's start page on the same origin; null where there is none. */
+  redirectUrl(basePath: string): string | null;
+}
+
+export type BackendDeps = { settings: BackendSettings; sessionStore: SessionStore; environment: Environment };
+
+/** Not configured: no backend, no stored session, and a device that reports itself online. */
+const UNCONFIGURED: BackendDeps = {
+  settings: { url: '', publishableKey: '', basePath: '/', production: false, clientBuild: 0 },
+  sessionStore: { get: () => null, set: () => undefined, remove: () => undefined },
+  environment: {
+    isOnline: () => true,
+    launchLocation: () => null,
+    replaceLaunchPath: () => undefined,
+    redirectUrl: () => null,
+  },
+};
+let deps: BackendDeps = UNCONFIGURED;
+
+/**
+ * Gives the door its settings, session store and environment, then takes the sign-in link's tokens from the launch
+ * address (`captureLaunchLink`), which the web app's start-up must do before anything else touches the backend. Call it
+ * once at start-up; a later call replaces the dependencies (tests).
+ */
+export function configureBackend(next: BackendDeps): void {
+  deps = next;
+  captureLaunchLink();
+}
+
+/** This build's settings as configured (the command layer reads `clientBuild`). */
+export function backendSettings(): BackendSettings {
+  return deps.settings;
+}
+
+/** True when the device does not report itself offline (D-317). */
+export function deviceOnline(): boolean {
+  return deps.environment.isOnline();
+}
+
+/** The SDK's storage key for the session on this device (ADR-007). */
 export const SESSION_STORAGE_KEY = 'ritm-auth';
 
 type Sdk = Pick<typeof import('@supabase/supabase-js'), 'createClient' | 'isAuthApiError'>;
@@ -63,45 +136,45 @@ const isAuthFragment = (hash: string): boolean => /(^#|&)(access_token|error_cod
  */
 let launchLink: { access_token: string; refresh_token: string } | null = null;
 
-/** Takes the link's tokens from the current URL (called once at module load; tests call it after setting a URL). */
+/** Takes the link's tokens from the launch address (called by `configureBackend`; tests call it after setting a URL). */
 export function captureLaunchLink(): void {
-  if (typeof window === 'undefined') return;
-  const { hash, pathname, search } = window.location;
+  const location = deps.environment.launchLocation();
+  if (!location) return;
+  const { hash, pathname, search } = location;
   if (!isAuthFragment(hash)) return;
   try {
-    window.history.replaceState(window.history.state, '', pathname + search);
+    deps.environment.replaceLaunchPath(pathname + search);
   } catch {
     // History unavailable: the fragment stays visible, the session is still taken from it once.
   }
   launchLink = linkTokens(hash);
 }
-captureLaunchLink();
 
 /** Where the sign-in email's link opens: this app's start page on the same origin (allowed in the auth settings). */
 function linkTarget(): { emailRedirectTo: string } | Record<string, never> {
-  if (typeof window === 'undefined') return {};
-  return { emailRedirectTo: new URL(config.basePath, window.location.origin).href };
+  const redirect = deps.environment.redirectUrl(deps.settings.basePath);
+  return redirect === null ? {} : { emailRedirectTo: redirect };
 }
 
-/** The device's localStorage, named explicitly so the session lives in one known place (relaunch, sign-out). */
+/** The device's session store, named explicitly so the session lives in one known place (relaunch, sign-out). */
 const deviceStorage = {
   getItem: (key: string): string | null => {
     try {
-      return globalThis.localStorage?.getItem(key) ?? null;
+      return deps.sessionStore.get(key);
     } catch {
       return null;
     }
   },
   setItem: (key: string, value: string): void => {
     try {
-      globalThis.localStorage?.setItem(key, value);
+      deps.sessionStore.set(key, value);
     } catch {
       // Storage unavailable (private mode quota): the session lasts for this page only.
     }
   },
   removeItem: (key: string): void => {
     try {
-      globalThis.localStorage?.removeItem(key);
+      deps.sessionStore.remove(key);
     } catch {
       // Nothing was stored.
     }
@@ -110,7 +183,7 @@ const deviceStorage = {
 
 /** True when this build has a backend (VITE_BACKEND_URL and the publishable key); otherwise nothing is ever sent. */
 export function backendConfigured(): boolean {
-  return config.backendUrl !== '' && config.backendKey !== '';
+  return deps.settings.url !== '' && deps.settings.publishableKey !== '';
 }
 
 /** Session listeners asked for before the SDK loaded (onSessionChange); registered by the first load that succeeds. */
@@ -132,7 +205,7 @@ async function sdk(): Promise<SupabaseClient | null> {
 
 async function sdkClient(): Promise<SupabaseClient> {
   const { createClient } = await loadSdk();
-  client ??= createClient(config.backendUrl, config.backendKey, {
+  client ??= createClient(deps.settings.url, deps.settings.publishableKey, {
     auth: {
       storageKey: SESSION_STORAGE_KEY,
       storage: deviceStorage,
@@ -188,7 +261,7 @@ export async function withTimeout<T>(
   }
 }
 
-const offline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+const offline = (): boolean => !deps.environment.isOnline();
 
 function toSession(session: SdkSession | null): BackendSession | null {
   if (!session) return null;
@@ -262,7 +335,7 @@ export async function verifyEmailCode(
 /** The session stored on this device, read without a request (an offline relaunch keeps the account, ADR-010). */
 export function storedSession(): BackendSession | null {
   try {
-    const raw = globalThis.localStorage?.getItem(SESSION_STORAGE_KEY);
+    const raw = deps.sessionStore.get(SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { user?: { id?: unknown; email?: unknown }; expires_at?: unknown };
     if (typeof parsed.user?.id !== 'string') return null;
@@ -336,7 +409,7 @@ export async function endSession(): Promise<void> {
     // The SDK removed the local session before sending; a lost revocation request changes nothing on this device.
   }
   try {
-    globalThis.localStorage?.removeItem(SESSION_STORAGE_KEY);
+    deps.sessionStore.remove(SESSION_STORAGE_KEY);
   } catch {
     // Storage unavailable: nothing was stored.
   }

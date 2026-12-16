@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 // QG-05: production client code logs only through the allowlisted error-kind logger (created by WP-071).
-const LOGGER_FILES = ['apps/web/src/platform/logger.ts'];
+const LOGGER_FILES = ['packages/shared/src/logger.ts'];
 
 // No raw HTML APIs (ADR-021, TH-033): untrusted text never reaches the DOM as markup.
 const RAW_HTML = [
@@ -27,6 +27,32 @@ const RAW_HTML = [
     message: 'DOMParser.parseFromString is a raw HTML API and is not allowed.',
   },
 ];
+
+// ADR-032 (Task 704): the platform-neutral packages (shared, i18n, device, backend) hold no browser or DOM code; the web
+// app hands them its window, storage and build variables (apps/web/src/platform/setup.ts). No browser global, no
+// `globalThis.<browser global>` and no `import.meta`.
+const BROWSER_GLOBALS = [
+  'window',
+  'document',
+  'navigator',
+  'localStorage',
+  'sessionStorage',
+  'indexedDB',
+  'location',
+  'history',
+  'self',
+];
+const NO_DOM = [
+  {
+    selector: `MemberExpression[object.name='globalThis'][property.name=/^(${BROWSER_GLOBALS.join('|')}|IDBFactory|caches|screen)$/]`,
+    message: 'ADR-032: platform-neutral packages use no browser global; the web app injects it (platform/setup.ts).',
+  },
+  {
+    selector: 'MetaProperty',
+    message: 'ADR-032: platform-neutral packages do not read import.meta; settings are injected.',
+  },
+];
+const PACKAGE_FILES = ['packages/*/src/**/*.{ts,tsx}'];
 
 // QG-07: visible text goes through t(); no text literal inside JSX.
 const JSX_TEXT = [
@@ -102,19 +128,45 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
 
 // Layers (ADR-022 and its RV2-022 revision): platform and shared import no domain, no app and no UI kit; the UI kit
 // imports no domain and no app; model files import no framework, UI kit, backend SDK or device storage (EN-4).
+// Since Task 704 the kernel, the copy, the device port and the backend door are workspace packages (ADR-032): each imports
+// only the packages in PACKAGE_EDGES (mirrored by tests/architecture/rules.ts), no domain, no app, no UI kit, and only
+// `backend` the backend SDK.
+const PACKAGE_EDGES = { shared: [], i18n: ['shared'], device: ['shared'], backend: ['shared', 'device'] };
+const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
+  files: [`packages/${name}/src/**/*.{ts,tsx}`],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          restrict(
+            ['domains', 'app', 'ui-kit', 'platform'],
+            `@ritm/${name} imports no domain, app, UI kit or platform.`,
+          ),
+          { regex: '(?:^|/)(?:apps|packages)/', message: `@ritm/${name} reaches another package only by its name.` },
+          {
+            regex: `^@ritm/(?!(?:${alt([name, ...allowed])})(?:/|$))`,
+            message: `@ritm/${name} imports only ${['itself', ...allowed.map((n) => `@ritm/${n}`)].join(', ')} (ADR-032).`,
+          },
+          {
+            regex: name === 'backend' ? '^(?:react|react-dom)(?:/|$)' : '^(?:react|react-dom|@supabase/)',
+            message: 'Platform-neutral packages import no UI framework, and only @ritm/backend the backend SDK.',
+          },
+        ],
+      },
+    ],
+  },
+}));
+
 const LAYER_BLOCKS = [
+  ...PACKAGE_BLOCKS,
   {
-    files: ['apps/web/src/platform/**/*.{ts,tsx}', 'apps/web/src/shared/**/*.{ts,tsx}'],
+    files: ['apps/web/src/platform/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            restrict(
-              ['domains', 'app', 'ui-kit'],
-              'apps/web/src/platform and apps/web/src/shared import no domain, app or UI kit.',
-            ),
-          ],
+          patterns: [restrict(['domains', 'app', 'ui-kit'], 'apps/web/src/platform imports no domain, app or UI kit.')],
         },
       ],
     },
@@ -128,8 +180,12 @@ const LAYER_BLOCKS = [
           patterns: [
             restrict(
               ['domains', 'app'],
-              'apps/web/src/ui-kit imports apps/web/src/shared and i18n, never a domain or the app.',
+              'apps/web/src/ui-kit imports @ritm/shared and @ritm/i18n, never a domain or the app.',
             ),
+            {
+              regex: '^@ritm/(?:backend|device)(?:/|$)',
+              message: 'apps/web/src/ui-kit imports only @ritm/shared and @ritm/i18n (RV2-022, ADR-032).',
+            },
           ],
         },
       ],
@@ -147,8 +203,12 @@ const LAYER_BLOCKS = [
               message: 'EN-4: model code is pure (no React, SDK or storage).',
             },
             {
+              regex: '^@ritm/(?!shared(?:/|$))',
+              message: 'EN-4: model code imports only the kernel, @ritm/shared (and other domains’ index).',
+            },
+            {
               regex: '(?:^|/)(?:ui-kit|platform|app)(?:/|$)',
-              message: 'EN-4: model code imports only the kernel in apps/web/src/shared.',
+              message: 'EN-4: model code imports only the kernel, @ritm/shared.',
             },
           ],
         },
@@ -157,23 +217,23 @@ const LAYER_BLOCKS = [
   },
 ];
 
-// EN-5: network APIs only in apps/web/src/platform/backend (also checked by tests/architecture/network.test.ts).
+// EN-5: network APIs only in packages/backend (also checked by tests/architecture/network.test.ts).
 const NETWORK = [
   {
     selector: "CallExpression[callee.name='fetch']",
-    message: 'EN-5: requests go through apps/web/src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
   {
     selector: "CallExpression[callee.property.name='fetch']",
-    message: 'EN-5: requests go through apps/web/src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
   {
     selector: 'NewExpression[callee.name=/^(XMLHttpRequest|WebSocket|EventSource)$/]',
-    message: 'EN-5: requests go through apps/web/src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
   {
     selector: "CallExpression[callee.property.name='sendBeacon']",
-    message: 'EN-5: requests go through apps/web/src/platform/backend.',
+    message: 'EN-5: requests go through packages/backend.',
   },
 ];
 
@@ -263,8 +323,26 @@ export default defineConfig(
     rules: { 'no-console': 'off' },
   },
   {
-    files: ['apps/web/src/platform/backend/**/*.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT] },
+    // The platform-neutral packages: no raw HTML, no visible-text literal, no browser global and no network API.
+    files: PACKAGE_FILES,
+    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NO_DOM, ...NETWORK] },
+  },
+  {
+    // The one network door (EN-5): the only package that may make a request or import the backend SDK.
+    files: ['packages/backend/src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT, ...NO_DOM] },
+  },
+  {
+    files: PACKAGE_FILES,
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...BROWSER_GLOBALS.map((name) => ({
+          name,
+          message: 'ADR-032: platform-neutral packages use no browser global; the web app injects it.',
+        })),
+      ],
+    },
   },
   ...DOMAIN_BLOCKS,
   ...LAYER_BLOCKS,

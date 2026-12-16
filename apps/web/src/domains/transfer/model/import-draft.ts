@@ -3,7 +3,7 @@
 // account, removed when the import is sent, on "Anulează importul", at sign-out and, at launch, when its account is no
 // longer signed in (D-472). `parseImportDraft` is the owner's
 // reader: a record it cannot read is reported by the platform as `unreadable` and kept, never deleted.
-import type { AccountId } from '../../../shared/ids.ts';
+import type { AccountId } from '@ritm/shared/ids';
 import type { ExerciseLinks, FormatChoices, ImportSummary, LoadUnit, RowFix } from './types.ts';
 
 export type MappingDraft = {

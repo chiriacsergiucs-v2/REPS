@@ -4,8 +4,8 @@
 // The store is module state of the tab: it is not persisted (C-PL-04 persists the command itself for the next launch)
 // and holds an id and a payload fingerprint only, never a log entry. A different payload is a different intent and
 // gets a new id, because the server answers `operation_conflict` for one id with two payloads.
-import type { OperationId } from '../../shared/ids.ts';
-import type { Result } from '../../shared/result.ts';
+import type { OperationId } from '@ritm/shared/ids';
+import type { Result } from '@ritm/shared/result';
 import { newOperationId, type CommandError } from './operation-id.ts';
 
 type Held = { operationId: OperationId; fingerprint: string };

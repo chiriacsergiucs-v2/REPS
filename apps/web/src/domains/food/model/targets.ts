@@ -1,11 +1,11 @@
 // Nutrient and water targets (F-095; contracts.md §2.4 C-FO-29..C-FO-31; ADR-026, D-484). Absolute units only (g, mg,
 // ml), an optional weekday, owner-only. No percent and no reference value are coded.
-import type { Decimal } from '../../../shared/decimal.ts';
-import { parseDecimalRo } from '../../../shared/decimal.ts';
-import type { CommonCommandError, Invalid } from '../../../shared/errors.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import { parseDecimalRo } from '@ritm/shared/decimal';
+import type { CommonCommandError, Invalid } from '@ritm/shared/errors';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import { compareDecimals } from './energy.ts';
 import { NUTRIENT_KEYS, NUTRIENT_UNIT, type NutrientKey } from './nutrients.ts';
 

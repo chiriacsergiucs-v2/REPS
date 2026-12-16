@@ -1,8 +1,8 @@
 // Fasting (F-092; contracts.md §2.4 C-FO-17..C-FO-21; ADR-025, D-478). Durations only: no target, protocol or advice.
-import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '../../../shared/errors.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Instant } from '../../../shared/time.ts';
+import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Instant } from '@ritm/shared/time';
 
 export type Fast = { id: Uuid; clientId: AccountId; startedAt: Instant; endedAt: Instant | null; revision: number };
 export type FastError =

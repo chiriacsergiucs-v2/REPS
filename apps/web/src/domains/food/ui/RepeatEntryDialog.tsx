@@ -5,9 +5,9 @@
 // double tap saves once and a failed or unconfirmed save keeps the chosen dates and retries with the same id (BR-019).
 // An energy-only source is repeated as is (D-513).
 import { useRef, useState, type ReactElement } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../../platform/commands/index.ts';
-import { formatCivilDate, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
+import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
+import { formatCivilDate, t, type MessageKey } from '@ritm/i18n';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import { Button, Dialog, TextField } from '../../../ui-kit/index.ts';
 import type { RepeatError } from '../data/index.ts';
 import { addRepeatDate, REPEAT_MAX_DATES, type RepeatDateProblem } from '../model/repeat.ts';

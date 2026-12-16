@@ -2,7 +2,7 @@
 // screens-food.tsx so the journal, in the start chunk, does not load the food route chunk (G-092).
 import { useMemo } from 'react';
 import type { FoodContext, FoodNav } from '../domains/food/index.ts';
-import { civilDateAt, isIanaZone, type IanaZone } from '../shared/time.ts';
+import { civilDateAt, isIanaZone, type IanaZone } from '@ritm/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';

@@ -4,7 +4,7 @@
 // was resent at launch and answered. The draft holds journal data: it is removed when the import is sent, on
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Button } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '../model/index.ts';
 import type { TransferContext } from './shared.tsx';

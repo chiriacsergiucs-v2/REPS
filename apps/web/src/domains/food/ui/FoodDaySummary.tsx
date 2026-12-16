@@ -2,7 +2,7 @@
 // numeric for a day with no entries, AC-F017-05), the macro totals (Task 77) with the macro breakdown (Task 82), the add menu (CMP-104) and "Vezi ziua" (SCR-011). It loads and fails
 // on its own, so the workout section stays usable when this one fails (SCR-010 Error state).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import type { FoodDay } from '../data/index.ts';
 import { AddFoodMenu, DayTotalsLines, type FoodDayScreenProps } from './FoodDayScreen.tsx';

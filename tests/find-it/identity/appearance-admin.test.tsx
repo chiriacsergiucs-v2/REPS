@@ -6,9 +6,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import type { AppSettingKey, AppSettings } from '../../../apps/web/src/domains/identity/index.ts';
 import { CHOICE_KEY, DEFAULTS_KEY } from '../../../apps/web/src/platform/appearance/index.ts';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
-import { err, ok } from '../../../apps/web/src/shared/result.ts';
-import type { Instant } from '../../../apps/web/src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import { err, ok } from '@ritm/shared/result';
+import type { Instant } from '@ritm/shared/time';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

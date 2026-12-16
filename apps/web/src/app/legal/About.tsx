@@ -2,7 +2,7 @@
 // number from release configuration, with a link to the privacy notice (SCR-058).
 import type { ReactElement } from 'react';
 import type { ControllerResult } from '../../platform/controller.ts';
-import { t } from '../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { BackButton } from '../BackButton.tsx';
 import { href } from '../router.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';

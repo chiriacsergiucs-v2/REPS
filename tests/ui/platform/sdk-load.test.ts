@@ -27,19 +27,27 @@ const sdkModule = () => {
   if (state.failLoad) throw new Error('chunk not loaded');
   return { createClient: () => ({ auth, rpc }), isAuthApiError: () => false };
 };
-vi.mock('../../../apps/web/src/platform/config.ts', () => ({
-  config: { basePath: '/RitM/', backendUrl: 'https://backend.example.test', backendKey: 'sb_publishable_test' },
-}));
+/** The backend settings of these tests (Task 704: injected into the door, no longer read from config.ts). */
+const settings = {
+  url: 'https://backend.example.test',
+  publishableKey: 'sb_publishable_test',
+  basePath: '/RitM/',
+  production: false,
+  clientBuild: 0,
+};
 
 /** A fresh backend module and SDK mock per test: nothing loaded yet. */
-let backend: typeof import('../../../apps/web/src/platform/backend/index.ts');
+let backend: typeof import('@ritm/backend');
 
 beforeEach(async () => {
   vi.clearAllMocks();
   state.failLoad = true;
   vi.resetModules();
   vi.doMock('@supabase/supabase-js', sdkModule);
-  backend = await import('../../../apps/web/src/platform/backend/index.ts');
+  backend = await import('@ritm/backend');
+  // The web set-up is loaded after the reset, so it configures this test's fresh door.
+  const { webEnvironment, webSessionStore } = await import('../../../apps/web/src/platform/setup.ts');
+  backend.configureBackend({ settings, sessionStore: webSessionStore, environment: webEnvironment });
 });
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

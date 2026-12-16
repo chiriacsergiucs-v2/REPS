@@ -3,7 +3,7 @@
 // A placeholder value is visibly marked as one (ADR-027 decision 2) until the release sets the real values (OA-17).
 import type { ReactElement } from 'react';
 import type { ControllerIdentity, ControllerResult } from '../../platform/controller.ts';
-import { t } from '../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 
 export interface ControllerDetailsProps {
   controller: ControllerResult;

@@ -5,7 +5,7 @@
 // the header names) whose first character is `=`, `+`, `-` or `@` is written with a leading apostrophe. Numeric
 // cells (set order, load, reps) and the id, date and unit cells are written as recorded. The header names
 // are passed in, so the caller writes them in the UI language (QG-07).
-import type { CivilDate } from '../../../shared/time.ts';
+import type { CivilDate } from '@ritm/shared/time';
 import type { ExportRow } from './types.ts';
 
 export const EXPORT_FORMAT = { status: 'decided', decision: 'D-476', variant: 'comma' } as const;

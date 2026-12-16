@@ -2,7 +2,7 @@
 // cholesterol and sodium in milligrams, per the same basis as the energy value. An empty field is not entered and is
 // stored as no value, never as zero. Passed to the form as a slot only when F-094 is enabled (ADR-015, T-201).
 import type { ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import { NumberField } from '../../../ui-kit/index.ts';
 import { NUTRIENT_KEYS, NUTRIENT_UNIT, type NutrientDraft, type NutrientKey } from '../model/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';

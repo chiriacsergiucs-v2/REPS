@@ -1,7 +1,7 @@
 // C-ST-11 selectResumeSet (BR-016, D-312, D-313, D-350): (a) the previous saved set of the exercise in this draft,
 // else (b) the server's highest-order set of the exercise in the most recent confirmed session, else (c) empty. A
 // prefill is never stored by itself (BR-017); the lb unit and value are kept unconverted (AC-F018-04, D-310).
-import type { Uuid } from '../../../shared/ids.ts';
+import type { Uuid } from '@ritm/shared/ids';
 import type { ResumePrefill, ResumeSource, WorkoutDraft } from './types.ts';
 
 export function selectResumeSet(

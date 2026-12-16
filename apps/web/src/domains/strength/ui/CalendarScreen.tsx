@@ -2,9 +2,9 @@
 // session of the owner (BR-042), and the sessions of a chosen date. Drafts are never marked (AC-F045-04); the counts
 // come from the owner-only view `strength_calendar_days` (D-409). Each marked day is a button with its count as text.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, LOCALE, t } from '../../../platform/i18n/index.ts';
-import type { CivilDate, CivilMonth } from '../../../shared/time.ts';
-import { civilDateAt } from '../../../shared/time.ts';
+import { formatCivilDate, LOCALE, t } from '@ritm/i18n';
+import type { CivilDate, CivilMonth } from '@ritm/shared/time';
+import { civilDateAt } from '@ritm/shared/time';
 import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import { lastDayOf, monthGrid, type CalendarDay, type WorkoutSession } from '../model/index.ts';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';

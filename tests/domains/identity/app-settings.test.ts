@@ -2,7 +2,7 @@
 // keeps the fallback; `glass_allowed` false is read. The backend door is replaced by a fake: no request leaves.
 import { describe, expect, test, vi } from 'vitest';
 
-vi.mock('../../../apps/web/src/platform/backend/index.ts', () => ({
+vi.mock('@ritm/backend/backend', () => ({
   callFunction: vi.fn(),
   currentSession: vi.fn(),
   endSession: vi.fn(),

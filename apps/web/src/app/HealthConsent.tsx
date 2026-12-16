@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { consentStatus, latestConsent, type HealthConsent } from '../domains/identity/index.ts';
-import { t } from '../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { href, useRouter } from './router.tsx';
 import { PATHS } from './routes.ts';
 import { useServices } from './services.tsx';

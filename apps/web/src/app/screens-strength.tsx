@@ -18,8 +18,8 @@ import {
   WorkoutsScreen,
   type StrengthContext,
 } from '../domains/strength/index.ts';
-import { parseUuid } from '../shared/ids.ts';
-import { civilDateAt, parseCivilMonth } from '../shared/time.ts';
+import { parseUuid } from '@ritm/shared/ids';
+import { civilDateAt, parseCivilMonth } from '@ritm/shared/time';
 import { deviceZone, STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
 import { NotFound } from './NotFound.tsx';
 import { SessionCoachingSlot } from './screens-coaching.tsx';

@@ -3,8 +3,8 @@
 // not deleted sessions that are not excluded from comparison (D-346) and have a load above 0. Loads are compared in
 // kilograms by exact conversion; the stored value and unit are returned unchanged. A tie inside a session keeps the
 // earlier set. Pure, computed on read, never stored; the caller passes only the client's own sessions (D-500).
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { Uuid } from '../../../shared/ids.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
 import { compare } from './decimal-math.ts';
 import { convertLoad } from './load.ts';
 import type { ProgressPoint, WorkoutSession } from './types.ts';

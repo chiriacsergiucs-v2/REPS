@@ -6,7 +6,7 @@ import { commandMessage } from '../../../apps/web/src/domains/food/ui/shared.ts'
 import { controllerLine } from '../../../apps/web/src/domains/identity/ui/ConsentScreen.tsx';
 import { commandText } from '../../../apps/web/src/domains/strength/ui/shared.tsx';
 import { readControllerIdentity } from '../../../apps/web/src/platform/controller.ts';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 
 const refused = { kind: 'consent_required' } as const;
 

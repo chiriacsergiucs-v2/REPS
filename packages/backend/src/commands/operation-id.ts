@@ -1,6 +1,6 @@
-import type { DeviceStoreError } from '../device-store/index.ts';
-import type { CommonCommandError, Invalid } from '../../shared/errors.ts';
-import type { OperationId } from '../../shared/ids.ts';
+import type { DeviceStoreError } from '@ritm/device';
+import type { CommonCommandError, Invalid } from '@ritm/shared/errors';
+import type { OperationId } from '@ritm/shared/ids';
 
 /** C-PL-02: one id per intended action (BR-019). */
 export function newOperationId(): OperationId {

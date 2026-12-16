@@ -95,8 +95,8 @@ describe('T-218 S3 matcher', () => {
     ['M\tsupabase/config.toml', true],
     ['M\tapps/web/src/domains/food/data/index.ts', true],
     ['M\tapps/web/src/domains/food/index.ts', true],
-    ['M\tapps/web/src/platform/backend/index.ts', true],
-    ['M\tapps/web/src/shared/result.ts', true],
+    ['M\tpackages/backend/src/backend.ts', true],
+    ['M\tpackages/shared/src/result.ts', true],
     ['M\ttests/integration/new.test.ts', true],
     ['M\ttests/integration/stack.ts', true],
     ['M\tapps/web/src/domains/identity/ui/SignInForm.tsx', true],
@@ -130,7 +130,7 @@ describe('T-218 S3 matcher', () => {
       'vitest.config.ts',
       'tests/integration/stack.ts',
       'apps/web/src/app/features.ts',
-      'apps/web/src/platform/backend/index.ts',
+      'apps/web/src/platform/setup.ts',
       'apps/web/src/domains/identity/ui/SignInForm.tsx',
     ]) {
       expect(real.has(file)).toBe(true);

@@ -3,7 +3,7 @@
 // with `next=/invitatie` (never the token) and no invitation request is made; signed in, SCR-032 opens from the held
 // secret, or SCR-031 asks for a code when none is held.
 import { useEffect, useState, type ReactElement } from 'react';
-import type { AccountId } from '../../../shared/ids.ts';
+import type { AccountId } from '@ritm/shared/ids';
 import type { ConsentData } from '../data/index.ts';
 import { readInvitationSecret } from '../model/invitation.ts';
 import type { AcceptedConnection, InvitationSecret } from '../model/types.ts';

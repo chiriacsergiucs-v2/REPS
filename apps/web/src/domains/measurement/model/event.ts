@@ -3,9 +3,9 @@
 // repaired (ADR-012). Only the known columns are read, so no other column can become part of an event, and an attribute
 // key outside the whitelist is refused, not ignored: an event never holds note text, load, reps or energy values
 // (BR-044). Pure: imports only the shared kernel (EN-4).
-import { err, ok, type Result } from '../../../shared/result.ts';
-import { parseUuid, type Uuid } from '../../../shared/ids.ts';
-import type { Instant } from '../../../shared/time.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import { parseUuid, type Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 import {
   PILOT_ATTR_KEYS,
   PILOT_EVENT_TYPES,

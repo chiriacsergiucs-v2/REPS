@@ -2,10 +2,10 @@
 // decides every row through private.can_read (ADR-009, BR-023), so a read the trainer may not make answers like a
 // missing id (D-424): an empty list or `not_found`. No aggregate is read (BR-025). Kept apart from `StrengthServer`
 // so the owner's screens and their fakes are unchanged; the find-it harness passes an in-memory implementation.
-import { callFunction } from '../../../platform/backend/index.ts';
-import type { NotFound } from '../../../shared/errors.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
+import { callFunction } from '@ritm/backend';
+import type { NotFound } from '@ritm/shared/errors';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
 import type { WorkoutSession } from '../model/types.ts';
 import { toSession, type ReadError } from './server.ts';
 

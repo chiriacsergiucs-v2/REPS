@@ -3,7 +3,7 @@
 // from a column or is one fixed unit for every row (BR-039). "Continuă" is aria-disabled until the required fields
 // are mapped; pressing it then announces which are missing (UIAC-SCR051-01).
 import { useEffect, useId, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import { ChoiceGroup, TextField } from '../../../ui-kit/index.ts';
 import type { LoadUnit } from '../model/index.ts';
 import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';

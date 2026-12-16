@@ -1,5 +1,5 @@
 // SCR-023 month grid (BR-042, D-334): weeks start on Monday (ISO 8601); cells outside the month are blank. Pure.
-import type { CivilDate, CivilMonth } from '../../../shared/time.ts';
+import type { CivilDate, CivilMonth } from '@ritm/shared/time';
 
 /** Weeks of the month, Monday first; null for a cell outside the month. */
 export function monthGrid(month: CivilMonth): (CivilDate | null)[][] {

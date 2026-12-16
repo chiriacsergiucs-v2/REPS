@@ -2,7 +2,7 @@
 // screen revisited offline shows what was loaded before instead of nothing. Nothing is written to storage (QG-05: the
 // copy holds journal content, so it lives only in this page and is gone at reload); `clear` runs at sign-out and when
 // the session ends. An entry is keyed by the account that loaded it, so one account never reads another's copy.
-import type { AccountId } from '../../shared/ids.ts';
+import type { AccountId } from '@ritm/shared/ids';
 
 const entries = new Map<string, unknown>();
 

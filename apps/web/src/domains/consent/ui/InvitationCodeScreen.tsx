@@ -1,7 +1,7 @@
 // SCR-031 Invitation code (F-020, D-319): a typed code becomes the invitation screen on the same path, with the secret
 // held in memory and the tab session (UI-D25). The code is read only from this field (TH-048).
 import { useState, type FormEvent, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Button, TextField } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '../data/index.ts';
 import { readInvitationSecret } from '../model/invitation.ts';

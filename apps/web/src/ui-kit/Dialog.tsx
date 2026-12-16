@@ -2,7 +2,7 @@
 // Opening pushes one history entry and the system Back closes the dialog (UI-D04); focus is trapped inside and
 // returns to the opener on close. A dirty dialog asks before closing (onDiscardRequest).
 import { useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { t } from '../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { Icon } from './Icon.tsx';
 
 export interface DialogProps {

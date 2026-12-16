@@ -11,7 +11,7 @@
 // whose entries lack a macro gets shares only over the macros that have values and says so (`incomplete`), and a
 // missing macro is never read as 0 (BR-012). Arithmetic is exact (scaled BigInt), rounding is half away from zero, and
 // nothing is clamped or adjusted to sum to 100 (QG-15). Imports only the kernel and this model folder (EN-4).
-import type { Decimal } from '../../../shared/decimal.ts';
+import type { Decimal } from '@ritm/shared/decimal';
 import { addDecimals, compareDecimals, multiplyDecimals } from './energy.ts';
 import { macroSummary, MACRO_KEYS, type DayMacros, type MacroKey, type MacroSummaryLine } from './totals.ts';
 import type { DayTotals } from './types.ts';

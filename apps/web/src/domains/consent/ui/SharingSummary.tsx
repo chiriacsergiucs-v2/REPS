@@ -2,7 +2,7 @@
 // grants only (D-322). The client reads "Partajat: …" (SCR-030 rows); the trainer reads "Partajează cu tine: …" (SCR-030
 // rows and the SCR-042 header). Nothing shared reads "Nimic partajat".
 import type { ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import type { Category } from '../model/types.ts';
 import { categoryList } from './format.ts';
 

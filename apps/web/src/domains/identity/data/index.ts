@@ -12,12 +12,12 @@ import {
   verifyEmailCode,
   type AuthRefusal,
   type BackendSession,
-} from '../../../platform/backend/index.ts';
-import { runCommand, type CommandError } from '../../../platform/commands/index.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import type { Instant } from '../../../shared/time.ts';
+} from '@ritm/backend';
+import { runCommand, type CommandError } from '@ritm/backend';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
   AppDefaults,

@@ -2,9 +2,9 @@
 // zero in kcal or kJ, optional protein, carbohydrate and fat in grams, a start date (F-093; D-482, D-485). Nothing is
 // suggested, computed or prefilled; the amounts are the person's own.
 import { useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
-import type { CommandError } from '../../../platform/commands/index.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { t, type MessageKey } from '@ritm/i18n';
+import type { CommandError } from '@ritm/backend';
+import type { CivilDate } from '@ritm/shared/time';
 import { Button, ChoiceGroup, NumberField, TextField } from '../../../ui-kit/index.ts';
 import { validateGoalInput, type EnergyUnit, type GoalDraft, type GoalError, type GoalInput } from '../model/index.ts';
 import { UNIT_KEY } from './shared.ts';

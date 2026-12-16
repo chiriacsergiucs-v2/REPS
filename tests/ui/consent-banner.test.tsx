@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { ConnectionBanner } from '../../apps/web/src/domains/consent/index.ts';
-import { t } from '../../apps/web/src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 
 const note = (workouts: string, nutrition: string) =>
   window.sessionStorage.setItem(

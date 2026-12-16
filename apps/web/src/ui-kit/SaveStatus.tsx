@@ -1,6 +1,6 @@
 // CMP-023 SaveStatus: the shared save-status vocabulary (screens.md › Save-status vocabulary).
 import type { ReactElement } from 'react';
-import { t, type MessageKey } from '../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import { Icon } from './Icon.tsx';
 
 export type SaveState =

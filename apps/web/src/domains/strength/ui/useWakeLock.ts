@@ -5,7 +5,7 @@
 // A refusal is an expected platform answer, so it is a typed value here, not a thrown error (QG-15), and nothing is
 // logged (QG-05).
 import { useEffect } from 'react';
-import { err, ok, type Result } from '../../../shared/result.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
 
 type LockProblem = { kind: 'unsupported' } | { kind: 'refused' };
 

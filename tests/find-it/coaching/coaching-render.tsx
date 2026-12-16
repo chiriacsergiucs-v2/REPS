@@ -5,9 +5,9 @@ import { cleanup } from '@testing-library/react';
 import { coachingParts, type CoachingSwitches } from '../../../apps/web/src/app/trainer-shared.ts';
 import type { Connection } from '../../../apps/web/src/domains/consent/index.ts';
 import type { WorkoutSession } from '../../../apps/web/src/domains/strength/index.ts';
-import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
-import type { AccountId } from '../../../apps/web/src/shared/ids.ts';
-import type { CivilDate, Instant } from '../../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId } from '@ritm/shared/ids';
+import type { CivilDate, Instant } from '@ritm/shared/time';
 import {
   fakeCoaching,
   fakeTrainerReads,

@@ -1,5 +1,5 @@
 // Display of a nutrient amount (F-094; D-483). Kept apart from `nutrients.ts` so the model files form no import cycle.
-import type { Decimal } from '../../../shared/decimal.ts';
+import type { Decimal } from '@ritm/shared/decimal';
 import { multiplyDecimals, roundHalfAwayFromZero } from './energy.ts';
 
 /** A nutrient amount for display: one decimal place at most, half away from zero, ro-RO comma (BR-006 pattern). */

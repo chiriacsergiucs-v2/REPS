@@ -1,12 +1,12 @@
 // Personal goals (F-093; contracts.md §2.4 C-FO-22..C-FO-27; ADR-026, D-482, D-485). A goal is an amount the person (or
 // a trainer with a nutrition grant) set; no value is computed from body data and no reference value is coded. A day in
 // the other energy unit shows no progress: nothing is converted (D-302).
-import type { Decimal } from '../../../shared/decimal.ts';
-import { parseDecimalRo } from '../../../shared/decimal.ts';
-import type { CommonCommandError, Denied, Invalid } from '../../../shared/errors.ts';
-import type { AccountId, Uuid } from '../../../shared/ids.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import { parseCivilDate, type CivilDate } from '../../../shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import { parseDecimalRo } from '@ritm/shared/decimal';
+import type { CommonCommandError, Denied, Invalid } from '@ritm/shared/errors';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
 import { compareDecimals } from './energy.ts';
 import type { DayTotals, EnergyUnit } from './types.ts';
 

@@ -17,8 +17,8 @@ import { href, RouterProvider, useRouter } from '../../../apps/web/src/app/route
 import { defaultServices, ServicesProvider, type Account } from '../../../apps/web/src/app/services.tsx';
 import { StatusBanner } from '../../../apps/web/src/app/StatusBanner.tsx';
 import { TopBar } from '../../../apps/web/src/app/TopBar.tsx';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
-import type { AccountId } from '../../../apps/web/src/shared/ids.ts';
+import { t } from '@ritm/i18n';
+import type { AccountId } from '@ritm/shared/ids';
 
 const ACCOUNT: Account = { id: '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId, email: 'ana@example.test' };
 

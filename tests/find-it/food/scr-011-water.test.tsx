@@ -3,9 +3,9 @@
 // typed error for an invalid amount). Water is owner-only and has no goal or advice text (D-477).
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
-import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

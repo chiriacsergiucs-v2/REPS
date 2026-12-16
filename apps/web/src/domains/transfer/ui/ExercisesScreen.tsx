@@ -3,8 +3,8 @@
 // keys only) is offered but never selected for the client (UIAC-SCR052-02). New exercises are only noted here: they
 // travel in the import command and are created inside it, so cancelling creates nothing (UI-D12).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '../../../platform/i18n/index.ts';
-import type { Uuid } from '../../../shared/ids.ts';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
 import { Button, ChoiceGroup, Dialog, LoadingState } from '../../../ui-kit/index.ts';
 import type { Exercise } from '../../strength/index.ts';
 import { distinctLabels, suggestExactMatches } from '../model/index.ts';

@@ -5,9 +5,9 @@ import { describe, expect, test } from 'vitest';
 import { commentAudience, selectComparisonSets, sendableText } from '../../../apps/web/src/domains/coaching/index.ts';
 import type { Connection } from '../../../apps/web/src/domains/consent/index.ts';
 import type { PerformedSet, WorkoutSession } from '../../../apps/web/src/domains/strength/index.ts';
-import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../apps/web/src/shared/ids.ts';
-import type { CivilDate, Instant } from '../../../apps/web/src/shared/time.ts';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { AccountId, Uuid } from '@ritm/shared/ids';
+import type { CivilDate, Instant } from '@ritm/shared/time';
 
 const ANA = '0a0a0a0a-0000-4000-8000-0000000000a0' as AccountId;
 const ROW = '7e000000-0000-4000-8000-00000000e001' as Uuid;

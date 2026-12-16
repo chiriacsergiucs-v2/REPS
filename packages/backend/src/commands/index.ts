@@ -2,14 +2,13 @@
 // the command name and its input are written to the device store before sending and removed on a definitive answer,
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
-import { callFunction, withTimeout, type RpcOutcome } from '../backend/index.ts';
-import { config } from '../config.ts';
-import { logUnexpected } from '../logger.ts';
-import { pendingCommands, type DeviceStoreError } from '../device-store/index.ts';
-import { err, ok, type Result } from '../../shared/result.ts';
-import type { Invalid, OperationConflict, Transport, Unauthenticated } from '../../shared/errors.ts';
-import type { AccountId, OperationId } from '../../shared/ids.ts';
-import type { Instant } from '../../shared/time.ts';
+import { backendSettings, callFunction, deviceOnline, withTimeout, type RpcOutcome } from '../backend.ts';
+import { logUnexpected } from '@ritm/shared/logger';
+import { pendingCommands, type DeviceStoreError } from '@ritm/device';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, OperationId } from '@ritm/shared/ids';
+import type { Instant } from '@ritm/shared/time';
 
 /** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
 export type CommandName =
@@ -122,7 +121,7 @@ export async function runCommand<T, E>(
   opts: RunOptions,
 ): Promise<Result<T, CommandError<E>>> {
   const send = opts.send ?? callFunction;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return err({ kind: 'offline' });
+  if (!deviceOnline()) return err({ kind: 'offline' });
   const now = opts.now ?? (() => new Date().toISOString() as Instant);
   const stored = await pendingCommands.put({
     accountId: opts.accountId,
@@ -172,7 +171,7 @@ export async function retryCommand<T, E>(
   operationId: OperationId,
   send: Send = callFunction,
 ): Promise<Result<T, CommandError<E>>> {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return err({ kind: 'offline' });
+  if (!deviceOnline()) return err({ kind: 'offline' });
   return deliver<T, E>(name, input, operationId, send);
 }
 
@@ -221,7 +220,7 @@ export async function checkClientVersion(
   opts: { send?: Send; build?: number } = {},
 ): Promise<Result<{ supported: boolean }, Transport | Unauthenticated | Invalid>> {
   const send = opts.send ?? callFunction;
-  const build = opts.build ?? config.clientBuild;
+  const build = opts.build ?? backendSettings().clientBuild;
   const outcome = await send('platform_min_client_version', {});
   switch (outcome.kind) {
     case 'offline':

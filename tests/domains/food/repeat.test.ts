@@ -2,7 +2,7 @@
 // the source day, a repeated date and an eighth date are refused and the list is never cut.
 import { describe, expect, test } from 'vitest';
 import { addRepeatDate, REPEAT_MAX_DATES } from '../../../apps/web/src/domains/food/model/index.ts';
-import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
+import type { CivilDate } from '@ritm/shared/time';
 
 const SOURCE = '2026-12-10' as CivilDate;
 const d = (day: number) => `2026-12-${String(day).padStart(2, '0')}` as CivilDate;

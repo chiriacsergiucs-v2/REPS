@@ -2,6 +2,7 @@
 // (safe to retry with the same operation id, ADR-010, BR-019) and is aborted; reads keep their behaviour. The SDK is
 // replaced by a fake whose requests never answer; fake timers move the clock. No request leaves.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/setup.ts';
 
 const state = { aborted: false, signal: null as AbortSignal | null, never: true };
 const never = () => new Promise<never>(() => undefined);
@@ -34,11 +35,17 @@ vi.mock('@supabase/supabase-js', () => ({
   }),
   isAuthApiError: () => false,
 }));
-vi.mock('../../../apps/web/src/platform/config.ts', () => ({
-  config: { basePath: '/RitM/', backendUrl: 'https://backend.example.test', backendKey: 'sb_publishable_test' },
-}));
+/** The backend settings of these tests (Task 704: injected into the door, no longer read from config.ts). */
+const settings = {
+  url: 'https://backend.example.test',
+  publishableKey: 'sb_publishable_test',
+  basePath: '/RitM/',
+  production: false,
+  clientBuild: 0,
+};
 
-const backend = await import('../../../apps/web/src/platform/backend/index.ts');
+const backend = await import('@ritm/backend');
+backend.configureBackend({ settings, sessionStore: webSessionStore, environment: webEnvironment });
 
 beforeEach(() => {
   vi.useFakeTimers();

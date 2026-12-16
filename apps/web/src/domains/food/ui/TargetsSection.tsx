@@ -2,8 +2,8 @@
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t, type MessageKey } from '../../../platform/i18n/index.ts';
-import { pendingKey, runWithPending, type CommandError } from '../../../platform/commands/index.ts';
+import { LOCALE, t, type MessageKey } from '@ritm/i18n';
+import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
 import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
 import {
   formatAmount,

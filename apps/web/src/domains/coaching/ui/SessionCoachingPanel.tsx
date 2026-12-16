@@ -6,10 +6,10 @@
 // the container clears the session (F-022 E1). One operation id per intended action, kept across retries (BR-019,
 // AC-F022-05, RV3-016). Each mode shows only the parts whose feature is enabled (RV2-016).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { newOperationId, type CommandError } from '../../../platform/commands/index.ts';
-import { t } from '../../../platform/i18n/index.ts';
-import type { AccountId, OperationId, Uuid } from '../../../shared/ids.ts';
-import type { Result } from '../../../shared/result.ts';
+import { newOperationId, type CommandError } from '@ritm/backend';
+import { t } from '@ritm/i18n';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import type { Result } from '@ritm/shared/result';
 import {
   afterDialogClosed,
   Button,

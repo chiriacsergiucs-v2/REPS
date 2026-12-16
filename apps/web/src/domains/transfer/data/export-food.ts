@@ -1,11 +1,11 @@
 // C-TR-10 exportFood: the caller's own live food entries between two civil dates and the day totals as read (Task 98).
 // Loaded on demand by `transferData.exportFood` so the start bundle does not carry it (QG-18, D-481). A read with no
 // operation id and no client id (contracts.md §3): only the caller's own rows come back.
-import { callFunction } from '../../../platform/backend/index.ts';
-import type { Decimal } from '../../../shared/decimal.ts';
-import type { Invalid, Transport, Unauthenticated } from '../../../shared/errors.ts';
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { CivilDate } from '../../../shared/time.ts';
+import { callFunction } from '@ritm/backend';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Invalid, Transport, Unauthenticated } from '@ritm/shared/errors';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { CivilDate } from '@ritm/shared/time';
 import type { FoodEntry } from '../../food/index.ts';
 import type { FoodExport } from '../model/index.ts';
 

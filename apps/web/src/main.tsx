@@ -6,6 +6,11 @@ import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
 import { registerServiceWorker } from './app/pwa/update.ts';
 import { applyAppearance } from './platform/appearance/index.ts';
+import { setupPlatform } from './platform/setup.ts';
+
+// First, before anything touches the backend: registers the browser implementations of the platform packages and takes
+// the sign-in link from the address (ADR-032, Task 704).
+setupPlatform();
 
 // Before the first paint, so the chosen mode and surface show without a flash (Task 694, ADR-031).
 applyAppearance();

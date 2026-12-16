@@ -30,7 +30,7 @@ export const FILES = {
     'apps/web/src/app/legal/PrivacyNotice.tsx',
     'apps/web/src/app/legal/About.tsx',
     'apps/web/src/app/legal/ControllerDetails.tsx',
-    'apps/web/src/platform/i18n/ro-legal.ts',
+    'packages/i18n/src/ro-legal.ts',
   ],
   envFiles: ['.env', '.env.production', '.env.production.local'],
   consentGate: 'apps/web/src/app/HealthConsent.tsx',

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { checkNetwork } from '../architecture/rules.ts';
-import { readTree } from '../architecture/source.ts';
+import { readWorkspaceTree } from '../architecture/source.ts';
 import { buildApp, type Built } from './build.ts';
 
 const BACKEND = 'https://abcdefghijklmnop.supabase.co';
@@ -63,6 +63,6 @@ describe('T-260 no advertising', () => {
   test('T-260 a request to an advertising origin from outside the one network door is found', () => {
     const tree = { 'apps/web/src/app/ads.ts': "await fetch('https://pagead2.googlesyndication.com/x');" };
     expect(checkNetwork(tree)).toHaveLength(1);
-    expect(checkNetwork(readTree('apps/web/src'))).toEqual([]);
+    expect(checkNetwork(readWorkspaceTree())).toEqual([]);
   });
 });

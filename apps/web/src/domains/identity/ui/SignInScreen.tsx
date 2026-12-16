@@ -2,7 +2,7 @@
 // container owns the local state; the session itself is held by the backend SDK (never in component state). The
 // typed address is kept in tab session storage so a reload on the code step keeps it (SCR-001 Partial).
 import { useEffect, useId, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import type { IdentityData } from '../data/index.ts';
 import { validateCode, validateEmail } from '../model/validate.ts';
 import type { Session, SignInError } from '../model/types.ts';

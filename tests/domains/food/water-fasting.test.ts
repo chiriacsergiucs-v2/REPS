@@ -2,7 +2,7 @@
 // SQL tests T-249 and T-251.
 import { describe, expect, test } from 'vitest';
 import { fastDuration, validateWaterAmount } from '../../../apps/web/src/domains/food/index.ts';
-import type { Instant } from '../../../apps/web/src/shared/time.ts';
+import type { Instant } from '@ritm/shared/time';
 
 const at = (iso: string) => iso as Instant;
 

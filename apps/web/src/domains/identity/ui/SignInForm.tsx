@@ -2,7 +2,7 @@
 // data layer and navigates. Errors are announced in the form (role=alert); the "code sent" line is a polite live
 // region; on the code step focus moves to the code field (screens.md SCR-001 Accessibility).
 import type { FormEvent, ReactElement } from 'react';
-import { t, type MessageKey } from '../../../platform/i18n/index.ts';
+import { t, type MessageKey } from '@ritm/i18n';
 import { Button, ErrorSummary, TextField } from '../../../ui-kit/index.ts';
 
 export interface SignInFormProps {

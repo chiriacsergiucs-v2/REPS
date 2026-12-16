@@ -3,8 +3,8 @@
 // Quoting follows RFC 4180: a field that starts with `"` runs to the next lone `"`, `""` is one quote, and the
 // delimiter and line ends inside it are text. A quote inside an unquoted field is kept as text. Lines end with CRLF,
 // LF or CR; empty lines are skipped. Cells are strings only: nothing is evaluated (formulas, HTML, script, T-117).
-import { err, ok, type Result } from '../../../shared/result.ts';
-import type { Invalid } from '../../../shared/errors.ts';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { Invalid } from '@ritm/shared/errors';
 import type { Delimiter, RawTable } from './types.ts';
 
 const SEPARATOR: Record<Delimiter, string> = { comma: ',', semicolon: ';', tab: '\t' };

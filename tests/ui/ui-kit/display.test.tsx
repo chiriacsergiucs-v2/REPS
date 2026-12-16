@@ -2,8 +2,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
-import { t } from '../../../apps/web/src/platform/i18n/index.ts';
-import type { CivilDate, CivilMonth } from '../../../apps/web/src/shared/time.ts';
+import { t } from '@ritm/i18n';
+import type { CivilDate, CivilMonth } from '@ritm/shared/time';
 import {
   ConflictPanel,
   DateStepper,

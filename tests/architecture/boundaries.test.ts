@@ -5,20 +5,24 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { DOMAIN_MATRIX } from '../../eslint.config.js';
 import { checkBoundaries, checkCycles, checkDocs, docsMatrix, MATRIX } from './rules.ts';
-import { readTree, specifiers, type SourceTree } from './source.ts';
+import { readWorkspaceTree, specifiers, type SourceTree } from './source.ts';
 
-const tree = readTree('apps/web/src');
+// EN-1..EN-7 read the web app and every package (ADR-032, Task 704).
+const tree = readWorkspaceTree();
 const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 
 // Synthetic trees: a minimal valid layout plus one violation each.
 const base: SourceTree = {
-  'apps/web/src/shared/result.ts': 'export type R = 1;',
-  'apps/web/src/shared/time.ts': "import type { R } from './result.ts';",
-  'apps/web/src/platform/i18n/index.ts': "import '../../shared/result.ts';",
-  'apps/web/src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '../platform/i18n/index.ts';",
+  'packages/shared/src/result.ts': 'export type R = 1;',
+  'packages/shared/src/time.ts': "import type { R } from './result.ts';",
+  'packages/i18n/src/index.ts': "import '@ritm/shared/result';",
+  'packages/device/src/index.ts': "import '@ritm/shared/result';",
+  'packages/backend/src/backend.ts':
+    "import '@ritm/shared/result';\nimport '@ritm/device';\nconst sdk = () => import('@supabase/supabase-js');",
+  'apps/web/src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '@ritm/i18n';",
   'apps/web/src/domains/strength/index.ts': "export * from './model/sets.ts';",
-  'apps/web/src/domains/strength/model/sets.ts': "import type { R } from '../../../shared/result.ts';",
+  'apps/web/src/domains/strength/model/sets.ts': "import type { R } from '@ritm/shared/result';",
   'apps/web/src/domains/coaching/index.ts': "export * from './ui/Panel.tsx';",
   'apps/web/src/domains/coaching/ui/Panel.tsx':
     "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';",
@@ -57,10 +61,12 @@ describe('T-174 domain boundaries on the source', () => {
     expect(rules(checkBoundaries(fromApp))).toContain('EN-3');
   });
 
-  test('T-174 layers: platform, shared and the UI kit never import a domain or the app', () => {
+  test('T-174 layers: platform, the packages and the UI kit never import a domain or the app', () => {
     for (const bad of [
-      plus({ 'apps/web/src/platform/i18n/x.ts': "import '../../domains/strength/index.ts';" }),
-      plus({ 'apps/web/src/shared/x.ts': "import '../platform/i18n/index.ts';" }),
+      plus({ 'apps/web/src/platform/x.ts': "import '../domains/strength/index.ts';" }),
+      plus({ 'packages/shared/src/x.ts': "import '../../../apps/web/src/domains/strength/index.ts';" }),
+      plus({ 'packages/i18n/src/x.ts': "import '../../../apps/web/src/app/App.tsx';" }),
+      plus({ 'packages/backend/src/x.ts': "import '../../../apps/web/src/ui-kit/Button.tsx';" }),
       plus({ 'apps/web/src/ui-kit/x.tsx': "import '../domains/strength/index.ts';" }),
       plus({ 'apps/web/src/domains/strength/ui/x.tsx': "import '../../../app/App.tsx';" }),
     ]) {
@@ -68,15 +74,29 @@ describe('T-174 domain boundaries on the source', () => {
     }
   });
 
+  test('T-174 layers: a package imports only the packages ADR-032 lets it, and only the backend one the SDK', () => {
+    for (const bad of [
+      plus({ 'packages/shared/src/x.ts': "import '@ritm/i18n';" }),
+      plus({ 'packages/i18n/src/x.ts': "import '@ritm/backend';" }),
+      plus({ 'packages/device/src/x.ts': "import '@ritm/backend';" }),
+      plus({ 'packages/shared/src/x.ts': "import { useState } from 'react';" }),
+      plus({ 'packages/device/src/x.ts': "import { createClient } from '@supabase/supabase-js';" }),
+      plus({ 'packages/backend/src/x.ts': "import { useState } from 'react';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import { callFunction } from '@ritm/backend';" }),
+    ]) {
+      expect(checkBoundaries(bad), Object.values(bad).at(-1)).not.toEqual([]);
+    }
+  });
+
   test('T-174 QG-03/QG-23 no utils folder and no unknown domain folder', () => {
-    expect(rules(checkBoundaries(plus({ 'apps/web/src/shared/utils/x.ts': '' })))).toContain('QG-03');
+    expect(rules(checkBoundaries(plus({ 'packages/shared/src/utils/x.ts': '' })))).toContain('QG-03');
     expect(rules(checkBoundaries(plus({ 'apps/web/src/domains/commerce/index.ts': '' })))).toContain('QG-23');
   });
 
   test('T-174 EN-6 a file cycle and a matrix cycle are found', () => {
     const bad = plus({
-      'apps/web/src/shared/a.ts': "import './b.ts';",
-      'apps/web/src/shared/b.ts': "import './a.ts';",
+      'packages/shared/src/a.ts': "import './b.ts';",
+      'packages/shared/src/b.ts': "import './a.ts';",
     });
     expect(rules(checkCycles(bad))).toContain('EN-6');
     expect(rules(checkCycles(base, { ...MATRIX, strength: ['coaching'] }))).toContain('EN-6');
@@ -121,7 +141,9 @@ describe('T-175 pure model (EN-4)', () => {
       { 'apps/web/src/domains/strength/model/a.ts': "import '../../../ui-kit/Button.tsx';" },
       { 'apps/web/src/domains/strength/model/a.ts': "import { createClient } from '@supabase/supabase-js';" },
       { 'apps/web/src/domains/strength/model/a.ts': "import Dexie from 'dexie';" },
-      { 'apps/web/src/domains/strength/model/a.ts': "import '../../../platform/i18n/index.ts';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import '@ritm/i18n';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import '@ritm/backend';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import '../../../platform/setup.ts';" },
       { 'apps/web/src/domains/coaching/model/a.ts': "import { x } from '../../strength/index.ts';" },
     ];
     for (const files of cases) expect(rules(checkBoundaries(plus(files))), Object.values(files)[0]).toContain('EN-4');
@@ -130,7 +152,7 @@ describe('T-175 pure model (EN-4)', () => {
   test('T-175 model files may import kernel files and other domains’ index types', () => {
     const ok = plus({
       'apps/web/src/domains/coaching/model/a.ts':
-        "import type { x } from '../../strength/index.ts';\nimport { ok } from '../../../shared/result.ts';",
+        "import type { x } from '../../strength/index.ts';\nimport { ok } from '@ritm/shared/result';",
     });
     expect(checkBoundaries(ok)).toEqual([]);
   });

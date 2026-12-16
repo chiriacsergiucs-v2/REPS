@@ -37614,6 +37614,10 @@
         {
           "date": "2026-12-16",
           "note": "Created and built on the owner's request: route move to dashboard-technical in pages.yml, plan dashboard base, service worker prefixes; new presentation page from planning/, ADR register and the UI inventory drawings."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Section titles of the presentation page enlarged (owner request): clamp(30px, 4.5vw, 40px), more space above each section."
         }
       ],
       "was": [],

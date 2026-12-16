@@ -181,6 +181,9 @@ describe('T-244 pending commands survive a reload', () => {
     // Reload: the connection and every in-memory value are gone; only the device store remains.
     await closeDeviceStore();
     vi.resetModules();
+    // A relaunch is a fresh module graph; as main.tsx does at launch, hand it the browser implementations first.
+    const { setupPlatform } = await import('../../../apps/web/src/platform/setup.ts');
+    setupPlatform();
     const relaunched = await import('@ritm/backend');
     const report = await relaunched.resendPendingCommands(A, server.send);
 

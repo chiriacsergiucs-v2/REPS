@@ -109,6 +109,22 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     }
     const target = i.target ?? '';
     if (target.endsWith('.css')) continue;
+    // EN-4 is decided from the specifier and the target path, before the tree is asked whether the file exists, so a
+    // model file's forbidden import is reported as EN-4 whether or not the target is part of the tree being checked.
+    if (model) {
+      const to = areaOf(target);
+      const sameModel =
+        to.kind === 'domain' && to.domain === (from.kind === 'domain' ? from.domain : '') && to.sub === 'model';
+      const otherIndexType =
+        to.kind === 'domain' && from.kind === 'domain' && to.domain !== from.domain && isIndex(target) && i.typeOnly;
+      if (!sameModel && !KERNEL.includes(target) && !otherIndexType) {
+        out.push({
+          rule: 'EN-4',
+          detail: `${describe(i)}: model files import only the kernel and other domains' index types`,
+        });
+        if (!(target in tree)) continue;
+      }
+    }
     if (!(target in tree)) {
       out.push({ rule: 'resolve', detail: `${describe(i)}: does not resolve to a source file` });
       continue;
@@ -154,16 +170,6 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     }
     if (to.kind === 'domain' && (from.kind !== 'domain' || from.domain !== to.domain) && !isIndex(target)) {
       out.push({ rule: 'EN-3', detail: `${describe(i)}: another area reaches ${to.domain} only through its index.ts` });
-    }
-    if (model) {
-      const sameModel = to.kind === 'domain' && to.domain === from.domain && to.sub === 'model';
-      const otherIndexType = to.kind === 'domain' && to.domain !== from.domain && isIndex(target) && i.typeOnly;
-      if (!sameModel && !KERNEL.includes(target) && !otherIndexType) {
-        out.push({
-          rule: 'EN-4',
-          detail: `${describe(i)}: model files import only the kernel and other domains' index types`,
-        });
-      }
     }
   }
   return out;

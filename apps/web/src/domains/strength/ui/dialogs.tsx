@@ -1,5 +1,5 @@
-// The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename and
-// SCR-029 ResumeOrDiscard (screens.md). Each one writes through one command with a fresh operation id; errors are
+// The strength dialogs: SCR-024 ExercisePicker, SCR-025 Plates, SCR-026 RestTimer, SCR-027 Reminder, SCR-028 Rename
+// (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
 import { useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@ritm/i18n';
@@ -422,40 +422,6 @@ export function PlatesDialog(props: {
         {result ? <p>{t('plates.notWritten')}</p> : null}
         {notSaved ? <p>{t('plates.inventoryNotSaved')}</p> : null}
       </div>
-    </Dialog>
-  );
-}
-
-/** SCR-029: a draft already exists (C-ST-04 session_active, D-315). */
-export function ResumeOrDiscardDialog(props: {
-  open: boolean;
-  unconfirmed: boolean;
-  onContinue: () => void;
-  onDiscard: () => void;
-  onClose: () => void;
-}): ReactElement | null {
-  const { open, unconfirmed, onContinue, onDiscard, onClose } = props;
-  return (
-    <Dialog
-      title={t('resume.title')}
-      open={open}
-      onClose={onClose}
-      footer={
-        <>
-          <Button
-            variant="danger"
-            onPress={onDiscard}
-            {...(unconfirmed ? { blockedReason: t('active.unconfirmedNoDiscard') } : {})}
-          >
-            {t('active.discard')}
-          </Button>
-          <Button variant="primary" onPress={onContinue}>
-            {t('journal.resumeWorkout')}
-          </Button>
-        </>
-      }
-    >
-      <p>{t('resume.body')}</p>
     </Dialog>
   );
 }

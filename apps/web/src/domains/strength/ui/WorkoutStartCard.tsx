@@ -8,7 +8,7 @@ import { t } from '@ritm/i18n';
 import { civilDateAt } from '@ritm/shared/time';
 import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '../model/index.ts';
-import { ResumeOrDiscardDialog } from './dialogs.tsx';
+import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';

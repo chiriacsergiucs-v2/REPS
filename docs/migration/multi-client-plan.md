@@ -218,6 +218,7 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   `pull_request_target`, no secrets) cover any new workflow; (4) a manual workflow for EAS builds, no signing material
   in the repo (QG-12); (5) mobile end-to-end flows (Maestro, reserv `apps/mobile/.maestro`) as a later, owner-approved
   addition, paused like browser E2E (G-124); (6) `pages.yml` builds `apps/web` only.
+- Record (Task 706): steps 1 to 3 done. `ci.yml` has the S4 `mobile` job (`pnpm check:mobile`, `pnpm tokens:check`, `pnpm mobile:export`, `EXPO_NO_TELEMETRY=1`, no login, no secret); `scripts/ci/impact-matcher.mjs --mobile` (fail closed, `needsMobile`) feeds it and `verify-needs.mjs` requires it unless the matcher says false. The separate mobile typecheck is already in `pnpm typecheck` (S0). Steps 4 (EAS build workflow) and 5 (Maestro) are not built: Tasks 718 and 716.
 - Depends on: Phase 3. Rollback: revert the workflow edits. Risk: Actions minutes (reserv's `docs/ops/ci.md` records
   a monthly budget problem); builds stay manual. Size: M.
 

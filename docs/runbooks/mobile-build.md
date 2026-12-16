@@ -39,6 +39,10 @@ starts signed out and sends nothing.
 | Bundle both platforms (Metro) | `pnpm mobile:export` (`expo export --platform ios --platform android`) |
 | Types | `pnpm typecheck` (root program, then `@ritm/ui-native` and `@ritm/mobile` each with their own tsconfig) |
 | Native theme is fresh | `pnpm tokens:check` (regenerate with `pnpm tokens:generate`) |
+| Config, EAS profiles and packages (no secret, no signing path, public variables only, exact pins, no network or telemetry package, placeholders listed here) | `pnpm check:mobile` |
+| Build tools absent from the web bundle (after `pnpm build`) | `node scripts/check-mobile.mjs --web-dist apps/web/dist` |
+
+CI runs `pnpm check:mobile`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. An EAS build workflow is not built (Task 718).
 | Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
 
 ## EAS builds (on demand, never on every push)
@@ -70,7 +74,7 @@ whole number).
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
-`@supabase/supabase-js` in React Native (URL handling); `expo-secure-store` value size for a session; the link from the
+`@supabase/supabase-js` in React Native (URL handling); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
 sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
 the app is already running is not handled until Task 707); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.

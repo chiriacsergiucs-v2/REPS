@@ -4,9 +4,9 @@
 // the note_displayed event, owner-only) is supabase/tests/coaching_notes.sql.
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import { err } from '../../../src/shared/result.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { err } from '../../../apps/web/src/shared/result.ts';
 import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS, type Width } from '../setup.tsx';

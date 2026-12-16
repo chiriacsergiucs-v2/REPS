@@ -8,11 +8,11 @@ import {
   parseCsvText,
   type FoodExport,
   type FoodExportHeaders,
-} from '../../src/domains/transfer/model/index.ts';
-import type { FoodEntry } from '../../src/domains/food/index.ts';
-import type { Decimal } from '../../src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../src/shared/ids.ts';
-import type { CivilDate, IanaZone, Instant } from '../../src/shared/time.ts';
+} from '../../apps/web/src/domains/transfer/model/index.ts';
+import type { FoodEntry } from '../../apps/web/src/domains/food/index.ts';
+import type { Decimal } from '../../apps/web/src/shared/decimal.ts';
+import type { AccountId, Uuid } from '../../apps/web/src/shared/ids.ts';
+import type { CivilDate, IanaZone, Instant } from '../../apps/web/src/shared/time.ts';
 
 const headers = Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, c])) as FoodExportHeaders;
 const TODAY = '2026-12-15' as CivilDate;

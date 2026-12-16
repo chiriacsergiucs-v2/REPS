@@ -4,9 +4,13 @@
 // removes it; and the result of an import resent at launch is shown on SCR-054.
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { clearImportSession, keepSentImport, type ImportSummary } from '../../../src/domains/transfer/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
+import {
+  clearImportSession,
+  keepSentImport,
+  type ImportSummary,
+} from '../../../apps/web/src/domains/transfer/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT } from '../setup.tsx';

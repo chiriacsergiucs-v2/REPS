@@ -3,12 +3,12 @@
 // command of another kind leaves it alone.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { resendAndKeep } from '../../src/app/services.tsx';
-import { transferData, type ImportDraft } from '../../src/domains/transfer/index.ts';
-import { clearImportSession } from '../../src/domains/transfer/index.ts';
-import { closeDeviceStore, importDraftStore, pendingCommands } from '../../src/platform/device-store/index.ts';
-import type { AccountId, OperationId } from '../../src/shared/ids.ts';
-import type { Instant } from '../../src/shared/time.ts';
+import { resendAndKeep } from '../../apps/web/src/app/services.tsx';
+import { transferData, type ImportDraft } from '../../apps/web/src/domains/transfer/index.ts';
+import { clearImportSession } from '../../apps/web/src/domains/transfer/index.ts';
+import { closeDeviceStore, importDraftStore, pendingCommands } from '../../apps/web/src/platform/device-store/index.ts';
+import type { AccountId, OperationId } from '../../apps/web/src/shared/ids.ts';
+import type { Instant } from '../../apps/web/src/shared/time.ts';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const draft: ImportDraft = {

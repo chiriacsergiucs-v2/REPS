@@ -10,11 +10,11 @@ import type {
   SentImport,
   ImportSummary,
   TransferData,
-} from '../../../src/domains/transfer/index.ts';
-import type { Exercise, StrengthData } from '../../../src/domains/strength/index.ts';
-import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/transfer/index.ts';
+import type { Exercise, StrengthData } from '../../../apps/web/src/domains/strength/index.ts';
+import type { AccountId, OperationId, Uuid } from '../../../apps/web/src/shared/ids.ts';
+import { err, ok } from '../../../apps/web/src/shared/result.ts';
+import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
 
 export type ImportFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'invalid' | 'consent_required' | null;
 

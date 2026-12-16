@@ -5,7 +5,7 @@ import {
   validateFoodEntryInput,
   type EnergyOnlyDraft,
   type LabelEntryDraft,
-} from '../../../src/domains/food/model/index.ts';
+} from '../../../apps/web/src/domains/food/model/index.ts';
 
 const label = (over: Partial<LabelEntryDraft> = {}): LabelEntryDraft => ({
   route: 'manual',

@@ -49,17 +49,20 @@ describe('T-260 no advertising', () => {
   });
 
   test('T-260 no advertising SDK is a dependency', () => {
-    const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
-    const names = [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {})];
+    // Every workspace manifest: the root and the app (ADR-032).
+    const names = ['package.json', 'apps/web/package.json'].flatMap((file) => {
+      const manifest = JSON.parse(readFileSync(file, 'utf8')) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+      };
+      return [...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.devDependencies ?? {})];
+    });
     expect(names.filter((n) => AD_PACKAGES.test(n))).toEqual([]);
   });
 
   test('T-260 a request to an advertising origin from outside the one network door is found', () => {
-    const tree = { 'src/app/ads.ts': "await fetch('https://pagead2.googlesyndication.com/x');" };
+    const tree = { 'apps/web/src/app/ads.ts': "await fetch('https://pagead2.googlesyndication.com/x');" };
     expect(checkNetwork(tree)).toHaveLength(1);
-    expect(checkNetwork(readTree('src'))).toEqual([]);
+    expect(checkNetwork(readTree('apps/web/src'))).toEqual([]);
   });
 });

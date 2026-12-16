@@ -1,8 +1,8 @@
 // T-254 (AC-F091-03): validateWaterAmount. T-255 (AC-F092-03): fastDuration. Pure model checks, same vectors as the
 // SQL tests T-249 and T-251.
 import { describe, expect, test } from 'vitest';
-import { fastDuration, validateWaterAmount } from '../../../src/domains/food/index.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { fastDuration, validateWaterAmount } from '../../../apps/web/src/domains/food/index.ts';
+import type { Instant } from '../../../apps/web/src/shared/time.ts';
 
 const at = (iso: string) => iso as Instant;
 

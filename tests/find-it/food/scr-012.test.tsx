@@ -4,7 +4,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 

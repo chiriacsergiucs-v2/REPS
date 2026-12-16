@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { featureDefines } from './src/app/features.ts';
 import { readControllerIdentity } from './src/platform/controller.ts';
-import { demoRoutes } from './scripts/demo/demo-routes.ts';
+import { demoRoutes } from '../../scripts/demo/demo-routes.ts';
 
 // Served from the repository's GitHub Pages path (ADR-018).
 const BASE = '/RitM/';
@@ -79,12 +79,15 @@ const listFiles = (dir: string): string[] =>
  * copy of index.html, so a deep path such as /invitatie loads the app on the static host (RV4-006).
  */
 function pwaShell(): Plugin {
-  let outDir = 'dist';
+  let root = process.cwd();
+  let outDir = resolve(root, 'dist');
   return {
     name: 'ritm-pwa-shell',
     apply: 'build',
     configResolved(config) {
-      outDir = config.build.outDir;
+      // Resolved against the app root, so the build does not depend on the directory it is started from.
+      root = config.root;
+      outDir = resolve(config.root, config.build.outDir);
     },
     writeBundle() {
       const index = readFileSync(join(outDir, 'index.html'), 'utf8');
@@ -97,7 +100,7 @@ function pwaShell(): Plugin {
       for (const file of files) hash.update(file).update(readFileSync(join(outDir, file)));
       const version = `${process.env.VITE_BUILD_SHA ?? 'dev'}-${hash.digest('hex').slice(0, 12)}`;
       const precache = files.map((file) => `${BASE}${file}`);
-      const worker = readFileSync('src/app/pwa/sw.js', 'utf8')
+      const worker = readFileSync(join(root, 'src/app/pwa/sw.js'), 'utf8')
         .replace('__RITM_VERSION__', version)
         .replace('__RITM_SCOPE__', BASE)
         .replace('__RITM_SHELL__', `${BASE}index.html`)

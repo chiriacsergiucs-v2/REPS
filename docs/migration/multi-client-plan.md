@@ -40,7 +40,7 @@ Three facts shape everything:
 | 11 | oxlint | ESLint flat config with boundary and text rules (`eslint.config.js`) | Skip | ADR-004; the rules are Ritm's enforcement (EN-1..EN-5, QG-07) |
 | 12 | Jest + `jest-expo` for mobile | Vitest only (ADR-017) | Adapt | RN components need `jest-expo`; recorded as an ADR question |
 | 13 | EAS Build, Submit, Update, three profiles (`reserv/docs/adr-done/ADR-016`) | GitHub Pages deploy after CI (`.github/workflows/pages.yml`) | Adapt | Builds on demand only; OTA update needs owner approval (new origin) |
-| 14 | Maestro mobile flows, `web-e2e` package | Playwright in `e2e/` (smoke, paused until first prod release, G-124) | Adapt | Move Playwright under `apps/web`; Maestro later |
+| 14 | Maestro mobile flows, `web-e2e` package | Playwright in `e2e/` (smoke, paused until first prod release, G-124) | Adapt | `e2e/` and `playwright.config.ts` stay at the root (Task 703: they drive the built app by URL); Maestro later |
 | 15 | CI affected-package detection (`reserv/docs/ops/ci.md`) | `scripts/ci/impact-matcher.mjs` path classifier, 178 lines | Adapt | Extend the matcher; keep fail-closed `full` default |
 | 16 | `.githooks/`, `.editorconfig`, `.nvmrc` | `.nvmrc`, `.prettierrc` only | Skip hooks | Hooks are reminders (operating-model §5); not needed |
 | 17 | Boundary lint per layer | `DOMAIN_MATRIX` in `eslint.config.js` plus `tests/architecture/*` | Adapt | Re-point to package paths; add a client-boundary rule |
@@ -50,7 +50,7 @@ Three facts shape everything:
 ```text
 ritm/
 ├── apps/
-│   ├── web/                     moved from root: index.html, vite.config.ts, public/, src/main.tsx, src/app/**, e2e/
+│   ├── web/                     moved from root: index.html, vite.config.ts, public/ and all of src/ (Task 703)
 │   └── mobile/                  Expo + Expo Router; app/ routes, app.config.ts, eas.json, assets/
 ├── packages/
 │   ├── shared/                  was src/shared: result, errors, ids, time, decimal
@@ -101,11 +101,12 @@ Each phase is one pull request, or one per package where marked. Checks at the e
 
 - Goal: the existing web app builds and tests from `apps/web`, behaviour unchanged.
 - Steps: (1) `pnpm-workspace.yaml`: `packages: [apps/*, packages/*]`, keep `strictDepBuilds: true` and the empty
-  allowlist; (2) add `tsconfig.base.json` with the flags now in `tsconfig.json:3-23`; (3) `git mv` the app files
-  (`index.html`, `vite.config.ts`, `public/`, `src/main.tsx`, `src/app/**`, `e2e/`, `playwright.config.ts`) into
-  `apps/web`; (4) leave `src/shared`, `src/platform`, `src/ui-kit` and `src/domains` in place for now, imported from
-  `apps/web` by relative path, so the move is mechanical; (5) root `package.json` scripts become `pnpm --filter` calls
-  with the same names (`dev`, `build`, `lint`, `typecheck`, `test:*`, `plan:*`, `check:*`); (6) update every hard-coded
+  allowlist; (2) add `tsconfig.base.json` with the flags now in `tsconfig.json:3-23`; (3) `git mv` `index.html`, `vite.config.ts`, `public/` and the whole of `src/` (`src/main.tsx`, `src/app`, `src/shared`, `src/platform`, `src/ui-kit`, `src/domains`) into
+  `apps/web`; `tests/`, `e2e/`, `playwright.config.ts`, `vitest.config.ts` and `eslint.config.js` stay at the root and are re-pointed (decided in Task 703:
+  leaving the shared folders at the root would make `apps/web` import outside its package; tests also check `scripts/` and `docs/`, and e2e
+  drives the built app by URL; phase 2 extracts the packages from `apps/web/src`); (4) `apps/web/package.json` (`@ritm/web`) carries the
+  runtime dependencies and the build tools, the root keeps the test, lint and tooling dependencies, same exact versions; (5) the root `package.json` keeps every script name; only the app
+  scripts (`dev`, `demo`, `build`, `preview`) become `pnpm --filter @ritm/web` calls and the build output is `apps/web/dist`; lint, typecheck, `test:*`, `plan:*` and `check:*` stay at the root; (6) update every hard-coded
   `src/` path: 134 files reference `src/(app|platform|shared|ui-kit|domains)` across `scripts/`, `tests/`, `.github/`,
   `eslint.config.js`, `vite.config.ts` and `docs/flow-04/domains.md`; (7) extend `scripts/ci/impact-matcher.mjs`
   (product regex at line ~59 matches `src/domains/...` only) and its test `tests/ci/impact-matcher.test.mjs`;

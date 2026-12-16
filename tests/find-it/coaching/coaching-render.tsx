@@ -2,12 +2,12 @@
 // `data.strengthTrainer` and `data.foodTrainer` (G-054). TV-016: client Ana, sessions of 7 and 8 Dec with "Ramat cu
 // haltera" (30 kg × 8, then 30 kg × 10), food entries of 90 kcal and 375 kJ on 8 Dec.
 import { cleanup } from '@testing-library/react';
-import { coachingParts, type CoachingSwitches } from '../../../src/app/trainer-shared.ts';
-import type { Connection } from '../../../src/domains/consent/index.ts';
-import type { WorkoutSession } from '../../../src/domains/strength/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
-import type { CivilDate, Instant } from '../../../src/shared/time.ts';
+import { coachingParts, type CoachingSwitches } from '../../../apps/web/src/app/trainer-shared.ts';
+import type { Connection } from '../../../apps/web/src/domains/consent/index.ts';
+import type { WorkoutSession } from '../../../apps/web/src/domains/strength/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { AccountId } from '../../../apps/web/src/shared/ids.ts';
+import type { CivilDate, Instant } from '../../../apps/web/src/shared/time.ts';
 import {
   fakeCoaching,
   fakeTrainerReads,

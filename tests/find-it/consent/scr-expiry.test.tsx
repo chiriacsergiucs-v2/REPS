@@ -4,8 +4,8 @@
 // and accept) is supabase/tests/consent_invitations.sql; here the screens show what the fake answers as the server would.
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { Instant } from '../../../apps/web/src/shared/time.ts';
 import { ALEX, CODE, TOKEN, afterSevenDays, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

@@ -4,10 +4,10 @@
 import { screen } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
 import { fakeFood, OWNER } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

@@ -8,12 +8,12 @@ import {
   deviceDrafts,
   type StrengthServer,
   type WorkoutDraft,
-} from '../../../src/domains/strength/index.ts';
-import { closeDeviceStore, draftStore } from '../../../src/platform/device-store/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/strength/index.ts';
+import { closeDeviceStore, draftStore } from '../../../apps/web/src/platform/device-store/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { AccountId, OperationId, Uuid } from '../../../apps/web/src/shared/ids.ts';
+import { err, ok } from '../../../apps/web/src/shared/result.ts';
+import type { IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const B = 'bbbbbbbb-0000-4000-8000-000000000002' as AccountId;

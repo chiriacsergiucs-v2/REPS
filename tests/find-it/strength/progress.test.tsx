@@ -2,7 +2,7 @@
 // fake: the points in date order, a tap that opens the session and the empty message without a graph (T-308).
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';

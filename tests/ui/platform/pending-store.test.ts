@@ -8,9 +8,9 @@ import {
   operationIdFor,
   pendingKey,
   runWithPending,
-} from '../../../src/platform/commands/index.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { OperationId } from '../../../src/shared/ids.ts';
+} from '../../../apps/web/src/platform/commands/index.ts';
+import { err, ok } from '../../../apps/web/src/shared/result.ts';
+import type { OperationId } from '../../../apps/web/src/shared/ids.ts';
 
 const KEY = pendingKey('acc', 'food_save_entry', 'new');
 const PAYLOAD = { route: 'manual', labelEnergyValue: '60' };

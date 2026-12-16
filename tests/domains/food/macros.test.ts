@@ -9,9 +9,9 @@ import {
   type DayMacros,
   type DayTotals,
   type EnergyFactors,
-} from '../../../src/domains/food/model/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/food/model/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
 
 const DAY = '2026-12-08' as CivilDate;
 const D = (v: string) => v as Decimal;

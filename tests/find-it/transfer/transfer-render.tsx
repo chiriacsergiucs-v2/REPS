@@ -2,9 +2,9 @@
 // Europe/Bucharest (D-334 vectors).
 import { cleanup, screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { pluralText, resetWizard } from '../../../src/domains/transfer/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { IanaZone } from '../../../src/shared/time.ts';
+import { pluralText, resetWizard } from '../../../apps/web/src/domains/transfer/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { IanaZone } from '../../../apps/web/src/shared/time.ts';
 import type { FakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectAccessible, renderApp, type RenderAppOptions } from '../setup.tsx';
 

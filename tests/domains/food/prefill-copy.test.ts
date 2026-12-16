@@ -6,10 +6,10 @@ import {
   prefillCopy,
   validateFoodEntryInput,
   type FoodEntry,
-} from '../../../src/domains/food/model/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate, IanaZone, Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/food/model/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { AccountId, Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { CivilDate, IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
 
 const yogurt: FoodEntry = {
   id: '11111111-0000-4000-8000-000000000001' as Uuid,

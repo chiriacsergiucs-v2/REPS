@@ -37693,7 +37693,7 @@
       "title": "Multi-client phase 1: pnpm workspace skeleton and move the web app to apps/web",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           169
@@ -37709,11 +37709,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: pnpm-workspace.yaml packages apps/* and packages/* (strictDepBuilds and the empty allowlist kept); tsconfig.base.json (compiler options moved from tsconfig.json) and a root tsconfig.json that extends it and checks the same files as before, with src and vite.config.ts re-pointed to apps/web; git mv of src/, index.html, public/ and vite.config.ts into apps/web; apps/web/package.json (@ritm/web) and apps/web/tsconfig.json; root scripts dev, demo, build and preview run through pnpm --filter @ritm/web, every script name kept. Paths re-pointed in tests/, e2e/, scripts/, .github/workflows, eslint.config.js, vitest.config.ts, CLAUDE.md, docs/flow-04/domains.md (tree, Enforcement, revision line), operating-model.md, skills.md, planning/test-gaps.md and the two review skills; scripts/ci/impact-matcher.mjs and its test updated (product and SQL-free regexes at apps/web/src; apps/*, packages/*, pnpm-workspace.yaml and tsconfig*.json classify as full); tests/build builds with root apps/web; T-260 now reads the root and apps/web package.json. pnpm install (not frozen): lockfile 40 insertions and 10 deletions, importers only (root dependencies moved to devDependencies, new apps/web importer), no package version changed. Exit 0 for: pnpm lint, pnpm format:check, pnpm typecheck (covers the moved tests, e2e and configs), pnpm build, pnpm docs:check (13 of 13), pnpm check:ids, pnpm test:ci-matchers (225 tests, 11 files), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences (240 installed, 12 runtime, as before the move), pnpm check:workflows, pnpm scan:secrets. pnpm build writes apps/web/dist (index.html, 404.html, sw.js, assets, icons, manifest.webmanifest); a build of the previous commit extracted to a scratch folder and the new apps/web/dist compare byte-identical with diff -r (CSP meta, data-build and the sw.js precache list included). pnpm preview and pnpm dev answered 200 under /RitM/. A one-off script ran the EN-1 to EN-7 functions of tests/architecture/rules.ts over apps/web/src and docs/flow-04/domains.md: 234 files, 0 violations. Not verified: vitest unit, ui and build projects, Playwright, SQL tests, CI on Node 24 (all CI). Not changed on purpose: docs/flow-06/test-matrix.md (an input hashed by the scope manifest), frozen files, accepted ADR bodies, historical research and stage documents that cite src/ paths. Open: Phase 1 is not merged; pushed, merged, deployed and live-verified are all not done.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status in progress: phase 1 built locally on branch claude/peaceful-cannon-g2m7rp (workspace skeleton, web app moved to apps/web, paths re-pointed, impact matcher extended); local checks exit 0, CI not yet run, not pushed."
         }
       ],
       "was": [],

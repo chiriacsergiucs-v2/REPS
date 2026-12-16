@@ -7,8 +7,8 @@ import {
   validateActivity,
   type ActivityFormValues,
   type ActivityMessageKey,
-} from '../../../src/domains/strength/model/index.ts';
-import type { ActivityProblem } from '../../../src/domains/strength/model/types.ts';
+} from '../../../apps/web/src/domains/strength/model/index.ts';
+import type { ActivityProblem } from '../../../apps/web/src/domains/strength/model/types.ts';
 
 const form = (over: Partial<ActivityFormValues> = {}): ActivityFormValues => ({
   activityDate: '2026-12-11',
@@ -145,7 +145,7 @@ describe('T-175 activityProblemKey', () => {
   });
 
   test('the activity model imports no React or backend SDK', () => {
-    const source = readFileSync('src/domains/strength/model/activity.ts', 'utf8');
+    const source = readFileSync('apps/web/src/domains/strength/model/activity.ts', 'utf8');
     const specifiers = [...source.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1] ?? '');
     expect(specifiers.length).toBeGreaterThan(0);
     for (const s of specifiers) {

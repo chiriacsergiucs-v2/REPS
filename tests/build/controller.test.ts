@@ -3,7 +3,7 @@
 // "placeholder", which the Gate F checklist row reads (no deploy guard: ADR-027 option A); a malformed value stops the
 // build and the message names the setting, never the value.
 import { describe, expect, test } from 'vitest';
-import { controllerState } from '../../vite.config.ts';
+import { controllerState } from '../../apps/web/vite.config.ts';
 import { buildApp, scripts } from './build.ts';
 
 const RELEASE = {

@@ -2,8 +2,8 @@
 // 1280 px. UIAC-SCR030-03 and -04 prove F-090's client list and belong to WP-059.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
 import { ALEX, connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

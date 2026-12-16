@@ -21,10 +21,12 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
 };
 
 /** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022). */
-export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map((n) => `src/shared/${n}.ts`);
+export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
+  (n) => `apps/web/src/shared/${n}.ts`,
+);
 
-/** EN-5: network APIs and the backend SDK; allowed only under src/platform/backend. */
-export const NETWORK_DOOR = 'src/platform/backend/';
+/** EN-5: network APIs and the backend SDK; allowed only under apps/web/src/platform/backend. */
+export const NETWORK_DOOR = 'apps/web/src/platform/backend/';
 export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
 export const BACKEND_SDK = /^@supabase\//;
 
@@ -45,8 +47,9 @@ export type Area =
   | { kind: 'domain'; domain: string; sub: string };
 
 export function areaOf(path: string): Area {
-  const parts = path.split('/');
-  if (path === 'src/main.tsx') return { kind: 'main' };
+  // Below apps/web, a source path reads src/<area>/...; parts[1] is the area.
+  const parts = path.replace(/^apps\/web\//, '').split('/');
+  if (path === 'apps/web/src/main.tsx') return { kind: 'main' };
   if (parts[1] === 'app') return { kind: 'app' };
   if (parts[1] === 'shared') return { kind: 'shared' };
   if (parts[1] === 'ui-kit') return { kind: 'ui-kit' };
@@ -57,7 +60,7 @@ export function areaOf(path: string): Area {
   return { kind: 'other' };
 }
 
-const isIndex = (path: string) => /^src\/domains\/[^/]+\/index\.tsx?$/.test(path);
+const isIndex = (path: string) => /^apps\/web\/src\/domains\/[^/]+\/index\.tsx?$/.test(path);
 const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
 
 export type Violation = { rule: string; detail: string };
@@ -70,7 +73,10 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       out.push({ rule: 'QG-03', detail: `${path}: no utils or helpers folder` });
     const area = areaOf(path);
     if (area.kind === 'domain' && !(SRC_DOMAINS as readonly string[]).includes(area.domain)) {
-      out.push({ rule: 'QG-23', detail: `${path}: src/domains/${area.domain} is not a V1 domain folder (ADR-022)` });
+      out.push({
+        rule: 'QG-23',
+        detail: `${path}: apps/web/src/domains/${area.domain} is not a V1 domain folder (ADR-022)`,
+      });
     }
   }
   for (const i of imports(tree)) {
@@ -92,12 +98,18 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     }
     const to = areaOf(target);
     if (to.kind === 'app' && from.kind !== 'app' && from.kind !== 'main') {
-      out.push({ rule: 'layer', detail: `${describe(i)}: only src/main.tsx and src/app import src/app` });
+      out.push({
+        rule: 'layer',
+        detail: `${describe(i)}: only apps/web/src/main.tsx and apps/web/src/app import apps/web/src/app`,
+      });
     }
     if (from.kind === 'shared' && to.kind !== 'shared')
-      out.push({ rule: 'layer', detail: `${describe(i)}: src/shared imports only src/shared` });
+      out.push({ rule: 'layer', detail: `${describe(i)}: apps/web/src/shared imports only apps/web/src/shared` });
     if (from.kind === 'platform' && to.kind !== 'platform' && to.kind !== 'shared') {
-      out.push({ rule: 'layer', detail: `${describe(i)}: src/platform imports only src/platform and src/shared` });
+      out.push({
+        rule: 'layer',
+        detail: `${describe(i)}: apps/web/src/platform imports only apps/web/src/platform and apps/web/src/shared`,
+      });
     }
     if (
       from.kind === 'ui-kit' &&
@@ -105,7 +117,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     ) {
       out.push({
         rule: 'layer',
-        detail: `${describe(i)}: src/ui-kit imports only src/ui-kit, src/shared and src/platform/i18n (RV2-022)`,
+        detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, apps/web/src/shared and apps/web/src/platform/i18n (RV2-022)`,
       });
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
@@ -145,7 +157,7 @@ export function checkCycles(tree: SourceTree, matrix: Record<string, readonly st
   ];
 }
 
-/** EN-5: network APIs and the backend SDK only under src/platform/backend. */
+/** EN-5: network APIs and the backend SDK only under apps/web/src/platform/backend. */
 export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5'): Violation[] {
   const inDoor = (path: string) => (door.endsWith('/') ? path.startsWith(door) : path === door);
   const out: Violation[] = [];
@@ -195,7 +207,7 @@ export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainE
 
   const v1: Record<string, string[]> = {};
   for (const [, from = '', to = ''] of lines(table('### V1 TypeScript edges')).slice(1)) {
-    if (from.includes('src/app')) continue;
+    if (from.includes('apps/web/src/app')) continue;
     for (const domain of words(from)) v1[domain] = /no other domain/.test(to) ? [] : words(to);
   }
   const [header = [], ...body] = lines(table('## Domain table'));

@@ -3,11 +3,11 @@
 // (D-342) and the calendar marks (T-131, T-132, T-134). SCR-055 Export is in tests/find-it/transfer/scr-055.test.tsx.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { newDraft } from '../../../src/domains/strength/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';

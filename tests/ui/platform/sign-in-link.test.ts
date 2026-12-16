@@ -14,11 +14,11 @@ const auth = {
 };
 
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth }), isAuthApiError: () => false }));
-vi.mock('../../../src/platform/config.ts', () => ({
+vi.mock('../../../apps/web/src/platform/config.ts', () => ({
   config: { basePath: '/RitM/', backendUrl: 'https://backend.example.test', backendKey: 'sb_publishable_test' },
 }));
 
-const backend = await import('../../../src/platform/backend/index.ts');
+const backend = await import('../../../apps/web/src/platform/backend/index.ts');
 
 beforeEach(() => {
   vi.clearAllMocks();

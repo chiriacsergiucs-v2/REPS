@@ -3,7 +3,7 @@
 // opens the invitation on the same path with no URL change.
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
 import { ALEX, CODE, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { appPath, signIn } from './helpers.ts';

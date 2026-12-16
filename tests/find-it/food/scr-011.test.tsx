@@ -3,8 +3,8 @@
 // rounded once (BR-006, BR-012); there is no combined kcal+kJ figure (D-302).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { AccountId } from '../../../apps/web/src/shared/ids.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

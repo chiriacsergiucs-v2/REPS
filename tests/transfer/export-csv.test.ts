@@ -6,10 +6,10 @@ import {
   EXPORT_FORMAT,
   formatExportCsv,
   type ExportHeaders,
-} from '../../src/domains/transfer/index.ts';
-import type { Decimal } from '../../src/shared/decimal.ts';
-import type { Uuid } from '../../src/shared/ids.ts';
-import type { CivilDate } from '../../src/shared/time.ts';
+} from '../../apps/web/src/domains/transfer/index.ts';
+import type { Decimal } from '../../apps/web/src/shared/decimal.ts';
+import type { Uuid } from '../../apps/web/src/shared/ids.ts';
+import type { CivilDate } from '../../apps/web/src/shared/time.ts';
 
 const D = (v: string) => v as Decimal;
 const ROW = 'bbbbbbbb-0000-4000-8000-000000000001' as Uuid;

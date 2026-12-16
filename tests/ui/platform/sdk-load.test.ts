@@ -27,19 +27,19 @@ const sdkModule = () => {
   if (state.failLoad) throw new Error('chunk not loaded');
   return { createClient: () => ({ auth, rpc }), isAuthApiError: () => false };
 };
-vi.mock('../../../src/platform/config.ts', () => ({
+vi.mock('../../../apps/web/src/platform/config.ts', () => ({
   config: { basePath: '/RitM/', backendUrl: 'https://backend.example.test', backendKey: 'sb_publishable_test' },
 }));
 
 /** A fresh backend module and SDK mock per test: nothing loaded yet. */
-let backend: typeof import('../../../src/platform/backend/index.ts');
+let backend: typeof import('../../../apps/web/src/platform/backend/index.ts');
 
 beforeEach(async () => {
   vi.clearAllMocks();
   state.failLoad = true;
   vi.resetModules();
   vi.doMock('@supabase/supabase-js', sdkModule);
-  backend = await import('../../../src/platform/backend/index.ts');
+  backend = await import('../../../apps/web/src/platform/backend/index.ts');
 });
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

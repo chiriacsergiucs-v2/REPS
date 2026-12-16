@@ -4,7 +4,7 @@
 // Records and the graph (F-096, F-097) are tested with WP-100 and WP-101.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';

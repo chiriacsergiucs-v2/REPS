@@ -3,8 +3,15 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
-import { ConfirmDialog, Dialog, MenuButton, ToastProvider, ToastRegion, useToast } from '../../../src/ui-kit/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import {
+  ConfirmDialog,
+  Dialog,
+  MenuButton,
+  ToastProvider,
+  ToastRegion,
+  useToast,
+} from '../../../apps/web/src/ui-kit/index.ts';
 
 function DialogHost({ dirty = false, onDiscardRequest }: { dirty?: boolean; onDiscardRequest?: () => void }) {
   const [open, setOpen] = useState(false);

@@ -9,9 +9,9 @@ import {
   formatEnergy,
   roundHalfAwayFromZero,
   type Basis,
-} from '../../../src/domains/food/model/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/food/model/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
 
 const d = (s: string) => s as Decimal;
 const energy = (v: string | null, basis: Basis | null, p: string | null) =>

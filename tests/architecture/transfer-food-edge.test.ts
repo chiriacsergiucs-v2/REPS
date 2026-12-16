@@ -9,11 +9,11 @@ const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 
 const tree: SourceTree = {
-  'src/shared/result.ts': 'export type R = 1;',
-  'src/domains/food/index.ts': "export * from './model/types.ts';",
-  'src/domains/food/model/types.ts': 'export type FoodEntry = 1;',
-  'src/domains/transfer/index.ts': "export * from './model/export.ts';",
-  'src/domains/transfer/model/export.ts': "import type { FoodEntry } from '../../food/index.ts';",
+  'apps/web/src/shared/result.ts': 'export type R = 1;',
+  'apps/web/src/domains/food/index.ts': "export * from './model/types.ts';",
+  'apps/web/src/domains/food/model/types.ts': 'export type FoodEntry = 1;',
+  'apps/web/src/domains/transfer/index.ts': "export * from './model/export.ts';",
+  'apps/web/src/domains/transfer/model/export.ts': "import type { FoodEntry } from '../../food/index.ts';",
 };
 
 describe('V1 edge transfer -> food', () => {
@@ -22,9 +22,12 @@ describe('V1 edge transfer -> food', () => {
   });
 
   test('the edge is not open the other way, and a deep import into food still fails', () => {
-    const reverse: SourceTree = { ...tree, 'src/domains/food/ui/F.tsx': "import '../../transfer/index.ts';" };
+    const reverse: SourceTree = { ...tree, 'apps/web/src/domains/food/ui/F.tsx': "import '../../transfer/index.ts';" };
     expect(rules(checkBoundaries(reverse))).toContain('EN-1/EN-2');
-    const deep: SourceTree = { ...tree, 'src/domains/transfer/model/deep.ts': "import '../../food/model/types.ts';" };
+    const deep: SourceTree = {
+      ...tree,
+      'apps/web/src/domains/transfer/model/deep.ts': "import '../../food/model/types.ts';",
+    };
     expect(rules(checkBoundaries(deep))).toContain('EN-3');
   });
 
@@ -40,8 +43,8 @@ describe('V1 edge transfer -> food', () => {
   });
 
   test('the real transfer model imports the food index, not a food file, and the real tree passes', () => {
-    const real = readTree('src');
-    const source = real['src/domains/transfer/model/export-food-csv.ts'] ?? '';
+    const real = readTree('apps/web/src');
+    const source = real['apps/web/src/domains/transfer/model/export-food-csv.ts'] ?? '';
     expect(source).toContain("from '../../food/index.ts'");
     expect(checkBoundaries(real)).toEqual([]);
   });

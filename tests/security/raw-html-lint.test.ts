@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 
 const eslint = new ESLint({ cwd: process.cwd() });
 
-async function rawHtmlMessages(code: string, file = 'src/app/x-raw-html-fixture.tsx'): Promise<string[]> {
+async function rawHtmlMessages(code: string, file = 'apps/web/src/app/x-raw-html-fixture.tsx'): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath: file });
   // A fixture that does not parse would pass the control vacuously.
   expect(result?.messages.filter((m) => m.fatal)).toEqual([]);
@@ -34,10 +34,10 @@ describe('T-182 lint bans raw HTML APIs', () => {
     });
   }
 
-  test('T-182 the ban also covers src/platform/backend and the domain folders', async () => {
+  test('T-182 the ban also covers apps/web/src/platform/backend and the domain folders', async () => {
     const code = FIXTURES.innerHTML ?? '';
-    expect(await rawHtmlMessages(code, 'src/platform/backend/x-raw-html-fixture.ts')).toHaveLength(1);
-    expect(await rawHtmlMessages(code, 'src/domains/coaching/ui/x-raw-html-fixture.ts')).toHaveLength(1);
+    expect(await rawHtmlMessages(code, 'apps/web/src/platform/backend/x-raw-html-fixture.ts')).toHaveLength(1);
+    expect(await rawHtmlMessages(code, 'apps/web/src/domains/coaching/ui/x-raw-html-fixture.ts')).toHaveLength(1);
   });
 
   test('T-182 control: text through textContent and React children is allowed', async () => {

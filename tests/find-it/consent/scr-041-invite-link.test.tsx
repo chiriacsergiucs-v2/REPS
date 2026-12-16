@@ -2,9 +2,9 @@
 // 390 and 1280 px with the in-memory consent fake. Queries are by role and Romanian text.
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { Instant } from '../../../apps/web/src/shared/time.ts';
 import { ALEX, fakeConsent, invitation } from '../fakes/consent.ts';
 import { expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

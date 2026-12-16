@@ -1,10 +1,10 @@
 // Health consent status (WP-065; T-293; AC-F001-05, AC-F001-07; D-494): the latest record decides the status, and the
 // gate covers the journal routes only.
 import { describe, expect, test } from 'vitest';
-import { isJournalPath } from '../../../src/app/HealthConsent.tsx';
-import { consentStatus, latestConsent, type HealthConsent } from '../../../src/domains/identity/index.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { isJournalPath } from '../../../apps/web/src/app/HealthConsent.tsx';
+import { consentStatus, latestConsent, type HealthConsent } from '../../../apps/web/src/domains/identity/index.ts';
+import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { Instant } from '../../../apps/web/src/shared/time.ts';
 
 const record = (givenAt: string, withdrawnAt: string | null = null): HealthConsent => ({
   id: crypto.randomUUID() as Uuid,

@@ -1,11 +1,11 @@
 // CMP-169 ConnectedBanner, the SCR-010 slot of WP-058: UIAC-SCR010-03 at component level (SCR-010 itself is not
-// mounted yet; its composition in src/app mounts this banner). T-006: the banner shows the categories the server
+// mounted yet; its composition in apps/web/src/app mounts this banner). T-006: the banner shows the categories the server
 // confirmed at acceptance.
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
-import { ConnectionBanner } from '../../src/domains/consent/index.ts';
-import { t } from '../../src/platform/i18n/index.ts';
+import { ConnectionBanner } from '../../apps/web/src/domains/consent/index.ts';
+import { t } from '../../apps/web/src/platform/i18n/index.ts';
 
 const note = (workouts: string, nutrition: string) =>
   window.sessionStorage.setItem(

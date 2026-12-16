@@ -10,14 +10,14 @@ type Query = (
 ) => Promise<{ ok: true; value: unknown[] }>;
 const query = vi.fn<Query>(async () => ({ ok: true, value: [] }));
 
-vi.mock('../../../src/platform/backend/index.ts', () => ({
+vi.mock('../../../apps/web/src/platform/backend/index.ts', () => ({
   query,
   callFunction: vi.fn(),
 }));
 
-const { foodData } = await import('../../../src/domains/food/data/index.ts');
-import type { AccountId } from '../../../src/shared/ids.ts';
-import type { CivilDate } from '../../../src/shared/time.ts';
+const { foodData } = await import('../../../apps/web/src/domains/food/data/index.ts');
+import type { AccountId } from '../../../apps/web/src/shared/ids.ts';
+import type { CivilDate } from '../../../apps/web/src/shared/time.ts';
 
 const DAY = '2026-12-08' as CivilDate;
 const ME = '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId;

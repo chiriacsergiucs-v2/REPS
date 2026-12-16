@@ -6,7 +6,7 @@ import {
   findSameName,
   type StrengthData,
   type StrengthServer,
-} from '../../../src/domains/strength/index.ts';
+} from '../../../apps/web/src/domains/strength/index.ts';
 import type {
   CalendarDay,
   Equipment,
@@ -16,12 +16,12 @@ import type {
   RestTimer,
   WorkoutDraft,
   WorkoutSession,
-} from '../../../src/domains/strength/index.ts';
-import type { DraftPort } from '../../../src/domains/strength/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, OperationId, Uuid } from '../../../src/shared/ids.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { CivilDate, Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/strength/index.ts';
+import type { DraftPort } from '../../../apps/web/src/domains/strength/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { AccountId, OperationId, Uuid } from '../../../apps/web/src/shared/ids.ts';
+import { err, ok } from '../../../apps/web/src/shared/result.ts';
+import type { CivilDate, Instant } from '../../../apps/web/src/shared/time.ts';
 
 export type FinishFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'unauthenticated' | 'consent_required' | null;
 

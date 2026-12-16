@@ -3,7 +3,7 @@
 // import payload (C-TR-06, D-333) and the barbell total (BR-035). Vectors are TV-024, TV-025, TV-017 and TV-018 of
 // docs/flow-03/business-rules.md; each test name carries its T id.
 import { describe, expect, test } from 'vitest';
-import { normalizeExerciseName, type Exercise } from '../../src/domains/strength/index.ts';
+import { normalizeExerciseName, type Exercise } from '../../apps/web/src/domains/strength/index.ts';
 import {
   applyLoadInterpretation,
   applyRowFix,
@@ -25,17 +25,17 @@ import {
   type ExerciseLinks,
   type PreviewRow,
   type RawTable,
-} from '../../src/domains/transfer/index.ts';
+} from '../../apps/web/src/domains/transfer/index.ts';
 import {
   EMPTY_LOAD_DRAFT,
   resetWizard,
   stepReady,
   updateWizard,
   wizardState,
-} from '../../src/domains/transfer/ui/wizard.ts';
-import type { Decimal } from '../../src/shared/decimal.ts';
-import type { Uuid } from '../../src/shared/ids.ts';
-import type { CivilDate, IanaZone } from '../../src/shared/time.ts';
+} from '../../apps/web/src/domains/transfer/ui/wizard.ts';
+import type { Decimal } from '../../apps/web/src/shared/decimal.ts';
+import type { Uuid } from '../../apps/web/src/shared/ids.ts';
+import type { CivilDate, IanaZone } from '../../apps/web/src/shared/time.ts';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const table = (text: string, delimiter: Delimiter): RawTable => {

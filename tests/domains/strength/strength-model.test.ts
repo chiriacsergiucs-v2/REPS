@@ -25,10 +25,10 @@ import {
   volumeLoad,
   type PlateInput,
   type WorkoutDraft,
-} from '../../../src/domains/strength/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { AccountId, Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate, CivilMonth, IanaZone, Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/domains/strength/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { AccountId, Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { CivilDate, CivilMonth, IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
 
 const D = (v: string) => v as Decimal;
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;

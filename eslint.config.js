@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 // QG-05: production client code logs only through the allowlisted error-kind logger (created by WP-071).
-const LOGGER_FILES = ['src/platform/logger.ts'];
+const LOGGER_FILES = ['apps/web/src/platform/logger.ts'];
 
 // No raw HTML APIs (ADR-021, TH-033): untrusted text never reaches the DOM as markup.
 const RAW_HTML = [
@@ -65,7 +65,7 @@ const SRC_DOMAINS = ['identity', 'consent', 'food', 'strength', 'coaching', 'tra
 const ALL_DOMAINS = [...Object.keys(DOMAIN_MATRIX), 'discovery', 'commerce'];
 const alt = (names) => names.join('|');
 
-/** A relative specifier that reaches any of `names` as a domain folder, or src/app. */
+/** A relative specifier that reaches any of `names` as a domain folder, or apps/web/src/app. */
 const restrict = (names, message) => ({
   regex: `^\\.{1,2}/(?:\\.\\./)*(?:domains/)?(?:${alt(names)})(?:/|$)`,
   message,
@@ -75,7 +75,7 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
   const forbidden = ALL_DOMAINS.filter((d) => d !== domain && !DOMAIN_MATRIX[domain].includes(d));
   const allowed = DOMAIN_MATRIX[domain];
   return {
-    files: [`src/domains/${domain}/**/*.{ts,tsx}`],
+    files: [`apps/web/src/domains/${domain}/**/*.{ts,tsx}`],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -89,7 +89,10 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
               regex: `^\\.{1,2}/(?:\\.\\./)*(?:${alt(allowed.length ? allowed : ['$^'])})/(?!index\\.tsx?$)`,
               message: 'EN-3: another domain is reached only through its index.ts.',
             },
-            { regex: '^\\.{1,2}/(?:\\.\\./)*app(?:/|$)', message: 'A domain never imports src/app (ADR-022).' },
+            {
+              regex: '^\\.{1,2}/(?:\\.\\./)*app(?:/|$)',
+              message: 'A domain never imports apps/web/src/app (ADR-022).',
+            },
           ],
         },
       ],
@@ -101,33 +104,39 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
 // imports no domain and no app; model files import no framework, UI kit, backend SDK or device storage (EN-4).
 const LAYER_BLOCKS = [
   {
-    files: ['src/platform/**/*.{ts,tsx}', 'src/shared/**/*.{ts,tsx}'],
+    files: ['apps/web/src/platform/**/*.{ts,tsx}', 'apps/web/src/shared/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
-            restrict(['domains', 'app', 'ui-kit'], 'src/platform and src/shared import no domain, app or UI kit.'),
+            restrict(
+              ['domains', 'app', 'ui-kit'],
+              'apps/web/src/platform and apps/web/src/shared import no domain, app or UI kit.',
+            ),
           ],
         },
       ],
     },
   },
   {
-    files: ['src/ui-kit/**/*.{ts,tsx}'],
+    files: ['apps/web/src/ui-kit/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
-            restrict(['domains', 'app'], 'src/ui-kit imports src/shared and i18n, never a domain or the app.'),
+            restrict(
+              ['domains', 'app'],
+              'apps/web/src/ui-kit imports apps/web/src/shared and i18n, never a domain or the app.',
+            ),
           ],
         },
       ],
     },
   },
   {
-    files: ['src/domains/*/model/**/*.{ts,tsx}'],
+    files: ['apps/web/src/domains/*/model/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -139,7 +148,7 @@ const LAYER_BLOCKS = [
             },
             {
               regex: '(?:^|/)(?:ui-kit|platform|app)(?:/|$)',
-              message: 'EN-4: model code imports only the kernel in src/shared.',
+              message: 'EN-4: model code imports only the kernel in apps/web/src/shared.',
             },
           ],
         },
@@ -148,20 +157,23 @@ const LAYER_BLOCKS = [
   },
 ];
 
-// EN-5: network APIs only in src/platform/backend (also checked by tests/architecture/network.test.ts).
+// EN-5: network APIs only in apps/web/src/platform/backend (also checked by tests/architecture/network.test.ts).
 const NETWORK = [
-  { selector: "CallExpression[callee.name='fetch']", message: 'EN-5: requests go through src/platform/backend.' },
+  {
+    selector: "CallExpression[callee.name='fetch']",
+    message: 'EN-5: requests go through apps/web/src/platform/backend.',
+  },
   {
     selector: "CallExpression[callee.property.name='fetch']",
-    message: 'EN-5: requests go through src/platform/backend.',
+    message: 'EN-5: requests go through apps/web/src/platform/backend.',
   },
   {
     selector: 'NewExpression[callee.name=/^(XMLHttpRequest|WebSocket|EventSource)$/]',
-    message: 'EN-5: requests go through src/platform/backend.',
+    message: 'EN-5: requests go through apps/web/src/platform/backend.',
   },
   {
     selector: "CallExpression[callee.property.name='sendBeacon']",
-    message: 'EN-5: requests go through src/platform/backend.',
+    message: 'EN-5: requests go through apps/web/src/platform/backend.',
   },
 ];
 
@@ -176,6 +188,7 @@ export default defineConfig(
   {
     ignores: [
       'dist/',
+      'apps/*/dist/',
       'node_modules/',
       '.pnpm-store/',
       'coverage/',
@@ -221,7 +234,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['apps/web/src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },
     rules: {
@@ -250,14 +263,14 @@ export default defineConfig(
     rules: { 'no-console': 'off' },
   },
   {
-    files: ['src/platform/backend/**/*.{ts,tsx}'],
+    files: ['apps/web/src/platform/backend/**/*.{ts,tsx}'],
     rules: { 'no-restricted-syntax': ['error', ...RAW_HTML, ...JSX_TEXT] },
   },
   ...DOMAIN_BLOCKS,
   ...LAYER_BLOCKS,
   {
-    // The service worker template (WP-029): a classic worker script, written to dist/sw.js by vite.config.ts.
-    files: ['src/app/pwa/sw.js'],
+    // The service worker template (WP-029): a classic worker script, written to apps/web/dist/sw.js by vite.config.ts.
+    files: ['apps/web/src/app/pwa/sw.js'],
     languageOptions: { globals: { ...globals.serviceworker, __RITM_PRECACHE__: 'readonly' }, sourceType: 'script' },
     rules: { 'no-restricted-syntax': ['error', ...NETWORK] },
   },

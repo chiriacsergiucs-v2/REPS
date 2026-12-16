@@ -7,22 +7,23 @@ import { DOMAIN_MATRIX } from '../../eslint.config.js';
 import { checkBoundaries, checkCycles, checkDocs, docsMatrix, MATRIX } from './rules.ts';
 import { readTree, specifiers, type SourceTree } from './source.ts';
 
-const tree = readTree('src');
+const tree = readTree('apps/web/src');
 const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 
 // Synthetic trees: a minimal valid layout plus one violation each.
 const base: SourceTree = {
-  'src/shared/result.ts': 'export type R = 1;',
-  'src/shared/time.ts': "import type { R } from './result.ts';",
-  'src/platform/i18n/index.ts': "import '../../shared/result.ts';",
-  'src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '../platform/i18n/index.ts';",
-  'src/domains/strength/index.ts': "export * from './model/sets.ts';",
-  'src/domains/strength/model/sets.ts': "import type { R } from '../../../shared/result.ts';",
-  'src/domains/coaching/index.ts': "export * from './ui/Panel.tsx';",
-  'src/domains/coaching/ui/Panel.tsx': "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';",
-  'src/app/App.tsx': "import '../domains/coaching/index.ts';",
-  'src/main.tsx': "import './app/App.tsx';",
+  'apps/web/src/shared/result.ts': 'export type R = 1;',
+  'apps/web/src/shared/time.ts': "import type { R } from './result.ts';",
+  'apps/web/src/platform/i18n/index.ts': "import '../../shared/result.ts';",
+  'apps/web/src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '../platform/i18n/index.ts';",
+  'apps/web/src/domains/strength/index.ts': "export * from './model/sets.ts';",
+  'apps/web/src/domains/strength/model/sets.ts': "import type { R } from '../../../shared/result.ts';",
+  'apps/web/src/domains/coaching/index.ts': "export * from './ui/Panel.tsx';",
+  'apps/web/src/domains/coaching/ui/Panel.tsx':
+    "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';",
+  'apps/web/src/app/App.tsx': "import '../domains/coaching/index.ts';",
+  'apps/web/src/main.tsx': "import './app/App.tsx';",
 };
 const plus = (files: SourceTree): SourceTree => ({ ...base, ...files });
 
@@ -34,46 +35,49 @@ describe('T-174 domain boundaries on the source', () => {
 
   test('T-174 EN-1/EN-2 a domain outside its V1 edges fails (strength → food)', () => {
     const bad = plus({
-      'src/domains/food/index.ts': '',
-      'src/domains/strength/ui/S.tsx': "import '../../food/index.ts';",
+      'apps/web/src/domains/food/index.ts': '',
+      'apps/web/src/domains/strength/ui/S.tsx': "import '../../food/index.ts';",
     });
     expect(rules(checkBoundaries(bad))).toContain('EN-1/EN-2');
   });
 
   test('T-174 EN-2 dynamic and re-export specifiers are read too', () => {
     const bad = plus({
-      'src/domains/food/index.ts': '',
-      'src/domains/strength/ui/A.tsx': "const m = () => import('../../food/index.ts');",
-      'src/domains/strength/ui/B.ts': "export { x } from '../../food/index.ts';",
+      'apps/web/src/domains/food/index.ts': '',
+      'apps/web/src/domains/strength/ui/A.tsx': "const m = () => import('../../food/index.ts');",
+      'apps/web/src/domains/strength/ui/B.ts': "export { x } from '../../food/index.ts';",
     });
     expect(rules(checkBoundaries(bad)).filter((r) => r === 'EN-1/EN-2')).toHaveLength(2);
   });
 
   test('T-174 EN-3 a deep import into another domain fails', () => {
-    const bad = plus({ 'src/domains/coaching/ui/Deep.tsx': "import '../../strength/model/sets.ts';" });
+    const bad = plus({ 'apps/web/src/domains/coaching/ui/Deep.tsx': "import '../../strength/model/sets.ts';" });
     expect(rules(checkBoundaries(bad))).toContain('EN-3');
-    const fromApp = plus({ 'src/app/Deep.tsx': "import '../domains/strength/model/sets.ts';" });
+    const fromApp = plus({ 'apps/web/src/app/Deep.tsx': "import '../domains/strength/model/sets.ts';" });
     expect(rules(checkBoundaries(fromApp))).toContain('EN-3');
   });
 
   test('T-174 layers: platform, shared and the UI kit never import a domain or the app', () => {
     for (const bad of [
-      plus({ 'src/platform/i18n/x.ts': "import '../../domains/strength/index.ts';" }),
-      plus({ 'src/shared/x.ts': "import '../platform/i18n/index.ts';" }),
-      plus({ 'src/ui-kit/x.tsx': "import '../domains/strength/index.ts';" }),
-      plus({ 'src/domains/strength/ui/x.tsx': "import '../../../app/App.tsx';" }),
+      plus({ 'apps/web/src/platform/i18n/x.ts': "import '../../domains/strength/index.ts';" }),
+      plus({ 'apps/web/src/shared/x.ts': "import '../platform/i18n/index.ts';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import '../domains/strength/index.ts';" }),
+      plus({ 'apps/web/src/domains/strength/ui/x.tsx': "import '../../../app/App.tsx';" }),
     ]) {
       expect(rules(checkBoundaries(bad))).toContain('layer');
     }
   });
 
   test('T-174 QG-03/QG-23 no utils folder and no unknown domain folder', () => {
-    expect(rules(checkBoundaries(plus({ 'src/shared/utils/x.ts': '' })))).toContain('QG-03');
-    expect(rules(checkBoundaries(plus({ 'src/domains/commerce/index.ts': '' })))).toContain('QG-23');
+    expect(rules(checkBoundaries(plus({ 'apps/web/src/shared/utils/x.ts': '' })))).toContain('QG-03');
+    expect(rules(checkBoundaries(plus({ 'apps/web/src/domains/commerce/index.ts': '' })))).toContain('QG-23');
   });
 
   test('T-174 EN-6 a file cycle and a matrix cycle are found', () => {
-    const bad = plus({ 'src/shared/a.ts': "import './b.ts';", 'src/shared/b.ts': "import './a.ts';" });
+    const bad = plus({
+      'apps/web/src/shared/a.ts': "import './b.ts';",
+      'apps/web/src/shared/b.ts': "import './a.ts';",
+    });
     expect(rules(checkCycles(bad))).toContain('EN-6');
     expect(rules(checkCycles(base, { ...MATRIX, strength: ['coaching'] }))).toContain('EN-6');
   });
@@ -113,19 +117,19 @@ describe('T-174 domain boundaries on the source', () => {
 describe('T-175 pure model (EN-4)', () => {
   test('T-175 model files fail on React, the UI kit, the backend SDK, device storage or a non-kernel file', () => {
     const cases: SourceTree[] = [
-      { 'src/domains/strength/model/a.ts': "import { useState } from 'react';" },
-      { 'src/domains/strength/model/a.ts': "import '../../../ui-kit/Button.tsx';" },
-      { 'src/domains/strength/model/a.ts': "import { createClient } from '@supabase/supabase-js';" },
-      { 'src/domains/strength/model/a.ts': "import Dexie from 'dexie';" },
-      { 'src/domains/strength/model/a.ts': "import '../../../platform/i18n/index.ts';" },
-      { 'src/domains/coaching/model/a.ts': "import { x } from '../../strength/index.ts';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import { useState } from 'react';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import '../../../ui-kit/Button.tsx';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import { createClient } from '@supabase/supabase-js';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import Dexie from 'dexie';" },
+      { 'apps/web/src/domains/strength/model/a.ts': "import '../../../platform/i18n/index.ts';" },
+      { 'apps/web/src/domains/coaching/model/a.ts': "import { x } from '../../strength/index.ts';" },
     ];
     for (const files of cases) expect(rules(checkBoundaries(plus(files))), Object.values(files)[0]).toContain('EN-4');
   });
 
   test('T-175 model files may import kernel files and other domains’ index types', () => {
     const ok = plus({
-      'src/domains/coaching/model/a.ts':
+      'apps/web/src/domains/coaching/model/a.ts':
         "import type { x } from '../../strength/index.ts';\nimport { ok } from '../../../shared/result.ts';",
     });
     expect(checkBoundaries(ok)).toEqual([]);

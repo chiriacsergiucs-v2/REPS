@@ -25,20 +25,20 @@ export function fileReader(root) {
 
 /** The repository files the probes read, by role. */
 export const FILES = {
-  controller: 'src/platform/controller.ts',
+  controller: 'apps/web/src/platform/controller.ts',
   legalTexts: [
-    'src/app/legal/PrivacyNotice.tsx',
-    'src/app/legal/About.tsx',
-    'src/app/legal/ControllerDetails.tsx',
-    'src/platform/i18n/ro-legal.ts',
+    'apps/web/src/app/legal/PrivacyNotice.tsx',
+    'apps/web/src/app/legal/About.tsx',
+    'apps/web/src/app/legal/ControllerDetails.tsx',
+    'apps/web/src/platform/i18n/ro-legal.ts',
   ],
   envFiles: ['.env', '.env.production', '.env.production.local'],
-  consentGate: 'src/app/HealthConsent.tsx',
-  app: 'src/app/App.tsx',
+  consentGate: 'apps/web/src/app/HealthConsent.tsx',
+  app: 'apps/web/src/app/App.tsx',
   migrations: 'supabase/migrations',
-  routes: 'src/app/routes.ts',
-  signIn: 'src/domains/identity/ui/SignInScreen.tsx',
-  privacyNotice: 'src/app/legal/PrivacyNotice.tsx',
+  routes: 'apps/web/src/app/routes.ts',
+  signIn: 'apps/web/src/domains/identity/ui/SignInScreen.tsx',
+  privacyNotice: 'apps/web/src/app/legal/PrivacyNotice.tsx',
   accessRunbook: 'docs/runbooks/access-request-export.md',
 };
 

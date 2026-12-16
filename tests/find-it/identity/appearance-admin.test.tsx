@@ -3,12 +3,12 @@
 // extended with admin settings. Nothing is sent for a device choice; a non-admin never reaches SCR-061.
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import type { AppSettingKey, AppSettings } from '../../../src/domains/identity/index.ts';
-import { CHOICE_KEY, DEFAULTS_KEY } from '../../../src/platform/appearance/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import { err, ok } from '../../../src/shared/result.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import type { AppSettingKey, AppSettings } from '../../../apps/web/src/domains/identity/index.ts';
+import { CHOICE_KEY, DEFAULTS_KEY } from '../../../apps/web/src/platform/appearance/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { err, ok } from '../../../apps/web/src/shared/result.ts';
+import type { Instant } from '../../../apps/web/src/shared/time.ts';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

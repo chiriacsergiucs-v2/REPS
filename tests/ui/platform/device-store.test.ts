@@ -13,9 +13,9 @@ import {
   importResultStore,
   purgeImportRecordsExcept,
   STORES,
-} from '../../../src/platform/device-store/index.ts';
-import type { AccountId, OperationId } from '../../../src/shared/ids.ts';
-import type { Instant } from '../../../src/shared/time.ts';
+} from '../../../apps/web/src/platform/device-store/index.ts';
+import type { AccountId, OperationId } from '../../../apps/web/src/shared/ids.ts';
+import type { Instant } from '../../../apps/web/src/shared/time.ts';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const B = 'bbbbbbbb-0000-4000-8000-000000000002' as AccountId;
@@ -101,7 +101,7 @@ describe('T-082 durable draft writes', () => {
     const persist = vi.fn(async () => true);
     Object.defineProperty(navigator, 'storage', { configurable: true, value: { persist } });
     vi.resetModules();
-    const fresh = await import('../../../src/platform/device-store/index.ts');
+    const fresh = await import('../../../apps/web/src/platform/device-store/index.ts');
     await fresh.draftStore.put<Draft>({ accountId: A, sets: [] });
     await fresh.pendingCommands.put({
       accountId: A,

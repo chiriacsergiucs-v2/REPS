@@ -8,11 +8,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { resetWizard, type SaveFile } from '../../../src/domains/transfer/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { OperationId, Uuid } from '../../../src/shared/ids.ts';
-import type { CivilDate, Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { resetWizard, type SaveFile } from '../../../apps/web/src/domains/transfer/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { OperationId, Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { CivilDate, Instant } from '../../../apps/web/src/shared/time.ts';
 import {
   ANA,
   clientRoute,

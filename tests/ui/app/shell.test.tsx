@@ -4,21 +4,21 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense, useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { AppShell } from '../../../src/app/AppShell.tsx';
-import { BackButton } from '../../../src/app/BackButton.tsx';
-import { lazyRoute } from '../../../src/app/lazy-route.tsx';
-import { PrimaryNav } from '../../../src/app/PrimaryNav.tsx';
-import { updateStore } from '../../../src/app/pwa/update.ts';
-import { UpdatePrompt } from '../../../src/app/pwa/UpdatePrompt.tsx';
-import { RouteErrorBoundary } from '../../../src/app/RouteErrorBoundary.tsx';
-import { RouteGuard } from '../../../src/app/RouteGuard.tsx';
-import { NAV_ITEMS, parentOf, safeNext } from '../../../src/app/routes.ts';
-import { href, RouterProvider, useRouter } from '../../../src/app/router.tsx';
-import { defaultServices, ServicesProvider, type Account } from '../../../src/app/services.tsx';
-import { StatusBanner } from '../../../src/app/StatusBanner.tsx';
-import { TopBar } from '../../../src/app/TopBar.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
+import { AppShell } from '../../../apps/web/src/app/AppShell.tsx';
+import { BackButton } from '../../../apps/web/src/app/BackButton.tsx';
+import { lazyRoute } from '../../../apps/web/src/app/lazy-route.tsx';
+import { PrimaryNav } from '../../../apps/web/src/app/PrimaryNav.tsx';
+import { updateStore } from '../../../apps/web/src/app/pwa/update.ts';
+import { UpdatePrompt } from '../../../apps/web/src/app/pwa/UpdatePrompt.tsx';
+import { RouteErrorBoundary } from '../../../apps/web/src/app/RouteErrorBoundary.tsx';
+import { RouteGuard } from '../../../apps/web/src/app/RouteGuard.tsx';
+import { NAV_ITEMS, parentOf, safeNext } from '../../../apps/web/src/app/routes.ts';
+import { href, RouterProvider, useRouter } from '../../../apps/web/src/app/router.tsx';
+import { defaultServices, ServicesProvider, type Account } from '../../../apps/web/src/app/services.tsx';
+import { StatusBanner } from '../../../apps/web/src/app/StatusBanner.tsx';
+import { TopBar } from '../../../apps/web/src/app/TopBar.tsx';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { AccountId } from '../../../apps/web/src/shared/ids.ts';
 
 const ACCOUNT: Account = { id: '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId, email: 'ana@example.test' };
 
@@ -372,11 +372,11 @@ describe('D-428 update prompt', () => {
         }),
     } as unknown as ServiceWorkerContainer;
     vi.resetModules();
-    vi.doMock('../../../src/platform/config.ts', () => ({
+    vi.doMock('../../../apps/web/src/platform/config.ts', () => ({
       config: { basePath: '/', buildSha: 'b', production: true },
     }));
-    const fresh = await import('../../../src/app/pwa/update.ts');
-    const { UpdatePrompt: FreshPrompt } = await import('../../../src/app/pwa/UpdatePrompt.tsx');
+    const fresh = await import('../../../apps/web/src/app/pwa/update.ts');
+    const { UpdatePrompt: FreshPrompt } = await import('../../../apps/web/src/app/pwa/UpdatePrompt.tsx');
     render(<FreshPrompt />);
     await act(async () => {
       fresh.registerServiceWorker(container);
@@ -387,7 +387,7 @@ describe('D-428 update prompt', () => {
     expect(screen.getByText(t('update.ready'))).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: t('update.reload') }));
     expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
-    vi.doUnmock('../../../src/platform/config.ts');
+    vi.doUnmock('../../../apps/web/src/platform/config.ts');
     expect(updateStore.hasUpdate()).toBe(false);
   });
 });

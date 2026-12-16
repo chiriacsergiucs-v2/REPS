@@ -4,12 +4,12 @@
 // with the strength fake; sign-out drops the held invitation secret (UI-D25).
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import { readCache } from '../../../src/platform/read-cache/index.ts';
-import { newDraft } from '../../../src/domains/strength/index.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
+import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
+import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';

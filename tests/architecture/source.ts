@@ -17,7 +17,7 @@ export type Import = {
 
 const SOURCE = /\.(?:ts|tsx|js|mjs|css)$/;
 
-export function readTree(root = 'src'): SourceTree {
+export function readTree(root = 'apps/web/src'): SourceTree {
   const walk = (dir: string): string[] =>
     readdirSync(dir).flatMap((name) => {
       const path = `${dir}/${name}`;

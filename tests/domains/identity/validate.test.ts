@@ -1,7 +1,7 @@
 // identity model (SCR-001 Validation, ADR-012): the local email and code checks before any request. The code length is
 // a provider setting and is deliberately not checked.
 import { describe, expect, test } from 'vitest';
-import { validateCode, validateEmail } from '../../../src/domains/identity/index.ts';
+import { validateCode, validateEmail } from '../../../apps/web/src/domains/identity/index.ts';
 
 describe('SCR-001 validation', () => {
   test.each(['ana@example.test', ' ana.pop+ritm@sub.example.ro ', 'a@b.co'])('SCR-001 %j is a valid address', (raw) => {

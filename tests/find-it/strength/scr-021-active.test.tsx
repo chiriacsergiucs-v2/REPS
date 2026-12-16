@@ -5,12 +5,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { addSet, newDraft, type Exercise } from '../../../src/domains/strength/index.ts';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { Decimal } from '../../../src/shared/decimal.ts';
-import type { Uuid } from '../../../src/shared/ids.ts';
-import type { IanaZone, Instant } from '../../../src/shared/time.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { addSet, newDraft, type Exercise } from '../../../apps/web/src/domains/strength/index.ts';
+import { t } from '../../../apps/web/src/platform/i18n/index.ts';
+import type { Decimal } from '../../../apps/web/src/shared/decimal.ts';
+import type { Uuid } from '../../../apps/web/src/shared/ids.ts';
+import type { IanaZone, Instant } from '../../../apps/web/src/shared/time.ts';
 import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';

@@ -2945,6 +2945,33 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 169,
+      "title": "Approve the multi-client ADR: it supersedes ADR-002 (web only), ADR-004 (single package) and the paths of ADR-022 and ADR-018, and it adds native Android and iPhone clients to the scope manifest through a change request and a new selection run. Phases 0 to 2 move files but add no native app. Do you approve it as written?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 170,
+      "title": "Phase 3 (the Expo app) needs the Android application id, the iOS bundle identifier, the Apple Developer Program and Google Play Console accounts with their owner, and the first store submission date. Which of these exist, who owns them, and when is submission wanted? None of them is assumed.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 171,
+      "title": "Which minimum Android and iOS versions should the mobile app support? Not found in the repo.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -8385,6 +8385,21 @@
       "history": [],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 196,
+      "title": "Multi-client platform: web, Android and iPhone",
+      "summary": "Restructure the repository into a pnpm workspace (apps/web, apps/mobile, shared packages) so the same domains serve a web app, an Android app and an iPhone app. Plan: docs/migration/multi-client-plan.md (PR #202). Owner decisions 2026-12-16: Expo with Expo Router, one role-aware mobile app, shared model, data, i18n and tokens with separate UI per client, and start with phases 0 to 2 only.",
+      "feature": null,
+      "questions": [],
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from the migration plan, PR #202."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

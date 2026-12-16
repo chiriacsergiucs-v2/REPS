@@ -37654,6 +37654,98 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 702,
+      "title": "Multi-client phase 0: write the multi-client ADR and change request, and record the planning items",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given docs/adr and docs/adr-done, when the new ADR is read, then it records the owner decisions of 2026-12-16 (Expo with Expo Router, one role-aware app, shared model, data, i18n and tokens with separate UI, phases 0 to 2 first), the alternatives, the superseded ADR parts and the scope change.",
+          "Given docs/adr/ADR-000-index.md, when its Lifecycle table is read, then the new ADR has one row.",
+          "Given pnpm docs:check, pnpm check:ids, pnpm plan:check and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 703,
+      "title": "Multi-client phase 1: pnpm workspace skeleton and move the web app to apps/web",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [
+          702
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a clean checkout, when pnpm install --frozen-lockfile, pnpm build and pnpm typecheck run from the root, then they build apps/web and exit 0 with the same output as before the move.",
+          "Given the repository, when the old src/ paths are searched in scripts, tests, workflows, ESLint config and docs, then every reference points to the new location and the impact matcher classifies apps/web and packages/* paths.",
+          "Given pnpm lint, pnpm format:check, pnpm docs:check, pnpm check:ids and pnpm test:ci-matchers, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 704,
+      "title": "Multi-client phase 2: shared packages for the shared kernel, i18n, domain model and data, backend client and storage ports",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          169
+        ],
+        "tasks": [
+          703
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given packages/, when each package is imported by apps/web, then the web app builds and behaves as before and no package imports React DOM, a browser API or src/app.",
+          "Given the domain dependency matrix, when ESLint and the architecture test run, then both enforce the same matrix on the package paths and the matrix in docs/flow-04/domains.md equals them.",
+          "Given the backend package, when it is searched for network calls and Supabase imports, then it is the only importer of the SDK and the only network door, with storage injected through a port.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and pnpm check:licences, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created from docs/migration/multi-client-plan.md (PR #202). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

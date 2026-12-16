@@ -13,5 +13,6 @@
     "docs/research/dashboard/app/vite.config.ts",
     "docs/research/dashboard/playwright.config.ts",
     "docs/research/dashboard/e2e"
-  ]
+  ],
+  "exclude": ["packages/ui-native", "apps/mobile"]
 }

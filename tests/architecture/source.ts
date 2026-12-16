@@ -39,7 +39,10 @@ export function readTree(root = 'apps/web/src'): SourceTree {
   );
 }
 
-/** The source folders EN-1..EN-7 read: the web app and every workspace package's `src` (ADR-032, Task 704). */
+/**
+ * The source folders EN-1..EN-7 read: the web app, the mobile app (`src` and the Expo Router `app` folder; Task 705) and
+ * every workspace package's `src` (ADR-032, Task 704).
+ */
 export function workspaceRoots(): string[] {
   const packages = existsSync('packages')
     ? readdirSync('packages')
@@ -47,19 +50,20 @@ export function workspaceRoots(): string[] {
         .sort()
         .map((name) => `packages/${name}/src`)
     : [];
-  return ['apps/web/src', ...packages];
+  return ['apps/web/src', 'apps/mobile/src', 'apps/mobile/app', ...packages];
 }
 
-/** The web app's source and every package's source as one tree, keyed by repository-relative path. */
+/** The web app's, the mobile app's and every package's source as one tree, keyed by repository-relative path. */
 export function readWorkspaceTree(): SourceTree {
   return Object.assign({}, ...workspaceRoots().map((root) => readTree(root)));
 }
 
-/** Every workspace package.json the architecture checks read: the root, apps/web and each packages/*, keyed by path. */
+/** Every workspace package.json the architecture checks read: the root, apps/web, apps/mobile and each packages/*, keyed by path. */
 export function readManifests(): Record<string, Manifest> {
   const paths = [
     'package.json',
     'apps/web/package.json',
+    'apps/mobile/package.json',
     ...(existsSync('packages')
       ? readdirSync('packages')
           .sort()

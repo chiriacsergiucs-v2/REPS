@@ -37591,6 +37591,33 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 700,
+      "title": "Presentation page at /dashboard and technical dashboards under /dashboard-technical",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the Pages site, when /RitM/dashboard-technical/ and /RitM/dashboard-technical/plan/ are opened, then the docs dashboard and the plan dashboard load as before.",
+          "Given the Pages site, when /RitM/dashboard/ is opened, then a page shows the four milestones, the design choices, the task-to-milestone picker, the theme picker, every drawn screen and a milestone-by-category task table, with no status, progress or evidence.",
+          "Given the built page, when it is read, then it never uses the word for its audience."
+        ],
+        "tests": []
+      },
+      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) and the tooling epics 192 and 193 are left out (owner answers). Category = epic title (owner answer). Screens are grouped by milestone (earliest milestone with a task in one of the screen's feature epics) and the table has milestone jump links. Uncovered items are rows in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created and built on the owner's request: route move to dashboard-technical in pages.yml, plan dashboard base, service worker prefixes; new presentation page from planning/, ADR register and the UI inventory drawings."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

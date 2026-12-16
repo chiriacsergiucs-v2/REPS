@@ -1,7 +1,9 @@
 name: Pages
 # Publishes the production build of the app at the repository's GitHub Pages URL (ADR-018; owner instruction
-# 2026-12-09: "Deploy prod build", app at /RitM/, no backend yet), the FLOW 08 dashboard at /RitM/dashboard/ and the
-# feature-plan dashboard (docs/research/dashboard/README.md) at /RitM/dashboard/plan/.
+# 2026-12-09: "Deploy prod build", app at /RitM/, no backend yet), the FLOW 08 dashboard at /RitM/dashboard-technical/
+# and the feature-plan dashboard (docs/research/dashboard/README.md) at /RitM/dashboard-technical/plan/. The original
+# route /RitM/dashboard/ shows the presentation page (scripts/build-presentation.mjs): milestones and design choices, no
+# delivery state (owner instruction 2026-12-16).
 # It runs after CI succeeds on a push to `main` (ADR-019) and builds that same sha, or by hand. Owner instruction
 # 2026-12-09 ("Skip prod for now, lets limit to staging and dev"; "point it at staging"): the build talks to the staging
 # project `ritm-staging`. The URL and the publishable key are public client settings (ADR-015, ADR-021,
@@ -53,13 +55,14 @@ jobs:
       - name: Plan dashboard build (docs/research/dashboard)
         # A static site over planning/ and the research documents; it has no backend (planning/README.md).
         run: pnpm plan:build
-      - name: Assemble the site (app at the root, dashboards under dashboard/ and dashboard/plan/)
+      - name: Assemble the site (app at the root, presentation at dashboard/, technical dashboards under dashboard-technical/)
         run: |
-          mkdir -p site/dashboard/plan
+          mkdir -p site/dashboard-technical/plan
           cp -r dist/. site/
-          cp docs/flow-08/dashboard.html site/dashboard/index.html
-          if [ -d docs/flow-08/screens ]; then cp -r docs/flow-08/screens site/dashboard/screens; fi
-          cp -r docs/research/dashboard/app/dist/. site/dashboard/plan/
+          node scripts/build-presentation.mjs site/dashboard/index.html
+          cp docs/flow-08/dashboard.html site/dashboard-technical/index.html
+          if [ -d docs/flow-08/screens ]; then cp -r docs/flow-08/screens site/dashboard-technical/screens; fi
+          cp -r docs/research/dashboard/app/dist/. site/dashboard-technical/plan/
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

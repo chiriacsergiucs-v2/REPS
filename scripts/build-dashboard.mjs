@@ -2,7 +2,7 @@
 // Generates docs/flow-08/dashboard.html from docs/flow-02/features.json (and work-packages.json when present).
 // The dashboard is a derived view: it embeds the source hash; `--check` fails when the HTML is stale. When
 // docs/flow-08/screens/screens.json exists (written by e2e/screens.capture.spec.ts), a "First screens" section shows
-// its PNGs, which the Pages workflow copies next to the page (published at /RitM/dashboard/).
+// its PNGs, which the Pages workflow copies next to the page (published at /RitM/dashboard-technical/).
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 

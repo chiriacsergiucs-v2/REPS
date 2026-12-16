@@ -19,6 +19,9 @@ docs/research/dashboard/app/public/
 # The planning store (planning/README.md): data written by scripts/planning/*.mjs as JSON.stringify output, two-space
 # indent, so a script write and a format check never disagree.
 planning/*.json
+# The presentation page template (scripts/build-presentation.mjs) holds build placeholders and an inline script; it is
+# reviewed by hand and checked by tests/docs/presentation.test.mjs.
+scripts/presentation/page.template.html
 # Goal files and their reports: written and checked by the goal runner.
 goals/
 # Local agent worktrees (other checkouts of this repository, git-ignored).

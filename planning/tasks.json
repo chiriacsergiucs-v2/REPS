@@ -38668,13 +38668,14 @@
       "title": "Mount SessionCoaching in client mode on the athlete's session screen (the one Task 709 screen the shell does not link yet; the other links and the resend and clear calls were made in Task 709 after the rebase onto Tasks 707 and 708)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
           707,
           708,
-          709
+          709,
+          746
         ],
         "legal": [],
         "acceptance": [
@@ -38683,7 +38684,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Task 748 built `AthleteSessionCoaching` (apps/mobile/src/features/coaching/athlete-session-coaching.tsx, exported from features/coaching, prop contract `AthleteSessionCoachingProps { sessionId: Uuid; features?: CoachingFeatures }`): it reads the account's connections, then renders SessionCoaching in client mode with the notes heading flag and comment audience, no new copy. No athlete session screen exists in apps/mobile yet (`app/(app)/strength/active.tsx` is the active draft workout, `app/(app)/clients/[relationshipId]/session/[sessionId].tsx` is the trainer's view), so it is not mounted. Mount point: the session detail screen of Task 746, `<AthleteSessionCoaching sessionId={session.id} />` below the sets of a confirmed session (the web's SessionCoachingSlot in apps/web/src/app/screens-coaching.tsx is the model). Acceptance one stays open until that screen exists. Unverified on a device; no new tests (test-gaps).",
       "history": [
         {
           "date": "2026-12-17",
@@ -38692,6 +38693,10 @@
         {
           "date": "2026-12-17",
           "note": "Narrowed by Task 709 after rebasing onto Tasks 707 and 708: the client list link (Connections), the import and export links (Account), resendAndKeep and clearImportSession (session provider) and FEATURE_EXITS are done; only the SessionCoaching mount remains, as Task 708 has no read-only session screen for a finished session."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Component and prop contract built by Task 748; the mount waits for Task 746 (session detail screen)."
         }
       ],
       "was": [],
@@ -38815,7 +38820,7 @@
       "title": "Native screens: fix the non-blocking review findings of PRs #206, #210 and #212 (invitation and pending-invitation screens send a new operation id per press; comment delete and Undo in SessionCoaching show no failure and mint a new id; startDraft in @ritm/domain-strength calls crypto.randomUUID directly; stale workout rows after a re-share; draft comment says removed at sign-out; resendAndKeep can finish after sign-out)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38834,8 +38839,17 @@
         ],
         "tests": []
       },
-      "evidence": "Not started. Collected from the independent reviews of PRs #206, #210 and #212 (non-blocking findings): the invitation screens (InviteScreen display name, PendingInvitationsScreen reissue and cancel) still send a new operation id per press; session-coaching.tsx remove and undoDelete mint a new id, have no in-flight guard and show nothing on failure; packages/domain-strength startDraft calls crypto.randomUUID directly; client-screen.tsx keeps stale workout rows after a re-share; transfer/draft.tsx comment says the draft is removed at sign-out although only the in-memory state is cleared; resendAndKeep in flight at sign-out can call keepSentImport after clearImportSession. The five proposed import.paste.* and export.send copy keys still need the copy review.",
-      "history": [],
+      "evidence": "Built in Task 748 (PR #216). (a) InviteScreen: one operation id each for the display-name save, the create and the reissue, kept on unconfirmed and offline and reset after any other answer; PendingInvitationsScreen: one id per row and action. (b) session-coaching.tsx: comment delete and Undo hold one id per comment and direction, ignore a second press in flight, show the typed message or the unconfirmed line on failure and keep the Undo card for a retry. (c) @ritm/backend has one id source (`setUuidSource`, `newUuid`; default crypto.randomUUID); startDraft uses it and answers the typed `id_unavailable` (logged by code) instead of throwing; the web and mobile start screens show error.generic; setupPlatform on the phone hands over `randomUuid`. (d) client-screen.tsx: rows reset to loading when sharing turns off. (e) The documents (D-453, ADR-010, contracts C-PL-03) say the import draft and the kept result are removed at sign-out, as on the web, so the behaviour was fixed, not the comment: the session provider's signOut now discards both; the comment says explicit sign-out. (f) resendAndKeep compares an import-session generation (bumped by clearImportSession) before keeping or storing a result. Not verified on a device or by new tests (D-729: rows in planning/test-gaps.md). Open: the launch purge of other accounts' import records (D-472, `purgeImportRecordsExcept`) is not called on the phone; a session that ends elsewhere leaves the draft keyed by account. The five proposed import.paste.* and export.send copy keys still need the copy review. Review of PR #216 fixed in the same PR: the sign-out generation is bumped before the import discards, and the comment in-flight flag is released in a finally. Open, recorded not fixed: a kept operation id can go out again with edited inputs (InviteScreen name and label, a reloaded revision on a pending invitation or a comment); whether the backend replays or rejects an id seen with a different payload is not verified in the repo.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built; status done on the strength of the lint, typecheck and check results of the change, not of a device run."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Independent review of PR #216: sign-out race and in-flight flag fixed; id reuse with changed inputs left open and recorded."
+        }
+      ],
       "was": [],
       "sources": []
     }

@@ -7,7 +7,7 @@ import { t } from '@ritm/i18n';
 import type { OperationId, Uuid } from '@ritm/shared/ids';
 import { AppText, Button, Screen, StatusBanner, TextField } from '@ritm/ui-native';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Share } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
@@ -24,7 +24,10 @@ export function InviteScreen() {
   const [label, setLabel] = useState('');
   const [errors, setErrors] = useState<{ name?: string; label?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
+  // One operation id per pending action (BR-019), kept across retries and reset only after a definitive answer.
   const [operationId, setOperationId] = useState<OperationId | null>(null);
+  const nameOp = useRef<OperationId | null>(null);
+  const reissueOp = useRef<OperationId | null>(null);
   const [issued, setIssued] = useState<string | null>(null);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
 
@@ -51,15 +54,23 @@ export function InviteScreen() {
     }
     setBusy(true);
     if (askName) {
+      const nameId = (nameOp.current ??= newOperationId());
       const saved = await identity.updateDisplayName(
         { displayName: name.trim() },
-        { operationId: newOperationId(), accountId: account.id },
+        { operationId: nameId, accountId: account.id },
       );
       if (!saved.ok) {
         setBusy(false);
-        setErrors({ form: t('error.generic') });
+        const kind = saved.error.kind;
+        if (kind === 'unconfirmed') setErrors({ form: t('state.unconfirmed') });
+        else if (kind === 'offline') setErrors({ form: t('error.offlineWrite') });
+        else {
+          nameOp.current = null; // a definitive refusal ends this action
+          setErrors({ form: t('error.generic') });
+        }
         return;
       }
+      nameOp.current = null;
       setAskName(false);
     }
     const id = operationId ?? newOperationId();
@@ -77,7 +88,7 @@ export function InviteScreen() {
       setErrors({ form: t('state.unconfirmed') });
       return;
     }
-    setOperationId(null);
+    if (e.kind !== 'offline') setOperationId(null); // an offline answer sends nothing: the retry keeps the id
     if (e.kind === 'invalid' && e.field === 'label') setErrors({ label: t('invite.labelRequired') });
     else if (e.kind === 'offline') setErrors({ form: t('error.offlineWrite') });
     else setErrors({ form: t('error.generic') });
@@ -88,13 +99,18 @@ export function InviteScreen() {
     setBusy(true);
     const list = await consentData.listPendingInvitations();
     const row = list.ok ? list.value.find((p) => p.id === withheld) : undefined;
+    const reissueId = (reissueOp.current ??= newOperationId());
     const result = row
       ? await consentData.reissueInvitation(
           { invitationId: row.id, baseRevision: row.revision },
-          { operationId: newOperationId(), accountId: account.id },
+          { operationId: reissueId, accountId: account.id },
         )
       : null;
     setBusy(false);
+    if (!result || (!result.ok && result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline')) {
+      reissueOp.current = null; // a definitive answer ends this action
+    }
+    if (result?.ok) reissueOp.current = null;
     if (result?.ok && 'code' in result.value) {
       setWithheld(null);
       setIssued(result.value.code);

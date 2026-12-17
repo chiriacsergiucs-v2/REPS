@@ -7,14 +7,14 @@
 // The launch URL and the connection state are asynchronous on the phone and the door's environment is synchronous, so
 // both are read first and cached. Not configured (no backend URL or key in the build): the app stays signed out and sends
 // nothing (WP-025). This file and its siblings are the only place in apps/mobile that imports @ritm/backend or @ritm/device.
-import { configureBackend, type Environment } from '@ritm/backend';
+import { configureBackend, setUuidSource, type Environment } from '@ritm/backend';
 import { logUnexpected } from '@ritm/shared/logger';
 import * as Linking from 'expo-linking';
 import { config } from './config.ts';
 import { registerNativeDeviceStore } from './device-store.ts';
 import { parseLaunchUrl } from './launch-url.ts';
 import { isOnline, startNetworkState } from './network.ts';
-import { ensureRandomUuid } from './random-uuid.ts';
+import { ensureRandomUuid, randomUuid } from './random-uuid.ts';
 import { secureSessionStore } from './session-store.ts';
 
 async function readLaunchUrl(): Promise<string | null> {
@@ -36,6 +36,7 @@ export function setupPlatform(): Promise<void> {
     } catch {
       // Already logged by code; commands then throw the same typed error when they ask for an operation id.
     }
+    setUuidSource(randomUuid); // one id source for operation ids and workout session ids (Task 748)
     registerNativeDeviceStore();
     const [launchUrl] = await Promise.all([readLaunchUrl(), startNetworkState()]);
     const location = launchUrl === null ? null : parseLaunchUrl(launchUrl);

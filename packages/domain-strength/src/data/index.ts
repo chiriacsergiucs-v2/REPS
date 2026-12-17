@@ -6,8 +6,9 @@
 // `unauthenticated` answer freezes the draft the same way but is its own outcome, so the screen can ask the person to
 // sign in again (SM-3 rows 18-19, D-486).
 import { draftStore, type DraftStoreError, type StorageUnavailable } from '@ritm/device';
-import { newOperationId, type CommandError } from '@ritm/backend';
+import { newOperationId, newUuid, type CommandError } from '@ritm/backend';
 import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { logUnexpected } from '@ritm/shared/logger';
 import { err, type Result } from '@ritm/shared/result';
 import type { IanaZone, Instant } from '@ritm/shared/time';
 import { finishPayload, newDraft, parseDraft, selectResumeSet } from '../model/index.ts';
@@ -75,6 +76,8 @@ export function createStrengthData(
   server: StrengthServer,
   drafts: DraftPort,
   makeOperationId: () => OperationId = newOperationId,
+  /** The workout session id source (Task 748): the backend's shared id source, which may throw without secure random. */
+  makeSessionId: () => string = newUuid,
 ): StrengthData {
   return {
     ...server,
@@ -86,7 +89,15 @@ export function createStrengthData(
       const found = await drafts.get(accountId);
       if (!found.ok) return err(found.error);
       if (found.value) return err({ kind: 'session_active', draft: found.value });
-      const draft = newDraft({ accountId, sessionId: crypto.randomUUID() as Uuid, now, zone });
+      let sessionId: Uuid;
+      try {
+        sessionId = makeSessionId() as Uuid;
+      } catch {
+        // No secure random source (the phone's runtime may lack one): nothing is stored; the screen says so.
+        logUnexpected({ source: 'strength.startDraft', code: 'id_unavailable' });
+        return err({ kind: 'id_unavailable' });
+      }
+      const draft = newDraft({ accountId, sessionId, now, zone });
       const stored = await drafts.put(draft);
       return stored.ok ? stored : err(stored.error);
     },

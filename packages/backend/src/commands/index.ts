@@ -82,7 +82,7 @@ export interface RunOptions {
   now?: () => Instant;
 }
 
-export { newOperationId } from './operation-id.ts';
+export { newOperationId, newUuid, setUuidSource } from './operation-id.ts';
 
 /** Diagnostics without payload (QG-05): the command name and the SQLSTATE only. */
 export type CommandLog = (entry: { command: string; sqlstate: string }) => void;

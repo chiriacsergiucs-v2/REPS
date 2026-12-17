@@ -5,6 +5,7 @@ export { transferData, type ReadError, type TransferData } from './data/index.ts
 export {
   adoptAccount,
   clearImportSession,
+  importSessionGeneration,
   dropSentImport,
   keepSentImport,
   mountWizard,

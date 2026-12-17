@@ -78,7 +78,13 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
     const started = await data.startDraft({ accountId, now: now(), zone });
     if (started.ok) return nav.go(nav.active);
     if (started.error.kind === 'session_active') return setConflict(started.error.draft);
-    setMessage(started.error.kind === 'unreadable' ? t('workouts.draftUnreadable') : t('active.storageUnavailable'));
+    setMessage(
+      started.error.kind === 'unreadable'
+        ? t('workouts.draftUnreadable')
+        : started.error.kind === 'id_unavailable'
+          ? t('error.generic')
+          : t('active.storageUnavailable'),
+    );
   };
 
   const discardOther = async () => {

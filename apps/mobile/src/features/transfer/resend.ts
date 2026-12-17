@@ -5,11 +5,13 @@
 import { parseSentImport, transferData, type ImportSummary } from '@ritm/domain-transfer';
 import type { AccountId } from '@ritm/shared/ids';
 import { resendPendingCommands } from '../../platform/features.ts';
-import { keepSentImport } from '@ritm/domain-transfer';
+import { importSessionGeneration, keepSentImport } from '@ritm/domain-transfer';
 
 export async function resendAndKeep(accountId: AccountId): Promise<unknown> {
+  const generation = importSessionGeneration();
   const report = await resendPendingCommands(accountId);
-  if (report.ok) {
+  // Signed out while the resend was in flight: the account that left keeps nothing in memory or on the device.
+  if (report.ok && generation === importSessionGeneration()) {
     for (const answer of report.value.answers) {
       if (answer.name !== 'transfer_import_batch') continue;
       void transferData.discardImportDraft(accountId);

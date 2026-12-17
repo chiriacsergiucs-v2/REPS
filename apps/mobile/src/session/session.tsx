@@ -4,6 +4,7 @@
 // without a sign-out from this app (expiry, revocation) drops the account and sets `expired`. No global store: the account
 // lives in this provider, and signing out drops it, which unmounts every screen holding server data.
 import { identityData, type IdentityData, type Session } from '@ritm/domain-identity';
+import { transferData } from '@ritm/domain-transfer';
 import type { AccountId } from '@ritm/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resendAndKeep } from '../features/transfer/resend.ts';
@@ -94,13 +95,20 @@ export function SessionProvider({
 
   const signOut = useCallback(async () => {
     leaving.current = true;
+    // Bump the import-session generation first: a resend still in flight must not keep its result after the discards below.
+    clearImportSession();
+    // G-075, D-453: the import draft and the kept result of a resent import hold journal data and go at an explicit sign-out.
+    const leaver = accountRef.current;
+    if (leaver) {
+      await transferData.discardImportDraft(leaver.id);
+      await transferData.discardSentImport(leaver.id);
+    }
     try {
       await identity.signOut();
     } finally {
       leaving.current = false;
     }
     accountRef.current = null;
-    clearImportSession();
     setExpired(false);
     setUpdateRequired(false);
     setAccount(null);

@@ -61,8 +61,15 @@ export function dropSentImport(): void {
   emitSent();
 }
 
+// Counts sign-outs: a resend that was in flight at sign-out must not keep its result for the account that left (Task 748).
+let sessionGeneration = 0;
+
+/** The current import-session generation; it changes at every sign-out (`clearImportSession`). */
+export const importSessionGeneration = (): number => sessionGeneration;
+
 /** Sign-out: the wizard state and the held result of a resent import are dropped. */
 export function clearImportSession(): void {
+  sessionGeneration += 1;
   sentResult = null;
   emitSent();
   resetWizard();

@@ -7,7 +7,7 @@
 
 ## Problem
 
-Ritm needs an overall system shape before any other technical choice: how many deployable units exist, and how the
+Reps needs an overall system shape before any other technical choice: how many deployable units exist, and how the
 code is divided. The APF asks to evaluate a modular monolith against alternatives and not to assume distributed
 deployment [APF:80], and to avoid premature microservices [APF:16].
 

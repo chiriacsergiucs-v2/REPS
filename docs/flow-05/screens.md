@@ -1,7 +1,7 @@
 # FLOW 05 — Screen register
 
 - Stage: RUN FLOW 05, run 2026-12-08. Baseline sha256 `296dccef…bc0c7`. Routes and shell: `navigation.md`. Tokens and
-  controls: the Ritm design-system artifact (the repo copy was removed, 2026-12-15). Component contracts: `components.md`. Tests: `ui-tests.md`.
+  controls: the Reps design-system artifact (the repo copy was removed, 2026-12-15). Component contracts: `components.md`. Tests: `ui-tests.md`.
 - Scope: screens for the 27 eligible features only (26 at FLOW 05, plus F-090 "Trainer reads an authorized client journal",
   added by FLOW 09 RV1-001 and served by SCR-030, SCR-042, SCR-044 and SCR-045). Deferred, conditional and blocked
   features have no screen.
@@ -58,7 +58,7 @@
 - **Accessibility rule (all screens).** One `h1` per screen = the screen title; landmarks `banner`, `navigation`,
   `main`; every control has a visible label (placeholder text is never the only label); errors are tied to fields with
   `aria-describedby` and announced by a form summary on submit; focus moves to the `h1` after route change; focus is
-  visible (the Ritm design-system artifact › Focus); touch targets ≥ 44 × 44 px.
+  visible (the Reps design-system artifact › Focus); touch targets ≥ 44 × 44 px.
 - **Responsive rule (all screens).** 390 px: one column, no horizontal page scroll (tables become stacked rows).
   1280 px: content column max 720 px unless the screen states two panes; navigation rail on the left.
 - **Acceptance.** "Proves" lists FLOW 03 acceptance criteria whose observable outcome is on the screen. `UIAC-SCRnnn-mm`
@@ -124,7 +124,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 ```text
 ┌──────────────────────────────┐
-│ ritm.                        │  CMP-002 (no nav, no account button)
+│ reps.                        │  CMP-002 (no nav, no account button)
 │ [CMP-004 banner: expired]    │
 │ h1 Intră în cont sau         │
 │    creează unul              │
@@ -220,7 +220,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │   mele (CSV)             │ │
 │ │ > Informare privind      │ │ CMP-021 ListRow → SCR-058  (WP-083)
 │ │   confidențialitatea     │ │
-│ │ > Despre Ritm            │ │ CMP-021 ListRow → SCR-059  (WP-083)
+│ │ > Despre Reps            │ │ CMP-021 ListRow → SCR-059  (WP-083)
 │ └──────────────────────────┘ │
 │ [ Ieși din cont ]            │ CMP-010 secondary → CMP-013 when a draft exists
 └──────────────────────────────┘
@@ -232,7 +232,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **State ownership:** server query `['account']`; device — draft presence.
 - **Actions:** `k:account.import` "Importă dintr-o foaie de calcul (CSV)" (Import from a spreadsheet, CSV) [P];
   `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:legal.privacyLink` (SCR-058)
-  and `k:legal.aboutLink` "Despre Ritm" (About Ritm) [P] (SCR-059), always present (LEG-04, ADR-027);
+  and `k:legal.aboutLink` "Despre Reps" (About Reps) [P] (SCR-059), always present (LEG-04, ADR-027);
   `k:account.signOut` "Ieși din cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
   desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont." (The workout in progress stays
   on this device and returns only when you sign in to this account again.) [P] with "Ieși din cont" / "Anulează".
@@ -257,7 +257,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then `k:consent.withdrawnBanner` and the "Dă din
     nou acordul" link (CMP-212) are found above the journal (AC-F001-07).
   - UIAC-SCR002-05: Given a signed-in account at 390 and 1280 px, When "Cont" is opened, Then the links "Informare
-    privind confidențialitatea" and "Despre Ritm" are found; When "Despre Ritm" is followed, Then SCR-059 opens.
+    privind confidențialitatea" and "Despre Reps" are found; When "Despre Reps" is followed, Then SCR-059 opens.
 - **Health consent section (WP-065, CMP-211):** `h2` `k:account.consent.title` "Date de sănătate" (Health data) [A:2026-12-15]; one
   line `k:account.consent.given` "Acord dat pe {date}." (Consent given on {date}.) [A:2026-12-15], `k:account.consent.withdrawn`
   "Acord retras pe {date}." (Consent withdrawn on {date}.) [A:2026-12-15] or `k:account.consent.none` "Nu ai dat acordul." (You
@@ -799,7 +799,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `finishWorkout({ draft })` (C-ST-08; the retry reuses the draft's stored `finishOperationId`, D-317),
   `startWorkout({ today; zone })` (C-ST-04).
 - **State ownership:** server query `['strength','sessions']` (infinite); device — draft and its finish status; local —
-  import card dismissed (persisted in `localStorage` key `ritm.importOfferDismissed.<accountId>`, a display preference,
+  import card dismissed (persisted in `localStorage` key `reps.importOfferDismissed.<accountId>`, a display preference,
   no journal data).
 - **Actions:** start / continue; row → SCR-022; `k:workouts.calendar` "Calendar" (Calendar) [P] → SCR-023;
   `k:activity.link` "Activitate" (Activity) [P] → SCR-062 (Task 88);
@@ -1447,7 +1447,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Invitație de la Alex      │ [B:874]
 │ Alex · alex@exemplu.ro       │ display name + account identifier [B:472]
-│ Alex te invită să vă conectați în Ritm. │
+│ Alex te invită să vă conectați în Reps. │
 │ Nimic nu se partajează dacă nu bifezi.  │
 │ CMP-163 InvitationAcceptance │
 │  [ ] Partajez antrenamentele │ [B:874], unticked (BR-027)
@@ -1475,8 +1475,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** none on the client side; server outcomes below.
 - **Outcomes:** a `Relationship` (accepted) and two `CategoryGrant`s from the ticks (BR-027, D-321).
 - **Copy:** `k:inv.title` "Invitație de la {trainer}" (Invitation from {trainer}) [B:874]; `k:inv.identity` "{trainer}
-  · {email}" (trainer · account identifier) [P]; `k:inv.intro` "{trainer} te invită să vă conectați în Ritm." ({trainer}
-  invites you to connect in Ritm.) [P]; `k:inv.nothingShared` "Nimic nu se partajează dacă nu bifezi." (Nothing is
+  · {email}" (trainer · account identifier) [P]; `k:inv.intro` "{trainer} te invită să vă conectați în Reps." ({trainer}
+  invites you to connect in Reps.) [P]; `k:inv.nothingShared` "Nimic nu se partajează dacă nu bifezi." (Nothing is
   shared unless you tick it.) [P]; `k:inv.shareWorkouts` "Partajez antrenamentele" (I share my workouts) [B:874];
   `k:inv.shareFood` "Partajez jurnalul de mâncare" (I share my food journal) [P]; `k:inv.scope` "Dacă partajezi o
   categorie, {trainer} vede tot istoricul ei până când retragi accesul." (If you share a category, {trainer} sees all of
@@ -2056,7 +2056,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Datele rămân salvate până îți ștergi contul." (The data stays saved until you delete your account.) [A:2026-12-15];
   `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele
   existente rămân și le poți șterge." (You can withdraw consent at any time from Account. After withdrawing you can no
-  longer add entries; existing ones stay and you can delete them.) [A:2026-12-15]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = RitM), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
+  longer add entries; existing ones stay and you can delete them.) [A:2026-12-15]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
   now) [A:2026-12-15]; `k:consent.offline` "Acordul se poate da doar cu conexiune." (Consent can be given only when connected.) [A:2026-12-15];
   `k:consent.stale` "Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou." (The consent text has
   changed. Reload the app to see the new text.) [A:2026-12-15]; banner `k:consent.withdrawnBanner` "Ai retras acordul pentru datele
@@ -2353,7 +2353,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   sau jurnalul de mâncare." (The file contains only your finished strength workouts: workout identifier, date,
   exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal.) [P] (RV3-029,
   AC-F060-01); `k:export.leaves` "După descărcare, fișierul nu mai este protejat de controalele de
-  acces din Ritm." (After download, the file is no longer protected by Ritm's access controls.) [P] (restates [B:438]);
+  acces din Reps." (After download, the file is no longer protected by Reps's access controls.) [P] (restates [B:438]);
   `k:export.none` "Niciun antrenament de exportat" (No workouts to export) [P].
 - **Validation:** none.
 - **Outcomes:** one file per request; file format per OPEN-312 (not decided here).
@@ -2366,7 +2366,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** AC-F060-01, AC-F060-02 (file content checked in the same test).
 - **UIAC:**
   - UIAC-SCR055-01: Given the screen, When read, Then both the scope text and "După descărcare, fișierul nu mai este
-    protejat de controalele de acces din Ritm." are found before "Descarcă fișierul".
+    protejat de controalele de acces din Reps." are found before "Descarcă fișierul".
   - UIAC-SCR055-02: Given no confirmed session, When opened, Then "Niciun antrenament de exportat" is found and no
     download button exists.
 
@@ -2403,12 +2403,12 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Data dependencies:** none from the backend: the controller's name, CUI, Reg. Com. number and contact are release
   settings `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM`, `VITE_CONTROLLER_CONTACT`
   (ADR-015, ADR-027), read by `src/platform/controller.ts`; unset, they show the placeholders of D-491 (legal name
-  "RitM", CUI "12344567", Reg. Com. "în curs de înregistrare") until owner action OA-17 sets them on release day.
+  "REPS", CUI "12344567", Reg. Com. "în curs de înregistrare") until owner action OA-17 sets them on release day.
 - **State ownership:** none (static text and build settings).
 - **Actions:** "Înapoi" only.
 - **Copy:** `k:legal.privacy.title` "Informare privind confidențialitatea" (Privacy notice) [P];
-  `k:legal.privacy.intro` "Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește,
-  cât timp le păstrăm și ce drepturi ai." (Here you learn who is responsible for your data, what data Ritm processes
+  `k:legal.privacy.intro` "Aici afli cine răspunde de datele tale, ce date prelucrează Reps și de ce, cine le primește,
+  cât timp le păstrăm și ce drepturi ai." (Here you learn who is responsible for your data, what data Reps processes
   and why, who receives it, how long we keep it and which rights you have.) [P]; `k:legal.controller.title` "Cine
   răspunde de datele tale" (Who is responsible for your data) [P]; `k:legal.controller.body` "Operatorul datelor tale
   este firma de mai jos." (The controller of your data is the firm below.) [P]; `k:legal.name` "Denumire" (Name) [P];
@@ -2468,7 +2468,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** — (LEG-04 obligation, no FLOW 03 AC).
 - **UIAC:**
   - UIAC-SCR058-01: Given a signed-out visitor at 390 and 1280 px with no release values set, When
-    `/confidentialitate` opens, Then the heading "Informare privind confidențialitatea", "RitM (provizoriu)", "12344567
+    `/confidentialitate` opens, Then the heading "Informare privind confidențialitatea", "REPS (provizoriu)", "12344567
     (provizoriu)", "în curs de înregistrare" and "Adresa de contact va fi publicată aici înainte de lansare." are found.
   - UIAC-SCR058-02: Given the notice, When read, Then the six section headings are found in order (controller, data,
     basis, recipients, retention, rights) with "Păstrăm datele personale până la ștergerea contului." in the retention
@@ -2486,8 +2486,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```text
 ┌──────────────────────────────┐
 │ < Înapoi                     │  → SCR-002 when signed in, SCR-001 when signed out
-│ h1 Despre Ritm               │
-│ Aplicația: Ritm              │
+│ h1 Despre Reps               │
+│ Aplicația: Reps              │
 │ Versiunea: 42 (3f2a…)        │  VITE_CLIENT_BUILD and VITE_BUILD_SHA
 │ h2 Operatorul datelor        │
 │ Denumire / CUI / Nr. Reg.    │  as SCR-058, without the contact
@@ -2502,8 +2502,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   of SCR-058.
 - **State ownership:** none.
 - **Actions:** "Înapoi"; the notice link.
-- **Copy:** `k:legal.about.title` "Despre Ritm" (About Ritm) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
-  `k:legal.about.appName` "Ritm" (Ritm, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
+- **Copy:** `k:legal.about.title` "Despre Reps" (About Reps) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
+  `k:legal.about.appName` "Reps" (Reps, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
   `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:legal.about.controller` "Operatorul
   datelor" (The data controller) [P]; the identity labels and the notice link as SCR-058.
 - **Validation:** none.
@@ -2514,7 +2514,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** — (ADR-027 placement).
 - **UIAC:**
   - UIAC-SCR059-01: Given a signed-in account at 390 and 1280 px with no release values set, When `/despre` opens, Then
-    "Ritm", the build line, "RitM (provizoriu)", "12344567 (provizoriu)" and "în curs de înregistrare" are found, and no
+    "Reps", the build line, "REPS (provizoriu)", "12344567 (provizoriu)" and "în curs de înregistrare" are found, and no
     contact line.
   - UIAC-SCR059-02: Given About, When "Informare privind confidențialitatea" is followed, Then SCR-058 opens.
 
@@ -2938,8 +2938,8 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - `k:coach.textRequired` "Scrie un text." (Write a text.) [A]
 - `k:note.discardAction` "Renunță" (Discard) [A]
 - `k:note.keepEditing` "Continuă editarea" (Keep editing) [A]
-- `k:security.framed.title` "Ritm nu se deschide în interiorul altei pagini." (Ritm does not open inside another page.) [A]
-- `k:security.framed.body` "Pentru siguranța datelor tale, deschide Ritm direct, în propria filă a browserului." (For the safety of your data, open Ritm directly, in its own browser tab.) [A]
+- `k:security.framed.title` "Reps nu se deschide în interiorul altei pagini." (Reps does not open inside another page.) [A]
+- `k:security.framed.body` "Pentru siguranța datelor tale, deschide Reps direct, în propria filă a browserului." (For the safety of your data, open Reps directly, in its own browser tab.) [A]
 - `k:nav.primary` "Navigare principală" (Main navigation) [A]
 - `k:workouts.links` "Alte pagini de antrenamente" (Other workout pages) [A]
 - `k:active.setForm` "Set nou: {exercise}" (New set: {exercise}) [A]
@@ -3160,7 +3160,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.col.workoutDate` | data | CSV header: date | approved (owner, 2026-12-14) |
 | `export.download` | Descarcă fișierul | Download the file | proposed copy |
 | `export.failed` | Exportul nu a reușit. Încearcă din nou. | The export did not succeed. Try again. | approved (owner, 2026-12-14) |
-| `export.leaves` | După descărcare, fișierul nu mai este protejat de controalele de acces din Ritm. | After download, the file is no longer protected by Ritm's access controls. | proposed copy |
+| `export.leaves` | După descărcare, fișierul nu mai este protejat de controalele de acces din Reps. | After download, the file is no longer protected by Reps's access controls. | proposed copy |
 | `export.needsOnline` | Exportul are nevoie de conexiune. | Export needs a connection. | proposed copy |
 | `export.none` | Niciun antrenament de exportat | No workouts to export | proposed copy |
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
@@ -3429,7 +3429,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `inv.declined` | Ai refuzat invitația. | You declined the invitation. | proposed copy |
 | `inv.expired` | Această invitație a expirat; cere-i antrenorului una nouă. | This invitation has expired; ask your trainer for a new one. | proposed copy |
 | `inv.identity` | {trainer} · {email} | trainer · account identifier | proposed copy |
-| `inv.intro` | {trainer} te invită să vă conectați în Ritm. | {trainer} invites you to connect in Ritm. | proposed copy |
+| `inv.intro` | {trainer} te invită să vă conectați în Reps. | {trainer} invites you to connect in Reps. | proposed copy |
 | `inv.noLongerValid` | Această invitație nu mai este valabilă; cere-i antrenorului una nouă. | This invitation is no longer valid; ask your trainer for a new one. | proposed copy |
 | `inv.nothingShared` | Nimic nu se partajează dacă nu bifezi. | Nothing is shared unless you tick it. | proposed copy |
 | `inv.offline` | Invitația se poate deschide doar cu conexiune. | The invitation can only be opened when online. | proposed copy |
@@ -3464,12 +3464,12 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `journal.title` | Jurnal | Journal | B:873 |
 | `journal.workout.heading` | Antrenament | Workout | proposed copy |
 | `legal.about.app` | Aplicația | The app | proposed copy |
-| `legal.about.appName` | Ritm | Ritm, the product name | proposed copy |
+| `legal.about.appName` | Reps | Reps, the product name | proposed copy |
 | `legal.about.build` | Versiunea | Version | proposed copy |
 | `legal.about.buildValue` | {build} ({sha}) | build number and commit | proposed copy |
 | `legal.about.controller` | Operatorul datelor | The data controller | proposed copy |
-| `legal.about.title` | Despre Ritm | About Ritm | proposed copy |
-| `legal.aboutLink` | Despre Ritm | About Ritm | proposed copy |
+| `legal.about.title` | Despre Reps | About Reps | proposed copy |
+| `legal.aboutLink` | Despre Reps | About Reps | proposed copy |
 | `legal.basis.body` | Datele din jurnal le prelucrăm pe baza consimțământului tău explicit, conform art. 9 alin. (2) lit. a) din Regulamentul (UE) 2016/679 (RGPD), pe care îl dai înainte de prima înregistrare. Îți poți retrage consimțământul oricând, din Cont. După retragere nu mai poți adăuga înregistrări noi, iar datele existente rămân până la ștergerea contului. | We process the journal data on your explicit consent under GDPR Art. 9 2 a, which you give before the first entry. You can withdraw it at any time, from Account. After withdrawal you cannot add new entries, and the existing data stays until the account is deleted. | proposed copy |
 | `legal.basis.title` | Temeiul prelucrării | Legal basis | proposed copy |
 | `legal.contact` | Contact | Contact | proposed copy |
@@ -3485,7 +3485,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `legal.data.title` | Ce date prelucrăm și de ce | What data we process and why | proposed copy |
 | `legal.name` | Denumire | Name | proposed copy |
 | `legal.placeholder` | {value} (provizoriu) | {value}, provisional | proposed copy |
-| `legal.privacy.intro` | Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai. | Here you learn who is responsible for your data, what data Ritm processes and why, who receives it, how long we keep it and which rights you have. | proposed copy |
+| `legal.privacy.intro` | Aici afli cine răspunde de datele tale, ce date prelucrează Reps și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai. | Here you learn who is responsible for your data, what data Reps processes and why, who receives it, how long we keep it and which rights you have. | proposed copy |
 | `legal.privacy.title` | Informare privind confidențialitatea | Privacy notice | proposed copy |
 | `legal.privacyLink` | Informare privind confidențialitatea | Privacy notice | proposed copy |
 | `legal.recipients.backend` | Supabase: baza de date și autentificarea. Datele sunt stocate într-o regiune din Uniunea Europeană. | Supabase: the database and sign-in. The data is stored in a region of the European Union. | proposed copy |
@@ -3592,8 +3592,8 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `rename.title` | Redenumește exercițiul | Rename the exercise | proposed copy |
 | `resume.body` | Continuă-l sau renunță la el înainte de a începe altul. | Continue it or discard it before starting another. | proposed copy |
 | `resume.title` | Ai un antrenament în desfășurare | You have a workout in progress | proposed copy |
-| `security.framed.body` | Pentru siguranța datelor tale, deschide Ritm direct, în propria filă a browserului. | For the safety of your data, open Ritm directly, in its own browser tab. | approved (owner, 2026-12-14) |
-| `security.framed.title` | Ritm nu se deschide în interiorul altei pagini. | Ritm does not open inside another page. | approved (owner, 2026-12-14) |
+| `security.framed.body` | Pentru siguranța datelor tale, deschide Reps direct, în propria filă a browserului. | For the safety of your data, open Reps directly, in its own browser tab. | approved (owner, 2026-12-14) |
+| `security.framed.title` | Reps nu se deschide în interiorul altei pagini. | Reps does not open inside another page. | approved (owner, 2026-12-14) |
 | `session.comments` | Comentariile tale | Your comments | proposed copy |
 | `session.delete` | Șterge antrenamentul | Delete the workout | proposed copy |
 | `session.deleteConfirm` | Ștergi antrenamentul? Notițele și comentariile lui dispar odată cu el. | Delete the workout? Its notes and comments go with it. | proposed copy |
@@ -3627,7 +3627,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `sharing.stale` | Între timp, partajarea a fost modificată. | Meanwhile, the sharing was changed. | proposed copy |
 | `sharing.title` | Partajare cu {trainer} | Sharing with {trainer} | proposed copy |
 | `sharing.workouts` | Antrenamente | Workouts | proposed copy |
-| `shell.homeLink` | ritm. — Jurnal | ritm. — Journal | proposed copy (defined in navigation.md) |
+| `shell.homeLink` | reps. — Jurnal | reps. — Journal | proposed copy (defined in navigation.md) |
 | `shell.skip` | Sari la conținut | Skip to content | proposed copy (defined in navigation.md) |
 | `state.loading` | Se încarcă… | Loading… | proposed copy |
 | `state.savedOnDevice` | Salvat pe acest dispozitiv | Saved on this device | proposed copy |

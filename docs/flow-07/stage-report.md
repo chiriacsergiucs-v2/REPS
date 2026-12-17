@@ -17,7 +17,7 @@
 
 | Input | Used for |
 | --- | --- |
-| `docs/apf/Ritm-V1-APF.md` (FLOW 07 lines 108-118, dependency table line 39, decision policy) | Scope of the stage, Gate D, decision rules |
+| `docs/apf/Reps-V1-APF.md` (FLOW 07 lines 108-118, dependency table line 39, decision policy) | Scope of the stage, Gate D, decision rules |
 | `docs/apf/review.md` (D-001..D-008) | Parallel-stage deviations; D-005 (no application code before Gate E; automerge only for process artifacts) |
 | `docs/flow-01/engineering-reference.md` (sections A-R, friction Q1-Q16) | Furniture Builder practices and their evidence classes; lessons applied in `operating-model.md` §8 and `skills.md` |
 | `docs/flow-01/delivery-trace.md` | Demonstrated practices: squash merges, `verify` runs, deploys, review wait on #403, branch reuse, missing branch protection |
@@ -28,7 +28,7 @@
 | `docs/flow-04/` ADR-000..ADR-022, `architecture.md`, `domains.md`, `contracts.md`, `data-model.md` (§6.3, §7) | Stack, layout, enforcement EN ids, contracts, migrations, OPEN-401..404 |
 | `docs/flow-05/screens.md`, `components.md`, `ui-tests.md` | 35 screens, 106 UIACs, components |
 | `docs/flow-06/test-matrix.md`, `quality-gates.md`, `environments-and-operations.md`, `risk-register.md` | 219 tests, CI stages S0-S9, QG-01..QG-27, deploy and rollback design, RISK ids |
-| `scripts/check-docs.mjs`, `check-refs.mjs`, `check-features.mjs`, `.github/workflows/docs-check.yml`, `goals/ritm-v1-flow.md` | Existing checks the outputs must pass |
+| `scripts/check-docs.mjs`, `check-refs.mjs`, `check-features.mjs`, `.github/workflows/docs-check.yml`, `goals/reps-v1-flow.md` | Existing checks the outputs must pass |
 | `docs/flow-09/review-pass-1-business.md` … `review-pass-5-hostile.md`; FLOW 03, 04 and 06 as corrected by FLOW 09 part A | Revision 2026-12-09: findings and the new ACs (137), UIACs (135 active), tests (T-001..T-245), contracts, decisions D-345..D-353 and owner actions OA-01..OA-09 |
 
 ## Source versions
@@ -37,7 +37,7 @@ sha256 prefixes (16 hex characters) of the inputs at the time of this run.
 
 | Source | sha256 prefix |
 | --- | --- |
-| `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
+| `docs/apf/Reps-V1-APF.md` | `757b8dd93a90e0e5` |
 | `docs/apf/review.md` | `f4b114c9eb627297` |
 | `docs/flow-01/engineering-reference.md` | `b3362180dee4533f` |
 | `docs/flow-01/delivery-trace.md` | `a4e7e69c8a749424` |
@@ -142,7 +142,7 @@ QG-14 (SHA pins, Node 24). WP-012 replaces it; this stage did not edit it.
 
 ## Validation evidence
 
-Commands run in this session from `/home/user/RitM`:
+Commands run in this session from `/home/user/REPS`:
 
 | Check | Command | Result |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Commands run in this session from `/home/user/RitM`:
 
 ### Re-validation 2026-12-09 (FLOW 09)
 
-The first-run table above describes 59 packages and is superseded by this run. Commands run from `/home/user/RitM`
+The first-run table above describes 59 packages and is superseded by this run. Commands run from `/home/user/REPS`
 after the corrections:
 
 | Check | Command | Result |
@@ -186,7 +186,7 @@ The validator, as run (it reads the JSON, the FLOW 03, 04, 05 and 06 registries 
 
 ```js
 import { readFileSync } from 'node:fs';
-const R = (p) => readFileSync('/home/user/RitM/' + p, 'utf8');
+const R = (p) => readFileSync('/home/user/REPS/' + p, 'utf8');
 const wps = JSON.parse(R('docs/flow-07/work-packages.json'));
 const out = []; let fail = 0;
 const check = (name, ok, detail = '') => { out.push(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ': ' + detail : ''}`); if (!ok) fail++; };
@@ -255,7 +255,7 @@ const badO = [...new Set(opens)].filter((o) => !new RegExp(`^\\| ${o} \\|`, 'm')
 check('OPEN ids defined', badO.length === 0, badO.join(','));
 const adrs = new Set(wps.flatMap((w) => w.decisions).filter((d) => d.startsWith('ADR-')));
 const { readdirSync } = await import('node:fs');
-const adrFiles = readdirSync('/home/user/RitM/docs/flow-04/adr').map((f) => f.slice(0, 7));
+const adrFiles = readdirSync('/home/user/REPS/docs/flow-04/adr').map((f) => f.slice(0, 7));
 const badA = [...adrs].filter((a) => !adrFiles.includes(a));
 check('ADR ids exist', badA.length === 0, badA.join(','));
 const dDefs = new Set([...['docs/flow-03/decisions.md','docs/flow-04/data-model.md','docs/flow-06/stage-report.md','docs/apf/review.md'].map(R).join('\n').matchAll(/^\| (D-\d{3}) \|/gm)].map((m) => m[1]));

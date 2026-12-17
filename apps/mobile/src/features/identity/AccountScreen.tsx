@@ -3,8 +3,8 @@
 // back to the session's address. Sign-out ends the session on this device and drops the account and every screen holding
 // server data (ADR-011). The import and export entries open the Task 709 screens; the appearance section and the admin entry are not
 // in the mobile app yet.
-import { t } from '@ritm/i18n';
-import { AppText, Button, ListRow, OfflineBanner, Screen } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { AppText, Button, ListRow, OfflineBanner, Screen } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';

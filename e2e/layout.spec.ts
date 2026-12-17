@@ -22,7 +22,7 @@ import { ROUTE_PATHS } from './support/routes.ts';
 import { choose, freshEmail, giveConsent, signIn, signInHere } from './support/stack.ts';
 
 /** T-04 output; CI uploads it as the `theme-screens` artifact (.github/workflows/ci.yml, S5). */
-const SHOT_DIR = process.env.RITM_THEME_SHOTS_DIR ?? 'reports/theme-screens';
+const SHOT_DIR = process.env.REPS_THEME_SHOTS_DIR ?? 'reports/theme-screens';
 
 const WIDTHS = [390, 1280] as const;
 const THEMES = ['light', 'dark'] as const;

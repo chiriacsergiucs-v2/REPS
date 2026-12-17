@@ -17,7 +17,7 @@ describe('integrated baseline draft build', () => {
     expect(log).toContain(`wrote ${out}`);
     expect(text.length).toBeGreaterThan(100_000);
     expect(text).toContain('# Sources and hashes');
-    expect(text).toContain('`docs/baseline/Ritm-baseline.md`');
+    expect(text).toContain('`docs/baseline/Reps-baseline.md`');
     expect(text).toContain('`docs/flow-07/operating-model.md`');
   });
 });

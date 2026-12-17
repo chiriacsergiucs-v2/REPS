@@ -16,7 +16,7 @@ export type Edits = {
 export const EMPTY_EDITS: Edits = { answers: {}, tasks: {}, milestones: {}, pick: [] };
 
 export type PlanningExport = {
-  kind: 'ritm-planning-export';
+  kind: 'reps-planning-export';
   version: 1;
   exportedAt: string;
   answers: { question: number; answer: string }[];
@@ -57,7 +57,7 @@ export function buildExport(edits: Edits, planning: Planning, now: Date = new Da
     });
   const pick = [...new Set(edits.pick)].filter((n) => tasks.has(n)).sort((a, b) => a - b);
   return {
-    kind: 'ritm-planning-export',
+    kind: 'reps-planning-export',
     version: 1,
     exportedAt: now.toISOString(),
     answers,
@@ -90,4 +90,4 @@ export function parseEdits(raw: string | null): Edits {
 }
 
 export const exportFileName = (x: PlanningExport): string =>
-  `ritm-planning-export-${x.exportedAt.slice(0, 19).replace(/[:T]/g, '-')}.json`;
+  `reps-planning-export-${x.exportedAt.slice(0, 19).replace(/[:T]/g, '-')}.json`;

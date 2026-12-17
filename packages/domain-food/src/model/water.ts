@@ -1,9 +1,9 @@
 // Water (F-091; contracts.md §2.4 C-FO-13..C-FO-16; ADR-025, D-477). Whole millilitres above zero, never rounded or
 // clamped (QG-15). Owner-only: no trainer type exists in this file.
-import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 
 export type WaterEntry = {
   id: Uuid;

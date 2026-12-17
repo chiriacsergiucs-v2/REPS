@@ -3,12 +3,12 @@
 // this interface; the find-it harness passes an in-memory implementation of the same interface (ui-tests.md §2).
 // The invitation secret is sent only in a request body (D-410): acceptance is delivered without a device record, so
 // the secret is never written to the device's pending-command store (UI-D25 keeps it to memory and the tab session).
-import { callFunction, query } from '@ritm/backend';
-import { newOperationId, retryCommand, runCommand, type CommandError, type RunOptions } from '@ritm/backend';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Invalid, NotFound, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { callFunction, query } from '@reps/backend';
+import { newOperationId, retryCommand, runCommand, type CommandError, type RunOptions } from '@reps/backend';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 import type {
   AcceptedConnection,
   Category,

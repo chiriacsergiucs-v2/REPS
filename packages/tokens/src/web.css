@@ -1,5 +1,5 @@
-/* Generated from packages/tokens/tokens.json by `pnpm --filter @ritm/tokens run generate`. Do not edit.
-   The Ritm design-system tokens as CSS custom properties: four themes by the root attributes `data-mode` (light | dark)
+/* Generated from packages/tokens/tokens.json by `pnpm --filter @reps/tokens run generate`. Do not edit.
+   The Reps design-system tokens as CSS custom properties: four themes by the root attributes `data-mode` (light | dark)
    and `data-surface` (glass | solid). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
 
 :root {

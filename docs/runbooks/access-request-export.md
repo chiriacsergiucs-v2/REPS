@@ -23,7 +23,7 @@ In the provider's SQL console of the right project, with the operator's own sign
 
 ```sql
 select id from public.identity_profiles where email = '<address from the request>';
-\copy (select private.export_account('<account id>')) to 'ritm-copy-<date>.json'
+\copy (select private.export_account('<account id>')) to 'reps-copy-<date>.json'
 ```
 
 The answer is one JSON document: `{"ok": true, "value": {"accountId", "exportedAt", "tables": {<table>: [rows]}}}`.
@@ -58,7 +58,7 @@ Run once before the first production release and after any migration that adds a
 3. Check the file:
    - every table with A's rows is present and the counts match `select count(*) … where client_id = '<A>'` for
      `food_entries`, `strength_sessions` and `strength_sets`;
-   - B's id and B's email appear nowhere in the file (`grep -c '<B id>' ritm-copy-*.json` gives 0);
+   - B's id and B's email appear nowhere in the file (`grep -c '<B id>' reps-copy-*.json` gives 0);
    - the text `_hash` appears nowhere.
 4. Run section 2 for an id that does not exist: the answer is `not_found`.
 5. Delete the file. Record in the release record: date, staging project ref (no keys), the checks above as passed or

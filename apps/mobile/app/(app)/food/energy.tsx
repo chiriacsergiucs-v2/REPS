@@ -1,5 +1,5 @@
 // The energy-only entry route (ADR-032, Task 708): /food/energy?date=YYYY-MM-DD.
-import { parseCivilDate } from '@ritm/shared/time';
+import { parseCivilDate } from '@reps/shared/time';
 import { useLocalSearchParams } from 'expo-router';
 import { FoodEntryScreen } from '../../../src/features/food/EntryScreen.tsx';
 

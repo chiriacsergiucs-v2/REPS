@@ -2,10 +2,10 @@
 // while the nutrition grant stands (labelled as the trainer's), and the form to set the own goal. The save is confirmed
 // before the list changes (F-004). Amounts only: no recommendation and no reference value.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import { pendingKey, runWithPending } from '@ritm/backend';
+import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { EmptyState } from '../../../ui-kit/index.ts';
-import { resolveGoal, type FoodGoal, type GoalInput } from '@ritm/domain-food/model';
+import { resolveGoal, type FoodGoal, type GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
 

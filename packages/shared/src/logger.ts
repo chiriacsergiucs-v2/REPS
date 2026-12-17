@@ -3,5 +3,5 @@
 export type LogEntry = { source: string; code: string };
 
 export function logUnexpected(entry: LogEntry): void {
-  console.warn(`ritm: unexpected ${entry.code} from ${entry.source}`);
+  console.warn(`reps: unexpected ${entry.code} from ${entry.source}`);
 }

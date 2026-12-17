@@ -7,8 +7,8 @@
 // Counted sets: those of confirmed, not deleted sessions that are not excluded from comparison (D-346) and have a load
 // above 0 (a body-weight set has no load to rank and, like the estimate, is never shown as zero). A tie keeps the
 // earlier set. "Earlier" is session date, then confirmation time, then position in the session.
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
 import { add, compare, multiply } from './decimal-math.ts';
 import { estimateForSet } from './estimate.ts';
 import { convertLoad } from './load.ts';

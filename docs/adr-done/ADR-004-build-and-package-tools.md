@@ -19,7 +19,7 @@ Choose build, package and static-check tools.
 
 | Option | Benefits | Costs |
 | --- | --- | --- |
-| A. Vite + pnpm + Node 24 + ESLint + Prettier (Furniture Builder set) | Proven, Configured in CI (ER §C) | None specific to Ritm |
+| A. Vite + pnpm + Node 24 + ESLint + Prettier (Furniture Builder set) | Proven, Configured in CI (ER §C) | None specific to Reps |
 | B. Next.js or another server-rendering framework | Server rendering, API routes | Needs a Node host (contradicts static hosting, ADR-018); more moving parts for a 15-client pilot |
 | C. npm or yarn | Default tooling | Loses pnpm's `allowBuilds` install-script allowlist (FB `pnpm-workspace.yaml:5-7`) |
 
@@ -28,12 +28,12 @@ Choose build, package and static-check tools.
 Option A: Vite (with `vite-plugin-pwa`), pnpm, Node 24 LTS line, ESLint (typescript-eslint, react-hooks), Prettier,
 Vitest. Exact pins, committed lockfile, frozen installs in CI, an install-script allowlist, SHA-pinned GitHub Actions.
 A single package to start; workspace packages only when a second consumer exists (FB ADR-279 split packages late; ER §M
-"Adapt (only once RitM needs packages)").
+"Adapt (only once REPS needs packages)").
 
 ## Rationale
 
 The tool chain is already Configured and Demonstrated in Furniture Builder CI (ER §C, delivery trace). Nothing in the
-Ritm requirements needs server rendering.
+Reps requirements needs server rendering.
 
 ## Consequences
 

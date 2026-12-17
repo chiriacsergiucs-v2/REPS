@@ -1,7 +1,7 @@
 name: Database migrations
 # Applies the forward-only migrations of one verified sha to a hosted project (WP-080; ADR-019, QG-10, QG-14). Called
 # only by deploy.yml after the deploy guard; never on pull_request. The job runs in the GitHub environment named by the
-# caller, which supplies the variable VITE_BACKEND_URL and the secret RITM_DB_URL
+# caller, which supplies the variable VITE_BACKEND_URL and the secret REPS_DB_URL
 # (`docs/flow-06/environments-and-operations.md` §2). A missing setting fails closed with the owner action to do.
 on:
   workflow_call:
@@ -39,7 +39,7 @@ jobs:
       - name: Settings present (fails closed, OA-01, OA-02, OA-03)
         env:
           VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL }}
-          RITM_DB_URL: ${{ secrets.RITM_DB_URL }}
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
         run: node scripts/staging-checks.mjs settings migrate
       - name: Project answers before migrating (FM-12)
         env:
@@ -50,19 +50,19 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: Migrations to apply (dry run)
         env:
-          RITM_DB_URL: ${{ secrets.RITM_DB_URL }}
-        run: pnpm exec supabase db push --db-url "$RITM_DB_URL" --dry-run
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
+        run: pnpm exec supabase db push --db-url "$REPS_DB_URL" --dry-run
       - name: Apply the migrations of this sha
         env:
-          RITM_DB_URL: ${{ secrets.RITM_DB_URL }}
-        run: pnpm exec supabase db push --db-url "$RITM_DB_URL" --yes
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
+        run: pnpm exec supabase db push --db-url "$REPS_DB_URL" --yes
       - name: Hosted migration list equals the files of this sha
         env:
-          RITM_DB_URL: ${{ secrets.RITM_DB_URL }}
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
         run: bash supabase/scripts/check-migrations.sh remote
       - name: T-200 hosted API surface equals the listed one (G-102)
         env:
-          RITM_DB_URL: ${{ secrets.RITM_DB_URL }}
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
         run: node scripts/staging-checks.mjs api-surface
       - name: T-205 rehearsal from the production level (vacuous until production exists, D-715)
         run: node scripts/staging-checks.mjs t205

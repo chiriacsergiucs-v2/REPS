@@ -9,7 +9,7 @@ Rule: HARD = the entry needs, builds on or extends the other PF, or reads or wri
 | PF-003 | PF-001 | none | PF-001: scan resolves a GTIN against the indexed `food_catalog_products.gtin` that PF-001 introduces |
 | PF-004 | none | PF-001, PF-005, PF-008, PF-010, PF-016, PF-020 | soft: PF-001 is only one possible source for a recipe ingredient; the others reference or extend personal foods, so they follow PF-004 |
 | PF-005 | none | PF-004, PF-012, PF-014 | soft: lines copy label values of `food_entries` (not a PF-004 table); PF-012 and PF-014 share the day view and add flow |
-| PF-006 | PF-001 | PF-004, PF-010, PF-019, PF-020 | PF-001: adds grade columns to `food_catalog_products`, a table PF-001 introduces; soft: PF-004 is the alternative food source; PF-019 and PF-020 supply optional nutrient columns only if the grade is computed in Ritm; PF-010 follows |
+| PF-006 | PF-001 | PF-004, PF-010, PF-019, PF-020 | PF-001: adds grade columns to `food_catalog_products`, a table PF-001 introduces; soft: PF-004 is the alternative food source; PF-019 and PF-020 supply optional nutrient columns only if the grade is computed in Reps; PF-010 follows |
 | PF-007 | PF-009, PF-013, PF-001 | PF-011 | PF-009: reuses the meal-photo table and storage PF-009 introduces; PF-013: reuses the draft entry and confirmation step PF-013 introduces; PF-001: food matching runs against the catalog PF-001 introduces; soft: PF-011 changes the same route check but PF-007 adds its own route value |
 | PF-008 | PF-001 | PF-004, PF-018 | PF-001: `food_favourites` references `food_catalog_products`; register F-029 depends on F-005 (feature-register.md:39), the register feature of PF-001; soft: PF-004 is the alternative food reference; PF-018 shares the search screen and follows |
 | PF-009 | none | PF-007, PF-044 | soft: they reuse the photo table, bucket or `src/platform/media/` that PF-009 introduces, so they follow it |
@@ -72,7 +72,7 @@ for l in md.split('\n'):
     if m and m.group(1)!='Entry':
         rows[m.group(1)]=(m.group(2),m.group(3),m.group(4))
 assert len(rows)==48 and list(rows)==[f"PF-{i:03d}" for i in range(1,49)],len(rows)
-src=open('docs/research/ritm-feature-proposals.md').read().split('\n')
+src=open('docs/research/reps-feature-proposals.md').read().split('\n')
 idx=[i for i,l in enumerate(src) if re.match(r'#### PF-\d+',l)]
 allids={re.match(r'#### (PF-\d+)',src[i]).group(1) for i in idx}
 dep={}

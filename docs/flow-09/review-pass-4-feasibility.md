@@ -1,12 +1,12 @@
 # FLOW 09 — Review pass 4: empty-repository-to-production feasibility
 
-- **Scope:** APF FLOW 09 pass (4) "empty-repository-to-production feasibility" (`docs/apf/Ritm-V1-APF.md:132`). The
+- **Scope:** APF FLOW 09 pass (4) "empty-repository-to-production feasibility" (`docs/apf/Reps-V1-APF.md:132`). The
   roadmap of FLOW 07 is simulated from today's repository: for each phase, can its first work package start with what
   exists; can every later package, gate, CI/CD step, deployment, rollback and release step be executed with the chosen
   tools, accounts and decisions. Only this file was written; no other file was edited and no git command was run.
 - **Reviewer:** a separate subagent that did not write the FLOW 01-08 artifacts, briefed by the orchestrator. It is an
   independent analytical pass inside the same system, not a human reviewer.
-- **Files read:** `docs/apf/Ritm-V1-APF.md` (whole; RUN FLOW 07, 09, 10-14); `docs/flow-07/operating-model.md`,
+- **Files read:** `docs/apf/Reps-V1-APF.md` (whole; RUN FLOW 07, 09, 10-14); `docs/flow-07/operating-model.md`,
   `skills.md` (release skill), `roadmap.md`, `work-packages.json` (all 59 packages), `work-packages.md` (totals and
   register), `change-management.md` (headings), `stage-report.md`; `docs/flow-06/environments-and-operations.md`,
   `quality-gates.md`, `test-matrix.md` (CI stages, fixtures, T-010..T-012, T-043, T-076, T-091, T-174..T-219),
@@ -15,7 +15,7 @@
   (§7 open items, D-414), `contracts.md` (C-ME-02), `reconciliation.md:60`, `docs/flow-03/decisions.md` (OPEN-304,
   OPEN-316, OPEN-321), `docs/flow-05/navigation.md` (§3 routes, §8 deep links), `ui-tests.md`; the repository outside
   `docs/`: `README.md`, `.github/workflows/docs-check.yml`, `scripts/*.mjs`, `src/scope/resolver.mjs`,
-  `tests/resolver.test.mjs`, `goals/ritm-v1-flow.md`, `.git/config` (read as a file).
+  `tests/resolver.test.mjs`, `goals/reps-v1-flow.md`, `.git/config` (read as a file).
 - **Method:** (1) a validator script written for this pass (scratchpad `validate.mjs`) over `work-packages.json`:
   dependency ids exist, acyclic (three-colour DFS), no dependency on a later phase, every `T-###` defined in
   `test-matrix.md` assigned exactly once, critical path by size weight S=1/M=2/L=3, transitive blocking by OD-n and by
@@ -25,11 +25,11 @@
   `environments-and-operations.md`; (5) a what-if recomputation of the critical path for one proposed correction.
   Statements about GitHub or provider behaviour that were not fetched from primary documentation in this pass are
   marked "(platform behaviour, not fetched in this pass)".
-- **Commands run (all from `/home/user/RitM`, read-only):**
+- **Commands run (all from `/home/user/REPS`, read-only):**
 
 | Command | Result |
 | --- | --- |
-| `node <scratchpad>/validate.mjs /home/user/RitM` | 59 packages, 117 edges; NO ERRORS (deps exist, acyclic, no later-phase dependency, 219 of 219 T ids each assigned exactly once, none unknown); critical path weight 38 over 17 packages; 50 of 59 not blocked by an OD-n; 7 of 59 not blocked by any blocker (GAP-004 propagates from WP-005) |
+| `node <scratchpad>/validate.mjs /home/user/REPS` | 59 packages, 117 edges; NO ERRORS (deps exist, acyclic, no later-phase dependency, 219 of 219 T ids each assigned exactly once, none unknown); critical path weight 38 over 17 packages; 50 of 59 not blocked by an OD-n; 7 of 59 not blocked by any blocker (GAP-004 propagates from WP-005) |
 | `node scripts/check-docs.mjs` | `docs check: all pass` |
 | `node scripts/check-features.mjs` | `features: 89 valid, scores and graph consistent` |
 | `node scripts/check-refs.mjs` | `refs: all resolve (AC=122 BR=47 TV=33 OPEN=25 SCR=35 UIAC=106 CMP=81 T=219 TH=47 QG=27 RISK=21 WP=59 F=89)` |
@@ -97,7 +97,7 @@ none is rated blocker. Gate E (GAP-004) and the owner decisions OD-1 to OD-5 are
 Ordered by when the roadmap needs them. Decisions (D) and actions (A) are both listed; an agent cannot do any of them.
 
 1. **D:** Accept or reject D-701 (Phase 1 before Gate E) (`docs/flow-07/operating-model.md:266`).
-2. **A:** Confirm the visibility and GitHub plan of `chiriacsergiucs-v2/RitM` (`.git/config` remote), which decides
+2. **A:** Confirm the visibility and GitHub plan of `chiriacsergiucs-v2/REPS` (`.git/config` remote), which decides
    Pages, environment protection, branch protection and Actions minutes (env §3, §6; RISK-017; RV4-032).
 3. **A:** On the repository: protect `main` with `verify` required (or accept the RV4-032 fallback), allow squash merges
    only, delete branches after merge, allow auto-merge if wanted, keep Actions enabled; enable MFA on the GitHub

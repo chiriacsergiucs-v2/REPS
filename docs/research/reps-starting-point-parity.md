@@ -1,7 +1,7 @@
-# Ritm starting-point parity list
+# Reps starting-point parity list
 
-Proposals and research input only: this file does not change Ritm's approved scope, the feature register, the scope
-manifest or any ADR. Written 2026-12-15 from `docs/research/ritm-feature-proposals.md`, `docs/flow-02/features.json`
+Proposals and research input only: this file does not change Reps's approved scope, the feature register, the scope
+manifest or any ADR. Written 2026-12-15 from `docs/research/reps-feature-proposals.md`, `docs/flow-02/features.json`
 and a web search for strength apps. Nothing here is owner-approved.
 
 ## Rule

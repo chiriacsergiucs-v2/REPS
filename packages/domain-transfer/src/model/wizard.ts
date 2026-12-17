@@ -2,8 +2,8 @@
 // app (Task 742). The state shape, the empty values, the draft it keeps (G-075, D-453) and the reads over it: which
 // fields are still missing, the typed load reading, the interpreted rows with the client's fixes, and which step a
 // deep link may open. The in-memory store that holds one state is `data/wizard-store.ts`; React hooks stay in each client.
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 import type {
   ColumnMapping,
   ExerciseLinks,

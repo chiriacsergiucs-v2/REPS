@@ -5,7 +5,7 @@ FLOW 01 knowledge audit.
 
 ## Inputs inspected
 
-- The baseline `docs/baseline/Ritm-baseline.md` (sha256 `296dccef…bc0c7`), read in full.
+- The baseline `docs/baseline/Reps-baseline.md` (sha256 `296dccef…bc0c7`), read in full.
 - `docs/flow-01/knowledge-audit.md` and the APF (RUN FLOW 02, line 64).
 
 ## Source versions

@@ -1,6 +1,6 @@
 # FLOW 09 — Corrections, part A (business, architecture, security)
 
-- Stage: RUN FLOW 09, correction integration part A, 2026-12-09. Inputs: `docs/apf/Ritm-V1-APF.md`,
+- Stage: RUN FLOW 09, correction integration part A, 2026-12-09. Inputs: `docs/apf/Reps-V1-APF.md`,
   `docs/apf/review.md`, `docs/flow-09/review-pass-1-business.md`, `review-pass-2-architecture.md`,
   `review-pass-5-hostile.md`, and the pass 3/4 findings whose fix lies in FLOW 03, 04 or 06 (RV3-001, RV4-002, RV4-003,
   RV4-010, RV4-014, RV4-015, RV4-020, RV4-029). RV4-004 was excluded by the brief.
@@ -87,7 +87,7 @@
 | RV5-007 | DEFER | flow-04/sql-checks.sql (FLOW 04 part made durable) | The FLOW 04 SQL evidence is now a repository file. Blocker for the rest: the FLOW 03/05/07 checker scripts belong in `scripts/`, which part A may not edit; orchestrator |
 | RV5-008 | DEFER | — | Blocker: `docs/flow-07/roadmap.md`, part B |
 | RV5-009 | DEFER | — | Blocker: FLOW 07 readiness text, part B |
-| RV5-010 | FIX | flow-04/stage-report.md (Gate B, revision note) | Gate B: validated for the logical layer, explicitly blocked for the physical layer on OD-1; APF line 88 (`grep -n "Gate B" docs/apf/Ritm-V1-APF.md` → 88) |
+| RV5-010 | FIX | flow-04/stage-report.md (Gate B, revision note) | Gate B: validated for the logical layer, explicitly blocked for the physical layer on OD-1; APF line 88 (`grep -n "Gate B" docs/apf/Reps-V1-APF.md` → 88) |
 | RV5-011 | FIX | `docs/apf/review.md` D-009..D-013 by the orchestrator | Not redone here |
 | RV5-012 | DEFER | — | Blocker: `review.md`, `goals/`, `flow-01/` are outside part A; orchestrator |
 | RV5-013 | DEFER | — | Blocker: `goals/` is outside part A; orchestrator |
@@ -121,17 +121,17 @@ corrected by the alternative it offered (RV2-029 kept the columns, the finding's
 
 ## SQL verification
 
-Throwaway PostgreSQL 16.15 (Ubuntu package) cluster in `/var/tmp/ritm-pgA`, port 5499, superuser `postgres`. Commands,
+Throwaway PostgreSQL 16.15 (Ubuntu package) cluster in `/var/tmp/reps-pgA`, port 5499, superuser `postgres`. Commands,
 run from a shell:
 
 ```sh
-P="psql -h /var/tmp/ritm-pgA -p 5499 -U postgres -X -q"
-$P -c "drop database if exists ritm" -c "drop role if exists anon" -c "drop role if exists authenticated" \
-   -c "drop role if exists service_role" -c "create database ritm"
-$P -d ritm -v ON_ERROR_STOP=1 -f prelude.sql          # the commented prelude at the top of docs/flow-04/sql-checks.sql
+P="psql -h /var/tmp/reps-pgA -p 5499 -U postgres -X -q"
+$P -c "drop database if exists reps" -c "drop role if exists anon" -c "drop role if exists authenticated" \
+   -c "drop role if exists service_role" -c "create database reps"
+$P -d reps -v ON_ERROR_STOP=1 -f prelude.sql          # the commented prelude at the top of docs/flow-04/sql-checks.sql
 python3 extract.py docs/flow-04/data-model.md > dm.sql # every ```sql block; step-only "...;" signatures dropped
-$P -d ritm -v ON_ERROR_STOP=1 -f dm.sql
-$P -d ritm -v ON_ERROR_STOP=1 -f docs/flow-04/sql-checks.sql
+$P -d reps -v ON_ERROR_STOP=1 -f dm.sql
+$P -d reps -v ON_ERROR_STOP=1 -f docs/flow-04/sql-checks.sql
 ```
 
 Result of the last run (after every `data-model.md` edit): DDL applied with `ON_ERROR_STOP=1`; `sql-checks.sql` printed

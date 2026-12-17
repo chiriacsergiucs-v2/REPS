@@ -1,6 +1,6 @@
 # PM-09 Deferred domains (first part): tasks
 
-Part file of step S28 of `goals/ritm-feature-plan.md`, sub-step PM-09. Proposals only: no task below is approved, and
+Part file of step S28 of `goals/reps-feature-plan.md`, sub-step PM-09. Proposals only: no task below is approved, and
 nothing here changes the approved scope. The PT ids PT-1000 to PT-1099 are provisional and unchecked by CI; this file
 uses PT-1000 to PT-1053. A task depends on earlier milestones by PF entry, because the PT ids of other parts are not
 known when this file is written. The effort scale is the relative scale of S23. Every entry of this milestone is
@@ -36,7 +36,7 @@ Shared remarks:
   otherwise.
 - Tests: SQL tests (S3) T-017, T-018, T-020, T-186, T-203, T-204; T-010 and T-013 re-run for journal tables to show
   posts do not widen reads; new tests needed: SQL for the view and each policy.
-- Dependencies: PA-001, PA-005, PA-010, PA-011; PF-004 (PM-03, recipes to post); owner items: whether Ritm hosts
+- Dependencies: PA-001, PA-005, PA-010, PA-011; PF-004 (PM-03, recipes to post); owner items: whether Reps hosts
   public user content, who moderates, legal duties of a host (an OPEN item without an id in the entry), OD-5; stop
   condition 1 (needs an ADR), 3, 4 and 7 of operating-model 7.2.
 - Serves: `PF-059`; As a client, I want to browse recipes posted by other users, save favourites, follow creators,
@@ -150,7 +150,7 @@ Task effort sum: 100 (entry effort in S23: 100; sum capped at 100 for the featur
   the build while disabled. (5) The route passes the accessibility and responsive checks.
 - Tests: find-it tests (S2) with T-191, T-194, T-195, T-196, T-197, T-198, T-216; T-201; new tests needed: find-it,
   unit for the sample data.
-- Dependencies: PA-001; owner items: what the paid offer is and whether Ritm sells plans (spending); the sample
+- Dependencies: PA-001; owner items: what the paid offer is and whether Reps sells plans (spending); the sample
   content is a domain fact the owner supplies [VERIFY]; stop condition 7.
 - Serves: `PF-060`; As a client, I want to preview the first day's meals and the week's calorie and macro targets
   before I pay or start a trial, so that I see the plan fits me.
@@ -306,7 +306,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
 
 - In: Creates `src/domains/commerce` and an additive table `commerce_plans` (code, interval, provider price reference,
   active) with `commerce_list_plans()` under row-level security for signed-in accounts. The table stores a reference
-  to the provider's price object, never an amount written by Ritm.
+  to the provider's price object, never an amount written by Reps.
 - Out: No price text, no checkout, no provider account, no payment library, no signed-out read.
 - Areas touched: New migration under `supabase/migrations/`; new folder `src/domains/commerce/{model,data}` and
   `index.ts`; SQL tests under `supabase/tests/`.
@@ -314,7 +314,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
   client write grant exists. (3) The folder imports only discovery and identity. (4) The migration is forward-only and
   additive. (5) Errors are typed with message keys.
 - Tests: SQL tests (S3) T-017, T-018, T-020, T-186, T-203, T-204; unit tests (S1); T-020; new tests needed: SQL, unit.
-- Dependencies: PA-001, PA-005, PA-008; owner items: whether Ritm charges at all, the plans, the provider account and
+- Dependencies: PA-001, PA-005, PA-008; owner items: whether Reps charges at all, the plans, the provider account and
   cost (OA-01 for provider accounts; OD-5 if billing data is stored); stop conditions 1, 3, 4 and 7.
 - Serves: `PF-086`; As a client, I want to see the plans I can choose, so that I know what a paid plan offers before I
   decide.
@@ -415,7 +415,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
 
 - In: Adds the server step that creates a hosted-checkout session or starts a trial when the person picks a Pro
   feature, and the client call that opens the checkout. A two-week trial that starts on first use of a Pro feature is
-  the entry's description; the mechanism that fits Ritm is [VERIFY].
+  the entry's description; the mechanism that fits Reps is [VERIFY].
 - Out: No price invented, no card data handled in the app, no refund flow.
 - Areas touched: `src/domains/commerce/{data,model}`; the server function folder from the previous task;
   `src/platform/backend` (the one network door); content-security-policy origins in the build config [VERIFY].
@@ -471,7 +471,7 @@ Task effort sum: 95 (entry effort in S23: 95; sum capped at 100 for the feature 
 
 - In: Adds a read view `consent_sharing_by_recipient` and a screen in `src/domains/consent/ui` that lists, per
   recipient, what is shared now. Sharing controls themselves are built (F-001 and F-021); only this review is missing.
-- Out: No change to grants, no deletion, no analytics control (Ritm has no analytics, so there is nothing to switch
+- Out: No change to grants, no deletion, no analytics control (Reps has no analytics, so there is nothing to switch
   off).
 - Areas touched: New migration under `supabase/migrations/`; new files under `src/domains/consent/ui`; keys
   `privacy.*` in `src/platform/i18n`; `src/app/features.ts` entry for F-064 disabled until selected.
@@ -546,7 +546,7 @@ Task effort sum: 40 (entry effort in S23: 40; sum capped at 100 for the feature 
 - In: Adds `commerce_feature_gates` (feature, required plan), the database function `private.has_entitlement(p_account
   uuid, p_feature text)`, and `commerce_get_my_entitlement()` for the client. Which features are gated is an owner
   decision and stays data.
-- Out: No gating of any existing write yet (next task), no ad removal (Ritm has no advertisements), no checkout.
+- Out: No gating of any existing write yet (next task), no ad removal (Reps has no advertisements), no checkout.
 - Areas touched: New migration under `supabase/migrations/`; `src/domains/commerce/{model,data}`; SQL tests under
   `supabase/tests/`.
 - Acceptance criteria: (1) The check is decided in the database and the client never decides. (2) The gate table is
@@ -612,7 +612,7 @@ Task effort sum: 56 (entry effort in S23: 56; sum capped at 100 for the feature 
 ##### PT-1032 Prove one account entitlement spans devices
 
 - In: Adds tests and a small read-path check that the single `commerce_entitlements` row per account is visible from
-  any signed-in device and is checked in the database. No store-specific logic is added while Ritm stays one web app.
+  any signed-in device and is checked in the database. No store-specific logic is added while Reps stays one web app.
 - Out: No store purchase, no receipt validation, no `source` column (only if a native shell is added later).
 - Areas touched: `supabase/tests/` (new files); `tests/` (new unit); `src/domains/commerce/data`.
 - Acceptance criteria: (1) Two sessions of one account read the same entitlement. (2) A second account reads none of
@@ -992,8 +992,8 @@ on a later milestone. Script run from the repository root with `python3 -I`; its
 
 ```python
 import re, sys
-P = "/home/user/RitM/docs/research/work/parts/pt-pm09.md"
-PLAN = "/home/user/RitM/docs/research/ritm-implementation-plan.md"
+P = "/home/user/REPS/docs/research/work/parts/pt-pm09.md"
+PLAN = "/home/user/REPS/docs/research/reps-implementation-plan.md"
 txt = open(P).read()
 body = txt.split("\n## Script")[0] if "\n## Script" in txt else txt
 lines = body.split("\n")

@@ -1,6 +1,6 @@
 {
-  "goal": "Ritm approved PFs done in full",
-  "note": "PF to PT hierarchy; created 2026-12-15 from docs/research/ritm-feature-proposals.md, ritm-implementation-plan.md and docs/backlog.md",
+  "goal": "Reps approved PFs done in full",
+  "note": "PF to PT hierarchy; created 2026-12-15 from docs/research/reps-feature-proposals.md, reps-implementation-plan.md and docs/backlog.md",
   "steps": [
     {
       "id": "PT-403",
@@ -263,7 +263,7 @@
     },
     {
       "id": "PT-536",
-      "step": "PF-085 Ad-free record: Propose recording whether Ritm shows advertising and confirm the network tests cover an ad origin",
+      "step": "PF-085 Ad-free record: Propose recording whether Reps shows advertising and confirm the network tests cover an ad origin",
       "needs": [],
       "output": "PR",
       "status": "done",
@@ -351,7 +351,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-039",
@@ -361,7 +361,7 @@
       "status": "done",
       "evidence": "Owner answer 2026-12-15 (PA-010, PA-020 option b): the operator stays outside the app. Reads stay on the service role or the provider SQL console (migrations 20261209000200, 20261209000300: no client policy on measurement_events, read functions operator-only); any other account is denied by the absence of a client policy. No client or trainer view and no change to the V1 TypeScript edges; docs:check pass.",
       "date": "2026-12-15",
-      "notes": "Recorded as owner answer in goals/ritm-pf-full.md; no new ADR (no authorization change)."
+      "notes": "Recorded as owner answer in goals/reps-pf-full.md; no new ADR (no authorization change)."
     },
     {
       "id": "PT-040",
@@ -410,7 +410,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence. PT-040 and PT-041 not built by owner decision 2026-12-15; the close step stays pending until the owner reopens or accepts a partial close."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence. PT-040 and PT-041 not built by owner decision 2026-12-15; the close step stays pending until the owner reopens or accepts a partial close."
     },
     {
       "id": "PT-043",
@@ -465,7 +465,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-046",
@@ -534,7 +534,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-050",
@@ -591,7 +591,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-053",
@@ -626,7 +626,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-055",
@@ -659,7 +659,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-057",
@@ -689,7 +689,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-058",
@@ -746,7 +746,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-008",
@@ -849,7 +849,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-020",
@@ -910,7 +910,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-1024",
@@ -967,7 +967,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-032",
@@ -1068,7 +1068,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-003",
@@ -1117,7 +1117,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-809",
@@ -1165,7 +1165,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-211",
@@ -1240,7 +1240,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-006",
@@ -1279,7 +1279,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-015",
@@ -1354,7 +1354,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-241",
@@ -1389,7 +1389,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-024",
@@ -1503,7 +1503,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-740",
@@ -1565,7 +1565,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     },
     {
       "id": "PT-249",
@@ -1640,7 +1640,7 @@
       "status": "pending",
       "evidence": "",
       "date": "",
-      "notes": "Update the PF row (Implemented in code) in docs/research/ritm-feature-proposals.md with evidence; status changes need evidence."
+      "notes": "Update the PF row (Implemented in code) in docs/research/reps-feature-proposals.md with evidence; status changes need evidence."
     }
   ]
 }

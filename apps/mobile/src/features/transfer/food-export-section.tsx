@@ -3,10 +3,10 @@
 // CSV equals the web's for the same entries. An empty range shows the empty-history message and hands over no file. Same
 // share hand-off (React Native `Share`, the CSV as text) and online rule as the workout export. The dates are typed as
 // YYYY-MM-DD: a native date picker is Question 763.
-import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@ritm/domain-transfer';
-import { t, tFood } from '@ritm/i18n';
-import { civilDateAt, parseCivilDate } from '@ritm/shared/time';
-import { AppText, Button, StatusBanner, TextField } from '@ritm/ui-native';
+import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer';
+import { t, tFood } from '@reps/i18n';
+import { civilDateAt, parseCivilDate } from '@reps/shared/time';
+import { AppText, Button, StatusBanner, TextField } from '@reps/ui-native';
 import { useState } from 'react';
 import type { TransferContext } from './shared.tsx';
 

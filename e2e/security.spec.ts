@@ -36,7 +36,7 @@ for (const path of ['', 'autentificare', 'invitatie', 'conexiuni']) {
     await page.goto(`${foreign}?path=${encodeURIComponent(path)}`);
     const frame = page.frameLocator('iframe[title="framed"]');
     await expect(
-      frame.getByRole('heading', { level: 1, name: 'Ritm nu se deschide în interiorul altei pagini.' }),
+      frame.getByRole('heading', { level: 1, name: 'Reps nu se deschide în interiorul altei pagini.' }),
     ).toBeVisible();
     await expect(frame.getByRole('textbox')).toHaveCount(0);
     await expect(frame.getByRole('button')).toHaveCount(0);
@@ -48,5 +48,5 @@ for (const path of ['', 'autentificare', 'invitatie', 'conexiuni']) {
 test('T-188 control: the same build at the top level opens the sign-in form', async ({ page }) => {
   await page.goto('autentificare');
   await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Ritm nu se deschide în interiorul altei pagini.' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Reps nu se deschide în interiorul altei pagini.' })).toHaveCount(0);
 });

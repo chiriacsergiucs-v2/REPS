@@ -1,13 +1,13 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, formatDecimal, LOCALE, t } from '@ritm/i18n';
-import type { CommandError } from '@ritm/backend';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, CivilMonth, IanaZone, Instant } from '@ritm/shared/time';
-import type { StrengthData } from '@ritm/domain-strength/data';
-import type { LoadUnit, SetProblem, StrengthError } from '@ritm/domain-strength/model';
+import { formatCivilDate, formatDecimal, LOCALE, t } from '@reps/i18n';
+import type { CommandError } from '@reps/backend';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, CivilMonth, IanaZone, Instant } from '@reps/shared/time';
+import type { StrengthData } from '@reps/domain-strength/data';
+import type { LoadUnit, SetProblem, StrengthError } from '@reps/domain-strength/model';
 
 /** In-app paths of the strength routes, built by src/app from its route constants (UI-D02). */
 export interface StrengthNav {
@@ -118,7 +118,7 @@ export const inputText = (value: Decimal): string => value.replace('.', ',');
 
 export const newId = (): Uuid => crypto.randomUUID() as Uuid;
 
-/** An inline problem message (announced; never colour alone, the Ritm design-system artifact). */
+/** An inline problem message (announced; never colour alone, the Reps design-system artifact). */
 export function Problem({ text }: { text: string | null }): ReactElement | null {
   return text ? (
     <p className="field__error" role="alert">

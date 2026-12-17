@@ -1,6 +1,6 @@
-import type { DeviceStoreError } from '@ritm/device';
-import type { CommonCommandError, Invalid } from '@ritm/shared/errors';
-import type { OperationId } from '@ritm/shared/ids';
+import type { DeviceStoreError } from '@reps/device';
+import type { CommonCommandError, Invalid } from '@reps/shared/errors';
+import type { OperationId } from '@reps/shared/ids';
 
 let uuidSource: () => string = () => crypto.randomUUID();
 

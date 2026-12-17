@@ -1,4 +1,4 @@
-import type { ColorName, TextStyleName } from '@ritm/tokens';
+import type { ColorName, TextStyleName } from '@reps/tokens';
 import { Text, type TextProps } from 'react-native';
 import { useTheme } from './theme.tsx';
 

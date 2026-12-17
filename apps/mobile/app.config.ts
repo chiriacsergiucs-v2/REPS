@@ -5,9 +5,9 @@
 //  - EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: the keys are left out here on purpose, so
 //    `expo export` works without an Expo account; the owner adds them when the account exists (Task 711);
 //  - App Store Connect id `[ASC_APP_ID]` in eas.json.
-// Not set, by Ritm rule: no `updates` url and no `runtimeVersion` (EAS Update is a new origin, EN-5, QG-08), no
+// Not set, by Reps rule: no `updates` url and no `runtimeVersion` (EAS Update is a new origin, EN-5, QG-08), no
 // error-reporting plugin (no telemetry), no signing material (QG-12).
-import tokens from '@ritm/tokens/tokens.json';
+import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 type ThemedValue = string | Record<string, string>;
@@ -23,8 +23,8 @@ function darkGlass(name: string): string {
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...(config as ExpoConfig),
-  name: config.name ?? 'Ritm',
-  slug: config.slug ?? 'ritm',
+  name: config.name ?? 'Reps',
+  slug: config.slug ?? 'reps',
   android: {
     ...config.android,
     // The adaptive icon's tile colour: the dark page colour.

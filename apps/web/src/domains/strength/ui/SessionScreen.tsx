@@ -4,10 +4,10 @@
 // notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
 // right pane (G-057).
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { formatCivilDate, t } from '@ritm/i18n';
-import { newOperationId } from '@ritm/backend';
-import type { Uuid } from '@ritm/shared/ids';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import { formatCivilDate, t } from '@reps/i18n';
+import { newOperationId } from '@reps/backend';
+import type { Uuid } from '@reps/shared/ids';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
   Button,
   ConfirmDialog,
@@ -18,8 +18,8 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } from '@ritm/domain-strength/model';
-import type { RevisedSet } from '@ritm/domain-strength/data';
+import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } from '@reps/domain-strength/model';
+import type { RevisedSet } from '@reps/domain-strength/data';
 import { SetFields } from './ActiveWorkoutScreen.tsx';
 import { commandText, inputText, Problem, setSummary, type StrengthContext } from './shared.tsx';
 

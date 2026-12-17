@@ -1,12 +1,12 @@
-# Goal: Ritm approved PFs done in full
+# Goal: Reps approved PFs done in full
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
 ## How to run
 
-Start it from any session on this repository with `Run goals/ritm-pf-full.md`.
+Start it from any session on this repository with `Run goals/reps-pf-full.md`.
 
-1. Read this file and `goals/ritm-pf-full.state.json`. The state file is the only record of progress. Chat history is
+1. Read this file and `goals/reps-pf-full.state.json`. The state file is the only record of progress. Chat history is
    never needed.
 2. Pick the first step whose status is `pending` and whose `needs` are all `done`. Never rerun a step marked `done`.
 3. Do that one step with the `build` skill (a PT is one package or part of one; apply the Checks below). If the checks
@@ -14,7 +14,7 @@ Start it from any session on this repository with `Run goals/ritm-pf-full.md`.
    state file on the step's branch and push.
 4. Go on to the next step. Stop when the owner says stop, when a stop condition in `docs/flow-07/operating-model.md`
    §7.2 fires, when a question arises that the owner answers below do not cover, or when no step is pending.
-5. To run one step only, say `Run goals/ritm-pf-full.md, step PT-001`. It runs only if its `needs` are done.
+5. To run one step only, say `Run goals/reps-pf-full.md, step PT-001`. It runs only if its `needs` are done.
 
 Status values are `pending`, `done`, `blocked` (reason in `notes`) and `invalid`. A `blocked` step whose notes name an
 unresolved owner item is reported, then skipped (`goals/README.md`, step 6). If a `done` step's output is missing or no
@@ -24,10 +24,10 @@ longer passes its checks, set it to `invalid`, stop and tell the owner.
 
 Hierarchy: goal, then tier (approved class), then PF, then its PT tasks, then one `PF-nnn` close step per PF. Every
 step id is a PT id, or the PF id for the close step. A PF close step needs all its PTs; it updates the PF row in
-`docs/research/ritm-feature-proposals.md` with evidence.
+`docs/research/reps-feature-proposals.md` with evidence.
 
-Sources: PF rows and register ids in `docs/research/ritm-feature-proposals.md`; PT tasks, dependencies and effort in
-`docs/research/ritm-implementation-plan.md` (Tasks); scope in `docs/flow-10/selection.json`; delivery status in
+Sources: PF rows and register ids in `docs/research/reps-feature-proposals.md`; PT tasks, dependencies and effort in
+`docs/research/reps-implementation-plan.md` (Tasks); scope in `docs/flow-10/selection.json`; delivery status in
 `docs/backlog.md`. The rules in `CLAUDE.md` and everything it lists under "Read first" apply.
 
 ### Owner answers (2026-12-15). These are recorded decisions: do not ask them again

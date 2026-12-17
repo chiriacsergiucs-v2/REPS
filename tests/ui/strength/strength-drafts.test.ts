@@ -9,12 +9,12 @@ import {
   type StrengthServer,
   type WorkoutDraft,
 } from '../../../apps/web/src/domains/strength/index.ts';
-import { draftStore } from '@ritm/device';
+import { draftStore } from '@reps/device';
 import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok } from '@ritm/shared/result';
-import type { IanaZone, Instant } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok } from '@reps/shared/result';
+import type { IanaZone, Instant } from '@reps/shared/time';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const B = 'bbbbbbbb-0000-4000-8000-000000000002' as AccountId;

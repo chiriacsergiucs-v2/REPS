@@ -1,6 +1,6 @@
 // Task 715 part C (D-729 catch-up for Tasks 708 and 746): the workouts list, the calendar and the exercise history. The
 // strength data port is a fake whose methods answer "offline" unless a test supplies them.
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
@@ -28,7 +28,7 @@ jest.mock('../../src/platform/commands.ts', () => ({
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
-jest.mock('@ritm/domain-transfer', () => ({
+jest.mock('@reps/domain-transfer', () => ({
   transferData: {
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
@@ -37,8 +37,8 @@ jest.mock('@ritm/domain-transfer', () => ({
 }));
 const mockStrength: Record<string, jest.Mock> = {};
 const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
-jest.mock('@ritm/domain-strength', () => ({
-  ...jest.requireActual('@ritm/domain-strength'),
+jest.mock('@reps/domain-strength', () => ({
+  ...jest.requireActual('@reps/domain-strength'),
   strengthData: new Proxy({}, { get: (_target, name: string) => (mockStrength[name] ??= jest.fn(mockOffline)) }),
 }));
 

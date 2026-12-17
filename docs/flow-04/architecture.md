@@ -17,7 +17,7 @@ flowchart LR
   client(["Client: phone browser or installed web app"])
   trainer(["Trainer: phone or desktop browser"])
   operator(["Pilot operator: provider console, service role"])
-  app["Ritm web app: static files on the host (ADR-002, ADR-018)"]
+  app["Reps web app: static files on the host (ADR-002, ADR-018)"]
   api["Backend API: REST reads under RLS, RPC to SQL functions (ADR-005, ADR-006)"]
   auth["Backend auth: email one-time code (ADR-007)"]
   db[("Postgres: tables, RLS, SQL functions, measurement_events")]
@@ -55,7 +55,7 @@ flowchart TB
     end
     subgraph Platform["src/platform"]
       commands["commands: runCommand, newOperationId"]
-      deviceStore["device-store: draftStore (IndexedDB ritm)"]
+      deviceStore["device-store: draftStore (IndexedDB reps)"]
       backend["backend: query, SDK client (only importer of the SDK)"]
       i18n["i18n: t, formatDecimal, formatDate"]
     end

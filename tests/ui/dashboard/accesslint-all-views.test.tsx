@@ -84,7 +84,7 @@ describe('G-126 AccessLint scan of the loading and failure states', () => {
   });
 
   test('the English shell and Task page', async () => {
-    window.localStorage.setItem('ritm-plan-lang', 'en');
+    window.localStorage.setItem('reps-plan-lang', 'en');
     await renderRoute('#/sarcina/44', heading);
     expect(screen.getByRole('button', { name: /Schimbă în română/ })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Task 44 · /);

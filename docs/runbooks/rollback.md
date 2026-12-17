@@ -17,7 +17,7 @@ OA-01..OA-03 and is not recorded as done; check the prerequisites below before t
   The API is not reachable from the agent sessions, so the owner checks this in Settings › Environments (G-105).
 - `production` has the variable `VITE_BACKEND_URL`: the `approve` job fails closed while it is empty. For a rehearsal
   any valid URL is enough, for example `https://production.invalid` (no production backend exists before WP-090).
-- `staging` has `VITE_BACKEND_URL`, `VITE_BACKEND_PUBLISHABLE_KEY` and the secret `RITM_DB_URL` (OA-02).
+- `staging` has `VITE_BACKEND_URL`, `VITE_BACKEND_PUBLISHABLE_KEY` and the secret `REPS_DB_URL` (OA-02).
 - The release variables `VITE_CONTROLLER_*` may stay unset on staging: the build then carries the placeholder
   identity (ADR-027, D-491).
 

@@ -5,8 +5,8 @@
 // a later `set`) is held in `latest`, reads answer from it, and a `set` is written only after the delete has settled.
 // Otherwise the pending native delete would erase the newer value (Task 706). A failed delete is logged by code only
 // (QG-05) and the key stays hidden for this run.
-import type { SessionStore } from '@ritm/backend';
-import { logUnexpected } from '@ritm/shared/logger';
+import type { SessionStore } from '@reps/backend';
+import { logUnexpected } from '@reps/shared/logger';
 import * as SecureStore from 'expo-secure-store';
 
 /** Keys with a delete in flight. */

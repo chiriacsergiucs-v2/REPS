@@ -126,7 +126,7 @@ export function render(values) {
     const own = Object.fromEntries(Object.entries(colors).map(([name, perTheme]) => [name, perTheme[id]]));
     return `  '${id}': { id: '${id}', scheme: '${scheme}', glass: ${glass}, glassEdge: ${JSON.stringify(glassEdge[id])}, colors: ${JSON.stringify(own)} },`;
   };
-  return `// Generated from packages/tokens/tokens.json by \`pnpm --filter @ritm/tokens run generate\`. Do not edit.
+  return `// Generated from packages/tokens/tokens.json by \`pnpm --filter @reps/tokens run generate\`. Do not edit.
 // The typed native theme (ADR-032, Task 705): four themes, colours, spacing, radius and the type scale. Glass surfaces keep
 // their translucent colours; \`glass\`, \`glassBlur\` and \`glassEdge\` (the inset top highlight and the outer shadow,
 // null in the solid themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
@@ -237,8 +237,8 @@ export function renderWeb(values) {
     ...Object.entries(radius).map(([name, v]) => `  --radius-${toKebab(name)}: ${cssLength(v)};`),
   ];
   const block = (id, lines) => `${THEME_RULES[id]} {\n${lines.join('\n')}\n}`;
-  return `/* Generated from packages/tokens/tokens.json by \`pnpm --filter @ritm/tokens run generate\`. Do not edit.
-   The Ritm design-system tokens as CSS custom properties: four themes by the root attributes \`data-mode\` (light | dark)
+  return `/* Generated from packages/tokens/tokens.json by \`pnpm --filter @reps/tokens run generate\`. Do not edit.
+   The Reps design-system tokens as CSS custom properties: four themes by the root attributes \`data-mode\` (light | dark)
    and \`data-surface\` (glass | solid). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
 
 ${block('dark-glass', [...rule('dark-glass'), '', ...fixed])}
@@ -265,7 +265,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--check')) {
     const stale = files.filter(([path, text]) => !existsSync(path) || readFileSync(path, 'utf8') !== text);
     for (const [, , label] of stale)
-      console.error(`Out of date: ${label}. Run \`pnpm --filter @ritm/tokens run generate\`.`);
+      console.error(`Out of date: ${label}. Run \`pnpm --filter @reps/tokens run generate\`.`);
     if (stale.length > 0) process.exit(1);
     console.log('Generated native theme and web stylesheet are up to date.');
   } else {

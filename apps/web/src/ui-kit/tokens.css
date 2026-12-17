@@ -1,5 +1,5 @@
-/* Web-only additions to the Ritm design tokens. The tokens themselves (four themes, type, space, radius) are generated
-   into `@ritm/tokens/web.css` from the design-system artifact's tokens.json (Task 714; the artifact wins on any
+/* Web-only additions to the Reps design tokens. The tokens themselves (four themes, type, space, radius) are generated
+   into `@reps/tokens/web.css` from the design-system artifact's tokens.json (Task 714; the artifact wins on any
    difference, CLAUDE.md, Design source), and main.tsx imports that file first. This file keeps what the artifact's token
    file does not carry: the touch target and the focus ring. Layout and motion are identical in all four themes. */
 

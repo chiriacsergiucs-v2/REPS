@@ -8,7 +8,7 @@
 
 ## Problem
 
-Decide how far Ritm works without connectivity. The baseline requires a draft on interruption [B:252], validates
+Decide how far Reps works without connectivity. The baseline requires a draft on interruption [B:252], validates
 same-device recovery [B:390], [B:820], and keeps offline finishing open pending evidence from pilot gyms [B:831].
 
 ## Constraints
@@ -88,7 +88,7 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
 ## Revision 2026-12-09 (FLOW 09, corrections-A)
 
 - **Pending commands persisted (D-427, RV2-011).** Every command's operation id, name and payload are written to the
-  device store (`ritm` / `pendingCommands`, account-keyed) before sending and removed on a definitive answer; at
+  device store (`reps` / `pendingCommands`, account-keyed) before sending and removed on a definitive answer; at
   launch the app resends each with its stored id. A reload or tab eviction during an unconfirmed food save, acceptance
   or note publication therefore no longer creates a second record (BR-019). Contract C-PL-04.
 - **Persistent storage (D-429, RV2-030).** The app calls `navigator.storage.persist()` on the first draft or pending

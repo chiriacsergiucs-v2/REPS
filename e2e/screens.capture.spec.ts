@@ -1,15 +1,15 @@
 // Screen capture for the Pages dashboard ("First screens"): the production build against the local stack, one new
 // account that signs in by emailed code, logs a food day and a workout, and visits the main screens. It asserts only
-// that each screen is reached; the PNGs and `screens.json` go to RITM_SCREENS_DIR, so the capture never runs in CI
+// that each screen is reached; the PNGs and `screens.json` go to REPS_SCREENS_DIR, so the capture never runs in CI
 // (the spec skips without that variable). Run: `node scripts/with-local-stack.mjs pnpm build`, then
-// `RITM_SCREENS_DIR=docs/flow-08/screens node scripts/with-local-stack.mjs pnpm exec playwright test e2e/screens.capture.spec.ts`.
+// `REPS_SCREENS_DIR=docs/flow-08/screens node scripts/with-local-stack.mjs pnpm exec playwright test e2e/screens.capture.spec.ts`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
-const DIR = process.env.RITM_SCREENS_DIR ?? '';
+const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
+const DIR = process.env.REPS_SCREENS_DIR ?? '';
 
-test.skip(!DIR || !MAILPIT, 'capture only: set RITM_SCREENS_DIR and run through scripts/with-local-stack.mjs');
+test.skip(!DIR || !MAILPIT, 'capture only: set REPS_SCREENS_DIR and run through scripts/with-local-stack.mjs');
 // A Romanian device: native date fields show the ro-RO order, as the participants' phones do (ADR-014).
 test.use({ locale: 'ro-RO', timezoneId: 'Europe/Bucharest' });
 

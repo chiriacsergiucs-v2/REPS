@@ -10,9 +10,9 @@
   `adr/ADR-007-authentication.md` where contracts.md pointed to them), FLOW 02 `features.json` (eligibility), and the
   baseline prototype verification [B:866-879], the entry paths [B:577-581] and the glossary [B:880-896].
 - **Files read:** every file listed in Scope. `screens.md` was read in full (lines 1-2010; the generated copy register at
-  2007-2445 was searched rather than read line by line). `docs/apf/Ritm-V1-APF.md` was read for RUN FLOW 05 (lines 90-96)
+  2007-2445 was searched rather than read line by line). `docs/apf/Reps-V1-APF.md` was read for RUN FLOW 05 (lines 90-96)
   and RUN FLOW 09 (lines 128-136).
-- **Baseline version:** `sha256sum docs/baseline/Ritm-baseline.md` = `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`.
+- **Baseline version:** `sha256sum docs/baseline/Reps-baseline.md` = `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`.
   This matches the hash that FLOW 05 cites (`navigation.md:3-4`).
 - **Method:**
   1. Map each screen's state table to the FLOW 03 state model it implements (SM-1..SM-5).
@@ -24,7 +24,7 @@
   7. Scan for cedilla diacritics.
   8. Compare the copy with the labels in the baseline prototype.
 - **Commands run (this session, scratchpad `/tmp/claude-0/s/622340385658/scratchpad/`):**
-  - `sha256sum docs/baseline/Ritm-baseline.md`
+  - `sha256sum docs/baseline/Reps-baseline.md`
   - `node contrast.mjs`. This applies the WCAG 2.x relative-luminance formula to 28 pairs: 8 that FLOW 05 claims and 20
     that it does not list. Results are quoted in the findings and in _Verified as sound_.
   - `node -e 'new Intl.PluralRules("ro").select(n)'` for n = 0, 1, 2, 19, 20, 101, 102 and 120. Output: 0 → `few`,

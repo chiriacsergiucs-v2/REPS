@@ -3,8 +3,8 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { pluralText, resetWizard } from '../../../apps/web/src/domains/transfer/index.ts';
-import { t } from '@ritm/i18n';
-import type { IanaZone } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { IanaZone } from '@reps/shared/time';
 import type { FakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectAccessible, renderApp, type RenderAppOptions } from '../setup.tsx';
 

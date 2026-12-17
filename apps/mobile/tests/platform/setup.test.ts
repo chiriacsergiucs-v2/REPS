@@ -1,6 +1,6 @@
 // Task 715 (D-729 catch-up for Task 705): setupPlatform and config.ts hand the packages their native implementations.
-// The real @ritm/backend and @ritm/device run; only the native modules are mocked.
-import type { Environment } from '@ritm/backend';
+// The real @reps/backend and @reps/device run; only the native modules are mocked.
+import type { Environment } from '@reps/backend';
 
 type LinkingMock = {
   getInitialURL: jest.Mock<Promise<string | null>, []>;
@@ -24,16 +24,16 @@ jest.mock('expo-network', () => ({
 jest.mock('expo-linking', () => ({
   getInitialURL: jest.fn(async () => null),
   clearInitialURL: jest.fn(),
-  createURL: jest.fn((path: string) => `ritm://${path}`),
+  createURL: jest.fn((path: string) => `reps://${path}`),
 }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { nativeBuildVersion: '42' } }));
 // Calls through to the real door, and records what it was given.
-jest.mock('@ritm/backend', () => {
-  const actual = jest.requireActual<typeof import('@ritm/backend')>('@ritm/backend');
+jest.mock('@reps/backend', () => {
+  const actual = jest.requireActual<typeof import('@reps/backend')>('@reps/backend');
   return { ...actual, configureBackend: jest.fn(actual.configureBackend) };
 });
 
-const ACCOUNT = '11111111-1111-4111-8111-111111111111' as import('@ritm/shared/ids').AccountId;
+const ACCOUNT = '11111111-1111-4111-8111-111111111111' as import('@reps/shared/ids').AccountId;
 const ENV_NAMES = ['EXPO_PUBLIC_BACKEND_URL', 'EXPO_PUBLIC_BACKEND_PUBLISHABLE_KEY'] as const;
 const saved = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
 
@@ -45,9 +45,9 @@ function load(env: Partial<Record<(typeof ENV_NAMES)[number], string>> = {}) {
   }
   jest.resetModules();
   const linking = jest.requireMock<LinkingMock>('expo-linking');
-  const backend = jest.requireActual<typeof import('@ritm/backend')>('@ritm/backend');
-  const mocked = jest.requireMock<{ configureBackend: jest.Mock }>('@ritm/backend');
-  const device = jest.requireActual<typeof import('@ritm/device')>('@ritm/device');
+  const backend = jest.requireActual<typeof import('@reps/backend')>('@reps/backend');
+  const mocked = jest.requireMock<{ configureBackend: jest.Mock }>('@reps/backend');
+  const device = jest.requireActual<typeof import('@reps/device')>('@reps/device');
   const setup = jest.requireActual<typeof import('../../src/platform/setup.ts')>('../../src/platform/setup.ts');
   const config =
     jest.requireActual<typeof import('../../src/platform/config.ts')>('../../src/platform/config.ts').config;
@@ -91,7 +91,7 @@ describe('setupPlatform', () => {
     expect(backend.backendConfigured()).toBe(true);
   });
 
-  it('registers the AsyncStorage device store with @ritm/device', async () => {
+  it('registers the AsyncStorage device store with @reps/device', async () => {
     const { setup, device } = load();
     expect(await device.draftStore.get(ACCOUNT)).toEqual({ ok: false, error: { kind: 'storage_unavailable' } });
     await setup.setupPlatform();
@@ -103,7 +103,7 @@ describe('setupPlatform', () => {
     const order: string[] = [];
     linking.getInitialURL.mockImplementation(async () => {
       order.push('read');
-      return 'ritm://#access_token=a&refresh_token=r';
+      return 'reps://#access_token=a&refresh_token=r';
     });
     configureBackend.mockImplementationOnce(() => void order.push('configure'));
     await setup.setupPlatform();
@@ -113,22 +113,22 @@ describe('setupPlatform', () => {
 
   it('forgets the initial URL when the real door takes a sign-in fragment, and leaves a plain link alone', async () => {
     const first = load();
-    first.linking.getInitialURL.mockResolvedValue('ritm://#access_token=a&refresh_token=r');
+    first.linking.getInitialURL.mockResolvedValue('reps://#access_token=a&refresh_token=r');
     await first.setup.setupPlatform();
     expect(first.linking.clearInitialURL).toHaveBeenCalledTimes(1);
 
     const second = load();
-    second.linking.getInitialURL.mockResolvedValue('ritm://journal?x=1');
+    second.linking.getInitialURL.mockResolvedValue('reps://journal?x=1');
     await second.setup.setupPlatform();
     expect(second.linking.clearInitialURL).not.toHaveBeenCalled();
   });
 
-  it('gives the ritm:// redirect, the cached connection state and the parsed launch location', async () => {
+  it('gives the reps:// redirect, the cached connection state and the parsed launch location', async () => {
     const { setup, linking, configureBackend } = load();
-    linking.getInitialURL.mockResolvedValue('ritm://p/q?a=1#frag');
+    linking.getInitialURL.mockResolvedValue('reps://p/q?a=1#frag');
     await setup.setupPlatform();
     const environment = (configureBackend.mock.calls[0]?.[0] as { environment: Environment }).environment;
-    expect(environment.redirectUrl('/')).toBe('ritm://');
+    expect(environment.redirectUrl('/')).toBe('reps://');
     expect(linking.createURL).toHaveBeenCalledWith('');
     expect(environment.isOnline()).toBe(true);
     expect(environment.launchLocation()).toEqual({ hash: '#frag', search: '?a=1', pathname: '/q' });

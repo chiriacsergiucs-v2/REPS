@@ -3,13 +3,13 @@
 // opens the fragment link signed out, signs in, sees both categories unticked and accepts; the client then shares
 // workouts and revokes them. T-004 (the link returns to the invitation after sign-in), T-225 (the token never in the
 // address after load, nor in `next`), T-096 (confirmed state after each change). Needs a build made with the stack's
-// public settings and RITM_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5); without a stack it is skipped.
-// RITM_SHOTS, when set, is a directory for the screenshots of each step.
+// public settings and REPS_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5); without a stack it is skipped.
+// REPS_SHOTS, when set, is a directory for the screenshots of each step.
 import { expect, test, type Page } from '@playwright/test';
 import { giveConsent } from './support/stack.ts';
 
-const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
-const SHOTS = process.env.RITM_SHOTS ?? '';
+const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
+const SHOTS = process.env.REPS_SHOTS ?? '';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
 

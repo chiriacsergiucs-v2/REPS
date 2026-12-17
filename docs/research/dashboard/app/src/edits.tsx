@@ -12,7 +12,7 @@ import {
   type PlanningExport,
 } from './planningExport.ts';
 
-export const EDITS_KEY = 'ritm-planning-edits';
+export const EDITS_KEY = 'reps-planning-edits';
 
 export type EditsCtx = {
   edits: Edits;

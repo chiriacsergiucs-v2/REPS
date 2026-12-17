@@ -6,7 +6,7 @@
 // or estimate that does not exist is not shown, never as zero. Owner-only: a trainer never reaches this screen (BR-025,
 // D-500). The progress is a list of its points, not a drawn graph: a chart needs a vector-drawing package the app does not
 // have (Task 746 evidence); the web's table of the same points is the text alternative of its graph.
-import { formatDecimal, t } from '@ritm/i18n';
+import { formatDecimal, t } from '@reps/i18n';
 import {
   convertLoad,
   EPLEY_MODEL,
@@ -20,11 +20,11 @@ import {
   type PerformedSet,
   type ProgressPoint,
   type WorkoutSession,
-} from '@ritm/domain-strength';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@ritm/ui-native';
+} from '@reps/domain-strength';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';

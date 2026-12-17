@@ -18,10 +18,10 @@ import type {
   WorkoutSession,
 } from '../../../apps/web/src/domains/strength/index.ts';
 import type { DraftPort } from '../../../apps/web/src/domains/strength/index.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok } from '@ritm/shared/result';
-import type { CivilDate, Instant } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok } from '@reps/shared/result';
+import type { CivilDate, Instant } from '@reps/shared/time';
 
 export type FinishFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'unauthenticated' | 'consent_required' | null;
 

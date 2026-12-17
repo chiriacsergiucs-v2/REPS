@@ -93,11 +93,11 @@ export function specifiers(text: string): Array<{ specifier: string; typeOnly: b
 const EXTENSIONS = ['', '.ts', '.tsx', '.js', '.mjs', '/index.ts', '/index.tsx'];
 
 /**
- * A `@ritm/<package>[/subpath]` specifier as the file the package's `exports` map names (source-only packages, no build
+ * A `@reps/<package>[/subpath]` specifier as the file the package's `exports` map names (source-only packages, no build
  * step); null when the package or the subpath is not exported.
  */
 export function workspaceTarget(specifier: string): string | null {
-  const [, name = '', ...rest] = /^@ritm\/([^/]+)(?:\/(.*))?$/.exec(specifier) ?? [];
+  const [, name = '', ...rest] = /^@reps\/([^/]+)(?:\/(.*))?$/.exec(specifier) ?? [];
   const path = `packages/${name}/package.json`;
   if (!name || !existsSync(path)) return null;
   const exports = (JSON.parse(readFileSync(path, 'utf8')) as { exports?: Record<string, string> }).exports ?? {};
@@ -113,7 +113,7 @@ export function resolve(
   from: string,
   specifier: string,
 ): { target: string | null; external: string | null } {
-  if (specifier.startsWith('@ritm/')) {
+  if (specifier.startsWith('@reps/')) {
     const target = workspaceTarget(specifier);
     if (target) return { target, external: null };
   }

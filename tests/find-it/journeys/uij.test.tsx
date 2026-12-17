@@ -10,9 +10,9 @@ import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { resetWizard, type SaveFile } from '../../../apps/web/src/domains/transfer/index.ts';
-import { t } from '@ritm/i18n';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { OperationId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, Instant } from '@reps/shared/time';
 import {
   ANA,
   clientRoute,

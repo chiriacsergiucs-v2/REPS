@@ -1,6 +1,6 @@
 # FLOW 05 — Navigation, app shell and routes
 
-- Stage: RUN FLOW 05 (senior UI engineering), run 2026-12-08. Baseline `docs/baseline/Ritm-baseline.md`, sha256
+- Stage: RUN FLOW 05 (senior UI engineering), run 2026-12-08. Baseline `docs/baseline/Reps-baseline.md`, sha256
   `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`.
 - Inputs: `docs/flow-03/*` (functional specs, rules, journeys, state models, decisions), `docs/flow-04/domains.md`,
   `docs/adr/*`, `docs/flow-02/features.json` (26 eligible features). FLOW 04 data model and contracts were being
@@ -23,8 +23,8 @@
 Phone, 390 px                                   Desktop, 1280 px
 ┌──────────────────────────────┐               ┌───────────┬──────────────────────────────────────────┐
 │ [CMP-002 TopBar]             │               │ CMP-003   │ [CMP-002 TopBar: Cont]                   │
-│ ritm.                   Cont │               │ NavRail   ├──────────────────────────────────────────┤
-├──────────────────────────────┤               │ ritm.     │ [CMP-004 StatusBanner: offline/expired]  │
+│ reps.                   Cont │               │ NavRail   ├──────────────────────────────────────────┤
+├──────────────────────────────┤               │ reps.     │ [CMP-004 StatusBanner: offline/expired]  │
 │ [CMP-004 StatusBanner]       │               │ Jurnal    │                                          │
 ├──────────────────────────────┤               │ Mâncare   │  <main id="main"> screen content,        │
 │ <main id="main">             │               │ Antrena-  │  max width 720 px for forms and lists,   │
@@ -39,7 +39,7 @@ Full labels on the phone bar; a label may wrap to two lines (UI-D29).
 ```
 
 - `CMP-001 AppShell` owns: the skip link `k:shell.skip` "Sari la conținut" (Skip to content) [P]; the top bar with the
-  wordmark "ritm." [B:885] (a link to `/jurnal` named `k:shell.homeLink` "ritm. — Jurnal" (ritm. — Journal) [P]) and the account button `k:nav.account` "Cont" (Account) [P]; the status banner; the primary
+  wordmark "reps." [B:885] (a link to `/jurnal` named `k:shell.homeLink` "reps. — Jurnal" (reps. — Journal) [P]) and the account button `k:nav.account` "Cont" (Account) [P]; the status banner; the primary
   navigation; the toast region (`CMP-015`, one `aria-live="polite"` region); the route outlet.
 - The screen title lives only in `main` as the `h1`; the top bar holds the wordmark and "Cont" (RV3-031).
 - Signed-out routes (`/autentificare`, and the not-found page for a signed-out visitor) render the shell **without** the

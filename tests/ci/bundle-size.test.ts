@@ -39,7 +39,7 @@ describe('bundle size report (T-201)', () => {
   });
 
   test('P: measure reads raw and gzip sizes from a folder', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'ritm-bundle-'));
+    const dir = mkdtempSync(join(tmpdir(), 'reps-bundle-'));
     writeFileSync(join(dir, 'index-AAAAAAAA.js'), 'x'.repeat(1000));
     const r = measure(dir);
     expect(r.chunks['index.js']?.bytes).toBe(1000);
@@ -114,7 +114,7 @@ describe('bundle size report (T-201)', () => {
   });
 
   test('P: measure marks the start files from the index.html beside the assets folder (G-092)', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ritm-bundle-'));
+    const root = mkdtempSync(join(tmpdir(), 'reps-bundle-'));
     const dir = join(root, 'assets');
     mkdirSync(dir);
     writeFileSync(join(dir, 'index-AAAAAAAA.js'), 'x'.repeat(100));

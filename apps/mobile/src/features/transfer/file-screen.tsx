@@ -11,15 +11,15 @@ import {
   type DateOrder,
   type DecimalMark,
   type Delimiter,
-} from '@ritm/domain-transfer';
-import { t } from '@ritm/i18n';
-import { AppText, Button, StatusBanner } from '@ritm/ui-native';
+} from '@reps/domain-transfer';
+import { t } from '@reps/i18n';
+import { AppText, Button, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
 import { ChoiceGroup, NoteField, Toggle } from '../ui.tsx';
 import { ResumePanel, SentImportNotice, WizardDraftKeeper } from './draft.tsx';
 import { sha256Hex, utf8Bytes } from './hash.ts';
 import { RawRowsTable, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { EMPTY_MAPPING, updateWizard } from '@ritm/domain-transfer';
+import { EMPTY_MAPPING, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 const PREVIEW_ROWS = 10; // display only

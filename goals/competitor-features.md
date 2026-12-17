@@ -6,7 +6,7 @@
 
 The owner asked for deep research into every feature that two mobile apps offer, free and premium: **Eat and Track**,
 and **Mero** limited to food and exercise tracking. The result is a tree of every existing feature, written as user
-stories. This is research input only. It does not change Ritm's scope (`docs/flow-10/scope-manifest.md`) or the
+stories. This is research input only. It does not change Reps's scope (`docs/flow-10/scope-manifest.md`) or the
 feature register (`docs/flow-02/feature-register.md`).
 
 Hard rules: never invent a feature, tier, date, version or user opinion. Each one cites a source or carries `[VERIFY]`
@@ -61,7 +61,7 @@ For each app, the output file has these sections in order:
 - F. Gaps and `[VERIFY]` items.
 - G. A numbered source list, with URLs and the store region where relevant. The other sections cite these numbers.
 
-No comparison between the apps and no recommendations for Ritm.
+No comparison between the apps and no recommendations for Reps.
 
 ### Defaults (change if needed)
 

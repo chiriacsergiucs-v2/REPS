@@ -26,7 +26,7 @@
 
 | Input | How it was read |
 | --- | --- |
-| `docs/apf/Ritm-V1-APF.md` | In full: operating contract, decision policy, quality contract, RUN FLOW 04 (lines 76-88) |
+| `docs/apf/Reps-V1-APF.md` | In full: operating contract, decision policy, quality contract, RUN FLOW 04 (lines 76-88) |
 | `docs/apf/review.md` | In full (APF-R01..R10, D-001..D-008) |
 | `docs/flow-04/adr/ADR-000..ADR-022` | ADR-000, 001, 005-016, 019-022 in full; ADR-002, 003, 004, 017, 018 Decision sections |
 | `docs/flow-04/domains.md` | In full |
@@ -37,13 +37,13 @@
 | `docs/flow-03/stage-report.md` | In full |
 | `docs/flow-03/journeys.md` | Lines 1-40 and 113-160 (J-01, J-02, J-07..J-10); J-03..J-06 and the cognitive-load table were not needed for data or contracts |
 | `docs/flow-02/features.json` | The 26 eligible records (id, classification, domain, dependsOn) by script |
-| `docs/baseline/Ritm-baseline.md` | Lines cited in the outputs, read directly: 26-47, 53, 57-59, 63-65, 77, 388-408, 432, 438, 472, 486, 492, 587, 609, 629, 643-645, 706, 722-730, 806-864 |
+| `docs/baseline/Reps-baseline.md` | Lines cited in the outputs, read directly: 26-47, 53, 57-59, 63-65, 77, 388-408, 432, 438, 472, 486, 492, 587, 609, 629, 643-645, 706, 722-730, 806-864 |
 
 ## Source versions
 
 | Source | sha256 (first 16) |
 | --- | --- |
-| Baseline `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` (full: `296dccef…bc0c7`) |
+| Baseline `docs/baseline/Reps-baseline.md` | `296dccef2d216d64` (full: `296dccef…bc0c7`) |
 | `docs/flow-02/features.json` | `37e079c538a1eecf` |
 | `docs/flow-03/functional-specs.md` | `7da5685d60274dde` |
 | `docs/flow-03/business-rules.md` | `9ebb9a95348e76fa` |
@@ -51,7 +51,7 @@
 | `docs/flow-03/decisions.md` | `b67c802f8dbc3907` |
 | `docs/flow-03/journeys.md` | `2e5de11bd70d1bcb` |
 | `docs/flow-04/domains.md` (unchanged by 04b) | `03f2299f271cdc54` |
-| `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
+| `docs/apf/Reps-V1-APF.md` | `757b8dd93a90e0e5` |
 | ADRs before 04b edits: 000 `e13e157f73ae`, 007 `235c5aeea9b3`, 009 `4290fe330939`, 010 `eab1b79565ee`, 013 `99a5cf790086`, 015 `d73ebf36c425`, 016 `05601180cec6` (first 12) | |
 
 Whether the baseline copy is the latest library revision remains unverified (GAP-006, KA-007).

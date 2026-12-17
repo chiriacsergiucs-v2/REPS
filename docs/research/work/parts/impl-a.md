@@ -1,6 +1,6 @@
 # Implementation per app, area 13.1 (part A of step S16)
 
-Output of step S16 of `goals/ritm-feature-plan.md`, part A: catalogue features of area 13.1, Food logging and food
+Output of step S16 of `goals/reps-feature-plan.md`, part A: catalogue features of area 13.1, Food logging and food
 database (CAT-001 to CAT-018). For each feature, one table row per raw row. Every cell is copied or condensed from
 `docs/research/competitor-research.md` chapters 2-10 through `docs/research/work/raw-features.md`; the last column
 gives the line in the research file. No outside knowledge was added; "Not recorded" means the chapters are silent.
@@ -297,8 +297,8 @@ Kept outside the repository, in the session scratchpad. Output as run: `expected
 #!/usr/bin/env python3
 # S16 part A check: every raw row mapped to CAT-001..CAT-018 in chapter 13.13 appears exactly once, in the block of its CAT.
 import re
-R = '/home/user/RitM/docs/research/competitor-research.md'
-P = '/home/user/RitM/docs/research/work/parts/impl-a.md'
+R = '/home/user/REPS/docs/research/competitor-research.md'
+P = '/home/user/REPS/docs/research/work/parts/impl-a.md'
 t = open(R).read()
 mp = {'RAW-' + a: int(b) for a, b in re.findall(r'([A-Z]+-\d+)=CAT-(\d+)', t[t.index('### 13.13 Mapping'):])}
 expected = {k: v for k, v in mp.items() if 1 <= v <= 18}

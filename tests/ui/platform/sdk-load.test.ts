@@ -37,14 +37,14 @@ const settings = {
 };
 
 /** A fresh backend module and SDK mock per test: nothing loaded yet. */
-let backend: typeof import('@ritm/backend');
+let backend: typeof import('@reps/backend');
 
 beforeEach(async () => {
   vi.clearAllMocks();
   state.failLoad = true;
   vi.resetModules();
   vi.doMock('@supabase/supabase-js', sdkModule);
-  backend = await import('@ritm/backend');
+  backend = await import('@reps/backend');
   // The web set-up is loaded after the reset, so it configures this test's fresh door.
   const { webEnvironment, webSessionStore } = await import('../../../apps/web/src/platform/setup.ts');
   backend.configureBackend({ settings, sessionStore: webSessionStore, environment: webEnvironment });

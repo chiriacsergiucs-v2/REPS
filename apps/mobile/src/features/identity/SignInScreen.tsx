@@ -2,9 +2,9 @@
 // steps and typed errors as apps/web/src/domains/identity/ui/SignInScreen.tsx). The session itself is held by the backend
 // door in the secure store, never in component state. A sign-in link from the e-mail that opened the app at launch is
 // taken by the session restore (cold start); a link arriving while the app runs is Task 712 and is not handled here.
-import { t, type MessageKey } from '@ritm/i18n';
-import { validateCode, validateEmail, type SignInError } from '@ritm/domain-identity';
-import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+import { t, type MessageKey } from '@reps/i18n';
+import { validateCode, validateEmail, type SignInError } from '@reps/domain-identity';
+import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useOnline } from '../../platform/network.ts';

@@ -2,10 +2,10 @@
 // Additive to §2.7 (WP-060 report, G-070): `RawTable.lines`, the `PreviewRow` fields `setOrder`, `sessionLabel`,
 // `problems` and `duplicateConfirmed`, `FormatChoices`, `ExerciseLink`, `RowFix` and `ImportSummary.unresolvedLabels`; G-074: `FormatChoices.headerRow`.
 // Additive, G-073 (owner decision 2026-12-14): `LoadInterpretation`.
-import type { CommonCommandError, Denied, Invalid } from '@ritm/shared/errors';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
+import type { CommonCommandError, Denied, Invalid } from '@reps/shared/errors';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 
 export type LoadUnit = 'kg' | 'lb';
 export type Delimiter = 'comma' | 'semicolon' | 'tab';

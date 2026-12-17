@@ -2,15 +2,15 @@
 // amount against the target that applies to the date (a weekday target wins over an every-day target). Water comes from
 // the water entries (F-091). Amounts only: no recommendation. Passed to the day as a slot when F-095 is enabled.
 import { useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t } from '@ritm/i18n';
-import type { CivilDate } from '@ritm/shared/time';
+import { LOCALE, t } from '@reps/i18n';
+import type { CivilDate } from '@reps/shared/time';
 import {
   formatAmount,
   resolveTarget,
   TARGET_NUTRIENTS,
   type DayNutrients,
   type NutrientTarget,
-} from '@ritm/domain-food/model';
+} from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, type FoodContext } from './shared.ts';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);

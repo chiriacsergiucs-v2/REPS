@@ -1,11 +1,11 @@
 # Chain-of-thought guide: how the feature plan was mapped, built and structured
 
-Companion to the flow (`goals/ritm-feature-plan.md`, `goals/ritm-feature-plan.state.json`) and the results
-(`docs/research/competitor-research.md`, `docs/research/ritm-feature-proposals.md`,
-`docs/research/ritm-implementation-plan.md`, `docs/research/ritm-execution-traceability.md`,
-`docs/research/work/`, `goals/reports/ritm-feature-plan-2026-12-12.md`). It explains the reasoning behind the shape of
+Companion to the flow (`goals/reps-feature-plan.md`, `goals/reps-feature-plan.state.json`) and the results
+(`docs/research/competitor-research.md`, `docs/research/reps-feature-proposals.md`,
+`docs/research/reps-implementation-plan.md`, `docs/research/ritm-execution-traceability.md`,
+`docs/research/work/`, `goals/reports/reps-feature-plan-2026-12-12.md`). It explains the reasoning behind the shape of
 the work and gives the data model and parsing contract a dashboard needs to navigate the results. Proposals only:
-nothing in these documents changes Ritm's approved scope.
+nothing in these documents changes Reps's approved scope.
 
 ## 1. The question the flow answers, and the shape that follows from it
 
@@ -14,11 +14,11 @@ competition offers" fixed to the recorded research. That one sentence forces the
 
 1. The research is the only source of competitor facts, so it must first be made whole, deduplicated and indexed
    without losing anything (phase A). Everything later cites it by line.
-2. "What the competition offers" has to become a list of capabilities before it can be compared with Ritm, so the
+2. "What the competition offers" has to become a list of capabilities before it can be compared with Reps, so the
    research is flattened into raw rows and then normalised into a catalogue (phase B). Two steps, because merging
    before listing hides what was merged.
-3. Comparison needs a precise picture of Ritm today, taken from the repository and not from memory (S17), then one
-   proposal entry per capability, with its status in Ritm, its implementation, its conflicts and its effort
+3. Comparison needs a precise picture of Reps today, taken from the repository and not from memory (S17), then one
+   proposal entry per capability, with its status in Reps, its implementation, its conflicts and its effort
    (phase C). "New features" come only from evidence (S21).
 4. A plan needs an order. Order comes from hard dependencies and from what the owner must decide first (ADRs,
    owner items, scope), not from value, because the owner has not chosen scope yet (phase D).
@@ -74,7 +74,7 @@ and an analysis pass (S02) that quoted every rule of the goal and split steps th
 - S16 added, per catalogue feature and per app, the behaviour, tier, platform, limits, first-seen and what users say,
   copied from the chapters. "Not recorded" marks silence rather than guessing.
 
-### Phase C, Ritm features (S17 to S23)
+### Phase C, Reps features (S17 to S23)
 
 - S17 took the current state from the repository by script (register, manifest, domains, ADR index, work packages,
   backlog, gaps) and from a read-only code walk (routes, tables, functions, tests). The orchestrator re-counted file,
@@ -141,8 +141,8 @@ Entities, their ids, where each lives and how they join. All ids are provisional
 | Raw feature row | `RAW-<APP>-nnn` | 318 | `work/raw-features.md` | rows starting `| RAW-`; columns: Raw id, Section, Feature as written, Tier/platform/limits, Tags, Source reference (chapter line) |
 | Catalogue feature | `CAT-nnn` | 96 in 10 areas | `competitor-research.md` chapter 13, slot `catalogue-features` | rows starting `| CAT-`; columns: Catalogue id, Catalogue feature, Every name used, Apps that have it, Raw rows, Tags carried; area headings `### 13.n`; mapping table in 13.13 |
 | Catalogue implementation | per CAT, per app | 96 blocks, 318 rows | same file, slot `catalogue-implementation` | `#### <feature name>` blocks whose first line is `Catalogue feature: CAT-nnn`; a table per block (App, Raw rows, Behaviour, Tier, Platform, Limits, First seen, Source lines) and a "What users say:" line |
-| Proposed feature entry | `PF-nnn` | 143 (PF-n equals CAT-n for n up to 96) | `ritm-feature-proposals.md` | table rows under `## Proposal table` (9 columns: PF id, Catalogue feature, Apps, Ritm domain, Register status, Register feature ids, Scope selection, Basis, Implemented in code today); entry blocks under `## Entries` as `#### PF-nnn <name>` with bullets Plain explanation, Technical summary, Possible implementation, (Evidence from PF-097), Dependencies, Conflicts, Needs ADR, Effort |
-| Hard and soft dependency | PF to PF | 175 hard, 359 soft | `ritm-implementation-plan.md` S24 edge table; source tables `work/parts/depclass-1..3.md` | rows `| PF-nnn |` with Layer, Hard needs, Needed by, Soft relations, Reasons |
+| Proposed feature entry | `PF-nnn` | 143 (PF-n equals CAT-n for n up to 96) | `reps-feature-proposals.md` | table rows under `## Proposal table` (9 columns: PF id, Catalogue feature, Apps, Reps domain, Register status, Register feature ids, Scope selection, Basis, Implemented in code today); entry blocks under `## Entries` as `#### PF-nnn <name>` with bullets Plain explanation, Technical summary, Possible implementation, (Evidence from PF-097), Dependencies, Conflicts, Needs ADR, Effort |
+| Hard and soft dependency | PF to PF | 175 hard, 359 soft | `reps-implementation-plan.md` S24 edge table; source tables `work/parts/depclass-1..3.md` | rows `| PF-nnn |` with Layer, Hard needs, Needed by, Soft relations, Reasons |
 | Early decision | `ED-nn` | 15 | plan S25 | `#### ED-nn <title>` blocks; traceability table "Decision, Title, Entries (count), Layer 0 and 1 count, Needs ADR" |
 | ADR candidate | `PA-nnn` | 22 | plan S26 | rows starting `| PA-`; columns: PA id, Question, Options, Evidence, PF entries that need it (count then ids), Earliest layer and entry, Milestone, Owner item, Relation to existing ADRs |
 | Milestone | `PM-nn` | 10 | plan S27 | summary table rows `| PM-`; subsections `### PM-nn <name>` with a feature table (PF id, Name, Effort, Scope selection), then Prerequisites, Exit criteria, Tests, Quality gates, Risk, Stop conditions |
@@ -152,7 +152,7 @@ Entities, their ids, where each lives and how they join. All ids are provisional
 | Matrix row A | per PF | 143 | `ritm-execution-traceability.md` S31 | rows `| PF-` under `### A. Entry to tasks` |
 | Matrix row B | per PT | 461 | same, S31 | rows `| PT-` under `### B. Task to entry` |
 | Sheet rows | per decision, PF, PT | 1 + 87, 143, 461 | same, S32 | `### 1. Order of owner decisions` (`| <n> | <id>: ...`), `### 2. Entries`, `### 3. Tasks`; Decision column is the last cell and is empty |
-| Goal step | `Snn`, `Snn.<key>` | 34 steps, 45 sub-steps | `goals/ritm-feature-plan.state.json` | JSON list `steps[]` with keys id, phase, step, needs, output, status, commit, date, notes, substeps |
+| Goal step | `Snn`, `Snn.<key>` | 34 steps, 45 sub-steps | `goals/reps-feature-plan.state.json` | JSON list `steps[]` with keys id, phase, step, needs, output, status, commit, date, notes, substeps |
 
 Join keys, in the direction the dashboard should navigate:
 
@@ -228,21 +228,21 @@ Parse order (each stage only needs the files above it):
    and implementation rows cite lines of this file. Parse the catalogue table (chapter 13.1 to 13.10), the mapping
    table (13.13) and the implementation blocks.
 2. `work/raw-features.md`: 318 rows keyed by RAW id, with the cited line.
-3. `ritm-feature-proposals.md`: the Proposal table (143 rows) and the entry blocks (bullets by field name); the
+3. `reps-feature-proposals.md`: the Proposal table (143 rows) and the entry blocks (bullets by field name); the
    Summary tables; "Considered, not added"; the Effort section ranking.
-4. `ritm-implementation-plan.md`: S24 edge table and layers; S25 ED blocks and traceability table; S26 PA table;
+4. `reps-implementation-plan.md`: S24 edge table and layers; S25 ED blocks and traceability table; S26 PA table;
    S27 summary and per-milestone subsections; S28 task blocks and the entry-to-tasks index; S29 PRK and PO tables.
 5. `ritm-execution-traceability.md`: matrix tables A and B; sheet sections 1 to 3; the S32 section 4 procedures
    and questions; S33 next steps.
-6. `goals/ritm-feature-plan.state.json` and the goal report for provenance (which step and commit produced what).
+6. `goals/reps-feature-plan.state.json` and the goal report for provenance (which step and commit produced what).
 
 Suggested views, each a join from section 4:
 
 - Research explorer: app chapter -> sections -> raw rows -> the catalogue features they fed; the conflicts and
   `[VERIFY]` index as a filterable list; the identity and pricing tables.
 - Catalogue: 10 areas -> 96 features -> per-app implementation rows and user opinion; which apps have each feature.
-- Ritm gap map: entries by domain and register status; the register features without a competitor match; the
-  current-state snapshot (`work/ritm-current-state.md`) for what exists today.
+- Reps gap map: entries by domain and register status; the register features without a competitor match; the
+  current-state snapshot (`work/reps-current-state.md`) for what exists today.
 - Entry page: the eight bullets, the hard needs and needed-by graph, its milestone, tasks, ADR candidates, open
   questions, effort basis, and the research lines it rests on.
 - Plan: layers (S24), milestones with entry counts and effort sums, the dependency DAG, the early decisions and
@@ -261,16 +261,16 @@ sheet rows with empty Decision cells.
 
 | File | Produced by | Role |
 | --- | --- | --- |
-| `goals/ritm-feature-plan.md` | owner and S02 | the flow: steps, rules, checks, defaults |
-| `goals/ritm-feature-plan.state.json` | every step | progress, sub-steps, notes with evidence per step |
-| `goals/reports/ritm-feature-plan-2026-12-12.md` | S33 and S34 | per-phase report: steps, commits, checks, left open |
+| `goals/reps-feature-plan.md` | owner and S02 | the flow: steps, rules, checks, defaults |
+| `goals/reps-feature-plan.state.json` | every step | progress, sub-steps, notes with evidence per step |
+| `goals/reports/reps-feature-plan-2026-12-12.md` | S33 and S34 | per-phase report: steps, commits, checks, left open |
 | `docs/research/competitor-research.md` | S04 to S16 | unified research and catalogue |
-| `docs/research/ritm-feature-proposals.md` | S18 to S23 | the 143 entries |
-| `docs/research/ritm-implementation-plan.md` | S24 to S29 | graph, architecture, candidates, milestones, tasks, risks, questions |
+| `docs/research/reps-feature-proposals.md` | S18 to S23 | the 143 entries |
+| `docs/research/reps-implementation-plan.md` | S24 to S29 | graph, architecture, candidates, milestones, tasks, risks, questions |
 | `docs/research/ritm-execution-traceability.md` | S31 to S33 | matrix, approval sheet, procedures, run method |
 | `docs/research/work/context.md`, `analysis.md` | S01, S02 | what was reachable; the rules restated; the size test |
 | `docs/research/work/baseline.md`, `coverage.md` | S03, S13 | loss measurement for phase A |
 | `docs/research/work/raw-features.md` | S14 | the 318 raw rows |
-| `docs/research/work/ritm-current-state.md` | S17 | Ritm today, by script and code walk |
+| `docs/research/work/reps-current-state.md` | S17 | Reps today, by script and code walk |
 | `docs/research/work/plan-check.md`, `final-check.md` | S30, S34 | invariant checks with scripts |
 | `docs/research/work/parts/` | parallel workers | part files kept as provenance (app moves, implementation parts, dependency classification with reasons, task parts) |

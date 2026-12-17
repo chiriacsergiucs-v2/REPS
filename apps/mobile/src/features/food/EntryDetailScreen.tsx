@@ -3,12 +3,12 @@
 // actions. Delete keeps the screen in a deleted state with Undo until the person leaves (D-342). The save of a delete or
 // undo holds one operation id until a definitive answer (platform/journal). Offline: writes are refused before any request
 // (D-345). Native counterpart of apps/web/src/domains/food/ui/FoodEntryScreen.tsx (behaviour only; nothing imported).
-import { t, type MessageKey } from '@ritm/i18n';
-import { foodData, type FoodEntry } from '@ritm/domain-food';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import { formatCivilDate } from '@ritm/i18n';
-import { AppText, Button, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { t, type MessageKey } from '@reps/i18n';
+import { foodData, type FoodEntry } from '@reps/domain-food';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import { formatCivilDate } from '@reps/i18n';
+import { AppText, Button, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';

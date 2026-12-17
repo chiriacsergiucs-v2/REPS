@@ -1,13 +1,13 @@
 {
-  "name": "@ritm/device",
+  "name": "@reps/device",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Ritm same-device store port: the types and interfaces of the draft and pending-command stores; an adapter registers the implementation (ADR-010, ADR-032, source-only).",
+  "description": "Reps same-device store port: the types and interfaces of the draft and pending-command stores; an adapter registers the implementation (ADR-010, ADR-032, source-only).",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@ritm/shared": "workspace:*"
+    "@reps/shared": "workspace:*"
   }
 }

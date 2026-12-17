@@ -1,7 +1,7 @@
 # Part file: food domain, PF entries (step S19.food)
 
-Plain explanations and technical summaries for the 52 PF rows whose Ritm domain is food in
-`docs/research/ritm-feature-proposals.md`. Chapter line numbers refer to `docs/research/competitor-research.md`.
+Plain explanations and technical summaries for the 52 PF rows whose Reps domain is food in
+`docs/research/reps-feature-proposals.md`. Chapter line numbers refer to `docs/research/competitor-research.md`.
 Proposals only; nothing here changes the approved scope.
 
 #### PF-001 Food database and food search
@@ -111,7 +111,7 @@ Proposals only; nothing here changes the approved scope.
 - Technical summary: Food domain. Three register rows cover its three paths: F-014 (manual label entry and portion
   calculation), F-032 (copy a previous diary entry) and F-005 (catalog search, blocked). The snapshot has
   LabelEntryScreen.tsx:134 (add, edit, copy) but no search. The meal slot (breakfast, lunch, dinner, snack) is not a
-  field named in the domain entities, so whether Ritm stores one is unclear [VERIFY]. Saves are online-first and
+  field named in the domain entities, so whether Reps stores one is unclear [VERIFY]. Saves are online-first and
   idempotent (ADR-010).
 
 #### PF-012 Meal category reassignment and entry timestamps
@@ -142,7 +142,7 @@ Proposals only; nothing here changes the approved scope.
   entry) cover quick add and repeat; the snapshot has EnergyOnlyScreen.tsx:42 and the copy action in
   LabelEntryScreen.tsx:134. Repeating over several days is not named in the register, so it would be an extension of
   copy that writes several FoodEntry rows, each with its own journal date and its own operation id (ADR-010). The 7
-  day limit is the competitor's, not a Ritm rule [VERIFY].
+  day limit is the competitor's, not a Reps rule [VERIFY].
 
 #### PF-015 Voice logging
 
@@ -177,7 +177,7 @@ Proposals only; nothing here changes the approved scope.
   compared with recommendations (lines 197, 352, 1343, 1375).
 - Technical summary: Food domain, derived from the same FoodEntry and LabelValues as the daily totals. The nearest
   register row is F-017 (day view and daily totals); the register does not name nutrient analysis. Which nutrients
-  Ritm records beyond the label values is not stated in the sources I read [VERIFY], and the recommendation values are
+  Reps records beyond the label values is not stated in the sources I read [VERIFY], and the recommendation values are
   an outside fact that must become an OPEN item and not an invented figure (CLAUDE.md Facts). Not in the snapshot.
 
 #### PF-020 Micronutrient tracking
@@ -321,7 +321,7 @@ Proposals only; nothing here changes the approved scope.
 - Technical summary: Food domain by the S18 mapping; the entities would be a list and list items derived from recipes
   or a plan [VERIFY]. No register row names a grocery list and the snapshot has none. It depends on recipes or a plan
   existing first (PF-004, PF-057 or PF-061). Quantities are combined by a unit rule that the owner must define, and
-  the list is client-owned data. Store sections and package counts are not recorded as Ritm facts [VERIFY].
+  the list is client-owned data. Store sections and package counts are not recorded as Reps facts [VERIFY].
 
 #### PF-055 Recipe links to any URL
 
@@ -391,7 +391,7 @@ Proposals only; nothing here changes the approved scope.
   week; swapping stays open until shopping, prep or logging starts (lines 747, 977).
 - Technical summary: Food domain, an edit of a plan item with a lock rule. No register row names meal swapping and the
   snapshot has none. It depends on a plan (PF-061 or PF-057). The lock rule needs a state per plan week, and the
-  commands must be idempotent (ADR-010). Replacement candidates come from a recipe set, which does not exist in Ritm
+  commands must be idempotent (ADR-010). Replacement candidates come from a recipe set, which does not exist in Reps
   yet [VERIFY].
 
 #### PF-065 Batch-prep plan (Prep Session)
@@ -445,7 +445,7 @@ Proposals only; nothing here changes the approved scope.
 - Plain explanation: Meal plan options can be filtered by budget or time to cook (line 1211). The sources say nothing
   more.
 - Technical summary: Food domain, filters on recipes or a plan. No register row names budget or time filters and the
-  snapshot has none. It needs a cost and a time value on each recipe, which Ritm does not store [VERIFY]. It builds
+  snapshot has none. It needs a cost and a time value on each recipe, which Reps does not store [VERIFY]. It builds
   on PF-069 or PF-070 existing.
 
 #### PF-072 Grocery app syncing and delivery
@@ -487,8 +487,8 @@ Kept in the session scratchpad, source:
 
 ```python
 import re, sys
-T = '/home/user/RitM/docs/research/ritm-feature-proposals.md'
-P = '/home/user/RitM/docs/research/work/parts/pf-food.md'
+T = '/home/user/REPS/docs/research/reps-feature-proposals.md'
+P = '/home/user/REPS/docs/research/work/parts/pf-food.md'
 exp = {}
 for l in open(T):
     c = [x.strip() for x in l.strip().strip('|').split('|')]

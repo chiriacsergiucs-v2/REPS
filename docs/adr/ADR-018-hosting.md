@@ -12,7 +12,7 @@ Where the client is served from (GAP-005).
 - The client is a static build (ADR-002, ADR-004); the backend is ADR-005.
 - Furniture Builder deploys to GitHub Pages after CI on the `main` tip, building the verified sha (FB `deploy.yml:4-45`;
   ER §D). GitHub Pages cannot set response headers, so the CSP is a meta tag (FB ADR-131 decision).
-- Whether GitHub Pages is available for the RitM repository depends on its visibility and the owner's GitHub plan (not
+- Whether GitHub Pages is available for the REPS repository depends on its visibility and the owner's GitHub plan (not
   verified in this session).
 - Email links and sign-in work best on a domain the owner controls (ADR-008).
 

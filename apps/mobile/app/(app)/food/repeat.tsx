@@ -1,5 +1,5 @@
 // The repeat route (Task 745; web: the repeat dialog of SCR-014): /food/repeat?id=<uuid>.
-import { parseUuid } from '@ritm/shared/ids';
+import { parseUuid } from '@reps/shared/ids';
 import { useLocalSearchParams } from 'expo-router';
 import { MissingEntry } from '../../../src/features/food/EntryDetailScreen.tsx';
 import { RepeatEntryScreen } from '../../../src/features/food/RepeatEntryScreen.tsx';

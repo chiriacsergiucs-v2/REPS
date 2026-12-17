@@ -17,11 +17,11 @@ import {
   type NutrientTarget,
   type WaterEntry,
 } from '../../../apps/web/src/domains/food/index.ts';
-import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '@ritm/domain-food/model';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok } from '@ritm/shared/result';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import { MACRO_KEYS, multiplyDecimals, perBasisField, type DayMacros } from '@reps/domain-food/model';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok } from '@reps/shared/result';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 
 export const OWNER = '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId;
 

@@ -3,9 +3,9 @@
 // with `next=/invitatie` (never the token) and no invitation request is made; signed in, SCR-032 opens from the held
 // secret, or SCR-031 asks for a code when none is held.
 import { useEffect, useState, type ReactElement } from 'react';
-import type { AccountId } from '@ritm/shared/ids';
-import type { ConsentData } from '@ritm/domain-consent/data';
-import { type AcceptedConnection, type InvitationSecret, readInvitationSecret } from '@ritm/domain-consent/model';
+import type { AccountId } from '@reps/shared/ids';
+import type { ConsentData } from '@reps/domain-consent/data';
+import { type AcceptedConnection, type InvitationSecret, readInvitationSecret } from '@reps/domain-consent/model';
 import { clearHeldInvitation, heldSecret, holdSecret, noteAccepted } from './held.ts';
 import { InvitationCodeScreen, type Found } from './InvitationCodeScreen.tsx';
 import { InvitationScreen } from './InvitationScreen.tsx';

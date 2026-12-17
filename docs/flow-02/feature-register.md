@@ -1,7 +1,7 @@
 # FLOW 02 — Feature register
 
 Generated from `features.json` (89 features; 90 after the FLOW 09 revision below) by a script run in this session; edit the JSON, not this table.
-Baseline: `docs/baseline/Ritm-baseline.md`, sha256 `296dccef…bc0c7`, 1082 lines. Method: `eligibility-method.md`. Eligibility is not approval:
+Baseline: `docs/baseline/Reps-baseline.md`, sha256 `296dccef…bc0c7`, 1082 lines. Method: `eligibility-method.md`. Eligibility is not approval:
 the owner selects V1 scope later (APF line 14).
 
 ## Register
@@ -374,7 +374,7 @@ Every deferred, blocked and conditional feature, with its reason (copied from `c
 
 ## Minimum foundations
 
-> Revision 2026-12-14 (owner instruction, change class C5): added the owner-added features F-091, *Water tracking*, and F-092, *Intermittent fasting timer* (v1-standalone, score 73.5 each, coverage 1; PF-040 and PF-042 of `docs/research/ritm-feature-proposals.md`). The owner approved both for the scope in the session of 2026-12-14. The dependency graph and the 89-feature cycle count above are not redrawn: both new features add only the edge F-017 → F-091, and the cycle check over `features.json` reports 0 cycles.
+> Revision 2026-12-14 (owner instruction, change class C5): added the owner-added features F-091, *Water tracking*, and F-092, *Intermittent fasting timer* (v1-standalone, score 73.5 each, coverage 1; PF-040 and PF-042 of `docs/research/reps-feature-proposals.md`). The owner approved both for the scope in the session of 2026-12-14. The dependency graph and the 89-feature cycle count above are not redrawn: both new features add only the edge F-017 → F-091, and the cycle check over `features.json` reports 0 cycles.
 >
 > Revision 2026-12-09 (FLOW 09, RV1-001): added the derived feature F-090, *Trainer reads an authorized client journal* (v1-prereq, score 65.0, coverage 1). C05 requires that an authorized trainer views the client's journal [B:916], and no feature specified it. F-022 now depends on F-090.
 >
@@ -408,4 +408,4 @@ which depend on decisions still open:
 
 > Revision 2026-12-15 (owner instruction, change class C5, strength): added the owner-added features F-096, *Personal records per exercise* (v1-standalone, score 75.5, coverage 1; G-146) and F-097, *Exercise progress graph* (v1-standalone, score 73.0, coverage 1; G-147), and moved F-055, *Estimated one-rep max*, from conditional to v1-standalone (Epley model chosen by the owner, D-497; B:839 answered). Ratings are estimates, not observations. The top-10 table above is not recomputed.
 
-> Revision 2026-12-15 (owner instruction, change class C5): added the owner-added features F-093, *Personal calorie and macro goals*, F-094, *Nutrient values on food entries*, and F-095, *Nutrient and water targets* (v1-standalone, score 73.5 each, coverage 1; PF-026, PF-020, PF-028 and PT-609 of `docs/research/ritm-feature-proposals.md` and the implementation plan). The owner approved all three for the scope in the session of 2026-12-15. New edges: F-017 and F-003 to F-093, F-014 and F-017 to F-094, and F-093, F-094 and F-091 to F-095; the cycle check over `features.json` reports 0 cycles.
+> Revision 2026-12-15 (owner instruction, change class C5): added the owner-added features F-093, *Personal calorie and macro goals*, F-094, *Nutrient values on food entries*, and F-095, *Nutrient and water targets* (v1-standalone, score 73.5 each, coverage 1; PF-026, PF-020, PF-028 and PT-609 of `docs/research/reps-feature-proposals.md` and the implementation plan). The owner approved all three for the scope in the session of 2026-12-15. New edges: F-017 and F-003 to F-093, F-014 and F-017 to F-094, and F-093, F-094 and F-091 to F-095; the cycle check over `features.json` reports 0 cycles.

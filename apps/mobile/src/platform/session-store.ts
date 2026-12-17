@@ -1,25 +1,56 @@
 // The Supabase session on the phone (ADR-007, ADR-032, Task 705; QG-12): held in expo-secure-store (the iOS keychain, the
 // Android keystore), never in plain storage. The SessionStore port is synchronous and this SDK has synchronous
-// `getItem` and `setItem`, so reads and writes go straight to it. There is no synchronous delete: a removal is
-// remembered here at once (a read answers null) and written through asynchronously; a failed delete is logged by code
-// only (QG-05) and the key stays hidden for this run.
+// `getItem` and `setItem`, so reads and writes go straight to it. There is no synchronous delete, so a removal is
+// asynchronous: while one is in flight for a key, the value the caller last intended for it (null after a removal, or
+// a later `set`) is held in `latest`, reads answer from it, and a `set` is written only after the delete has settled.
+// Otherwise the pending native delete would erase the newer value (Task 706). A failed delete is logged by code only
+// (QG-05) and the key stays hidden for this run.
 import type { SessionStore } from '@ritm/backend';
 import { logUnexpected } from '@ritm/shared/logger';
 import * as SecureStore from 'expo-secure-store';
 
-const removing = new Set<string>();
+/** Keys with a delete in flight. */
+const deleting = new Set<string>();
+/** For a key with a delete in flight, or whose delete failed: the value reads answer (null = removed). */
+const latest = new Map<string, string | null>();
+
+function settle(key: string, deleted: boolean): void {
+  deleting.delete(key);
+  const next = latest.get(key);
+  if (typeof next === 'string') {
+    // A `set` arrived while the delete was in flight: write it now, after the delete.
+    try {
+      SecureStore.setItem(key, next);
+    } catch {
+      logUnexpected({ source: 'platform.session-store', code: 'secure_store_write_failed' });
+      return;
+    }
+    latest.delete(key);
+  } else if (deleted) {
+    latest.delete(key);
+  }
+}
 
 export const secureSessionStore: SessionStore = {
-  get: (key) => (removing.has(key) ? null : SecureStore.getItem(key)),
+  get: (key) => (latest.has(key) ? (latest.get(key) ?? null) : SecureStore.getItem(key)),
   set: (key, value) => {
+    if (deleting.has(key)) {
+      latest.set(key, value);
+      return;
+    }
     SecureStore.setItem(key, value);
-    removing.delete(key);
+    latest.delete(key);
   },
   remove: (key) => {
-    removing.add(key);
+    latest.set(key, null);
+    if (deleting.has(key)) return;
+    deleting.add(key);
     SecureStore.deleteItemAsync(key).then(
-      () => removing.delete(key),
-      () => logUnexpected({ source: 'platform.session-store', code: 'secure_store_delete_failed' }),
+      () => settle(key, true),
+      () => {
+        logUnexpected({ source: 'platform.session-store', code: 'secure_store_delete_failed' });
+        settle(key, false);
+      },
     );
   },
 };

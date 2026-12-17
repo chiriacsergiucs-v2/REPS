@@ -18,7 +18,7 @@ export const ALLOWED = new Set([
   '0BSD',
   'BlueOak-1.0.0',
   // Owner decision 2026-12-16 (Task 705, "Allow permissive + build-tool exceptions"): permissive licences pulled in by
-  // the Expo toolchain (xcode, xcpretty, @csstools).
+  // the Expo toolchain: MIT-0 (@csstools/color-helpers), Unlicense (big-integer, stream-buffers), Python-2.0 (argparse).
   'MIT-0',
   'Unlicense',
   'Python-2.0',
@@ -26,16 +26,6 @@ export const ALLOWED = new Set([
 
 // Dev and build-time exceptions: package name pattern → licence and reason. Never valid for a runtime dependency.
 export const DEV_EXCEPTIONS = [
-  {
-    name: /^lightningcss(-[a-z0-9-]+)?$/,
-    licence: 'MPL-2.0',
-    reason: 'CSS minifier used by Vite at build time; unmodified, nothing of it ships in the bundle',
-  },
-  {
-    name: /^caniuse-lite$/,
-    licence: 'CC-BY-4.0',
-    reason: 'Browser support data read by build tools; not shipped',
-  },
   {
     // Owner decision 2026-12-10, word for word: "Allow dev-only (Recommended)" (G-014, T-191).
     name: /^axe-core$/,
@@ -46,9 +36,10 @@ export const DEV_EXCEPTIONS = [
   },
 ];
 
-// Build-tool exceptions (owner decision 2026-12-16, Task 705): the same two tools as above, which pnpm counts as runtime
-// once they sit under expo or react-native. They run only in the Expo/Metro/Babel toolchain, unmodified; nothing of
-// them ships in the app. Valid for these names and licences only, never for another package.
+// Build-tool exceptions (owner decision 2026-12-16, Task 705): lightningcss (CSS minifier of Vite and Metro) and
+// caniuse-lite (browser support data), which pnpm counts as runtime once they sit under expo or react-native. They run
+// only in the Vite/Expo/Metro/Babel toolchain, unmodified; nothing of them ships in a bundle (scripts/check-mobile.mjs
+// --web-dist checks the web bundle). Valid for these names and licences only, never for another package.
 export const BUILD_TOOL_EXCEPTIONS = [
   { name: /^lightningcss(-[a-z0-9-]+)?$/, licence: 'MPL-2.0' },
   { name: /^caniuse-lite$/, licence: 'CC-BY-4.0' },
@@ -161,7 +152,25 @@ function selfTest() {
   expectFail('AND with a denied term', checkLicences({ 'MIT AND GPL-2.0': pkg('x') }, {}));
   expectPass('MIT dependency', checkLicences({ MIT: pkg('x') }, {}));
   expectPass('OR with one allowed term', checkLicences({ '(MIT OR GPL-3.0)': pkg('x') }, {}));
-  expectPass('dev exception at dev time', checkLicences({ 'MPL-2.0': pkg('lightningcss-linux-x64-gnu') }, {}));
+  expectPass('build tool binary at dev time', checkLicences({ 'MPL-2.0': pkg('lightningcss-linux-x64-gnu') }, {}));
+  expectPass(
+    'caniuse-lite at runtime',
+    checkLicences({ 'CC-BY-4.0': pkg('caniuse-lite') }, { 'CC-BY-4.0': pkg('caniuse-lite') }),
+  );
+  expectFail('CC-BY-4.0 for another package', checkLicences({ 'CC-BY-4.0': pkg('other-data') }, {}));
+  expectPass(
+    'MIT-0 (@csstools/color-helpers)',
+    checkLicences({ 'MIT-0': pkg('@csstools/color-helpers') }, { 'MIT-0': pkg('@csstools/color-helpers') }),
+  );
+  expectPass(
+    'Unlicense (big-integer)',
+    checkLicences({ Unlicense: pkg('big-integer') }, { Unlicense: pkg('big-integer') }),
+  );
+  expectPass(
+    'Python-2.0 (argparse)',
+    checkLicences({ 'Python-2.0': pkg('argparse') }, { 'Python-2.0': pkg('argparse') }),
+  );
+  expectFail('Python-2.0 AND GPL-3.0', checkLicences({ 'Python-2.0 AND GPL-3.0': pkg('argparse') }, {}));
   expectPass('axe-core as a dev-only test tool', checkLicences({ 'MPL-2.0': pkg('axe-core') }, {}));
   expectFail('axe-core at runtime', checkLicences({ 'MPL-2.0': pkg('axe-core') }, { 'MPL-2.0': pkg('axe-core') }));
   expectFail('another MPL-2.0 package', checkLicences({ 'MPL-2.0': pkg('axe-core-extra') }, {}));

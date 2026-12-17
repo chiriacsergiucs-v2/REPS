@@ -313,6 +313,9 @@ entry on its journal date (BR-010, BR-011).
 | created_at | instant | no | |
 | revision | integer | no | Rename increments |
 
+Also `equipment_needed text[]` (Task 292, default empty, no content or seed, Question 18); a place is a row of
+`strength_locations` (`id`, `client_id`, `name`, `name_key`, `created_at`, `revision`), owner-only.
+
 Invariants: `name_key` unique per client (D-309, AC-F007-02); rename keeps the id and history (AC-F007-03); no delete in
 V1 (F-007 Undo).
 
@@ -347,11 +350,12 @@ completed session per finish operation id (BR-019, [B:402]); a new session never
 | load_unit | text | no | `kg` · `lb`, as entered (BR-015, D-310) |
 | reps | integer | no | ≥ 1 (AC-F008-02) |
 | excluded_from_comparison | boolean | no | True for imported sets whose load components are unknown (BR-035, F-023 E3); excluded from prefill (BR-016) |
+| group_id | uuid | yes | Superset group within one session (Task 235, migration `20261222040100`); null = not grouped; never changes values or order |
+| is_warmup | boolean | no | Default false (Task 238, migration `20261222040200`); existing rows read as not warm-up |
 
 Invariants: positions unique and contiguous per session; load stored as recorded, no convention field (D-311); display
-conversion never rewrites the value (BR-015). **Warm-up flag:** F-049 "Mark a set as warm-up" is conditional, not
-eligible; no column is created now. If F-049 is selected, it is the additive migration in §6.3 (no default value is
-invented for existing rows beyond "not marked").
+conversion never rewrites the value (BR-015). **Warm-up flag:** the additive migration `20261222040200` (Task 238)
+adds `is_warmup`, default false, and the set save commands carry it; no total reads it yet.
 
 ### Entity: RestTimerSetting (`strength_rest_timers`) — owner: strength (F-048)
 
@@ -361,7 +365,8 @@ setting, never observed rest (BR-033); owner-only (AC-F048-03).
 
 ### Entity: EquipmentProfile (`strength_equipment`) — owner: strength (F-051)
 
-Fields: `client_id uuid` (PK), `unit text` ∈ {kg, lb}, `bar_mass decimal` (> 0), `collars_counted boolean`,
+Fields: `id uuid` (PK, Task 292; before it the PK was `client_id`), `client_id uuid`, `location_id uuid?` (Task 292,
+`strength_locations`; null = the profile with no place; one profile per client and place), `unit text` ∈ {kg, lb}, `bar_mass decimal` (> 0), `collars_counted boolean`,
 `collar_mass decimal?` (≥ 0, required when counted), `plate_pairs jsonb` (array of `{mass: Decimal > 0, pairs: int ≥ 1}`),
 `revision`, `updated_at`. Invariants: one unit for bar, collars and plates (BR-034, TV-031); no default bar mass (D-331);
 prefilled for confirmation only (AC-F051-05); owner-only.

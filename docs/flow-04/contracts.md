@@ -415,6 +415,12 @@ export type LoadUnit = 'kg' | 'lb';
 export type Exercise = { id: Uuid; name: string; revision: number };
 export type SetInput = { id: Uuid; exerciseId: Uuid; position: number; loadValue: Decimal; loadUnit: LoadUnit; reps: number };
 export type PerformedSet = SetInput & { excludedFromComparison: boolean };
+// Wire fields of the set save commands (C-ST-08, C-ST-09; Tasks 235, 238; forward migrations 20261222040100 and
+// 20261222040200): optional per set, `groupId` (uuid or null, a superset group scoped to one session) and `isWarmup`
+// (boolean). Absent on a finish = no group and not warm-up; absent on a revise = the stored value is kept. They are not
+// yet in `SetInput` above or in the device draft (no UI in those tasks); the server answers `Invalid<'sets'>` code
+// `invalid_set` for a value of the wrong type and `group_of_another_session` for a group id already used by another
+// session of the client.
 export type WorkoutSession = { id: Uuid; clientId: AccountId; sessionDate: CivilDate; source: 'logged' | 'imported';
   confirmedAt: Instant; revision: number; deletedAt: Instant | null; sets: PerformedSet[] };
 export type WorkoutDraft = { accountId: AccountId; schemaVersion: 1; sessionId: Uuid; sessionDate: CivilDate;
@@ -493,6 +499,8 @@ export type ActivityError = ActivityProblem | Invalid<'baseRevision' | 'operatio
 | C-ST-31 | `reviseActivity` | command | client | `{ activityId; baseRevision; entry }` → `ActivityEntry` (all fields replaced) | as C-ST-30, `NotFound`, `StaleRevision` (with the current record) | Owner only (ADR-030) | `operationId` + `baseRevision` | `strength_revise_activity` | Task 84 (ADR-030); device adapter Task 87 |
 | C-ST-32 | `deleteActivity` / `undoDeleteActivity` | command | client | `{ activityId; baseRevision; deleted: boolean }` → `ActivityEntry` (soft delete or restore) | `NotFound`, `StaleRevision`, common | Owner only (ADR-030); a delete stays open after a health-consent withdrawal (D-494) | `operationId` + `baseRevision` | `strength_set_activity_deleted` | Task 84 (ADR-030); device adapter Task 87 |
 | C-ST-33 | `listActivities` | query | client (own) | `{ from?: CivilDate; to?: CivilDate }` → `ActivityEntry[]` (live entries, newest date first) | `Unauthenticated` | Owner only, row-level security; never in a trainer response (ADR-030) | — | `strength_list_activities` over table `strength_activity_entries` | Task 84 (ADR-030); device adapter Task 87 |
+| C-ST-34 | `reassignSets` | command | client | `{ setIds: Uuid[]; exerciseId: Uuid }` → `{ changedSetCount: number; sessionsWithNotes: { sessionId: Uuid; sessionDate: CivilDate; revision: number; noteCount: number }[] }`; changes only the exercise reference of the named sets and the revision of each changed session (no date, quantity, unit or order change; prior exercise not shown, Question 11); no note text is returned | `Invalid<'setIds' \| 'exerciseId'>` (`required`, `duplicate`, `not_found`), `NotFound` for a set that is not the caller's live set, common | Owner only (BR-046) | `operationId`; a retry returns the first result | `strength_reassign_sets` (Task 244; the note count is read through one coaching-owned private function, an edge for the owner to confirm, ADR-022) | PF-121 |
+| C-ST-35 | `createLocation` | command | client | `{ name: string }` → `{ location: { id; name; revision }; created: boolean }`; `saveEquipment` (C-ST-19) takes an optional `locationId` | `Invalid<'name' \| 'locationId'>`, common | Owner only; never shared with a trainer | `operationId`; an existing name key returns the existing location | `strength_create_location`, table `strength_locations` (Task 292) | PF-119 |
 
 ### 2.6 coaching (F-022, F-068, F-069)
 

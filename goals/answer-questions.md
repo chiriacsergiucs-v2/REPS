@@ -6,7 +6,7 @@ this one file. Work is tracked in `planning/` (`planning/README.md`, D-728); thi
 ## Target
 
 - Every question with `status: open` in `planning/questions.json` that is listed in `needs.questions` of at least one
-  task whose `milestone` is `v1` (39 on 2026-12-16). The list is read again at the start of each run.
+  task whose `milestone` is `v1` (43 on 2026-12-17). The list is read again at the start of each run.
 - Not in the target: questions linked only to mvp, pilot or v2 tasks, and questions linked to no task.
 
 ## Standing owner rules for the run

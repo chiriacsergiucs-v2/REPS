@@ -2985,8 +2985,9 @@
       "number": 172,
       "title": "Phase 2 found no stylesheet and no design tokens in the repository: apps/web uses class names such as btn and btn--primary with no CSS under apps/web/src or apps/web/public, and the look comes from the Ritm design-system artifact (CLAUDE.md, Design source). Where should packages/tokens get its values: exported from the design-system artifact into the repo as a tokens JSON, or defined by hand? Until you answer, no tokens package is built and the Expo app (phase 3) has no theme source.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Export the values from the design-system artifact into the repo as a tokens JSON (packages/tokens); the artifact stays the source. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -2994,8 +2995,9 @@
       "number": 173,
       "title": "The owner asked to follow reserv's infrastructure and app-building logic exactly. Reserv uses Sentry error reporting, EAS Update over-the-air updates, i18next and TanStack Query; Ritm forbids telemetry and unlisted origins (QG-08, EN-5, ADR-016), has its own t() (ADR-014) and its own commands and data layer. Should the mobile app follow reserv except for Sentry, EAS Update, i18next and TanStack Query (recommended), or do you decide to allow any of them (each needs its own ADR)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner allows all four: TanStack Query, i18next, EAS Update and Sentry. Each needs its own ADR before use (Sentry and EAS Update conflict with QG-08, EN-5 and ADR-016 until those ADRs amend them; i18next overlaps the own t() of ADR-014). (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },

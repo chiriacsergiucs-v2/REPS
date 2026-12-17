@@ -114,4 +114,10 @@ export default defineConfig({
   base: BASE,
   define: featureDefines(),
   plugins: [react(), securityHeaders(), pwaShell(), demoRoutes()],
+  css: {
+    // Keep `color-scheme` as written: lowering it for older browsers writes `--lightningcss-light` and
+    // `--lightningcss-dark` variables, and the name of the build tool must not appear in the bundle
+    // (scripts/check-mobile.mjs --web-dist). 1048576 is lightningcss Features.LightDark.
+    lightningcss: { exclude: 1048576 },
+  },
 });

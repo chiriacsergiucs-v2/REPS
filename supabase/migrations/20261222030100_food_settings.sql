@@ -1,6 +1,6 @@
 -- Food settings (Task 303, PT-600; PF-021 Net carbohydrate setting). Source: ADR-025 (one additive owner-only food
 -- pattern, cited per Questions 53 and 64: own row type, `client_id`, row-level security, a command with an operation
--- id), ADR-010, contracts C-FO-35. Forward-only and additive: one table and one command, nothing else.
+-- id), ADR-010, contracts C-FO-40. Forward-only and additive: one table and one command, nothing else.
 --
 -- One row per client holding the net-carbohydrate switch. The row is read by its owner only (no trainer read) and is
 -- written only by food_set_settings. Net carbohydrate is carbohydrate minus fibre, sugar alcohols not subtracted
@@ -22,7 +22,7 @@ set search_path = '' as $$
   select jsonb_build_object('clientId', s.client_id, 'netCarbsMode', s.net_carbs_mode, 'revision', s.revision);
 $$;
 
--- C-FO-35 setFoodSettings: the actor is the session account, never a parameter. The first save creates revision 1;
+-- C-FO-40 setFoodSettings: the actor is the session account, never a parameter. The first save creates revision 1;
 -- each later save with a new operation id adds one revision; a repeat of an operation id returns the stored result.
 create function public.food_set_settings(p_operation_id uuid, p_input jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$

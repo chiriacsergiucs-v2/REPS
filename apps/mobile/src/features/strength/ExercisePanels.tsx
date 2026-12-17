@@ -58,6 +58,7 @@ export function RenamePanel(props: {
     const e = done.error;
     if (e.kind === 'unauthenticated') return strengthRoutes.signIn();
     if (e.kind === 'invalid' && e.code === 'name_taken') return setError(t('rename.duplicate'));
+    if (e.kind === 'stale_revision') return setError(t('conflict.title'));
     setError(commandText(e));
   };
 
@@ -202,7 +203,11 @@ export function PlatesPanel(props: {
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: Number(p.pairs) }));
+    // Digits only: Number() would read 1e1 and 0x10; a value that is not a plain positive integer is refused (QG-15).
+    const platePairs = pairs.map((p) => ({
+      mass: read(p.mass),
+      pairs: /^[0-9]+$/.test(p.pairs) ? Number(p.pairs) : Number.NaN,
+    }));
     if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
     if (platePairs.some((p) => !p.mass || !Number.isSafeInteger(p.pairs) || p.pairs < 1)) {
       return setMessage(t('form.number'));

@@ -22,6 +22,8 @@ export const PATHS = {
   about: '/despre',
   /** SCR-061 admin dashboard (Task 694, ADR-031); the database decides who may open it. */
   admin: '/admin',
+  /** SCR-063 weekly summary (Task 221); behind food and strength, which it composes. */
+  weekly: '/saptamana',
 } as const;
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
@@ -67,6 +69,10 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_017__ || __FEATURE_F_018__
     ? ([{ id: 'RT-05', pattern: PATHS.journal, auth: 'signedIn' }] as const)
+    : []),
+  // SCR-063 Weekly summary (Task 221, PF-052): composes the food and strength week views, so both features are needed.
+  ...(__FEATURE_F_017__ && __FEATURE_F_018__
+    ? ([{ id: 'RT-39', pattern: PATHS.weekly, auth: 'signedIn' }] as const)
     : []),
   ...FOOD_ROUTES,
   ...STRENGTH_ROUTES,

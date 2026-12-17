@@ -112,6 +112,10 @@
   issuer's private label, D-318; null on the client side). §2.6: `PreparationNote` carries `hidden` (the unpin answer,
   D-348) and `CoachingError` adds `Invalid<'baseRevision'>` (D-431). §2.7: the additive transfer types and the jsonb
   return of `transfer_import_candidates`. §3 names the invoker reads and views built by WP-059 and WP-036.
+- **Revision 2026-12-17 (Task 274; change class C4, cites ADR-030 per Question 65):** §2.7 adds C-TR-13 `importActivities`
+  (`transfer_import_activities`, owner-only write into `transfer_imported_activities`; the table
+  `transfer_activity_source_preferences` is read-only for the owner until a later task adds its command); §3 lists the
+  function; the health-consent gate (D-494) covers it. Impact: C-TR-13 → tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-14 (G-025; change class C4, owner-approved in the 2026-12-14 session):** §2.3 `PendingInvitation`
   restores `validity: 'valid' | 'expired'` and carries `expiresAt` (OPEN-305 answered: seven days, D-462); `revision`
   stays. C-CO-01 and C-CO-02 set the expiry; C-CO-04 and C-CO-05 answer `invitation_expired` after it.
@@ -562,6 +566,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-10 | `exportFood` | query | client | `{ from: CivilDate; to: CivilDate }` → `{ entries: FoodEntry[]; totals: { journalDate; energyUnit; totalUnrounded: Decimal; entryCount }[] }` (the caller's own live entries in the range; totals are the `food_day_totals` rows, never recomputed) | `Unauthenticated`, `Invalid<'from' \| 'to'>` | Owner only: no client id is sent, so a trainer or another account gets only their own rows, with or without a grant (BR-025) | — (a read; nothing stored, no link) | `transfer_export_food` (ADR-025; Task 96; Legal 31 open, acknowledged); `TransferData.exportFood`, read by the export screen (Task 98) | AC-F060-03 |
 | C-TR-11 | `formatFoodExportCsv` | model | device | `(file: FoodExport, headers: FoodExportHeaders, today: CivilDate)` → `{ fileName: string; text: string }`: the C-TR-10 answer as one row per entry (id, journal date, name, label value, basis, portion, energy, unit, protein, fat and carbohydrate per basis) with the `food_day_totals` row of its date and unit as read (never recomputed; absent is an empty cell, never 0); RFC 4180 comma, CRLF, ISO dates, decimal point, UTF-8 with a byte-order mark first (OPEN-312, D-476); a text cell starting `=`, `+`, `-` or `@` gets a leading `'` (G-037, D-470) | — | — | Pure; no React, no backend SDK | `transfer/model` (Task 97, PT-022) | AC-F060-04 |
 | C-TR-12 | `undoImport` | command | client | `{ batchId }` → `{ batchId; removedSessionIds; protectedSessionIds; removedCount; protectedCount }` (ids and counts only) | `Denied`, `CommonCommandError` | Owner of the batch; another account's batch and a missing one answer `denied`; soft-deletes the batch's imported sessions still at revision 1 and returns the revised ones as protected; no coaching check (transfer may not depend on coaching, Question 49) | `operationId`; the same id answers the first result | `transfer_undo_import` | Task 198 |
+| C-TR-13 | `importActivities` | command | client | `{ activities: { source: string; sourceRef: string; startedAt: Timestamp; durationSeconds?: number \| null; distanceM?: Decimal \| null; energyKcal?: Decimal \| null }[] }` → `{ batchId: Uuid; importedCount: number; duplicateCount: number }` | `Unauthenticated`, `ConsentRequired`, `Invalid<'activities' \| 'source' \| 'sourceRef' \| 'startedAt' \| 'durationSeconds' \| 'distanceM' \| 'energyKcal'>` (code `negative` below 0; never clamped), common | Owner = actor; no trainer path (as ADR-030); cardio stays outside the strength denominator | `operationId`; a retry returns the first result (BR-019); a repeated `sourceRef` of the client is skipped and counted in `duplicateCount` | `transfer_import_activities` (Task 274; Legal 36 and 30 open, acknowledged); no parser, no screen yet | — |
 
 ## 3. SQL surface (name index)
 
@@ -577,7 +582,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 (Task 84, ADR-030), `coaching_publish_note`, `coaching_edit_note`, `coaching_record_note_displayed`,
 `coaching_add_comment`, `coaching_edit_comment`, `coaching_set_comment_deleted`, `coaching_save_prep_note`,
 `coaching_set_prep_note_hidden`, `coaching_schedule_message`, `coaching_edit_scheduled_message`, `coaching_set_week_tag`,
-`coaching_clear_week_tag`, `transfer_import_batch`, `transfer_undo_import`, `transfer_export_workouts` (no parameter).
+`coaching_clear_week_tag`, `transfer_import_batch`, `transfer_import_activities` (C-TR-13, Task 274), `transfer_undo_import`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`

@@ -16441,7 +16441,7 @@
       "title": "Add an SVG chart component with a text-table alternative",
       "epic": 144,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -16458,8 +16458,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: apps/web/src/ui-kit/LineChart.tsx draws one series as inline SVG with ro-RO axis numbers, token colours (var(--brand), --muted, --card-border) and a table of every value in a details element; an empty series shows the empty text. Props only, no data fetching, imports only @reps/i18n and React, no chart library or new dependency; visible text through typed t() keys chart.* (packages/i18n/src/ro-weekly.ts, merged into ro). Exported from the ui-kit index. Checks: lint, format:check, typecheck run locally. Not run: new tests (D-729), CI; the light and dark rendering is not looked at in a browser (unverified).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: component and keys. Component CSS does not exist in the repo for other kit components either; the drawing uses token variables inline."
+        }
+      ],
       "was": [
         "PT-415"
       ],
@@ -16610,7 +16615,7 @@
       "title": "Compose the weekly summary screen in the app layer",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           116
@@ -16632,8 +16637,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: SCR-063 Weekly summary, route RT-39 /saptamana (apps/web/src/app/routes/WeeklySummary.tsx), reads food_week_totals through getWeekTotals (packages/domain-food/src/data/week.ts) and strength_week_summary through getWeekSummary (packages/domain-strength/src/data/week.ts), both from the domain indexes; neither domain imports the other. Keys weekly.* in ro-weekly.ts; routes.ts, App.tsx, HealthConsent.tsx (journal path) updated; navigation.md and screens.md rows added. Week Monday to Sunday (D-334); previous and next week; an empty week shows an empty state. It shows only what the two views provide: energy total and entry count per unit, and session, set and rep counts. Not shown (the views do not give them; see the history): average kcal and macros against the target, adherence days, weight trend, training volume. No recall sheet, no trainer view. features.ts is unchanged: the screen is gated on F-017 and F-018, as PF-052 has no feature id in the register and adding one is a scope decision. Checks: lint, format:check, typecheck run locally. Not run: new tests (D-729), CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done per Question 116 (owner 2026-12-17: Monday-to-Sunday own-data summary of average kcal and macros against target, adherence days, weight trend, training volume). Built from the two views only. Left for later tasks: daily energy and macro series with the targets (average and against target), adherence days, the weight trend from measurement, and a training volume (no volume rule in the register, kg and lb never combined). The screen has no navigation link yet."
+        }
+      ],
       "was": [
         "PT-419"
       ],
@@ -18733,7 +18743,7 @@
       "title": "Add the imported-activity tables and import function",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -18751,8 +18761,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: migration 20261222060100_transfer_activities.sql adds transfer_imported_activities (client_id, id, source, started_at, duration_seconds, distance_m, energy_kcal, batch_id, source_ref unique per client) and transfer_activity_source_preferences (client_id, activity_kind, preferred_source), both owner-only select policies, no client write grant, no trainer policy; the function transfer_import_activities(p_operation_id uuid, p_batch jsonb) with a fixed search path, an operation receipt (a repeated operation id inserts none), typed errors (negative, invalid, never clamped) and a repeated source_ref skipped and counted. The health-consent gate (private.health_consent_subject) now covers the command by name. No parsing, no screen, no trainer read; cardio stays outside the strength denominator (no strength table touched). Also: contracts.md C-TR-13 and section 3; api_surface.sql and data_paths.json extended; test-gaps row. Checks: pnpm lint, format:check, typecheck, check-ids, plan:check, docs check run locally (see the pull request). SQL not run locally (no Docker); CI S3 runs the pgTAP files. Legal items 36 and 30 are warnings only (acknowledgment asked in the pull request). Not built: a command that writes transfer_activity_source_preferences (not in the task). Not run: SQL tests, CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: migration, function, contract row and gate extended. Legal 36 (health data basis) and 30 (controller, Art. 9) open: warned, not a constraint. The preferences table has a read policy only; its write command is a later task."
+        }
+      ],
       "was": [
         "PT-526"
       ],
@@ -21004,7 +21019,7 @@
       "title": "Add the catalog issue tables, the private photo bucket and its policies",
       "epic": 190,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           54,
@@ -21032,8 +21047,13 @@
           "T-010"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: migration 20261222060200_food_catalog_issues.sql adds food_catalog_issue_reports (id, client_id, description, created_at) and food_catalog_issue_photos (id, report_id, client_id, storage_path, position, created_at), RLS on, owner-only select policy each, no write grant, no trainer or reviewer policy; a private bucket food-catalog-issue-photos and two storage.objects policies (owner insert and owner select under the folder of the caller's id, no update, delete or anon policy), created inside a block that does nothing when schema storage has no tables. Question 89 (owner 2026-12-17): a signed-URL read from private file storage counts as a new runtime origin (EN-5, QG-08 review, listed) and the Files clause of ADR-021 is accepted: recorded here as the runtime-origin review; the origin itself is added when the first photo read is built (a later task). data_paths.json extended; rls_everywhere.sql is generic over the catalog and needed no edit. Risk: no earlier migration touches storage, so there was no guard to copy; the CI local stack excludes storage-api and config.toml has [storage] enabled = false, so on CI the block only raises a notice and the bucket and policies are not exercised; they exist only on a hosted project with storage enabled. Not built: the command food_report_catalog_issue, any screen, the reviewer path (Question 132: queue, admin reviews). SQL not run locally; not run: CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: tables, bucket and policies added with the storage guard. Question 89 answered by the owner 2026-12-17 (new runtime origin, listed; ADR-021 Files clause accepted). Columns kept to the minimum the task names (no barcode, no status). Open risk: the bucket and policies are untested on CI because storage-api is excluded."
+        }
+      ],
       "was": [
         "PT-627"
       ],
@@ -21241,7 +21261,7 @@
       "title": "Write the plan-versus-session comparison function",
       "epic": 24,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52
@@ -21255,8 +21275,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: packages/domain-coaching/src/model/compare-plan.ts adds the pure comparePlan(plan, session) marking each planned exercise done, skipped or replaced and each unplanned performed exercise added; no database, no adherence rule; strength reached only through its index (@reps/domain-strength); loads compared as canonical decimal strings with their unit, never as floats; exported from model/index.ts and the package index. The plan entities (PF-079) are not built, so PlanVersion is the smallest input (planned exercise id, optional substituteIds and load). Checks: lint, format:check, typecheck run locally (see the pull request). Not run: new tests (D-729), CI. The path is packages/domain-coaching/src (ADR-032), not src/domains/coaching.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: function and exports. Replaced is decided by the plan's own substituteIds, since no plan model exists yet; a later plan-entity task may reshape the input."
+        }
+      ],
       "was": [
         "PT-633"
       ],

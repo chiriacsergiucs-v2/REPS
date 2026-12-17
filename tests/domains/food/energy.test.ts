@@ -9,9 +9,9 @@ import {
   formatEnergy,
   roundHalfAwayFromZero,
   type Basis,
-} from '@ritm/domain-food/model';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+} from '@reps/domain-food/model';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
 
 const d = (s: string) => s as Decimal;
 const energy = (v: string | null, basis: Basis | null, p: string | null) =>

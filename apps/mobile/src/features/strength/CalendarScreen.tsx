@@ -2,10 +2,10 @@
 // least one confirmed, live session of the athlete (BR-042), and the sessions of a chosen date. Drafts are never marked
 // (AC-F045-04); the counts come from the owner-only view `strength_calendar_days` (D-409). A date with exactly one session
 // opens it; otherwise the date's sessions are listed (UI-D10). Each result is kept with the account it answers for.
-import { formatCivilDate, formatMonth, LOCALE, t } from '@ritm/i18n';
-import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@ritm/domain-strength';
-import { addMonths, type CivilDate, type CivilMonth } from '@ritm/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
+import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@reps/domain-strength';
+import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';

@@ -1,8 +1,8 @@
 // Text helpers of the trainer views (the native counterpart of apps/web/src/app/trainer-shared.ts; never imported from it).
-import { sharedCategories, type Category, type Connection } from '@ritm/domain-consent';
-import type { PerformedSet } from '@ritm/domain-strength';
-import { formatCivilDate, formatDecimal, t } from '@ritm/i18n';
-import { civilDateAt, isIanaZone, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
+import { sharedCategories, type Category, type Connection } from '@reps/domain-consent';
+import type { PerformedSet } from '@reps/domain-strength';
+import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
+import { civilDateAt, isIanaZone, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 
 export function deviceZone(): IanaZone {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;

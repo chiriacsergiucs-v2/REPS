@@ -1,7 +1,7 @@
 # UI inventory
 
 Sources: `docs/flow-05/screens.md` (screen index), `docs/flow-05/components.md` (components), `docs/flow-02/feature-register.md` (feature names), `docs/flow-10/scope-manifest.json` (scope).
-Design: the "Ritm" design-system artifact (owner decision): Fitness Glass, dark/light × glass/solid. Where it differs from `docs/flow-05/design-system.md` and `apps/web/src/ui-kit/tokens.css`, the artifact wins and the repo files need a same-PR correction (precedence).
+Design: the "Reps" design-system artifact (owner decision): Fitness Glass, dark/light × glass/solid. Where it differs from `docs/flow-05/design-system.md` and `apps/web/src/ui-kit/tokens.css`, the artifact wins and the repo files need a same-PR correction (precedence).
 Drawings: design canvas https://claude.ai/artifact/Wmi4CqvBEPiVDLMuk3Wh1p (UI-001 to UI-041 drawn, each in 4 themes: dark glass, dark solid, light glass, light solid; 166 artboards. Solid and light variants are generated from the dark glass drawings by `drawings/themes.py`, unverified for contrast by a person.)
 Role is derived from route and owner domain, not stated in the register: [VERIFY].
 Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `apps/web/src/app/features.ts`. A screen is in scope if all its features are selected, partial if some; a component follows the screens that use it.

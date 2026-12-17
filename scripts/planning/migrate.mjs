@@ -27,8 +27,8 @@ if (outDir === 'planning' && existsSync('planning/tasks.json') && !args.includes
 }
 
 const F = {
-  plan: 'docs/research/ritm-implementation-plan.md',
-  proposals: 'docs/research/ritm-feature-proposals.md',
+  plan: 'docs/research/reps-implementation-plan.md',
+  proposals: 'docs/research/reps-feature-proposals.md',
   wpJson: 'docs/flow-07/work-packages.json',
   wpMd: 'docs/flow-07/work-packages.md',
   backlog: 'docs/backlog.md',
@@ -49,8 +49,8 @@ const F = {
   dpBacklog: 'docs/research/dashboard/workspace/delivery-backlog.md',
   ptWp: 'docs/research/dashboard/workspace/pt-wp-mapping.json',
 };
-const GOALS = ['ritm-feature-plan', 'no-input-chains', 'ritm-app', 'ritm-pf-full', 'workspace-next5', 'workspace-exec'];
-const GOAL_FILES_WITHOUT_STATE = ['ritm-v1-flow', 'competitor-features'];
+const GOALS = ['reps-feature-plan', 'no-input-chains', 'reps-app', 'reps-pf-full', 'workspace-next5', 'workspace-exec'];
+const GOAL_FILES_WITHOUT_STATE = ['reps-v1-flow', 'competitor-features'];
 const TODAY = '2026-12-15';
 
 // Items of a legal or privacy nature (inventory of 2026-12-15): they become legal items, never questions.
@@ -502,7 +502,7 @@ for (const g of GOALS) {
       owner.get((step.step.match(/\b(?:WS|G|WP|PT)-\d+\b/) ?? [])[0]);
     if (target) {
       target.history.push(entry);
-      if (g === 'ritm-pf-full' && step.status === 'done' && tasks.includes(target) && target.status === 'todo') {
+      if (g === 'reps-pf-full' && step.status === 'done' && tasks.includes(target) && target.status === 'todo') {
         target.status = 'done';
         target.evidence = target.evidence || step.evidence;
       }

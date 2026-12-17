@@ -3,12 +3,12 @@
 // workout; the trainer opens the client page and the session (T-083). With the client page open, the client revokes
 // workouts; on the next look the trainer's section shows the denied line and no session row (T-241, AC-F090-08). After
 // the trainer refreshes, the trainer's own view shows workouts as not shared and still no row (T-095, AC-F021-01).
-// Needs a build made with the stack's public settings and RITM_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5);
+// Needs a build made with the stack's public settings and REPS_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5);
 // without a stack it is skipped. T-010 covers the database's empty list and denied direct read after revocation.
 import { expect, test, type Page } from '@playwright/test';
 import { giveConsent } from './support/stack.ts';
 
-const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
+const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
 

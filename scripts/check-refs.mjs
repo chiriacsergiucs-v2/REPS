@@ -13,7 +13,7 @@ const walk = (d) =>
 const files = walk('docs').filter(
   (f) =>
     !f.startsWith('docs/baseline/') &&
-    !f.startsWith('docs/apf/Ritm-V1-APF') &&
+    !f.startsWith('docs/apf/Reps-V1-APF') &&
     !f.startsWith('docs/flow-09/review-pass-') &&
     f !== 'docs/flow-09/integrated-baseline-draft.md',
 );
@@ -69,7 +69,7 @@ const allow = new Set(
 const FOREIGN_ADR = new Set(['docs/flow-01/engineering-reference.md', 'docs/flow-01/delivery-trace.md']);
 const errors = [];
 // Baseline citations [B:n] and [B:n-m] must point inside the baseline.
-const baselineLines = readFileSync('docs/baseline/Ritm-baseline.md', 'utf8').split('\n').length;
+const baselineLines = readFileSync('docs/baseline/Reps-baseline.md', 'utf8').split('\n').length;
 for (const [file, t] of Object.entries(text))
   for (const m of t.matchAll(/\[B:(\d+)(?:[-–](\d+))?\]/g)) {
     const a = Number(m[1]),

@@ -1,9 +1,9 @@
 # Implementation per catalogue feature: part D, meal planning, recipes and groceries
 
-Step S16, part D, of `goals/ritm-feature-plan.md`. Area 13.7 of `docs/research/competitor-research.md` (catalogue features
+Step S16, part D, of `goals/reps-feature-plan.md`. Area 13.7 of `docs/research/competitor-research.md` (catalogue features
 CAT-054 to CAT-075, 22 features). Every cell is copied or condensed from chapters 2 to 9 through the raw rows in
 `docs/research/work/raw-features.md`; where a chapter is silent the cell says "Not recorded". Proposals only: nothing here
-changes Ritm's scope. Row text keeps the chapters' own `[VERIFY]` tags and conflict notes.
+changes Reps's scope. Row text keeps the chapters' own `[VERIFY]` tags and conflict notes.
 
 Coverage: raw rows expected from the mapping table in chapter 13 for CAT-054 to CAT-075: 70; rows covered in the
 blocks below: 70; duplicates: 0. Checked by the script at the end of this file.
@@ -336,7 +336,7 @@ Kept outside the repository at `/tmp/claude-0/s/748617228305/scratchpad/verify_i
 
 ```python
 import re
-R='/home/user/RitM/docs/research/'
+R='/home/user/REPS/docs/research/'
 t=open(R+'competitor-research.md').read().split('\n')
 exp=set()
 for l in t[2300:2330]:

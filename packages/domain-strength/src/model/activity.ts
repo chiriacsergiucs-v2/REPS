@@ -11,9 +11,9 @@
 // - `note` optional, trimmed as `kind`, over 2,000 characters `too_long`.
 // Nothing is clamped or rounded (ADR-012); each problem is a typed value with its field. No calorie estimate and no MET
 // value (ADR-030 Decision 4). Pure: imports only the shared kernel (EN-4).
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
-import { err, ok, type Result } from '@ritm/shared/result';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import { err, ok, type Result } from '@reps/shared/result';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import type { ActivityInput, ActivityProblem } from './types.ts';
 
 /** D-514: the upper bound of an activity kind, in code points after trimming. */

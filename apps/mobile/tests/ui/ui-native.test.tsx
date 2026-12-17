@@ -1,4 +1,4 @@
-// Task 715 part B (D-729 catch-up for Tasks 705 and 707): the @ritm/ui-native components, rendered with the Testing
+// Task 715 part B (D-729 catch-up for Tasks 705 and 707): the @reps/ui-native components, rendered with the Testing
 // Library renderer. Text comes in through props, so the tests pass plain strings.
 import {
   AppText,
@@ -13,7 +13,7 @@ import {
   ThemeProvider,
   ToggleRow,
   useTheme,
-} from '@ritm/ui-native';
+} from '@reps/ui-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import type { TestInstance as ReactTestInstance } from 'test-renderer';

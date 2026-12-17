@@ -3,7 +3,7 @@
 // adds one built from `crypto.getRandomValues` (version 4, RFC 4122). It only ever adds a global that is absent. Where no
 // secure randomness exists it throws a typed error and never falls back to Math.random: an id that repeats would make two
 // intended actions look like one retry (BR-019). UNVERIFIED on a device (Hermes, Task 722).
-import { logUnexpected } from '@ritm/shared/logger';
+import { logUnexpected } from '@reps/shared/logger';
 
 type CryptoLike = { randomUUID?: () => string; getRandomValues?: (bytes: Uint8Array) => Uint8Array };
 
@@ -47,7 +47,7 @@ export function ensureRandomUuid(): void {
 
 /**
  * A new random uuid: ensures the shim, then asks the runtime. This is the id source `setupPlatform` hands to
- * `@ritm/backend` (`setUuidSource`), shared by operation ids and the strength domain's session ids (Task 748).
+ * `@reps/backend` (`setUuidSource`), shared by operation ids and the strength domain's session ids (Task 748).
  * @throws RandomUuidUnavailableError when the runtime has no secure randomness.
  */
 export function randomUuid(): string {

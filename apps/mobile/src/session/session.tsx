@@ -3,12 +3,12 @@
 // stored one keeps the account, ADR-010) and the build's minimum version is checked (C-PL-05, D-450). A session that ends
 // without a sign-out from this app (expiry, revocation) drops the account and sets `expired`. No global store: the account
 // lives in this provider, and signing out drops it, which unmounts every screen holding server data.
-import { identityData, type IdentityData, type Session } from '@ritm/domain-identity';
-import { transferData } from '@ritm/domain-transfer';
-import type { AccountId } from '@ritm/shared/ids';
+import { identityData, type IdentityData, type Session } from '@reps/domain-identity';
+import { transferData } from '@reps/domain-transfer';
+import type { AccountId } from '@reps/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resendAndKeep } from '../features/transfer/resend.ts';
-import { clearImportSession } from '@ritm/domain-transfer';
+import { clearImportSession } from '@reps/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
 
 export type Account = { id: AccountId; email: string };

@@ -1,8 +1,8 @@
 // The local stack for browser specs (CI S5, scripts/with-local-stack.mjs): the mail catcher URL (M-mail), the code from
-// the sign-in email, and sign-in by emailed code with the pointer. Specs skip without RITM_MAILPIT_URL.
+// the sign-in email, and sign-in by emailed code with the pointer. Specs skip without REPS_MAILPIT_URL.
 import { expect, type Page } from '@playwright/test';
 
-export const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
+export const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
 export const NEEDS_STACK = 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)';
 
 /** The newest sign-in code sent to `email`, read from the mail catcher. */

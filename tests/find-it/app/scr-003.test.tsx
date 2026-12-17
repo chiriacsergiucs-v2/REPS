@@ -2,7 +2,7 @@
 // and dark (T-198, T-03 of ui-tests.md §5).
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 describe.each(WIDTHS)('SCR-003 at %i px', (width) => {

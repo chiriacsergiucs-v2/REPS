@@ -3,7 +3,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { ALEX, connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

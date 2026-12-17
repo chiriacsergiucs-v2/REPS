@@ -1,12 +1,12 @@
-# Ritm feature proposals
+# Reps feature proposals
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
-This file lists proposals only. Nothing in it changes Ritm's approved scope (`docs/flow-10/scope-manifest.md`). The PF ids are
+This file lists proposals only. Nothing in it changes Reps's approved scope (`docs/flow-10/scope-manifest.md`). The PF ids are
 provisional: the owner approves them, assigns real ids and sets the scope later. Step S18 maps each of the 96 catalogue features of
-`docs/research/competitor-research.md` chapter 13 to one Ritm domain and to its status against the feature register. PF-n maps
+`docs/research/competitor-research.md` chapter 13 to one Reps domain and to its status against the feature register. PF-n maps
 to CAT-n for every n; no row deviates. Judgements use only the register, the manifest, the domains table and the current-state
-snapshot (`docs/research/work/ritm-current-state.md`). A match that is uncertain is marked "partly covered" and the basis
+snapshot (`docs/research/work/reps-current-state.md`). A match that is uncertain is marked "partly covered" and the basis
 says what is uncertain. A feature that may conflict with a hard rule or an ADR keeps its row; conflicts are marked in a later step.
 The pricing entry (catalogue row for non-feature rows) is flagged for the owner and sits in the table like the others.
 
@@ -18,7 +18,7 @@ offers. The rows PF-001 to PF-096 and their entries are unchanged.
 
 ## Proposal table
 
-| PF id | Catalogue feature (id and name) | Apps that have it | Ritm domain | Register status | Register feature id(s) | Scope selection | Basis | Implemented in code today |
+| PF id | Catalogue feature (id and name) | Apps that have it | Reps domain | Register status | Register feature id(s) | Scope selection | Basis | Implemented in code today |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | PF-001 | CAT-001 Food database and food search | Eat & Track (EAT & TRACK S.R.L.), MyFitnessPal, YAZIO, Lose It! | food | in register | F-005 | not selected | Register row 'Food catalog lookup by GTIN and name' (blocked) covers lookup by name; the catalogue also names the databases themselves (register `feature-register.md:15`; domain `domains.md:49`) | no (none in snapshot) |
 | PF-002 | CAT-002 Food diary with calorie and macro totals | Eat & Track (EAT & TRACK S.R.L.), MyFitnessPal, YAZIO | food | partly covered | F-017, F-006, F-014 | selected | Register rows 'Food journal day view and daily totals' and 'Food journal entry model' cover the diary; the register table does not say the totals include macros (uncertain) (register `feature-register.md:27`; domain `domains.md:49`) | partly: FoodDayScreen.tsx:119, LabelEntryScreen.tsx:134 |
@@ -118,7 +118,7 @@ offers. The rows PF-001 to PF-096 and their entries are unchanged.
 | PF-096 | CAT-096 Instant start without signup | YAZIO | identity | new | none | not in register | No register row allows use without an account; F-001 is accounts and sign-in (catalogue row `competitor-research.md:2364`; domain `domains.md:46`) | no (none in snapshot) |
 | PF-097 | new, beyond the competition | none (beyond the competition) | food | in register | F-035, F-027 | not selected | Register rows 'Photo-backed catalog issue reports' and 'Correct a mismatched barcode result' (both blocked) answer the scan complaints recorded at `competitor-research.md:287` (register `feature-register.md:45`; domain `domains.md:49`) | no (none in snapshot) |
 | PF-098 | new, beyond the competition | none (beyond the competition) | food | new | none | not in register | No register row names breastfeeding or any life-stage setting; the request is recorded at `competitor-research.md:290` (domain `domains.md:49`) | no (none in snapshot) |
-| PF-099 | new, beyond the competition | none (beyond the competition) | measurement | in register | F-013 | selected | Register row 'Pilot measurement event log' (foundational); the research finds no reviews of the newest competitor features (`competitor-research.md:277`) (register `feature-register.md:23`; domain `domains.md:47`) | partly: SQL only (measurement_events, record_event), no client code (`ritm-current-state.md:354`, `:400`) |
+| PF-099 | new, beyond the competition | none (beyond the competition) | measurement | in register | F-013 | selected | Register row 'Pilot measurement event log' (foundational); the research finds no reviews of the newest competitor features (`competitor-research.md:277`) (register `feature-register.md:23`; domain `domains.md:47`) | partly: SQL only (measurement_events, record_event), no client code (`reps-current-state.md:354`, `:400`) |
 | PF-100 | new, beyond the competition | none (beyond the competition) | strength | in register | F-019 | selected | Register row 'Workout draft recovery' (v1-prereq); no catalogue row names a workout in progress (register `feature-register.md:29`; domain `domains.md:50`) | yes: src/platform/device-store/index.ts, ActiveWorkoutScreen.tsx (backlog WP-043 Done, PT-043 verified) |
 | PF-101 | new, beyond the competition | none (beyond the competition) | transfer | in register | F-023 | selected | Register row 'Sheets CSV import' (v1-prereq); the catalogue names export (CAT-049) and no import (register `feature-register.md:33`; domain `domains.md:52`) | partly: FileScreen.tsx:52 to ResultScreen.tsx:10 (five-step wizard) |
 | PF-102 | new, beyond the competition | none (beyond the competition) | strength | in register | F-045 | selected | Register row 'Completed workout calendar' (v1-prereq); no catalogue row names a workout calendar (register `feature-register.md:55`; domain `domains.md:50`) | yes: CalendarScreen.tsx (backlog WP-044 Done, PT-046 audit, CI run 48259894570) |
@@ -127,7 +127,7 @@ offers. The rows PF-001 to PF-096 and their entries are unchanged.
 | PF-105 | new, beyond the competition | none (beyond the competition) | consent | in register | F-067 | selected | Register row 'Pending coaching invitations' (v1-prereq); no research line mentions an invitation list (register `feature-register.md:77`; domain `domains.md:48`) | partly: PendingInvitationsScreen.tsx:25 (expiry blocked) |
 | PF-106 | new, beyond the competition | none (beyond the competition) | coaching | in register | F-068 | selected | Register row 'Pinned trainer preparation note' (v1-prereq); the research records no trainer-only note (register `feature-register.md:78`; domain `domains.md:51`) | partly: PreparationNotePanel.tsx:30 |
 | PF-107 | new, beyond the competition | none (beyond the competition) | coaching | in register | F-069 | selected | Register row 'Client comments on workout sessions' (v1-prereq); the research records chat with a specialist but no comment on a workout (register `feature-register.md:79`; domain `domains.md:51`) | partly: SessionCoachingPanel.tsx:46 |
-| PF-108 | new, beyond the competition | none (beyond the competition) | consent | in register | F-003 | selected | Register row 'Server-side authorization on every protected request' (foundational); the research records no rule for what a coach may read (register `feature-register.md:13`; domain `domains.md:48`) | partly: SQL can_read and row-level security (`ritm-current-state.md:349`, `:355`) |
+| PF-108 | new, beyond the competition | none (beyond the competition) | consent | in register | F-003 | selected | Register row 'Server-side authorization on every protected request' (foundational); the research records no rule for what a coach may read (register `feature-register.md:13`; domain `domains.md:48`) | partly: SQL can_read and row-level security (`reps-current-state.md:349`, `:355`) |
 | PF-109 | new, beyond the competition | none (beyond the competition) | identity | in register | F-004 | selected | Register row 'Journal persistence and save confirmation' (foundational); the research records no save or retry rule of any competitor (register `feature-register.md:14`; domain `domains.md:46`) | yes: src/platform/commands/index.ts, src/platform/device-store/index.ts (G-027 paid PR #94; backlog WP-031, WP-032) |
 | PF-110 | new, beyond the competition | none (beyond the competition) | food | in register | F-016 | not selected | Register row 'OCR of the nutrition table' (deferred); no catalogue row matches it (register `feature-register.md:26`; domain `domains.md:49`) | no (none in snapshot) |
 | PF-111 | new, beyond the competition | none (beyond the competition) | coaching | in register | F-024 | not selected | Register row 'Planned vs performed' (conditional); no catalogue row matches it (register `feature-register.md:34`; domain `domains.md:51`) | no (none in snapshot) |
@@ -172,7 +172,7 @@ offers. The rows PF-001 to PF-096 and their entries are unchanged.
 | partly covered | 36 |
 | new | 55 |
 
-| Ritm domain | Rows |
+| Reps domain | Rows |
 | --- | --- |
 | identity | 4 |
 | measurement | 1 |
@@ -457,18 +457,18 @@ domains are listed in the state file.
 - Possible implementation: Lives in `src/domains/food/model/nutriscore.ts` (pure display logic) and a badge in
   `ui/FoodDaySummary.tsx`, with a migration `supabase/migrations/<timestamp>_food_nutriscore.sql`. Data model:
   additive nullable columns on `food_catalog_products` (`nutriscore_grade`, plus sugars, saturated fat, sodium, fibre
-  and protein per 100 g if the grade is computed in Ritm instead of imported). The grade comes either from the
+  and protein per 100 g if the grade is computed in Reps instead of imported). The grade comes either from the
   imported catalog field or from the published formula; the formula and its version were not opened in this session,
   so computing it is [VERIFY] and an OPEN item for the owner. API: a plain read of the catalog row under row-level
   security. UI: a grade letter with a text label (never colour alone), keys `food.nutriscore.grade` and
   `food.nutriscore.unavailable`. No new dependency; depends on the catalog of the food-database entry above, so needs
   ADR together with it, and the licence of imported grades follows that source (Open Food Facts, ODbL).
 - Dependencies: PF-001 (grade columns sit on `food_catalog_products`) or PF-004 (personal foods); PF-020 and PF-019
-  supply the sugars, saturated fat, sodium and fibre columns if the grade is computed in Ritm, and PF-010 may compare
+  supply the sugars, saturated fat, sodium and fibre columns if the grade is computed in Reps, and PF-010 may compare
   grades. Register: no row. Prerequisites: OPEN-322 for the catalog, the grade formula and its version (not opened),
   and the licence of imported grades.
 - Conflicts: Scope: no register row (7.2 item 7). Facts: the Nutri-Score formula was not opened, so computing it in
-  Ritm would use an unverified nutrition fact (7.2 item 4). BR-008 applies: a grade with a missing input must show
+  Reps would use an unverified nutrition fact (7.2 item 4). BR-008 applies: a grade with a missing input must show
   "unavailable", never treat the input as zero. Text: the entry's Romanian keys through `t()` agree with QG-07.
 - Needs ADR: yes, cites the catalog ADR that PF-001 creates (rule B: additive nullable columns on the catalog table;
   the new model type and data source of 7.2 item 1 are created by that ADR, and it must name these columns before
@@ -603,7 +603,7 @@ domains are listed in the state file.
 - Technical summary: Food domain. Three register rows cover its three paths: F-014 (manual label entry and portion
   calculation), F-032 (copy a previous diary entry) and F-005 (catalog search, blocked). The snapshot has
   LabelEntryScreen.tsx:134 (add, edit, copy) but no search. The meal slot (breakfast, lunch, dinner, snack) is not a
-  field named in the domain entities, so whether Ritm stores one is unclear [VERIFY]. Saves are online-first and
+  field named in the domain entities, so whether Reps stores one is unclear [VERIFY]. Saves are online-first and
   idempotent (ADR-010).
 - Possible implementation: Search, previous-meal copy and manual entry share one entry screen in
   `src/domains/food/ui/`: manual and copy exist in `LabelEntryScreen.tsx` and `model/prefill-copy.ts`, search is the
@@ -691,21 +691,21 @@ domains are listed in the state file.
   entry) cover quick add and repeat; the snapshot has EnergyOnlyScreen.tsx:42 and the copy action in
   LabelEntryScreen.tsx:134. Repeating over several days is not named in the register, so it would be an extension of
   copy that writes several FoodEntry rows, each with its own journal date and its own operation id (ADR-010). The 7
-  day limit is the competitor's, not a Ritm rule [VERIFY].
+  day limit is the competitor's, not a Reps rule [VERIFY].
 - Possible implementation: Quick add exists as `src/domains/food/ui/EnergyOnlyScreen.tsx`; the repeat extension lives
   in `ui/RepeatEntryDialog.tsx` and `model/prefill-copy.ts` (existing). Data model: no new table; a repeat writes one
   `food_entries` row per chosen date with route `copy` and `copied_from` pointing at the source. API: a command
   `food_repeat_entry(source id, dates[], operation id)` that creates all rows in one transaction and returns the same
   result on retry, so a double tap never duplicates (ADR-010). UI: a date multi-picker, keys `food.repeat.*`, with a
   visible count of rows created. No new dependency; no ADR, because the table is unchanged; the maximum number of days
-  is a Ritm choice for the owner, the competitor's 7 days is not a rule [VERIFY].
+  is a Reps choice for the owner, the competitor's 7 days is not a rule [VERIFY].
 - Dependencies: Register: F-033 (`feature-register.md:43`, depends on F-017) and F-032 (`:42`, depends on F-017), both
   selected; WP-035 and WP-034 are Partially done. PF-011 shares the copy action and PF-005 the add flow. No OD or OPEN
   item; the day limit is an owner choice.
 - Conflicts: BR-014 defines a copy as a draft "saved only on explicit Save", while `food_repeat_entry` writes several
   rows in one command, so a preview and confirm or a rule change is needed. BR-013 requires the whole-portion
   confirmation for an energy-only value. Scope: F-032 and F-033 are selected, but a multi-day repeat is not named in
-  the register (7.2 item 7, owner to confirm). Facts: the 7-day limit is a competitor's, not a Ritm rule.
+  the register (7.2 item 7, owner to confirm). Facts: the 7-day limit is a competitor's, not a Reps rule.
 - Needs ADR: yes, cites ADR-006 and ADR-010 (rule B: the new command food_repeat_entry is additive, takes a date list
   and returns existing FoodEntry rows, so it adds a contract row as described at contracts.md line 21 but no type;
   QG-24; the earlier unread-contracts.md [VERIFY] is resolved by that line). No owner item.
@@ -826,7 +826,7 @@ domains are listed in the state file.
   compared with recommendations (lines 197, 352, 1343, 1375).
 - Technical summary: Food domain, derived from the same FoodEntry and LabelValues as the daily totals. The nearest
   register row is F-017 (day view and daily totals); the register does not name nutrient analysis. Which nutrients
-  Ritm records beyond the label values is not stated in the sources I read [VERIFY], and the recommendation values are
+  Reps records beyond the label values is not stated in the sources I read [VERIFY], and the recommendation values are
   an outside fact that must become an OPEN item and not an invented figure (CLAUDE.md Facts). Not in the snapshot.
 - Possible implementation: Lives in `src/domains/food/model/analysis.ts` and `ui/AnalysisScreen.tsx` (new), reading
   the same entries as the day totals. Data model: protein, fat and carbohydrate per basis already exist on
@@ -1030,7 +1030,7 @@ domains are listed in the state file.
 - Technical summary: No register row or snapshot screen computes body statistics. By name the closest domain is
   measurement, but it holds only the pilot event log (domains.md:47); by purpose the nearest is food, which owns daily
   totals and calorie arithmetic (domains.md:49), yet it has no target or body-profile entity. The inputs (age, height,
-  weight, sex, activity) are personal data that Ritm does not store today: no entity in domains.md carries them
+  weight, sex, activity) are personal data that Reps does not store today: no entity in domains.md carries them
   [VERIFY whether the client profile would live in identity]. The formulas are domain facts that must not be invented
   in this plan; they become an OPEN item for the owner. Any stored result touches QG-05 (no personal data in logs) and
   the typed-error rule against silent clamping of inputs.
@@ -1413,11 +1413,11 @@ domains are listed in the state file.
   is at hand (chapter lines 1218, 1350, 1483, 1410). The catalogue records watch, tablet, Mac and Vision builds, and
   also notes that Eat & Track users asked for a watch app (line 290).
 - Technical summary: Register row F-047 (paired-watch set logging) covers a watch for strength sets, in the strength
-  domain (domains.md:50); it is not selected and has no code. Tablet and other device apps have no row. Ritm is an
+  domain (domains.md:50); it is not selected and has no code. Tablet and other device apps have no row. Reps is an
   installable phone-first web app (ADR-002, CLAUDE.md Stack), so a tablet already runs the same web app, while a native
   watch app is outside that platform decision [VERIFY]. A watch app would need its own sign-in and sync path to the same
   database, which touches the authorization rule (QG-13) and the draft store (ADR-010).
-- Possible implementation: A tablet needs no new feature: Ritm is an installable web app, so the same build runs on
+- Possible implementation: A tablet needs no new feature: Reps is an installable web app, so the same build runs on
   a tablet browser; the remaining work is layout, which belongs to the responsive hardening package and to
   `src/ui-kit` plus the two-pane layouts listed as open in the gaps ledger (G-057). The watch part (F-047
   paired-watch set logging) has no web equivalent: a watch companion would be a native app, outside the platform
@@ -1533,7 +1533,7 @@ domains are listed in the state file.
 - Technical summary: Health tracking with no register row and no domain. Measurement is the pilot event log and not
   user health data (domains.md:47); the closest by shape is food, a dated client journal (domains.md:49), but its
   purpose is food entries. The data would be dated cycle records owned by the client, which is sensitive personal
-  data: it touches QG-05, the database-side authorization rule (F-003, QG-13) and the consent categories, where Ritm
+  data: it touches QG-05, the database-side authorization rule (F-003, QG-13) and the consent categories, where Reps
   today has nutrition and workouts as separate categories (domains.md:48). Whether this kind of data is allowed at all
   is an owner decision and a possible legal question that this plan does not answer [VERIFY].
 - Possible implementation: Placement: candidate home: a new domain folder for health tracking (new folder; name
@@ -1543,7 +1543,7 @@ domains are listed in the state file.
   first design. API: named SQL functions with operation id and revision, for example health_save_cycle_entry and
   health_set_cycle_entry_deleted; no function is granted to a trainer. UI: a calendar-like entry screen and a history
   list with typed keys such as health.cycle.title, health.cycle.event. No new dependency. Needs ADR: new domain and a
-  data-protection decision. Blocked by owner item: this is sensitive health data; whether Ritm may store it at all,
+  data-protection decision. Blocked by owner item: this is sensitive health data; whether Reps may store it at all,
   the legal basis and the privacy baseline (proposed ADR with an owner decision pending) are owner and legal
   questions, and this plan states no legal fact.
 - Dependencies: PF-045, PF-047 and PF-048 share the new health domain. Register: no row. Prerequisites: OD-5
@@ -1881,7 +1881,7 @@ domains are listed in the state file.
 - Technical summary: Food domain by the S18 mapping; the entities would be a list and list items derived from recipes
   or a plan [VERIFY]. No register row names a grocery list and the snapshot has none. It depends on recipes or a plan
   existing first (PF-004, PF-057 or PF-061). Quantities are combined by a unit rule that the owner must define, and
-  the list is client-owned data. Store sections and package counts are not recorded as Ritm facts [VERIFY].
+  the list is client-owned data. Store sections and package counts are not recorded as Reps facts [VERIFY].
 - Possible implementation: Lives in `src/domains/food/model/grocery.ts`, `data/grocery.ts` and
   `ui/GroceryListScreen.tsx` (new). Data model: tables `food_grocery_lists` (client_id, name, revision) and
   `food_grocery_items` (list id, label, quantity numeric, unit, checked boolean, source_recipe_id null). API: commands
@@ -2020,7 +2020,7 @@ domains are listed in the state file.
   with an operation id and revision, and public reads through a view that exposes only published fields. UI: feed,
   post, composer and moderation screens with typed keys `community.*`. No new dependency is needed. It needs ADR:
   public anonymous or cross-user reads change the authorization model, and user-generated content needs moderation,
-  reporting and deletion rules. Blocked by owner items: whether Ritm hosts public user content at all, who
+  reporting and deletion rules. Blocked by owner items: whether Reps hosts public user content at all, who
   moderates, and the legal duties of a host, which are never invented here and become an OPEN item. Out of the
   approved scope today; the recipe feature it depends on (F-042) is itself not selected.
 - Dependencies: PF-004 and PF-067 (recipes to post), PF-081 and PF-084 (same user-content and social rules), PF-069
@@ -2030,7 +2030,7 @@ domains are listed in the state file.
   QG-13 "anonymous denied" test. The `discovery` row allows imports of food, measurement and identity only and has no
   folder until selected; its invariant is that client journals stay private. User-generated content needs moderation
   and legal duties that the Facts rule forbids inventing (stop condition 4). Scope: deferred domain, not in register.
-- Needs ADR: yes: authorization (public or member-wide reads). Owner item: yes, whether Ritm hosts user content, who
+- Needs ADR: yes: authorization (public or member-wide reads). Owner item: yes, whether Reps hosts user content, who
   moderates, legal duties (OPEN item), OD-5.
 - Effort: 100 (basis: 5 tables, 3 functions, 1 policy set, 4 screens or routes, 1 text key group, 1 domain-model file,
   3 test kinds, 3 unknowns)
@@ -2042,19 +2042,19 @@ domains are listed in the state file.
   the trial.
 - Technical summary: Commerce is a deferred domain (domains.md:54: payments, entitlements, offers; F-081 to F-089
   deferred), and no register row covers a preview before a subscription. The preview content depends on a generated meal
-  plan and macro targets, which Ritm does not produce today; no food-plan row is named in the register for it [VERIFY].
+  plan and macro targets, which Reps does not produce today; no food-plan row is named in the register for it [VERIFY].
   A pre-sign-up preview would be shown to a visitor with no account, which meets the authorization rule (CLAUDE.md Hard
   rules, QG-13) and needs a decision on what an anonymous actor may read [VERIFY]. Commerce is built only if the
   approved scope selects it (CLAUDE.md Scope).
 - Possible implementation: Belongs to the deferred commerce domain (no folder today; when selected, new folder
   `src/domains/commerce`) and to the app shell for the visitor screens. The preview content depends on a generated
-  meal plan and macro targets, which Ritm does not produce, so the honest first slice is a static sample day
+  meal plan and macro targets, which Reps does not produce, so the honest first slice is a static sample day
   compiled into `src/app` as typed data with Romanian text keys `preview.*` and no database read, which avoids any
   anonymous access to the backend. A real preview of a person's own plan would need a plan entity and a function
   such as `commerce_get_plan_preview` readable by a role that is not signed in, which changes the authorization
   model and needs ADR. Data model: none for the static sample; for the real one a table `commerce_plan_previews`
   (plan_code, day_json) readable by the anonymous role. No new dependency. Blocked by owner items: what the paid
-  offer is, whether Ritm sells plans at all, and the price or trial terms, none of which may be invented; it also
+  offer is, whether Reps sells plans at all, and the price or trial terms, none of which may be invented; it also
   depends on macro goals that are in no register row. Out of the approved scope today.
 - Dependencies: PF-061 and PF-070 (a generated plan to preview), PF-026 (macro targets), PF-087 and PF-086 (trial and
   price), PF-096 (a visitor with no account). Register: F-081 depends on F-001 (deferred); F-082 depends on F-081.
@@ -2124,7 +2124,7 @@ domains are listed in the state file.
   needs an owner or domain source [VERIFY].
 - Possible implementation: Lives in the plan generator of the training-aware plan entry and in `food_plan_settings`
   (additive columns `allergens text[]`, `max_cook_minutes smallint`). Data model: recipes need allergen tags and a
-  cooking time, which Ritm does not store, so `food_recipes` would gain `allergens text[]` and `cook_minutes`. API:
+  cooking time, which Reps does not store, so `food_recipes` would gain `allergens text[]` and `cook_minutes`. API:
   the filter is part of `food_generate_plan` and `food_meal_ideas`, under row-level security. UI: keys
   `food.plan.filters.*`. Allergy data is health data kept owner-only and out of logs (QG-05), and a wrong allergen tag
   is a safety risk, so correct tagging needs an owner or domain source and is [VERIFY]. No new dependency; needs ADR
@@ -2144,7 +2144,7 @@ domains are listed in the state file.
   week; swapping stays open until shopping, prep or logging starts (lines 747, 977).
 - Technical summary: Food domain, an edit of a plan item with a lock rule. No register row names meal swapping and the
   snapshot has none. It depends on a plan (PF-061 or PF-057). The lock rule needs a state per plan week, and the
-  commands must be idempotent (ADR-010). Replacement candidates come from a recipe set, which does not exist in Ritm
+  commands must be idempotent (ADR-010). Replacement candidates come from a recipe set, which does not exist in Reps
   yet [VERIFY].
 - Possible implementation: Lives in the plan screen `ui/PlanScreen.tsx` and the plan commands. Data model: an additive
   boolean `locked` on `food_meal_plan_items`, and a replacement is an update of the item's recipe reference. API:
@@ -2188,7 +2188,7 @@ domains are listed in the state file.
 - Plain explanation: One daily list showing planned meals and workouts together; the person taps meals as done or
   skipped and the day's macros add up without typing in food. Mero says the plan holds if a meal is skipped and it is
   not a logging tracker (lines 751, 982, 841, 1057).
-- Technical summary: The feature needs planned meals and planned workouts, and Ritm has neither a meal plan nor a plan
+- Technical summary: The feature needs planned meals and planned workouts, and Reps has neither a meal plan nor a plan
   entity built; coaching lists later Plan, Assignment and CheckIn entities (domains.md:51), and trainer-authored plans
   are a conditional row (F-011; feature-register.md:21). The closest home is coaching, but the checklist spans food
   and strength, so no single domain fits, and it would be composed in src/app like the journal-today screen. The data
@@ -2319,16 +2319,16 @@ domains are listed in the state file.
 - Plain explanation: Meal plan options can be filtered by budget or time to cook (line 1211). The sources say nothing
   more.
 - Technical summary: Food domain, filters on recipes or a plan. No register row names budget or time filters and the
-  snapshot has none. It needs a cost and a time value on each recipe, which Ritm does not store [VERIFY]. It builds
+  snapshot has none. It needs a cost and a time value on each recipe, which Reps does not store [VERIFY]. It builds
   on PF-069 or PF-070 existing.
 - Possible implementation: Filters on recipes or plans: an additive `cook_minutes` and `cost_level` (small integer or
   text check) on `food_recipes` and `food_library_recipes`, and arguments on `food_search_library` and
   `food_meal_ideas`. Lives in the library and plan screens, keys `food.filter.time` and `food.filter.budget`. The cost
-  scale is an owner choice, because Ritm holds no prices, and a cost per currency would be a fact that must not be
+  scale is an owner choice, because Reps holds no prices, and a cost per currency would be a fact that must not be
   invented [VERIFY]. No new dependency; no ADR beyond the recipe entries it builds on.
 - Dependencies: PF-069 (library columns), PF-056 (ideas arguments), PF-061 and PF-063 (shared `cook_minutes`), PF-004.
   Register: no feature maps.
-- Conflicts: Ritm holds no prices, and a cost scale or a price per currency is a fact the Facts rule forbids inventing
+- Conflicts: Reps holds no prices, and a cost scale or a price per currency is a fact the Facts rule forbids inventing
   (stop condition 4). Scope: not in register. The additive columns hit no domain or ADR rule.
 - Needs ADR: yes, cites the ADRs that PF-004 and PF-069 create (rule B: additive cook_minutes and cost_level columns
   on the recipe tables and new arguments on existing read functions; QG-24). Owner item: yes, the cost scale.
@@ -2425,7 +2425,7 @@ domains are listed in the state file.
   plans, daily activities and video workouts; the specialist sees the person's food journal and progress and sends
   feedback (chapter lines 180, 213, 377, 379, 381). The client side is free, and the specialist side has its own paid
   plans (lines 180, 381).
-- Technical summary: Coaching and consent (domains.md:51, 48). Ritm's equivalent is a trainer who reads a client only
+- Technical summary: Coaching and consent (domains.md:51, 48). Reps's equivalent is a trainer who reads a client only
   with consent: connection F-020, per-category sharing F-021, the trainer read F-090 and trainer notes F-022 (selected;
   ConnectionsScreen.tsx:33, ClientPage.tsx:51, SessionCoachingPanel.tsx:46). The pair relationship in identity says
   'trainer' is a position in an accepted relationship, not a role (domains.md:46); a nutritionist or specialist as
@@ -2531,7 +2531,7 @@ domains are listed in the state file.
   a third-party overview; the catalogue marks the date limit as unconfirmed.
 - Technical summary: Transfer (domains.md:52) combined with coaching. The nearest register rows are F-037 (date-limited
   printable nutrition report, not selected) and the trainer read F-090 (selected); an export of a plan from a specialist
-  to a client is not named, and Ritm has no plan entity yet (later Plan and Assignment in coaching, domains.md:51)
+  to a client is not named, and Reps has no plan entity yet (later Plan and Assignment in coaching, domains.md:51)
   [VERIFY]. A PDF or Word output is a file format decision that the register does not make [VERIFY]. An export reads
   another person's data only under consent (QG-13) and leaves the app through the one network door (QG-08).
 - Possible implementation: Needs a plan entity first: the later Plan and Assignment entities of coaching
@@ -2733,13 +2733,13 @@ domains are listed in the state file.
 
 - Plain explanation: The app shows no advertising. The catalogue records it as a paid benefit for Eat & Track,
   MyFitnessPal, YAZIO and Lose It!, with free tiers showing ads (lines 203, 1207, 1242, 1347, 1481, 1544).
-- Technical summary: This is a product property, not a register feature, and it has no domain. Ritm's hard rule allows
+- Technical summary: This is a product property, not a register feature, and it has no domain. Reps's hard rule allows
   no telemetry, analytics or unlisted origin and one network door (QG-08, ADR-016, EN-5), so ad content from another
   origin is already excluded by that rule. The closest home to a paid, ad-free tier is commerce (deferred; payments
   and entitlements, domains.md:54), but there is nothing to remove as no ads exist; the item matters only if a free
   tier with ads were ever chosen, which would be an owner decision. No code or snapshot section is involved (the
   snapshot records none).
-- Possible implementation: Placement: no code or folder; ads do not exist in Ritm, and the hard rule allowing no
+- Possible implementation: Placement: no code or folder; ads do not exist in Reps, and the hard rule allowing no
   unlisted origin and no telemetry already forbids an ad network. Data model: none; a paid ad-free tier would add an
   entitlement row only if a free tier with ads were ever chosen, in the deferred commerce domain, which has no folder.
   API: none. UI: none; at most a statement in the privacy text under typed keys, which belongs to the privacy and
@@ -2747,7 +2747,7 @@ domains are listed in the state file.
   telemetry rule). Blocked by owner item: any monetisation choice is an owner decision.
 - Dependencies: PF-090 and PF-086 (a paid tier is the only place the benefit could sit), PF-087. Register: F-081 and
   F-082 are the commerce rows (deferred). Prerequisite: an owner monetisation choice.
-- Conflicts: no conflict found: Ritm has no advertising and the network rule (CLAUDE.md, QG-08, ADR-016, EN-5)
+- Conflicts: no conflict found: Reps has no advertising and the network rule (CLAUDE.md, QG-08, ADR-016, EN-5)
   excludes an ad network, so there is nothing to build; checked scope, authorization, secrets, logs, text, offline and
   the domain edges.
 - Needs ADR: no, no code. Owner item: yes, any monetisation choice.
@@ -2759,7 +2759,7 @@ domains are listed in the state file.
   plain PRO entry (chapter lines 225-228). The rows are prices, not features, and the catalogue flags them for the
   owner, who decides whether they are a feature at all.
 - Technical summary: Commerce, deferred (domains.md:54). It is not a feature by the catalogue's own note, and the
-  register has no row for app plans: F-081 (payments, reconciliation and refunds) is for trainer payments, not Ritm
+  register has no row for app plans: F-081 (payments, reconciliation and refunds) is for trainer payments, not Reps
   plans. Prices, billing periods and a pricing page would be owner and commercial decisions; the payment provider and
   commercial rules are open items in the register's notes (feature-register.md:311). Nothing is in the code today, and a
   price or plan cannot be invented (CLAUDE.md Facts, Scope).
@@ -2772,7 +2772,7 @@ domains are listed in the state file.
   screen in `commerce/ui` with typed keys `plans.*` and `ro-RO` currency formatting through the existing Intl
   helpers; no price text is written in this plan. No new dependency for the table and screen; the billing provider
   package belongs to the subscription entry (candidate `stripe` 23.3.0). It needs ADR when selected (new domain, new
-  network origin for checkout, a provider secret). Blocked by owner items: whether Ritm charges at all, the plans,
+  network origin for checkout, a provider secret). Blocked by owner items: whether Reps charges at all, the plans,
   the prices and the payment provider account and its costs (the register's notes list the provider and commercial
   rules as open). The catalogue itself marks these rows as not features.
 - Dependencies: PF-087, PF-090 and PF-091 (the subscription entries it prices), PF-060 (preview shows the offer).
@@ -2781,7 +2781,7 @@ domains are listed in the state file.
 - Conflicts: Checkout is a new runtime origin (QG-08, ADR-016, EN-5) with a provider secret (QG-12). Amounts may not be
   invented (Facts, stop conditions 3 and 4). In `domains.md` commerce may import only discovery and identity. Scope:
   commerce deferred, so stop condition 7.
-- Needs ADR: yes when selected: network boundary, secret. Owner item: yes, whether Ritm charges, plans, prices,
+- Needs ADR: yes when selected: network boundary, secret. Owner item: yes, whether Reps charges, plans, prices,
   provider account and cost.
 - Effort: 29 (basis: 1 table, 1 function, 1 screen or route, 1 text key group, 2 test kinds, 1 unknown)
 
@@ -2792,7 +2792,7 @@ domains are listed in the state file.
   for notifications come every two weeks (line 578).
 - Technical summary: Commerce, deferred (domains.md:54), with identity for the walkthrough and sign-in. Register row
   F-081 (payments, reconciliation and refunds, deferred) is the closest; a trial, plans and an onboarding walkthrough
-  are not named. Ritm signs in with an email and a code (snapshot, SignInScreen.tsx:52), so a password-recovery flow
+  are not named. Reps signs in with an email and a code (snapshot, SignInScreen.tsx:52), so a password-recovery flow
   does not apply as such [VERIFY]. A trial needs an entitlement record per account (domains.md:54: entitlements, offers)
   and an owner decision on price and length. Nothing is in the code today; the walkthrough alone could be a screen in
   the app shell, which is [VERIFY].
@@ -2806,7 +2806,7 @@ domains are listed in the state file.
   verifies the provider's signature and calls `commerce_apply_provider_event`. Candidate provider library: `stripe`
   (stripe-node, MIT, 23.3.0, released 2026-12-08); the Stripe docs page opened 2026-12-11 shows trial offers need
   flexible billing mode and, in Checkout, a private preview, and that a free trial subscription has status trialing,
-  so which trial mechanism applies to Ritm is [VERIFY]. The provider is the owner's choice. It needs ADR: new
+  so which trial mechanism applies to Reps is [VERIFY]. The provider is the owner's choice. It needs ADR: new
   origins (hosted checkout, provider API), a webhook secret and signing key, Edge Functions, and a new authorization
   input. Blocked by owner items: price, trial length, provider account and spending; none is invented. The two-week
   notification re-prompt depends on the reminder entry.
@@ -2830,7 +2830,7 @@ domains are listed in the state file.
 - Technical summary: Consent domain (domains.md:48) with identity. Sharing controls exist: F-021 and F-001 are selected
   and built (SharingScreen.tsx:41, AccountScreen.tsx:25), F-064 is not selected. Account deletion is not built (the
   snapshot leaves it to later packages) and no register row names it; it deletes user data, which is operating-model
-  stop condition 2 and needs the owner. An analytics opt-out has no counterpart because Ritm has no analytics at all
+  stop condition 2 and needs the owner. An analytics opt-out has no counterpart because Reps has no analytics at all
   (CLAUDE.md Hard rules: no telemetry, QG-08). A membership screen belongs to commerce, deferred (domains.md:54).
   Retention rules for deleted data are a legal fact and so [VERIFY].
 - Possible implementation: Sharing controls are built (SharingScreen.tsx, AccountScreen.tsx; F-021 and F-001); what
@@ -2843,7 +2843,7 @@ domains are listed in the state file.
   [VERIFY]. It also deletes user data, so it is operating-model stop condition 2 and needs the owner, and any change
   to existing delete rules would be a non-additive migration that needs ADR. Receipts in `platform_operations` and
   pilot events need a retention rule that is a legal fact and an OPEN item, not invented here. An analytics opt-out
-  has nothing to switch off because Ritm has no analytics, and the membership screen waits for the commerce entries.
+  has nothing to switch off because Reps has no analytics, and the membership screen waits for the commerce entries.
   No new dependency. Blocked by owner items: retention and erasure rules (OD-5).
 - Dependencies: PF-049 (the data export right in ADR-021), PF-087 and PF-090 (the membership screen), PF-096 (purging
   anonymous accounts). Register: F-021 depends on F-002, F-003, F-020; F-064 depends on F-021; F-001 has no
@@ -2892,7 +2892,7 @@ domains are listed in the state file.
 - Technical summary: Commerce, deferred (domains.md:54). Register rows F-081 (payments) and F-082 (content library and
   entitlements) are the closest, both deferred and not selected; neither names an app subscription, and F-081 is for
   trainer payments. It needs an entitlement per account and a gate in the client or the database; the database must
-  decide it (CLAUDE.md Hard rules, QG-13), not the client. Ritm has no advertisements, so the ad-removal half has
+  decide it (CLAUDE.md Hard rules, QG-13), not the client. Reps has no advertisements, so the ad-removal half has
   nothing to remove (see the ad-free row PF-085 in the proposals table). Price and provider are open items [VERIFY].
   Nothing is in the code today.
 - Possible implementation: Needs the entitlement record of the subscription entry (`commerce_entitlements`, new
@@ -2901,7 +2901,7 @@ domains are listed in the state file.
   policies of gated features, with a catalogue table `commerce_feature_gates` (feature, required_plan) so which
   extras are gated is data. Which features are gated is an owner decision. The client only reads
   `commerce_get_my_entitlement()` to show or hide upgrade prompts, with typed keys `pro.*`. Ads do not exist in
-  Ritm, so there is nothing to remove, and the hard rule on no unlisted origin rules ad networks out. Library: none
+  Reps, so there is nothing to remove, and the hard rule on no unlisted origin rules ad networks out. Library: none
   for the gate itself; the payment side reuses `stripe` (MIT, 23.3.0) as in the trial entry, with the provider
   choice left to the owner. It needs ADR: gating a write changes the authorization model of existing domains, and
   the checkout and webhook add origins, a secret and Edge Functions. Blocked by owner items: whether a paid tier
@@ -2923,14 +2923,14 @@ domains are listed in the state file.
   system and the web, and a web purchase works everywhere (chapter lines 1484, 1546). The rules come from the vendor's
   own blog only, so the catalogue marks them unconfirmed.
 - Technical summary: Commerce, deferred (domains.md:54). Register row F-082 (content library and entitlements, deferred)
-  is the closest, with F-081; a cross-platform entitlement is not named. Ritm is one web app (ADR-002), so one
+  is the closest, with F-081; a cross-platform entitlement is not named. Reps is one web app (ADR-002), so one
   entitlement per account already spans devices and no store-specific purchase is involved unless a native shell is
   added later [VERIFY]. The entitlement record belongs in the database and is checked there (QG-13). Nothing is in the
   code today.
-- Possible implementation: In Ritm one account has one entitlement row, so a subscription already follows the person
+- Possible implementation: In Reps one account has one entitlement row, so a subscription already follows the person
   to every device that opens the web app; the table is the same `commerce_entitlements` as in the subscription
   entries (new folder `src/domains/commerce` when selected), keyed by account and checked by
-  `private.has_entitlement` in the database. No store-specific logic is needed as long as Ritm stays one installable
+  `private.has_entitlement` in the database. No store-specific logic is needed as long as Reps stays one installable
   web app. If a native shell is added later (see the device-sync entry, Capacitor), store purchases would arrive
   from the app stores and need a receipt-validation service and a mapping to the same entitlement row; the service
   choice and its terms are [VERIFY] and no package is named. Add a column `source` (web or store) to the entitlement
@@ -2941,7 +2941,7 @@ domains are listed in the state file.
 - Dependencies: PF-090 (the entitlement row), PF-087, PF-036 (a native shell would be device sync), PF-094 (web
   access). Register: F-082 depends on F-081; F-081 depends on F-001. Prerequisite: an owner decision that a paid tier
   exists.
-- Conflicts: ADR-002 makes Ritm a web app and defers any Android shell, so store billing and receipt validation would be
+- Conflicts: ADR-002 makes Reps a web app and defers any Android shell, so store billing and receipt validation would be
   a new origin and a platform change (QG-08, EN-5). The entitlement check changes authorization as in PF-090. Scope:
   F-082 deferred.
 - Needs ADR: yes: authorization, network boundary, and again if store billing is added. Owner item: yes, provider,
@@ -2992,7 +2992,7 @@ domains are listed in the state file.
 - Plain explanation: A small panel on the phone's home screen that gives quick access to the app. The catalogue
   records it for Eat & Track as a PRO feature listed on the website only, so the benefit is quick access (lines 199,
   393).
-- Technical summary: A device widget has no register row and no domain. Ritm is an installable web app (ADR-002); the
+- Technical summary: A device widget has no register row and no domain. Reps is an installable web app (ADR-002); the
   snapshot records a service worker that caches only the app shell and an update prompt, and no widget code (snapshot,
   'PWA'). The closest home is the app shell in src/app rather than a domain. What a widget would show would read
   existing food or workout data, so it touches the journal-today composition and consent only for the client's own
@@ -3019,12 +3019,12 @@ domains are listed in the state file.
 
 - Plain explanation: The person uses the app in a web browser on a computer, to log from there (chapter lines 200, 395).
   The catalogue records it as a paid feature on the vendor's site only.
-- Technical summary: Identity and platform (domains.md:46). Ritm is already an installable phone-first web app (ADR-002,
+- Technical summary: Identity and platform (domains.md:46). Reps is already an installable phone-first web app (ADR-002,
   CLAUDE.md Stack): the service worker caches the app shell only and an update prompt exists (src/app/pwa/sw.js,
   UpdatePrompt.tsx), and the PWA package WP-029 is partially done (snapshot, Work packages section). So the access
   itself is built, and no register row names it. A desktop layout and its screens are not described in the snapshot
   [VERIFY]. Text stays in Romanian with ro-RO formatting (QG-07).
-- Possible implementation: Already built as far as access goes: Ritm is an installable phone-first web app, so it
+- Possible implementation: Already built as far as access goes: Reps is an installable phone-first web app, so it
   opens in a desktop browser; the service worker caches only the app shell and an update prompt exists
   (`src/app/pwa/sw.js`, UpdatePrompt.tsx), and WP-029 is partly done. Nothing is needed in `supabase/` or in a
   domain folder; what may remain is presentation: a wider layout (the two-pane screens listed as open in the gaps
@@ -3067,7 +3067,7 @@ domains are listed in the state file.
 - Dependencies: PF-028 (per-day goals, separate), PF-005 (saved meals share the meal-group row), PF-092 (identity
   preference record). Register: F-038 depends on F-017; F-009 holds the NotificationPreference entity. Prerequisite:
   WP-025 (platform commands and device store, partially done).
-- Conflicts: A colour choice kept in the device store changes the device store schema (IndexedDB `ritm` version 1,
+- Conflicts: A colour choice kept in the device store changes the device store schema (IndexedDB `reps` version 1,
   stop condition 1). ADR-015 says end users configure only personal choices inside features, so whether a theme choice
   fits is [VERIFY]. Contrast stays under QG-16 and visible text under QG-07. Scope: not in register.
 - Needs ADR: yes, creates a new ADR (rule A: a stored colour choice changes the device store schema, and the new table
@@ -3196,10 +3196,10 @@ domains are listed in the state file.
 
 #### PF-099 Pilot measurement event log
 
-- Plain explanation: Ritm records on the server, without any journal content, a small event each time a measured
+- Plain explanation: Reps records on the server, without any journal content, a small event each time a measured
   action happens (for example a first save or a barcode result), so the owner can see during the pilot whether the app
   works for real people. The research found almost no written user feedback on the newest competitor features, which
-  is the gap this fills for Ritm's own pilot.
+  is the gap this fills for Reps's own pilot.
 - Technical summary: Measurement domain (domains.md:47); entities PilotEvent, PilotRoster and PilotSettings. Register
   row F-013 (foundational, selected) asks for event records with ids and server time, with no note text or workout
   values, so the measures can be computed and re-scored when definitions change. The SQL side exists:
@@ -3249,7 +3249,7 @@ domains are listed in the state file.
   the same unfinished session returns after backgrounding or process termination, sets return in order with units and
   no duplicates, a discarded draft stays gone, and the draft stays out of completed history. ADR-010 (accepted) fixes
   the rule: online-first, idempotent commands, a same-device durable workout draft, offline finishing (F-059) not
-  built. The snapshot has the draft in the IndexedDB store `ritm` (`src/platform/device-store/index.ts`),
+  built. The snapshot has the draft in the IndexedDB store `reps` (`src/platform/device-store/index.ts`),
   ActiveWorkoutScreen.tsx:98, resume or discard in dialogs.tsx and a sign-out warning when a draft stays on the device
   (AccountScreen.tsx:25); WP-043 is Partially done.
 - Possible implementation: Lives in `src/platform/device-store/index.ts` (technical service, drafts and pending
@@ -3478,7 +3478,7 @@ domains are listed in the state file.
   private option (OPEN-323), both owner decisions. Comment text never goes to logs (QG-05). Keys `coaching.comment.*`
   through `t()`. No new dependency and no ADR; blocked by owner items OPEN-401 and OPEN-323 for those parts.
 - Evidence: (c) Register row F-069 (`feature-register.md:79`, in the manifest); the register problem text is `Clients
-  explain substitutions outside Ritm` (`docs/flow-02/features.json`, F-069). Competitor gap: Eat & Track lets a client
+  explain substitutions outside Reps` (`docs/flow-02/features.json`, F-069). Competitor gap: Eat & Track lets a client
   choose a specialist and message them (chapter line 377), but no research line records a comment on a single workout
   (not recorded in the research).
 - Dependencies: PF-034 (the completed workout the comment belongs to) and PF-076 (maps F-021, the workout grant it
@@ -3811,7 +3811,7 @@ domains are listed in the state file.
   built.
 - Technical summary: Strength domain; entity EquipmentInventory (already a snapshot entity with an SQL equipment
   table). The register row is conditional and depends on F-007: a saved equipment list per location filters exercise
-  search while existing workout editing stays as it is. Tagging each exercise with the equipment it needs is data Ritm
+  search while existing workout editing stays as it is. Tagging each exercise with the equipment it needs is data Reps
   may not hold [VERIFY].
 - Possible implementation: Lives in `src/domains/strength/ui` (a location picker and the filter in the exercise picker
   of dialogs.tsx) and `model/equipment-filter.ts` (new). Data model: additive `location_id` on the equipment rows, a
@@ -3824,7 +3824,7 @@ domains are listed in the state file.
   equipment_needed); OPEN-315 (seed content for the exercise library).
 - Conflicts: Scope (CLAUDE.md Scope; operating-model 7.2 item 7): the entry is not selected, so building it adds a
   feature outside the approved scope until the owner selects it. Facts (7.2 item 4): which equipment each exercise
-  needs is data Ritm may not hold; it must become an OPEN item and not be guessed. No other collision found.
+  needs is data Reps may not hold; it must become an OPEN item and not be guessed. No other collision found.
 - Needs ADR: yes, creates a new ADR (rule A: the new table strength_locations, location_id on equipment rows and
   equipment_needed on exercises widen the Equipment type at contracts.md line 231 and add a Location type). Owner
   item: yes, the exercise-to-equipment source (an OPEN item) and OPEN-315.
@@ -4573,7 +4573,7 @@ to OD-4 statement, and that nothing outside the entries and this overview change
 
 ```python
 import re, subprocess, sys  # usage: python3 -I verify.py <base-git-ref>, from the repository root
-F = 'docs/research/ritm-feature-proposals.md'
+F = 'docs/research/reps-feature-proposals.md'
 REQ = ['Plain explanation', 'Technical summary', 'Possible implementation', 'Dependencies', 'Conflicts', 'Needs ADR',
        'Effort']
 
@@ -4646,8 +4646,8 @@ maintenance signal. Facts not verified carry `[VERIFY]` in the entries.
 
 # Implementation proposals: food domain (sub-step S20.food)
 
-Part file of step S20 of `goals/ritm-feature-plan.md`: possible implementation for the 52 PF entries whose Ritm domain is food.
-Proposals only; nothing here changes the approved scope. Facts about the repository come from `docs/research/work/ritm-current-state.md`,
+Part file of step S20 of `goals/reps-feature-plan.md`: possible implementation for the 52 PF entries whose Reps domain is food.
+Proposals only; nothing here changes the approved scope. Facts about the repository come from `docs/research/work/reps-current-state.md`,
 `docs/flow-04/domains.md` and the migration `supabase/migrations/20261210000100_food_entries.sql` read in this session. Pages were
 opened on 2026-12-11. Where a package or service is named it is in the table below, otherwise it is tagged [VERIFY]. The words
 "needs ADR" name the trigger; "blocked by owner item" names the open owner decision. Shared pieces are described once and referred
@@ -4670,8 +4670,8 @@ to by entry name in later entries.
 
 # Possible implementation: entries with no fitting domain
 
-Sub-step S20.unassigned of `goals/ritm-feature-plan.md`. Source: `docs/research/ritm-feature-proposals.md` (the 20 rows whose Ritm
-domain is none fits), `docs/flow-04/domains.md` (tree and boundaries), `docs/research/work/ritm-current-state.md`, and the
+Sub-step S20.unassigned of `goals/reps-feature-plan.md`. Source: `docs/research/reps-feature-proposals.md` (the 20 rows whose Reps
+domain is none fits), `docs/flow-04/domains.md` (tree and boundaries), `docs/research/work/reps-current-state.md`, and the
 migration `supabase/migrations/20261210000100_food_entries.sql` for naming style. Table, function and key names below are
 proposals, not decisions. Home options are listed, never chosen: a new domain folder is always marked needs ADR (ADR-022).
 No effort numbers and no dependency lists here.
@@ -4690,13 +4690,13 @@ Tried and not verified: the MDN page and the Microsoft Edge page on PWA widgets 
 
 ### Verified in the part for strength, transfer, coaching, consent, identity, discovery, commerce
 
-# Implementation notes: Ritm features in the strength, transfer, coaching, consent, identity, discovery and commerce domains
+# Implementation notes: Reps features in the strength, transfer, coaching, consent, identity, discovery and commerce domains
 
-Part of step S20 of `goals/ritm-feature-plan.md` (sub-steps strength, transfer, coaching, consent, identity, discovery,
+Part of step S20 of `goals/reps-feature-plan.md` (sub-steps strength, transfer, coaching, consent, identity, discovery,
 commerce and measurement). Proposals only: nothing here changes the approved scope. The measurement domain has no PF
-entries: the table in `docs/research/ritm-feature-proposals.md` maps none of the catalogue features to it, so that
+entries: the table in `docs/research/reps-feature-proposals.md` maps none of the catalogue features to it, so that
 sub-step is empty. There are 24 entries below, in PF-id order. Facts about the repository come from
-`docs/research/work/ritm-current-state.md` and `docs/flow-04/domains.md`; library facts come from the npm registry pages
+`docs/research/work/reps-current-state.md` and `docs/flow-04/domains.md`; library facts come from the npm registry pages
 opened on 2026-12-11. Where an entry names no package, no new dependency is proposed.
 
 ## Verified packages and pages
@@ -4743,7 +4743,7 @@ now entries PF-110 onward). Nothing is excluded from the plan: the existing entr
 | Apple Watch app | Chapter line 290: request of 17 Feb 2022 | PF-039 (watch and other device apps) |
 | Easier entry of raw foods and home-cooked meals | Chapter line 298: `a more relaxed way of inputting raw foods and especially home cooked meals (even if only for personal use) would be nice`; the register rows F-012 and F-042 already answer it | PF-004 (custom foods and recipes by cooked batch weight) |
 | Personal recipe import and omnivore-only menus as limits | Chapter line 799: `Mero's own FAQ notes no personal recipe imports and omnivore-only menus as intentional boundaries` | PF-055 (recipe links), PF-063 and PF-004 |
-| Clear statement of what is free and what is paid | Conflicts at chapter lines 1558 (database search), 1419 and 1420 (YAZIO fasting and recipes), 855 and 1078 (Mero price and trial), 1561 (Lose It! price) | PF-086, PF-088 (membership screen), PF-090 and PF-091 (pricing and entitlement rows); Ritm has no tiers |
+| Clear statement of what is free and what is paid | Conflicts at chapter lines 1558 (database search), 1419 and 1420 (YAZIO fasting and recipes), 855 and 1078 (Mero price and trial), 1561 (Lose It! price) | PF-086, PF-088 (membership screen), PF-090 and PF-091 (pricing and entitlement rows); Reps has no tiers |
 | Show where a food value comes from and how many foods exist | Conflicts at chapter lines 420 (database size) and 1288 (18M against 20.5M) | PF-001 and PF-018 (database and verified-foods filter); the conflicts concern vendor figures, not a missing capability |
 | Consent per category and the trainer read of a client journal | Register rows F-021 and F-090 (no catalogue match for the consent model itself) | PF-076, PF-078 and PF-088 already map F-021, F-090 and F-064; the rule they rest on is PF-108 |
 | Water logging location after a redesign is unconfirmed | Chapter line 661 (gap 3 for Eat and Track) | PF-040 (water tracking); the gap is about the competitor UI |
@@ -4781,7 +4781,7 @@ this section. A count is of distinct things the text names, for example two new 
 
 The raw score is the weighted sum multiplied by the already-built factor. Entries marked "mostly built" in their basis
 name what remains. An entry with nothing designed (an OPEN item only) scores from its unknowns alone and so sits at the
-bottom. No Ritm domain, legal or provider fact is added by the scoring.
+bottom. No Reps domain, legal or provider fact is added by the scoring.
 
 Raw scores: minimum 0.6 (PF-094), maximum 59.0 (PF-059).
 
@@ -4961,9 +4961,9 @@ gaps: 0
 Source of the script that computed every value above and that rewrote the Effort bullets (idempotent):
 
 ```python
-# S23 effort scoring. Reads and rewrites docs/research/ritm-feature-proposals.md (idempotent).
+# S23 effort scoring. Reads and rewrites docs/research/reps-feature-proposals.md (idempotent).
 import re, collections, textwrap
-F = '/home/user/RitM/docs/research/ritm-feature-proposals.md'
+F = '/home/user/REPS/docs/research/reps-feature-proposals.md'
 SEC = '## Effort scoring (S23)'
 END = '## Checks'
 # Weights per counted unit (integers).
@@ -5294,7 +5294,7 @@ summary totals: 143 143 143
 
 ```python
 import re, collections
-P = '/home/user/RitM/docs/research/ritm-feature-proposals.md'
+P = '/home/user/REPS/docs/research/reps-feature-proposals.md'
 s = open(P).read()
 lines = s.split('\n')
 rows = [[x.strip() for x in l.strip().strip('|').split('|')] for l in lines if l.startswith('| PF-')]
@@ -5333,9 +5333,9 @@ def tab(name):
     return out
 dm = collections.Counter(r[3] for r in rows)
 print('summary status matches table:', all(tab('Register status')[k] == v for k, v in st.items()))
-print('summary domain matches table:', all(tab('Ritm domain')[k] == v for k, v in dm.items()))
+print('summary domain matches table:', all(tab('Reps domain')[k] == v for k, v in dm.items()))
 print('summary scope matches table:', all(tab('Scope selection')[k] == v for k, v in sc.items()))
-print('summary totals:', sum(tab('Register status').values()), sum(tab('Ritm domain').values()), sum(tab('Scope selection').values()))
+print('summary totals:', sum(tab('Register status').values()), sum(tab('Reps domain').values()), sum(tab('Scope selection').values()))
 ```
 
 ## Mapping source
@@ -5458,8 +5458,8 @@ in this source; do not regenerate the file from it without re-adding them.
 import re,sys,collections
 sys.path.insert(0,'/tmp/claude-0/s/748617228305/scratchpad')
 from s18_map import M
-R='/home/user/RitM/'
-cur=open(R+'docs/research/work/ritm-current-state.md').read().split('\n')
+R='/home/user/REPS/'
+cur=open(R+'docs/research/work/reps-current-state.md').read().split('\n')
 reg={}
 for l in cur[8:100]:
     c=[x.strip() for x in l.strip().strip('|').split('|')]
@@ -5490,15 +5490,15 @@ for n in range(1,97):
         sc='not in register'; cite=f"catalogue row `competitor-research.md:{line}`"; fcell='none'
     if d!='none fits': cite+=f"; domain `domains.md:{dl[d]}`"
     rows.append((f'PF-{n:03d}',f'{cid} {name}',apps,d,ST[s],fcell,sc,f'{basis} ({cite})',code))
-hdr=['PF id','Catalogue feature (id and name)','Apps that have it','Ritm domain','Register status','Register feature id(s)','Scope selection','Basis','Implemented in code today']
+hdr=['PF id','Catalogue feature (id and name)','Apps that have it','Reps domain','Register status','Register feature id(s)','Scope selection','Basis','Implemented in code today']
 out=[]
 w=out.append
-w('# Ritm feature proposals'); w('')
-w('This file lists proposals only. Nothing in it changes Ritm\'s approved scope (`docs/flow-10/scope-manifest.md`). The PF ids are')
+w('# Reps feature proposals'); w('')
+w('This file lists proposals only. Nothing in it changes Reps\'s approved scope (`docs/flow-10/scope-manifest.md`). The PF ids are')
 w('provisional: the owner approves them, assigns real ids and sets the scope later. Step S18 maps each of the 96 catalogue features of')
-w('`docs/research/competitor-research.md` chapter 13 to one Ritm domain and to its status against the feature register. PF-n maps')
+w('`docs/research/competitor-research.md` chapter 13 to one Reps domain and to its status against the feature register. PF-n maps')
 w('to CAT-n for every n; no row deviates. Judgements use only the register, the manifest, the domains table and the current-state')
-w('snapshot (`docs/research/work/ritm-current-state.md`). A match that is uncertain is marked "partly covered" and the basis')
+w('snapshot (`docs/research/work/reps-current-state.md`). A match that is uncertain is marked "partly covered" and the basis')
 w('says what is uncertain. A feature that may conflict with a hard rule or an ADR keeps its row; conflicts are marked in a later step.')
 w('The pricing entry (catalogue row for non-feature rows) is flagged for the owner and sits in the table like the others.'); w('')
 w('## Proposal table'); w('')
@@ -5512,7 +5512,7 @@ def tab(title,cnt):
     w('')
 tab('Register status',[(k,sum(1 for r in rows if r[4]==k)) for k in ST.values()])
 dc=collections.Counter(r[3] for r in rows)
-tab('Ritm domain',[(k,dc[k]) for k in list(dl)+['none fits'] ])
+tab('Reps domain',[(k,dc[k]) for k in list(dl)+['none fits'] ])
 def scc(r):
     return 'mixed' if r[6].startswith('mixed') else r[6]
 sc=collections.Counter(scc(r) for r in rows)
@@ -5539,6 +5539,6 @@ w('register ids, basis, code.'); w('')
 w('```python'); w(open('/tmp/claude-0/s/748617228305/scratchpad/s18_map.py').read().rstrip()); w('```'); w('')
 w('## Generator script'); w('')
 w('```python'); w(open('/tmp/claude-0/s/748617228305/scratchpad/s18_gen.py').read().rstrip()); w('```')
-open(R+'docs/research/ritm-feature-proposals.md','w').write('\n'.join(out)+'\n')
+open(R+'docs/research/reps-feature-proposals.md','w').write('\n'.join(out)+'\n')
 print(len(rows),dist,dcat,full,len(un),collections.Counter(r[4] for r in rows),dc)
 ```

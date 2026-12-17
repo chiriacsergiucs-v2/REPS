@@ -1,12 +1,12 @@
-# Goal: Ritm main app implementation, one work package at a time
+# Goal: Reps main app implementation, one work package at a time
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
 ## How to run
 
-Start it from any session on this repository with `Run goals/ritm-app.md`.
+Start it from any session on this repository with `Run goals/reps-app.md`.
 
-1. Read this file and `goals/ritm-app.state.json`. The state file is the only record of progress. Chat history is never
+1. Read this file and `goals/reps-app.state.json`. The state file is the only record of progress. Chat history is never
    needed.
 2. Pick the first step whose status is `pending` and whose `needs` are all `done`. Never rerun a step marked `done`.
 3. Do that one step (Step work, below). Run the Checks. If they pass, set the step to `done` with the date, the evidence
@@ -14,7 +14,7 @@ Start it from any session on this repository with `Run goals/ritm-app.md`.
 4. Go on to the next step. Stop when the owner says stop, when the loop limit is hit, when a stop condition in
    `docs/flow-07/operating-model.md` §7.2 fires, or when no step is `pending` with its `needs` all `done`. Then report
    progress as "X of N done, blocked: ids".
-5. To run one step only, say `Run goals/ritm-app.md, step SNN`. It runs only if its `needs` are done; otherwise name the
+5. To run one step only, say `Run goals/reps-app.md, step SNN`. It runs only if its `needs` are done; otherwise name the
    step to run first.
 
 Status values are `pending`, `done`, `blocked` (reason in `notes`) and `invalid`. If a `done` step's output is missing
@@ -26,7 +26,7 @@ in `docs/backlog.md`, not here.
 
 ## Context
 
-The main app is the Ritm phone-first PWA in `src/` (athlete journal, trainer read with consent), not the Workspace
+The main app is the Reps phone-first PWA in `src/` (athlete journal, trainer read with consent), not the Workspace
 dashboard in `docs/research/dashboard/`. The steps are every in-scope work package of
 `docs/flow-10/scope-manifest.md` › Revised plan that `docs/backlog.md` did not mark Done on 2026-12-14, in the plan's
 order. A step's `needs` are the package's `dependsOn` in `docs/flow-07/work-packages.json`, limited to packages that
@@ -80,7 +80,7 @@ Each step follows the `build` skill's lifecycle (the `feature` skill for a user-
 
 ### Defaults (change if needed)
 
-- File names: `goals/ritm-app.md` and `goals/ritm-app.state.json`.
+- File names: `goals/reps-app.md` and `goals/reps-app.state.json`.
 - One package = one step. Packages Done in `docs/backlog.md` on 2026-12-14 are left out.
 - Loop limit: three fix attempts per failing check, then set the step to `blocked` with the cause and stop.
 - Token economy: as in `goals/no-input-chains.md` › Token economy.
@@ -100,7 +100,7 @@ Run before each PR (`CLAUDE.md` › Commands). CI `verify` decides what passes.
 
 ## Report (last step)
 
-`goals/reports/ritm-app-YYYY-MM-DD.md` lists each package with its PR and backlog status, the criteria left open and
+`goals/reports/reps-app-YYYY-MM-DD.md` lists each package with its PR and backlog status, the criteria left open and
 why, the owner questions raised, and the E2E specs written but not run (G-124).
 
 Done when the report is committed and every other step is `done` or `blocked` with a reason.

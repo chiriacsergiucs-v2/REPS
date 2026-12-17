@@ -1,4 +1,4 @@
-// @ritm/domain-food: the platform-neutral model and data of the food domain (ADR-032, Task 704b; source-only, no UI). Other
+// @reps/domain-food: the platform-neutral model and data of the food domain (ADR-032, Task 704b; source-only, no UI). Other
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/food/index.ts.
 export type {
   Basis,

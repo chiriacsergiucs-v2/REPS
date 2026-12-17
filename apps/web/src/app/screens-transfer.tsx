@@ -13,7 +13,7 @@ import {
   ResultScreen,
   type TransferContext,
 } from '../domains/transfer/index.ts';
-import { isIanaZone, type IanaZone } from '@ritm/shared/time';
+import { isIanaZone, type IanaZone } from '@reps/shared/time';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { href, useRouter } from './router.tsx';

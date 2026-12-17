@@ -4,11 +4,11 @@
 // screen passes the server-confirmed nutrition state, so a category that is not shared (or was revoked) shows the denied
 // state and sends no entry request. Offline: nothing from cache (UI-D09, ADR-011). The result is stored with the client and
 // date it belongs to, so another day or client reads as loading. The trainer's goal form (F-093) is not built here.
-import { foodTrainerReads, type FoodEntry } from '@ritm/domain-food';
-import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
-import { addDays, type CivilDate } from '@ritm/shared/time';
-import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { foodTrainerReads, type FoodEntry } from '@reps/domain-food';
+import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
+import { addDays, type CivilDate } from '@reps/shared/time';
+import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';

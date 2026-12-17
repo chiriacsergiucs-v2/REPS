@@ -15,7 +15,7 @@ Supported languages are not stated (KA-071). Decide the UI language and how text
   [B:609].
 - Romanian text uses comma-below letters; legacy cedilla forms exist [B:186] (search matching is a food-domain concern).
 - Furniture Builder's rule: every text through `t()` with a typed key set, so a missing translation fails typecheck
-  (FB `packages/i18n/src/index.ts:22`, `:122`; ER §L "Transfer only if RitM ships more than one language").
+  (FB `packages/i18n/src/index.ts:22`, `:122`; ER §L "Transfer only if REPS ships more than one language").
 - Decimal comma in Romanian number formatting; imports may use either separator [B:354].
 
 ## Alternatives

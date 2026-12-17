@@ -14,9 +14,9 @@ import {
 import { commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
-import { t } from '@ritm/i18n';
-import { parseUuid, type OperationId, type Uuid } from '@ritm/shared/ids';
-import { civilDateAt, parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import { parseUuid, type OperationId, type Uuid } from '@reps/shared/ids';
+import { civilDateAt, parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
 import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';

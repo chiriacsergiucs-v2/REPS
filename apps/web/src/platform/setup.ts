@@ -1,11 +1,11 @@
 // The web app's platform set-up (ADR-032, Task 704): builds the browser implementations the platform-neutral packages
 // ask for and hands them over once. `main.tsx` calls `setupPlatform()` as its first statement, before anything touches
 // the backend. The packages themselves hold no browser code (EN-4, EN-5; tests/architecture):
-//  - `@ritm/backend`: the build settings (config.ts, from import.meta.env), the session store (localStorage) and the
+//  - `@reps/backend`: the build settings (config.ts, from import.meta.env), the session store (localStorage) and the
 //    environment (window, history, navigator); the sign-in link in the address is taken here (`captureLaunchLink`);
-//  - `@ritm/device`: the IndexedDB device store (platform/device-store).
+//  - `@reps/device`: the IndexedDB device store (platform/device-store).
 // Not configured (no backend URL or key in the build): the app stays signed out and sends nothing (WP-025).
-import { configureBackend, type Environment, type SessionStore } from '@ritm/backend';
+import { configureBackend, type Environment, type SessionStore } from '@reps/backend';
 import { config } from './config.ts';
 import { registerWebDeviceStore } from './device-store/index.ts';
 

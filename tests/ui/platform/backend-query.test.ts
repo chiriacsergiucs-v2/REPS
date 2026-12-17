@@ -43,7 +43,7 @@ const settings = {
   clientBuild: 0,
 };
 
-const backend = await import('@ritm/backend');
+const backend = await import('@reps/backend');
 backend.configureBackend({ settings, sessionStore: webSessionStore, environment: webEnvironment });
 
 beforeEach(() => {

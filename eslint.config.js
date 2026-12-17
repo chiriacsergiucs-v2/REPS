@@ -97,22 +97,22 @@ const restrict = (names, message) => ({
   message,
 });
 
-// Since Task 704b (ADR-032) a domain is two places: the platform-neutral package `@ritm/domain-<d>`
+// Since Task 704b (ADR-032) a domain is two places: the platform-neutral package `@reps/domain-<d>`
 // (packages/domain-<d>/src: `model/` and `data/`) and its screens (apps/web/src/domains/<d>/ui, composed by
 // apps/web/src/domains/<d>/index.ts). EN-1 and EN-3 are decided on the package name: another domain is reached only as
-// `@ritm/domain-<x>` (its root), never `/model` or `/data`.
+// `@reps/domain-<x>` (its root), never `/model` or `/data`.
 const domainEdgePatterns = (domain) => {
   const allowed = DOMAIN_MATRIX[domain];
   const forbidden = ALL_DOMAINS.filter((d) => d !== domain && !allowed.includes(d));
   return [
     {
-      regex: `^@ritm/domain-(?:${alt(forbidden)})(?:/|$)`,
+      regex: `^@reps/domain-(?:${alt(forbidden)})(?:/|$)`,
       message: `EN-1: ${domain} may import only ${allowed.join(', ') || 'no other domain'} (domains.md).`,
     },
     {
-      regex: `^@ritm/domain-(?!${domain}(?:/|$))[a-z]+/`,
+      regex: `^@reps/domain-(?!${domain}(?:/|$))[a-z]+/`,
       message:
-        'EN-3: another domain is reached only through its package root, @ritm/domain-<x>, never /model or /data.',
+        'EN-3: another domain is reached only through its package root, @reps/domain-<x>, never /model or /data.',
     },
   ];
 };
@@ -132,19 +132,19 @@ const DOMAIN_PACKAGE_BLOCKS = SRC_DOMAINS.map((domain) => {
             ...domainEdgePatterns(domain),
             restrict(
               ['domains', 'app', 'ui-kit', 'platform', 'ui'],
-              `@ritm/domain-${domain} imports no UI, app, UI kit or platform (ADR-032).`,
+              `@reps/domain-${domain} imports no UI, app, UI kit or platform (ADR-032).`,
             ),
             {
               regex: '(?:^|/)(?:apps|packages)/',
-              message: `@ritm/domain-${domain} reaches another package only by its name.`,
+              message: `@reps/domain-${domain} reaches another package only by its name.`,
             },
             {
-              regex: `^@ritm/(?!(?:${alt(packages)})(?:/|$))`,
-              message: `@ritm/domain-${domain} imports only ${packages.map((n) => `@ritm/${n}`).join(', ')} (ADR-032).`,
+              regex: `^@reps/(?!(?:${alt(packages)})(?:/|$))`,
+              message: `@reps/domain-${domain} imports only ${packages.map((n) => `@reps/${n}`).join(', ')} (ADR-032).`,
             },
             {
               regex: '^(?:react|react-dom|@supabase/)',
-              message: 'Domain packages import no UI framework and no backend SDK (only @ritm/backend does).',
+              message: 'Domain packages import no UI framework and no backend SDK (only @reps/backend does).',
             },
           ],
         },
@@ -185,7 +185,7 @@ const DOMAIN_BLOCKS = SRC_DOMAINS.map((domain) => {
   };
 });
 
-// EN-4: a model file imports only @ritm/shared and other domains' root (its edges); it sees no `data/` or `ui/`.
+// EN-4: a model file imports only @reps/shared and other domains' root (its edges); it sees no `data/` or `ui/`.
 const MODEL_BLOCKS = SRC_DOMAINS.map((domain) => {
   const allowed = DOMAIN_MATRIX[domain].map((d) => `domain-${d}`);
   return {
@@ -201,12 +201,12 @@ const MODEL_BLOCKS = SRC_DOMAINS.map((domain) => {
               message: 'EN-4: model code is pure (no React, SDK or storage).',
             },
             {
-              regex: `^@ritm/(?!(?:${alt(['shared', ...allowed])})(?:/|$))`,
-              message: 'EN-4: model code imports only the kernel, @ritm/shared (and other domains’ root).',
+              regex: `^@reps/(?!(?:${alt(['shared', ...allowed])})(?:/|$))`,
+              message: 'EN-4: model code imports only the kernel, @reps/shared (and other domains’ root).',
             },
             {
               regex: '(?:^|/)(?:ui-kit|platform|app|ui|data)(?:/|$)',
-              message: 'EN-4: model code imports only the kernel, @ritm/shared.',
+              message: 'EN-4: model code imports only the kernel, @reps/shared.',
             },
           ],
         },
@@ -231,16 +231,16 @@ const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
         patterns: [
           restrict(
             ['domains', 'app', 'ui-kit', 'platform'],
-            `@ritm/${name} imports no domain, app, UI kit or platform.`,
+            `@reps/${name} imports no domain, app, UI kit or platform.`,
           ),
-          { regex: '(?:^|/)(?:apps|packages)/', message: `@ritm/${name} reaches another package only by its name.` },
+          { regex: '(?:^|/)(?:apps|packages)/', message: `@reps/${name} reaches another package only by its name.` },
           {
-            regex: `^@ritm/(?!(?:${alt([name, ...allowed])})(?:/|$))`,
-            message: `@ritm/${name} imports only ${['itself', ...allowed.map((n) => `@ritm/${n}`)].join(', ')} (ADR-032).`,
+            regex: `^@reps/(?!(?:${alt([name, ...allowed])})(?:/|$))`,
+            message: `@reps/${name} imports only ${['itself', ...allowed.map((n) => `@reps/${n}`)].join(', ')} (ADR-032).`,
           },
           {
             regex: name === 'backend' ? '^(?:react|react-dom)(?:/|$)' : '^(?:react|react-dom|@supabase/)',
-            message: 'Platform-neutral packages import no UI framework, and only @ritm/backend the backend SDK.',
+            message: 'Platform-neutral packages import no UI framework, and only @reps/backend the backend SDK.',
           },
         ],
       },
@@ -249,7 +249,7 @@ const PACKAGE_BLOCKS = Object.entries(PACKAGE_EDGES).map(([name, allowed]) => ({
 }));
 
 // Task 705 (ADR-032): the React Native kit. Like the other packages it imports no domain, no app and no backend, device or
-// copy package (text comes in through props, QG-07); it imports @ritm/tokens, react, react-native and its safe-area
+// copy package (text comes in through props, QG-07); it imports @reps/tokens, react, react-native and its safe-area
 // library, and no DOM library or backend SDK. tests/architecture/rules.ts mirrors this (PACKAGE_EDGES, PACKAGE_EXTERNALS).
 const UI_NATIVE_BLOCK = {
   files: ['packages/ui-native/src/**/*.{ts,tsx}'],
@@ -260,16 +260,16 @@ const UI_NATIVE_BLOCK = {
         patterns: [
           restrict(
             ['domains', 'app', 'ui-kit', 'platform'],
-            '@ritm/ui-native imports no domain, app, UI kit or platform.',
+            '@reps/ui-native imports no domain, app, UI kit or platform.',
           ),
-          { regex: '(?:^|/)(?:apps|packages)/', message: '@ritm/ui-native reaches another package only by its name.' },
+          { regex: '(?:^|/)(?:apps|packages)/', message: '@reps/ui-native reaches another package only by its name.' },
           {
-            regex: '^@ritm/(?!(?:ui-native|tokens)(?:/|$))',
-            message: '@ritm/ui-native imports only itself and @ritm/tokens (ADR-032); its text comes in through props.',
+            regex: '^@reps/(?!(?:ui-native|tokens)(?:/|$))',
+            message: '@reps/ui-native imports only itself and @reps/tokens (ADR-032); its text comes in through props.',
           },
           {
             regex: '^(?:react-dom|@supabase/)',
-            message: '@ritm/ui-native imports no DOM library and no backend SDK.',
+            message: '@reps/ui-native imports no DOM library and no backend SDK.',
           },
         ],
       },
@@ -288,7 +288,7 @@ const LAYER_BLOCKS = [
         {
           patterns: [
             restrict(['domains', 'app', 'ui-kit'], 'apps/web/src/platform imports no domain, app or UI kit.'),
-            { regex: '^@ritm/domain-', message: 'apps/web/src/platform imports no domain (ADR-022, ADR-032).' },
+            { regex: '^@reps/domain-', message: 'apps/web/src/platform imports no domain (ADR-022, ADR-032).' },
           ],
         },
       ],
@@ -303,11 +303,11 @@ const LAYER_BLOCKS = [
           patterns: [
             restrict(
               ['domains', 'app'],
-              'apps/web/src/ui-kit imports @ritm/shared and @ritm/i18n, never a domain or the app.',
+              'apps/web/src/ui-kit imports @reps/shared and @reps/i18n, never a domain or the app.',
             ),
             {
-              regex: '^@ritm/(?:backend|device|domain-)',
-              message: 'apps/web/src/ui-kit imports only @ritm/shared and @ritm/i18n (RV2-022, ADR-032).',
+              regex: '^@reps/(?:backend|device|domain-)',
+              message: 'apps/web/src/ui-kit imports only @reps/shared and @reps/i18n (RV2-022, ADR-032).',
             },
           ],
         },
@@ -323,9 +323,9 @@ const LAYER_BLOCKS = [
         {
           patterns: [
             {
-              regex: '^@ritm/domain-[a-z]+/',
+              regex: '^@reps/domain-[a-z]+/',
               message:
-                'EN-3: another area reaches a domain only through its index or @ritm/domain-<x>, never /model or /data.',
+                'EN-3: another area reaches a domain only through its index or @reps/domain-<x>, never /model or /data.',
             },
           ],
         },
@@ -355,14 +355,14 @@ const NETWORK = [
 ];
 
 // Task 705 (ADR-032): the mobile app. React Native globals, not the DOM; the same text, network and log rules as the web
-// app; @ritm/backend and @ritm/device only from src/platform (EN-5, the native counterpart of apps/web/src/platform).
+// app; @reps/backend and @reps/device only from src/platform (EN-5, the native counterpart of apps/web/src/platform).
 const MOBILE_FILES = ['apps/mobile/app/**/*.{ts,tsx}', 'apps/mobile/src/**/*.{ts,tsx}'];
 const MOBILE_COMMON_PATTERNS = [
-  { regex: '^@supabase/', message: 'EN-5: only @ritm/backend imports the backend SDK.' },
+  { regex: '^@supabase/', message: 'EN-5: only @reps/backend imports the backend SDK.' },
   { regex: '(?:^|/)apps/web/', message: 'apps/mobile never imports apps/web.' },
   {
-    regex: '^@ritm/domain-[a-z]+/',
-    message: 'EN-3: another area reaches a domain only through @ritm/domain-<x>, never /model or /data.',
+    regex: '^@reps/domain-[a-z]+/',
+    message: 'EN-3: another area reaches a domain only through @reps/domain-<x>, never /model or /data.',
   },
 ];
 const MOBILE_BLOCKS = [
@@ -385,8 +385,8 @@ const MOBILE_BLOCKS = [
         {
           patterns: [
             {
-              regex: '^@ritm/(?:backend|device)(?:/|$)',
-              message: 'EN-5: @ritm/backend and @ritm/device are imported only from apps/mobile/src/platform.',
+              regex: '^@reps/(?:backend|device)(?:/|$)',
+              message: 'EN-5: @reps/backend and @reps/device are imported only from apps/mobile/src/platform.',
             },
             ...MOBILE_COMMON_PATTERNS,
           ],
@@ -516,7 +516,7 @@ export default defineConfig(
   {
     // The service worker template (WP-029): a classic worker script, written to apps/web/dist/sw.js by vite.config.ts.
     files: ['apps/web/src/app/pwa/sw.js'],
-    languageOptions: { globals: { ...globals.serviceworker, __RITM_PRECACHE__: 'readonly' }, sourceType: 'script' },
+    languageOptions: { globals: { ...globals.serviceworker, __REPS_PRECACHE__: 'readonly' }, sourceType: 'script' },
     rules: { 'no-restricted-syntax': ['error', ...NETWORK] },
   },
   {

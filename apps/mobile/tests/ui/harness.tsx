@@ -1,10 +1,10 @@
 // Shared test harness for the mobile screens (Task 715 part C): a fake IdentityData, the session and consent providers
 // around a screen, and the typed Result helpers. The screens read the backend only through injected data ports, so the
 // tests pass fakes and never touch the network.
-import type { HealthConsent, IdentityData, Session } from '@ritm/domain-identity';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
-import { ThemeProvider } from '@ritm/ui-native';
+import type { HealthConsent, IdentityData, Session } from '@reps/domain-identity';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
+import { ThemeProvider } from '@reps/ui-native';
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

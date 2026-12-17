@@ -43,5 +43,5 @@ $$;
 -- Log-marker values (FX-07, T-181): placed in inputs that must never reach a log or a response. The CI scan
 -- (supabase/scripts/scan-log-markers.sh) fails when this prefix appears in the test output or the database log.
 create function tap.marker(p_n int) returns text language sql immutable as $$
-  select 'RITM' || '-MARKER-' || lpad(p_n::text, 4, '0');
+  select 'REPS' || '-MARKER-' || lpad(p_n::text, 4, '0');
 $$;

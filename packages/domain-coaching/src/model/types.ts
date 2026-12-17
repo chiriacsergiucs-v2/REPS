@@ -1,9 +1,9 @@
 // coaching types (contracts.md §2.6; F-022, F-068, F-069, F-090). Deviations from §2.6, reported: `PreparationNote`
 // carries `hidden` (the unpin answer, D-348); `CoachingError` adds `Invalid<'baseRevision'>` (D-431).
-import type { Denied, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, Instant } from '@ritm/shared/time';
-import type { PerformedSet } from '@ritm/domain-strength';
+import type { Denied, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, Instant } from '@reps/shared/time';
+import type { PerformedSet } from '@reps/domain-strength';
 
 export type SessionNote = {
   id: Uuid;

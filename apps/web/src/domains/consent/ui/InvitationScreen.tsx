@@ -3,16 +3,16 @@
 // signed-in request made only from this view (a link preview by a bot never reaches it, AC-F020-03). Decline sends
 // nothing (SM-1 row 7). Accept is retried with the same operation id (T-092).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+import { t } from '@reps/i18n';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 import { Button, Checkbox, LoadingState } from '../../../ui-kit/index.ts';
-import { newConsentOperationId, type ConsentData } from '@ritm/domain-consent/data';
+import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import type {
   AcceptedConnection,
   InvitationError,
   InvitationPreview,
   InvitationSecret,
-} from '@ritm/domain-consent/model';
+} from '@reps/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
 
 export interface InvitationScreenProps {

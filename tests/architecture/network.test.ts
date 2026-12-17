@@ -1,5 +1,5 @@
 // T-176 (EN-5; TH-025, TH-001): fetch, XMLHttpRequest, WebSocket, sendBeacon, EventSource and the backend SDK appear
-// only in packages/backend, the one network door (`@ritm/backend`, ADR-032). Proven first on synthetic violations.
+// only in packages/backend, the one network door (`@reps/backend`, ADR-032). Proven first on synthetic violations.
 import { describe, expect, test } from 'vitest';
 import { checkNetwork } from './rules.ts';
 import { readWorkspaceTree } from './source.ts';

@@ -1,8 +1,8 @@
 # Plan dashboard
 
 An interactive dashboard over the planning store (`planning/`, described in `planning/README.md`) and the competitor
-research (`docs/research/`). It is published beside the app and the FLOW 08 docs dashboard at `/RitM/dashboard-technical/plan/`
-by `.github/workflows/pages.yml` (the original route `/RitM/dashboard/` is the presentation page,
+research (`docs/research/`). It is published beside the app and the FLOW 08 docs dashboard at `/REPS/dashboard-technical/plan/`
+by `.github/workflows/pages.yml` (the original route `/REPS/dashboard/` is the presentation page,
 `scripts/build-presentation.mjs`; the service worker leaves every path under `dashboard/` and `dashboard-technical/` to the network,
 `src/app/pwa/sw.js`). It is a static site with no backend: nothing in it changes the repository.
 
@@ -15,7 +15,7 @@ by `.github/workflows/pages.yml` (the original route `/RitM/dashboard/` is the p
   - `plan.json`: the competitor research (apps, raw rows, catalogue, how each app implements a feature) and the names of
     the proposals the catalogue links to. Parsing contract: `../chain-of-thought-guide.md` section 4.
   - `research.json`: the research document's lines and headings, loaded only by the source views.
-- `app/`: a React 19 + Vite app with its own `vite.config.ts` (base `/RitM/dashboard-technical/plan/`), hash routing, Romanian
+- `app/`: a React 19 + Vite app with its own `vite.config.ts` (base `/REPS/dashboard-technical/plan/`), hash routing, Romanian
   labels with an English toggle (`src/copy.ts`; the records themselves stay English), a dark and a light theme
   (`src/theme.css`, the Observatory look of `design-tokens.css`). `src/network.ts` is its one network door: it reads
   the datasets above and nothing else.

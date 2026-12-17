@@ -3,7 +3,7 @@
 // read that stores nothing. "Importă" sends one command (C-TR-06) with an operation id kept across retries; while it is
 // sending or unconfirmed, "Anulează importul" and "Înapoi" are not shown and "Încearcă din nou" is the only action (RV3-006).
 // A definitive refusal returns to the preview with nothing stored (SM-5 row 20). The rows, the statuses and the payload come
-// from @ritm/domain-transfer, the same code the web runs, so the same file gives the same result.
+// from @reps/domain-transfer, the same code the web runs, so the same file gives the same result.
 import {
   buildImportPayload,
   buildImportPreview,
@@ -14,11 +14,11 @@ import {
   type PreviewRow,
   type RowFix,
   type RowStatus,
-} from '@ritm/domain-transfer';
-import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@ritm/i18n';
-import { parseDecimalRo } from '@ritm/shared/decimal';
-import { parseCivilDate } from '@ritm/shared/time';
-import { AppText, Button, StatusBanner, TextField, useTheme } from '@ritm/ui-native';
+} from '@reps/domain-transfer';
+import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
+import { parseDecimalRo } from '@reps/shared/decimal';
+import { parseCivilDate } from '@reps/shared/time';
+import { AppText, Button, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { newOperationId, newUuid } from '../../platform/features.ts';
@@ -31,7 +31,7 @@ import {
   WizardPage,
   type TransferContext,
 } from './shared.tsx';
-import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@ritm/domain-transfer';
+import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 const STATUS_TEXT: Record<RowStatus, MessageKey> = {

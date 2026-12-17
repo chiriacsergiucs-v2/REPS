@@ -1,6 +1,6 @@
-# Ritm
+# Reps
 
-Ritm V1 is delivered through the staged process in [`docs/apf/Ritm-V1-APF.md`](docs/apf/Ritm-V1-APF.md) (authoritative).
+Reps V1 is delivered through the staged process in [`docs/apf/Reps-V1-APF.md`](docs/apf/Reps-V1-APF.md) (authoritative).
 
 - `docs/apf/` — the APF and its review (ambiguities, decisions)
 - `docs/flow-NN/` — the artifacts of each stage
@@ -39,7 +39,7 @@ pnpm demo:seed
 pnpm demo
 ```
 
-Then open `http://localhost:5173/REPS/user` (athlete `atlet@demo.ritm.test`, opens the journal) or
-`http://localhost:5173/REPS/trainer` (trainer `antrenor@demo.ritm.test`, opens Conexiuni, where the athlete shares
-workouts and food). Both are synthetic accounts, password `ritm-demo-only`, seeded by `supabase/demo/seed.sql`; every
+Then open `http://localhost:5173/REPS/user` (athlete `atlet@demo.reps.test`, opens the journal) or
+`http://localhost:5173/REPS/trainer` (trainer `antrenor@demo.reps.test`, opens Conexiuni, where the athlete shares
+workouts and food). Both are synthetic accounts, password `reps-demo-only`, seeded by `supabase/demo/seed.sql`; every
 read and write still runs as that user under row-level security. Run `pnpm demo:seed` again to refresh the dates.

@@ -1,12 +1,12 @@
 {
-  "name": "@ritm/web",
+  "name": "@reps/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "sideEffects": [
     "*.css"
   ],
-  "description": "Ritm web app: the phone-first installable client (PWA), built with Vite.",
+  "description": "Reps web app: the phone-first installable client (PWA), built with Vite.",
   "engines": {
     "node": ">=24"
   },
@@ -16,18 +16,18 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ritm/backend": "workspace:*",
-    "@ritm/device": "workspace:*",
-    "@ritm/domain-coaching": "workspace:*",
-    "@ritm/domain-consent": "workspace:*",
-    "@ritm/domain-food": "workspace:*",
-    "@ritm/domain-identity": "workspace:*",
-    "@ritm/domain-measurement": "workspace:*",
-    "@ritm/domain-strength": "workspace:*",
-    "@ritm/domain-transfer": "workspace:*",
-    "@ritm/i18n": "workspace:*",
-    "@ritm/shared": "workspace:*",
-    "@ritm/tokens": "workspace:*",
+    "@reps/backend": "workspace:*",
+    "@reps/device": "workspace:*",
+    "@reps/domain-coaching": "workspace:*",
+    "@reps/domain-consent": "workspace:*",
+    "@reps/domain-food": "workspace:*",
+    "@reps/domain-identity": "workspace:*",
+    "@reps/domain-measurement": "workspace:*",
+    "@reps/domain-strength": "workspace:*",
+    "@reps/domain-transfer": "workspace:*",
+    "@reps/i18n": "workspace:*",
+    "@reps/shared": "workspace:*",
+    "@reps/tokens": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

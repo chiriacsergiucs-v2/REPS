@@ -1,7 +1,7 @@
 // Task 715 part C (D-729 catch-up for Task 708): the food day screen. The food data port is a fake whose methods answer
 // "offline" unless a test supplies them; the sections below the day (macros, targets, water, fasting) then stay quiet.
-import { t } from '@ritm/i18n';
-import type { CivilDate } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { CivilDate } from '@reps/shared/time';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
@@ -24,7 +24,7 @@ jest.mock('../../src/platform/commands.ts', () => ({
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
-jest.mock('@ritm/domain-transfer', () => ({
+jest.mock('@reps/domain-transfer', () => ({
   transferData: {
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
@@ -39,8 +39,8 @@ jest.mock('../../src/platform/journal.ts', () => ({
 const mockFood: Record<string, jest.Mock> = {};
 const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
 // Every method of the port exists and answers offline until a test replaces it.
-jest.mock('@ritm/domain-food', () => ({
-  ...jest.requireActual('@ritm/domain-food'),
+jest.mock('@reps/domain-food', () => ({
+  ...jest.requireActual('@reps/domain-food'),
   foodData: new Proxy({}, { get: (_target, name: string) => (mockFood[name] ??= jest.fn(mockOffline)) }),
 }));
 

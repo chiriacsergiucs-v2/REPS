@@ -43,10 +43,10 @@ describe('secureSessionStore', () => {
   it('reads and writes go to expo-secure-store', async () => {
     const { store, native } = load();
     native.getItem.mockReturnValue('stored');
-    expect(store.get('ritm-auth')).toBe('stored');
-    expect(native.getItem).toHaveBeenCalledWith('ritm-auth');
-    store.set('ritm-auth', 'session-json');
-    expect(native.setItem).toHaveBeenCalledWith('ritm-auth', 'session-json');
+    expect(store.get('reps-auth')).toBe('stored');
+    expect(native.getItem).toHaveBeenCalledWith('reps-auth');
+    store.set('reps-auth', 'session-json');
+    expect(native.setItem).toHaveBeenCalledWith('reps-auth', 'session-json');
   });
 
   it('answers null at once after remove, while the delete is still pending', async () => {

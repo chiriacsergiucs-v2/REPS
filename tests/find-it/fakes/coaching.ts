@@ -15,10 +15,10 @@ import type {
   StrengthTrainerReads,
   WorkoutSession,
 } from '../../../apps/web/src/domains/strength/index.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 import { ALEX } from './consent.ts';
 
 export type CoachCall = { name: string; args: unknown; operationId?: OperationId };

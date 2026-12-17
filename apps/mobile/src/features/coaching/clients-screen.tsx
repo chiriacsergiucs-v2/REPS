@@ -1,9 +1,9 @@
 // The trainer's client list (SCR-030 "Clienții mei", F-020, F-090; native). The accepted pairs where the signed-in account is
 // the trainer, each with what the client shares now from the server-confirmed grants (D-322). Tapping one opens the client
 // page. The database decides which pairs and which grants are readable (ADR-009, F-003).
-import { consentData } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import { AppText, ListRow, OfflineBanner, Screen, useTheme } from '@ritm/ui-native';
+import { consentData } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import { AppText, ListRow, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { View } from 'react-native';

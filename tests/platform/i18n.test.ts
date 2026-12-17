@@ -1,9 +1,9 @@
 // T-216 (QG-07, ADR-014): Romanian formatting through Intl ro-RO, and an unknown i18n key fails typecheck.
 import { describe, expect, test } from 'vitest';
-import { formatCivilDate, formatDecimal, formatQuantity, plural, t } from '@ritm/i18n';
+import { formatCivilDate, formatDecimal, formatQuantity, plural, t } from '@reps/i18n';
 import { ro } from '../../packages/i18n/src/ro.ts';
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
 
 describe('T-216 Romanian formatting and typed keys', () => {
   test('T-216 37.5 renders as "37,5 kg"', () => {

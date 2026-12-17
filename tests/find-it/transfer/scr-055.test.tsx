@@ -1,10 +1,10 @@
-// SCR-055 Export workouts, CSV (screens.md; ui-tests.md §3; WP-061) at 390 and 1280 px: the scope and "leaves Ritm"
+// SCR-055 Export workouts, CSV (screens.md; ui-tests.md §3; WP-061) at 390 and 1280 px: the scope and "leaves Reps"
 // notice before the download, the empty state and the offline block; the provisional CSV format (OPEN-312, G-037).
 // The transfer fake reads the strength fake's sessions, as transfer_export_workouts reads the strength tables (G-038).
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { SaveFile } from '../../../apps/web/src/domains/transfer/index.ts';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { fakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 describe.each(WIDTHS)('SCR-055 at %i px', (width) => {
-  test('UIAC-SCR055-01 T-156 the scope and the "leaves Ritm" notice come before the download; one row per set', async () => {
+  test('UIAC-SCR055-01 T-156 the scope and the "leaves Reps" notice come before the download; one row per set', async () => {
     const strength = fakeStrength();
     const transfer = fakeTransfer(strength);
     const row = strength.seedExercise('Ramat cu bara');
@@ -40,7 +40,7 @@ describe.each(WIDTHS)('SCR-055 at %i px', (width) => {
     expectHeadingOutline();
     await user.click(screen.getByRole('button', { name: t('export.download') }));
     await waitFor(() => expect(files).toHaveLength(1));
-    expect(files[0]?.fileName).toBe('ritm-antrenamente-2026-12-08.csv');
+    expect(files[0]?.fileName).toBe('reps-antrenamente-2026-12-08.csv');
     const lines = files[0]?.text.split('\r\n').filter(Boolean) ?? [];
     expect(lines).toHaveLength(3);
     expect(lines[1]).toMatch(/,2026-12-07,Ramat cu bara,1,37\.5,kg,8$/);

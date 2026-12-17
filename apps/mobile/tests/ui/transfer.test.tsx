@@ -1,6 +1,6 @@
 // Task 715 part C (D-729 catch-up for Task 709): the CSV export and the import wizard's file and result steps.
 // The transfer data port is a fake.
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Share } from 'react-native';
 import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
@@ -30,17 +30,17 @@ jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '2222
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 const mockTransfer: Record<string, jest.Mock> = {};
 const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
-jest.mock('@ritm/domain-transfer', () => ({
-  ...jest.requireActual('@ritm/domain-transfer'),
+jest.mock('@reps/domain-transfer', () => ({
+  ...jest.requireActual('@reps/domain-transfer'),
   transferData: new Proxy({}, { get: (_t, name: string) => (mockTransfer[name] ??= jest.fn(mockOffline)) }),
 }));
 
-import { updateWizard } from '@ritm/domain-transfer';
+import { updateWizard } from '@reps/domain-transfer';
 import { router as mockRouter } from 'expo-router';
 import { ExportScreen } from '../../src/features/transfer/export-screen.tsx';
 import { FileScreen } from '../../src/features/transfer/file-screen.tsx';
 import { ResultScreen } from '../../src/features/transfer/result-screen.tsx';
-import { tFood } from '@ritm/i18n';
+import { tFood } from '@reps/i18n';
 
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 const row = {

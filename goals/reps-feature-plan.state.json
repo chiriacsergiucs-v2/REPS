@@ -1,5 +1,5 @@
 {
-  "goal": "goals/ritm-feature-plan.md",
+  "goal": "goals/reps-feature-plan.md",
   "note": "Single source of truth for progress. A step is done only when its output exists, its checks passed and this file was updated in the same commit.",
   "steps": [
     {
@@ -391,12 +391,12 @@
     },
     {
       "id": "S17",
-      "phase": "C Ritm features",
-      "step": "Current-state snapshot of Ritm from the repo: feature register, scope manifest, domains, ADRs, work packages, backlog, gaps, code; each fact with path and line",
+      "phase": "C Reps features",
+      "step": "Current-state snapshot of Reps from the repo: feature register, scope manifest, domains, ADRs, work packages, backlog, gaps, code; each fact with path and line",
       "needs": [
         "S16"
       ],
-      "output": "docs/research/work/ritm-current-state.md",
+      "output": "docs/research/work/reps-current-state.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -408,7 +408,7 @@
           "needs": [
             "S16"
           ],
-          "output": "docs/research/work/ritm-current-state.md",
+          "output": "docs/research/work/reps-current-state.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -420,7 +420,7 @@
           "needs": [
             "S16"
           ],
-          "output": "docs/research/work/ritm-current-state.md",
+          "output": "docs/research/work/reps-current-state.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -430,30 +430,30 @@
     },
     {
       "id": "S18",
-      "phase": "C Ritm features",
+      "phase": "C Reps features",
       "step": "Map every catalogue feature to a domain and to its register status (in register with id and scope selection, partly covered, new); assign PF ids",
       "needs": [
         "S17"
       ],
-      "output": "docs/research/ritm-feature-proposals.md",
+      "output": "docs/research/reps-feature-proposals.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
-      "notes": "ritm-feature-proposals.md: 96 PF rows = 96 catalogue features (recount: unique ids, 9 columns, no empty cells); in register 6, partly covered 36, new 54; domains food 52, none-fits 20, others small, measurement 0; 47 of 90 register features without catalogue match; cited F-ids all exist; judgements rest on register names only (register has no descriptions) so phase C review (S23) must sample them; C1-C3 pass",
+      "notes": "reps-feature-proposals.md: 96 PF rows = 96 catalogue features (recount: unique ids, 9 columns, no empty cells); in register 6, partly covered 36, new 54; domains food 52, none-fits 20, others small, measurement 0; 47 of 90 register features without catalogue match; cited F-ids all exist; judgements rest on register names only (register has no descriptions) so phase C review (S23) must sample them; C1-C3 pass",
       "substeps": []
     },
     {
       "id": "S19",
-      "phase": "C Ritm features",
+      "phase": "C Reps features",
       "step": "Per PF entry write the plain non-technical explanation and the technical summary. Expands into one sub-step per domain",
       "needs": [
         "S18"
       ],
-      "output": "docs/research/ritm-feature-proposals.md",
+      "output": "docs/research/reps-feature-proposals.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
-      "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass",
+      "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass",
       "substeps": [
         {
           "id": "S19.identity",
@@ -461,11 +461,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.measurement",
@@ -473,7 +473,7 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -485,11 +485,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.food",
@@ -497,11 +497,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.strength",
@@ -509,11 +509,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.coaching",
@@ -521,11 +521,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.transfer",
@@ -533,11 +533,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.discovery",
@@ -545,11 +545,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.commerce",
@@ -557,11 +557,11 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         },
         {
           "id": "S19.unassigned",
@@ -569,22 +569,22 @@
           "needs": [
             "S18"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
-          "notes": "96 entry blocks merged into ritm-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
+          "notes": "96 entry blocks merged into reps-feature-proposals.md (orchestrator parse: each PF once, both fields); 87 of 96 carry VERIFY because the register has names only; C1-C3 pass"
         }
       ]
     },
     {
       "id": "S20",
-      "phase": "C Ritm features",
+      "phase": "C Reps features",
       "step": "Per PF entry write the possible implementation: exact services, libraries, data model, place in the repository tree; verify each library or service or tag [VERIFY]. One sub-step per domain",
       "needs": [
         "S19"
       ],
-      "output": "docs/research/ritm-feature-proposals.md",
+      "output": "docs/research/reps-feature-proposals.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -596,7 +596,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -608,7 +608,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -620,7 +620,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -632,7 +632,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -644,7 +644,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -656,7 +656,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -668,7 +668,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -680,7 +680,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -692,7 +692,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -704,7 +704,7 @@
           "needs": [
             "S19"
           ],
-          "output": "docs/research/ritm-feature-proposals.md",
+          "output": "docs/research/reps-feature-proposals.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -714,12 +714,12 @@
     },
     {
       "id": "S21",
-      "phase": "C Ritm features",
+      "phase": "C Reps features",
       "step": "Add evidence-based new features beyond the competition, each with its evidence, as PF entries with the same fields",
       "needs": [
         "S20"
       ],
-      "output": "docs/research/ritm-feature-proposals.md",
+      "output": "docs/research/reps-feature-proposals.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -728,12 +728,12 @@
     },
     {
       "id": "S22",
-      "phase": "C Ritm features",
+      "phase": "C Reps features",
       "step": "Per PF entry add dependencies, conflicts with hard rules or ADRs, and 'needs ADR' marks",
       "needs": [
         "S21"
       ],
-      "output": "docs/research/ritm-feature-proposals.md",
+      "output": "docs/research/reps-feature-proposals.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -742,12 +742,12 @@
     },
     {
       "id": "S23",
-      "phase": "C Ritm features",
+      "phase": "C Reps features",
       "step": "Score effort 1-100 per PF entry with a one-line basis; check every catalogue feature has a complete entry",
       "needs": [
         "S22"
       ],
-      "output": "docs/research/ritm-feature-proposals.md",
+      "output": "docs/research/reps-feature-proposals.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -761,7 +761,7 @@
       "needs": [
         "S23"
       ],
-      "output": "docs/research/ritm-implementation-plan.md",
+      "output": "docs/research/reps-implementation-plan.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -775,7 +775,7 @@
       "needs": [
         "S24"
       ],
-      "output": "docs/research/ritm-implementation-plan.md",
+      "output": "docs/research/reps-implementation-plan.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -789,7 +789,7 @@
       "needs": [
         "S25"
       ],
-      "output": "docs/research/ritm-implementation-plan.md",
+      "output": "docs/research/reps-implementation-plan.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -803,7 +803,7 @@
       "needs": [
         "S26"
       ],
-      "output": "docs/research/ritm-implementation-plan.md",
+      "output": "docs/research/reps-implementation-plan.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -817,7 +817,7 @@
       "needs": [
         "S27"
       ],
-      "output": "docs/research/ritm-implementation-plan.md",
+      "output": "docs/research/reps-implementation-plan.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",
@@ -829,7 +829,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -841,7 +841,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -853,7 +853,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -865,7 +865,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -877,7 +877,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -889,7 +889,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -901,7 +901,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -913,7 +913,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -925,7 +925,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -937,7 +937,7 @@
           "needs": [
             "S27"
           ],
-          "output": "docs/research/ritm-implementation-plan.md",
+          "output": "docs/research/reps-implementation-plan.md",
           "status": "done",
           "commit": null,
           "date": "2026-12-11",
@@ -952,7 +952,7 @@
       "needs": [
         "S28"
       ],
-      "output": "docs/research/ritm-implementation-plan.md",
+      "output": "docs/research/reps-implementation-plan.md",
       "status": "done",
       "commit": null,
       "date": "2026-12-11",

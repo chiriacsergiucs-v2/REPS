@@ -2,9 +2,9 @@
 // label-then-number copy so no plural agreement is needed (RV3-012, UIAC-SCR054-01). Reached only after the server
 // confirmed (here or for an import resent at launch); a direct visit without a result goes back to SCR-050. Focus moves to the h1 on arrival.
 import { useEffect, useRef, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { WizardPage, type TransferContext } from './shared.tsx';
-import { dropSentImport } from '@ritm/domain-transfer';
+import { dropSentImport } from '@reps/domain-transfer';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {

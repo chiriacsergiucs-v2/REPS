@@ -1,7 +1,7 @@
 // The architecture rules EN-1..EN-7 (domains.md › Enforcement; ADR-022 and its FLOW 09 revision) as pure functions
 // over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree. Since
-// Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@ritm/*` specifiers
-// resolve to the package files their `exports` name. Since Task 704b a domain is the package `@ritm/domain-<d>`
+// Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@reps/*` specifiers
+// resolve to the package files their `exports` name. Since Task 704b a domain is the package `@reps/domain-<d>`
 // (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
 import { cycles, imports, specifiers, type Import, type Manifest, type SourceTree } from './source.ts';
 
@@ -23,12 +23,12 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   transfer: ['strength', 'food'],
 };
 
-/** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@ritm/shared`). */
+/** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@reps/shared`). */
 export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
   (n) => `packages/shared/src/${n}.ts`,
 );
 
-/** EN-5: network APIs and the backend SDK; allowed only in `@ritm/backend` (Task 704). */
+/** EN-5: network APIs and the backend SDK; allowed only in `@reps/backend` (Task 704). */
 export const NETWORK_DOOR = 'packages/backend/src/';
 
 /**
@@ -44,12 +44,12 @@ export const PACKAGE_EDGES: Record<string, readonly string[]> = {
   tokens: [],
   'ui-native': ['tokens'],
 };
-/** The external packages a non-domain package may import besides its @ritm edges (default: none). */
+/** The external packages a non-domain package may import besides its @reps edges (default: none). */
 export const PACKAGE_EXTERNALS: Record<string, RegExp> = {
   'ui-native': /^(?:react|react-native|react-native-safe-area-context)$/,
 };
 /**
- * The mobile app (apps/mobile/src and apps/mobile/app, Task 705): which `@ritm` packages it imports. Only its
+ * The mobile app (apps/mobile/src and apps/mobile/app, Task 705): which `@reps` packages it imports. Only its
  * `src/platform` folder may import the backend door and the device port (EN-5); apps/web never imports the mobile app.
  */
 export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native'];
@@ -105,7 +105,7 @@ export function areaOf(path: string): Area {
   return { kind: 'other' };
 }
 
-/** A domain's public entry: the package root (`@ritm/domain-<d>`) or the web composition (EN-3). */
+/** A domain's public entry: the package root (`@reps/domain-<d>`) or the web composition (EN-3). */
 const isIndex = (path: string) =>
   /^apps\/web\/src\/domains\/[^/]+\/index\.tsx?$/.test(path) || /^packages\/domain-[^/]+\/src\/index\.ts$/.test(path);
 const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
@@ -186,7 +186,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       if (!ok) {
         out.push({
           rule: 'layer',
-          detail: `${describe(i)}: apps/mobile imports its own files, ${MOBILE_PACKAGES.map((n) => `@ritm/${n}`).join(', ')}, and from src/platform only ${MOBILE_PLATFORM_PACKAGES.map((n) => `@ritm/${n}`).join(', ')} (EN-5, Task 705)`,
+          detail: `${describe(i)}: apps/mobile imports its own files, ${MOBILE_PACKAGES.map((n) => `@reps/${n}`).join(', ')}, and from src/platform only ${MOBILE_PLATFORM_PACKAGES.map((n) => `@reps/${n}`).join(', ')} (EN-5, Task 705)`,
         });
       }
     }
@@ -195,7 +195,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       if (!ok) {
         out.push({
           rule: 'layer',
-          detail: `${describe(i)}: @ritm/${from.name} imports only itself and ${(PACKAGE_EDGES[from.name] ?? []).map((n) => `@ritm/${n}`).join(', ') || 'no other package'} (ADR-032)`,
+          detail: `${describe(i)}: @reps/${from.name} imports only itself and ${(PACKAGE_EDGES[from.name] ?? []).map((n) => `@reps/${n}`).join(', ') || 'no other package'} (ADR-032)`,
         });
       }
     }
@@ -206,7 +206,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       if (!ok) {
         out.push({
           rule: 'layer',
-          detail: `${describe(i)}: a domain package imports only ${DOMAIN_PACKAGE_USES.map((n) => `@ritm/${n}`).join(', ')} and its matrix edges (ADR-032)`,
+          detail: `${describe(i)}: a domain package imports only ${DOMAIN_PACKAGE_USES.map((n) => `@reps/${n}`).join(', ')} and its matrix edges (ADR-032)`,
         });
       }
     }
@@ -222,7 +222,7 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     ) {
       out.push({
         rule: 'layer',
-        detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, @ritm/shared and @ritm/i18n (RV2-022)`,
+        detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, @reps/shared and @reps/i18n (RV2-022)`,
       });
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
@@ -252,7 +252,7 @@ export function checkCycles(tree: SourceTree, matrix: Record<string, readonly st
   ];
 }
 
-/** EN-5: network APIs and the backend SDK only in `@ritm/backend` (packages/backend/src). */
+/** EN-5: network APIs and the backend SDK only in `@reps/backend` (packages/backend/src). */
 export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5'): Violation[] {
   const inDoor = (path: string) => (door.endsWith('/') ? path.startsWith(door) : path === door);
   const out: Violation[] = [];
@@ -338,9 +338,9 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
 }
 
 /**
- * ADR-032, Task 704b: the package graph IS the domain matrix. Each `@ritm/domain-<d>` declares exactly the matrix's
+ * ADR-032, Task 704b: the package graph IS the domain matrix. Each `@reps/domain-<d>` declares exactly the matrix's
  * domain packages as dependencies, only workspace packages besides, the three exports (`.`, `./model`, `./data`), and
- * is a dependency of apps/web and of the root; every `@ritm/domain-<x>` it imports in source is one it declares.
+ * is a dependency of apps/web and of the root; every `@reps/domain-<x>` it imports in source is one it declares.
  * `manifests` maps a repository-relative package.json path to its parsed content.
  */
 export function checkPackageGraph(
@@ -359,14 +359,14 @@ export function checkPackageGraph(
     }
     const deps = m.dependencies ?? {};
     const declared = Object.keys(deps)
-      .filter((n) => n.startsWith('@ritm/domain-'))
-      .map((n) => n.slice('@ritm/domain-'.length))
+      .filter((n) => n.startsWith('@reps/domain-'))
+      .map((n) => n.slice('@reps/domain-'.length))
       .sort();
     if (declared.join(',') !== [...edges].sort().join(',')) {
       edge(`${path}: domain dependencies [${declared.join(', ')}] ≠ matrix [${[...edges].sort().join(', ')}]`);
     }
     for (const [name, range] of Object.entries(deps)) {
-      const allowed = name.startsWith('@ritm/domain-') || DOMAIN_PACKAGE_USES.some((n) => name === `@ritm/${n}`);
+      const allowed = name.startsWith('@reps/domain-') || DOMAIN_PACKAGE_USES.some((n) => name === `@reps/${n}`);
       if (!allowed || range !== 'workspace:*')
         out.push({
           rule: 'layer',
@@ -382,31 +382,31 @@ export function checkPackageGraph(
       out.push({ rule: 'layer', detail: `${path}: exports must be ".", "./model" and "./data", found [${keys}]` });
     const prefix = `packages/domain-${domain}/src/`;
     for (const i of imports(tree)) {
-      const to = /^@ritm\/domain-([^/]+)/.exec(i.specifier)?.[1];
-      if (i.from.startsWith(prefix) && to && to !== domain && !(`@ritm/domain-${to}` in deps))
-        edge(`${describe(i)}: @ritm/domain-${to} is not declared in ${path}`);
+      const to = /^@reps\/domain-([^/]+)/.exec(i.specifier)?.[1];
+      if (i.from.startsWith(prefix) && to && to !== domain && !(`@reps/domain-${to}` in deps))
+        edge(`${describe(i)}: @reps/domain-${to} is not declared in ${path}`);
     }
     for (const consumer of ['apps/web/package.json', 'package.json']) {
       const c = manifests[consumer];
       const all = { ...c?.dependencies, ...c?.devDependencies };
-      if (all[`@ritm/domain-${domain}`] !== 'workspace:*')
-        out.push({ rule: 'layer', detail: `${consumer}: @ritm/domain-${domain} must be a workspace:* dependency` });
+      if (all[`@reps/domain-${domain}`] !== 'workspace:*')
+        out.push({ rule: 'layer', detail: `${consumer}: @reps/domain-${domain} must be a workspace:* dependency` });
     }
   }
   return out;
 }
 
 /**
- * Task 717: declared = imported. For every workspace package and app, each `@ritm/*` package its source imports is a
- * `workspace:*` entry in its own package.json `dependencies`, and each `@ritm/*` entry is imported by that source. The
+ * Task 717: declared = imported. For every workspace package and app, each `@reps/*` package its source imports is a
+ * `workspace:*` entry in its own package.json `dependencies`, and each `@reps/*` entry is imported by that source. The
  * source is the package's `src` (and the Expo Router `app` folder); tests are not read. The root manifest is skipped.
  * Messages are `file:line`.
  */
 export const UNUSED_DECLARATION_OK: Record<string, string> = {
-  // key `<package.json path>:<@ritm/name>` → the reason it may be declared without an import in `src` or `app`. A
-  // domain package's `@ritm/domain-*` matrix edges are exempt in code below (checkPackageGraph requires them, EN-7).
-  'apps/mobile/package.json:@ritm/tokens':
-    'config-only: apps/mobile/app.config.ts (outside src and app) imports @ritm/tokens/tokens.json, and the EAS post-install script runs the tokens package check',
+  // key `<package.json path>:<@reps/name>` → the reason it may be declared without an import in `src` or `app`. A
+  // domain package's `@reps/domain-*` matrix edges are exempt in code below (checkPackageGraph requires them, EN-7).
+  'apps/mobile/package.json:@reps/tokens':
+    'config-only: apps/mobile/app.config.ts (outside src and app) imports @reps/tokens/tokens.json, and the EAS post-install script runs the tokens package check',
 };
 
 export function checkDeclaredImports(manifests: Record<string, Manifest>, tree: SourceTree): Violation[] {
@@ -420,7 +420,7 @@ export function checkDeclaredImports(manifests: Record<string, Manifest>, tree: 
     for (const file of files.sort()) {
       const lines = (tree[file] ?? '').split('\n');
       for (const { specifier } of specifiers(tree[file] ?? '')) {
-        const name = /^(@ritm\/[^/]+)/.exec(specifier)?.[1];
+        const name = /^(@reps\/[^/]+)/.exec(specifier)?.[1];
         if (!name) continue;
         used.add(name);
         if (name === m.name) continue;
@@ -434,9 +434,9 @@ export function checkDeclaredImports(manifests: Record<string, Manifest>, tree: 
       }
     }
     const isDomain = dir.startsWith('packages/domain-');
-    for (const name of Object.keys(deps).filter((n) => n.startsWith('@ritm/'))) {
+    for (const name of Object.keys(deps).filter((n) => n.startsWith('@reps/'))) {
       if (used.has(name) || UNUSED_DECLARATION_OK[`${path}:${name}`]) continue;
-      if (isDomain && name.startsWith('@ritm/domain-')) continue;
+      if (isDomain && name.startsWith('@reps/domain-')) continue;
       out.push({ rule: 'EN-1/EN-2', detail: `${path}: declares ${name} but no source under ${dir}/ imports it` });
     }
   }

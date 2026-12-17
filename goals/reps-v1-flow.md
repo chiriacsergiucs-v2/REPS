@@ -1,10 +1,10 @@
-# Goal: Ritm V1 — run every ready APF stage to verified completion
+# Goal: Reps V1 — run every ready APF stage to verified completion
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
 ## Context
 
-The authoritative process is `docs/apf/Ritm-V1-APF.md`; the resolutions of its ambiguities are in `docs/apf/review.md`
+The authoritative process is `docs/apf/Reps-V1-APF.md`; the resolutions of its ambiguities are in `docs/apf/review.md`
 (D-001: run every ready stage in order; D-004, superseded on 2026-12-08 when the baseline arrived; D-005: no application
 code before Gate E). The reference repository is `chiriacsergiucs-v2/furniture-builder`, read-only,
 pinned at `007b68ac83b67b4821af0436349e2b2cf787c973`. Hard rules: never fabricate sources, features, results or
@@ -59,4 +59,4 @@ Max loops: 3
 
 ## Report
 
-goals/reports/ritm-v1-flow-2026-12-08.md
+goals/reports/reps-v1-flow-2026-12-08.md

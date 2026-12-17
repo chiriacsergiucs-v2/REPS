@@ -3,7 +3,7 @@
 // reads again when the screen comes into focus, so a change confirmed elsewhere shows at the next look; `reload` reads
 // again at once. An answer `unauthenticated` sends the person to sign in (SM-3 row 18).
 import { useFocusEffect } from 'expo-router';
-import type { Result } from '@ritm/shared/result';
+import type { Result } from '@reps/shared/result';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { strengthRoutes } from '../routes.ts';
 

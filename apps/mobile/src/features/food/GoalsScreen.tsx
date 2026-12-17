@@ -1,7 +1,7 @@
 // The native goals screen (F-093 Personal goals; web: SCR-056): the person's own goal, the goal a trainer set while the
 // nutrition grant stands (labelled as the trainer's), and the form to set the own goal. The save is confirmed before the list
 // changes (F-004). Amounts only: nothing is suggested, computed or prefilled, and no reference value is coded.
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
   resolveGoal,
@@ -9,8 +9,8 @@ import {
   type EnergyUnit,
   type FoodGoal,
   type GoalInput,
-} from '@ritm/domain-food';
-import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';

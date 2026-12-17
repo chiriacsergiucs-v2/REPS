@@ -5,10 +5,10 @@
 // `unauthenticated` freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not
 // built: the draft stays (D-317).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import { civilDateAt, parseCivilDate } from '@ritm/shared/time';
-import type { Uuid } from '@ritm/shared/ids';
-import type { Decimal } from '@ritm/shared/decimal';
+import { t } from '@reps/i18n';
+import { civilDateAt, parseCivilDate } from '@reps/shared/time';
+import type { Uuid } from '@reps/shared/ids';
+import type { Decimal } from '@reps/shared/decimal';
 import {
   Button,
   ChoiceGroup,
@@ -40,7 +40,7 @@ import {
   type RestTimer,
   type SetProblem,
   type WorkoutDraft,
-} from '@ritm/domain-strength/model';
+} from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
 import { inputText, newId, Problem, shortDate, setProblemText, setSummary, type StrengthContext } from './shared.tsx';

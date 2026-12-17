@@ -1,6 +1,6 @@
-// food web composition (ADR-032, Task 704b): the platform-neutral model and data come from @ritm/domain-food; the screens
+// food web composition (ADR-032, Task 704b): the platform-neutral model and data come from @reps/domain-food; the screens
 // stay here (apps/web/src/domains/food/ui). Other areas reach food only through this file (EN-3).
-export * from '@ritm/domain-food';
+export * from '@reps/domain-food';
 export {
   ClientFoodDayScreen,
   EnergyOnlyScreen,

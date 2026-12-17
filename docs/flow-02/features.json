@@ -6315,7 +6315,7 @@
     "source": "baseline",
     "phase": null,
     "baselineStatus": "Candidate",
-    "problem": "Clients explain substitutions outside Ritm [B:480].",
+    "problem": "Clients explain substitutions outside Reps [B:480].",
     "outcome": "A client comment on a completed workout, visible to the trainer under sharing [B:480].",
     "actors": [
       "client",
@@ -6360,7 +6360,7 @@
       "Expectation of prompt replies [B:480]"
     ],
     "acceptanceOutline": [
-      "Clarification outside Ritm [B:480]"
+      "Clarification outside Reps [B:480]"
     ],
     "complexity": {
       "implementation": "L",
@@ -8832,7 +8832,7 @@
     "source": "owner",
     "phase": null,
     "baselineStatus": "Owner-added",
-    "problem": "Strength apps show a lifter the best weight, session volume and estimated one-rep max they reached on an exercise; Ritm shows only raw sets (G-146).",
+    "problem": "Strength apps show a lifter the best weight, session volume and estimated one-rep max they reached on an exercise; Reps shows only raw sets (G-146).",
     "outcome": "For each exercise the client sees the heaviest weight, the best total volume in one session and the best estimated one-rep max, and a new-record mark on the set that beat the previous best.",
     "actors": [
       "client"
@@ -8922,7 +8922,7 @@
     "source": "owner",
     "phase": null,
     "baselineStatus": "Owner-added",
-    "problem": "Strength apps chart an exercise over time; Ritm lists sets and a calendar but no chart (G-147).",
+    "problem": "Strength apps chart an exercise over time; Reps lists sets and a calendar but no chart (G-147).",
     "outcome": "For one exercise the client sees the heaviest weight of each confirmed session as a line over time.",
     "actors": [
       "client"

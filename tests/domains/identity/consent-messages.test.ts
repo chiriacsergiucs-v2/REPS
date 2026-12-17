@@ -6,7 +6,7 @@ import { commandMessage } from '../../../apps/web/src/domains/food/ui/shared.ts'
 import { controllerLine } from '../../../apps/web/src/domains/identity/ui/ConsentScreen.tsx';
 import { commandText } from '../../../apps/web/src/domains/strength/ui/shared.tsx';
 import { readControllerIdentity } from '../../../apps/web/src/platform/controller.ts';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 
 const refused = { kind: 'consent_required' } as const;
 
@@ -23,7 +23,7 @@ describe('T-310 consent_required messages', () => {
   });
   test('the controller line keeps the approved placeholder wording until the release settings name the firm', () => {
     expect(controllerLine(readControllerIdentity({}))).toBe(
-      'Operator: RitM (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.',
+      'Operator: REPS (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.',
     );
     expect(controllerLine(readControllerIdentity({ VITE_CONTROLLER_NAME: 'Exemplu Sport SRL' }))).toBe(
       'Operator: Exemplu Sport SRL.',

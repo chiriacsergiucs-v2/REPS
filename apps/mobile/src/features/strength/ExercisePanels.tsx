@@ -4,7 +4,7 @@
 // typed equipment (C-ST-18, C-ST-19; F-051). Each write is one command with an operation id kept until a definitive answer
 // (`runWithPending`, BR-019); errors show in place and are never thrown (QG-15). No default bar mass, plate set or rest
 // duration is offered (D-328, D-331). The plate result never changes the set (AC-F051).
-import { formatDecimal, t } from '@ritm/i18n';
+import { formatDecimal, t } from '@reps/i18n';
 import {
   computePlateBreakdown,
   strengthData,
@@ -14,10 +14,10 @@ import {
   type LoadUnit,
   type PlateResult,
   type Reminder,
-} from '@ritm/domain-strength';
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
-import type { AccountId } from '@ritm/shared/ids';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField } from '@ritm/ui-native';
+} from '@reps/domain-strength';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import type { AccountId } from '@reps/shared/ids';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';

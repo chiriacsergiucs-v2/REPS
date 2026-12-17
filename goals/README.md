@@ -28,13 +28,13 @@ of the task or epic it worked on. Nothing new is written to these files, and no 
 
 | Goal | File | State file |
 | --- | --- | --- |
-| Ritm feature plan from competitor research | `goals/ritm-feature-plan.md` | `goals/ritm-feature-plan.state.json` |
+| Reps feature plan from competitor research | `goals/reps-feature-plan.md` | `goals/reps-feature-plan.state.json` |
 | Implement every open item that needs no owner input | `goals/no-input-chains.md` | `goals/no-input-chains.state.json` |
 | Workspace (command center): WS-15, WS-16, WS-17, WS-21, WS-22, G-127, G-126, WS-23, WS-20 | `goals/workspace-next5.md` | `goals/workspace-next5.state.json` |
 | Workspace (command center) execution integration: WS-27, WS-24, WS-25, WS-26, WS-28 | `goals/workspace-exec.md` | `goals/workspace-exec.state.json` |
-| Ritm approved PFs done in full: PF to PT hierarchy | `goals/ritm-pf-full.md` | `goals/ritm-pf-full.state.json` |
-| Ritm main app: every in-scope work package not yet Done | `goals/ritm-app.md` | `goals/ritm-app.state.json` |
+| Reps approved PFs done in full: PF to PT hierarchy | `goals/reps-pf-full.md` | `goals/reps-pf-full.state.json` |
+| Reps main app: every in-scope work package not yet Done | `goals/reps-app.md` | `goals/reps-app.state.json` |
 | Competitor feature tree | `goals/competitor-features.md` | none |
-| Ritm V1 flow | `goals/ritm-v1-flow.md` | none |
+| Reps V1 flow | `goals/reps-v1-flow.md` | none |
 
 Goal reports in `goals/reports/` stay as history.

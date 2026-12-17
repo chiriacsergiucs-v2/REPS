@@ -7,9 +7,9 @@ import {
   formatExportCsv,
   type ExportHeaders,
 } from '../../apps/web/src/domains/transfer/index.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 
 const D = (v: string) => v as Decimal;
 const ROW = 'bbbbbbbb-0000-4000-8000-000000000001' as Uuid;
@@ -43,7 +43,7 @@ describe('export CSV (C-TR-08, comma variant decided, D-476)', () => {
       headers,
       '2026-12-09' as CivilDate,
     );
-    expect(file.fileName).toBe('ritm-antrenamente-2026-12-09.csv');
+    expect(file.fileName).toBe('reps-antrenamente-2026-12-09.csv');
     expect(file.text).toBe(
       'sessionId,workoutDate,exercise,setOrder,load,unit,reps\r\n' +
         `${ROW},2026-12-07,"Ramat, ""bară""",1,37.5,kg,8\r\n` +

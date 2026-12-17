@@ -70,7 +70,7 @@ These items still need no owner input:
   - Port 54322 was already in use on the runner (PR #59 and PR #64).
   - The Playwright browser install got a 403 from packages.microsoft.com (PR #66, twice).
   - A one-off T-04 e2e failure on PR #62 at 5512209 did not reproduce on the next head.
-- **Research snapshots are stale.** `docs/research/work/ritm-current-state.md` still lists G-007, G-038, G-039, G-057
+- **Research snapshots are stale.** `docs/research/work/reps-current-state.md` still lists G-007, G-038, G-039, G-057
   and G-076 as open. It is generated, so it was left as is.
 - **The G-029 archive row** in `docs/gaps-archive.md` still read "PR #60 (not merged; …)"; this PR corrects it to
   the merge sha.

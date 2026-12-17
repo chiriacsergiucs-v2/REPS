@@ -1,7 +1,7 @@
 // The native water section of the food day (F-091; web: WaterSection): the day's total in millilitres, the quick amounts and
 // a typed whole number, delete with Undo until leaving. Owner-only; no goal, no advice. The save is confirmed before the
 // total changes. One operation id per amount and date, kept until a definitive answer (platform/journal).
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
   validateWaterAmount,
@@ -9,10 +9,10 @@ import {
   type WaterDay,
   type WaterEntry,
   type WaterError,
-} from '@ritm/domain-food';
-import type { AccountId } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
-import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import type { AccountId } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
+import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';

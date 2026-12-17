@@ -49,7 +49,7 @@ Notes:
 | Smoke-test mailbox address and read credential (T-211, T-215) | Secret | — (mail catcher) | — (mail catcher) | GitHub environment `staging` secret **[owner]** (OA-08) | GitHub environment `production` secret **[owner]** (OA-08) | GitHub environments; the mailbox provider may be a processor (LEG-05) |
 
 Names in the GitHub environments `staging` and `production` (WP-080; the same name in both): variable
-`VITE_BACKEND_URL` (backend URL), variable `VITE_BACKEND_PUBLISHABLE_KEY` (publishable key), secret `RITM_DB_URL`
+`VITE_BACKEND_URL` (backend URL), variable `VITE_BACKEND_PUBLISHABLE_KEY` (publishable key), secret `REPS_DB_URL`
 (database connection for migrations). `.github/workflows/deploy.yml` and `db-migrate.yml` read only these and fail
 closed when one is missing (`scripts/staging-checks.mjs`). The mailbox names are set with OA-08. The firm identity
 variables `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM` and `VITE_CONTROLLER_CONTACT` are
@@ -99,7 +99,7 @@ verified) **[owner]**.
 | Static host | Serves the client | GitHub Pages, custom domain if provided (ADR-018 A) | Header-capable static host (B); provider-hosted static files (C, not verified) | OD-3 | Visitor IPs in host logs (not verified) | Owner |
 | Domain and DNS | Sender authentication, stable origin for PWA scope and CSP | Owner's domain (ADR-008, ADR-018) | GitHub Pages project URL (no custom domain) | OD-2, OD-3 | — | Owner |
 | Backups | Recovery | Provider daily backups on a paid plan + pre-migration dumps (ADR-020 A) | Free plan + scheduled encrypted dumps (B); none (C) | OD-4 | Copies of all data | Owner |
-| Source and CI | Code, pipeline, environments | GitHub repository `chiriacsergiucs-v2/RitM` (APF review APF-R04) | — | — | No production data (QG-14) | Owner |
+| Source and CI | Code, pipeline, environments | GitHub repository `chiriacsergiucs-v2/REPS` (APF review APF-R04) | — | — | No production data (QG-14) | Owner |
 | Uptime check | Availability signal | Scheduled GitHub Actions job (ADR-016) | External uptime service (a new processor; not chosen) | — | URLs only | Owner |
 
 ## 5. Failure modes
@@ -184,11 +184,11 @@ Test T-206 is this rehearsal; T-207 rehearses a client rollback; T-208 a forward
   and, when the release raises the minimum, the value written. Unset, it is 0 and no client is ever asked to update. Pushed ≠ merged ≠ deployed ≠
   live-verified (FB practice, ER §D).
 - Firm identity (ADR-027, owner 2026-12-15): the firm's legal name, fiscal code (CUI) and Trade Register number
-  (Nr. Reg. Com.) are filled in, none a placeholder (the pre-release placeholders are the name `RitM`, the CUI `12344567` and the Reg. Com. text `în curs de înregistrare`, D-491), before the owner approves a production release; the release record
+  (Nr. Reg. Com.) are filled in, none a placeholder (the pre-release placeholders are the name `REPS`, the CUI `12344567` and the Reg. Com. text `în curs de înregistrare`, D-491), before the owner approves a production release; the release record
   names the values the build carries. No package or staging deploy waits on them. The values are the GitHub
   environment variables `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM` and
   `VITE_CONTROLLER_CONTACT` (the controller's contact for rights requests, LEG-01), which both build workflows pass to
-  the build (owner action OA-17; no code change). Unset, the app shows the placeholders of D-491 (legal name `RitM`, CUI
+  the build (owner action OA-17; no code change). Unset, the app shows the placeholders of D-491 (legal name `REPS`, CUI
   `12344567`, Reg. Com. "în curs de înregistrare", contact pending) marked as provisional in the privacy notice and
   About (SCR-058, SCR-059, WP-083). Check: the built `index.html` carries `<html … data-controller="set">`;
   `data-controller="placeholder"` means at least one value is missing or still a placeholder, and the row is not met

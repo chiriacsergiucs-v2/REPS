@@ -1,7 +1,7 @@
 # FLOW 07 — Agent instruction file and skill specifications
 
 - Stage: RUN FLOW 07, run 2026-12-09. These are specifications only. The files they describe are **to be created** by
-  WP-010 in FLOW 11; no `.claude/` file, `CLAUDE.md` or `AGENTS.md` exists in Ritm yet, and this stage creates none.
+  WP-010 in FLOW 11; no `.claude/` file, `CLAUDE.md` or `AGENTS.md` exists in Reps yet, and this stage creates none.
 - Rules referenced here live in one place each (`operating-model.md` §1.2). A skill names the rule by id or section and
   never copies its text.
 - Furniture Builder evidence is cited as ER §section (`docs/flow-01/engineering-reference.md`) and DT
@@ -47,7 +47,7 @@
 
 | # | Section | Content | Links to (never copied) |
 | --- | --- | --- | --- |
-| 1 | Product in one paragraph | What Ritm is, phone-first PWA, roles (athlete, trainer) | `docs/flow-02/` |
+| 1 | Product in one paragraph | What Reps is, phone-first PWA, roles (athlete, trainer) | `docs/flow-02/` |
 | 2 | Read first | At most five paths: this file's precedence table, `planning/README.md` with `planning/tasks.json` (`work-packages.json` before D-728), `quality-gates.md`, `docs/flow-04/domains.md`, the ADR-000 index | — |
 | 3 | Stack | One line per fixed choice with its ADR id | ADR-002, ADR-003, ADR-004, ADR-005 (or its owner decision, OD-1), ADR-017, ADR-019, ADR-022 |
 | 4 | Repository layout | Folder purposes in one line each | ADR-022, `domains.md` |

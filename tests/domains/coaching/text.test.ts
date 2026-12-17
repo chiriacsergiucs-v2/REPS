@@ -1,7 +1,7 @@
 // Tasks 124, 126 (OPEN-401): checkText, codePointLength and TEXT_MAX_LENGTH over the same vectors as the SQL bound
 // (supabase/tests/coaching_notes.sql): empty, 2,000, 2,001, surrogate pairs counted once, trim before count.
 import { describe, expect, test } from 'vitest';
-import { checkText, codePointLength, TEXT_MAX_LENGTH } from '@ritm/domain-coaching/model';
+import { checkText, codePointLength, TEXT_MAX_LENGTH } from '@reps/domain-coaching/model';
 
 describe('TEXT_MAX_LENGTH and codePointLength', () => {
   test('the bound is 2,000', () => {

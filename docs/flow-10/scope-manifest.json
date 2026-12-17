@@ -26,7 +26,7 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "e673d7acca91b4cae9611951d0878acc64fdf9514ea2470e2f8557bbd4dbc539"
+      "sha256": "4b4f7066ff79aa8feafc05fc8b3b1765cb68ed435cf11d35b86afe5457778d0d"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",

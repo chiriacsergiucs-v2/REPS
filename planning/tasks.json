@@ -38118,7 +38118,7 @@
       "title": "Web stylesheet from @ritm/tokens (the web has no stylesheet today; generate it from the same tokens.json)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           172
@@ -38134,11 +38134,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request #223 (CI run: see the PR). packages/tokens/scripts/generate-native.mjs now also writes packages/tokens/src/web.css (four themes, type, space, radius, from tokens.json); `pnpm tokens:check` fails when either file is stale. apps/web imports @ritm/tokens/web.css; apps/web/src/ui-kit/tokens.css keeps only --target, --focus-ring and the base rules. Token values compared with the previous hand copy: identical. Local run (Node 22; repo wants 24): lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files, tokens:check, build, bundle budget 97.8 % exit 0. Not verified: CI, the accessibility scans (T-191), a browser render. Uncovered: planning/test-gaps.md row (D-729).",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 705 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in pull request #223 (goal run, Epic 196). The tokens-native test was adjusted for the new file; no new test (D-729)."
         }
       ],
       "was": [],

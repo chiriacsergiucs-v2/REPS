@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(8);
+select plan(9);
 
 select tap.new_account('f9600000-0000-4000-8000-0000000000a1', 'week-owner@example.test');
 select tap.new_account('f9600000-0000-4000-8000-0000000000a2', 'week-other@example.test');
@@ -45,9 +45,10 @@ select is(tap.week(:n, '2026-12-07', 'kcal'), '{"total":250,"count":2}'::jsonb,
 select is(tap.week(:n, '2026-12-07', 'kJ'), '{"total":300,"count":1}'::jsonb,
   'the kJ entry is a separate subtotal of the week of 7 Dec');
 -- AC (1), QG-13, BR-025: another account and a trainer with a nutrition grant read no row.
-select is(tap.as_role('authenticated', :o, $$ select count(*) from public.food_week_totals $$)->'value' ||
-  tap.as_role('authenticated', :t, $$ select count(*) from public.food_week_totals $$)->'value', '[0,0]'::jsonb,
-  'another account and a trainer read no weekly total');
+select is(tap.as_role('authenticated', :o, $$ select count(*) from public.food_week_totals $$)->'value', '0'::jsonb,
+  'another account reads no weekly total');
+select is(tap.as_role('authenticated', :t, $$ select count(*) from public.food_week_totals $$)->'value', '0'::jsonb,
+  'a trainer reads no weekly total');
 
 select * from finish();
 rollback;

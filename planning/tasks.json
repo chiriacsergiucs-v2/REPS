@@ -16512,7 +16512,7 @@
           "T-199"
         ]
       },
-      "evidence": "Pull request: migration 20261221000300_food_week_totals.sql adds the owner-only security_invoker view food_week_totals (week_start Monday per D-334, energy_unit, total_unrounded, entry_count; kcal and kJ kept apart, BR-003; by journal date, BR-010); supabase/tests/food_week_totals.sql (new, 8 assertions) and data_paths.json and query_plans.sql (T-199, food_entries_client_day) extended. View logic checked on a scratch Postgres 16 with stub tables; the pgTAP files were not run locally (no Docker), CI S3 runs them.",
+      "evidence": "Pull request: migration 20261221000300_food_week_totals.sql adds the owner-only security_invoker view food_week_totals (week_start Monday per D-334, energy_unit, total_unrounded, entry_count; kcal and kJ kept apart, BR-003; by journal date, BR-010); supabase/tests/food_week_totals.sql (new, 9 assertions) and data_paths.json and query_plans.sql (T-199, food_entries_client_day) extended. View logic checked on a scratch Postgres 16 with stub tables; the pgTAP files were not run locally (no Docker), CI S3 runs them.",
       "history": [
         {
           "date": "2026-12-17",

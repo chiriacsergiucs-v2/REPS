@@ -38351,7 +38351,7 @@
       "title": "Operation id source on the phone: verify on a device the crypto.randomUUID shim (apps/mobile/src/platform/random-uuid.ts, added by Task 708) or replace it with the source the owner accepts in Question 178",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           178
@@ -38367,7 +38367,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Part 1 (code): expo-crypto 58.0.9 added and apps/mobile/src/platform/random-uuid.ts now takes ids from it (Question 178 answered 2026-12-17); mobile jest, typecheck, lint, check:licences, check:mobile and mobile:export pass locally. Part 2 open: run on an iPhone and an Android device (Hermes) and record the result, Task 747. Not device-run.",
       "history": [
         {
           "date": "2026-12-17",
@@ -38376,6 +38376,10 @@
         {
           "date": "2026-12-17",
           "note": "Task 708 added the shim src/platform/random-uuid.ts (crypto.getRandomValues only, typed error otherwise) and Task 707 commands use it; it is unverified on a device, so this task stays open for the device check and the owner answer."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Question 178 answered: expo-crypto. Part 1 built; device verification remains."
         }
       ],
       "was": [],

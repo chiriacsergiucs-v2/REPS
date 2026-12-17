@@ -10,6 +10,7 @@ import { roMobile } from './ro-mobile.ts';
 import { roSecurity } from './ro-security.ts';
 import { roStrength } from './ro-strength.ts';
 import { roTransfer } from './ro-transfer.ts';
+import { roWeekly } from './ro-weekly.ts';
 
 const roBase = {
   'shell.skip': 'Sari la conținut',
@@ -93,4 +94,5 @@ export const ro = {
   ...roIdentity,
   ...roLegal,
   ...roMobile,
+  ...roWeekly,
 } as const;

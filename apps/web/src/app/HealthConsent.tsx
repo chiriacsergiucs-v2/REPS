@@ -39,6 +39,7 @@ const JOURNAL_ROOTS: ReadonlyArray<string> = [
   ...(__FEATURE_F_017__ || __FEATURE_F_018__ ? [PATHS.journal] : []),
   ...(__FEATURE_F_017__ ? ['/mancare'] : []),
   ...(__FEATURE_F_018__ ? ['/antrenamente'] : []),
+  ...(__FEATURE_F_017__ && __FEATURE_F_018__ ? [PATHS.weekly] : []),
   ...(__FEATURE_F_023__ ? ['/cont/import'] : []),
 ];
 

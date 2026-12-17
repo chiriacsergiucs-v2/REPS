@@ -3,3 +3,5 @@ export type * from './types.ts';
 export { selectComparisonSets } from './comparison.ts';
 export { checkText, codePointLength, commentAudience, sendableText, TEXT_MAX_LENGTH } from './text.ts';
 export type { TextCheck } from './text.ts';
+export { comparePlan } from './compare-plan.ts';
+export type { PlanExerciseMark, PlannedExercise, PlanVersion } from './compare-plan.ts';

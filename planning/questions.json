@@ -3032,8 +3032,9 @@
       "number": 177,
       "title": "Native data controller identity: where does the mobile build read the firm's name, CUI, Trade Register number and contact for the consent step and the privacy notice (the web reads VITE_CONTROLLER_* at build time, owner action OA-17)? Task 707 shows the approved placeholder wording with the placeholder name 'REPS' (D-491) and invents no value.",
       "kind": "action",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17 (chat): the mobile build reads the controller identity at build time, like the web (OA-17 values). Task 721 builds the reading with the approved placeholder 'REPS' wording; the real firm name, CUI, Trade Register number and contact are still values the owner supplies before a store build.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3041,8 +3042,9 @@
       "number": 178,
       "title": "Operation ids on the phone: @reps/backend's newOperationId calls crypto.randomUUID, which the installed Expo SDK 58 and React Native 0.88 do not define (not found in expo/src/winter or react-native in the repo). May the app add a reviewed dependency for it (expo-crypto, with its licence on the allowlist) or should the id come from another source the owner accepts? Task 708 added a shim, apps/mobile/src/platform/random-uuid.ts, that adds crypto.randomUUID from crypto.getRandomValues when absent and throws a typed error when no secure randomness exists (never Math.random); it is unverified on a device (Hermes may not define crypto.getRandomValues either). Until the owner answers and a device run is done, every command in the mobile app is unverified on a device.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17 (chat): add expo-crypto; the phone's operation ids and session ids come from expo-crypto's randomUUID. Built by Task 720 part 1 (apps/mobile/src/platform/random-uuid.ts); device verification stays Task 720 part 2 and Task 747.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },

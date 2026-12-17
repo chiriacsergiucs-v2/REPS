@@ -13509,7 +13509,7 @@
       "title": "Add the nutrient columns and the day nutrient view",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -13537,7 +13537,7 @@
           "T-027"
         ]
       },
-      "evidence": "",
+      "evidence": "No new migration: the work was built under F-094 Nutrient values on food entries (Tasks 69 to 71, PR #130, ADR-026 Accepted, which is the ADR that covers the FoodEntry contract change). supabase/migrations/20261216000100_food_goals_nutrients_targets.sql adds the nullable columns (fibre, sugars, salt, saturated fat, cholesterol, sodium; a superset of the four named), lets food_save_entry and food_revise_entry accept them, and adds the owner-only security_invoker view food_day_nutrients with entries_with_value and entries_without (a missing value is counted, never summed as 0). supabase/tests/food_nutrients.sql covers it (T-261 to T-265). Checked 2026-12-17 against the five acceptance points; the SQL tests were not run in this session (no local stack), CI S3 runs them.",
       "history": [
         {
           "date": "",
@@ -13552,6 +13552,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: found already built by F-094; closed with evidence, no new code."
         }
       ],
       "was": [
@@ -16483,7 +16487,7 @@
       "title": "Add the weekly food totals view",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -16508,8 +16512,13 @@
           "T-199"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: migration 20261221000300_food_week_totals.sql adds the owner-only security_invoker view food_week_totals (week_start Monday per D-334, energy_unit, total_unrounded, entry_count; kcal and kJ kept apart, BR-003; by journal date, BR-010); supabase/tests/food_week_totals.sql (new, 9 assertions) and data_paths.json and query_plans.sql (T-199, food_entries_client_day) extended. View logic checked on a scratch Postgres 16 with stub tables; the pgTAP files were not run locally (no Docker), CI S3 runs them.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: view and SQL tests added; no trainer read (owner-only class, Question 67)."
+        }
+      ],
       "was": [
         "PT-417"
       ],
@@ -16525,7 +16534,7 @@
       "title": "Add the weekly strength summary view",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -16549,8 +16558,13 @@
           "T-199"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: migration 20261221000310_strength_week_summary.sql adds the owner-only security_invoker view strength_week_summary (week_start Monday per D-334, session_count of confirmed live sessions, set_count and rep_count without sets excluded from comparison, BR-016); supabase/tests/strength_week_summary.sql (new, 7 assertions) and data_paths.json and query_plans.sql (T-199, strength_sessions_client_date) extended. No load or volume total: kg and lb are never combined and the register has no volume rule. View logic checked on a scratch Postgres 16 with stub tables; the pgTAP files were not run locally (no Docker), CI S3 runs them.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: view and SQL tests added; no trainer read (owner-only class, Question 67)."
+        }
+      ],
       "was": [
         "PT-418"
       ],

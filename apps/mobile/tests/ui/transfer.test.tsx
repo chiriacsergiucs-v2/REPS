@@ -1,0 +1,193 @@
+// Task 715 part C (D-729 catch-up for Task 709): the CSV export and the import wizard's file and result steps.
+// The transfer data port is a fake.
+import { t } from '@ritm/i18n';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Share } from 'react-native';
+import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
+
+let mockOnline = true;
+const mockParams: { relationshipId?: string } = { relationshipId: '44444444-4444-4444-8444-444444444444' };
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  const router = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
+  return {
+    router,
+    useRouter: () => router,
+    useLocalSearchParams: () => mockParams,
+    Redirect: ({ href }: { href: string }) => {
+      const { Text } = jest.requireActual('react-native');
+      return <Text>{`redirect:${href}`}</Text>;
+    },
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
+  };
+});
+jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
+jest.mock('../../src/platform/commands.ts', () => ({
+  newOperationId: () => '22222222-2222-4222-8222-222222222222',
+  checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
+}));
+jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
+jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
+const mockTransfer: Record<string, jest.Mock> = {};
+const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
+jest.mock('@ritm/domain-transfer', () => ({
+  ...jest.requireActual('@ritm/domain-transfer'),
+  transferData: new Proxy({}, { get: (_t, name: string) => (mockTransfer[name] ??= jest.fn(mockOffline)) }),
+}));
+
+import { updateWizard } from '@ritm/domain-transfer';
+import { router as mockRouter } from 'expo-router';
+import { ExportScreen } from '../../src/features/transfer/export-screen.tsx';
+import { FileScreen } from '../../src/features/transfer/file-screen.tsx';
+import { ResultScreen } from '../../src/features/transfer/result-screen.tsx';
+import { tFood } from '@ritm/i18n';
+
+const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
+const row = {
+  sessionId: 'w1',
+  workoutDate: '2026-12-10',
+  exercise: 'Genuflexiuni',
+  setOrder: 1,
+  load: '100',
+  unit: 'kg',
+  reps: 5,
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  for (const key of Object.keys(mockTransfer)) mockTransfer[key]?.mockImplementation(mockOffline);
+  mockOnline = true;
+  mockTransfer.listSessions = jest.fn(async () => ok([{ id: 'w1' }]));
+  mockTransfer.exportWorkouts = jest.fn(async () => ok([row]));
+  mockTransfer.exportFood = jest.fn(async () => ok({ entries: [], totals: [] }));
+  mockTransfer.readImportDraft = jest.fn(async () => ok(null));
+  mockTransfer.saveImportDraft = jest.fn(async () => ok(undefined));
+  mockTransfer.discardImportDraft = jest.fn(async () => ok(undefined));
+  mockTransfer.discardSentImport = jest.fn(async () => ok(undefined));
+  mockTransfer.readSentImport = jest.fn(async () => ok(null));
+});
+
+describe('ExportScreen', () => {
+  it('shares the workouts CSV through the share sheet', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
+    await open(<ExportScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    const message = (share.mock.calls[0]?.[0] as { message: string }).message;
+    expect(message).toContain('Genuflexiuni');
+    expect(message).toContain(t('export.col.exercise'));
+  });
+  it('says there is nothing to export when there are no sessions, and offers no button', async () => {
+    mockTransfer.listSessions = jest.fn(async () => ok([]));
+    await open(<ExportScreen />);
+    expect(await screen.findByText(t('export.none'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('export.send') })).toBeNull();
+  });
+  it('disables the export while offline and says it needs a connection', async () => {
+    mockOnline = false;
+    await open(<ExportScreen />);
+    expect((await screen.findAllByText(t('export.needsOnline'))).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: t('export.send') })).toBeDisabled();
+  });
+  it('shows an error when the rows cannot be read or the share sheet fails', async () => {
+    mockTransfer.exportWorkouts = jest.fn(async () => err({ kind: 'offline' }));
+    await open(<ExportScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
+    expect(await screen.findByText(t('export.failed'))).toBeTruthy();
+  });
+  it('says nothing was shared when the share sheet cannot open', async () => {
+    jest.spyOn(Share, 'share').mockRejectedValue(new Error('no'));
+    await open(<ExportScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
+    expect(await screen.findByText(t('export.failed'))).toBeTruthy();
+  });
+});
+
+describe('food export section', () => {
+  const range = async (from: string, to: string) => {
+    await fireEvent.changeText(await screen.findByLabelText(tFood('exportFood.from')), from);
+    await fireEvent.changeText(screen.getByLabelText(tFood('exportFood.to')), to);
+  };
+  it('asks for both dates and refuses an end before the start', async () => {
+    await open(<ExportScreen />);
+    expect(await screen.findByText(tFood('exportFood.rangeRequired'))).toBeTruthy();
+    await range('2026-12-10', '2026-12-01');
+    expect(await screen.findByText(tFood('exportFood.rangeInvalid'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: tFood('exportFood.download') })).toBeDisabled();
+  });
+  it('says there are no entries in an empty range and shares nothing', async () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
+    await open(<ExportScreen />);
+    await range('2026-12-01', '2026-12-10');
+    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    expect(await screen.findByText(tFood('exportFood.none'))).toBeTruthy();
+    expect(mockTransfer.exportFood).toHaveBeenCalledWith('2026-12-01', '2026-12-10');
+    expect(share).not.toHaveBeenCalled();
+  });
+  it('shows an error when the food export cannot be read', async () => {
+    mockTransfer.exportFood = jest.fn(async () => err({ kind: 'offline' }));
+    await open(<ExportScreen />);
+    await range('2026-12-01', '2026-12-10');
+    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    expect(await screen.findByText(t('export.failed'))).toBeTruthy();
+  });
+});
+
+describe('FileScreen', () => {
+  const csv = 'data;exercitiu;greutate;repetari\n10.12.2026;Genuflexiuni;100;5\n';
+  const paste = async (text: string) => {
+    await fireEvent.changeText(await screen.findByLabelText(t('import.paste.label')), text);
+    await fireEvent.press(screen.getByRole('button', { name: t('import.paste.use') }));
+  };
+  it('disables Use text while nothing is pasted', async () => {
+    await open(<FileScreen />);
+    expect(await screen.findByRole('button', { name: t('import.paste.use') })).toBeDisabled();
+  });
+  it('takes pasted text as the file and shows the format choices', async () => {
+    await open(<FileScreen />);
+    await paste(csv);
+    expect(await screen.findByText(t('import.paste.name'))).toBeTruthy();
+    expect(screen.getByText(t('import.delimiter'))).toBeTruthy();
+  });
+  it('blocks Continue until every format choice is confirmed, then continues to the columns', async () => {
+    await open(<FileScreen />);
+    await paste(csv);
+    expect(await screen.findByText(t('import.formatHint'))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: t('import.delimiter.semicolon') }));
+    await fireEvent.press(screen.getByRole('radio', { name: t('import.date.dmy') }));
+    await fireEvent.press(screen.getByRole('radio', { name: t('import.decimal.point') }));
+    await waitFor(() => expect(screen.queryByText(t('import.formatHint'))).toBeNull());
+    await fireEvent.press(screen.getByRole('button', { name: t('action.continue') }));
+    expect(mockRouter.push).toHaveBeenCalledTimes(1);
+  });
+  it('says the file cannot be read for text that is not CSV-decodable', async () => {
+    await open(<FileScreen />);
+    await paste('\u0000\u0000\u0000');
+    expect(await screen.findByText(t('import.unreadable'))).toBeTruthy();
+  });
+});
+
+describe('ResultScreen', () => {
+  it('goes back to the file step when there is no result', async () => {
+    await open(<ResultScreen />);
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledTimes(1));
+  });
+  it('shows the counts of this sessions import and opens the workouts', async () => {
+    await open(<ResultScreen />);
+    updateWizard({
+      result: {
+        rowCount: 10,
+        importedCount: 8,
+        duplicateCount: 1,
+        sessionIds: ['a', 'b'],
+        unresolvedLabels: ['Banca'],
+      },
+    } as never);
+    expect(await screen.findByText(t('import.doneSummary', { sets: '8', sessions: '2' }))).toBeTruthy();
+    expect(screen.getByText(t('import.notImported', { n: '2' }))).toBeTruthy();
+    expect(screen.getByText(t('import.dupSkipped', { n: '1' }))).toBeTruthy();
+    expect(screen.getByText(t('import.unlinkedLabels', { labels: 'Banca' }))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('import.seeWorkouts') }));
+    expect(mockRouter.replace).toHaveBeenCalled();
+  });
+});

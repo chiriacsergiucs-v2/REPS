@@ -10,7 +10,7 @@
 // a client's journal and a client's session) and `app/(app)/import/*` and `app/(app)/export.tsx` (the CSV import wizard and
 // the export). Linked from the shell: `CLIENTS_HREF` from Connections (shown to an account with a client relationship),
 // `IMPORT_HREF` and `EXPORT_HREF` from the Account screen. The import wizard leaves to `FEATURE_EXITS`.
-// What Task 708's session screen must still mount: `SessionCoaching` in client mode (`features/coaching`).
+// What the athlete's session screen (Task 746) must still mount: `<AthleteSessionCoaching sessionId={…} />` (`features/coaching`, Task 743).
 import type { MessageKey } from '@ritm/i18n';
 import type { CivilDate } from '@ritm/shared/time';
 import { router, type Href } from 'expo-router';

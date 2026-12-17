@@ -44,3 +44,13 @@ export function ensureRandomUuid(): void {
     throw new RandomUuidUnavailableError();
   }
 }
+
+/**
+ * A new random uuid: ensures the shim, then asks the runtime. This is the id source `setupPlatform` hands to
+ * `@ritm/backend` (`setUuidSource`), shared by operation ids and the strength domain's session ids (Task 748).
+ * @throws RandomUuidUnavailableError when the runtime has no secure randomness.
+ */
+export function randomUuid(): string {
+  ensureRandomUuid();
+  return (globalThis as { crypto: { randomUUID(): string } }).crypto.randomUUID();
+}

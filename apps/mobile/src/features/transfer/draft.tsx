@@ -1,7 +1,8 @@
 // The import wizard's same-device draft (G-075, D-453; ADR-010), native: `WizardDraftKeeper` writes the editing state to the
 // device store whenever it changes (mounted by every import screen); `ResumePanel` on step 1 offers the stored draft; and
 // `SentImportNotice` points to the step 5 result of an import that was resent at launch and answered. The draft holds
-// journal data: it is removed when the import is sent, on "Anulează importul" and at sign-out, and it is never logged (QG-05).
+// journal data: it is removed when the import is sent, on "Anulează importul" and at an explicit sign-out (the session provider
+// discards it with the kept result, D-453), and it is never logged (QG-05). An ended session elsewhere leaves it, keyed by account.
 import type { ImportDraft } from '@ritm/domain-transfer';
 import { t } from '@ritm/i18n';
 import { AppText, Button } from '@ritm/ui-native';

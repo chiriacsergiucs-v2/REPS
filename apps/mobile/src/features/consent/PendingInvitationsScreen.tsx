@@ -5,9 +5,10 @@
 // apps/web/src/domains/consent/ui/PendingInvitationsScreen.tsx.
 import { consentData, formatCode, type PendingInvitation } from '@ritm/domain-consent';
 import { t } from '@ritm/i18n';
+import type { OperationId } from '@ritm/shared/ids';
 import { AppText, Button, ConfirmDialog, Loading, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useAccount } from '../../session/session.tsx';
@@ -31,16 +32,23 @@ export function PendingInvitationsScreen() {
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState(false);
 
+  // One operation id per pending action (a row and what is done to it), kept until a definitive answer (BR-019).
+  const ops = useRef(new Map<string, OperationId>());
+
   const run = async ({ kind, row }: Ask) => {
     setAsk(null);
     setFailed(false);
     setNotice(false);
-    const opts = { operationId: newOperationId(), accountId: account.id };
+    const key = `${kind}:${row.id}`;
+    const operationId = ops.current.get(key) ?? newOperationId();
+    ops.current.set(key, operationId);
+    const opts = { operationId, accountId: account.id };
     const input = { invitationId: row.id, baseRevision: row.revision };
     const result =
       kind === 'reissue'
         ? await consentData.reissueInvitation(input, opts)
         : await consentData.cancelInvitation(input, opts);
+    if (result.ok || (result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline')) ops.current.delete(key);
     if (result.ok) {
       if (kind === 'reissue' && result.value && 'code' in result.value) {
         setIssued({ label: row.label, code: result.value.code });

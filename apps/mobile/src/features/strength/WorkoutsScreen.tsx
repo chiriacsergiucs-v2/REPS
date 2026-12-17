@@ -75,7 +75,13 @@ export function WorkoutsScreen() {
       ]);
       return;
     }
-    setMessage(started.error.kind === 'unreadable' ? t('workouts.draftUnreadable') : t('active.storageUnavailable'));
+    setMessage(
+      started.error.kind === 'unreadable'
+        ? t('workouts.draftUnreadable')
+        : started.error.kind === 'id_unavailable'
+          ? t('error.generic')
+          : t('active.storageUnavailable'),
+    );
   };
 
   const retry = async (frozen: WorkoutDraft) => {

@@ -228,21 +228,35 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
   }, [reload]);
   const [send, go, reset] = useSender(run, done);
 
-  const opts = () => ({ operationId: newOperationId(), accountId });
-  const remove = (c: SessionComment) => {
-    void coachingData
-      .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: true }, opts())
-      .then((answer) => {
-        reload();
-        if (answer.ok) setUndo(answer.value);
-      });
+  // Delete and Undo: one operation id per pending action (a comment and the direction), kept across retries and dropped
+  // after a definitive answer (BR-019); a second press while one is in flight is ignored; a failure shows its typed message.
+  const ops = useRef(new Map<string, OperationId>());
+  const busy = useRef(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const setDeleted = async (c: SessionComment, deleted: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    setFailure(null);
+    const key = `${c.id}:${deleted ? 'delete' : 'undo'}`;
+    const operationId = ops.current.get(key) ?? newOperationId();
+    ops.current.set(key, operationId);
+    const answer = await coachingData.setSessionCommentDeleted(
+      { commentId: c.id, baseRevision: c.revision, deleted },
+      { operationId, accountId },
+    );
+    busy.current = false;
+    if (answer.ok) {
+      ops.current.delete(key);
+      setUndo(deleted ? answer.value : null);
+    } else {
+      const kind = answer.error.kind;
+      if (kind !== 'unconfirmed' && kind !== 'offline') ops.current.delete(key);
+      setFailure(kind === 'unconfirmed' ? t('state.unconfirmed') : commandText(answer.error));
+    }
+    reload();
   };
-  const undoDelete = (c: SessionComment) => {
-    setUndo(null);
-    void coachingData
-      .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: false }, opts())
-      .then(reload);
-  };
+  const remove = (c: SessionComment) => void setDeleted(c, true);
+  const undoDelete = (c: SessionComment) => void setDeleted(c, false);
 
   const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
   return (
@@ -274,6 +288,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
           </Row>
         </Card>
       ))}
+      {failure ? <StatusBanner tone="error" message={failure} /> : null}
       {undo ? (
         <Card>
           <AppText>{t('comment.deleted')}</AppText>
@@ -307,6 +322,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
             onPress={() => {
               reset();
               setUndo(null);
+              setFailure(null);
               setOpen({ editing: null });
             }}
           />

@@ -50,7 +50,9 @@ export type StrengthError =
 export type DraftError =
   | { kind: 'session_active'; draft: WorkoutDraft }
   | { kind: 'unreadable'; raw: unknown }
-  | { kind: 'storage_unavailable' };
+  | { kind: 'storage_unavailable' }
+  /** No secure random source for the session id (Task 748): nothing was started or stored. */
+  | { kind: 'id_unavailable' };
 export type ResumePrefill = {
   loadValue: Decimal;
   loadUnit: LoadUnit;

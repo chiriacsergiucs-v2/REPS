@@ -82,13 +82,14 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
   const theme = useTheme();
   const shared = connection.grants.workouts.state === 'shared';
   // BR-024: a share seen earlier and then confirmed revoked shows the denied line, and the rows go with it.
+  const [rows, setRows] = useState<Rows>({ status: 'loading' });
   const [seenShared, setSeenShared] = useState(shared);
   const [revoked, setRevoked] = useState(false);
   if (seenShared !== shared) {
     setSeenShared(shared);
     setRevoked(!shared);
+    if (!shared) setRows({ status: 'loading' }); // old rows never show again on a re-share, before the refetch answers
   }
-  const [rows, setRows] = useState<Rows>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const clientId = connection.clientId;
   const today = todayHere();

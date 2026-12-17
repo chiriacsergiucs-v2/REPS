@@ -114,7 +114,7 @@
       "title": "Late-entry journal-date prompt.",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Prompt in a fixed window (owner, 2026-12-17). The window length is not given, so the question stays open until it is.",
       "was": [
         "OPEN-302",
         "PO-038"
@@ -134,8 +134,9 @@
       "number": 7,
       "title": "Client-confirmed day completeness.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "A complete/partial toggle (D-308); the athlete states completeness. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "OPEN-303"
       ],
@@ -211,8 +212,9 @@
       "number": 11,
       "title": "Retain earlier set values after a reviewed workout is corrected.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Label only for V1 (D-326): a corrected workout is labelled; prior revisions are not shown. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "OPEN-307"
       ],
@@ -1219,8 +1221,9 @@
       "number": 63,
       "title": "When an entry references a food, recipe, nutrient set or meal slot, does the FoodEntry contract type change once for all of them or once per entry?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Option (a): one ADR widens FoodEntry for every linked-reference entry. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "PA-016"
       ],
@@ -2117,8 +2120,9 @@
       "number": 112,
       "title": "Which formula estimates a one-rep max?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Epley: weight x (1 + reps/30). (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-035"
       ],
@@ -2133,8 +2137,9 @@
       "number": 113,
       "title": "Do volume totals include warm-up sets by default?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Exclude warm-up sets from volume totals by default; warm-ups stay visible in the set list. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-036"
       ],
@@ -2149,8 +2154,9 @@
       "number": 114,
       "title": "Which scale records perceived effort on a set?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "RPE on a 1-10 scale. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-037"
       ],
@@ -2197,8 +2203,9 @@
       "number": 117,
       "title": "Which values does the food comparison compare?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Calories and macronutrients per 100 g. (Owner, 2026-12-17)",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-041"
       ],

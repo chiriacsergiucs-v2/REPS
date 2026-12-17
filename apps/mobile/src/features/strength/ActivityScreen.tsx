@@ -22,7 +22,7 @@ import {
 import type { Decimal } from '@ritm/shared/decimal';
 import { addDays, type CivilDate } from '@ritm/shared/time';
 import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, TextField } from '@ritm/ui-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -157,6 +157,7 @@ export function ActivityScreen() {
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [confirm, setConfirm] = useState<ActivityEntry | null>(null);
   const [undo, setUndo] = useState<ActivityEntry | null>(null);
+  const writing = useRef(false); // one undo or delete at a time: a second tap would send the same change under a new id
   const [message, setMessage] = useState<string | null>(null);
 
   if (accountId === null) return null;
@@ -219,16 +220,22 @@ export function ActivityScreen() {
   };
 
   const remove = async (entry: ActivityEntry) => {
-    if (!server) return;
+    if (!server || writing.current) return;
     setConfirm(null);
     setMessage(null);
     if (!online) return setMessage(t('error.offlineWrite'));
     const input = { activityId: entry.id, baseRevision: entry.revision, deleted: true };
-    const done = await runWithPending(
-      pendingKey(accountId, 'strength_activity', 'delete', entry.id),
-      input,
-      (operationId) => server.setActivityDeleted(input, { operationId, accountId }),
-    );
+    writing.current = true;
+    let done;
+    try {
+      done = await runWithPending(
+        pendingKey(accountId, 'strength_activity', 'delete', entry.id),
+        input,
+        (operationId) => server.setActivityDeleted(input, { operationId, accountId }),
+      );
+    } finally {
+      writing.current = false;
+    }
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') return strengthRoutes.signIn();
       if (done.error.kind === 'stale_revision') reload();
@@ -239,14 +246,18 @@ export function ActivityScreen() {
   };
 
   const restore = async (entry: ActivityEntry) => {
-    if (!server) return;
+    if (!server || writing.current) return;
     setMessage(null);
     const input = { activityId: entry.id, baseRevision: entry.revision, deleted: false };
-    const back = await runWithPending(
-      pendingKey(accountId, 'strength_activity', 'undo', entry.id),
-      input,
-      (operationId) => server.setActivityDeleted(input, { operationId, accountId }),
-    );
+    writing.current = true;
+    let back;
+    try {
+      back = await runWithPending(pendingKey(accountId, 'strength_activity', 'undo', entry.id), input, (operationId) =>
+        server.setActivityDeleted(input, { operationId, accountId }),
+      );
+    } finally {
+      writing.current = false;
+    }
     if (back.ok) {
       setUndo(null);
       return reload();

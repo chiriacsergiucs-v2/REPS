@@ -18,7 +18,7 @@ import {
 import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
 import type { AccountId } from '@ritm/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField } from '@ritm/ui-native';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -38,18 +38,21 @@ export function RenamePanel(props: {
   const [text, setText] = useState(exercise.name);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const writing = useRef(false);
 
   const save = async () => {
-    if (accountId === null) return;
+    if (accountId === null || writing.current) return;
     const typed = validateExerciseName(text);
     if (!typed.ok) return setError(t('exercise.nameRequired'));
     const input = { exerciseId: exercise.id, baseRevision: exercise.revision, name: typed.value };
+    writing.current = true;
     setBusy(true);
     const done = await runWithPending(
       pendingKey(accountId, 'strength_rename_exercise', exercise.id),
       input,
       (operationId) => strengthData.renameExercise(input, { operationId, accountId }),
     );
+    writing.current = false;
     setBusy(false);
     if (done.ok) return onRenamed(done.value);
     const e = done.error;
@@ -102,6 +105,7 @@ export function ReminderPanel(props: {
   const [text, setText] = useState(live?.body ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const writing = useRef(false);
 
   const fail = (e: Parameters<typeof commandText>[0]) => {
     if (e.kind === 'unauthenticated') return strengthRoutes.signIn();
@@ -109,14 +113,16 @@ export function ReminderPanel(props: {
   };
 
   const save = async () => {
-    if (accountId === null || text.trim() === '') return; // nothing is sent for an empty text
+    if (accountId === null || text.trim() === '' || writing.current) return; // nothing is sent for an empty text
     const input = { exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text };
+    writing.current = true;
     setBusy(true);
     const done = await runWithPending(
       pendingKey(accountId, 'strength_save_reminder', exercise.id),
       input,
       (operationId) => strengthData.saveReminder(input, { operationId, accountId }),
     );
+    writing.current = false;
     setBusy(false);
     if (!done.ok) return fail(done.error);
     onChanged(done.value);
@@ -124,14 +130,16 @@ export function ReminderPanel(props: {
   };
 
   const remove = async () => {
-    if (accountId === null || !live) return;
+    if (accountId === null || !live || writing.current) return;
     const input = { exerciseId: exercise.id, baseRevision: live.revision, deleted: true };
+    writing.current = true;
     setBusy(true);
     const done = await runWithPending(
       pendingKey(accountId, 'strength_set_reminder_deleted', exercise.id, 'delete'),
       input,
       (operationId) => strengthData.setReminderDeleted(input, { operationId, accountId }),
     );
+    writing.current = false;
     setBusy(false);
     if (!done.ok) return fail(done.error);
     onChanged(done.value);

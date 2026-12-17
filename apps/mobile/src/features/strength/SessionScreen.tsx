@@ -127,7 +127,8 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
     setBusy(false);
     if (done.ok) {
       show(done.value);
-      setDateDraft(null);
+      // Only a saved day change consumes the typed day; a set edit or delete keeps an unsaved one.
+      if (edit.sessionDate === dateDraft) setDateDraft(null);
       setConflict(null);
       return true;
     }

@@ -28,7 +28,7 @@ import {
 import type { Uuid } from '@ritm/shared/ids';
 import { civilDateAt } from '@ritm/shared/time';
 import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@ritm/ui-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { newCommandId, newId } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -143,6 +143,7 @@ export function ActiveWorkoutScreen() {
   const [timers, setTimers] = useState<RestTimer[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [removedReminder, setRemovedReminder] = useState<Reminder | null>(null);
+  const undoingReminder = useRef(false); // one reminder Undo at a time
   const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
@@ -498,13 +499,16 @@ export function ActiveWorkoutScreen() {
             <Button
               variant="secondary"
               label={t('action.undoDelete')}
-              onPress={() =>
+              onPress={() => {
+                if (undoingReminder.current) return;
+                undoingReminder.current = true;
                 void restoreReminder(accountId, removedReminder).then((back) => {
+                  undoingReminder.current = false;
                   if (!back.ok) return setMessage(commandText(back.error));
                   setReminders((all) => [...all.filter((r) => r.exerciseId !== back.value.exerciseId), back.value]);
                   setRemovedReminder(null);
-                })
-              }
+                });
+              }}
             />
           }
         />

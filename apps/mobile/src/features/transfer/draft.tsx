@@ -8,7 +8,8 @@ import { AppText, Button } from '@ritm/ui-native';
 import { useEffect, useState } from 'react';
 import { Card, Row } from '../ui.tsx';
 import type { TransferContext } from './shared.tsx';
-import { draftOf, restoreWizard, stepReady, useSentImport, useWizard, wizardState } from './wizard.ts';
+import { draftOf, restoreWizard, stepReady, wizardState } from '@ritm/domain-transfer';
+import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   const state = useWizard(ctx.accountId);

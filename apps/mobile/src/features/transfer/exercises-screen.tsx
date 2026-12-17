@@ -11,7 +11,8 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Card, ChoiceGroup, LoadingLine, RetryLine } from '../ui.tsx';
 import { pluralText, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { rowsOf, stepReady, updateWizard, useWizard } from './wizard.ts';
+import { rowsOf, stepReady, updateWizard } from '@ritm/domain-transfer';
+import { useWizard } from './wizard-hooks.ts';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 

@@ -42,3 +42,19 @@ export {
   type MappingDraft,
   type SentImport,
 } from './import-draft.ts';
+export {
+  EMPTY_LOAD_DRAFT,
+  EMPTY_MAPPING,
+  draftOf,
+  headerOf,
+  initialWizard,
+  loadInterpretationOf,
+  mappingOf,
+  missingFields,
+  rowsOf,
+  stepReady,
+  tableOf,
+  wizardFromDraft,
+  type LoadDraft,
+  type WizardState,
+} from './wizard.ts';

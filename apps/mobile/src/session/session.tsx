@@ -7,7 +7,7 @@ import { identityData, type IdentityData, type Session } from '@ritm/domain-iden
 import type { AccountId } from '@ritm/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resendAndKeep } from '../features/transfer/resend.ts';
-import { clearImportSession } from '../features/transfer/wizard.ts';
+import { clearImportSession } from '@ritm/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
 
 export type Account = { id: AccountId; email: string };

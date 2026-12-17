@@ -5,7 +5,8 @@ import { t } from '@ritm/i18n';
 import { AppText, Button } from '@ritm/ui-native';
 import { useEffect, useRef } from 'react';
 import { useTransferContext, WizardPage, type TransferContext } from './shared.tsx';
-import { dropSentImport, useSentImport, useWizard } from './wizard.ts';
+import { dropSentImport } from '@ritm/domain-transfer';
+import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function ResultScreen() {
   const host = useTransferContext();

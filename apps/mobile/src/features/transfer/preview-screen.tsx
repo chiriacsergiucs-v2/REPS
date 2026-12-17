@@ -31,7 +31,8 @@ import {
   WizardPage,
   type TransferContext,
 } from './shared.tsx';
-import { mappingOf, rowsOf, stepReady, updateWizard, useWizard, wizardState } from './wizard.ts';
+import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@ritm/domain-transfer';
+import { useWizard } from './wizard-hooks.ts';
 
 const STATUS_TEXT: Record<RowStatus, MessageKey> = {
   ready: 'import.status.ready',

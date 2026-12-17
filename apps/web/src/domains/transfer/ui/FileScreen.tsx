@@ -15,7 +15,8 @@ import {
 } from '@ritm/domain-transfer/model';
 import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
 import { columnName, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { EMPTY_MAPPING, updateWizard, useWizard } from './wizard.ts';
+import { EMPTY_MAPPING, updateWizard } from '@ritm/domain-transfer';
+import { useWizard } from './wizard-hooks.ts';
 
 const PREVIEW_ROWS = 10; // display only (screens.md SCR-050)
 

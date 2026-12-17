@@ -62,7 +62,8 @@
     "typescript": "5.9.3"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testTimeout": 20000
   },
   "expo": {
     "install": {

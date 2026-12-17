@@ -1,7 +1,7 @@
 // Task 715 part C (D-729 catch-up for Task 709): a client's session and a client's food day as the trainer sees them.
 // The consent, coaching, strength and food read ports are fakes.
-import type { Connection } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
+import type { Connection } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -30,7 +30,7 @@ jest.mock('../../src/platform/commands.ts', () => ({
 }));
 jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
-jest.mock('@ritm/domain-transfer', () => ({
+jest.mock('@reps/domain-transfer', () => ({
   transferData: {
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
@@ -42,20 +42,20 @@ const mockCoaching: Record<string, jest.Mock> = {};
 const mockReads: Record<string, jest.Mock> = {};
 const mockFoodReads: Record<string, jest.Mock> = {};
 const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
-jest.mock('@ritm/domain-consent', () => ({
-  ...jest.requireActual('@ritm/domain-consent'),
+jest.mock('@reps/domain-consent', () => ({
+  ...jest.requireActual('@reps/domain-consent'),
   consentData: new Proxy({}, { get: (_t, name: string) => (mockConsent[name] ??= jest.fn(mockOffline)) }),
 }));
-jest.mock('@ritm/domain-coaching', () => ({
-  ...jest.requireActual('@ritm/domain-coaching'),
+jest.mock('@reps/domain-coaching', () => ({
+  ...jest.requireActual('@reps/domain-coaching'),
   coachingData: new Proxy({}, { get: (_t, name: string) => (mockCoaching[name] ??= jest.fn(mockOffline)) }),
 }));
-jest.mock('@ritm/domain-food', () => ({
-  ...jest.requireActual('@ritm/domain-food'),
+jest.mock('@reps/domain-food', () => ({
+  ...jest.requireActual('@reps/domain-food'),
   foodTrainerReads: new Proxy({}, { get: (_t, name: string) => (mockFoodReads[name] ??= jest.fn(mockOffline)) }),
 }));
-jest.mock('@ritm/domain-strength', () => ({
-  ...jest.requireActual('@ritm/domain-strength'),
+jest.mock('@reps/domain-strength', () => ({
+  ...jest.requireActual('@reps/domain-strength'),
   strengthTrainerReads: new Proxy({}, { get: (_t, name: string) => (mockReads[name] ??= jest.fn(mockOffline)) }),
 }));
 

@@ -37937,6 +37937,10 @@
         {
           "date": "2026-12-17",
           "note": "Maestro flows check built by Task 716 (pull request #224); the EAS build workflow stays Task 718."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "EAS build workflow part built by Task 718 (unrun); Maestro check built by Task 716."
         }
       ],
       "was": [],
@@ -38358,7 +38362,7 @@
       "title": "EAS build workflow on demand for the mobile app (manual workflow_dispatch, no signing material in the repository)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           170
@@ -38375,11 +38379,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built: .github/workflows/eas-build.yml (workflow_dispatch only, inputs platform and profile, environment mobile-build with the one secret EXPO_TOKEN, contents: read, SHA-pinned actions from ci.yml, pnpm check:mobile and tokens:check first, then pnpm dlx eas-cli@28.5.0 build --non-interactive --no-wait); scripts/ci/check-workflows.mjs extended (EXPO_TOKEN and the EAS CLI allowed only in that file, eight new negative self-tests); tests/ci/eas-build-workflow.test.ts; runbook section on creating the environment and starting a build. Local: check:workflows, check:mobile, test:ci-matchers (295), lint, format, typecheck, docs, scan:secrets exit 0. NOT done: no real EAS run (needs the owner's Expo account, the mobile-build environment with EXPO_TOKEN and Task 711 identifiers; Question 170 open); the workflow is unverified on GitHub Actions.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 706 for the EAS build workflow step of phase 5 it did not build: it needs an Expo account and an access token the owner has not provided (Question 170; Task 711). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Workflow built and checked locally; a real run waits for Question 170 and Task 711."
         }
       ],
       "was": [],

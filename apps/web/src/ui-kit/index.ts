@@ -10,6 +10,7 @@ export { afterDialogClosed, Dialog, type DialogProps } from './Dialog.tsx';
 export { ErrorSummary, FieldError, type ErrorSummaryProps } from './FieldError.tsx';
 export { Icon, ICON_NAMES, type IconName, type IconProps } from './Icon.tsx';
 export { LeaveGuardContext, useLeaveGuard, type LeaveGuard, type LeaveGuardRegistry } from './LeaveGuard.tsx';
+export { LineChart, type ChartPoint, type LineChartProps } from './LineChart.tsx';
 export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { MenuButton, type MenuButtonProps } from './MenuButton.tsx';
 export { NumberField, type NumberFieldProps } from './NumberField.tsx';

@@ -16,6 +16,12 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-17 (Task 147; change class C4, cites ADR-025 per Question 53 and Question 64; owner answer Question 100):**
+  §2.4 adds the type `SavedMeal` and C-FO-38 `saveSavedMeal` (`food_save_saved_meal`) and C-FO-39 `logSavedMeal`
+  (`food_log_saved_meal`); §3 lists both functions. A saved meal is a reusable template of foods and portions logged
+  in one tap; the register's meal group stays only the diary slot. Owner-only, no screen, no sharing. The log command
+  copies the lines as stored values into `copy` entries; it is its own explicit Save and does not weaken BR-014.
+  Impact: C-FO-38, C-FO-39 → tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-22 (Tasks 303, 152, 134, 327; change class C4, cites ADR-025 per Questions 53 and 64):** §2.4 adds C-FO-40 `setFoodSettings` (`food_set_settings`, table `food_settings`), C-FO-41 `analyseNutrients`, C-FO-42 `composeNutritionReport` and C-FO-43 `buildGroceryPayload`; §3 lists `food_set_settings`. Impact: tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-15 (Tasks 79, 81, 96; change class C4, cites ADR-025 per Question 53):** §2.4 adds C-FO-33
   `macroBreakdown` (pure model over C-FO-32; no energy factor in code until the owner records one) and C-FO-34
@@ -107,6 +113,10 @@
   issuer's private label, D-318; null on the client side). §2.6: `PreparationNote` carries `hidden` (the unpin answer,
   D-348) and `CoachingError` adds `Invalid<'baseRevision'>` (D-431). §2.7: the additive transfer types and the jsonb
   return of `transfer_import_candidates`. §3 names the invoker reads and views built by WP-059 and WP-036.
+- **Revision 2026-12-17 (Task 274; change class C4, cites ADR-030 per Question 65):** §2.7 adds C-TR-13 `importActivities`
+  (`transfer_import_activities`, owner-only write into `transfer_imported_activities`; the table
+  `transfer_activity_source_preferences` is read-only for the owner until a later task adds its command); §3 lists the
+  function; the health-consent gate (D-494) covers it. Impact: C-TR-13 → tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-14 (G-025; change class C4, owner-approved in the 2026-12-14 session):** §2.3 `PendingInvitation`
   restores `validity: 'valid' | 'expired'` and carries `expiresAt` (OPEN-305 answered: seven days, D-462); `revision`
   stays. C-CO-01 and C-CO-02 set the expiry; C-CO-04 and C-CO-05 answer `invitation_expired` after it.
@@ -312,6 +322,9 @@ export type FoodEntry = { id: Uuid; clientId: AccountId; route: FoodEntryInput['
   saturatedFatPerBasis: Decimal | null; cholesterolPerBasis: Decimal | null; sodiumPerBasis: Decimal | null;  // g, mg, mg
   journalDate: CivilDate; entryZone: IanaZone; copiedFrom: Uuid | null; recordedAt: Instant;
   updatedAt: Instant | null; deletedAt: Instant | null; revision: number };
+export type SavedMealLine = Omit<LabelEntryInput, 'route' | 'journalDate' | 'entryZone' | 'elapsedMs' | 'copiedFrom'>
+  & { energyValue: Decimal };                              // a line holds the label values and the portion as an entry does
+export type SavedMeal = { id: Uuid; clientId: AccountId; name: string; lines: SavedMealLine[]; revision: number };
 export type NutrientKey = 'fibre' | 'sugars' | 'salt' | 'saturatedFat' | 'cholesterol' | 'sodium';
 export type FoodField = 'labelEnergyValue' | 'energyUnit' | 'basis' | 'portionQuantity' | 'preparationState'
   | 'wholePortionConfirmed' | 'journalDate' | 'entryZone' | NutrientKey;
@@ -385,6 +398,8 @@ export type DayMacros = { journalDate: CivilDate; lines: { macro: 'protein' | 'f
 | C-FO-32 | `getDayMacros` | query | client | `{ date: CivilDate }` → `DayMacros` | `Unauthenticated` | Owner-only view (BR-025); no trainer aggregate (AC-F003-04) | — | view `food_day_macro_totals` (ADR-025, PT-001) | AC-F017-03, AC-F003-04 |
 | C-FO-33 | `macroBreakdown` | model | device | `(day: DayMacros, totals: DayTotals, factors?: EnergyFactors)` → `MacroBreakdown \| null` (`factors` defaults to `MACRO_ENERGY_FACTORS`: protein 4, fat 9, carbohydrate 4 kcal/g, D-512): grams per macro (C-FO-32 via `macroSummary`) and each macro's share of the macro energy in whole percent, half away from zero, exact decimals; `null` for a day with no entries; `no_share` with `kj_entries` (D-302; a day with any kJ entry gets no share), `no_macros` or `zero_energy`; `incomplete` when some entry lacks a macro | — | — | Pure; never stored (BR-008) | `food/model` (Task 81, PT-006) | AC-F017-03 |
 | C-FO-34 | `repeatFoodEntry` | command | client | `{ sourceId: Uuid; dates: CivilDate[] }` → `{ entries: FoodEntry[] }` (one entry per date, `copiedFrom` = the source, in date order: a `copy` entry for a label source; for an energy-only source an `energy_only` entry with the source's stored energy copied exactly, nothing derived, D-513) | `FoodError` with `Invalid<'dates'>` (`required`, `too_many` above 7, `duplicate`); `NotFound` for a source that is not the caller's live entry | Owner = actor (BR-046); source owned by the caller | `operationId`; the date set is hashed sorted; a changed payload is `OperationConflict`; one transaction | `food_repeat_entry` (ADR-025, ADR-010; BR-049, Task 79) | AC-F032-02, AC-F032-04 |
+| C-FO-38 | `saveSavedMeal` | command | client | `{ mealId?: Uuid; baseRevision?: number; name: string; lines: SavedMealLine[] }` → `SavedMeal` (without `mealId` a meal is created; with it the caller's meal is replaced whole and `baseRevision` is required) | `FoodError` with `Invalid` on `name`, `lines` (`required`), `baseRevision`, or any line field of C-FO-01 with the 1-based `line`; `NotFound`; `StaleRevision<SavedMeal>`; an energy-only line is `Invalid<'basis'>` (`required`) | Owner = actor; no trainer read (Question 100) | `operationId`; `baseRevision` on replace; one transaction | `food_save_saved_meal` (ADR-025, ADR-010; Task 147) | — |
+| C-FO-39 | `logSavedMeal` | command | client | `{ mealId: Uuid; journalDate: CivilDate; entryZone: IanaZone }` → `{ entries: FoodEntry[] }` (one `copy` entry per line, in line order, the stored values copied, `copiedFrom` empty) | `FoodError` with `Invalid<'journalDate' \| 'entryZone'>`; `NotFound` for a meal that is not the caller's | Owner = actor; meal owned by the caller | `operationId`; same id returns the first result, another meal, date or zone under it is `OperationConflict`; a new id writes the lines again; one transaction | `food_log_saved_meal` (ADR-025, ADR-010; Task 147) | — |
 | C-FO-40 | `setFoodSettings` | command | client | `{ netCarbsMode: boolean }` → `{ clientId; netCarbsMode; revision }` (net carbohydrate = carbohydrate minus fibre, sugar alcohols not subtracted, Question 105; the setting is stored, nothing is computed) | `Invalid<'netCarbsMode'>`, common | Owner = actor; one row per account, no trainer read | `operationId`; a repeat returns the stored result, a new id adds one revision | `food_set_settings`, table `food_settings` (ADR-025; Task 303, PT-600) | — |
 | C-FO-41 | `analyseNutrients` | model | device | `(days: DayNutrients[], from: CivilDate, to: CivilDate)` → `Result<NutrientTotal[], Invalid<'range'>>` (per nutrient: exact unrounded `total`, null when no entry carries it, and the `incompleteCount`; inverted range is `inverted`; no reference-intake comparison, Question 99) | `Invalid<'range'>` | Pure over owner-only rows (C-FO-26) | — | `food/model` `analysis.ts` (Task 152, PT-213) | AC-F094-02 |
 | C-FO-42 | `composeNutritionReport` | model | device | `{ from; to; totals: DayTotals[]; macros: DayMacros[]; nutrients: DayNutrients[] }` → `Result<NutritionReport \| { kind: 'empty' }, Invalid<'range'>>` (days with entries in the civil range, kcal and kJ apart, unknown macros and nutrients null, never 0; no file format, no workouts or weight) | `Invalid<'range'>` | Pure over owner-only rows; no trainer access | — | `food/model` `report.ts` (Task 134, PT-104) | AC-F094-02 |
@@ -556,6 +571,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-10 | `exportFood` | query | client | `{ from: CivilDate; to: CivilDate }` → `{ entries: FoodEntry[]; totals: { journalDate; energyUnit; totalUnrounded: Decimal; entryCount }[] }` (the caller's own live entries in the range; totals are the `food_day_totals` rows, never recomputed) | `Unauthenticated`, `Invalid<'from' \| 'to'>` | Owner only: no client id is sent, so a trainer or another account gets only their own rows, with or without a grant (BR-025) | — (a read; nothing stored, no link) | `transfer_export_food` (ADR-025; Task 96; Legal 31 open, acknowledged); `TransferData.exportFood`, read by the export screen (Task 98) | AC-F060-03 |
 | C-TR-11 | `formatFoodExportCsv` | model | device | `(file: FoodExport, headers: FoodExportHeaders, today: CivilDate)` → `{ fileName: string; text: string }`: the C-TR-10 answer as one row per entry (id, journal date, name, label value, basis, portion, energy, unit, protein, fat and carbohydrate per basis) with the `food_day_totals` row of its date and unit as read (never recomputed; absent is an empty cell, never 0); RFC 4180 comma, CRLF, ISO dates, decimal point, UTF-8 with a byte-order mark first (OPEN-312, D-476); a text cell starting `=`, `+`, `-` or `@` gets a leading `'` (G-037, D-470) | — | — | Pure; no React, no backend SDK | `transfer/model` (Task 97, PT-022) | AC-F060-04 |
 | C-TR-12 | `undoImport` | command | client | `{ batchId }` → `{ batchId; removedSessionIds; protectedSessionIds; removedCount; protectedCount }` (ids and counts only) | `Denied`, `CommonCommandError` | Owner of the batch; another account's batch and a missing one answer `denied`; soft-deletes the batch's imported sessions still at revision 1 and returns the revised ones as protected; no coaching check (transfer may not depend on coaching, Question 49) | `operationId`; the same id answers the first result | `transfer_undo_import` | Task 198 |
+| C-TR-13 | `importActivities` | command | client | `{ activities: { source: string; sourceRef: string; startedAt: Timestamp; durationSeconds?: number \| null; distanceM?: Decimal \| null; energyKcal?: Decimal \| null }[] }` → `{ batchId: Uuid; importedCount: number; duplicateCount: number }` | `Unauthenticated`, `ConsentRequired`, `Invalid<'activities' \| 'source' \| 'sourceRef' \| 'startedAt' \| 'durationSeconds' \| 'distanceM' \| 'energyKcal'>` (code `negative` below 0; never clamped), common | Owner = actor; no trainer path (as ADR-030); cardio stays outside the strength denominator | `operationId`; a retry returns the first result (BR-019); a repeated `sourceRef` of the client is skipped and counted in `duplicateCount` | `transfer_import_activities` (Task 274; Legal 36 and 30 open, acknowledged); no parser, no screen yet | — |
 
 ## 3. SQL surface (name index)
 
@@ -563,7 +579,8 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065),
 `consent_create_invitation`, `consent_reissue_invitation`, `consent_cancel_invitation`, `consent_accept_invitation`,
 `consent_change_grant`, `food_save_entry`, `food_revise_entry`, `food_set_entry_deleted`, `food_replace_energy_only`,
-`food_repeat_entry` (Task 79), `food_set_settings` (Task 303),
+`food_set_settings` (Task 303),
+`food_repeat_entry` (Task 79), `food_save_saved_meal`, `food_log_saved_meal` (Task 147),
 `food_repeat_entry` (Task 79), `food_confirm_suggestion`, `food_skip_suggestion` (Task 195),
 `strength_create_exercise`, `strength_rename_exercise`, `strength_finish_session`, `strength_revise_session`,
 `strength_set_session_deleted`, `strength_set_rest_timer`, `strength_save_equipment`, `strength_save_reminder`,
@@ -571,7 +588,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 (Task 84, ADR-030), `coaching_publish_note`, `coaching_edit_note`, `coaching_record_note_displayed`,
 `coaching_add_comment`, `coaching_edit_comment`, `coaching_set_comment_deleted`, `coaching_save_prep_note`,
 `coaching_set_prep_note_hidden`, `coaching_schedule_message`, `coaching_edit_scheduled_message`, `coaching_set_week_tag`,
-`coaching_clear_week_tag`, `transfer_import_batch`, `transfer_undo_import`, `transfer_export_workouts` (no parameter).
+`coaching_clear_week_tag`, `transfer_import_batch`, `transfer_import_activities` (C-TR-13, Task 274), `transfer_undo_import`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`

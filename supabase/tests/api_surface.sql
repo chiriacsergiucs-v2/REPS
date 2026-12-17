@@ -45,6 +45,10 @@ insert into tap.exposed_function values
   ('public.transfer_import_candidates(text[],date[])'),             -- C-TR-04 (WP-063)
   ('public.transfer_import_batch(uuid,jsonb)');                     -- C-TR-06 (WP-064)
 
+-- imported activities (Task 274); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.transfer_import_activities(uuid,jsonb)');
+
 insert into tap.exposed_function values
   ('public.food_save_entry(uuid,jsonb)'),                           -- C-FO-01 (WP-031, WP-032, WP-033, WP-035)
   ('public.food_revise_entry(uuid,uuid,integer,jsonb)'),            -- C-FO-02 (WP-034)
@@ -63,6 +67,8 @@ insert into tap.exposed_function values
 -- food repeat and food export (Tasks 79, 96); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_repeat_entry(uuid,uuid,date[])'),                   -- C-FO-34 (Task 79)
+  ('public.food_save_saved_meal(uuid,jsonb)'),                      -- C-FO-38 (Task 147)
+  ('public.food_log_saved_meal(uuid,uuid,date,text)'),               -- C-FO-39 (Task 147)
   ('public.transfer_export_food(date,date)');                       -- C-TR-10 (Task 96)
 
 -- food settings (Task 303); one statement of its own so domain lists do not collide.

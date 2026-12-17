@@ -1,7 +1,7 @@
 // Generated from packages/tokens/tokens.json by `pnpm --filter @reps/tokens run generate`. Do not edit.
 // The typed native theme (ADR-032, Task 705): four themes, colours, spacing, radius and the type scale. Glass surfaces keep
-// their translucent colours but draw no blur and no edge shadow natively (solid fallback); `glass` and `glassBlur` are
-// there for the native blur follow-up. The font is the platform's system font (the token's CSS stack is web-only).
+// their translucent colours; `glass`, `glassBlur` and `glassEdge` (the inset top highlight and the outer shadow,
+// null in the solid themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
 
 export const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-solid'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -18,16 +18,23 @@ export type TextStyle = {
   fontWeight: '400' | '500' | '600' | '700' | '800';
 };
 
+export type GlassEdge = {
+  highlight: { color: string; opacity: number; height: number } | null;
+  shadow: { color: string; opacity: number; offsetX: number; offsetY: number; radius: number } | null;
+};
+
 export type NativeTheme = {
   id: ThemeId;
   scheme: ThemeScheme;
-  /** True in the two glass themes; the native app draws them as solid surfaces for now. */
+  /** True in the two glass themes: their surfaces draw a blur and the glass edge (Task 713). */
   glass: boolean;
+  /** The glass edge: a 1px inset top highlight and an outer drop shadow (iOS shadow props); null in the solid themes. */
+  glassEdge: GlassEdge | null;
   colors: Record<ColorName, string>;
   text: Record<TextStyleName, TextStyle>;
   spacing: Record<SpacingName, number>;
   radius: Record<RadiusName, number>;
-  /** The glass blur radius in px, unused until native blur is decided. */
+  /** The glass blur radius in px (the web's glass-blur); the native blur maps it to an intensity. */
   glassBlur: number;
 };
 
@@ -46,6 +53,10 @@ const raw = {
     id: 'dark-glass',
     scheme: 'dark',
     glass: true,
+    glassEdge: {
+      highlight: { color: '#ffffff', opacity: 0.35, height: 1 },
+      shadow: { color: '#000000', opacity: 0.35, offsetX: 0, offsetY: 10, radius: 15 },
+    },
     colors: {
       surface100: '#050507',
       surface200: '#ffffff14',
@@ -62,6 +73,7 @@ const raw = {
     id: 'dark-solid',
     scheme: 'dark',
     glass: false,
+    glassEdge: null,
     colors: {
       surface100: '#000000',
       surface200: '#1c1c1e',
@@ -78,6 +90,10 @@ const raw = {
     id: 'light-glass',
     scheme: 'light',
     glass: true,
+    glassEdge: {
+      highlight: { color: '#ffffff', opacity: 1, height: 1 },
+      shadow: { color: '#3c3c5a', opacity: 0.14, offsetX: 0, offsetY: 8, radius: 12 },
+    },
     colors: {
       surface100: '#eef0f5',
       surface200: '#ffffff9e',
@@ -94,6 +110,7 @@ const raw = {
     id: 'light-solid',
     scheme: 'light',
     glass: false,
+    glassEdge: null,
     colors: {
       surface100: '#f2f2f7',
       surface200: '#ffffff',

@@ -12771,7 +12771,7 @@
       "title": "Add the nutrition report model",
       "epic": 146,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -12792,8 +12792,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: packages/domain-food/src/model/report.ts (composeNutritionReport) over DayTotals, DayMacros and DayNutrients rows, exported from model/index.ts; contracts C-FO-42; test-gaps row. No PDF library, server function, table or trainer access. Legal item 31 (OPEN-314, export rights) is a warning only: the owner should confirm what the file may contain before any export is offered. Checks: see PR. NOT run: new tests (D-729), CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch 3 (branch claude/v1-batch-3)."
+        }
+      ],
       "was": [
         "PT-104"
       ],
@@ -13588,7 +13593,7 @@
       "title": "Add the analysis model",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           99
@@ -13608,7 +13613,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: packages/domain-food/src/model/analysis.ts (analyseNutrients, analyseDay), exported from model/index.ts; contracts C-FO-41; test-gaps row. Unknown stays null, unrounded exact sum, incomplete count carried, inverted range typed error. No reference-intake comparison (Question 99 gives only the source, EFSA by age and sex; no figures entered). Checks: see PR. NOT run: new tests (D-729), CI.",
       "history": [
         {
           "date": "",
@@ -13625,6 +13630,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch 3 (branch claude/v1-batch-3)."
         }
       ],
       "was": [
@@ -19847,7 +19856,7 @@
       "title": "Add the food_settings table and the food_set_settings function",
       "epic": 114,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -19871,8 +19880,13 @@
           "T-204"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: migration supabase/migrations/20261222030100_food_settings.sql (table food_settings: client_id pk, net_carbs_mode, revision; owner-only select policy, no write grant; food_set_settings(uuid,jsonb) security definer, fixed search_path, actor from auth.uid(), idempotent through private.op_begin/op_finish, revision +1 per new operation id); supabase/tests/api_surface.sql (exposed function list), supabase/tests/data_paths.json (readable relation), docs/flow-04/contracts.md C-FO-40; test-gaps row. rls_everywhere.sql is generic over the catalog and needed no edit. Net carbohydrate (Question 105) is not computed and no column or screen added. Checks: see PR. NOT run: SQL tests (no Docker), CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch 3 (branch claude/v1-batch-3)."
+        }
+      ],
       "was": [
         "PT-600"
       ],
@@ -20496,7 +20510,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built in the goal run v1, batch 3: the task names a 'target source' column and an out-of-range rule for hard days, but neither the allowed target-source values nor the valid range of hard days is recorded in the repository or in an answered question (the competitor research gives '2-5 hard days' only as a [VERIFY] vendor figure). Needs an owner answer; stays todo."
+        }
+      ],
       "was": [
         "PT-613"
       ],
@@ -20917,7 +20936,7 @@
       "title": "Build the outbound grocery list payload in the food model",
       "epic": 165,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           55,
@@ -20938,8 +20957,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: packages/domain-food/src/model/grocery-sync.ts (buildGroceryPayload: names and quantities only, explicit confirmation required, no provider call, no logging); exported from model/index.ts; contracts C-FO-43; test-gaps row. Legal items 30, 39, 42 (health-data basis of a sent list, provider) are warnings only. Checks: see PR. NOT run: new tests (D-729), CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch 3 (branch claude/v1-batch-3)."
+        }
+      ],
       "was": [
         "PT-624"
       ],

@@ -6,7 +6,8 @@ export type {
   PreparationNote,
   SessionComment,
   SessionNote,
+  TextCheck,
   UnreadNoteCount,
 } from './model/index.ts';
-export { commentAudience, selectComparisonSets, sendableText } from './model/index.ts';
+export { checkText, commentAudience, selectComparisonSets, sendableText, TEXT_MAX_LENGTH } from './model/index.ts';
 export { coachingData, type CoachingData } from './data/index.ts';

@@ -6,6 +6,7 @@ import { roFood } from './ro-food.ts';
 import { roIdentity } from './ro-identity.ts';
 import { roJournal } from './ro-journal.ts';
 import { roLegal } from './ro-legal.ts';
+import { roMobile } from './ro-mobile.ts';
 import { roSecurity } from './ro-security.ts';
 import { roStrength } from './ro-strength.ts';
 import { roTransfer } from './ro-transfer.ts';
@@ -91,4 +92,5 @@ export const ro = {
   ...roSecurity,
   ...roIdentity,
   ...roLegal,
+  ...roMobile,
 } as const;

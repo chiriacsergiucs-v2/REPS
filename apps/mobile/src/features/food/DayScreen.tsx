@@ -72,7 +72,10 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
   const shown = date ?? today;
-  const [load, setLoad] = useState<Load>({ kind: 'loading' });
+  // The result is stored with the date and account it belongs to; another key reads as loading (no stale day).
+  const [stored, setStored] = useState<{ key: string; load: Load }>({ key: '', load: { kind: 'loading' } });
+  const viewKey = `${accountId ?? ''}:${shown}`;
+  const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
   const [goals, setGoals] = useState<FoodGoal[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [writeError, setWriteError] = useState<string | null>(null);
@@ -87,13 +90,15 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       if (!live) return;
       if (day.ok) {
         loadedDays.set(key, day.value);
-        setLoad({ kind: 'ready', day: day.value });
+        setStored({ key, load: { kind: 'ready', day: day.value } });
       } else if (day.error.kind === 'offline') {
         const cached = loadedDays.get(key);
-        setLoad((prev) =>
-          prev.kind === 'ready' ? prev : cached ? { kind: 'ready', day: cached } : { kind: 'offline' },
+        setStored((prev) =>
+          prev.key === key && prev.load.kind === 'ready'
+            ? prev
+            : { key, load: cached ? { kind: 'ready', day: cached } : { kind: 'offline' } },
         );
-      } else setLoad({ kind: 'error' });
+      } else setStored({ key, load: { kind: 'error' } });
     });
     void foodData.getGoals().then((result) => live && result.ok && setGoals(result.value));
     return () => {

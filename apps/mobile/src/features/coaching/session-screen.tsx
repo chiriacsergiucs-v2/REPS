@@ -1,0 +1,147 @@
+// A trainer's view of one client session (SCR-044, F-090, F-021, F-022, F-069; native), read only (BR-046: no set edit or
+// delete). Under each exercise, "Data trecută ({date}):" with the sets of the previous readable session of that exercise
+// (D-353, selectComparisonSets). Below: the trainer's notes with a composer and the client's comments. The database decides
+// what is readable (ADR-009); not readable and absent look alike (D-424), so both show the denied state with a way back. A
+// denied publish clears the session from the screen (F-022 E1).
+import { selectComparisonSets, type ComparisonSets } from '@ritm/domain-coaching';
+import { strengthTrainerReads, type WorkoutSession } from '@ritm/domain-strength';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@ritm/ui-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { useOnline } from '../../platform/network.ts';
+import { LoadingLine, RetryLine, Section, useAccountGuard, useReloadOnFocus } from '../ui.tsx';
+import { clientLabel, dayText, setText, todayHere } from './format.ts';
+import { SessionCoaching } from './session-coaching.tsx';
+import { useTrainerConnection } from './use-trainer-connection.ts';
+
+type Read =
+  | { status: 'loading' }
+  | { status: 'ready'; session: WorkoutSession; previous: ComparisonSets }
+  | { status: 'denied' }
+  | { status: 'error' };
+
+export function ClientSessionScreen() {
+  const guard = useAccountGuard();
+  const params = useLocalSearchParams<{ relationshipId: string; sessionId: string }>();
+  const relationshipId = (params.relationshipId ?? '') as Uuid;
+  const sessionId = (params.sessionId ?? '') as Uuid;
+  const router = useRouter();
+  const online = useOnline();
+  const [conn] = useTrainerConnection(relationshipId);
+  const [read, setRead] = useState<Read>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [cleared, setCleared] = useState(false);
+  const clientId = conn.status === 'ready' ? conn.value.clientId : null;
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  useReloadOnFocus(reload); // a revocation seen on focus clears the session (BR-024)
+  const onDenied = useCallback(() => setCleared(true), []);
+
+  useEffect(() => {
+    if (!clientId || !online) return;
+    let live = true;
+    void Promise.all([
+      strengthTrainerReads.getClientSession(sessionId),
+      strengthTrainerReads.listClientSessions(clientId),
+    ]).then(([one, all]) => {
+      if (!live) return;
+      if (!one.ok) {
+        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error' });
+        return;
+      }
+      // The comparison list is best effort: without it no "Data trecută" line shows.
+      const readable = all.ok ? all.value : [];
+      setRead({ status: 'ready', session: one.value, previous: selectComparisonSets(one.value, readable) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [clientId, sessionId, online, attempt]);
+
+  if ('redirect' in guard) return guard.redirect;
+  const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
+  if (conn.status === 'missing') {
+    return (
+      <Screen>
+        <StatusBanner tone="error" message={t('error.denied')} />
+        {back}
+      </Screen>
+    );
+  }
+  if (conn.status !== 'ready' || (online && read.status === 'loading')) {
+    return (
+      <Screen>
+        <LoadingLine />
+      </Screen>
+    );
+  }
+  const label = clientLabel(conn.value);
+  if (!online) {
+    return (
+      <Screen>
+        <OfflineBanner message={t('banner.offline')} />
+        <AppText accessibilityRole="header" variant="title">
+          {label}
+        </AppText>
+        <AppText>{t('client.offline')}</AppText>
+        {back}
+      </Screen>
+    );
+  }
+  if (read.status === 'denied') {
+    return (
+      <Screen>
+        <StatusBanner tone="error" message={t('error.denied')} />
+        {back}
+      </Screen>
+    );
+  }
+  if (read.status === 'error') {
+    return (
+      <Screen>
+        <RetryLine onRetry={reload} />
+        {back}
+      </Screen>
+    );
+  }
+  if (read.status !== 'ready') return null;
+  const { session, previous } = read;
+  const today = todayHere();
+  const exercises = [...new Map(session.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
+  return (
+    <Screen scroll>
+      <AppText accessibilityRole="header" variant="title">
+        {t('tsession.title', { label, date: dayText(session.sessionDate, today) })}
+      </AppText>
+      {(cleared ? [] : exercises).map(([exerciseId, name]) => {
+        const before = previous[exerciseId] ?? null;
+        return (
+          <Section key={exerciseId} title={name}>
+            {session.sets
+              .filter((s) => s.exerciseId === exerciseId)
+              .map((s) => (
+                <AppText key={s.id}>{setText(s)}</AppText>
+              ))}
+            {before ? (
+              <AppText variant="caption" color="muted">
+                {[
+                  t('trainer.previousSession', { date: dayText(before.sessionDate, today) }),
+                  before.sets.map(setText).join(', '),
+                ].join(' ')}
+              </AppText>
+            ) : null}
+          </Section>
+        );
+      })}
+      <SessionCoaching
+        mode="trainer"
+        accountId={guard.accountId}
+        sessionId={session.id}
+        sessionRevision={session.revision}
+        clientAuthor={t('comment.authorTrainerView', { label, email: conn.value.clientEmail })}
+        onDenied={onDenied}
+      />
+    </Screen>
+  );
+}

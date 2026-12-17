@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
+import { CLIENTS_HREF, clientHref } from '../routes.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
@@ -78,7 +79,7 @@ export function ConnectionsScreen() {
       <Button label={t('conn.haveCode')} variant="secondary" onPress={() => router.push('/invitation-code')} />
       {showClients ? (
         <>
-          <AppText accessibilityRole="header">{t('conn.myClients')}</AppText>
+          <ListRow title={t('conn.myClients')} onPress={() => router.push(CLIENTS_HREF)} />
           {clients.length === 0 ? <AppText color="muted">{t('conn.noClients')}</AppText> : null}
           <View style={{ gap: theme.spacing.space2 }}>
             {clients.map((c) => (
@@ -86,6 +87,7 @@ export function ConnectionsScreen() {
                 key={c.relationshipId}
                 title={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
                 subtitle={[c.clientEmail, sharingSummary(c, 'trainer')].join(' · ')}
+                onPress={() => router.push(clientHref(c.relationshipId))}
               />
             ))}
           </View>

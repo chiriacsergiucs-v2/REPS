@@ -64,7 +64,7 @@ approved placeholder (D-491). `EXPO_PUBLIC_BUILD_SHA` is the commit shown on Abo
 | Maestro flows (`apps/mobile/.maestro`): `appId: ${APP_ID}`, allowed commands, every text a typed Romanian key, links of the app scheme to existing routes, no literal input | `pnpm check:maestro` |
 | Build tools absent from the web bundle (after `pnpm build`) | `node scripts/check-mobile.mjs --web-dist apps/web/dist` |
 
-CI runs `pnpm check:mobile`, `pnpm check:maestro`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. An EAS build workflow is not built (Task 718).
+CI runs `pnpm check:mobile`, `pnpm check:maestro`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. The on-demand EAS build workflow is `.github/workflows/eas-build.yml` (Task 718, below).
 | Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
 
 ## EAS builds (on demand, never on every push)
@@ -76,6 +76,34 @@ variables set until the owner decides). `pnpm mobile:build:dev:ios`, `…:dev:an
 `…:preview:ios`, `…:preview:android`, `…:preview:apk`, `mobile:submit:preview`. A build needs an Expo account and, for
 the stores, Apple and Google accounts: owner actions (Question 170, Task 711). No signing material is ever in the
 repository (QG-12); EAS manages credentials.
+
+### Build from GitHub on demand (Task 718)
+
+`.github/workflows/eas-build.yml` ("EAS build (manual)") queues an EAS build from the Actions tab. It runs only on
+`workflow_dispatch` (never on a push or pull request), has `contents: read` and no other permission, and is the only
+workflow that has an Expo login; `pnpm check:workflows` fails if `EXPO_TOKEN` or an EAS command appears in any other
+workflow, or if this one gains another trigger, another secret, a missing `mobile-build` environment or an unpinned CLI.
+
+Owner setup (once; needs the Expo account of Task 711 and Question 170):
+
+1. Create an Expo access token in the Expo account (Settings, Access tokens).
+2. In GitHub: Settings, Environments, New environment `mobile-build`. Add required reviewers (the approval) and, if wanted,
+   a deployment-branch rule limited to `main`.
+3. In that environment add the secret `EXPO_TOKEN` with the token. Do not add it as a repository secret.
+4. Replace the Task 711 placeholders (EAS `owner` and `extra.eas.projectId` in `app.config.ts`, the application ids in
+   `app.json`, and `ascAppId` in `eas.json`) in a normal pull request.
+
+Start a build: Actions, "EAS build (manual)", Run workflow, choose `platform` (`ios`, `android` or `all`) and `profile`
+(`development`, `preview` or `production`), then approve the run if the environment requires it. If `EXPO_TOKEN` is
+missing from the environment the first step fails with an error that names it and nothing else runs; the value is never
+printed. The job then runs `pnpm check:mobile` and `pnpm tokens:check` (the S4 `mobile` checks) and
+`pnpm dlx eas-cli@28.5.0 build --platform <platform> --profile <profile> --non-interactive --no-wait` in `apps/mobile`
+with `EXPO_NO_TELEMETRY=1`. The CLI is pinned in the workflow, not a repository dependency; change the version there.
+
+What it does not do: wait for or download the build (follow it on expo.dev), submit to TestFlight or Play (`eas submit`
+stays manual), run the Metro export, hold or create signing material (EAS manages credentials), or choose the
+`development-device`, `preview-apk` profiles (run those locally). Unverified: a real run needs the owner's Expo account and
+token and the Task 711 identifiers; none has been made.
 
 ## Placeholders the owner replaces (Task 711, Question 170)
 

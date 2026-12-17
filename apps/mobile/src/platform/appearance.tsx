@@ -1,21 +1,24 @@
 // Appearance on the phone (Task 721, ADR-031 point 7, ADR-032): the mode (system, light, dark) and the surface (glass,
 // solid) the person chose on THIS device, the native counterpart of apps/web/src/platform/appearance. The choice is kept
 // in AsyncStorage under one key of the device-store namespace and never sent anywhere. A device with no choice uses the
-// defaults ("system and glass", ADR-031 point 7); the admin defaults are not read on the phone yet, so `defaults` is the
-// fallback unless the provider is given others. `glassAllowed: false` always gives solid. The result picks one of the
-// four token themes (@reps/tokens) for the ThemeProvider.
+// defaults ("system and glass", ADR-031 point 7). The admin defaults (`identity_app_settings`, read by getAppSettings
+// after sign-in) are cached on the device like the web does and read at launch, so the first frame never waits for the
+// network; any error or offline read keeps the cache or the fallback. `glassAllowed: false` and a phone that asks for
+// reduced transparency (iOS; absent on Android) always give solid. The result picks one of the four token themes
+// (@reps/tokens) for the ThemeProvider.
 import { FALLBACK_DEFAULTS, type AppDefaults, type Mode, type Surface } from '@reps/shared/appearance';
 import { logUnexpected } from '@reps/shared/logger';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ThemeId } from '@reps/tokens';
 import { ThemeProvider, type BlurComponent } from '@reps/ui-native';
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, useColorScheme } from 'react-native';
 
 /** What this device chose; `null` means no choice, so the default applies. */
 export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
 
 export const APPEARANCE_KEY = 'reps:device:v1:appearance';
+export const DEFAULTS_KEY = 'reps:device:v1:app-defaults';
 const NO_CHOICE: AppearanceChoice = { mode: null, surface: null };
 
 const isMode = (v: unknown): v is Mode => v === 'system' || v === 'light' || v === 'dark';
@@ -38,25 +41,83 @@ export function parseChoice(raw: string | null): AppearanceChoice {
 }
 
 /** The theme to draw. Pure; the order is: admin lock, device choice, default (the web's resolveAppearance). */
-export function resolveThemeId(choice: AppearanceChoice, defaults: AppDefaults, systemDark: boolean): ThemeId {
+export function resolveThemeId(
+  choice: AppearanceChoice,
+  defaults: AppDefaults,
+  systemDark: boolean,
+  reducedTransparency = false,
+): ThemeId {
   const mode = choice.mode ?? defaults.mode;
   const wanted = choice.surface ?? defaults.surface;
   const dark = mode === 'system' ? systemDark : mode === 'dark';
-  const surface: Surface = defaults.glassAllowed ? wanted : 'solid';
+  const surface: Surface = !defaults.glassAllowed || reducedTransparency ? 'solid' : wanted;
   return `${dark ? 'dark' : 'light'}-${surface}`;
 }
 
-let loaded: AppearanceChoice = NO_CHOICE;
+/** The cached admin defaults; a value that cannot be read gives the fallback for that field (the web's readDefaults). */
+export function parseDefaults(raw: string | null): AppDefaults {
+  let record: Record<string, unknown> = {};
+  try {
+    const value: unknown = raw === null ? null : JSON.parse(raw);
+    if (typeof value === 'object' && value !== null) record = value as Record<string, unknown>;
+  } catch {
+    // Unreadable: all fallbacks.
+  }
+  return {
+    mode: isMode(record.mode) ? record.mode : FALLBACK_DEFAULTS.mode,
+    surface: isSurface(record.surface) ? record.surface : FALLBACK_DEFAULTS.surface,
+    glassAllowed: typeof record.glassAllowed === 'boolean' ? record.glassAllowed : FALLBACK_DEFAULTS.glassAllowed,
+  };
+}
 
-/** Reads the stored choice once at launch (setupPlatform, so the first frame already has the right theme). Never throws. */
+let loaded: AppearanceChoice = NO_CHOICE;
+let loadedDefaults: AppDefaults = FALLBACK_DEFAULTS;
+
+/**
+ * Reads the stored choice and the cached admin defaults once at launch (setupPlatform, so the first frame already has
+ * the right theme). Never throws and never touches the network.
+ */
 export async function loadAppearanceChoice(): Promise<AppearanceChoice> {
   try {
-    loaded = parseChoice(await AsyncStorage.getItem(APPEARANCE_KEY));
+    const [choice, defaults] = await Promise.all([
+      AsyncStorage.getItem(APPEARANCE_KEY),
+      AsyncStorage.getItem(DEFAULTS_KEY),
+    ]);
+    loaded = parseChoice(choice);
+    loadedDefaults = parseDefaults(defaults);
   } catch {
     logUnexpected({ source: 'platform.appearance', code: 'storage_unavailable' });
     loaded = NO_CHOICE;
+    loadedDefaults = FALLBACK_DEFAULTS;
   }
   return loaded;
+}
+
+async function saveDefaults(defaults: AppDefaults): Promise<void> {
+  try {
+    await AsyncStorage.setItem(DEFAULTS_KEY, JSON.stringify(defaults));
+  } catch {
+    logUnexpected({ source: 'platform.appearance', code: 'storage_unavailable' });
+  }
+}
+
+/** Whether the phone asks for less transparency (iOS); where the setting does not exist the answer is false. */
+export async function readReducedTransparency(): Promise<boolean> {
+  try {
+    return (await AccessibilityInfo.isReduceTransparencyEnabled?.()) === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Calls `onChange` when the setting changes (iOS event); returns the stop function. Nothing happens where it is absent. */
+export function watchReducedTransparency(onChange: (reduced: boolean) => void): () => void {
+  try {
+    const subscription = AccessibilityInfo.addEventListener('reduceTransparencyChanged', onChange);
+    return () => subscription.remove();
+  } catch {
+    return () => undefined;
+  }
 }
 
 async function saveAppearanceChoice(choice: AppearanceChoice): Promise<void> {
@@ -72,12 +133,15 @@ type AppearanceValue = {
   choice: AppearanceChoice;
   defaults: AppDefaults;
   setChoice: (choice: AppearanceChoice) => void;
+  /** Takes the admin defaults just read and keeps them on this device. */
+  setDefaults: (defaults: AppDefaults) => void;
 };
 
 const AppearanceContext = createContext<AppearanceValue>({
   choice: NO_CHOICE,
   defaults: FALLBACK_DEFAULTS,
   setChoice: () => undefined,
+  setDefaults: () => undefined,
 });
 
 /** The device's choice, the defaults and the setter (applied at once, kept on this device). */
@@ -88,25 +152,70 @@ export function useAppearance(): AppearanceValue {
 /** The theme provider driven by the device's appearance choice. */
 export function AppearanceProvider({
   blur = null,
-  defaults = FALLBACK_DEFAULTS,
+  defaults,
   children,
 }: {
   blur?: BlurComponent | null;
+  /** Fixes the defaults (tests); otherwise the cached admin defaults apply, then the ones read after sign-in. */
   defaults?: AppDefaults;
   children: ReactNode;
 }) {
   const [choice, setState] = useState<AppearanceChoice>(() => loaded);
+  const [stored, setStored] = useState<AppDefaults>(() => loadedDefaults);
+  const [reduced, setReduced] = useState(false);
   const systemDark = useColorScheme() === 'dark';
+  useEffect(() => {
+    let live = true;
+    void readReducedTransparency().then((value) => {
+      if (live) setReduced(value);
+    });
+    const stop = watchReducedTransparency(setReduced);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, []);
+  const effective = defaults ?? stored;
+  const setDefaults = useCallback((next: AppDefaults) => {
+    setStored(next);
+    void saveDefaults(next);
+  }, []);
   const setChoice = useCallback((next: AppearanceChoice) => {
     setState(next);
     void saveAppearanceChoice(next);
   }, []);
-  const value = useMemo(() => ({ choice, defaults, setChoice }), [choice, defaults, setChoice]);
+  const value = useMemo(
+    () => ({ choice, defaults: effective, setChoice, setDefaults }),
+    [choice, effective, setChoice, setDefaults],
+  );
   return (
     <AppearanceContext.Provider value={value}>
-      <ThemeProvider themeId={resolveThemeId(choice, defaults, systemDark)} blur={blur}>
+      <ThemeProvider themeId={resolveThemeId(choice, effective, systemDark, reduced)} blur={blur}>
         {children}
       </ThemeProvider>
     </AppearanceContext.Provider>
   );
+}
+
+/** What `getAppSettings` answers, as far as the phone needs it. */
+export type ReadAppSettings = () => Promise<{ ok: true; value: { defaults: AppDefaults } } | { ok: false }>;
+
+/**
+ * After sign-in reads the admin defaults once and applies them; an error or offline read changes nothing (the cached
+ * defaults or the fallback stay, the first frame is never held). Mirrors the web's AppearanceSync.
+ */
+export function useAppDefaultsSync(signedIn: boolean, read: ReadAppSettings): void {
+  const { setDefaults } = useAppearance();
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    void read()
+      .then((result) => {
+        if (live && result.ok) setDefaults(result.value.defaults);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [signedIn, read, setDefaults]);
 }

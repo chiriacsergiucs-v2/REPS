@@ -2257,18 +2257,6 @@
       ]
     },
     {
-      "number": 70,
-      "title": "Exercise-linked video for coach feedback",
-      "summary": "A private clip linked to one exercise, shared explicitly with an accepted trainer [B:498].",
-      "feature": "F-070",
-      "questions": [],
-      "history": [],
-      "was": [
-        "F-070"
-      ],
-      "sources": []
-    },
-    {
       "number": 71,
       "title": "Scheduled coaching message",
       "summary": "One scheduled in-app message, editable until sent [B:510].",
@@ -8408,7 +8396,7 @@
     {
       "number": 197,
       "title": "Realtime trainer-client chat with photos and video",
-      "summary": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video.",
+      "summary": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video. It includes the former Epic 70 (F-070 Exercise-linked video for coach feedback): a private clip linked to one exercise, shared explicitly with an accepted trainer [B:498].",
       "feature": null,
       "questions": [
         179,
@@ -8416,7 +8404,9 @@
         181
       ],
       "history": [],
-      "was": [],
+      "was": [
+        "F-070"
+      ],
       "sources": []
     }
   ]

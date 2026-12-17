@@ -38534,7 +38534,8 @@
         "acceptance": [
           "Given a trainer without a current connection, when they request an attachment, then the database or storage policy refuses.",
           "Given a file over the size or length limit or of an unsupported type, when it is uploaded, then a typed error is returned and nothing is stored.",
-          "Given the logs and the build, when attachments are used, then no file content, file name with personal data, or storage secret appears (QG-05, QG-12)."
+          "Given the logs and the build, when attachments are used, then no file content, file name with personal data, or storage secret appears (QG-05, QG-12).",
+          "Given a clip or photo linked to one logged exercise (former Epic 70, F-070), when it is sent, then only the client's accepted trainer can open it and it shows on that exercise."
         ],
         "tests": []
       },

@@ -38964,7 +38964,7 @@
       "title": "Mobile tests catch-up, remainder: the Task 708 to 748 rows still in planning/test-gaps.md (food day sections MacroTotals, NutrientTotals and TargetProgress; entry screen copy and replace modes and nutrient fields; rest timer countdown, prefill hint, plate calculator and reminder Undo; the thin route files and strengthRoutes helpers; operation ids kept per pending action in the invite and pending screens; the strength id source; the sign-out import cleanup; use-save conflict state and the domain-food exports; useKeyedLoad)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38977,11 +38977,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PRs #244, #245, #246, #247, #248, #249 (tests for every buildable row); one row left in planning/test-gaps.md: import preview parity of the same CSV on web and phone (709), a device or cross-platform check. Not deployed, not device-run.",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Created by Task 715 for the rows it did not cover. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: all buildable rows covered; parity row stays open as a device check."
         }
       ],
       "was": [],

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -34,16 +35,12 @@ export function ListRow({ title, subtitle, onPress, trailing }: ListRowProps) {
     alignItems: 'center',
     gap: theme.spacing.space2,
     padding: theme.spacing.space4,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.cardBorder,
-    backgroundColor: theme.colors.surface200,
   } as const;
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={style}>
-      {body}
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}>
+      <Surface style={style}>{body}</Surface>
     </Pressable>
   ) : (
-    <View style={style}>{body}</View>
+    <Surface style={style}>{body}</Surface>
   );
 }

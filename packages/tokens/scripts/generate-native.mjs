@@ -26,6 +26,40 @@ const px = (value, what) => {
 };
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/;
 
+const EDGE_LAYER =
+  /(inset\s+)?(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(\d+(?:\.\d+)?)(?:px)?\s+(rgba?\([^)]*\)|#[0-9a-fA-F]{6,8})/g;
+/** A CSS colour (rgb, rgba, #rrggbb or #rrggbbaa) as `{ color: '#rrggbb', opacity }`. */
+function parseColour(value, what) {
+  const rgba = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d*\.?\d+))?\)$/.exec(value);
+  if (rgba) {
+    const hex = rgba.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, '0'));
+    return { color: `#${hex.join('')}`, opacity: rgba[4] === undefined ? 1 : Number(rgba[4]) };
+  }
+  const hex = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(value);
+  if (!hex) fail(`${what} has an unreadable colour ${JSON.stringify(value)}`);
+  return {
+    color: `#${hex[1].toLowerCase()}`,
+    opacity: hex[2] ? Math.round((parseInt(hex[2], 16) / 255) * 100) / 100 : 1,
+  };
+}
+/**
+ * The glass edge shadow of one theme as native values: `null` for \`none\`; else the inset top highlight (a 1px line)
+ * and the outer drop shadow (iOS shadow props; offset and radius in dp, the CSS blur halved).
+ */
+export function parseEdge(value, id) {
+  if (value === 'none') return null;
+  let highlight = null;
+  let shadow = null;
+  for (const layer of value.matchAll(EDGE_LAYER)) {
+    const [, inset, x, y, blur, colour] = layer;
+    const { color, opacity } = parseColour(colour, `shadow glass-edge (${id})`);
+    if (inset) highlight = { color, opacity, height: Number(y) };
+    else shadow = { color, opacity, offsetX: Number(x), offsetY: Number(y), radius: Number(blur) / 2 };
+  }
+  if (!highlight && !shadow) fail(`shadow glass-edge (${id}) has no readable layer: ${JSON.stringify(value)}`);
+  return { highlight, shadow };
+}
+
 /** Checks the shape (color/type/spacing/radius/shadow/blur) and returns the typed values the theme needs. */
 export function readTokens(json) {
   if (!isRecord(json)) fail('not an object');
@@ -79,22 +113,23 @@ export function readTokens(json) {
   }
   const font = json.type.families?.sans;
   if (typeof font !== 'string' || font === '') fail('type.families.sans is missing');
-  return { colors, text, spacing, radius, glassBlur, shadows, font };
+  const glassEdge = Object.fromEntries(THEME_IDS.map((id) => [id, parseEdge(shadows['glass-edge'][id], id)]));
+  return { colors, text, spacing, radius, glassBlur, shadows, font, glassEdge };
 }
 
 /** The source of src/native.ts, before formatting. */
 export function render(values) {
-  const { colors, text, spacing, radius, glassBlur } = values;
+  const { colors, text, spacing, radius, glassBlur, glassEdge } = values;
   const themeEntry = (id) => {
     const scheme = id.startsWith('dark') ? 'dark' : 'light';
     const glass = id.endsWith('glass');
     const own = Object.fromEntries(Object.entries(colors).map(([name, perTheme]) => [name, perTheme[id]]));
-    return `  '${id}': { id: '${id}', scheme: '${scheme}', glass: ${glass}, colors: ${JSON.stringify(own)} },`;
+    return `  '${id}': { id: '${id}', scheme: '${scheme}', glass: ${glass}, glassEdge: ${JSON.stringify(glassEdge[id])}, colors: ${JSON.stringify(own)} },`;
   };
   return `// Generated from packages/tokens/tokens.json by \`pnpm --filter @ritm/tokens run generate\`. Do not edit.
 // The typed native theme (ADR-032, Task 705): four themes, colours, spacing, radius and the type scale. Glass surfaces keep
-// their translucent colours but draw no blur and no edge shadow natively (solid fallback); \`glass\` and \`glassBlur\` are
-// there for the native blur follow-up. The font is the platform's system font (the token's CSS stack is web-only).
+// their translucent colours; \`glass\`, \`glassBlur\` and \`glassEdge\` (the inset top highlight and the outer shadow,
+// null in the solid themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).
 
 export const THEME_IDS = ${JSON.stringify(THEME_IDS)} as const;
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -118,16 +153,23 @@ export type TextStyle = {
   fontWeight: '400' | '500' | '600' | '700' | '800';
 };
 
+export type GlassEdge = {
+  highlight: { color: string; opacity: number; height: number } | null;
+  shadow: { color: string; opacity: number; offsetX: number; offsetY: number; radius: number } | null;
+};
+
 export type NativeTheme = {
   id: ThemeId;
   scheme: ThemeScheme;
-  /** True in the two glass themes; the native app draws them as solid surfaces for now. */
+  /** True in the two glass themes: their surfaces draw a blur and the glass edge (Task 713). */
   glass: boolean;
+  /** The glass edge: a 1px inset top highlight and an outer drop shadow (iOS shadow props); null in the solid themes. */
+  glassEdge: GlassEdge | null;
   colors: Record<ColorName, string>;
   text: Record<TextStyleName, TextStyle>;
   spacing: Record<SpacingName, number>;
   radius: Record<RadiusName, number>;
-  /** The glass blur radius in px, unused until native blur is decided. */
+  /** The glass blur radius in px (the web's glass-blur); the native blur maps it to an intensity. */
   glassBlur: number;
 };
 

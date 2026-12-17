@@ -38149,7 +38149,7 @@
       "title": "Mobile tests catch-up (D-729): jest-expo tests for the apps/mobile platform adapters, config and the ui-native components",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38163,11 +38163,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Part A (non-UI rows), 2026-12-17, pull request #222; the S4 mobile job runs the jest tests in CI; nothing run on a device or simulator. Covered and removed from planning/test-gaps.md (11 rows): 705 parseLaunchUrl, secureSessionStore (incl. the Task 706 delete/set race), nativeDeviceStore, startNetworkState and useOnline (subscription logic through a stubbed useSyncExternalStore, no renderer), setupPlatform and config.ts, packages/tokens generate-native.mjs (readTokens refusals, committed native.ts equals the generator output, --check on a temporary copy), app.config.ts and eas.json, the apps/mobile jest setup, the mobile rules of eslint.config.js and tests/architecture/rules.ts; 706 scripts/check-mobile.mjs on a temporary copy of the real apps/mobile files, the mobile output and job of ci.yml. Tests: jest-expo in apps/mobile/tests/ (launch-url, session-store, device-store, network, setup, app-config; 48 tests) and Vitest unit in tests/architecture/mobile-rules.test.ts, tests/ci/check-mobile.test.ts, tests/ci/mobile-workflow.test.ts, tests/platform/tokens-native.test.ts, tests/platform/mobile-jest-setup.test.ts. apps/mobile test script is now `jest --forceExit` (no --passWithNoTests); apps/mobile/tsconfig.json includes tests; the S4 mobile job of ci.yml gained the step `pnpm --filter @ritm/mobile run test` (docs/flow-06/test-matrix.md S4 text does not list it yet: note for the documentation pass, not edited here). Commands run, all exit 0: pnpm --filter @ritm/mobile run test, pnpm exec vitest run --project unit on tests/architecture, tests/ci, tests/platform, tests/docs and tests/planning, pnpm lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, node .claude/scripts/check-agent-files.mjs, plan:check, check:mobile, check:workflows, tokens:check, mobile:export (run under Node 22; the repo wants 24). Mutation spot checks on launch-url, session-store and network made the new tests fail. Left for part B (rows stay in test-gaps.md): 705 routes _layout, index and sign-in, 705 @ritm/ui-native components (ui level, need a renderer that is not a dependency), 707 and later UI and session rows. No web code changed, so the web bundle budget is untouched. Not verified: behaviour on a real device, Hermes, and the CI run of the new step.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 705 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Part A done locally: unit tests for the non-UI rows of Tasks 705 and 706 and their rows removed; UI rows and the rows of Tasks 707 onward remain for part B. Status partly done."
         }
       ],
       "was": [],

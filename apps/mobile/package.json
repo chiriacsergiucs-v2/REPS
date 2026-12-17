@@ -9,7 +9,7 @@
     "ios": "EXPO_NO_TELEMETRY=1 expo start --ios",
     "android": "EXPO_NO_TELEMETRY=1 expo start --android",
     "typecheck": "tsc --noEmit",
-    "test": "jest --forceExit --passWithNoTests",
+    "test": "jest --forceExit",
     "export:check": "EXPO_NO_TELEMETRY=1 expo export --platform ios --platform android --output-dir dist --clear",
     "eas-build-post-install": "pnpm --filter @ritm/tokens run check",
     "build:dev:ios": "EXPO_NO_TELEMETRY=1 npx --yes eas-cli@25.1.1 build --profile development --platform ios",

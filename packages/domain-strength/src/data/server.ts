@@ -1,0 +1,240 @@
+// strength server surface (C-ST-02, C-ST-03, C-ST-08..C-ST-24). Writes are one command each through
+// `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
+// row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
+// implementation of `StrengthServer` (ui-tests.md §2).
+import { callFunction, query, type RpcOutcome } from '@ritm/backend';
+import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { NotFound, Transport, Unauthenticated } from '@ritm/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { err, ok, type Result } from '@ritm/shared/result';
+import type { CivilDate, Instant } from '@ritm/shared/time';
+import type {
+  CalendarDay,
+  Equipment,
+  Exercise,
+  LoadUnit,
+  PerformedSet,
+  PlatePair,
+  Reminder,
+  RestTimer,
+  ResumeSource,
+  StrengthError,
+  WorkoutSession,
+} from '../model/types.ts';
+
+export type CommandOptions = { operationId: OperationId; accountId: AccountId };
+export type ReadError = Unauthenticated | Transport;
+export type StrengthCommandResult<T> = Promise<Result<T, CommandError<StrengthError>>>;
+export type FinishAnswer = { sessionId: Uuid; revision: number; confirmedAt: Instant; setCount: number };
+export type RevisedSet = {
+  id: Uuid;
+  exerciseId: Uuid;
+  position: number;
+  loadValue: Decimal;
+  loadUnit: LoadUnit;
+  reps: number;
+};
+
+export interface StrengthServer {
+  listExercises(): Promise<Result<Exercise[], ReadError>>;
+  /** C-ST-02: an existing name key answers the existing exercise with `created: false` (D-309). */
+  createExercise(name: string, opts: CommandOptions): StrengthCommandResult<{ exercise: Exercise; created: boolean }>;
+  /** C-ST-03. */
+  renameExercise(
+    input: { exerciseId: Uuid; baseRevision: number; name: string },
+    opts: CommandOptions,
+  ): StrengthCommandResult<Exercise>;
+  /** C-ST-08; a retry passes the draft's stored operation id and the same payload (BR-019). */
+  finishSession(payload: Record<string, unknown>, opts: CommandOptions): StrengthCommandResult<FinishAnswer>;
+  /** C-ST-11 part (b). */
+  resumeSet(exerciseId: Uuid): Promise<Result<ResumeSource | null, ReadError>>;
+  /** C-ST-12: live sessions between two civil dates (null = open), newest first. */
+  listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
+  /** C-ST-13. */
+  getSession(id: Uuid): Promise<Result<WorkoutSession, NotFound | ReadError>>;
+  /** C-ST-09: the full ordered set list. */
+  reviseSession(
+    input: { sessionId: Uuid; baseRevision: number; sessionDate: CivilDate; sets: RevisedSet[] },
+    opts: CommandOptions,
+  ): StrengthCommandResult<WorkoutSession>;
+  /** C-ST-10 and its Undo (D-342). */
+  setSessionDeleted(
+    input: { sessionId: Uuid; baseRevision: number; deleted: boolean },
+    opts: CommandOptions,
+  ): StrengthCommandResult<WorkoutSession>;
+  /** C-ST-14: days with at least one live session. */
+  calendarDays(): Promise<Result<CalendarDay[], ReadError>>;
+  restTimers(): Promise<Result<RestTimer[], ReadError>>;
+  /** C-ST-15; base revision 0 = no setting yet. */
+  setRestTimer(
+    input: { exerciseId: Uuid; baseRevision: number; enabled: boolean; durationSeconds: number | null },
+    opts: CommandOptions,
+  ): StrengthCommandResult<RestTimer>;
+  equipment(): Promise<Result<Equipment | null, ReadError>>;
+  /** C-ST-19; base revision 0 = nothing saved yet. */
+  saveEquipment(
+    input: { baseRevision: number; equipment: Omit<Equipment, 'revision'> },
+    opts: CommandOptions,
+  ): StrengthCommandResult<Equipment>;
+  reminders(): Promise<Result<Reminder[], ReadError>>;
+  /** C-ST-21. */
+  saveReminder(
+    input: { exerciseId: Uuid; baseRevision: number; body: string },
+    opts: CommandOptions,
+  ): StrengthCommandResult<Reminder>;
+  /** C-ST-22 and its Undo. */
+  setReminderDeleted(
+    input: { exerciseId: Uuid; baseRevision: number; deleted: boolean },
+    opts: CommandOptions,
+  ): StrengthCommandResult<Reminder>;
+}
+
+// The strength commands of contracts.md §3 (members of the platform's `CommandName` union).
+const CREATE: CommandName = 'strength_create_exercise';
+const RENAME: CommandName = 'strength_rename_exercise';
+const FINISH: CommandName = 'strength_finish_session';
+const REVISE: CommandName = 'strength_revise_session';
+const SET_DELETED: CommandName = 'strength_set_session_deleted';
+const SET_TIMER: CommandName = 'strength_set_rest_timer';
+const SAVE_EQUIPMENT: CommandName = 'strength_save_equipment';
+const SAVE_REMINDER: CommandName = 'strength_save_reminder';
+const SET_REMINDER_DELETED: CommandName = 'strength_set_reminder_deleted';
+
+/** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals (D-408). */
+export function canonical(value: string): Decimal {
+  if (!value.includes('.')) return value as Decimal;
+  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
+  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
+}
+
+type RawSet = Omit<PerformedSet, 'loadValue'> & { loadValue: string };
+type RawSession = Omit<WorkoutSession, 'sets'> & { sets: RawSet[] };
+
+export function toSession(raw: RawSession): WorkoutSession {
+  return { ...raw, sets: raw.sets.map((s) => ({ ...s, loadValue: canonical(s.loadValue) })) };
+}
+
+function readError(outcome: { kind: string }): ReadError {
+  return outcome.kind === 'offline'
+    ? { kind: 'offline' }
+    : outcome.kind === 'unconfirmed'
+      ? { kind: 'unconfirmed' }
+      : { kind: 'unauthenticated' };
+}
+
+/** A read-only SQL function (invoker rights, RLS applies). */
+async function read<T>(fn: string, args: Record<string, unknown>): Promise<Result<T, ReadError>> {
+  const outcome: RpcOutcome = await callFunction(fn, args);
+  return outcome.kind === 'answer' ? ok(outcome.body as T) : err(readError(outcome));
+}
+
+async function rows<T>(table: string, columns: string): Promise<Result<T[], ReadError>> {
+  const found = await query<T>(table, columns);
+  return found.ok ? found : err(readError(found.error));
+}
+
+type RawEquipment = Omit<Equipment, 'barMass' | 'collarMass' | 'platePairs'> & {
+  barMass: string;
+  collarMass: string | null;
+  platePairs: { mass: string; pairs: number }[];
+};
+const toEquipment = (e: RawEquipment): Equipment => ({
+  ...e,
+  barMass: canonical(e.barMass),
+  collarMass: e.collarMass === null ? null : canonical(e.collarMass),
+  platePairs: e.platePairs.map((p): PlatePair => ({ mass: canonical(p.mass), pairs: p.pairs })),
+});
+
+export const backendServer: StrengthServer = {
+  // The owner-only view: the table also holds the exercise names of readable clients (D-433, WP-059).
+  listExercises: () => rows<Exercise>('strength_my_exercises', 'id,name,revision'),
+  async createExercise(nameText, opts) {
+    return runCommand(CREATE, { p_name: nameText }, opts);
+  },
+  async renameExercise({ exerciseId, baseRevision, name: newName }, opts) {
+    return runCommand(RENAME, { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_name: newName }, opts);
+  },
+  async finishSession(payload, opts) {
+    return runCommand(FINISH, { p_session: payload }, opts);
+  },
+  async resumeSet(exerciseId) {
+    const found = await read<(Omit<ResumeSource, 'loadValue'> & { loadValue: string }) | null>('strength_resume_set', {
+      p_exercise_id: exerciseId,
+    });
+    return found.ok && found.value
+      ? ok({ ...found.value, loadValue: canonical(found.value.loadValue) })
+      : found.ok
+        ? ok(null)
+        : found;
+  },
+  async listSessions(from, to) {
+    const found = await read<RawSession[]>('strength_list_sessions', { p_from: from, p_to: to });
+    return found.ok ? ok(found.value.map(toSession)) : found;
+  },
+  async getSession(id) {
+    const found = await read<RawSession | null>('strength_get_session', { p_session_id: id });
+    if (!found.ok) return found;
+    return found.value ? ok(toSession(found.value)) : err({ kind: 'not_found' });
+  },
+  async reviseSession({ sessionId, baseRevision, sessionDate, sets }, opts) {
+    const done = await runCommand<RawSession, StrengthError>(
+      REVISE,
+      { p_session_id: sessionId, p_base_revision: baseRevision, p_session: { sessionDate, sets } },
+      opts,
+    );
+    return done.ok ? ok(toSession(done.value)) : done;
+  },
+  async setSessionDeleted({ sessionId, baseRevision, deleted }, opts) {
+    const done = await runCommand<RawSession, StrengthError>(
+      SET_DELETED,
+      { p_session_id: sessionId, p_base_revision: baseRevision, p_deleted: deleted },
+      opts,
+    );
+    return done.ok ? ok(toSession(done.value)) : done;
+  },
+  calendarDays: () => rows<CalendarDay>('strength_calendar_days', 'date:session_date,sessionCount:session_count'),
+  restTimers: () =>
+    rows<RestTimer>('strength_rest_timers', 'exerciseId:exercise_id,enabled,durationSeconds:duration_seconds,revision'),
+  async setRestTimer({ exerciseId, baseRevision, enabled, durationSeconds }, opts) {
+    return runCommand(
+      SET_TIMER,
+      {
+        p_exercise_id: exerciseId,
+        p_base_revision: baseRevision,
+        p_enabled: enabled,
+        p_duration_seconds: durationSeconds,
+      },
+      opts,
+    );
+  },
+  async equipment() {
+    const found = await rows<RawEquipment>(
+      'strength_equipment',
+      'unit,barMass:bar_mass::text,collarsCounted:collars_counted,collarMass:collar_mass::text,platePairs:plate_pairs,revision',
+    );
+    if (!found.ok) return found;
+    const first = found.value[0];
+    return ok(first ? toEquipment(first) : null);
+  },
+  async saveEquipment({ baseRevision, equipment }, opts) {
+    const done = await runCommand<RawEquipment, StrengthError>(
+      SAVE_EQUIPMENT,
+      { p_base_revision: baseRevision, p_equipment: equipment },
+      opts,
+    );
+    return done.ok ? ok(toEquipment(done.value)) : done;
+  },
+  reminders: () =>
+    rows<Reminder>('strength_exercise_reminders', 'exerciseId:exercise_id,body,revision,deletedAt:deleted_at'),
+  async saveReminder({ exerciseId, baseRevision, body }, opts) {
+    return runCommand(SAVE_REMINDER, { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_body: body }, opts);
+  },
+  async setReminderDeleted({ exerciseId, baseRevision, deleted }, opts) {
+    return runCommand(
+      SET_REMINDER_DELETED,
+      { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_deleted: deleted },
+      opts,
+    );
+  },
+};

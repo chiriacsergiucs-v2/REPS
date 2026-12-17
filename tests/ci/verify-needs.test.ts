@@ -10,6 +10,7 @@ const all = (result: string, docsOnly = 'false'): Needs => ({
   ui: { result },
   sql: { result },
   build: { result },
+  mobile: { result },
   dashboard_build: { result },
   e2e: { result },
   dashboard_e2e: { result },
@@ -20,7 +21,7 @@ describe('verify aggregate', () => {
     expect(evaluate(all('success')).failed).toEqual([]);
   });
 
-  test.each(['static', 'unit', 'ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e'])(
+  test.each(['static', 'unit', 'ui', 'sql', 'build', 'mobile', 'dashboard_build', 'e2e', 'dashboard_e2e'])(
     'N: a failure in %s fails verify',
     (job) => {
       const needs = all('success');
@@ -37,7 +38,7 @@ describe('verify aggregate', () => {
 
   test('P: docs-only change may skip runtime jobs', () => {
     const needs = all('success', 'true');
-    for (const job of ['ui', 'sql', 'build', 'dashboard_build', 'e2e', 'dashboard_e2e']) {
+    for (const job of ['ui', 'sql', 'build', 'mobile', 'dashboard_build', 'e2e', 'dashboard_e2e']) {
       needs[job] = { result: 'skipped' };
     }
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
@@ -58,6 +59,35 @@ describe('verify aggregate', () => {
     expect(evaluate(needs, 'pull_request', true).failed).toEqual(['sql']);
     expect(evaluate(needs, 'push').failed).toEqual(['sql']);
     expect(evaluate(needs, 'workflow_dispatch').failed).toEqual(['sql']);
+  });
+
+  test('P: S4 mobile may skip when the matcher found no path that reaches the app (Task 706)', () => {
+    const needs = all('success');
+    needs.changes = { result: 'success', outputs: { impact: 'full', mobile: 'false' } };
+    needs.mobile = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual([]);
+  });
+
+  test('N: S4 mobile skip fails without the mobile verdict, on a release or on an unverified main push', () => {
+    const needs = all('success');
+    needs.mobile = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['mobile']);
+    needs.changes = { result: 'success', outputs: { impact: 'full', mobile: 'false' } };
+    expect(evaluate(needs, 'pull_request', true).failed).toEqual(['mobile']);
+    expect(evaluate(needs, 'push').failed).toEqual(['mobile']);
+    expect(evaluate(needs, 'workflow_dispatch').failed).toEqual(['mobile']);
+  });
+
+  test('N: a failed or missing S4 mobile fails verify, and its verdict never exempts another stage', () => {
+    const needs = all('success');
+    needs.changes = { result: 'success', outputs: { impact: 'full', mobile: 'false' } };
+    needs.mobile = { result: 'failure' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['mobile']);
+    delete needs.mobile;
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['mobile']);
+    needs.mobile = { result: 'skipped' };
+    needs.build = { result: 'skipped' };
+    expect(evaluate(needs, 'pull_request').failed).toEqual(['build']);
   });
 
   test('N: the sql verdict never exempts another stage', () => {
@@ -102,9 +132,9 @@ describe('verify aggregate', () => {
   test('P/N: dashboard-only changes skip product runtime, not dashboard runtime', () => {
     const needs = all('success');
     needs.changes = { result: 'success', outputs: { impact: 'dashboard' } };
-    for (const job of ['sql', 'build', 'e2e']) needs[job] = { result: 'skipped' };
+    for (const job of ['sql', 'build', 'mobile', 'e2e']) needs[job] = { result: 'skipped' };
     expect(evaluate(needs, 'pull_request').failed).toEqual([]);
-    expect(evaluate(needs, 'push').failed).toEqual(['sql', 'build']);
+    expect(evaluate(needs, 'push').failed).toEqual(['sql', 'build', 'mobile']);
     needs.changes = { result: 'success', outputs: { impact: 'dashboard', main_safe: 'true' } };
     expect(evaluate(needs, 'push').failed).toEqual([]);
     needs.dashboard_build = { result: 'skipped' };

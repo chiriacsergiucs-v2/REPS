@@ -1,6 +1,9 @@
 // The architecture rules EN-1..EN-7 (domains.md › Enforcement; ADR-022 and its FLOW 09 revision) as pure functions
-// over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree.
-import { cycles, imports, type Import, type SourceTree } from './source.ts';
+// over a source tree, so the tests can prove each rule on synthetic violations as well as on the real tree. Since
+// Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@ritm/*` specifiers
+// resolve to the package files their `exports` name. Since Task 704b a domain is the package `@ritm/domain-<d>`
+// (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
+import { cycles, imports, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
 export const SRC_DOMAINS = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
@@ -20,35 +23,80 @@ export const MATRIX: Record<SrcDomain | 'measurement', readonly string[]> = {
   transfer: ['strength', 'food'],
 };
 
-/** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022). */
-export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map((n) => `src/shared/${n}.ts`);
+/** EN-4: the only kernel files a model file may import (ADR-022 revision RV2-022; the kernel is `@ritm/shared`). */
+export const KERNEL = ['result', 'errors', 'ids', 'time', 'decimal', 'categories'].map(
+  (n) => `packages/shared/src/${n}.ts`,
+);
 
-/** EN-5: network APIs and the backend SDK; allowed only under src/platform/backend. */
-export const NETWORK_DOOR = 'src/platform/backend/';
+/** EN-5: network APIs and the backend SDK; allowed only in `@ritm/backend` (Task 704). */
+export const NETWORK_DOOR = 'packages/backend/src/';
+
+/**
+ * The platform-neutral packages and the packages each may import (ADR-032, Task 704); a package imports no domain, no
+ * app, no UI kit and no browser global (the last half is the lint rule NO_DOM in eslint.config.js).
+ */
+export const PACKAGE_EDGES: Record<string, readonly string[]> = {
+  shared: [],
+  i18n: ['shared'],
+  device: ['shared'],
+  backend: ['shared', 'device'],
+  // Task 705: the design tokens (pure data and types) and the React Native kit built from them.
+  tokens: [],
+  'ui-native': ['tokens'],
+};
+/** The external packages a non-domain package may import besides its @ritm edges (default: none). */
+export const PACKAGE_EXTERNALS: Record<string, RegExp> = {
+  'ui-native': /^(?:react|react-native|react-native-safe-area-context)$/,
+};
+/**
+ * The mobile app (apps/mobile/src and apps/mobile/app, Task 705): which `@ritm` packages it imports. Only its
+ * `src/platform` folder may import the backend door and the device port (EN-5); apps/web never imports the mobile app.
+ */
+export const MOBILE_PACKAGES = ['shared', 'i18n', 'tokens', 'ui-native'];
+export const MOBILE_PLATFORM_PACKAGES = ['backend', 'device'];
+/** The non-domain packages a domain package may use (ADR-032, Task 704b). */
+export const DOMAIN_PACKAGE_USES = ['shared', 'backend', 'device'];
 export const NETWORK_APIS = /\bfetch\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource)\b|\bsendBeacon\b/;
 export const BACKEND_SDK = /^@supabase\//;
 
 /** Packages each area may import (UI areas: react; tooling-free kernel and model: none). */
 const PACKAGES: Record<string, RegExp> = {
-  shared: /^$/,
+  package: /^$/,
   platform: /^$/,
   'ui-kit': /^react(?:-dom)?$/,
   app: /^react(?:-dom)?$/,
   main: /^react(?:-dom)?$/,
   domain: /^react(?:-dom)?$/,
+  // The mobile app: React, React Native and the Expo and storage libraries of its package.json.
+  mobile:
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage)$/,
   model: /^$/,
+  'domain-package': /^$/,
 };
 
 export type Area =
-  | { kind: 'main' | 'app' | 'shared' | 'ui-kit' | 'other' }
+  | { kind: 'main' | 'app' | 'ui-kit' | 'other' }
+  | { kind: 'mobile'; platform: boolean }
+  | { kind: 'package'; name: string }
   | { kind: 'platform'; sub: string }
-  | { kind: 'domain'; domain: string; sub: string };
+  | { kind: 'domain'; domain: string; sub: string; pkg?: true };
 
 export function areaOf(path: string): Area {
-  const parts = path.split('/');
-  if (path === 'src/main.tsx') return { kind: 'main' };
+  // A domain package (Task 704b): packages/domain-<d>/src/{index.ts, model/, data/}; sub is the folder, '' for the index.
+  const domainPkg = /^packages\/domain-([^/]+)\/src\/(?:([^/]+)\/)?/.exec(path);
+  if (domainPkg) {
+    const folder = domainPkg[2] ?? '';
+    return { kind: 'domain', domain: domainPkg[1] ?? '', sub: folder, pkg: true };
+  }
+  const pkg = /^packages\/([^/]+)\/src\//.exec(path);
+  if (pkg) return { kind: 'package', name: pkg[1] ?? '' };
+  // The mobile app (Task 705): apps/mobile/{app,src}; `platform` is its src/platform folder, the native set-up.
+  if (path.startsWith('apps/mobile/'))
+    return { kind: 'mobile', platform: path.startsWith('apps/mobile/src/platform/') };
+  // Below apps/web, a source path reads src/<area>/...; parts[1] is the area.
+  const parts = path.replace(/^apps\/web\//, '').split('/');
+  if (path === 'apps/web/src/main.tsx') return { kind: 'main' };
   if (parts[1] === 'app') return { kind: 'app' };
-  if (parts[1] === 'shared') return { kind: 'shared' };
   if (parts[1] === 'ui-kit') return { kind: 'ui-kit' };
   if (parts[1] === 'platform')
     return { kind: 'platform', sub: parts.length > 3 ? (parts[2] ?? '') : (parts[2] ?? '').replace(/\.tsx?$/, '') };
@@ -57,7 +105,9 @@ export function areaOf(path: string): Area {
   return { kind: 'other' };
 }
 
-const isIndex = (path: string) => /^src\/domains\/[^/]+\/index\.tsx?$/.test(path);
+/** A domain's public entry: the package root (`@ritm/domain-<d>`) or the web composition (EN-3). */
+const isIndex = (path: string) =>
+  /^apps\/web\/src\/domains\/[^/]+\/index\.tsx?$/.test(path) || /^packages\/domain-[^/]+\/src\/index\.ts$/.test(path);
 const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
 
 export type Violation = { rule: string; detail: string };
@@ -70,42 +120,109 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
       out.push({ rule: 'QG-03', detail: `${path}: no utils or helpers folder` });
     const area = areaOf(path);
     if (area.kind === 'domain' && !(SRC_DOMAINS as readonly string[]).includes(area.domain)) {
-      out.push({ rule: 'QG-23', detail: `${path}: src/domains/${area.domain} is not a V1 domain folder (ADR-022)` });
+      out.push({
+        rule: 'QG-23',
+        detail: `${path}: ${area.pkg ? `packages/domain-${area.domain}` : `apps/web/src/domains/${area.domain}`} is not a V1 domain (ADR-022)`,
+      });
+    }
+    if (area.kind === 'domain' && area.pkg && !['', 'model', 'data'].includes(area.sub)) {
+      out.push({
+        rule: 'layer',
+        detail: `${path}: a domain package holds only model/ and data/, never ${area.sub}/ (ADR-032)`,
+      });
     }
   }
   for (const i of imports(tree)) {
     const from = areaOf(i.from);
     const model = from.kind === 'domain' && from.sub === 'model';
     if (i.external !== null) {
-      const key = model ? 'model' : from.kind;
-      const allowed = PACKAGES[key];
-      if (allowed && !allowed.test(i.external) && !(from.kind === 'platform' && from.sub === 'backend')) {
+      const key = model ? 'model' : from.kind === 'domain' && from.pkg ? 'domain-package' : from.kind;
+      const allowed = from.kind === 'package' ? (PACKAGE_EXTERNALS[from.name] ?? PACKAGES.package) : PACKAGES[key];
+      // The backend door is the one package that imports the backend SDK (EN-5); no other package imports anything.
+      const door = from.kind === 'package' && from.name === 'backend' && BACKEND_SDK.test(i.external);
+      if (allowed && !allowed.test(i.external) && !door) {
         out.push({ rule: model ? 'EN-4' : 'layer', detail: `${describe(i)}: package not allowed in ${key}` });
       }
       continue;
     }
     const target = i.target ?? '';
     if (target.endsWith('.css')) continue;
+    // EN-4 is decided from the specifier and the target path, before the tree is asked whether the file exists, so a
+    // model file's forbidden import is reported as EN-4 whether or not the target is part of the tree being checked.
+    if (model) {
+      const to = areaOf(target);
+      const sameModel =
+        to.kind === 'domain' && to.domain === (from.kind === 'domain' ? from.domain : '') && to.sub === 'model';
+      const otherIndexType =
+        to.kind === 'domain' && from.kind === 'domain' && to.domain !== from.domain && isIndex(target) && i.typeOnly;
+      if (!sameModel && !KERNEL.includes(target) && !otherIndexType) {
+        out.push({
+          rule: 'EN-4',
+          detail: `${describe(i)}: model files import only the kernel and other domains' index types`,
+        });
+        if (!(target in tree)) continue;
+      }
+    }
     if (!(target in tree)) {
       out.push({ rule: 'resolve', detail: `${describe(i)}: does not resolve to a source file` });
       continue;
     }
     const to = areaOf(target);
     if (to.kind === 'app' && from.kind !== 'app' && from.kind !== 'main') {
-      out.push({ rule: 'layer', detail: `${describe(i)}: only src/main.tsx and src/app import src/app` });
+      out.push({
+        rule: 'layer',
+        detail: `${describe(i)}: only apps/web/src/main.tsx and apps/web/src/app import apps/web/src/app`,
+      });
     }
-    if (from.kind === 'shared' && to.kind !== 'shared')
-      out.push({ rule: 'layer', detail: `${describe(i)}: src/shared imports only src/shared` });
-    if (from.kind === 'platform' && to.kind !== 'platform' && to.kind !== 'shared') {
-      out.push({ rule: 'layer', detail: `${describe(i)}: src/platform imports only src/platform and src/shared` });
+    if (to.kind === 'mobile' && from.kind !== 'mobile') {
+      out.push({ rule: 'layer', detail: `${describe(i)}: only apps/mobile imports apps/mobile (Task 705)` });
+    }
+    if (from.kind === 'mobile') {
+      const ok =
+        to.kind === 'mobile' ||
+        (to.kind === 'package' &&
+          (MOBILE_PACKAGES.includes(to.name) || (from.platform && MOBILE_PLATFORM_PACKAGES.includes(to.name)))) ||
+        (to.kind === 'domain' && to.pkg === true);
+      if (!ok) {
+        out.push({
+          rule: 'layer',
+          detail: `${describe(i)}: apps/mobile imports its own files, ${MOBILE_PACKAGES.map((n) => `@ritm/${n}`).join(', ')}, and from src/platform only ${MOBILE_PLATFORM_PACKAGES.map((n) => `@ritm/${n}`).join(', ')} (EN-5, Task 705)`,
+        });
+      }
+    }
+    if (from.kind === 'package') {
+      const ok = to.kind === 'package' && (to.name === from.name || (PACKAGE_EDGES[from.name] ?? []).includes(to.name));
+      if (!ok) {
+        out.push({
+          rule: 'layer',
+          detail: `${describe(i)}: @ritm/${from.name} imports only itself and ${(PACKAGE_EDGES[from.name] ?? []).map((n) => `@ritm/${n}`).join(', ') || 'no other package'} (ADR-032)`,
+        });
+      }
+    }
+    if (from.kind === 'domain' && from.pkg) {
+      // A domain package imports the kernel, the device port, the backend door and other domain packages (the matrix).
+      const ok =
+        (to.kind === 'package' && DOMAIN_PACKAGE_USES.includes(to.name)) || (to.kind === 'domain' && to.pkg === true);
+      if (!ok) {
+        out.push({
+          rule: 'layer',
+          detail: `${describe(i)}: a domain package imports only ${DOMAIN_PACKAGE_USES.map((n) => `@ritm/${n}`).join(', ')} and its matrix edges (ADR-032)`,
+        });
+      }
+    }
+    if (from.kind === 'platform' && to.kind !== 'platform' && to.kind !== 'package') {
+      out.push({
+        rule: 'layer',
+        detail: `${describe(i)}: apps/web/src/platform imports only apps/web/src/platform and the packages`,
+      });
     }
     if (
       from.kind === 'ui-kit' &&
-      !(to.kind === 'ui-kit' || to.kind === 'shared' || (to.kind === 'platform' && to.sub === 'i18n'))
+      !(to.kind === 'ui-kit' || (to.kind === 'package' && (to.name === 'shared' || to.name === 'i18n')))
     ) {
       out.push({
         rule: 'layer',
-        detail: `${describe(i)}: src/ui-kit imports only src/ui-kit, src/shared and src/platform/i18n (RV2-022)`,
+        detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, @ritm/shared and @ritm/i18n (RV2-022)`,
       });
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
@@ -118,16 +235,6 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
     }
     if (to.kind === 'domain' && (from.kind !== 'domain' || from.domain !== to.domain) && !isIndex(target)) {
       out.push({ rule: 'EN-3', detail: `${describe(i)}: another area reaches ${to.domain} only through its index.ts` });
-    }
-    if (model) {
-      const sameModel = to.kind === 'domain' && to.domain === from.domain && to.sub === 'model';
-      const otherIndexType = to.kind === 'domain' && to.domain !== from.domain && isIndex(target) && i.typeOnly;
-      if (!sameModel && !KERNEL.includes(target) && !otherIndexType) {
-        out.push({
-          rule: 'EN-4',
-          detail: `${describe(i)}: model files import only the kernel and other domains' index types`,
-        });
-      }
     }
   }
   return out;
@@ -145,7 +252,7 @@ export function checkCycles(tree: SourceTree, matrix: Record<string, readonly st
   ];
 }
 
-/** EN-5: network APIs and the backend SDK only under src/platform/backend. */
+/** EN-5: network APIs and the backend SDK only in `@ritm/backend` (packages/backend/src). */
 export function checkNetwork(tree: SourceTree, door = NETWORK_DOOR, rule = 'EN-5'): Violation[] {
   const inDoor = (path: string) => (door.endsWith('/') ? path.startsWith(door) : path === door);
   const out: Violation[] = [];
@@ -195,7 +302,7 @@ export function docsMatrix(doc: string): { v1: Record<string, string[]>; domainE
 
   const v1: Record<string, string[]> = {};
   for (const [, from = '', to = ''] of lines(table('### V1 TypeScript edges')).slice(1)) {
-    if (from.includes('src/app')) continue;
+    if (from.includes('apps/web/src/app')) continue;
     for (const domain of words(from)) v1[domain] = /no other domain/.test(to) ? [] : words(to);
   }
   const [header = [], ...body] = lines(table('## Domain table'));
@@ -227,5 +334,64 @@ export function checkDocs(doc: string, matrix: Record<string, readonly string[]>
   }
   if (Object.keys(domainEdges).length !== 9)
     out.push({ rule: 'EN-7', detail: `domain table: ${Object.keys(domainEdges).length} domains parsed, 9 expected` });
+  return out;
+}
+
+/**
+ * ADR-032, Task 704b: the package graph IS the domain matrix. Each `@ritm/domain-<d>` declares exactly the matrix's
+ * domain packages as dependencies, only workspace packages besides, the three exports (`.`, `./model`, `./data`), and
+ * is a dependency of apps/web and of the root; every `@ritm/domain-<x>` it imports in source is one it declares.
+ * `manifests` maps a repository-relative package.json path to its parsed content.
+ */
+export function checkPackageGraph(
+  manifests: Record<string, Manifest>,
+  tree: SourceTree,
+  matrix: Record<string, readonly string[]> = MATRIX,
+): Violation[] {
+  const out: Violation[] = [];
+  const edge = (detail: string) => out.push({ rule: 'EN-1/EN-2', detail });
+  for (const [domain, edges] of Object.entries(matrix)) {
+    const path = `packages/domain-${domain}/package.json`;
+    const m = manifests[path];
+    if (!m) {
+      edge(`${path}: missing`);
+      continue;
+    }
+    const deps = m.dependencies ?? {};
+    const declared = Object.keys(deps)
+      .filter((n) => n.startsWith('@ritm/domain-'))
+      .map((n) => n.slice('@ritm/domain-'.length))
+      .sort();
+    if (declared.join(',') !== [...edges].sort().join(',')) {
+      edge(`${path}: domain dependencies [${declared.join(', ')}] ≠ matrix [${[...edges].sort().join(', ')}]`);
+    }
+    for (const [name, range] of Object.entries(deps)) {
+      const allowed = name.startsWith('@ritm/domain-') || DOMAIN_PACKAGE_USES.some((n) => name === `@ritm/${n}`);
+      if (!allowed || range !== 'workspace:*')
+        out.push({
+          rule: 'layer',
+          detail: `${path}: dependency ${name}@${range} is not a workspace domain-package use`,
+        });
+    }
+    if (m.devDependencies && Object.keys(m.devDependencies).length > 0)
+      out.push({ rule: 'layer', detail: `${path}: no devDependencies (ADR-004 exact pins, source-only package)` });
+    const keys = Object.keys(m.exports ?? {})
+      .sort()
+      .join(',');
+    if (keys !== '.,./data,./model')
+      out.push({ rule: 'layer', detail: `${path}: exports must be ".", "./model" and "./data", found [${keys}]` });
+    const prefix = `packages/domain-${domain}/src/`;
+    for (const i of imports(tree)) {
+      const to = /^@ritm\/domain-([^/]+)/.exec(i.specifier)?.[1];
+      if (i.from.startsWith(prefix) && to && to !== domain && !(`@ritm/domain-${to}` in deps))
+        edge(`${describe(i)}: @ritm/domain-${to} is not declared in ${path}`);
+    }
+    for (const consumer of ['apps/web/package.json', 'package.json']) {
+      const c = manifests[consumer];
+      const all = { ...c?.dependencies, ...c?.devDependencies };
+      if (all[`@ritm/domain-${domain}`] !== 'workspace:*')
+        out.push({ rule: 'layer', detail: `${consumer}: @ritm/domain-${domain} must be a workspace:* dependency` });
+    }
+  }
   return out;
 }

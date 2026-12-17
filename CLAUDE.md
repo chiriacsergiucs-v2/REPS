@@ -20,13 +20,14 @@ selected scope: `docs/flow-10/scope-manifest.md`.
 
 ## Design source
 
-The look comes from the Ritm design-system artifact (claude.ai artifact `b3e13caa-4dd6-408f-9d9d-4ba2b813bfae`; owner decision 2026-12-15), not from the repo. Screen drawings and the UI inventory: `docs/ui-inventory/`.
+The look comes from the Ritm design-system artifact (claude.ai artifact `b3e13caa-4dd6-408f-9d9d-4ba2b813bfae`; owner decision 2026-12-15), not from the repo; `apps/web/src/ui-kit/tokens.css` is a derived copy of its tokens (themes, type, space, radius) and the artifact wins on any difference. Screen drawings and the UI inventory: `docs/ui-inventory/`.
 
 ## Stack
 
 - Installable phone-first web app (ADR-002)
 - TypeScript strict and React 19 (ADR-003)
 - Vite, pnpm, Node 24, ESLint, Prettier, Vitest, exact pins (ADR-004)
+- pnpm workspace: `apps/web` and the source-only packages `packages/{shared,i18n,device,backend}` and `packages/domain-{identity,measurement,consent,food,strength,coaching,transfer}` (each domain's model and data) and `packages/{tokens,ui-native}`; `apps/mobile`, one Expo app for Android and iPhone (ADR-032)
 - Managed Postgres backend with row-level security: Supabase, accepted by the owner 2026-12-09 (ADR-005)
 - Tests: Vitest unit and jsdom find-it, SQL policy tests, a small Playwright smoke (ADR-017)
 - Deploy after CI on the `main` tip; production behind owner approval (ADR-019)
@@ -37,9 +38,22 @@ The look comes from the Ritm design-system artifact (claude.ai artifact `b3e13ca
 The target tree is `docs/flow-04/domains.md` › Proposed repository tree (ADR-022); a folder exists only once a package
 creates it.
 
-- `src/app` shell and feature registry; `src/platform` technical services; `src/shared` small kernel; `src/ui-kit`
-  shared components; `src/domains/<d>/{model,data,ui,index.ts}` one folder per domain
-- `supabase/` migrations and SQL tests; `tests/` Vitest; `e2e/` Playwright smoke
+- pnpm workspace (`pnpm-workspace.yaml`: `apps/*`, `packages/*`; `tsconfig.base.json`; ADR-032): `apps/web` the web app
+  (`index.html`, `public/`, `vite.config.ts`, own `package.json`; build output `apps/web/dist`); `packages/shared`
+  (`@ritm/shared`: kernel and the one console logger), `packages/i18n` (`@ritm/i18n`), `packages/device`
+  (`@ritm/device`: the same-device store port; IndexedDB stays in `apps/web/src/platform/device-store`) and
+  `packages/backend` (`@ritm/backend`: the one network door and the commands, configured by `configureBackend`) and
+  `packages/domain-<d>` (`@ritm/domain-<d>`: the platform-neutral `src/{model,data,index.ts}` of each domain; its
+  dependencies are the domain matrix, Task 704b), `packages/tokens` (`@ritm/tokens`: the design-system artifact's
+  `tokens.json` and the generated typed native theme) and `packages/ui-native` (`@ritm/ui-native`: the React Native kit,
+  text through props), all source-only, no build step; `apps/mobile` (`@ritm/mobile`: Expo and Expo Router, `app/` routes,
+  `src/platform` the only place that imports `@ritm/backend` and `@ritm/device`; runbook `docs/runbooks/mobile-build.md`,
+  Task 705)
+- `apps/web/src/app` shell and feature registry; `apps/web/src/platform` web-only services (`setup.ts` hands the browser
+  implementations to the packages); `apps/web/src/ui-kit` shared components; `apps/web/src/domains/<d>/{ui,index.ts}` the screens of
+  each domain and its web composition
+- `supabase/` migrations and SQL tests; `tests/` Vitest (also at the root, for the whole workspace); `e2e/` Playwright
+  smoke, driving the built app by URL
 - `planning/` the planning store: milestones, epics, tasks, questions and legal items (D-728)
 - `docs/adr/` the ADR index and pending or in-progress ADRs; `docs/adr-done/` ADRs merged on `main` (D-731)
 - `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` retired goal files,
@@ -53,34 +67,37 @@ CI (`.github/workflows/ci.yml`) is the source of truth for passing; stages S0-S5
 `docs/flow-06/test-matrix.md` › CI stages. _Runs in_ says where each command runs before a pull request (Local) and in
 which CI stage.
 
-| Check            | Command                                          | Runs in                                         |
-| ---------------- | ------------------------------------------------ | ----------------------------------------------- |
-| Install          | `pnpm install --frozen-lockfile`                 | Local, S0                                       |
-| Lint             | `pnpm lint`                                      | Local, S0                                       |
-| Format check     | `pnpm format:check`                              | Local, S0                                       |
-| Format fix       | `pnpm format`                                    | Local                                           |
-| Typecheck        | `pnpm typecheck`                                 | Local, S0                                       |
-| Docs check       | `pnpm docs:check`                                | Local, S0                                       |
-| Docs generate    | `pnpm docs:generate`                             | Local                                           |
-| Integrated draft | `pnpm docs:integrated`                           | On demand; not tracked (D-725)                  |
-| Refs check       | `pnpm check:refs`                                | S0; run locally by Docs check                   |
-| Coverage         | `pnpm check:coverage`                            | S0; run locally by Docs check                   |
-| Id collisions    | `pnpm check:ids`                                 | S0                                              |
-| Licences         | `pnpm check:licences`                            | S0                                              |
-| Audit            | `pnpm audit --audit-level high`                  | S0                                              |
-| Workflows        | `pnpm check:workflows`                           | S0                                              |
-| Quarantine       | `pnpm check:quarantine`                          | S0                                              |
-| CI matchers      | `pnpm test:ci-matchers`                          | S0                                              |
-| Related tests    | `pnpm exec vitest related --run <changed files>` | Local                                           |
-| Unit tests       | `pnpm test:unit`                                 | S1                                              |
-| UI tests         | `pnpm test:ui`                                   | S2                                              |
-| Full tests       | `pnpm test`                                      | S1, S2                                          |
-| Build            | `pnpm build`                                     | S4                                              |
-| SQL tests        | `pnpm test:sql`                                  | S3                                              |
-| E2E smoke        | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124) |
-| Planning check   | `pnpm plan:check`                                | Local, S0; run by Docs check                    |
-| Planning apply   | `pnpm plan:apply <file>`                         | Local                                           |
-| Legal check      | `pnpm legal:check`                               | Local, on demand                                |
+| Check            | Command                                          | Runs in                                            |
+| ---------------- | ------------------------------------------------ | -------------------------------------------------- |
+| Install          | `pnpm install --frozen-lockfile`                 | Local, S0                                          |
+| Lint             | `pnpm lint`                                      | Local, S0                                          |
+| Format check     | `pnpm format:check`                              | Local, S0                                          |
+| Format fix       | `pnpm format`                                    | Local                                              |
+| Typecheck        | `pnpm typecheck`                                 | Local, S0                                          |
+| Docs check       | `pnpm docs:check`                                | Local, S0                                          |
+| Docs generate    | `pnpm docs:generate`                             | Local                                              |
+| Integrated draft | `pnpm docs:integrated`                           | On demand; not tracked (D-725)                     |
+| Refs check       | `pnpm check:refs`                                | S0; run locally by Docs check                      |
+| Coverage         | `pnpm check:coverage`                            | S0; run locally by Docs check                      |
+| Id collisions    | `pnpm check:ids`                                 | S0                                                 |
+| Licences         | `pnpm check:licences`                            | S0                                                 |
+| Audit            | `pnpm audit --audit-level high`                  | S0                                                 |
+| Workflows        | `pnpm check:workflows`                           | S0                                                 |
+| Quarantine       | `pnpm check:quarantine`                          | S0                                                 |
+| CI matchers      | `pnpm test:ci-matchers`                          | S0                                                 |
+| Related tests    | `pnpm exec vitest related --run <changed files>` | Local                                              |
+| Unit tests       | `pnpm test:unit`                                 | S1                                                 |
+| UI tests         | `pnpm test:ui`                                   | S2                                                 |
+| Full tests       | `pnpm test`                                      | S1, S2                                             |
+| Build            | `pnpm build`                                     | S4                                                 |
+| SQL tests        | `pnpm test:sql`                                  | S3                                                 |
+| E2E smoke        | `pnpm test:e2e`                                  | S5, paused until the first prod release (G-124)    |
+| Planning check   | `pnpm plan:check`                                | Local, S0; run by Docs check                       |
+| Planning apply   | `pnpm plan:apply <file>`                         | Local                                              |
+| Legal check      | `pnpm legal:check`                               | Local, on demand                                   |
+| Tokens check     | `pnpm tokens:check`                              | Local, on demand; the mobile build runs it         |
+| Mobile export    | `pnpm mobile:export`                             | On demand; CI S4 `mobile` when the matcher says so |
+| Mobile check     | `pnpm check:mobile`                              | Local, on demand; CI S4 `mobile`                   |
 
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
 (`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010).

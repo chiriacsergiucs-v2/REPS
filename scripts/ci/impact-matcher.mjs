@@ -56,8 +56,14 @@ const dashboard = new Set([
 // plan:check) always run, so a dashboard-only run still checks them.
 const planning = [/^planning\/[^/]+\.(?:json|md)$/, /^scripts\/planning\/[^/]+\.mjs$/, /^tests\/planning\/[\w./-]+$/];
 
+// Since Task 704b a domain's model and data live in packages/domain-<d>/src (ADR-032); its screens stay in apps/web.
 const product =
-  /^src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)\/[\w./-]+\.(?:ts|tsx)$/;
+  /^(?:apps\/web\/src\/domains\/(?:identity|consent|food|strength|coaching|transfer)\/(?:model|data|ui)|packages\/domain-(?:identity|measurement|consent|food|strength|coaching|transfer)\/src\/(?:model|data))\/[\w./-]+\.(?:ts|tsx)$/;
+
+// Workspace files (ADR-032): every app and package, the workspace file and the TypeScript configs. Apart from the
+// product source above they change what is built or checked, so they never qualify for a reduced run. Unknown paths
+// fall through to the same answer; this names the case so a later documentation rule cannot swallow it.
+const workspace = /^(?:apps\/[^/]+\/|packages\/[^/]+\/|pnpm-workspace\.yaml$|tsconfig(?:\.[\w-]+)?\.json$)/;
 
 // Paths of an added or modified-only diff, or null when the diff is empty, large, renamed, deleted or malformed.
 function paths(input) {
@@ -98,6 +104,8 @@ export function classify(input, event, release = false, mainSafe = false) {
     } else if (product.test(path)) {
       if (mode !== DOC && mode !== PRODUCT) return FULL;
       mode = PRODUCT;
+    } else if (workspace.test(path)) {
+      return FULL;
     } else if (
       /^docs\/research\/dashboard\/(?:README\.md|workspace-specification\.md|workspace\/[^/]+\.md)$/.test(path) ||
       /^docs\/flow-(?:01|08)\/.+\.md$/.test(path) ||
@@ -120,8 +128,9 @@ const SQL_FREE = [
   /^goals\//,
   /^\.claude\//,
   /^e2e\//,
-  /^src\/(?:app|ui-kit)\//,
-  /^src\/domains\/[^/]+\/(?:model|ui)\//,
+  /^apps\/web\/src\/(?:app|ui-kit)\//,
+  /^apps\/web\/src\/domains\/[^/]+\/(?:model|ui)\//,
+  /^packages\/domain-[^/]+\/src\/model\//,
   /^tests\/(?!integration\/)/,
   /^docs\/(?!.*\.(?:sql|psql)$)/,
 ];
@@ -158,16 +167,42 @@ export function needsSql(input, event, release = false, mainSafe = false, closur
   return changed.some((path) => closure.has(path) || !SQL_FREE.some((re) => re.test(path)));
 }
 
-// Usage: impact-matcher.mjs [--sql] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
-// whether S3 must run (true or false) instead of the impact; any error prints true.
+// S4 `mobile` (Task 706, ADR-032 phase 5) bundles apps/mobile with Metro and checks the tokens and the mobile config.
+// It runs unless every changed path is known to be unreachable from the app: apps/mobile, packages/* (tokens, ui-native,
+// shared, i18n, device, backend, the domains), the lockfile, the root and workspace configs, the workflow and unknown
+// paths all fall through to "run". Fail closed, like S3.
+const MOBILE_FREE = [
+  /^(?!apps\/mobile\/)(?:[^/]+\/)*[^/]+\.md$/,
+  /^goals\//,
+  /^\.claude\//,
+  /^e2e\//,
+  /^supabase\//,
+  /^planning\//,
+  /^apps\/web\//,
+  /^docs\//,
+  /^tests\//,
+  /^scripts\/(?!check-mobile\.mjs$|check-licences\.mjs$)/,
+];
+
+export function needsMobile(input, event, release = false, mainSafe = false) {
+  if (!trusted(event, release, mainSafe)) return true;
+  const changed = paths(input);
+  if (!changed) return true;
+  return changed.some((path) => !MOBILE_FREE.some((re) => re.test(path)));
+}
+
+// Usage: impact-matcher.mjs [--sql|--mobile] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
+// whether S3 must run, with --mobile whether S4 mobile must run (true or false), instead of the impact; any error
+// prints true.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const sql = process.argv[2] === '--sql';
-  const [event, release, mainSafe] = process.argv.slice(sql ? 3 : 2);
+  const flag = ['--sql', '--mobile'].includes(process.argv[2]) ? process.argv[2] : undefined;
+  const [event, release, mainSafe] = process.argv.slice(flag ? 3 : 2);
   const input = readFileSync(0, 'utf8');
-  if (sql) {
+  if (flag) {
     let result = true;
     try {
-      result = needsSql(input, event, release === 'true', mainSafe === 'true');
+      const decide = flag === '--sql' ? needsSql : needsMobile;
+      result = decide(input, event, release === 'true', mainSafe === 'true');
     } catch (error) {
       console.error(String(error));
     }

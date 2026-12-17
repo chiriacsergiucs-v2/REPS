@@ -9,8 +9,9 @@
 // silently; sign-out removes the device session and the server refuses its refresh token). Their browser part on the
 // production build is listed as a gap (docs/gaps.md).
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { identityData } from '../../src/domains/identity/index.ts';
-import { query, resetBackendForTests, SESSION_STORAGE_KEY } from '../../src/platform/backend/index.ts';
+import { identityData } from '../../apps/web/src/domains/identity/index.ts';
+import { query, resetBackendForTests, SESSION_STORAGE_KEY } from '@ritm/backend';
+import { setupPlatform } from '../../apps/web/src/platform/setup.ts';
 
 const MAILPIT = process.env.RITM_MAILPIT_URL ?? 'http://127.0.0.1:54324';
 const API = process.env.VITE_BACKEND_URL ?? '';
@@ -63,6 +64,7 @@ beforeAll(() => {
   expect(API, 'VITE_BACKEND_URL from supabase status').not.toBe('');
   expect(KEY, 'VITE_BACKEND_PUBLISHABLE_KEY from supabase status').not.toBe('');
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: new DeviceStorage() });
+  setupPlatform(); // Task 704: the web set-up hands the door its settings (import.meta.env) and this device storage
 });
 
 afterAll(() => {

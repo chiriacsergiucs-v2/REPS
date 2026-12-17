@@ -1,0 +1,17 @@
+{
+  "name": "@ritm/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ritm backend door: the one network door and the only importer of the backend SDK, configured by injection (EN-5, ADR-032, source-only).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./backend": "./src/backend.ts",
+    "./commands": "./src/commands/index.ts"
+  },
+  "dependencies": {
+    "@ritm/device": "workspace:*",
+    "@ritm/shared": "workspace:*",
+    "@supabase/supabase-js": "2.120.0"
+  }
+}

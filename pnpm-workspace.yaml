@@ -1,9 +1,15 @@
-# Single package (ADR-004: workspace packages only once a second consumer exists).
+# Workspace (ADR-032, Task 703): the web app and the mobile app in apps/*, the shared packages in packages/*.
 # This file carries the pnpm settings that QG-08 requires.
 packages:
-  - .
+  - apps/*
+  - packages/*
 
-# Install-script allowlist (QG-08, TH-024): no dependency may run an install script unless listed here.
-# Empty on purpose: nothing in the current tree needs one. strictDepBuilds turns an unlisted script into an error.
-onlyBuiltDependencies: []
+# Install-script allowlist (QG-08, TH-024): no dependency may run an install script unless listed here; strictDepBuilds
+# turns an unlisted script into an error. Each entry carries its reason.
+onlyBuiltDependencies:
+  # Task 705 (Expo's Metro file watcher): ships prebuilt binaries per platform, and its install script
+  # (scripts/build-from-source.js) does nothing unless npm_config_build_from_source=true. It is listed because pnpm 10.28's
+  # strictDepBuilds also fails on a script marked as ignored (ignoredBuiltDependencies and allowBuilds were tried);
+  # reserv marks it false on its newer pnpm. No network access, no compilation.
+  - '@parcel/watcher'
 strictDepBuilds: true

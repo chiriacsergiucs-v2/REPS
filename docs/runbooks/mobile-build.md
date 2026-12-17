@@ -1,0 +1,80 @@
+# Runbook: the mobile app (run, export check, EAS builds)
+
+Task 705 (ADR-032 phase 3). The app is `apps/mobile` (`@ritm/mobile`): one role-aware Expo app for Android and iPhone,
+following reserv's `apps/mobile` and ADR-015/016 except where a Ritm rule forbids it (ADR-032 revision of 2026-12-16;
+Question 173).
+
+## What exists
+
+- Expo SDK 58 with Expo Router, the versions reserv pins (exact here, no `~`). React and React Native are pinned to
+  19.3.0 and 0.88.0 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
+- `app/_layout.tsx` calls `setupPlatform()` (`src/platform/setup.ts`) first and holds the splash until it resolves;
+  `app/index.tsx` is the signed-out welcome screen; `app/sign-in.tsx` is a stub that Task 707 replaces (its send button
+  is disabled; nothing is sent).
+- `src/platform` is the only place that imports `@ritm/backend` and `@ritm/device` (lint and `tests/architecture`). The
+  Supabase session is in `expo-secure-store`; the same-device draft and pending-command store is on AsyncStorage with the
+  semantics of the web IndexedDB adapter; the connection state is `expo-network`; the launch link is `expo-linking`.
+- `packages/tokens` holds `tokens.json` (the design-system artifact's file, byte for byte) and the generated native
+  theme; `packages/ui-native` is the kit. No web stylesheet is generated (follow-up task).
+- Not added on purpose: Sentry and any telemetry (QG-08), EAS Update (`updates` url, `runtimeVersion`, a new origin),
+  i18next (`@ritm/i18n` `t()` instead), TanStack Query, NestJS, Drizzle. Every Expo or EAS script sets
+  `EXPO_NO_TELEMETRY=1`.
+
+## Run
+
+```text
+pnpm install --frozen-lockfile
+pnpm mobile:ios          # or: pnpm mobile:android  (a development build or simulator is needed; Expo Go is not used)
+```
+
+The backend settings come from `EXPO_PUBLIC_BACKEND_URL` and `EXPO_PUBLIC_BACKEND_PUBLISHABLE_KEY` (public values, never a
+secret). The `development` and `preview` EAS profiles carry the staging values the web app already publishes
+(`.github/workflows/pages.yml`); for a local run put them in a git-ignored `apps/mobile/.env.local`. Without them the app
+starts signed out and sends nothing.
+
+## Checks
+
+| Check | Command |
+| --- | --- |
+| Bundle both platforms (Metro) | `pnpm mobile:export` (`expo export --platform ios --platform android`) |
+| Types | `pnpm typecheck` (root program, then `@ritm/ui-native` and `@ritm/mobile` each with their own tsconfig) |
+| Native theme is fresh | `pnpm tokens:check` (regenerate with `pnpm tokens:generate`) |
+| Config, EAS profiles and packages (no secret, no signing path, public variables only, exact pins, no network or telemetry package, placeholders listed here) | `pnpm check:mobile` |
+| Build tools absent from the web bundle (after `pnpm build`) | `node scripts/check-mobile.mjs --web-dist apps/web/dist` |
+
+CI runs `pnpm check:mobile`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. An EAS build workflow is not built (Task 718).
+| Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
+
+## EAS builds (on demand, never on every push)
+
+Run from the repository root; EAS CLI is `npx --yes eas-cli@25.1.1`, not a dependency. Profiles in `apps/mobile/eas.json`:
+`development` (development client; iOS simulator, Android APK), `development-device` (iOS device), `preview` (store
+distribution: TestFlight and the Play internal track) and `preview-apk` (internal APK), `production` (store, no backend
+variables set until the owner decides). `pnpm mobile:build:dev:ios`, `…:dev:android`, `…:dev:device:ios`,
+`…:preview:ios`, `…:preview:android`, `…:preview:apk`, `mobile:submit:preview`. A build needs an Expo account and, for
+the stores, Apple and Google accounts: owner actions (Question 170, Task 711). No signing material is ever in the
+repository (QG-12); EAS manages credentials.
+
+## Placeholders the owner replaces (Task 711, Question 170)
+
+| Where | Placeholder |
+| --- | --- |
+| `apps/mobile/app.json` `android.package` | `[ANDROID_APPLICATION_ID]` |
+| `apps/mobile/app.json` `ios.bundleIdentifier` | `[IOS_BUNDLE_ID]` |
+| `apps/mobile/app.config.ts` (comment) | EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: left out so the export works; add them when the Expo account exists |
+| `apps/mobile/eas.json` `submit.*.ios.ascAppId` | `[ASC_APP_ID]` |
+| `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
+
+Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the Supabase
+auth redirect URL for `ritm://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
+against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
+whole number).
+
+## Unverified
+
+Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
+and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
+`@supabase/supabase-js` in React Native (URL handling); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
+sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
+the app is already running is not handled until Task 707); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
+themselves.

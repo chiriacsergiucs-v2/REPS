@@ -1,0 +1,16 @@
+{
+  "name": "@ritm/domain-measurement",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Ritm measurement domain: the platform-neutral model and data (no UI, no browser code); the web screens stay in apps/web (ADR-032, ADR-022, source-only).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model/index.ts",
+    "./data": "./src/data/index.ts"
+  },
+  "dependencies": {
+    "@ritm/shared": "workspace:*"
+  }
+}

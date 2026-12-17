@@ -7,7 +7,7 @@ import { GENERATORS } from '../../scripts/docs-generate.mjs';
 
 const scripts = JSON.parse(readFileSync('package.json', 'utf8')).scripts;
 // check:* scripts that CI runs as their own S0 steps, not inside docs:check.
-const OWN_STEP = new Set(['check:ids', 'check:licences', 'check:workflows', 'check:quarantine']);
+const OWN_STEP = new Set(['check:ids', 'check:licences', 'check:workflows', 'check:quarantine', 'check:mobile']);
 
 describe('docs runner', () => {
   test('docs:check covers every check:* script except the ones with their own CI step', () => {

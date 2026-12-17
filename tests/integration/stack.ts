@@ -6,7 +6,7 @@
 // (scripts/with-local-stack.mjs, QG-12); every write goes through the same SQL functions the app calls (ADR-009).
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { HEALTH_CONSENT_VERSION } from '../../src/domains/identity/model/consent.ts';
+import { HEALTH_CONSENT_VERSION } from '../../packages/domain-identity/src/model/consent.ts';
 
 const API = process.env.VITE_BACKEND_URL ?? '';
 const KEY = process.env.VITE_BACKEND_PUBLISHABLE_KEY ?? '';

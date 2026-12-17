@@ -1,0 +1,117 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+import { featureDefines } from './src/app/features.ts';
+import { readControllerIdentity } from './src/platform/controller.ts';
+import { demoRoutes } from '../../scripts/demo/demo-routes.ts';
+
+// Served from the repository's GitHub Pages path (ADR-018).
+const BASE = '/RitM/';
+
+/** The backend origin allowed by the CSP (WP-025 sets VITE_BACKEND_URL); none until then. */
+function backendOrigin(): string | null {
+  const raw = process.env.VITE_BACKEND_URL;
+  return raw ? new URL(raw).origin : null;
+}
+
+/**
+ * Content-Security-Policy as a meta tag (ADR-018: GitHub Pages sets no headers; ADR-021, TH-025): only this origin and
+ * the backend origin. Also no referrer (UI-D25) and the build sha on <html data-build> (D-428 update checks).
+ */
+export function cspContent(backend: string | null): string {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self'",
+    "font-src 'self'",
+    `connect-src 'self'${backend ? ` ${backend}` : ''}`,
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join('; ');
+}
+
+/**
+ * The data controller's identity (ADR-027, WP-083): a malformed release value fails the build with the setting's name
+ * (never its value); placeholders do not, because the release checklist, not the build, gates them (ADR-027 option A).
+ * The fact is written to <html data-controller="placeholder|set"> so the release record can read it from the build.
+ */
+export function controllerState(env: NodeJS.ProcessEnv = process.env): 'placeholder' | 'set' {
+  const controller = readControllerIdentity(env);
+  if (!controller.ok)
+    throw new Error(`${controller.error.setting} must be one line of text (ADR-027); fix the release setting`);
+  return controller.value.isPlaceholder ? 'placeholder' : 'set';
+}
+
+function securityHeaders(): Plugin {
+  return {
+    name: 'ritm-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) =>
+        html
+          .replace(
+            '<html lang="ro">',
+            `<html lang="ro" data-build="${process.env.VITE_BUILD_SHA ?? 'dev'}" data-controller="${controllerState()}">`,
+          )
+          .replace(
+            '<meta charset="UTF-8" />',
+            `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${cspContent(backendOrigin())}" />\n    <meta name="referrer" content="no-referrer" />`,
+          ),
+    },
+  };
+}
+
+const listFiles = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? listFiles(path) : [path];
+  });
+
+/**
+ * WP-029: writes dist/sw.js from src/app/pwa/sw.js with the list of this build's shell files, and dist/404.html, a
+ * copy of index.html, so a deep path such as /invitatie loads the app on the static host (RV4-006).
+ */
+function pwaShell(): Plugin {
+  let root = process.cwd();
+  let outDir = resolve(root, 'dist');
+  return {
+    name: 'ritm-pwa-shell',
+    apply: 'build',
+    configResolved(config) {
+      // Resolved against the app root, so the build does not depend on the directory it is started from.
+      root = config.root;
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    writeBundle() {
+      const index = readFileSync(join(outDir, 'index.html'), 'utf8');
+      writeFileSync(join(outDir, '404.html'), index);
+      const files = listFiles(outDir)
+        .map((path) => relative(outDir, path).split(sep).join('/'))
+        .filter((file) => !['sw.js', '404.html'].includes(file) && !file.endsWith('.map'))
+        .sort();
+      const hash = createHash('sha256');
+      for (const file of files) hash.update(file).update(readFileSync(join(outDir, file)));
+      const version = `${process.env.VITE_BUILD_SHA ?? 'dev'}-${hash.digest('hex').slice(0, 12)}`;
+      const precache = files.map((file) => `${BASE}${file}`);
+      const worker = readFileSync(join(root, 'src/app/pwa/sw.js'), 'utf8')
+        .replace('__RITM_VERSION__', version)
+        .replace('__RITM_SCOPE__', BASE)
+        .replace('__RITM_SHELL__', `${BASE}index.html`)
+        .replace('__RITM_PRECACHE__', JSON.stringify(precache));
+      writeFileSync(join(outDir, 'sw.js'), worker);
+    },
+  };
+}
+
+export default defineConfig({
+  base: BASE,
+  define: featureDefines(),
+  plugins: [react(), securityHeaders(), pwaShell(), demoRoutes()],
+});

@@ -1,0 +1,52 @@
+// The food context every food screen and the journal's food section (SCR-010) get (FLOW 12). Kept apart from
+// screens-food.tsx so the journal, in the start chunk, does not load the food route chunk (G-092).
+import { useMemo } from 'react';
+import type { FoodContext, FoodNav } from '../domains/food/index.ts';
+import { civilDateAt, isIanaZone, type IanaZone } from '@ritm/shared/time';
+import { FOOD_PATHS } from './routes-food.ts';
+import { href, useRouter } from './router.tsx';
+import { useOnlineStatus, useServices } from './services.tsx';
+
+/** The device's zone (D-306, D-307: only the default date depends on it; a stored date never does). */
+function deviceZone(): IanaZone {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return (isIanaZone(zone) ? zone : 'UTC') as IanaZone;
+}
+
+/** The services and links every food screen needs; null until the account is known (the guard waits for it). */
+export function useFoodContext(): FoodContext | null {
+  const { account, data, now } = useServices();
+  const { navigate } = useRouter();
+  const online = useOnlineStatus();
+  const zone = useMemo(() => deviceZone(), []);
+  // The date when the screen opened (D-306), fixed for the screen's life.
+  const today = useMemo(() => civilDateAt(now(), zone), [now, zone]);
+  const nav = useMemo<FoodNav>(
+    () => ({
+      day: (date) => `${FOOD_PATHS.food}/${date}`,
+      entry: (id) => `${FOOD_PATHS.entry}/${id}`,
+      edit: (id) => `${FOOD_PATHS.entry}/${id}/editeaza`,
+      add: (params = {}) => {
+        const query = new URLSearchParams();
+        if (params.date) query.set('data', params.date);
+        if (params.copy) query.set('copiaza', params.copy);
+        if (params.replace) query.set('inlocuieste', params.replace);
+        const text = query.toString();
+        return text ? `${FOOD_PATHS.add}?${text}` : FOOD_PATHS.add;
+      },
+      energy: (date) => (date ? `${FOOD_PATHS.energy}?data=${date}` : FOOD_PATHS.energy),
+      goals: () => FOOD_PATHS.goals,
+      href,
+      go: (path, options) => navigate(path, options),
+      // UI-D22: back when the previous entry is the parent, otherwise replace with the parent; never push.
+      back: (parent) => {
+        const state = window.history.state as { ritmPrev?: string } | null;
+        if (state?.ritmPrev === parent) window.history.back();
+        else navigate(parent, { replace: true });
+      },
+    }),
+    [navigate],
+  );
+  if (!account) return null;
+  return { data: data.food, accountId: account.id, nav, today, zone, online, now };
+}

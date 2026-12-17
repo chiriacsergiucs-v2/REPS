@@ -1,0 +1,15 @@
+{
+  "name": "@ritm/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ritm design tokens: the design-system artifact's tokens.json and the typed native theme generated from it (ADR-032, source-only).",
+  "exports": {
+    ".": "./src/native.ts",
+    "./tokens.json": "./tokens.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-native.mjs",
+    "check": "node scripts/generate-native.mjs --check"
+  }
+}

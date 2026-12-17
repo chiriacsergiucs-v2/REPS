@@ -2,7 +2,7 @@
 // (AC-F021-02): the dialog states the effect, focuses "Anulează", and cancelling sends nothing (F-002 Cancellation).
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '../../../src/platform/i18n/index.ts';
+import { t } from '@ritm/i18n';
 import { ALEX, connection, fakeConsent } from '../fakes/consent.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 

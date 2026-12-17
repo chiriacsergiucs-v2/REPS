@@ -2,6 +2,7 @@
 // `column=eq.value`). It narrows what is asked for; row-level security still decides what may be read (ADR-009). The
 // SDK is replaced by a fake: no request leaves.
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/setup.ts';
 
 const calls: { from: string[]; select: string[]; eq: [string, string][] } = { from: [], select: [], eq: [] };
 
@@ -33,11 +34,17 @@ vi.mock('@supabase/supabase-js', () => ({
   }),
   isAuthApiError: () => false,
 }));
-vi.mock('../../../src/platform/config.ts', () => ({
-  config: { basePath: '/RitM/', backendUrl: 'https://backend.example.test', backendKey: 'sb_publishable_test' },
-}));
+/** The backend settings of these tests (Task 704: injected into the door, no longer read from config.ts). */
+const settings = {
+  url: 'https://backend.example.test',
+  publishableKey: 'sb_publishable_test',
+  basePath: '/RitM/',
+  production: false,
+  clientBuild: 0,
+};
 
-const backend = await import('../../../src/platform/backend/index.ts');
+const backend = await import('@ritm/backend');
+backend.configureBackend({ settings, sessionStore: webSessionStore, environment: webEnvironment });
 
 beforeEach(() => {
   calls.from = [];

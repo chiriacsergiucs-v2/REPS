@@ -1,0 +1,10 @@
+{
+  "name": "@ritm/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ritm platform-neutral kernel: results, errors, ids, time, decimals and the one console logger (ADR-032, source-only).",
+  "exports": {
+    "./*": "./src/*.ts"
+  }
+}

@@ -26,6 +26,7 @@ jobs:
       impact: ${{ steps.match.outputs.impact }}
       main_safe: ${{ steps.match.outputs.main_safe }}
       sql: ${{ steps.match.outputs.sql }}
+      mobile: ${{ steps.match.outputs.mobile }}
       e2e: ${{ steps.match.outputs.e2e }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +45,7 @@ jobs:
         run: |
           impact=full
           sql=true
+          mobile=true
           main_safe=false
           base=""
           if [ "$EVENT" = pull_request ]; then
@@ -57,13 +59,17 @@ jobs:
             impact=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs "$EVENT" "$RELEASE" "$main_safe")
             # S3 only when a changed path can reach the SQL or local-stack integration tests (D-722).
             sql=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs --sql "$EVENT" "$RELEASE" "$main_safe")
+            # S4 mobile only when a changed path can reach the Expo bundle, the tokens or the mobile config (Task 706).
+            mobile=$(printf '%s\n' "$changed" | node scripts/ci/impact-matcher.mjs --mobile "$EVENT" "$RELEASE" "$main_safe")
             printf '%s\n' "$changed"
           fi
           case "$impact" in docs|docs-tooling|dashboard|product|full) ;; *) impact=full ;; esac
           [ "$sql" = false ] || sql=true
-          echo "impact=$impact sql=$sql"
+          [ "$mobile" = false ] || mobile=true
+          echo "impact=$impact sql=$sql mobile=$mobile"
           echo "impact=$impact" >> "$GITHUB_OUTPUT"
           echo "sql=$sql" >> "$GITHUB_OUTPUT"
+          echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
           echo "main_safe=$main_safe" >> "$GITHUB_OUTPUT"
           # Owner decision 2026-12-14 (G-124): browser E2E is paused in CI until the first production release.
           # It still runs for a release pull request and a manual run; verify-needs.mjs requires it for a release.
@@ -221,11 +227,13 @@ jobs:
         env:
           VITE_BUILD_SHA: ${{ github.sha }}
       - name: Bundle size report of this build (T-201, QG-18)
-        run: node scripts/ci/bundle-size.mjs report dist/assets bundle-size/bundle-size.json
+        run: node scripts/ci/bundle-size.mjs report apps/web/dist/assets bundle-size/bundle-size.json
       - name: Start chunk size budget (T-201, QG-18, D-481)
         run: node scripts/ci/bundle-size.mjs budget bundle-size/bundle-size.json
-      - name: Secret scan of src/ and dist/ (T-177)
+      - name: Secret scan of apps/web/src/, packages/ and apps/web/dist/ (T-177)
         run: pnpm scan:secrets
+      - name: Mobile build tools absent from the web bundle (Task 706)
+        run: node scripts/check-mobile.mjs --web-dist apps/web/dist
       - name: Bundle presence, CSP and origins (T-201, T-178, T-177)
         run: pnpm test:build --reporter=default --reporter=json --outputFile.json=reports/build.json
       # The newest unexpired report uploaded by a `main` push run (the step below); none on the first run.
@@ -300,6 +308,29 @@ jobs:
         if: always()
         run: pnpm exec supabase stop --no-backup
 
+  mobile:
+    name: S4 mobile
+    needs: [changes]
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      # No telemetry, no Expo or EAS login, no secret: Metro bundles the app from the repository only (ADR-032, QG-08).
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Mobile config, EAS profiles and package check (Task 706)
+        run: pnpm check:mobile
+      - name: Native theme is fresh
+        run: pnpm tokens:check
+      - name: Bundle the app for iOS and Android (Metro, expo export)
+        run: pnpm mobile:export
+
   dashboard_build:
     name: S4 dashboard build
     needs: [changes]
@@ -345,7 +376,7 @@ jobs:
 
   verify:
     name: verify
-    needs: [changes, static, unit, ui, sql, build, dashboard_build, e2e, dashboard_e2e]
+    needs: [changes, static, unit, ui, sql, build, mobile, dashboard_build, e2e, dashboard_e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

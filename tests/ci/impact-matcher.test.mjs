@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { classify, needsSql, sqlClosure } from '../../scripts/ci/impact-matcher.mjs';
+import { classify, needsMobile, needsSql, sqlClosure } from '../../scripts/ci/impact-matcher.mjs';
 
 describe('T-218 impact matcher', () => {
   test.each([
@@ -26,15 +26,20 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/research/dashboard/workspace/pt-wp-mapping.json', 'full'],
     ['M\tdocs/research/dashboard/workspace/model/mapping.mjs', 'full'],
     ['M\tdocs/research/dashboard/workspace/model/progress.mjs', 'full'],
-    ['M\tsrc/domains/food/model/food.ts', 'product'],
-    ['M\tsrc/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
+    ['M\tapps/web/src/domains/food/model/food.ts', 'product'],
+    ['M\tapps/web/src/domains/food/model/food.ts\nM\tdocs/research/dashboard/app/src/App.tsx', 'full'],
     ['M\tdocs/research/dashboard/app/vite.config.ts', 'full'],
     ['M\tdocs/research/dashboard/app/src/components/Unclassified.tsx', 'full'],
     ['M\tdocs/research/competitor-research.md', 'dashboard'],
     ['M\tpackage.json', 'full'],
+    ['M\tpnpm-workspace.yaml', 'full'],
+    ['M\ttsconfig.base.json', 'full'],
+    ['M\tapps/web/package.json', 'full'],
+    ['M\tpackages/shared/src/result.ts', 'full'],
+    ['M\tapps/web/src/domains/food/model/food.ts\nM\tapps/web/package.json', 'full'],
     ['M\t.github/workflows/ci.yml', 'full'],
     ['M\tscripts/ci/impact-matcher.mjs', 'full'],
-    ['M\tsrc/app/App.tsx', 'full'],
+    ['M\tapps/web/src/app/App.tsx', 'full'],
     ['M\tsupabase/migrations/001.sql', 'full'],
     ['M\tdocs/flow-06/test-matrix.md', 'full'],
     ['M\tdocs/research/dashboard/app/src/App.tsx\nM\tscripts/check-workspace-traceability.mjs', 'full'],
@@ -69,25 +74,32 @@ describe('T-218 impact matcher', () => {
 
 // D-722: S3 runs only when a changed path can reach the SQL tests or the local-stack integration tests.
 describe('T-218 S3 matcher', () => {
-  const closure = new Set(['vitest.config.ts', 'tests/integration/stack.ts', 'src/domains/identity/ui/SignInForm.tsx']);
+  const closure = new Set([
+    'vitest.config.ts',
+    'tests/integration/stack.ts',
+    'apps/web/src/domains/identity/ui/SignInForm.tsx',
+  ]);
   test.each([
     ['M\tdocs/flow-07/operating-model.md', false],
     ['M\tdocs/flow-07/work-packages.json\nM\tdocs/flow-08/dashboard.html', false],
     ['M\tgoals/reports/x.md\nA\t.claude/skills/build/SKILL.md', false],
-    ['M\tsrc/domains/food/ui/FoodScreen.tsx\nM\ttests/ui/food.test.tsx', false],
-    ['M\tsrc/domains/food/model/food.ts\nM\tsrc/ui-kit/Button.tsx\nM\tsrc/app/App.tsx', false],
+    ['M\tapps/web/src/domains/food/ui/FoodScreen.tsx\nM\ttests/ui/food.test.tsx', false],
+    [
+      'M\tapps/web/src/domains/food/model/food.ts\nM\tapps/web/src/ui-kit/Button.tsx\nM\tapps/web/src/app/App.tsx',
+      false,
+    ],
     ['M\te2e/smoke.spec.ts\nM\tdocs/research/dashboard/app/src/App.tsx', false],
     ['M\tdocs/flow-04/sql-checks.sql', true],
     ['M\tsupabase/migrations/001.sql', true],
     ['M\tsupabase/README.md', true],
     ['M\tsupabase/config.toml', true],
-    ['M\tsrc/domains/food/data/index.ts', true],
-    ['M\tsrc/domains/food/index.ts', true],
-    ['M\tsrc/platform/backend/index.ts', true],
-    ['M\tsrc/shared/result.ts', true],
+    ['M\tapps/web/src/domains/food/data/index.ts', true],
+    ['M\tapps/web/src/domains/food/index.ts', true],
+    ['M\tpackages/backend/src/backend.ts', true],
+    ['M\tpackages/shared/src/result.ts', true],
     ['M\ttests/integration/new.test.ts', true],
     ['M\ttests/integration/stack.ts', true],
-    ['M\tsrc/domains/identity/ui/SignInForm.tsx', true],
+    ['M\tapps/web/src/domains/identity/ui/SignInForm.tsx', true],
     ['M\tvitest.config.ts', true],
     ['M\tpackage.json', true],
     ['M\tpnpm-lock.yaml', true],
@@ -117,12 +129,59 @@ describe('T-218 S3 matcher', () => {
     for (const file of [
       'vitest.config.ts',
       'tests/integration/stack.ts',
-      'src/app/features.ts',
-      'src/platform/backend/index.ts',
-      'src/domains/identity/ui/SignInForm.tsx',
+      'apps/web/src/app/features.ts',
+      'apps/web/src/platform/setup.ts',
+      'apps/web/src/domains/identity/ui/SignInForm.tsx',
     ]) {
       expect(real.has(file)).toBe(true);
     }
-    expect(needsSql('M\tsrc/app/features.ts', 'pull_request')).toBe(true);
+    expect(needsSql('M\tapps/web/src/app/features.ts', 'pull_request')).toBe(true);
+  });
+});
+
+// Task 706: S4 mobile runs when a changed path can reach the Expo bundle, and for anything unknown.
+describe('T-218 mobile matcher', () => {
+  test.each([
+    ['M\tdocs/flow-07/operating-model.md', false],
+    ['M\tplanning/tasks.json\nM\tplanning/test-gaps.md', false],
+    ['M\tapps/web/src/domains/food/ui/FoodScreen.tsx\nM\tapps/web/package.json', false],
+    ['M\tsupabase/migrations/001.sql\nM\te2e/smoke.spec.ts\nM\ttests/ui/food.test.tsx', false],
+    ['M\tscripts/ci/impact-matcher.mjs\nM\ttests/ci/impact-matcher.test.mjs', false],
+    ['M\tapps/mobile/README.md', true],
+    ['M\tapps/mobile/app/index.tsx', true],
+    ['M\tapps/mobile/eas.json', true],
+    ['M\tpackages/tokens/tokens.json', true],
+    ['M\tpackages/ui-native/src/Button.tsx', true],
+    ['M\tpackages/shared/src/result.ts', true],
+    ['M\tpackages/i18n/src/index.ts', true],
+    ['M\tpackages/device/src/index.ts', true],
+    ['M\tpackages/backend/src/backend.ts', true],
+    ['M\tpackages/domain-food/src/model/food.ts', true],
+    ['M\tpackages/domain-food/package.json', true],
+    ['M\tpnpm-lock.yaml', true],
+    ['M\tpackage.json', true],
+    ['M\ttsconfig.base.json', true],
+    ['M\t.github/workflows/ci.yml', true],
+    ['M\t.github/actions/setup/action.yml', true],
+    ['M\tscripts/check-mobile.mjs', true],
+    ['M\tscripts/check-licences.mjs', true],
+    ['M\tsomething-unknown.txt', true],
+    ['M\tdocs/flow-07/operating-model.md\nM\tpackages/shared/src/result.ts', true],
+    ['D\tREADME.md', true],
+    ['R100\tdocs/a.md\tdocs/b.md', true],
+    ['', true],
+  ])('%s needs S4 mobile: %s', (input, expected) => {
+    expect(needsMobile(input, 'pull_request')).toBe(expected);
+  });
+
+  test('manual, release and unverified main runs always run S4 mobile', () => {
+    expect(needsMobile('M\tREADME.md', 'workflow_dispatch', false, true)).toBe(true);
+    expect(needsMobile('M\tREADME.md', 'pull_request', true, false)).toBe(true);
+    expect(needsMobile('M\tREADME.md', 'push', false, false)).toBe(true);
+    expect(needsMobile('M\tREADME.md', 'push', false, true)).toBe(false);
+  });
+
+  test('large diffs run S4 mobile', () => {
+    expect(needsMobile(Array(300).fill('M\tREADME.md').join('\n'), 'pull_request')).toBe(true);
   });
 });

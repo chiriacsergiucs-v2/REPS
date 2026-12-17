@@ -2,9 +2,9 @@
 // 1280 px. The list holds accepted connections only; each row opens SCR-042.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { href } from '../../../src/app/router.tsx';
-import { t } from '../../../src/platform/i18n/index.ts';
-import type { AccountId } from '../../../src/shared/ids.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
+import { t } from '@ritm/i18n';
+import type { AccountId } from '@ritm/shared/ids';
 import { connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { renderApp, WIDTHS } from '../setup.tsx';
 import { TRAINER } from './coaching-render.tsx';

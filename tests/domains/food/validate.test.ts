@@ -1,11 +1,7 @@
 // food model validation (C-FO-10; BR-001..BR-005, BR-013; D-301, D-304, D-305, D-341): the same vectors the server
 // refuses (T-057), so Save is enabled only on `ok`. Nothing is clamped or repaired (ADR-012).
 import { describe, expect, test } from 'vitest';
-import {
-  validateFoodEntryInput,
-  type EnergyOnlyDraft,
-  type LabelEntryDraft,
-} from '../../../src/domains/food/model/index.ts';
+import { validateFoodEntryInput, type EnergyOnlyDraft, type LabelEntryDraft } from '@ritm/domain-food/model';
 
 const label = (over: Partial<LabelEntryDraft> = {}): LabelEntryDraft => ({
   route: 'manual',

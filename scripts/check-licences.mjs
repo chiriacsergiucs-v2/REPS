@@ -9,20 +9,23 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 // Permissive licences accepted for any dependency, runtime or dev.
-export const ALLOWED = new Set(['MIT', 'ISC', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'BlueOak-1.0.0']);
+export const ALLOWED = new Set([
+  'MIT',
+  'ISC',
+  'Apache-2.0',
+  'BSD-2-Clause',
+  'BSD-3-Clause',
+  '0BSD',
+  'BlueOak-1.0.0',
+  // Owner decision 2026-12-16 (Task 705, "Allow permissive + build-tool exceptions"): permissive licences pulled in by
+  // the Expo toolchain: MIT-0 (@csstools/color-helpers), Unlicense (big-integer, stream-buffers), Python-2.0 (argparse).
+  'MIT-0',
+  'Unlicense',
+  'Python-2.0',
+]);
 
 // Dev and build-time exceptions: package name pattern → licence and reason. Never valid for a runtime dependency.
 export const DEV_EXCEPTIONS = [
-  {
-    name: /^lightningcss(-[a-z0-9-]+)?$/,
-    licence: 'MPL-2.0',
-    reason: 'CSS minifier used by Vite at build time; unmodified, nothing of it ships in the bundle',
-  },
-  {
-    name: /^caniuse-lite$/,
-    licence: 'CC-BY-4.0',
-    reason: 'Browser support data read by build tools; not shipped',
-  },
   {
     // Owner decision 2026-12-10, word for word: "Allow dev-only (Recommended)" (G-014, T-191).
     name: /^axe-core$/,
@@ -31,6 +34,15 @@ export const DEV_EXCEPTIONS = [
       'Accessibility rules engine for the T-191 tests (jsdom find-it and Playwright), unmodified; a devDependency, ' +
       'nothing of it ships in the bundle',
   },
+];
+
+// Build-tool exceptions (owner decision 2026-12-16, Task 705): lightningcss (CSS minifier of Vite and Metro) and
+// caniuse-lite (browser support data), which pnpm counts as runtime once they sit under expo or react-native. They run
+// only in the Vite/Expo/Metro/Babel toolchain, unmodified; nothing of them ships in a bundle (scripts/check-mobile.mjs
+// --web-dist checks the web bundle). Valid for these names and licences only, never for another package.
+export const BUILD_TOOL_EXCEPTIONS = [
+  { name: /^lightningcss(-[a-z0-9-]+)?$/, licence: 'MPL-2.0' },
+  { name: /^caniuse-lite$/, licence: 'CC-BY-4.0' },
 ];
 
 // Analytics, telemetry, session-replay and error-reporting packages (ADR-016, ADR-021: no third-party telemetry).
@@ -96,6 +108,7 @@ export function checkLicences(all, prod) {
       const isRuntime = runtime.has(pkg.name);
       const ok = licenceAccepted(licence, (alt) => {
         if (ALLOWED.has(alt)) return true;
+        if (BUILD_TOOL_EXCEPTIONS.some((e) => e.licence === alt && e.name.test(pkg.name))) return true;
         return !isRuntime && DEV_EXCEPTIONS.some((e) => e.licence === alt && e.name.test(pkg.name));
       });
       if (!ok) {
@@ -130,14 +143,34 @@ function selfTest() {
   const pkg = (name) => [{ name, versions: ['1.0.0'] }];
   expectFail('GPL-3.0 dependency', checkLicences({ 'GPL-3.0': pkg('x') }, {}));
   expectFail('unknown licence', checkLicences({ Unknown: pkg('x') }, {}));
-  expectFail(
-    'dev exception used at runtime',
-    checkLicences({ 'MPL-2.0': pkg('lightningcss') }, { MIT: pkg('lightningcss') }),
+  expectPass(
+    'build-tool exception at runtime',
+    checkLicences({ 'MPL-2.0': pkg('lightningcss') }, { 'MPL-2.0': pkg('lightningcss') }),
   );
+  expectFail('build-tool exception for another package', checkLicences({ 'MPL-2.0': pkg('other-mpl') }, {}));
+  expectFail('GPL-3.0 as a build tool', checkLicences({ 'GPL-3.0': pkg('lightningcss') }, {}));
   expectFail('AND with a denied term', checkLicences({ 'MIT AND GPL-2.0': pkg('x') }, {}));
   expectPass('MIT dependency', checkLicences({ MIT: pkg('x') }, {}));
   expectPass('OR with one allowed term', checkLicences({ '(MIT OR GPL-3.0)': pkg('x') }, {}));
-  expectPass('dev exception at dev time', checkLicences({ 'MPL-2.0': pkg('lightningcss-linux-x64-gnu') }, {}));
+  expectPass('build tool binary at dev time', checkLicences({ 'MPL-2.0': pkg('lightningcss-linux-x64-gnu') }, {}));
+  expectPass(
+    'caniuse-lite at runtime',
+    checkLicences({ 'CC-BY-4.0': pkg('caniuse-lite') }, { 'CC-BY-4.0': pkg('caniuse-lite') }),
+  );
+  expectFail('CC-BY-4.0 for another package', checkLicences({ 'CC-BY-4.0': pkg('other-data') }, {}));
+  expectPass(
+    'MIT-0 (@csstools/color-helpers)',
+    checkLicences({ 'MIT-0': pkg('@csstools/color-helpers') }, { 'MIT-0': pkg('@csstools/color-helpers') }),
+  );
+  expectPass(
+    'Unlicense (big-integer)',
+    checkLicences({ Unlicense: pkg('big-integer') }, { Unlicense: pkg('big-integer') }),
+  );
+  expectPass(
+    'Python-2.0 (argparse)',
+    checkLicences({ 'Python-2.0': pkg('argparse') }, { 'Python-2.0': pkg('argparse') }),
+  );
+  expectFail('Python-2.0 AND GPL-3.0', checkLicences({ 'Python-2.0 AND GPL-3.0': pkg('argparse') }, {}));
   expectPass('axe-core as a dev-only test tool', checkLicences({ 'MPL-2.0': pkg('axe-core') }, {}));
   expectFail('axe-core at runtime', checkLicences({ 'MPL-2.0': pkg('axe-core') }, { 'MPL-2.0': pkg('axe-core') }));
   expectFail('another MPL-2.0 package', checkLicences({ 'MPL-2.0': pkg('axe-core-extra') }, {}));

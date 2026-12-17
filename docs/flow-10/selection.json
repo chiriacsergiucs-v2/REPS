@@ -73,6 +73,24 @@
       "approvedOn": "2026-12-15",
       "approvalText": "\"promote PR tracking and progress graphs into the register\"; answered \"Full add to scope (v1-standalone)\", \"Heaviest weight, best volume and best estimated 1RM\", \"Per exercise: top set weight over time\", Epley weight x (1 + reps/30), \"Best total in one session for an exercise: sum of weight x reps\", and \"Per-exercise record list plus a new record mark on the set\"",
       "changeClass": "C5"
+    },
+    {
+      "clients": [
+        "android",
+        "ios"
+      ],
+      "features": [],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-16",
+      "approvalText": "Option (1) of the ADR-032 scope change request: the native Android and iPhone clients enter the scope and phases 3 to 5 start, with the native screens of phase 4 (\"2 Plus, follow the exact infrastructure and app building logic we have in Reserv app\"). Recorded in docs/adr/ADR-032-multi-client-workspace-and-native-clients.md, Scope change request Decision, and Question 169 (planning/questions.json)",
+      "changeClass": "C5",
+      "adr": "ADR-032",
+      "note": "No feature is added: the 35 selected features are delivered on the native clients too. F-061 to F-063 (Health Connect) stay conditional and out of scope."
     }
+  ],
+  "clients": [
+    "web",
+    "android",
+    "ios"
   ]
 }

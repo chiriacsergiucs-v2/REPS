@@ -38,6 +38,16 @@ if (fail.length) {
   process.exit(1);
 }
 
+// Clients that deliver the selected features: web alone until the C5 decision of 2026-12-16 (ADR-032).
+const CLIENTS = ['web', 'android', 'ios'];
+const clients = selection.clients ?? ['web'];
+const badClients = clients.filter((c) => !CLIENTS.includes(c));
+if (badClients.length || !clients.includes('web')) {
+  console.error(`scope: clients must be web plus any of android, ios; got ${JSON.stringify(clients)}`);
+  process.exit(1);
+}
+const clientAdditions = (selection.additions ?? []).filter((a) => a.clients);
+
 const inScope = new Set(r.closure);
 // A package is in scope when it serves a selected feature or no feature (cross-cutting); others are kept, marked out.
 const wpIn = wps.filter((p) => !p.featureIds.length || p.featureIds.some((id) => inScope.has(id)));
@@ -86,6 +96,13 @@ const manifest = {
   approvalText: selection.approvalText,
   frozenSources: Object.fromEntries(Object.entries(SRC).map(([k, p]) => [k, { path: p, sha256: sha(p) }])),
   selected: [...selection.selected].sort(),
+  clients,
+  clientAdditions: clientAdditions.map((a) => ({
+    clients: a.clients,
+    approvedOn: a.approvedOn,
+    changeClass: a.changeClass,
+    adr: a.adr,
+  })),
   closure: r.closure,
   addedPrerequisites: r.added,
   workPackages: { inScope: order, outOfScope: wpOut },
@@ -116,6 +133,18 @@ when it is stale. The JSON twin is \`docs/flow-10/scope-manifest.json\`.
 - Owner's words: "${manifest.approvalText}".
 - Selected: ${manifest.selected.length} features. Closure: ${r.closure.length}. Prerequisites added by the closure:
   ${r.added.length ? r.added.join(', ') : 'none'}. Cycles: none. Ineligible items: none.
+
+## Clients
+
+${manifest.clients.join(', ')}. The ${manifest.selected.length} selected features are delivered on every listed client.${
+  clientAdditions.length
+    ? `
+
+${clientAdditions
+  .map((a) => `- ${a.clients.join(', ')}: added by ${a.changeClass} on ${a.approvedOn} (${a.adr}).`)
+  .join('\n')}`
+    : ''
+}
 
 ## Frozen source revision
 

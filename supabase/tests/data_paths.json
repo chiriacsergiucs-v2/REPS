@@ -25,6 +25,8 @@
     "food_day_nutrients",
     "food_fasts",
     "food_nutrient_targets",
+    "food_routine_items",
+    "food_suggestion_states",
     "food_week_totals",
     "food_water_day_totals",
     "food_water_entries",

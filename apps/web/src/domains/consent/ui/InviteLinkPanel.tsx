@@ -9,7 +9,7 @@ import { formatCode, invitationLink } from '@ritm/domain-consent/model';
 export interface InviteLinkPanelProps {
   token: string;
   code: string;
-  /** `<origin><base>` of the app, e.g. "https://example.org/RitM". */
+  /** `<origin><base>` of the app, e.g. "https://example.org/REPS". */
   appRoot: string;
   /** The invitation route, `/invitatie`. */
   invitationPath: string;

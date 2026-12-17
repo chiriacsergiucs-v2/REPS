@@ -17,7 +17,7 @@ import { LeaveGuardContext, type LeaveGuard, type LeaveGuardRegistry } from '../
 
 const base = config.basePath.endsWith('/') ? config.basePath : `${config.basePath}/`;
 
-/** The href of an in-app path, e.g. '/jurnal' → '/RitM/jurnal'. */
+/** The href of an in-app path, e.g. '/jurnal' → '/REPS/jurnal'. */
 export function href(path: string): string {
   return `${base}${path.replace(/^\/+/, '')}`;
 }

@@ -19,7 +19,7 @@ vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth }), isAuth
 const settings = {
   url: 'https://backend.example.test',
   publishableKey: 'sb_publishable_test',
-  basePath: '/RitM/',
+  basePath: '/REPS/',
   production: false,
   clientBuild: 0,
 };
@@ -38,15 +38,15 @@ describe('ADR-007 R-03 sign-in link', () => {
     await backend.requestEmailCode('a@example.test');
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: 'a@example.test',
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/RitM/` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/REPS/` },
     });
   });
 
   test('a link opened at launch starts the session and leaves no token in the address bar', async () => {
-    window.history.replaceState(null, '', '/RitM/#access_token=AT&refresh_token=RT&type=signup');
+    window.history.replaceState(null, '', '/REPS/#access_token=AT&refresh_token=RT&type=signup');
     backend.captureLaunchLink();
     expect(window.location.hash).toBe('');
-    expect(window.location.pathname).toBe('/RitM/');
+    expect(window.location.pathname).toBe('/REPS/');
     const restored = await backend.currentSession();
     expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'AT', refresh_token: 'RT' });
     expect(restored).toEqual({ ok: true, value: expect.objectContaining({ accountId: 'acc-1' }) });
@@ -55,7 +55,7 @@ describe('ADR-007 R-03 sign-in link', () => {
   });
 
   test('an expired link is removed from the address bar and the stored session is used', async () => {
-    window.history.replaceState(null, '', '/RitM/#error=access_denied&error_code=otp_expired');
+    window.history.replaceState(null, '', '/REPS/#error=access_denied&error_code=otp_expired');
     backend.captureLaunchLink();
     expect(window.location.hash).toBe('');
     expect(await backend.currentSession()).toEqual({ ok: true, value: null });
@@ -63,7 +63,7 @@ describe('ADR-007 R-03 sign-in link', () => {
   });
 
   test('an app fragment that is not an auth answer is left alone', () => {
-    window.history.replaceState(null, '', '/RitM/jurnal#zi');
+    window.history.replaceState(null, '', '/REPS/jurnal#zi');
     backend.captureLaunchLink();
     expect(window.location.hash).toBe('#zi');
     expect(backend.linkTokens('#access_token=A')).toBeNull();

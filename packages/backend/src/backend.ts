@@ -32,7 +32,7 @@ export type BackendSettings = {
   url: string;
   /** The backend's publishable key (row-level security decides every read and write, ADR-009). */
   publishableKey: string;
-  /** The path the app is served under, e.g. '/RitM/' (ADR-018); the sign-in link returns to it. */
+  /** The path the app is served under, e.g. '/REPS/' (ADR-018); the sign-in link returns to it. */
   basePath: string;
   production: boolean;
   /** This build's number for the minimum-version check (C-PL-05, D-450). */

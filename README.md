@@ -39,7 +39,7 @@ pnpm demo:seed
 pnpm demo
 ```
 
-Then open `http://localhost:5173/RitM/user` (athlete `atlet@demo.ritm.test`, opens the journal) or
-`http://localhost:5173/RitM/trainer` (trainer `antrenor@demo.ritm.test`, opens Conexiuni, where the athlete shares
+Then open `http://localhost:5173/REPS/user` (athlete `atlet@demo.ritm.test`, opens the journal) or
+`http://localhost:5173/REPS/trainer` (trainer `antrenor@demo.ritm.test`, opens Conexiuni, where the athlete shares
 workouts and food). Both are synthetic accounts, password `ritm-demo-only`, seeded by `supabase/demo/seed.sql`; every
 read and write still runs as that user under row-level security. Run `pnpm demo:seed` again to refresh the dates.

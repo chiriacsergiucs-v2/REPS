@@ -18,7 +18,7 @@ const TYPES: Record<string, string> = {
 
 export type StaticHost = { url: string; setRoot(dir: string): void; close(): Promise<void> };
 
-export async function startStaticHost(root: string, base = '/RitM/'): Promise<StaticHost> {
+export async function startStaticHost(root: string, base = '/REPS/'): Promise<StaticHost> {
   let current = root;
   const server: Server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);

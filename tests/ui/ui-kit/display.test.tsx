@@ -36,14 +36,14 @@ describe('CMP-021 ListRow', () => {
   test('the accessible name is title and meta; the trailing menu is a separate hit area', () => {
     render(
       <ListRow
-        to="/RitM/antrenamente/sesiune/1"
+        to="/REPS/antrenamente/sesiune/1"
         title="Spate și biceps"
         meta="7 dec. 2026"
         trailing={<button type="button">Meniu</button>}
       />,
     );
     const link = screen.getByRole('link', { name: 'Spate și biceps 7 dec. 2026' });
-    expect(link.getAttribute('href')).toBe('/RitM/antrenamente/sesiune/1');
+    expect(link.getAttribute('href')).toBe('/REPS/antrenamente/sesiune/1');
     expect(link.contains(screen.getByRole('button', { name: 'Meniu' }))).toBe(false);
   });
 
@@ -122,9 +122,9 @@ describe('CMP-024 ConflictPanel', () => {
 
 describe('CMP-025 DeniedState', () => {
   test('shows k:error.denied and a link back', () => {
-    render(<DeniedState backTo="/RitM/conexiuni" />);
+    render(<DeniedState backTo="/REPS/conexiuni" />);
     expect(screen.getByRole('alert').textContent).toContain(t('error.denied'));
-    expect(screen.getByRole('link', { name: t('action.back') }).getAttribute('href')).toBe('/RitM/conexiuni');
+    expect(screen.getByRole('link', { name: t('action.back') }).getAttribute('href')).toBe('/REPS/conexiuni');
   });
 });
 

@@ -18,12 +18,12 @@ beforeEach(() => window.sessionStorage.clear());
 describe('CMP-169 connection banner', () => {
   test('UIAC-SCR010-03 T-006 workouts ticked for Alex: "Conexiune cu Alex · Partajat: antrenamente" as a status', () => {
     note('shared', 'not_shared');
-    render(<ConnectionBanner sharingHref={(id) => `/RitM/conexiuni/antrenor/${id}`} />);
+    render(<ConnectionBanner sharingHref={(id) => `/REPS/conexiuni/antrenor/${id}`} />);
     const status = screen.getByRole('status');
     expect(status.textContent).toContain(
       t('journal.connected', { trainer: 'Alex', categories: t('category.workouts') }),
     );
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/RitM/conexiuni/antrenor/r1');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/REPS/conexiuni/antrenor/r1');
   });
 
   test('UIAC-SCR032-04 nothing ticked: "Conexiune cu Alex · Partajat: nimic"; dismissing removes it', async () => {

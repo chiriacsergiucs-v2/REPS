@@ -9,10 +9,10 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173/RitM/', browserName: 'chromium', trace: 'off' },
+  use: { baseURL: 'http://localhost:4173/REPS/', browserName: 'chromium', trace: 'off' },
   webServer: {
     command: 'pnpm preview --port 4173 --strictPort',
-    url: 'http://localhost:4173/RitM/',
+    url: 'http://localhost:4173/REPS/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

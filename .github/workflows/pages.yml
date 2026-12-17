@@ -1,8 +1,8 @@
 name: Pages
 # Publishes the production build of the app at the repository's GitHub Pages URL (ADR-018; owner instruction
-# 2026-12-09: "Deploy prod build", app at /RitM/, no backend yet), the FLOW 08 dashboard at /RitM/dashboard-technical/
-# and the feature-plan dashboard (docs/research/dashboard/README.md) at /RitM/dashboard-technical/plan/. The original
-# route /RitM/dashboard/ shows the presentation page (scripts/build-presentation.mjs): milestones and design choices, no
+# 2026-12-09: "Deploy prod build", app at /REPS/, no backend yet), the FLOW 08 dashboard at /REPS/dashboard-technical/
+# and the feature-plan dashboard (docs/research/dashboard/README.md) at /REPS/dashboard-technical/plan/. The original
+# route /REPS/dashboard/ shows the presentation page (scripts/build-presentation.mjs): milestones and design choices, no
 # delivery state (owner instruction 2026-12-16).
 # It runs after CI succeeds on a push to `main` (ADR-019) and builds that same sha, or by hand. Owner instruction
 # 2026-12-09 ("Skip prod for now, lets limit to staging and dev"; "point it at staging"): the build talks to the staging

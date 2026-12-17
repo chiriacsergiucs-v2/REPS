@@ -59,7 +59,7 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   await trainer.goto('');
   await signInHere(trainer, trainerEmail);
   await giveConsent(trainer);
-  await expect(trainer).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(trainer).toHaveURL(/\/REPS\/jurnal$/);
   await trainer.goto('conexiuni');
   await expect(trainer.getByRole('heading', { level: 1, name: 'Conexiuni' })).toBeVisible();
   await trainer.getByRole('link', { name: 'Invită un client' }).click();
@@ -69,7 +69,7 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   const linkField = trainer.getByLabel('Link de invitație');
   await expect(linkField).toBeVisible();
   const link = await linkField.inputValue();
-  expect(link).toMatch(/\/RitM\/invitatie#[A-Za-z0-9_-]{43}$/);
+  expect(link).toMatch(/\/REPS\/invitatie#[A-Za-z0-9_-]{43}$/);
   const token = link.split('#')[1] ?? '';
   expect(await trainer.getByLabel('Cod', { exact: true }).inputValue()).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
   expect(await trainer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -77,12 +77,12 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
 
   // Client: open the link signed out; the address drops the token and sign-in carries next=/invitatie only.
   await client.goto(link);
-  await expect(client).toHaveURL(/\/RitM\/autentificare\?next=%2Finvitatie$/);
+  await expect(client).toHaveURL(/\/REPS\/autentificare\?next=%2Finvitatie$/);
   await shot(client, '2-client-signin-from-link');
   await signInHere(client, clientEmail);
   await expect(client.getByRole('heading', { level: 1, name: 'Invitație de la Alex' })).toBeVisible();
   await expect(client.getByText(`Alex · ${trainerEmail}`)).toBeVisible();
-  await expect(client).toHaveURL(/\/RitM\/invitatie$/);
+  await expect(client).toHaveURL(/\/REPS\/invitatie$/);
   const workouts = client.getByRole('checkbox', { name: 'Partajez antrenamentele' });
   const food = client.getByRole('checkbox', { name: 'Partajez jurnalul de mâncare' });
   await expect(workouts).not.toBeChecked();
@@ -90,7 +90,7 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   await shot(client, '3-client-invitation-unticked');
   await client.getByRole('button', { name: 'Accept invitația' }).click();
   await giveConsent(client);
-  await expect(client).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(client).toHaveURL(/\/REPS\/jurnal$/);
 
   // Client: the connection exists with nothing shared; share workouts, then revoke them.
   await client.goto('conexiuni');

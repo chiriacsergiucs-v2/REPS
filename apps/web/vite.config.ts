@@ -8,7 +8,7 @@ import { readControllerIdentity } from './src/platform/controller.ts';
 import { demoRoutes } from '../../scripts/demo/demo-routes.ts';
 
 // Served from the repository's GitHub Pages path (ADR-018).
-const BASE = '/RitM/';
+const BASE = '/REPS/';
 
 /** The backend origin allowed by the CSP (WP-025 sets VITE_BACKEND_URL); none until then. */
 function backendOrigin(): string | null {

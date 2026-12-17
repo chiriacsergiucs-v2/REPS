@@ -14,11 +14,11 @@ const TOKEN = 'Tk3n_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-a';
 
 describe('C-CO-11 readInvitationSecret', () => {
   test('T-225 the token is read from the fragment only', () => {
-    expect(readInvitationSecret(`https://x.test/RitM/invitatie#${TOKEN}`, null)).toEqual({
+    expect(readInvitationSecret(`https://x.test/REPS/invitatie#${TOKEN}`, null)).toEqual({
       ok: true,
       value: { token: TOKEN },
     });
-    expect(readInvitationSecret(`https://x.test/RitM/invitatie?t=${TOKEN}`, null)).toEqual({
+    expect(readInvitationSecret(`https://x.test/REPS/invitatie?t=${TOKEN}`, null)).toEqual({
       ok: false,
       error: { kind: 'invalid', field: 'code', code: 'empty' },
     });
@@ -55,8 +55,8 @@ describe('C-CO-11 readInvitationSecret', () => {
 
 describe('invitation link and code display', () => {
   test('T-225 D-410 the link is <origin><base>/invitatie#<token>, with no query', () => {
-    expect(invitationLink('https://x.test/RitM/', '/invitatie', TOKEN)).toBe(`https://x.test/RitM/invitatie#${TOKEN}`);
-    expect(invitationLink('https://x.test/RitM', '/invitatie', TOKEN)).toBe(`https://x.test/RitM/invitatie#${TOKEN}`);
+    expect(invitationLink('https://x.test/REPS/', '/invitatie', TOKEN)).toBe(`https://x.test/REPS/invitatie#${TOKEN}`);
+    expect(invitationLink('https://x.test/REPS', '/invitatie', TOKEN)).toBe(`https://x.test/REPS/invitatie#${TOKEN}`);
   });
 
   test('T-091 the code shows as two groups of five', () => {

@@ -51,7 +51,7 @@ test('T-083 T-241 T-095 invite, accept with workouts, the trainer reads them; a 
   await trainer.goto('');
   await signInHere(trainer, trainerEmail);
   await giveConsent(trainer);
-  await expect(trainer).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(trainer).toHaveURL(/\/REPS\/jurnal$/);
   await trainer.goto('conexiuni/invita');
   await trainer.getByLabel('Numele tău, așa cum îl vede clientul').fill('Alex');
   await trainer.getByLabel('Etichetă privată pentru client').fill('Ana – luni/joi');
@@ -64,7 +64,7 @@ test('T-083 T-241 T-095 invite, accept with workouts, the trainer reads them; a 
   await client.getByRole('checkbox', { name: 'Partajez antrenamentele' }).check();
   await client.getByRole('button', { name: 'Accept invitația' }).click();
   await giveConsent(client);
-  await expect(client).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(client).toHaveURL(/\/REPS\/jurnal$/);
   await client.goto('antrenamente');
   await client.getByRole('button', { name: 'Începe antrenamentul' }).click();
   await client.getByRole('button', { name: 'Adaugă exercițiu' }).click();

@@ -66,11 +66,11 @@ test('first screens for the dashboard', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
   await capture(page, 'consent', 'Consent for health data before the first journal use (SCR-057)');
   await page.getByRole('button', { name: 'Sunt de acord' }).click();
-  await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(page).toHaveURL(/\/REPS\/jurnal$/);
 
   // Food: one label entry (60 kcal per 100 g × 150 g) and one energy-only entry.
   await page.goto('mancare');
-  await expect(page).toHaveURL(/\/RitM\/mancare\/\d{4}-\d{2}-\d{2}$/);
+  await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
   const day = page.url();
   await page.getByRole('button', { name: 'Adaugă mâncare' }).click();
   await page.getByRole('link', { name: 'Introdu valorile de pe etichetă' }).click();

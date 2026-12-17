@@ -52,8 +52,8 @@ enabled = false
 [auth]
 enabled = true
 # Local Vite dev server with the GitHub Pages base path (vite.config.ts, ADR-018).
-site_url = "http://127.0.0.1:5173/RitM/"
-additional_redirect_urls = ["http://localhost:5173/RitM/"]
+site_url = "http://127.0.0.1:5173/REPS/"
+additional_redirect_urls = ["http://localhost:5173/REPS/"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10

@@ -48,7 +48,7 @@ test('T-245 a redeployed build is offered with "Reîncarcă" and served after it
   expect(await page.locator('html').getAttribute('data-build')).toBe('sha-first');
 
   // Only the shell's own files are cached; a same-origin response that is not a shell file is never stored.
-  await page.evaluate(() => fetch('/RitM/not-a-shell-file.json').catch(() => undefined));
+  await page.evaluate(() => fetch('/REPS/not-a-shell-file.json').catch(() => undefined));
   const cached = await page.evaluate(async () => {
     const keys = await caches.keys();
     const urls = (
@@ -60,9 +60,9 @@ test('T-245 a redeployed build is offered with "Reîncarcă" and served after it
   });
   expect(cached.keys).toHaveLength(1);
   expect(cached.keys[0]).toMatch(/^ritm-shell-sha-first-/);
-  expect(cached.urls).not.toContain('/RitM/not-a-shell-file.json');
-  expect(cached.urls).toContain('/RitM/index.html');
-  expect(cached.urls.every((u) => u.startsWith('/RitM/') && !u.endsWith('sw.js') && !u.endsWith('404.html'))).toBe(
+  expect(cached.urls).not.toContain('/REPS/not-a-shell-file.json');
+  expect(cached.urls).toContain('/REPS/index.html');
+  expect(cached.urls.every((u) => u.startsWith('/REPS/') && !u.endsWith('sw.js') && !u.endsWith('404.html'))).toBe(
     true,
   );
 

@@ -16355,7 +16355,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Batch 7: BLOCKED, not built. Question 61 (answered 2026-12-15): no native or hybrid shell and no watch companion in the pilot or V1 (ADR-002 option A), so no paired-watch set payload exists to queue, and its shape is not defined anywhere in the repo. Question 62 allows device-only fields only with a device-store schema change plus an ADR-010 amendment, and the held payload is sent through the finish path, which is the offline finishing that Question 13 keeps unbuilt. Reopens when a native-only feature is selected into scope (Question 61) or F-059 is approved (Question 13)."
+        }
+      ],
       "was": [
         "PT-413"
       ],
@@ -17576,7 +17581,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Batch 7: BLOCKED, not built. Conflict with ADR-010 (docs/adr-done/ADR-010-offline-and-sync.md, 'Not built: offline finishing (F-059)'; D-317: a Finish with no connection is refused and nothing is queued) and Question 13 (answered 2026-12-15): 'Keep D-317 for V1 and the pilot: a Finish with no connection is refused and nothing is queued ... F-059 stays conditional and unselected'; CLAUDE.md hard rule 'offline finishing is not built'. The task asks for exactly that queue (it reverses ADR-010, task text: PA-015 option (b)); Question 62 answered option (c) not (b). Reopens only if pilot-gym evidence reopens F-059."
+        }
+      ],
       "was": [
         "PT-444"
       ],

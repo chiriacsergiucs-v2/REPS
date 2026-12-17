@@ -38209,7 +38209,7 @@
       "title": "Enforce per-package dependency declarations: checkPackageGraph also checks @ritm/shared, @ritm/backend and @ritm/device imports against each package and app manifest",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38223,11 +38223,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "tests/architecture/rules.ts checkDeclaredImports + 5 tests in tests/architecture/boundaries.test.ts (negative fixtures: undeclared import with file:line, unused declaration, non-workspace range); real tree passes; one real finding: apps/mobile declares @ritm/tokens imported only by app.config.ts, recorded as a documented config-only exemption (package.json files needed no change). docs/flow-04/domains.md updated. Local only: not pushed, merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 706 from the independent review MEDIUM on Tasks 702 to 704: checkPackageGraph does not check those imports against each manifest. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Implemented on local/task-717."
         }
       ],
       "was": [],

@@ -16,6 +16,12 @@
   takes the owning domain's reader (strength), so the platform holds no draft shape; an unparsable record is
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
+- **Revision 2026-12-17 (Task 147; change class C4, cites ADR-025 per Question 53 and Question 64; owner answer Question 100):**
+  §2.4 adds the type `SavedMeal` and C-FO-38 `saveSavedMeal` (`food_save_saved_meal`) and C-FO-39 `logSavedMeal`
+  (`food_log_saved_meal`); §3 lists both functions. A saved meal is a reusable template of foods and portions logged
+  in one tap; the register's meal group stays only the diary slot. Owner-only, no screen, no sharing. The log command
+  copies the lines as stored values into `copy` entries; it is its own explicit Save and does not weaken BR-014.
+  Impact: C-FO-38, C-FO-39 → tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-15 (Tasks 79, 81, 96; change class C4, cites ADR-025 per Question 53):** §2.4 adds C-FO-33
   `macroBreakdown` (pure model over C-FO-32; no energy factor in code until the owner records one) and C-FO-34
   `repeatFoodEntry` (`food_repeat_entry`, BR-049: 1 to 7 dates, more refused, never cut); §2.7 adds C-TR-10
@@ -311,6 +317,9 @@ export type FoodEntry = { id: Uuid; clientId: AccountId; route: FoodEntryInput['
   saturatedFatPerBasis: Decimal | null; cholesterolPerBasis: Decimal | null; sodiumPerBasis: Decimal | null;  // g, mg, mg
   journalDate: CivilDate; entryZone: IanaZone; copiedFrom: Uuid | null; recordedAt: Instant;
   updatedAt: Instant | null; deletedAt: Instant | null; revision: number };
+export type SavedMealLine = Omit<LabelEntryInput, 'route' | 'journalDate' | 'entryZone' | 'elapsedMs' | 'copiedFrom'>
+  & { energyValue: Decimal };                              // a line holds the label values and the portion as an entry does
+export type SavedMeal = { id: Uuid; clientId: AccountId; name: string; lines: SavedMealLine[]; revision: number };
 export type NutrientKey = 'fibre' | 'sugars' | 'salt' | 'saturatedFat' | 'cholesterol' | 'sodium';
 export type FoodField = 'labelEnergyValue' | 'energyUnit' | 'basis' | 'portionQuantity' | 'preparationState'
   | 'wholePortionConfirmed' | 'journalDate' | 'entryZone' | NutrientKey;
@@ -384,6 +393,8 @@ export type DayMacros = { journalDate: CivilDate; lines: { macro: 'protein' | 'f
 | C-FO-32 | `getDayMacros` | query | client | `{ date: CivilDate }` → `DayMacros` | `Unauthenticated` | Owner-only view (BR-025); no trainer aggregate (AC-F003-04) | — | view `food_day_macro_totals` (ADR-025, PT-001) | AC-F017-03, AC-F003-04 |
 | C-FO-33 | `macroBreakdown` | model | device | `(day: DayMacros, totals: DayTotals, factors?: EnergyFactors)` → `MacroBreakdown \| null` (`factors` defaults to `MACRO_ENERGY_FACTORS`: protein 4, fat 9, carbohydrate 4 kcal/g, D-512): grams per macro (C-FO-32 via `macroSummary`) and each macro's share of the macro energy in whole percent, half away from zero, exact decimals; `null` for a day with no entries; `no_share` with `kj_entries` (D-302; a day with any kJ entry gets no share), `no_macros` or `zero_energy`; `incomplete` when some entry lacks a macro | — | — | Pure; never stored (BR-008) | `food/model` (Task 81, PT-006) | AC-F017-03 |
 | C-FO-34 | `repeatFoodEntry` | command | client | `{ sourceId: Uuid; dates: CivilDate[] }` → `{ entries: FoodEntry[] }` (one entry per date, `copiedFrom` = the source, in date order: a `copy` entry for a label source; for an energy-only source an `energy_only` entry with the source's stored energy copied exactly, nothing derived, D-513) | `FoodError` with `Invalid<'dates'>` (`required`, `too_many` above 7, `duplicate`); `NotFound` for a source that is not the caller's live entry | Owner = actor (BR-046); source owned by the caller | `operationId`; the date set is hashed sorted; a changed payload is `OperationConflict`; one transaction | `food_repeat_entry` (ADR-025, ADR-010; BR-049, Task 79) | AC-F032-02, AC-F032-04 |
+| C-FO-38 | `saveSavedMeal` | command | client | `{ mealId?: Uuid; baseRevision?: number; name: string; lines: SavedMealLine[] }` → `SavedMeal` (without `mealId` a meal is created; with it the caller's meal is replaced whole and `baseRevision` is required) | `FoodError` with `Invalid` on `name`, `lines` (`required`), `baseRevision`, or any line field of C-FO-01 with the 1-based `line`; `NotFound`; `StaleRevision<SavedMeal>`; an energy-only line is `Invalid<'basis'>` (`required`) | Owner = actor; no trainer read (Question 100) | `operationId`; `baseRevision` on replace; one transaction | `food_save_saved_meal` (ADR-025, ADR-010; Task 147) | — |
+| C-FO-39 | `logSavedMeal` | command | client | `{ mealId: Uuid; journalDate: CivilDate; entryZone: IanaZone }` → `{ entries: FoodEntry[] }` (one `copy` entry per line, in line order, the stored values copied, `copiedFrom` empty) | `FoodError` with `Invalid<'journalDate' \| 'entryZone'>`; `NotFound` for a meal that is not the caller's | Owner = actor; meal owned by the caller | `operationId`; same id returns the first result, another meal, date or zone under it is `OperationConflict`; a new id writes the lines again; one transaction | `food_log_saved_meal` (ADR-025, ADR-010; Task 147) | — |
 | C-FO-35 | `getDailySeries` | query | client | `{ from: CivilDate; to: CivilDate }` → `{ days: DaySeriesPoint[] }`, `DaySeriesPoint = { journalDate; energy: { energyUnit; totalUnrounded: Decimal; entryCount }[]; macros: { macro; totalUnrounded: Decimal \| null; entriesWithValue; entriesWithout }[] }`, one point per journal date in the range with live entries, ascending; a macro no entry entered is `null`, never 0; kcal and kJ separate | `Unauthenticated`; `Invalid<'range'>` (`required`, `from_after_to`), never clamped | Owner-only (`security invoker` over `food_day_totals` and `food_day_macro_totals`); no trainer read (BR-025, AC-F003-04) | — | `food_daily_series` (ADR-025, Task 131); index `food_entries_client_day` | AC-F017-03, AC-F003-04 |
 | C-FO-36 | `confirmFoodSuggestion` | command | client | `{ itemId: Uuid; date: CivilDate; entryZone: Zone }` → `{ state: 'confirmed'; itemId; date; entry: FoodEntry }` (one ordinary `manual` entry from the routine item's template, journal date = `date`) | `Unauthenticated`; `NotFound` (not the caller's item); `Invalid<'date'>` (`required`, `not_due`, `already_decided`); `Invalid<'entryZone'>` | Owner = actor; rows owner-only (ADR-025) | `operationId`; a retry answers the first result and writes once; one transaction | `food_confirm_suggestion` (ADR-025, ADR-010; Task 195) | — |
 | C-FO-37 | `skipFoodSuggestion` | command | client | `{ itemId: Uuid; date: CivilDate }` → `{ state: 'skipped'; itemId; date }` (no entry; a skip is distinct from no response, which has no row) | as C-FO-36 without `entryZone` | Owner = actor | `operationId` | `food_skip_suggestion` (ADR-025, ADR-010; Task 195) | — |
@@ -558,6 +569,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065),
 `consent_create_invitation`, `consent_reissue_invitation`, `consent_cancel_invitation`, `consent_accept_invitation`,
 `consent_change_grant`, `food_save_entry`, `food_revise_entry`, `food_set_entry_deleted`, `food_replace_energy_only`,
+`food_repeat_entry` (Task 79), `food_save_saved_meal`, `food_log_saved_meal` (Task 147),
 `food_repeat_entry` (Task 79), `food_confirm_suggestion`, `food_skip_suggestion` (Task 195),
 `strength_create_exercise`, `strength_rename_exercise`, `strength_finish_session`, `strength_revise_session`,
 `strength_set_session_deleted`, `strength_set_rest_timer`, `strength_save_equipment`, `strength_save_reminder`,

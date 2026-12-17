@@ -70,3 +70,7 @@ export function formatMonth(month: CivilMonth): string {
 export function formatPercent(whole: number): string {
   return new Intl.NumberFormat(LOCALE, { style: 'unit', unit: 'percent', maximumFractionDigits: 20 }).format(whole);
 }
+
+// The food export's copy table (SCR-055, Task 98), exported for the native export screen (Task 741). The web keeps
+// importing the file by path so its start bundle does not carry it (QG-18, D-481); a native bundle has no such split.
+export { roExportFood, tFood, type ExportFoodKey } from './ro-export-food.ts';

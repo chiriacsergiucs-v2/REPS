@@ -3,7 +3,7 @@
 // `private.can_read` (ADR-009, BR-023): this screen only decides which read to send from the server-confirmed grants
 // (C-CO-12), never what is allowed. Session rows show the date and the exercise names, never a count (BR-025, D-353).
 // Offline, no client data is shown (ADR-011). A revocation seen on refocus removes the rows (BR-024). The client's food day
-// (SCR-045) belongs to the food screens (Task 708); this page says whether the food journal is shared.
+// (SCR-045) is its own screen (client-food-screen.tsx, Task 741); this page says whether the food journal is shared and links to it.
 import type { Connection } from '@ritm/domain-consent';
 import { strengthTrainerReads, type WorkoutSession } from '@ritm/domain-strength';
 import { t } from '@ritm/i18n';
@@ -13,7 +13,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
-import { clientSessionHref } from '../routes.ts';
+import { clientFoodHref, clientSessionHref } from '../routes.ts';
 import { LoadingLine, RetryLine, Section, useAccountGuard } from '../ui.tsx';
 import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
@@ -72,6 +72,13 @@ export function ClientScreen() {
               ? t('client.foodNotShared')
               : t('conn.sharedWithYou', { categories: t('category.food') })}
         </AppText>
+        {online && c.grants.nutrition.state === 'shared' ? (
+          <Button
+            variant="secondary"
+            label={t('tfood.title', { label: clientLabel(c) })}
+            onPress={() => router.push(clientFoodHref(c.relationshipId))}
+          />
+        ) : null}
       </Section>
     </Screen>
   );

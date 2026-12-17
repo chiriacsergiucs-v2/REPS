@@ -22,6 +22,9 @@ import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
+import { MacroTotals, NutrientTotals, TargetProgress } from './DaySections.tsx';
+import { FastingSection } from './FastingSection.tsx';
+import { WaterSection } from './WaterSection.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
 
 /** The day's energy lines: nothing numeric for a day with no entries (AC-F017-05). */
@@ -81,6 +84,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const [writeError, setWriteError] = useState<string | null>(null);
   const [undo, setUndo] = useState<FoodEntry | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  // The water total feeds the target progress: a water change reloads the sections that read it (Task 745).
+  const [waterKey, setWaterKey] = useState(0);
+  const waterChanged = useCallback(() => setWaterKey((n) => n + 1), []);
 
   useEffect(() => {
     if (accountId === null) return;
@@ -157,6 +163,11 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {shown !== today ? <Button variant="secondary" label={t('date.today')} onPress={() => onDate(today)} /> : null}
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
+      {day && day.entries.length > 0 ? (
+        <MacroTotals date={shown} accountId={accountId} reloadKey={attempt} totals={day.totals} />
+      ) : null}
+      <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
+      <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
       <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
       <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
       <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
@@ -183,10 +194,18 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
             key={entry.id}
             title={entryName(entry)}
             subtitle={entry.route === 'energy_only' ? `${meta} · ${t('food.entry.energyOnly')}` : meta}
+            onPress={() => foodRoutes.entry(entry.id)}
             trailing={<Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />}
           />
         );
       })}
+      <WaterSection
+        key={['water', accountId, shown].join(':')}
+        date={shown}
+        accountId={accountId}
+        onChanged={waterChanged}
+      />
+      <FastingSection accountId={accountId} />
     </Screen>
   );
 }

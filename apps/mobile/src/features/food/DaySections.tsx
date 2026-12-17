@@ -1,0 +1,209 @@
+// The totals sections under the native food day (Task 745; web: MacroTotals, NutrientTotals, TargetProgress). All three are
+// owner-only reads that load and fail on their own, so the entry list stays usable when one fails. Amounts only: a nutrient
+// no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
+import { formatPercent, t, type MessageKey } from '@ritm/i18n';
+import {
+  foodData,
+  formatAmount,
+  macroBreakdown,
+  macroSummary,
+  NUTRIENT_UNIT,
+  resolveTarget,
+  TARGET_NUTRIENTS,
+  type DayMacros,
+  type DayNutrients,
+  type DayTotals,
+  type MacroKey,
+  type MacroSummaryLine,
+  type NutrientTarget,
+} from '@ritm/domain-food';
+import type { AccountId } from '@ritm/shared/ids';
+import type { CivilDate } from '@ritm/shared/time';
+import { AppText, useTheme } from '@ritm/ui-native';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL } from './shared.ts';
+
+type Props = { date: CivilDate; accountId: AccountId; reloadKey: number };
+
+/** The result stored with the date and account it belongs to; another key reads as nothing (no stale day). */
+function useDayRead<T>(
+  { date, accountId, reloadKey }: Props,
+  read: (input: { date: CivilDate; accountId: AccountId }) => Promise<{ ok: true; value: T } | { ok: false }>,
+): T | null {
+  const [stored, setStored] = useState<{ key: string; value: T } | null>(null);
+  const key = `${accountId}:${date}`;
+  useEffect(() => {
+    let live = true;
+    void read({ date, accountId }).then((result) => {
+      if (live && result.ok) setStored({ key, value: result.value });
+    });
+    return () => {
+      live = false;
+    };
+    // `read` is a module-level function of the data object.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, accountId, reloadKey]);
+  return stored?.key === key ? stored.value : null;
+}
+
+export function withoutText(count: number): string {
+  return count === 1 ? t('food.nutrient.withoutOne') : t('food.nutrient.withoutMany', { n: String(count) });
+}
+
+const MACRO_LINE_KEY = {
+  carbohydrate: 'food.day.macros.carbohydrate',
+  protein: 'food.day.macros.protein',
+  fat: 'food.day.macros.fat',
+} as const satisfies Record<MacroKey, MessageKey>;
+const MACRO_NAME_KEY = {
+  carbohydrate: 'nutrient.carbs',
+  protein: 'nutrient.protein',
+  fat: 'nutrient.fat',
+} as const satisfies Record<MacroKey, MessageKey>;
+
+function macroText(line: MacroSummaryLine): string {
+  return line.total === null
+    ? t('food.day.macros.unknown', { macro: t(MACRO_NAME_KEY[line.macro]) })
+    : t(MACRO_LINE_KEY[line.macro], { amount: formatAmount(line.total) });
+}
+
+/** Macro totals of the day with each macro's share of the macro energy (C-FO-32, C-FO-33). */
+export function MacroTotals(props: Props & { totals: DayTotals }) {
+  const day: DayMacros | null = useDayRead(props, (input) => foodData.getDayMacros(input));
+  const theme = useTheme();
+  const lines = day ? macroSummary(day) : [];
+  if (!day || lines.length === 0) return null;
+  const breakdown = macroBreakdown(day, props.totals);
+  const shares = breakdown?.shares.kind === 'shares' ? breakdown.shares.values : [];
+  const note: MessageKey | null =
+    breakdown === null
+      ? null
+      : breakdown.shares.kind === 'no_share'
+        ? breakdown.shares.reason === 'kj_entries'
+          ? 'food.day.breakdown.kj'
+          : null
+        : breakdown.incomplete
+          ? 'food.day.breakdown.partial'
+          : null;
+  return (
+    <View style={{ gap: theme.spacing.space1 }}>
+      <AppText accessibilityRole="header" color="muted">
+        {t('food.day.macros.section')}
+      </AppText>
+      {lines.map((line) => {
+        const share = shares.find((s) => s.macro === line.macro);
+        return (
+          <View key={line.macro}>
+            <AppText>{macroText(line)}</AppText>
+            {share ? (
+              <AppText variant="caption" color="muted">
+                {t('food.day.breakdown.share', { percent: formatPercent(share.percent) })}
+              </AppText>
+            ) : null}
+            {line.total !== null && line.entriesWithout > 0 ? (
+              <AppText variant="caption" color="muted">
+                {t('food.day.macros.incomplete', { without: withoutText(line.entriesWithout) })}
+              </AppText>
+            ) : null}
+          </View>
+        );
+      })}
+      {note ? (
+        <AppText variant="caption" color="muted">
+          {t(note)}
+        </AppText>
+      ) : null}
+    </View>
+  );
+}
+
+/** Nutrient totals of the day (F-094, C-FO-28): the total of entered values and the entries with no value. */
+export function NutrientTotals(props: Props) {
+  const day: DayNutrients | null = useDayRead(props, (input) => foodData.getDayNutrients(input));
+  const theme = useTheme();
+  const lines = day?.lines.filter((line) => line.entriesWithValue > 0) ?? [];
+  if (lines.length === 0) return null;
+  return (
+    <View style={{ gap: theme.spacing.space1 }}>
+      <AppText accessibilityRole="header" color="muted">
+        {t('food.nutrient.section')}
+      </AppText>
+      {lines.map((line) => (
+        <View key={line.nutrient}>
+          <AppText>
+            {t('food.nutrient.total', {
+              nutrient: t(NUTRIENT_LABEL[line.nutrient]),
+              amount: formatAmount(line.total),
+              unit: t(AMOUNT_UNIT_KEY[NUTRIENT_UNIT[line.nutrient]]),
+            })}
+          </AppText>
+          {line.entriesWithout > 0 ? (
+            <AppText variant="caption" color="muted">
+              {withoutText(line.entriesWithout)}
+            </AppText>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The day's logged nutrients and water against the target that applies to the date (F-095, D-484). Amounts only. */
+export function TargetProgress({ date, accountId, reloadKey }: Props) {
+  const theme = useTheme();
+  const [stored, setStored] = useState<{
+    key: string;
+    targets: NutrientTarget[];
+    nutrients: DayNutrients | null;
+    waterMl: number;
+  } | null>(null);
+  const key = `${accountId}:${date}`;
+  useEffect(() => {
+    let live = true;
+    void Promise.all([
+      foodData.getNutrientTargets({ accountId }),
+      foodData.getDayNutrients({ date, accountId }),
+      foodData.getWaterDay({ date, accountId }),
+    ]).then(([found, day, water]) => {
+      if (!live) return;
+      setStored({
+        key,
+        targets: found.ok ? found.value : [],
+        nutrients: day.ok ? day.value : null,
+        waterMl: water.ok ? water.value.totalMl : 0,
+      });
+    });
+    return () => {
+      live = false;
+    };
+  }, [key, date, accountId, reloadKey]);
+  const view = stored?.key === key ? stored : null;
+  const lines = TARGET_NUTRIENTS.flatMap((nutrient) => {
+    const target = view ? resolveTarget({ targets: view.targets, nutrient, date }) : null;
+    if (!view || !target) return [];
+    const logged =
+      nutrient === 'water'
+        ? mlText(view.waterMl)
+        : formatAmount(view.nutrients?.lines.find((line) => line.nutrient === nutrient)?.total ?? ('0' as never));
+    return [
+      t('food.progress.target', {
+        nutrient: t(NUTRIENT_LABEL[nutrient]),
+        logged,
+        target: nutrient === 'water' ? mlText(Number(target.amount)) : formatAmount(target.amount),
+        unit: t(AMOUNT_UNIT_KEY[target.unit]),
+      }),
+    ];
+  });
+  if (lines.length === 0) return null;
+  return (
+    <View style={{ gap: theme.spacing.space1 }}>
+      <AppText accessibilityRole="header" color="muted">
+        {t('food.targets.title')}
+      </AppText>
+      {lines.map((line) => (
+        <AppText key={line}>{line}</AppText>
+      ))}
+    </View>
+  );
+}

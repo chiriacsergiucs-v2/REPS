@@ -17,6 +17,8 @@ export type {
   WaterEntry,
   WaterEntryInput,
   WaterError,
+  FoodField,
+  PortionMeasure,
 } from './model/index.ts';
 export {
   addDecimals,
@@ -46,6 +48,30 @@ export {
   type NutrientKey,
   type NutrientTarget,
   type TargetInput,
+} from './model/index.ts';
+// Added for the native food screens (Task 745, Task 741): the model functions the web imports from the model entry.
+export {
+  addRepeatDate,
+  BASIS_MEASURE,
+  draftFromEntry,
+  macroBreakdown,
+  macroSummary,
+  NUTRIENT_UNIT,
+  readDecimal,
+  REPEAT_MAX_DATES,
+  TARGET_NUTRIENTS,
+  type DayMacros,
+  type GoalError,
+  type MacroBreakdown,
+  type MacroKey,
+  type MacroSummaryLine,
+  type NutrientDraft,
+  type RepeatDateProblem,
+  type TargetDraft,
+  type TargetError,
+  type TargetNutrient,
+  type TargetUnit,
+  type Weekday,
 } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';

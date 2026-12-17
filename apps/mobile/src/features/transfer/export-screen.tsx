@@ -2,8 +2,8 @@
 // handed over (AC-F060-02). The server returns only the caller's own rows (C-TR-07, AC-F060-03); the file is built on the
 // device by formatExportCsv (the web's code). It leaves through the system share sheet (React Native's `Share`, no new
 // package); saving to a file needs expo-file-system and expo-sharing, which are not pinned (a follow-up task), so the share
-// carries the CSV as text. Online only. The food export (C-TR-10) is not built here: its copy table is not exported by
-// @ritm/i18n (follow-up).
+// carries the CSV as text. Online only. The food export (C-TR-10, C-TR-11) follows the workout export on the same screen
+// (food-export-section.tsx, Task 741).
 import { formatExportCsv, type ExportHeaders } from '@ritm/domain-transfer';
 import { t } from '@ritm/i18n';
 import { civilDateAt } from '@ritm/shared/time';
@@ -11,6 +11,7 @@ import { AppText, Button, Screen, StatusBanner } from '@ritm/ui-native';
 import { useEffect, useState } from 'react';
 import { Share } from 'react-native';
 import { logUnexpected } from '@ritm/shared/logger';
+import { FoodExportSection } from './food-export-section.tsx';
 import { useTransferContext, type TransferContext } from './shared.tsx';
 
 export const exportHeaders = (): ExportHeaders => ({
@@ -83,6 +84,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
       {state === 'preparing' ? <AppText accessibilityLiveRegion="polite">{t('export.preparing')}</AppText> : null}
       {state === 'none' ? <AppText accessibilityLiveRegion="polite">{t('export.none')}</AppText> : null}
       {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
+      <FoodExportSection ctx={ctx} share={shareFile} />
     </Screen>
   );
 }

@@ -1,10 +1,21 @@
-// The label entry route (ADR-032, Task 708): /food/label?date=YYYY-MM-DD.
+// The label entry route (ADR-032, Task 708, Task 745): /food/label?date=YYYY-MM-DD to add; ?edit=<id> edits an entry (an
+// energy-only one opens the energy form); ?copy=<id> copies it to today (F-032); ?replace=<id>&date= replaces an
+// energy-only entry with label values (F-033). An id that is not a uuid is "not found".
+import { parseUuid } from '@ritm/shared/ids';
 import { parseCivilDate } from '@ritm/shared/time';
 import { useLocalSearchParams } from 'expo-router';
-import { FoodEntryScreen } from '../../../src/features/food/EntryScreen.tsx';
+import { FoodEntryScreen, type EntrySource } from '../../../src/features/food/EntryScreen.tsx';
+import { MissingEntry } from '../../../src/features/food/EntryDetailScreen.tsx';
 
 export default function FoodLabelRoute() {
-  const { date } = useLocalSearchParams<{ date?: string }>();
-  const parsed = typeof date === 'string' ? parseCivilDate(date) : null;
-  return <FoodEntryScreen mode="label" date={parsed?.ok ? parsed.value : null} />;
+  const params = useLocalSearchParams<{ date?: string; edit?: string; copy?: string; replace?: string }>();
+  const parsed = typeof params.date === 'string' ? parseCivilDate(params.date) : null;
+  const date = parsed?.ok ? parsed.value : null;
+  const kinds = (['edit', 'copy', 'replace'] as const).filter((kind) => typeof params[kind] === 'string');
+  const kind = kinds[0];
+  if (kind === undefined) return <FoodEntryScreen mode="label" date={date} />;
+  const id = parseUuid(params[kind] ?? '');
+  if (!id.ok) return <MissingEntry />;
+  const source: EntrySource = { kind, id: id.value };
+  return <FoodEntryScreen mode="label" date={date} source={source} />;
 }

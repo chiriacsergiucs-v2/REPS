@@ -13,8 +13,8 @@ owner may answer or proceed anyway (`docs/flow-07/operating-model.md` §7.4).
 ## The live goal files
 
 `goals/run.md` (owner decision 2026-12-15) is a goal file that is not frozen: it runs the ready tasks of a target
-the owner picks (now: every ready task in mvp), with the cheapest execution plan (D-730), deferred tests (D-729) and
-merge when green. When the owner says `run goals` or `run goal`, follow `goals/run.md`.
+the owner picks (now: every ready v1 task that needs no outside information and no paid service, in batches of at most
+five run in parallel, maker first per task), deferred tests (D-729) and merge when green. When the owner says `run goals` or `run goal`, follow `goals/run.md`.
 
 `goals/answer-questions.md` (owner instruction 2026-12-16) is the second live goal: it asks the owner the open questions of
 v1 tasks, skippable one by one. When the owner says `run answer-questions`, follow it. It does not change the frozen

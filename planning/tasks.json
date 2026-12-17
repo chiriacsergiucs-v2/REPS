@@ -13336,7 +13336,7 @@
       "title": "Add the saved meal tables and commands",
       "epic": 100,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -13367,8 +13367,13 @@
           "T-122"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #259: supabase/migrations/20261222010100_food_saved_meals.sql adds food_saved_meals and food_saved_meal_lines (owner-only select policy, no trainer path, no client write grant, indexes on client_id, line checks mirror food_entries), private.saved_meal_json, food_save_saved_meal(uuid,jsonb) (C-FO-35: create or replace whole with baseRevision; each line validated by private.food_validate, bad line is typed invalid with line number, energy-only refused) and food_log_saved_meal(uuid,uuid,date,text) (C-FO-36: one transaction, one copy entry per line with stored values, operation-id idempotency, receipt id derived per line). Per Question 100 no meal-group column, no screen, no sharing. Also: docs/flow-04/contracts.md (SavedMeal, C-FO-35, C-FO-36), supabase/tests/api_surface.sql (2 functions), supabase/tests/data_paths.json (2 relations), planning/test-gaps.md row. Checks run locally: see PR body. NOT run: SQL tests (no Docker), CI results at time of writing; no new tests (D-729).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #259; AC 5 (BR-014) recorded in the migration header and contracts revision note (cites ADR-025 per Questions 53, 64); no separate ADR created."
+        }
+      ],
       "was": [
         "PT-208"
       ],
@@ -18883,7 +18888,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Blocked: the prerequisite `food_recipes` table (and `food_save_recipe`) does not exist in supabase/migrations on main; no merged task creates it (PF-004 custom foods and recipes). Not built and not invented; build after the task that adds `food_recipes`."
+        }
+      ],
       "was": [
         "PT-531"
       ],
@@ -18959,7 +18969,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Blocked: the prerequisite `food_recipes` table (and `food_save_recipe`) does not exist in supabase/migrations on main; no merged task creates it (PF-004 custom foods and recipes). Not built and not invented; build after the task that adds `food_recipes`."
+        }
+      ],
       "was": [
         "PT-533"
       ],
@@ -20280,7 +20295,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Blocked: needs `food_library_recipes` (Task 281) and `food_recipes`, neither exists in supabase/migrations on main. Not built."
+        }
+      ],
       "was": [
         "PT-610"
       ],
@@ -20709,7 +20729,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Blocked: the prerequisite `food_recipes` table (and `food_save_recipe`) does not exist in supabase/migrations on main; no merged task creates it (PF-004 custom foods and recipes). Not built and not invented; build after the task that adds `food_recipes`."
+        }
+      ],
       "was": [
         "PT-621"
       ],

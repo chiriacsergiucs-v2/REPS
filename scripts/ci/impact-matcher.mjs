@@ -167,16 +167,42 @@ export function needsSql(input, event, release = false, mainSafe = false, closur
   return changed.some((path) => closure.has(path) || !SQL_FREE.some((re) => re.test(path)));
 }
 
-// Usage: impact-matcher.mjs [--sql] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
-// whether S3 must run (true or false) instead of the impact; any error prints true.
+// S4 `mobile` (Task 706, ADR-032 phase 5) bundles apps/mobile with Metro and checks the tokens and the mobile config.
+// It runs unless every changed path is known to be unreachable from the app: apps/mobile, packages/* (tokens, ui-native,
+// shared, i18n, device, backend, the domains), the lockfile, the root and workspace configs, the workflow and unknown
+// paths all fall through to "run". Fail closed, like S3.
+const MOBILE_FREE = [
+  /^(?!apps\/mobile\/)(?:[^/]+\/)*[^/]+\.md$/,
+  /^goals\//,
+  /^\.claude\//,
+  /^e2e\//,
+  /^supabase\//,
+  /^planning\//,
+  /^apps\/web\//,
+  /^docs\//,
+  /^tests\//,
+  /^scripts\/(?!check-mobile\.mjs$|check-licences\.mjs$)/,
+];
+
+export function needsMobile(input, event, release = false, mainSafe = false) {
+  if (!trusted(event, release, mainSafe)) return true;
+  const changed = paths(input);
+  if (!changed) return true;
+  return changed.some((path) => !MOBILE_FREE.some((re) => re.test(path)));
+}
+
+// Usage: impact-matcher.mjs [--sql|--mobile] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
+// whether S3 must run, with --mobile whether S4 mobile must run (true or false), instead of the impact; any error
+// prints true.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const sql = process.argv[2] === '--sql';
-  const [event, release, mainSafe] = process.argv.slice(sql ? 3 : 2);
+  const flag = ['--sql', '--mobile'].includes(process.argv[2]) ? process.argv[2] : undefined;
+  const [event, release, mainSafe] = process.argv.slice(flag ? 3 : 2);
   const input = readFileSync(0, 'utf8');
-  if (sql) {
+  if (flag) {
     let result = true;
     try {
-      result = needsSql(input, event, release === 'true', mainSafe === 'true');
+      const decide = flag === '--sql' ? needsSql : needsMobile;
+      result = decide(input, event, release === 'true', mainSafe === 'true');
     } catch (error) {
       console.error(String(error));
     }

@@ -37663,7 +37663,7 @@
       "title": "Multi-client phase 0: write the multi-client ADR and change request, and record the planning items",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           169
@@ -37677,7 +37677,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request #202 is open and ready for review (REST check, 2026-12-16, head claude/peaceful-cannon-g2m7rp). ADR-032 is written and Accepted by the owner (Question 169 answered 2026-12-16) (docs/adr/ADR-032-multi-client-workspace-and-native-clients.md); docs/adr/ADR-000-index.md has the ADR-032 Lifecycle row (in progress, draft PR #202, Task 702), the Totals line (32 ADRs; 22 done, 9 pending, 1 in progress) and the Register row. Local checks exit 0 in the session: pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm plan:check, node .claude/scripts/check-agent-files.mjs. Acceptance 1 and 2 are met by ADR-032 and ADR-000-index.md; acceptance 3 by those runs. Open: store accounts and bundle ids (Question 170); minimum versions (Question 171). Not done: phases 1 to 3 (no code, no package moved).",
+      "evidence": "Pull request #202 is open and ready for review (REST check, 2026-12-16, head claude/peaceful-cannon-g2m7rp). ADR-032 is written and Accepted by the owner (Question 169 answered 2026-12-16) (docs/adr/ADR-032-multi-client-workspace-and-native-clients.md); docs/adr/ADR-000-index.md has the ADR-032 Lifecycle row (in progress, draft PR #202, Task 702), the Totals line (32 ADRs; 22 done, 9 pending, 1 in progress) and the Register row. Local checks exit 0 in the session: pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm plan:check, node .claude/scripts/check-agent-files.mjs. Acceptance 1 and 2 are met by ADR-032 and ADR-000-index.md; acceptance 3 by those runs. Open: store accounts and bundle ids (Question 170); minimum versions (Question 171). Not done: phases 1 to 3 (no code, no package moved). Merged: pull request #202 squash-merged as 80dbe4b into main; `verify` green on the head sha (stated by the coordinator; not re-run in this session). Pushed, merged: yes; deployed and live-verified: not applicable (documentation only).",
       "history": [
         {
           "date": "2026-12-16",
@@ -37690,6 +37690,10 @@
         {
           "date": "2026-12-16",
           "note": "Independent review of PR #202 (QG-25): safe to merge. Stale Proposed and open wording refreshed after Question 169 was answered."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status done: pull request #202 merged (Task 706 session)."
         }
       ],
       "was": [],
@@ -37700,7 +37704,7 @@
       "title": "Multi-client phase 1: pnpm workspace skeleton and move the web app to apps/web",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           169
@@ -37716,7 +37720,7 @@
         ],
         "tests": []
       },
-      "evidence": "Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: pnpm-workspace.yaml packages apps/* and packages/* (strictDepBuilds and the empty allowlist kept); tsconfig.base.json (compiler options moved from tsconfig.json) and a root tsconfig.json that extends it and checks the same files as before, with src and vite.config.ts re-pointed to apps/web; git mv of src/, index.html, public/ and vite.config.ts into apps/web; apps/web/package.json (@ritm/web) and apps/web/tsconfig.json; root scripts dev, demo, build and preview run through pnpm --filter @ritm/web, every script name kept. Paths re-pointed in tests/, e2e/, scripts/, .github/workflows, eslint.config.js, vitest.config.ts, CLAUDE.md, docs/flow-04/domains.md (tree, Enforcement, revision line), operating-model.md, skills.md, planning/test-gaps.md and the two review skills; scripts/ci/impact-matcher.mjs and its test updated (product and SQL-free regexes at apps/web/src; apps/*, packages/*, pnpm-workspace.yaml and tsconfig*.json classify as full); tests/build builds with root apps/web; T-260 now reads the root and apps/web package.json. pnpm install (not frozen): lockfile 40 insertions and 10 deletions, importers only (root dependencies moved to devDependencies, new apps/web importer), no package version changed. Exit 0 for: pnpm lint, pnpm format:check, pnpm typecheck (covers the moved tests, e2e and configs), pnpm build, pnpm docs:check (13 of 13), pnpm check:ids, pnpm test:ci-matchers (225 tests, 11 files), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences (240 installed, 12 runtime, as before the move), pnpm check:workflows, pnpm scan:secrets. pnpm build writes apps/web/dist (index.html, 404.html, sw.js, assets, icons, manifest.webmanifest); a build of the previous commit extracted to a scratch folder and the new apps/web/dist compare byte-identical with diff -r (CSP meta, data-build and the sw.js precache list included). pnpm preview and pnpm dev answered 200 under /RitM/. A one-off script ran the EN-1 to EN-7 functions of tests/architecture/rules.ts over apps/web/src and docs/flow-04/domains.md: 234 files, 0 violations. Not verified: vitest unit, ui and build projects, Playwright, SQL tests, CI on Node 24 (all CI). Not changed on purpose: docs/flow-06/test-matrix.md (an input hashed by the scope manifest), frozen files, accepted ADR bodies, historical research and stage documents that cite src/ paths. Open: Phase 1 is not merged; pushed, merged, deployed and live-verified are all not done.",
+      "evidence": "Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: pnpm-workspace.yaml packages apps/* and packages/* (strictDepBuilds and the empty allowlist kept); tsconfig.base.json (compiler options moved from tsconfig.json) and a root tsconfig.json that extends it and checks the same files as before, with src and vite.config.ts re-pointed to apps/web; git mv of src/, index.html, public/ and vite.config.ts into apps/web; apps/web/package.json (@ritm/web) and apps/web/tsconfig.json; root scripts dev, demo, build and preview run through pnpm --filter @ritm/web, every script name kept. Paths re-pointed in tests/, e2e/, scripts/, .github/workflows, eslint.config.js, vitest.config.ts, CLAUDE.md, docs/flow-04/domains.md (tree, Enforcement, revision line), operating-model.md, skills.md, planning/test-gaps.md and the two review skills; scripts/ci/impact-matcher.mjs and its test updated (product and SQL-free regexes at apps/web/src; apps/*, packages/*, pnpm-workspace.yaml and tsconfig*.json classify as full); tests/build builds with root apps/web; T-260 now reads the root and apps/web package.json. pnpm install (not frozen): lockfile 40 insertions and 10 deletions, importers only (root dependencies moved to devDependencies, new apps/web importer), no package version changed. Exit 0 for: pnpm lint, pnpm format:check, pnpm typecheck (covers the moved tests, e2e and configs), pnpm build, pnpm docs:check (13 of 13), pnpm check:ids, pnpm test:ci-matchers (225 tests, 11 files), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences (240 installed, 12 runtime, as before the move), pnpm check:workflows, pnpm scan:secrets. pnpm build writes apps/web/dist (index.html, 404.html, sw.js, assets, icons, manifest.webmanifest); a build of the previous commit extracted to a scratch folder and the new apps/web/dist compare byte-identical with diff -r (CSP meta, data-build and the sw.js precache list included). pnpm preview and pnpm dev answered 200 under /RitM/. A one-off script ran the EN-1 to EN-7 functions of tests/architecture/rules.ts over apps/web/src and docs/flow-04/domains.md: 234 files, 0 violations. Not verified: vitest unit, ui and build projects, Playwright, SQL tests, CI on Node 24 (all CI). Not changed on purpose: docs/flow-06/test-matrix.md (an input hashed by the scope manifest), frozen files, accepted ADR bodies, historical research and stage documents that cite src/ paths. Open: Phase 1 is not merged; pushed, merged, deployed and live-verified are all not done. Merged: pull request #202 squash-merged as 80dbe4b into main; `verify` green on the head sha (stated by the coordinator; not re-run here). Deployed and live-verified: not done.",
       "history": [
         {
           "date": "2026-12-16",
@@ -37725,6 +37729,10 @@
         {
           "date": "2026-12-16",
           "note": "Status in progress: phase 1 built locally on branch claude/peaceful-cannon-g2m7rp (workspace skeleton, web app moved to apps/web, paths re-pointed, impact matcher extended); local checks exit 0, CI not yet run, not pushed."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status done: pull request #202 merged (Task 706 session)."
         }
       ],
       "was": [],
@@ -37735,7 +37743,7 @@
       "title": "Multi-client phase 2: shared packages for the shared kernel, i18n, domain model and data, backend client and storage ports",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           169,
@@ -37753,7 +37761,7 @@
         ],
         "tests": []
       },
-      "evidence": "Task 704a (first half of phase 2), local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: source-only workspace packages (package.json exports point at src, no build step) packages/shared (@ritm/shared: decimal, errors, ids, result, time and logger, the one console writer), packages/i18n (@ritm/i18n), packages/device (@ritm/device: the same-device store port with registerDeviceStore; stores answer storage_unavailable until one is registered), packages/backend (@ritm/backend: the network door and the commands, configured by configureBackend with settings, a SessionStore and an Environment; not configured: signed out, nothing sent). 22 files git mv'd, 9 package files and apps/web/src/platform/setup.ts created; apps/web/src/platform/device-store/index.ts stays as the IndexedDB adapter and registers itself; appearance and read-cache stay in apps/web. main.tsx calls setupPlatform() first. Importers in apps/web/src, tests, scripts re-pointed to package imports. pnpm install (not frozen): lockfile importers and workspace links only, supabase-js moved from apps/web to packages/backend (same exact version). eslint.config.js: package blocks (edges, no browser global, no import.meta, no network API outside packages/backend, console only in packages/shared/src/logger.ts, EN-4 and ui-kit named for @ritm/*); tests/architecture rules.ts and source.ts read apps/web/src and packages/*/src and resolve @ritm/* through each package's exports; docs/flow-04/domains.md (tree, Enforcement, Task 704 revision line), CLAUDE.md layout, docs/migration/multi-client-plan.md phase 2 record, scripts/scan-secrets.mjs now scans packages/ too. Exit 0 for: pnpm install --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm build, pnpm docs:check (13 of 13; 711 copy keys), pnpm check:ids, pnpm test:ci-matchers (225 tests), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences, pnpm check:workflows, pnpm scan:secrets. A one-off script ran the EN-1 to EN-7 functions over 237 files (apps/web/src and packages/*/src) and docs/flow-04/domains.md: 0 violations. Build compared with the previous commit built in a scratch folder: same chunk names (hashes differ), index.html, 404.html, CSP meta, data-build and the sw.js template output equal apart from hashes. Grep: no relative import of a moved path remains; the four packages hold no window, document, navigator, localStorage or import.meta; only packages/backend imports @supabase/supabase-js. packages/tokens not built: no stylesheet under apps/web/src or apps/web/public (Question 172). CI fixes after run 49858963223 (local run, vitest only for the named CI-fix projects): (1) T-175 EN-4: tests/architecture/rules.ts now decides EN-4 for a model file from the specifier and target path before the tree is asked whether the file exists (an unresolved forbidden import is EN-4, not resolve); the real-tree check is unchanged; vitest run --project unit tests/architecture: 4 files, 29 tests pass. (2) T-244: the failure reproduced locally (report was {ok:false, error:{kind:'storage_unavailable'}}); cause: vi.resetModules() gives the relaunched @ritm/backend a fresh @ritm/device module whose store was never registered (the web adapter used to register itself when its module loaded; main.tsx calls setupPlatform() at launch); production code is right, the test now calls setupPlatform() from a fresh import of platform/setup.ts after the reset, as a launch does; vitest run --project ui tests/ui/platform: 10 files, 66 tests pass. (3) Start chunk budget (D-481 unchanged): ResumeOrDiscardDialog moved from strength/ui/dialogs.tsx to its own file, so the journal's WorkoutStartCard no longer drags the other strength dialogs and their models into the start chunk (they load with the existing lazy screens-strength chunk); measured start gzip 119,925 -> 116,549 bytes (-3,376), headroom 2,880 under 119,429; pnpm build and bundle-size budget exit 0; no behaviour change. Exit 0 also: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files, plan:check, check:licences, check:workflows. (Earlier, before the fix:) the start chunk gzip budget (D-481, scripts/ci/bundle-size.mjs budget) failed: 119,925 bytes against 119,429 (the previous commit measured 119,317); the injection layer added 608 gzip bytes. Not verified: vitest unit, ui, build and integration projects, Playwright, SQL tests, CI on Node 24. Not done: Task 704b (domain packages); pushed, merged, deployed and live-verified are all not done. || Task 704b (second half of phase 2), local run in the session (Node v22.23.5, pnpm 10.28.0; engine warning; vitest suites other than `pnpm exec vitest run --project unit tests/architecture` and Playwright not run, D-729; CI runs them). Built: seven source-only packages packages/domain-{identity,measurement,consent,food,strength,coaching,transfer} (@ritm/domain-<d>; exports \".\", \"./model\", \"./data\"; sideEffects false; dependencies workspace:* = the domain matrix plus @ritm/shared, @ritm/backend, @ritm/device as the code needs). 65 files git mv'd (each domain's model/ and data/), 22 created (21 package files, packages/shared/src/appearance.ts). apps/web/src/domains/<d>/index.ts is now `export * from '@ritm/domain-<d>'` plus the existing ui exports; ui/ stays; ui imports re-pointed to @ritm/domain-<d>/model, /data or the other domain's root. Deviation: identity data imported MODES, SURFACES, FALLBACK_DEFAULTS from apps/web/src/platform/appearance (a package may not import the platform), so they moved to @ritm/shared/appearance and platform/appearance re-exports them. Added the seven packages as workspace:* to apps/web and the root devDependencies; pnpm install (not frozen) changed the lockfile by 123 added lines (importers and workspace links only). eslint.config.js: DOMAIN_PACKAGE_BLOCKS, DOMAIN_BLOCKS and MODEL_BLOCKS key on packages/domain-<d>/src and @ritm/domain-* specifiers (EN-1 by package name, EN-3 root only, EN-4 model imports @ritm/shared and allowed domains' root), app, platform and ui-kit blocks forbid domain subpaths or packages; DOMAIN_MATRIX unchanged. A throwaway fixture of 9 forbidden imports (model to a non-edge domain, model to backend, model to ../data, react, @supabase, @ritm/i18n, window, domain-package to ui and apps, /model and /data deep imports from a package, from a screen and from apps/web/src/app, platform, ui-kit and shared to a domain package) was rejected by eslint with 26 errors, then deleted. tests/architecture: rules.ts, source.ts and the three tests edited so EN-1..EN-7 read apps/web/src and packages/*/src with the domain packages as domains, plus a package.json dependency-edge check inside boundaries.test.ts (package graph must equal DOMAIN_MATRIX; enforcement of the changed layout, not a new feature test); a throwaway forbidden model import plus an extra package dependency made 3 tests fail, both reverted; `pnpm exec vitest run --project unit tests/architecture`: 4 files, 33 tests pass, exit 0. Existing tests edited only for paths and specifiers: tests/domains/** (12), tests/transfer (2), tests/find-it/fakes/food.ts, tests/integration/stack.ts (relative path kept so sqlClosure sees it), tests/architecture (5). scripts/ci/impact-matcher.mjs patterns now also name packages/domain-*/src/{model,data} (gap row in planning/test-gaps.md). Start chunk (D-481): without sideEffects false in the domain packages 118,475 gzip bytes (+1,926); with it 116,560 against 116,549 before (+11), 15 files and 786,288 bytes total identical to the previous commit built in a scratch worktree; budget 119,429, exit 0. Exit 0: pnpm install, lint, format:check, typecheck, build, bundle-size report and budget, docs:check (13 of 13), check:ids, test:ci-matchers (225 tests), check-agent-files, plan:check, check:licences, check:workflows, scan:secrets. Grep proofs: no relative import into a moved model or data path, no ui import and no react, window, document, navigator, localStorage, import.meta or @supabase in packages/domain-*, network APIs and the SDK only in packages/backend. Not verified: vitest unit (other than architecture), ui, build and integration projects, Playwright, SQL tests, CI on Node 24. Not done: pushed, merged, deployed and live-verified.",
+      "evidence": "Task 704a (first half of phase 2), local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; vitest suites and Playwright not run, D-729, CI runs them). Built: source-only workspace packages (package.json exports point at src, no build step) packages/shared (@ritm/shared: decimal, errors, ids, result, time and logger, the one console writer), packages/i18n (@ritm/i18n), packages/device (@ritm/device: the same-device store port with registerDeviceStore; stores answer storage_unavailable until one is registered), packages/backend (@ritm/backend: the network door and the commands, configured by configureBackend with settings, a SessionStore and an Environment; not configured: signed out, nothing sent). 22 files git mv'd, 9 package files and apps/web/src/platform/setup.ts created; apps/web/src/platform/device-store/index.ts stays as the IndexedDB adapter and registers itself; appearance and read-cache stay in apps/web. main.tsx calls setupPlatform() first. Importers in apps/web/src, tests, scripts re-pointed to package imports. pnpm install (not frozen): lockfile importers and workspace links only, supabase-js moved from apps/web to packages/backend (same exact version). eslint.config.js: package blocks (edges, no browser global, no import.meta, no network API outside packages/backend, console only in packages/shared/src/logger.ts, EN-4 and ui-kit named for @ritm/*); tests/architecture rules.ts and source.ts read apps/web/src and packages/*/src and resolve @ritm/* through each package's exports; docs/flow-04/domains.md (tree, Enforcement, Task 704 revision line), CLAUDE.md layout, docs/migration/multi-client-plan.md phase 2 record, scripts/scan-secrets.mjs now scans packages/ too. Exit 0 for: pnpm install --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm build, pnpm docs:check (13 of 13; 711 copy keys), pnpm check:ids, pnpm test:ci-matchers (225 tests), node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:licences, pnpm check:workflows, pnpm scan:secrets. A one-off script ran the EN-1 to EN-7 functions over 237 files (apps/web/src and packages/*/src) and docs/flow-04/domains.md: 0 violations. Build compared with the previous commit built in a scratch folder: same chunk names (hashes differ), index.html, 404.html, CSP meta, data-build and the sw.js template output equal apart from hashes. Grep: no relative import of a moved path remains; the four packages hold no window, document, navigator, localStorage or import.meta; only packages/backend imports @supabase/supabase-js. packages/tokens not built: no stylesheet under apps/web/src or apps/web/public (Question 172). CI fixes after run 49858963223 (local run, vitest only for the named CI-fix projects): (1) T-175 EN-4: tests/architecture/rules.ts now decides EN-4 for a model file from the specifier and target path before the tree is asked whether the file exists (an unresolved forbidden import is EN-4, not resolve); the real-tree check is unchanged; vitest run --project unit tests/architecture: 4 files, 29 tests pass. (2) T-244: the failure reproduced locally (report was {ok:false, error:{kind:'storage_unavailable'}}); cause: vi.resetModules() gives the relaunched @ritm/backend a fresh @ritm/device module whose store was never registered (the web adapter used to register itself when its module loaded; main.tsx calls setupPlatform() at launch); production code is right, the test now calls setupPlatform() from a fresh import of platform/setup.ts after the reset, as a launch does; vitest run --project ui tests/ui/platform: 10 files, 66 tests pass. (3) Start chunk budget (D-481 unchanged): ResumeOrDiscardDialog moved from strength/ui/dialogs.tsx to its own file, so the journal's WorkoutStartCard no longer drags the other strength dialogs and their models into the start chunk (they load with the existing lazy screens-strength chunk); measured start gzip 119,925 -> 116,549 bytes (-3,376), headroom 2,880 under 119,429; pnpm build and bundle-size budget exit 0; no behaviour change. Exit 0 also: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files, plan:check, check:licences, check:workflows. (Earlier, before the fix:) the start chunk gzip budget (D-481, scripts/ci/bundle-size.mjs budget) failed: 119,925 bytes against 119,429 (the previous commit measured 119,317); the injection layer added 608 gzip bytes. Not verified: vitest unit, ui, build and integration projects, Playwright, SQL tests, CI on Node 24. Not done: Task 704b (domain packages); pushed, merged, deployed and live-verified are all not done. || Task 704b (second half of phase 2), local run in the session (Node v22.23.5, pnpm 10.28.0; engine warning; vitest suites other than `pnpm exec vitest run --project unit tests/architecture` and Playwright not run, D-729; CI runs them). Built: seven source-only packages packages/domain-{identity,measurement,consent,food,strength,coaching,transfer} (@ritm/domain-<d>; exports \".\", \"./model\", \"./data\"; sideEffects false; dependencies workspace:* = the domain matrix plus @ritm/shared, @ritm/backend, @ritm/device as the code needs). 65 files git mv'd (each domain's model/ and data/), 22 created (21 package files, packages/shared/src/appearance.ts). apps/web/src/domains/<d>/index.ts is now `export * from '@ritm/domain-<d>'` plus the existing ui exports; ui/ stays; ui imports re-pointed to @ritm/domain-<d>/model, /data or the other domain's root. Deviation: identity data imported MODES, SURFACES, FALLBACK_DEFAULTS from apps/web/src/platform/appearance (a package may not import the platform), so they moved to @ritm/shared/appearance and platform/appearance re-exports them. Added the seven packages as workspace:* to apps/web and the root devDependencies; pnpm install (not frozen) changed the lockfile by 123 added lines (importers and workspace links only). eslint.config.js: DOMAIN_PACKAGE_BLOCKS, DOMAIN_BLOCKS and MODEL_BLOCKS key on packages/domain-<d>/src and @ritm/domain-* specifiers (EN-1 by package name, EN-3 root only, EN-4 model imports @ritm/shared and allowed domains' root), app, platform and ui-kit blocks forbid domain subpaths or packages; DOMAIN_MATRIX unchanged. A throwaway fixture of 9 forbidden imports (model to a non-edge domain, model to backend, model to ../data, react, @supabase, @ritm/i18n, window, domain-package to ui and apps, /model and /data deep imports from a package, from a screen and from apps/web/src/app, platform, ui-kit and shared to a domain package) was rejected by eslint with 26 errors, then deleted. tests/architecture: rules.ts, source.ts and the three tests edited so EN-1..EN-7 read apps/web/src and packages/*/src with the domain packages as domains, plus a package.json dependency-edge check inside boundaries.test.ts (package graph must equal DOMAIN_MATRIX; enforcement of the changed layout, not a new feature test); a throwaway forbidden model import plus an extra package dependency made 3 tests fail, both reverted; `pnpm exec vitest run --project unit tests/architecture`: 4 files, 33 tests pass, exit 0. Existing tests edited only for paths and specifiers: tests/domains/** (12), tests/transfer (2), tests/find-it/fakes/food.ts, tests/integration/stack.ts (relative path kept so sqlClosure sees it), tests/architecture (5). scripts/ci/impact-matcher.mjs patterns now also name packages/domain-*/src/{model,data} (gap row in planning/test-gaps.md). Start chunk (D-481): without sideEffects false in the domain packages 118,475 gzip bytes (+1,926); with it 116,560 against 116,549 before (+11), 15 files and 786,288 bytes total identical to the previous commit built in a scratch worktree; budget 119,429, exit 0. Exit 0: pnpm install, lint, format:check, typecheck, build, bundle-size report and budget, docs:check (13 of 13), check:ids, test:ci-matchers (225 tests), check-agent-files, plan:check, check:licences, check:workflows, scan:secrets. Grep proofs: no relative import into a moved model or data path, no ui import and no react, window, document, navigator, localStorage, import.meta or @supabase in packages/domain-*, network APIs and the SDK only in packages/backend. Not verified: vitest unit (other than architecture), ui, build and integration projects, Playwright, SQL tests, CI on Node 24. Not done: pushed, merged, deployed and live-verified. Merged: pull request #202 squash-merged as 80dbe4b into main; `verify` green on the head sha (stated by the coordinator; not re-run here). Open follow-up: Task 717 (per-package dependency declarations are not enforced for @ritm/shared, @ritm/backend and @ritm/device imports). Deployed and live-verified: not done.",
       "history": [
         {
           "date": "2026-12-16",
@@ -37766,6 +37774,10 @@
         {
           "date": "2026-12-16",
           "note": "Task 704b built locally: domain packages packages/domain-<d> hold each domain's model and data, ui stays in apps/web; lint, typecheck, build, the architecture test and the start chunk budget (116,560 of 119,429 gzip bytes) pass locally; status stays in progress; not pushed."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status done: pull request #202 merged (Task 706 session). Follow-up Task 717 created from the review MEDIUM."
         }
       ],
       "was": [],
@@ -37776,7 +37788,7 @@
       "title": "Multi-client phase 3: Expo app shell for Android and iPhone, design tokens, native UI kit and native storage adapters, following reserv",
       "epic": 196,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           170,
@@ -37797,7 +37809,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: Task 705 built and checked locally, blocked by the licence check and by owner placeholders. Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; no device, simulator, EAS build or store build was possible; no vitest or jest suite run except `pnpm exec vitest run --project unit tests/architecture`, D-729). Built: packages/tokens (@ritm/tokens: tokens.json copied byte for byte from the design-system artifact file, sha256 00780bfd84f5c677e2ca6706a2e19e9d1e9a6e6b32bd7ae2526bf455594c0698, shape checked; scripts/generate-native.mjs with --check emits src/native.ts, four themes, colours, spacing, radius, type scale; glass drawn as solid natively), packages/ui-native (@ritm/ui-native: ThemeProvider, useTheme, Screen, AppText, Button, TextField, ListRow, StatusBanner, OfflineBanner; text through props), apps/mobile (@ritm/mobile: Expo SDK 58 and Expo Router, app.json, app.config.ts, eas.json with development, development-device, preview, preview-apk and production, metro and fingerprint config, placeholder assets, routes _layout, index (signed-out welcome) and sign-in (stub for Task 707), src/platform: setup, config, session-store on expo-secure-store, network on expo-network, launch-url on expo-linking, device-store on AsyncStorage). No new copy keys: the shell uses shell.wordmark, auth.title, nav.signIn, banner.offline, auth.email.label, auth.sendCode and action.back. eslint.config.js: mobile and ui-native blocks (QG-07 JSX text, network, no DOM globals, react-hooks, @ritm/backend and @ritm/device only from apps/mobile/src/platform), tokens in the package edges; tests/architecture rules.ts and source.ts extended (existing checks, no new test) to read apps/mobile and the new packages; scripts/scan-secrets.mjs also scans the mobile app; pnpm-workspace.yaml: @parcel/watcher allowed (script is a no-op); root scripts mobile:* and tokens:*; root typecheck also runs tsc in @ritm/ui-native and @ritm/mobile (React Native and Expo global types redeclare process.env, so they are excluded from the root program). Docs: docs/runbooks/mobile-build.md, docs/flow-04/domains.md (tree, Enforcement, Revision 2026-12-16 Task 705), CLAUDE.md, multi-client plan phase 3 record, ADR-032 revision history line, test-gaps rows. Exit 0 for: pnpm install (not frozen once) and --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm --filter @ritm/mobile run export:check (Metro bundled iOS 1214 modules and Android 1207 modules; only the registry was needed), pnpm --filter @ritm/tokens run check, pnpm build with bundle-size report and budget (start chunk gzip 116,560 bytes of 119,429, 97.6 %, D-481), pnpm docs:check (13 of 13), pnpm check:ids, pnpm test:ci-matchers, node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:workflows, pnpm scan:secrets, pnpm exec vitest run --project unit tests/architecture. FAILED: pnpm check:licences exits 1: telemetry denylist clean, but 8 packages of Expo's build toolchain are not on the allowlist or are classed runtime because they sit under expo: argparse 2.0.1 (Python-2.0), big-integer 1.6.52 and stream-buffers 2.2.0 (Unlicense), lightningcss 1.33.0 and its two linux binaries (MPL-2.0), caniuse-lite 1.0.30001832 (CC-BY-4.0), @csstools/color-helpers 5.1.0 (MIT-0, dev, via jest-expo); the allowlist and the dev-only exceptions in scripts/check-licences.mjs were not changed (owner decision needed). `npx expo-doctor`: 18 of 20 checks pass; fails on the ios.bundleIdentifier placeholder not matching Expo's pattern and on reserv's older pins against the newest SDK 58 patches and on typescript 5.9.3 against ~6.0.3. Unverified: the app on a device or simulator, Hermes Intl, supabase-js in React Native, secure-store value size, the sign-in e-mail link opening the app, EAS CLI honouring EXPO_NO_TELEMETRY, the EAS profiles.",
+      "evidence": "PARTIAL: Task 705 built and checked locally, blocked by the licence check and by owner placeholders. Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; no device, simulator, EAS build or store build was possible; no vitest or jest suite run except `pnpm exec vitest run --project unit tests/architecture`, D-729). Built: packages/tokens (@ritm/tokens: tokens.json copied byte for byte from the design-system artifact file, sha256 00780bfd84f5c677e2ca6706a2e19e9d1e9a6e6b32bd7ae2526bf455594c0698, shape checked; scripts/generate-native.mjs with --check emits src/native.ts, four themes, colours, spacing, radius, type scale; glass drawn as solid natively), packages/ui-native (@ritm/ui-native: ThemeProvider, useTheme, Screen, AppText, Button, TextField, ListRow, StatusBanner, OfflineBanner; text through props), apps/mobile (@ritm/mobile: Expo SDK 58 and Expo Router, app.json, app.config.ts, eas.json with development, development-device, preview, preview-apk and production, metro and fingerprint config, placeholder assets, routes _layout, index (signed-out welcome) and sign-in (stub for Task 707), src/platform: setup, config, session-store on expo-secure-store, network on expo-network, launch-url on expo-linking, device-store on AsyncStorage). No new copy keys: the shell uses shell.wordmark, auth.title, nav.signIn, banner.offline, auth.email.label, auth.sendCode and action.back. eslint.config.js: mobile and ui-native blocks (QG-07 JSX text, network, no DOM globals, react-hooks, @ritm/backend and @ritm/device only from apps/mobile/src/platform), tokens in the package edges; tests/architecture rules.ts and source.ts extended (existing checks, no new test) to read apps/mobile and the new packages; scripts/scan-secrets.mjs also scans the mobile app; pnpm-workspace.yaml: @parcel/watcher allowed (script is a no-op); root scripts mobile:* and tokens:*; root typecheck also runs tsc in @ritm/ui-native and @ritm/mobile (React Native and Expo global types redeclare process.env, so they are excluded from the root program). Docs: docs/runbooks/mobile-build.md, docs/flow-04/domains.md (tree, Enforcement, Revision 2026-12-16 Task 705), CLAUDE.md, multi-client plan phase 3 record, ADR-032 revision history line, test-gaps rows. Exit 0 for: pnpm install (not frozen once) and --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm --filter @ritm/mobile run export:check (Metro bundled iOS 1214 modules and Android 1207 modules; only the registry was needed), pnpm --filter @ritm/tokens run check, pnpm build with bundle-size report and budget (start chunk gzip 116,560 bytes of 119,429, 97.6 %, D-481), pnpm docs:check (13 of 13), pnpm check:ids, pnpm test:ci-matchers, node .claude/scripts/check-agent-files.mjs, pnpm plan:check, pnpm check:workflows, pnpm scan:secrets, pnpm exec vitest run --project unit tests/architecture. FAILED: pnpm check:licences exits 1: telemetry denylist clean, but 8 packages of Expo's build toolchain are not on the allowlist or are classed runtime because they sit under expo: argparse 2.0.1 (Python-2.0), big-integer 1.6.52 and stream-buffers 2.2.0 (Unlicense), lightningcss 1.33.0 and its two linux binaries (MPL-2.0), caniuse-lite 1.0.30001832 (CC-BY-4.0), @csstools/color-helpers 5.1.0 (MIT-0, dev, via jest-expo); the allowlist and the dev-only exceptions in scripts/check-licences.mjs were not changed (owner decision needed). `npx expo-doctor`: 18 of 20 checks pass; fails on the ios.bundleIdentifier placeholder not matching Expo's pattern and on reserv's older pins against the newest SDK 58 patches and on typescript 5.9.3 against ~6.0.3. Unverified: the app on a device or simulator, Hermes Intl, supabase-js in React Native, secure-store value size, the sign-in e-mail link opening the app, EAS CLI honouring EXPO_NO_TELEMETRY, the EAS profiles. Merged: pull request #204 squash-merged as a8e6269 into main; `verify` green on the head sha; independent review SAFE TO MERGE with LOW findings, fixed in Task 706 (dead licence exceptions and comment, session-store delete-then-write race); owner placeholders (Question 170) and device checks remain open. Deployed and live-verified: not done.",
       "history": [
         {
           "date": "2026-12-16",
@@ -37806,6 +37818,10 @@
         {
           "date": "2026-12-16",
           "note": "Built in one session: packages/tokens, packages/ui-native, apps/mobile (Expo SDK 58 shell, platform wiring), lint, architecture-test and docs changes, runbook docs/runbooks/mobile-build.md. Status stays in progress: pnpm check:licences fails on Expo toolchain packages (owner decision, see evidence), no device, simulator, EAS or store build was possible, and the app ids are placeholders (Question 170). Follow-up Tasks 711 to 716 created."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Status done: pull request #204 merged; review LOW findings fixed in Task 706."
         }
       ],
       "was": [],
@@ -37816,7 +37832,7 @@
       "title": "Multi-client phase 5: CI and checks for the mobile app (export check, Maestro flows check, impact matcher, EAS build workflow on demand)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           173
@@ -37832,11 +37848,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 3 of 5 title items built (export check, impact matcher, mobile static check), blocked by owner choices: the EAS build workflow needs an Expo account and a token the owner has not provided (Question 170; Task 718) and the Maestro flows check is Task 716. Local run in the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24, so pnpm prints an engine warning; no CI run yet, nothing pushed). Built: `.github/workflows/ci.yml` S4 `mobile` job (SHA-pinned actions, `permissions: contents: read`, no secret, `EXPO_NO_TELEMETRY=1`, no Expo or EAS login) running `pnpm check:mobile`, `pnpm tokens:check` and `pnpm mobile:export`; a `mobile` output of the `changes` job from `scripts/ci/impact-matcher.mjs --mobile` (`needsMobile`, fail closed like S3: any path under apps/mobile, packages/*, the lockfile, root or workspace config, the workflow or an unknown path runs it; docs, planning, apps/web, supabase, e2e, tests and scripts do not); `scripts/ci/verify-needs.mjs` requires `mobile` (S4) unless the matcher says false for a trusted run; tests in tests/ci/impact-matcher.test.mjs and tests/ci/verify-needs.test.ts. `scripts/check-mobile.mjs` (`pnpm check:mobile`, self-tested first): no secret pattern, secret-named key or signing path in app.json, app.config.ts and eas.json; EAS variables only EXPO_PUBLIC_* and EXPO_NO_TELEMETRY=1 on every profile; profiles development, preview and production; every [PLACEHOLDER] listed in docs/runbooks/mobile-build.md; exact pins; no network, telemetry or update package; no signing file under apps/mobile; `--web-dist apps/web/dist` (run in the S4 build job after `pnpm build`) proves lightningcss and caniuse-lite are absent from the web bundle. scripts/check-licences.mjs: dead DEV_EXCEPTIONS for lightningcss and caniuse-lite removed (axe-core kept), the ALLOWED comment names the packages (MIT-0 @csstools/color-helpers; Unlicense big-integer and stream-buffers; Python-2.0 argparse, from `pnpm licenses list`), self-tests added for MIT-0, Unlicense, Python-2.0 and the build-tool exceptions. apps/mobile/src/platform/session-store.ts: a `set` or `remove` while a native delete is in flight is held in memory and written after the delete settles, so the delete can no longer erase a later set (no jest test, D-729: row in planning/test-gaps.md). Docs: CLAUDE.md Commands (Mobile export CI stage, Mobile check), docs/flow-06/test-matrix.md S4 row, docs/migration/multi-client-plan.md phase 5 record, docs/runbooks/mobile-build.md. Exit 0 in the session for: pnpm install --frozen-lockfile, pnpm lint, pnpm format:check, pnpm typecheck, pnpm check:mobile, pnpm check:licences (800 installed, 471 runtime), pnpm check:workflows, pnpm tokens:check, pnpm test:ci-matchers (259 tests), pnpm build, node scripts/ci/bundle-size.mjs budget (97.6 % of budget), pnpm scan:secrets, node scripts/check-mobile.mjs --web-dist apps/web/dist, pnpm mobile:export (iOS and Android Hermes bundles). Not verified: the S4 mobile job on GitHub Actions, the matcher's `--mobile` step inside the workflow, the app on a device. The 2048-byte iOS value note for expo-secure-store is not in the installed package's source or docs (its changelog says the byte-limit warning was removed), so no code comment was added; session size on a device is Task 719. Not done: pushed, merged, deployed, live-verified.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-16",
+          "note": "Built the S4 mobile CI stage, the impact matcher rule and the mobile static check; EAS build workflow and Maestro split to Tasks 718 and 716. Status partly done."
         }
       ],
       "was": [],
@@ -38151,6 +38171,96 @@
     },
     {
       "number": 717,
+      "title": "Enforce per-package dependency declarations: checkPackageGraph also checks @ritm/shared, @ritm/backend and @ritm/device imports against each package and app manifest",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          704
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a package or app that imports @ritm/shared, @ritm/backend or @ritm/device without declaring it in its package.json, when the architecture test runs, then it fails naming the file and the missing dependency.",
+          "Given the current workspace, when the test runs, then it passes without weakening any existing rule.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created by Task 706 from the independent review MEDIUM on Tasks 702 to 704: checkPackageGraph does not check those imports against each manifest. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 718,
+      "title": "EAS build workflow on demand for the mobile app (manual workflow_dispatch, no signing material in the repository)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          170
+        ],
+        "tasks": [
+          705,
+          706
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the repository, when the workflow is read, then it runs only on workflow_dispatch, actions are pinned by SHA, permissions are least privilege and the Expo token is the only secret, read from an environment the owner approves.",
+          "Given pnpm check:workflows and pnpm check:mobile, when they run, then they exit 0 and the workflow is covered by the workflow lint.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created by Task 706 for the EAS build workflow step of phase 5 it did not build: it needs an Expo account and an access token the owner has not provided (Question 170; Task 711). Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 719,
+      "title": "Device check of the mobile session store: expo-secure-store session value size on iPhone and Android, and a remove followed by a set",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          705,
+          706
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a real iPhone and Android phone, when a Supabase session is stored, read, removed and stored again, then every value round-trips and no later value is erased.",
+          "Given the installed expo-secure-store, when its documented value size limits are read from a source the owner accepts, then a code comment records them; none is recorded until then (not found in the installed package)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-16",
+          "note": "Created by Task 706: the 2048-byte iOS value note could not be verified in node_modules/expo-secure-store, so it is unverified. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 720,
       "title": "Record the owner scope decision for chat and add it to the scope manifest",
       "epic": 197,
       "milestone": "v1",
@@ -38173,7 +38283,7 @@
       "sources": []
     },
     {
-      "number": 718,
+      "number": 721,
       "title": "Write the ADR for the chat transport, media storage and the EN-5 exception",
       "epic": 197,
       "milestone": "v1",
@@ -38183,7 +38293,7 @@
           177
         ],
         "tasks": [
-          717
+          720
         ],
         "legal": [],
         "acceptance": [
@@ -38197,7 +38307,7 @@
       "sources": []
     },
     {
-      "number": 719,
+      "number": 722,
       "title": "Add the messages table, RLS tied to the consent connection, and the send command",
       "epic": 197,
       "milestone": "v1",
@@ -38207,7 +38317,7 @@
           178
         ],
         "tasks": [
-          718
+          721
         ],
         "legal": [],
         "acceptance": [
@@ -38222,7 +38332,7 @@
       "sources": []
     },
     {
-      "number": 720,
+      "number": 723,
       "title": "Add the chat model and data adapter with typed errors",
       "epic": 197,
       "milestone": "v1",
@@ -38230,7 +38340,7 @@
       "needs": {
         "questions": [],
         "tasks": [
-          719
+          722
         ],
         "legal": [],
         "acceptance": [
@@ -38244,7 +38354,7 @@
       "sources": []
     },
     {
-      "number": 721,
+      "number": 724,
       "title": "Build the chat screen with Romanian keys, unread and delivery state, and photo and video picking and display",
       "epic": 197,
       "milestone": "v1",
@@ -38252,7 +38362,7 @@
       "needs": {
         "questions": [],
         "tasks": [
-          720
+          723
         ],
         "legal": [],
         "acceptance": [
@@ -38266,7 +38376,7 @@
       "sources": []
     },
     {
-      "number": 722,
+      "number": 725,
       "title": "Cover chat authorization, logs and the connection end (denied-actor and no-content-in-logs checks)",
       "epic": 197,
       "milestone": "v1",
@@ -38276,9 +38386,9 @@
           179
         ],
         "tasks": [
-          719,
-          721,
-          723
+          722,
+          724,
+          726
         ],
         "legal": [],
         "acceptance": [
@@ -38293,7 +38403,7 @@
       "sources": []
     },
     {
-      "number": 723,
+      "number": 726,
       "title": "Add photo and video attachments: private storage with RLS tied to the consent connection, upload and signed read",
       "epic": 197,
       "milestone": "v1",
@@ -38305,7 +38415,7 @@
           179
         ],
         "tasks": [
-          719
+          722
         ],
         "legal": [],
         "acceptance": [

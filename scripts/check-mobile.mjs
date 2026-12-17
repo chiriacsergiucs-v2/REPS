@@ -164,7 +164,12 @@ export function checkPlaceholders(files, runbook) {
 export function checkWebDist(files) {
   const errors = [];
   for (const [file, text] of Object.entries(files))
-    for (const name of WEB_DIST_DENIED) if (text.includes(name)) errors.push(`${file}: contains build tool ${name}`);
+    for (const name of WEB_DIST_DENIED) {
+      // `--lightningcss-light` and `--lightningcss-dark` are custom properties the minifier writes for light-dark();
+      // they are its output, not the tool, so a name right after `--` is not a finding.
+      const found = new RegExp(`(?<!--)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(text);
+      if (found) errors.push(`${file}: contains build tool ${name}`);
+    }
   return errors;
 }
 
@@ -229,6 +234,14 @@ export function selfTest() {
   expectFail('build tool in the web bundle', checkWebDist({ 'a.js': 'x lightningcss y' }));
   expectFail('browser data in the web bundle', checkWebDist({ 'a.js': 'caniuse-lite' }));
   expectPass('clean web bundle', checkWebDist({ 'a.js': 'react' }));
+  expectPass(
+    'minifier custom properties are output, not the tool',
+    checkWebDist({ 'a.css': ':root{--lightningcss-light: ;--lightningcss-dark:initial}' }),
+  );
+  expectFail(
+    'tool path next to a custom property',
+    checkWebDist({ 'a.js': '--lightningcss-light:1 node_modules/lightningcss/index.js' }),
+  );
   if (!SIGNING_FILE.test('a/credentials.json') || SIGNING_FILE.test('a/app.json'))
     failures.push('self-test: signing file pattern');
   return failures;

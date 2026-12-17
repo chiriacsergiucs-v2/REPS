@@ -38371,6 +38371,177 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 723,
+      "title": "Record the owner scope decision for chat and add it to the scope manifest",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          179,
+          181
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the owner's answer, when the scope manifest is read, then chat is selected or declined with the decision recorded."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 724,
+      "title": "Write the ADR for the chat transport, media storage and the EN-5 exception",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          180
+        ],
+        "tasks": [
+          723
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the ADR, when read, then it names the transport, the media storage and its origin, size and length limits, the network-door change, offline behaviour and the rejected options."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 725,
+      "title": "Add the messages table, RLS tied to the consent connection, and the send command",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          181
+        ],
+        "tasks": [
+          724
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a client and a trainer without a current connection, when either reads or sends, then the database refuses.",
+          "Given a repeated send with the same key, when it runs twice, then one message is stored."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 726,
+      "title": "Add the chat model and data adapter with typed errors",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          725
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a refused or failed send, when the adapter returns, then a typed error value is returned, with no silent clamping."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 727,
+      "title": "Build the chat screen with Romanian keys, unread and delivery state, and photo and video picking and display",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          726
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a message, when shown, then all visible text goes through t() with typed keys in ro-RO."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 728,
+      "title": "Cover chat authorization, logs and the connection end (denied-actor and no-content-in-logs checks)",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          182
+        ],
+        "tasks": [
+          725,
+          727,
+          729
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a revoked or ended connection, when the former trainer reads the thread, then nothing is returned.",
+          "Given the logs, when chat runs, then no message content or personal data appears (QG-05)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 729,
+      "title": "Add photo and video attachments: private storage with RLS tied to the consent connection, upload and signed read",
+      "epic": 197,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          180,
+          181,
+          182
+        ],
+        "tasks": [
+          725
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a trainer without a current connection, when they request an attachment, then the database or storage policy refuses.",
+          "Given a file over the size or length limit or of an unsupported type, when it is uploaded, then a typed error is returned and nothing is stored.",
+          "Given the logs and the build, when attachments are used, then no file content, file name with personal data, or storage secret appears (QG-05, QG-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -8404,6 +8404,20 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 197,
+      "title": "Realtime trainer-client chat with photos and video",
+      "summary": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video.",
+      "feature": null,
+      "questions": [
+        179,
+        180,
+        181
+      ],
+      "history": [],
+      "was": [],
+      "sources": []
     }
   ]
 }

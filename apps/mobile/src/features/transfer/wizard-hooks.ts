@@ -1,0 +1,33 @@
+// CMP-200 ImportWizard React bindings (Task 742): the state, its rules and its store are @ritm/domain-transfer's; only
+// the two hooks that bind the store to React live here. The routes under /import are separate screens, so the state is dropped once
+// none is mounted.
+import { useEffect, useSyncExternalStore } from 'react';
+import {
+  adoptAccount,
+  initialWizard,
+  mountWizard,
+  sentImportFor,
+  sentImportHeld,
+  subscribeSentImport,
+  subscribeWizard,
+  wizardState,
+  type WizardState,
+} from '@ritm/domain-transfer';
+import type { AccountId } from '@ritm/shared/ids';
+import type { ImportSummary } from '@ritm/domain-transfer';
+
+/** The held result of a resent import for this account, or null. */
+export function useSentImport(accountId: AccountId): ImportSummary | null {
+  useSyncExternalStore(subscribeSentImport, sentImportHeld);
+  return sentImportFor(accountId);
+}
+
+/** The wizard state of the signed-in account; another account's state is never shown (it is reset first). */
+export function useWizard(accountId: AccountId): WizardState {
+  useEffect(() => {
+    adoptAccount(accountId);
+  }, [accountId]);
+  useEffect(() => mountWizard(), []);
+  const snapshot = useSyncExternalStore(subscribeWizard, wizardState);
+  return snapshot.accountId === accountId ? snapshot : initialWizard(accountId);
+}

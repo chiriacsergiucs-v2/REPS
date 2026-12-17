@@ -13,7 +13,7 @@ import { Alert, ScrollView, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { FEATURE_EXITS, IMPORT_STEPS } from '../routes.ts';
 import { Row, useAccountGuard } from '../ui.tsx';
-import { resetWizard, type WizardState } from './wizard.ts';
+import { resetWizard, type WizardState } from '@ritm/domain-transfer';
 
 /** In-app paths of the wizard (src/features/routes.ts). */
 export interface TransferNav {

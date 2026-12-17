@@ -9,7 +9,8 @@ import { Button, ChoiceGroup, Dialog, LoadingState } from '../../../ui-kit/index
 import type { Exercise } from '@ritm/domain-strength';
 import { distinctLabels, suggestExactMatches } from '@ritm/domain-transfer/model';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { rowsOf, stepReady, updateWizard, useWizard } from './wizard.ts';
+import { rowsOf, stepReady, updateWizard } from '@ritm/domain-transfer';
+import { useWizard } from './wizard-hooks.ts';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 

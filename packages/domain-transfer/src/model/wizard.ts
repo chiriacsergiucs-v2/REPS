@@ -1,31 +1,23 @@
-// CMP-200 ImportWizard state (components.md; SM-5), native. The same state machine as the web's (apps/web/src/domains/transfer/ui/
-// wizard.ts, behaviour reference; never imported): the routes under /import are separate screens, so the state lives in this
-// in-memory store while any of them is mounted and is dropped once none is. The file never leaves the device before
-// "Importă"; the editing state is also kept as the account's same-device draft (G-075, D-453), so leaving does not lose it.
-// The import command itself is recorded by the pending-command store (C-PL-04), so an import left unconfirmed is resent
-// with its id at the next launch (D-427). Parity drift against the web copy is a risk: moving this file into
-// @ritm/domain-transfer is a follow-up (Task 709 report).
-import { useEffect, useSyncExternalStore } from 'react';
+// CMP-200 ImportWizard rules (components.md; SM-5): the pure part of the wizard state, shared by the web and the native
+// app (Task 742). The state shape, the empty values, the draft it keeps (G-075, D-453) and the reads over it: which
+// fields are still missing, the typed load reading, the interpreted rows with the client's fixes, and which step a
+// deep link may open. The in-memory store that holds one state is `data/wizard-store.ts`; React hooks stay in each client.
 import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
 import type { AccountId, OperationId } from '@ritm/shared/ids';
-import {
-  applyLoadInterpretation,
-  applyRowFix,
-  interpretRows,
-  parseCsvText,
-  type ColumnMapping,
-  type ExerciseLinks,
-  type FormatChoices,
-  type ImportBatchPayload,
-  type ImportDraft,
-  type MappingDraft,
-  type ImportSummary,
-  type LoadInterpretation,
-  type LoadReadingDraft,
-  type PreviewRow,
-  type RawTable,
-  type RowFix,
-} from '@ritm/domain-transfer';
+import type {
+  ColumnMapping,
+  ExerciseLinks,
+  FormatChoices,
+  ImportSummary,
+  LoadInterpretation,
+  PreviewRow,
+  RawTable,
+  RowFix,
+} from './types.ts';
+import type { ImportBatchPayload } from './preview.ts';
+import type { ImportDraft, LoadReadingDraft, MappingDraft } from './import-draft.ts';
+import { parseCsvText } from './csv.ts';
+import { applyLoadInterpretation, applyRowFix, interpretRows } from './interpret.ts';
 
 export type { MappingDraft };
 
@@ -61,7 +53,7 @@ export const EMPTY_MAPPING: MappingDraft = {
   session: null,
 };
 
-const initial = (accountId: AccountId | null): WizardState => ({
+export const initialWizard = (accountId: AccountId | null): WizardState => ({
   accountId,
   file: null,
   unreadable: false,
@@ -74,23 +66,6 @@ const initial = (accountId: AccountId | null): WizardState => ({
   pending: null,
   result: null,
 });
-
-let state: WizardState = initial(null);
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
-
-export function updateWizard(change: Partial<WizardState> | ((s: WizardState) => Partial<WizardState>)): void {
-  state = { ...state, ...(typeof change === 'function' ? change(state) : change) };
-  emit();
-}
-
-/** SM-5 Cancelled (and the end of the wizard's life): every choice is dropped. */
-export function resetWizard(accountId: AccountId | null = null): void {
-  state = initial(accountId);
-  emit();
-}
-
-export const wizardState = (): WizardState => state;
 
 /** The draft of the editing state, or null when there is nothing to keep (no file yet, sending, answered). */
 export function draftOf(s: WizardState): ImportDraft | null {
@@ -106,10 +81,10 @@ export function draftOf(s: WizardState): ImportDraft | null {
   };
 }
 
-/** Resume (G-075): the stored draft becomes the wizard state again. */
-export function restoreWizard(draft: ImportDraft): void {
-  state = {
-    ...initial(draft.accountId),
+/** Resume (G-075): the state a stored draft restores. */
+export function wizardFromDraft(draft: ImportDraft): WizardState {
+  return {
+    ...initialWizard(draft.accountId),
     file: draft.file,
     format: draft.format,
     mapping: draft.mapping,
@@ -117,72 +92,7 @@ export function restoreWizard(draft: ImportDraft): void {
     fixes: draft.fixes,
     ...(draft.loadReading ? { loadReading: draft.loadReading } : {}),
   };
-  emit();
 }
-
-/**
- * The result of an import that was resent at launch and answered (G-075, C-PL-04 / D-427), shown on SCR-054. Held in
- * memory for this session only; it is dropped with the other import state at sign-out.
- */
-let sentResult: { accountId: AccountId; summary: ImportSummary } | null = null;
-const sentListeners = new Set<() => void>();
-
-export function keepSentImport(accountId: AccountId, summary: ImportSummary): void {
-  sentResult = { accountId, summary };
-  sentListeners.forEach((l) => l());
-}
-
-/** The held result was shown; it is not kept after SCR-054 is left. */
-export function dropSentImport(): void {
-  sentResult = null;
-  sentListeners.forEach((l) => l());
-}
-
-/** Sign-out: the wizard state and the held result of a resent import are dropped. */
-export function clearImportSession(): void {
-  sentResult = null;
-  sentListeners.forEach((l) => l());
-  resetWizard();
-}
-
-/** The held result of a resent import for this account, or null. */
-export function useSentImport(accountId: AccountId): ImportSummary | null {
-  const held = useSyncExternalStore(
-    (listener) => {
-      sentListeners.add(listener);
-      return () => sentListeners.delete(listener);
-    },
-    () => sentResult,
-  );
-  return held?.accountId === accountId ? held.summary : null;
-}
-
-let mounted = 0;
-
-/** The wizard state of the signed-in account; another account's state is never shown (it is reset first). */
-export function useWizard(accountId: AccountId): WizardState {
-  useEffect(() => {
-    if (state.accountId !== accountId) resetWizard(accountId);
-  }, [accountId]);
-  useEffect(() => {
-    mounted += 1;
-    return () => {
-      mounted -= 1;
-      // The next import screen mounts in the same update; only leaving /cont/import/* drops the state.
-      setTimeout(() => {
-        if (mounted === 0) resetWizard();
-      }, 0);
-    };
-  }, []);
-  const snapshot = useSyncExternalStore(subscribe, snapshotOf);
-  return snapshot.accountId === accountId ? snapshot : initial(accountId);
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-const snapshotOf = (): WizardState => state;
 
 /** The file's records under the chosen delimiter; null before a delimiter is chosen or when the file is unreadable. */
 export function tableOf(s: WizardState): RawTable | null {

@@ -38636,7 +38636,7 @@
       "title": "Move the import wizard state (wizard.ts: mapping, load reading, fixes, links, draft and sent-result stores) from the web and apps/mobile into @ritm/domain-transfer so both clients share one copy",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38649,11 +38649,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Task 742 on local/task-742: the wizard state moved into @ritm/domain-transfer: pure rules in src/model/wizard.ts (state shape, EMPTY_*, draftOf, wizardFromDraft, tableOf, headerOf, missingFields, mappingOf, loadInterpretationOf, rowsOf, stepReady) and the in-memory store in src/data/wizard-store.ts (updateWizard, resetWizard, restoreWizard, sent-result held state, clearImportSession, mountWizard, adoptAccount), exported from the root index. apps/web/src/domains/transfer/ui/wizard.ts and apps/mobile/src/features/transfer/wizard.ts deleted; each client keeps only wizard-hooks.ts (useWizard, useSentImport), because a domain package may not import React (T-175). tests/transfer/import-model.test.ts re-pointed to the package. Checks: see the task report.",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Created by Task 709: apps/mobile/src/features/transfer/wizard.ts is a copy of apps/web/src/domains/transfer/ui/wizard.ts (apps/mobile never imports apps/web); parity drift is a risk."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: wizard state moved into @ritm/domain-transfer; web and mobile copies deleted (React hooks stay per client)."
         }
       ],
       "was": [],

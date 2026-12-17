@@ -26,13 +26,7 @@ import {
   type PreviewRow,
   type RawTable,
 } from '../../apps/web/src/domains/transfer/index.ts';
-import {
-  EMPTY_LOAD_DRAFT,
-  resetWizard,
-  stepReady,
-  updateWizard,
-  wizardState,
-} from '../../apps/web/src/domains/transfer/ui/wizard.ts';
+import { EMPTY_LOAD_DRAFT, resetWizard, stepReady, updateWizard, wizardState } from '@ritm/domain-transfer';
 import type { Decimal } from '@ritm/shared/decimal';
 import type { Uuid } from '@ritm/shared/ids';
 import type { CivilDate, IanaZone } from '@ritm/shared/time';

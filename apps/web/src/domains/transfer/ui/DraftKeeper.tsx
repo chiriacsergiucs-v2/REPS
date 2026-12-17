@@ -8,7 +8,8 @@ import { t } from '@ritm/i18n';
 import { Button } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@ritm/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
-import { draftOf, restoreWizard, stepReady, useSentImport, useWizard, wizardState } from './wizard.ts';
+import { draftOf, restoreWizard, stepReady, wizardState } from '@ritm/domain-transfer';
+import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   const state = useWizard(ctx.accountId);

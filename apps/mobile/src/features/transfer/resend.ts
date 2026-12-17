@@ -5,7 +5,7 @@
 import { parseSentImport, transferData, type ImportSummary } from '@ritm/domain-transfer';
 import type { AccountId } from '@ritm/shared/ids';
 import { resendPendingCommands } from '../../platform/features.ts';
-import { keepSentImport } from './wizard.ts';
+import { keepSentImport } from '@ritm/domain-transfer';
 
 export async function resendAndKeep(accountId: AccountId): Promise<unknown> {
   const report = await resendPendingCommands(accountId);

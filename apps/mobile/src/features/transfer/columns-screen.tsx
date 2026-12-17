@@ -16,10 +16,10 @@ import {
   stepReady,
   tableOf,
   updateWizard,
-  useWizard,
   type LoadDraft,
   type MappingDraft,
-} from './wizard.ts';
+} from '@ritm/domain-transfer';
+import { useWizard } from './wizard-hooks.ts';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
 

@@ -19,7 +19,8 @@ import { ChoiceGroup, NoteField, Toggle } from '../ui.tsx';
 import { ResumePanel, SentImportNotice, WizardDraftKeeper } from './draft.tsx';
 import { sha256Hex, utf8Bytes } from './hash.ts';
 import { RawRowsTable, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { EMPTY_MAPPING, updateWizard, useWizard } from './wizard.ts';
+import { EMPTY_MAPPING, updateWizard } from '@ritm/domain-transfer';
+import { useWizard } from './wizard-hooks.ts';
 
 const PREVIEW_ROWS = 10; // display only
 

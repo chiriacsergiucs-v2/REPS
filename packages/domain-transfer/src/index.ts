@@ -2,3 +2,19 @@
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/transfer/index.ts.
 export * from './model/index.ts';
 export { transferData, type ReadError, type TransferData } from './data/index.ts';
+export {
+  adoptAccount,
+  clearImportSession,
+  dropSentImport,
+  keepSentImport,
+  mountWizard,
+  resetWizard,
+  restoreWizard,
+  sentImportFor,
+  sentImportHeld,
+  subscribeSentImport,
+  subscribeWizard,
+  updateWizard,
+  wizardState,
+  type SentImportHeld,
+} from './data/wizard-store.ts';

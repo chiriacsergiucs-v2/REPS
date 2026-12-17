@@ -8,7 +8,7 @@ import type { AccountId } from '@ritm/shared/ids';
 import type { IanaZone, Instant } from '@ritm/shared/time';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { TransferData } from '@ritm/domain-transfer/data';
-import { resetWizard, type WizardState } from './wizard.ts';
+import { resetWizard, type WizardState } from '@ritm/domain-transfer';
 
 /** In-app paths, built by src/app from its route constants (UI-D02). */
 export interface TransferNav {

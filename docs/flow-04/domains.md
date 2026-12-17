@@ -295,7 +295,7 @@ RitM/
 │   ├── domain-food/                  @ritm/domain-food: portion energy, label basis, journal-day totals [B:83], [B:645]; imports shared, backend
 │   ├── domain-strength/              @ritm/domain-strength: sets, loads and units, plates per side [B:330], draft rules [B:390]; imports shared, backend, device
 │   ├── domain-coaching/              @ritm/domain-coaching: comparison with the previous readable session (F-090, C-CH-12); imports strength, food, consent (the matrix) and shared, backend
-│   ├── domain-transfer/              @ritm/domain-transfer: CSV parsing, date and decimal interpretation [B:354]; imports strength, food (the matrix) and shared, backend, device
+│   ├── domain-transfer/              @ritm/domain-transfer: CSV parsing, date and decimal interpretation [B:354], the import wizard rules (`model/wizard.ts`) and its in-memory store (`data/wizard-store.ts`, Task 742; the React hooks stay in each client); imports strength, food (the matrix) and shared, backend, device
 │   └── backend/                      @ritm/backend: the only importer of the backend SDK, session refresh, and the command layer (operation ids, uncertain-outcome handling; F-004, ADR-005, ADR-007, ADR-010, ADR-022); imports shared and device; settings, session store and environment injected
 ├── supabase/                         ADR-005, ADR-006, ADR-009
 │   ├── config.toml

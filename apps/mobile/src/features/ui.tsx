@@ -1,7 +1,7 @@
 // The small building blocks the feature screens share (Task 709): a section, a choice group, a multiline field, a note card,
 // a load hook with a retry and the signed-in guard. They sit here, not in @ritm/ui-native, so this change touches no shared
 // file; a later task may move them into the kit. Every visible string is passed in already translated (QG-07).
-import { AppText, Button, StatusBanner, useTheme } from '@ritm/ui-native';
+import { AppText, Button, StatusBanner, Surface, useTheme } from '@ritm/ui-native';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
@@ -32,20 +32,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
 
 export function Card({ children }: { children: ReactNode }) {
   const theme = useTheme();
-  return (
-    <View
-      style={{
-        gap: theme.spacing.space2,
-        padding: theme.spacing.space4,
-        borderRadius: theme.radius.lg,
-        borderWidth: 1,
-        borderColor: theme.colors.cardBorder,
-        backgroundColor: theme.colors.surface200,
-      }}
-    >
-      {children}
-    </View>
-  );
+  return <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>{children}</Surface>;
 }
 
 export function Row({ children }: { children: ReactNode }) {

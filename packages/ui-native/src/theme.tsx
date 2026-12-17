@@ -1,13 +1,42 @@
 // The theme the components read (ADR-032, Task 705): one of the four token themes, dark glass by default. Components take
 // every colour, size and radius from it and never branch on the theme id.
 import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@ritm/tokens';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 const ThemeContext = createContext<NativeTheme>(themes[DEFAULT_THEME_ID]);
 
-/** Gives the components below it a token theme; `themeId` defaults to dark glass. */
-export function ThemeProvider({ themeId = DEFAULT_THEME_ID, children }: { themeId?: ThemeId; children: ReactNode }) {
-  return <ThemeContext.Provider value={themes[themeId]}>{children}</ThemeContext.Provider>;
+/** A blur view the app supplies (expo-blur's BlurView); the kit imports no native module itself (Task 713). */
+export type BlurComponent = ComponentType<{
+  intensity?: number;
+  tint?: 'dark' | 'light';
+  style?: StyleProp<ViewStyle>;
+}>;
+const BlurContext = createContext<BlurComponent | null>(null);
+
+/**
+ * Gives the components below it a token theme; `themeId` defaults to dark glass. `blur` is the blur view the glass
+ * surfaces draw over; without it they keep the translucent fill and the glass edge only.
+ */
+export function ThemeProvider({
+  themeId = DEFAULT_THEME_ID,
+  blur = null,
+  children,
+}: {
+  themeId?: ThemeId;
+  blur?: BlurComponent | null;
+  children: ReactNode;
+}) {
+  return (
+    <ThemeContext.Provider value={themes[themeId]}>
+      <BlurContext.Provider value={blur}>{children}</BlurContext.Provider>
+    </ThemeContext.Provider>
+  );
+}
+
+/** The blur view the app gave the theme, or null. */
+export function useBlur(): BlurComponent | null {
+  return useContext(BlurContext);
 }
 
 /** The current token theme. */

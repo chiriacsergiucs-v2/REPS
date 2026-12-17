@@ -1745,8 +1745,9 @@
       "number": 89,
       "title": "Does a signed-URL read from private file storage count as a new runtime origin, and is the Files clause of ADR-021 accepted?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: yes, a signed-URL read from private file storage counts as a new runtime origin (EN-5, QG-08 review, listed), and the Files clause of ADR-021 is accepted.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-009"
       ],
@@ -2172,7 +2173,7 @@
       "title": "When does a week start, and what carries over in the flexible weekly calorie budget?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): a week starts on Monday (D-334). Still open: what carries over in the flexible weekly budget.",
       "was": [
         "PO-039"
       ],
@@ -2221,7 +2222,7 @@
       "title": "What does a food rating mean (taste or health), and which scale does it use?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): a food rating means taste. Still open: the scale.",
       "was": [
         "PO-042"
       ],
@@ -2332,8 +2333,9 @@
       "number": 125,
       "title": "Which concrete capability does the Meal Prep Mode and Diet Preference help text mean (batch prep, a diet type for plans, or something else)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: both: batch prep (the Prep Session) and a diet-type preference that feeds generated plans.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-051"
       ],
@@ -2380,8 +2382,9 @@
       "number": 128,
       "title": "Who owns the routine entity (register feature F-010 has no PF entry)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: the strength domain owns the routine entity (as domains.md already lists: later Routine).",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-054"
       ],
@@ -2462,7 +2465,7 @@
       "title": "Does Reps charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Reps show advertising (PT-536), and at which interval is…",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): Ritm is a paid tier. Still open: what is sold, price, trial length, what the tier unlocks, advertising (PT-536), notification re-prompt interval.",
       "was": [
         "PO-063"
       ],
@@ -3023,8 +3026,9 @@
       "number": 176,
       "title": "Native invitation link: which address does the mobile app share when a trainer invites a client (the web origin's /invitatie#token link, a reps:// link, or a universal link), and may an invitation link opened on a phone open the installed app? Task 707 shows and shares only the typed code (D-410); no address is assumed.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: a universal link (https web-origin link that opens the installed app, falling back to the web /invitatie#token page). Needs app-domain association, which depends on the store accounts (Question 170).",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3052,8 +3056,9 @@
       "number": 179,
       "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: add realtime trainer-trainee chat to the selected scope; it extends F-071 Scheduled coaching message, it does not replace it.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3061,8 +3066,9 @@
       "number": 180,
       "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: a WebSocket (Supabase Realtime) may be added behind the one network door. Needs an ADR-016 / EN-5 amendment and a QG-08 review of the new connection before Task 724 builds it.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3071,7 +3077,7 @@
       "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
       "kind": "decision",
       "status": "open",
-      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits.",
+      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits. Owner 2026-12-17: allowed for the whole trainer-client pair, not per consent category. Still open: after a connection ends, retention, moderation, size and length limits.",
       "was": [],
       "sources": []
     },
@@ -3088,8 +3094,9 @@
       "number": 760,
       "title": "Task 709: which Expo packages may the mobile app add for choosing and sharing a CSV file (expo-document-picker, expo-file-system, expo-sharing)? Each needs an exact pin, an allowlisted licence and no telemetry; until then the import takes pasted text and the export is shared as text (Task 740).",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: add expo-document-picker, expo-file-system and expo-sharing; each with an exact pin, an allowlisted licence and no telemetry, checked when added.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3097,8 +3104,9 @@
       "number": 761,
       "title": "Task 709: must the file fingerprint of an import equal the web's for the same file? A pasted text has no file bytes, so its SHA-256 can differ from the file's (line endings, a byte order mark); the server dedupes rows by row fingerprint, and the file fingerprint is a stored 64-hex value. Not found in the repo: whether the file fingerprint is used to refuse a second import of the same file.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: yes, the import's file fingerprint is the SHA-256 of the real file bytes and equals the web's for the same file; a pasted text is a separate path.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3106,8 +3114,9 @@
       "number": 762,
       "title": "Native rest timer: when the app is in the background or the phone is locked, may it alert (sound, vibration or a local notification) and keep the screen awake while the countdown runs (Task 708)? Each needs a new Expo package (expo-notifications, expo-haptics, expo-keep-awake) and, for notifications, a permission prompt.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: the rest timer alerts in the background and on a locked phone (local notification with permission prompt, haptics) and keeps the screen awake while it runs: expo-notifications, expo-haptics, expo-keep-awake, each with exact pin, allowlisted licence and no telemetry.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3115,8 +3124,9 @@
       "number": 763,
       "title": "Native date entry: the goals form takes the start date as typed text (YYYY-MM-DD). Should the app add a native date picker package (for example @react-native-community/datetimepicker) for dates (Task 708)?",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: add a native date picker package (for example @react-native-community/datetimepicker) for dates; exact pin, allowlisted licence and no telemetry checked when added.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     }

@@ -207,6 +207,13 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   database, F-003). Size: L per domain; group them into at most two pull requests by shared screens.
 - Depends on: Phase 3. Rollback: feature flag off per domain. Risk: parity drift between web and native; record
   each gap in `planning/test-gaps.md`.
+- Record (Task 707): identity and consent (phase 4a) are built in `apps/mobile`: e-mail code sign-in, session restore,
+  sign-out, the expired-session banner, the minimum-version screen, the health consent step and its account section,
+  connections (the athlete's and the trainer's sections, decided by what the database returns), sharing (grant, revoke,
+  history), invitation by code, invite a client and pending invitations. The same `domain-identity` and `domain-consent`
+  data calls and Romanian keys as the web. Not built: the invitation link (the address the app shares is Question 176),
+  the privacy notice and About screens, the appearance and admin entries, the feature registry entry (there is none in
+  `apps/mobile` yet). Food and strength (4b) and coaching and transfer (4c) stay Tasks 708 and 709.
 
 ### Phase 5: CI, mobile checks and builds
 

@@ -1,0 +1,136 @@
+// SCR-001 Sign in (F-001, ADR-007): one step for sign-up and sign-in, the e-mail then the emailed code (the same two
+// steps and typed errors as apps/web/src/domains/identity/ui/SignInScreen.tsx). The session itself is held by the backend
+// door in the secure store, never in component state. A sign-in link from the e-mail that opened the app at launch is
+// taken by the session restore (cold start); a link arriving while the app runs is Task 712 and is not handled here.
+import { t, type MessageKey } from '@ritm/i18n';
+import { validateCode, validateEmail, type SignInError } from '@ritm/domain-identity';
+import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useOnline } from '../../platform/network.ts';
+import { useSession } from '../../session/session.tsx';
+
+function messageFor(error: SignInError): MessageKey {
+  switch (error.kind) {
+    case 'code_invalid_or_expired':
+      return 'auth.failed';
+    case 'rate_limited':
+      return 'auth.tooMany';
+    case 'offline':
+      return 'error.offlineAction';
+    case 'unconfirmed':
+      return 'error.generic';
+  }
+}
+
+export function SignInScreen() {
+  const router = useRouter();
+  const online = useOnline();
+  const { identity, signedIn, expired } = useSession();
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
+  const [fieldErrorKey, setFieldErrorKey] = useState<MessageKey | null>(null);
+
+  const send = async (then: () => void) => {
+    if (busy) return;
+    const checked = validateEmail(email);
+    if (!checked.ok) {
+      setFieldErrorKey('auth.email.invalid');
+      setErrorKey(null);
+      return;
+    }
+    setFieldErrorKey(null);
+    setErrorKey(null);
+    setBusy(true);
+    const sent = await identity.requestSignInCode({ email: checked.value });
+    setBusy(false);
+    if (!sent.ok) {
+      setErrorKey(messageFor(sent.error));
+      return;
+    }
+    setEmail(checked.value);
+    then();
+  };
+
+  const verify = async () => {
+    if (busy) return;
+    const checked = validateCode(code);
+    if (!checked.ok) {
+      setFieldErrorKey('auth.code.invalid');
+      setErrorKey(null);
+      return;
+    }
+    setFieldErrorKey(null);
+    setErrorKey(null);
+    setBusy(true);
+    const verified = await identity.verifySignInCode({ email, code: checked.value });
+    setBusy(false);
+    if (!verified.ok) {
+      setErrorKey(messageFor(verified.error));
+      return;
+    }
+    signedIn(verified.value);
+  };
+
+  const fieldError = fieldErrorKey ? t(fieldErrorKey) : undefined;
+  return (
+    <Screen scroll>
+      {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      {expired ? <StatusBanner message={t('auth.expired')} /> : null}
+      <AppText variant="title">{t('auth.title')}</AppText>
+      {errorKey ? <StatusBanner tone="error" message={t(errorKey)} /> : null}
+      {step === 'code' ? <AppText>{t('auth.codeSent', { email })}</AppText> : null}
+      {step === 'email' ? (
+        <>
+          <TextField
+            label={t('auth.email.label')}
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            {...(fieldError ? { errorText: fieldError } : {})}
+          />
+          <Button
+            label={busy ? t('state.loading') : t('auth.sendCode')}
+            disabled={busy}
+            onPress={() => void send(() => setStep('code'))}
+          />
+        </>
+      ) : (
+        <>
+          <TextField
+            label={t('auth.code.label')}
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            autoCapitalize="none"
+            autoComplete="one-time-code"
+            {...(fieldError ? { errorText: fieldError } : {})}
+          />
+          <Button label={busy ? t('state.loading') : t('auth.verify')} disabled={busy} onPress={() => void verify()} />
+          <Button
+            label={t('auth.resend')}
+            variant="secondary"
+            disabled={busy}
+            onPress={() => void send(() => setCode(''))}
+          />
+          <Button
+            label={t('auth.changeEmail')}
+            variant="secondary"
+            onPress={() => {
+              setStep('email');
+              setCode('');
+              setErrorKey(null);
+              setFieldErrorKey(null);
+            }}
+          />
+        </>
+      )}
+      {step === 'email' ? <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} /> : null}
+    </Screen>
+  );
+}

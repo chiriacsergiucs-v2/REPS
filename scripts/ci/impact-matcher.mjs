@@ -170,18 +170,19 @@ export function needsSql(input, event, release = false, mainSafe = false, closur
 // S4 `mobile` (Task 706, ADR-032 phase 5) bundles apps/mobile with Metro and checks the tokens and the mobile config.
 // It runs unless every changed path is known to be unreachable from the app: apps/mobile, packages/* (tokens, ui-native,
 // shared, i18n, device, backend, the domains), the lockfile, the root and workspace configs, the workflow and unknown
-// paths all fall through to "run". Fail closed, like S3.
+// paths all fall through to "run". Fail closed, like S3. The files `pnpm check:mobile` reads outside apps/mobile (the
+// runbook that lists the placeholders and the secret patterns of scan-secrets.mjs) also run it.
 const MOBILE_FREE = [
-  /^(?!apps\/mobile\/)(?:[^/]+\/)*[^/]+\.md$/,
+  /^(?!apps\/mobile\/|docs\/runbooks\/mobile-build\.md$)(?:[^/]+\/)*[^/]+\.md$/,
   /^goals\//,
   /^\.claude\//,
   /^e2e\//,
   /^supabase\//,
   /^planning\//,
   /^apps\/web\//,
-  /^docs\//,
+  /^docs\/(?!runbooks\/mobile-build\.md$)/,
   /^tests\//,
-  /^scripts\/(?!check-mobile\.mjs$|check-licences\.mjs$)/,
+  /^scripts\/(?!check-mobile\.mjs$|check-licences\.mjs$|scan-secrets\.mjs$)/,
 ];
 
 export function needsMobile(input, event, release = false, mainSafe = false) {

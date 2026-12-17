@@ -1,0 +1,119 @@
+/* Ritm design tokens: a derived copy of project/tokens.json (v3) in the Ritm design-system artifact
+   (claude.ai artifact b3e13caa-4dd6-408f-9d9d-4ba2b813bfae). The artifact wins on any difference (CLAUDE.md, Design source).
+   Four themes by the root attributes `data-mode` (light | dark) and `data-surface` (glass | solid), written by
+   `applyAppearance` (src/platform/appearance, ADR-031). With no attributes yet the page shows dark glass, the default.
+   Layout and motion are identical in all four themes; only colour, glass edge and blur change. */
+
+:root {
+  /* Dark glass (default) */
+  --surface-100: #050507;
+  --surface-200: #ffffff14;
+  --card-border: #ffffff2e;
+  --ink: #ffffff;
+  --muted: #ffffffa0;
+  --fresh: #1eeaef;
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --glass-blur: blur(22px) saturate(180%);
+
+  /* The same in every theme */
+  --brand: #92e82a;
+  --brand-ink: #000000;
+  --accent: #fa114f;
+
+  --font-sans: -apple-system, system-ui, 'Segoe UI', sans-serif;
+  --text-display-size: 34px;
+  --text-display-line: 36px;
+  --text-display-weight: 800;
+  --text-title-size: 30px;
+  --text-title-line: 34px;
+  --text-title-weight: 800;
+  --text-body-size: 16px;
+  --text-body-line: 24px;
+  --text-body-weight: 400;
+  --text-caption-size: 11px;
+  --text-caption-line: 14px;
+  --text-caption-weight: 500;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-md: 14px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --target: 44px;
+  --focus-ring: 2px solid var(--brand);
+
+  color-scheme: dark;
+}
+
+:root[data-mode='dark'][data-surface='solid'] {
+  --surface-100: #000000;
+  --surface-200: #1c1c1e;
+  --card-border: #2c2c2e;
+  --muted: #8e8e93;
+  --glass-edge: none;
+  --glass-blur: none;
+}
+
+:root[data-mode='light'][data-surface='glass'] {
+  --surface-100: #eef0f5;
+  --surface-200: #ffffff9e;
+  --card-border: #ffffffd9;
+  --ink: #0b0b0f;
+  --muted: #5f5f68;
+  --fresh: #12c5cf;
+  --glass-edge: inset 0 1px 0 #ffffff, 0 8px 24px rgba(60, 60, 90, 0.14);
+  color-scheme: light;
+}
+
+:root[data-mode='light'][data-surface='solid'] {
+  --surface-100: #f2f2f7;
+  --surface-200: #ffffff;
+  --card-border: #e5e5ea;
+  --ink: #0b0b0f;
+  --muted: #6b6b73;
+  --fresh: #12c5cf;
+  --glass-edge: none;
+  --glass-blur: none;
+  color-scheme: light;
+}
+
+/* Base: the page, the focus ring and reduced motion. Components style themselves from the tokens above. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-100);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  font-weight: var(--text-body-weight);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

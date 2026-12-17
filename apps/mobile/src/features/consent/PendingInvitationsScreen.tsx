@@ -1,0 +1,115 @@
+// SCR-041 Pending invitations (F-067, BR-043; D-462: each row is labelled Valabilă or Expirată). The list is the issuer's own
+// pending rows as the database returns them; "În așteptare" means not yet accepted, never delivered or seen (AC-F067-04).
+// Reissue shows the new code once; a row accepted or cancelled elsewhere is removed with "Invitația nu mai este în
+// așteptare."; a stale revision refetches the list (RV3-011). The same states as
+// apps/web/src/domains/consent/ui/PendingInvitationsScreen.tsx.
+import { consentData, formatCode, type PendingInvitation } from '@ritm/domain-consent';
+import { t } from '@ritm/i18n';
+import { AppText, Button, ConfirmDialog, Loading, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
+import { useAccount } from '../../session/session.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { useLoad } from '../useLoad.ts';
+import { formatDay, reissueText } from './format.ts';
+
+const statusLine = (row: PendingInvitation): string =>
+  `${t('pending.status')} · ${row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}`;
+
+type Ask = { kind: 'reissue' | 'cancel'; row: PendingInvitation };
+
+export function PendingInvitationsScreen() {
+  const router = useRouter();
+  const theme = useTheme();
+  const account = useAccount();
+  const [list, reload] = useLoad(useCallback(() => consentData.listPendingInvitations(), []));
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [issued, setIssued] = useState<{ label: string; code: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [notice, setNotice] = useState(false);
+
+  const run = async ({ kind, row }: Ask) => {
+    setAsk(null);
+    setFailed(false);
+    setNotice(false);
+    const opts = { operationId: newOperationId(), accountId: account.id };
+    const input = { invitationId: row.id, baseRevision: row.revision };
+    const result =
+      kind === 'reissue'
+        ? await consentData.reissueInvitation(input, opts)
+        : await consentData.cancelInvitation(input, opts);
+    if (result.ok) {
+      if (kind === 'reissue' && result.value && 'code' in result.value) {
+        setIssued({ label: row.label, code: result.value.code });
+      }
+      reload();
+      return;
+    }
+    const e = result.error;
+    if (e.kind === 'not_found' || (e.kind === 'invalid' && e.field === 'status')) {
+      setGone((g) => new Set(g).add(row.id));
+      setNotice(true);
+      reload();
+    } else if (e.kind === 'stale_revision') {
+      reload();
+    } else {
+      setFailed(true);
+    }
+  };
+
+  const rows = list.status === 'ready' ? list.value.filter((r) => !gone.has(r.id)) : [];
+  return (
+    <Screen scroll>
+      <AppText variant="title">{t('pending.title')}</AppText>
+      {issued ? (
+        <>
+          <AppText>{issued.label}</AppText>
+          <AppText variant="display" selectable>
+            {formatCode(issued.code)}
+          </AppText>
+          <AppText color="muted">{t('invite.sendHint')}</AppText>
+        </>
+      ) : null}
+      {notice ? <StatusBanner message={t('pending.gone')} /> : null}
+      {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {list.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {list.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
+      {list.status === 'ready' && rows.length === 0 ? <AppText color="muted">{t('pending.empty')}</AppText> : null}
+      {rows.map((row) => (
+        <View key={row.id} style={{ gap: theme.spacing.space2 }}>
+          <AppText accessibilityRole="header">{row.label}</AppText>
+          <AppText color="muted">
+            {row.reissueCount > 0
+              ? `${t('pending.meta', { date: formatDay(row.issuedAt) })} · ${reissueText(row.reissueCount)}`
+              : t('pending.meta', { date: formatDay(row.issuedAt) })}
+          </AppText>
+          <AppText variant="caption">{statusLine(row)}</AppText>
+          <Button label={t('pending.reissue')} variant="secondary" onPress={() => setAsk({ kind: 'reissue', row })} />
+          <Button label={t('pending.cancel')} variant="danger" onPress={() => setAsk({ kind: 'cancel', row })} />
+        </View>
+      ))}
+      <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      <ConfirmDialog
+        open={ask !== null}
+        title={
+          ask?.kind === 'cancel'
+            ? t('pending.cancelConfirm', { label: ask.row.label })
+            : ask
+              ? t('pending.reissueConfirm')
+              : ''
+        }
+        confirmLabel={ask?.kind === 'cancel' ? t('pending.cancel') : t('pending.reissue')}
+        cancelLabel={t('action.cancel')}
+        tone={ask?.kind === 'cancel' ? 'danger' : 'neutral'}
+        onConfirm={() => {
+          if (ask) void run(ask);
+        }}
+        onCancel={() => setAsk(null)}
+      />
+    </Screen>
+  );
+}

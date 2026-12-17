@@ -97,9 +97,15 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
     const op = sent.current;
     if (!op) return;
     setState('saving');
-    const result = await runWithPending(op.key, op.input, (operationId) =>
-      foodData.repeatFoodEntry(op.input, { operationId, accountId }),
-    );
+    let result;
+    try {
+      result = await runWithPending(op.key, op.input, (operationId) =>
+        foodData.repeatFoodEntry(op.input, { operationId, accountId }),
+      );
+    } catch (error) {
+      if (live.current) setState('idle');
+      throw error;
+    }
     if (!live.current) return;
     if (result.ok) {
       sent.current = null;
@@ -120,7 +126,8 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
     if (!entry || dates.length === 0 || state === 'saving') return;
     setMessage(null);
     if (!online) return setMessage('error.offlineWrite');
-    sent.current ??= {
+    // A new press sends the dates shown now; runWithPending mints a new id when they changed.
+    sent.current = {
       key: pendingKey(accountId, 'food_repeat_entry', entry.id),
       input: { sourceId: entry.id, dates },
     };

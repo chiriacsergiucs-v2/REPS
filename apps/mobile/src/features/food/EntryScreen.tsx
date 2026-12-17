@@ -238,7 +238,7 @@ export function FoodEntryScreen({
         revise,
       );
     } else if (sourceKind === 'replace' && entry !== null && input.route !== 'energy_only') {
-      const replace = { entryId: entry.id, baseRevision: entry.revision, input };
+      const replace = { entryId: entry.id, baseRevision: cycle.conflict?.revision ?? entry.revision, input };
       cycle.save(
         async (id) => {
           const done = await foodData.replaceEnergyOnlyEntry(replace, opts(id));

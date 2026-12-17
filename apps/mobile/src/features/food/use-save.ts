@@ -54,7 +54,8 @@ export function useSave<T>(onSaved: (value: T) => void) {
 
   const save = useCallback(
     (send: Send<T>, key: string, payload: unknown) => {
-      pending.current ??= { key, payload, send };
+      // A new press sends what the form shows now; runWithPending mints a new id when the payload changed.
+      pending.current = { key, payload, send };
       void attempt();
     },
     [attempt],

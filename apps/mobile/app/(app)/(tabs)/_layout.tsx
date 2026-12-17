@@ -1,5 +1,5 @@
-// The bottom tabs of the signed-in app (navigation.md §1; Task 707): Conexiuni and Cont. The journal, food and workout
-// tabs arrive with Task 708. The role is not a switch: the connections screen shows the trainer's section once the account
+// The bottom tabs of the signed-in app (navigation.md §1; Task 707): Mâncare, Antrenamente (Task 708), Conexiuni and Cont.
+// The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
 import { t } from '@ritm/i18n';
 import { useTheme } from '@ritm/ui-native';
@@ -16,6 +16,11 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: theme.colors.surface200, borderTopColor: theme.colors.cardBorder },
       }}
     >
+      <Tabs.Screen name="food" options={{ title: t('nav.food'), tabBarAccessibilityLabel: t('nav.food') }} />
+      <Tabs.Screen
+        name="strength"
+        options={{ title: t('nav.workouts'), tabBarAccessibilityLabel: t('nav.workouts') }}
+      />
       <Tabs.Screen
         name="connections"
         options={{ title: t('nav.connections'), tabBarAccessibilityLabel: t('nav.connections') }}

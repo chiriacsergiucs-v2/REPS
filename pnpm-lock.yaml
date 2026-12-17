@@ -131,9 +131,15 @@ importers:
       '@ritm/domain-consent':
         specifier: workspace:*
         version: link:../../packages/domain-consent
+      '@ritm/domain-food':
+        specifier: workspace:*
+        version: link:../../packages/domain-food
       '@ritm/domain-identity':
         specifier: workspace:*
         version: link:../../packages/domain-identity
+      '@ritm/domain-strength':
+        specifier: workspace:*
+        version: link:../../packages/domain-strength
       '@ritm/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

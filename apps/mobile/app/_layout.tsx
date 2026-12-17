@@ -8,9 +8,9 @@ import { BlurView } from 'expo-blur';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
-import { AppearanceProvider } from '../src/platform/appearance.tsx';
+import { AppearanceProvider, useAppDefaultsSync } from '../src/platform/appearance.tsx';
 import { setupPlatform } from '../src/platform/setup.ts';
 import { SessionProvider, useSession } from '../src/session/session.tsx';
 
@@ -21,7 +21,10 @@ const GlassBlur: BlurComponent = (props) => <BlurView {...props} />;
 
 function Routes() {
   const theme = useTheme();
-  const { account, restoring, updateRequired } = useSession();
+  const { account, identity, restoring, updateRequired } = useSession();
+  // The admin appearance defaults, read once after sign-in; offline or an error keeps the cached ones (Task 721).
+  const readSettings = useCallback(() => identity.getAppSettings(), [identity]);
+  useAppDefaultsSync(account !== null, readSettings);
 
   // The invitation secret and the connected note live in memory only and end with the session.
   useEffect(() => {

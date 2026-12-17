@@ -1,6 +1,6 @@
 // Task 715 part C (D-729 catch-up for Task 709): the import wizard's preview step.
 // The transfer data port is a fake.
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -32,12 +32,12 @@ jest.mock('../../src/platform/features.ts', () => ({
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 const mockTransfer: Record<string, jest.Mock> = {};
 const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
-jest.mock('@ritm/domain-transfer', () => ({
-  ...jest.requireActual('@ritm/domain-transfer'),
+jest.mock('@reps/domain-transfer', () => ({
+  ...jest.requireActual('@reps/domain-transfer'),
   transferData: new Proxy({}, { get: (_t, name: string) => (mockTransfer[name] ??= jest.fn(mockOffline)) }),
 }));
 
-import { adoptAccount, resetWizard, rowsOf, updateWizard, wizardState } from '@ritm/domain-transfer';
+import { adoptAccount, resetWizard, rowsOf, updateWizard, wizardState } from '@reps/domain-transfer';
 import { router as mockRouter } from 'expo-router';
 import { PreviewScreen } from '../../src/features/transfer/preview-screen.tsx';
 

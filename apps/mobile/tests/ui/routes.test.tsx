@@ -20,6 +20,7 @@ const mockIdentity = {
   watchSession: jest.fn(() => () => undefined),
   getHealthConsents: jest.fn(async () => ({ ok: true, value: [] })),
   signOut: jest.fn(async () => undefined),
+  getAppSettings: jest.fn(async () => ({ ok: false, error: { kind: 'offline' } })),
 };
 const mockVersion = jest.fn();
 jest.mock('expo-router', () => {
@@ -141,6 +142,8 @@ describe('root layout', () => {
     await render(<RootLayout />);
     expect(await screen.findByText('screen:(app)')).toBeTruthy();
     expect(screen.queryByText('screen:sign-in')).toBeNull();
+    // Task 721: the admin appearance defaults are read once after sign-in (a failed read changes nothing).
+    expect(mockIdentity.getAppSettings).toHaveBeenCalledTimes(1);
   });
   it('shows only the update-required screen when this build is older than the server minimum', async () => {
     mockVersion.mockResolvedValue({ ok: true, value: { supported: false } });

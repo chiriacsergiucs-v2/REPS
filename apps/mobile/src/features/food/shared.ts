@@ -8,9 +8,12 @@ import {
   type FoodEntry,
   type FoodError,
   type PreparationState,
+  type TargetNutrient,
+  type TargetUnit,
+  type Weekday,
 } from '@ritm/domain-food';
 import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
 import type { CommandError } from '../../platform/journal.ts';
 
 export type PortionMeasure = 'g' | 'mL' | 'serving';
@@ -96,4 +99,43 @@ function invalidMessage(field: string, code: string): MessageKey {
   if (field === 'preparationState') return 'food.form.needPrepared';
   if (field === 'wholePortionConfirmed') return 'food.energy.confirmHint';
   return 'error.generic';
+}
+
+export const NUTRIENT_LABEL: Record<TargetNutrient, MessageKey> = {
+  fibre: 'food.nutrient.fibre',
+  sugars: 'food.nutrient.sugars',
+  salt: 'food.nutrient.salt',
+  saturatedFat: 'food.nutrient.saturatedFat',
+  cholesterol: 'food.nutrient.cholesterol',
+  sodium: 'food.nutrient.sodium',
+  water: 'food.nutrient.water',
+};
+export const AMOUNT_UNIT_KEY: Record<TargetUnit, MessageKey> = {
+  g: 'food.measure.g',
+  mg: 'food.unit.mg',
+  ml: 'food.measure.ml',
+};
+export const WEEKDAY_KEY: Record<Weekday, MessageKey> = {
+  1: 'food.weekday.1',
+  2: 'food.weekday.2',
+  3: 'food.weekday.3',
+  4: 'food.weekday.4',
+  5: 'food.weekday.5',
+  6: 'food.weekday.6',
+  7: 'food.weekday.7',
+};
+
+/** "3.500 ml": a whole number of millilitres in ro-RO (water totals and targets). */
+export const mlText = (ml: number): string => new Intl.NumberFormat(LOCALE).format(ml);
+
+/** A server instant as local date and time in the entry's zone, e.g. "8 dec. 2026, 00:15". */
+export const instantText = (instant: Instant, zone: IanaZone): string =>
+  new Intl.DateTimeFormat(LOCALE, { timeZone: zone, dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(instant),
+  );
+
+/** The draft's journal date when it is a calendar date, else `fallback` (the day a form returns to). */
+export function dateOr(raw: string, fallback: CivilDate): CivilDate {
+  const parsed = parseCivilDate(raw);
+  return parsed.ok ? parsed.value : fallback;
 }

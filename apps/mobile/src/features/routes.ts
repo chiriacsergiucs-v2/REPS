@@ -20,6 +20,8 @@ export const ROUTE_PATHS = {
   foodLabel: '/food/label',
   foodEnergy: '/food/energy',
   foodGoals: '/food/goals',
+  foodEntry: '/food/entry',
+  foodRepeat: '/food/repeat',
   workouts: '/strength',
   activeWorkout: '/strength/active',
 } as const;
@@ -39,6 +41,13 @@ export const foodRoutes = {
   addLabel: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date } }),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
+  // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
+  entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
+  edit: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { edit: id } }),
+  copy: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { copy: id } }),
+  replace: (id: string, date: CivilDate) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { replace: id, date } }),
+  repeat: (id: string) => router.push({ pathname: ROUTE_PATHS.foodRepeat, params: { id } }),
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.foodDay)),
 };
 
@@ -52,6 +61,12 @@ export const strengthRoutes = {
 export const CLIENTS_HREF = '/clients' as const satisfies Href;
 export const IMPORT_HREF = '/import' as const satisfies Href;
 export const EXPORT_HREF = '/export' as const satisfies Href;
+
+/** Task 741: a trainer's view of one client's food day (SCR-045). */
+export const clientFoodHref = (relationshipId: string): Href => ({
+  pathname: '/clients/[relationshipId]/food',
+  params: { relationshipId },
+});
 
 export const clientHref = (relationshipId: string): Href => ({
   pathname: '/clients/[relationshipId]',

@@ -1,0 +1,74 @@
+// The food export of SCR-055 (F-060 family; Task 98 on the web, Task 741 here): a date range and the food journal as CSV,
+// built on the device by formatFoodExportCsv (C-TR-11) over exportFood (C-TR-10), the web's own code and copy table, so the
+// CSV equals the web's for the same entries. An empty range shows the empty-history message and hands over no file. Same
+// share hand-off (React Native `Share`, the CSV as text) and online rule as the workout export. The dates are typed as
+// YYYY-MM-DD: a native date picker is Question 763.
+import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@ritm/domain-transfer';
+import { t, tFood } from '@ritm/i18n';
+import { civilDateAt, parseCivilDate } from '@ritm/shared/time';
+import { AppText, Button, StatusBanner, TextField } from '@ritm/ui-native';
+import { useState } from 'react';
+import type { TransferContext } from './shared.tsx';
+
+export const foodExportHeaders = (): FoodExportHeaders =>
+  Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, tFood(`exportFood.col.${c}`)])) as FoodExportHeaders;
+
+type Share = (file: { fileName: string; text: string }) => Promise<boolean>;
+
+export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share: Share }) {
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
+  const start = parseCivilDate(from);
+  const end = parseCivilDate(to);
+  const blocked =
+    !start.ok || !end.ok
+      ? tFood('exportFood.rangeRequired')
+      : end.value < start.value
+        ? tFood('exportFood.rangeInvalid')
+        : undefined;
+
+  const send = async () => {
+    if (!start.ok || !end.ok) return;
+    setState('preparing');
+    const found = await ctx.data.exportFood(start.value, end.value);
+    if (!found.ok) return setState('failed');
+    // An empty range is the empty-history message and no file (AC 2).
+    if (found.value.entries.length === 0) return setState('none');
+    const shared = await share(formatFoodExportCsv(found.value, foodExportHeaders(), civilDateAt(ctx.now(), ctx.zone)));
+    setState(shared ? 'done' : 'failed');
+  };
+
+  const reason = !ctx.online ? t('export.needsOnline') : blocked;
+  return (
+    <>
+      <AppText accessibilityRole="header" variant="title">
+        {tFood('exportFood.title')}
+      </AppText>
+      <AppText>{tFood('exportFood.scope')}</AppText>
+      <TextField
+        label={tFood('exportFood.from')}
+        placeholder={civilDateAt(ctx.now(), ctx.zone)}
+        value={from}
+        autoCapitalize="none"
+        onChangeText={setFrom}
+      />
+      <TextField
+        label={tFood('exportFood.to')}
+        placeholder={civilDateAt(ctx.now(), ctx.zone)}
+        value={to}
+        autoCapitalize="none"
+        onChangeText={setTo}
+      />
+      {reason ? <AppText color="muted">{reason}</AppText> : null}
+      <Button
+        label={tFood('exportFood.download')}
+        onPress={() => void send()}
+        disabled={reason !== undefined || state === 'preparing'}
+      />
+      {state === 'preparing' ? <AppText accessibilityLiveRegion="polite">{t('export.preparing')}</AppText> : null}
+      {state === 'none' ? <AppText accessibilityLiveRegion="polite">{tFood('exportFood.none')}</AppText> : null}
+      {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
+    </>
+  );
+}

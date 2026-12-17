@@ -1,0 +1,227 @@
+// The native entry detail (SCR-014 Food entry; F-006, F-017, F-032, F-033): one saved entry with every stored input, its
+// energy and its nutrients ("necunoscut" when not entered, never 0, BR-008) and the edit, copy, repeat, replace and delete
+// actions. Delete keeps the screen in a deleted state with Undo until the person leaves (D-342). The save of a delete or
+// undo holds one operation id until a definitive answer (platform/journal). Offline: writes are refused before any request
+// (D-345). Native counterpart of apps/web/src/domains/food/ui/FoodEntryScreen.tsx (behaviour only; nothing imported).
+import { t, type MessageKey } from '@ritm/i18n';
+import { foodData, type FoodEntry } from '@ritm/domain-food';
+import type { Decimal } from '@ritm/shared/decimal';
+import type { Uuid } from '@ritm/shared/ids';
+import { formatCivilDate } from '@ritm/i18n';
+import { AppText, Button, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { useEffect, useState } from 'react';
+import { Alert, View } from 'react-native';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
+import { useJournalContext } from '../journal-context.ts';
+import { foodRoutes } from '../routes.ts';
+import {
+  BASIS_KEY,
+  commandMessage,
+  decimalText,
+  energyText,
+  entryName,
+  instantText,
+  portionText,
+  PREP_KEY,
+  shortDate,
+  UNIT_KEY,
+} from './shared.ts';
+
+const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
+  manual: 'food.route.label',
+  copy: 'food.route.copy',
+  energy_only: 'food.entry.energyOnly',
+};
+
+/** The entry is gone or the id is not one: the typed "not found" screen with a way back. */
+export function MissingEntry() {
+  return (
+    <Screen>
+      <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+      <StatusBanner tone="error" message={t('food.detail.missing')} />
+    </Screen>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <View accessible accessibilityLabel={[label, value].join(': ')}>
+      <AppText variant="caption" color="muted">
+        {label}
+      </AppText>
+      <AppText>{value}</AppText>
+    </View>
+  );
+}
+
+/** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as entered. */
+function NutrientList(props: { protein: Decimal | null; fat: Decimal | null; carbs: Decimal | null }) {
+  const rows: ReadonlyArray<[MessageKey, Decimal | null]> = [
+    ['nutrient.protein', props.protein],
+    ['nutrient.fat', props.fat],
+    ['nutrient.carbs', props.carbs],
+  ];
+  return (
+    <>
+      {rows.map(([key, value]) => (
+        <Detail
+          key={key}
+          label={t(key)}
+          value={value === null ? t('nutrient.unknown') : `${decimalText(value)} ${t('food.measure.g')}`}
+        />
+      ))}
+    </>
+  );
+}
+
+type Load = { kind: 'loading' } | { kind: 'ready'; entry: FoodEntry } | { kind: 'missing' } | { kind: 'offline' };
+
+export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
+  const theme = useTheme();
+  const { accountId, online, today } = useJournalContext();
+  // The result is stored with the entry and account it belongs to; another key reads as loading.
+  const [stored, setStored] = useState<{ key: string; load: Load }>({ key: '', load: { kind: 'loading' } });
+  const [copiedFrom, setCopiedFrom] = useState<{ key: string; entry: FoodEntry } | null>(null);
+  const [message, setMessage] = useState<MessageKey | null>(null);
+  const viewKey = `${accountId ?? ''}:${entryId}`;
+  const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
+
+  useEffect(() => {
+    if (accountId === null) return;
+    let live = true;
+    const key = `${accountId}:${entryId}`;
+    void foodData.getFoodEntry({ entryId, accountId }).then(async (found) => {
+      if (!live) return;
+      if (!found.ok) {
+        setStored({ key, load: found.error.kind === 'offline' ? { kind: 'offline' } : { kind: 'missing' } });
+        return;
+      }
+      setStored({ key, load: { kind: 'ready', entry: found.value } });
+      // "Copiat din" only while the source is there (a deleted source hides the row).
+      const sourceId = found.value.copiedFrom;
+      if (sourceId) {
+        const source = await foodData.getFoodEntry({ entryId: sourceId, accountId });
+        if (live && source.ok && source.value.deletedAt === null) setCopiedFrom({ key, entry: source.value });
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [accountId, entryId]);
+
+  if (accountId === null) return null;
+  const entry = load.kind === 'ready' ? load.entry : null;
+
+  const write = async (entryNow: FoodEntry, deleted: boolean) => {
+    setMessage(null);
+    if (!online) return setMessage('error.offlineWrite');
+    const input = { entryId: entryNow.id, baseRevision: entryNow.revision };
+    const result = await runWithPending(
+      pendingKey(accountId, 'food_set_entry_deleted', entryNow.id, deleted ? 'delete' : 'undo'),
+      input,
+      (operationId) =>
+        deleted
+          ? foodData.deleteFoodEntry(input, { operationId, accountId })
+          : foodData.undoDeleteFoodEntry(input, { operationId, accountId }),
+    );
+    if (result.ok) setStored({ key: viewKey, load: { kind: 'ready', entry: result.value } });
+    else setMessage(commandMessage(result.error));
+  };
+
+  const confirmDelete = (entryNow: FoodEntry) => {
+    setMessage(null);
+    if (!online) return setMessage('error.offlineWrite');
+    Alert.alert(t('food.delete.title'), undefined, [
+      { text: t('action.cancel'), style: 'cancel' },
+      { text: t('action.delete'), style: 'destructive', onPress: () => void write(entryNow, true) },
+    ]);
+  };
+
+  if (load.kind === 'loading') {
+    return (
+      <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <AppText color="muted">{t('state.loading')}</AppText>
+      </Screen>
+    );
+  }
+  if (!entry) {
+    return (
+      <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <StatusBanner
+          tone={load.kind === 'offline' ? 'info' : 'error'}
+          message={t(load.kind === 'offline' ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
+        />
+        <Button variant="secondary" label={t('food.day.title')} onPress={() => foodRoutes.day(today)} />
+      </Screen>
+    );
+  }
+
+  const deleted = entry.deletedAt !== null;
+  const labelValue =
+    entry.basis === 'whole_portion'
+      ? `${decimalText(entry.labelEnergyValue)} ${t(UNIT_KEY[entry.energyUnit])}`
+      : `${decimalText(entry.labelEnergyValue)} ${t(UNIT_KEY[entry.energyUnit])} ${t(BASIS_KEY[entry.basis])}`;
+  const portion = portionText(entry);
+  const source = copiedFrom?.key === viewKey ? copiedFrom.entry : null;
+  return (
+    <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={() => foodRoutes.day(entry.journalDate)} />
+      <AppText accessibilityRole="header" variant="title">
+        {entryName(entry)}
+      </AppText>
+      <AppText>
+        {entry.route === 'energy_only'
+          ? `${energyText(entry.energyValue, entry.energyUnit)} · ${t('food.entry.energyOnly')}`
+          : energyText(entry.energyValue, entry.energyUnit)}
+      </AppText>
+      {deleted ? (
+        <View style={{ gap: theme.spacing.space2 }}>
+          <StatusBanner message={t('food.detail.deleted')} />
+          <Button variant="secondary" label={t('action.undoDelete')} onPress={() => void write(entry, false)} />
+          <Button
+            variant="secondary"
+            label={t('food.detail.goToDay', { date: shortDate(entry.journalDate, today) })}
+            onPress={() => foodRoutes.day(entry.journalDate)}
+          />
+        </View>
+      ) : null}
+      <Detail label={t('food.detail.labelValue')} value={labelValue} />
+      {entry.preparationState ? (
+        <Detail label={t('food.detail.state')} value={t(PREP_KEY[entry.preparationState])} />
+      ) : null}
+      {portion ? <Detail label={t('food.detail.portion')} value={portion} /> : null}
+      <Detail label={t('food.form.date')} value={formatCivilDate(entry.journalDate, 'short')} />
+      <Detail label={t('food.detail.savedAt')} value={instantText(entry.recordedAt, entry.entryZone)} />
+      <Detail label={t('food.detail.route')} value={t(ROUTE_KEY[entry.route])} />
+      {source ? (
+        <>
+          <Detail label={t('food.detail.copiedFrom')} value={shortDate(source.journalDate, today)} />
+          <Button
+            variant="secondary"
+            label={shortDate(source.journalDate, today)}
+            onPress={() => foodRoutes.entry(source.id)}
+          />
+        </>
+      ) : null}
+      <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
+      {message ? <StatusBanner tone="error" message={t(message)} /> : null}
+      {deleted ? null : (
+        <View style={{ gap: theme.spacing.space2 }}>
+          <Button variant="secondary" label={t('action.edit')} onPress={() => foodRoutes.edit(entry.id)} />
+          <Button variant="secondary" label={t('food.entry.copy')} onPress={() => foodRoutes.copy(entry.id)} />
+          <Button variant="secondary" label={t('food.repeat.action')} onPress={() => foodRoutes.repeat(entry.id)} />
+          {entry.route === 'energy_only' ? (
+            <Button
+              variant="secondary"
+              label={t('food.detail.replace')}
+              onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
+            />
+          ) : null}
+          <Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
+        </View>
+      )}
+    </Screen>
+  );
+}

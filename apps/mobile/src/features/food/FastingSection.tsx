@@ -1,0 +1,213 @@
+// The native fasting section of the food day (F-092; web: FastingSection): start and end a fast, the elapsed time of the open
+// fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
+// target, protocol or advice. Owner-only. The elapsed time is computed on the device from the stored start. The correction
+// takes the date and time typed as YYYY-MM-DDTHH:MM in the device's zone (a native date and time picker is Question 763).
+import { LOCALE, t, type MessageKey } from '@ritm/i18n';
+import { fastDuration, foodData, type Fast, type FastError } from '@ritm/domain-food';
+import type { AccountId } from '@ritm/shared/ids';
+import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
+import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@ritm/ui-native';
+import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { useJournalContext } from '../journal-context.ts';
+
+const HISTORY = 5;
+
+function fastMessage(error: CommandError<FastError>): MessageKey {
+  switch (error.kind) {
+    case 'offline':
+      return 'error.offlineWrite';
+    case 'unconfirmed':
+      return 'food.form.unconfirmed';
+    case 'unauthenticated':
+      return 'auth.expired';
+    case 'stale_revision':
+      return 'conflict.title';
+    case 'already_open':
+      return 'food.fasting.alreadyOpen';
+    case 'end_before_start':
+      return 'food.fasting.endBeforeStart';
+    case 'not_open':
+      return 'food.fasting.notOpen';
+    case 'consent_required':
+      return 'consent.required';
+    default:
+      return 'error.generic';
+  }
+}
+
+/** "Durată: 16 h 5 min"; nothing when the end is before the start (the error stays a value, never a clamp). */
+function durationText(fast: Fast, now: Instant): string | null {
+  const d = fastDuration({ startedAt: fast.startedAt, endedAt: fast.endedAt, now });
+  if (!d.ok) return null;
+  return t('food.fasting.elapsed', { h: String(Math.floor(d.value.minutes / 60)), m: String(d.value.minutes % 60) });
+}
+
+const toLocalInput = (instant: Instant, zone: IanaZone): string => {
+  const wall = wallClock(instant, zone);
+  return `${wall.date}T${wall.time}`;
+};
+const fromLocalInput = (value: string, zone: IanaZone): Instant | null => {
+  const [date, time] = value.trim().split('T');
+  if (!date || !time) return null;
+  return instantsAt(date as CivilDate, time.slice(0, 5), zone)[0] ?? null;
+};
+const whenText = (instant: Instant, zone: IanaZone): string =>
+  new Intl.DateTimeFormat(LOCALE, { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(instant));
+
+function EditForm(props: {
+  fast: Fast;
+  zone: IanaZone;
+  message: MessageKey | null;
+  onSave(startedAt: Instant, endedAt: Instant | null): void;
+  onCancel(): void;
+}) {
+  const { fast, zone } = props;
+  const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
+  const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
+  const [invalid, setInvalid] = useState(false);
+  const submit = () => {
+    const startedAt = fromLocalInput(start, zone);
+    const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
+    if (!startedAt || (fast.endedAt !== null && !endedAt)) return setInvalid(true);
+    setInvalid(false);
+    props.onSave(startedAt, endedAt);
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <TextField label={t('food.fasting.startedAt')} value={start} autoCapitalize="none" onChangeText={setStart} />
+      {fast.endedAt !== null ? (
+        <TextField label={t('food.fasting.endedAt')} value={end} autoCapitalize="none" onChangeText={setEnd} />
+      ) : null}
+      {invalid || props.message ? (
+        <StatusBanner
+          tone="error"
+          message={invalid ? t('food.fasting.invalidTime') : t(props.message ?? 'error.generic')}
+        />
+      ) : null}
+      <Button label={t('action.saveChanges')} onPress={submit} />
+      <Button variant="secondary" label={t('action.cancel')} onPress={props.onCancel} />
+    </View>
+  );
+}
+
+export function FastingSection({ accountId }: { accountId: AccountId }) {
+  const theme = useTheme();
+  const { zone, online, now: clock } = useJournalContext();
+  // The result is stored with the account it belongs to (no other account's fasts).
+  const [stored, setStored] = useState<{ key: string; fasts: Fast[] | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [now, setNow] = useState<Instant>(clock);
+  const [message, setMessage] = useState<MessageKey | null>(null);
+  const [editing, setEditing] = useState<Fast | null>(null);
+  const fasts = stored?.key === accountId ? stored.fasts : null;
+  const failed = stored?.key === accountId && stored.fasts === null;
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    let live = true;
+    void foodData.getFasts().then((result) => {
+      if (live) setStored({ key: accountId, fasts: result.ok ? result.value : null });
+    });
+    return () => {
+      live = false;
+    };
+  }, [accountId, attempt]);
+
+  // A minute is the display resolution (ADR-013).
+  useEffect(() => {
+    const timer = setInterval(() => setNow(clock()), 30_000);
+    return () => clearInterval(timer);
+  }, [clock]);
+
+  const open = fasts?.find((f) => f.endedAt === null) ?? null;
+  const finished = (fasts ?? []).filter((f) => f.endedAt !== null).slice(0, HISTORY);
+
+  const guard = (): boolean => {
+    setMessage(null);
+    if (online) return true;
+    setMessage('error.offlineWrite');
+    return false;
+  };
+
+  const start = async () => {
+    if (!guard()) return;
+    const input = { startedAt: clock() };
+    const started = await runWithPending(pendingKey(accountId, 'food_start_fast', 'new'), input, (operationId) =>
+      foodData.startFast(input, { operationId, accountId }),
+    );
+    if (!started.ok) setMessage(fastMessage(started.error));
+    reload();
+    setNow(clock());
+  };
+
+  const end = async (fast: Fast) => {
+    if (!guard()) return;
+    const input = { fastId: fast.id, endedAt: clock() };
+    const ended = await runWithPending(pendingKey(accountId, 'food_end_fast', fast.id), input, (operationId) =>
+      foodData.endFast(input, { operationId, accountId }),
+    );
+    if (!ended.ok) setMessage(fastMessage(ended.error));
+    reload();
+  };
+
+  const revise = async (fast: Fast, startedAt: Instant, endedAt: Instant | null) => {
+    if (!guard()) return;
+    const input = { fastId: fast.id, baseRevision: fast.revision, startedAt, endedAt };
+    const revised = await runWithPending(pendingKey(accountId, 'food_revise_fast', fast.id), input, (operationId) =>
+      foodData.reviseFast(input, { operationId, accountId }),
+    );
+    if (!revised.ok) {
+      setMessage(fastMessage(revised.error));
+      if (revised.error.kind === 'stale_revision') reload();
+      return;
+    }
+    setEditing(null);
+    reload();
+  };
+
+  return (
+    <View style={{ gap: theme.spacing.space2 }}>
+      <AppText accessibilityRole="header" color="muted">
+        {t('food.fasting.title')}
+      </AppText>
+      {message && editing === null ? <StatusBanner tone="error" message={t(message)} /> : null}
+      {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {fasts && open ? (
+        <>
+          <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>
+          <AppText>{durationText(open, now) ?? ''}</AppText>
+          <Button label={t('food.fasting.end')} onPress={() => void end(open)} />
+          <Button variant="secondary" label={t('food.fasting.edit')} onPress={() => setEditing(open)} />
+        </>
+      ) : null}
+      {fasts && !open ? <Button label={t('food.fasting.start')} onPress={() => void start()} /> : null}
+      {editing ? (
+        <EditForm
+          key={editing.id + String(editing.revision)}
+          fast={editing}
+          zone={zone}
+          message={message}
+          onSave={(s, e) => void revise(editing, s, e)}
+          onCancel={() => {
+            setEditing(null);
+            setMessage(null);
+          }}
+        />
+      ) : null}
+      {fasts && fasts.length === 0 ? <AppText color="muted">{t('food.fasting.empty')}</AppText> : null}
+      {finished.map((fast) => (
+        <ListRow
+          key={fast.id}
+          title={t('food.fasting.row', {
+            start: whenText(fast.startedAt, zone),
+            end: whenText(fast.endedAt as Instant, zone),
+            duration: durationText(fast, now) ?? '',
+          })}
+          trailing={<Button variant="secondary" label={t('food.fasting.edit')} onPress={() => setEditing(fast)} />}
+        />
+      ))}
+    </View>
+  );
+}

@@ -38607,9 +38607,12 @@
       "title": "Native food export (C-TR-10, C-TR-11) and the trainer's client food day (SCR-045) if Task 708 does not build it: export the copy table of the food export through @ritm/i18n and add the screens",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
-        "questions": [],
+        "questions": [
+          760,
+          763
+        ],
         "tasks": [
           709
         ],
@@ -38621,11 +38624,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTLY DONE, unverified on a device: checked locally only (the checks of the session's final report). Built: @ritm/i18n now exports the food export's copy table (roExportFood, tFood, ExportFoodKey from packages/i18n/src/index.ts, additive; the web keeps importing the file by path so its start bundle does not carry it); the food export section on the native export screen (features/transfer/food-export-section.tsx, rendered by ExportScreen under the workout export): a typed date range, the same exportFood (C-TR-10) and formatFoodExportCsv (C-TR-11) with the same headers from tFood, so the CSV equals the web's for the same entries; an empty range shows the empty-history message and hands over no file; online only; the file leaves through React Native's Share as text; the trainer's client food day SCR-045 (features/coaching/client-food-screen.tsx, route app/(app)/clients/[relationshipId]/food.tsx, linked from the client page while nutrition is shared): foodTrainerReads.getClientFoodDay (C-FO-08, decided by the row policy in the database), entries only with no total, count or average, a not-shared or revoked state shows the denied message and sends no request, offline shows nothing from cache, results stored with the client and date. Not built: saving the CSV as a file (expo-file-system and expo-sharing are not pinned, Question 760) and a native date picker (Question 763), so the share carries the CSV as text and the dates are typed; the trainer's goal form (F-093) on the client food day; no device check (Task 747). Not pushed, merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Created by Task 709 for work it deferred: packages/i18n does not export ro-export-food (the web imports its file by relative path), and the client food day is a food screen."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built with Task 745 in one change; status partly done."
         }
       ],
       "was": [],
@@ -38736,9 +38743,11 @@
       "title": "Native food, remaining screens: edit and copy an entry, repeat to dates, entry detail, replace an energy-only entry, macro totals and breakdown, nutrient totals, targets, water and fasting",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
-        "questions": [],
+        "questions": [
+          763
+        ],
         "tasks": [
           708
         ],
@@ -38749,11 +38758,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTLY DONE, unverified on a device: built on Task 708's native food day and checked locally only (the checks of the session's final report); no device, simulator, Hermes or EAS run. Built in apps/mobile: the entry detail (app/(app)/food/entry.tsx, features/food/EntryDetailScreen.tsx: every stored input, the energy, the nutrients with 'necunoscut' never 0, 'Copiat din' while the source exists, delete with Undo, edit, copy, repeat and replace actions); edit, copy (prefillCopy, today's date, copiedFrom, a deleted source keeps the values and clears the link) and replace of an energy-only entry (replaceEnergyOnlyEntry) in the one label form (app/(app)/food/label.tsx with ?edit, ?copy, ?replace; features/food/EntryScreen.tsx), an energy-only entry being edited opens the energy form, a stale revision shows the conflict choice (reapply with the current revision, or drop), discard and unconfirmed-leave confirmations, the optional nutrient fields (F-094) and a journal-date field; repeat to dates (app/(app)/food/repeat.tsx, features/food/RepeatEntryScreen.tsx: 1 to 7 typed dates through addRepeatDate, one operation id kept until a definitive answer, Retry after an unconfirmed answer resends the same dates); on the day: macro totals with the macro energy shares, nutrient totals, target progress (features/food/DaySections.tsx, the web's domain functions), water (WaterSection.tsx: quick amounts, typed amount, delete with Undo) and fasting (FastingSection.tsx: start, end, elapsed, correct start or end); targets on the goals screen (TargetsSection.tsx); entries on the day open the detail. All results are stored with their date and account key; every write goes through src/platform/journal.ts (pendingKey, runWithPending) with one operation id per pending action; the day totals come from the same getFoodDay and formatDayTotals as the web. Additive exports in packages/domain-food/src/index.ts (draftFromEntry, readDecimal, BASIS_MEASURE, addRepeatDate, REPEAT_MAX_DATES, macroSummary, macroBreakdown, NUTRIENT_UNIT, TARGET_NUTRIENTS and their types) so the app imports only the domain root; the use-save hook of the food forms now also hands over the stale-revision conflict. All copy reuses the web's existing t() keys; no new key. Not built: a native date picker, so every date (journal date, repeat dates, goal and target start, the fasting start and end as YYYY-MM-DDTHH:MM) is typed text (Question 763, added to this task's needs); no device check (unverified: the keyboards, Alert dialogs, ro-RO number input and the 30-second fasting timer on Hermes, Task 747); no feature flags (the mobile app has none, so F-032, F-033, F-091, F-092, F-094 and F-095 screens are always present, to confirm); the trainer's goal form F-093 for a client is not built. Not pushed, merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Created by Task 708: the native food screens cover the day, label and energy-only entry and goals only. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built with Task 741 in one change; status partly done."
         }
       ],
       "was": [],

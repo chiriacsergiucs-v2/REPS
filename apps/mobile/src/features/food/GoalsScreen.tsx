@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
+import { TargetsSection } from './TargetsSection.tsx';
 import { energyText, UNIT_KEY } from './shared.ts';
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
@@ -156,6 +157,7 @@ export function GoalsScreen() {
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
       <Button label={t('food.goals.save')} onPress={() => void submit()} />
+      <TargetsSection accountId={accountId} />
     </Screen>
   );
 }

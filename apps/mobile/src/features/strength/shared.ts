@@ -13,7 +13,7 @@ export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: 
 
 const plurals = new Intl.PluralRules(LOCALE);
 /** A register text with ` | `-separated one, few and other forms. */
-function pluralText(text: string, count: number): string {
+export function pluralText(text: string, count: number): string {
   const [one = '', few = '', other = ''] = text.split(' | ');
   const category = plurals.select(count);
   return category === 'one' ? one : category === 'few' ? few : other;
@@ -41,6 +41,7 @@ export function setProblemText(problem: SetProblem): string {
 /** The message of a command error that has no field of its own. */
 export function commandText(error: CommandError<StrengthError>): string {
   if (error.kind === 'offline') return t('error.offlineWrite');
+  if (error.kind === 'unconfirmed') return t('state.unconfirmed');
   if (error.kind === 'unauthenticated') return t('auth.expired');
   if (error.kind === 'consent_required') return t('consent.required');
   return t('error.generic');

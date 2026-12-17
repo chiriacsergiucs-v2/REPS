@@ -12,83 +12,30 @@ import {
   editSet,
   exerciseOrder,
   formatCountdown,
-  LOAD_UNITS,
   restCountdown,
   restoreSet,
   strengthData,
   validateDuration,
   validateSet,
   type DraftSet,
+  type Equipment,
   type Exercise,
-  type LoadUnit,
+  type Reminder,
   type RestTimer,
   type SetProblem,
   type WorkoutDraft,
 } from '@ritm/domain-strength';
-import type { Decimal } from '@ritm/shared/decimal';
 import type { Uuid } from '@ritm/shared/ids';
 import { civilDateAt } from '@ritm/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, ListRow, Screen, StatusBanner, TextField } from '@ritm/ui-native';
-import { useCallback, useEffect, useState } from 'react';
+import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { newCommandId, newId } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
-import { commandText, inputText, setProblemText, setSummary, shortDate } from './shared.ts';
-
-type FormValues = { load: string; unit: LoadUnit | null; reps: string };
-const EMPTY: FormValues = { load: '', unit: null, reps: '' };
-const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));
-
-const toForm = (s: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): FormValues => ({
-  load: inputText(s.loadValue),
-  unit: s.loadUnit,
-  reps: String(s.reps),
-});
-
-const problemText = (
-  problems: SetProblem[],
-  field: SetProblem['field'],
-): { errorText: string } | Record<string, never> => {
-  const found = problems.find((p) => p.field === field);
-  return found ? { errorText: setProblemText(found) } : {};
-};
-
-/** The set form (load, unit, reps) shared by "save set" and "edit set". */
-function SetFields(props: {
-  values: FormValues;
-  problems: SetProblem[];
-  onChange: (values: FormValues) => void;
-  hint?: string | undefined;
-}) {
-  const { values, problems, onChange, hint } = props;
-  return (
-    <>
-      <TextField
-        label={t('set.load')}
-        value={values.load}
-        keyboardType="decimal-pad"
-        {...(hint ? { placeholder: hint } : {})}
-        onChangeText={(load) => onChange({ ...values, load })}
-        {...problemText(problems, 'loadValue')}
-      />
-      <ChoiceGroup
-        legend={t('set.unit')}
-        value={values.unit}
-        options={unitOptions}
-        onChange={(unit) => onChange({ ...values, unit })}
-        {...problemText(problems, 'loadUnit')}
-      />
-      <TextField
-        label={t('set.reps')}
-        value={values.reps}
-        keyboardType="number-pad"
-        onChangeText={(reps) => onChange({ ...values, reps })}
-        {...problemText(problems, 'reps')}
-      />
-    </>
-  );
-}
+import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
+import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
+import { commandText, setSummary, shortDate } from './shared.ts';
 
 /** C-ST-02 over the typed name: the exercises of the person, a search and the way to create one (online only). */
 function ExercisePicker(props: {
@@ -183,6 +130,9 @@ function RestTimerPanel(props: {
 type Panel =
   | { kind: 'picker' }
   | { kind: 'timer'; exercise: Exercise }
+  | { kind: 'reminder'; exercise: Exercise }
+  | { kind: 'rename'; exercise: Exercise }
+  | { kind: 'plates' }
   | { kind: 'edit'; set: DraftSet; values: FormValues; problems: SetProblem[] }
   | null;
 
@@ -191,6 +141,10 @@ export function ActiveWorkoutScreen() {
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [timers, setTimers] = useState<RestTimer[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [removedReminder, setRemovedReminder] = useState<Reminder | null>(null);
+  const undoingReminder = useRef(false); // one reminder Undo at a time
+  const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
@@ -215,6 +169,8 @@ export function ActiveWorkoutScreen() {
     });
     void strengthData.listExercises().then((r) => live && r.ok && setExercises(r.value));
     void strengthData.restTimers().then((r) => live && r.ok && setTimers(r.value));
+    void strengthData.reminders().then((r) => live && r.ok && setReminders(r.value));
+    void strengthData.equipment().then((r) => live && r.ok && setEquipment(r.value));
     return () => {
       live = false;
     };
@@ -385,9 +341,16 @@ export function ActiveWorkoutScreen() {
 
       {exerciseOrder(active).map(({ exerciseId, exerciseName }) => {
         const exercise = exerciseOf(exerciseId, exerciseName);
+        const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
         return (
           <View key={exerciseId} style={{ gap: 8 }}>
             <AppText>{exercise.name}</AppText>
+            {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
+            {reminder ? (
+              <AppText variant="caption" color="muted">
+                {t('reminder.private')}
+              </AppText>
+            ) : null}
             {active.sets
               .filter((s) => s.exerciseId === exerciseId)
               .map((s) => (
@@ -417,6 +380,21 @@ export function ActiveWorkoutScreen() {
                   variant="secondary"
                   label={t('exercise.restTimer')}
                   onPress={() => setPanel({ kind: 'timer', exercise })}
+                />
+                <Button
+                  variant="secondary"
+                  label={t('exercise.reminder')}
+                  onPress={() => setPanel({ kind: 'reminder', exercise })}
+                />
+                <Button
+                  variant="secondary"
+                  label={t('exercise.rename')}
+                  onPress={() => setPanel({ kind: 'rename', exercise })}
+                />
+                <Button
+                  variant="secondary"
+                  label={t('exerciseHistory.title')}
+                  onPress={() => strengthRoutes.exerciseHistory(exercise.id)}
                 />
               </View>
             )}
@@ -456,6 +434,7 @@ export function ActiveWorkoutScreen() {
           <AppText>{current.name}</AppText>
           <SetFields values={form} problems={problems} onChange={setForm} hint={prefillHint ?? undefined} />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
+          <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />
         </View>
       ) : null}
 
@@ -477,6 +456,61 @@ export function ActiveWorkoutScreen() {
           timer={timers.find((x) => x.exerciseId === panel.exercise.id) ?? null}
           onChanged={(timer) => setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])}
           onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {!frozen && panel?.kind === 'reminder' ? (
+        <ReminderPanel
+          exercise={panel.exercise}
+          reminder={reminders.find((r) => r.exerciseId === panel.exercise.id) ?? null}
+          onChanged={(reminder) =>
+            setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
+          }
+          onRemoved={setRemovedReminder}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {!frozen && panel?.kind === 'rename' ? (
+        <RenamePanel
+          exercise={panel.exercise}
+          onRenamed={(renamed) => {
+            setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
+            void persist({
+              ...active,
+              sets: active.sets.map((x) => (x.exerciseId === renamed.id ? { ...x, exerciseName: renamed.name } : x)),
+            });
+            if (current?.id === renamed.id) setCurrent({ id: renamed.id, name: renamed.name });
+            setPanel(null);
+          }}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {!frozen && panel?.kind === 'plates' ? (
+        <PlatesPanel
+          equipment={equipment}
+          initialTarget={{ value: form.load, unit: form.unit }}
+          onSaved={setEquipment}
+          onClose={() => setPanel(null)}
+        />
+      ) : null}
+      {removedReminder ? (
+        <ListRow
+          title={t('reminder.removed')}
+          trailing={
+            <Button
+              variant="secondary"
+              label={t('action.undoDelete')}
+              onPress={() => {
+                if (undoingReminder.current) return;
+                undoingReminder.current = true;
+                void restoreReminder(accountId, removedReminder).then((back) => {
+                  undoingReminder.current = false;
+                  if (!back.ok) return setMessage(commandText(back.error));
+                  setReminders((all) => [...all.filter((r) => r.exerciseId !== back.value.exerciseId), back.value]);
+                  setRemovedReminder(null);
+                });
+              }}
+            />
+          }
         />
       ) : null}
       {!frozen && panel === null ? (

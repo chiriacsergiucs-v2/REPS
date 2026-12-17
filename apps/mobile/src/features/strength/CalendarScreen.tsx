@@ -1,0 +1,151 @@
+// The native calendar (F-045 Completed workout calendar; web: SCR-023): a Monday-first month grid that marks the dates with at
+// least one confirmed, live session of the athlete (BR-042), and the sessions of a chosen date. Drafts are never marked
+// (AC-F045-04); the counts come from the owner-only view `strength_calendar_days` (D-409). A date with exactly one session
+// opens it; otherwise the date's sessions are listed (UI-D10). Each result is kept with the account it answers for.
+import { formatCivilDate, formatMonth, LOCALE, t } from '@ritm/i18n';
+import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@ritm/domain-strength';
+import { addMonths, type CivilDate, type CivilMonth } from '@ritm/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { useJournalContext } from '../journal-context.ts';
+import { strengthRoutes } from '../routes.ts';
+import { pluralText, setsText } from './shared.ts';
+import { useKeyedLoad } from './use-keyed-load.ts';
+
+/** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's accessibility name. */
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => {
+  const day = new Date(Date.UTC(2024, 0, d));
+  const name = (weekday: 'short' | 'long') => new Intl.DateTimeFormat(LOCALE, { weekday, timeZone: 'UTC' }).format(day);
+  return { short: name('short'), long: name('long') };
+});
+
+/** "7 decembrie": the day's name within the shown month. */
+function dayName(date: CivilDate): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+}
+
+export function CalendarScreen({ month }: { month: CivilMonth }) {
+  const theme = useTheme();
+  const { accountId, today } = useJournalContext();
+  const [chosen, setChosen] = useState<CivilDate | null>(null);
+  const [days, reloadDays] = useKeyedLoad(accountId === null ? null : `${accountId}|calendar`, () =>
+    strengthData.calendarDays(),
+  );
+  const [sessions] = useKeyedLoad(accountId === null || chosen === null ? null : `${accountId}|day|${chosen}`, () =>
+    strengthData.listSessions(chosen, chosen),
+  );
+  const [message, setMessage] = useState<string | null>(null);
+
+  if (accountId === null) return null;
+  const list: CalendarDay[] | null = days.status === 'ready' ? days.value : null;
+  const counts = new Map(list ? list.map((d) => [d.date, d.sessionCount] as const) : []);
+  const inMonth = list !== null && list.some((d) => d.date >= `${month}-01` && d.date <= lastDayOf(month));
+
+  const open = async (date: CivilDate, count: number) => {
+    setMessage(null);
+    if (count === 1) {
+      const found = await strengthData.listSessions(date, date);
+      const only = found.ok && found.value.length === 1 ? found.value[0] : undefined;
+      if (only) return strengthRoutes.session(only.id);
+      if (!found.ok) return setMessage(t('error.generic'));
+    }
+    setChosen(date);
+  };
+
+  return (
+    <Screen scroll>
+      <AppText variant="title">{t('calendar.title')}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Button
+          variant="secondary"
+          label={t('date.prevMonth')}
+          onPress={() => strengthRoutes.setMonth(addMonths(month, -1))}
+        />
+        <AppText accessibilityLiveRegion="polite">{formatMonth(month)}</AppText>
+        <Button
+          variant="secondary"
+          label={t('date.nextMonth')}
+          onPress={() => strengthRoutes.setMonth(addMonths(month, 1))}
+        />
+      </View>
+      {days.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {days.status === 'error' ? (
+        <>
+          <StatusBanner tone="error" message={t('calendar.offlineNotLoaded')} />
+          <Button variant="secondary" label={t('action.retry')} onPress={reloadDays} />
+        </>
+      ) : null}
+      {message ? <StatusBanner tone="error" message={message} /> : null}
+      {list ? (
+        <View accessibilityRole="grid" style={{ gap: 4 }}>
+          <View style={{ flexDirection: 'row' }}>
+            {WEEKDAYS.map((w) => (
+              <View key={w.long} accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
+                <AppText variant="caption" color="muted">
+                  {w.short}
+                </AppText>
+              </View>
+            ))}
+          </View>
+          {monthGrid(month).map((week, i) => (
+            <View key={i} style={{ flexDirection: 'row', gap: 4 }}>
+              {week.map((date, j) => {
+                if (!date) return <View key={j} style={{ flex: 1 }} />;
+                const n = counts.get(date) ?? 0;
+                const label =
+                  n > 0 ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n) : dayName(date);
+                return (
+                  <Pressable
+                    key={j}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    accessibilityState={{ selected: chosen === date }}
+                    onPress={() => void open(date, n)}
+                    style={{
+                      flex: 1,
+                      minHeight: 44,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: theme.radius.md,
+                      borderWidth: date === today || chosen === date ? 2 : 0,
+                      borderColor: theme.colors.brand,
+                      backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
+                    }}
+                  >
+                    <AppText color={n > 0 ? 'brand' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {list && !inMonth ? <AppText color="muted">{t('calendar.emptyMonth')}</AppText> : null}
+      {chosen ? (
+        <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
+          <AppText variant="body">{formatCivilDate(chosen, 'long')}</AppText>
+          {sessions.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+          {sessions.status === 'error' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+          {sessions.status === 'ready' && sessions.value.length === 0 ? (
+            <AppText>{t('calendar.noLogged')}</AppText>
+          ) : null}
+          {sessions.status === 'ready'
+            ? sessions.value.map((s) => (
+                <ListRow
+                  key={s.id}
+                  title={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                  subtitle={setsText(s.sets.length)}
+                  onPress={() => strengthRoutes.session(s.id)}
+                />
+              ))
+            : null}
+        </View>
+      ) : null}
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
+    </Screen>
+  );
+}

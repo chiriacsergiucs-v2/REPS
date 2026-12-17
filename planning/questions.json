@@ -3030,10 +3030,28 @@
     },
     {
       "number": 178,
-      "title": "Operation ids on the phone: @ritm/backend's newOperationId calls crypto.randomUUID, which the installed Expo SDK 58 and React Native 0.88 do not define (not found in expo/src/winter or react-native in the repo). May the app add a reviewed dependency for it (expo-crypto, with its licence on the allowlist) or should the id come from another source the owner accepts? Until answered, every command in the mobile app is unverified on a device.",
+      "title": "Operation ids on the phone: @ritm/backend's newOperationId calls crypto.randomUUID, which the installed Expo SDK 58 and React Native 0.88 do not define (not found in expo/src/winter or react-native in the repo). May the app add a reviewed dependency for it (expo-crypto, with its licence on the allowlist) or should the id come from another source the owner accepts? Task 708 added a shim, apps/mobile/src/platform/random-uuid.ts, that adds crypto.randomUUID from crypto.getRandomValues when absent and throws a typed error when no secure randomness exists (never Math.random); it is unverified on a device (Hermes may not define crypto.getRandomValues either). Until the owner answers and a device run is done, every command in the mobile app is unverified on a device.",
       "kind": "decision",
       "status": "open",
       "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 762,
+      "title": "Native rest timer: when the app is in the background or the phone is locked, may it alert (sound, vibration or a local notification) and keep the screen awake while the countdown runs (Task 708)? Each needs a new Expo package (expo-notifications, expo-haptics, expo-keep-awake) and, for notifications, a permission prompt.",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 763,
+      "title": "Native date entry: the goals form takes the start date as typed text (YYYY-MM-DD). Should the app add a native date picker package (for example @react-native-community/datetimepicker) for dates (Task 708)?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
       "was": [],
       "sources": []
     }

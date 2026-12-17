@@ -37909,10 +37909,12 @@
       "title": "Multi-client phase 4b: native screens for food and strength (food journal, label entry, goals, workouts, sets, same-device draft, rest timer)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
-          173
+          173,
+          762,
+          763
         ],
         "tasks": [
           707
@@ -37925,11 +37927,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTLY DONE, unverified on a device: Task 708 is built on top of Task 707's signed-in shell and checked locally only (checks below); no device, simulator, Hermes or EAS run. Built in apps/mobile: tabs Mâncare and Antrenamente added to the Task 707 tabs (app/(app)/(tabs)/food.tsx and strength.tsx, labels nav.food and nav.workouts) and the pushed routes app/(app)/food/{label,energy,goals}.tsx and app/(app)/strength/active.tsx, all under the signed-in (app) group; src/features/routes.ts (route paths, journalLinks, foodRoutes, strengthRoutes); src/features/journal-context.ts (the account comes from Task 707's session, useSession); src/features/food (DayScreen: day entries, the day's energy totals per unit from the same getFoodDay and formatDayTotals as the web, goal progress, delete with Undo, add and goals links; EntryScreen: label entry with the energy preview from the same computePortionEnergy and validateFoodEntryInput, and the energy-only entry; GoalsScreen: own and trainer goal, set goal; use-save: one operation id per save, unconfirmed lock and Retry); src/features/strength (WorkoutsScreen: start, continue, unconfirmed card with Retry and the launch retry, history; ActiveWorkoutScreen: the same-device draft read from the native device store at launch, add, edit, delete and undo of sets, exercise picker and create, the rest timer setting and countdown from the saved set time, finish that needs the connection and keeps the draft otherwise, discard); src/platform/journal.ts (the one door to @ritm/backend for these screens: runWithPending, pendingKey, ids) and src/platform/random-uuid.ts (adds crypto.randomUUID only when absent, from crypto.getRandomValues; throws the typed RandomUuidUnavailableError, logged by code random_uuid_unavailable, where no secure randomness exists, never Math.random; Task 707's newOperationId in src/platform/commands.ts calls it first; the shim is unverified on a device, Task 747); packages/ui-native Checkbox and ChoiceGroup (additive); apps/mobile/package.json adds @ritm/domain-food and @ritm/domain-strength. Also fixed in Task 707's code (independent review finding): SharingScreen and ConsentSection hold one operation id per pending action and drop it only after a definitive answer (as ConsentStepScreen does), and signOut in src/session/session.tsx resets its leaving flag in try/finally. Same finding remains, not fixed here, in InviteScreen (updateDisplayName) and PendingInvitationsScreen (reissue, cancel): a new id per press. All copy reuses existing t() keys; no new key. Exit codes of the checks run in the session are in the final report of the session. Not done: no device check (unverified: the crypto.randomUUID shim and whether Hermes defines crypto.getRandomValues, Intl ro-RO on Hermes, decimal-pad comma input, draft recovery after a real app kill); no new tests (D-729, rows in planning/test-gaps.md); rest timer alert and screen wake (Question 762) and a native date picker (Question 763) not built. Left out of this task and recorded as Tasks 745 to 747: food edit, copy, repeat, detail, macros, nutrients, targets, water, fasting; strength session detail and revise, calendar, history, records, plates, reminders, rename, activity, wake lock; the device check. Not pushed, merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in one session; rebased onto main after Task 707 merged and mounted in its tabs; status partly done: needs a device check. Follow-up Tasks 745 to 747 and Questions 762, 763 created."
         }
       ],
       "was": [],
@@ -38276,7 +38282,7 @@
     },
     {
       "number": 720,
-      "title": "Operation id source on the phone (crypto.randomUUID is not defined in React Native): make newOperationId work in apps/mobile and check a command on a device",
+      "title": "Operation id source on the phone: verify on a device the crypto.randomUUID shim (apps/mobile/src/platform/random-uuid.ts, added by Task 708) or replace it with the source the owner accepts in Question 178",
       "epic": 196,
       "milestone": "v1",
       "status": "todo",
@@ -38289,8 +38295,8 @@
         ],
         "legal": [],
         "acceptance": [
-          "Given the owner's answer to Question 178, when a command runs in the mobile app on a device or simulator, then it gets a valid operation id and is sent; a retry after an unconfirmed answer reuses the same id.",
-          "Given the repository, when it is searched, then no weaker random source is used for operation ids than the one the owner accepted, and the packages stay platform-neutral (ADR-032).",
+          "Given the owner's answer to Question 178, when a command runs in the mobile app on a device or simulator, then it gets a valid operation id from the shim or the accepted source and is sent; a retry after an unconfirmed answer reuses the same id.",
+          "Given the repository, when it is searched, then no weaker random source (such as Math.random) is used for operation ids than the one the owner accepted, and the packages stay platform-neutral (ADR-032).",
           "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
         ],
         "tests": []
@@ -38300,6 +38306,10 @@
         {
           "date": "2026-12-17",
           "note": "Created by Task 707 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Task 708 added the shim src/platform/random-uuid.ts (crypto.getRandomValues only, typed error otherwise) and Task 707 commands use it; it is unverified on a device, so this task stays open for the device check and the owner answer."
         }
       ],
       "was": [],
@@ -38367,6 +38377,90 @@
         {
           "date": "2026-12-17",
           "note": "Created by Task 707 for work it deferred. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 745,
+      "title": "Native food, remaining screens: edit and copy an entry, repeat to dates, entry detail, replace an energy-only entry, macro totals and breakdown, nutrient totals, targets, water and fasting",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          708
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given an entry on the native day, when it is edited, copied or repeated, then the same commands as the web run and the day totals equal the web's for the same input.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 708: the native food screens cover the day, label and energy-only entry and goals only. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 746,
+      "title": "Native strength, remaining screens: session detail, revise and delete, calendar, exercise history, records and progress, plates, reminders, rename, activity and screen wake while the rest timer runs",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          708
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a confirmed session on the native app, when it is revised or deleted, then the same commands as the web run and Undo restores it.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 708: the native strength screens cover workouts, the active workout with its draft and rest timer, and history only. The screen wake and the rest-timer end alert wait for Question 762. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 747,
+      "title": "Device check of the native food and strength screens: crypto.randomUUID shim, ro-RO Intl formatting on Hermes, decimal keyboard with a comma, and workout draft recovery after the app is killed",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          708
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a real iPhone and Android phone, when a workout with sets is started and the app is killed and reopened, then the draft and its sets are recovered from the device store, and finishing offline keeps the draft.",
+          "Given a real iPhone and Android phone, when a food entry is saved, then the day total shown equals the web's for the same input, in ro-RO notation."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 708: nothing of it ran on a device or simulator. Milestone v1 is a default to confirm."
         }
       ],
       "was": [],

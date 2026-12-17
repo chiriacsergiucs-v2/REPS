@@ -3,10 +3,11 @@
 // acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494).
 import { formatCivilDate, t } from '@ritm/i18n';
 import { consentStatus } from '@ritm/domain-identity';
+import type { OperationId } from '@ritm/shared/ids';
 import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@ritm/shared/time';
 import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@ritm/ui-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
@@ -29,6 +30,9 @@ export function ConsentSection() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(false);
+  // One operation id for the pending withdrawal (BR-019): a retry after an unconfirmed answer sends the same id; it is
+  // dropped only after a definitive answer.
+  const withdrawId = useRef<OperationId | null>(null);
   const latest = view.status === 'loading' || view.status === 'unknown' ? null : view.latest;
   const status = view.status === 'loading' || view.status === 'unknown' ? null : consentStatus(latest);
 
@@ -36,8 +40,12 @@ export function ConsentSection() {
     setConfirming(false);
     setBusy(true);
     setFailed(false);
-    const result = await identity.withdrawHealthConsent({ operationId: newOperationId(), accountId: account.id });
+    const operationId = withdrawId.current ?? newOperationId();
+    withdrawId.current = operationId;
+    const result = await identity.withdrawHealthConsent({ operationId, accountId: account.id });
     setBusy(false);
+    if (result.ok || (result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline'))
+      withdrawId.current = null;
     if (!result.ok) {
       setFailed(true);
       return;

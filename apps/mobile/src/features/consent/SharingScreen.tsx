@@ -5,7 +5,7 @@
 // database at that request. Same states as apps/web/src/domains/consent/ui/SharingScreen.tsx.
 import { CATEGORIES, consentData, type Category, type GrantState } from '@ritm/domain-consent';
 import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
+import type { OperationId, Uuid } from '@ritm/shared/ids';
 import {
   AppText,
   Button,
@@ -17,7 +17,7 @@ import {
   useTheme,
 } from '@ritm/ui-native';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
@@ -50,6 +50,9 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
   const [rows, setRows] = useState<Record<Category, RowState>>({ workouts: 'idle', nutrition: 'idle' });
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [stale, setStale] = useState(false);
+  // One operation id per pending action (BR-019): a retry after an unconfirmed answer sends the same id; it is dropped
+  // only after a definitive answer.
+  const operationIds = useRef(new Map<string, OperationId>());
 
   const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
 
@@ -92,10 +95,16 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       return;
     }
     setRows((r) => ({ ...r, [category]: 'requested' }));
+    const actionKey = `${category}:${to}`;
+    const operationId = operationIds.current.get(actionKey) ?? newOperationId();
+    operationIds.current.set(actionKey, operationId);
     const result = await consentData.changeGrant(
       { relationshipId: c.relationshipId as Uuid, category, state: to, baseVersion: c.grants[category].version },
-      { operationId: newOperationId(), accountId: account.id },
+      { operationId, accountId: account.id },
     );
+    if (result.ok || (result.error.kind !== 'unconfirmed' && result.error.kind !== 'offline')) {
+      operationIds.current.delete(actionKey);
+    }
     if (result.ok) {
       setRows((r) => ({ ...r, [category]: 'idle' }));
     } else if (result.error.kind === 'stale_revision') {

@@ -14,6 +14,7 @@ import { config } from './config.ts';
 import { registerNativeDeviceStore } from './device-store.ts';
 import { parseLaunchUrl } from './launch-url.ts';
 import { isOnline, startNetworkState } from './network.ts';
+import { ensureRandomUuid } from './random-uuid.ts';
 import { secureSessionStore } from './session-store.ts';
 
 async function readLaunchUrl(): Promise<string | null> {
@@ -30,6 +31,11 @@ let started: Promise<void> | null = null;
 /** Registers the native implementations; call once, first. Later calls return the same promise. Never rejects. */
 export function setupPlatform(): Promise<void> {
   started ??= (async () => {
+    try {
+      ensureRandomUuid();
+    } catch {
+      // Already logged by code; commands then throw the same typed error when they ask for an operation id.
+    }
     registerNativeDeviceStore();
     const [launchUrl] = await Promise.all([readLaunchUrl(), startNetworkState()]);
     const location = launchUrl === null ? null : parseLaunchUrl(launchUrl);

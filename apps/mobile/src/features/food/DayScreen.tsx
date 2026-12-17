@@ -1,0 +1,187 @@
+// The native food day (F-017 Food journal day view and daily totals; web: SCR-011): the entries of one journal date, the
+// logged-energy total per unit ("coverage not confirmed", D-308; no combined kcal+kJ figure, D-302), the goal progress
+// (F-093), delete with Undo until leaving (D-342) and the add routes. The totals are the server's owner-only view over
+// unrounded values (BR-012, D-409), rounded once for display (BR-006) by the same `formatDayTotals` as the web, so the day
+// totals equal the web's for the same input. Offline: the loaded day stays, writes show the offline message (D-345).
+import { t } from '@ritm/i18n';
+import {
+  foodData,
+  formatDayTotals,
+  formatEnergy,
+  goalProgress,
+  resolveGoal,
+  type DayTotals,
+  type FoodDay,
+  type FoodEntry,
+  type FoodGoal,
+} from '@ritm/domain-food';
+import { addDays, type CivilDate } from '@ritm/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, View } from 'react-native';
+import { pendingKey, runWithPending } from '../../platform/journal.ts';
+import { useJournalContext } from '../journal-context.ts';
+import { foodRoutes } from '../routes.ts';
+import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
+
+/** The day's energy lines: nothing numeric for a day with no entries (AC-F017-05). */
+export function DayTotalsLines({ totals }: { totals: DayTotals }) {
+  const lines = formatDayTotals(totals);
+  if (lines.length === 0) return null;
+  const count = lines.reduce((n, line) => n + line.entryCount, 0);
+  const kcal = lines.find((line) => line.unit === 'kcal');
+  const kj = lines.find((line) => line.unit === 'kJ');
+  return (
+    <View style={{ gap: 4 }}>
+      <AppText>
+        {kcal
+          ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
+          : t('food.day.totalKjOnly', { kj: kj?.displayTotal ?? '', entries: entriesText(count) })}
+      </AppText>
+      {kcal && kj ? <AppText>{t('food.day.totalKj', { kj: kj.displayTotal })}</AppText> : null}
+    </View>
+  );
+}
+
+/** F-093: the day's logged energy against the person's own goal and, labelled, a trainer's; nothing is converted (D-302). */
+function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate; totals: DayTotals }) {
+  const lines = (['client', 'trainer'] as const).flatMap((setBy) => {
+    const goal = resolveGoal({ goals, date, setBy });
+    const progress = goal ? goalProgress({ goal, totals }) : null;
+    if (!goal || !progress) return [];
+    const text = t('food.progress.goal', {
+      logged: formatEnergy(progress.total),
+      goal: energyText(goal.energy.value, goal.energy.unit),
+    });
+    return [{ setBy, text: setBy === 'trainer' ? [t('food.goals.trainerLabel'), text].join(' ') : text }];
+  });
+  return (
+    <>
+      {lines.map(({ setBy, text }) => (
+        <AppText key={setBy}>{text}</AppText>
+      ))}
+    </>
+  );
+}
+
+type Load = { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error' } | { kind: 'offline' };
+/** The last loaded day per date stays visible offline (F-017 E2, G-028); in memory for the run only. */
+const loadedDays = new Map<string, FoodDay>();
+
+export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate: (date: CivilDate) => void }) {
+  const theme = useTheme();
+  const { accountId, online, today } = useJournalContext();
+  const shown = date ?? today;
+  const [load, setLoad] = useState<Load>({ kind: 'loading' });
+  const [goals, setGoals] = useState<FoodGoal[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const [writeError, setWriteError] = useState<string | null>(null);
+  const [undo, setUndo] = useState<FoodEntry | null>(null);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    if (accountId === null) return;
+    let live = true;
+    const key = `${accountId}:${shown}`;
+    void foodData.getFoodDay({ date: shown, accountId }).then((day) => {
+      if (!live) return;
+      if (day.ok) {
+        loadedDays.set(key, day.value);
+        setLoad({ kind: 'ready', day: day.value });
+      } else if (day.error.kind === 'offline') {
+        const cached = loadedDays.get(key);
+        setLoad((prev) =>
+          prev.kind === 'ready' ? prev : cached ? { kind: 'ready', day: cached } : { kind: 'offline' },
+        );
+      } else setLoad({ kind: 'error' });
+    });
+    void foodData.getGoals().then((result) => live && result.ok && setGoals(result.value));
+    return () => {
+      live = false;
+    };
+  }, [accountId, shown, attempt]);
+
+  if (accountId === null) return null;
+
+  const restore = async (deleted: FoodEntry) => {
+    const input = { entryId: deleted.id, baseRevision: deleted.revision };
+    const restored = await runWithPending(
+      pendingKey(accountId, 'food_set_entry_deleted', deleted.id, 'undo'),
+      input,
+      (operationId) => foodData.undoDeleteFoodEntry(input, { operationId, accountId }),
+    );
+    setUndo(null);
+    if (!restored.ok) setWriteError(t(commandMessage(restored.error)));
+    reload();
+  };
+
+  const remove = async (entry: FoodEntry) => {
+    setWriteError(null);
+    const input = { entryId: entry.id, baseRevision: entry.revision };
+    const deleted = await runWithPending(
+      pendingKey(accountId, 'food_set_entry_deleted', entry.id, 'delete'),
+      input,
+      (operationId) => foodData.deleteFoodEntry(input, { operationId, accountId }),
+    );
+    if (!deleted.ok) return setWriteError(t(commandMessage(deleted.error)));
+    setUndo(deleted.value);
+    reload();
+  };
+
+  const confirmDelete = (entry: FoodEntry) => {
+    setWriteError(null);
+    // Offline: refused before any request (D-345, UIAC-SCR011-05).
+    if (!online) return setWriteError(t('error.offlineWrite'));
+    Alert.alert(t('food.delete.title'), undefined, [
+      { text: t('action.cancel'), style: 'cancel' },
+      { text: t('action.delete'), style: 'destructive', onPress: () => void remove(entry) },
+    ]);
+  };
+
+  const day = load.kind === 'ready' ? load.day : null;
+  return (
+    <Screen scroll>
+      <AppText variant="title">{t('food.day.title')}</AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
+        <Button variant="secondary" label={t('date.prevDay')} onPress={() => onDate(addDays(shown, -1))} />
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <AppText>{shortDate(shown, today)}</AppText>
+        </View>
+        <Button variant="secondary" label={t('date.nextDay')} onPress={() => onDate(addDays(shown, 1))} />
+      </View>
+      {shown !== today ? <Button variant="secondary" label={t('date.today')} onPress={() => onDate(today)} /> : null}
+      {day ? <DayTotalsLines totals={day.totals} /> : null}
+      {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
+      <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
+      <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
+      <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
+      {writeError ? <StatusBanner tone="error" message={writeError} /> : null}
+      {undo ? (
+        <ListRow
+          title={t('food.deleted')}
+          trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
+        />
+      ) : null}
+      {load.kind === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {load.kind === 'error' ? (
+        <>
+          <StatusBanner tone="error" message={t('error.generic')} />
+          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
+        </>
+      ) : null}
+      {load.kind === 'offline' ? <StatusBanner message={t('food.day.offlineNotLoaded')} /> : null}
+      {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
+      {day?.entries.map((entry) => {
+        const meta = [portionText(entry), energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ');
+        return (
+          <ListRow
+            key={entry.id}
+            title={entryName(entry)}
+            subtitle={entry.route === 'energy_only' ? `${meta} · ${t('food.entry.energyOnly')}` : meta}
+            trailing={<Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />}
+          />
+        );
+      })}
+    </Screen>
+  );
+}

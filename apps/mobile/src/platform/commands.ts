@@ -1,4 +1,17 @@
 // What the screens need from the backend package, handed through the platform folder (ADR-032, Task 707): only
 // src/platform imports @ritm/backend (EN-5). One operation id per intended action (C-PL-02, BR-019) and the build's
 // minimum-version check (C-PL-05, D-450).
-export { checkClientVersion, newOperationId } from '@ritm/backend';
+import { newOperationId as backendOperationId } from '@ritm/backend';
+import type { OperationId } from '@ritm/shared/ids';
+import { ensureRandomUuid } from './random-uuid.ts';
+
+export { checkClientVersion } from '@ritm/backend';
+
+/**
+ * A new operation id. The backend package makes it with `crypto.randomUUID`, which the phone's runtime may lack, so the
+ * shim is ensured first (Task 708). Throws RandomUuidUnavailableError when the runtime has no secure randomness.
+ */
+export function newOperationId(): OperationId {
+  ensureRandomUuid();
+  return backendOperationId();
+}

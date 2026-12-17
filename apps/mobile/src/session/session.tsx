@@ -87,8 +87,11 @@ export function SessionProvider({
 
   const signOut = useCallback(async () => {
     leaving.current = true;
-    await identity.signOut();
-    leaving.current = false;
+    try {
+      await identity.signOut();
+    } finally {
+      leaving.current = false;
+    }
     accountRef.current = null;
     setExpired(false);
     setUpdateRequired(false);

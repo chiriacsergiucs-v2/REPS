@@ -22,6 +22,20 @@ Question 173).
   i18next (`@ritm/i18n` `t()` instead), TanStack Query, NestJS, Drizzle. Every Expo or EAS script sets
   `EXPO_NO_TELEMETRY=1`.
 
+## Food and strength screens (Task 708)
+
+- Routes (Expo Router registers them by path; all are under the signed-in `(app)` group): the tabs `app/(app)/(tabs)/food.tsx`
+  and `strength.tsx` (Mâncare, Antrenamente, in Task 707's tab layout) and the pushed screens
+  `app/(app)/food/{label,energy,goals}.tsx` and `app/(app)/strength/active.tsx`. The screens are in
+  `src/features/{food,strength}`; `src/features/routes.ts` names the routes. The account comes from Task 707's session
+  (`useSession`).
+- The screens reach the backend and the device store only through `src/platform/journal.ts` and the domain packages'
+  own `foodData` and `strengthData`, the same calls as the web, so the day totals and authorization are the web's.
+- The workout draft is in the native device store (AsyncStorage); finishing a workout needs the connection and keeps the
+  draft otherwise (ADR-010). `src/platform/random-uuid.ts` adds `crypto.randomUUID` only when the runtime lacks it, from
+  `crypto.getRandomValues`; with no secure randomness it throws a typed error (logged by code) and never uses
+  `Math.random`. Task 707's `newOperationId` calls it first. Unverified on a device (Task 747, Question 178).
+
 ## Run
 
 ```text

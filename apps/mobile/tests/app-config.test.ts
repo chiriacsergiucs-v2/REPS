@@ -1,0 +1,76 @@
+// Task 715 (D-729 catch-up for Task 705): app.config.ts and eas.json keep the Ritm rules (ADR-032, EN-5, QG-08, QG-12).
+import type { ExpoConfig } from 'expo/config';
+import appJson from '../app.json';
+import appConfig from '../app.config.ts';
+import eas from '../eas.json';
+import tokens from '@ritm/tokens/tokens.json';
+
+const darkPage = (): string => {
+  const token = tokens.color.tokens.find((entry) => entry.name === 'surface-100');
+  const value = token?.value as string | Record<string, string> | undefined;
+  const colour = typeof value === 'string' ? value : value?.['dark-glass'];
+  if (!colour) throw new Error('no surface-100');
+  return colour;
+};
+const evaluate = (config: Partial<ExpoConfig>): ExpoConfig => appConfig({ config, projectRoot: '.' } as never);
+const base = (): Partial<ExpoConfig> => appJson.expo as Partial<ExpoConfig>;
+
+describe('app.config.ts', () => {
+  it('adds the dark page colour to the adaptive icon and to the splash plugin', () => {
+    const config = evaluate({ ...base(), android: { adaptiveIcon: { foregroundImage: './assets/a.png' } } });
+    expect(darkPage()).toMatch(/^#[0-9a-f]{6}/);
+    expect(config.android?.adaptiveIcon).toEqual({
+      foregroundImage: './assets/a.png',
+      backgroundColor: darkPage(),
+    });
+    const splash = config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen');
+    expect(splash).toEqual(['expo-splash-screen', expect.objectContaining({ backgroundColor: darkPage() })]);
+  });
+
+  it('keeps the plugins app.json already has, before its own', () => {
+    const config = evaluate({ ...base(), plugins: ['expo-router'] });
+    expect(config.plugins?.[0]).toBe('expo-router');
+  });
+
+  it('sets no updates url, no runtimeVersion and no error-reporting or update plugin', () => {
+    const config = evaluate(base());
+    expect(config.updates?.url).toBeUndefined();
+    expect(config.runtimeVersion).toBeUndefined();
+    const names = (config.plugins ?? []).map((plugin) => String(Array.isArray(plugin) ? plugin[0] : plugin));
+    expect(names.filter((name) => /sentry|updates|insights|analytics|bugsnag|firebase/i.test(name))).toEqual([]);
+  });
+
+  it('names the app Ritm when app.json gives no name', () => {
+    expect(evaluate({}).name).toBe('Ritm');
+    expect(evaluate({}).slug).toBe('ritm');
+  });
+});
+
+describe('eas.json', () => {
+  const profiles = eas.build as Record<string, { extends?: string; env?: Record<string, string> }>;
+
+  it('has the profiles development, development-device, preview, preview-apk and production', () => {
+    expect(Object.keys(profiles)).toEqual(
+      expect.arrayContaining(['development', 'development-device', 'preview', 'preview-apk', 'production']),
+    );
+  });
+
+  it('has no value that looks like a secret or signing material', () => {
+    const text = JSON.stringify(eas);
+    expect(text).not.toMatch(/sb_secret_|BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}/);
+    expect(text).not.toMatch(/\.(?:jks|keystore|p8|p12|pem|mobileprovision)\b|credentials\.json/i);
+    for (const profile of Object.values(profiles))
+      for (const name of Object.keys(profile.env ?? {}))
+        expect(name).toMatch(/^(?:EXPO_NO_TELEMETRY|EXPO_PUBLIC_[A-Z0-9_]+)$/);
+    // The backend key a profile carries is the publishable one (row-level security decides, ADR-009).
+    for (const profile of Object.values(profiles)) {
+      const key = profile.env?.EXPO_PUBLIC_BACKEND_PUBLISHABLE_KEY;
+      if (key !== undefined) expect(key).toMatch(/^sb_publishable_/);
+    }
+  });
+
+  it('keeps the owner placeholder for the App Store Connect id', () => {
+    expect(eas.submit.preview.ios.ascAppId).toBe('[ASC_APP_ID]');
+    expect(eas.submit.production.ios.ascAppId).toBe('[ASC_APP_ID]');
+  });
+});

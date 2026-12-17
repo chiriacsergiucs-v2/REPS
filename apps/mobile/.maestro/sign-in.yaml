@@ -1,0 +1,12 @@
+# Signed-out sign-in screen (Task 716, SCR-001): open it from the welcome screen, see the e-mail step, go back.
+# Texts are Romanian values of typed keys (nav.signIn, auth.email.label, auth.sendCode, action.back, shell.wordmark).
+# No e-mail or code is typed: a real sign-in needs an inbox and is a manual device check (Tasks 719, 720, 747).
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Intră în cont'
+- assertVisible: 'Adresa de e-mail'
+- assertVisible: 'Trimite codul'
+- tapOn: 'Înapoi'
+- assertVisible: 'ritm.'

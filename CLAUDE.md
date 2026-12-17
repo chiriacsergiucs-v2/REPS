@@ -98,6 +98,7 @@ which CI stage.
 | Tokens check     | `pnpm tokens:check`                              | Local, on demand; the mobile build runs it         |
 | Mobile export    | `pnpm mobile:export`                             | On demand; CI S4 `mobile` when the matcher says so |
 | Mobile check     | `pnpm check:mobile`                              | Local, on demand; CI S4 `mobile`                   |
+| Maestro check    | `pnpm check:maestro`                             | Local, on demand; CI S4 `mobile`                   |
 
 Before a pull request only the fast Local set runs; the rest runs in CI (D-723). SQL tests need the local stack
 (`pnpm exec supabase start`, Docker) and run when asked (D-714). The agent-file check is `node .claude/scripts/check-agent-files.mjs` (WP-010).

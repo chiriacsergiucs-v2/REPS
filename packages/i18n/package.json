@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Ritm copy: t(), the typed Romanian key tables and ro-RO formatting (ADR-014, ADR-032, source-only).",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./activity": "./src/ro-activity.ts"
   },
   "dependencies": {
     "@ritm/shared": "workspace:*"

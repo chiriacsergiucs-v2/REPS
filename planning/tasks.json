@@ -38691,7 +38691,7 @@
         ],
         "tests": []
       },
-      "evidence": "Task 748 built `AthleteSessionCoaching` (apps/mobile/src/features/coaching/athlete-session-coaching.tsx, exported from features/coaching, prop contract `AthleteSessionCoachingProps { sessionId: Uuid; features?: CoachingFeatures }`): it reads the account's connections, then renders SessionCoaching in client mode with the notes heading flag and comment audience, no new copy. No athlete session screen exists in apps/mobile yet (`app/(app)/strength/active.tsx` is the active draft workout, `app/(app)/clients/[relationshipId]/session/[sessionId].tsx` is the trainer's view), so it is not mounted. Mount point: the session detail screen of Task 746, `<AthleteSessionCoaching sessionId={session.id} />` below the sets of a confirmed session (the web's SessionCoachingSlot in apps/web/src/app/screens-coaching.tsx is the model). Acceptance one stays open until that screen exists. Unverified on a device; no new tests (test-gaps).",
+      "evidence": "Task 748 built `AthleteSessionCoaching` (apps/mobile/src/features/coaching/athlete-session-coaching.tsx, exported from features/coaching, prop contract `AthleteSessionCoachingProps { sessionId: Uuid; features?: CoachingFeatures }`): it reads the account's connections, then renders SessionCoaching in client mode with the notes heading flag and comment audience, no new copy. No athlete session screen exists in apps/mobile yet (`app/(app)/strength/active.tsx` is the active draft workout, `app/(app)/clients/[relationshipId]/session/[sessionId].tsx` is the trainer's view), so it is not mounted. Mount point: the session detail screen of Task 746, `<AthleteSessionCoaching sessionId={session.id} />` below the sets of a confirmed session (the web's SessionCoachingSlot in apps/web/src/app/screens-coaching.tsx is the model). Acceptance one stays open until that screen exists. Unverified on a device; no new tests (test-gaps). Mounted in Task 746: apps/mobile/app/(app)/strength/session/[sessionId].tsx passes <AthleteSessionCoaching sessionId /> to the coaching slot of SessionScreen. Acceptance one is built but not run on a screen; status stays partly done until a device check (Task 747).",
       "history": [
         {
           "date": "2026-12-17",
@@ -38704,6 +38704,10 @@
         {
           "date": "2026-12-17",
           "note": "Component and prop contract built by Task 748; the mount waits for Task 746 (session detail screen)."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "AthleteSessionCoaching mounted on the athlete session screen (Task 746 route)."
         }
       ],
       "was": [],
@@ -38781,7 +38785,7 @@
       "title": "Native strength, remaining screens: session detail, revise and delete, calendar, exercise history, records and progress, plates, reminders, rename, activity and screen wake while the rest timer runs",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38794,11 +38798,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTLY DONE, unverified on a device: checked locally only (no device, simulator, Hermes or EAS run). Built in apps/mobile on Task 708's strength screens, from the same domain-strength calls and Romanian keys as the web, no new dependency and no new copy key. Routes under app/(app)/strength/: session/[sessionId].tsx (SessionScreen: the athlete's confirmed session; revise a set, delete a set, change the date with a day stepper and a save, delete the session with Undo, the conflict panel on a stale revision; the last set is not deleted alone), exercise/[exerciseId].tsx (ExerciseHistoryScreen: sets with the estimate and its model version, personal records, progress as a list of its points), calendar.tsx (CalendarScreen: Monday-first month grid, month steps through the month parameter, one session opens it, more are listed), activity.tsx (ActivityScreen: log, edit, delete with Undo, conflict panel, copy from the web's activity table through the new subpath export @ritm/i18n/activity). Linked from the Workouts tab (calendar, activity, each history row opens its session) and from a set's exercise name on the session screen; the active workout gained, per exercise, the private reminder cue (save, remove, Undo), rename, a link to the exercise history, and a plates panel next to Save set (src/features/strength/ExercisePanels.tsx). Every new write runs through runWithPending with one operation id per intended action kept across unconfirmed or offline retries (revise, delete and Undo of a session, rename, reminder save, remove and Undo, equipment save, activity log, revise, delete and Undo); every read is kept with its account and subject key (use-keyed-load.ts) so no stale data shows. Finishing a workout still needs the connection and the same-device draft is untouched (ADR-010). Additive shared changes: packages/domain-strength/src/index.ts exports the types RevisedSet, ReadError and CommandOptions; packages/i18n/package.json adds the ./activity export; routes.ts adds the new routes. MOUNT POINT of Task 743: SessionScreen takes a `coaching` prop (a ReactNode rendered below the sets, above the delete button; marked in the file); the route file app/(app)/strength/session/[sessionId].tsx renders <SessionScreen sessionId={id.value} /> and Task 743 passes <SessionCoaching mode=\"client\" accountId sessionId hasConnection audience /> there. NOT BUILT: (1) screen wake while the rest timer runs and the rest-timer end alert: need expo-keep-awake, expo-notifications or expo-haptics, new dependencies owned by Question 762; (2) a drawn progress graph: no vector-drawing package in the app, the points are listed instead (the web's table of the same points); (3) a native date picker, Question 763: dates use day steppers; (4) the exercise reminder is the private text cue of F-056 only; no scheduled or background notification is built (Question 762). Not tested beyond lint and typecheck (D-729, rows in planning/test-gaps.md). Not pushed, merged, deployed or live-verified.",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Created by Task 708: the native strength screens cover workouts, the active workout with its draft and rest timer, and history only. The screen wake and the rest-timer end alert wait for Question 762. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in one session on local/task-746; status partly done: the screen wake and the rest-timer alert wait for Question 762, the graph and a native date picker are not built; needs a device check."
         }
       ],
       "was": [],

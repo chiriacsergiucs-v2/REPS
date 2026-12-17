@@ -4,6 +4,7 @@
 // the app (ADR-010). An unconfirmed finish is retried once at launch with its stored operation id (D-426, BR-019). A second
 // start while a draft exists asks to continue or discard it (D-315).
 import { t } from '@ritm/i18n';
+import { tActivity } from '@ritm/i18n/activity';
 import { strengthData, type WorkoutDraft, type WorkoutSession } from '@ritm/domain-strength';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@ritm/ui-native';
 import { useEffect, useState } from 'react';
@@ -129,6 +130,8 @@ export function WorkoutsScreen() {
         <Button label={t('journal.startWorkout')} onPress={() => void start()} />
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
+      <Button variant="secondary" label={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
+      <Button variant="secondary" label={tActivity('activity.link')} onPress={strengthRoutes.activity} />
       <AppText variant="body">{t('workouts.history')}</AppText>
       {sessions === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
       {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
@@ -140,6 +143,7 @@ export function WorkoutsScreen() {
               <ListRow
                 key={s.id}
                 title={shortDate(s.sessionDate, today)}
+                onPress={() => strengthRoutes.session(s.id)}
                 subtitle={[[...new Set(s.sets.map((x) => x.exerciseName))].join(', '), setsText(s.sets.length)].join(
                   ' · ',
                 )}

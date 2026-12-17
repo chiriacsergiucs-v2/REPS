@@ -3009,6 +3009,69 @@
       "answer": "Seen on 2026-12-16 (tool results, unverified by a registrar): reps.ro registry status PendingDelete, registrar Tool Domains Ltd, registered 2018-11-28, parked; reps.com, reps.app and reps.fit taken. A daily local check named check-reps-ro-status reports when reps.ro changes. No domain variant, no OSIM or EUIPO search and no rename has been done.",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 176,
+      "title": "Native invitation link: which address does the mobile app share when a trainer invites a client (the web origin's /invitatie#token link, a ritm:// link, or a universal link), and may an invitation link opened on a phone open the installed app? Task 707 shows and shares only the typed code (D-410); no address is assumed.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 177,
+      "title": "Native data controller identity: where does the mobile build read the firm's name, CUI, Trade Register number and contact for the consent step and the privacy notice (the web reads VITE_CONTROLLER_* at build time, owner action OA-17)? Task 707 shows the approved placeholder wording with the placeholder name 'RitM' (D-491) and invents no value.",
+      "kind": "action",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 178,
+      "title": "Operation ids on the phone: @ritm/backend's newOperationId calls crypto.randomUUID, which the installed Expo SDK 58 and React Native 0.88 do not define (not found in expo/src/winter or react-native in the repo). May the app add a reviewed dependency for it (expo-crypto, with its licence on the allowlist) or should the id come from another source the owner accepts? Until answered, every command in the mobile app is unverified on a device.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 179,
+      "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 180,
+      "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 181,
+      "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 182,
+      "title": "Legal basis, retention period and controller duties for storing trainer-client conversations: not stated in the repo, so owner or counsel must supply them (never invented). This now includes photos and video of the client's body and training, which are stored with the conversation.",
+      "kind": "risk",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

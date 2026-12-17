@@ -1,0 +1,157 @@
+// SCR-040 Invite a client (F-020, D-318, D-319): a private label (and the account's display name, asked only when it has
+// none) creates an invitation; its code is shown once (D-410). A create answered from its receipt carries no secret, so the
+// screen offers a new code (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the operation id (one invitation).
+// The invitation link of the web is not built here: which address the native app shares is an open question (Task 707).
+import { consentData, formatCode } from '@ritm/domain-consent';
+import { t } from '@ritm/i18n';
+import type { OperationId, Uuid } from '@ritm/shared/ids';
+import { AppText, Button, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Share } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
+import { useOnline } from '../../platform/network.ts';
+import { useAccount, useSession } from '../../session/session.tsx';
+
+export function InviteScreen() {
+  const router = useRouter();
+  const online = useOnline();
+  const { identity } = useSession();
+  const account = useAccount();
+  // True when the account has no display name (asked only then); null while the profile loads.
+  const [askName, setAskName] = useState<boolean | null>(null);
+  const [name, setName] = useState('');
+  const [label, setLabel] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; label?: string; form?: string }>({});
+  const [busy, setBusy] = useState(false);
+  const [operationId, setOperationId] = useState<OperationId | null>(null);
+  const [issued, setIssued] = useState<string | null>(null);
+  const [withheld, setWithheld] = useState<Uuid | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void identity.getMyProfile().then((profile) => {
+      if (live) setAskName(profile.ok ? (profile.value.displayName ?? '').trim() === '' : null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [identity]);
+
+  const create = async () => {
+    if (busy) return;
+    const next: typeof errors = {};
+    if (askName && name.trim() === '') next.name = t('invite.nameRequired');
+    if (label.trim() === '') next.label = t('invite.labelRequired');
+    setErrors(next);
+    if (next.name || next.label) return;
+    if (!online) {
+      setErrors({ form: t('error.offlineWrite') });
+      return;
+    }
+    setBusy(true);
+    if (askName) {
+      const saved = await identity.updateDisplayName(
+        { displayName: name.trim() },
+        { operationId: newOperationId(), accountId: account.id },
+      );
+      if (!saved.ok) {
+        setBusy(false);
+        setErrors({ form: t('error.generic') });
+        return;
+      }
+      setAskName(false);
+    }
+    const id = operationId ?? newOperationId();
+    setOperationId(id);
+    const result = await consentData.createInvitation({ label }, { operationId: id, accountId: account.id });
+    setBusy(false);
+    if (result.ok) {
+      setOperationId(null);
+      if ('code' in result.value) setIssued(result.value.code);
+      else setWithheld(result.value.invitationId);
+      return;
+    }
+    const e = result.error;
+    if (e.kind === 'unconfirmed') {
+      setErrors({ form: t('state.unconfirmed') });
+      return;
+    }
+    setOperationId(null);
+    if (e.kind === 'invalid' && e.field === 'label') setErrors({ label: t('invite.labelRequired') });
+    else if (e.kind === 'offline') setErrors({ form: t('error.offlineWrite') });
+    else setErrors({ form: t('error.generic') });
+  };
+
+  const reissueWithheld = async () => {
+    if (!withheld || busy) return;
+    setBusy(true);
+    const list = await consentData.listPendingInvitations();
+    const row = list.ok ? list.value.find((p) => p.id === withheld) : undefined;
+    const result = row
+      ? await consentData.reissueInvitation(
+          { invitationId: row.id, baseRevision: row.revision },
+          { operationId: newOperationId(), accountId: account.id },
+        )
+      : null;
+    setBusy(false);
+    if (result?.ok && 'code' in result.value) {
+      setWithheld(null);
+      setIssued(result.value.code);
+    } else setErrors({ form: t('error.generic') });
+  };
+
+  return (
+    <Screen scroll>
+      <AppText variant="title">{t('invite.title')}</AppText>
+      {issued ? (
+        <>
+          <AppText>{t('invite.code')}</AppText>
+          <AppText variant="display" selectable>
+            {formatCode(issued)}
+          </AppText>
+          <AppText color="muted">{t('invite.sendHint')}</AppText>
+          <Button
+            label={t('invite.share')}
+            onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
+          />
+        </>
+      ) : withheld ? (
+        <>
+          <AppText accessibilityRole="alert">{t('invite.withheld')}</AppText>
+          <Button label={t('pending.reissue')} disabled={busy} onPress={() => void reissueWithheld()} />
+          {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
+        </>
+      ) : (
+        <>
+          {askName ? (
+            <TextField
+              label={t('invite.displayName')}
+              value={name}
+              onChangeText={setName}
+              autoComplete="name"
+              {...(errors.name ? { errorText: errors.name } : {})}
+            />
+          ) : null}
+          <TextField
+            label={t('invite.label')}
+            value={label}
+            onChangeText={setLabel}
+            autoComplete="off"
+            {...(errors.label ? { errorText: errors.label } : {})}
+          />
+          <AppText variant="caption" color="muted">
+            {t('invite.labelHint')}
+          </AppText>
+          {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
+          <Button
+            label={errors.form === t('state.unconfirmed') ? t('action.retry') : t('invite.create')}
+            disabled={busy}
+            onPress={() => void create()}
+          />
+        </>
+      )}
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+    </Screen>
+  );
+}

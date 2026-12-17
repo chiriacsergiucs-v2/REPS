@@ -10,6 +10,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 - Selected: 35 features. Closure: 35. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
+## Clients
+
+web, android, ios. The 35 selected features are delivered on every listed client.
+
+- android, ios: added by C5 on 2026-12-16 (ADR-032).
+
 ## Frozen source revision
 
 | Source | Path | sha256 |

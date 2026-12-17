@@ -12644,7 +12644,7 @@
       "title": "Add the daily series read function",
       "epic": 117,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -12670,8 +12670,13 @@
           "T-062"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: this batch (claude/v1-batch-2). supabase/migrations/20261222020100_food_daily_series.sql adds public.food_daily_series(p_from, p_to), security invoker over food_day_totals and food_day_macro_totals (owner-only, no trainer read, anon not granted): per journal date in the range the energy totals per unit and the macro totals, a macro with no entered value is null (never 0), unrounded decimal text; missing bound or from after to answers invalid, never clamped; range read uses index food_entries_client_day. Contract rows C-FO-35 in docs/flow-04/contracts.md; supabase/tests/api_surface.sql lists the function. Checks run locally: prettier, eslint, planning check, id check, docs check (see PR). NOT run: SQL tests (no Docker, SQL not run locally), CI at the time of writing; no new tests per D-729 (row in planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: read function built (ADR-025, Question 53); tests deferred D-729."
+        }
+      ],
       "was": [
         "PT-101"
       ],
@@ -13031,7 +13036,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built in the v1 run: the task gives a trainer a read path (private.can_read nutrition), which ADR-025 says needs its own ADR (stop condition 1); no ADR for PersonalFood exists. Needs the owner's ADR decision."
+        }
+      ],
       "was": [
         "PT-200"
       ],
@@ -15467,7 +15477,7 @@
       "title": "Add the routine items and suggestion states tables",
       "epic": 31,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           64,
@@ -15494,8 +15504,13 @@
           "T-058"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: this batch (claude/v1-batch-2). supabase/migrations/20261222020200_food_routine_items.sql adds owner-only tables food_routine_items (template label values, ISO weekdays, active) and food_suggestion_states (item, date, confirmed or skipped, unique per item and date; no row = no response), and commands food_confirm_suggestion (writes one ordinary manual entry; op_begin replay writes once) and food_skip_suggestion; an already answered date is invalid/already_decided. Unconfirmed suggestions are never in food_entries so never in day totals. RLS owner select only, no trainer path. Contract rows C-FO-36, C-FO-37; api_surface.sql and data_paths.json updated. No command creates a routine item (not in the task's In list). Checks run locally: prettier, eslint, planning check, id check, docs check (see PR). NOT run: SQL tests (no Docker, SQL not run locally), CI at the time of writing; no new tests per D-729 (row in planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: tables and confirm/skip commands built (ADR-025); no item-save command, noted for a later task; tests deferred D-729."
+        }
+      ],
       "was": [
         "PT-256"
       ],
@@ -16948,7 +16963,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built in the v1 run: AC 3 refuses a label longer than 'the owner's bound' and no bound is recorded in the repo or planning/questions.json; needs a question and an owner answer (no invented limit)."
+        }
+      ],
       "was": [
         "PT-428"
       ],
@@ -17029,7 +17049,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built in the v1 run: the task adds a trainer consent-gated read path, which ADR-025 says needs its own ADR (stop condition 1); no ADR for day reviews exists. Needs the owner's ADR decision."
+        }
+      ],
       "was": [
         "PT-430"
       ],

@@ -32,9 +32,9 @@ Question 173).
 - The screens reach the backend and the device store only through `src/platform/journal.ts` and the domain packages'
   own `foodData` and `strengthData`, the same calls as the web, so the day totals and authorization are the web's.
 - The workout draft is in the native device store (AsyncStorage); finishing a workout needs the connection and keeps the
-  draft otherwise (ADR-010). `src/platform/random-uuid.ts` adds `crypto.randomUUID` only when the runtime lacks it, from
-  `crypto.getRandomValues`; with no secure randomness it throws a typed error (logged by code) and never uses
-  `Math.random`. Task 707's `newOperationId` calls it first. Unverified on a device (Task 747, Question 178).
+  draft otherwise (ADR-010). `src/platform/random-uuid.ts` makes ids with `expo-crypto`'s `randomUUID` (Question 178, Task 720) and adds
+  `crypto.randomUUID` only when the runtime lacks it; with no secure randomness it throws a typed error (logged by
+  code) and never uses `Math.random`. Task 707's `newOperationId` calls it first. Unverified on a device (Tasks 720 and 747).
 
 ## Run
 

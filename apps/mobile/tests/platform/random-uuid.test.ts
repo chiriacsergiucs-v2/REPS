@@ -1,52 +1,64 @@
-// Task 715 (D-729 catch-up for Task 708): the randomUUID shim for runtimes without it. It leaves a native one alone,
-// builds a version 4 id from getRandomValues, and refuses (with a logged code) when there is no secure source.
+// Task 715 (D-729 catch-up for Task 708) and Task 720: the uuid source is expo-crypto's randomUUID (Question 178). It adds the
+// global only when absent, never replaces a native one, and refuses (with a logged code) when there is no secure source.
+import { randomUUID as mockNativeUuid } from 'expo-crypto';
 import { ensureRandomUuid, randomUuid, RandomUuidUnavailableError } from '../../src/platform/random-uuid.ts';
 import { sha256Hex, utf8Bytes } from '../../src/features/transfer/hash.ts';
+
+jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 
 type Scope = { crypto?: unknown };
 const scope = globalThis as unknown as Scope;
 const original = scope.crypto;
+const native = mockNativeUuid as jest.Mock;
+beforeEach(() => {
+  native.mockReset();
+  native.mockImplementation(() => '11111111-1111-4111-8111-111111111111');
+});
 afterEach(() => {
-  scope.crypto = original;
+  Object.defineProperty(globalThis, 'crypto', { value: original, configurable: true, writable: true });
   jest.restoreAllMocks();
 });
+const setCrypto = (value: unknown) =>
+  Object.defineProperty(globalThis, 'crypto', { value, configurable: true, writable: true });
 
-const UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const filler = () => {
-  let n = 0;
-  return (bytes: Uint8Array) => {
-    for (let i = 0; i < bytes.length; i++) bytes[i] = (n += 37) & 0xff;
-    return bytes;
-  };
-};
-
-describe('ensureRandomUuid and randomUuid', () => {
+describe('randomUuid and ensureRandomUuid (expo-crypto)', () => {
+  it('returns the expo-crypto id', () => {
+    expect(randomUuid()).toBe('11111111-1111-4111-8111-111111111111');
+  });
   it('leaves an existing randomUUID alone', () => {
-    const native = jest.fn(() => 'native-id');
-    scope.crypto = { randomUUID: native };
+    const existing = jest.fn(() => 'web-id');
+    setCrypto({ randomUUID: existing });
     ensureRandomUuid();
-    expect(randomUuid()).toBe('native-id');
-    expect((scope.crypto as { randomUUID: unknown }).randomUUID).toBe(native);
+    expect((scope.crypto as { randomUUID: unknown }).randomUUID).toBe(existing);
+    expect(native).not.toHaveBeenCalled();
   });
-  it('installs a version 4 generator from getRandomValues when randomUUID is missing', () => {
-    scope.crypto = { getRandomValues: filler() };
+  it('adds randomUUID to an existing crypto object that lacks it', () => {
+    setCrypto({ getRandomValues: () => undefined });
     ensureRandomUuid();
-    const id = (scope.crypto as { randomUUID(): string }).randomUUID();
-    expect(id).toMatch(UUID4);
+    expect((scope.crypto as { randomUUID(): string }).randomUUID()).toBe('11111111-1111-4111-8111-111111111111');
   });
-  it('gives different ids on two calls and is safe to call twice', () => {
-    scope.crypto = { getRandomValues: filler() };
+  it('creates the crypto global when there is none, and is safe to call twice', () => {
+    setCrypto(undefined);
     ensureRandomUuid();
     const first = (scope.crypto as { randomUUID: unknown }).randomUUID;
     ensureRandomUuid();
     expect((scope.crypto as { randomUUID: unknown }).randomUUID).toBe(first);
-    expect(randomUuid()).not.toBe(randomUuid());
   });
-  it('throws RandomUuidUnavailableError with a code when there is no secure random source, and does not fall back to a weak source', () => {
-    scope.crypto = {};
-    expect(() => ensureRandomUuid()).toThrow(RandomUuidUnavailableError);
-    scope.crypto = undefined;
+  it('throws RandomUuidUnavailableError with a code when expo-crypto has no secure source, and does not fall back', () => {
+    native.mockImplementation(() => {
+      throw new Error('no native module');
+    });
     expect(() => randomUuid()).toThrow(expect.objectContaining({ code: 'random_uuid_unavailable' }));
+    setCrypto({});
+    expect(() => ensureRandomUuid()).toThrow(RandomUuidUnavailableError);
+  });
+  it('throws when expo-crypto answers with something that is not an id', () => {
+    native.mockImplementation(() => '');
+    expect(() => randomUuid()).toThrow(RandomUuidUnavailableError);
+  });
+  it('throws when crypto cannot be extended', () => {
+    setCrypto(Object.freeze({}));
+    expect(() => ensureRandomUuid()).toThrow(RandomUuidUnavailableError);
   });
 });
 

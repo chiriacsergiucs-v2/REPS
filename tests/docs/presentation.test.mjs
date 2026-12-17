@@ -1,4 +1,4 @@
-// The presentation page at /RitM/dashboard/ (scripts/build-presentation.mjs) shows the plan without any sign of
+// The presentation page at /REPS/dashboard/ (scripts/build-presentation.mjs) shows the plan without any sign of
 // delivery state, and never names its audience (owner instruction 2026-12-16).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';

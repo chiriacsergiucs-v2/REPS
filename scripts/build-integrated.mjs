@@ -122,7 +122,7 @@ Eligible classes are foundational, v1-standalone and v1-prereq. Every V1 closure
 (test \`tests/resolver.test.mjs\`).`;
   },
   repository() {
-    return `Repository \`chiriacsergiucs-v2/RitM\`. Until Gate E it holds documents and checks only; no application code
+    return `Repository \`chiriacsergiucs-v2/REPS\`. Until Gate E it holds documents and checks only; no application code
 (D-005). Layout:
 
 | Path | Content |

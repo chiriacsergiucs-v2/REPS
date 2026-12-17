@@ -28,7 +28,7 @@ async function launch(profile: string, baseURL: string): Promise<Launched> {
 async function logSets(page: Page, sets: { load: string; reps: string }[]): Promise<void> {
   await page.goto('antrenamente');
   await page.getByRole('button', { name: 'Începe antrenamentul' }).click();
-  await expect(page).toHaveURL(/\/RitM\/antrenamente\/activ$/);
+  await expect(page).toHaveURL(/\/REPS\/antrenamente\/activ$/);
   await page.getByRole('button', { name: 'Adaugă exercițiu' }).click();
   const picker = page.getByRole('dialog', { name: 'Alege exercițiul' });
   await picker.getByRole('textbox', { name: 'Caută sau scrie un nume' }).fill('Ramat cu bara');
@@ -128,12 +128,12 @@ test('T-079 a discarded draft is not offered after a relaunch', async ({ baseURL
   // A tap: the "Set 1 salvat" toast lets it through to the button and hides (G-112).
   await page.getByRole('button', { name: 'Renunță la antrenament' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Renunță la antrenament' }).click();
-  await expect(page).toHaveURL(/\/RitM\/antrenamente$/);
+  await expect(page).toHaveURL(/\/REPS\/antrenamente$/);
   await context.close();
 
   ({ context, page } = await launch(profile, baseURL ?? ''));
   await page.goto('');
-  await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(page).toHaveURL(/\/REPS\/jurnal$/);
   await expect(page.getByRole('button', { name: 'Începe antrenamentul' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Continuă antrenamentul' })).toHaveCount(0);
   await page.goto('antrenamente');

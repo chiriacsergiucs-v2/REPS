@@ -67,7 +67,7 @@ test.describe('signed in (local stack)', () => {
     await page.goto('');
     await signInByKeyboard(page, `layout-${Date.now().toString(36)}@example.test`);
     await giveConsentByKeyboard(page);
-    await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(page).toHaveURL(/\/REPS\/jurnal$/);
     expect(await visitAll(page, true)).toEqual([]);
   });
 });
@@ -136,7 +136,7 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await page.goto('');
     await signInByKeyboard(page, freshEmail('coarse'));
     await giveConsentByKeyboard(page);
-    await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(page).toHaveURL(/\/REPS\/jurnal$/);
     expect(await eachRoute(page, coarseCheck(page))).toEqual([]);
   });
 
@@ -257,11 +257,11 @@ test.describe('ui-tests.md browser checks signed in (local stack)', () => {
     await client.getByRole('checkbox', { name: 'Partajez antrenamentele' }).check();
     await client.getByRole('button', { name: 'Accept invitația' }).click();
     await giveConsent(client);
-    await expect(client).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(client).toHaveURL(/\/REPS\/jurnal$/);
 
     // Client: SCR-012 filled in, then SCR-011 with the entry.
     await client.goto('mancare');
-    await expect(client).toHaveURL(/\/RitM\/mancare\/\d{4}-\d{2}-\d{2}$/);
+    await expect(client).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
     const day = client.url();
     await client.getByRole('button', { name: 'Adaugă mâncare' }).click();
     await client.getByRole('link', { name: 'Introdu valorile de pe etichetă' }).click();

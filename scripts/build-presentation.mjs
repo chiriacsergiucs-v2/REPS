@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Builds the presentation page published at /RitM/dashboard/ (the technical dashboards live under
-// /RitM/dashboard-technical/, .github/workflows/pages.yml). Usage: node scripts/build-presentation.mjs <out.html>.
+// Builds the presentation page published at /REPS/dashboard/ (the technical dashboards live under
+// /REPS/dashboard-technical/, .github/workflows/pages.yml). Usage: node scripts/build-presentation.mjs <out.html>.
 // The page shows the four milestones, the design choices, a task-to-milestone picker, the theme picker and every
 // drawn screen. It must show no sign of delivery state: the data embedded below is an allow-list of fields (task
 // number, title, epic, milestone), never status, evidence or history; dropped tasks are not planned work and the tooling epics

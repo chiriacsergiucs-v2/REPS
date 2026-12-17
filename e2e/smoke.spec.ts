@@ -48,7 +48,7 @@ test('B3 a deep path such as /nu-exista loads the app through the GitHub Pages 4
     const response = await page.goto(`${host.url}nu-exista`);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1, name: 'Pagina nu există.' })).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe('/RitM/nu-exista');
+    expect(new URL(page.url()).pathname).toBe('/REPS/nu-exista');
   } finally {
     await host.close();
   }
@@ -57,13 +57,13 @@ test('B3 a deep path such as /nu-exista loads the app through the GitHub Pages 4
 test('B8 the manifest makes the app installable and opens on /jurnal', async ({ page, request }) => {
   await page.goto('');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
-  expect(href).toBe('/RitM/manifest.webmanifest');
+  expect(href).toBe('/REPS/manifest.webmanifest');
   const manifest = (await (await request.get(href ?? '')).json()) as Record<string, unknown> & {
     icons: Array<{ src: string; sizes: string; type: string }>;
   };
-  expect(new URL(String(manifest.start_url), new URL(href ?? '', page.url())).pathname).toBe('/RitM/jurnal');
-  expect(new URL(String(manifest.scope), new URL(href ?? '', page.url())).pathname).toBe('/RitM/');
+  expect(new URL(String(manifest.start_url), new URL(href ?? '', page.url())).pathname).toBe('/REPS/jurnal');
+  expect(new URL(String(manifest.scope), new URL(href ?? '', page.url())).pathname).toBe('/REPS/');
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
-  for (const icon of manifest.icons) expect((await request.get(`/RitM/${icon.src}`)).ok()).toBe(true);
+  for (const icon of manifest.icons) expect((await request.get(`/REPS/${icon.src}`)).ok()).toBe(true);
 });

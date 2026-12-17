@@ -46,7 +46,7 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('');
   await signInHere(page, email);
   await giveConsent(page);
-  await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(page).toHaveURL(/\/REPS\/jurnal$/);
 }
 
 /** A fresh address per run, so specs never share an account. */

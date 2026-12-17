@@ -38,7 +38,7 @@ test('T-244 an unconfirmed food save survives a real reload: resent with its sto
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, freshEmail('e2e-pending'));
   await page.goto('mancare');
-  await expect(page).toHaveURL(/\/RitM\/mancare\/\d{4}-\d{2}-\d{2}$/);
+  await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
   const day = page.url();
 
   // The server commits the save; its answer never reaches the app.

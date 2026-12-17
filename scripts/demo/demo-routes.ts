@@ -1,5 +1,5 @@
 // Dev-only demo routes /user and /trainer (no sign-in screen). Specified for the local preview: the owner opens
-// http://localhost:5173/RitM/user or /RitM/trainer and the app runs as the seeded demo athlete or trainer.
+// http://localhost:5173/REPS/user or /REPS/trainer and the app runs as the seeded demo athlete or trainer.
 //
 // How: the Vite dev server answers those two paths, signs the demo account in against the LOCAL backend with the
 // password grant (the demo password is fake and lives only here and in supabase/demo/seed.sql), and redirects to the
@@ -24,7 +24,7 @@ export type DemoRole = keyof typeof DEMO_ROLES;
 
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
-/** The role a request path names under the base (`/RitM/user`, trailing slash allowed), else null. */
+/** The role a request path names under the base (`/REPS/user`, trailing slash allowed), else null. */
 export function roleOfPath(pathname: string, base: string): DemoRole | null {
   if (!pathname.startsWith(base)) return null;
   const rest = pathname.slice(base.length).replace(/\/+$/, '');

@@ -36,15 +36,15 @@ function answered(path: string, mode = 'navigate'): boolean {
 
 describe('service worker scope', () => {
   test('an app navigation is answered from the shell', () => {
-    expect(answered('/RitM/jurnal')).toBe(true);
+    expect(answered('/REPS/jurnal')).toBe(true);
   });
 
   test('a dashboard navigation and its files go to the network', () => {
-    expect(answered('/RitM/dashboard/')).toBe(false);
-    expect(answered('/RitM/dashboard-technical/')).toBe(false);
+    expect(answered('/REPS/dashboard/')).toBe(false);
+    expect(answered('/REPS/dashboard-technical/')).toBe(false);
     // The feature-plan dashboard is published under the technical prefix (docs/research/dashboard/README.md).
-    expect(answered('/RitM/dashboard-technical/plan/')).toBe(false);
-    expect(answered('/RitM/dashboard-technical/plan/data/plan.json', 'no-cors')).toBe(false);
-    expect(answered('/RitM/dashboard-technical/screens/01-sign-in-390.png', 'no-cors')).toBe(false);
+    expect(answered('/REPS/dashboard-technical/plan/')).toBe(false);
+    expect(answered('/REPS/dashboard-technical/plan/data/plan.json', 'no-cors')).toBe(false);
+    expect(answered('/REPS/dashboard-technical/screens/01-sign-in-390.png', 'no-cors')).toBe(false);
   });
 });

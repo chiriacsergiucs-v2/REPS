@@ -4,7 +4,7 @@
 import { readControllerIdentity } from './controller.ts';
 
 export const config = {
-  /** The path the app is served under, e.g. '/RitM/' (ADR-018). */
+  /** The path the app is served under, e.g. '/REPS/' (ADR-018). */
   basePath: import.meta.env.BASE_URL,
   /** The commit this build was made from (CI sets VITE_BUILD_SHA); shown to the update check (D-428). */
   buildSha: import.meta.env.VITE_BUILD_SHA ?? 'dev',

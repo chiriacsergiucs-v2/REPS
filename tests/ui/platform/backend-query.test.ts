@@ -38,7 +38,7 @@ vi.mock('@supabase/supabase-js', () => ({
 const settings = {
   url: 'https://backend.example.test',
   publishableKey: 'sb_publishable_test',
-  basePath: '/RitM/',
+  basePath: '/REPS/',
   production: false,
   clientBuild: 0,
 };

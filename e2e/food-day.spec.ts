@@ -35,7 +35,7 @@ async function signIn(page: Page, email: string): Promise<void> {
   // SCR-057: a new account gives consent before the first journal use (WP-065).
   await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
   await page.getByRole('button', { name: 'Sunt de acord' }).click();
-  await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(page).toHaveURL(/\/REPS\/jurnal$/);
 }
 
 /** CMP-016 draws its own control over the native radio: press the visible option text. */
@@ -56,7 +56,7 @@ test('T-045 T-060 T-126 a label entry and an energy-only entry show on the day w
   await signIn(page, `e2e-food-${Date.now().toString(36)}@example.test`);
 
   await page.goto('mancare');
-  await expect(page).toHaveURL(/\/RitM\/mancare\/\d{4}-\d{2}-\d{2}$/);
+  await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByText('Nicio intrare')).toBeVisible();
   const day = page.url();
 

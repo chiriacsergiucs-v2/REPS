@@ -86,10 +86,10 @@ describe('bundle size report (T-201)', () => {
 
   test('P: the files index.html loads at start are its entry script, preloads and style sheet (G-092)', () => {
     const html = [
-      '<link rel="manifest" href="/RitM/manifest.webmanifest" />',
-      '<script type="module" crossorigin src="/RitM/assets/index-AAAAAAAA.js"></script>',
-      '<link rel="modulepreload" crossorigin href="/RitM/assets/rolldown-runtime-BBBBBBBB.js">',
-      '<link rel="stylesheet" crossorigin href="/RitM/assets/index-CCCCCCCC.css">',
+      '<link rel="manifest" href="/REPS/manifest.webmanifest" />',
+      '<script type="module" crossorigin src="/REPS/assets/index-AAAAAAAA.js"></script>',
+      '<link rel="modulepreload" crossorigin href="/REPS/assets/rolldown-runtime-BBBBBBBB.js">',
+      '<link rel="stylesheet" crossorigin href="/REPS/assets/index-CCCCCCCC.css">',
     ].join('\n');
     expect(startFiles(html).sort()).toEqual([
       'index-AAAAAAAA.js',
@@ -119,7 +119,7 @@ describe('bundle size report (T-201)', () => {
     mkdirSync(dir);
     writeFileSync(join(dir, 'index-AAAAAAAA.js'), 'x'.repeat(100));
     writeFileSync(join(dir, 'screens-food-DDDDDDDD.js'), 'y'.repeat(50));
-    writeFileSync(join(root, 'index.html'), '<script type="module" src="/RitM/assets/index-AAAAAAAA.js"></script>');
+    writeFileSync(join(root, 'index.html'), '<script type="module" src="/REPS/assets/index-AAAAAAAA.js"></script>');
     const r = measure(dir);
     expect(r.chunks['index.js']?.start).toBe(true);
     expect(r.chunks['screens-food.js']?.start).toBe(false);

@@ -35,7 +35,7 @@ async function signIn(page: Page, email: string): Promise<void> {
   // SCR-057: a new account gives consent before the first journal use (WP-065).
   await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
   await page.getByRole('button', { name: 'Sunt de acord' }).click();
-  await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+  await expect(page).toHaveURL(/\/REPS\/jurnal$/);
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -52,7 +52,7 @@ test('T-030 T-077 log a set, reload, finish and find the session at 390 px', asy
   await expect(page.getByText('Niciun antrenament încheiat încă.')).toBeVisible();
   await shot(page, 'workouts-empty');
   await page.getByRole('button', { name: 'Începe antrenamentul' }).click();
-  await expect(page).toHaveURL(/\/RitM\/antrenamente\/activ$/);
+  await expect(page).toHaveURL(/\/REPS\/antrenamente\/activ$/);
 
   // SCR-024: a new account creates its first exercise from the typed name (T-030).
   await page.getByRole('button', { name: 'Adaugă exercițiu' }).click();
@@ -75,7 +75,7 @@ test('T-030 T-077 log a set, reload, finish and find the session at 390 px', asy
   await expect(page.getByText('37,5 kg × 8')).toHaveCount(1);
 
   await page.getByRole('button', { name: 'Încheie antrenamentul' }).click();
-  await expect(page).toHaveURL(/\/RitM\/antrenamente\/sesiune\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/REPS\/antrenamente\/sesiune\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1, name: /^Antrenament din / })).toBeVisible();
   await expect(page.getByText('37,5 kg × 8')).toBeVisible();
   await shot(page, 'session-finished');
@@ -86,7 +86,7 @@ test('T-030 T-077 log a set, reload, finish and find the session at 390 px', asy
   await shot(page, 'workouts-history');
 
   await page.getByRole('link', { name: 'Calendar' }).first().click();
-  await expect(page).toHaveURL(/\/RitM\/antrenamente\/calendar\/\d{4}-\d{2}$/);
+  await expect(page).toHaveURL(/\/REPS\/antrenamente\/calendar\/\d{4}-\d{2}$/);
   await expect(page.getByRole('button', { name: /: 1 antrenament$/ })).toBeVisible();
   await shot(page, 'calendar');
   expect(errors).toEqual([]);

@@ -57,7 +57,7 @@ test.describe('T-191 rules-engine scan', () => {
       await page.goto('');
       await signInByKeyboard(page, `axe-${Date.now().toString(36)}@example.test`);
       await giveConsentByKeyboard(page);
-      await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+      await expect(page).toHaveURL(/\/REPS\/jurnal$/);
       expect(await scanAll(page)).toEqual([]);
     });
   });
@@ -84,7 +84,7 @@ test.describe('keyboard only (local stack)', () => {
     await page.goto('');
     await signInByKeyboard(page, `kbd-food-${Date.now().toString(36)}@example.test`);
     await giveConsentByKeyboard(page);
-    await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(page).toHaveURL(/\/REPS\/jurnal$/);
     await activate(page, page.getByRole('button', { name: 'Adaugă mâncare' }));
     await activate(page, page.getByRole('link', { name: 'Introdu valorile de pe etichetă' }));
     await typeInto(page, page.getByRole('textbox', { name: 'Valoarea energetică de pe etichetă' }), '60');
@@ -105,9 +105,9 @@ test.describe('keyboard only (local stack)', () => {
     await page.goto('');
     await signInByKeyboard(page, `kbd-set-${Date.now().toString(36)}@example.test`);
     await giveConsentByKeyboard(page);
-    await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(page).toHaveURL(/\/REPS\/jurnal$/);
     await activate(page, page.getByRole('button', { name: 'Începe antrenamentul' }));
-    await expect(page).toHaveURL(/\/RitM\/antrenamente\/activ$/);
+    await expect(page).toHaveURL(/\/REPS\/antrenamente\/activ$/);
     await activate(page, page.getByRole('button', { name: 'Adaugă exercițiu' }));
     const picker = page.getByRole('dialog', { name: 'Alege exercițiul' });
     await typeInto(page, picker.getByRole('textbox', { name: 'Caută sau scrie un nume' }), 'Ramat cu bara');
@@ -132,7 +132,7 @@ test.describe('keyboard only (local stack)', () => {
     await trainer.goto('');
     await signInByKeyboard(trainer, `kbd-trainer-${run}@example.test`);
     await giveConsentByKeyboard(trainer);
-    await expect(trainer).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(trainer).toHaveURL(/\/REPS\/jurnal$/);
     await trainer.goto('conexiuni');
     await activate(trainer, trainer.getByRole('link', { name: 'Invită un client' }));
     await typeInto(trainer, trainer.getByLabel('Numele tău, așa cum îl vede clientul'), 'Alex');
@@ -152,7 +152,7 @@ test.describe('keyboard only (local stack)', () => {
     await expect(workouts).toBeChecked();
     await activate(client, client.getByRole('button', { name: 'Accept invitația' }));
     await giveConsentByKeyboard(client);
-    await expect(client).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(client).toHaveURL(/\/REPS\/jurnal$/);
 
     // Client: revoke workouts on SCR-033 and confirm in the dialog, keyboard only.
     await client.goto('conexiuni');
@@ -173,7 +173,7 @@ test.describe('keyboard only (local stack)', () => {
     await page.goto('');
     await signInByKeyboard(page, `kbd-text-${Date.now().toString(36)}@example.test`);
     await giveConsentByKeyboard(page);
-    await expect(page).toHaveURL(/\/RitM\/jurnal$/);
+    await expect(page).toHaveURL(/\/REPS\/jurnal$/);
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });

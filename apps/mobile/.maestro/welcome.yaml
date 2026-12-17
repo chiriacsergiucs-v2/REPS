@@ -1,0 +1,10 @@
+# Signed-out welcome (Task 716, ADR-032): the wordmark, the sign-in heading and the way in.
+# Texts are Romanian values of typed keys (shell.wordmark, auth.title, nav.signIn); scripts/maestro-check.mjs checks them.
+# Run: maestro test -e APP_ID=<application id or bundle id> apps/mobile/.maestro/welcome.yaml
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'ritm.'
+- assertVisible: 'Intră în cont sau creează unul'
+- assertVisible: 'Intră în cont'

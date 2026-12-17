@@ -37865,6 +37865,10 @@
         {
           "date": "2026-12-16",
           "note": "Built the S4 mobile CI stage, the impact matcher rule and the mobile static check; EAS build workflow and Maestro split to Tasks 718 and 716. Status partly done."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Maestro flows check built by Task 716 (pull request #224); the EAS build workflow stays Task 718."
         }
       ],
       "was": [],
@@ -38186,7 +38190,7 @@
       "title": "Maestro flows and the maestro-check script for the mobile app (follows reserv's apps/*/.maestro and scripts/maestro-check.mjs)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           173
@@ -38202,11 +38206,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 1 of 2 acceptance parts built, blocked by a device. Pull request #224 (CI run: see the PR). apps/mobile/.maestro/welcome.yaml and sign-in.yaml (appId from ${APP_ID}, no id in the repository); scripts/maestro-check.mjs (pnpm check:maestro, self-tested) checks allowed commands, that every text is the Romanian value of a typed key, that links use the app scheme and name existing routes, no literal input and no secret; S4 mobile job step added; docs: runbook, multi-client plan, CLAUDE.md Commands. Local run (Node 22; repo wants 24): check:maestro, lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files, check:workflows exit 0. Not verified: CI, the flows on a device or simulator (Task 749). Uncovered: planning/test-gaps.md row (D-729).",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 705 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in pull request #224 (goal run, Epic 196). Running the flows on a device is Task 749; the run stays paused in CI like browser E2E (G-124)."
         }
       ],
       "was": [],
@@ -38886,6 +38894,34 @@
         {
           "date": "2026-12-17",
           "note": "Independent review of PR #216: sign-out race and in-flight flag fixed; id reuse with changed inputs left open and recorded."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 749,
+      "title": "Run the Maestro flows of apps/mobile/.maestro (welcome, sign-in) on a development build on iPhone and Android and record the result",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          716,
+          711
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a development build, when `maestro test -e APP_ID=<id> apps/mobile/.maestro` runs on a device or simulator, then the welcome and sign-in flows pass."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 716: the flows cannot run without a development build with a real application id (Task 711) and a device or simulator. Milestone v1 is a default to confirm."
         }
       ],
       "was": [],

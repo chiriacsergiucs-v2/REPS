@@ -49,6 +49,7 @@
     "check:licences": "node scripts/check-licences.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
+    "check:maestro": "node scripts/maestro-check.mjs",
     "check:workflows": "node scripts/ci/check-workflows.mjs",
     "check:quarantine": "node scripts/ci/check-quarantine.mjs",
     "audit": "pnpm audit --audit-level high",

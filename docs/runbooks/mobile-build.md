@@ -56,9 +56,10 @@ starts signed out and sends nothing.
 | Types | `pnpm typecheck` (root program, then `@ritm/ui-native` and `@ritm/mobile` each with their own tsconfig) |
 | Native theme is fresh | `pnpm tokens:check` (regenerate with `pnpm tokens:generate`) |
 | Config, EAS profiles and packages (no secret, no signing path, public variables only, exact pins, no network or telemetry package, placeholders listed here) | `pnpm check:mobile` |
+| Maestro flows (`apps/mobile/.maestro`): `appId: ${APP_ID}`, allowed commands, every text a typed Romanian key, links of the app scheme to existing routes, no literal input | `pnpm check:maestro` |
 | Build tools absent from the web bundle (after `pnpm build`) | `node scripts/check-mobile.mjs --web-dist apps/web/dist` |
 
-CI runs `pnpm check:mobile`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. An EAS build workflow is not built (Task 718).
+CI runs `pnpm check:mobile`, `pnpm check:maestro`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. An EAS build workflow is not built (Task 718).
 | Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
 
 ## EAS builds (on demand, never on every push)
@@ -98,3 +99,7 @@ themselves.
 ## Coaching and transfer screens (Task 709)
 
 Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. `src/platform/features.ts` is the only door the screens use for operation ids and the resend; the account comes from `useSession`. A file picker and file sharing are not pinned yet (Task 740, Question 760): the import takes the CSV as pasted text and the export goes to the system share sheet as text. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the share sheet.
+
+## Maestro flows (Task 716)
+
+The flows `welcome.yaml` and `sign-in.yaml` in `apps/mobile/.maestro` drive a development build. The application id is not in the repository: pass it with `maestro test -e APP_ID=<id> apps/mobile/.maestro` (the ids are Task 711). The run on a device or simulator is paused in CI like browser E2E (G-124) until the owner decides; `pnpm check:maestro` is the static check and runs in the S4 `mobile` job. No e-mail or code is typed by a flow: a real sign-in is the manual device check (Tasks 719, 720, 747).

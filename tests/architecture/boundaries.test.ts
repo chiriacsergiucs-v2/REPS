@@ -4,7 +4,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { DOMAIN_MATRIX } from '../../eslint.config.js';
-import { checkBoundaries, checkCycles, checkDocs, checkPackageGraph, docsMatrix, MATRIX } from './rules.ts';
+import {
+  checkBoundaries,
+  checkCycles,
+  checkDeclaredImports,
+  checkDocs,
+  checkPackageGraph,
+  docsMatrix,
+  MATRIX,
+} from './rules.ts';
 import { readManifests, readWorkspaceTree, specifiers, type Manifest, type SourceTree } from './source.ts';
 
 // EN-1..EN-7 read the web app and every package (ADR-032, Task 704).
@@ -238,5 +246,50 @@ describe('T-174 domain package graph (Task 704b)', () => {
 
   test('T-174 the real package graph equals the domain matrix and the real packages import only what they declare', () => {
     expect(checkPackageGraph(readManifests(), tree)).toEqual([]);
+  });
+});
+
+// Task 717: every `@ritm/*` import in a package's or app's source is declared in its own package.json, and every
+// `@ritm/*` dependency is imported. This task IS a check, so its test is written now (D-729 defers only feature tests).
+describe('T-174 per-package dependency declarations (Task 717)', () => {
+  const ws = 'workspace:*';
+  const m = (name: string, deps: Record<string, string>): Manifest => ({ name, dependencies: deps });
+  const sample = (): Record<string, Manifest> => ({
+    'package.json': {},
+    'apps/web/package.json': m('@ritm/web', { '@ritm/shared': ws }),
+    'packages/i18n/package.json': m('@ritm/i18n', { '@ritm/shared': ws }),
+  });
+  const src: SourceTree = {
+    'apps/web/src/a.ts': "import '@ritm/shared/result';",
+    'packages/i18n/src/index.ts': "export * from '@ritm/shared/result';",
+  };
+
+  test('T-174 declarations that match the imports pass', () => {
+    expect(checkDeclaredImports(sample(), src)).toEqual([]);
+  });
+
+  test('T-174 an undeclared @ritm import fails, naming file and line', () => {
+    const bad = { ...src, 'packages/i18n/src/x.ts': "const a = 1;\nimport '@ritm/backend';" };
+    const found = checkDeclaredImports(sample(), bad);
+    expect(rules(found)).toContain('EN-1/EN-2');
+    expect(found[0]?.detail).toContain('packages/i18n/src/x.ts:2');
+    expect(found[0]?.detail).toContain('@ritm/backend');
+  });
+
+  test('T-174 a declared but never imported @ritm dependency fails', () => {
+    const extra = sample();
+    extra['apps/web/package.json'] = m('@ritm/web', { '@ritm/shared': ws, '@ritm/device': ws });
+    const found = checkDeclaredImports(extra, src);
+    expect(found.map((v) => v.detail).join()).toContain('declares @ritm/device');
+  });
+
+  test('T-174 a non-workspace range fails', () => {
+    const bad = sample();
+    bad['apps/web/package.json'] = m('@ritm/web', { '@ritm/shared': '1.0.0' });
+    expect(checkDeclaredImports(bad, src).length).toBeGreaterThan(0);
+  });
+
+  test('T-174 the real workspace declares exactly what it imports', () => {
+    expect(checkDeclaredImports(readManifests(), tree)).toEqual([]);
   });
 });

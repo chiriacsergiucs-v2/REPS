@@ -3,7 +3,7 @@
 // Task 704 (ADR-032) the tree is apps/web/src plus every packages/*/src (`readWorkspaceTree`), and `@ritm/*` specifiers
 // resolve to the package files their `exports` name. Since Task 704b a domain is the package `@ritm/domain-<d>`
 // (`model/`, `data/`) plus its screens in apps/web/src/domains/<d>/ui; both are the same domain here.
-import { cycles, imports, type Import, type Manifest, type SourceTree } from './source.ts';
+import { cycles, imports, specifiers, type Import, type Manifest, type SourceTree } from './source.ts';
 
 /** Domains with a src folder in V1 (measurement since Task 115, with no edge; discovery and commerce are deferred). */
 export const SRC_DOMAINS = ['identity', 'measurement', 'consent', 'food', 'strength', 'coaching', 'transfer'] as const;
@@ -391,6 +391,53 @@ export function checkPackageGraph(
       const all = { ...c?.dependencies, ...c?.devDependencies };
       if (all[`@ritm/domain-${domain}`] !== 'workspace:*')
         out.push({ rule: 'layer', detail: `${consumer}: @ritm/domain-${domain} must be a workspace:* dependency` });
+    }
+  }
+  return out;
+}
+
+/**
+ * Task 717: declared = imported. For every workspace package and app, each `@ritm/*` package its source imports is a
+ * `workspace:*` entry in its own package.json `dependencies`, and each `@ritm/*` entry is imported by that source. The
+ * source is the package's `src` (and the Expo Router `app` folder); tests are not read. The root manifest is skipped.
+ * Messages are `file:line`.
+ */
+export const UNUSED_DECLARATION_OK: Record<string, string> = {
+  // key `<package.json path>:<@ritm/name>` → the reason it may be declared without an import in `src` or `app`. A
+  // domain package's `@ritm/domain-*` matrix edges are exempt in code below (checkPackageGraph requires them, EN-7).
+  'apps/mobile/package.json:@ritm/tokens':
+    'config-only: apps/mobile/app.config.ts (outside src and app) imports @ritm/tokens/tokens.json, and the EAS post-install script runs the tokens package check',
+};
+
+export function checkDeclaredImports(manifests: Record<string, Manifest>, tree: SourceTree): Violation[] {
+  const out: Violation[] = [];
+  for (const [path, m] of Object.entries(manifests)) {
+    if (path === 'package.json') continue;
+    const dir = path.slice(0, -'/package.json'.length);
+    const files = Object.keys(tree).filter((f) => f.startsWith(`${dir}/src/`) || f.startsWith(`${dir}/app/`));
+    const deps = m.dependencies ?? {};
+    const used = new Set<string>();
+    for (const file of files.sort()) {
+      const lines = (tree[file] ?? '').split('\n');
+      for (const { specifier } of specifiers(tree[file] ?? '')) {
+        const name = /^(@ritm\/[^/]+)/.exec(specifier)?.[1];
+        if (!name) continue;
+        used.add(name);
+        if (name === m.name) continue;
+        if (deps[name] !== 'workspace:*') {
+          const line = lines.findIndex((l) => l.includes(`'${specifier}'`) || l.includes(`"${specifier}"`)) + 1;
+          out.push({
+            rule: 'EN-1/EN-2',
+            detail: `${file}:${line}: imports '${specifier}' but ${path} does not declare ${name} as a workspace:* dependency`,
+          });
+        }
+      }
+    }
+    const isDomain = dir.startsWith('packages/domain-');
+    for (const name of Object.keys(deps).filter((n) => n.startsWith('@ritm/'))) {
+      if (used.has(name) || UNUSED_DECLARATION_OK[`${path}:${name}`]) continue;
+      if (isDomain && name.startsWith('@ritm/domain-')) continue;
+      out.push({ rule: 'EN-1/EN-2', detail: `${path}: declares ${name} but no source under ${dir}/ imports it` });
     }
   }
   return out;

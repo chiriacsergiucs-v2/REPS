@@ -1,0 +1,63 @@
+// SCR-057 Health consent (F-001; WP-065, ADR-028, D-487, D-494): "Sunt de acord" gives consent to the text version shown
+// (C-ID-07) and only a confirmed answer leaves the step (online-first, ADR-010); "Nu acum" leaves without giving it. The
+// server refuses journal writes without consent whatever this screen shows (F-003). The controller line is the approved
+// placeholder wording (D-491, D-502): the native release settings for the firm's name are an open question (Task 707).
+import { t, type MessageKey } from '@ritm/i18n';
+import { AppText, Button, Screen } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import type { OperationId } from '@ritm/shared/ids';
+import { newOperationId } from '../../platform/commands.ts';
+import { useHealthConsent } from '../../session/health-consent.tsx';
+import { useAccount, useSession } from '../../session/session.tsx';
+
+const TEXT: ReadonlyArray<MessageKey> = ['consent.intro', 'consent.purpose', 'consent.retention', 'consent.withdraw'];
+
+/** The name shown until the release settings carry the firm's (D-491); the same placeholder as the web's. */
+const CONTROLLER_PLACEHOLDER_NAME = 'RitM';
+
+export function ConsentStepScreen() {
+  const router = useRouter();
+  const { identity } = useSession();
+  const account = useAccount();
+  const { set } = useHealthConsent();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<MessageKey | null>(null);
+  // One operation id per intended action (BR-019): a retry after an unconfirmed answer sends the same id.
+  const [operationId, setOperationId] = useState<OperationId>(newOperationId);
+
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/account'));
+
+  const agree = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const given = await identity.giveHealthConsent({ operationId, accountId: account.id });
+    setBusy(false);
+    if (given.ok) {
+      set(given.value);
+      leave();
+      return;
+    }
+    const kind = given.error.kind;
+    if (kind === 'offline') setError('consent.offline');
+    else if (kind === 'invalid' && 'field' in given.error && given.error.field === 'textVersion')
+      setError('consent.stale');
+    else setError('error.generic');
+    // A definitive refusal ends this action; an unconfirmed one keeps the id for the retry.
+    if (kind !== 'unconfirmed' && kind !== 'offline') setOperationId(newOperationId());
+  };
+
+  return (
+    <Screen scroll>
+      <AppText variant="title">{t('consent.title')}</AppText>
+      {TEXT.map((key) => (
+        <AppText key={key}>{t(key)}</AppText>
+      ))}
+      <AppText>{t('consent.controller', { name: CONTROLLER_PLACEHOLDER_NAME })}</AppText>
+      {error ? <AppText accessibilityRole="alert">{t(error)}</AppText> : null}
+      <Button label={busy ? t('state.loading') : t('consent.agree')} disabled={busy} onPress={() => void agree()} />
+      <Button label={t('consent.notNow')} variant="secondary" onPress={leave} />
+    </Screen>
+  );
+}

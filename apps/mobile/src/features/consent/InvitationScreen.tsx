@@ -1,0 +1,209 @@
+// SCR-032 Invitation (F-020, F-002; BR-026, BR-027, D-319, D-320, D-321): who invites, the two categories off by default
+// with the history scope stated under each, Accept or Decline. The preview is a signed-in request made only from this view.
+// Decline sends nothing (SM-1 row 7). Accept is retried with the same operation id (T-092). The same states as
+// apps/web/src/domains/consent/ui/InvitationScreen.tsx; the secret comes from memory (held.ts), never from a route.
+import { consentData, type InvitationError, type InvitationPreview } from '@ritm/domain-consent';
+import { t } from '@ritm/i18n';
+import type { OperationId } from '@ritm/shared/ids';
+import { AppText, Button, Loading, Screen, StatusBanner, ToggleRow } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { newOperationId } from '../../platform/commands.ts';
+import { useOnline } from '../../platform/network.ts';
+import { useAccount } from '../../session/session.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
+import { clearHeldInvitation, clearHeldSecret, heldFound, heldSecret, noteAccepted } from './held.ts';
+
+type View =
+  | { kind: 'loading' }
+  | { kind: 'offline' }
+  | { kind: 'failed' }
+  | { kind: 'invalid' }
+  | { kind: 'expired' }
+  | { kind: 'own' }
+  | { kind: 'tooMany' }
+  | { kind: 'preview'; preview: InvitationPreview };
+
+function viewOf(error: InvitationError | { kind: string }): View {
+  switch (error.kind) {
+    case 'invitation_invalid':
+      return { kind: 'invalid' };
+    case 'invitation_expired': // D-462: seven days after issue
+      return { kind: 'expired' };
+    case 'own_invitation':
+      return { kind: 'own' };
+    case 'rate_limited':
+      return { kind: 'tooMany' };
+    case 'offline':
+      return { kind: 'offline' };
+    default:
+      return { kind: 'failed' };
+  }
+}
+
+const trainerOf = (p: InvitationPreview) => p.trainerDisplayName ?? p.trainerEmail;
+
+export function InvitationScreen() {
+  const router = useRouter();
+  const online = useOnline();
+  const account = useAccount();
+  const secret = heldSecret();
+  const found = heldFound();
+  const [view, setView] = useState<View>(() =>
+    found?.preview
+      ? { kind: 'preview', preview: found.preview }
+      : found?.error && found.error.kind !== 'already_connected'
+        ? viewOf(found.error)
+        : { kind: 'loading' },
+  );
+  const [attempt, setAttempt] = useState(0);
+  const [workouts, setWorkouts] = useState(false);
+  const [nutrition, setNutrition] = useState(false);
+  const [operationId, setOperationId] = useState<OperationId | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const alreadyConnected =
+    (view.kind === 'preview' && view.preview.alreadyConnected) || found?.error?.kind === 'already_connected';
+
+  useEffect(() => {
+    // The code screen already read it (no second request) unless this is a retry.
+    if (secret === null || (attempt === 0 && found !== null)) return;
+    let live = true;
+    void consentData.previewInvitation(secret).then((result) => {
+      if (!live) return;
+      setView(result.ok ? { kind: 'preview', preview: result.value } : viewOf(result.error));
+    });
+    return () => {
+      live = false;
+    };
+  }, [secret, found, attempt]);
+
+  const leave = () => {
+    clearHeldInvitation();
+    router.replace('/connections');
+  };
+
+  if (secret === null) {
+    // Nothing to open: the secret is held only from the code screen.
+    return (
+      <Screen>
+        <AppText variant="title">{t('code.title')}</AppText>
+        <Button label={t('conn.haveCode')} onPress={() => router.replace('/invitation-code')} />
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+      </Screen>
+    );
+  }
+
+  const accept = async () => {
+    if (busy || view.kind !== 'preview') return;
+    setAcceptError(null);
+    if (!online) {
+      setAcceptError(t('error.offlineWrite'));
+      return;
+    }
+    const id = operationId ?? newOperationId();
+    setOperationId(id);
+    setBusy(true);
+    const result = await consentData.acceptInvitation(
+      { secret, share: { workouts, nutrition } },
+      { operationId: id, accountId: account.id },
+    );
+    setBusy(false);
+    if (result.ok) {
+      clearHeldSecret();
+      noteAccepted({ ...result.value, trainer: trainerOf(view.preview) });
+      router.replace('/connections');
+      return;
+    }
+    const e = result.error;
+    if (e.kind === 'unconfirmed') {
+      setAcceptError(t('state.unconfirmed'));
+      return;
+    }
+    // A definitive answer: the next press is a new intended action.
+    setOperationId(null);
+    if (e.kind === 'offline') setAcceptError(t('error.offlineWrite'));
+    else if (e.kind === 'already_connected') setView({ ...view, preview: { ...view.preview, alreadyConnected: true } });
+    else if (
+      e.kind === 'invitation_invalid' ||
+      e.kind === 'invitation_expired' ||
+      e.kind === 'own_invitation' ||
+      e.kind === 'rate_limited'
+    )
+      setView(viewOf(e));
+    else setAcceptError(t('error.generic'));
+  };
+
+  if (view.kind === 'loading' && !alreadyConnected) {
+    return (
+      <Screen>
+        <Loading label={t('state.loading')} />
+      </Screen>
+    );
+  }
+  if (alreadyConnected && (view.kind === 'preview' || view.kind === 'loading')) {
+    const name = view.kind === 'preview' ? trainerOf(view.preview) : '';
+    return (
+      <Screen>
+        <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
+        <AppText accessibilityRole="alert">{t('inv.alreadyConnected', { trainer: name })}</AppText>
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+      </Screen>
+    );
+  }
+  if (view.kind !== 'preview') {
+    const text =
+      view.kind === 'invalid'
+        ? t('inv.noLongerValid')
+        : view.kind === 'expired'
+          ? t('inv.expired')
+          : view.kind === 'own'
+            ? t('inv.own')
+            : view.kind === 'tooMany'
+              ? t('auth.tooMany')
+              : view.kind === 'offline'
+                ? t('inv.offline')
+                : null;
+    return (
+      <Screen>
+        <AppText variant="title">{t('code.title')}</AppText>
+        {text ? (
+          <AppText accessibilityRole="alert">{text}</AppText>
+        ) : (
+          <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />
+        )}
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
+      </Screen>
+    );
+  }
+
+  const { preview } = view;
+  const name = trainerOf(preview);
+  return (
+    <Screen scroll>
+      <AppText variant="title">{t('inv.title', { trainer: name })}</AppText>
+      <AppText color="muted">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</AppText>
+      <AppText>{t('inv.intro', { trainer: name })}</AppText>
+      <AppText accessibilityRole="header">{t('inv.nothingShared')}</AppText>
+      <ToggleRow
+        label={t('inv.shareWorkouts')}
+        hint={t('inv.scope', { trainer: name })}
+        value={workouts}
+        onValueChange={setWorkouts}
+      />
+      <ToggleRow
+        label={t('inv.shareFood')}
+        hint={t('inv.scope', { trainer: name })}
+        value={nutrition}
+        onValueChange={setNutrition}
+      />
+      {acceptError ? <StatusBanner tone="error" message={acceptError} /> : null}
+      <Button
+        label={acceptError === t('state.unconfirmed') ? t('action.retry') : t('inv.accept')}
+        disabled={busy}
+        onPress={() => void accept()}
+      />
+      <Button label={t('inv.decline')} variant="secondary" onPress={leave} />
+    </Screen>
+  );
+}

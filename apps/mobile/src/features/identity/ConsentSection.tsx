@@ -1,0 +1,88 @@
+// SCR-002 health consent section (WP-065; AC-F001-07; Art. 7(3): as easy to withdraw as to give). Shows when consent was
+// given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din nou
+// acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494).
+import { formatCivilDate, t } from '@ritm/i18n';
+import { consentStatus } from '@ritm/domain-identity';
+import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@ritm/shared/time';
+import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
+import { useHealthConsent } from '../../session/health-consent.tsx';
+import { useAccount, useSession } from '../../session/session.tsx';
+
+/** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
+function dateText(instant: Instant): string {
+  const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zone = isIanaZone(device) ? device : ('Europe/Bucharest' as IanaZone);
+  return formatCivilDate(civilDateAt(instant, zone), 'long');
+}
+
+export function ConsentSection() {
+  const router = useRouter();
+  const theme = useTheme();
+  const { identity } = useSession();
+  const account = useAccount();
+  const { view, set } = useHealthConsent();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [done, setDone] = useState(false);
+  const latest = view.status === 'loading' || view.status === 'unknown' ? null : view.latest;
+  const status = view.status === 'loading' || view.status === 'unknown' ? null : consentStatus(latest);
+
+  const withdraw = async () => {
+    setConfirming(false);
+    setBusy(true);
+    setFailed(false);
+    const result = await identity.withdrawHealthConsent({ operationId: newOperationId(), accountId: account.id });
+    setBusy(false);
+    if (!result.ok) {
+      setFailed(true);
+      return;
+    }
+    set(result.value);
+    setDone(true);
+  };
+
+  return (
+    <View style={{ gap: theme.spacing.space2 }}>
+      <AppText variant="body" accessibilityRole="header">
+        {t('account.consent.title')}
+      </AppText>
+      {view.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {view.status === 'unknown' ? <AppText accessibilityRole="alert">{t('error.generic')}</AppText> : null}
+      {status === 'none' ? <AppText>{t('account.consent.none')}</AppText> : null}
+      {status === 'given' && latest ? (
+        <>
+          <AppText>{t('account.consent.given', { date: dateText(latest.givenAt) })}</AppText>
+          <Button
+            label={t('account.consent.withdraw')}
+            variant="secondary"
+            disabled={busy}
+            onPress={() => setConfirming(true)}
+          />
+        </>
+      ) : null}
+      {status === 'withdrawn' && latest?.withdrawnAt ? (
+        <AppText>{t('account.consent.withdrawn', { date: dateText(latest.withdrawnAt) })}</AppText>
+      ) : null}
+      {status === 'none' || status === 'withdrawn' ? (
+        <Button label={t('consent.giveAgain')} variant="secondary" onPress={() => router.push('/consent')} />
+      ) : null}
+      {done ? <StatusBanner message={t('account.consent.withdrawn.toast')} /> : null}
+      {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      <ConfirmDialog
+        open={confirming}
+        title={t('account.consent.withdrawTitle')}
+        body={t('account.consent.withdrawBody')}
+        confirmLabel={t('account.consent.withdraw')}
+        cancelLabel={t('action.cancel')}
+        tone="danger"
+        onConfirm={() => void withdraw()}
+        onCancel={() => setConfirming(false)}
+      />
+    </View>
+  );
+}

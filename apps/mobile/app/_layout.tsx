@@ -1,20 +1,55 @@
-// The root layout (ADR-032, Task 705): the platform is set up first (the packages get their native implementations,
-// platform/setup.ts), the splash stays until that is done, then the theme, the status bar and the routes.
-import { statusBarStyle, ThemeProvider, useTheme } from '@ritm/ui-native';
+// The root layout (ADR-032, Tasks 705 and 707): the platform is set up first (the packages get their native
+// implementations, platform/setup.ts), the splash stays until that is done, then the theme, the session and the routes.
+// Signed out: the welcome and sign-in routes; signed in: the app routes. While the device's session is restored a loading
+// state shows; a build older than the server's minimum shows "Actualizare necesară" and nothing else (C-PL-05, D-450).
+import { t } from '@ritm/i18n';
+import { AppText, Loading, Screen, statusBarStyle, ThemeProvider, useTheme } from '@ritm/ui-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { clearHeldInvitation } from '../src/features/consent/held.ts';
 import { setupPlatform } from '../src/platform/setup.ts';
+import { SessionProvider, useSession } from '../src/session/session.tsx';
 
 void SplashScreen.preventAutoHideAsync();
 
 function Routes() {
   const theme = useTheme();
+  const { account, restoring, updateRequired } = useSession();
+
+  // The invitation secret and the connected note live in memory only and end with the session.
+  useEffect(() => {
+    if (account === null) clearHeldInvitation();
+  }, [account]);
+
+  if (restoring) {
+    return (
+      <Screen>
+        <Loading label={t('state.loading')} />
+      </Screen>
+    );
+  }
+  if (updateRequired) {
+    return (
+      <Screen>
+        <AppText variant="title">{t('update.required.title')}</AppText>
+        <AppText>{t('update.required.body')}</AppText>
+      </Screen>
+    );
+  }
   return (
     <>
       <StatusBar style={statusBarStyle(theme)} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.surface100 } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.surface100 } }}>
+        <Stack.Protected guard={account === null}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        <Stack.Protected guard={account !== null}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+      </Stack>
     </>
   );
 }
@@ -32,7 +67,9 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <ThemeProvider>
-      <Routes />
+      <SessionProvider>
+        <Routes />
+      </SessionProvider>
     </ThemeProvider>
   );
 }

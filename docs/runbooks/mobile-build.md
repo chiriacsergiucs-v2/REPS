@@ -9,8 +9,10 @@ Question 173).
 - Expo SDK 58 with Expo Router, the versions reserv pins (exact here, no `~`). React and React Native are pinned to
   19.3.0 and 0.88.0 because React Native's renderer needs the exact React version; the web app keeps React 19.3.1.
 - `app/_layout.tsx` calls `setupPlatform()` (`src/platform/setup.ts`) first and holds the splash until it resolves;
-  `app/index.tsx` is the signed-out welcome screen; `app/sign-in.tsx` is a stub that Task 707 replaces (its send button
-  is disabled; nothing is sent).
+  `app/index.tsx` is the signed-out welcome screen and `app/sign-in.tsx` the e-mail code sign-in (Task 707). Signed
+  out, only those two routes exist; signed in, the `app/(app)` routes (two tabs, Conexiuni and Cont, and the consent,
+  sharing, invitation, invite and pending-invitation screens; the screens are in `src/features`, the session in
+  `src/session`). The journal, food and workout tabs arrive with Task 708.
 - `src/platform` is the only place that imports `@ritm/backend` and `@ritm/device` (lint and `tests/architecture`). The
   Supabase session is in `expo-secure-store`; the same-device draft and pending-command store is on AsyncStorage with the
   semantics of the web IndexedDB adapter; the connection state is `expo-network`; the launch link is `expo-linking`.
@@ -74,7 +76,7 @@ whole number).
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
-`@supabase/supabase-js` in React Native (URL handling); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
+`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@ritm/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
 sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
-the app is already running is not handled until Task 707); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
+the app is already running is not handled until Task 712); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.

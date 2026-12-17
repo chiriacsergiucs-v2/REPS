@@ -136,6 +136,12 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
   `@ritm/ui-native` anywhere and a domain only through `@ritm/domain-<x>` (EN-3). EN-1 to EN-7 now also read `apps/mobile/src`,
   `apps/mobile/app`, `packages/tokens/src` and `packages/ui-native/src` (the existing checks, extended; no new test). The
   earlier revision lines keep the paths of their day.
+- **Revision 2026-12-17 (Task 707, ADR-032 phase 4a; change class C4 under ADR-032):** the native identity and consent
+  screens are built in `apps/mobile` (`src/features`, `src/session`, the `app/(app)` routes). They call `identityData` and
+  `consentData` through `@ritm/domain-identity` and `@ritm/domain-consent` (package roots only, EN-3), which `apps/mobile`
+  now declares; the operation id and the minimum-version check reach the screens through `src/platform/commands.ts`, the
+  only new file that imports `@ritm/backend`. `@ritm/ui-native` adds `ConfirmDialog`, `Loading` and `ToggleRow` and a
+  `danger` button. No edge, domain or EN rule changes.
 - No domain depends on transfer, coaching, discovery or commerce, so optional features in those domains can be left out
   of a build without breaking others (ADR-015). Leaving out F-090 removes the trainer's read screens on purpose: the
   server rules of F-003 and F-021 still hold and nothing else breaks; F-022 cannot be selected without F-090
@@ -273,7 +279,9 @@ RitM/
 │   │               ├── ui/                   import preview and confirmation, export
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @ritm/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
-│       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome), sign-in (stub until Task 707)
+│       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome), sign-in (e-mail code, Task 707), and the signed-in group (app)/ with the Conexiuni and Cont tabs and the consent, sharing, invitation, invite and pending screens
+│       ├── src/features/                 native screens of identity and consent (Task 707; call `@ritm/domain-identity` and `@ritm/domain-consent`, text through `t()`)
+│       ├── src/session/                  the session and health-consent providers (restore, sign-in, sign-out, expiry, minimum version)
 │       └── src/platform/                 native services, no business rules: setup.ts, session-store.ts (expo-secure-store), network.ts, launch-url.ts, device-store.ts (AsyncStorage adapter of @ritm/device); the only mobile code that imports @ritm/backend or @ritm/device
 ├── packages/                         source-only workspace packages (ADR-032; no build step, `exports` point at src/*.ts)
 │   ├── shared/                       @ritm/shared: result, errors, ids, time, decimal (ADR-012, ADR-013) and logger, the one console writer (QG-05)

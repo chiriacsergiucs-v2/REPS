@@ -12608,7 +12608,7 @@
       "title": "Record what the store wording names, or close the entry",
       "epic": 116,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           124
@@ -12622,8 +12622,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Question 124 answered by the owner 2026-12-17 (planning/questions.json): 'advanced calorie tools' means custom kcal and macro goals, the flexible weekly budget and trend-based target adjustment. Carried by the entries of those features (F-093, PF-026, PF-033, PF-024); PF-023 is not a separate build and no second task is created. The OPEN item is Question 124 in planning/ (docs/flow-03/decisions.md is frozen, D-728). No code.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: Question 124 is the OPEN item and carries the owner answer; no second task created."
+        }
+      ],
       "was": [
         "PT-100"
       ],
@@ -13295,7 +13300,7 @@
       "title": "Raise the OPEN item that defines a saved meal",
       "epic": 100,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           100
@@ -13309,8 +13314,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Question 100 answered by the owner 2026-12-17 (planning/questions.json): a saved meal is a reusable template of foods and portions logged in one tap; the register's meal group (F-038) stays only the diary slot, and F-044 trainer-shared templates stays a separate feature. The OPEN item is Question 100 in planning/ (decisions.md is frozen, D-728). No code.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: Question 100 is the OPEN item and carries the owner answer."
+        }
+      ],
       "was": [
         "PT-207"
       ],
@@ -13449,7 +13459,7 @@
       "title": "Raise the OPEN item for reference intake values",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           99
@@ -13463,7 +13473,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Question 99 answered by the owner 2026-12-17 (planning/questions.json): the source is the EFSA dietary reference values (PRI and AI) by age and sex, EFSA 2017 summary report. No figure is entered anywhere; the nutrients in scope and the figures are still to be taken from that source by Task 152, and until then the screen shows own values without a comparison. The OPEN item is Question 99 in planning/ (decisions.md is frozen, D-728). No code.",
       "history": [
         {
           "date": "",
@@ -13478,6 +13488,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: Question 99 is the OPEN item and carries the owner source; no figure entered."
         }
       ],
       "was": [
@@ -13495,7 +13509,7 @@
       "title": "Add the nutrient columns and the day nutrient view",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63,
@@ -13523,7 +13537,7 @@
           "T-027"
         ]
       },
-      "evidence": "",
+      "evidence": "No new migration: the work was built under F-094 Nutrient values on food entries (Tasks 69 to 71, PR #130, ADR-026 Accepted, which is the ADR that covers the FoodEntry contract change). supabase/migrations/20261216000100_food_goals_nutrients_targets.sql adds the nullable columns (fibre, sugars, salt, saturated fat, cholesterol, sodium; a superset of the four named), lets food_save_entry and food_revise_entry accept them, and adds the owner-only security_invoker view food_day_nutrients with entries_with_value and entries_without (a missing value is counted, never summed as 0). supabase/tests/food_nutrients.sql covers it (T-261 to T-265). Checked 2026-12-17 against the five acceptance points; the SQL tests were not run in this session (no local stack), CI S3 runs them.",
       "history": [
         {
           "date": "",
@@ -13538,6 +13552,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: found already built by F-094; closed with evidence, no new code."
         }
       ],
       "was": [
@@ -15048,7 +15066,7 @@
       "title": "Record what the help text names, or close the entry",
       "epic": 167,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           125
@@ -15062,8 +15080,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Question 125 answered by the owner 2026-12-17 (planning/questions.json): both batch prep and a diet-type preference for generated plans. Batch prep is carried by PF-065 (Prep Session, epic 158); the diet-type preference is carried by the plan generator tasks (Questions 69 and 106). No diet categories are defined here. The OPEN item is Question 125 in planning/ (decisions.md is frozen, D-728). No code.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: Question 125 is the OPEN item and carries the owner answer; batch prep stays with PF-065."
+        }
+      ],
       "was": [
         "PT-248"
       ],
@@ -16332,7 +16355,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Batch 7: BLOCKED, not built. Question 61 (answered 2026-12-15): no native or hybrid shell and no watch companion in the pilot or V1 (ADR-002 option A), so no paired-watch set payload exists to queue, and its shape is not defined anywhere in the repo. Question 62 allows device-only fields only with a device-store schema change plus an ADR-010 amendment, and the held payload is sent through the finish path, which is the offline finishing that Question 13 keeps unbuilt. Reopens when a native-only feature is selected into scope (Question 61) or F-059 is approved (Question 13)."
+        }
+      ],
       "was": [
         "PT-413"
       ],
@@ -16464,7 +16492,7 @@
       "title": "Add the weekly food totals view",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -16489,8 +16517,13 @@
           "T-199"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: migration 20261221000300_food_week_totals.sql adds the owner-only security_invoker view food_week_totals (week_start Monday per D-334, energy_unit, total_unrounded, entry_count; kcal and kJ kept apart, BR-003; by journal date, BR-010); supabase/tests/food_week_totals.sql (new, 9 assertions) and data_paths.json and query_plans.sql (T-199, food_entries_client_day) extended. View logic checked on a scratch Postgres 16 with stub tables; the pgTAP files were not run locally (no Docker), CI S3 runs them.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: view and SQL tests added; no trainer read (owner-only class, Question 67)."
+        }
+      ],
       "was": [
         "PT-417"
       ],
@@ -16506,7 +16539,7 @@
       "title": "Add the weekly strength summary view",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -16530,8 +16563,13 @@
           "T-199"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request: migration 20261221000310_strength_week_summary.sql adds the owner-only security_invoker view strength_week_summary (week_start Monday per D-334, session_count of confirmed live sessions, set_count and rep_count without sets excluded from comparison, BR-016); supabase/tests/strength_week_summary.sql (new, 7 assertions) and data_paths.json and query_plans.sql (T-199, strength_sessions_client_date) extended. No load or volume total: kg and lb are never combined and the register has no volume rule. View logic checked on a scratch Postgres 16 with stub tables; the pgTAP files were not run locally (no Docker), CI S3 runs them.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: view and SQL tests added; no trainer read (owner-only class, Question 67)."
+        }
+      ],
       "was": [
         "PT-418"
       ],
@@ -17543,7 +17581,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Batch 7: BLOCKED, not built. Conflict with ADR-010 (docs/adr-done/ADR-010-offline-and-sync.md, 'Not built: offline finishing (F-059)'; D-317: a Finish with no connection is refused and nothing is queued) and Question 13 (answered 2026-12-15): 'Keep D-317 for V1 and the pilot: a Finish with no connection is refused and nothing is queued ... F-059 stays conditional and unselected'; CLAUDE.md hard rule 'offline finishing is not built'. The task asks for exactly that queue (it reverses ADR-010, task text: PA-015 option (b)); Question 62 answered option (c) not (b). Reopens only if pilot-gym evidence reopens F-059."
+        }
+      ],
       "was": [
         "PT-444"
       ],

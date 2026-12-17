@@ -5,15 +5,31 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
 
 ## Target
 
-- Current target (owner pick 2026-12-15): **every ready task in milestone mvp** (`pnpm plan:ready --milestone mvp`; 22
-  on 2026-12-15).
+- Current target (owner pick 2026-12-17, replaces the mvp target of 2026-12-15): **every ready task in milestone v1
+  that needs no outside source of information and no paid service** (`pnpm plan:ready --milestone v1`; 48 ready on
+  2026-12-17 before the filter).
+- Filter (owner instruction 2026-12-17: read as "keep only the tasks that need no outside source of information and no
+  paid service"; the owner corrects this line if it was meant the other way). A ready task is kept only if everything it
+  needs is in the repository or is a decision already recorded in `planning/`. A task is set aside, listed with the
+  reason and not built, when it needs any of:
+  - data, a dataset or a fact from outside the repository (a food or recipe database, a catalogue, reference figures
+    such as intake values, a licence term, a competitor or store fact, an Open Food Facts field name);
+  - a paid or accountable external service, account or device (hosting plan, email provider, store accounts, an OCR
+    or notification service, a phone for a check), or an owner action outside the repository (OA-xx);
+  - a new dependency whose licence, cost or telemetry is not yet checked and allowlisted.
+  The judgement is made per task from its record (`needs`, sources, history, evidence) and written in the run plan so
+  the owner can overrule any single task.
 - The owner changes the target by editing this line or by naming tasks, an epic or a milestone in the chat. The list is
   read again at the start of each run, so tasks that became ready since are included.
 
 ## Standing owner rules for the run
 
-- Execution plan (D-730, `docs/flow-07/operating-model.md` §7.3.1): before starting, group and estimate; pick the
-  cheapest plan by estimated tokens without asking.
+- Execution plan (owner instruction 2026-12-17, overrides the cheapest-plan pick of D-730 for this target): batches of
+  at most five tasks, and the batches run in parallel. The estimate of D-730 is still reported before starting, as
+  information, not as the choice.
+- Maker (owner instruction 2026-12-17): before a task is built, run the `maker:maker` skill for it, to pick the
+  subagent from `.claude/agents/`, brief it fully and verify its result. Every task of a batch gets its own maker pass;
+  a batch's agents are briefed from those passes.
 - Tests (D-729, §7.5): write and run no new unit, UI, end-to-end or SQL tests; each uncovered change gets a row in
   `planning/test-gaps.md` in the same pull request. An existing test a change breaks is fixed.
 - Merge (owner instruction 2026-12-15): merge each pull request as soon as `verify` is green on its head; never ask.
@@ -24,20 +40,24 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
 
 ## How to run
 
-1. **Read the target.** Run `pnpm plan:ready --milestone mvp` (or the target's filter). Read each task's record in
+1. **Read the target.** Run `pnpm plan:ready --milestone v1` (or the target's filter), then apply the filter of the
+   Target section and list the tasks set aside with the reason, one line each. Read each task's record in
    `planning/tasks.json`: title, `needs`, sources, history and evidence.
 2. **Weed out.** A ready task that is stale (its code was removed, or an owner answer settles it as not wanted) is not
    built: propose dropping it in one batch question with the reason; drop it in the next planning pull request.
 3. **Group into batches.** Tasks that touch the same files, migration, screen or domain, or need each other, form one
-   batch: one branch, one pull request, one shared read. Batches with no shared file or dependency are independent.
+   batch: one branch, one pull request, one shared read; **at most five tasks per batch** (split a larger group by
+   epic or by file). Batches with no shared file or dependency are independent and run at the same time; two batches
+   that would touch the same file or migration timestamp are made one batch or ordered.
    Tasks that need an owner action outside the repository (an account, a device, a manual pass) form their own group
    and are reported, not built.
 4. **Estimate four plans** (D-730): Sequential, Batched, Parallel and Mixed, in tokens, each marked "estimate", with
    the basis of §7.3.1 (context read per task; a batch reads shared context once; a parallel agent pays its own brief
    and context again).
-5. **Report in the chat before starting**: one line per plan with its estimate, the selected (cheapest) plan, and the
-   saving against Sequential. Then start at once.
-6. **Run each batch** with the `build` skill: plan, architecture check where the batch touches `supabase/`,
+5. **Report in the chat before starting**: one line per plan with its estimate, the plan of this run (batches of at
+   most five, run in parallel) and its cost against Sequential. Then start at once.
+6. **Run maker for each task**, then **run the batches in parallel** (one agent per batch, in its own worktree), each
+   batch with the `build` skill: plan, architecture check where the batch touches `supabase/`,
    `src/platform` or a contract, implement, no new tests, gap rows, `pnpm docs:generate` once, the fast Local checks
    once, one pull request titled `Task NN: <summary>` (or `Tasks NN, MM: <summary>`), watch `verify`, fix a red run at
    its cause, merge when green.

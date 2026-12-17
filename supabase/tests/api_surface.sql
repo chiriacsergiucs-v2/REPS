@@ -63,9 +63,15 @@ insert into tap.exposed_function values
 -- food repeat and food export (Tasks 79, 96); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_repeat_entry(uuid,uuid,date[])'),                   -- C-FO-34 (Task 79)
-  ('public.food_save_saved_meal(uuid,jsonb)'),                      -- C-FO-35 (Task 147)
-  ('public.food_log_saved_meal(uuid,uuid,date,text)'),               -- C-FO-36 (Task 147)
+  ('public.food_save_saved_meal(uuid,jsonb)'),                      -- C-FO-38 (Task 147)
+  ('public.food_log_saved_meal(uuid,uuid,date,text)'),               -- C-FO-39 (Task 147)
   ('public.transfer_export_food(date,date)');                       -- C-TR-10 (Task 96)
+
+-- food daily series and routine suggestions (Tasks 131, 195); one statement of their own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_daily_series(date,date)'),                          -- C-FO-35 (Task 131)
+  ('public.food_confirm_suggestion(uuid,uuid,date,text)'),          -- C-FO-36 (Task 195)
+  ('public.food_skip_suggestion(uuid,uuid,date)');                  -- C-FO-37 (Task 195)
 
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values

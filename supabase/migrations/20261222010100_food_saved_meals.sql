@@ -81,7 +81,7 @@ set search_path = '' as $$
       from public.food_saved_meal_lines l where l.meal_id = m.id), '[]'::jsonb));
 $$;
 
--- C-FO-35 saveSavedMeal. p_meal = { mealId?, baseRevision?, name, lines: [label entry input without a date] }.
+-- C-FO-38 saveSavedMeal. p_meal = { mealId?, baseRevision?, name, lines: [label entry input without a date] }.
 -- Without `mealId` a meal is created; with it the caller's meal is replaced whole (name and lines), `baseRevision`
 -- required (D-431), a mismatch is `stale_revision`. Each line is checked by the same validation as a food entry
 -- (private.food_validate, route manual), so a bad line is a typed `invalid` naming the field and `line` (QG-15) and
@@ -160,7 +160,7 @@ begin
   return private.op_finish(p_operation_id, v_result);
 end $$;
 
--- C-FO-36 logSavedMeal. Expands the caller's saved meal into one `copy` entry per line on `p_journal_date`, in one
+-- C-FO-39 logSavedMeal. Expands the caller's saved meal into one `copy` entry per line on `p_journal_date`, in one
 -- transaction; any failure stores nothing. Each entry's `created_operation_id` is derived from the operation id and
 -- the line, so the unique receipt column still names one row. A retry with the same operation id answers the first
 -- result (`op_begin`); the same id with another meal, date or zone is `operation_conflict`. The saved meal of another

@@ -17,7 +17,7 @@
   `unreadable` and kept. C-PL-05 is not built: `platform_min_client_version` is executable by `anon` in §4.1 (D-428),
   which EN-8/T-020 (§4.8) forbid; the conflict is open (G-009).
 - **Revision 2026-12-17 (Task 147; change class C4, cites ADR-025 per Question 53 and Question 64; owner answer Question 100):**
-  §2.4 adds the type `SavedMeal` and C-FO-38 `saveSavedMeal` (`food_save_saved_meal`) and C-FO-36 `logSavedMeal`
+  §2.4 adds the type `SavedMeal` and C-FO-38 `saveSavedMeal` (`food_save_saved_meal`) and C-FO-39 `logSavedMeal`
   (`food_log_saved_meal`); §3 lists both functions. A saved meal is a reusable template of foods and portions logged
   in one tap; the register's meal group stays only the diary slot. Owner-only, no screen, no sharing. The log command
   copies the lines as stored values into `copy` entries; it is its own explicit Save and does not weaken BR-014.

@@ -6,12 +6,12 @@
 export const roLegal = {
   // Links: on SCR-001 (before an account exists, LEG-04) and in SCR-002.
   'legal.privacyLink': 'Informare privind confidențialitatea',
-  'legal.aboutLink': 'Despre Ritm',
+  'legal.aboutLink': 'Despre Reps',
 
   // SCR-058 privacy notice.
   'legal.privacy.title': 'Informare privind confidențialitatea',
   'legal.privacy.intro':
-    'Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai.',
+    'Aici afli cine răspunde de datele tale, ce date prelucrează Reps și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai.',
   'legal.controller.title': 'Cine răspunde de datele tale',
   'legal.controller.body': 'Operatorul datelor tale este firma de mai jos.',
   'legal.data.title': 'Ce date prelucrăm și de ce',
@@ -55,9 +55,9 @@ export const roLegal = {
   'legal.placeholder': '{value} (provizoriu)',
 
   // SCR-059 About.
-  'legal.about.title': 'Despre Ritm',
+  'legal.about.title': 'Despre Reps',
   'legal.about.app': 'Aplicația',
-  'legal.about.appName': 'Ritm',
+  'legal.about.appName': 'Reps',
   'legal.about.build': 'Versiunea',
   'legal.about.buildValue': '{build} ({sha})',
   'legal.about.controller': 'Operatorul datelor',

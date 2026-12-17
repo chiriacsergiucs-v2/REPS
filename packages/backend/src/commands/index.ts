@@ -3,12 +3,12 @@
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
 import { backendSettings, callFunction, deviceOnline, withTimeout, type RpcOutcome } from '../backend.ts';
-import { logUnexpected } from '@ritm/shared/logger';
-import { pendingCommands, type DeviceStoreError } from '@ritm/device';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { logUnexpected } from '@reps/shared/logger';
+import { pendingCommands, type DeviceStoreError } from '@reps/device';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 /** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
 export type CommandName =

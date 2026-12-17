@@ -1,4 +1,4 @@
-// Task 715 (D-729 catch-up for Task 705): the apps/mobile jest setup. `pnpm --filter @ritm/mobile run test` must run the
+// Task 715 (D-729 catch-up for Task 705): the apps/mobile jest setup. `pnpm --filter @reps/mobile run test` must run the
 // jest-expo tests and must fail when there are none (no --passWithNoTests); the jest dependencies are exact pins.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

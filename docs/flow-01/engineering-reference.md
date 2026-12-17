@@ -5,7 +5,7 @@
 - **Source audited:** `chiriacsergiucs-v2/furniture-builder`, local checkout at `/home/user/furniture-builder`, commit
   `007b68ac83b67b4821af0436349e2b2cf787c973` (2026-12-09). The audit was read-only; nothing in that repository was
   changed.
-- **Purpose:** to list the development practices that RitM, a new and empty project, could adopt, and to say for each one
+- **Purpose:** to list the development practices that REPS, a new and empty project, could adopt, and to say for each one
   whether it transfers as is, needs adapting, or is specific to Furniture Builder.
 - **Citation style:** `path:line` relative to the Furniture Builder root. If something was looked for and not found, the
   entry says "not found in the repo".
@@ -33,7 +33,7 @@
 
 ### 0.1 Summary matrix
 
-| # | Practice group | Main evidence | RitM |
+| # | Practice group | Main evidence | REPS |
 | --- | --- | --- | --- |
 | A | Lifecycle and flow modes (normal / ff / auto / burst) | Documented | Adapt |
 | B | Branching, pull requests, merging | Documented + Demonstrated (squash PRs) | Transfer (simplified) |
@@ -45,8 +45,8 @@
 | H | Skills | Documented (+ helper scripts Configured) | Adapt a core subset |
 | I | Agents and orchestration | Documented | Adapt; do not import wholesale |
 | J | Goal runner | Configured (helper) + Demonstrated (reports) | Transfer |
-| K | Testing strategy (unit, fuzz, find-it jsdom, browser, boundaries) | Configured | Adapt to the RitM stack |
-| L | i18n translation rule | Configured (type-checked) + Documented | Transfer only if RitM is multilingual |
+| K | Testing strategy (unit, fuzz, find-it jsdom, browser, boundaries) | Configured | Adapt to the REPS stack |
+| L | i18n translation rule | Configured (type-checked) + Documented | Transfer only if REPS is multilingual |
 | M | Dependency tooling | Configured | Transfer |
 | N | Docs checks | Configured | Transfer |
 | O | Retros and rule citation | Documented + Demonstrated | Transfer |
@@ -82,7 +82,7 @@
   9. Reply.
 
   Source: `.claude/skills/build/SKILL.md:18-54`.
-- **RitM: Adapt.** Keep the single flow and the per-request mode word. Start RitM with two modes, normal and `auto`. Add
+- **REPS: Adapt.** Keep the single flow and the per-request mode word. Start REPS with two modes, normal and `auto`. Add
   `ff` only if a "light checks plus approval" path proves useful.
 
 ### A2. Stop conditions
@@ -98,7 +98,7 @@
 - **Output:** stop, report, and do not land.
 - **Evidence:** Documented.
 - **Citations:** `CLAUDE.md:231-233` and `.claude/skills/build/SKILL.md:56-59`.
-- **RitM: Transfer.** Rewrite the domain triggers ("physical fact", "saved designs") as RitM's own irreversible and
+- **REPS: Transfer.** Rewrite the domain triggers ("physical fact", "saved designs") as REPS's own irreversible and
   unknown-fact categories.
 
 ### A3. Burst mode and the catch-up debt loop
@@ -115,7 +115,7 @@
 - **Evidence:** Configured (the gate) and Demonstrated.
   - Commit `893d133` (#441) reads "Pays 6 burst-skipped markers … turns N465, N491 and N504 Done, and records G-693".
   - Commit `ecd7ac6` (#422) is "Pay burst debt with live browser runs".
-- **RitM: Adapt.** The debt-marker format and its lint are valuable. Making burst the _default_ conflicts with other rules
+- **REPS: Adapt.** The debt-marker format and its lint are valuable. Making burst the _default_ conflicts with other rules
   (see section Q). Keep it opt-in.
 
 ### A4. Toggleable rules
@@ -125,7 +125,7 @@
 - **Evidence:** Documented.
 - **Citations:** `CLAUDE.md:309-323`. There are 5 toggles: `snapshot-before-tests` is off, and `find-it-jsdom-default`,
   `browser-on-demand`, `auto-open-pr` and `burst` are on.
-- **RitM: Transfer.** This is a cheap way to keep history. Cap the number of toggles.
+- **REPS: Transfer.** This is a cheap way to keep history. Cap the number of toggles.
 
 ### A5. Reply contract and general conduct
 
@@ -142,7 +142,7 @@
   - **No avoidance (R2)** (`CLAUDE.md:273-274`).
   - **The pushed ≠ merged ≠ deployed ≠ live-verified ladder** (`CLAUDE.md:394-395`).
 - **Evidence:** Documented. Two Stop hooks partly enforce it (section G).
-- **RitM: Transfer.** These are the most portable rules in the repository.
+- **REPS: Transfer.** These are the most portable rules in the repository.
 
 ### A6. Questions and picks
 
@@ -154,13 +154,13 @@
   - Recommend the option closest to the request, not the simplest one (`CLAUDE.md:402-404`).
   - "Cover small leftovers": items of size S or smaller are built rather than listed (`CLAUDE.md:382-387`).
 - **Evidence:** Documented. One retro applies these rules: `docs/retros/2026-12-06-move-alone-avoidance.md:15-45`.
-- **RitM: Transfer.**
+- **REPS: Transfer.**
 
 ---
 
 ## B. Branching, pull requests and merging
 
-| Practice | Purpose | Trigger | Evidence | Citations | RitM |
+| Practice | Purpose | Trigger | Evidence | Citations | REPS |
 | --- | --- | --- | --- | --- | --- |
 | Session branch, never work on `main` | Isolation | Every request | Documented | `CLAUDE.md:406-410`; `build/SKILL.md:25-27` | Transfer |
 | Open the pull request automatically after checks pass (toggle `auto-open-pr`) | Visibility | Push | Documented | `CLAUDE.md:410-413`, `CLAUDE.md:322` | Transfer |
@@ -171,7 +171,7 @@
 | Ship commit message `Ship ADR-NNN: <title> — mark implemented` | CI hook for ship-only pull requests | Ship | Configured (`ci.yml:36-37` matches it) | `CLAUDE.md:418`; `ship-adr/SKILL.md:52` | Adapt |
 | `babysit` drives a pull request to merged, only when the user asks | Unattended CI repair | User asks | Documented | `.claude/skills/babysit/SKILL.md:14-80`; `CLAUDE.md:410-413` | Adapt |
 | Commit attribution trailers (`Co-authored-by`, `Claude-Session`) | Provenance | Commit | Demonstrated | `git show 893d133` body | Transfer |
-| Pull request template | Not applicable | Not applicable | **not found in the repo** (`.github/` holds only `workflows/`) | Not applicable | Add one in RitM |
+| Pull request template | Not applicable | Not applicable | **not found in the repo** (`.github/` holds only `workflows/`) | Not applicable | Add one in REPS |
 
 ---
 
@@ -183,7 +183,7 @@
   (`ci.yml:12-16`).
 - **Evidence:** Configured.
 
-| Job | Purpose | Lines | RitM |
+| Job | Purpose | Lines | REPS |
 | --- | --- | --- | --- |
 | `ship-check` | Sets `skip` for "Ship ADR-" heads, and `docs_only` / `core_only` from the changed-file list (gh compare API). A deleted or renamed path, 300 or more files, or an API error forces the full run. | `ci.yml:21-104` | Adapt: the path filters are worth it, but the ship skip is not (see section Q) |
 | `ship-docs-check` | A ship pull request still runs `check-docs.py` | `ci.yml:108-114` | Adapt |
@@ -205,13 +205,13 @@ This should transfer.
 
 ## D. Deploy
 
-| Practice | Purpose | Trigger | Inputs → outputs | Validation | Evidence | Citations | RitM |
+| Practice | Purpose | Trigger | Inputs → outputs | Validation | Evidence | Citations | REPS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Deploy only after CI succeeds on a push to `main` | Run checks once per merge | `workflow_run` of CI, completed, on `main`; or a manual dispatch | `dist/` → GitHub Pages | The `latest` job deploys only if the run's sha equals the current `main` tip, so an older run never overwrites a newer tree | Configured | `deploy.yml:4-36` | Transfer the pattern |
 | Build the verified sha, not the moving `main` | Reproducibility | Deploy | `head_sha` | Checkout ref | Configured | `deploy.yml:42-45` | Transfer |
 | Long Pages timeout (30 min) after an incident | Resilience | Deploy | Not applicable | Not applicable | Configured; incident cited inline (run 42070761861) | `deploy.yml:67-72` | Transfer the habit of citing incidents in comments |
 | Public build variables with a hard-coded publishable fallback | Not applicable | Build | `VITE_SUPABASE_*` | "Never a secret or service key here" | Configured | `deploy.yml:51-56` | Do not transfer (app-specific) |
-| Secret-gated function deploy: missing secrets → a notice, then pass | Optional backend | Push to `supabase/functions/assistant/**` | Not applicable | `ready` output | Configured | `deploy-assistant.yml:1-38` | Adapt if RitM has a backend |
+| Secret-gated function deploy: missing secrets → a notice, then pass | Optional backend | Push to `supabase/functions/assistant/**` | Not applicable | `ready` output | Configured | `deploy-assistant.yml:1-38` | Adapt if REPS has a backend |
 | Data-refresh workflows open a pull request and never push to `main`; the input URL is validated as https | Safe data updates | Manual dispatch | Seller export → branch + pull request | `case https://*` | Configured | `seller-prices.yml:1-39`; `seller-pictures.yml:43-62` | Adapt (the pattern transfers, the content does not) |
 | Live-verify after merge by visible text, reporting where to click | Proves deployed ≠ live | After merge | Not applicable | Human or browser | Documented; Demonstrated by `4f0d172` (#439) and `f9aa96c` (#435) "live-verified" | `CLAUDE.md:105-108` | Transfer |
 
@@ -232,9 +232,9 @@ This should transfer.
 | Index integrity | Each ADR appears in the index once, with the right link and status. Every `ADR-NNN` mention anywhere must exist. Broken ADR links fail. | Configured | `scripts/check-docs.py:79-140` |
 | Evidence gate on shipped ADRs | An unchecked `- [ ]` in an implemented ADR must name a G id (ADRs from 281 onward). | Configured | `scripts/ledger_gates.py:39-47`; `ship-adr/SKILL.md:42-44` |
 
-**RitM: Transfer.** Copy the template, the three helpers and the index check. Renumbering is forbidden
-(`CLAUDE.md:269`), so seed RitM at ADR-001. Keep the "ADR only for model, data and network" threshold and redefine the
-three boundaries for RitM.
+**REPS: Transfer.** Copy the template, the three helpers and the index check. Renumbering is forbidden
+(`CLAUDE.md:269`), so seed REPS at ADR-001. Keep the "ADR only for model, data and network" threshold and redefine the
+three boundaries for REPS.
 
 ---
 
@@ -258,7 +258,7 @@ three boundaries for RitM.
   - Padded cells fail (`check-docs.py:53-59`).
   - Done rows whose evidence says "not merged", "PR open" or `burst-skipped:` fail (`ledger_gates.py:17,22-36`).
 - **Evidence:** Configured and Demonstrated (most of the 50 commit titles carry an N id).
-- **RitM: Transfer.** Keep the 4-column table and the evidence column from day one.
+- **REPS: Transfer.** Keep the 4-column table and the evidence column from day one.
 
 ### F2. Gaps ledger: everything not built
 
@@ -274,7 +274,7 @@ three boundaries for RitM.
 - **Tooling.** `pnpm gaps add|list|sync|archive` (`scripts/gaps.py:1-17`). `check-docs` imports `gaps.problems()`, and
   every G id cited in any `.md` file must exist (`check-docs.py:142-167`).
 - **Evidence:** Configured and Demonstrated: `1e76236` (#443) "Close G-602 and G-596"; `007b68a` (#446) "Close G-693".
-- **RitM: Transfer.** Pair it with an archive from the start; see section Q on ledger growth.
+- **REPS: Transfer.** Pair it with an archive from the start; see section Q on ledger growth.
 
 ### F3. Id allocation and collision prevention
 
@@ -286,20 +286,20 @@ three boundaries for RitM.
   - The PreToolUse hook blocks `git push` on a collision with exit 2 (`id_collision_hook.py:112-126`).
   - The CI `--ci` mode is the hard check (`ci.yml:213-222`; `id_collision_hook.py:90-101`).
 - **Evidence:** Configured. The hook has unit tests (`scripts/test_id_collision_hook.py`).
-- **RitM: Transfer,** and add it before the second parallel branch exists.
+- **REPS: Transfer,** and add it before the second parallel branch exists.
 
 ### F4. Feature-tree sync of pending items only
 
 - **Purpose.** `pnpm sync:pending` lists only the feature lines that are unchecked or stale, so that a sync never
   re-checks everything (`scripts/sync-pending.mjs:1-16`; `CLAUDE.md:396-398`).
 - **Evidence:** Configured.
-- **RitM: Adapt,** only if RitM keeps an in-app feature tree.
+- **REPS: Adapt,** only if REPS keeps an in-app feature tree.
 
 ---
 
 ## G. Claude Code hooks and permissions (`.claude/settings.json`)
 
-| Hook / setting | Purpose | Trigger | Output | Validation of the hook itself | Evidence | Citations | RitM |
+| Hook / setting | Purpose | Trigger | Output | Validation of the hook itself | Evidence | Citations | REPS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SessionStart: print `caveman/activate.md` | Terse reply style in every session | Session start | Style text injected | None | Configured | `settings.json:3-13`; `caveman/activate.md:1-20`; vendored under Apache-2.0 (`caveman/NOTICE`) | Do not transfer by default (style preference; it conflicts with full-prose reports) |
 | PreToolUse Bash → `retired_name_hook.py` | Block `git commit` / `git push` while any file names a retired tool | `git commit` or `push` in the command | Exit 2 with file:line list | `scripts/test_retired_name_hook.py`; the pattern must equal the one in `check-docs.py` | Configured | `settings.json:14-22`; `retired_name_hook.py:1-56`; `check-docs.py:169-193` | Adapt as a generic "banned terms" guard only if needed |
@@ -331,7 +331,7 @@ points any agent to `CLAUDE.md` and says "Workflows are the skills … plain Mar
 
 ### Flow
 
-| Skill | Lines | Role | Helper script | RitM |
+| Skill | Lines | Role | Helper script | REPS |
 | --- | --- | --- | --- | --- |
 | `build` | 65 | One flow for all modes | — | Transfer |
 | `ff` | 18 | Mode switch | — | Adapt |
@@ -341,7 +341,7 @@ points any agent to `CLAUDE.md` and says "Workflows are the skills … plain Mar
 
 ### ADR
 
-| Skill | Lines | Role | Helper script | RitM |
+| Skill | Lines | Role | Helper script | REPS |
 | --- | --- | --- | --- | --- |
 | `new-adr` | 75 | Writes a new ADR | `new-adr.sh` | Transfer |
 | `next-adr` | 83 | Picks and builds the next ADR | `next-adr.sh` | Transfer |
@@ -349,7 +349,7 @@ points any agent to `CLAUDE.md` and says "Workflows are the skills … plain Mar
 
 ### Quality
 
-| Skill | Lines | Role | Helper script | RitM |
+| Skill | Lines | Role | Helper script | REPS |
 | --- | --- | --- | --- | --- |
 | `verify` | 45 | Runs the checks; parses the `## Commands` table of `CLAUDE.md` so the commands live in one place | `verify.sh:38-51` | Transfer |
 | `review` | 55 | Reviews a change against Done when | — | Transfer |
@@ -365,7 +365,7 @@ points any agent to `CLAUDE.md` and says "Workflows are the skills … plain Mar
 These skills are bound to the Furniture Builder model and UI (FB `.claude/skills/`, listed below), so none of them
 transfers.
 
-| Skill | Lines | RitM |
+| Skill | Lines | REPS |
 | --- | --- | --- |
 | `add-model-feature` | 47 | Do not transfer |
 | `add-storage-version` | 31 | Do not transfer (the pattern of a storage-migration skill transfers) |
@@ -375,7 +375,7 @@ transfers.
 
 ### Orchestration
 
-| Skill | Lines | Role | Helper | RitM |
+| Skill | Lines | Role | Helper | REPS |
 | --- | --- | --- | --- | --- |
 | `maker` | 117 | Picks and briefs agents | — | Transfer |
 | `goal-runner` | 104 | Drives a goal file to verified completion | `run-checks.mjs` | Transfer |
@@ -388,10 +388,10 @@ transfers.
 
 ### Style and guidance
 
-| Skill | Lines | Note | RitM |
+| Skill | Lines | Note | REPS |
 | --- | --- | --- | --- |
 | `caveman` | 99 | Vendored | Do not transfer |
-| 8 `ecc-*` skills | 345–595 each | MIT imports from `affaan-m/everything-claude-code`, each with an "Adapted for Furniture Builder" header (`ecc-react-patterns/SKILL.md:8`) | Adapt: re-curate for the RitM stack |
+| 8 `ecc-*` skills | 345–595 each | MIT imports from `affaan-m/everything-claude-code`, each with an "Adapted for Furniture Builder" header (`ecc-react-patterns/SKILL.md:8`) | Adapt: re-curate for the REPS stack |
 
 **Reusable mechanics.** These are worth copying:
 
@@ -440,9 +440,9 @@ transfers.
 - **Evidence:** Documented. The 2026-12-08 commit `f3e44b8` (#440), "Fix the 21 drawer bloat findings from the 2026-12-08
   audit", is consistent with the loop. That the loop itself produced it is unverified.
 
-**RitM: Adapt.** Transfer the orchestration rules, the health loop and `maker`. Do **not** import the 40 agent files
+**REPS: Adapt.** Transfer the orchestration rules, the health loop and `maker`. Do **not** import the 40 agent files
 wholesale: they carry other-stack instructions that need standing overrides. Write or import a small set of agents for
-the RitM stack, each with an adaptation header and restricted tools.
+the REPS stack, each with an adaptation header and restricted tools.
 
 ---
 
@@ -472,25 +472,25 @@ the RitM stack, each with an adaptation header and restricted tools.
   - Further reports: `architecture-audit-stage{1,2,3}-2026-12-05.md`, `mobile-middle-ground-2026-11-26.md` and
     `wizard-rework-2026-11-29.md`.
   - `.prettierignore:23` excludes `goals/reports/`.
-- **RitM: Transfer.** RitM already holds `goals/ritm-v1-flow.md` and an empty `goals/reports/`. Copy `run-checks.mjs` and
+- **REPS: Transfer.** REPS already holds `goals/reps-v1-flow.md` and an empty `goals/reports/`. Copy `run-checks.mjs` and
   the format.
 
 ---
 
 ## K. Testing strategy
 
-| Layer | What | Trigger | Evidence | Citations | RitM |
+| Layer | What | Trigger | Evidence | Citations | REPS |
 | --- | --- | --- | --- | --- | --- |
 | Unit and property tests (Vitest 4) | Two projects: `node` for `tests/**` and `packages/*/tests/**`; `jsdom` for `tests/find-it/**` without per-file isolation; 30 s timeout | `pnpm test` (CI, 3 shards); `vitest related --run <files>` locally | Configured | `vite.config.ts:71-95`; `package.json:25`; `ci.yml:206-208` | Transfer |
 | Related tests locally, full suite in CI | Fast local loop | Every change | Documented + Configured | `CLAUDE.md:83,103-104` | Transfer |
-| Fuzz | Seeded random designs checked against invariants; `FUZZ_N` scales it (3,000 default, 30,000 after geometry changes); timeout scales with N | Geometry change (manual) | Configured | `tests/fuzz.test.ts:6,684-717`; `CLAUDE.md:91` | Adapt (property tests for RitM's core invariants) |
+| Fuzz | Seeded random designs checked against invariants; `FUZZ_N` scales it (3,000 default, 30,000 after geometry changes); timeout scales with N | Geometry change (manual) | Configured | `tests/fuzz.test.ts:6,684-717`; `CLAUDE.md:91` | Adapt (property tests for REPS's core invariants) |
 | Find-it acceptance, jsdom (default) | Render the bare app at 390 and 1280 px; find by role, accessible name and visible text only; `querySelector` refused by ESLint | Anything visible (R3) | Configured | `tests/find-it/setup.tsx:1-28`; `CLAUDE.md:275-284`; 131 files | Transfer the idea; adapt the widths |
 | Find-it, browser | `tools/<area>/find-it.mjs` against the production build in Chromium, for layout, CSS or 3D; `pnpm regress` runs all of them, on request only | ADR `- Acceptance: browser` | Configured (scripts) + Demonstrated (`b9a9f18` #433, `945ee99` #411) | `CLAUDE.md:94-96`; `package.json:32`; 111 scripts | Adapt; budget for staleness (section Q) |
 | Light acceptance | `- Acceptance: light` skips find-it; the backlog row keeps `find-it pending (light, ADR-066)` until catch-up; `check-docs` enforces it | User asks | Configured | `check-docs.py:61,109-122`; `_template.md:20-23` | Adapt |
 | Goldens and snapshots | `WRITE_GOLDEN=1` / `WRITE_SNAPSHOTS=1` regenerate; Prettier ignores the fixtures | Model change | Configured | `package.json:27-28`; `.prettierignore:9-11` | Transfer |
 | Architecture tests | `tests/core-boundary.test.ts` re-checks the layer rules on the source "so CI fails even if eslint.config.js … changes"; also `dead-code.test.ts` and `bundle-boundary.test.ts` | Every CI run | Configured | `tests/core-boundary.test.ts:7-9`; `eslint.config.js:6-80`; `ci.yml:244` | Transfer: duplicating lint rules as tests is cheap insurance |
 | Characterization tests before refactor | Golden tests for existing behaviour | Audit units | Demonstrated (`22a96b3` #398, `fec5a0f` #400) | git log | Transfer |
-| No committed E2E suite unless asked | Scope control | Not applicable | Documented | `CLAUDE.md:266-267` | Re-decide for RitM |
+| No committed E2E suite unless asked | Scope control | Not applicable | Documented | `CLAUDE.md:266-267` | Re-decide for REPS |
 | Screenshot capture on demand | `pnpm browser:capture` saves screenshots and element boxes; asserts nothing | User asks (toggle) | Configured | `package.json:16-19`; `CLAUDE.md:97-99` | Optional |
 
 ---
@@ -512,19 +512,19 @@ the RitM stack, each with an adaptation header and restricted tools.
     outside itself (`eslint.config.js:36-40,69`).
   - A CI bundle test keeps the Russian dictionary in a lazy chunk (`ci.yml:242-244`).
 - **Evidence:** Configured.
-- **RitM: Transfer only if RitM ships more than one language.** The transferable technique is a type-level key set that
-  makes a missing translation a compile error. If RitM is monolingual, record that decision in an ADR instead.
+- **REPS: Transfer only if REPS ships more than one language.** The transferable technique is a type-level key set that
+  makes a missing translation a compile error. If REPS is monolingual, record that decision in an ADR instead.
 
 ---
 
 ## M. Dependency tooling
 
-| Practice | Evidence | Citations | RitM |
+| Practice | Evidence | Citations | REPS |
 | --- | --- | --- | --- |
 | Exact version pins (no `^`/`~`) for every dependency | Configured | `package.json:35-78` | Transfer |
-| `packageManager: pnpm@12.6.0`, `engines.node >=24.15 <25`, `.nvmrc` `24` | Configured | `package.json:7-10`; `.nvmrc` | Transfer (choose RitM's versions) |
+| `packageManager: pnpm@12.6.0`, `engines.node >=24.15 <25`, `.nvmrc` `24` | Configured | `package.json:7-10`; `.nvmrc` | Transfer (choose REPS's versions) |
 | `--frozen-lockfile` install; lockfile committed; CI `require-lockfile: true` | Configured | `CLAUDE.md:80,268`; `ci.yml:125-129` | Transfer |
-| Workspace packages consumed as TypeScript source through `exports`; no deep imports (lint + test) | Configured | `pnpm-workspace.yaml:1-4`; `eslint.config.js:9-13`; `CLAUDE.md:39-43` | Adapt (only once RitM needs packages) |
+| Workspace packages consumed as TypeScript source through `exports`; no deep imports (lint + test) | Configured | `pnpm-workspace.yaml:1-4`; `eslint.config.js:9-13`; `CLAUDE.md:39-43` | Adapt (only once REPS needs packages) |
 | `allowBuilds` allowlist for install scripts (`esbuild` only) | Configured | `pnpm-workspace.yaml:5-7` | Transfer |
 | Transitive security `overrides` for dev and build packages | Configured | `pnpm-workspace.yaml:9-13` | Transfer as needed |
 | GitHub Actions pinned by SHA | Configured | `ci.yml:113,125,133` | Transfer |
@@ -557,7 +557,7 @@ the RitM stack, each with an adaptation header and restricted tools.
 - **Companion tool.** `pnpm dups` is a report-only duplicate-block finder that "never fails a build"
   (`scripts/dups.py:1-8`).
 - **Evidence:** Configured.
-- **RitM: Transfer.** RitM already has `scripts/check-docs.mjs`. Port the referential-integrity idea: every id cited
+- **REPS: Transfer.** REPS already has `scripts/check-docs.mjs`. Port the referential-integrity idea: every id cited
   anywhere must exist. Port the status-and-folder check and the "tests for the checker run inside the checker command"
   pattern.
 
@@ -582,14 +582,14 @@ the RitM stack, each with an adaptation header and restricted tools.
   cheapest proof is tried first (`CLAUDE.md:358-369`).
 - **Evidence:** Documented and Demonstrated: the retro files are committed, and the rules carry incident citations
   inline, for example `CLAUDE.md:212` cites PR #391.
-- **RitM: Transfer.** Adopt the rule-citation rule from the first rule onward, so it is never backfilled (the
+- **REPS: Transfer.** Adopt the rule-citation rule from the first rule onward, so it is never backfilled (the
   backfilling is tracked as G-574, `CLAUDE.md:380-381`).
 
 ---
 
 ## P. Application-specific models (do not transfer)
 
-These are Furniture Builder domain or product decisions (`CLAUDE.md:247-253`, rows below). RitM should not copy them, though several show a _pattern_ that
+These are Furniture Builder domain or product decisions (`CLAUDE.md:247-253`, rows below). REPS should not copy them, though several show a _pattern_ that
 generalizes; it is noted where one does.
 
 | Model / rule | Citation | Generalizable pattern, if any |
@@ -609,7 +609,7 @@ generalizes; it is noted where one does.
 | GitHub Pages base path `/furniture-builder/`, PWA precache budgets, CSP plugin | `vite.config.ts:27-31,35-46`; `ci.yml:240-246` | Bundle and precache budget tests |
 | Layer list `core/store/persist/ui/viewer/online/shared` and its ESLint patterns | `eslint.config.js:14-80`; `CLAUDE.md:37-50` | Lint plus test for layer boundaries |
 | Find-it widths 390 and 1280 px; "no horizontal page scroll at 390 px" | `tests/find-it/setup.tsx:24-26`; `CLAUDE.md:265` | Fixed acceptance viewports |
-| Domain skills `add-model-feature`, `add-storage-version`, `implement-design`, `ui-rework` | `.claude/skills/*` | Write RitM's own |
+| Domain skills `add-model-feature`, `add-storage-version`, `implement-design`, `ui-rework` | `.claude/skills/*` | Write REPS's own |
 | Retired-tool name ban (a user decision about one specific tool) | `CLAUDE.md:200`; `retired_name_hook.py:1-3` | Banned-term guard, only if needed |
 | Supabase `assistant` function deploy and its publishable keys | `deploy.yml:51-56`; `deploy-assistant.yml` | Secret-gated optional deploy |
 
@@ -624,7 +624,7 @@ Each item is grounded in the files. "Retro" means `docs/retros/2026-11-20-recurr
    - It records that it "changed 83 times in four weeks" (`CLAUDE.md:376-377`).
    - The retro P7 row reports "burst changed 4 times on 11-16" and the gaps ledger going "required → optional → required"
      (retro line 36).
-   - RitM should keep its root instruction file short and move procedures into skills.
+   - REPS should keep its root instruction file short and move procedures into skills.
 2. **Rules contradict each other between `CLAUDE.md` and the skills.**
    - `auto/SKILL.md:17-18` says that in burst `ship-adr` is "skipped too". `CLAUDE.md:340-341` and
      `ship-adr/SKILL.md:61-63` say burst does **not** skip `ship-adr`.
@@ -643,7 +643,7 @@ Each item is grounded in the files. "Retro" means `docs/retros/2026-11-20-recurr
    - `KNOWN_DUPLICATE_BACKLOG_IDS = {"N164", "N281", "N302", "N326"}` (`check-docs.py:69`).
    - `LEGACY_ADR_BELOW = 281` (`ledger_gates.py:15`).
    - Gap citations are enforced only for ADR-082 to ADR-218 (`check-docs.py:152`).
-   - Each exemption is an incident frozen into code. RitM should start strict.
+   - Each exemption is an incident frozen into code. REPS should start strict.
 5. **The ledgers grow and drift.**
    - `GAPS.md` is 1,989 lines with 143 open gaps. `GAPS-archive.md` is 5,455 lines with 463 gaps.
    - The backlog holds 526 rows. Rows are appended out of section and out of numeric order: N348, N350, N351, N347, N346
@@ -685,7 +685,7 @@ Each item is grounded in the files. "Retro" means `docs/retros/2026-11-20-recurr
 
 ---
 
-## R. Recommended adoption order for RitM (derived from the above)
+## R. Recommended adoption order for REPS (derived from the above)
 
 1. A short `CLAUDE.md` plus `AGENTS.md` pointer, and a Commands table that the `verify` script parses (sections H and C).
 2. CI with a single `verify` aggregator job, SHA-pinned actions, `permissions: contents: read`, and the docs check in CI
@@ -695,6 +695,6 @@ Each item is grounded in the files. "Retro" means `docs/retros/2026-11-20-recurr
 4. The id allocator, its push hook and the CI id check, before any parallel work begins (section F3).
 5. The reply contract, the general-conduct rules, and the rule-citation rule from the first rule onward (sections A5 and
    O).
-6. The goal runner and `run-checks.mjs`, then `maker` and the health loop, with a small curated agent set for RitM's
+6. The goal runner and `run-checks.mjs`, then `maker` and the health loop, with a small curated agent set for REPS's
    stack (sections J and I).
 7. Burst mode and catch-up only after the core flow is stable, and opt-in rather than the default (sections A3 and Q2).

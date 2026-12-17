@@ -42,7 +42,7 @@ const build = (out: string, cwdPlanning?: string) => {
   execFileSync('node', ['docs/research/dashboard/build-data.mjs', out], {
     encoding: 'utf8',
     stdio: 'pipe',
-    env: { ...process.env, ...(cwdPlanning ? { RITM_PLANNING_DIR: cwdPlanning } : {}) },
+    env: { ...process.env, ...(cwdPlanning ? { REPS_PLANNING_DIR: cwdPlanning } : {}) },
   });
 };
 
@@ -50,7 +50,7 @@ let plan: Plan;
 let planning: Planning;
 let raw: number;
 beforeAll(() => {
-  const out = mkdtempSync(join(tmpdir(), 'ritm-plan-data-'));
+  const out = mkdtempSync(join(tmpdir(), 'reps-plan-data-'));
   build(out);
   plan = JSON.parse(readFileSync(join(out, 'plan.json'), 'utf8')) as Plan;
   const text = readFileSync(join(out, 'planning.json'), 'utf8');
@@ -143,14 +143,14 @@ describe('plan dashboard data: planning store (planning.json)', () => {
 
 describe('plan dashboard data: the planning folder is read and checked', () => {
   test('P: legal-findings.json is published as written; N: a task naming an unknown epic fails the build', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'ritm-planning-'));
+    const dir = mkdtempSync(join(tmpdir(), 'reps-planning-'));
     cpSync('planning', dir, { recursive: true });
     const findings = {
       ranOn: '2026-12-15',
       findings: [{ probe: 'p', legal: 1, title: 'A finding', detail: 'why', task: 700 }],
     };
     writeFileSync(join(dir, 'legal-findings.json'), JSON.stringify(findings));
-    const out = mkdtempSync(join(tmpdir(), 'ritm-plan-data-'));
+    const out = mkdtempSync(join(tmpdir(), 'reps-plan-data-'));
     build(out, dir);
     expect((JSON.parse(readFileSync(join(out, 'planning.json'), 'utf8')) as Planning).legalFindings).toEqual(findings);
     const tasks = JSON.parse(readFileSync(join(dir, 'tasks.json'), 'utf8')) as { tasks: { epic: number }[] };

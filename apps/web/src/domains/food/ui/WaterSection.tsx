@@ -2,17 +2,17 @@
 // amounts and a typed amount, delete with Undo. Owner-only; no goal, no target, no advice. The save is confirmed
 // before the total changes, as for food entries (F-004).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t, type MessageKey } from '@ritm/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
+import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { Button, EmptyState, MenuButton, TextField, useToast } from '../../../ui-kit/index.ts';
-import type { CivilDate } from '@ritm/shared/time';
+import type { CivilDate } from '@reps/shared/time';
 import {
   validateWaterAmount,
   WATER_QUICK_ML,
   type WaterDay,
   type WaterEntry,
   type WaterError,
-} from '@ritm/domain-food/model';
+} from '@reps/domain-food/model';
 import type { FoodContext } from './shared.ts';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);

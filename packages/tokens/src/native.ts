@@ -1,4 +1,4 @@
-// Generated from packages/tokens/tokens.json by `pnpm --filter @ritm/tokens run generate`. Do not edit.
+// Generated from packages/tokens/tokens.json by `pnpm --filter @reps/tokens run generate`. Do not edit.
 // The typed native theme (ADR-032, Task 705): four themes, colours, spacing, radius and the type scale. Glass surfaces keep
 // their translucent colours; `glass`, `glassBlur` and `glassEdge` (the inset top highlight and the outer shadow,
 // null in the solid themes) are what the glass surface draws (Task 713). The font is the platform's system font (the token's CSS stack is web-only).

@@ -30,7 +30,7 @@ export const CONTROLLER_SETTINGS: Readonly<Record<ControllerField, keyof Control
  * text lives in configuration. A configured value equal to one of these texts still counts as a placeholder.
  */
 export const CONTROLLER_PLACEHOLDER = {
-  name: 'RitM',
+  name: 'REPS',
   cui: '12344567',
   regComText: 'în curs de înregistrare',
 } as const;

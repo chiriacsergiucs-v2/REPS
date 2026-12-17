@@ -1,6 +1,6 @@
 # FLOW 05 — UI engineering: stage report
 
-Stage: RUN FLOW 05 (senior UI engineering) for Ritm. Date: 2026-12-09. Scope: the 26 eligible features of
+Stage: RUN FLOW 05 (senior UI engineering) for Reps. Date: 2026-12-09. Scope: the 26 eligible features of
 `docs/flow-02/features.json`, specified in `docs/flow-03/functional-specs.md` (27 since FLOW 09 added F-090). Deferred
 features get no screens.
 
@@ -10,7 +10,7 @@ FLOW 09 part B applied the review findings RV3-001..RV3-032 (except those decide
 RV2-016, RV2-017, RV2-018, RV2-026, RV2-027, RV2-028, RV5-003, RV5-005, RV5-007 and RV5-020 to every FLOW 05 file. Each
 decision, with its evidence, is in `docs/flow-09/corrections-B.md`. What changed in this report:
 
-- **Inputs (RV5-020):** `features.json` is `docs/flow-02/features.json`; the baseline is `docs/baseline/Ritm-baseline.md`.
+- **Inputs (RV5-020):** `features.json` is `docs/flow-02/features.json`; the baseline is `docs/baseline/Reps-baseline.md`.
 - **Counts now:** 35 screens; 136 UIAC ids (135 live, UIAC-SCR003-01 retired); 137 FLOW 03 ACs, 118 mapped and 19
   unmapped; 448 copy keys (438 proposed, 10 baseline-observed); 54 contrast rows; 31 routes; UI-D01..D29 (UI-D01
   revised, UI-D21..D29 added).
@@ -27,7 +27,7 @@ decision, with its evidence, is in `docs/flow-09/corrections-B.md`. What changed
 
 ## Inputs inspected
 
-- `docs/baseline/Ritm-baseline.md` (the screen descriptions and copy cited as `[B:n]`; corrected from `docs/flow-01` by
+- `docs/baseline/Reps-baseline.md` (the screen descriptions and copy cited as `[B:n]`; corrected from `docs/flow-01` by
   FLOW 09 RV5-020), the APF prompt and the review notes.
 - `docs/flow-02/features.json` (corrected from `docs/flow-03/features.json`, RV5-020); `docs/flow-03/functional-specs.md`, `business-rules.md`, `decisions.md`, `journeys.md` and
   `state-models.md`.
@@ -65,7 +65,7 @@ The first 16 hex characters of each file's sha256:
 
 ## Outputs
 
-All outputs are under `/home/user/RitM/docs/flow-05/`.
+All outputs are under `/home/user/REPS/docs/flow-05/`.
 
 | File               | Lines | Content                                                                                                     |
 | ------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
@@ -223,7 +223,7 @@ process.exit(fails ? 1 : 0);
 
 ```js
 import fs from 'fs';
-const f='/home/user/RitM/docs/flow-05/screens.md';
+const f='/home/user/REPS/docs/flow-05/screens.md';
 let s=fs.readFileSync(f,'utf8');
 const flat=s.replace(/\n\s+/g,' ');
 const re=/`k:([A-Za-z0-9_.]+)` "([^"]*)" \(([^)]*)\) \[(P|B:[\d-]+)\]/g;
@@ -233,7 +233,7 @@ while((m=re.exec(flat))){const [,k,ro,en,src]=m;if(map.has(k)){const o=map.get(k
 const refs=new Set([...flat.matchAll(/`k:([A-Za-z0-9_.]+)`/g)].map(x=>x[1]));
 const undef=[...refs].filter(k=>!map.has(k));
 // also navigation.md defs
-const nav=fs.readFileSync('/home/user/RitM/docs/flow-05/navigation.md','utf8').replace(/\n\s+/g,' ');
+const nav=fs.readFileSync('/home/user/REPS/docs/flow-05/navigation.md','utf8').replace(/\n\s+/g,' ');
 while((m=re.exec(nav))){const [,k,ro,en,src]=m;if(!map.has(k))map.set(k,{ro,en,src,from:'navigation.md'});else if(map.get(k).ro!==ro)conf.push(k)}
 const navrefs=[...nav.matchAll(/`k:([A-Za-z0-9_.]+)`/g)].map(x=>x[1]);
 const undef2=[...new Set([...undef,...navrefs])].filter(k=>!map.has(k));

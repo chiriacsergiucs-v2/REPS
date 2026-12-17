@@ -2,10 +2,10 @@
 // with the history scope stated under each, Accept or Decline. The preview is a signed-in request made only from this view.
 // Decline sends nothing (SM-1 row 7). Accept is retried with the same operation id (T-092). The same states as
 // apps/web/src/domains/consent/ui/InvitationScreen.tsx; the secret comes from memory (held.ts), never from a route.
-import { consentData, type InvitationError, type InvitationPreview } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import type { OperationId } from '@ritm/shared/ids';
-import { AppText, Button, Loading, Screen, StatusBanner, ToggleRow } from '@ritm/ui-native';
+import { consentData, type InvitationError, type InvitationPreview } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import type { OperationId } from '@reps/shared/ids';
+import { AppText, Button, Loading, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { newOperationId } from '../../platform/commands.ts';

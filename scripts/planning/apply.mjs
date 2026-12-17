@@ -51,8 +51,8 @@ function withKey(record, key, value, after) {
 export function validateExport(store, exp) {
   const errors = [];
   if (!isObject(exp)) return ['the export is not a JSON object'];
-  if (exp.kind !== 'ritm-planning-export')
-    errors.push(`kind must be "ritm-planning-export", got ${JSON.stringify(exp.kind)}`);
+  if (exp.kind !== 'reps-planning-export')
+    errors.push(`kind must be "reps-planning-export", got ${JSON.stringify(exp.kind)}`);
   if (exp.version !== 1) errors.push(`version must be 1, got ${JSON.stringify(exp.version)}`);
   for (const k of Object.keys(exp)) if (!EXPORT_KEYS.includes(k)) errors.push(`unknown field "${k}"`);
   if ('exportedAt' in exp && typeof exp.exportedAt !== 'string') errors.push('exportedAt must be a string');

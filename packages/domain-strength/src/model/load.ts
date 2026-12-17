@@ -1,6 +1,6 @@
 // C-ST-24 convertLoadForDisplay (BR-015, TV-015): 1 lb = 0.45359237 kg exactly; a cross-unit comparison shows 2 decimal
 // places (half away from zero); the stored value is never rewritten. BR-036 volume load is defined, not displayed in V1.
-import type { Decimal } from '@ritm/shared/decimal';
+import type { Decimal } from '@reps/shared/decimal';
 import { add, divideRounded, multiply, roundTo } from './decimal-math.ts';
 import type { LoadUnit } from './types.ts';
 

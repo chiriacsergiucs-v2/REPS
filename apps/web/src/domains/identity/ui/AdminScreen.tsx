@@ -11,12 +11,12 @@ import {
   type Mode,
   type Surface,
 } from '../../../platform/appearance/index.ts';
-import { newOperationId } from '@ritm/backend';
-import { t } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
+import { newOperationId } from '@reps/backend';
+import { t } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
 import { Button, ChoiceGroup } from '../../../ui-kit/index.ts';
-import type { IdentityData } from '@ritm/domain-identity/data';
-import type { AppSettingKey, AppSettings } from '@ritm/domain-identity/model';
+import type { IdentityData } from '@reps/domain-identity/data';
+import type { AppSettingKey, AppSettings } from '@reps/domain-identity/model';
 
 export interface AdminScreenProps {
   identity: IdentityData;

@@ -1,6 +1,6 @@
 # Plan check (step S30)
 
-Script-checked invariants of `docs/research/ritm-implementation-plan.md` and `docs/research/ritm-feature-proposals.md`. Proposals only.
+Script-checked invariants of `docs/research/reps-implementation-plan.md` and `docs/research/reps-feature-proposals.md`. Proposals only.
 
 | Check | Result | Detail |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Script-checked invariants of `docs/research/ritm-implementation-plan.md` and `do
 | PA ids unique | PASS | 22 |
 | PRK ids unique | PASS | 20 |
 | PO ids unique | PASS | 65 |
-| provisional ids do not occur outside docs/research and goals | PASS | files: ['goals/ritm-feature-plan.md', 'goals/ritm-feature-plan.state.json'] |
+| provisional ids do not occur outside docs/research and goals | PASS | files: ['goals/reps-feature-plan.md', 'goals/reps-feature-plan.state.json'] |
 
 Failed checks: 0.
 
@@ -31,9 +31,9 @@ Failed checks: 0.
 
 ```python
 import re,collections,subprocess,os,fnmatch
-R='/home/user/RitM/'
-P=open(R+'docs/research/ritm-implementation-plan.md').read()
-prop=open(R+'docs/research/ritm-feature-proposals.md').read()
+R='/home/user/REPS/'
+P=open(R+'docs/research/reps-implementation-plan.md').read()
+prop=open(R+'docs/research/reps-feature-proposals.md').read()
 res=[];F=[]
 def chk(name,ok,detail):
     res.append((name,'PASS' if ok else 'FAIL',detail)); 
@@ -174,7 +174,7 @@ for pref in ('PRK','PO'):
     chk(f'{pref} ids unique',len(l)==len(set(l)) and len(l)>0,f'{len(l)}')
 repo=subprocess.run("git ls-files | grep -v '^docs/research/' | xargs grep -lE '\\b(PF|PT|PA|PM|PRK|PO)-[0-9]+' 2>/dev/null | head",shell=True,capture_output=True,text=True,cwd=R).stdout.split()
 chk('provisional ids do not occur outside docs/research and goals',all(f.startswith('goals/') for f in repo),f'files: {repo}')
-out=['# Plan check (step S30)','','Script-checked invariants of `docs/research/ritm-implementation-plan.md` and `docs/research/ritm-feature-proposals.md`. Proposals only.','',
+out=['# Plan check (step S30)','','Script-checked invariants of `docs/research/reps-implementation-plan.md` and `docs/research/reps-feature-proposals.md`. Proposals only.','',
 '| Check | Result | Detail |','| --- | --- | --- |']
 for n,r,d in res: out.append(f'| {n} | {r} | {d} |')
 out+=['',f'Failed checks: {len(F)}.','','## Script','','```python',open('/tmp/claude-0/s/748617228305/scratchpad/s30_check.py').read().rstrip(),'```']

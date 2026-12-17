@@ -2,11 +2,11 @@
 // the device by formatFoodExportCsv (C-TR-11) over exportFood (C-TR-10). Its own chunk (QG-18, D-481). An empty range
 // shows the empty-history message and writes no file. Same save hand-off and online rule as the workout export.
 import { useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { tFood } from '../../../../../../packages/i18n/src/ro-export-food.ts';
-import { civilDateAt, parseCivilDate } from '@ritm/shared/time';
+import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { Button, TextField } from '../../../ui-kit/index.ts';
-import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@ritm/domain-transfer/model';
+import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 
 export const foodExportHeaders = (): FoodExportHeaders =>

@@ -28,7 +28,7 @@ function currentPath(): string {
   return inside === '' ? '/' : inside;
 }
 
-type HistoryState = { ritmPrev?: string } | null;
+type HistoryState = { repsPrev?: string } | null;
 type Navigate = (to: string, options?: { replace?: boolean }) => void;
 /**
  * `launch` is true while the first path of this app start is shown: no in-app navigation and no history step has
@@ -64,7 +64,7 @@ export function RouterProvider({ children }: { children: ReactNode }): ReactElem
       const state = (window.history.state as HistoryState) ?? {};
       window.history.replaceState(state, '', url);
     } else {
-      window.history.pushState({ ritmPrev: prev }, '', url);
+      window.history.pushState({ repsPrev: prev }, '', url);
     }
     shownRef.current = window.location.href;
     shownState.current = (window.history.state as HistoryState) ?? null;
@@ -143,7 +143,7 @@ export function useBack(parent: string): () => void {
   const { navigate } = useRouter();
   return useCallback(() => {
     const state = window.history.state as HistoryState;
-    if (state?.ritmPrev === parent) window.history.back();
+    if (state?.repsPrev === parent) window.history.back();
     else navigate(parent, { replace: true });
   }, [navigate, parent]);
 }

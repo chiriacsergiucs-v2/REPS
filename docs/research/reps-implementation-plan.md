@@ -1,10 +1,10 @@
-# Ritm implementation plan
+# Reps implementation plan
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
-Output of steps S24 to S30 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes Ritm's approved scope. Ids PF, PA, PM and PT
+Output of steps S24 to S30 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes Reps's approved scope. Ids PF, PA, PM and PT
 are provisional and unchecked by CI; uniqueness is verified by script in step S30. The feature entries are in
-`docs/research/ritm-feature-proposals.md`.
+`docs/research/reps-feature-proposals.md`.
 
 ## Dependency graph (S24)
 
@@ -44,7 +44,7 @@ Layer 0 needs no other PF entry; layer n needs an entry of layer n-1 at the deep
 | PF-003 | Barcode scanning | 1 | PF-001 | PF-097 | — | PF-001: scan resolves a GTIN against the indexed `food_catalog_products.gtin` that PF-001 introduces |
 | PF-004 | Custom foods and recipes creation | 0 | — | PF-020, PF-054, PF-055, PF-057, PF-058, PF-059, PF-063, PF-065, PF-067, PF-068, PF-069, PF-071, PF-073, PF-112, PF-113 | PF-001, PF-005, PF-008, PF-010, PF-016, PF-020 | soft: PF-001 is only one possible source for a recipe ingredient; the others reference or extend personal foods, so they follow PF-004 |
 | PF-005 | Saved (custom) meals | 0 | — | — | PF-004, PF-012, PF-014 | soft: lines copy label values of `food_entries` (not a PF-004 table); PF-012 and PF-014 share the day view and add flow |
-| PF-006 | Nutri-Score display | 1 | PF-001 | — | PF-004, PF-010, PF-019, PF-020 | PF-001: adds grade columns to `food_catalog_products`, a table PF-001 introduces; soft: PF-004 is the alternative food source; PF-019 and PF-020 supply optional nutrient columns only if the grade is computed in Ritm; PF-010 follows |
+| PF-006 | Nutri-Score display | 1 | PF-001 | — | PF-004, PF-010, PF-019, PF-020 | PF-001: adds grade columns to `food_catalog_products`, a table PF-001 introduces; soft: PF-004 is the alternative food source; PF-019 and PF-020 supply optional nutrient columns only if the grade is computed in Reps; PF-010 follows |
 | PF-007 | AI calorie estimation from meal photos | 2 | PF-001, PF-009, PF-013 | — | PF-011 | PF-009: reuses the meal-photo table and storage PF-009 introduces; PF-013: reuses the draft entry and confirmation step PF-013 introduces; PF-001: food matching runs against the catalog PF-001 introduces; soft: PF-011 changes the same route check but PF-007 adds its own route value |
 | PF-008 | Favourites and favourite-food tagging | 1 | PF-001 | — | PF-004, PF-018 | PF-001: `food_favourites` references `food_catalog_products`; register F-029 depends on F-005 (feature-register.md:39), the register feature of PF-001; soft: PF-004 is the alternative food reference; PF-018 shares the search screen and follows |
 | PF-009 | Meal photos in the diary | 0 | — | PF-007 | PF-007, PF-044 | soft: they reuse the photo table, bucket or `src/platform/media/` that PF-009 introduces, so they follow it |
@@ -205,8 +205,8 @@ Layer 0 needs no other PF entry; layer n needs an entry of layer n-1 at the deep
 ```python
 import re,collections,sys
 sys.setrecursionlimit(10000)
-R='/home/user/RitM/'
-t=open(R+'docs/research/ritm-feature-proposals.md').read()
+R='/home/user/REPS/'
+t=open(R+'docs/research/reps-feature-proposals.md').read()
 names={m.group(1):m.group(2).strip() for m in re.finditer(r'^\| (PF-\d+) \| (.+?) \|',t,re.M)}
 # table row names: PF row second col is "CAT-n name" or "new..."; use Entries headings instead
 names={m.group(1):m.group(2).strip() for m in re.finditer(r'^#### (PF-\d+) (.+)$',t,re.M)}
@@ -282,26 +282,26 @@ w('| Entry | Name | Needed by (count) |');w('| --- | --- | --- |')
 for v in sorted(ids,key=lambda v:-len(rev[v]))[:12]: w(f'| {v} | {names[v]} | {len(rev[v])} |')
 w('')
 w('### Script');w('');w('```python');w(open('/tmp/claude-0/s/748617228305/scratchpad/s24_graph2.py').read().rstrip());w('```')
-doc=['# Ritm implementation plan','',
-'Output of steps S24 to S30 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes Ritm\'s approved scope. Ids PF, PA, PM and PT',
+doc=['# Reps implementation plan','',
+'Output of steps S24 to S30 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes Reps\'s approved scope. Ids PF, PA, PM and PT',
 'are provisional and unchecked by CI; uniqueness is verified by script in step S30. The feature entries are in',
-'`docs/research/ritm-feature-proposals.md`.','']
-open(R+'docs/research/ritm-implementation-plan.md','w').write('\n'.join(doc+out)+'\n')
+'`docs/research/reps-feature-proposals.md`.','']
+open(R+'docs/research/reps-implementation-plan.md','w').write('\n'.join(doc+out)+'\n')
 print(len(ids),E,S,'missing',missing,'bad',bad[:3],'cycles',[len(c) for c in cycles],'layers',mx+1,[sum(1 for v in ids if lay[v]==L) for L in range(mx+1)])
 ```
 
 ## Target architecture and early decisions (S25)
 
-Step S25 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes the approved scope, and no option below
+Step S25 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes the approved scope, and no option below
 is decided. The owner or an ADR decides; each decision lists the options only. Counts and id lists in this section
-come from the script at its end, which reads the 143 entries of `docs/research/ritm-feature-proposals.md` and the
+come from the script at its end, which reads the 143 entries of `docs/research/reps-feature-proposals.md` and the
 layers of the S24 graph above. A regular expression over the Possible implementation, Needs ADR and Conflicts bullets
 gives the first list for each area or decision; the script then applies the corrections written in it (drop or add an
 entry after reading the matched text). Where the entries do not say, the text is tagged [VERIFY].
 
 ### 1. Architecture today and what the entries need beyond it
 
-Today Ritm is a static PWA with one managed backend (ADR-001, ADR-002, ADR-005): six domain folders under
+Today Reps is a static PWA with one managed backend (ADR-001, ADR-002, ADR-005): six domain folders under
 `src/domains`, four technical folders under `src/platform`, and 22 forward-only migrations whose tables are owned by
 their name prefix. Everything the client sends goes through `src/platform/backend`, the single network door (EN-5,
 `docs/flow-04/domains.md:243`). The backend holds no server function, no storage bucket and no scheduled job today,
@@ -320,7 +320,7 @@ data and relationship kinds, not in the existing domain folders.
 | Domain edges | inward only; V1 TypeScript edges are narrower than the domain edges; checks EN-1 to EN-8 | `docs/flow-04/domains.md:41-42,77-90,232-249` |
 | Origins | one backend origin; no analytics, CDN, remote fonts or error reporter | `docs/flow-04/domains.md:161`; ADR-016 |
 | Files rule | any private file is served through a permission-checked request, never a long-lived bearer link; no V1-eligible feature needs files | `docs/flow-04/adr/ADR-009-authorization-model.md:46-47` |
-| Device store | IndexedDB `ritm` v1, `workoutDrafts`; only the workout draft is device-durable | `docs/flow-04/data-model.md:1811`; ADR-010 revision line 97 |
+| Device store | IndexedDB `reps` v1, `workoutDrafts`; only the workout draft is device-durable | `docs/flow-04/data-model.md:1811`; ADR-010 revision line 97 |
 
 Capability areas the entries need beyond today. An area is listed only when the Possible implementation, Needs ADR or
 Conflicts text of at least one entry shows it. "Existing home" names the folder the entries propose or that exists;
@@ -562,7 +562,7 @@ S22 overview: yes when the work hits a stop-condition 7.2 item 1 trigger.
 
 #### ED-12 Basis for sensitive health data
 
-- Decision to take: Whether Ritm stores data the entries call health data, and under which consent basis; it gates
+- Decision to take: Whether Reps stores data the entries call health data, and under which consent basis; it gates
   ED-02 and ED-10.
 - Options only: (a) treat it as data concerning health and add explicit-consent flows; (b) treat it as non-health
   data, which ADR-021 lists as legal exposure if wrong; (c) keep such data out of the product.
@@ -671,13 +671,13 @@ PF-090 (4), PF-091 (4), PF-092 (4), PF-096 (4), PF-140 (4), PF-141 (4).
 
 ### Script and output (S25)
 
-Run from the repository root with `python3 -I`; the script reads only `docs/research/ritm-feature-proposals.md` and
+Run from the repository root with `python3 -I`; the script reads only `docs/research/reps-feature-proposals.md` and
 this file (the S24 layer table).
 
 ```python
 import re, json, collections
-R = '/home/user/RitM/docs/research/'
-lines = open(R + 'ritm-feature-proposals.md', encoding='utf-8').read().split('\n')
+R = '/home/user/REPS/docs/research/'
+lines = open(R + 'reps-feature-proposals.md', encoding='utf-8').read().split('\n')
 E, N, cur, key = {}, {}, None, None
 for l in lines:                                   # parse the 143 entries and their bullets
     m = re.match(r'#### (PF-\d+) (.+)', l)
@@ -688,7 +688,7 @@ for l in lines:                                   # parse the 143 entries and th
     if m: key = m.group(1); cur[key] = l
     elif key and l.strip(): cur[key] += ' ' + l.strip()
 ALL = sorted(E); PI = 'Possible implementation'
-plan = open(R + 'ritm-implementation-plan.md', encoding='utf-8').read()
+plan = open(R + 'reps-implementation-plan.md', encoding='utf-8').read()
 lay, rev = {}, {}
 for m in re.finditer(r'^\| (PF-\d+) \| .*? \| (\d+) \| .*? \| (.*?) \| ', plan, re.M):   # S24 layers, hard "needed by"
     lay[m.group(1)] = int(m.group(2)); rev[m.group(1)] = re.findall(r'PF-\d+', m.group(3))
@@ -800,9 +800,9 @@ ED-15 11 layers [(0, 5), (1, 5), (2, 1)] min 0
 
 ## ADR candidates (S26)
 
-Step S26 of `goals/ritm-feature-plan.md`. Proposals only: no candidate below is decided, and nothing here changes the
+Step S26 of `goals/reps-feature-plan.md`. Proposals only: no candidate below is decided, and nothing here changes the
 approved scope. Every count and id list comes from the script at the end of this section, which reads the 143 entries
-of `docs/research/ritm-feature-proposals.md`, the marks of its S22 overview and the lists of the S25 section above.
+of `docs/research/reps-feature-proposals.md`, the marks of its S22 overview and the lists of the S25 section above.
 
 ### Rule of the section
 
@@ -841,7 +841,7 @@ Every id list is complete: the coverage script reads these lists back from the t
 | PA-009 | How is a reminder, scheduled message or digest delivered and what triggers it? | (a) email through the existing SMTP sender, triggered by a scheduled database job and a server function - reuses ADR-008, needs PA-007; (b) opt-in web push for installed apps with a signing library and a service-worker handler - instant, iPhone only after install, and no feature may depend on it; (c) in-app prompts when the app opens (PF-130) - no new infrastructure, no unprompted reminder; (d) none. | ADR-002 lines 48-49 (email first, no feature may depend on push); ADR-008; QG-05 (no journal content in a message); F-009 is conditional and has no table.; competitor research (`competitor-research.md` lines as cited in the entry): PF-047 lines 1208, 1257, 1476, 1536; PF-080 lines 577, 651, 652 | 7: PF-047, PF-080, PF-087, PF-092, PF-103, PF-128, PF-129 | layer 0, PF-047 | PM-01 | OD-2 (3), OA-06 (3), OD-5 (2), OA-01 (1), OD-1 (1) | Sits beside ADR-002 and ADR-008. Depends on PA-007. Not dependent on ADR-021 unless the message carries personal data (PF-129). |
 | PA-010 | How does a new data kind or a new kind of relationship (specialist, friend, circle) enter the single authorization predicate? | (a) add a category to the constant and to every journal table - one predicate, a migration per table; (b) an owner-only class with no trainer path, so no grant is needed (PF-043, PF-047 propose it first) - no predicate change, no sharing; (c) a `kind` column on `consent_relationships` (PF-076, PF-078) - one table, the grant model grows; (d) separate relationship tables per kind (PF-078 alternative, PF-080 circles) - isolated rules, more tables and policies. | ADR-009 lines 37, 57, 96-97 (one predicate `private.can_read`, two categories); ADR-007 (trainer is a position, not a role); `data-model.md` line 192; stop condition 7.2 item 1 (authorization).; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 24: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-059, PF-066, PF-076, PF-078, PF-080, PF-081, PF-084, PF-098, PF-108, PF-127, PF-130 | layer 0, PF-027 | PM-01 | OD-5 (17), OPEN-314 (1), OPEN-325 (1), OPEN-318 (1), OPEN-317 (1) | Amends ADR-009 if (a), (c) or (d); sits beside ADR-007. Depends on ADR-021 (Proposed) through PA-012 and feeds PA-002 and PA-020. |
 | PA-011 | Is any read or route allowed without a signed-in actor, and in which form? | (a) static signed-out pages with compiled data and no database read (PF-060, PF-083) - no policy change; (b) published-only views readable by the anonymous role (PF-132) - a public read class, contradicts deny by default unless scoped; (c) Supabase anonymous sign-ins so every row still has an owner (PF-096) - one account type kept, a new account state and a CAPTCHA origin; (d) none. | ADR-009 (deny by default); ADR-007 (one account type); QG-13 (anonymous is denied, quoted in PF-060); `domains.md` line 53 (public link exposes only published information); ADR-016 (no analytics on a public page).; competitor research (`competitor-research.md` lines as cited in the entry): PF-081 lines 1200, 1278; PF-084 lines 1466, 1540, 1560 | 8: PF-029, PF-059, PF-060, PF-081, PF-084, PF-096, PF-132, PF-133 | layer 0, PF-081 | PM-07 | OD-5 (4) | Amends ADR-009 for (b) and ADR-007 for (c). Not dependent on ADR-021 as such; moderation duty is an owner item. |
-| PA-012 | Does Ritm store data the entries call health data, and under which consent basis? | (a) treat it as data concerning health and add explicit-consent flows - safest, more flows; (b) treat it as non-health data - ADR-021 lists this as legal exposure if wrong; (c) keep such data out of the product - removes 18 entries. | ADR-021 (Proposed, owner decision required), lines 13-17 (GDPR Article 9 question "not decided here") and 44 (export and deletion in-app); OD-5; the Facts rule (no invented legal fact); QG-05.; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 18: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-063, PF-075, PF-078, PF-082 | layer 0, PF-027 | PM-07 | OD-5 (16), OPEN-314 (1) | This candidate is the open owner decision on ADR-021 itself, not a new ADR; ADR-021 stays Proposed until the owner decides. PA-002, PA-010 and PA-013 depend on it. |
+| PA-012 | Does Reps store data the entries call health data, and under which consent basis? | (a) treat it as data concerning health and add explicit-consent flows - safest, more flows; (b) treat it as non-health data - ADR-021 lists this as legal exposure if wrong; (c) keep such data out of the product - removes 18 entries. | ADR-021 (Proposed, owner decision required), lines 13-17 (GDPR Article 9 question "not decided here") and 44 (export and deletion in-app); OD-5; the Facts rule (no invented legal fact); QG-05.; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 18: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-063, PF-075, PF-078, PF-082 | layer 0, PF-027 | PM-07 | OD-5 (16), OPEN-314 (1) | This candidate is the open owner decision on ADR-021 itself, not a new ADR; ADR-021 stays Proposed until the owner decides. PA-002, PA-010 and PA-013 depend on it. |
 | PA-013 | What is the one rule for deleting a person's rows across domains and the auth user, for what a data export contains, and for how long receipts and pilot events are kept? | (a) one `identity_delete_account` function cascading over every owning domain - one place, grows with each new table; (b) a delete function per domain called in order - each domain owns its rule, ordering must be tested; (c) soft delete with a retention period - recoverable, the period is a legal fact and an OPEN item. | ADR-021 line 44 (in-app export and deletion); stop condition 7.2 item 2 (deletes user data); QG-10; EN-8 (checks foreign keys between tables); OPEN-314 and OD-5.; competitor research (`competitor-research.md` lines as cited in the entry): PF-049 lines 195, 400, 1352; PF-096 lines 1351 | 4: PF-049, PF-087, PF-088, PF-096 | layer 0, PF-049 | PM-01 | OPEN-314 (2), OD-5 (2), OPEN-312 (1) | Sits beside ADR-021 and ADR-007. Depends on ADR-021 (retention and legal basis) and PA-007 (auth-user deletion is a privileged call). |
 | PA-014 | Is a native or hybrid shell in scope at all? | (a) stay a PWA and use file import only (PF-036 path A) - no store accounts, no automatic sync; (b) a Capacitor shell with a health plugin, ADR-002 option C (PF-036 path B) - native APIs, store accounts and a second release process; (c) a separate native watch companion (PF-039) - widest reach, a second code base; (d) none. | ADR-002 option C (line 38) and line 50 (Health Connect needs Option C for Android only); ADR-010; ADR-007 (sign-in storage).; competitor research (`competitor-research.md` lines as cited in the entry): PF-036 lines 198, 371, 575, 1201; PF-039 lines 290, 1218, 1350, 1410 | 4: PF-036, PF-039, PF-091, PF-126 | layer 0, PF-036 | PM-04 | none found | Would supersede or amend ADR-002 (platform) if (b) or (c); sits beside ADR-010 and ADR-007. Not dependent on ADR-021 unless health data is read (PA-012). |
 | PA-015 | Does more than the workout draft become device-durable, and may finishing a workout be queued? | (a) keep ADR-010 as it is - no change, offline finishing stays unbuilt; (b) extend the pending queue to the finish command (PF-125) - reverses an accepted ADR, needs the OPEN-309 decision; (c) allow a few device-only settings and caches (PF-095 theme, PF-093 cached summary, PF-101 wizard state) - each field is a device store schema change (store is at version 1). | ADR-010 lines 45 and 97 (only the workout draft is device-durable; offline finishing not built); `data-model.md` lines 1811 and 1820 (D-419, D-429); device store schema is a 7.2 item 1 trigger.; competitor research (`competitor-research.md` lines as cited in the entry): PF-036 lines 198, 371, 575, 1201; PF-039 lines 290, 1218, 1350, 1410 | 11: PF-036, PF-039, PF-093, PF-095, PF-100, PF-101, PF-109, PF-116, PF-117, PF-118, PF-125 | layer 0, PF-036 | PM-01 | OPEN-306 (1), OPEN-309 (1) | Amends or supersedes ADR-010 for (b); sits beside ADR-010 for (c). Not dependent on ADR-021. |
@@ -943,8 +943,8 @@ outside `docs/research/`.
 
 ```python
 import re, collections, subprocess
-R = '/home/user/RitM/docs/research/'
-plan = open(R + 'ritm-implementation-plan.md', encoding='utf-8').read()
+R = '/home/user/REPS/docs/research/'
+plan = open(R + 'reps-implementation-plan.md', encoding='utf-8').read()
 blk = plan.split('### Script and output (S25)')[1].split('```python\n')[1].split('\n```')[0]
 g = {'__name__': 's25'}
 exec(blk, g)                      # reuse the S25 definitions: E (entries), D (ED lists), adr (marks), lay, rev, ALL
@@ -1010,7 +1010,7 @@ if __name__ == '__main__':
     print('cites entries with no existing ADR and no PF named:', [i for i in viapa if not cite_pf(i)])
     print('cites entries naming the routine entity (F-010) ADR:', [i for i in cites if 'F-010' in NA(i)])
     oi = set().union(*[set(owner_ids(v)) for v in PA.values()])
-    miss = [x for x in sorted(oi) if not subprocess.run(['grep', '-rqE', r'\b' + x + r'\b', '/home/user/RitM/docs', '/home/user/RitM/src', '/home/user/RitM/supabase', '--exclude-dir=research']).returncode == 0]
+    miss = [x for x in sorted(oi) if not subprocess.run(['grep', '-rqE', r'\b' + x + r'\b', '/home/user/REPS/docs', '/home/user/REPS/src', '/home/user/REPS/supabase', '--exclude-dir=research']).returncode == 0]
     print('owner ids used', len(oi), 'not found outside docs/research:', miss)
     # coverage read back from the rows of the final candidate table (column "PF entries that need it")
     sec = plan.split('## ADR candidates (S26)')[1]
@@ -1104,9 +1104,9 @@ cites resolved (existing ADR named, or every cited entry is in a row) 22 of 22 u
 
 ## Milestones (S27)
 
-Step S27 of `goals/ritm-feature-plan.md`. Proposals only: no milestone below is approved and nothing here changes the
+Step S27 of `goals/reps-feature-plan.md`. Proposals only: no milestone below is approved and nothing here changes the
 approved scope. The PM ids are provisional and unchecked by CI. Every number, id list and assignment comes from the
-script at the end of this section, which reads the 143 entries of `docs/research/ritm-feature-proposals.md`, the
+script at the end of this section, which reads the 143 entries of `docs/research/reps-feature-proposals.md`, the
 layers and hard edges of the S24 section and the candidate table of S26.
 
 ### Rule of the section
@@ -1332,7 +1332,7 @@ Prerequisites:
   owner item or decision, or an earlier task.
 - Reading note: the candidates and owner items above come from the Needs ADR marks of the whole entries (S22, S26).
   The built part of these entries rests on accepted ADRs and existing work packages
-  (`docs/research/work/ritm-current-state.md`), so a candidate is due before the unbuilt or varied part of an entry,
+  (`docs/research/work/reps-current-state.md`), so a candidate is due before the unbuilt or varied part of an entry,
   not before the built part [VERIFY per entry]; the per-task lists above are the finer gate. OD-5 gates the pilot, not
   the build (S26, owner questions table).
 
@@ -1346,7 +1346,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-002 Food diary with calorie and macro totals: PT-001 Add the owner-only view of daily macro totals; PT-002
@@ -1508,7 +1508,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-023 Advanced calorie tools (store wording): PT-100 Record what the store wording names, or close the entry.
@@ -1628,7 +1628,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-004 Custom foods and recipes creation: PT-200 Add the personal foods table and save function; PT-201 Add the
@@ -1805,7 +1805,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-012 Meal category reassignment and entry timestamps: PT-400 Add meal slot and entry time columns and extend
@@ -1992,7 +1992,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-001 Food database and food search: PT-500 Add the food catalog table, read function and policies; PT-501 Add
@@ -2032,7 +2032,7 @@ Exit criteria:
     - PF-069 In-app recipe library: PT-533 Add the library recipe tables, policies and read function; PT-534 Add the
       library content load under an owner-approved source; PT-535 Add the library screen and copy to my recipes. All
       acceptance criteria of these tasks hold. Values and rules left to the owner: per owner decision PO-029.
-    - PF-085 Ad-free experience: PT-536 Propose recording whether Ritm shows advertising and confirm the network tests
+    - PF-085 Ad-free experience: PT-536 Propose recording whether Reps shows advertising and confirm the network tests
       cover an ad origin. All acceptance criteria of this task hold. Values and rules left to the owner: per owner
       decision PO-063.
     - PF-089 Priority customer support: PT-537 Add a support line to the account screen. All acceptance criteria of
@@ -2177,7 +2177,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-021 Net carbs mode: PT-600 Add the food_settings table and the food_set_settings function; PT-601 Write the
@@ -2351,7 +2351,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-009 Meal photos in the diary: PT-700 Add the meal photo table, private bucket and storage policies; PT-701
@@ -2552,7 +2552,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-007 AI calorie estimation from meal photos: PT-800 Add the photo estimate draft route and its SQL; PT-801 Add
@@ -2729,7 +2729,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-059 Community recipe feed, social interactions and badges: PT-1000 Add community post tables and a
@@ -2882,7 +2882,7 @@ Exit criteria:
 - The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request
   (CLAUDE.md, Git and merge).
 - Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and
-  holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
+  holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads
   "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a
   test where the task has a user-visible part:
     - PF-135 Availability, slot booking and rescheduling: PT-900 Add availability and bookings tables with a
@@ -2951,15 +2951,15 @@ only in `auto` mode, item 5 cannot be predicted.
 
 ```python
 import re, collections, textwrap
-R = '/home/user/RitM/docs/research/'
-PLAN = R + 'ritm-implementation-plan.md'
-MATRIX = '/home/user/RitM/docs/flow-06/test-matrix.md'
+R = '/home/user/REPS/docs/research/'
+PLAN = R + 'reps-implementation-plan.md'
+MATRIX = '/home/user/REPS/docs/flow-06/test-matrix.md'
 MARK = '## Milestones (S27)'
 raw = open(PLAN, encoding='utf-8').read()
 TASKS = '## Tasks' + ' (S28)'          # built by concatenation: the heading text must occur once in the file
 plan = raw.split('\n' + MARK)[0] + '\n'           # earlier sections only, so a re-run reads the same input
 later = raw[raw.index('\n' + TASKS) + 1:]           # S28 and S29 stay as they are; a re-run reads the same tasks
-props = open(R + 'ritm-feature-proposals.md', encoding='utf-8').read()
+props = open(R + 'reps-feature-proposals.md', encoding='utf-8').read()
 
 # ---------- data: proposal table, entries, hard edges, PA lists ----------
 rows = {}
@@ -3211,7 +3211,7 @@ for p in MS:
         for q in sorted(g): o.append(W(f'{q}: {", ".join(g[q])}', '    - ', '      '))
     o.append(W(f'- Tasks that can start with no open decision (their Dependencies name no PA, no owner item or owner decision and no other PT; a WP id names a repository package, not a decision): {ids(free)} ({len(free)} of {len(tl)} tasks). Every other task waits for a candidate, an owner item or decision, or an earlier task.', '', '  '))
     if base[L[0]] == -1:
-        o.append(W('- Reading note: the candidates and owner items above come from the Needs ADR marks of the whole entries (S22, S26). The built part of these entries rests on accepted ADRs and existing work packages (`docs/research/work/ritm-current-state.md`), so a candidate is due before the unbuilt or varied part of an entry, not before the built part [VERIFY per entry]; the per-task lists above are the finer gate. OD-5 gates the pilot, not the build (S26, owner questions table).', '', '  '))
+        o.append(W('- Reading note: the candidates and owner items above come from the Needs ADR marks of the whole entries (S22, S26). The built part of these entries rests on accepted ADRs and existing work packages (`docs/research/work/reps-current-state.md`), so a candidate is due before the unbuilt or varied part of an entry, not before the built part [VERIFY per entry]; the per-task lists above are the finer gate. OD-5 gates the pilot, not the build (S26, owner questions table).', '', '  '))
     pushed = [i for i in L if base[i] != rk[i]]
     if pushed:
         o.append(W('- Moved up by a hard need (the dependent moves, never the dependency): ' + '; '.join(f'{i} (needs {", ".join(j for j in hard[i] if MIDX[ms[j]] == MIDX[ms[i]] or ms[j] == p) or "an entry of a later class"})' for i in pushed) + '.', '', '  '))
@@ -3219,7 +3219,7 @@ for p in MS:
     o.append(W('- Every task of the milestone is merged and every numbered acceptance criterion of that task holds (S28); the decisions that a task names in its Dependencies (the per-task lists under Prerequisites) are answered before that task merges, not before the milestone starts.', '', '  '))
     o.append(W('- Each entry is enabled in `features.ts` only after the owner selected it; until then it is absent from the production build (QG-18, T-201).', '', '  '))
     o.append(W('- The tests below pass in CI stages S1 to S5 and `verify` is green on the head sha of every package pull request (CLAUDE.md, Git and merge).', '', '  '))
-    o.append(W('- Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and holds only Ritm behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a test where the task has a user-visible part:', '', '  '))
+    o.append(W('- Behaviour per entry, as the acceptance criteria of its tasks state it. Each line names the tasks of the entry and holds only Reps behaviour: a competitor value is never a criterion, and a value or rule that the owner decides reads "per owner decision PO-nnn" (S29). The behaviour is reachable by a signed-in person in Romanian and covered by a test where the task has a user-visible part:', '', '  '))
     for i in sorted(L):
         et = sorted((t for t in T if TPF[t] == i), key=tnum)
         pos = sorted(q for q, v in POPT.items() if set(v) & set(et))
@@ -3271,9 +3271,9 @@ for p in MS:
 tot = sum(s[4] for s in summary)
 # ---------- document ----------
 d = [MARK, '',
- W('Step S27 of `goals/ritm-feature-plan.md`. Proposals only: no milestone below is approved and nothing here changes the approved scope. '
+ W('Step S27 of `goals/reps-feature-plan.md`. Proposals only: no milestone below is approved and nothing here changes the approved scope. '
    'The PM ids are provisional and unchecked by CI. Every number, id list and assignment comes from the script at the end of this section, '
-   'which reads the 143 entries of `docs/research/ritm-feature-proposals.md`, the layers and hard edges of the S24 section and the candidate table of S26.'), '',
+   'which reads the 143 entries of `docs/research/reps-feature-proposals.md`, the layers and hard edges of the S24 section and the candidate table of S26.'), '',
  '### Rule of the section', '',
  W('Every entry gets one starting class from the first rule that matches: (a) the entry is selected or mixed in the scope column of the proposal table, or is marked not selected with a selected nearest register row (the earlier marking, kept: see the scope reading), and the '
    'table shows it built or partly built: class A, the opening milestone; (b) its domain is discovery or commerce: class F, deferred domains, last; '
@@ -3307,7 +3307,7 @@ late = [i for i in ALL if sc(i) in ('sel', 'mix') and ms[i] != MS[0]]
 mx = [i for i in inpm1 if sc(i) == 'mix']
 def n_in(l, k): return sum(1 for i in l if sc(i) == k)
 # selected register features of the scope manifest and the entries that map to them
-MAN = open('/home/user/RitM/docs/flow-10/scope-manifest.md', encoding='utf-8').read()
+MAN = open('/home/user/REPS/docs/flow-10/scope-manifest.md', encoding='utf-8').read()
 SELF = re.findall(r'^\| (F-\d{3}) \| (.*?) \|', MAN.split('## Scope')[1].split('## Revised')[0], re.M)
 assert len(SELF) == 27
 map_f = {f: [i for i in ALL if f in re.findall(r'F-\d{3}', rows[i]['rid'])] for f, _ in SELF}
@@ -3444,7 +3444,7 @@ Task effort sum: 10 (entry effort in S23: 10; sum capped at 100 for the feature 
 
 ##### PT-003 Record the multi-day repeat rule
 
-- In: Records the owner's rule for repeating an entry: the maximum number of days (the competitor's 7 is not a Ritm
+- In: Records the owner's rule for repeating an entry: the maximum number of days (the competitor's 7 is not a Reps
   rule), and whether the repeat shows a preview and needs a confirm, which resolves the conflict with the copy rule of
   BR-014 (a copy is a draft saved only on explicit Save). Writes the result into the docs and test-matrix rows in the
   same pull request.
@@ -3455,7 +3455,7 @@ Task effort sum: 10 (entry effort in S23: 10; sum capped at 100 for the feature 
   choice is written and BR-014 is consistent with it; (3) the new test-matrix rows name the vectors the later tasks
   must pass; (4) `pnpm docs:check` and `pnpm check:ids` pass.
 - Tests: none to run; the matrix rows are written here. New tests needed: none beyond the rows.
-- Dependencies: owner decision (a Ritm choice, not a fact to invent, operating-model 7.2 item 3); PA-005 for the
+- Dependencies: owner decision (a Reps choice, not a fact to invent, operating-model 7.2 item 3); PA-005 for the
   command type question. Stop condition: item 3.
 - Serves: PF-014; As a client, I want to repeat a food over several days in one go, so that I do not log the same meal
   again each day.
@@ -4656,7 +4656,7 @@ Task effort sum: 24 (entry effort in S23: 24; sum capped at 100 for the feature 
 - Dependencies: none among PT ids. Work packages WP-029 (partially done) and WP-085 (device checks, blocked by OA-14);
   gap G-057 (two-pane layouts); owner item: the supported-device list. Stop conditions: none expected; item 3 only for
   the device list.
-- Serves: PF-094. As a client, I want to open Ritm in a browser on a computer, so that I can log from there.
+- Serves: PF-094. As a client, I want to open Reps in a browser on a computer, so that I can log from there.
 - Effort: 1 (basis: mostly built, a check and a note (entry S23 basis: built discount))
 
 Task effort sum: 1 (entry effort in S23: 1; sum capped at 100 for the feature score, true sum shown)
@@ -5100,7 +5100,7 @@ Task effort sum: 53 (entry effort in S23: 53; sum capped at 100 for the feature 
 ##### PT-220 Raise the OPEN item for the carbohydrate timing rule and the FuelRule type
 
 - In: Raises one OPEN item for the carbohydrate timing rule (hours before a session, grams), whether the person or the
-  owner writes the rules, and the weekly cap (the "up to 3 a week" figure is a competitor description, not a Ritm
+  owner writes the rules, and the weekly cap (the "up to 3 a week" figure is a competitor description, not a Reps
   fact). Proposes the ADR for the FuelRule type.
 - Out: No rule value is written anywhere before the owner supplies it.
 - Areas touched: `docs/flow-03/decisions.md` (new OPEN row [VERIFY place]); a proposed ADR file for the owner to
@@ -6800,7 +6800,7 @@ Task effort sum: 59 (entry effort in S23: 59; sum capped at 100 for the feature 
 
 ##### PT-508 Add the grade columns to the catalog
 - In: Add a migration with the additive nullable column `nutriscore_grade` on `food_catalog_products`, plus sugars,
-  saturated fat, sodium, fibre and protein per 100 g only if the owner chooses to compute the grade in Ritm. Extend the
+  saturated fat, sodium, fibre and protein per 100 g only if the owner chooses to compute the grade in Reps. Extend the
   import mapper if the grade comes from the source.
 - Out: No grade formula, no screen, no value invented, no change to existing columns.
 - Areas touched: new file `supabase/migrations/<timestamp>_food_nutriscore.sql`; SQL tests in `supabase/tests/`; the
@@ -7258,8 +7258,8 @@ Task effort sum: 49 (entry effort in S23: 49; sum capped at 100 for the feature 
 
 #### PF-085 Ad-free experience
 
-##### PT-536 Propose recording whether Ritm shows advertising and confirm the network tests cover an ad origin
-- In: Proposes, for the owner's decision (PO-063), whether Ritm shows advertising, and records the answer in the docs
+##### PT-536 Propose recording whether Reps shows advertising and confirm the network tests cover an ad origin
+- In: Proposes, for the owner's decision (PO-063), whether Reps shows advertising, and records the answer in the docs
   only after the owner has given it. Confirms that the existing origin and telemetry tests already fail on an ad
   origin or package, whatever the answer. A statement in the privacy text goes only through the privacy and legal
   package.
@@ -8107,7 +8107,7 @@ Task effort sum: 31 (entry effort in S23: 29; sum capped at 100 for the feature 
 
 #### PF-071 Budget and time-friendly meal options
 
-Not built and not in the register. Ritm holds no prices; the cost scale is an owner choice that is not invented.
+Not built and not in the register. Reps holds no prices; the cost scale is an owner choice that is not invented.
 
 ##### PT-621 Add cook time and cost level columns to the recipe tables
 
@@ -10590,7 +10590,7 @@ Task effort sum: 34 (entry effort in S23: 34; sum capped at 100 for the feature 
   otherwise.
 - Tests: SQL tests (S3) T-017, T-018, T-020, T-186, T-203, T-204; T-010 and T-013 re-run for journal tables to show
   posts do not widen reads; new tests needed: SQL for the view and each policy.
-- Dependencies: PA-001, PA-005, PA-010, PA-011; PF-004 (PM-03, recipes to post); owner items: whether Ritm hosts
+- Dependencies: PA-001, PA-005, PA-010, PA-011; PF-004 (PM-03, recipes to post); owner items: whether Reps hosts
   public user content, who moderates, legal duties of a host (an OPEN item without an id in the entry), OD-5; stop
   condition 1 (needs an ADR), 3, 4 and 7 of operating-model 7.2.
 - Serves: `PF-059`; As a client, I want to browse recipes posted by other users, save favourites, follow creators,
@@ -10704,7 +10704,7 @@ Task effort sum: 100 (entry effort in S23: 100; sum capped at 100 for the featur
   the build while disabled. (5) The route passes the accessibility and responsive checks.
 - Tests: find-it tests (S2) with T-191, T-194, T-195, T-196, T-197, T-198, T-216; T-201; new tests needed: find-it,
   unit for the sample data.
-- Dependencies: PA-001; owner items: what the paid offer is and whether Ritm sells plans (spending); the sample
+- Dependencies: PA-001; owner items: what the paid offer is and whether Reps sells plans (spending); the sample
   content is a domain fact the owner supplies [VERIFY]; stop condition 7.
 - Serves: `PF-060`; As a client, I want to preview the first day's meals and the week's calorie and macro targets
   before I pay or start a trial, so that I see the plan fits me.
@@ -10860,7 +10860,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
 
 - In: Creates `src/domains/commerce` and an additive table `commerce_plans` (code, interval, provider price reference,
   active) with `commerce_list_plans()` under row-level security for signed-in accounts. The table stores a reference
-  to the provider's price object, never an amount written by Ritm.
+  to the provider's price object, never an amount written by Reps.
 - Out: No price text, no checkout, no provider account, no payment library, no signed-out read.
 - Areas touched: New migration under `supabase/migrations/`; new folder `src/domains/commerce/{model,data}` and
   `index.ts`; SQL tests under `supabase/tests/`.
@@ -10868,7 +10868,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
   client write grant exists. (3) The folder imports only discovery and identity. (4) The migration is forward-only and
   additive. (5) Errors are typed with message keys.
 - Tests: SQL tests (S3) T-017, T-018, T-020, T-186, T-203, T-204; unit tests (S1); T-020; new tests needed: SQL, unit.
-- Dependencies: PA-001, PA-005, PA-008; owner items: whether Ritm charges at all, the plans, the provider account and
+- Dependencies: PA-001, PA-005, PA-008; owner items: whether Reps charges at all, the plans, the provider account and
   cost (OA-01 for provider accounts; OD-5 if billing data is stored); stop conditions 1, 3, 4 and 7.
 - Serves: `PF-086`; As a client, I want to see the plans I can choose, so that I know what a paid plan offers before I
   decide.
@@ -10969,7 +10969,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
 
 - In: Adds the server step that creates a hosted-checkout session or starts a trial when the person picks a Pro
   feature, and the client call that opens the checkout. A two-week trial that starts on first use of a Pro feature is
-  the entry's description; the mechanism that fits Ritm is [VERIFY].
+  the entry's description; the mechanism that fits Reps is [VERIFY].
 - Out: No price invented, no card data handled in the app, no refund flow.
 - Areas touched: `src/domains/commerce/{data,model}` (new file); the server function folder from the previous task;
   `src/platform/backend` (the one network door); content-security-policy origins in the build config [VERIFY].
@@ -11003,7 +11003,7 @@ Task effort sum: 29 (entry effort in S23: 29; sum capped at 100 for the feature 
 ##### PT-1023 Add the notification re-prompt
 
 - In: Adds a re-prompt for notifications at the interval set per owner decision PO-063 (the competitor's interval is
-  not a Ritm rule), built on the reminder preferences that the reminder entry introduces.
+  not a Reps rule), built on the reminder preferences that the reminder entry introduces.
 - Out: No new delivery channel, no scheduler of its own.
 - Areas touched: `src/domains/identity/ui` and `src/app` (a small prompt component); `src/platform/i18n` keys
   `reminders.*` or `onboarding.*` [VERIFY].
@@ -11026,7 +11026,7 @@ Task effort sum: 95 (entry effort in S23: 95; sum capped at 100 for the feature 
 
 - In: Adds a read view `consent_sharing_by_recipient` and a screen in `src/domains/consent/ui` that lists, per
   recipient, what is shared now. Sharing controls themselves are built (F-001 and F-021); only this review is missing.
-- Out: No change to grants, no deletion, no analytics control (Ritm has no analytics, so there is nothing to switch
+- Out: No change to grants, no deletion, no analytics control (Reps has no analytics, so there is nothing to switch
   off).
 - Areas touched: New migration under `supabase/migrations/`; new files under `src/domains/consent/ui`; keys
   `privacy.*` in `src/platform/i18n`; `src/app/features.ts` entry for F-064 disabled until selected.
@@ -11101,7 +11101,7 @@ Task effort sum: 40 (entry effort in S23: 40; sum capped at 100 for the feature 
 - In: Adds `commerce_feature_gates` (feature, required plan), the database function `private.has_entitlement(p_account
   uuid, p_feature text)`, and `commerce_get_my_entitlement()` for the client. Which features are gated is an owner
   decision and stays data.
-- Out: No gating of any existing write yet (next task), no ad removal (Ritm has no advertisements), no checkout.
+- Out: No gating of any existing write yet (next task), no ad removal (Reps has no advertisements), no checkout.
 - Areas touched: New migration under `supabase/migrations/`; `src/domains/commerce/{model,data}` (new file, created by
   PT-1015); SQL tests under `supabase/tests/`.
 - Acceptance criteria: (1) The check is decided in the database and the client never decides. (2) The gate table is
@@ -11167,7 +11167,7 @@ Task effort sum: 56 (entry effort in S23: 56; sum capped at 100 for the feature 
 ##### PT-1032 Prove one account entitlement spans devices
 
 - In: Adds tests and a small read-path check that the single `commerce_entitlements` row per account is visible from
-  any signed-in device and is checked in the database. No store-specific logic is added while Ritm stays one web app.
+  any signed-in device and is checked in the database. No store-specific logic is added while Reps stays one web app.
 - Out: No store purchase, no receipt validation, no `source` column (only if a native shell is added later).
 - Areas touched: `supabase/tests/` (new files); `tests/` (new unit); `src/domains/commerce/data` (new file).
 - Acceptance criteria: (1) Two sessions of one account read the same entitlement. (2) A second account reads none of
@@ -12053,8 +12053,8 @@ Totals: 461 tasks, 461 distinct ids, task effort 5046, S23 effort 5052. Entries 
 
 ```python
 import re,collections
-R='/home/user/RitM/'
-P=open(R+'docs/research/ritm-implementation-plan.md').read()
+R='/home/user/REPS/'
+P=open(R+'docs/research/reps-implementation-plan.md').read()
 ms=P.index('## Milestones (S27)'); msec=P[ms:]
 # milestone names and PF lists
 pm_names={}; pm_pf={}
@@ -12105,8 +12105,8 @@ for k in sorted(pm_pf):
         if pf in pfblocks: w(pfblocks[pf]);w('')
 w('### Index: entry to tasks');w('')
 w('| Entry | Milestone | Tasks | Task count | Task effort sum | S23 effort |');w('| --- | --- | --- | --- | --- | --- |')
-s23={m.group(1):int(m.group(2)) for m in re.finditer(r'^- Effort: (\d+)',open(R+'docs/research/ritm-feature-proposals.md').read(),re.M) for _ in [0]} if False else {}
-prop=open(R+'docs/research/ritm-feature-proposals.md').read()
+s23={m.group(1):int(m.group(2)) for m in re.finditer(r'^- Effort: (\d+)',open(R+'docs/research/reps-feature-proposals.md').read(),re.M) for _ in [0]} if False else {}
+prop=open(R+'docs/research/reps-feature-proposals.md').read()
 for blk in re.split(r'\n(?=#### PF-)',prop[prop.index('\n## Entries\n'):prop.index('\n## Dependencies, conflicts and ADR marks')])[1:]:
     pid=re.match(r'#### (PF-\d+)',blk).group(1); e=re.search(r'^- Effort: (\d+)',blk,re.M); s23[pid]=int(e.group(1))
 tot=0
@@ -12126,7 +12126,7 @@ cnt=collections.Counter(pf_pm[v[0]] for v in tasks.values()); print(sorted(cnt.i
 
 ## Risks and OPEN items (S29)
 
-Step S29 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes the approved scope, and nothing is
+Step S29 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes the approved scope, and nothing is
 added to a register of the repository. Every count in this section comes from the script at its end, which reads the
 S28 tasks, the S26 owner questions, the proposal table and the repository registers.
 
@@ -12156,7 +12156,7 @@ listed for the question; a question with no task is needed by PM-01 because the 
 | PRK id | Risk | Cause (evidence) | Effect on the plan | Likelihood and impact | Mitigation proposed | Owner or stop condition | Existing RISK id |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PRK-001 | No milestone lies fully inside the approved scope, so most of the plan cannot start without an owner scope decision. | S27 scope reading: no milestone has every entry selected; PM-02, PM-03, PM-04, PM-06, PM-07, PM-08 and PM-10 hold no selected or mixed entry. Of the 143 entries 12 are selected, 5 mixed, 71 not selected (9 of them with a selected nearest register row, because the capability itself is not named) and 55 not in the register (script); the scope manifest selects 27 of the 90 register features. Hard rule Scope in `CLAUDE.md`; stop condition 7.2 item 7. | PM-01 holds 19 entries whose nearest register row is selected and that are built or partly built (12 selected, 3 mixed, 4 not selected with a selected nearest row; effort 288), not the approved scope finished: 2 selected or mixed entries (PF-011, PF-088) and 5 entries with a selected nearest row (PF-017, PF-019, PF-067, PF-078, PF-079) sit in later milestones, and the S27 table of selected register features shows which of the 27 features have entries after PM-01. Every other entry needs a scope decision first; 185 of 461 tasks name an owner selection or scope decision (script). | Likelihood high: the register selects 27 of 90 features and the plan lists 143 entries. Impact high: 126 entries (71 not selected, 55 not in the register) cannot be built without a decision of class C5. | PO-010 in one pass before PM-01 closes; until then start only the PM-01 tasks that name no open decision (PT-046, PT-047, PT-048, PT-050; S27 prerequisites) and prepare the others, for example PT-001 and PT-002 serve F-017 but PT-001 waits for PA-005 and PA-017 before merging and PT-002 for an owner confirmation; keep the 7.2 item 7 line in every task. | Owner; stop condition 7.2 item 7 | none found |
-| PRK-002 | The research basis is unverified in many places, so a competitor fact may be wrong when an entry is built. | The index of `docs/research/competitor-research.md` (lines 2081-2090) reports 330 [VERIFY] tags in chapters 2 to 10; 196 tags sit in 114 of the 143 entries of `ritm-feature-proposals.md`; 106 of the 461 tasks carry [VERIFY] (script). The goal rule "No assumptions" keeps each tag. | 114 of 143 entries rest on at least one unverified fact. In the S23 rubric each tag adds an unknown, so effort scores of those entries carry uncertainty; a wrong fact changes the entry and the tasks of its milestone, not the milestone order. | Likelihood high: the tags exist by construction. Impact medium: each is local to one entry unless a decision rests on it (PT-100, PT-248). | Verify or close each [VERIFY] before its task starts; never carry a competitor value into a Ritm rule (PT-003 treats the competitor's 7 days as not a Ritm rule); PO-050 and PO-051 let the owner close entries whose store wording names no capability. | Owner; stop condition 7.2 item 4 | none found |
+| PRK-002 | The research basis is unverified in many places, so a competitor fact may be wrong when an entry is built. | The index of `docs/research/competitor-research.md` (lines 2081-2090) reports 330 [VERIFY] tags in chapters 2 to 10; 196 tags sit in 114 of the 143 entries of `reps-feature-proposals.md`; 106 of the 461 tasks carry [VERIFY] (script). The goal rule "No assumptions" keeps each tag. | 114 of 143 entries rest on at least one unverified fact. In the S23 rubric each tag adds an unknown, so effort scores of those entries carry uncertainty; a wrong fact changes the entry and the tasks of its milestone, not the milestone order. | Likelihood high: the tags exist by construction. Impact medium: each is local to one entry unless a decision rests on it (PT-100, PT-248). | Verify or close each [VERIFY] before its task starts; never carry a competitor value into a Reps rule (PT-003 treats the competitor's 7 days as not a Reps rule); PO-050 and PO-051 let the owner close entries whose store wording names no capability. | Owner; stop condition 7.2 item 4 | none found |
 | PRK-003 | Competitor sources contradict each other, so an entry may copy one side of a conflict. | The same index reports 27 conflict lines over the seven sources (chapters 2 to 10); chapter 12 part B lists the sections. The entries were derived from those chapters. | Which entries rest on a conflict line is not mapped by any script [VERIFY]; the number of affected PF entries and milestones is not determined. | Likelihood medium: 27 conflict lines over seven sources. Impact low: a conflict changes the wording or a threshold of one entry. | Before an entry is selected, read its conflict lines in chapter 12 part B and record the reading chosen as an owner decision; a script that maps conflict lines to PF ids is a possible S30 addition (not built here). | Owner; stop condition 7.2 item 4 | none found |
 | PRK-004 | ADR volume and review load: the entries need many architecture decisions before their first table or function. | S25 script output: 99 entries mark "creates" an ADR, 22 "cites", 22 "no"; S26 proposes 22 candidates (PA-001 to PA-022); 121 entries depend on ED-05. A change of class C4 needs the owner or a human reviewer through an ADR (`change-management.md` section 3) and QG-24 blocks merge when a model, data, schema or network change cites no ADR. The next free number is ADR-023. | The entries of PM-01 name 15 candidates (S27), each of which gates the tasks that name it in their Dependencies, so only the 4 tasks that name none (PT-046, PT-047, PT-048, PT-050) can start without a decision; every entry marked "creates" meets stop condition 7.2 item 1 and halts its task until the ADR exists. If the marks stand, 99 ADR files are written; under another reading the count falls (not determined). | Likelihood high: the marks follow the reading the S22 overview used. Impact high: the ADR queue sits before the first migration of layer 0. | PO-001 as the first owner question (PA-005); one ADR per area if the owner agrees; the decision tasks PT-008, PT-020, PT-024, PT-032 and PT-039 come first in PM-01. | Owner or human reviewer (C4); stop condition 7.2 item 1 | none found |
 | PRK-005 | Entries assume domain edges that are not in the V1 TypeScript matrix, and a wrong edge costs a new migration. | ED-01: 48 entries depend on it (28 in layers 0 and 1); PF-049, PF-120, PF-121, PF-037, PF-061, PF-060, PF-090, PF-134, PF-139 and PF-073 assume edges outside the V1 TypeScript matrix (`domains.md:89-90`: the change that first needs an edge adds it). `docs/flow-04/domains.md` lists the allowed edges and EN-8 checks foreign keys between domains; applied migrations are never edited (QG-10), so the first migration of a new domain fixes its edge (inference of S25, not a measured cost). | Layer 0 and 1 entries wait for PA-001; the tasks PT-020, PT-216, PT-229, PT-245 and PT-249 only settle an edge or a boundary. | Likelihood high: 48 entries assume an edge. Impact medium: a wrong edge is fixed by a new migration and a matrix row, not by editing an applied one. | PO-002 first; if no edge is added, compose cross-domain screens in `src/app` (ED-01 option c); where an edge is added, change `domains.md` and the architecture test in the same change (ADR-022). | Owner; stop condition 7.2 item 1 | none found |
@@ -12191,7 +12191,7 @@ keep citing them.
 | PO-002 | Reading of stop condition 7.2 item 1 (S22 question Q3): is a domain edge that is not in the V1 TypeScript matrix of `domains.md:83-87` an ADR trigger by itself? | PA-001; 48 entries (ED-01, 28 in layers 0 and 1); PT: PT-020, PT-216, PT-229, PT-245, PT-249 (PF: PF-037, PF-049, PF-057, PF-073, PF-079) | (a) keep the ADR-022 rule per entry; (b) one ADR for the new domains and edges; (c) compose in `src/app`, no edge; (d) change a domain table row (ED-01) | Owner reading | none found | PM-01 |
 | PO-003 | Is a native or hybrid shell (for example a store app or a watch companion) in scope at all? | PA-014; PF-036, PF-039, PF-091, PF-126 (ED-14); PT: PT-413, PT-414 | (a) PWA and file import only; (b) a Capacitor shell with a health plugin; (c) a separate watch companion; (d) none (ED-14) | Owner scope decision | none found (OPEN-309 is offline finishing only) | PM-04 |
 | PO-004 | Is signed-out or anonymous use wanted, in which form, and which service guards it against abuse? | PA-011; PF-029, PF-059, PF-060, PF-081, PF-084, PF-096, PF-132, PF-133 (ED-11); PT: PT-765, PT-767 | (a) static signed-out pages; (b) published-only views for the anonymous role; (c) anonymous sign-in; (d) none (ED-11) | Owner; abuse-protection service and spend are owner actions (7.2 item 3) | none found | PM-07 |
-| PO-005 | Who moderates user-posted content, and what legal duties does hosting it create for Ritm? | PA-011; PF-059, PF-081; PT: PT-750, PT-1000, PT-1004 | not stated in the entries | Owner and a legal source; a legal duty is not stated by the plan (7.2 item 4) | none found | PM-07 |
+| PO-005 | Who moderates user-posted content, and what legal duties does hosting it create for Reps? | PA-011; PF-059, PF-081; PT: PT-750, PT-1000, PT-1004 | not stated in the entries | Owner and a legal source; a legal duty is not stated by the plan (7.2 item 4) | none found | PM-07 |
 | PO-006 | Is feeding a child in scope, how is a child's data processed, and what may friends see under which privacy and child-protection rules? | PA-010, PA-001, PA-012, OD-5; PF-080, PF-084; PT: PT-744, PT-760 | not stated in the entries | Owner and a legal source (7.2 items 3 and 4) | none found | PM-07 |
 | PO-007 | Is social sharing between athletes (a friend relationship kind) in scope? | PA-010, PA-012; PF-078; PT: PT-740 | not stated in the entries | Owner scope decision (7.2 item 7) | none found | PM-07 |
 | PO-008 | Which of the new data kinds count as data concerning health under the OD-5 decision (fasting, weight, measurements, cycle, medication, photos, a grocery list sent out, a stored place or link)? | PA-012; ED-12 (18 entries); PT: PT-624, PT-715, PT-823, PT-826, PT-900, PT-906, PT-909 (PF: PF-042, PF-046, PF-050, PF-072, PF-135, PF-137, PF-138) | (a) health data with explicit-consent flows; (b) non-health data; (c) keep such data out (ED-12) | Owner with a legal source; the classification is a legal fact and is not given here | OPEN-314 overlaps in the legal basis for processing and retention (`docs/flow-03/decisions.md:90`); OPEN-316 (pilot metric definitions, F-013, `docs/flow-03/decisions.md:92`) is adjacent because a pilot event for a health-kind entry depends on this classification [VERIFY the overlap]; OD-5 is the decision this question feeds; RISK-002 and RISK-020 are the existing risks | PM-06 |
@@ -12200,7 +12200,7 @@ keep citing them.
 | PO-011 | Is the membership screen of PF-088 split from its deletion and privacy part, so that the selected part stays out of the deferred commerce milestones? | PF-088, PF-090; PM-09 placement (S27 scope reading, [VERIFY the edge]); PT: PT-1024, PT-1025, PT-1026, PT-1027 | split the entry or keep it whole | Owner scope decision; the S24 edge to PF-090 is to be re-checked | none found | PM-09 |
 | PO-012 | Is a specialist position (a second kind of position in an accepted relationship) in scope? | PA-010, PA-004; PF-076 (12 entries need it); PT: PT-024 | not stated beyond "a `kind` on `consent_relationships`" | Owner scope decision; OD-5 for the legal basis (7.2 items 1 and 3) | none found (OPEN-317, OPEN-318 and OPEN-325 are about ending a connection) | PM-01 |
 | PO-013 | Which formula gives a calorie-burn estimate for activity entries? | PF-034; PT: PT-008 | not stated; the task lists the estimate as an OPEN item, not designed | Owner supplies the source (7.2 item 4) | none found | PM-01 |
-| PO-014 | How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Ritm rule)? | PA-005; PF-014; PT: PT-003 | not stated | Owner decision (7.2 item 3) | none found | PM-01 |
+| PO-014 | How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Reps rule)? | PA-005; PF-014; PT: PT-003 | not stated | Owner decision (7.2 item 3) | none found | PM-01 |
 | PO-015 | Who writes and who reviews Romanian content (workout ideas, coach content, questionnaire questions, the sample content of a paid-offer preview)? | PF-035, PF-130, PF-060, PF-083; PT: PT-015, PT-848, PT-1006, PT-1012 | not stated in the entries | Owner (7.2 items 3 and 4) | none found (OPEN-315 asks for exercise library seed content only) | PM-01 |
 | PO-016 | How does the pilot operator hold access to the pilot read functions from the client? | PA-005, PA-020; PF-099; PT: PT-039, PT-041 | not stated; how the role is held is [VERIFY] | Evidence: a read of the operator functions and roles (7.2 item 1 if authorization changes) | none found | PM-01 |
 | PO-017 | Is `pg_cron` (or another scheduler) available on the plan the owner picks under OD-1? | PA-007, PA-009; PF-092, PF-128; PT: PT-032, PT-550 | not stated | Evidence: the provider documentation for the chosen plan; OA-01 for the plan and spend | none found | PM-01 |
@@ -12215,7 +12215,7 @@ keep citing them.
 | PO-026 | What is the cost scale for recipes? | PA-003, PA-004; PF-071; PT: PT-621 | not stated | Owner supplies the scale (7.2 item 4) | none found | PM-06 |
 | PO-027 | What subtraction rule gives net carbohydrate from carbohydrate, fibre and sugar alcohols? | PF-021, PF-020; PT: PT-601 | not stated | Owner supplies the rule (7.2 item 4) | none found | PM-06 |
 | PO-028 | Which nutrition rules, baseline targets and goal rules drive the plan generator? | PA-022, PA-004; PF-061, PF-062, PF-070; PT: PT-614, PT-617, PT-618 | not stated | Owner supplies the rules (7.2 item 4) | none found | PM-06 |
-| PO-029 | What is the source of recipe and diet content (library recipes, plan templates, meal ideas), and what rights does Ritm hold over it? | PA-022, PA-007; PF-056, PF-069, PF-070, PF-075; PT: PT-534, PT-610, PT-839, PT-840 | not stated | Owner and a rights source (7.2 items 3 and 4) | none found (OPEN-322 covers the food catalog provider, not recipe content [VERIFY]) | PM-05 |
+| PO-029 | What is the source of recipe and diet content (library recipes, plan templates, meal ideas), and what rights does Reps hold over it? | PA-022, PA-007; PF-056, PF-069, PF-070, PF-075; PT: PT-534, PT-610, PT-839, PT-840 | not stated | Owner and a rights source (7.2 items 3 and 4) | none found (OPEN-322 covers the food catalog provider, not recipe content [VERIFY]) | PM-05 |
 | PO-030 | What is the source of allergen and cooking-time tags? | PA-022, PA-012; PF-063; PT: PT-832, PT-833 | not stated | Owner supplies a safety source (7.2 item 4); OD-5 | none found | PM-08 |
 | PO-031 | How many meals and at which times does the three-meal plan variant use? | PA-022; PF-046; PT: PT-824 | not stated | Owner supplies the rule (7.2 item 4) | none found | PM-08 |
 | PO-032 | Which formulas and activity factors does the body-stat calculator use, what are the sample-week rules, and who may set goals? | PA-002, PA-001; PF-026, PF-027, PF-029; PT: PT-403, PT-705, PT-816 | not stated | Owner supplies the formulas (7.2 item 4) | none found | PM-04 |
@@ -12244,18 +12244,18 @@ keep citing them.
 | PO-055 | How is authorship stored when a routine is updated from a session? | PF-124; PT: PT-636 | not stated | Evidence: a read of the coaching tables ([VERIFY] in the task) | none found | PM-06 |
 | PO-056 | May a per-portion value be divided on the device, or must a SQL view derive it (derived-values rule)? | PF-067; PT: PT-241 | (a) SQL view; (b) device division with the decimal type (the entry) | Owner reading of the derived-values rule ([VERIFY] in the task) | none found | PM-03 |
 | PO-057 | Which file format does the specialist plan export use (a printed or saved PDF from the browser, or a built PDF or Word file)? | PA-001, PA-004, PA-018; PF-079; PT: PT-249, PT-252 | (a) browser print; (b) built PDF or Word file (`pdfmake` 0.3.16 and `docx` 9.16.2 verified in S20) | Owner decision (7.2 item 3) | none found (OPEN-312 is the CSV export format of F-060) | PM-03 |
-| PO-058 | Which obligations do the licence terms, rate limits, attribution and keys of the chosen catalogue source place on Ritm, and what does it cost? | PA-003, PA-007, PA-008, OA-01; PF-001, PF-003 (11 entries need PF-001); PT: PT-500, PT-501, PT-504 | (a) Open Food Facts export (ODbL, 15 product reads per minute per IP); (b) USDA FoodData Central (public domain, key needed) (S20 table) | Owner; licence reading by a legal source (7.2 items 3 and 4) | OPEN-322 (provider and rights; this question adds terms, keys and cost) | PM-05 |
+| PO-058 | Which obligations do the licence terms, rate limits, attribution and keys of the chosen catalogue source place on Reps, and what does it cost? | PA-003, PA-007, PA-008, OA-01; PF-001, PF-003 (11 entries need PF-001); PT: PT-500, PT-501, PT-504 | (a) Open Food Facts export (ODbL, 15 product reads per minute per IP); (b) USDA FoodData Central (public domain, key needed) (S20 table) | Owner; licence reading by a legal source (7.2 items 3 and 4) | OPEN-322 (provider and rights; this question adds terms, keys and cost) | PM-05 |
 | PO-059 | Which device-side OCR engine, at what cost and licence, reads nutrition labels? | PA-008; PF-110; PT: PT-538 | not stated; no engine was verified | Owner (7.2 item 3); dependency review under QG-08 | none found | PM-05 |
 | PO-060 | Which recognition or guidance provider, at what cost, with which credential, content-safety review and processing basis? | PA-007, PA-008, PA-012, OD-5; PF-007, PF-082; PT: PT-755, PT-757, PT-801 | not stated; `@anthropic-ai/sdk` 1.20.0 was verified in S20, no provider was chosen | Owner (credential, expenditure, 7.2 item 3); legal source for the processor | none found | PM-07 |
 | PO-061 | Which grocery-delivery provider, account and spend, and which privacy basis for the list sent out? | PA-007, PA-008, OD-5; PF-072, PF-054; PT: PT-624, PT-625 | not stated | Owner (7.2 item 3) | none found | PM-06 |
 | PO-062 | What is the reviewer and correction process for catalogue issue reports? | PF-097; PT: PT-627, PT-632 | not stated | Owner | none found | PM-06 |
-| PO-063 | Does Ritm charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Ritm show advertising (PT-536), and at which interval is a notification re-prompt shown (PT-1023)? | PF-085, PF-083, PF-086, PF-087, PF-090, PF-091; PT: PT-536, PT-1014, PT-1015, PT-1019, PT-1021, PT-1028, PT-1029, PT-1032 | not stated | Owner (7.2 items 3 and 7) | none found | PM-05 |
+| PO-063 | Does Reps charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Reps show advertising (PT-536), and at which interval is a notification re-prompt shown (PT-1023)? | PF-085, PF-083, PF-086, PF-087, PF-090, PF-091; PT: PT-536, PT-1014, PT-1015, PT-1019, PT-1021, PT-1028, PT-1029, PT-1032 | not stated | Owner (7.2 items 3 and 7) | none found | PM-05 |
 | PO-064 | Which payment provider, account, spend and webhook arrangement? | PA-007, PA-008, OA-01; PF-087, PF-140, PF-137, PF-143; PT: PT-1019, PT-1020, PT-1046, PT-906, PT-913, PT-914 | not stated; `stripe` 23.3.0 was verified in S20, no provider was chosen | Owner (credential, expenditure, 7.2 item 3) | none found (OA-01 is the provider account action) | PM-09 |
 | PO-065 | What are the marketplace scope and commercial rules (published trainer profiles, offers, response times, bundles, booking time-zone semantics, a stored place for in-person offers)? | PA-019, PA-001, OD-5; PF-132, PF-135, PF-138, PF-139, PF-142; PT: PT-900, PT-909, PT-911, PT-1035, PT-1043, PT-1044 | not stated | Owner (7.2 items 3 and 7); legal source for published personal data | none found | PM-09 |
 
 ### Script (S29)
 
-Run from the repository root with `python3 -I`. It reads this file, `docs/research/ritm-feature-proposals.md` and the
+Run from the repository root with `python3 -I`. It reads this file, `docs/research/reps-feature-proposals.md` and the
 registers named above, and prints the counts that the risk table uses and the cross-check. The first line of the check
 is the whitespace-normalised search of the S28 text, because the phrase "OPEN item to be opened" is wrapped across
 lines in the file.
@@ -12263,8 +12263,8 @@ lines in the file.
 ```python
 import re, json, collections, subprocess
 
-PLAN = 'docs/research/ritm-implementation-plan.md'
-PROP = 'docs/research/ritm-feature-proposals.md'
+PLAN = 'docs/research/reps-implementation-plan.md'
+PROP = 'docs/research/reps-feature-proposals.md'
 text = open(PLAN).read().split('\n')
 
 def slice_from(start, end):
@@ -12403,7 +12403,7 @@ flagged or owner-decision tasks without a PO: none (0)
 PO cells that cite a PT id that does not exist: none
 PO rows by milestone needed: [('PM-01', 12), ('PM-02', 4), ('PM-03', 9), ('PM-04', 7), ('PM-05', 11), ('PM-06', 8), ('PM-07', 7), ('PM-08', 4), ('PM-09', 3)]
 proposed ids 85 | duplicates: none
-files other than the plan file with a PRK or PO id: ['goals/ritm-feature-plan.state.json']
+files other than the plan file with a PRK or PO id: ['goals/reps-feature-plan.state.json']
 registers read: highest OPEN OPEN-404 | highest RISK RISK-023 | OD ['OD-1', 'OD-2', 'OD-3', 'OD-4', 'OD-5'] | OA ids 14
 OPEN cited 16 | not in the register: none
 RISK cited 14 | not in the register: none

@@ -47,8 +47,8 @@ describe('WP-080 deploy.yml', () => {
   });
   test('P: migrations come before the client, of the same sha, in staging only', () => {
     expect(jobBlock(deploy, 'migrate')).toContain('environment: staging');
-    // The called workflow reads RITM_DB_URL from the staging environment only when the caller passes secrets
-    // (Deploy run 48422776933: "secret RITM_DB_URL is not set" with the secret stored).
+    // The called workflow reads REPS_DB_URL from the staging environment only when the caller passes secrets
+    // (Deploy run 48422776933: "secret REPS_DB_URL is not set" with the secret stored).
     expect(jobBlock(deploy, 'migrate')).toContain('secrets: inherit');
     expect(jobBlock(deploy, 'staging')).toMatch(/needs: \[guard, approve, migrate\]/);
     expect(jobBlock(deploy, 'staging')).toContain('ref: ${{ needs.guard.outputs.sha }}');
@@ -73,8 +73,8 @@ describe('WP-080 db-migrate.yml', () => {
     const order = [
       'staging-checks.mjs settings migrate',
       'staging-checks.mjs health',
-      'db push --db-url "$RITM_DB_URL" --dry-run',
-      'db push --db-url "$RITM_DB_URL" --yes',
+      'db push --db-url "$REPS_DB_URL" --dry-run',
+      'db push --db-url "$REPS_DB_URL" --yes',
       'check-migrations.sh remote',
       'staging-checks.mjs t205',
     ].map((s) => migrate.indexOf(s));

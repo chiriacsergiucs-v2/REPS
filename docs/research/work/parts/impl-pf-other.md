@@ -1,10 +1,10 @@
-# Implementation notes: Ritm features in the strength, transfer, coaching, consent, identity, discovery and commerce domains
+# Implementation notes: Reps features in the strength, transfer, coaching, consent, identity, discovery and commerce domains
 
-Part of step S20 of `goals/ritm-feature-plan.md` (sub-steps strength, transfer, coaching, consent, identity, discovery,
+Part of step S20 of `goals/reps-feature-plan.md` (sub-steps strength, transfer, coaching, consent, identity, discovery,
 commerce and measurement). Proposals only: nothing here changes the approved scope. The measurement domain has no PF
-entries: the table in `docs/research/ritm-feature-proposals.md` maps none of the catalogue features to it, so that
+entries: the table in `docs/research/reps-feature-proposals.md` maps none of the catalogue features to it, so that
 sub-step is empty. There are 24 entries below, in PF-id order. Facts about the repository come from
-`docs/research/work/ritm-current-state.md` and `docs/flow-04/domains.md`; library facts come from the npm registry pages
+`docs/research/work/reps-current-state.md` and `docs/flow-04/domains.md`; library facts come from the npm registry pages
 opened on 2026-12-11. Where an entry names no package, no new dependency is proposed.
 
 ## Verified packages and pages
@@ -102,7 +102,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
 
 #### PF-039 Watch, tablet and other device apps
 
-- Possible implementation: A tablet needs no new feature: Ritm is an installable web app, so the same build runs on
+- Possible implementation: A tablet needs no new feature: Reps is an installable web app, so the same build runs on
   a tablet browser; the remaining work is layout, which belongs to the responsive hardening package and to
   `src/ui-kit` plus the two-pane layouts listed as open in the gaps ledger (G-057). The watch part (F-047
   paired-watch set logging) has no web equivalent: a watch companion would be a native app, outside the platform
@@ -156,7 +156,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
   with an operation id and revision, and public reads through a view that exposes only published fields. UI: feed,
   post, composer and moderation screens with typed keys `community.*`. No new dependency is needed. It needs ADR:
   public anonymous or cross-user reads change the authorization model, and user-generated content needs moderation,
-  reporting and deletion rules. Blocked by owner items: whether Ritm hosts public user content at all, who
+  reporting and deletion rules. Blocked by owner items: whether Reps hosts public user content at all, who
   moderates, and the legal duties of a host, which are never invented here and become an OPEN item. Out of the
   approved scope today; the recipe feature it depends on (F-042) is itself not selected.
 
@@ -164,13 +164,13 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
 
 - Possible implementation: Belongs to the deferred commerce domain (no folder today; when selected, new folder
   `src/domains/commerce`) and to the app shell for the visitor screens. The preview content depends on a generated
-  meal plan and macro targets, which Ritm does not produce, so the honest first slice is a static sample day
+  meal plan and macro targets, which Reps does not produce, so the honest first slice is a static sample day
   compiled into `src/app` as typed data with Romanian text keys `preview.*` and no database read, which avoids any
   anonymous access to the backend. A real preview of a person's own plan would need a plan entity and a function
   such as `commerce_get_plan_preview` readable by a role that is not signed in, which changes the authorization
   model and needs ADR. Data model: none for the static sample; for the real one a table `commerce_plan_previews`
   (plan_code, day_json) readable by the anonymous role. No new dependency. Blocked by owner items: what the paid
-  offer is, whether Ritm sells plans at all, and the price or trial terms, none of which may be invented; it also
+  offer is, whether Reps sells plans at all, and the price or trial terms, none of which may be invented; it also
   depends on macro goals that are in no register row. Out of the approved scope today.
 
 #### PF-076 Nutritionist or specialist collaboration
@@ -290,7 +290,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
   screen in `commerce/ui` with typed keys `plans.*` and `ro-RO` currency formatting through the existing Intl
   helpers; no price text is written in this plan. No new dependency for the table and screen; the billing provider
   package belongs to the subscription entry (candidate `stripe` 23.3.0). It needs ADR when selected (new domain, new
-  network origin for checkout, a provider secret). Blocked by owner items: whether Ritm charges at all, the plans,
+  network origin for checkout, a provider secret). Blocked by owner items: whether Reps charges at all, the plans,
   the prices and the payment provider account and its costs (the register's notes list the provider and commercial
   rules as open). The catalogue itself marks these rows as not features.
 
@@ -306,7 +306,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
   verifies the provider's signature and calls `commerce_apply_provider_event`. Candidate provider library: `stripe`
   (stripe-node, MIT, 23.3.0, released 2026-12-08); the Stripe docs page opened 2026-12-11 shows trial offers need
   flexible billing mode and, in Checkout, a private preview, and that a free trial subscription has status trialing,
-  so which trial mechanism applies to Ritm is [VERIFY]. The provider is the owner's choice. It needs ADR: new
+  so which trial mechanism applies to Reps is [VERIFY]. The provider is the owner's choice. It needs ADR: new
   origins (hosted checkout, provider API), a webhook secret and signing key, Edge Functions, and a new authorization
   input. Blocked by owner items: price, trial length, provider account and spending; none is invented. The two-week
   notification re-prompt depends on the reminder entry.
@@ -323,7 +323,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
   [VERIFY]. It also deletes user data, so it is operating-model stop condition 2 and needs the owner, and any change
   to existing delete rules would be a non-additive migration that needs ADR. Receipts in `platform_operations` and
   pilot events need a retention rule that is a legal fact and an OPEN item, not invented here. An analytics opt-out
-  has nothing to switch off because Ritm has no analytics, and the membership screen waits for the commerce entries.
+  has nothing to switch off because Reps has no analytics, and the membership screen waits for the commerce entries.
   No new dependency. Blocked by owner items: retention and erasure rules (OD-5).
 
 #### PF-090 PRO subscription unlocking extras and removing ads
@@ -334,7 +334,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
   policies of gated features, with a catalogue table `commerce_feature_gates` (feature, required_plan) so which
   extras are gated is data. Which features are gated is an owner decision. The client only reads
   `commerce_get_my_entitlement()` to show or hide upgrade prompts, with typed keys `pro.*`. Ads do not exist in
-  Ritm, so there is nothing to remove, and the hard rule on no unlisted origin rules ad networks out. Library: none
+  Reps, so there is nothing to remove, and the hard rule on no unlisted origin rules ad networks out. Library: none
   for the gate itself; the payment side reuses `stripe` (MIT, 23.3.0) as in the trial entry, with the provider
   choice left to the owner. It needs ADR: gating a write changes the authorization model of existing domains, and
   the checkout and webhook add origins, a secret and Edge Functions. Blocked by owner items: whether a paid tier
@@ -342,10 +342,10 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
 
 #### PF-091 Cross-platform Premium entitlement
 
-- Possible implementation: In Ritm one account has one entitlement row, so a subscription already follows the person
+- Possible implementation: In Reps one account has one entitlement row, so a subscription already follows the person
   to every device that opens the web app; the table is the same `commerce_entitlements` as in the subscription
   entries (new folder `src/domains/commerce` when selected), keyed by account and checked by
-  `private.has_entitlement` in the database. No store-specific logic is needed as long as Ritm stays one installable
+  `private.has_entitlement` in the database. No store-specific logic is needed as long as Reps stays one installable
   web app. If a native shell is added later (see the device-sync entry, Capacitor), store purchases would arrive
   from the app stores and need a receipt-validation service and a mapping to the same entitlement row; the service
   choice and its terms are [VERIFY] and no package is named. Add a column `source` (web or store) to the entitlement
@@ -374,7 +374,7 @@ Fitbit or Garmin client, any CAPTCHA widget. They are tagged [VERIFY] in the ent
 
 #### PF-094 Web app access
 
-- Possible implementation: Already built as far as access goes: Ritm is an installable phone-first web app, so it
+- Possible implementation: Already built as far as access goes: Reps is an installable phone-first web app, so it
   opens in a desktop browser; the service worker caches only the app shell and an update prompt exists
   (`src/app/pwa/sw.js`, UpdatePrompt.tsx), and WP-029 is partly done. Nothing is needed in `supabase/` or in a
   domain folder; what may remain is presentation: a wider layout (the two-pane screens listed as open in the gaps
@@ -406,10 +406,10 @@ table and checks blocks, ids, names, one field per block, packages and line leng
 
 ```python
 import re
-R = '/home/user/RitM/'
+R = '/home/user/REPS/'
 DOM = {'strength', 'transfer', 'coaching', 'consent', 'identity', 'discovery', 'commerce'}
 exp = []
-for l in open(R + 'docs/research/ritm-feature-proposals.md'):
+for l in open(R + 'docs/research/reps-feature-proposals.md'):
     if l.startswith('| PF-'):
         c = [x.strip() for x in l.split('|')]
         if c[4] in DOM:

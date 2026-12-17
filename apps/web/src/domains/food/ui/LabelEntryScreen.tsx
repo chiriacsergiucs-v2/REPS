@@ -4,7 +4,7 @@
 // to "not stated on label" (D-305). The four modes share one form: new, edit (C-FO-02), copy (C-FO-12, D-340) and
 // replace an energy-only entry (C-FO-05, BR-013).
 import { useEffect, useRef, useState, type ComponentType, type ReactElement } from 'react';
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import {
   Button,
   Checkbox,
@@ -17,8 +17,8 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
+import type { OperationId, Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 import {
   type Basis,
   BASIS_MEASURE,
@@ -36,7 +36,7 @@ import {
   type PreparationState,
   readDecimal,
   validateFoodEntryInput,
-} from '@ritm/domain-food/model';
+} from '@reps/domain-food/model';
 import {
   afterDialogClosed,
   BASIS_KEY,
@@ -53,7 +53,7 @@ import {
 } from './shared.ts';
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
-import { pendingKey } from '@ritm/backend';
+import { pendingKey } from '@reps/backend';
 import { useSave } from './use-save.ts';
 
 export type LabelEntryMode =

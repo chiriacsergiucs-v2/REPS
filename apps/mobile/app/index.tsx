@@ -1,7 +1,7 @@
 // The signed-out welcome screen (ADR-032, Task 705): the wordmark, the sign-in heading and the way in. Signed-in routes
 // come with the identity screens of Task 707.
-import { t } from '@ritm/i18n';
-import { AppText, Button, OfflineBanner, Screen, useTheme } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { AppText, Button, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { useOnline } from '../src/platform/network.ts';

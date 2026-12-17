@@ -7,10 +7,10 @@
 // which this app never uses, are not in the start chunk (they are still in the SDK chunk). It is still imported only
 // here, and it talks only to the backend origin.
 import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Offline, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Offline, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 /** The signed-in session as the app sees it; the tokens stay inside the SDK (ADR-007). */
 export type BackendSession = { accountId: AccountId; email: string; expiresAt: Instant };
@@ -97,7 +97,7 @@ export function deviceOnline(): boolean {
 }
 
 /** The SDK's storage key for the session on this device (ADR-007). */
-export const SESSION_STORAGE_KEY = 'ritm-auth';
+export const SESSION_STORAGE_KEY = 'reps-auth';
 
 type Sdk = Pick<typeof import('@supabase/supabase-js'), 'createClient' | 'isAuthApiError'>;
 

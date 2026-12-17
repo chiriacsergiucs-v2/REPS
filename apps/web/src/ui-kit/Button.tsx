@@ -1,4 +1,4 @@
-// CMP-010 Button (the Ritm design-system artifact). Native `disabled` is never used (RV3-024): busy and blocked buttons stay
+// CMP-010 Button (the Reps design-system artifact). Native `disabled` is never used (RV3-024): busy and blocked buttons stay
 // focusable with aria-busy / aria-disabled, and the handler ignores presses.
 import { useId, type ReactElement, type ReactNode } from 'react';
 import { Icon, type IconName } from './Icon.tsx';

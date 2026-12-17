@@ -2,11 +2,11 @@
 // emailed code, start a workout, create an exercise, log a set, survive a reload (F-019 draft on the device), finish,
 // and find the confirmed session in the history and the calendar at 390 px. Needs the stack's public settings, as
 // e2e/sign-in.spec.ts; without a stack the journey is skipped, with the reason in the report.
-// RITM_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
+// REPS_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
 import { expect, test, type Page } from '@playwright/test';
 
-const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
-const SHOTS = process.env.RITM_SHOT_DIR ?? '';
+const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
+const SHOTS = process.env.REPS_SHOT_DIR ?? '';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
 

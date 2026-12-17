@@ -1,6 +1,6 @@
-// The in-app "Înapoi" control (the Ritm design-system artifact; UI-D22): a text button with a chevron at the top of main.
+// The in-app "Înapoi" control (the Reps design-system artifact; UI-D22): a text button with a chevron at the top of main.
 import type { ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Icon } from '../ui-kit/index.ts';
 import { parentOf } from './routes.ts';
 import { useBack, useRouter } from './router.tsx';

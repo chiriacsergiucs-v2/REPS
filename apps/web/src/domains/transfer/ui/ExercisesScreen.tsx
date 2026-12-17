@@ -3,13 +3,13 @@
 // keys only) is offered but never selected for the client (UIAC-SCR052-02). New exercises are only noted here: they
 // travel in the import command and are created inside it, so cancelling creates nothing (UI-D12).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
+import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
 import { Button, ChoiceGroup, Dialog, LoadingState } from '../../../ui-kit/index.ts';
-import type { Exercise } from '@ritm/domain-strength';
-import { distinctLabels, suggestExactMatches } from '@ritm/domain-transfer/model';
+import type { Exercise } from '@reps/domain-strength';
+import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer/model';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { rowsOf, stepReady, updateWizard } from '@ritm/domain-transfer';
+import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';

@@ -4,10 +4,10 @@
 // An unreadable record is returned with its raw value and kept.
 import { IDBDatabase as FakeIDBDatabase, IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { draftStore, importDraftStore, importResultStore, purgeImportRecordsExcept } from '@ritm/device';
+import { draftStore, importDraftStore, importResultStore, purgeImportRecordsExcept } from '@reps/device';
 import { closeDeviceStore, DB_NAME, DB_VERSION, STORES } from '../../../apps/web/src/platform/device-store/index.ts';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const B = 'bbbbbbbb-0000-4000-8000-000000000002' as AccountId;
@@ -94,7 +94,7 @@ describe('T-082 durable draft writes', () => {
     Object.defineProperty(navigator, 'storage', { configurable: true, value: { persist } });
     vi.resetModules();
     const fresh = await import('../../../apps/web/src/platform/device-store/index.ts');
-    const port = await import('@ritm/device');
+    const port = await import('@reps/device');
     await port.draftStore.put<Draft>({ accountId: A, sets: [] });
     await port.pendingCommands.put({
       accountId: A,

@@ -1,7 +1,7 @@
 // Task 715 part C (D-729 catch-up for Task 707): the consent screens (connections, sharing, invite, pending invitations,
 // invitation code). The consent data port is replaced by a fake; expected texts come from the typed keys through t().
-import type { Connection } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
+import type { Connection } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
@@ -22,7 +22,7 @@ jest.mock('../../src/platform/commands.ts', () => ({
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
-jest.mock('@ritm/domain-transfer', () => ({
+jest.mock('@reps/domain-transfer', () => ({
   transferData: {
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
@@ -41,8 +41,8 @@ const mockConsent = {
   previewInvitation: jest.fn(),
 };
 // The port is read lazily: the mock factory runs before `mockConsent` is assigned.
-jest.mock('@ritm/domain-consent', () => ({
-  ...jest.requireActual('@ritm/domain-consent'),
+jest.mock('@reps/domain-consent', () => ({
+  ...jest.requireActual('@reps/domain-consent'),
   consentData: new Proxy({}, { get: (_target, name: string) => (mockConsent as Record<string, unknown>)[name] }),
 }));
 

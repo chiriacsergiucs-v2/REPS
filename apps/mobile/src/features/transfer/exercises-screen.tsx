@@ -2,16 +2,16 @@
 // linked to an own exercise, to a new exercise, or left unlinked. An exact name match (C-TR-09, equal name keys only) is
 // offered but never selected for the client. New exercises are only noted here: they travel in the import command and are
 // created inside it, so cancelling creates nothing (UI-D12).
-import { distinctLabels, suggestExactMatches } from '@ritm/domain-transfer';
-import type { Exercise } from '@ritm/domain-strength';
-import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
-import { AppText, Button } from '@ritm/ui-native';
+import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer';
+import type { Exercise } from '@reps/domain-strength';
+import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
+import { AppText, Button } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Card, ChoiceGroup, LoadingLine, RetryLine } from '../ui.tsx';
 import { pluralText, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { rowsOf, stepReady, updateWizard } from '@ritm/domain-transfer';
+import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';

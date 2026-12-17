@@ -1,8 +1,8 @@
-// Task 715 (D-729 catch-up for Task 705): nativeDeviceStore, the AsyncStorage adapter of the @ritm/device port, with the
+// Task 715 (D-729 catch-up for Task 705): nativeDeviceStore, the AsyncStorage adapter of the @reps/device port, with the
 // same cases as the IndexedDB adapter's T-082 tests, on an in-memory AsyncStorage.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { PendingCommand, StoredDraft } from '@ritm/device';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+import type { PendingCommand, StoredDraft } from '@reps/device';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 import { nativeDeviceStore, STORES } from '../../src/platform/device-store.ts';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -12,7 +12,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 const A = '11111111-1111-4111-8111-111111111111' as AccountId;
 const B = '22222222-2222-4222-8222-222222222222' as AccountId;
 const op = (n: number): OperationId => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}` as OperationId;
-const key = (store: string, account: AccountId): string => `ritm:device:v1:${store}:${account}`;
+const key = (store: string, account: AccountId): string => `reps:device:v1:${store}:${account}`;
 type Draft = StoredDraft & { note: string };
 const draft = (accountId: AccountId, note = 'n'): Draft => ({ accountId, note });
 const parseDraft = (raw: Record<string, unknown>): Draft | null =>
@@ -102,9 +102,9 @@ describe('nativeDeviceStore pending commands', () => {
 
   it('skips an unreadable record and keeps it on the device', async () => {
     await nativeDeviceStore.pendingCommands.put(command(A, op(1), '2026-12-17T10:01:00Z'));
-    const badKey = `ritm:device:v1:${STORES.pending}:${A}:${op(9)}`;
+    const badKey = `reps:device:v1:${STORES.pending}:${A}:${op(9)}`;
     await AsyncStorage.setItem(badKey, 'not json');
-    await AsyncStorage.setItem(`ritm:device:v1:${STORES.pending}:${A}:${op(8)}`, JSON.stringify({ accountId: A }));
+    await AsyncStorage.setItem(`reps:device:v1:${STORES.pending}:${A}:${op(8)}`, JSON.stringify({ accountId: A }));
     const listed = await nativeDeviceStore.pendingCommands.list(A);
     expect(listed.ok && listed.value.map((c) => c.operationId)).toEqual([op(1)]);
     expect(await AsyncStorage.getItem(badKey)).toBe('not json');

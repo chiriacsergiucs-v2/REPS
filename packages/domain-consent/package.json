@@ -1,17 +1,17 @@
 {
-  "name": "@ritm/domain-consent",
+  "name": "@reps/domain-consent",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
-  "description": "Ritm consent domain: the platform-neutral model and data (no UI, no browser code); the web screens stay in apps/web (ADR-032, ADR-022, source-only).",
+  "description": "Reps consent domain: the platform-neutral model and data (no UI, no browser code); the web screens stay in apps/web (ADR-032, ADR-022, source-only).",
   "exports": {
     ".": "./src/index.ts",
     "./model": "./src/model/index.ts",
     "./data": "./src/data/index.ts"
   },
   "dependencies": {
-    "@ritm/backend": "workspace:*",
-    "@ritm/shared": "workspace:*"
+    "@reps/backend": "workspace:*",
+    "@reps/shared": "workspace:*"
   }
 }

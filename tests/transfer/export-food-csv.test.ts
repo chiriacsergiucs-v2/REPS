@@ -8,11 +8,11 @@ import {
   parseCsvText,
   type FoodExport,
   type FoodExportHeaders,
-} from '@ritm/domain-transfer/model';
+} from '@reps/domain-transfer/model';
 import type { FoodEntry } from '../../apps/web/src/domains/food/index.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 
 const headers = Object.fromEntries(FOOD_EXPORT_COLUMNS.map((c) => [c, c])) as FoodExportHeaders;
 const TODAY = '2026-12-15' as CivilDate;
@@ -63,7 +63,7 @@ describe('formatFoodExportCsv', () => {
       ],
     };
     const out = formatFoodExportCsv(file, headers, TODAY);
-    expect(out.fileName).toBe('ritm-mancare-2026-12-15.csv');
+    expect(out.fileName).toBe('reps-mancare-2026-12-15.csv');
     expect(out.text.startsWith(BOM)).toBe(true);
     expect(out.text.endsWith('\r\n')).toBe(true);
     expect(out.text).toBe(

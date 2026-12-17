@@ -5,12 +5,12 @@
 // double tap saves once and a failed or unconfirmed save keeps the chosen dates and retries with the same id (BR-019).
 // An energy-only source is repeated as is (D-513).
 import { useRef, useState, type ReactElement } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
-import { formatCivilDate, t, type MessageKey } from '@ritm/i18n';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { Button, Dialog, TextField } from '../../../ui-kit/index.ts';
-import type { RepeatError } from '@ritm/domain-food/data';
-import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@ritm/domain-food/model';
+import type { RepeatError } from '@reps/domain-food/data';
+import { addRepeatDate, type FoodEntry, REPEAT_MAX_DATES, type RepeatDateProblem } from '@reps/domain-food/model';
 import { commandMessage, type FoodContext } from './shared.ts';
 
 export interface RepeatEntryDialogProps extends FoodContext {

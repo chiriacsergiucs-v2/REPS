@@ -2,11 +2,11 @@
 // code, add a label entry and an energy-only entry, and find both on SCR-011 with the per-unit total at 390 px. The
 // server computes E (D-408) and the day totals come from the owner-only view (C-FO-06). Needs the stack's public
 // settings, as e2e/sign-in.spec.ts; without a stack the journey is skipped, with the reason in the report.
-// RITM_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
+// REPS_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
 import { expect, test, type Page } from '@playwright/test';
 
-const MAILPIT = process.env.RITM_MAILPIT_URL ?? '';
-const SHOTS = process.env.RITM_SHOT_DIR ?? '';
+const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
+const SHOTS = process.env.REPS_SHOT_DIR ?? '';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
 

@@ -3,8 +3,8 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { t } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
+import { t } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
 import { connection, fakeConsent, invitation } from '../fakes/consent.ts';
 import { renderApp, WIDTHS } from '../setup.tsx';
 import { TRAINER } from './coaching-render.tsx';

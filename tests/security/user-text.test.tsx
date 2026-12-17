@@ -8,10 +8,10 @@
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { addSet, newDraft } from '../../apps/web/src/domains/strength/index.ts';
-import { t } from '@ritm/i18n';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import type { IanaZone, Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import type { IanaZone, Instant } from '@reps/shared/time';
 import {
   clientRoute,
   renderTrainer,

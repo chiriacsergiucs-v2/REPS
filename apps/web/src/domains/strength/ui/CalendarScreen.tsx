@@ -2,11 +2,11 @@
 // session of the owner (BR-042), and the sessions of a chosen date. Drafts are never marked (AC-F045-04); the counts
 // come from the owner-only view `strength_calendar_days` (D-409). Each marked day is a button with its count as text.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, LOCALE, t } from '@ritm/i18n';
-import type { CivilDate, CivilMonth } from '@ritm/shared/time';
-import { civilDateAt } from '@ritm/shared/time';
+import { formatCivilDate, LOCALE, t } from '@reps/i18n';
+import type { CivilDate, CivilMonth } from '@reps/shared/time';
+import { civilDateAt } from '@reps/shared/time';
 import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
-import { lastDayOf, monthGrid, type CalendarDay, type WorkoutSession } from '@ritm/domain-strength/model';
+import { lastDayOf, monthGrid, type CalendarDay, type WorkoutSession } from '@reps/domain-strength/model';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
 
 /** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's name (UIAC-SCR023-04). */

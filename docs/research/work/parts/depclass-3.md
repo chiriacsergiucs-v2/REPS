@@ -72,7 +72,7 @@ Both directions are soft in these pairs (shared entity, screen or path, no singl
 
 ```python
 import re
-t=open('/home/user/RitM/docs/research/ritm-feature-proposals.md').read()
+t=open('/home/user/REPS/docs/research/reps-feature-proposals.md').read()
 allids=set(re.findall(r'(?m)^#### (PF-\d+)',t))
 parts=re.split(r'(?m)^#### (PF-\d+)',t)
 dep={}
@@ -80,7 +80,7 @@ for i in range(1,len(parts),2):
     m=re.search(r'(?ms)^- Dependencies:.*?(?=^- [A-Z])',parts[i+1])
     dep[parts[i]]=set(re.findall(r'PF-\d+',m.group(0))) if m else set()
 rows={}
-for l in open('/home/user/RitM/docs/research/work/parts/depclass-3.md'):
+for l in open('/home/user/REPS/docs/research/work/parts/depclass-3.md'):
     if re.match(r'\| PF-\d+ \|',l):
         c=[x.strip() for x in l.strip().strip('|').split('|')]
         rows[c[0]]=(set(re.findall(r'PF-\d+',c[1])),set(re.findall(r'PF-\d+',c[2])))

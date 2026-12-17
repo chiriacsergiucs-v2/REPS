@@ -1,5 +1,5 @@
 // Task 715 part B (D-729 catch-up for Task 705): the signed-out welcome route.
-import { ThemeProvider } from '@ritm/ui-native';
+import { ThemeProvider } from '@reps/ui-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -27,7 +27,7 @@ describe('welcome route', () => {
   });
   it('shows the wordmark, the sign-in heading and a way in that opens /sign-in', async () => {
     await open();
-    expect(screen.getByText('ritm.')).toBeTruthy();
+    expect(screen.getByText('reps.')).toBeTruthy();
     expect(screen.getByText('Intră în cont sau creează unul')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Intră în cont' }));
     expect(mockPush).toHaveBeenCalledWith('/sign-in');

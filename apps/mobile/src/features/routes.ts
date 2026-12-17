@@ -14,8 +14,8 @@
 // `strength/session/[sessionId].tsx` and `strength/exercise/[exerciseId].tsx`. The mount point of Task 743 is the athlete's
 // session screen: `SessionScreen`'s `coaching` slot (`features/strength/SessionScreen.tsx`), filled from its route file
 // `app/(app)/strength/session/[sessionId].tsx` with `SessionCoaching` in client mode (`features/coaching`).
-import type { MessageKey } from '@ritm/i18n';
-import type { CivilDate, CivilMonth } from '@ritm/shared/time';
+import type { MessageKey } from '@reps/i18n';
+import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { router, type Href } from 'expo-router';
 
 export const ROUTE_PATHS = {

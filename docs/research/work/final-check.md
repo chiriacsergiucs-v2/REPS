@@ -15,7 +15,7 @@ Script-checked traceability and completeness at the end of the goal. Proposals o
 | every PT task appears on the approval sheet | PASS | 461 rows |
 | no decision pre-filled on the sheet (Decision column empty) | PASS | all blank |
 | goal report has a section for every step S01-S34 | PASS | 34 of 34 |
-| goal report has a section for every phase | PASS | phases 0 Prepare, A Unify, B Catalogue, C Ritm features, D Plan, E Execution |
+| goal report has a section for every phase | PASS | phases 0 Prepare, A Unify, B Catalogue, C Reps features, D Plan, E Execution |
 | every commit listed under a step carries that step id in its subject | PASS | 0 mismatches [] |
 | every commit hash in the report exists | PASS | 47 hashes |
 | goal report lists what is left open | PASS | section present |
@@ -28,13 +28,13 @@ Failed checks: 0.
 
 ```python
 import re,json,subprocess,collections,glob,datetime
-R='/home/user/RitM/'
+R='/home/user/REPS/'
 T=open(R+'docs/research/ritm-execution-traceability.md').read()
 cr=open(R+'docs/research/competitor-research.md').read(); crl=cr.split('\n')
 raw=open(R+'docs/research/work/raw-features.md').read()
-prop=open(R+'docs/research/ritm-feature-proposals.md').read()
-state=json.load(open(R+'goals/ritm-feature-plan.state.json'))
-rep_path=sorted(glob.glob(R+'goals/reports/ritm-feature-plan-*.md'))[-1]; rep=open(rep_path).read()
+prop=open(R+'docs/research/reps-feature-proposals.md').read()
+state=json.load(open(R+'goals/reps-feature-plan.state.json'))
+rep_path=sorted(glob.glob(R+'goals/reports/reps-feature-plan-*.md'))[-1]; rep=open(rep_path).read()
 res=[];F=[]
 def chk(n,ok,d):
     res.append((n,'PASS' if ok else 'FAIL',d))

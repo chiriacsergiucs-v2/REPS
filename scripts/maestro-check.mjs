@@ -114,7 +114,7 @@ function walk(dir, base = dir) {
 
 function selfTest() {
   const failures = [];
-  const context = { texts: new Set(['Intră în cont']), scheme: 'ritm', routes: new Set(['', 'sign-in']) };
+  const context = { texts: new Set(['Intră în cont']), scheme: 'reps', routes: new Set(['', 'sign-in']) };
   const flow = (steps, header = 'appId: ${APP_ID}') => `${header}\n---\n${steps}\n`;
   const expect = (name, text, fragment) => {
     const errors = checkFlow('f.yaml', text, context);
@@ -123,7 +123,7 @@ function selfTest() {
   };
   expect(
     'a good flow passes',
-    flow("- launchApp:\n    clearState: true\n- tapOn: 'Intră în cont'\n- openLink: ritm://sign-in"),
+    flow("- launchApp:\n    clearState: true\n- tapOn: 'Intră în cont'\n- openLink: reps://sign-in"),
     null,
   );
   expect('an unknown text fails', flow("- tapOn: 'Intră'"), 'not the Romanian value');
@@ -133,7 +133,7 @@ function selfTest() {
   expect('a literal input fails', flow("- inputText: 'a@b.ro'"), 'inputText');
   expect('an env input passes', flow('- inputText: ${EMAIL}'), null);
   expect('another scheme fails', flow('- openLink: https://example.com/sign-in'), 'scheme');
-  expect('a missing route fails', flow('- openLink: ritm://nowhere'), 'no route file');
+  expect('a missing route fails', flow('- openLink: reps://nowhere'), 'no route file');
   expect('no steps fails', flow(''), 'no steps');
   expect('a secret fails', flow("- tapOn: 'Intră în cont'\n# AKIAABCDEFGHIJKLMNOP"), 'secret pattern');
   const routes = routePaths(['index.tsx', 'sign-in.tsx', '_layout.tsx', '(app)/food/index.tsx', '(app)/_layout.tsx']);

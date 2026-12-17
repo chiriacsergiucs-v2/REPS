@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { vi } from 'vitest';
 
 export function buildDataset(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'ritm-dashboard-data-'));
+  const dir = mkdtempSync(join(tmpdir(), 'reps-dashboard-data-'));
   execFileSync('node', ['docs/research/dashboard/build-data.mjs', dir], { encoding: 'utf8', stdio: 'pipe' });
   return dir;
 }

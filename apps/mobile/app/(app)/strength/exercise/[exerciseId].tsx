@@ -1,5 +1,5 @@
 // The exercise history route (Task 746): /strength/exercise/:exerciseId.
-import { parseUuid } from '@ritm/shared/ids';
+import { parseUuid } from '@reps/shared/ids';
 import { useLocalSearchParams } from 'expo-router';
 import { ExerciseHistoryScreen } from '../../../../src/features/strength/ExerciseHistoryScreen.tsx';
 import { StrengthNotFound } from '../../../../src/features/strength/NotFound.tsx';

@@ -27,7 +27,7 @@ const PUBLIC_ENV = /^EXPO_PUBLIC_[A-Z0-9_]+$/;
 const SECRET_ENV_NAME = /SECRET|SERVICE|PRIVATE|PASSWORD|TOKEN|SIGNING|CREDENTIAL/;
 const PLACEHOLDER = /\[[A-Z][A-Z0-9_]*\]/g;
 const EXACT = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/;
-// Network, telemetry and update packages the app must not name. The backend is reached only through @ritm/backend
+// Network, telemetry and update packages the app must not name. The backend is reached only through @reps/backend
 // (ADR-016, EN-5): its SDK is not a dependency of the app. expo-updates and expo-insights are new origins or telemetry.
 const DENIED_PACKAGES = [
   /^@supabase\//,
@@ -127,7 +127,7 @@ export function checkPackage(pkg) {
   for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
     for (const [name, range] of Object.entries(pkg[section] ?? {})) {
       if (DENIED_PACKAGES.some((re) => re.test(name))) errors.push(`package.json: ${name} (${section}) is not allowed`);
-      const ok = range === 'workspace:*' ? name.startsWith('@ritm/') : EXACT.test(range);
+      const ok = range === 'workspace:*' ? name.startsWith('@reps/') : EXACT.test(range);
       if (!ok) errors.push(`package.json: ${name}@${range} is not an exact pin`);
     }
   }
@@ -213,7 +213,7 @@ export function selfTest() {
   );
   expectFail('caret pin', checkPackage({ dependencies: { a: '^1.0.0' } }));
   expectFail('tilde pin', checkPackage({ devDependencies: { a: '~1.0.0' } }));
-  expectFail('workspace dependency outside @ritm', checkPackage({ dependencies: { a: 'workspace:*' } }));
+  expectFail('workspace dependency outside @reps', checkPackage({ dependencies: { a: 'workspace:*' } }));
   expectFail('the backend SDK', checkPackage({ dependencies: { '@supabase/supabase-js': '2.0.0' } }));
   expectFail('expo-updates', checkPackage({ dependencies: { 'expo-updates': '1.0.0' } }));
   expectFail('sentry', checkPackage({ dependencies: { '@sentry/react-native': '1.0.0' } }));
@@ -222,7 +222,7 @@ export function selfTest() {
   expectPass(
     'clean package',
     checkPackage({
-      dependencies: { expo: '58.0.16', '@ritm/shared': 'workspace:*' },
+      dependencies: { expo: '58.0.16', '@reps/shared': 'workspace:*' },
       scripts: { start: 'EXPO_NO_TELEMETRY=1 expo start' },
     }),
   );

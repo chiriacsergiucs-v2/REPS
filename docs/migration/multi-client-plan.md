@@ -1,16 +1,16 @@
 # Multi-client migration plan: web, Android and iPhone
 
-Status: draft for owner review. Nothing in this plan is built. Written 2026-12-16 from a read of `chiriacsergiucs-v2/RitM`
+Status: draft for owner review. Nothing in this plan is built. Written 2026-12-16 from a read of `chiriacsergiucs-v2/REPS`
 (branch `claude/peaceful-cannon-g2m7rp`) and of `alin-obedea/reserv` as the reference. Claims cite `file:line` where the
 repo shows them; "not found in the repo" marks what it does not show.
 
 ## 1. Summary
 
-Ritm today is one package: a Vite React 19 web app installed as a PWA (`package.json:1-9`, `pnpm-workspace.yaml:1-2`),
+Reps today is one package: a Vite React 19 web app installed as a PWA (`package.json:1-9`, `pnpm-workspace.yaml:1-2`),
 with native shells deferred (`docs/adr-done/ADR-002-application-platform.md:1`). The owner now wants a web platform, an
 Android app and an iPhone app. This plan restructures the repository into a pnpm workspace with `apps/web`,
 `apps/mobile` and shared `packages/*`, following reserv's layout, without copying reserv's backend, observability or
-tooling that Ritm's own rules forbid or already settle.
+tooling that Reps's own rules forbid or already settle.
 
 Three facts shape everything:
 
@@ -23,21 +23,21 @@ Three facts shape everything:
 3. **Store distribution brings new origins and costs** that QG-08 and EN-5 restrict: EAS build and update hosts, Apple and
    Google accounts. These are owner decisions, never assumed.
 
-## 2. Gap table: reserv element to Ritm
+## 2. Gap table: reserv element to Reps
 
-| # | Reserv element (source) | Ritm equivalent today | Action | Reason |
+| # | Reserv element (source) | Reps equivalent today | Action | Reason |
 | --- | --- | --- | --- | --- |
 | 1 | pnpm workspace `apps/*`, `packages/*` (`reserv/pnpm-workspace.yaml:1-3`) | one package, `packages: [.]` (`pnpm-workspace.yaml:3`) | Adopt | ADR-004 set the trigger: a second consumer exists |
-| 2 | `tsconfig.base.json` extended per package | one `tsconfig.json` with strict flags (`tsconfig.json:3-23`) | Adopt | Keep Ritm's stricter flags in the base |
-| 3 | `apps/web` (Vite + React) | `src/`, `index.html`, `vite.config.ts` at the root | Adapt | Move; keep base `/RitM/`, CSP meta and PWA shell plugins (`vite.config.ts:11-112`) |
-| 4 | `apps/mobile`, Expo SDK 58, Expo Router, `app.config.ts`, `eas.json` | none | Adapt | One mobile app, not two (Ritm has one role-aware app; verify with owner) |
+| 2 | `tsconfig.base.json` extended per package | one `tsconfig.json` with strict flags (`tsconfig.json:3-23`) | Adopt | Keep Reps's stricter flags in the base |
+| 3 | `apps/web` (Vite + React) | `src/`, `index.html`, `vite.config.ts` at the root | Adapt | Move; keep base `/REPS/`, CSP meta and PWA shell plugins (`vite.config.ts:11-112`) |
+| 4 | `apps/mobile`, Expo SDK 58, Expo Router, `app.config.ts`, `eas.json` | none | Adapt | One mobile app, not two (Reps has one role-aware app; verify with owner) |
 | 5 | `packages/tokens` (JSON to CSS and native theme) | design source is the external design-system artifact (`CLAUDE.md` Design source); no `.css` under `src` or `public` was found | Adapt | Verify how styling is done today in phase 2 |
-| 6 | `packages/i18n` (i18next, typed keys, `format*`) | own `t()` over typed `ro` table, `Intl` ro-RO (`src/platform/i18n/index.ts:1-19`) | Adapt | Extract Ritm's `t()`; do not adopt i18next (ADR-014 settled) |
+| 6 | `packages/i18n` (i18next, typed keys, `format*`) | own `t()` over typed `ro` table, `Intl` ro-RO (`src/platform/i18n/index.ts:1-19`) | Adapt | Extract Reps's `t()`; do not adopt i18next (ADR-014 settled) |
 | 7 | `packages/api-client`, `packages/contracts` (NestJS + Zod) | `src/platform/backend` (426 lines, only Supabase SDK importer) plus per-domain `data/` | Adapt | No NestJS; share the backend client and domain `data/` instead |
 | 8 | `packages/ui-native` | `src/ui-kit` (web DOM components) | Adapt | New RN kit built from the same tokens; the web kit stays |
 | 9 | `packages/observability`, Sentry | none; QG-08 "no analytics or telemetry package"; `ADR-016` pending | Skip | Forbidden for runtime telemetry |
 | 10 | NestJS, Drizzle, `packages/db`, Docker compose stack | Supabase migrations and SQL tests (`supabase/`) | Skip | ADR-005; authorization stays in the database |
-| 11 | oxlint | ESLint flat config with boundary and text rules (`eslint.config.js`) | Skip | ADR-004; the rules are Ritm's enforcement (EN-1..EN-5, QG-07) |
+| 11 | oxlint | ESLint flat config with boundary and text rules (`eslint.config.js`) | Skip | ADR-004; the rules are Reps's enforcement (EN-1..EN-5, QG-07) |
 | 12 | Jest + `jest-expo` for mobile | Vitest only (ADR-017) | Adapt | RN components need `jest-expo`; recorded as an ADR question |
 | 13 | EAS Build, Submit, Update, three profiles (`reserv/docs/adr-done/ADR-016`) | GitHub Pages deploy after CI (`.github/workflows/pages.yml`) | Adapt | Builds on demand only; OTA update needs owner approval (new origin) |
 | 14 | Maestro mobile flows, `web-e2e` package | Playwright in `e2e/` (smoke, paused until first prod release, G-124) | Adapt | `e2e/` and `playwright.config.ts` stay at the root (Task 703: they drive the built app by URL); Maestro later |
@@ -48,7 +48,7 @@ Three facts shape everything:
 ## 3. Target repository tree
 
 ```text
-ritm/
+reps/
 ├── apps/
 │   ├── web/                     moved from root: index.html, vite.config.ts, public/ and all of src/ (Task 703)
 │   └── mobile/                  Expo + Expo Router; app/ routes, app.config.ts, eas.json, assets/
@@ -64,7 +64,7 @@ ritm/
 ```
 
 Domain `ui/` folders: web screens go to `apps/web/src/domains/<d>/ui`, native screens to `apps/mobile/src/domains/<d>/ui`
-(recommended in phase 3). Folder names and the `@ritm/` scope are Defaults to confirm.
+(recommended in phase 3). Folder names and the `@reps/` scope are Defaults to confirm.
 
 ## 4. ADRs and owner decisions needed
 
@@ -104,13 +104,13 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   allowlist; (2) add `tsconfig.base.json` with the flags now in `tsconfig.json:3-23`; (3) `git mv` `index.html`, `vite.config.ts`, `public/` and the whole of `src/` (`src/main.tsx`, `src/app`, `src/shared`, `src/platform`, `src/ui-kit`, `src/domains`) into
   `apps/web`; `tests/`, `e2e/`, `playwright.config.ts`, `vitest.config.ts` and `eslint.config.js` stay at the root and are re-pointed (decided in Task 703:
   leaving the shared folders at the root would make `apps/web` import outside its package; tests also check `scripts/` and `docs/`, and e2e
-  drives the built app by URL; phase 2 extracts the packages from `apps/web/src`); (4) `apps/web/package.json` (`@ritm/web`) carries the
+  drives the built app by URL; phase 2 extracts the packages from `apps/web/src`); (4) `apps/web/package.json` (`@reps/web`) carries the
   runtime dependencies and the build tools, the root keeps the test, lint and tooling dependencies, same exact versions; (5) the root `package.json` keeps every script name; only the app
-  scripts (`dev`, `demo`, `build`, `preview`) become `pnpm --filter @ritm/web` calls and the build output is `apps/web/dist`; lint, typecheck, `test:*`, `plan:*` and `check:*` stay at the root; (6) update every hard-coded
+  scripts (`dev`, `demo`, `build`, `preview`) become `pnpm --filter @reps/web` calls and the build output is `apps/web/dist`; lint, typecheck, `test:*`, `plan:*` and `check:*` stay at the root; (6) update every hard-coded
   `src/` path: 134 files reference `src/(app|platform|shared|ui-kit|domains)` across `scripts/`, `tests/`, `.github/`,
   `eslint.config.js`, `vite.config.ts` and `docs/flow-04/domains.md`; (7) extend `scripts/ci/impact-matcher.mjs`
   (product regex at line ~59 matches `src/domains/...` only) and its test `tests/ci/impact-matcher.test.mjs`;
-  (8) keep the `pages.yml` build working (`pnpm build` is the same command, base stays `/RitM/`).
+  (8) keep the `pages.yml` build working (`pnpm build` is the same command, base stays `/REPS/`).
 - Depends on: Phase 0. Rollback: revert the squash merge; no data or migrations touched. Risk: the path-matching
   scripts and the architecture tests (`tests/architecture/rules.ts`, `source.ts`) break silently; the matcher defaults to
   `full`, so a miss costs minutes, not correctness. Size: L. ADR or owner: covered by the new ADR.
@@ -133,24 +133,24 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   storage port of step (5) for the device store, and the lint half of step (7) are done in `packages/shared`,
   `packages/i18n`, `packages/device` and `packages/backend`. (a) Packages are source-only: `exports` point at
   `./src/*.ts`, no build step; Vite, Vitest and tsc consume them through the existing Bundler resolution.
-  (b) `@ritm/device` is added: ports only (types and interfaces, `registerDeviceStore`); until an implementation is
+  (b) `@reps/device` is added: ports only (types and interfaces, `registerDeviceStore`); until an implementation is
   registered every call answers `storage_unavailable`. The IndexedDB implementation stays in
   `apps/web/src/platform/device-store`, implements the port and registers itself. (c) `appearance` and `read-cache`
   stay in `apps/web/src/platform`: only web code uses them, so a port there would have no second client yet; a native
-  implementation decides this again in Phase 3. (d) `@ritm/backend` is configured by `configureBackend` with settings,
+  implementation decides this again in Phase 3. (d) `@reps/backend` is configured by `configureBackend` with settings,
   a session store and an environment; `apps/web/src/platform/setup.ts` builds the browser implementations and
   `main.tsx` calls it first. The package holds no `window`, `document`, `navigator`, `localStorage` or `import.meta`.
   (e) `packages/tokens` is deferred, not built: no stylesheet exists in the repo (Question 172); the web look comes from
   the design-system artifact. (f) Step (3), the domain packages, is Task 704b.
 - Task 704b record (2026-12-16; second half of this phase, authorised by Accepted ADR-032): step (3) is done. Each of the
   seven domains' platform-neutral `model/` and `data/` moved (`git mv`) to `packages/domain-<d>`
-  (`@ritm/domain-<d>`, source-only; `exports` `.`, `./model`, `./data`; `sideEffects: false`); `ui/` stays in
+  (`@reps/domain-<d>`, source-only; `exports` `.`, `./model`, `./data`; `sideEffects: false`); `ui/` stays in
   `apps/web/src/domains/<d>/ui` and `apps/web/src/domains/<d>/index.ts` is the web composition (`export * from
-  '@ritm/domain-<d>'` plus the screens). Each package's dependencies are the domain matrix plus `@ritm/shared`,
-  `@ritm/backend` and `@ritm/device` where the code needs them (`DOMAIN_MATRIX` stays in `eslint.config.js` and
+  '@reps/domain-<d>'` plus the screens). Each package's dependencies are the domain matrix plus `@reps/shared`,
+  `@reps/backend` and `@reps/device` where the code needs them (`DOMAIN_MATRIX` stays in `eslint.config.js` and
   `tests/architecture/rules.ts`, equal to `docs/flow-04/domains.md`, EN-7). (a) Identity's data read `MODES`, `SURFACES`
   and `FALLBACK_DEFAULTS` from `apps/web/src/platform/appearance`, which a package may not import; the three constants and
-  their types moved to `@ritm/shared/appearance`, and the platform file re-exports them (no behaviour change). (b) Without
+  their types moved to `@reps/shared/appearance`, and the platform file re-exports them (no behaviour change). (b) Without
   `sideEffects: false` in the domain packages the start chunk grew by 1,926 gzip bytes (barrel re-exports kept whole
   modules); with it the start chunk is 11 bytes above the Task 704a build, the chunk list and byte total unchanged.
   (c) `tests/integration/stack.ts` imports the identity consent constant by relative path so `sqlClosure` in
@@ -182,10 +182,10 @@ Each phase is one pull request, or one per package where marked. Checks at the e
   Query. (b) Step (2): the session is held in `expo-secure-store` through its synchronous `getItem` and `setItem` (no
   synchronous delete: a removal is tombstoned and written through). (c) Step (3): the device store is
   AsyncStorage with the web adapter's semantics (`unreadable`, `storage_unavailable`, keys scoped by account id).
-  (d) Step (4): `@ritm/tokens` copies the artifact's `tokens.json` unchanged and generates a typed native theme (four
-  themes, dark glass default, glass drawn as solid until blur is decided); `@ritm/ui-native` is the kit. No web stylesheet
+  (d) Step (4): `@reps/tokens` copies the artifact's `tokens.json` unchanged and generates a typed native theme (four
+  themes, dark glass default, glass drawn as solid until blur is decided); `@reps/ui-native` is the kit. No web stylesheet
   is generated. (e) Step (5): the QG-07 rule, the network rules and the DOM-global ban apply to `.tsx` under `apps/mobile`;
-  only `apps/mobile/src/platform` imports `@ritm/backend` and `@ritm/device`. (f) Step (7): one install script is
+  only `apps/mobile/src/platform` imports `@reps/backend` and `@reps/device`. (f) Step (7): one install script is
   allowed, `@parcel/watcher`, because pnpm 10.28's `strictDepBuilds` also fails on an ignored one (its script does nothing
   without `npm_config_build_from_source`). (g) Step (8): root scripts `mobile:*` and `tokens:*`. (h) Typecheck: the root
   program excludes `apps/mobile` and `packages/ui-native`, because React Native's and Expo's global types redeclare

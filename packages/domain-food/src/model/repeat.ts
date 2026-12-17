@@ -3,8 +3,8 @@
 // Confirm that saves. The device stops an eighth pick (the dialog cannot pick beyond the limit) and the database
 // refuses more than 7 again (`too_many`), never cutting the list (QG-15). A date listed twice is refused, as the
 // database does (`duplicate`). Pure: imports only the kernel (EN-4).
-import type { CivilDate } from '@ritm/shared/time';
-import { err, ok, type Result } from '@ritm/shared/result';
+import type { CivilDate } from '@reps/shared/time';
+import { err, ok, type Result } from '@reps/shared/result';
 
 /** BR-049: at most 7 destination dates in one repeat. */
 export const REPEAT_MAX_DATES = 7;

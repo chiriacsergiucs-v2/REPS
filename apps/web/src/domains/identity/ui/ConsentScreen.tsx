@@ -3,13 +3,13 @@
 // answer opens the journal (online-first, ADR-010); "Nu acum" opens the account, from where the person can sign out.
 // The server refuses journal writes without consent whatever this screen shows (F-003).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@ritm/i18n';
-import { newOperationId } from '@ritm/backend';
+import { t, type MessageKey } from '@reps/i18n';
+import { newOperationId } from '@reps/backend';
 import { CONTROLLER_PLACEHOLDER, type ControllerResult } from '../../../platform/controller.ts';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 import { Button } from '../../../ui-kit/index.ts';
-import type { IdentityData } from '@ritm/domain-identity/data';
-import type { HealthConsent } from '@ritm/domain-identity/model';
+import type { IdentityData } from '@reps/domain-identity/data';
+import type { HealthConsent } from '@reps/domain-identity/model';
 
 export interface ConsentScreenProps {
   identity: IdentityData;

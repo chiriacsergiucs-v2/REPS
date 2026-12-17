@@ -14,11 +14,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
 /** Fake, public, local-stack only. Must equal the password hashed in supabase/demo/seed.sql. */
-const DEMO_PASSWORD = 'ritm-demo-only';
+const DEMO_PASSWORD = 'reps-demo-only';
 
 export const DEMO_ROLES = {
-  user: { email: 'atlet@demo.ritm.test', landing: 'jurnal' },
-  trainer: { email: 'antrenor@demo.ritm.test', landing: 'conexiuni' },
+  user: { email: 'atlet@demo.reps.test', landing: 'jurnal' },
+  trainer: { email: 'antrenor@demo.reps.test', landing: 'conexiuni' },
 } as const;
 export type DemoRole = keyof typeof DEMO_ROLES;
 
@@ -68,7 +68,7 @@ const UNAVAILABLE =
 
 export function demoRoutes(): Plugin {
   return {
-    name: 'ritm-demo-routes',
+    name: 'reps-demo-routes',
     apply: 'serve',
     configureServer(server) {
       const base = server.config.base.endsWith('/') ? server.config.base : `${server.config.base}/`;

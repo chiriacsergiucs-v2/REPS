@@ -3,9 +3,9 @@
 // client's comments read as missing and a publish answers `denied` (D-349, D-424).
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 import { note } from '../fakes/coaching.ts';
 import { WIDTHS } from '../setup.tsx';
 import {

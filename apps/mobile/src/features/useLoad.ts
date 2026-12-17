@@ -2,7 +2,7 @@
 // a change confirmed elsewhere shows at the next look (the native counterpart of the web's refetch on window focus);
 // `reload` reads again.
 import { useFocusEffect } from 'expo-router';
-import type { Result } from '@ritm/shared/result';
+import type { Result } from '@reps/shared/result';
 import { useCallback, useState } from 'react';
 
 export type Load<T, E> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: E };

@@ -1,11 +1,11 @@
 // Import 5/5, result (SCR-054, F-023 A1, A2; SM-5 Imported; native). What was imported and what was not, with label-then-number
 // copy so no plural agreement is needed (RV3-012). Reached only after the server confirmed (here or for an import resent at
 // launch); a direct visit without a result goes back to step 1.
-import { t } from '@ritm/i18n';
-import { AppText, Button } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { AppText, Button } from '@reps/ui-native';
 import { useEffect, useRef } from 'react';
 import { useTransferContext, WizardPage, type TransferContext } from './shared.tsx';
-import { dropSentImport } from '@ritm/domain-transfer';
+import { dropSentImport } from '@reps/domain-transfer';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function ResultScreen() {

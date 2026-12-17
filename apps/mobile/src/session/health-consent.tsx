@@ -3,7 +3,7 @@
 // consent (F-003). The app reads the latest record once per sign-in; a read that fails (offline, unconfirmed) does not
 // gate. No journal screen exists in the mobile app yet (Task 708), so nothing is gated here; the account section and the
 // consent step read and change the state.
-import { consentStatus, latestConsent, type ConsentStatus, type HealthConsent } from '@ritm/domain-identity';
+import { consentStatus, latestConsent, type ConsentStatus, type HealthConsent } from '@reps/domain-identity';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSession } from './session.tsx';
 

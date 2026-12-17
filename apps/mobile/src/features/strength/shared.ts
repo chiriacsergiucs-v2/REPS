@@ -1,9 +1,9 @@
 // Text helpers shared by the native strength screens: every visible string goes through t() (QG-07, ADR-014); decimals are
 // formatted exactly in ro-RO (D-408), never through a float. The same rules as apps/web/src/domains/strength/ui/shared.tsx.
-import { formatCivilDate, formatDecimal, LOCALE, t } from '@ritm/i18n';
-import type { LoadUnit, SetProblem, StrengthError } from '@ritm/domain-strength';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+import { formatCivilDate, formatDecimal, LOCALE, t } from '@reps/i18n';
+import type { LoadUnit, SetProblem, StrengthError } from '@reps/domain-strength';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
 import type { CommandError } from '../../platform/journal.ts';
 
 /** "37,5 kg × 8": the stored value and unit, never converted (BR-015, D-310). */

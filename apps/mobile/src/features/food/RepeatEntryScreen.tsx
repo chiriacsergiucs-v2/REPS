@@ -4,7 +4,7 @@
 // (QG-15). Confirm sends one command with one operation id: an unconfirmed answer locks the list and Retry resends the same
 // id and dates (BR-019); offline sends nothing and keeps the dates. A native date picker is Question 763, so dates are
 // typed as YYYY-MM-DD (not built: the picker).
-import { t, formatCivilDate, type MessageKey } from '@ritm/i18n';
+import { t, formatCivilDate, type MessageKey } from '@reps/i18n';
 import {
   addRepeatDate,
   foodData,
@@ -12,10 +12,10 @@ import {
   type FoodEntry,
   type RepeatDateProblem,
   type RepeatError,
-} from '@ritm/domain-food';
-import type { Uuid } from '@ritm/shared/ids';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import type { Uuid } from '@reps/shared/ids';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';

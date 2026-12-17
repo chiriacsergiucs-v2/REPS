@@ -2,8 +2,8 @@
 // that `strength/data` writes through the platform draft store. Positions stay 1..n in saved order; a set id is never
 // reused; sets keep the unit they were saved with. `parseDraft` is the integrity check on load (F-019 validation): a
 // record it cannot read is reported as unreadable and kept, never repaired.
-import { isDecimal } from '@ritm/shared/decimal';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { isDecimal } from '@reps/shared/decimal';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import {
   civilDateAt,
   isIanaZone,
@@ -11,7 +11,7 @@ import {
   type CivilDate,
   type IanaZone,
   type Instant,
-} from '@ritm/shared/time';
+} from '@reps/shared/time';
 import type { DraftSet, WorkoutDraft } from './types.ts';
 import type { ValidSet } from './set.ts';
 

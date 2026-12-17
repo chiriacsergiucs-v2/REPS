@@ -1,8 +1,8 @@
 // The bottom tabs of the signed-in app (navigation.md §1; Task 707): Mâncare, Antrenamente (Task 708), Conexiuni and Cont.
 // The pushed food and workout screens (label, energy, goals, active workout) are in app/(app)/food and strength. The role is not a switch: the connections screen shows the trainer's section once the account
 // has a client relationship or a pending invitation, as the web shell does.
-import { t } from '@ritm/i18n';
-import { useTheme } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { useTheme } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
 
 export default function TabsLayout() {

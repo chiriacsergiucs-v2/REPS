@@ -3,9 +3,9 @@
 // from a column or is one fixed unit for every row (BR-039). "Continuă" is aria-disabled until the required fields
 // are mapped; pressing it then announces which are missing (UIAC-SCR051-01).
 import { useEffect, useId, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import { ChoiceGroup, TextField } from '../../../ui-kit/index.ts';
-import type { LoadUnit } from '@ritm/domain-transfer/model';
+import type { LoadUnit } from '@reps/domain-transfer/model';
 import { columnName, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
   headerOf,
@@ -16,7 +16,7 @@ import {
   updateWizard,
   type LoadDraft,
   type MappingDraft,
-} from '@ritm/domain-transfer';
+} from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';

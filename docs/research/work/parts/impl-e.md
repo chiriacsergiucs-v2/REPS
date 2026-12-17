@@ -1,9 +1,9 @@
 # Implementation per catalogue feature: social, coach, community, premium, pricing and account
 
-Step S16, part E of `goals/ritm-feature-plan.md`. Scope: catalogue areas 13.8 (Social, coach and community) and 13.9
+Step S16, part E of `goals/reps-feature-plan.md`. Scope: catalogue areas 13.8 (Social, coach and community) and 13.9
 (Premium, pricing and account) of `docs/research/competitor-research.md`. Every cell is copied or condensed from the
 raw rows and chapters 2-10, with the line of `docs/research/competitor-research.md` in the last column. "Not recorded"
-means the chapters are silent; nothing is filled from outside knowledge. Proposals only: nothing here changes Ritm's scope.
+means the chapters are silent; nothing is filled from outside knowledge. Proposals only: nothing here changes Reps's scope.
 
 Coverage: 16 catalogue features, 16 blocks. Raw rows expected from the mapping table in chapter 13: 40 (21 in area 13.8,
 19 in area 13.9). Raw rows covered: 40, each in exactly one block row (script at the end of this file).
@@ -232,7 +232,7 @@ Kept outside the repository at `/tmp/claude-0/s/748617228305/scratchpad/verify_e
 import re,sys
 sys.path.insert(0,'/tmp/claude-0/s/748617228305/scratchpad')
 import gen_e
-C=open('/home/user/RitM/docs/research/competitor-research.md').read()
+C=open('/home/user/REPS/docs/research/competitor-research.md').read()
 mapping={}
 for m in re.finditer(r'(SRL|CV|MERO|MFP|YAZIO|LOSEIT)-(\d+)=(CAT-\d+)',C.split('### 13.13')[1]): mapping['RAW-%s-%s'%(m.group(1),m.group(2))]=m.group(3)
 mine={r for r,c in mapping.items() if 76<=int(c[4:])<=91}

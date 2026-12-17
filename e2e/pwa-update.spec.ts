@@ -10,10 +10,10 @@ import { expect, test } from '@playwright/test';
 import { startStaticHost, type StaticHost } from './support/static-host.ts';
 
 function buildWithSha(sha: string): string {
-  const dir = mkdtempSync(join(tmpdir(), `ritm-${sha}-`));
+  const dir = mkdtempSync(join(tmpdir(), `reps-${sha}-`));
   execFileSync(
     'pnpm',
-    ['--filter', '@ritm/web', 'exec', 'vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'],
+    ['--filter', '@reps/web', 'exec', 'vite', 'build', '--outDir', dir, '--emptyOutDir', '--logLevel', 'error'],
     {
       env: { ...process.env, VITE_BUILD_SHA: sha },
       stdio: 'inherit',
@@ -59,7 +59,7 @@ test('T-245 a redeployed build is offered with "Reîncarcă" and served after it
     return { keys, urls };
   });
   expect(cached.keys).toHaveLength(1);
-  expect(cached.keys[0]).toMatch(/^ritm-shell-sha-first-/);
+  expect(cached.keys[0]).toMatch(/^reps-shell-sha-first-/);
   expect(cached.urls).not.toContain('/REPS/not-a-shell-file.json');
   expect(cached.urls).toContain('/REPS/index.html');
   expect(cached.urls.every((u) => u.startsWith('/REPS/') && !u.endsWith('sw.js') && !u.endsWith('404.html'))).toBe(

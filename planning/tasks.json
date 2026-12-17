@@ -38091,7 +38091,7 @@
       "title": "Native glass blur and shadows from the tokens (decide expo-blur, then draw the glass themes)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           173
@@ -38107,11 +38107,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request #225 (CI run: see the PR). Owner decision 2026-12-17: expo-blur 58.0.7 (MIT, no dependencies; check:licences 0 on the telemetry denylist). packages/tokens: glassEdge (highlight and outer shadow) generated from tokens.json, null in the solid themes. @ritm/ui-native: Surface draws the blur (BlurComponent given to ThemeProvider by apps/mobile/app/_layout.tsx), the top highlight and the shadow in the glass themes; used by ListRow, StatusBanner, ToggleRow, ConfirmDialog and the mobile Card; solid themes unchanged. Contrast over the glass fill, computed over the flat page: ink 17.63 and muted 7.52 (dark glass), ink 18.70 and muted 6.02 (light glass), all above 4.5:1. Local run (Node 22; repo wants 24): typecheck, lint, format:check, tokens:check, check:mobile, check:licences, mobile:export, mobile jest 48, vitest tests/architecture, tests/platform, tests/ci exit 0. Not verified: CI, the look on a device (Task 747); blur intensity (glass blur x 3) and shadow radius are approximations; Android draws no outer shadow. Uncovered: two rows in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 705 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Owner answered yes to expo-blur. Built in pull request #225 (goal run, Epic 196)."
         }
       ],
       "was": [],

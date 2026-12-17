@@ -1,6 +1,7 @@
 import { Modal, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
+import { Surface } from './Surface.tsx';
 import { useTheme } from './theme.tsx';
 
 export type ConfirmDialogProps = {
@@ -38,21 +39,13 @@ export function ConfirmDialog({
           backgroundColor: theme.colors.surface100,
         }}
       >
-        <View
-          accessibilityViewIsModal
-          style={{
-            gap: theme.spacing.space4,
-            padding: theme.spacing.space6,
-            borderRadius: theme.radius.lg,
-            borderWidth: 1,
-            borderColor: theme.colors.cardBorder,
-            backgroundColor: theme.colors.surface200,
-          }}
-        >
-          <AppText variant="body">{title}</AppText>
-          {body ? <AppText color="muted">{body}</AppText> : null}
-          <Button label={confirmLabel} variant={tone === 'danger' ? 'danger' : 'primary'} onPress={onConfirm} />
-          <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
+        <View accessibilityViewIsModal>
+          <Surface style={{ gap: theme.spacing.space4, padding: theme.spacing.space6 }}>
+            <AppText variant="body">{title}</AppText>
+            {body ? <AppText color="muted">{body}</AppText> : null}
+            <Button label={confirmLabel} variant={tone === 'danger' ? 'danger' : 'primary'} onPress={onConfirm} />
+            <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
+          </Surface>
         </View>
       </View>
     </Modal>

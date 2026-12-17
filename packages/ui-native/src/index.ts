@@ -8,6 +8,7 @@ export { ListRow, type ListRowProps } from './ListRow.tsx';
 export { Loading } from './Loading.tsx';
 export { Screen, type ScreenProps } from './Screen.tsx';
 export { OfflineBanner, StatusBanner, type StatusBannerProps } from './StatusBanner.tsx';
+export { Surface, type SurfaceProps } from './Surface.tsx';
 export { TextField, type TextFieldProps } from './TextField.tsx';
 export { ToggleRow, type ToggleRowProps } from './ToggleRow.tsx';
-export { statusBarStyle, ThemeProvider, useTheme } from './theme.tsx';
+export { statusBarStyle, ThemeProvider, useBlur, useTheme, type BlurComponent } from './theme.tsx';

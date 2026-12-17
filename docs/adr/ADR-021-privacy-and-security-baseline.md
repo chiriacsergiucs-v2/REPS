@@ -17,11 +17,11 @@ training records and coaching notes of pilot participants in Romania [B:609], [B
 - **External legal fact:** Regulation (EU) 2016/679 (GDPR) governs processing of personal data of people in the EU.
   Article 9(1) prohibits processing "data concerning health" unless an exception applies, and 9(2)(a) allows it when
   "the data subject has given explicit consent … for one or more specified purposes" (text read from the gdpr-info.eu
-  mirror on 2026-12-08; the EUR-Lex primary page did not render in this session). **Whether Ritm's nutrition and
+  mirror on 2026-12-08; the EUR-Lex primary page did not render in this session). **Whether Reps's nutrition and
   training records are "data concerning health" is a legal question for FLOW 06 and the owner, not decided here.**
 - Furniture Builder recorded GDPR and Romanian ePrivacy Law 506/2004 as applying to its accounts, supervised by ANSPDCP,
   as "engineering guidance, not legal advice" (FB `docs/adr-done/ADR-130…`, Context); its owner published without legal
-  review (FB ADR-130 answer G-233). That is FB's decision, not Ritm's.
+  review (FB ADR-130 answer G-233). That is FB's decision, not Reps's.
 - Media can carry location metadata [B:67-71]; derived totals can disclose hidden days [B:75-77]; file links can survive
   revocation [B:61-65].
 - Pilot evaluation needs ids and metadata only [B:724].

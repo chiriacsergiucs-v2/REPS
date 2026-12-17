@@ -1,11 +1,11 @@
 // C-FO-10 validateFoodEntryInput (BR-001..BR-005, BR-010, BR-013; D-301, D-304, D-305, D-341): the form's raw values
 // become a FoodEntryInput, or every failing rule is returned. Save is enabled only on `ok`. The server runs the same
 // vectors (`private.food_validate`, T-057); this check never replaces it (ADR-012). Nothing is clamped or repaired.
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
-import type { Invalid } from '@ritm/shared/errors';
-import type { Uuid } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import { isIanaZone, parseCivilDate } from '@ritm/shared/time';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import type { Invalid } from '@reps/shared/errors';
+import type { Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import { isIanaZone, parseCivilDate } from '@reps/shared/time';
 import { computePortionEnergy } from './energy.ts';
 import { NUTRIENT_KEYS, perBasisField, type NutrientDraft } from './nutrients.ts';
 import type {

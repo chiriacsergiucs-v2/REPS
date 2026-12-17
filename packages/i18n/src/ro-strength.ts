@@ -149,7 +149,7 @@ export const roStrength = {
 
   'export.title': 'Exportă antrenamentele (CSV)',
   'export.download': 'Descarcă fișierul',
-  'export.leaves': 'După descărcare, fișierul nu mai este protejat de controalele de acces din Ritm.',
+  'export.leaves': 'După descărcare, fișierul nu mai este protejat de controalele de acces din Reps.',
   'export.needsOnline': 'Exportul are nevoie de conexiune.',
   'export.none': 'Niciun antrenament de exportat',
   'export.preparing': 'Se pregătește fișierul…',

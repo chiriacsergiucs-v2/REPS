@@ -1,13 +1,13 @@
-// SCR-055 Export workouts, CSV (F-060, WP-061; screens.md). The scope and the "leaves Ritm" notice are shown before the
+// SCR-055 Export workouts, CSV (F-060, WP-061; screens.md). The scope and the "leaves Reps" notice are shown before the
 // download (AC-F060-02). The server returns only the caller's own rows (C-TR-07, AC-F060-03); the file is built on the
 // device. The base format is the comma variant of docs/flow-10/owner-decisions.md, decided
 // 2026-12-14 (OPEN-312, D-476; model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
 // behaviour (the root class is now `export`, with the same rules in transfer.css).
 import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import { civilDateAt } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import { civilDateAt } from '@reps/shared/time';
 import { Button } from '../../../ui-kit/index.ts';
-import { formatExportCsv, type ExportHeaders } from '@ritm/domain-transfer/model';
+import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer/model';
 import type { SaveFile, TransferContext } from './shared.tsx';
 
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).

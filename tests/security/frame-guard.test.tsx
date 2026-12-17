@@ -6,7 +6,7 @@ import { render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { FrameRefusal, isFramed } from '../../apps/web/src/app/FrameGuard.tsx';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 
 afterEach(() => {
   vi.restoreAllMocks();

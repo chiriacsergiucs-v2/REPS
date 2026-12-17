@@ -1,11 +1,11 @@
-// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453, D-472): IndexedDB database `ritm`, version 3, with
+// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453, D-472): IndexedDB database `reps`, version 3, with
 // the account-keyed stores `workoutDrafts`, `pendingCommands`, `importDrafts` (the import wizard's same-device draft,
 // G-075) and `importResults` (the answered result of an import resent at launch, kept until seen, G-133). A write resolves only after its transaction has
 // completed with strict durability, so "Salvat pe acest dispozitiv" is shown only for a record that is on the device
 // (T-082). A record that cannot be read is returned as `unreadable` with its raw value and never deleted (ADR-010,
 // FB ADR-012 "never delete rows the app cannot read"). Persistent storage is requested on the first write (D-429).
 //
-// This is the web adapter of the `@ritm/device` port (ADR-032, Task 704): the IndexedDB implementation, registered
+// This is the web adapter of the `@reps/device` port (ADR-032, Task 704): the IndexedDB implementation, registered
 // through `registerWebDeviceStore` (called by apps/web/src/platform/setup.ts and once more when this module loads).
 import {
   registerDeviceStore,
@@ -16,11 +16,11 @@ import {
   type PendingCommandStore,
   type StorageUnavailable,
   type StoredDraft,
-} from '@ritm/device';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+} from '@reps/device';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 
-export const DB_NAME = 'ritm';
+export const DB_NAME = 'reps';
 /**
  * Version 2 (G-075, D-453) adds `importDrafts`; version 3 (G-133, D-472) adds `importResults`. A new version adds an
  * upgrade step and the T-202 test (D-715).
@@ -223,7 +223,7 @@ export const webDeviceStore: DeviceStore = {
   purgeImportRecordsExcept,
 };
 
-/** Registers the IndexedDB store with `@ritm/device`; safe to call more than once. */
+/** Registers the IndexedDB store with `@reps/device`; safe to call more than once. */
 export function registerWebDeviceStore(): void {
   registerDeviceStore(webDeviceStore);
 }

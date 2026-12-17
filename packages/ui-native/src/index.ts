@@ -1,4 +1,4 @@
-// @ritm/ui-native (ADR-032, Task 705): the React Native kit of the mobile app, built from @ritm/tokens.
+// @reps/ui-native (ADR-032, Task 705): the React Native kit of the mobile app, built from @reps/tokens.
 export { AppText, type AppTextProps } from './AppText.tsx';
 export { Checkbox, type CheckboxProps } from './Checkbox.tsx';
 export { ChoiceGroup, type ChoiceGroupProps } from './ChoiceGroup.tsx';

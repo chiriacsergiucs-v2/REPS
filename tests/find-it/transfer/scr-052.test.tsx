@@ -2,7 +2,7 @@
 // (UIAC-SCR052-01) and an exact-name match is suggested but never preselected (UIAC-SCR052-02, C-TR-09, BR-040).
 import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import {

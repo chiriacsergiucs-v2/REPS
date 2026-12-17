@@ -3,10 +3,10 @@
 // sessions, newest first. The draft is read back from the native device store at every launch, so a workout survives closing
 // the app (ADR-010). An unconfirmed finish is retried once at launch with its stored operation id (D-426, BR-019). A second
 // start while a draft exists asks to continue or discard it (D-315).
-import { t } from '@ritm/i18n';
-import { tActivity } from '@ritm/i18n/activity';
-import { strengthData, type WorkoutDraft, type WorkoutSession } from '@ritm/domain-strength';
-import { AppText, Button, ListRow, Screen, StatusBanner } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { tActivity } from '@reps/i18n/activity';
+import { strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
+import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';

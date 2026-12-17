@@ -1,7 +1,7 @@
 // Route constants and the navigation items (navigation.md §1-§3; UI-D02: links between domains are built from these
 // constants, never by importing another domain's screen). A path whose feature is disabled is written only inside its
 // feature constant's branch, so it is absent from a build that disables the feature (T-201).
-import type { MessageKey } from '@ritm/i18n';
+import type { MessageKey } from '@reps/i18n';
 import type { IconName } from '../ui-kit/index.ts';
 import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';

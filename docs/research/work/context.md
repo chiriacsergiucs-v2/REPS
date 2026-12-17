@@ -1,23 +1,23 @@
-# Context for the Ritm feature plan (step S01)
+# Context for the Reps feature plan (step S01)
 
-Output of step S01 of `goals/ritm-feature-plan.md`. Gathered 2026-12-11 on branch `claude/ritm-feature-plan` at commit
+Output of step S01 of `goals/reps-feature-plan.md`. Gathered 2026-12-11 on branch `claude/reps-feature-plan` at commit
 `384a856`. Every fact carries `path:line` read in this session or the tool output it came from. Anything not read in this
-session is tagged `[VERIFY]`. Language: English (`goals/ritm-feature-plan.md:140`).
+session is tagged `[VERIFY]`. Language: English (`goals/reps-feature-plan.md:140`).
 
 ## 1. What can be reached
 
 | Capability | Result | Evidence |
 | --- | --- | --- |
-| File access to the repository | Yes: read, write, search under `/home/user/RitM` | Tools used in this session |
+| File access to the repository | Yes: read, write, search under `/home/user/REPS` | Tools used in this session |
 | Web access | Yes through the agent proxy: `curl https://example.com` returned `HTTP 200` | Bash tool output, this session |
-| Git remote | `origin` is `https://github.com/chiriacsergiucs-v2/RitM` (fetch and push); `git ls-remote --heads origin` listed remote branches | `git remote -v`, `git ls-remote` output |
-| Current branch | `claude/ritm-feature-plan`; tip `384a856` "Competitor research, feature-plan goal and 'run goals' entry point (#19)" | `git rev-parse`, `git log` output |
+| Git remote | `origin` is `https://github.com/chiriacsergiucs-v2/REPS` (fetch and push); `git ls-remote --heads origin` listed remote branches | `git remote -v`, `git ls-remote` output |
+| Current branch | `claude/reps-feature-plan`; tip `384a856` "Competitor research, feature-plan goal and 'run goals' entry point (#19)" | `git rev-parse`, `git log` output |
 | Node | `v22.23.5`; `package.json:8-10` requires `>=24` and `.nvmrc:1` says `24`; every `pnpm` call prints "Unsupported engine" warnings; the checks still run | `node -v`, `package.json:8-10`, `.nvmrc:1` |
 | pnpm | `10.28.0`, equal to `packageManager` at `package.json:7` | `pnpm -v` |
 | Docker | Client `29.9.3` is installed; the daemon is NOT reachable ("failed to connect to the docker API at unix:///var/run/docker.sock"). So `pnpm test:sql` and `pnpm test:integration` cannot run here; CLAUDE.md says SQL tests then run in CI only (D-714) | `docker info` output; `CLAUDE.md:70-71` |
 | Supabase CLI | A dev dependency (`supabase` 2.122.1) at `package.json:67`; needs Docker to start the local stack (`CLAUDE.md:70`) | `package.json`, `CLAUDE.md:70` |
 | Connectors | The session lists Gmail, Supabase and Claude Docs connectors; none is needed for S01 and none was called | Session tool list |
-| Web research rule | Only to verify a named library, service or platform fact, not to add competitors | `goals/ritm-feature-plan.md:141` |
+| Web research rule | Only to verify a named library, service or platform fact, not to add competitors | `goals/reps-feature-plan.md:141` |
 
 ## 2. Guide files
 
@@ -55,7 +55,7 @@ logs; visible text in Romanian through `t()` with typed keys and `ro-RO` formatt
 commands and a same-device workout draft, offline finishing not built (ADR-010); typed errors, no silent clamping;
 "never invent a domain, legal or provider fact; it becomes an OPEN item"; fix the cause of a failing check, never weaken
 it; stop conditions at `docs/flow-07/operating-model.md` §7.2. The goal restates the Facts rule at
-`goals/ritm-feature-plan.md:57`.
+`goals/reps-feature-plan.md:57`.
 
 ### 2.4 Modes and stop conditions
 
@@ -69,24 +69,24 @@ it; stop conditions at `docs/flow-07/operating-model.md` §7.2. The goal restate
   check fails for a cause outside the package; (6) in `auto`, low confidence; (7) the work would add or enable a feature
   outside the approved scope.
 - Relevance to this goal: the goal writes proposals only and does not build, so stop condition 7 is met by the goal's own
-  rule that nothing changes the approved scope (`goals/ritm-feature-plan.md:36-39`).
+  rule that nothing changes the approved scope (`goals/reps-feature-plan.md:36-39`).
 
 ### 2.5 Evidence and git rules
 
 - "Pushed is not merged is not deployed is not live-verified"; a claim comes from a tool result in the session or says
   "unverified" (`CLAUDE.md:108-112`).
 - One short-lived branch and one pull request per package; squash merge (`CLAUDE.md:103-106`). This goal instead commits
-  on the session's working branch, one commit per step, and does not merge (`goals/ritm-feature-plan.md:142`).
+  on the session's working branch, one commit per step, and does not merge (`goals/reps-feature-plan.md:142`).
 
 ### 2.6 goals/README.md and the goal file
 
 - `goals/README.md:3-16` defines `run goals`: a goal is resumable when it has a state file; run the first pending step;
   never rerun a `done` step; stop on `invalid` or `blocked`. The goal table is at `goals/README.md:20-24`; this goal is
   "Resumable, 34 steps" (`goals/README.md:22`).
-- `goals/ritm-feature-plan.md` (187 lines, 16794 bytes): How to run `:3-29`, Context `:31-39`, Inputs `:41-50`, Rules for
+- `goals/reps-feature-plan.md` (187 lines, 16794 bytes): How to run `:3-29`, Context `:31-39`, Inputs `:41-50`, Rules for
   every step `:52-70`, Steps table `:80-115`, field lists `:117-124`, Defaults `:126-142`, Agents `:144-151`, Checks
   `:153-178`, Limits (max loops 3 per step) `:180-182`, Report `:184-187`.
-- Intermediate results live in `docs/research/work/` in the repo (`goals/ritm-feature-plan.md:28-29`).
+- Intermediate results live in `docs/research/work/` in the repo (`goals/reps-feature-plan.md:28-29`).
 
 ## 3. Conventions
 
@@ -119,13 +119,13 @@ from an example.
 | RISK-###, TH-###, KA-###, LEG-##, SCR-###, CMP-### | Risk, threat, knowledge-audit item, legal item, screen, component | FLOW 06, 05 and 01 files | RISK-023, TH-048, KA-154, LEG-25, SCR-055, CMP-209 `[VERIFY]` for the last |
 | SRC-##, APF-R## | Source manifest row, APF review finding | `docs/flow-01/source-manifest.md`, `docs/apf/review.md` | SRC-06, APF-R10 |
 | RV#-### | FLOW 09 review item | `docs/flow-09/` | RV5-023 |
-| SM-#, `[B:n]` | State model, baseline line citation | `docs/flow-03/state-models.md`; `[B:n]` must lie inside `docs/baseline/Ritm-baseline.md` (`scripts/check-refs.mjs:70-78`) | not determined |
+| SM-#, `[B:n]` | State model, baseline line citation | `docs/flow-03/state-models.md`; `[B:n]` must lie inside `docs/baseline/Reps-baseline.md` (`scripts/check-refs.mjs:70-78`) | not determined |
 
 ### 3.2 Collision risk for the goal's provisional ids
 
-- The goal proposes `PF-001`, `PT-001`, `PA-001`, `PM-01` (`goals/ritm-feature-plan.md:137-138`).
+- The goal proposes `PF-001`, `PT-001`, `PA-001`, `PM-01` (`goals/reps-feature-plan.md:137-138`).
 - `grep -rnE '\b(PF|PT|PA|PM)-[0-9]+'` over `goals docs src supabase scripts tests e2e .claude CLAUDE.md` found no
-  occurrence outside `goals/ritm-feature-plan.md`. No collision with an existing id today.
+  occurrence outside `goals/reps-feature-plan.md`. No collision with an existing id today.
 - Neither `check-refs` nor `check-ids` has a family for PF, PT, PA or PM (`scripts/check-refs.mjs:23-41`,
   `scripts/check-ids.mjs:12-31`). So these ids are not validated, not defined and cannot be flagged as undefined or
   duplicated by CI.
@@ -165,7 +165,7 @@ Code that exists under `src/domains/`: coaching, consent, food, identity, streng
 - User story format used by the research files: "As a person tracking food, I want ..., so that ..." inside tree lines
   (`docs/research/competitor-features.md:193`); 81 lines in `competitor-features.md` and 60 in
   `top-apps-feature-trees.md` contain "As a " (`grep -c`). The goal asks for roles the repo already defines
-  (`goals/ritm-feature-plan.md:139`).
+  (`goals/reps-feature-plan.md:139`).
 
 ### 3.5 What the docs checks scan, and what would fail a file under docs/research/
 
@@ -173,7 +173,7 @@ Code that exists under `src/domains/`: coaching, consent, food, identity, streng
 | --- | --- | --- | --- |
 | `pnpm docs:check` | umbrella, `package.json:31` | Runs check:docs, check:features, check:refs, check:dashboard, check:integrated, check:scope, check:coverage, check:work-packages, check:ledgers in order | Via the scripts below |
 | `check:docs` | `scripts/check-docs.mjs` | APF sha256 unchanged (`:11-14`); required stage files and headings (`:16-43`); unique ids in four registers (`:46-56`); GAP ids exist (`:59-62`); no unrendered `{{...}}` placeholder outside code in any `.md` or `.json` under `docs/` except `docs/flow-09/review-pass-*` (`:67-86`) | Yes, placeholder scan only (`:80-86`). A `{{x}}` token in prose under `docs/research/` fails. The TODO/TBD/FIXME check (`:42`) applies only to the required stage files, not to research files |
-| `check:refs` | `scripts/check-refs.mjs` | Walks `docs/` for `.md` and `.json` (`:7-11`); skips `docs/baseline/`, the APF, `docs/flow-09/review-pass-*` and the integrated draft (`:13-19`); every cited id of families AC, BR, TV, OPEN, SCR, UIAC, CMP, T, TH, QG, RISK, WP, D, KA, LEG, GAP, OD, ADR, F must be defined somewhere or listed in `scripts/refs-allow.json` (`:23-41`, `:52-66`, `:79-91`); `[B:n]` citations must lie within `docs/baseline/Ritm-baseline.md` (`:70-78`) | Yes. Any id of those families that I or a later step writes without an existing definition fails, for example a feature, decision, gate, test or package number above the current highest |
+| `check:refs` | `scripts/check-refs.mjs` | Walks `docs/` for `.md` and `.json` (`:7-11`); skips `docs/baseline/`, the APF, `docs/flow-09/review-pass-*` and the integrated draft (`:13-19`); every cited id of families AC, BR, TV, OPEN, SCR, UIAC, CMP, T, TH, QG, RISK, WP, D, KA, LEG, GAP, OD, ADR, F must be defined somewhere or listed in `scripts/refs-allow.json` (`:23-41`, `:52-66`, `:79-91`); `[B:n]` citations must lie within `docs/baseline/Reps-baseline.md` (`:70-78`) | Yes. Any id of those families that I or a later step writes without an existing definition fails, for example a feature, decision, gate, test or package number above the current highest |
 | `check:ids` | `scripts/check-ids.mjs` | Runs `git fetch origin main`, then fails when an id defined for the first time on this branch was also defined for the first time on `origin/main` with a different definition (`:98-155`); definition positions are the start of a table row, the start of a list item, or a heading (`:32-37`); scanned files are `docs/**/*.md` and `.json` minus baseline, APF, review passes (`:39-45`) | Yes, `docs/research/` is scanned. A row, list item or heading in a research file that starts with a family id (for example `| T-001 |` or a heading that begins with such an id) counts as a definition of it; later steps must not begin rows, list items or headings with an existing-family id |
 | `check:coverage` | `scripts/check-coverage.mjs` | Every AC, BR, TV in FLOW 03 is covered by an active test in `docs/flow-06/test-matrix.md`; every active T-### belongs to exactly one work package (`:1-8`, `:12-16`) | No. It reads five fixed files only (`:12-16`) |
 | `check:ledgers` | `scripts/check-ledgers.mjs` | Backlog and gaps format; every `G-###` cited anywhere in `docs/` exists in `docs/gaps.md` or `docs/gaps-archive.md` (`:4-6`, `:89-96`); Furniture Builder lines are exempt (`:19-20`) | Yes. A `G-###` that does not exist in the ledgers fails |
@@ -205,7 +205,7 @@ Consequences for later steps, all from the table above:
   "client" `[VERIFY]`.
 - Roles for user stories, as the repo defines them: client (athlete), trainer, and for deferred discovery a visitor. The
   research stories use "a person tracking food" and similar (`docs/research/competitor-features.md:193`), so stories
-  must be re-roled when carried into the Ritm plan.
+  must be re-roled when carried into the Reps plan.
 - Not found: any "As a <role>, I want ..." story in `docs/flow-02` to `docs/flow-06` or `docs/apf` (`grep -rn 'As a '`
   over those paths returned nothing). The repo's acceptance criteria are `AC-F###-##` lines in
   `docs/flow-03/functional-specs.md`.
@@ -218,7 +218,7 @@ From `CLAUDE.md:43-72` (Commands table; CI `.github/workflows/ci.yml` is the sou
 | --- | --- | --- | --- |
 | Install | `pnpm install --frozen-lockfile` | Local, S0 | Done by the orchestrator; dependencies installed |
 | Lint | `pnpm lint` | Local, S0 | |
-| Format check | `pnpm format:check` | Local, S0 | Goal check C2 (`goals/ritm-feature-plan.md:159-161`); `pnpm format` fixes |
+| Format check | `pnpm format:check` | Local, S0 | Goal check C2 (`goals/reps-feature-plan.md:159-161`); `pnpm format` fixes |
 | Typecheck | `pnpm typecheck` | Local, S0 | |
 | Docs check | `pnpm docs:check` | Local, S0 | Umbrella: `package.json:31` |
 | Refs check | `pnpm check:refs` | Local, S0 | |
@@ -231,7 +231,7 @@ From `CLAUDE.md:43-72` (Commands table; CI `.github/workflows/ci.yml` is the sou
 | E2E smoke | `pnpm test:e2e` | Local, S5 | |
 | Licences, audit, workflows, quarantine, CI matchers | `pnpm check:licences`, `pnpm audit --audit-level high`, `pnpm check:workflows`, `pnpm check:quarantine`, `pnpm test:ci-matchers` | S0 | CI only |
 
-Goal checks (`goals/ritm-feature-plan.md:153-178`):
+Goal checks (`goals/reps-feature-plan.md:153-178`):
 
 | Check | Command or evidence | When |
 | --- | --- | --- |
@@ -242,7 +242,7 @@ Goal checks (`goals/ritm-feature-plan.md:153-178`):
 | C5 every statement traces | Independent reviewer samples at least 20 entries per phase | After S13, S16, S23, S30, S34 |
 
 CI stages S0 to S5 run on every pull request (`docs/flow-06/test-matrix.md:53-58`; `docs/flow-07/operating-model.md:139-147`).
-The S0 job lists the same commands (`.github/workflows/ci.yml:45-71`). Max loops 3 per step (`goals/ritm-feature-plan.md:182`).
+The S0 job lists the same commands (`.github/workflows/ci.yml:45-71`). Max loops 3 per step (`goals/reps-feature-plan.md:182`).
 
 ## 5. Inputs named by the goal
 
@@ -443,17 +443,17 @@ areas); `supabase/scripts` 3 (`check-migrations.sh`, `scan-log-markers.sh`, `sql
 
 ## 6. Earlier work on this goal
 
-- `goals/reports/`: `competitor-features-2026-12-11.md` (2936 bytes), `ritm-v1-flow-2026-12-08.md` (3774 bytes),
-  `ritm-v1-flow-checks.json` (2979 bytes). No report named `ritm-feature-plan-*.md` exists.
+- `goals/reports/`: `competitor-features-2026-12-11.md` (2936 bytes), `reps-v1-flow-2026-12-08.md` (3774 bytes),
+  `reps-v1-flow-checks.json` (2979 bytes). No report named `reps-feature-plan-*.md` exists.
 - The competitor goal's report (`goals/reports/competitor-features-2026-12-11.md:1-25`): result for Eat & Track only,
   checks C1 to C4, known limits (Google Play listing returned only a title; 2026 years in the App Store history are
   inferred and tagged; reviews limited to 10 English App Store reviews), and an extension to the top 3 apps.
 - Git log for `goals/` and `docs/research/` (`git log --format='%h %ad %s' --date=short -- goals docs/research`): `384a856`
   2026-12-11 "Competitor research, feature-plan goal and 'run goals' entry point (#19)", `a24acf7` 2026-12-09 "FLOW 11
-  and FLOW 12: foundation and vertical slices (#3)", `3c3e45b` 2026-12-09 "Ritm V1 APF: FLOW 01-09 and dashboard on Pages (#1)".
+  and FLOW 12: foundation and vertical slices (#3)", `3c3e45b` 2026-12-09 "Reps V1 APF: FLOW 01-09 and dashboard on Pages (#1)".
   `docs/research/` itself first appears in `384a856`; the earlier two commits touch `goals/` only `[VERIFY]` (the log
   filter combined both paths).
-- State file `goals/ritm-feature-plan.state.json`: 34 steps, all `pending` (Counter run this session); S01 `needs: []`,
+- State file `goals/reps-feature-plan.state.json`: 34 steps, all `pending` (Counter run this session); S01 `needs: []`,
   `commit: null`.
 - `docs/research/work/` did not exist before this step (`ls` returned "No such file or directory").
 - Working tree at start: `git status --short` printed nothing.

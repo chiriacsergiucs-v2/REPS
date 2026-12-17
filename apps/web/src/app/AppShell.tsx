@@ -1,8 +1,8 @@
 // CMP-001 AppShell (navigation.md §1): skip link, top bar, status banner, primary navigation (signed in only),
 // the update prompt, the route outlet in <main id="main">, and the toast region. Focus moves to the screen's h1 after
-// a route change (the Ritm design-system artifact).
+// a route change (the Reps design-system artifact).
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { ToastProvider, ToastRegion } from '../ui-kit/index.ts';
 import { PrimaryNav } from './PrimaryNav.tsx';
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx';

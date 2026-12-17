@@ -1,8 +1,8 @@
 // The label entry route (ADR-032, Task 708, Task 745): /food/label?date=YYYY-MM-DD to add; ?edit=<id> edits an entry (an
 // energy-only one opens the energy form); ?copy=<id> copies it to today (F-032); ?replace=<id>&date= replaces an
 // energy-only entry with label values (F-033). An id that is not a uuid is "not found".
-import { parseUuid } from '@ritm/shared/ids';
-import { parseCivilDate } from '@ritm/shared/time';
+import { parseUuid } from '@reps/shared/ids';
+import { parseCivilDate } from '@reps/shared/time';
 import { useLocalSearchParams } from 'expo-router';
 import { FoodEntryScreen, type EntrySource } from '../../../src/features/food/EntryScreen.tsx';
 import { MissingEntry } from '../../../src/features/food/EntryDetailScreen.tsx';

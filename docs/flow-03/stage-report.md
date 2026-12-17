@@ -17,21 +17,21 @@ non-deterministic words. The counts in the sections below are those of the 2026-
 
 | Input | How it was read |
 | --- | --- |
-| `docs/apf/Ritm-V1-APF.md` | In full (176 lines): operating contract, decision policy, quality contract, RUN FLOW 03 (lines 68–74). |
+| `docs/apf/Reps-V1-APF.md` | In full (176 lines): operating contract, decision policy, quality contract, RUN FLOW 03 (lines 68–74). |
 | `docs/apf/review.md` | In full (APF-R01..R10, D-001..D-005). |
 | `docs/flow-02/features.json` | The 26 eligible records extracted with all fields except scores; classifications of all 89 read for the not-specified table. |
 | `docs/flow-02/eligibility-method.md`, `feature-register.md` | In full. |
 | `docs/flow-01/knowledge-audit.md` | In full (KA-001..KA-154). |
-| `docs/baseline/Ritm-baseline.md` | Sections relevant to the eligible features, by line: 1–90 (vision, roles, consent, access states, derived summaries, food core flow); 124–152, 158, 176 (catalog revisions, preparation state, declared energy, volume/mass, yield); 192–194, 212–218, 240–242 (copy, time, quick energy, day review); 250–438 (strength journal in full); 470–550 (coaching, comments, preparation note, reviewed version, end connection, pending invitations, offers); 577–605 (entry paths, Stories, launch, economics); 607–733 (pilot in full); 736–797 (priority rows of eligible features); 801–864 (decisions, selected rows); 866–905 (prototype, glossary); 912–924 (coverage C01–C13). Not read in this stage: 92–122, 154–190 except cited lines, 196–248 except cited lines, 552–575 (commerce detail), 925–1082 (cross-reference paragraphs and change history; read in FLOW 01). None of the unread ranges is a source of an eligible feature's `sources` list. |
+| `docs/baseline/Reps-baseline.md` | Sections relevant to the eligible features, by line: 1–90 (vision, roles, consent, access states, derived summaries, food core flow); 124–152, 158, 176 (catalog revisions, preparation state, declared energy, volume/mass, yield); 192–194, 212–218, 240–242 (copy, time, quick energy, day review); 250–438 (strength journal in full); 470–550 (coaching, comments, preparation note, reviewed version, end connection, pending invitations, offers); 577–605 (entry paths, Stories, launch, economics); 607–733 (pilot in full); 736–797 (priority rows of eligible features); 801–864 (decisions, selected rows); 866–905 (prototype, glossary); 912–924 (coverage C01–C13). Not read in this stage: 92–122, 154–190 except cited lines, 196–248 except cited lines, 552–575 (commerce detail), 925–1082 (cross-reference paragraphs and change history; read in FLOW 01). None of the unread ranges is a source of an eligible feature's `sources` list. |
 | EUR-Lex, EU Regulation 1169/2011 | Fetch attempted to verify an Annex XIV kJ/kcal factor; the page returned no content. Nothing from it is relied on. |
 
 ## Source versions
 
 | Source | sha256 |
 | --- | --- |
-| Baseline `docs/baseline/Ritm-baseline.md` (1082 lines) | `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7` (296dccef…bc0c7) |
+| Baseline `docs/baseline/Reps-baseline.md` (1082 lines) | `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7` (296dccef…bc0c7) |
 | `docs/flow-02/features.json` | `37e079c538a1eecfa504eb8ff5125ec70291c4364e12005a7782ac7cea07f53d` |
-| `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e51200bece136d66b96ef0b1348a0cda67b23daed8efb10897` |
+| `docs/apf/Reps-V1-APF.md` | `757b8dd93a90e0e51200bece136d66b96ef0b1348a0cda67b23daed8efb10897` |
 
 Whether this baseline copy is the latest library revision remains unverified (GAP-006, KA-007).
 

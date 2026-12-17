@@ -4,7 +4,7 @@
   independent agent; the checks in `stage-report.md` › Validation evidence were scripted.
 - Sources: Furniture Builder practices from `docs/flow-01/engineering-reference.md` (cited as ER §section and FB
   `path:line` as recorded there) and the delivery evidence in `docs/flow-01/delivery-trace.md` (cited as DT), both taken
-  from Furniture Builder `main` at `007b68ac83b67b4821af0436349e2b2cf787c973`. Ritm rules from FLOW 04 ADRs, FLOW 06
+  from Furniture Builder `main` at `007b68ac83b67b4821af0436349e2b2cf787c973`. Reps rules from FLOW 04 ADRs, FLOW 06
   `quality-gates.md` (QG ids), `test-matrix.md` (CI stages S0-S9) and `environments-and-operations.md`.
 - Evidence classes are the ones FLOW 01 used: **Configured** (enforced by a file that runs), **Documented** (prose only),
   **Demonstrated** (seen in git history, pull requests or workflow runs). A practice is adopted only with one of these
@@ -56,21 +56,21 @@ When two instructions disagree, the higher one wins and the lower one is correct
 | Rank | Source | Where it lives | Note |
 | --- | --- | --- | --- |
 | 1 | Explicit owner decision | Quoted with date in the artifact it changes (ADR revision, decision row, scope manifest) | Includes the owner instructions recorded in `docs/apf/review.md` (D-001, APF-R04). Only the owner's own words count; an agent message is never owner consent. |
-| 2 | APF | `docs/apf/Ritm-V1-APF.md` (sha256 `757b8dd9…0897`, checked by `scripts/check-docs.mjs`) | The review's resolutions (D-002..D-008) record how an APF ambiguity is read; they never override APF text (review.md, Authority). |
+| 2 | APF | `docs/apf/Reps-V1-APF.md` (sha256 `757b8dd9…0897`, checked by `scripts/check-docs.mjs`) | The review's resolutions (D-002..D-008) record how an APF ambiguity is read; they never override APF text (review.md, Authority). |
 | 3 | Accepted ADR | `docs/adr/` and `docs/adr-done/`, with the ADR-000 index in `docs/adr/` (D-731) | A Proposed ADR (OD-1..OD-5) is a recommendation, not a rule, until the owner decides (ER §E: "recommendations are not decisions"). |
 | 4 | Stage artifacts | `docs/flow-NN/` (rules, specs, contracts, screens, tests, gates, this operating model) | Within this rank, the artifact that owns the rule wins (§1.2). |
 | 5 | Code and tests | the repository tree once built | Code that disagrees with a higher rank is a defect, unless a change request (change-management.md) updated the higher rank first. |
 
 This adapts Furniture Builder's order "user decision › implemented ADR › code and tests › earlier discussion ›
-proposal" (FB `CLAUDE.md:201-204`, ER §E, Documented) by inserting the APF, which Ritm has and Furniture Builder does
-not. CI is the source of truth for what "passing" means (FB `CLAUDE.md:72-76`, ER §C); in Ritm the gate definitions
+proposal" (FB `CLAUDE.md:201-204`, ER §E, Documented) by inserting the APF, which Reps has and Furniture Builder does
+not. CI is the source of truth for what "passing" means (FB `CLAUDE.md:72-76`, ER §C); in Reps the gate definitions
 live in `quality-gates.md` and their enforcement in the CI configuration that WP-012 creates.
 
 ### 1.2 One source per rule (anti-duplication)
 
 Furniture Builder's instruction file contradicted its own skills in four places (ER §Q2: `auto/SKILL.md:17-18` vs
 `CLAUDE.md:340-341`; `build/SKILL.md:49-50` vs `CLAUDE.md:344-345`; format check; merge rule) and grew to 424 lines
-(ER §Q1). Ritm prevents both with one owner per kind of rule; every other file links by id or path and never restates
+(ER §Q1). Reps prevents both with one owner per kind of rule; every other file links by id or path and never restates
 the rule text.
 
 | Kind of rule | Single source | Others refer to it by |
@@ -110,7 +110,7 @@ The diagram is in `roadmap.md` › Development lifecycle. Each step names what h
 leaves, and the Furniture Builder practice it adopts with its evidence class (`docs/flow-01/engineering-reference.md`), or
 the deviation.
 
-| # | Step | What | Who (skill) | Evidence left | Furniture Builder practice and evidence | Ritm |
+| # | Step | What | Who (skill) | Evidence left | Furniture Builder practice and evidence | Reps |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Requirement selection | **Superseded by D-728 (2026-12-15):** pick the next package whose `dependsOn` are done and whose `blockedBy` is empty, from `work-packages.json`, inside the approved scope (Gate E). Now: the owner picks a milestone, epic or task ("implement task 44", or `pick` in a `pnpm plan:apply` export) from `planning/tasks.json`, inside the approved scope; its open questions are asked in one batch before work starts, and the owner may answer or proceed anyway (§7.4) | Orchestrator (`build`) | Package id in the branch name and pull request title | Requirement traced to a backlog row, gap or ADR: Demonstrated (DT Practices: N502 → #437, N478 → #403, G-693 → #446); `next-adr` picks the lowest ready ADR: Configured (ER §E) | Adopted, with the package as the unit instead of a backlog row |
 | 2 | Context gathering | Read the package, its ACs, rules, contracts, screens, tests, ADRs and the latest commits in the touched folders | Orchestrator | Context list in the plan comment | "Gather context first" (FB `CLAUDE.md:146-161`, ER §I2): Documented | Adopted |
@@ -122,14 +122,14 @@ the deviation.
 | 8 | Targeted tests | Write the package's T-### tests; run the related tests locally (`vitest related`); SQL tests, build and the full suites run in CI (D-714, RV4-016, D-723) | Test author (`test`) | Local command output pasted in the pull request | Related tests locally, full suite in CI (FB `CLAUDE.md:83,103-104`, ER §K): Documented and Configured | Adopted |
 | 9 | Integration | Rebase or merge the branch onto the current `main`; run the fast local checks (`CLAUDE.md` Commands rows marked Local), once, after the last edit (D-723) | Orchestrator | Branch up to date with `main` | Branch synchronization: long-lived branch merged from `main` in #403 (DT Trace 2): Demonstrated | Adopted, with short-lived branches (deviation from FB branch reuse, §4) |
 | 10 | Browser and platform validation | Find-it at 390 and 1280 px in jsdom for every visible change; the Playwright smoke on the production build in S5; device checks (S8) at release | Test author; orchestrator | Find-it and S5 results; device record at release | Find-it by role and text at 390 and 1280 px (FB `tests/find-it/setup.tsx:1-28`, ER §K): Configured; browser scripts: Configured and Demonstrated but went stale outside CI (ER §Q8) | Adapted: the browser layer is small and runs in CI (QG-17, ADR-017) |
-| 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Ritm adds a template (WP-012) |
+| 11 | Self-review | Implementer walks the QG checklist in the pull request template and the package's boundaries | Implementer | Ticked checklist | No pull request template in FB (ER §B, §Q15: not found) | Deviation: Reps adds a template (WP-012) |
 | 12 | Independent review | A separate reviewer agent reviews the diff; changes under `supabase/` and `apps/web/src/platform/backend` always get this pass (QG-25). It starts when the pull request opens (step 15) and runs in parallel with CI (step 16), not before it; merge waits for both (§4.3, D-720) | Reviewer (`review`, `architecture-validation`) | Review findings list and their resolution in the pull request | Review by an agent other than the writer (FB `goal-runner/SKILL.md:56-77`, ER §J): Documented and Demonstrated (goal reports) | Adopted |
 | 13 | Regression | CI runs S0-S5 subject only to QG-01 impact exemptions; a bug fix adds a test that failed before (QG-09); authorization tests never skip (QG-13) | CI | `verify` run id | Full suite in CI on every pull request with `verify` (DT runs 48013980960, 48181218610): Demonstrated | Adopted |
 | 14 | Docs synchronization | Same pull request: the task's status, evidence and history in `planning/tasks.json` (the backlog row until D-728), test-matrix status, contract or screen change through change-management.md, ADR when required | Implementer (`documentation`) | Docs diff; `check-refs` and coverage script green | Backlog row per change; ADR built and shipped in the same pull request (DT #403): Demonstrated | Adopted |
 | 15 | Pull request | Opened when local checks pass; the ledgers cite the expected pull request number (latest issue or pull request number plus one) in the same commit, and a correcting push follows only when the number differs (D-723); title `Task NN: <summary>` (`WP-0NN: <summary>` before D-728); body lists ACs, tests, QG checklist, exceptions with ids, evidence | Orchestrator | Pull request number | Pull request for every change to `main`: Demonstrated (DT: 30 of 30) | Adopted |
 | 16 | CI | Stages S0-S5 aggregate into the single required check `verify` (QG-01); no skip by commit message | GitHub Actions | `verify` run id on the head sha | Single `verify` aggregator: Configured (FB `ci.yml:248-267`) and Demonstrated; ship-commit skip caused red `main` (ER §Q3) | Adopted without the ship skip |
 | 17 | Squash merge | Squash merge only after `verify` is green on the head and the merge rules of §4.3 hold | Orchestrator or owner (§4.3) | Merge sha with `(#PR)` subject | Squash merges: Demonstrated (DT: 30 of 30 single-parent merge commits) | Adopted |
-| 18 | Release preparation | Release candidate, rehearsals, checklist (`environments-and-operations.md` §10) | Release operator (`release`) | Checklist with run ids | Not present in FB (static site, deploy on every merge) | Deviation: Ritm has pilot data and a production gate (ADR-019) |
+| 18 | Release preparation | Release candidate, rehearsals, checklist (`environments-and-operations.md` §10) | Release operator (`release`) | Checklist with run ids | Not present in FB (static site, deploy on every merge) | Deviation: Reps has pilot data and a production gate (ADR-019) |
 | 19 | Deploy | Staging deploys automatically after CI succeeds on the `main` tip; production deploys only after the owner approves in the `production` environment, migrations first, same sha | CI, owner | Deploy run id and sha; approval record | Deploy only after CI on the `main` tip and only that sha (FB `deploy.yml:4-45`, ER §D): Configured and Demonstrated (DT 29 of 29 deploys) | Adapted: adds staging and the owner approval |
 | 20 | Production smoke | T-209..T-214 and T-012 on production with synthetic accounts; failure follows the rollback rule | Release operator | Smoke run ids; rollback record if any | Live-verify after merge: Documented, partly Demonstrated (DT: #437 yes, #446 partial, #403 not found) | Adapted: an automated smoke in CI replaces agent-recorded live checks |
 
@@ -140,7 +140,7 @@ the deviation.
 - One short-lived branch per package, named `wp/<WP-id>-<slug>`, or the session branch when the environment fixes one;
   never work on `main` (FB `CLAUDE.md:406-410`, ER §B, Documented).
 - Furniture Builder reused one cloud-session branch for #403, #433, #434 and #435 (DT, "Short-lived branches: Not
-  consistent", `docs/flow-01/delivery-trace.md:123`). Ritm does not: a branch is deleted after merge (repository setting, owner).
+  consistent", `docs/flow-01/delivery-trace.md:123`). Reps does not: a branch is deleted after merge (repository setting, owner).
 - Before the final `verify`, the branch is brought up to date with `main` (§3 step 9). If the owner enables "require
   branches to be up to date" on `main`, GitHub enforces it; otherwise the orchestrator does it.
 
@@ -159,7 +159,7 @@ the deviation.
 | Rule | Basis |
 | --- | --- |
 | Squash merge only; the repository allows no other method once the owner sets it | DT: 30 of 30 squash merges (Demonstrated); FB allowed all three methods (DT Repository settings) |
-| `verify` is the only required status check, and no pull request merges without it green on its head sha | QG-01; FB had no branch protection (DT: HTTP 404 "Branch not protected"), so Ritm deviates by asking the owner to protect `main` (`environments-and-operations.md` §3, RISK-017) |
+| `verify` is the only required status check, and no pull request merges without it green on its head sha | QG-01; FB had no branch protection (DT: HTTP 404 "Branch not protected"), so Reps deviates by asking the owner to protect `main` (`environments-and-operations.md` §3, RISK-017) |
 | A documentation-only or process pull request auto-merges on green `verify` | Review D-005; FB auto-merge on green (DT #437, #446: Demonstrated) |
 | Application code merges on green `verify` only inside the approved scope (after Gate E) | Review D-005; APF line 14 |
 | Changes under `supabase/` or `apps/web/src/platform/backend`, and any pull request that hits a stop condition (§7.2), merge only after the independent review (QG-25), which runs in parallel with `verify` (D-720), and, for an ADR or stop condition, after the owner's or a human reviewer's approval | FB #403 waited 2 h for review because of an ADR stop condition (DT Trace 2, Demonstrated) |
@@ -354,12 +354,12 @@ Owner decision, 2026-12-15, for this session and every session it starts, until 
 
 ## 8. Practice adoption register
 
-Every Furniture Builder practice group of ER §0.1, with its evidence and the Ritm verdict.
+Every Furniture Builder practice group of ER §0.1, with its evidence and the Reps verdict.
 
-| ER | Practice | FB evidence | Ritm verdict | Where in Ritm |
+| ER | Practice | FB evidence | Reps verdict | Where in Reps |
 | --- | --- | --- | --- | --- |
 | A1 | One build flow, mode per request | Documented (`CLAUDE.md:206-224`, `build/SKILL.md:12-54`) | Adapted: two modes | §7.1; `skills.md` build |
-| A2 | Stop conditions | Documented (`CLAUDE.md:231-233`) | Adapted to Ritm's irreversible categories | §7.2 |
+| A2 | Stop conditions | Documented (`CLAUDE.md:231-233`) | Adapted to Reps's irreversible categories | §7.2 |
 | A3 | Burst mode as default; catch-up debt loop | Configured gate and Demonstrated (`893d133` #441) | Not adopted as default (ER §Q2, §Q9); the debt-marker idea survives in the gaps ledger | §7.1; WP-014 |
 | A4 | Toggleable rules | Documented (`CLAUDE.md:309-323`) | Not adopted now: no rule needs toggling yet; adding one is a change request | change-management.md |
 | A5 | Reply contract, request ledger, PARTIAL, claims need evidence, evidence ladder | Documented (`CLAUDE.md:285-302,394-395`) | Adopted | §6; `skills.md` |
@@ -385,7 +385,7 @@ Every Furniture Builder practice group of ER §0.1, with its evidence and the Ri
 | G | Hooks and permissions allowlist | Configured | Adopted selectively: permission allowlist of the Commands table; no style hooks (ER §Q12) | `skills.md` |
 | H | Skills with "when not to use"; verify parses the Commands table | Documented; `verify.sh` Configured | Adapted: seven skills | `skills.md` |
 | I | Orchestrator briefs and verifies subagents; imported agents | Documented; imported agents fit poorly (ER §Q7) | Adapted: small curated agent set, no wholesale import | `skills.md` |
-| J | Goal runner with command checks | Configured and Demonstrated (goal reports) | Adopted (already used by `goals/ritm-v1-flow.md`); retired by D-728 (2026-12-15): goal files are frozen and work is picked as tasks or epics | `goals/README.md`; `planning/` |
+| J | Goal runner with command checks | Configured and Demonstrated (goal reports) | Adopted (already used by `goals/reps-v1-flow.md`); retired by D-728 (2026-12-15): goal files are frozen and work is picked as tasks or epics | `goals/README.md`; `planning/` |
 | K | Vitest node and jsdom projects, find-it, architecture tests, related tests locally | Configured | Adopted (ADR-017) | WP-011, WP-022, WP-023 |
 | K | Browser scripts outside CI | Configured; 38 of 77 failing (ER §Q8) | Not adopted: browser smoke runs in CI only | QG-17 |
 | L | Typed translation keys | Configured (`packages/i18n/src/index.ts:22`) | Adopted for one language (ADR-014 typed key table) | WP-020; QG-07 |
@@ -417,7 +417,7 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-715 | First-release behaviour of T-202, T-204 and T-205: each passes vacuously with a recorded reason until a previous device-store version, a previous release or a production migration level exists | Move the tests to a later package | RV4-022: the tests had nothing to test when assigned; a recorded vacuous pass keeps the check wired from the start | 85% | Yes |
 | D-716 | Size L requests: the orchestrator compares sequential, parallel, batched and both by estimated tokens and cost and, when splitting saves, lets the owner pick A, B or C before starting, or in `auto` picks the cheapest and records it (§7.3) | Always sequential; or the orchestrator picks the plan | Owner instruction 2026-12-10 (§7.3 quote); the plan changes cost, which is the owner's call | 85% | Yes |
 | D-717 | Vendored third-party skills are allowed in `.claude/skills/` beside the seven of D-705, each listed in `.claude/vendored-skills.json` with source, sha and licence and copied unchanged (parts may be omitted and named); they rank below code and tests in §1.1, and the agent-file check enforces the list. First set: `Leonxlnx/taste-skill` (text only) and the nine skills of `vercel-labs/agent-skills` | Keep D-705's ban on imported packs; or install per session only | Owner instruction 2026-12-12 overrides D-705's "no imported third-party agent packs" for skills; the manifest and check keep each import traceable, addressing ER §Q7 (imported files needing absent tools) by recording what was left out | Owner | Yes (delete the folders and the manifest entries) |
-| D-718 | `feature` step 5 applies `react-best-practices` and `composition-patterns` (and `react-view-transitions` for a named transition); `review` adds a UI pass with `web-design-guidelines` and `react-best-practices` when the diff touches UI, where a finding is blocking only if it also breaks a QG id. Repository sources win over a vendored rule (D-717) | Leave vendored skills to model-chosen triggering | Owner instruction 2026-12-12: the skills should apply reliably on Ritm UI work, not only when their descriptions happen to match | Owner | Yes (remove the steps) |
+| D-718 | `feature` step 5 applies `react-best-practices` and `composition-patterns` (and `react-view-transitions` for a named transition); `review` adds a UI pass with `web-design-guidelines` and `react-best-practices` when the diff touches UI, where a finding is blocking only if it also breaks a QG id. Repository sources win over a vendored rule (D-717) | Leave vendored skills to model-chosen triggering | Owner instruction 2026-12-12: the skills should apply reliably on Reps UI work, not only when their descriptions happen to match | Owner | Yes (remove the steps) |
 | D-719 | The `caveman` skill is vendored from the owner's account-synced plugin (no public source; content sha256 and owner licence recorded in `.claude/vendored-skills.json`) with one edit, a 70% word cut in place of 83%, and is on by default through a SessionStart hook in `.claude/settings.json`; replies only, so code, comments, commits, docs and pull requests stay plain (the skill's own exemption) | Install per session with `/caveman`; or a `CLAUDE.md` pointer line | Owner instruction 2026-12-14 "Install caveman, enable by default in repo, set verbosity reduced by 70%"; the hook is the only mechanism that applies on every session; narrows D-717 (copied unchanged) and `skills.md` §1.1 (no style hooks, ER §Q12) | Owner | Yes (delete the folder, the manifest entry and the hook) |
 | D-720 | The independent review (step 12, QG-25) starts when the pull request opens and runs in parallel with CI; the merge rule of §4.3 waits for both `verify` green on the head sha and every blocking finding resolved. A fix pushed for a finding re-runs `verify` as usual | Review before the pull request opens, then CI (sequential) | Owner instruction 2026-12-14: the reviewer agent run felt slow; running it alongside CI removes its time from the critical path without dropping the gate on `supabase/` and `src/platform/backend` (DT #403) | Owner | Yes (return the review to before step 15) |
 | D-721 | Chat replies name work by pull request number and title or by gap or package id, never by commit id or sha, and never by a subagent's name or label; ledgers, checklists and commit messages keep shas and run ids | Allow shas in replies | Owner instruction 2026-12-14: ids are unreadable in a terminal; PR number and title are enough to find the work | Owner | Yes (delete the bullet) |
@@ -431,3 +431,4 @@ All are proposals of this stage, above 80% confidence and reversible.
 | D-729 | New tests are deferred (§7.5): until the owner asks for the catch-up, tasks add no unit, UI, end-to-end or SQL tests and run none locally; CI still runs the existing ones and `verify` still gates merging; each uncovered item is traced in `planning/test-gaps.md` | Write tests with each change (QG-09); keep SQL authorization tests only (recommended, declined) | Owner decision 2026-12-15: tests are caught up in bulk at the owner's request; the gap file keeps every uncovered item traceable | Owner | Yes (resume writing tests; the catch-up empties the gap file) |
 | D-730 | Every run of two or more tasks is planned as Sequential, Batched, Parallel or Mixed; the cheapest by estimated tokens is picked without asking, and the chat states the sequential and the selected estimate (§7.3.1); amends D-716 | Ask the owner to pick A, B or C (D-716); size L only | Owner instruction 2026-12-15 (§7.3.1 quote): the owner wants the cheapest run automatically and the saving shown | Owner | Yes (return to D-716) |
 | D-731 | ADRs are general, not a FLOW 04 artifact: they live in `docs/adr/` (the ADR-000 index, which registers both folders, and every `pending` or `in progress` ADR) and `docs/adr-done/` (ADRs whose implementation is merged on `main`). An ADR goes from pending to in progress when a draft pull request claims it in its first commit, and the pull request that merges its last implementing task moves it to `docs/adr-done/` (`change-management.md` §5.1). Amends D-703's location; its immutability rule stands | Keep the register in `docs/flow-04/adr/`; move to production-only done (deployed) | Owner instruction 2026-12-16 ("keep ADRs general and independent not in a flow folder"); done means merged on `main` (owner answer: "merged on main"; a production folder may come once the app is live). The 31 existing ADRs were sorted by their implementing tasks in `planning/tasks.json`: 22 done, 9 pending | Owner | Yes (move the files back) |
+| D-732 | The product, repository and every name in it are Reps, not Ritm: text, file names, packages `@reps/*`, the mobile slug and scheme `reps`, device storage keys, the staging project `reps-staging` and the CI secret `REPS_DB_URL`. The APF and the files frozen on 2026-12-15 are renamed too and their pinned hashes (`scripts/check-docs.mjs` APF hash, `planning/frozen.json`) are re-pinned to the renamed text; applied migrations keep their text (QG-10), and `docs/research/ritm-execution-traceability.md` keeps its file name because `pt-wp-mapping.json` cites it at a past commit | Keep the frozen files and applied history under the old name | Owner instruction 2026-12-17 ("renamed ritm to reps, update all occurences"; "Rename and re-pin hashes"); the GitHub repository is now `REPS` | Owner | Yes (rename back and re-pin) |

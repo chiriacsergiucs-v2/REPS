@@ -3,8 +3,8 @@
 import { describe, expect, test } from 'vitest';
 import { isJournalPath } from '../../../apps/web/src/app/HealthConsent.tsx';
 import { consentStatus, latestConsent, type HealthConsent } from '../../../apps/web/src/domains/identity/index.ts';
-import type { Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import type { Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 const record = (givenAt: string, withdrawnAt: string | null = null): HealthConsent => ({
   id: crypto.randomUUID() as Uuid,

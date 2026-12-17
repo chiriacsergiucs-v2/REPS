@@ -8,9 +8,9 @@ import { join } from 'node:path';
 const errors = [];
 const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : (errors.push(`missing file: ${p}`), ''));
 
-const APF_SHA = '757b8dd93a90e0e51200bece136d66b96ef0b1348a0cda67b23daed8efb10897';
-const apf = existsSync('docs/apf/Ritm-V1-APF.md') ? readFileSync('docs/apf/Ritm-V1-APF.md') : null;
-if (!apf) errors.push('missing file: docs/apf/Ritm-V1-APF.md');
+const APF_SHA = '63961b0ac54fbd25ce88bdbaca8af4460b7886348793bc405aad4dd2a2305ea0';
+const apf = existsSync('docs/apf/Reps-V1-APF.md') ? readFileSync('docs/apf/Reps-V1-APF.md') : null;
+if (!apf) errors.push('missing file: docs/apf/Reps-V1-APF.md');
 else if (createHash('sha256').update(apf).digest('hex') !== APF_SHA) errors.push('APF changed: sha256 mismatch');
 
 const required = {

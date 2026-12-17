@@ -1,6 +1,6 @@
 // The theme the components read (ADR-032, Task 705): one of the four token themes, dark glass by default. Components take
 // every colour, size and radius from it and never branch on the theme id.
-import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@ritm/tokens';
+import { DEFAULT_THEME_ID, themes, type NativeTheme, type ThemeId } from '@reps/tokens';
 import { createContext, useContext, type ReactNode } from 'react';
 
 const ThemeContext = createContext<NativeTheme>(themes[DEFAULT_THEME_ID]);

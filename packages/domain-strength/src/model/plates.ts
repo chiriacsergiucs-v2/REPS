@@ -3,8 +3,8 @@
 // plates first; an infeasible S gives the nearest achievable totals below and above. Every mass is the client's input:
 // there is no default bar mass and no default plate set (D-331). One unit for all inputs (TV-031). Pure: it writes
 // nothing (AC-F051-04).
-import type { Decimal } from '@ritm/shared/decimal';
-import { err, ok, type Result } from '@ritm/shared/result';
+import type { Decimal } from '@reps/shared/decimal';
+import { err, ok, type Result } from '@reps/shared/result';
 import { fromUnits, toUnits } from './decimal-math.ts';
 import type { Equipment, LoadUnit, PlateError, PlateResult } from './types.ts';
 

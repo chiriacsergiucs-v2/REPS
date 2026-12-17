@@ -4,9 +4,9 @@
 // which shows the same text again (D-348, AC-F068-05). A second pin is impossible: a stale save opens the current cue
 // for editing (F-068 E2). The database decides who reads and writes the cue (ADR-009); no publication event (AC-F068-04).
 import { useCallback, useState, type ReactElement } from 'react';
-import { newOperationId } from '@ritm/backend';
-import { t } from '@ritm/i18n';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import { newOperationId } from '@reps/backend';
+import { t } from '@reps/i18n';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import {
   afterDialogClosed,
   Button,
@@ -16,8 +16,8 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { CoachingData } from '@ritm/domain-coaching/data';
-import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '@ritm/domain-coaching/model';
+import type { CoachingData } from '@reps/domain-coaching/data';
+import { checkText, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching/model';
 import { blockedTextReason, commandText, useLoad } from './shared.ts';
 
 export interface PreparationNotePanelProps {

@@ -3,7 +3,7 @@
 // the controller's placeholders show, marked as such (D-491).
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
@@ -15,7 +15,7 @@ describe.each(WIDTHS)('SCR-059 at %i px', (width) => {
     expect(screen.getByText(t('legal.about.appName'))).toBeTruthy();
     expect(screen.getByText(t('legal.about.buildValue', { build: '0', sha: 'dev' }))).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: t('legal.about.controller') })).toBeTruthy();
-    expect(screen.getByText(t('legal.placeholder', { value: 'RitM' }))).toBeTruthy();
+    expect(screen.getByText(t('legal.placeholder', { value: 'REPS' }))).toBeTruthy();
     expect(screen.getByText(t('legal.placeholder', { value: '12344567' }))).toBeTruthy();
     expect(screen.getByText(t('legal.regComPending'))).toBeTruthy();
     expect(screen.queryByText(t('legal.contact'))).toBeNull();

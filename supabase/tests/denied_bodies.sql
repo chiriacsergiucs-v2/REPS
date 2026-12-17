@@ -38,7 +38,7 @@ insert into denied values
   ('connection rows of another trainer', tap.call(:t2, 'select coalesce(jsonb_agg(c), ''[]'') from public.consent_my_connections c')::text);
 
 select ok(body is not null, 'T-013 the denied answer is a value: ' || name) from denied order by name;
-select ok(position('RITM-MARKER' in body) = 0, 'T-013 AC-F003-02 no journal content in: ' || name) from denied order by name;
+select ok(position('REPS-MARKER' in body) = 0, 'T-013 AC-F003-02 no journal content in: ' || name) from denied order by name;
 select is((select count(*) from denied where body is null or body not in ('[]', 'null', '{"ok": false, "error": {"kind": "denied"}}')),
   0::bigint, 'T-013 every denied answer is empty or the bare denial, so it carries no count or name');
 

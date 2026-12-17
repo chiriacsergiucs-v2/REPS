@@ -3,7 +3,7 @@
 // once none is (navigation.md §6). The file never leaves the device before "Importă"; the editing state is also kept as
 // the account's same-device draft (G-075, D-453) by each client's draft keeper. No React here: a client binds it with
 // `subscribeWizard` and `wizardState` (useSyncExternalStore) in its own hook file.
-import type { AccountId } from '@ritm/shared/ids';
+import type { AccountId } from '@reps/shared/ids';
 import {
   initialWizard,
   wizardFromDraft,

@@ -6,7 +6,7 @@ name: Pages
 # delivery state (owner instruction 2026-12-16).
 # It runs after CI succeeds on a push to `main` (ADR-019) and builds that same sha, or by hand. Owner instruction
 # 2026-12-09 ("Skip prod for now, lets limit to staging and dev"; "point it at staging"): the build talks to the staging
-# project `ritm-staging`. The URL and the publishable key are public client settings (ADR-015, ADR-021,
+# project `reps-staging`. The URL and the publishable key are public client settings (ADR-015, ADR-021,
 # scripts/scan-secrets.mjs); repository variables VITE_BACKEND_URL / VITE_BACKEND_PUBLISHABLE_KEY override them.
 # Staging holds test data only: no real participant data until OD-5.
 on:

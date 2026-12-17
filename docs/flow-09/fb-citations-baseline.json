@@ -1,15 +1,6 @@
 {
   "note": "G-005: Furniture Builder mentions that had no citation form when the check was added. Fix one and run --write; a new uncited mention fails the check.",
   "keys": [
-    "docs/apf/Ritm-V1-APF.md#02ad7d59c2",
-    "docs/apf/Ritm-V1-APF.md#9610753712",
-    "docs/apf/Ritm-V1-APF.md#ae57542c64",
-    "docs/apf/Ritm-V1-APF.md#b6c27c40f9",
-    "docs/apf/Ritm-V1-APF.md#d156bd60ed",
-    "docs/apf/Ritm-V1-APF.md#dd6d9b1ed0",
-    "docs/flow-01/engineering-reference.md#75abb7458d",
-    "docs/flow-01/engineering-reference.md#a15fae4bbd",
-    "docs/flow-01/engineering-reference.md#b6b1aaf7c0",
     "docs/adr-done/ADR-003-language-and-ui-framework.md#9e8ef83e5b",
     "docs/adr-done/ADR-003-language-and-ui-framework.md#bd760107a2",
     "docs/adr-done/ADR-003-language-and-ui-framework.md#cf3ba0c382",
@@ -18,9 +9,18 @@
     "docs/adr-done/ADR-011-state-and-forms.md#aa81036790",
     "docs/adr-done/ADR-012-validation-and-errors.md#80eb34051c",
     "docs/adr-done/ADR-014-localization.md#c481a73ac0",
-    "docs/adr/ADR-018-hosting.md#227c780700",
     "docs/adr-done/ADR-022-repository-structure-and-boundary-enforcement.md#a4a85d966d",
+    "docs/adr/ADR-018-hosting.md#227c780700",
+    "docs/apf/Reps-V1-APF.md#9610753712",
+    "docs/apf/Reps-V1-APF.md#ae57542c64",
+    "docs/apf/Reps-V1-APF.md#b6c27c40f9",
+    "docs/apf/Reps-V1-APF.md#c0610cb394",
+    "docs/apf/Reps-V1-APF.md#d4eb689d3c",
+    "docs/apf/Reps-V1-APF.md#dd6d9b1ed0",
+    "docs/flow-01/engineering-reference.md#75abb7458d",
+    "docs/flow-01/engineering-reference.md#a15fae4bbd",
+    "docs/flow-01/engineering-reference.md#b6b1aaf7c0",
     "docs/flow-06/quality-gates.md#d64f29a433",
-    "docs/flow-07/operating-model.md#ccef7273f6"
+    "docs/flow-07/operating-model.md#8c59b5bfb1"
   ]
 }

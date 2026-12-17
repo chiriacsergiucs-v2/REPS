@@ -23,7 +23,7 @@ owner's choices were made through the session's question prompt; their text is q
 
 ## Problem
 
-Ritm is one Vite React web app installed as a PWA (`docs/migration/multi-client-plan.md` §1, citing `package.json:1-9`),
+Reps is one Vite React web app installed as a PWA (`docs/migration/multi-client-plan.md` §1, citing `package.json:1-9`),
 and `pnpm-workspace.yaml:1-4` lists the single root package. Native shells are deferred by ADR-002 (`docs/adr-done/ADR-002-application-platform.md`,
 Decision, lines 40-51). The owner now wants an Android app and an iPhone app beside the web app. Shared code is
 needed so that the two clients do not drift apart, but the React DOM screens cannot run in React Native, so the native
@@ -42,9 +42,9 @@ UI must be built separately. The repository must change shape before any native 
 - No secret in the repository, the build or CI logs (QG-12, `quality-gates.md:45`). Store signing material is never in the repository.
 - Offline: online-first idempotent saves, same-device workout draft, offline finishing not built (ADR-010).
 - Migrations are forward-only (QG-10). This ADR adds no migration.
-- Scope: build and deploy only what the approved scope selects (APF line 14, `docs/apf/Ritm-V1-APF.md:14`;
+- Scope: build and deploy only what the approved scope selects (APF line 14, `docs/apf/Reps-V1-APF.md:14`;
   `docs/flow-10/scope-manifest.md:6-10`, 35 selected features). Native clients are not among them.
-- "Never assume accounts or permissions exist" (APF line 102, `docs/apf/Ritm-V1-APF.md:102`). Store accounts are owner actions.
+- "Never assume accounts or permissions exist" (APF line 102, `docs/apf/Reps-V1-APF.md:102`). Store accounts are owner actions.
 - Health Connect (F-061 to F-063) is conditional and Android-native only (ADR-002 lines 26-27 and 50-51; `docs/flow-02/feature-register.md:71-73`).
 
 ## Alternatives
@@ -62,7 +62,7 @@ UI must be built separately. The repository must change shape before any native 
 
 1. **Workspace.** The repository becomes a pnpm workspace with `apps/web` and `apps/mobile`, and shared `packages/*`
    (`packages/shared`, `packages/i18n`, `packages/domain-<d>`, `packages/backend`, `packages/tokens`, `packages/ui-web`,
-   `packages/ui-native`). The target tree and the folder names are the plan's §3; the names and the `@ritm/` scope are
+   `packages/ui-native`). The target tree and the folder names are the plan's §3; the names and the `@reps/` scope are
    defaults to confirm. Folders appear only when a package creates them (ADR-022; `CLAUDE.md` Repository layout).
 2. **Phases in this ADR.** Phase 1 moves the web app to `apps/web` with its behaviour unchanged; phase 2 extracts the
    platform-neutral code into packages. The Phase 1 and 2 steps are the plan's §5 steps. Each phase is one pull request,
@@ -71,7 +71,7 @@ UI must be built separately. The repository must change shape before any native 
    (ADR-004 exact pins); the version is chosen then, not here (verify, see Verification).
 4. **One app (D2).** `apps/mobile` is one application for the client and the trainer. Roles are decided by the database
    (ADR-009) and shown by the app; the app holds no role logic that grants access.
-5. **Shared and separate (D7).** Packages shared by both clients: `shared`, `i18n` (Ritm's own `t()` and `ro-RO`
+5. **Shared and separate (D7).** Packages shared by both clients: `shared`, `i18n` (Reps's own `t()` and `ro-RO`
    formatting, no i18next), `domain-<d>` (`model/`, `data/`, `index.ts`), `backend` (the only Supabase SDK importer, with
    injected session storage and fetch), and `tokens` (design tokens). The UI is not shared: `ui-web` is the DOM kit from
    `src/ui-kit`, and `ui-native` is a React Native kit built from the same tokens.
@@ -110,18 +110,18 @@ edit it.
   (plan Phase 2 rollback). A native app waits for store facts the repository does not have (Question 170).
 - Reserv was read as a reference, not as a template. Its layout (`apps/*`, `packages/*`) and its Expo choice (reserv
   ADR 015, in reserv's `docs/adr-done/`) match D1 and the workspace step. Choices that
-  conflict with a settled Ritm decision are not adopted (below). Reserv's ADR numbers are written with a space
-  ("reserv ADR 015") so that the Ritm reference check does not read them as Ritm decisions with the same number.
+  conflict with a settled Reps decision are not adopted (below). Reserv's ADR numbers are written with a space
+  ("reserv ADR 015") so that the Reps reference check does not read them as Reps decisions with the same number.
 
 ### Reserv choices not adopted
 
-| Reserv choice (source) | Not adopted in Ritm | Why |
+| Reserv choice (source) | Not adopted in Reps | Why |
 | --- | --- | --- |
 | NestJS API (reserv `CLAUDE.md:9`; reserv ADR 003) | No API server; Supabase with SQL functions and RLS | ADR-005 (`docs/adr-done/ADR-005-backend-and-database.md`); authorization in the database (F-003, ADR-009) |
 | Drizzle ORM and `packages/db` (reserv `CLAUDE.md:10`; reserv ADR 002) | Supabase migrations and SQL tests in `supabase/` | ADR-005; QG-10 forward-only migrations |
-| oxlint (reserv `CLAUDE.md:13`; reserv ADR 001, line 21) | ESLint flat config with Ritm's boundary and text rules | ADR-004 (ESLint, Prettier); EN-1 to EN-5 and QG-07 are the rules |
-| Sentry for errors and crashes (reserv `CLAUDE.md:199`; reserv ADR 073) | No error-reporting SDK; no runtime telemetry | QG-08 "no analytics or telemetry package"; EN-5; Ritm ADR-016 (pending, logs and monitoring) |
-| i18next (reserv `packages/i18n/package.json:24`, version 26.4.5) | Ritm's own `t()` over a typed Romanian key table, `Intl` `ro-RO` | ADR-014; QG-07 |
+| oxlint (reserv `CLAUDE.md:13`; reserv ADR 001, line 21) | ESLint flat config with Reps's boundary and text rules | ADR-004 (ESLint, Prettier); EN-1 to EN-5 and QG-07 are the rules |
+| Sentry for errors and crashes (reserv `CLAUDE.md:199`; reserv ADR 073) | No error-reporting SDK; no runtime telemetry | QG-08 "no analytics or telemetry package"; EN-5; Reps ADR-016 (pending, logs and monitoring) |
+| i18next (reserv `packages/i18n/package.json:24`, version 26.4.5) | Reps's own `t()` over a typed Romanian key table, `Intl` `ro-RO` | ADR-014; QG-07 |
 | EAS Update for JavaScript updates (reserv ADR 016, line 31) | Off. Each new host is an ADR decision | QG-08 (new origin), EN-5 (one network door), plan D6 |
 
 EAS Build (on demand, for store builds) is not decided here; it is a later decision that cites reserv ADR 016 as a
@@ -192,7 +192,7 @@ This is a request, not an edit. Frozen sources are not changed in this pull requ
 | Trigger | Owner request, 2026-12-16: an Android and an iPhone app in addition to the web app |
 | Class | C5 (scope: native Android and iPhone clients enter the release only by a C5 decision; `change-management.md` §3 line 48 and §7 line 145). C4 for the architecture (§3 line 47). Highest class: C5 |
 | Impact list (§4) | Changed in this pull request: `docs/adr/ADR-032-…md` (this file), `docs/adr/ADR-000-index.md` (row, totals, register), `planning/tasks.json` (Task 702 status and evidence). Not changed, follow-up: the items below |
-| Frozen sources that change | `docs/flow-10/scope-manifest.md` (Frozen source revision lines 13-26; the scope table has no native client and no F-061 to F-063); `docs/flow-10/selection.json` (the input of the selection run, which would list the new features and their closure); `docs/apf/Ritm-V1-APF.md` (APF line 14 and the scope it sets; the team never edits the APF, an owner change makes a new APF version and hash, `change-management.md` §1 line 17). `planning/frozen.json` lists the frozen files and is unchanged |
+| Frozen sources that change | `docs/flow-10/scope-manifest.md` (Frozen source revision lines 13-26; the scope table has no native client and no F-061 to F-063); `docs/flow-10/selection.json` (the input of the selection run, which would list the new features and their closure); `docs/apf/Reps-V1-APF.md` (APF line 14 and the scope it sets; the team never edits the APF, an owner change makes a new APF version and hash, `change-management.md` §1 line 17). `planning/frozen.json` lists the frozen files and is unchanged |
 | Not frozen, changed later | `docs/flow-04/domains.md` (repository tree and EN checks), `docs/flow-06/quality-gates.md` (new ids only if the owner asks), `docs/flow-02/features.json` (only if a native feature id is added; none is added here), `CLAUDE.md` and `AGENTS.md` (layout and commands, plan Phase 6) |
 | Packages affected | Merged work: none of the packages is merged yet. Pending: phases 1 and 2 (re-plan with sizes L), phase 3 (blocked by Question 170), phases 4 to 6 (not started) |
 | Critical path | Phase 1 is on the path of any native work; phase 3 waits for Question 170 |
@@ -205,6 +205,6 @@ This is a request, not an edit. Frozen sources are not changed in this pull requ
 
 - 2026-12-16: first draft, Proposed, in draft pull request #202 (Task 702).
 - 2026-12-16: Accepted by the owner (Question 169) in the Claude Code session; Task 702 evidence updated.
-- 2026-12-16: Owner scope decision recorded (Option 1 of the scope change request): native Android and iPhone clients are in scope; phases 3 to 5 and the native screens start. Reserv's infrastructure and app-building logic is followed (Expo SDK and Expo Router, `eas.json` build profiles, `jest-expo`, shared tokens and `ui-native` packages, `expo export` check, Maestro flows, native session in `expo-secure-store`, device store on AsyncStorage) except where a Ritm rule forbids it: Sentry (QG-08, no telemetry), EAS Update (a new origin, EN-5, ADR-016), i18next (ADR-014), NestJS and Drizzle (ADR-005). Question 173 asks the owner to confirm those exceptions. The design tokens come from the design-system artifact's `project/tokens.json` (Question 172 stays open for the owner's confirmation). The mobile app's component tests use `jest-expo`, as reserv's do; Vitest stays everywhere else (ADR-017).
+- 2026-12-16: Owner scope decision recorded (Option 1 of the scope change request): native Android and iPhone clients are in scope; phases 3 to 5 and the native screens start. Reserv's infrastructure and app-building logic is followed (Expo SDK and Expo Router, `eas.json` build profiles, `jest-expo`, shared tokens and `ui-native` packages, `expo export` check, Maestro flows, native session in `expo-secure-store`, device store on AsyncStorage) except where a Reps rule forbids it: Sentry (QG-08, no telemetry), EAS Update (a new origin, EN-5, ADR-016), i18next (ADR-014), NestJS and Drizzle (ADR-005). Question 173 asks the owner to confirm those exceptions. The design tokens come from the design-system artifact's `project/tokens.json` (Question 172 stays open for the owner's confirmation). The mobile app's component tests use `jest-expo`, as reserv's do; Vitest stays everywhere else (ADR-017).
 - 2026-12-16: Task 705 (phase 3) built the Expo app shell, `packages/tokens` and `packages/ui-native` as the 2026-12-16 revision describes; the record is in `docs/migration/multi-client-plan.md` Phase 3 and `docs/runbooks/mobile-build.md`. Question 170 stays open: the app ids, the Expo owner and the EAS project are placeholders.
-- 2026-12-17: Task 710 ran the new selection run for the C5 decision: `docs/flow-10/selection.json` lists the clients (web, android, ios) and the scope manifest and its generator carry them; no frozen source hash moved, no feature id was added, `docs/apf/Ritm-V1-APF.md` and `work-packages.json` were not edited. Record: `docs/flow-10/stage-report.md`.
+- 2026-12-17: Task 710 ran the new selection run for the C5 decision: `docs/flow-10/selection.json` lists the clients (web, android, ios) and the scope manifest and its generator carry them; no frozen source hash moved, no feature id was added, `docs/apf/Reps-V1-APF.md` and `work-packages.json` were not edited. Record: `docs/flow-10/stage-report.md`.

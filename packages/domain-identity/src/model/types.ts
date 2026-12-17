@@ -1,8 +1,8 @@
 // identity types (contracts.md §2.1, F-001). `Session.email` is the address the auth API returns with the session; the
 // shell and SCR-002 show it before the profile loads (WP-026 deviation, reported).
-import type { Transport } from '@ritm/shared/errors';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import type { Transport } from '@reps/shared/errors';
+import type { AccountId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 export type Profile = { id: AccountId; email: string; displayName: string | null; createdAt: Instant };
 /** A wrong code, an expired code and an unknown address are one answer (F-001 E1, TH-003). */

@@ -10,10 +10,10 @@
 // production build is listed as a gap (docs/gaps.md).
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { identityData } from '../../apps/web/src/domains/identity/index.ts';
-import { query, resetBackendForTests, SESSION_STORAGE_KEY } from '@ritm/backend';
+import { query, resetBackendForTests, SESSION_STORAGE_KEY } from '@reps/backend';
 import { setupPlatform } from '../../apps/web/src/platform/setup.ts';
 
-const MAILPIT = process.env.RITM_MAILPIT_URL ?? 'http://127.0.0.1:54324';
+const MAILPIT = process.env.REPS_MAILPIT_URL ?? 'http://127.0.0.1:54324';
 const API = process.env.VITE_BACKEND_URL ?? '';
 const KEY = process.env.VITE_BACKEND_PUBLISHABLE_KEY ?? '';
 

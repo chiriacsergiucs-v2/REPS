@@ -1,7 +1,7 @@
 # Runbook: the mobile app (run, export check, EAS builds)
 
-Task 705 (ADR-032 phase 3). The app is `apps/mobile` (`@ritm/mobile`): one role-aware Expo app for Android and iPhone,
-following reserv's `apps/mobile` and ADR-015/016 except where a Ritm rule forbids it (ADR-032 revision of 2026-12-16;
+Task 705 (ADR-032 phase 3). The app is `apps/mobile` (`@reps/mobile`): one role-aware Expo app for Android and iPhone,
+following reserv's `apps/mobile` and ADR-015/016 except where a Reps rule forbids it (ADR-032 revision of 2026-12-16;
 Question 173).
 
 ## What exists
@@ -13,13 +13,13 @@ Question 173).
   out, only those two routes exist; signed in, the `app/(app)` routes (two tabs, Conexiuni and Cont, and the consent,
   sharing, invitation, invite and pending-invitation screens; the screens are in `src/features`, the session in
   `src/session`). The journal, food and workout tabs arrive with Task 708.
-- `src/platform` is the only place that imports `@ritm/backend` and `@ritm/device` (lint and `tests/architecture`). The
+- `src/platform` is the only place that imports `@reps/backend` and `@reps/device` (lint and `tests/architecture`). The
   Supabase session is in `expo-secure-store`; the same-device draft and pending-command store is on AsyncStorage with the
   semantics of the web IndexedDB adapter; the connection state is `expo-network`; the launch link is `expo-linking`.
 - `packages/tokens` holds `tokens.json` (the design-system artifact's file, byte for byte) and the generated native
   theme; `packages/ui-native` is the kit. No web stylesheet is generated (follow-up task).
 - Not added on purpose: Sentry and any telemetry (QG-08), EAS Update (`updates` url, `runtimeVersion`, a new origin),
-  i18next (`@ritm/i18n` `t()` instead), TanStack Query, NestJS, Drizzle. Every Expo or EAS script sets
+  i18next (`@reps/i18n` `t()` instead), TanStack Query, NestJS, Drizzle. Every Expo or EAS script sets
   `EXPO_NO_TELEMETRY=1`.
 
 ## Food and strength screens (Task 708)
@@ -53,7 +53,7 @@ starts signed out and sends nothing.
 | Check | Command |
 | --- | --- |
 | Bundle both platforms (Metro) | `pnpm mobile:export` (`expo export --platform ios --platform android`) |
-| Types | `pnpm typecheck` (root program, then `@ritm/ui-native` and `@ritm/mobile` each with their own tsconfig) |
+| Types | `pnpm typecheck` (root program, then `@reps/ui-native` and `@reps/mobile` each with their own tsconfig) |
 | Native theme is fresh | `pnpm tokens:check` (regenerate with `pnpm tokens:generate`) |
 | Config, EAS profiles and packages (no secret, no signing path, public variables only, exact pins, no network or telemetry package, placeholders listed here) | `pnpm check:mobile` |
 | Maestro flows (`apps/mobile/.maestro`): `appId: ${APP_ID}`, allowed commands, every text a typed Romanian key, links of the app scheme to existing routes, no literal input | `pnpm check:maestro` |
@@ -83,7 +83,7 @@ repository (QG-12); EAS manages credentials.
 | `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
 Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the Supabase
-auth redirect URL for `ritm://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
+auth redirect URL for `reps://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 
@@ -91,7 +91,7 @@ whole number).
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
-`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@ritm/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
+`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
 sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
 the app is already running is not handled until Task 712); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.

@@ -3,7 +3,7 @@
 // (TH-026, T-188), so they are listed for the copy review (docs/gaps.md G-081).
 export const roSecurity = {
   /** proposed here: the h1 shown instead of the app when it is opened inside another page's frame (T-188). */
-  'security.framed.title': 'Ritm nu se deschide în interiorul altei pagini.',
+  'security.framed.title': 'Reps nu se deschide în interiorul altei pagini.',
   /** proposed here: the explanation under it. */
-  'security.framed.body': 'Pentru siguranța datelor tale, deschide Ritm direct, în propria filă a browserului.',
+  'security.framed.body': 'Pentru siguranța datelor tale, deschide Reps direct, în propria filă a browserului.',
 } as const satisfies Record<string, string>;

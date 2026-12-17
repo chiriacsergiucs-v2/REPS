@@ -1,8 +1,8 @@
 // Display helpers of the consent screens: category names and instants in ro-RO (ADR-014), the same texts as
 // apps/web/src/domains/consent/ui/format.ts. Instants are shown in the device's zone.
-import type { Category, Connection, GrantState } from '@ritm/domain-consent';
-import { sharedCategories } from '@ritm/domain-consent';
-import { LOCALE, plural, t } from '@ritm/i18n';
+import type { Category, Connection, GrantState } from '@reps/domain-consent';
+import { sharedCategories } from '@reps/domain-consent';
+import { LOCALE, plural, t } from '@reps/i18n';
 
 /** "antrenamente, jurnalul de mâncare" or "nimic". */
 export function categoryList(categories: ReadonlyArray<Category>): string {

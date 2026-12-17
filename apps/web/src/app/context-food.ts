@@ -2,7 +2,7 @@
 // screens-food.tsx so the journal, in the start chunk, does not load the food route chunk (G-092).
 import { useMemo } from 'react';
 import type { FoodContext, FoodNav } from '../domains/food/index.ts';
-import { civilDateAt, isIanaZone, type IanaZone } from '@ritm/shared/time';
+import { civilDateAt, isIanaZone, type IanaZone } from '@reps/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -40,8 +40,8 @@ export function useFoodContext(): FoodContext | null {
       go: (path, options) => navigate(path, options),
       // UI-D22: back when the previous entry is the parent, otherwise replace with the parent; never push.
       back: (parent) => {
-        const state = window.history.state as { ritmPrev?: string } | null;
-        if (state?.ritmPrev === parent) window.history.back();
+        const state = window.history.state as { repsPrev?: string } | null;
+        if (state?.repsPrev === parent) window.history.back();
         else navigate(parent, { replace: true });
       },
     }),

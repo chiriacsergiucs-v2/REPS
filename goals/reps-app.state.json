@@ -1,5 +1,5 @@
 {
-  "goal": "goals/ritm-app.md",
+  "goal": "goals/reps-app.md",
   "note": "Single source of truth for progress. A step is done only when its output exists, its checks passed and this file was updated in the same commit.",
   "steps": [
     {
@@ -655,9 +655,9 @@
       "step": "Report",
       "wp": null,
       "needs": [],
-      "output": "goals/reports/ritm-app-YYYY-MM-DD.md",
+      "output": "goals/reports/reps-app-YYYY-MM-DD.md",
       "status": "done",
-      "evidence": "goals/reports/ritm-app-2026-12-15.md",
+      "evidence": "goals/reports/reps-app-2026-12-15.md",
       "date": "2026-12-15",
       "notes": "Report: 32 steps done, 16 blocked with a named owner item, device or provider gap"
     }

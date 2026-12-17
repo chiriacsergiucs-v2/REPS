@@ -1,7 +1,7 @@
-// Device store, native adapter of the `@ritm/device` port (C-PL-03, C-PL-04; ADR-010, ADR-032, Task 705). The same
+// Device store, native adapter of the `@reps/device` port (C-PL-03, C-PL-04; ADR-010, ADR-032, Task 705). The same
 // semantics as the IndexedDB adapter in apps/web/src/platform/device-store/index.ts, over AsyncStorage:
 //  - one JSON record per account in each draft store, one per operation id for pending commands, keys scoped by account id
-//    (`ritm:device:v1:<store>:<accountId>[:<operationId>]`; account and operation ids are UUIDs, no colon);
+//    (`reps:device:v1:<store>:<accountId>[:<operationId>]`; account and operation ids are UUIDs, no colon);
 //  - a write resolves after AsyncStorage has stored the value; a storage failure is `storage_unavailable` (QG-15);
 //  - a record that cannot be read (not JSON, not an object, another account's, or refused by the owner's `parse`) is
 //    `unreadable` with its raw value, and stays on the device; a pending record that cannot be read is skipped by `list`
@@ -15,12 +15,12 @@ import {
   type PendingCommandStore,
   type StorageUnavailable,
   type StoredDraft,
-} from '@ritm/device';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+} from '@reps/device';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const PREFIX = 'ritm:device:v1:';
+const PREFIX = 'reps:device:v1:';
 export const STORES = {
   drafts: 'workoutDrafts',
   pending: 'pendingCommands',
@@ -161,7 +161,7 @@ export const nativeDeviceStore: DeviceStore = {
   purgeImportRecordsExcept,
 };
 
-/** Registers the AsyncStorage store with `@ritm/device`; safe to call more than once. */
+/** Registers the AsyncStorage store with `@reps/device`; safe to call more than once. */
 export function registerNativeDeviceStore(): void {
   registerDeviceStore(nativeDeviceStore);
 }

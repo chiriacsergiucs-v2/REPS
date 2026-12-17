@@ -15,7 +15,7 @@ real person's data.
 1. The request arrives at the controller's contact address (`VITE_CONTROLLER_CONTACT`, shown in the privacy notice
    SCR-058; until owner action OA-17 sets it, the notice says it will be published before launch).
 2. Confirm that the requester controls the account: the request comes from the account's email address, or the
-   requester signs in to Ritm and confirms from that address. Do not delete on a request from any other address.
+   requester signs in to Reps and confirms from that address. Do not delete on a request from any other address.
 3. Record in the operator's request log (outside the repository): date received, the account id (not the email, QG-05),
    the request type "erasure", and the answer deadline. The answer is due without undue delay and within one month of
    receipt (Art. 12(3), as quoted in `docs/flow-06/legal-and-privacy.md` LEG-11).
@@ -74,7 +74,7 @@ Record the outcome (date, `ok`, the receipt count) in the request log, then answ
 - **Backups**: provider backups and pre-migration dumps taken before the deletion still hold the account until they are
   replaced (ADR-020; the period is the chosen plan's, OD-4). A restore from such a backup brings the account back: after
   any restore, re-run this procedure for every deletion recorded in the request log since that backup.
-- **Downloaded files**: copies the person or a trainer downloaded are outside Ritm's control (data-model §6.5).
+- **Downloaded files**: copies the person or a trainer downloaded are outside Reps's control (data-model §6.5).
 
 ## 6. What this procedure does not do
 

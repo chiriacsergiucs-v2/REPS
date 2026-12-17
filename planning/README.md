@@ -1,6 +1,6 @@
 # Planning
 
-This folder is the one place where Ritm's work is planned and tracked (owner decision 2026-12-15). It replaces the
+This folder is the one place where Reps's work is planned and tracked (owner decision 2026-12-15). It replaces the
 older web of work packages, plan tasks, proposals, open items, owner actions, gaps and goal files. Those older files
 are frozen: they stay byte for byte as the source the records below were migrated from, and nothing new is written to
 them.
@@ -48,7 +48,7 @@ there, tick or answer it, press Export, and run `pnpm plan:apply <file>` (or han
 
 ```json
 {
-  "kind": "ritm-planning-export",
+  "kind": "reps-planning-export",
   "version": 1,
   "exportedAt": "2026-12-15T10:00:00.000Z",
   "answers": [{ "question": 12, "answer": "text" }],

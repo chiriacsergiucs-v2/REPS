@@ -1,6 +1,6 @@
 # Dependencies, conflicts and ADR marks, PF-049 to PF-096 (step S22, part 2)
 
-Part file for `docs/research/ritm-feature-proposals.md`. Sources read this session: the proposals file (table and
+Part file for `docs/research/reps-feature-proposals.md`. Sources read this session: the proposals file (table and
 entries), `CLAUDE.md`, `docs/flow-04/domains.md`, `docs/adr/ADR-000-index.md` and the decision sections of
 ADR-002, ADR-006, ADR-007, ADR-009, ADR-010, ADR-014, ADR-015, ADR-016, ADR-021 and ADR-022,
 `docs/flow-06/quality-gates.md`, `docs/flow-07/operating-model.md` section 7.2, `docs/flow-02/feature-register.md` and `docs/flow-03/decisions.md` (OPEN
@@ -137,7 +137,7 @@ selects it, so building it would hit stop condition 7. Nothing here resolves a c
   QG-13 "anonymous denied" test. The `discovery` row allows imports of food, measurement and identity only and has no
   folder until selected; its invariant is that client journals stay private. User-generated content needs moderation
   and legal duties that the Facts rule forbids inventing (stop condition 4). Scope: deferred domain, not in register.
-- Needs ADR: yes: authorization (public or member-wide reads). Owner item: yes, whether Ritm hosts user content, who
+- Needs ADR: yes: authorization (public or member-wide reads). Owner item: yes, whether Reps hosts user content, who
   moderates, legal duties (OPEN item), OD-5.
 
 #### PF-060 Pre-subscription plan preview
@@ -251,7 +251,7 @@ selects it, so building it would hit stop condition 7. Nothing here resolves a c
 
 - Dependencies: PF-069 (library columns), PF-056 (ideas arguments), PF-061 and PF-063 (shared `cook_minutes`), PF-004.
   Register: no feature maps.
-- Conflicts: Ritm holds no prices, and a cost scale or a price per currency is a fact the Facts rule forbids inventing
+- Conflicts: Reps holds no prices, and a cost scale or a price per currency is a fact the Facts rule forbids inventing
   (stop condition 4). Scope: not in register. The additive columns hit no domain or ADR rule.
 - Needs ADR: no beyond the recipe entries it builds on. Owner item: yes, the cost scale.
 
@@ -400,7 +400,7 @@ selects it, so building it would hit stop condition 7. Nothing here resolves a c
 
 - Dependencies: PF-090 and PF-086 (a paid tier is the only place the benefit could sit), PF-087. Register: F-081 and
   F-082 are the commerce rows (deferred). Prerequisite: an owner monetisation choice.
-- Conflicts: no conflict found: Ritm has no advertising and the network rule (CLAUDE.md, QG-08, ADR-016, EN-5)
+- Conflicts: no conflict found: Reps has no advertising and the network rule (CLAUDE.md, QG-08, ADR-016, EN-5)
   excludes an ad network, so there is nothing to build; checked scope, authorization, secrets, logs, text, offline and
   the domain edges.
 - Needs ADR: no, no code. Owner item: yes, any monetisation choice.
@@ -413,7 +413,7 @@ selects it, so building it would hit stop condition 7. Nothing here resolves a c
 - Conflicts: Checkout is a new runtime origin (QG-08, ADR-016, EN-5) with a provider secret (QG-12). Amounts may not be
   invented (Facts, stop conditions 3 and 4). In `domains.md` commerce may import only discovery and identity. Scope:
   commerce deferred, so stop condition 7.
-- Needs ADR: yes when selected: network boundary, secret. Owner item: yes, whether Ritm charges, plans, prices,
+- Needs ADR: yes when selected: network boundary, secret. Owner item: yes, whether Reps charges, plans, prices,
   provider account and cost.
 
 #### PF-087 Pro trial, subscriptions and onboarding walkthrough
@@ -467,7 +467,7 @@ selects it, so building it would hit stop condition 7. Nothing here resolves a c
 - Dependencies: PF-090 (the entitlement row), PF-087, PF-036 (a native shell would be device sync), PF-094 (web
   access). Register: F-082 depends on F-081; F-081 depends on F-001. Prerequisite: an owner decision that a paid tier
   exists.
-- Conflicts: ADR-002 makes Ritm a web app and defers any Android shell, so store billing and receipt validation would be
+- Conflicts: ADR-002 makes Reps a web app and defers any Android shell, so store billing and receipt validation would be
   a new origin and a platform change (QG-08, EN-5). The entitlement check changes authorization as in PF-090. Scope:
   F-082 deferred.
 - Needs ADR: yes: authorization, network boundary, and again if store billing is added. Owner item: yes, provider,
@@ -509,7 +509,7 @@ selects it, so building it would hit stop condition 7. Nothing here resolves a c
 - Dependencies: PF-028 (per-day goals, separate), PF-005 (saved meals share the meal-group row), PF-092 (identity
   preference record). Register: F-038 depends on F-017; F-009 holds the NotificationPreference entity. Prerequisite:
   WP-025 (platform commands and device store, partially done).
-- Conflicts: A colour choice kept in the device store changes the device store schema (IndexedDB `ritm` version 1,
+- Conflicts: A colour choice kept in the device store changes the device store schema (IndexedDB `reps` version 1,
   stop condition 1). ADR-015 says end users configure only personal choices inside features, so whether a theme choice
   fits is [VERIFY]. Contrast stays under QG-16 and visible text under QG-07. Scope: not in register.
 - Needs ADR: yes if the choice is stored in the device store; no if kept in CSS tokens only. No owner item found.
@@ -532,9 +532,9 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/verify-dep2.mjs`; source:
 
 ```js
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-const root = '/home/user/RitM/';
+const root = '/home/user/REPS/';
 const part = readFileSync(root + 'docs/research/work/parts/dep-2.md', 'utf8');
-const props = readFileSync(root + 'docs/research/ritm-feature-proposals.md', 'utf8');
+const props = readFileSync(root + 'docs/research/reps-feature-proposals.md', 'utf8');
 const table = new Map();
 for (const m of props.matchAll(/^\| (PF-\d{3}) \| CAT-\d+ ([^|]*?) \|/gm)) table.set(m[1], m[2].trim());
 const heads = new Map();

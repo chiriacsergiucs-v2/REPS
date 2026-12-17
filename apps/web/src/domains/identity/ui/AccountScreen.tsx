@@ -3,9 +3,9 @@
 // shell's: it ends the session on this device and drops the account and every screen holding server data (no journal
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
-import type { IdentityData } from '@ritm/domain-identity/data';
+import type { IdentityData } from '@reps/domain-identity/data';
 import { AccountPanel } from './AccountPanel.tsx';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection, type ConsentSectionProps } from './ConsentSection.tsx';

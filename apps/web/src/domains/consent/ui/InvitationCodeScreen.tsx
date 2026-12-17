@@ -1,15 +1,15 @@
 // SCR-031 Invitation code (F-020, D-319): a typed code becomes the invitation screen on the same path, with the secret
 // held in memory and the tab session (UI-D25). The code is read only from this field (TH-048).
 import { useState, type FormEvent, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Button, TextField } from '../../../ui-kit/index.ts';
-import type { ConsentData } from '@ritm/domain-consent/data';
+import type { ConsentData } from '@reps/domain-consent/data';
 import {
   type InvitationError,
   type InvitationPreview,
   type InvitationSecret,
   readInvitationSecret,
-} from '@ritm/domain-consent/model';
+} from '@reps/domain-consent/model';
 import { Title } from './parts.tsx';
 
 export type Found = { secret: InvitationSecret; preview: InvitationPreview | null; error: InvitationError | null };

@@ -5,11 +5,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
 import { newDraft } from '../../../apps/web/src/domains/strength/index.ts';
-import type { Uuid } from '@ritm/shared/ids';
-import type { IanaZone, Instant } from '@ritm/shared/time';
+import type { Uuid } from '@reps/shared/ids';
+import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
@@ -91,13 +91,13 @@ describe.each(WIDTHS)('SCR-002 at %i px', (width) => {
   test('UI-D25 sign-out drops the held invitation secret and the acceptance note from the tab', async () => {
     const identity = fakeIdentity({ stored });
     const { user } = renderApp({ route: '/cont', width, account: CLIENT, data: { identity } });
-    window.sessionStorage.setItem('ritm.invitation', JSON.stringify({ code: 'ABCDE-FGHIJ' }));
-    window.sessionStorage.setItem('ritm.invitation.accepted', '{}');
+    window.sessionStorage.setItem('reps.invitation', JSON.stringify({ code: 'ABCDE-FGHIJ' }));
+    window.sessionStorage.setItem('reps.invitation.accepted', '{}');
     await user.click(await screen.findByRole('button', { name: t('account.signOut') }));
     expect(await screen.findByRole('heading', { level: 1, name: t('auth.title') })).toBeTruthy();
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(window.sessionStorage.getItem('ritm.invitation')).toBeNull();
-    expect(window.sessionStorage.getItem('ritm.invitation.accepted')).toBeNull();
+    expect(window.sessionStorage.getItem('reps.invitation')).toBeNull();
+    expect(window.sessionStorage.getItem('reps.invitation.accepted')).toBeNull();
   });
 
   test('T-184 sign-out works offline: the device session ends and SCR-001 opens', async () => {

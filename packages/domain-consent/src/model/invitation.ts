@@ -1,7 +1,7 @@
 // C-CO-11 readInvitationSecret and the invitation link (D-319, D-410, D-441; navigation.md §8, UI-D25). Pure: no
 // storage, no network, no clock (EN-4).
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Invalid } from '@ritm/shared/errors';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Invalid } from '@reps/shared/errors';
 import type { InvitationSecret } from './types.ts';
 
 /** Crockford's base32 alphabet (D-441): no I, L, O or U. */

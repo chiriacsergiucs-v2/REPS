@@ -1,6 +1,6 @@
-/* Ritm plan dashboard: design tokens ("Observatory" look).
+/* Reps plan dashboard: design tokens ("Observatory" look).
    Source of truth for the dashboard's look; mirrors the Tokens board of the design canvas
-   "Ritm plan dashboard design". Dark instrument panel, one cold accent, one warm warning colour. */
+   "Reps plan dashboard design". Dark instrument panel, one cold accent, one warm warning colour. */
 :root {
   --rd-ground: #070b14;
   --rd-grid-line: #0d1522;

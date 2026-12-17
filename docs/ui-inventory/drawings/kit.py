@@ -1,4 +1,4 @@
-"""Ritm drawing kit: Ritm design-system artifact, theme dark-glass. Import: sys.path.insert(0, KITDIR); from kit import *"""
+"""Reps drawing kit: Reps design-system artifact, theme dark-glass. Import: sys.path.insert(0, KITDIR); from kit import *"""
 import json,os
 INK='#ffffff';MUT='#ffffffa0';CARD='#ffffff14';BD='#ffffff2e';BRAND='#92e82a';ACC='#fa114f';FRESH='#1eeaef';LINK='#a6ee4b'
 EDGE='inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.35)';BL='backdrop-filter:blur(22px) saturate(180%);'
@@ -7,7 +7,7 @@ def ic(d,s=22): return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill=
 ICO={'j':ic('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6"/>'),'m':ic('<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M12 3v4"/>'),'a':ic('<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>'),'c':ic('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/>'),'p':ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),'r':ic('<path d="M9 6l6 6-6 6"/>'),'l':ic('<path d="M15 6l-6 6 6 6"/>'),'plus':ic('<path d="M12 5v14M5 12h14"/>'),'dots':ic('<circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>'),'x':ic('<path d="M6 6l12 12M18 6L6 18"/>'),'check':ic('<path d="M5 12l5 5 9-10"/>'),'clock':ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),'lock':ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),'alert':ic('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'),'info':ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')}
 def glass(extra=''): return f'background:{CARD};{BL}border:1px solid {BD};box-shadow:{EDGE};{extra}'
 def bar(acct=True,back=None):
-    left=f'<span style="display:flex;align-items:center;gap:4px;min-height:44px;font-size:16px;font-weight:600;color:{LINK}">{ICO["l"]}{back}</span>' if back else '<span style="font-size:22px;font-weight:800;letter-spacing:-.5px">ritm.</span>'
+    left=f'<span style="display:flex;align-items:center;gap:4px;min-height:44px;font-size:16px;font-weight:600;color:{LINK}">{ICO["l"]}{back}</span>' if back else '<span style="font-size:22px;font-weight:800;letter-spacing:-.5px">reps.</span>'
     a=f'<span style="display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600">{ICO["p"]}Cont</span>' if acct else ''
     return f'<div style="height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;{glass("border-width:0 0 1px 0;")}">{left}{a}</div>'
 def nav(active):

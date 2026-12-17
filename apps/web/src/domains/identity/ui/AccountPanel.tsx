@@ -1,6 +1,6 @@
 // CMP-061 AccountPanel (components.md): the account's address, the links of the enabled features and "Ieși din cont".
 import type { ReactElement } from 'react';
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import { Button, ListRow } from '../../../ui-kit/index.ts';
 
 export interface AccountPanelProps {

@@ -1,8 +1,8 @@
 // G-075 (D-453): the import draft's reader (the owner's half of the C-PL-03 pattern). A record it cannot read is
 // refused (the platform reports it `unreadable` and keeps it); a draft it wrote reads back unchanged.
 import { describe, expect, test } from 'vitest';
-import { parseImportDraft, parseSentImport, type ImportDraft } from '@ritm/domain-transfer/model';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { parseImportDraft, parseSentImport, type ImportDraft } from '@reps/domain-transfer/model';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const draft: ImportDraft = {

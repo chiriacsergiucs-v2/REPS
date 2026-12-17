@@ -1,7 +1,7 @@
-// Small pieces shared by the consent screens: the screen title (one h1 that names the document, the Ritm design-system artifact)
+// Small pieces shared by the consent screens: the screen title (one h1 that names the document, the Reps design-system artifact)
 // and the retry block of a failed read.
 import { useEffect, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Button } from '../../../ui-kit/index.ts';
 
 export function Title({ children }: { children: string }): ReactElement {

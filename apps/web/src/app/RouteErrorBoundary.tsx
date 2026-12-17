@@ -1,7 +1,7 @@
 // CMP-006 RouteErrorBoundary: a render fault in a route shows k:error.generic with "Încearcă din nou", which resets
 // the boundary; the navigation stays usable (navigation.md §10).
 import { Component, type ReactNode } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 
 type Props = { children: ReactNode; resetKey: string };
 type State = { failed: boolean; resetKey: string };

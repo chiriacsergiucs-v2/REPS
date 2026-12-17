@@ -6,15 +6,15 @@
 - **Scope:** feature inventory and eligibility (FLOW 02) and business analysis (FLOW 03), checked against the baseline.
   Architecture, UI, feasibility and the hostile audit belong to passes 2–5. Later-stage files were opened only to confirm
   whether a gap found here was patched downstream (noted where relevant).
-- **Citation form:** `[B:n]` is a line of `docs/baseline/Ritm-baseline.md` (1082 lines, the revision FLOW 02/03 cite as
+- **Citation form:** `[B:n]` is a line of `docs/baseline/Reps-baseline.md` (1082 lines, the revision FLOW 02/03 cite as
   sha256 `296dccef…bc0c7`). Other evidence is `file:line` relative to `docs/`.
 
 ## Files read
 
 | File | How |
 | --- | --- |
-| `apf/Ritm-V1-APF.md` | Lines 120–140 (RUN FLOW 08–10, including FLOW 09 at 128–136) |
-| `baseline/Ritm-baseline.md` | Lines 1–940 in full (all requirement, candidate, pilot, priorities, decisions, prototype, glossary and coverage-index text); 941–1082 (cross-reference paragraphs and change history) not read |
+| `apf/Reps-V1-APF.md` | Lines 120–140 (RUN FLOW 08–10, including FLOW 09 at 128–136) |
+| `baseline/Reps-baseline.md` | Lines 1–940 in full (all requirement, candidate, pilot, priorities, decisions, prototype, glossary and coverage-index text); 941–1082 (cross-reference paragraphs and change history) not read |
 | `flow-02/features.json` | Parsed in full by script; F-014 record read in full; defaults, dependencies, classifications and reasons of all 89 records listed |
 | `flow-02/feature-register.md`, `flow-02/eligibility-method.md` | In full |
 | `flow-03/decisions.md`, `business-rules.md`, `functional-specs.md`, `journeys.md`, `state-models.md`, `stage-report.md` | In full |
@@ -24,7 +24,7 @@
 ## Method
 
 1. **Coverage.** Script over `features.json` `sources`: every Feature-priorities row [B:738-793] and every
-   "**Ritm candidate**" paragraph is cited by at least one feature. Then each baseline section was read for core
+   "**Reps candidate**" paragraph is cited by at least one feature. Then each baseline section was read for core
    (non-candidate) requirements and checked for a feature, rule, state or acceptance criterion that carries it.
 2. **Scoring.** Script recomputed, for all 76 ranked features, `weightedScore` and the rule-based ratings (setup,
    independence, feasibility, reliability, opsBurden, extensibility) from the counts and complexities stored in the JSON,
@@ -64,7 +64,7 @@
 
 ## Verified as sound
 
-- **Inventory coverage.** All 56 Feature-priorities rows [B:738-793] and all 51 "Ritm candidate" paragraphs are cited
+- **Inventory coverage.** All 56 Feature-priorities rows [B:738-793] and all 51 "Reps candidate" paragraphs are cited
   by at least one feature's `sources` (script: 0 uncited). The six service offers [B:546-551], the core strength
   requirement [B:252], the coaching flow [B:472], discovery [B:474], the entry paths [B:579] and Stories [B:581] are all
   cited. The two uncited pilot lines ([B:623], [B:673]) are pilot instruments (RV1-007), not product features.

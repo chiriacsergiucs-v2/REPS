@@ -26,7 +26,7 @@
 
 ## Test levels
 
-| Level | Meaning in Ritm | Tool | Where it runs |
+| Level | Meaning in Reps | Tool | Where it runs |
 | --- | --- | --- | --- |
 | unit | A pure function in a domain `model/` or `src/shared` (ADR-022) | Vitest node | S1 |
 | invariant | Seeded property test over generated inputs; prints its seed on failure | Vitest node | S1 |
@@ -54,7 +54,7 @@
 | S1 | unit | Same | Yes | Vitest node project: unit, invariant, calculation, architecture |
 | S2 | ui | Full verification or runtime change (QG-01) | Yes, except QG-01 exemption | Vitest jsdom project: component, find-it, theme, persistence with fake IndexedDB |
 | S3 | sql | Full verification or isolated product-domain change, and a changed path that reaches `supabase/`, the integration tests or their imports (QG-01, D-722) | Yes, except QG-01 exemption | Local backend in Docker; integration, security, contract, migration from empty, log scan |
-| S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected; `mobile` job (Task 706, ADR-032): `pnpm check:mobile`, `pnpm tokens:check`, the jest-expo tests `pnpm --filter @ritm/mobile run test` (Task 715) and the Expo bundle export for iOS and Android when the impact matcher's `--mobile` verdict is true (a path under `apps/mobile`, `packages/*`, the lockfile or root config, or any unknown path); the build job also checks that lightningcss and caniuse-lite are absent from `apps/web/dist` |
+| S4 | build | Full verification or non-documentation PR (QG-01) | Yes, except QG-01 exemption | Product build, secret/CSP/origin scans and bundle report when affected; standalone dashboard build and secret scan when affected; `mobile` job (Task 706, ADR-032): `pnpm check:mobile`, `pnpm tokens:check`, the jest-expo tests `pnpm --filter @reps/mobile run test` (Task 715) and the Expo bundle export for iOS and Android when the impact matcher's `--mobile` verdict is true (a path under `apps/mobile`, `packages/*`, the lockfile or root config, or any unknown path); the build job also checks that lightningcss and caniuse-lite are absent from `apps/web/dist` |
 | S5 | e2e | Paused in CI until the first production release (owner decision 2026-12-14, G-124); runs for a release pull request or a manual run, otherwise full verification or non-documentation PR (QG-01) | Yes for a release; skipped otherwise while paused (G-124) | Product Playwright with its local backend when affected; standalone dashboard Playwright with its own built artifact and no backend when affected (ADR-017, ER §Q8) |
 | S6 | staging | After CI succeeds on the `main` tip and staging deploys | Blocks production approval | Four states on a real project [B:47], migration rehearsal, restore and rollback rehearsals (before the pilot and before releases with migrations) |
 | S7 | production smoke | After an owner-approved production deploy | Failure triggers rollback (`environments-and-operations.md` §8) | Synthetic production accounts only |

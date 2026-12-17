@@ -2,10 +2,10 @@
 // "Doar tu vezi asta." One operation id per intended save, kept across retries (BR-019). Delete asks first and can be undone
 // until the page is left (D-348). A stale save opens the current cue for editing instead of a second one (F-068 E2). The
 // database decides who reads and writes the cue (ADR-009).
-import { checkText, coachingData, TEXT_MAX_LENGTH, type PreparationNote } from '@ritm/domain-coaching';
-import { t } from '@ritm/i18n';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { AppText, Button, StatusBanner } from '@ritm/ui-native';
+import { checkText, coachingData, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching';
+import { t } from '@reps/i18n';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { AppText, Button, StatusBanner } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 import { newOperationId } from '../../platform/features.ts';

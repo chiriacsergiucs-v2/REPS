@@ -887,7 +887,7 @@ Run: `python3 check_pm08.py` (scratchpad copy of the source below).
 ```python
 
 import re, sys
-P = '/home/user/RitM/docs/research/work/parts/pt-pm08.md'
+P = '/home/user/REPS/docs/research/work/parts/pt-pm08.md'
 text = open(P).read()
 body = text.split('\n## Script')[0]
 MY = ['007','015','017','025','029','030','046','050','058','063','066','075','098','127','130']

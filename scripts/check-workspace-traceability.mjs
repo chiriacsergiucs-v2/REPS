@@ -401,7 +401,7 @@ const readSource = (path) => {
   }
 };
 const mappingInputs = () => ({
-  tasks: planTaskIds(read('docs/research/ritm-implementation-plan.md')),
+  tasks: planTaskIds(read('docs/research/reps-implementation-plan.md')),
   packages: new Set(JSON.parse(read('docs/flow-07/work-packages.json')).map((p) => p.id)),
   readSource,
   readRevision: readGitRevision,
@@ -438,7 +438,7 @@ export function selfTest() {
 /** G-128: the milestone exit-evidence file, validated against the plan's milestones and their listed gates. */
 export function checkMilestoneEvidence() {
   return validateMilestoneEvidence(JSON.parse(read(MILESTONE_EVIDENCE_PATH)), {
-    milestones: planMilestoneGates(read('docs/research/ritm-implementation-plan.md')),
+    milestones: planMilestoneGates(read('docs/research/reps-implementation-plan.md')),
   });
 }
 

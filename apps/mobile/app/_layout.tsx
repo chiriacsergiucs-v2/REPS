@@ -2,8 +2,8 @@
 // implementations, platform/setup.ts), the splash stays until that is done, then the theme, the session and the routes.
 // Signed out: the welcome and sign-in routes; signed in: the app routes. While the device's session is restored a loading
 // state shows; a build older than the server's minimum shows "Actualizare necesară" and nothing else (C-PL-05, D-450).
-import { t } from '@ritm/i18n';
-import { AppText, Loading, Screen, statusBarStyle, ThemeProvider, useTheme } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { AppText, Loading, Screen, statusBarStyle, ThemeProvider, useTheme } from '@reps/ui-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';

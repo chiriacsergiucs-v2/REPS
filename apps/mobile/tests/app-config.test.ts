@@ -1,9 +1,9 @@
-// Task 715 (D-729 catch-up for Task 705): app.config.ts and eas.json keep the Ritm rules (ADR-032, EN-5, QG-08, QG-12).
+// Task 715 (D-729 catch-up for Task 705): app.config.ts and eas.json keep the Reps rules (ADR-032, EN-5, QG-08, QG-12).
 import type { ExpoConfig } from 'expo/config';
 import appJson from '../app.json';
 import appConfig from '../app.config.ts';
 import eas from '../eas.json';
-import tokens from '@ritm/tokens/tokens.json';
+import tokens from '@reps/tokens/tokens.json';
 
 const darkPage = (): string => {
   const token = tokens.color.tokens.find((entry) => entry.name === 'surface-100');
@@ -40,9 +40,9 @@ describe('app.config.ts', () => {
     expect(names.filter((name) => /sentry|updates|insights|analytics|bugsnag|firebase/i.test(name))).toEqual([]);
   });
 
-  it('names the app Ritm when app.json gives no name', () => {
-    expect(evaluate({}).name).toBe('Ritm');
-    expect(evaluate({}).slug).toBe('ritm');
+  it('names the app Reps when app.json gives no name', () => {
+    expect(evaluate({}).name).toBe('Reps');
+    expect(evaluate({}).slug).toBe('reps');
   });
 });
 

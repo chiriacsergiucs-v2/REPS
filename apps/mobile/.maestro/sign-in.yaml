@@ -9,4 +9,4 @@ appId: ${APP_ID}
 - assertVisible: 'Adresa de e-mail'
 - assertVisible: 'Trimite codul'
 - tapOn: 'Înapoi'
-- assertVisible: 'ritm.'
+- assertVisible: 'reps.'

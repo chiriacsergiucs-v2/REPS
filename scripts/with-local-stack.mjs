@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs a command with the local stack's public settings (WP-026): reads `supabase status -o json` and passes only the
 // API URL, the publishable key and the mail catcher URL, as VITE_BACKEND_URL, VITE_BACKEND_PUBLISHABLE_KEY and
-// RITM_MAILPIT_URL. No other value of the status output is passed or printed (QG-12: the stack also reports its
+// REPS_MAILPIT_URL. No other value of the status output is passed or printed (QG-12: the stack also reports its
 // secret keys). Usage: node scripts/with-local-stack.mjs <command> [args...]. Exit code: the command's.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -27,8 +27,8 @@ const env = {
   ...process.env,
   VITE_BACKEND_URL: status.API_URL,
   VITE_BACKEND_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
-  RITM_MAILPIT_URL: status.MAILPIT_URL ?? status.INBUCKET_URL,
-  RITM_INTEGRATION: '1',
+  REPS_MAILPIT_URL: status.MAILPIT_URL ?? status.INBUCKET_URL,
+  REPS_INTEGRATION: '1',
 };
 const result = spawnSync(command, args, { stdio: 'inherit', env });
 process.exit(result.status ?? 1);

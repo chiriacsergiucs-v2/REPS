@@ -1,7 +1,7 @@
 # FLOW 01 — Knowledge audit
 
 - Stage: RUN FLOW 01, knowledge-audit part, run 2026-12-08.
-- Input: `docs/baseline/Ritm-baseline.md`, read in full (lines 1–1082). Process: `docs/apf/Ritm-V1-APF.md`, `docs/apf/review.md`.
+- Input: `docs/baseline/Reps-baseline.md`, read in full (lines 1–1082). Process: `docs/apf/Reps-V1-APF.md`, `docs/apf/review.md`.
 - Citation form: `[B:n]` is a baseline line, `[APF:n]` an APF line. Labels: **Confirmed** (the baseline states it as a
   requirement, or a browser test observed it), **Proposal** (the baseline labels it proposed, candidate or recommended),
   **Estimate** (this audit's own inference or count), **Unresolved** (open in the baseline or not decidable from it).
@@ -12,7 +12,7 @@
 
 | ID | Finding | Evidence | Label |
 | --- | --- | --- | --- |
-| KA-001 | The audited file is `docs/baseline/Ritm-baseline.md`, 1082 lines, sha256 `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7` (checked with `sha256sum` and `wc -l` in this session). | script | Confirmed |
+| KA-001 | The audited file is `docs/baseline/Reps-baseline.md`, 1082 lines, sha256 `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7` (checked with `sha256sum` and `wc -l` in this session). | script | Confirmed |
 | KA-002 | The header gives a date and a status, not a revision: "6 December 2026 · English · Authoritative project baseline" [B:3]. No revision number appears anywhere in the header or title [B:1-5]. | [B:3] | Confirmed |
 | KA-003 | The change history has 51 entries [B:1032-1082] (script): two labelled "Revision 2" and "Revision 3" [B:1032-1033], then 49 entries labelled by Europe/Bucharest timestamp, from 2026-12-07 00:40 [B:1034] to 2026-12-09 00:28 [B:1082]. | [B:1032-1082] | Confirmed |
 | KA-004 | "Revision 52" in the APF [APF:11] is not stated in the file. It is consistent with the history if the unlisted first version is revision 1 and every later entry is one revision: 1 + 2 labelled + 49 timestamped = 52, so the last entry [B:1082] would be revision 52. This is an inference; the file cannot confirm it. | [B:1032-1082], [APF:11] | Estimate |
@@ -44,7 +44,7 @@ Line ranges are inclusive. "H3" is the count of `###` subsections (script).
 | KA-025 | Coverage index | 906–1029 | Phase key [B:908]; 14 IDs, C01–C13 and O01 [B:912-925]; 51 cross-reference paragraphs [B:927-1028] |
 | KA-026 | Documentation change history | 1030–1082 | 51 entries [B:1032-1082] |
 
-Totals (script): 101 H3 subsections, 51 "Ritm candidate" paragraphs, 51 "Comparable feature verified" paragraphs, 48
+Totals (script): 101 H3 subsections, 51 "Reps candidate" paragraphs, 51 "Comparable feature verified" paragraphs, 48
 "Context" paragraphs (including one "Platform context" [B:388]). Every internal `](#anchor)` link resolves to a heading
 (0 broken anchors), and every H3 is linked from the coverage index (script).
 
@@ -85,7 +85,7 @@ Totals (script): 101 H3 subsections, 51 "Ritm candidate" paragraphs, 51 "Compara
 | ID | Contradiction or tension | Evidence | Resolution status |
 | --- | --- | --- | --- |
 | KA-080 | Header date versus content date (KA-005). | [B:3] vs [B:168], [B:1082] | Unresolved in the baseline. Proposed: treat the header date as the document's creation date and the last history entry as the effective revision date. |
-| KA-081 | Candidate labelling is inconsistent: 39 candidates are labelled "Ritm candidate · open" and 12 are labelled "Ritm candidate." or a variant without "open" ([B:91], [B:122], [B:194], [B:206], [B:258], [B:420], [B:432], [B:480], [B:504], [B:540], [B:575], [B:797]). The text of all 12 still says adoption remains open, so the labels differ but the meaning does not. | as cited | Resolved by reading: all 51 candidates are open. |
+| KA-081 | Candidate labelling is inconsistent: 39 candidates are labelled "Reps candidate · open" and 12 are labelled "Reps candidate." or a variant without "open" ([B:91], [B:122], [B:194], [B:206], [B:258], [B:420], [B:432], [B:480], [B:504], [B:540], [B:575], [B:797]). The text of all 12 still says adoption remains open, so the labels differ but the meaning does not. | as cited | Resolved by reading: all 51 candidates are open. |
 | KA-082 | In-place correction versus revision retention: "Correcting an existing set updates that session's history" [B:252], but the reviewed-version checks need the revision a trainer saw, and "Showing older set values requires a separate retention and access decision" [B:492]. | [B:252], [B:492], [B:824] | Unresolved (decision B:824 open). |
 | KA-083 | Terminology: the Glossary defines "Notiță / feedback" as trainer-authored [B:894], but the pilot measures "pairs exchanging feedback weekly" [B:615], and client comments are also feedback-like [B:478-480]. | [B:615], [B:894], [B:480] | Unresolved. Proposed: "note" means a trainer publication, and "exchange" counts both directions only where the pilot says so. |
 | KA-084 | Phase overlap: C06 and C07 are phase "2–3" with "confirmed reservation and purchase" [B:917-918], while purchases need payments, which the launch sequence places in phase 3 [B:595]. Read together: booking is phase 2 and payment phase 3. | [B:594-595], [B:917-918] | Resolved by reading. |
@@ -116,7 +116,7 @@ evidence" [B:864].
 
 | ID | Finding | Evidence |
 | --- | --- | --- |
-| KA-100 | Status labels (script): Open 40, Pilot checks proposed 15, Pilot proposal 1 ("Acces la date"), Recommendation 1 ("Ordinea lansării"), Working name 1 ("Numele Ritm"). | [B:805-862] |
+| KA-100 | Status labels (script): Open 40, Pilot checks proposed 15, Pilot proposal 1 ("Acces la date"), Recommendation 1 ("Ordinea lansării"), Working name 1 ("Numele Reps"). | [B:805-862] |
 | KA-101 | Decisions that block building, not only tuning: catalog provider [B:805] (usage rights and cost), payments provider [B:809] and commercial rules [B:810]. Each needs owner input on expenditure, rights or policy (APF owner-involvement list [APF:21]). | [B:805], [B:809], [B:810] |
 | KA-102 | The other 55 rows are pilot measurement definitions or reversible behaviour defaults (date prompts, unit handling, import mapping), which the APF lets the team decide autonomously with a recorded rationale [APF:21]. | [B:806-808], [B:811-862] |
 | KA-103 | Open items that appear in the text but have no row of their own: commercial "duration and commercial policy" [B:557] (folded into [B:810]); calendar provider [B:569] (folded into [B:856]); recognition service [B:114] (into [B:858]); video retention [B:498] (no row; partly [B:832], [B:834]); and the 51 candidate adoption decisions (KA-067). | as cited |
@@ -132,7 +132,7 @@ evidence" [B:864].
 | B:809 | Monetizare și plăți | Open |
 | B:810 | Reguli comerciale | Open |
 | B:811 | Ordinea lansării | Recommendation |
-| B:812 | Numele Ritm | Working name |
+| B:812 | Numele Reps | Working name |
 | B:813 | Rescheduled workouts in adherence reports | Open |
 | B:814 | Trainer publication actor evidence | Pilot checks proposed |
 | B:815 | Week-four trainer activity | Open |
@@ -195,8 +195,8 @@ production deployment has been verified [B:9].
 | --- | --- | --- | --- |
 | KA-120 | Browser-observed prototype behaviour | 6 tests on 6 December [B:872-877] | Strongest evidence available, but it shows **transient interface behaviour only**: reload cleared every change [B:877]; there was no camera or catalog lookup [B:872] and no authorization test across accounts or direct server access [B:875]. It does not show production support for scanning, accounts, bookings, payments, OCR, entitlements or server-side revocation [B:879]. |
 | KA-121 | Reported, not observed in the baseline | Delivery history [B:879] | Viewport checks (390 px and 1440 px) and the delivery contents are "reported" on 5 December. Weaker than KA-120. |
-| KA-122 | Comparator documentation checks | 51 "Comparable feature verified" paragraphs (script): 26 dated 7 December, 24 dated 8 December, 1 dated 9 December [B:168] | First-party help documentation. They show that a competitor documents a feature, not that Ritm users value it. Plan, platform and Romanian availability are flagged as not independently verified throughout (e.g. [B:89], [B:256]). The positioning matrix [B:15-20] is undated, and the baseline says omitted capabilities "remain unknown" [B:22]. |
-| KA-123 | Standards and research context | 48 "Context" paragraphs (script), e.g. GS1 [B:102], EU 1169/2011 [B:132], [B:138], RFC 9110 [B:406], FHIR [B:57], [B:490], W3C PROV [B:370], [B:730], peer-reviewed studies [B:274], [B:304], [B:310], [B:316] | Secondary evidence. The baseline labels applications to Ritm as "a design inference" ([B:310], [B:358], [B:490], [B:730]). The arithmetic examples are verifiable as written. |
+| KA-122 | Comparator documentation checks | 51 "Comparable feature verified" paragraphs (script): 26 dated 7 December, 24 dated 8 December, 1 dated 9 December [B:168] | First-party help documentation. They show that a competitor documents a feature, not that Reps users value it. Plan, platform and Romanian availability are flagged as not independently verified throughout (e.g. [B:89], [B:256]). The positioning matrix [B:15-20] is undated, and the baseline says omitted capabilities "remain unknown" [B:22]. |
+| KA-123 | Standards and research context | 48 "Context" paragraphs (script), e.g. GS1 [B:102], EU 1169/2011 [B:132], [B:138], RFC 9110 [B:406], FHIR [B:57], [B:490], W3C PROV [B:370], [B:730], peer-reviewed studies [B:274], [B:304], [B:310], [B:316] | Secondary evidence. The baseline labels applications to Reps as "a design inference" ([B:310], [B:358], [B:490], [B:730]). The arithmetic examples are verifiable as written. |
 | KA-124 | Founder-reported qualitative evidence | Current tools [B:13]; about ten questions after Stories posts [B:581] | Single-source and anecdotal. The baseline says no conversion rate is established [B:581]. |
 | KA-125 | Proposals | Pilot design and thresholds [B:609-617]; launch sequence [B:591-597]; revenue hypotheses [B:599-605]; all 51 candidates; all "Proposed pilot checks" | None verified. Thresholds are "experiment targets" [B:609]. |
 | KA-126 | Requirements (intended behaviour, unverified in production) | Food flow [B:81], strength flow [B:252], roles [B:28-30], revocation acceptance requirement [B:32], coaching and discovery flows [B:472-474], booking and entitlement rules [B:555-557], MVP list [B:593] | Normative statements, but none has been implemented or tested beyond the prototype UI (KA-120). |

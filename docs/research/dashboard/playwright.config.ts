@@ -11,12 +11,12 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4174/RitM/dashboard-technical/plan/', browserName: 'chromium', trace: 'off' },
+  use: { baseURL: 'http://localhost:4174/REPS/dashboard-technical/plan/', browserName: 'chromium', trace: 'off' },
   webServer: [
     {
       cwd: root,
       command: `pnpm exec vite preview ${app} --port 4174 --strictPort`,
-      url: 'http://localhost:4174/RitM/dashboard-technical/plan/',
+      url: 'http://localhost:4174/REPS/dashboard-technical/plan/',
       reuseExistingServer: false,
       timeout: 60_000,
     },

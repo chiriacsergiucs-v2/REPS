@@ -1,12 +1,12 @@
-# Goal: Ritm feature plan from competitor research
+# Goal: Reps feature plan from competitor research
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
 ## How to run
 
-One entry point, from any session on this repository: `Run goals/ritm-feature-plan.md`.
+One entry point, from any session on this repository: `Run goals/reps-feature-plan.md`.
 
-1. Read this file and `goals/ritm-feature-plan.state.json`. The state file is the only record of progress; chat
+1. Read this file and `goals/reps-feature-plan.state.json`. The state file is the only record of progress; chat
    history is never needed.
 2. Pick the first step (or sub-step) whose status is `pending` and whose `needs` are all `done`. Never rerun a step
    marked `done`.
@@ -16,7 +16,7 @@ One entry point, from any session on this repository: `Run goals/ritm-feature-pl
    its own hash.
 4. Go on to the next step. Stop when the owner says stop, when a step fails its checks after the loop limit, when a
    step needs an owner decision, or when all steps are done.
-5. To run a specific step, say `Run goals/ritm-feature-plan.md, step SNN`. It runs only if its `needs` are done;
+5. To run a specific step, say `Run goals/reps-feature-plan.md, step SNN`. It runs only if its `needs` are done;
    otherwise name the step to run first.
 
 State rules:
@@ -32,13 +32,13 @@ State rules:
 
 ## Context
 
-The owner wants Ritm to offer most of what the competition offers, plus new features that win market share. "What the
+The owner wants Reps to offer most of what the competition offers, plus new features that win market share. "What the
 competition offers" means the features recorded in the research file, and nothing else.
 
-The work turns the competitor research into one unified research file, then a complete feature list for Ritm, then an
+The work turns the competitor research into one unified research file, then a complete feature list for Reps, then an
 architecture and implementation plan, then an execution method with full traceability. Every step produces proposals
 with provisional ids. The owner later chooses which to approve and implement and sets the scope; that choice is what
-makes the work comply with CLAUDE.md (Hard rules › Scope). Nothing in these steps changes Ritm's approved scope.
+makes the work comply with CLAUDE.md (Hard rules › Scope). Nothing in these steps changes Reps's approved scope.
 
 Inputs:
 
@@ -60,7 +60,7 @@ Inputs:
 - No deliberate inclusion or exclusion. Every feature found in the research gets a row in every later list. If a feature
   conflicts with a hard rule or an accepted ADR, keep the row and name the conflict and the rule id; the owner decides.
 - New features that go beyond the competition come from evidence: a user complaint, a gap or a conflict recorded in the
-  research, or a capability Ritm already has in its register. Cite the evidence for each.
+  research, or a capability Reps already has in its register. Cite the evidence for each.
 - Follow the precedence in CLAUDE.md. Do not edit the scope manifest, the feature register, `work-packages.json` or any
   ADR. Write proposals and candidates with provisional ids instead; the owner approves and scopes them afterwards.
 - Use the repo's own id schemes, domains and document conventions wherever they exist. Read them from the repo; do not
@@ -97,19 +97,19 @@ step that compares the phase's output with its inputs. The same list, with statu
 | S14 | B Catalogue | Raw feature list: one row per feature per app, copied without merging, each with its source reference | S13 | `docs/research/work/raw-features.md` |
 | S15 | B Catalogue | Normalise: merge rows that are the same capability into catalogue features, listing every name and which apps have it | S14 | `docs/research/competitor-research.md` |
 | S16 | B Catalogue | Per catalogue feature add how each app implements it (behaviour, tier, platform, limits, first seen) and what users say; check every raw row maps to a catalogue row | S15 | `docs/research/competitor-research.md` |
-| S17 | C Ritm features | Current-state snapshot of Ritm from the repo: feature register, scope manifest, domains, ADRs, work packages, backlog, gaps, code; each fact with path and line | S16 | `docs/research/work/ritm-current-state.md` |
-| S18 | C Ritm features | Map every catalogue feature to a domain and to its register status (in register with id and scope selection, partly covered, new); assign PF ids | S17 | `docs/research/ritm-feature-proposals.md` |
-| S19 | C Ritm features | Per PF entry write the plain non-technical explanation and the technical summary. Expands into one sub-step per domain | S18 | `docs/research/ritm-feature-proposals.md` |
-| S20 | C Ritm features | Per PF entry write the possible implementation: exact services, libraries, data model, place in the repository tree; verify each library or service or tag [VERIFY]. One sub-step per domain | S19 | `docs/research/ritm-feature-proposals.md` |
-| S21 | C Ritm features | Add evidence-based new features beyond the competition, each with its evidence, as PF entries with the same fields | S20 | `docs/research/ritm-feature-proposals.md` |
-| S22 | C Ritm features | Per PF entry add dependencies, conflicts with hard rules or ADRs, and 'needs ADR' marks | S21 | `docs/research/ritm-feature-proposals.md` |
-| S23 | C Ritm features | Score effort 1-100 per PF entry with a one-line basis; check every catalogue feature has a complete entry | S22 | `docs/research/ritm-feature-proposals.md` |
-| S24 | D Plan | Dependency graph of all PF entries | S23 | `docs/research/ritm-implementation-plan.md` |
-| S25 | D Plan | Target architecture and the early decisions that let the code grow to the full list without rework, each tied to the PF entries that need it | S24 | `docs/research/ritm-implementation-plan.md` |
-| S26 | D Plan | ADR candidates (PA ids): question, options, evidence, the milestone that needs the decision | S25 | `docs/research/ritm-implementation-plan.md` |
-| S27 | D Plan | Milestones (PM ids) in order, from few dependencies outward: features, prerequisites, exit criteria, tests and quality gates | S26 | `docs/research/ritm-implementation-plan.md` |
-| S28 | D Plan | Tasks (PT ids) per milestone with full scoped detail: in and out, areas touched, acceptance criteria, tests, dependencies, feature and user story served, effort 1-100. Expands into one sub-step per milestone | S27 | `docs/research/ritm-implementation-plan.md` |
-| S29 | D Plan | Risks and OPEN items for the whole plan | S28 | `docs/research/ritm-implementation-plan.md` |
+| S17 | C Reps features | Current-state snapshot of Reps from the repo: feature register, scope manifest, domains, ADRs, work packages, backlog, gaps, code; each fact with path and line | S16 | `docs/research/work/reps-current-state.md` |
+| S18 | C Reps features | Map every catalogue feature to a domain and to its register status (in register with id and scope selection, partly covered, new); assign PF ids | S17 | `docs/research/reps-feature-proposals.md` |
+| S19 | C Reps features | Per PF entry write the plain non-technical explanation and the technical summary. Expands into one sub-step per domain | S18 | `docs/research/reps-feature-proposals.md` |
+| S20 | C Reps features | Per PF entry write the possible implementation: exact services, libraries, data model, place in the repository tree; verify each library or service or tag [VERIFY]. One sub-step per domain | S19 | `docs/research/reps-feature-proposals.md` |
+| S21 | C Reps features | Add evidence-based new features beyond the competition, each with its evidence, as PF entries with the same fields | S20 | `docs/research/reps-feature-proposals.md` |
+| S22 | C Reps features | Per PF entry add dependencies, conflicts with hard rules or ADRs, and 'needs ADR' marks | S21 | `docs/research/reps-feature-proposals.md` |
+| S23 | C Reps features | Score effort 1-100 per PF entry with a one-line basis; check every catalogue feature has a complete entry | S22 | `docs/research/reps-feature-proposals.md` |
+| S24 | D Plan | Dependency graph of all PF entries | S23 | `docs/research/reps-implementation-plan.md` |
+| S25 | D Plan | Target architecture and the early decisions that let the code grow to the full list without rework, each tied to the PF entries that need it | S24 | `docs/research/reps-implementation-plan.md` |
+| S26 | D Plan | ADR candidates (PA ids): question, options, evidence, the milestone that needs the decision | S25 | `docs/research/reps-implementation-plan.md` |
+| S27 | D Plan | Milestones (PM ids) in order, from few dependencies outward: features, prerequisites, exit criteria, tests and quality gates | S26 | `docs/research/reps-implementation-plan.md` |
+| S28 | D Plan | Tasks (PT ids) per milestone with full scoped detail: in and out, areas touched, acceptance criteria, tests, dependencies, feature and user story served, effort 1-100. Expands into one sub-step per milestone | S27 | `docs/research/reps-implementation-plan.md` |
+| S29 | D Plan | Risks and OPEN items for the whole plan | S28 | `docs/research/reps-implementation-plan.md` |
 | S30 | D Plan | Plan check: every PF entry sits in exactly one milestone; every task names its feature, user story, acceptance criteria and effort; no dependency points to a later milestone | S29 | `docs/research/work/plan-check.md` |
 | S31 | E Execution | Traceability matrix: milestone, feature, user story, task, ADR candidate, test and quality gate, research source; every row complete or says what is missing | S30 | `docs/research/ritm-execution-traceability.md` |
 | S32 | E Execution | Owner approval sheet (approve, reject, defer per PF and PT), what each approval unblocks, the order of owner decisions, and how an approved item becomes a real work package and scope entry | S31 | `docs/research/ritm-execution-traceability.md` |
@@ -118,7 +118,7 @@ step that compares the phase's output with its inputs. The same list, with statu
 
 Field lists the steps refer to:
 
-- A PF entry (proposed feature) has: what it does in plain non-technical words; status in Ritm today; technical
+- A PF entry (proposed feature) has: what it does in plain non-technical words; status in Reps today; technical
   summary; possible implementation; effort 1–100 with its basis; dependencies; conflicts and "needs ADR"; evidence
   (catalogue row and sources).
 - A PT entry (proposed task) has: what is in and out of the task; files or areas touched; acceptance criteria; tests
@@ -131,7 +131,7 @@ Field lists the steps refer to:
   coverage check passes; git history keeps them.
 - New cross-app chapters (S11, S12): app identity table, pricing and tiers table, sources index, conflicts and
   `[VERIFY]` index.
-- Outputs of phases C, D and E: `docs/research/ritm-feature-proposals.md`, `docs/research/ritm-implementation-plan.md`,
+- Outputs of phases C, D and E: `docs/research/reps-feature-proposals.md`, `docs/research/reps-implementation-plan.md`,
   `docs/research/ritm-execution-traceability.md`.
 - Effort scale 1–100, relative: 1 is the smallest item in the list, 100 the largest. Each score has a one-line basis
   (parts touched, new data, new services, tests, unknowns). A feature's score is the sum of its tasks' scores, capped
@@ -185,5 +185,5 @@ Max loops: 3 per step
 
 ## Report
 
-goals/reports/ritm-feature-plan-YYYY-MM-DD.md, one section per phase: the steps run, the commits, each check's result
+goals/reports/reps-feature-plan-YYYY-MM-DD.md, one section per phase: the steps run, the commits, each check's result
 with its evidence, and what is left open.

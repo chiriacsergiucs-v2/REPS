@@ -81,11 +81,11 @@ Rules used: CLAUDE.md hard rules, operating-model 7.2 (`docs/flow-07/operating-m
 #### PF-006 Nutri-Score display
 
 - Dependencies: PF-001 (grade columns sit on `food_catalog_products`) or PF-004 (personal foods); PF-020 and PF-019
-  supply the sugars, saturated fat, sodium and fibre columns if the grade is computed in Ritm, and PF-010 may compare
+  supply the sugars, saturated fat, sodium and fibre columns if the grade is computed in Reps, and PF-010 may compare
   grades. Register: no row. Prerequisites: OPEN-322 for the catalog, the grade formula and its version (not opened),
   and the licence of imported grades.
 - Conflicts: Scope: no register row (7.2 item 7). Facts: the Nutri-Score formula was not opened, so computing it in
-  Ritm would use an unverified nutrition fact (7.2 item 4). BR-008 applies: a grade with a missing input must show
+  Reps would use an unverified nutrition fact (7.2 item 4). BR-008 applies: a grade with a missing input must show
   "unavailable", never treat the input as zero. Text: the entry's Romanian keys through `t()` agree with QG-07.
 - Needs ADR: yes: it rides on the catalog ADR of PF-001 (7.2 item 1: new model type and data source). Owner
   item: OPEN-322 and a new OPEN item for the formula.
@@ -186,7 +186,7 @@ Rules used: CLAUDE.md hard rules, operating-model 7.2 (`docs/flow-07/operating-m
 - Conflicts: BR-014 defines a copy as a draft "saved only on explicit Save", while `food_repeat_entry` writes several
   rows in one command, so a preview and confirm or a rule change is needed. BR-013 requires the whole-portion
   confirmation for an energy-only value. Scope: F-032 and F-033 are selected, but a multi-day repeat is not named in
-  the register (7.2 item 7, owner to confirm). Facts: the 7-day limit is a competitor's, not a Ritm rule.
+  the register (7.2 item 7, owner to confirm). Facts: the 7-day limit is a competitor's, not a Reps rule.
 - Needs ADR: no: no table change; the new command is additive (QG-24 cites an ADR; contracts.md not read [VERIFY]). No
   owner item.
 
@@ -561,9 +561,9 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/dep1/verify_dep1.py`; run `pyth
 #!/usr/bin/env python3
 """Verify docs/research/work/parts/dep-1.md (S22 part 1: PF-001..PF-048)."""
 import re, sys, json, glob, os
-R = '/home/user/RitM/'
+R = '/home/user/REPS/'
 part = open(R + 'docs/research/work/parts/dep-1.md').read()
-table = open(R + 'docs/research/ritm-feature-proposals.md').read()
+table = open(R + 'docs/research/reps-feature-proposals.md').read()
 names = {}
 for m in re.finditer(r'^\| PF-(\d+) \| CAT-\d+ ([^|]+?) \|', table, re.M):
     names[int(m.group(1))] = m.group(2).strip()

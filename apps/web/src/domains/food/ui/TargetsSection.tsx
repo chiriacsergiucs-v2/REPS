@@ -2,8 +2,8 @@
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { LOCALE, t, type MessageKey } from '@ritm/i18n';
-import { pendingKey, runWithPending, type CommandError } from '@ritm/backend';
+import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
 import {
   formatAmount,
@@ -12,7 +12,7 @@ import {
   type NutrientTarget,
   type TargetDraft,
   type TargetError,
-} from '@ritm/domain-food/model';
+} from '@reps/domain-food/model';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;

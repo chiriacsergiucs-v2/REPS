@@ -88,7 +88,7 @@ describe('src/native.ts', () => {
 describe('generate-native.mjs --check', () => {
   // A copy of the package in a temporary folder (the repository's node_modules linked in, its Prettier config copied),
   // so the committed file can be edited without touching the real one.
-  const root = mkdtempSync(join(tmpdir(), 'ritm-tokens-'));
+  const root = mkdtempSync(join(tmpdir(), 'reps-tokens-'));
   afterAll(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'packages/tokens/src'), { recursive: true });
   cpSync('packages/tokens/scripts', join(root, 'packages/tokens/scripts'), { recursive: true });

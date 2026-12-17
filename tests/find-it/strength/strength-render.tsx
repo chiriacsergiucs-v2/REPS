@@ -3,7 +3,7 @@
 // transfer fake that reads this strength fake (the SCR-055 session list and export, G-038).
 import { cleanup } from '@testing-library/react';
 import type { SaveFile } from '../../../apps/web/src/domains/transfer/index.ts';
-import type { IanaZone } from '@ritm/shared/time';
+import type { IanaZone } from '@reps/shared/time';
 import type { FakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, expectAccessible, renderApp, type RenderAppOptions } from '../setup.tsx';

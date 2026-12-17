@@ -2,11 +2,11 @@
 // writes dist/sw.js. It precaches the app shell only: the files of this build. It never stores journal data: requests
 // that are not the shell's own files (every backend request) are not intercepted, so they never reach a cache.
 // It makes no request of its own besides the precache of the shell files at install.
-const VERSION = '__RITM_VERSION__';
-const SCOPE = '__RITM_SCOPE__';
-const SHELL = '__RITM_SHELL__';
-const PRECACHE = __RITM_PRECACHE__;
-const CACHE = `ritm-shell-${VERSION}`;
+const VERSION = '__REPS_VERSION__';
+const SCOPE = '__REPS_SCOPE__';
+const SHELL = '__REPS_SHELL__';
+const PRECACHE = __REPS_PRECACHE__;
+const CACHE = `reps-shell-${VERSION}`;
 const SHELL_FILES = new Set(PRECACHE);
 // The presentation page (dashboard/) and the technical dashboards (dashboard-technical/) are published under the same
 // Pages scope (.github/workflows/pages.yml); their pages are not the app's, so a navigation there goes to the network
@@ -23,7 +23,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k.startsWith('ritm-shell-') && k !== CACHE).map((k) => caches.delete(k))),
+        Promise.all(keys.filter((k) => k.startsWith('reps-shell-') && k !== CACHE).map((k) => caches.delete(k))),
       )
       .then(() => self.clients.claim()),
   );

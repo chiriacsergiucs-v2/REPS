@@ -1,7 +1,7 @@
 # ADR-024: An unconfirmed workout finish is Retry only (supersedes ADR-010 in part)
 
 - Status: Accepted (owner, 2026-12-14)
-- Date: 2026-12-14 · Goal ritm-app, batch B3 (WP-041, G-141)
+- Date: 2026-12-14 · Goal reps-app, batch B3 (WP-041, G-141)
 - Supersedes: the clause "While `unconfirmed`, the draft is frozen (Retry or Discard only)" in
   [ADR-010](ADR-010-offline-and-sync.md) › Already confirmed finish (D-426, RV2-010). The rest of ADR-010 stands.
   ADR-010 is not edited: its implementing packages (WP-025, WP-043) are merged (D-703).

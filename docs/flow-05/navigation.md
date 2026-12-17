@@ -87,6 +87,7 @@ Signed in (any account)
 │   ├── /antrenamente/sesiune/:id ......... SCR-022 Session (client)
 │   └── /antrenamente/calendar/:luna ...... SCR-023 Calendar (luna = YYYY-MM; /antrenamente/calendar → current month)
 │         dialog on SCR-020/SCR-010: SCR-029 continue or discard
+├── /saptamana ............................ SCR-063 Weekly summary (Task 221)
 ├── /conexiuni ............................ SCR-030 Connections (my trainers; my clients once any exist)
 │   ├── /conexiuni/antrenor/:relatieId .... SCR-033 Sharing with a trainer (dialog SCR-034 confirm change)
 │   ├── /conexiuni/invita ................. SCR-040 Invite a client            [trainer role]
@@ -160,6 +161,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-36 | `/antrenamente/exercitiu/:id` | SCR-060 | S | client | F-055, F-096, F-097 | strength | `:id` |
 | RT-37 | `/admin` | SCR-061 | S | any (the database asks `identity_is_admin`; a non-admin sees SCR-003) | F-001 | app | — |
 | RT-38 | `/antrenamente/activitate` | SCR-062 | S | client | F-018 | strength | — |
+| RT-39 | `/saptamana` | SCR-063 | S | client | F-017, F-018 | app | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

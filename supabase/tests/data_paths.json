@@ -13,6 +13,8 @@
   },
   "other": [
     "identity_app_settings",
+    "coaching_scheduled_messages",
+    "coaching_week_tags",
     "consent_counterpart_profiles",
     "consent_current_grants",
     "consent_grant_versions",
@@ -20,9 +22,15 @@
     "consent_pending_invitations",
     "consent_relationships",
     "food_day_macro_totals",
+    "food_catalog_issue_photos",
+    "food_catalog_issue_reports",
     "food_day_nutrients",
     "food_fasts",
     "food_nutrient_targets",
+    "food_saved_meal_lines",
+    "food_saved_meals",
+    "food_routine_items",
+    "food_suggestion_states",
     "food_week_totals",
     "food_water_day_totals",
     "food_water_entries",
@@ -36,7 +44,9 @@
     "strength_my_exercises",
     "strength_rest_timers",
     "strength_week_summary",
+    "transfer_activity_source_preferences",
     "transfer_import_batches",
-    "transfer_import_rows"
+    "transfer_import_rows",
+    "transfer_imported_activities"
   ]
 }

@@ -108,6 +108,7 @@
 | SCR-059 | About | `/despre` | app (legal) | F-001 | page |
 | SCR-061 | Admin | `/admin` | app | F-001 | page |
 | SCR-062 | Activity | `/antrenamente/activitate` | strength | F-018 | page |
+| SCR-063 | Weekly summary | `/saptamana` | app | F-017, F-018 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3676,3 +3677,19 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
   `approved (owner, 2026-12-14)`; the register generator reads the marker `[A]`. No text changed.
 - **SCR-050 header choice (G-074, D-471):** `k:import.hasHeader` and `k:import.columnNamed` are proposed copy; the
   choice is unchecked at the start (BR-038).
+
+## SCR-063 Weekly summary
+
+- **Objective:** show the athlete's own week, Monday to Sunday, from the two owner-only week views (Task 221, Epic 145,
+  Question 116). It shows only what the views provide: the energy total and entry count per unit (`food_week_totals`) and
+  the session, set and rep counts (`strength_week_summary`). Averages and macros against the target, adherence days, the
+  weight trend and a training volume are not provided by the views and are not shown. No recall sheet, no trainer view.
+- **Features:** F-017 and F-018 (the screen composes food and strength; PF-052 has no register row of its own).
+  **Route:** RT-39 (signed in). **Entry points:** by address; no link yet.
+- **Layout:** h1 "Săptămâna"; one line of intro; two buttons (previous week, next week; the next is blocked on the
+  current week); the range of the week; h2 "Mâncare" with one line per energy unit; h2 "Antrenamente" with sessions,
+  sets and reps. A week with no data shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-019, CMP-020.
+- **Data dependencies:** `getWeekTotals` (`food/data/week.ts`) and `getWeekSummary` (`strength/data/week.ts`), composed in
+  `src/app/routes/WeeklySummary.tsx`; neither domain imports the other (UI-D02).
+- **State ownership:** the screen holds the week shown and the two reads.

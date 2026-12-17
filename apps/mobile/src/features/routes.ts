@@ -6,9 +6,14 @@
 //  - the Food entry: `foodRoutes.day()` or `journalLinks.food` (the day of today, with its add and goals buttons);
 //  - the Workouts entry: `strengthRoutes.workouts()` or `journalLinks.workouts`.
 // When a screen meets `unauthenticated` it sends the person to `SIGN_IN_ROUTE`.
+// Task 709 adds the coaching and transfer routes, also under `app/(app)/`: `app/(app)/clients/*` (a trainer's client list,
+// a client's journal and a client's session) and `app/(app)/import/*` and `app/(app)/export.tsx` (the CSV import wizard and
+// the export). Linked from the shell: `CLIENTS_HREF` from Connections (shown to an account with a client relationship),
+// `IMPORT_HREF` and `EXPORT_HREF` from the Account screen. The import wizard leaves to `FEATURE_EXITS`.
+// What Task 708's session screen must still mount: `SessionCoaching` in client mode (`features/coaching`).
 import type { MessageKey } from '@ritm/i18n';
 import type { CivilDate } from '@ritm/shared/time';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 
 export const ROUTE_PATHS = {
   foodDay: '/food',
@@ -43,3 +48,31 @@ export const strengthRoutes = {
   afterFinish: () => router.replace(ROUTE_PATHS.workouts),
   signIn: () => router.replace(SIGN_IN_ROUTE),
 };
+
+export const CLIENTS_HREF = '/clients' as const satisfies Href;
+export const IMPORT_HREF = '/import' as const satisfies Href;
+export const EXPORT_HREF = '/export' as const satisfies Href;
+
+export const clientHref = (relationshipId: string): Href => ({
+  pathname: '/clients/[relationshipId]',
+  params: { relationshipId },
+});
+export const clientSessionHref = (relationshipId: string, sessionId: string): Href => ({
+  pathname: '/clients/[relationshipId]/session/[sessionId]',
+  params: { relationshipId, sessionId },
+});
+
+/** Where the import wizard goes when it ends: the Food tab and the Workouts tab. */
+export const FEATURE_EXITS = { home: ROUTE_PATHS.foodDay, workouts: ROUTE_PATHS.workouts } as const satisfies Record<
+  string,
+  Href
+>;
+
+/** The import wizard's steps, in order. */
+export const IMPORT_STEPS = {
+  file: '/import',
+  columns: '/import/columns',
+  exercises: '/import/exercises',
+  preview: '/import/preview',
+  result: '/import/result',
+} as const satisfies Record<string, Href>;

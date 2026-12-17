@@ -6,6 +6,8 @@
 import { identityData, type IdentityData, type Session } from '@ritm/domain-identity';
 import type { AccountId } from '@ritm/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { resendAndKeep } from '../features/transfer/resend.ts';
+import { clearImportSession } from '../features/transfer/wizard.ts';
 import { checkClientVersion } from '../platform/commands.ts';
 
 export type Account = { id: AccountId; email: string };
@@ -56,7 +58,10 @@ export function SessionProvider({
       accountRef.current = session ? toAccount(session) : null;
       setAccount(accountRef.current);
       setRestoring(false);
-      if (session) void checkVersion();
+      if (session) {
+        void checkVersion();
+        void resendAndKeep(session.accountId); // D-427: pending commands go out once per launch
+      }
     });
     return () => {
       live = false;
@@ -68,6 +73,7 @@ export function SessionProvider({
       identity.watchSession((session) => {
         if (session === null && accountRef.current !== null && !leaving.current) {
           accountRef.current = null;
+          clearImportSession();
           setAccount(null);
           setExpired(true);
         }
@@ -81,6 +87,7 @@ export function SessionProvider({
       accountRef.current = toAccount(session);
       setAccount(accountRef.current);
       void checkVersion();
+      void resendAndKeep(session.accountId);
     },
     [checkVersion],
   );
@@ -93,6 +100,7 @@ export function SessionProvider({
       leaving.current = false;
     }
     accountRef.current = null;
+    clearImportSession();
     setExpired(false);
     setUpdateRequired(false);
     setAccount(null);

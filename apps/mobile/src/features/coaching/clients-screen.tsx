@@ -1,0 +1,47 @@
+// The trainer's client list (SCR-030 "Clienții mei", F-020, F-090; native). The accepted pairs where the signed-in account is
+// the trainer, each with what the client shares now from the server-confirmed grants (D-322). Tapping one opens the client
+// page. The database decides which pairs and which grants are readable (ADR-009, F-003).
+import { consentData } from '@ritm/domain-consent';
+import { t } from '@ritm/i18n';
+import { AppText, ListRow, OfflineBanner, Screen, useTheme } from '@ritm/ui-native';
+import { useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { View } from 'react-native';
+import { useOnline } from '../../platform/network.ts';
+import { clientHref } from '../routes.ts';
+import { LoadingLine, RetryLine, useAccountGuard, useLoad, useReloadOnFocus } from '../ui.tsx';
+import { clientLabel, sharedText } from './format.ts';
+
+export function ClientsScreen() {
+  const guard = useAccountGuard();
+  const router = useRouter();
+  const theme = useTheme();
+  const online = useOnline();
+  const read = useCallback(() => consentData.listMyConnections(), []);
+  const [connections, reload] = useLoad(read);
+  useReloadOnFocus(reload);
+  if ('redirect' in guard) return guard.redirect;
+
+  const clients = connections.status === 'ready' ? connections.value.filter((c) => c.myPosition === 'trainer') : [];
+  return (
+    <Screen scroll>
+      {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      <AppText accessibilityRole="header" variant="title">
+        {t('conn.myClients')}
+      </AppText>
+      {connections.status === 'loading' ? <LoadingLine /> : null}
+      {connections.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {connections.status === 'ready' && clients.length === 0 ? <AppText>{t('conn.noClients')}</AppText> : null}
+      <View style={{ gap: theme.spacing.space2 }}>
+        {clients.map((c) => (
+          <ListRow
+            key={c.relationshipId}
+            title={clientLabel(c)}
+            subtitle={sharedText(c)}
+            onPress={() => router.push(clientHref(c.relationshipId))}
+          />
+        ))}
+      </View>
+    </Screen>
+  );
+}

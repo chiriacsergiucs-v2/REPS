@@ -1,0 +1,438 @@
+// The coaching slot of a workout session (CMP-180, F-022, F-069; native). Trainer mode (the client session screen) lists the
+// trainer's own notes with a composer that publishes, and the client's comments with their author as "{label} ({email})".
+// Client mode (mounted by the athlete's session screen, Task 708) lists the trainers' notes, records each note's display once
+// (C-CH-04) and lets the client add, edit and delete comments with an Undo. The database decides every read and write
+// (ADR-009); a denied publish is announced and the container clears the session (F-022 E1). One operation id per
+// intended action, kept across retries (BR-019, AC-F022-05).
+import {
+  checkText,
+  coachingData,
+  sendableText,
+  TEXT_MAX_LENGTH,
+  type CoachingError,
+  type SessionComment,
+  type SessionNote,
+} from '@ritm/domain-coaching';
+import { t } from '@ritm/i18n';
+import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
+import type { Result } from '@ritm/shared/result';
+import { AppText, Button, StatusBanner } from '@ritm/ui-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { newOperationId, type CommandError } from '../../platform/features.ts';
+import { Card, LoadingLine, NoteField, RetryLine, Row, Section, useLoad } from '../ui.tsx';
+import { blockedTextReason, commandText, formatDateTime } from './text.ts';
+
+export type CoachingFeatures = { notes: boolean; comments: boolean };
+
+type Common = { accountId: AccountId; sessionId: Uuid; features?: CoachingFeatures };
+
+export type SessionCoachingProps =
+  | (Common & {
+      mode: 'client';
+      /** The account has an accepted connection as a client (the notes heading shows only then, RV3-032). */
+      hasConnection: boolean;
+      /** Names of the trainers the client shares workouts with now (commentAudience); empty = only the client. */
+      audience: string[];
+    })
+  | (Common & {
+      mode: 'trainer';
+      /** The session revision on screen when typing started (D-326). */
+      sessionRevision: number;
+      /** "{label} ({email})" of the client, the author line of the client's comments (UI-D27). */
+      clientAuthor: string;
+      /** A publish was denied: the container clears the client's session (F-022 E1). */
+      onDenied(): void;
+    });
+
+const ALL: CoachingFeatures = { notes: true, comments: true };
+
+export function SessionCoaching(props: SessionCoachingProps) {
+  const features = props.features ?? ALL;
+  if (!features.notes && !features.comments) return null;
+  return (
+    <>
+      {features.notes ? props.mode === 'client' ? <ClientNotes {...props} /> : <TrainerNotes {...props} /> : null}
+      {features.comments ? (
+        props.mode === 'client' ? (
+          <ClientComments {...props} />
+        ) : (
+          <TrainerComments {...props} />
+        )
+      ) : null}
+    </>
+  );
+}
+
+// One intended send: the operation id is kept across retries and the answer state shown.
+type Send = { opId: OperationId; status: 'idle' | 'sending' | 'unconfirmed'; message: string | null };
+const freshSend = (): Send => ({ opId: newOperationId(), status: 'idle', message: null });
+
+function useSender<T>(
+  run: (opId: OperationId) => Promise<Result<T, CommandError<CoachingError>>>,
+  onDone: (value: T) => void,
+  onDenied?: () => void,
+): [Send, () => void, () => void] {
+  const [send, setSend] = useState<Send>(freshSend);
+  const inFlight = useRef(false);
+  const go = useCallback(() => {
+    if (inFlight.current) return; // a second press while sending is not a second intended action
+    inFlight.current = true;
+    const opId = send.opId;
+    setSend((s) => ({ ...s, status: 'sending', message: null }));
+    void run(opId).then((answer) => {
+      inFlight.current = false;
+      if (answer.ok) {
+        setSend(freshSend());
+        onDone(answer.value);
+      } else if (answer.error.kind === 'unconfirmed') {
+        setSend((s) => ({ ...s, status: 'unconfirmed', message: null }));
+      } else if (answer.error.kind === 'denied' && onDenied) {
+        setSend(freshSend());
+        onDenied();
+      } else {
+        setSend((s) => ({ ...s, opId: newOperationId(), status: 'idle', message: commandText(answer.error) }));
+      }
+    });
+  }, [run, onDone, onDenied, send.opId]);
+  const reset = useCallback(() => setSend(freshSend()), []);
+  return [send, go, reset];
+}
+
+function Composer(props: {
+  label: string;
+  hint?: string;
+  saveLabel: string;
+  text: string;
+  onText(v: string): void;
+  send: Send;
+  onSave(): void;
+  onCancel?: (() => void) | undefined;
+  maxLength?: number;
+}) {
+  const { label, hint, saveLabel, text, onText, send, onSave, onCancel, maxLength } = props;
+  const blocked = blockedTextReason(text, maxLength);
+  return (
+    <Card>
+      <NoteField
+        label={label}
+        {...(hint ? { hint } : {})}
+        value={text}
+        onChangeText={onText}
+        editable={send.status === 'idle'}
+        errorText={blocked && text !== '' ? blocked : undefined}
+      />
+      {send.status === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
+      {send.message ? <StatusBanner tone="error" message={send.message} /> : null}
+      <Row>
+        <Button
+          label={send.status === 'unconfirmed' ? t('action.retry') : saveLabel}
+          onPress={onSave}
+          disabled={blocked !== undefined || send.status === 'sending'}
+        />
+        {onCancel ? <Button label={t('action.cancel')} variant="secondary" onPress={onCancel} /> : null}
+      </Row>
+    </Card>
+  );
+}
+
+function NoteCard({
+  note,
+  withAuthor,
+  onShown,
+  action,
+}: {
+  note: SessionNote;
+  withAuthor: boolean;
+  onShown?: (id: Uuid) => void;
+  action?: { label: string; onPress: () => void };
+}) {
+  useEffect(() => {
+    onShown?.(note.id);
+  }, [note.id, onShown]);
+  const time = formatDateTime(note.firstPublishedAt); // the first publication time, also after an edit
+  return (
+    <Card>
+      <AppText variant="caption" color="muted">
+        {withAuthor ? t('note.meta', { author: note.authorName ?? note.authorEmail, datetime: time }) : time}
+      </AppText>
+      {note.editedAt ? (
+        <AppText variant="caption" color="muted">
+          {t('note.edited')}
+        </AppText>
+      ) : null}
+      {note.workoutChangedAfterNote ? (
+        <AppText variant="caption" color="accent">
+          {t('note.changedAfter')}
+        </AppText>
+      ) : null}
+      <AppText>{note.body}</AppText>
+      {action ? <Button label={action.label} variant="secondary" onPress={action.onPress} /> : null}
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Client mode
+
+function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps, { mode: 'client' }>) {
+  const read = useCallback(() => coachingData.listSessionNotes({ sessionId }), [sessionId]);
+  const [notes, reload] = useLoad(read);
+  const shown = useRef(new Set<string>());
+  const record = useCallback((noteId: Uuid) => {
+    if (shown.current.has(noteId) || AppState.currentState !== 'active') return;
+    shown.current.add(noteId);
+    void coachingData.recordNoteDisplayed({ noteId });
+  }, []);
+  if (notes.status === 'ready' && notes.value.length === 0 && !hasConnection) return null; // RV3-032
+  return (
+    <Section title={t('session.notes')}>
+      {notes.status === 'loading' ? <LoadingLine /> : null}
+      {notes.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {notes.status === 'ready' && notes.value.length === 0 ? <AppText>{t('session.noNotes')}</AppText> : null}
+      {notes.status === 'ready'
+        ? notes.value.map((n) => <NoteCard key={n.id} note={n} withAuthor onShown={record} />)
+        : null}
+    </Section>
+  );
+}
+
+function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoachingProps, { mode: 'client' }>) {
+  const read = useCallback(() => coachingData.listSessionComments({ sessionId }), [sessionId]);
+  const [comments, reload] = useLoad(read);
+  const [open, setOpen] = useState<{ editing: SessionComment | null } | null>(null);
+  const [text, setText] = useState('');
+  const [undo, setUndo] = useState<SessionComment | null>(null);
+  const visibleTo =
+    audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
+
+  const run = useCallback(
+    (operationId: OperationId) => {
+      // The bound refuses, never clamps (ADR-012): the save action stays disabled over it and the server refuses the same.
+      const check = checkText(text, TEXT_MAX_LENGTH);
+      const body = check.kind === 'ok' ? check.text : '';
+      const opts = { operationId, accountId };
+      return open?.editing
+        ? coachingData.editSessionComment(
+            { commentId: open.editing.id, baseRevision: open.editing.revision, body },
+            opts,
+          )
+        : coachingData.addSessionComment({ sessionId, body }, opts);
+    },
+    [accountId, sessionId, text, open],
+  );
+  const done = useCallback(() => {
+    setOpen(null);
+    setText('');
+    reload();
+  }, [reload]);
+  const [send, go, reset] = useSender(run, done);
+
+  const opts = () => ({ operationId: newOperationId(), accountId });
+  const remove = (c: SessionComment) => {
+    void coachingData
+      .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: true }, opts())
+      .then((answer) => {
+        reload();
+        if (answer.ok) setUndo(answer.value);
+      });
+  };
+  const undoDelete = (c: SessionComment) => {
+    setUndo(null);
+    void coachingData
+      .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: false }, opts())
+      .then(reload);
+  };
+
+  const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
+  return (
+    <Section title={t('session.comments')}>
+      {comments.status === 'loading' ? <LoadingLine /> : null}
+      {comments.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {live.map((c) => (
+        <Card key={c.id}>
+          <AppText variant="caption" color="muted">
+            {formatDateTime(c.createdAt)}
+          </AppText>
+          {c.editedAt ? (
+            <AppText variant="caption" color="muted">
+              {t('note.edited')}
+            </AppText>
+          ) : null}
+          <AppText>{c.body}</AppText>
+          <Row>
+            <Button
+              label={t('action.edit')}
+              variant="secondary"
+              onPress={() => {
+                reset();
+                setText(c.body);
+                setOpen({ editing: c });
+              }}
+            />
+            <Button label={t('action.delete')} variant="secondary" onPress={() => remove(c)} />
+          </Row>
+        </Card>
+      ))}
+      {undo ? (
+        <Card>
+          <AppText>{t('comment.deleted')}</AppText>
+          <Button label={t('action.undoDelete')} variant="secondary" onPress={() => undoDelete(undo)} />
+        </Card>
+      ) : null}
+      {open ? (
+        <Composer
+          label={t('comment.label')}
+          hint={visibleTo}
+          saveLabel={t('comment.save')}
+          maxLength={TEXT_MAX_LENGTH}
+          text={text}
+          onText={setText}
+          send={send}
+          onSave={go}
+          onCancel={
+            send.status === 'idle'
+              ? () => {
+                  setOpen(null);
+                  setText('');
+                }
+              : undefined
+          }
+        />
+      ) : (
+        <>
+          <Button
+            label={t('comment.add')}
+            variant="secondary"
+            onPress={() => {
+              reset();
+              setUndo(null);
+              setOpen({ editing: null });
+            }}
+          />
+          <AppText variant="caption" color="muted">
+            {visibleTo}
+          </AppText>
+        </>
+      )}
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Trainer mode
+
+function TrainerNotes({
+  accountId,
+  sessionId,
+  sessionRevision,
+  onDenied,
+}: Extract<SessionCoachingProps, { mode: 'trainer' }>) {
+  const read = useCallback(() => coachingData.listSessionNotes({ sessionId }), [sessionId]);
+  const [notes, reload] = useLoad(read);
+  const [text, setText] = useState('');
+  const [editing, setEditing] = useState<SessionNote | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [published, setPublished] = useState(false);
+  const reviewed = useRef<number | null>(null);
+
+  const onText = (v: string) => {
+    if (reviewed.current === null && v !== '') reviewed.current = sessionRevision; // D-326
+    if (v === '') reviewed.current = null;
+    setText(v);
+  };
+  const run = useCallback(
+    (operationId: OperationId) => {
+      const body = sendableText(text) ?? '';
+      const opts = { operationId, accountId };
+      return editing
+        ? coachingData.editSessionNote({ noteId: editing.id, baseRevision: editing.revision, body }, opts)
+        : coachingData.publishSessionNote(
+            { sessionId, reviewedRevision: reviewed.current ?? sessionRevision, body },
+            opts,
+          );
+    },
+    [accountId, sessionId, sessionRevision, text, editing],
+  );
+  const done = useCallback(() => {
+    setPublished(!editing);
+    setEditing(null);
+    setText('');
+    reviewed.current = null;
+    reload();
+  }, [editing, reload]);
+  const deniedNow = useCallback(() => {
+    setDenied(true); // the text stays on screen, not stored (AC-F022-02)
+    onDenied();
+    reload();
+  }, [onDenied, reload]);
+  const [send, go, reset] = useSender(run, done, deniedNow);
+
+  const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
+  return (
+    <Section title={t('note.mine')}>
+      {notes.status === 'loading' ? <LoadingLine /> : null}
+      {notes.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {mine.map((n) => (
+        <NoteCard
+          key={n.id}
+          note={n}
+          withAuthor={false}
+          action={{
+            label: t('note.editAction'),
+            onPress: () => {
+              reset();
+              setPublished(false);
+              setEditing(n);
+              setText(n.body);
+            },
+          }}
+        />
+      ))}
+      {denied ? <StatusBanner tone="error" message={t('note.deniedPublish')} /> : null}
+      {published ? <StatusBanner message={t('note.published')} /> : null}
+      <Composer
+        label={t('note.label')}
+        saveLabel={editing ? t('note.saveEdit') : t('note.publish')}
+        text={text}
+        onText={onText}
+        send={send}
+        onSave={go}
+        onCancel={
+          editing && send.status === 'idle'
+            ? () => {
+                setEditing(null);
+                setText('');
+              }
+            : undefined
+        }
+      />
+    </Section>
+  );
+}
+
+function TrainerComments({ sessionId, clientAuthor }: Extract<SessionCoachingProps, { mode: 'trainer' }>) {
+  const read = useCallback(() => coachingData.listSessionComments({ sessionId }), [sessionId]);
+  const [comments, reload] = useLoad(read);
+  const live = comments.status === 'ready' ? comments.value.filter((c) => c.deletedAt === null) : [];
+  return (
+    <Section title={t('note.clientComments')}>
+      {comments.status === 'loading' ? <LoadingLine /> : null}
+      {comments.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {comments.status === 'ready' && live.length === 0 ? <AppText>{t('note.noComments')}</AppText> : null}
+      {live.map((c) => (
+        <Card key={c.id}>
+          <AppText variant="caption" color="muted">
+            {t('note.meta', { author: clientAuthor, datetime: formatDateTime(c.createdAt) })}
+          </AppText>
+          {c.editedAt ? (
+            <AppText variant="caption" color="muted">
+              {t('note.edited')}
+            </AppText>
+          ) : null}
+          <AppText>{c.body}</AppText>
+        </Card>
+      ))}
+    </Section>
+  );
+}

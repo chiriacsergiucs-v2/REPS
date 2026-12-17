@@ -3074,6 +3074,24 @@
       "sources": []
     },
     {
+      "number": 760,
+      "title": "Task 709: which Expo packages may the mobile app add for choosing and sharing a CSV file (expo-document-picker, expo-file-system, expo-sharing)? Each needs an exact pin, an allowlisted licence and no telemetry; until then the import takes pasted text and the export is shared as text (Task 740).",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 761,
+      "title": "Task 709: must the file fingerprint of an import equal the web's for the same file? A pasted text has no file bytes, so its SHA-256 can differ from the file's (line endings, a byte order mark); the server dedupes rows by row fingerprint, and the file fingerprint is a stored 64-hex value. Not found in the repo: whether the file fingerprint is used to refuse a second import of the same file.",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
       "number": 762,
       "title": "Native rest timer: when the app is in the background or the phone is locked, may it alert (sound, vibration or a local notification) and keep the screen awake while the countdown runs (Task 708)? Each needs a new Expo package (expo-notifications, expo-haptics, expo-keep-awake) and, for notifications, a permission prompt.",
       "kind": "decision",

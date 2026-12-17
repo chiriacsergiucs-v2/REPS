@@ -94,3 +94,7 @@ and the lint. Unverified: the app starting on Android and iPhone; Hermes and `In
 sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
 the app is already running is not handled until Task 712); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.
+
+## Coaching and transfer screens (Task 709)
+
+Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. `src/platform/features.ts` is the only door the screens use for operation ids and the resend; the account comes from `useSession`. A file picker and file sharing are not pinned yet (Task 740, Question 760): the import takes the CSV as pasted text and the export goes to the system share sheet as text. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the share sheet.

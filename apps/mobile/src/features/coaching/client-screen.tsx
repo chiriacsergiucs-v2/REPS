@@ -1,0 +1,140 @@
+// A trainer's client page (SCR-042, F-090, F-021, F-068; native). The client's name and email, the preparation note, what the
+// client shares now, and the workout sessions only while workouts are shared. Every read passes the database's
+// `private.can_read` (ADR-009, BR-023): this screen only decides which read to send from the server-confirmed grants
+// (C-CO-12), never what is allowed. Session rows show the date and the exercise names, never a count (BR-025, D-353).
+// Offline, no client data is shown (ADR-011). A revocation seen on refocus removes the rows (BR-024). The client's food day
+// (SCR-045) belongs to the food screens (Task 708); this page says whether the food journal is shared.
+import type { Connection } from '@ritm/domain-consent';
+import { strengthTrainerReads, type WorkoutSession } from '@ritm/domain-strength';
+import { t } from '@ritm/i18n';
+import type { Uuid } from '@ritm/shared/ids';
+import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { useOnline } from '../../platform/network.ts';
+import { clientSessionHref } from '../routes.ts';
+import { LoadingLine, RetryLine, Section, useAccountGuard } from '../ui.tsx';
+import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
+import { PreparationNote } from './prep-note.tsx';
+import { useTrainerConnection } from './use-trainer-connection.ts';
+
+type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error' };
+
+export function ClientScreen() {
+  const guard = useAccountGuard();
+  const { relationshipId } = useLocalSearchParams<{ relationshipId: string }>();
+  const router = useRouter();
+  const online = useOnline();
+  const [conn, reload] = useTrainerConnection((relationshipId ?? '') as Uuid);
+  if ('redirect' in guard) return guard.redirect;
+
+  if (conn.status === 'loading') {
+    return (
+      <Screen>
+        <LoadingLine />
+      </Screen>
+    );
+  }
+  if (conn.status === 'missing') {
+    return (
+      <Screen>
+        <StatusBanner tone="error" message={t('error.denied')} />
+        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+  if (conn.status === 'error') {
+    return (
+      <Screen>
+        <RetryLine onRetry={reload} />
+      </Screen>
+    );
+  }
+  const c = conn.value;
+  return (
+    <Screen scroll>
+      {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      <View>
+        <AppText accessibilityRole="header" variant="title">
+          {clientLabel(c)}
+        </AppText>
+        <AppText color="muted">{c.clientEmail}</AppText>
+      </View>
+      <PreparationNote accountId={guard.accountId} relationshipId={c.relationshipId} />
+      <AppText>{sharedText(c)}</AppText>
+      <Workouts connection={c} online={online} />
+      <Section title={t('client.food')}>
+        <AppText>
+          {!online
+            ? t('client.offline')
+            : c.grants.nutrition.state !== 'shared'
+              ? t('client.foodNotShared')
+              : t('conn.sharedWithYou', { categories: t('category.food') })}
+        </AppText>
+      </Section>
+    </Screen>
+  );
+}
+
+function Workouts({ connection, online }: { connection: Connection; online: boolean }) {
+  const router = useRouter();
+  const theme = useTheme();
+  const shared = connection.grants.workouts.state === 'shared';
+  // BR-024: a share seen earlier and then confirmed revoked shows the denied line, and the rows go with it.
+  const [seenShared, setSeenShared] = useState(shared);
+  const [revoked, setRevoked] = useState(false);
+  if (seenShared !== shared) {
+    setSeenShared(shared);
+    setRevoked(!shared);
+  }
+  const [rows, setRows] = useState<Rows>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const clientId = connection.clientId;
+  const today = todayHere();
+
+  useEffect(() => {
+    if (!shared || !online) return;
+    let live = true;
+    void strengthTrainerReads.listClientSessions(clientId).then((found) => {
+      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error' });
+    });
+    return () => {
+      live = false;
+    };
+  }, [clientId, shared, online, attempt, connection]);
+
+  return (
+    <Section title={t('client.workouts')}>
+      {!online ? (
+        <AppText>{t('client.offline')}</AppText>
+      ) : revoked ? (
+        <StatusBanner tone="error" message={t('error.denied')} />
+      ) : !shared ? (
+        <AppText>{t('client.workoutsNotShared')}</AppText>
+      ) : rows.status === 'loading' ? (
+        <LoadingLine />
+      ) : rows.status === 'error' ? (
+        <RetryLine
+          onRetry={() => {
+            setRows({ status: 'loading' });
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : rows.value.length === 0 ? (
+        <AppText>{t('client.noSessions')}</AppText>
+      ) : (
+        <View style={{ gap: theme.spacing.space2 }}>
+          {rows.value.map((s) => (
+            <ListRow
+              key={s.id}
+              title={dayText(s.sessionDate, today)}
+              subtitle={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+              onPress={() => router.push(clientSessionHref(connection.relationshipId, s.id))}
+            />
+          ))}
+        </View>
+      )}
+    </Section>
+  );
+}

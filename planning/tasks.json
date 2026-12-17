@@ -37950,10 +37950,12 @@
       "title": "Multi-client phase 4c: native screens for coaching and transfer (client list, session note, comments, import preview and confirmation, export)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
-          173
+          173,
+          760,
+          761
         ],
         "tasks": [
           708
@@ -37966,11 +37968,19 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTLY DONE, unverified on device. PARTIAL: Task 709 built and checked on the desktop only; no device or simulator run, no test written (D-729). Built in apps/mobile: coaching (src/features/coaching; routes app/(app)/clients/*, URL /clients, /clients/:relationshipId, /clients/:relationshipId/session/:sessionId): trainer client list from consentData.listMyConnections, client page with preparation note and the shared-category summary, workouts only while shared (strengthTrainerReads), client session read only with previous-session sets, trainer notes (publish, edit), client comments read, and SessionCoaching in client mode (notes with display recording, comments add, edit, delete, Undo) not yet mounted on any screen (Task 743); transfer (src/features/transfer; routes app/(app)/import/* and app/(app)/export.tsx, URL /import, /import/columns, /import/exercises, /import/preview, /import/result, /export): the five-step CSV import on the web's domain code (decodeCsvText, interpretRows, buildImportPreview, buildImportPayload, importWorkouts; wizard state copied from the web), same-device draft and resent-import result, and the workout export through the system share sheet. Same results as the web for the same content: the rows, statuses, payload and CSV come from @ritm/domain-transfer; the SHA-256 file fingerprint is computed in src/features/transfer/hash.ts (checked against node:crypto for six inputs in the session, not kept as a test, D-729). Authorization stays in the database: the screens only choose which read to send. Integrated with Tasks 707 and 708 after the rebase: all routes sit in app/(app)/ so only a signed-in account reaches them; the account comes from useSession (src/session/session.tsx); Connections links the client list (CLIENTS_HREF) and each client; Account links import and export (existing keys account.import and account.export); the session provider calls resendAndKeep(accountId) once after the session is restored or sign-in and clearImportSession() at sign-out and on expiry; operation ids come from platform/commands.ts (the Task 708 random-uuid shim), one per pending action and renewed only after a definitive answer; src/features/routes.ts is one file with Task 708's routes. Shared edits: apps/mobile/package.json and pnpm-lock.yaml (domain-coaching and domain-transfer dependencies), packages/domain-coaching/src/index.ts (exports checkText, TEXT_MAX_LENGTH, TextCheck), packages/i18n (ro-mobile.ts, five proposed keys marked for copy review, merged in ro.ts). Not built: file pick (needs expo-document-picker, not pinned; CSV is pasted), file export (text through Share), food export and the trainer's client food day, SessionCoaching mount. Unverified on device: crypto.randomUUID on Hermes (Question 178), Intl ro-RO, Modal, Share sheet. Follow-up Tasks 740 to 744; Questions 760 and 761. Command exit codes: see the final report of the session (Node v22.23.5, pnpm 10.28.0; the repo wants Node >=24).",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in one session in a separate worktree on top of Task 706, then rebased onto Tasks 707 and 708. Status partly done until the SessionCoaching mount (Task 743) and a device run (Task 744). Follow-up Tasks 740 to 744 created."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Rebased onto Task 708 (main plus Tasks 707 and 708): routes moved under app/(app)/, links and resend and clear calls made, shared operation-id shim used."
         }
       ],
       "was": [],
@@ -38554,6 +38564,157 @@
       },
       "evidence": "",
       "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 740,
+      "title": "Native file pick and file export: pin expo-document-picker and the file-sharing packages (exact pin, allowlisted licence, no telemetry), replace the pasted CSV on import step 1 and share the export as a file",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          760
+        ],
+        "tasks": [
+          709
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the import's first step, when a CSV file is picked, then its bytes go through decodeCsvText and the SHA-256 fingerprint exactly as the web's chosen file does.",
+          "Given the export screen, when the file is handed over, then it is a .csv file named by formatExportCsv, not text.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 709 for work it deferred: no file picker or file-sharing Expo package is pinned in apps/mobile, so import pastes the CSV text and export shares it as text."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 741,
+      "title": "Native food export (C-TR-10, C-TR-11) and the trainer's client food day (SCR-045) if Task 708 does not build it: export the copy table of the food export through @ritm/i18n and add the screens",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          709
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the export screen, when a date range with entries is chosen, then the food CSV equals the web's for the same entries.",
+          "Given a trainer and a client who shares food, when the trainer opens the client's food day, then only shared rows are readable, decided by the database.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 709 for work it deferred: packages/i18n does not export ro-export-food (the web imports its file by relative path), and the client food day is a food screen."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 742,
+      "title": "Move the import wizard state (wizard.ts: mapping, load reading, fixes, links, draft and sent-result stores) from the web and apps/mobile into @ritm/domain-transfer so both clients share one copy",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          709
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the web and the mobile import screens, when the wizard state is read, then both import it from @ritm/domain-transfer and no copy remains in apps/web or apps/mobile.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 709: apps/mobile/src/features/transfer/wizard.ts is a copy of apps/web/src/domains/transfer/ui/wizard.ts (apps/mobile never imports apps/web); parity drift is a risk."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 743,
+      "title": "Mount SessionCoaching in client mode on the athlete's session screen (the one Task 709 screen the shell does not link yet; the other links and the resend and clear calls were made in Task 709 after the rebase onto Tasks 707 and 708)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          707,
+          708,
+          709
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the athlete's session screen, when it renders, then SessionCoaching in client mode shows the trainers' notes and the client's comments.",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 709: it was built before Task 707's shell and Task 708's session screen were merged, so the links are listed in apps/mobile/src/features/routes.ts but not made."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Narrowed by Task 709 after rebasing onto Tasks 707 and 708: the client list link (Connections), the import and export links (Account), resendAndKeep and clearImportSession (session provider) and FEATURE_EXITS are done; only the SessionCoaching mount remains, as Task 708 has no read-only session screen for a finished session."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 744,
+      "title": "Device check of the Task 709 screens on iPhone and Android: crypto.randomUUID on Hermes (operation ids and imported-session ids), Intl ro-RO date formatting, Modal row dialog, Share sheet, and a CSV import of the same file on web and phone giving the same preview (Question 178 covers the id shim)",
+      "epic": 196,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          709
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a development build, when an import of one CSV runs on the phone and on the web, then the preview counts and the imported sessions are equal.",
+          "Given a development build, when an operation id is created, then it is a uuid (or a polyfill is added with an exact pin).",
+          "Given pnpm lint, pnpm typecheck, pnpm format:check, pnpm docs:check, pnpm check:ids, pnpm test:ci-matchers and node .claude/scripts/check-agent-files.mjs, when they run, then they exit 0."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Created by Task 709: nothing was run on a device or simulator."
+        }
+      ],
       "was": [],
       "sources": []
     },

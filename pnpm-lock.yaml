@@ -128,6 +128,9 @@ importers:
       '@ritm/device':
         specifier: workspace:*
         version: link:../../packages/device
+      '@ritm/domain-coaching':
+        specifier: workspace:*
+        version: link:../../packages/domain-coaching
       '@ritm/domain-consent':
         specifier: workspace:*
         version: link:../../packages/domain-consent
@@ -140,6 +143,9 @@ importers:
       '@ritm/domain-strength':
         specifier: workspace:*
         version: link:../../packages/domain-strength
+      '@ritm/domain-transfer':
+        specifier: workspace:*
+        version: link:../../packages/domain-transfer
       '@ritm/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

@@ -95,6 +95,8 @@ export function SessionProvider({
 
   const signOut = useCallback(async () => {
     leaving.current = true;
+    // Bump the import-session generation first: a resend still in flight must not keep its result after the discards below.
+    clearImportSession();
     // G-075, D-453: the import draft and the kept result of a resent import hold journal data and go at an explicit sign-out.
     const leaver = accountRef.current;
     if (leaver) {
@@ -107,7 +109,6 @@ export function SessionProvider({
       leaving.current = false;
     }
     accountRef.current = null;
-    clearImportSession();
     setExpired(false);
     setUpdateRequired(false);
     setAccount(null);

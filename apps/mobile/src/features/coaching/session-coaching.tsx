@@ -240,11 +240,15 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
     const key = `${c.id}:${deleted ? 'delete' : 'undo'}`;
     const operationId = ops.current.get(key) ?? newOperationId();
     ops.current.set(key, operationId);
-    const answer = await coachingData.setSessionCommentDeleted(
-      { commentId: c.id, baseRevision: c.revision, deleted },
-      { operationId, accountId },
-    );
-    busy.current = false;
+    let answer;
+    try {
+      answer = await coachingData.setSessionCommentDeleted(
+        { commentId: c.id, baseRevision: c.revision, deleted },
+        { operationId, accountId },
+      );
+    } finally {
+      busy.current = false;
+    }
     if (answer.ok) {
       ops.current.delete(key);
       setUndo(deleted ? answer.value : null);

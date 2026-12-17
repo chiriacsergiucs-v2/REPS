@@ -1,15 +1,17 @@
 // Generates packages/tokens/src/native.ts, the typed native theme (ADR-032, Task 705), from tokens.json, the design-system
 // artifact's token file copied unchanged. Follows reserv's generator pattern (packages/tokens/scripts/generate-css.ts):
 // `node scripts/generate-native.mjs` writes the file, `--check` fails when the committed file is stale.
-// tokens.json is data only: its `usage` prose is never read or acted on. The web has no stylesheet yet (follow-up task),
-// so no CSS is generated. Glass blur and the glass edge shadow are not drawn natively (solid fallback): the theme carries
-// `glass: true` and the blur radius so a later task can add them (expo-blur decision).
+// tokens.json is data only: its `usage` prose is never read or acted on. The same run also writes src/web.css, the web
+// stylesheet of the four themes (Task 714); `--check` covers both files. Glass blur and the glass edge shadow are not
+// drawn natively (solid fallback): the theme carries `glass: true` and the blur radius so a later task can add them
+// (expo-blur decision).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
 const tokensPath = fileURLToPath(new URL('../tokens.json', import.meta.url));
 const outputPath = fileURLToPath(new URL('../src/native.ts', import.meta.url));
+const webOutputPath = fileURLToPath(new URL('../src/web.css', import.meta.url));
 const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-solid'];
 
 const fail = (message) => {
@@ -66,7 +68,18 @@ export function readTokens(json) {
   const glassBlur = px(json.blur.tokens.find((token) => token.name === 'glass-blur')?.value, 'glass-blur');
   for (const required of ['display', 'title', 'body', 'caption'])
     if (!text[required]) fail(`missing type style ${required}`);
-  return { colors, text, spacing, radius, glassBlur };
+  const shadows = {};
+  for (const token of json.shadow.tokens) {
+    shadows[token.name] = {};
+    for (const id of THEME_IDS) {
+      const value = token.value?.[id];
+      if (typeof value !== 'string' || value === '') fail(`shadow ${token.name} has no ${id} value`);
+      shadows[token.name][id] = value;
+    }
+  }
+  const font = json.type.families?.sans;
+  if (typeof font !== 'string' || font === '') fail('type.families.sans is missing');
+  return { colors, text, spacing, radius, glassBlur, shadows, font };
 }
 
 /** The source of src/native.ts, before formatting. */
@@ -136,22 +149,87 @@ export const DEFAULT_THEME_ID: ThemeId = 'dark-glass';
 `;
 }
 
+const THEME_RULES = {
+  'dark-glass': ':root',
+  'dark-solid': ":root[data-mode='dark'][data-surface='solid']",
+  'light-glass': ":root[data-mode='light'][data-surface='glass']",
+  'light-solid': ":root[data-mode='light'][data-surface='solid']",
+};
+const cssLength = (value) => `${value}px`;
+
+/** `rgba(255,255,255,.35)` to `rgba(255, 255, 255, 0.35)`: the form Prettier and the stylesheet keep. */
+const cssShadow = (value) => value.replace(/,\s*/g, ', ').replace(/(^|[^\d])\.(\d)/g, '$10.$2');
+
+const toKebab = (name) => name.replace(/[A-Z]|\d+/g, (part) => `-${part.toLowerCase()}`);
+
+/** The source of src/web.css, before formatting: dark glass is the default on :root, the other themes override it. */
+export function renderWeb(values) {
+  const { colors, text, spacing, radius, glassBlur, shadows, font } = values;
+  const names = Object.keys(colors);
+  const same = names.filter((name) => THEME_IDS.every((id) => colors[name][id] === colors[name]['dark-glass']));
+  const rule = (id) => {
+    const isDefault = id === 'dark-glass';
+    const lines = names
+      .filter((name) => !same.includes(name))
+      .filter((name) => isDefault || colors[name][id] !== colors[name]['dark-glass'])
+      .map((name) => `  --${toKebab(name)}: ${colors[name][id]};`);
+    lines.push(`  --glass-edge: ${cssShadow(shadows['glass-edge'][id])};`);
+    if (id.endsWith('solid')) lines.push('  --glass-blur: none;');
+    if (isDefault) lines.push(`  --glass-blur: blur(${glassBlur}px) saturate(180%);`);
+    lines.push(`  color-scheme: ${id.startsWith('dark') ? 'dark' : 'light'};`);
+    return lines;
+  };
+  const fixed = [
+    '  /* The same in every theme */',
+    ...same.map((name) => `  --${toKebab(name)}: ${colors[name]['dark-glass']};`),
+    '',
+    `  --font-sans: ${font.replace(/"/g, "'")};`,
+    ...Object.entries(text).flatMap(([name, style]) => [
+      `  --text-${name}-size: ${cssLength(style.fontSize)};`,
+      `  --text-${name}-line: ${cssLength(style.lineHeight)};`,
+      `  --text-${name}-weight: ${style.fontWeight};`,
+    ]),
+    '',
+    ...Object.entries(spacing).map(([name, v]) => `  --${toKebab(name)}: ${cssLength(v)};`),
+    '',
+    ...Object.entries(radius).map(([name, v]) => `  --radius-${toKebab(name)}: ${cssLength(v)};`),
+  ];
+  const block = (id, lines) => `${THEME_RULES[id]} {\n${lines.join('\n')}\n}`;
+  return `/* Generated from packages/tokens/tokens.json by \`pnpm --filter @ritm/tokens run generate\`. Do not edit.
+   The Ritm design-system tokens as CSS custom properties: four themes by the root attributes \`data-mode\` (light | dark)
+   and \`data-surface\` (glass | solid). With no attributes the page shows dark glass, the default (ADR-031, Task 714). */
+
+${block('dark-glass', [...rule('dark-glass'), '', ...fixed])}
+
+${['dark-solid', 'light-glass', 'light-solid'].map((id) => block(id, rule(id))).join('\n\n')}
+`;
+}
+
 async function generate() {
   const values = readTokens(JSON.parse(readFileSync(tokensPath, 'utf8')));
   const config = (await resolveConfig(outputPath)) ?? {};
-  return format(render(values), { ...config, filepath: outputPath });
+  return {
+    native: await format(render(values), { ...config, filepath: outputPath }),
+    web: await format(renderWeb(values), { ...config, filepath: webOutputPath }),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const content = await generate();
+  const files = [
+    [outputPath, content.native, 'packages/tokens/src/native.ts'],
+    [webOutputPath, content.web, 'packages/tokens/src/web.css'],
+  ];
   if (process.argv.includes('--check')) {
-    if (!existsSync(outputPath) || readFileSync(outputPath, 'utf8') !== content) {
-      console.error('Out of date: packages/tokens/src/native.ts. Run `pnpm --filter @ritm/tokens run generate`.');
-      process.exit(1);
-    }
-    console.log('Generated native theme is up to date.');
+    const stale = files.filter(([path, text]) => !existsSync(path) || readFileSync(path, 'utf8') !== text);
+    for (const [, , label] of stale)
+      console.error(`Out of date: ${label}. Run \`pnpm --filter @ritm/tokens run generate\`.`);
+    if (stale.length > 0) process.exit(1);
+    console.log('Generated native theme and web stylesheet are up to date.');
   } else {
-    writeFileSync(outputPath, content);
-    console.log('Wrote packages/tokens/src/native.ts');
+    for (const [path, text, label] of files) {
+      writeFileSync(path, text);
+      console.log(`Wrote ${label}`);
+    }
   }
 }

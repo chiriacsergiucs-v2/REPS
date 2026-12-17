@@ -27,6 +27,7 @@
     "@ritm/domain-transfer": "workspace:*",
     "@ritm/i18n": "workspace:*",
     "@ritm/shared": "workspace:*",
+    "@ritm/tokens": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

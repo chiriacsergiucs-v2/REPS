@@ -70,6 +70,22 @@
     "F-096",
     "F-097"
   ],
+  "clients": [
+    "web",
+    "android",
+    "ios"
+  ],
+  "clientAdditions": [
+    {
+      "clients": [
+        "android",
+        "ios"
+      ],
+      "approvedOn": "2026-12-16",
+      "changeClass": "C5",
+      "adr": "ADR-032"
+    }
+  ],
   "closure": [
     "F-001",
     "F-002",

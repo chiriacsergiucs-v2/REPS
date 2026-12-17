@@ -37971,7 +37971,7 @@
       "title": "Scope: new selection run and impact analysis that adds the native clients (frozen scope sources, change class C5)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           169
@@ -37986,11 +37986,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Selection run repeated with the native clients (C5, owner decision 2026-12-16, ADR-032 Scope change request, Question 169 answered). docs/flow-10/selection.json gains `clients` [web, android, ios] and an `additions` entry; scripts/build-scope.mjs now carries the clients; `node scripts/build-scope.mjs` regenerated docs/flow-10/scope-manifest.json and scope-manifest.md (35 features, closure 35, 75 packages, 188 ACs, 311 tests; `--check` up to date). The seven frozen source hashes did not change, so no hash line moved and no frozen source or work-packages.json was edited; no feature id added (F-061 to F-063 stay out). Impact and note: docs/flow-10/stage-report.md, Revision 2026-12-17. Checks run locally 2026-12-17 on branch local/task-710; not pushed, not merged.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created after the owner's scope decision of 2026-12-16 (ADR-032 revision). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: selection run with native clients, manifest regenerated, no frozen source edited."
         }
       ],
       "was": [],

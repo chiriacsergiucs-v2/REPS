@@ -48,6 +48,11 @@ secret). The `development` and `preview` EAS profiles carry the staging values t
 (`.github/workflows/pages.yml`); for a local run put them in a git-ignored `apps/mobile/.env.local`. Without them the app
 starts signed out and sends nothing.
 
+The data controller's identity on the privacy notice and About screens (Task 721, owner decision 2026-12-17, Question 177)
+is read at build time, like the web's `VITE_CONTROLLER_*`, from `EXPO_PUBLIC_CONTROLLER_NAME`, `EXPO_PUBLIC_CONTROLLER_CUI`,
+`EXPO_PUBLIC_CONTROLLER_REG_COM` and `EXPO_PUBLIC_CONTROLLER_CONTACT` (owner action OA-17); a field left unset shows its
+approved placeholder (D-491). `EXPO_PUBLIC_BUILD_SHA` is the commit shown on About (`dev` when unset). None is a secret.
+
 ## Checks
 
 | Check | Command |

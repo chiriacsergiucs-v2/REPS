@@ -8,6 +8,7 @@ import { AppText, Button, OfflineBanner, Screen, StatusBanner, TextField } from 
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
+import { PRIVACY_HREF } from '../routes.ts';
 import { useSession } from '../../session/session.tsx';
 
 function messageFor(error: SignInError): MessageKey {
@@ -130,6 +131,7 @@ export function SignInScreen() {
           />
         </>
       )}
+      <Button label={t('legal.privacyLink')} variant="secondary" onPress={() => router.push(PRIVACY_HREF)} />
       {step === 'email' ? <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} /> : null}
     </Screen>
   );

@@ -15585,7 +15585,7 @@
       "title": "Add the undo import function",
       "epic": 53,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -15612,8 +15612,13 @@
           "T-118"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration 20261222050300_transfer_undo_import.sql: transfer_undo_import(p_batch_id, p_operation_id) (C-TR-12): owner of the batch only (another account's and a missing batch answer denied), locks the batch's live imported sessions, soft-deletes those still at revision 1 (deleted_at, revision + 1, as strength_set_session_deleted) and returns ids and counts of removed and protected (revised) sessions; the same operation id answers the first result. No coaching check from transfer. Open points: (1) 'link' in the task text is read as a later revision; no other link exists in transfer; (2) after an undo the rows of transfer_import_rows keep outcome imported, so a re-import of the same fingerprints is still flagged duplicate; Task 199 or a follow-up must decide that. Files: that migration, docs/flow-04/contracts.md, supabase/tests/api_surface.sql, planning/test-gaps.md. Checks run locally: prettier --check on contracts.md, test-gaps.md, data_paths.json (ok), node scripts/check-ids.mjs (ok), node scripts/planning/check-planning.mjs (ok). SQL not run locally (no Docker); CI not yet read. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built; the re-import-after-undo duplicate point is recorded for the screen task. Run: goal run v1, batch 5."
+        }
+      ],
       "was": [
         "PT-259"
       ],
@@ -19523,7 +19528,7 @@
       "title": "Add the scheduled message table and once-only dispatch function",
       "epic": 71,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           57,
@@ -19542,8 +19547,13 @@
           "T-204"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration 20261222050100_coaching_scheduled_messages.sql: table coaching_scheduled_messages (relationship_id, client_id, trainer_id, body, send_at, sent_at, revision; composite FK to consent_relationships, cascade; RLS select for the trainer of an accepted relationship only), commands coaching_schedule_message and coaching_edit_scheduled_message (C-CH-14, C-CH-15; trainer of an accepted relationship, not after sent_at, operation id, revision check) and private.coaching_dispatch_due_messages(p_limit): one statement that selects due unsent rows whose relationship is accepted now (for update skip locked) and sets sent_at, so a retry claims nothing; not executable by API roles; nothing logged. No scheduler, channel or screen. Open: the upper bound of the body is not decided (OPEN-401 covers notes and comments only), only the empty check exists. Files: that migration, docs/flow-04/contracts.md, supabase/tests/api_surface.sql, supabase/tests/data_paths.json, planning/test-gaps.md. Checks run locally: prettier --check on contracts.md, test-gaps.md, data_paths.json (ok), node scripts/check-ids.mjs (ok), node scripts/planning/check-planning.mjs (ok). SQL not run locally (no Docker); CI not yet read. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built as an additive trainer-owned table following coaching_preparation_notes; dispatch is a private function for Task 298 to call. The upper bound of the body is an open owner question (no value invented). Run: goal run v1, batch 5."
+        }
+      ],
       "was": [
         "PT-549"
       ],
@@ -19656,7 +19666,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "BLOCKED, not built: the task adds a digest preference column 'on the notification preferences', but no notification preferences table exists in supabase/migrations (Task 108 'Add the notification preferences table and save command' is todo and is not in this task's needs). 'New items' for a client is also not defined (no last-seen marker exists). Building either would invent a table shape and a domain rule. Needs Task 108 first, and an owner answer on what counts as a new item. Run: goal run v1, batch 5."
+        }
+      ],
       "was": [
         "PT-552"
       ],
@@ -21223,7 +21238,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "BLOCKED, not built: the function returns 'a plan version' next to a performed session, but no plan or plan-version table exists in supabase/migrations or docs/flow-04 (PF-079 plan tables, PM-03, are not built; Question 52 only says coaching owns trainer plans in separate tables). Inventing the plan entity is not allowed. Needs the plan tables task first. Run: goal run v1, batch 5."
+        }
+      ],
       "was": [
         "PT-634"
       ],
@@ -21361,7 +21381,7 @@
       "title": "Add the coaching_week_tags table and its commands",
       "epic": 75,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -21385,8 +21405,13 @@
           "T-199"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration 20261222050200_coaching_week_tags.sql: table coaching_week_tags (relationship_id, week_start (Monday, D-334), tag, set_by, operation_id; primary key (relationship_id, week_start) is the relationship index; index (trainer_id, tag)), RLS select for the trainer of an accepted relationship while private.can_read allows workouts or nutrition; commands coaching_set_week_tag and coaching_clear_week_tag (C-CH-16, C-CH-17) under the same predicate, denied and missing answer the same, one tag per week replaced by a new one. No automatic tag, no client read. Open: no fixed tag list or upper bound exists in the register, so only the empty check exists. Files: that migration, docs/flow-04/contracts.md, supabase/tests/api_surface.sql, supabase/tests/data_paths.json, planning/test-gaps.md. Checks run locally: prettier --check on contracts.md, test-gaps.md, data_paths.json (ok), node scripts/check-ids.mjs (ok), node scripts/planning/check-planning.mjs (ok). SQL not run locally (no Docker); CI not yet read. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built. Consent predicate read as: accepted relationship and a current workouts or nutrition grant (can_read, per request). Tag list and bound are open owner questions. Run: goal run v1, batch 5."
+        }
+      ],
       "was": [
         "PT-638"
       ],

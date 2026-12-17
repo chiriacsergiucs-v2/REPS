@@ -115,6 +115,11 @@
   signature is unchanged. §2.7 `FormatChoices` gains the optional `headerRow` ("Prima linie este antet", never
   preselected, BR-038, D-471): C-TR-02 `interpretRows` takes it and, when true, does not interpret record 1 as data
   (row numbers stay the file's lines). Additive: callers that omit it behave as before.
+- **Revision 2026-12-22 (Tasks 297, 341, 198; change class C2, additive):** §2.6 adds C-CH-14 `scheduleMessage`, C-CH-15
+  `editScheduledMessage`, C-CH-16 `setWeekTag` and C-CH-17 `clearWeekTag`; §2.7 adds C-TR-12 `undoImport`. §3 names
+  `coaching_schedule_message`, `coaching_edit_scheduled_message`, `coaching_set_week_tag`, `coaching_clear_week_tag` and
+  `transfer_undo_import`. The once-only dispatch of scheduled messages is `private.coaching_dispatch_due_messages`, not an
+  API contract. No existing contract changes. TypeScript types and adapters are not part of this change.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -492,6 +497,10 @@ export type CoachingError = Denied | NotFound | Invalid<'body' | 'reviewedRevisi
 | C-CH-10 | `unpinPreparationNote` / `undoUnpinPreparationNote` | command | trainer of the pair | `{ relationshipId; baseRevision }` → `PreparationNote` (hidden or shown again; same text) | `CoachingError` | Pair's trainer only | `operationId` + `baseRevision` | `coaching_set_prep_note_hidden` (`p_hidden = true` / `false`, D-348) | AC-F068-03, AC-F068-05 |
 | C-CH-11 | `getPreparationNote` | query | trainer of the pair | `{ relationshipId }` → `PreparationNote \| null` | `Unauthenticated` | Trainer only; a client's request returns nothing (BR-031); hidden rows are not returned | — | table `coaching_preparation_notes` | AC-F068-01, AC-F068-02, AC-F068-03 |
 | C-CH-12 | `selectComparisonSets` | model | device | `(session: WorkoutSession, readable: WorkoutSession[])` → `Record<exerciseId, { sessionDate: CivilDate; sets: PerformedSet[] } \| null>` (for each exercise, the previous readable session that contains it, BR-016 ordering, D-350; excluded sets skipped) | — | — | Pure; no aggregate (BR-025) | `coaching/model` (input from C-ST-12) | AC-F090-04 |
+| C-CH-14 | `scheduleMessage` | command | trainer of the pair | `{ relationshipId; body; sendAt }` → `ScheduledMessage` (`id`, `relationshipId`, `body`, `sendAt`, `sentAt`, `revision`) | `Denied`, `Invalid<'body' \| 'sendAt'>`, `CommonCommandError` | Trainer of an accepted relationship; denied and missing answer the same; the body is trainer text, never journal content, never logged (QG-05) | `operationId` | `coaching_schedule_message` | Task 297 |
+| C-CH-15 | `editScheduledMessage` | command | trainer of the pair | `{ messageId; baseRevision; body; sendAt }` → `ScheduledMessage` | `Denied`, `Invalid<'body' \| 'sendAt' \| 'sentAt' \| 'baseRevision'>`, `StaleRevision` | Author trainer while the relationship is accepted and before `sentAt`; nothing changes once sent | `operationId` + `baseRevision` | `coaching_edit_scheduled_message` | Task 297 |
+| C-CH-16 | `setWeekTag` | command | trainer of the pair | `{ relationshipId; weekStart; tag }` → `WeekTag` (`relationshipId`, `weekStart`, `tag`, `setAt`) | `Denied`, `Invalid<'weekStart' \| 'tag'>`, `CommonCommandError` | Trainer of an accepted relationship whose client currently shares workouts or nutrition (`private.can_read`, per request); denied and missing answer the same (T-187); one tag per week (Monday start, D-334), a new tag replaces it | `operationId` | `coaching_set_week_tag` | Task 341 |
+| C-CH-17 | `clearWeekTag` | command | trainer of the pair | `{ relationshipId; weekStart }` → `{ relationshipId; weekStart }` | `Denied`, `Invalid<'weekStart'>`, `CommonCommandError` | As C-CH-16; the read of tags is the table `coaching_week_tags` under the same predicate (RLS) | `operationId` | `coaching_clear_week_tag` | Task 341 |
 
 ### 2.7 transfer (F-023, F-060)
 
@@ -534,6 +543,7 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-09 | `suggestExactMatches` | model | device | `(labels: string[], exercises: Exercise[])` → `Record<label, Uuid \| null>` (equal C-ST-26 keys only; no fuzzy match, BR-040) | — | — | Pure; produces `exerciseLinks` for C-TR-05 | `transfer/model` | AC-F023-05 |
 | C-TR-10 | `exportFood` | query | client | `{ from: CivilDate; to: CivilDate }` → `{ entries: FoodEntry[]; totals: { journalDate; energyUnit; totalUnrounded: Decimal; entryCount }[] }` (the caller's own live entries in the range; totals are the `food_day_totals` rows, never recomputed) | `Unauthenticated`, `Invalid<'from' \| 'to'>` | Owner only: no client id is sent, so a trainer or another account gets only their own rows, with or without a grant (BR-025) | — (a read; nothing stored, no link) | `transfer_export_food` (ADR-025; Task 96; Legal 31 open, acknowledged); `TransferData.exportFood`, read by the export screen (Task 98) | AC-F060-03 |
 | C-TR-11 | `formatFoodExportCsv` | model | device | `(file: FoodExport, headers: FoodExportHeaders, today: CivilDate)` → `{ fileName: string; text: string }`: the C-TR-10 answer as one row per entry (id, journal date, name, label value, basis, portion, energy, unit, protein, fat and carbohydrate per basis) with the `food_day_totals` row of its date and unit as read (never recomputed; absent is an empty cell, never 0); RFC 4180 comma, CRLF, ISO dates, decimal point, UTF-8 with a byte-order mark first (OPEN-312, D-476); a text cell starting `=`, `+`, `-` or `@` gets a leading `'` (G-037, D-470) | — | — | Pure; no React, no backend SDK | `transfer/model` (Task 97, PT-022) | AC-F060-04 |
+| C-TR-12 | `undoImport` | command | client | `{ batchId }` → `{ batchId; removedSessionIds; protectedSessionIds; removedCount; protectedCount }` (ids and counts only) | `Denied`, `CommonCommandError` | Owner of the batch; another account's batch and a missing one answer `denied`; soft-deletes the batch's imported sessions still at revision 1 and returns the revised ones as protected; no coaching check (transfer may not depend on coaching, Question 49) | `operationId`; the same id answers the first result | `transfer_undo_import` | Task 198 |
 
 ## 3. SQL surface (name index)
 
@@ -547,7 +557,8 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `strength_set_reminder_deleted`, `strength_log_activity`, `strength_revise_activity`, `strength_set_activity_deleted`
 (Task 84, ADR-030), `coaching_publish_note`, `coaching_edit_note`, `coaching_record_note_displayed`,
 `coaching_add_comment`, `coaching_edit_comment`, `coaching_set_comment_deleted`, `coaching_save_prep_note`,
-`coaching_set_prep_note_hidden`, `transfer_import_batch`, `transfer_export_workouts` (no parameter).
+`coaching_set_prep_note_hidden`, `coaching_schedule_message`, `coaching_edit_scheduled_message`, `coaching_set_week_tag`,
+`coaching_clear_week_tag`, `transfer_import_batch`, `transfer_undo_import`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
 `strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_client_sessions` (C-ST-12, trainer), `strength_get_client_session`

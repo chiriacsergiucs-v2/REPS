@@ -17984,7 +17984,10 @@
       "needs": {
         "questions": [
           56,
-          61
+          61,
+          781,
+          782,
+          783
         ],
         "tasks": [],
         "legal": [],
@@ -18002,7 +18005,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Goal run track C (Question 780): F-015 selection blocked by Question 781; decoder and wording asked in Questions 782 and 783."
+        }
+      ],
       "was": [
         "PT-505"
       ],
@@ -21327,7 +21335,9 @@
       "milestone": "v1",
       "status": "todo",
       "needs": {
-        "questions": [],
+        "questions": [
+          781
+        ],
         "tasks": [],
         "legal": [],
         "acceptance": [
@@ -21351,6 +21361,10 @@
         {
           "date": "2026-12-18",
           "note": "Design drawn: UI-145 scan fallback sheet in 4 themes (docs/ui-inventory/drawings, goal run goals/ready-2026-12-18.md). The sheet is not built; it needs the scan trigger of Task 253."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Goal run track C (Question 780): name search needs the catalog of F-005 (Question 781); label entry (F-014) and the not-found trigger are buildable."
         }
       ],
       "was": [

@@ -355,7 +355,7 @@ completed session per finish operation id (BR-019, [B:402]); a new session never
 
 Invariants: positions unique and contiguous per session; load stored as recorded, no convention field (D-311); display
 conversion never rewrites the value (BR-015). **Warm-up flag:** the additive migration `20261222040200` (Task 238)
-adds `is_warmup`, default false, and the set save commands carry it; no total reads it yet.
+adds `is_warmup`, default false, and the set save commands carry it; no stored total reads it. The owner reads (`strength_get_session`, `strength_list_sessions`, `private.strength_session_json`) return `groupId` and `isWarmup` per set from the forward migration `20261224010000` (Tasks 237, 240); the trainer reads are unchanged.
 
 ### Entity: RestTimerSetting (`strength_rest_timers`) — owner: strength (F-048)
 

@@ -430,6 +430,8 @@ export default defineConfig(
       '.claude/worktrees/',
       // Vendored third-party skills, copied unchanged (D-717, .claude/vendored-skills.json).
       '.claude/skills/taste-skill/',
+      '.claude/skills/ui-ux-pro-max/',
+      '.claude/skills/impeccable/',
       '.claude/skills/composition-patterns/',
       '.claude/skills/deploy-to-vercel/',
       '.claude/skills/react-best-practices/',

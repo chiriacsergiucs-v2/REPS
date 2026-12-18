@@ -1,6 +1,6 @@
 # ADR-033: Customizable home dashboard: a widget registry, a platform-neutral layout model in `@ritm/shared` and a per-account layout stored by an idempotent command
 
-- Status: Proposed (owner decision required). Draft of 2026-12-18; nothing here is built or approved.
+- Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Nothing is built. The feature is not yet registered in the feature register or the scope manifest: Question 765.
 - Date: 2026-12-18 · Stage: proposal from `docs/research/dashboard-widget-spec-proposal.md`; change class C5 with C4
   (`docs/flow-07/change-management.md` §3: the highest class applies)
 - Evidence: competitor research in `docs/research/ui-components.md` (no researched competitor offers an editable
@@ -9,8 +9,11 @@
 
 ## Scope change request (C5, with C4)
 
-This section is the request. Until the owner answers, the dashboard is not in scope and no package for it starts (stop
-condition 7, `docs/flow-07/operating-model.md` §7.2; change-management §6).
+This section is the request. The owner approved it on 2026-12-18 (Question 764). Approval is recorded in
+`planning/`, because `docs/flow-10/owner-decisions.md` is frozen. The feature is not registered yet: `docs/flow-02/features.json`,
+the scope manifest and `apps/web/src/app/features.ts` wait for Task 749 and Question 765, because `pnpm docs:check` requires
+work packages and screens that frozen files cannot receive. Until Task 749 is done, no implementation task of Epic 198
+starts (stop condition 7, `docs/flow-07/operating-model.md` §7.2; change-management §6).
 
 - **Trigger:** the owner asked for researched competitor components and for configurable dashboard widgets the user can
   edit, reorder and resize, like an Android home screen (session of 2026-12-18).
@@ -21,11 +24,11 @@ condition 7, `docs/flow-07/operating-model.md` §7.2; change-management §6).
   today's composition, unchanged.
 - **Class:** C5 (adds a feature to the release) and C4 (a table, a command, a shared model: new authorization surface and
   migration). The owner approves.
-- **Owner answers already given in the session of 2026-12-18 (to be confirmed in the decision record):**
+- **Owner answers, session of 2026-12-18 (Question 764):**
   - Layout model: an ordered list with preset sizes, not a free x, y grid.
   - Storage: on the server, per account, with a same-device cache.
-- **Open for the owner:** the phone grid and size labels (Defaults below), whether trainers get a layout (proposed: no in
-  v1), and the value of the limits in Defaults.
+- **Open for the owner:** how to register the feature (Question 765), whether trainers get a layout (Question 766; proposed:
+  no in v1), the limits in Defaults (Question 767) and the phone grid and size names (Question 768).
 - **Not in this change:** OS home-screen widgets for the web app or Expo; any widget for a deferred feature (AI food
   scanning, D-480); trainer screens; new tokens.
 

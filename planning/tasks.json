@@ -38886,6 +38886,267 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 749,
+      "title": "Register the customizable home dashboard as a feature: features.json, feature register, selection, scope manifest, work-package or planning coverage and the feature registry in apps/web/src/app/features.ts, in the way Question 765 decides",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          765
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the owner's answer to Question 765, when the feature is registered, then pnpm docs:check passes with the feature included, without editing a frozen file or weakening a check.",
+          "Given the registered feature, when apps/web/src/app/features.ts is read, then its ids equal the selected list of docs/flow-10/scope-manifest.json."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 750,
+      "title": "Write the design record of the customizable home dashboard: functional spec and acceptance criteria, business rules, contracts for get and set of the layout, data-model note, domain note for @ritm/shared/dashboard, SCR-010 revised plus the edit surface, navigation, component contracts, UI tests, test-matrix rows and the UI inventory",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          749
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given docs/research/dashboard-widget-spec-proposal.md section 6, when the design record is written, then each of its nine acceptance criteria has an AC or UIAC id and a test row.",
+          "Given ADR-033, when the contracts are written, then the two commands name their typed error kinds and the operation receipt behaviour."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 751,
+      "title": "Component gaps for the dashboard: Card, StatTile, MacroBar, Chip, WeekStrip, BottomSheet and Banner drawn in the design-system artifact first, then a CMP contract each, then the web kit and the native kit with the same props",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          749
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given each new component, when it is rendered, then it has default, loading, empty, error and disabled states and its text comes through props or t().",
+          "Given each new component, when it is proposed as shared, then it has at least two distinct users (docs/flow-05/components.md section 2)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 752,
+      "title": "Layout model in @ritm/shared/dashboard: types, validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout and defaultLayout, pure and platform-neutral, with unit tests",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          750
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a layout with an unknown type, a size not allowed, a duplicated singleton, too many widgets or an invalid config, when it is validated, then a typed error kind is returned and nothing is repaired silently.",
+          "Given a layout containing a widget of a disabled feature, when it is reconciled, then the widget is dropped and reported."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 753,
+      "title": "Layout storage: forward-only migration for identity_dashboard_layouts, owner-only read, get_dashboard_layout and set_dashboard_layout with operation receipts and base revision, SQL policy tests, and the check of whether the health-consent gate of op_begin applies to the operation prefix",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          750,
+          752
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given two accounts, when one reads or writes, then it sees only its own row and cannot write the table directly.",
+          "Given a repeated operation id with the same payload, when set_dashboard_layout runs, then the stored result is returned; with a changed payload under the same id, then operation_conflict is returned and nothing is stored.",
+          "Given a stale base revision, when set_dashboard_layout runs, then the current layout is returned."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 754,
+      "title": "Web: widget registry and Journal today rendered from the default layout, with per-widget loading, empty and error states, behaviour unchanged",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          751,
+          752
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a new account, when Journal today opens, then its content equals the composition of SCR-010 before this change.",
+          "Given one widget whose query fails, when the page renders, then the other widgets stay usable.",
+          "Given Journal today, when the user starts a workout, then the first action is still one tap from landing."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 755,
+      "title": "Web: edit mode with Move up, Move down, Size, Configure, Remove, Add and Reset, saved through the layout commands with a same-device cache",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          753,
+          754
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a phone, when the user edits the layout, then every change is possible with buttons only, with no dragging.",
+          "Given each change, when it is made, then it is announced in a live region and focus stays on the moved widget's toolbar.",
+          "Given a layout saved on another device, when this device saves with a stale revision, then the user sees the conflict, not a silent overwrite."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 756,
+      "title": "Expo app: dashboard renderer and edit mode with buttons, on the same layout model and commands",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          752,
+          753,
+          755
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the same account on web and on the Expo app, when the layout is saved on one, then the other shows it after refetch.",
+          "Given the native edit mode, when a screen reader is on, then each change is announced and targets are at least 44 by 44 pt."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 757,
+      "title": "Drag as an enhancement on web and native: dnd-kit sortable on web, a sortable library on Expo, both calling the same moveWidget",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          755,
+          756
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a drag reorder, when it ends, then the layout equals the result of the same moveWidget call made with buttons.",
+          "Given reduced motion is on, when the user reorders, then no animation plays."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

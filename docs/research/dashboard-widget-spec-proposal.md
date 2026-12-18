@@ -10,7 +10,8 @@ ADR, and nothing here is built. Status: draft for the owner. Evidence for the co
   `docs/flow-02/feature-register.md` for "dashboard", "widget" and "home screen" returned no match (2026-12-18). Building
   it needs a change request and a feature id first (CLAUDE.md, Hard rules › Scope).
 - The change is drafted as a scope change request inside `docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md`
-  (Proposed). Section 8 records which decisions the owner has answered in the 2026-12-18 session and which stay open.
+  (Accepted by the owner on 2026-12-18, Question 764; Epic 198 in `planning/`). Section 8 records which decisions are answered
+  and which stay open (Questions 765 to 768).
 - No researched competitor offers this (`ui-components.md` §4), so demand is untested. Section 9 phases the work so the
   owner can stop after any phase.
 

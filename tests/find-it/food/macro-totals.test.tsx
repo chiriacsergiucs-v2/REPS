@@ -4,8 +4,8 @@
 // (D-512 factors 4/9/4 kcal/g) is shown in the SCR-010 summary only; SCR-011 shows grams.
 import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { formatPercent, t } from '@ritm/i18n';
-import type { Decimal } from '@ritm/shared/decimal';
+import { formatPercent, t } from '@reps/i18n';
+import type { Decimal } from '@reps/shared/decimal';
 import { fakeFood, type FakeFood } from '../fakes/food.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

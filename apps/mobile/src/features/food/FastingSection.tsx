@@ -2,11 +2,11 @@
 // fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
 // target, protocol or advice. Owner-only. The elapsed time is computed on the device from the stored start. The correction
 // takes the date and time typed as YYYY-MM-DDTHH:MM in the device's zone (a native date and time picker is Question 763).
-import { LOCALE, t, type MessageKey } from '@ritm/i18n';
-import { fastDuration, foodData, type Fast, type FastError } from '@ritm/domain-food';
-import type { AccountId } from '@ritm/shared/ids';
-import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
-import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@ritm/ui-native';
+import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import { fastDuration, foodData, type Fast, type FastError } from '@reps/domain-food';
+import type { AccountId } from '@reps/shared/ids';
+import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
+import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';

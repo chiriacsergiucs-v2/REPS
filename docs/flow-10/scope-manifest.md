@@ -20,13 +20,13 @@ web, android, ios. The 35 selected features are delivered on every listed client
 
 | Source | Path | sha256 |
 | --- | --- | --- |
-| apf | `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e5` |
-| baseline | `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64` |
-| features | `docs/flow-02/features.json` | `75a01ae26763755e` |
-| specs | `docs/flow-03/functional-specs.md` | `fa3ed4e90ae1cd0a` |
+| apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
+| baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
+| features | `docs/flow-02/features.json` | `6cc695c6b5f2c4b9` |
+| specs | `docs/flow-03/functional-specs.md` | `a8b48ec35d8324b3` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
-| tests | `docs/flow-06/test-matrix.md` | `4b4f7066ff79aa8f` |
-| workPackages | `docs/flow-07/work-packages.json` | `336fbc8f3180882c` |
+| tests | `docs/flow-06/test-matrix.md` | `cce810d8611a1c0e` |
+| workPackages | `docs/flow-07/work-packages.json` | `6ea6ade5933fd0fa` |
 
 A change to any frozen source after this point goes through impact analysis
 (`docs/flow-07/change-management.md` §7, baseline change after the scope freeze) and a new selection run.

@@ -1,8 +1,8 @@
 // What every food and strength screen reads from the device (ADR-032, Task 708): the signed-in account, the connection
 // state, the device's time zone and clock. The journal date is the device's local calendar date (D-306, BR-045).
-import { logUnexpected } from '@ritm/shared/logger';
-import { civilDateAt, isIanaZone, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
-import type { AccountId } from '@ritm/shared/ids';
+import { logUnexpected } from '@reps/shared/logger';
+import { civilDateAt, isIanaZone, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
+import type { AccountId } from '@reps/shared/ids';
 import { useOnline } from '../platform/network.ts';
 import { useSession } from '../session/session.tsx';
 

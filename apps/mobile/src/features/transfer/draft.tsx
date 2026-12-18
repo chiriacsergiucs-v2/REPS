@@ -3,13 +3,13 @@
 // `SentImportNotice` points to the step 5 result of an import that was resent at launch and answered. The draft holds
 // journal data: it is removed when the import is sent, on "Anulează importul" and at an explicit sign-out (the session provider
 // discards it with the kept result, D-453), and it is never logged (QG-05). An ended session elsewhere leaves it, keyed by account.
-import type { ImportDraft } from '@ritm/domain-transfer';
-import { t } from '@ritm/i18n';
-import { AppText, Button } from '@ritm/ui-native';
+import type { ImportDraft } from '@reps/domain-transfer';
+import { t } from '@reps/i18n';
+import { AppText, Button } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Card, Row } from '../ui.tsx';
 import type { TransferContext } from './shared.tsx';
-import { draftOf, restoreWizard, stepReady, wizardState } from '@ritm/domain-transfer';
+import { draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {

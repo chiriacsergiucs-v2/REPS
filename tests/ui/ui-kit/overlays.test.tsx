@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import {
   ConfirmDialog,
   Dialog,
@@ -57,7 +57,7 @@ describe('CMP-012 Dialog', () => {
   test('opening pushes one history entry and the system Back closes the dialog (UI-D04)', async () => {
     render(<DialogHost />);
     await userEvent.click(screen.getByRole('button', { name: 'Deschide' }));
-    expect(window.history.state).toMatchObject({ ritmDialog: true });
+    expect(window.history.state).toMatchObject({ repsDialog: true });
     act(() => window.history.back()); // a real step below the dialog's own entry
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });

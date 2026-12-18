@@ -15,7 +15,7 @@ Choose how UI state, server data and forms are held.
 - Forms are small: a portion (product, grams, basis) [B:81], a set (load, unit, reps) [B:252], an invitation choice
   [B:472].
 - Furniture Builder uses Zustand with a rule that selectors return stable references (FB `CLAUDE.md` engineering
-  conventions); its state is a single local design document, unlike Ritm's server data.
+  conventions); its state is a single local design document, unlike Reps's server data.
 
 ## Alternatives
 
@@ -34,7 +34,7 @@ shown to need it, by ADR.
 
 ## Rationale
 
-Server data is the majority of Ritm's state; a dedicated cache with explicit invalidation is less code and fewer
+Server data is the majority of Reps's state; a dedicated cache with explicit invalidation is less code and fewer
 staleness bugs than B or C.
 
 ## Consequences

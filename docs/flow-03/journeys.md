@@ -120,7 +120,7 @@ flowchart TD
   (BR-024). A client invited for training can keep nutrition private [B:579].
 - What stays private always: personal exercise reminders (F-056), drafts (device only), equipment inputs (F-051).
 - What the trainer keeps private: the preparation cue (F-068).
-- Copies leaving Ritm: CSV export (F-060) states before download that the file is outside Ritm's access controls [B:438].
+- Copies leaving Reps: CSV export (F-060) states before download that the file is outside Reps's access controls [B:438].
 - Pilot events carry ids and times only (BR-044).
 - History depth and access duration of a grant: OPEN-304. Legal basis, retention, data-subject rights: OPEN-314.
 
@@ -159,7 +159,7 @@ flowchart TD
   D2 -- stop one category --> D3[Sharing: revoke, confirm] --> D4[Server denies trainer from next request]
   D2 -- stop coaching --> D5[Revoke both categories] --> D6[Relationship stays; end action OPEN-318]
   D2 -- keep my data --> D7[Export workouts CSV]
-  D2 -- leave Ritm --> D8[Account deletion: OPEN-314 legal]
+  D2 -- leave Reps --> D8[Account deletion: OPEN-314 legal]
 ```
 
 ## Cognitive load and progressive configuration

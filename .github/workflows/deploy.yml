@@ -8,7 +8,7 @@ name: Deploy
 #   4. staging   S6: the client of the same sha is built with the staging settings and served inside the runner (no
 #                hosted staging client, RV4-001 (a)); the browser smoke runs against it and the staging backend
 # Settings are read only from the GitHub environments (`docs/flow-06/environments-and-operations.md` §2): variables
-# VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY, secret RITM_DB_URL. Missing settings fail closed with the owner
+# VITE_BACKEND_URL and VITE_BACKEND_PUBLISHABLE_KEY, secret REPS_DB_URL. Missing settings fail closed with the owner
 # action to do (OA-01, OA-02, OA-03). Production jobs are not enabled (WP-080 boundary; WP-090).
 on:
   workflow_run:
@@ -79,7 +79,7 @@ jobs:
     with:
       sha: ${{ needs.guard.outputs.sha }}
       environment: staging
-    # A called workflow sees no caller secret unless it is passed: RITM_DB_URL lives in the `staging` environment.
+    # A called workflow sees no caller secret unless it is passed: REPS_DB_URL lives in the `staging` environment.
     secrets: inherit
 
   staging:

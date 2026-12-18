@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { resendAndKeep } from '../../apps/web/src/app/services.tsx';
 import { transferData, type ImportDraft } from '../../apps/web/src/domains/transfer/index.ts';
 import { clearImportSession } from '../../apps/web/src/domains/transfer/index.ts';
-import { importDraftStore, pendingCommands } from '@ritm/device';
+import { importDraftStore, pendingCommands } from '@reps/device';
 import { closeDeviceStore } from '../../apps/web/src/platform/device-store/index.ts';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const draft: ImportDraft = {

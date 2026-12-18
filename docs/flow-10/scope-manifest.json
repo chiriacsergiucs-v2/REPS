@@ -5,20 +5,20 @@
   "approvalText": "Select all eligible features and start FLOW 10",
   "frozenSources": {
     "apf": {
-      "path": "docs/apf/Ritm-V1-APF.md",
-      "sha256": "757b8dd93a90e0e51200bece136d66b96ef0b1348a0cda67b23daed8efb10897"
+      "path": "docs/apf/Reps-V1-APF.md",
+      "sha256": "63961b0ac54fbd25ce88bdbaca8af4460b7886348793bc405aad4dd2a2305ea0"
     },
     "baseline": {
-      "path": "docs/baseline/Ritm-baseline.md",
-      "sha256": "296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7"
+      "path": "docs/baseline/Reps-baseline.md",
+      "sha256": "b4086b373340bfbf3274e2073c60bbaef424fdb739e4fe53a2cedf303e069647"
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "75a01ae26763755e9343b88e83dbcfb91d58a825b08d9c9237c76cb121748b90"
+      "sha256": "6cc695c6b5f2c4b97b90331c4139c477f15a94cd7256f04eac12bf3945b090a2"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "fa3ed4e90ae1cd0a96b048afe9ff16d53aa33c57206ce15c41e4483359ed6bba"
+      "sha256": "a8b48ec35d8324b3014b1369d3d997b27a0f72cbdc207d11541e71e39d051091"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,11 +26,11 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "4b4f7066ff79aa8feafc05fc8b3b1765cb68ed435cf11d35b86afe5457778d0d"
+      "sha256": "cce810d8611a1c0e27f437db5f6c47cac5434352bebcc8da219f19687511b1b8"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
-      "sha256": "336fbc8f3180882cffc0912a594348ad11e2efc7a4e98f00a821b3eae249274c"
+      "sha256": "6ea6ade5933fd0fac5cda44ba7d1bb753e51e257de451b3017c1a0376b9e9fa1"
     }
   },
   "selected": [

@@ -4,7 +4,7 @@
 // typed equipment (C-ST-18, C-ST-19; F-051). Each write is one command with an operation id kept until a definitive answer
 // (`runWithPending`, BR-019); errors show in place and are never thrown (QG-15). No default bar mass, plate set or rest
 // duration is offered (D-328, D-331). The plate result never changes the set (AC-F051).
-import { formatDecimal, t } from '@ritm/i18n';
+import { formatDecimal, t } from '@reps/i18n';
 import {
   computePlateBreakdown,
   strengthData,
@@ -14,10 +14,10 @@ import {
   type LoadUnit,
   type PlateResult,
   type Reminder,
-} from '@ritm/domain-strength';
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
-import type { AccountId } from '@ritm/shared/ids';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField } from '@ritm/ui-native';
+} from '@reps/domain-strength';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
+import type { AccountId } from '@reps/shared/ids';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -58,6 +58,7 @@ export function RenamePanel(props: {
     const e = done.error;
     if (e.kind === 'unauthenticated') return strengthRoutes.signIn();
     if (e.kind === 'invalid' && e.code === 'name_taken') return setError(t('rename.duplicate'));
+    if (e.kind === 'stale_revision') return setError(t('conflict.title'));
     setError(commandText(e));
   };
 
@@ -202,7 +203,11 @@ export function PlatesPanel(props: {
     if (!unit || !barMass) return setMessage(t('plates.barRequired'));
     const collarValue = collars === 'yes' ? read(collarMass) : null;
     if (collars === 'yes' && !collarValue) return setMessage(t('form.number'));
-    const platePairs = pairs.map((p) => ({ mass: read(p.mass), pairs: Number(p.pairs) }));
+    // Digits only: Number() would read 1e1 and 0x10; a value that is not a plain positive integer is refused (QG-15).
+    const platePairs = pairs.map((p) => ({
+      mass: read(p.mass),
+      pairs: /^[0-9]+$/.test(p.pairs) ? Number(p.pairs) : Number.NaN,
+    }));
     if (platePairs.length === 0) return setMessage(t('plates.noPairs'));
     if (platePairs.some((p) => !p.mass || !Number.isSafeInteger(p.pairs) || p.pairs < 1)) {
       return setMessage(t('form.number'));

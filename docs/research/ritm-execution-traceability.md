@@ -1,8 +1,8 @@
-# Ritm execution traceability
+# Reps execution traceability
 
 > **Frozen on 2026-12-15 (owner decision).** The planning store in `planning/` is canonical; this file is kept unchanged as the source of its migrated records. Do not edit it: change `planning/` instead.
 
-Output of steps S31 to S33 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes Ritm's approved scope; the owner decides.
+Output of steps S31 to S33 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes Reps's approved scope; the owner decides.
 
 ## Traceability matrix (S31)
 
@@ -135,7 +135,7 @@ quality gates. The column "Missing" says what is not recorded; an empty cell rea
 | PF-104 | Plate breakdown for a target load | none (beyond the competition) | register/evidence: (c) Register row F-051 (`feature-register.md:61`, in the manifest); the register problem text is `Clients calculate plates mentally` (`docs/flow-02/features.jso | PM-01 | PT-050 | none | T-141, T-142, T-143, T-144, T-145, T-146, T-147, T-148, T-149, T-152 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PF-105 | Pending coaching invitations | none (beyond the competition) | register/evidence: (c) Register row F-067 (`feature-register.md:77`, in the manifest); the register problem text is `Trainers onboarding several pairs lose track of invites` (`doc | PM-01 | PT-051, PT-052 | none | T-085, T-087, T-088, T-091, T-093, T-162, T-163, T-164, T-165, T-237 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PF-106 | Pinned trainer preparation note | none (beyond the competition) | register/evidence: (c) Register row F-068 (`feature-register.md:78`, in the manifest); the register problem text is `Trainers forget follow-ups before the next review` (`docs/flow | PM-01 | PT-053, PT-054 | PA-005, PA-021 | T-107, T-166, T-167, T-168, T-169, T-235 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
-| PF-107 | Client comments on workout sessions | none (beyond the competition) | register/evidence: (c) Register row F-069 (`feature-register.md:79`, in the manifest); the register problem text is `Clients explain substitutions outside Ritm` (`docs/flow-02/fea | PM-01 | PT-055, PT-056 | PA-005, PA-021 | T-010, T-107, T-170, T-171, T-172, T-173, T-236 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
+| PF-107 | Client comments on workout sessions | none (beyond the competition) | register/evidence: (c) Register row F-069 (`feature-register.md:79`, in the manifest); the register problem text is `Clients explain substitutions outside Reps` (`docs/flow-02/fea | PM-01 | PT-055, PT-056 | PA-005, PA-021 | T-010, T-107, T-170, T-171, T-172, T-173, T-236 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PF-108 | Server-side authorization on every protected request | none (beyond the competition) | register/evidence: (c) Register row F-003 (`feature-register.md:13`, in the manifest). Competitor gap: Eat & Track's specialist platform lets the nutritionist `see each client's f | PM-01 | PT-057 | PA-010 | T-010, T-013, T-017, T-018, T-020, T-187, T-200, T-224, T-226 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PF-109 | Journal persistence and save confirmation | none (beyond the competition) | register/evidence: (c) Register row F-004 (`feature-register.md:14`, in the manifest). Competitor gap: no research line records how a competitor handles a timed-out or repeated sa | PM-01 | PT-058 | PA-015 | T-021, T-022, T-202, T-221, T-229, T-244 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PF-110 | OCR of the nutrition table | none (beyond the competition) | register/evidence: The deferred register row F-016 (`feature-register.md:26`); related complaint at chapter line 287, `"9 out of 10 products are not available at scan"`, when a ca | PM-05 | PT-538, PT-539, PT-540 | PA-008 | T-044, T-178, T-180, T-181, T-191, T-194, T-198, T-201, T-216 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
@@ -241,7 +241,7 @@ quality gates. The column "Missing" says what is not recorded; an empty cell rea
 | PT-103 | Add the trends screen with an inline sparkline | PM-02 | PF-024 | CAT-024 | As a client, I want a screen of my long-term food trends, so that I see how my eating changes over weeks. | PA-005 | T-191, T-194, T-195, T-196, T-197, T-198, T-201, T-216 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-104 | Add the nutrition report model | PM-02 | PF-053 | CAT-053 | As a client, I want a nutrition report for a date range, so that I can keep or show my progress. | PA-005 | T-058, T-062, T-064, T-216 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-105 | Add the report screen with the print stylesheet | PM-02 | PF-053 | CAT-053 | As a client, I want to print or save my nutrition report, so that I can show it to my trainer or keep a copy. | PA-005 | T-181, T-191, T-194, T-195, T-196, T-197, T-198, T-201, T-216 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
-| PT-106 | Check the installed app at desktop width and list what remains | PM-02 | PF-094 | CAT-094 | As a client, I want to open Ritm in a browser on a computer, so that I can log from there. | none | T-191, T-192, T-194, T-195, T-196, T-197, T-198 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
+| PT-106 | Check the installed app at desktop width and list what remains | PM-02 | PF-094 | CAT-094 | As a client, I want to open Reps in a browser on a computer, so that I can log from there. | none | T-191, T-192, T-194, T-195, T-196, T-197, T-198 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-107 | Add the one-rep-max estimate model | PM-02 | PF-122 | none (beyond the competition) | As a client, I want an estimated one-rep max next to my real sets, so that I can compare sessions where load and repetitions both change. | none | T-069, T-073, T-216 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-108 | Show the estimate on the session and history screens | PM-02 | PF-122 | none (beyond the competition) | As a client, I want the estimate labelled and placed beside the real sets, so that I am not misled about what was lifted. | none | T-191, T-194, T-195, T-196, T-197, T-198, T-201, T-216 | QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-200 | Add the personal foods table and save function | PM-03 | PF-004 | CAT-004 | As a client, I want to save my own foods with values per 100 g, so that I can log home foods again later. | PA-004, PA-005, PA-017 | T-010, T-013, T-017, T-018, T-020, T-023, T-025, T-026, T-057, T-181, T-199, T-203, T-204 | QG-03, QG-05, QG-07, QG-09, QG-10, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
@@ -389,7 +389,7 @@ quality gates. The column "Missing" says what is not recorded; an empty cell rea
 | PT-533 | Add the library recipe tables, policies and read function | PM-05 | PF-069 | CAT-069 | As a client, I want a shared library of ready recipes, so that I do not write every recipe myself. | PA-003, PA-022 | T-010, T-013, T-017, T-018, T-020, T-186, T-199, T-203, T-204 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-534 | Add the library content load under an owner-approved source | PM-05 | PF-069 | CAT-069 | As a client, I want the library to hold recipes with a clear source, so that I know what I cook. | PA-007, PA-022 | T-177, T-203 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-535 | Add the library screen and copy to my recipes | PM-05 | PF-069 | CAT-069 | As a client, I want to copy a library recipe into my own, so that I can adjust it. | none | T-191, T-194, T-198, T-201, T-244 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
-| PT-536 | Propose recording whether Ritm shows advertising and confirm the network tests cover an ad origin | PM-05 | PF-085 | CAT-085 | As a client, I want to know whether the app shows advertising, so that I know how my journal is used. | none | T-176, T-178, T-180 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
+| PT-536 | Propose recording whether Reps shows advertising and confirm the network tests cover an ad origin | PM-05 | PF-085 | CAT-085 | As a client, I want to know whether the app shows advertising, so that I know how my journal is used. | none | T-176, T-178, T-180 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-537 | Add a support line to the account screen | PM-05 | PF-089 | CAT-089 | As a client, I want an easy way to contact support, so that I get help when something goes wrong. | PA-005 | T-178, T-181, T-196, T-201 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-538 | Choose the device-side OCR engine and add it with a dependency review | PM-05 | PF-110 | none (beyond the competition) | As a client, I want a photo of a nutrition table read on my phone, so that no image leaves it. | PA-008 | T-178, T-180, T-181 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
 | PT-539 | Add the label OCR model that proposes values | PM-05 | PF-110 | none (beyond the competition) | As a client, I want the numbers read from the package, so that I save typing. | none | T-216 | QG-03, QG-05, QG-07, QG-08, QG-09, QG-10, QG-12, QG-13, QG-15, QG-16, QG-17, QG-18, QG-24, QG-26 | none |
@@ -649,9 +649,9 @@ User stories in table B are quoted in full from the Serves bullet of each task i
 
 ```python
 import re,collections
-R='/home/user/RitM/'
-P=open(R+'docs/research/ritm-implementation-plan.md').read()
-prop=open(R+'docs/research/ritm-feature-proposals.md').read()
+R='/home/user/REPS/'
+P=open(R+'docs/research/reps-implementation-plan.md').read()
+prop=open(R+'docs/research/reps-feature-proposals.md').read()
 cr=open(R+'docs/research/competitor-research.md').read()
 raw=open(R+'docs/research/work/raw-features.md').read()
 # milestones
@@ -708,8 +708,8 @@ def research(pf):
     ev=re.search(r'- Evidence:(.*?)(?=\n- |\n\n|\Z)',ent[pf],re.S)
     return 'none (beyond the competition)','register/evidence: '+' '.join(ev.group(1).split())[:160] if ev else 'no evidence found',0
 out=[];w=out.append
-w('# Ritm execution traceability');w('')
-w('Output of steps S31 to S33 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes Ritm\'s approved scope; the owner decides.');w('')
+w('# Reps execution traceability');w('')
+w('Output of steps S31 to S33 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes Reps\'s approved scope; the owner decides.');w('')
 w('## Traceability matrix (S31)');w('')
 w('Generated by script from the plan, the entries, the catalogue and the raw feature list; the source of the script is at the end of this section.')
 w('Table A follows every entry from its research source to its tasks; table B lists every task with its entry, user story, ADR candidates, tests and')
@@ -811,7 +811,7 @@ entries affected (largest first), then by id.
 | 21 | PO-017: Is `pg_cron` (or another scheduler) available on the plan the owner picks under OD-1? | Proposed OPEN item | PM-01 | 2 | S29 (computed) |
 | 22 | PO-020: What energy per gram does each macro carry in the macro breakdown and in nutrient targets? | Proposed OPEN item | PM-01 | 2 | S29 (computed) |
 | 23 | PO-013: Which formula gives a calorie-burn estimate for activity entries? | Proposed OPEN item | PM-01 | 1 | S29 (computed) |
-| 24 | PO-014: How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Ritm rule)? | Proposed OPEN item | PM-01 | 1 | S29 (computed) |
+| 24 | PO-014: How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Reps rule)? | Proposed OPEN item | PM-01 | 1 | S29 (computed) |
 | 25 | PO-016: How does the pilot operator hold access to the pilot read functions from the client? | Proposed OPEN item | PM-01 | 1 | S29 (computed) |
 | 26 | PO-018: Which credential and provider deliver a push notification at the end of a rest timer? | Proposed OPEN item | PM-01 | 1 | S29 (computed) |
 | 27 | PO-019: What does the platform do with background timers and the screen wake lock during a rest countdown? | Proposed OPEN item | PM-01 | 1 | S29 (computed) |
@@ -837,10 +837,10 @@ entries affected (largest first), then by id.
 | 47 | PO-037: Which scale records perceived effort on a set? | Proposed OPEN item | PM-04 | 1 | S29 (computed) |
 | 48 | PO-039: When does a week start, and what carries over in the flexible weekly calorie budget? | Proposed OPEN item | PM-04 | 1 | S29 (computed) |
 | 49 | PO-040: What does the weekly summary contain, what is its scope, and how often is the recall sheet shown? | Proposed OPEN item | PM-04 | 1 | S29 (computed) |
-| 50 | PO-058: Which obligations do the licence terms, rate limits, attribution and keys of the chosen catalogue source place on Ritm, and what d | Proposed OPEN item | PM-05 | 11 | S29 (stated) |
-| 51 | PO-063: Does Ritm charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Ritm show advertising (PT-5 | Proposed OPEN item | PM-05 | 6 | S29 (computed) |
+| 50 | PO-058: Which obligations do the licence terms, rate limits, attribution and keys of the chosen catalogue source place on Reps, and what d | Proposed OPEN item | PM-05 | 11 | S29 (stated) |
+| 51 | PO-063: Does Reps charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Reps show advertising (PT-5 | Proposed OPEN item | PM-05 | 6 | S29 (computed) |
 | 52 | PA-022: Where do generated meal plans and imported recipe content come from, under which rule and licence, and is a generator a new model | ADR candidate | PM-05 | 5 | S26 |
-| 53 | PO-029: What is the source of recipe and diet content (library recipes, plan templates, meal ideas), and what rights does Ritm hold over i | Proposed OPEN item | PM-05 | 4 | S29 (computed) |
+| 53 | PO-029: What is the source of recipe and diet content (library recipes, plan templates, meal ideas), and what rights does Reps hold over i | Proposed OPEN item | PM-05 | 4 | S29 (computed) |
 | 54 | PO-041: Which values does the food comparison compare? | Proposed OPEN item | PM-05 | 1 | S29 (computed) |
 | 55 | PO-042: What does a food rating mean (taste or health), and which scale does it use? | Proposed OPEN item | PM-05 | 1 | S29 (computed) |
 | 56 | PO-043: What is the source and formula of the Nutri-Score grade? | Proposed OPEN item | PM-05 | 1 | S29 (computed) |
@@ -857,12 +857,12 @@ entries affected (largest first), then by id.
 | 67 | PO-026: What is the cost scale for recipes? | Proposed OPEN item | PM-06 | 1 | S29 (computed) |
 | 68 | PO-055: How is authorship stored when a routine is updated from a session? | Proposed OPEN item | PM-06 | 1 | S29 (computed) |
 | 69 | PO-062: What is the reviewer and correction process for catalogue issue reports? | Proposed OPEN item | PM-06 | 1 | S29 (computed) |
-| 70 | PA-012: Does Ritm store data the entries call health data, and under which consent basis? | ADR candidate | PM-07 | 18 | S26 |
+| 70 | PA-012: Does Reps store data the entries call health data, and under which consent basis? | ADR candidate | PM-07 | 18 | S26 |
 | 71 | PA-002: Which folder and table prefix hold weight, measurements, cycle, digestion, medication, mood and the body profile? | ADR candidate | PM-07 | 12 | S26 |
 | 72 | PA-011: Is any read or route allowed without a signed-in actor, and in which form? | ADR candidate | PM-07 | 8 | S26 |
 | 73 | PO-004: Is signed-out or anonymous use wanted, in which form, and which service guards it against abuse? | Proposed OPEN item | PM-07 | 8 | S29 (computed) |
 | 74 | PO-047: Which measurement, digestion, side-effect and health-metric kinds exist, and which domain holds them? | Proposed OPEN item | PM-07 | 5 | S29 (computed) |
-| 75 | PO-005: Who moderates user-posted content, and what legal duties does hosting it create for Ritm? | Proposed OPEN item | PM-07 | 2 | S29 (computed) |
+| 75 | PO-005: Who moderates user-posted content, and what legal duties does hosting it create for Reps? | Proposed OPEN item | PM-07 | 2 | S29 (computed) |
 | 76 | PO-006: Is feeding a child in scope, how is a child's data processed, and what may friends see under which privacy and child-protection ru | Proposed OPEN item | PM-07 | 2 | S29 (computed) |
 | 77 | PO-060: Which recognition or guidance provider, at what cost, with which credential, content-safety review and processing basis? | Proposed OPEN item | PM-07 | 2 | S29 (computed) |
 | 78 | PO-007: Is social sharing between athletes (a friend relationship kind) in scope? | Proposed OPEN item | PM-07 | 1 | S29 (computed) |
@@ -1251,7 +1251,7 @@ and the others in the first ten keep their relative order, and PO-010, PO-001 an
 | PT-533 | Add the library recipe tables, policies and read function | PF-069 | PM-05 | 18 | PA-003, PA-022 | PT-534, PT-535 |  |
 | PT-534 | Add the library content load under an owner-approved source | PF-069 | PM-05 | 13 | PT-533, PA-007, PA-022, OA-01* | PT-535 |  |
 | PT-535 | Add the library screen and copy to my recipes | PF-069 | PM-05 | 18 | PT-533, PT-534 | none |  |
-| PT-536 | Propose recording whether Ritm shows advertising and confirm the network tests cover an ad origin | PF-085 | PM-05 | 3 | none | none |  |
+| PT-536 | Propose recording whether Reps shows advertising and confirm the network tests cover an ad origin | PF-085 | PM-05 | 3 | none | none |  |
 | PT-537 | Add a support line to the account screen | PF-089 | PM-05 | 17 | PA-005* | none |  |
 | PT-538 | Choose the device-side OCR engine and add it with a dependency review | PF-110 | PM-05 | 10 | PT-505, PA-008 | PT-539, PT-540 |  |
 | PT-539 | Add the label OCR model that proposes values | PF-110 | PM-05 | 14 | PT-538 | PT-540 |  |
@@ -1507,9 +1507,9 @@ Totals: 143 entry rows, 461 task rows, 22 ADR candidates and 65 proposed open qu
 
 ```python
 import re,collections
-R='/home/user/RitM/'
-P=open(R+'docs/research/ritm-implementation-plan.md').read()
-prop=open(R+'docs/research/ritm-feature-proposals.md').read()
+R='/home/user/REPS/'
+P=open(R+'docs/research/reps-implementation-plan.md').read()
+prop=open(R+'docs/research/reps-feature-proposals.md').read()
 ms=P.index('## Milestones (S27)'); me=P.index('## Tasks (S28)')
 pm_pf={}
 for x in re.split(r'\n(?=### PM-\d+)',P[ms:me])[1:]:
@@ -1842,17 +1842,17 @@ PF-002 is the lowest-numbered entry that touches register features and has tasks
 
 - **Row.** Section 2 (line 893): PF-002 "Food diary with calorie and macro totals", PM-01, effort 10, scope today
   `selected`, needs first PA-005, PA-017, OPEN-301*, unblocks PF-021, PF-022, PF-024, PF-026, PF-097, PF-110, PF-114,
-  PF-115. Register rows: F-006, F-014 and F-017 (`docs/research/ritm-feature-proposals.md:315-317`), all in the approved
+  PF-115. Register rows: F-006, F-014 and F-017 (`docs/research/reps-feature-proposals.md:315-317`), all in the approved
   scope (SM:36, SM:40-41). It has no register row of its own, so this is case (a1) of 4.1: an extension of selected
   features, not a new feature.
 - **Tasks (section 3, lines 1040-1041).** PT-001 "Add the owner-only view of daily macro totals" (effort 4, needs first
   PA-005, PA-017, unblocks PT-002, PT-006, PT-057) and PT-002 "Show macro totals in the day summary" (effort 6, needs first
   PT-001 and OPEN-301*, unblocks PT-006 and PT-007). The task text says OPEN-301 matters only if a combined kJ figure is
-  wanted, "not here" (`docs/research/ritm-implementation-plan.md:3433-3434`), so the sheet marks the OPEN-301 dependency with *
+  wanted, "not here" (`docs/research/reps-implementation-plan.md:3433-3434`), so the sheet marks the OPEN-301 dependency with *
   (conditional); the owner can confirm when approving.
 - **Order.**
   1. Owner decides PA-005 and PA-017 (section 1, rows 2 and 9): does an additive view with a new row shape need its own
-     ADR. The entry says it does (`docs/research/ritm-feature-proposals.md:338-340`); under option (a) it is ADR number
+     ADR. The entry says it does (`docs/research/reps-feature-proposals.md:338-340`); under option (a) it is ADR number
      023 (script output), written in the pull request of the first package (CM:63).
   2. Owner confirms that macro rows extend selected F-017 (PT-002's dependency text; OM:226). Class: new AC ids, so C3
      (CM:40), with an assessment record (CM:90-103). No selection change; `selection.json` stays as it is.
@@ -1936,7 +1936,7 @@ numbers on purpose: an undefined id in a document fails `pnpm check:refs`.
 // Run from the repository root: node <this file>. Prints the highest defined id and the next number only.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { definitions, isScanned } from '/home/user/RitM/scripts/check-ids.mjs';
+import { definitions, isScanned } from '/home/user/REPS/scripts/check-ids.mjs';
 
 const walk = (d) =>
   readdirSync(d).flatMap((n) => {
@@ -2027,7 +2027,7 @@ Note: the scratchpad paths in this script and its output are not durable; the em
 Proposals only. Nothing here approves a scope, a package, an ADR or an open item; the owner decides. Short names:
 OM = `docs/flow-07/operating-model.md`, CM = `docs/flow-07/change-management.md`, QGS = `docs/flow-06/quality-gates.md`,
 SK = `.claude/skills/<name>/SKILL.md`, TM = `docs/flow-06/test-matrix.md`, S32 = the approval sheet above (section 4
-procedures 4.0 to 4.10 and owner questions Q1 to Q16), PLAN = `docs/research/ritm-implementation-plan.md`. Counts come from
+procedures 4.0 to 4.10 and owner questions Q1 to Q16), PLAN = `docs/research/reps-implementation-plan.md`. Counts come from
 the script at the end of this section. A step the repository does not document is tagged `[VERIFY]`.
 
 ### Recommended way to run the plan
@@ -2276,8 +2276,8 @@ owner's decisions stay in the owner's own words with the date (OM:29; CM:5-6). W
 | `docs/flow-07/work-packages.json` and its rendering | The package list; a change is class C1 (orchestrator with the reviewer); a new package also needs new ACs (C3, owner) | In a pull request, with `work-packages.md`, the roadmap and the backlog row. No generator script exists, so the rendering is edited by hand `[VERIFY]` | CM:16, CM:38; S32 4.0 note 5, 4.3 |
 | `docs/flow-10/scope-manifest.md` | The approved scope, generated from `docs/flow-10/selection.json` | Never by hand; the owner's words go into `selection.json`, then `node scripts/build-scope.mjs`; a scope change is class C5 | manifest header lines 3-4; CM:42, CM:106; S32 4.1 |
 | Approval sheet (the Decision column of sections 2 and 3 above) | The owner's approve, reject or defer per entry and task | The owner only; an agent never fills it. It is a proposal sheet: no repository check, the manifest or any script reads `docs/research/`, so an "approve" here changes nothing until the procedure of S32 section 4 writes it into the artifact it affects | S32 4.6, 4.7 (first row) |
-| `goals/ritm-feature-plan.state.json` | Progress of this planning goal only: step status, commit, date, notes (32 of 34 steps done when this section was written; S33 and S34 pending) | The orchestrator, one step at a time; `run goals` reads it and never reruns a done step. It does not hold product progress, which is the backlog | `goals/README.md:3-16`, `:20-24` |
-| `goals/reports/ritm-feature-plan-YYYY-MM-DD.md` | The goal report: steps run, commits, each check's result with evidence, what is left open | The orchestrator at the end of S33 (not by this section) | `goals/ritm-feature-plan.md:184-187` |
+| `goals/reps-feature-plan.state.json` | Progress of this planning goal only: step status, commit, date, notes (32 of 34 steps done when this section was written; S33 and S34 pending) | The orchestrator, one step at a time; `run goals` reads it and never reruns a done step. It does not hold product progress, which is the backlog | `goals/README.md:3-16`, `:20-24` |
+| `goals/reports/reps-feature-plan-YYYY-MM-DD.md` | The goal report: steps run, commits, each check's result with evidence, what is left open | The orchestrator at the end of S33 (not by this section) | `goals/reps-feature-plan.md:184-187` |
 
 A rejected or deferred item. A proposal that is not approved changes no repository file (S32 4.6). The repository does not
 say where a rejected or deferred proposal that was never a package is recorded (S32 Q11); the proposed handling, for the
@@ -2320,9 +2320,9 @@ Run from the repository root: `python3 -I <file>`. It reads the plan, the propos
 ```python
 # S33 counts. Run from the repository root: python3 -I <this file>. Reads the plan, the proposals and the backlog only.
 import re, collections, statistics
-R = '/home/user/RitM/'
-P = open(R + 'docs/research/ritm-implementation-plan.md').read()
-prop = open(R + 'docs/research/ritm-feature-proposals.md').read()
+R = '/home/user/REPS/'
+P = open(R + 'docs/research/reps-implementation-plan.md').read()
+prop = open(R + 'docs/research/reps-feature-proposals.md').read()
 back = open(R + 'docs/backlog.md').read()
 T = P[P.index('## Tasks (S28)'):P.index('### Index: entry to tasks')]
 tasks, pm = {}, None

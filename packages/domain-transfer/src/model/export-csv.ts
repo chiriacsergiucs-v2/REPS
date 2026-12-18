@@ -5,7 +5,7 @@
 // the header names) whose first character is `=`, `+`, `-` or `@` is written with a leading apostrophe. Numeric
 // cells (set order, load, reps) and the id, date and unit cells are written as recorded. The header names
 // are passed in, so the caller writes them in the UI language (QG-07).
-import type { CivilDate } from '@ritm/shared/time';
+import type { CivilDate } from '@reps/shared/time';
 import type { ExportRow } from './types.ts';
 
 export const EXPORT_FORMAT = { status: 'decided', decision: 'D-476', variant: 'comma' } as const;
@@ -39,5 +39,5 @@ export function formatExportCsv(
   for (const row of rows) {
     lines.push(EXPORT_COLUMNS.map((c) => (c === 'exercise' ? textCell(row.exercise) : cell(String(row[c])))));
   }
-  return { fileName: `ritm-antrenamente-${today}.csv`, text: `${lines.map((l) => l.join(',')).join('\r\n')}\r\n` };
+  return { fileName: `reps-antrenamente-${today}.csv`, text: `${lines.map((l) => l.join(',')).join('\r\n')}\r\n` };
 }

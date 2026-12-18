@@ -3,9 +3,9 @@
 // this account read (C-CO-07, C-CO-06); the device only splits them by position, which is how the shell decides between
 // the athlete's and the trainer's view (there is no role flag). A trainer sees each client's status, "Partajează cu tine:
 // …" (the client's journal opens with Task 709). After an acceptance the banner of SCR-010 shows here.
-import { CATEGORIES, consentData, type Connection } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import { AppText, Button, ListRow, Loading, OfflineBanner, Screen, useTheme } from '@ritm/ui-native';
+import { CATEGORIES, consentData, type Connection } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import { AppText, Button, ListRow, Loading, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';

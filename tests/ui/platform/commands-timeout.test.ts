@@ -2,11 +2,11 @@
 // the send is aborted, and the pending record stays so Retry and the next launch resend the same operation id.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { newOperationId, retryCommand, runCommand, type Send } from '@ritm/backend';
-import { pendingCommands } from '@ritm/device';
+import { newOperationId, retryCommand, runCommand, type Send } from '@reps/backend';
+import { pendingCommands } from '@reps/device';
 import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import type { AccountId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const now = () => '2026-12-08T10:00:00.000Z' as Instant;

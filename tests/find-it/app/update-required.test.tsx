@@ -4,9 +4,9 @@
 // and after a new sign-in. The server side (signed-in only, never anon) is supabase/tests/api_surface.sql.
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
-import { t } from '@ritm/i18n';
-import { err, ok } from '@ritm/shared/result';
-import type { Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import { err, ok } from '@reps/shared/result';
+import type { Instant } from '@reps/shared/time';
 import { fakeIdentity, GOOD_CODE } from '../fakes/identity.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
 

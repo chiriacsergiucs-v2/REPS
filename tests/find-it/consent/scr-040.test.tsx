@@ -3,10 +3,10 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import type { Profile } from '../../../apps/web/src/domains/identity/index.ts';
-import { ok } from '@ritm/shared/result';
-import type { Instant } from '@ritm/shared/time';
+import { ok } from '@reps/shared/result';
+import type { Instant } from '@reps/shared/time';
 import { fakeConsent } from '../fakes/consent.ts';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';

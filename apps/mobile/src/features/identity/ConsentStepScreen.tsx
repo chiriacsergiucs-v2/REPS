@@ -2,11 +2,11 @@
 // (C-ID-07) and only a confirmed answer leaves the step (online-first, ADR-010); "Nu acum" leaves without giving it. The
 // server refuses journal writes without consent whatever this screen shows (F-003). The controller line is the approved
 // placeholder wording (D-491, D-502): the native release settings for the firm's name are an open question (Task 707).
-import { t, type MessageKey } from '@ritm/i18n';
-import { AppText, Button, Screen } from '@ritm/ui-native';
+import { t, type MessageKey } from '@reps/i18n';
+import { AppText, Button, Screen } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import type { OperationId } from '@ritm/shared/ids';
+import type { OperationId } from '@reps/shared/ids';
 import { newOperationId } from '../../platform/commands.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
@@ -14,7 +14,7 @@ import { useAccount, useSession } from '../../session/session.tsx';
 const TEXT: ReadonlyArray<MessageKey> = ['consent.intro', 'consent.purpose', 'consent.retention', 'consent.withdraw'];
 
 /** The name shown until the release settings carry the firm's (D-491); the same placeholder as the web's. */
-const CONTROLLER_PLACEHOLDER_NAME = 'RitM';
+const CONTROLLER_PLACEHOLDER_NAME = 'REPS';
 
 export function ConsentStepScreen() {
   const router = useRouter();

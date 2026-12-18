@@ -10,16 +10,16 @@ import type { SourceTree } from './source.ts';
 // and a route that uses the kit.
 const base: SourceTree = {
   'packages/shared/src/result.ts': 'export type R = 1;',
-  'packages/i18n/src/index.ts': "import '@ritm/shared/result';",
-  'packages/device/src/index.ts': "import '@ritm/shared/result';",
-  'packages/backend/src/index.ts': "import '@ritm/shared/result';\nimport '@ritm/device';",
+  'packages/i18n/src/index.ts': "import '@reps/shared/result';",
+  'packages/device/src/index.ts': "import '@reps/shared/result';",
+  'packages/backend/src/index.ts': "import '@reps/shared/result';\nimport '@reps/device';",
   'packages/tokens/src/native.ts': 'export const themes = {};',
   'packages/ui-native/src/index.ts': "export * from './Button.tsx';",
-  'packages/ui-native/src/Button.tsx': "import { View } from 'react-native';\nimport { themes } from '@ritm/tokens';",
+  'packages/ui-native/src/Button.tsx': "import { View } from 'react-native';\nimport { themes } from '@reps/tokens';",
   'apps/mobile/src/platform/setup.ts':
-    "import { configureBackend } from '@ritm/backend';\nimport { registerDeviceStore } from '@ritm/device';\nimport * as Linking from 'expo-linking';\nimport { x } from '@ritm/shared/result';",
+    "import { configureBackend } from '@reps/backend';\nimport { registerDeviceStore } from '@reps/device';\nimport * as Linking from 'expo-linking';\nimport { x } from '@reps/shared/result';",
   'apps/mobile/app/index.tsx':
-    "import { useState } from 'react';\nimport { Button } from '@ritm/ui-native';\nimport { t } from '@ritm/i18n';\nimport { themes } from '@ritm/tokens';\nimport '../src/platform/setup.ts';",
+    "import { useState } from 'react';\nimport { Button } from '@reps/ui-native';\nimport { t } from '@reps/i18n';\nimport { themes } from '@reps/tokens';\nimport '../src/platform/setup.ts';",
 };
 const plus = (files: SourceTree): SourceTree => ({ ...base, ...files });
 const details = (tree: SourceTree) => checkBoundaries(tree).map((v) => `${v.rule}: ${v.detail}`);
@@ -30,12 +30,12 @@ describe('T-174 mobile area (Task 705)', () => {
     expect(checkNetwork(base)).toEqual([]);
   });
 
-  test('N: @ritm/backend or @ritm/device outside apps/mobile/src/platform is reported', () => {
+  test('N: @reps/backend or @reps/device outside apps/mobile/src/platform is reported', () => {
     for (const [file, specifier] of [
-      ['apps/mobile/app/x.tsx', '@ritm/backend'],
-      ['apps/mobile/app/x.tsx', '@ritm/device'],
-      ['apps/mobile/src/ui/x.ts', '@ritm/backend'],
-      ['apps/mobile/src/ui/x.ts', '@ritm/device'],
+      ['apps/mobile/app/x.tsx', '@reps/backend'],
+      ['apps/mobile/app/x.tsx', '@reps/device'],
+      ['apps/mobile/src/ui/x.ts', '@reps/backend'],
+      ['apps/mobile/src/ui/x.ts', '@reps/device'],
     ] as const) {
       const found = details(plus({ [file]: `import '${specifier}';` }));
       expect(found, `${file} → ${specifier}`).toHaveLength(1);
@@ -46,7 +46,7 @@ describe('T-174 mobile area (Task 705)', () => {
 
   test('P: the same imports from src/platform are allowed', () => {
     expect(
-      checkBoundaries(plus({ 'apps/mobile/src/platform/x.ts': "import '@ritm/backend';\nimport '@ritm/device';" })),
+      checkBoundaries(plus({ 'apps/mobile/src/platform/x.ts': "import '@reps/backend';\nimport '@reps/device';" })),
     ).toEqual([]);
   });
 
@@ -74,7 +74,7 @@ describe('T-174 mobile area (Task 705)', () => {
       checkBoundaries(
         plus({
           'apps/mobile/app/y.tsx':
-            "import { View } from 'react-native';\nimport { Stack } from 'expo-router';\nimport AS from '@react-native-async-storage/async-storage';\nimport '@ritm/domain-food';",
+            "import { View } from 'react-native';\nimport { Stack } from 'expo-router';\nimport AS from '@react-native-async-storage/async-storage';\nimport '@reps/domain-food';",
           'packages/domain-food/src/index.ts': 'export {};',
         }),
       ),
@@ -83,15 +83,15 @@ describe('T-174 mobile area (Task 705)', () => {
 });
 
 describe('T-174 packages/ui-native and packages/tokens (Task 705)', () => {
-  test('N: @ritm/ui-native importing @ritm/i18n, @ritm/backend or a domain is reported (text comes in through props)', () => {
-    for (const specifier of ['@ritm/i18n', '@ritm/backend', '@ritm/device', '@ritm/shared/result']) {
+  test('N: @reps/ui-native importing @reps/i18n, @reps/backend or a domain is reported (text comes in through props)', () => {
+    for (const specifier of ['@reps/i18n', '@reps/backend', '@reps/device', '@reps/shared/result']) {
       const found = details(plus({ 'packages/ui-native/src/x.tsx': `import '${specifier}';` }));
       expect(found, specifier).toHaveLength(1);
-      expect(found[0]).toMatch(/^layer: .*@ritm\/ui-native imports only itself and @ritm\/tokens/);
+      expect(found[0]).toMatch(/^layer: .*@reps\/ui-native imports only itself and @reps\/tokens/);
     }
   });
 
-  test('N: @ritm/ui-native importing expo-router or the backend SDK is reported', () => {
+  test('N: @reps/ui-native importing expo-router or the backend SDK is reported', () => {
     for (const specifier of ['expo-router', '@supabase/supabase-js', 'react-dom']) {
       const found = details(plus({ 'packages/ui-native/src/x.tsx': `import '${specifier}';` }));
       expect(found, specifier).toHaveLength(1);
@@ -99,19 +99,19 @@ describe('T-174 packages/ui-native and packages/tokens (Task 705)', () => {
     }
   });
 
-  test('P: @ritm/ui-native may import react, react-native, the safe-area library and @ritm/tokens', () => {
+  test('P: @reps/ui-native may import react, react-native, the safe-area library and @reps/tokens', () => {
     expect(
       checkBoundaries(
         plus({
           'packages/ui-native/src/x.tsx':
-            "import { useMemo } from 'react';\nimport { Text } from 'react-native';\nimport { useSafeAreaInsets } from 'react-native-safe-area-context';\nimport '@ritm/tokens';",
+            "import { useMemo } from 'react';\nimport { Text } from 'react-native';\nimport { useSafeAreaInsets } from 'react-native-safe-area-context';\nimport '@reps/tokens';",
         }),
       ),
     ).toEqual([]);
   });
 
-  test('N: @ritm/tokens imports nothing, not even the kernel', () => {
-    expect(details(plus({ 'packages/tokens/src/x.ts': "import '@ritm/shared/result';" }))).toHaveLength(1);
+  test('N: @reps/tokens imports nothing, not even the kernel', () => {
+    expect(details(plus({ 'packages/tokens/src/x.ts': "import '@reps/shared/result';" }))).toHaveLength(1);
     expect(details(plus({ 'packages/tokens/src/x.ts': "import 'react';" }))).toHaveLength(1);
   });
 });
@@ -144,13 +144,13 @@ async function messages(code: string, filePath: string) {
 }
 
 describe('eslint.config.js mobile blocks (Task 705)', () => {
-  test('N: @ritm/backend and @ritm/device outside apps/mobile/src/platform are lint errors', async () => {
+  test('N: @reps/backend and @reps/device outside apps/mobile/src/platform are lint errors', async () => {
     for (const file of ['apps/mobile/app/x-fixture.tsx', 'apps/mobile/src/x-fixture.ts']) {
-      for (const pkg of ['@ritm/backend', '@ritm/device']) {
+      for (const pkg of ['@reps/backend', '@reps/device']) {
         const found = await messages(`import '${pkg}';`, file);
         expect(found, `${file} ${pkg}`).toHaveLength(1);
         expect(found[0]?.message).toContain(
-          'EN-5: @ritm/backend and @ritm/device are imported only from apps/mobile/src/platform.',
+          'EN-5: @reps/backend and @reps/device are imported only from apps/mobile/src/platform.',
         );
       }
     }
@@ -158,13 +158,13 @@ describe('eslint.config.js mobile blocks (Task 705)', () => {
 
   test('P: control: the same imports in src/platform are allowed', async () => {
     expect(
-      await messages("import '@ritm/backend';\nimport '@ritm/device';", 'apps/mobile/src/platform/x-fixture.ts'),
+      await messages("import '@reps/backend';\nimport '@reps/device';", 'apps/mobile/src/platform/x-fixture.ts'),
     ).toEqual([]);
   });
 
   test('N: apps/web, the backend SDK and a domain sub-path are refused everywhere in apps/mobile', async () => {
     for (const file of ['apps/mobile/app/x-fixture.tsx', 'apps/mobile/src/platform/x-fixture.ts']) {
-      for (const specifier of ['../../../apps/web/src/main.tsx', '@supabase/supabase-js', '@ritm/domain-food/model']) {
+      for (const specifier of ['../../../apps/web/src/main.tsx', '@supabase/supabase-js', '@reps/domain-food/model']) {
         expect(await messages(`import '${specifier}';`, file), `${file} ${specifier}`).toHaveLength(1);
       }
     }
@@ -177,13 +177,13 @@ describe('eslint.config.js mobile blocks (Task 705)', () => {
     expect(await messages('export const r = (f: () => void) => f();', 'apps/mobile/src/x-fixture.ts')).toEqual([]);
   });
 
-  test('N: @ritm/ui-native importing @ritm/i18n or the backend is a lint error; control: @ritm/tokens is allowed', async () => {
-    for (const pkg of ['@ritm/i18n', '@ritm/backend']) {
+  test('N: @reps/ui-native importing @reps/i18n or the backend is a lint error; control: @reps/tokens is allowed', async () => {
+    for (const pkg of ['@reps/i18n', '@reps/backend']) {
       const found = await messages(`import '${pkg}';`, 'packages/ui-native/src/x-fixture.ts');
       expect(found.map((m) => m.message)).toEqual([
-        expect.stringContaining('@ritm/ui-native imports only itself and @ritm/tokens'),
+        expect.stringContaining('@reps/ui-native imports only itself and @reps/tokens'),
       ]);
     }
-    expect(await messages("import '@ritm/tokens';", 'packages/ui-native/src/x-fixture.ts')).toEqual([]);
+    expect(await messages("import '@reps/tokens';", 'packages/ui-native/src/x-fixture.ts')).toEqual([]);
   });
 });

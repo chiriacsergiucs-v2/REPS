@@ -2,12 +2,12 @@
 // nutrition is shared. It is a separate record; the client's own goal is never changed. The database decides: without an
 // active nutrition grant the command is denied (ADR-009, AC-F093-07). Passed to the screen as a slot when F-093 is on.
 import type { ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import { pendingKey, runWithPending } from '@ritm/backend';
-import type { AccountId } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
-import type { FoodTrainerReads } from '@ritm/domain-food';
-import type { GoalInput } from '@ritm/domain-food/model';
+import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
+import type { AccountId } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
+import type { FoodTrainerReads } from '@reps/domain-food';
+import type { GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 
 export interface TrainerGoalFormProps {

@@ -1,7 +1,7 @@
 // C-FO-12 prefillCopy (F-032; D-340, BR-014, D-306): a draft for the label form with every input of the source, the
 // destination date set to today and `copiedFrom` set to the source; the portion and preparation state carry a
 // "Copied from <date>" marker. Nothing is written: the entry exists only after an explicit Save.
-import type { CivilDate } from '@ritm/shared/time';
+import type { CivilDate } from '@reps/shared/time';
 import { NUTRIENT_KEYS, perBasisField, type NutrientDraft } from './nutrients.ts';
 import type { FoodEntry } from './types.ts';
 import { BASIS_MEASURE, type LabelEntryDraft } from './validate.ts';

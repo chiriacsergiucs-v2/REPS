@@ -2,8 +2,8 @@
 
 Proposals only. Nothing below is decided, selected or approved; 20 of the 21 entries are not selected or not in the
 register, so every task also waits for the owner scope decision (stop condition 7.2 item 7 of
-`docs/flow-07/operating-model.md`). Entries come from `docs/research/ritm-feature-proposals.md`; PA ids are the ADR
-candidates of the S26 section of `docs/research/ritm-implementation-plan.md`; PT ids PT-500 to PT-554 are provisional.
+`docs/flow-07/operating-model.md`). Entries come from `docs/research/reps-feature-proposals.md`; PA ids are the ADR
+candidates of the S26 section of `docs/research/reps-implementation-plan.md`; PT ids PT-500 to PT-554 are provisional.
 Roles in the stories are the repo's: client and trainer. "Always-on tests" below means the authorization tests T-010,
 T-013, T-017, T-018, T-020 (QG-13), the migration tests T-203 and T-204, the log marker scan T-181, the index check
 T-199, Romanian formatting T-216 and the find-it, accessibility and theme tests T-191, T-194 to T-198 for any new route.
@@ -161,7 +161,7 @@ Task effort sum: 59 (entry effort in S23: 59; sum capped at 100 for the feature 
 
 ##### PT-508 Add the grade columns to the catalog
 - In: Add a migration with the additive nullable column `nutriscore_grade` on `food_catalog_products`, plus sugars,
-  saturated fat, sodium, fibre and protein per 100 g only if the owner chooses to compute the grade in Ritm. Extend the
+  saturated fat, sodium, fibre and protein per 100 g only if the owner chooses to compute the grade in Reps. Extend the
   import mapper if the grade comes from the source.
 - Out: No grade formula, no screen, no value invented, no change to existing columns.
 - Areas touched: new file `supabase/migrations/<timestamp>_food_nutriscore.sql`; SQL tests in `supabase/tests/`; the
@@ -617,7 +617,7 @@ Task effort sum: 49 (entry effort in S23: 49; sum capped at 100 for the feature 
 #### PF-085 Ad-free experience
 
 ##### PT-536 Record the ad-free position and confirm the network tests cover it
-- In: Record in the docs that Ritm shows no advertising and that no ad network can be added under the network rule, and
+- In: Record in the docs that Reps shows no advertising and that no ad network can be added under the network rule, and
   confirm that the existing origin and telemetry tests already fail on an ad origin or package. Add a statement in the
   privacy text only through the privacy and legal package.
 - Out: No code, no tier, no entitlement, no commerce folder, no monetisation choice.

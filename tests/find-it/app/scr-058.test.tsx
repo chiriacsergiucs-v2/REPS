@@ -3,7 +3,7 @@
 // are this test build's: no VITE_CONTROLLER_* setting, so the placeholders, marked as such (D-491).
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
 const appPath = () => `${window.location.pathname}${window.location.search}`;
@@ -12,7 +12,7 @@ describe.each(WIDTHS)('SCR-058 at %i px', (width) => {
   test('T-296 UIAC-SCR058-01 signed out, the notice shows the controller with its placeholders marked', async () => {
     renderApp({ route: '/confidentialitate', width });
     expect(await screen.findByRole('heading', { level: 1, name: t('legal.privacy.title') })).toBeTruthy();
-    expect(screen.getByText(t('legal.placeholder', { value: 'RitM' }))).toBeTruthy();
+    expect(screen.getByText(t('legal.placeholder', { value: 'REPS' }))).toBeTruthy();
     expect(screen.getByText(t('legal.placeholder', { value: '12344567' }))).toBeTruthy();
     expect(screen.getByText(t('legal.regComPending'))).toBeTruthy();
     expect(screen.getByText(t('legal.contactPending'))).toBeTruthy();

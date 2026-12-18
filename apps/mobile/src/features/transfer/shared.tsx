@@ -2,18 +2,18 @@
 // (Continuă, Înapoi, Anulează importul with its confirmation) and the text helpers (native counterpart of the web's
 // transfer/ui/shared.tsx). Every visible string goes through t() (QG-07). "Anulează importul" and "Înapoi" are not rendered
 // while the import is sending or unconfirmed, because the import may already be committed (RV3-006).
-import { transferData, type TransferData } from '@ritm/domain-transfer';
-import { LOCALE, t, type MessageKey } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
-import { isIanaZone, type IanaZone, type Instant } from '@ritm/shared/time';
-import { AppText, Button, useTheme } from '@ritm/ui-native';
+import { transferData, type TransferData } from '@reps/domain-transfer';
+import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
+import { isIanaZone, type IanaZone, type Instant } from '@reps/shared/time';
+import { AppText, Button, useTheme } from '@reps/ui-native';
 import { useRouter, type Href } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { FEATURE_EXITS, IMPORT_STEPS } from '../routes.ts';
 import { Row, useAccountGuard } from '../ui.tsx';
-import { resetWizard, type WizardState } from '@ritm/domain-transfer';
+import { resetWizard, type WizardState } from '@reps/domain-transfer';
 
 /** In-app paths of the wizard (src/features/routes.ts). */
 export interface TransferNav {

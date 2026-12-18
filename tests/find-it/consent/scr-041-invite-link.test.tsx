@@ -3,8 +3,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
-import { t } from '@ritm/i18n';
-import type { Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { Instant } from '@reps/shared/time';
 import { ALEX, fakeConsent, invitation } from '../fakes/consent.ts';
 import { expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 

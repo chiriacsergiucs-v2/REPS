@@ -1,6 +1,6 @@
 ### Top apps feature trees — introduction
 
-Research input only; it does not change Ritm's scope or feature register. Companion to
+Research input only; it does not change Reps's scope or feature register. Companion to
 `docs/research/competitor-features.md` (Eat & Track). Feature tree only: no change timelines and no review appraisal.
 
 ### Ranking rationale — How the three apps were chosen

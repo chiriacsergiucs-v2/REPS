@@ -7,8 +7,8 @@
 // says why (D-302), an incomplete day says the shares cover only the entries with values. No bar: the text is the
 // breakdown.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatPercent, t, type MessageKey } from '@ritm/i18n';
-import type { CivilDate } from '@ritm/shared/time';
+import { formatPercent, t, type MessageKey } from '@reps/i18n';
+import type { CivilDate } from '@reps/shared/time';
 import {
   formatAmount,
   macroBreakdown,
@@ -18,7 +18,7 @@ import {
   type MacroBreakdown,
   type MacroKey,
   type MacroSummaryLine,
-} from '@ritm/domain-food/model';
+} from '@reps/domain-food/model';
 import { withoutText } from './NutrientTotals.tsx';
 import type { FoodContext } from './shared.ts';
 

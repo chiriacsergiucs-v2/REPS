@@ -1,0 +1,44 @@
+/* Print rules of the nutrition report (Task 135, PF-053). The browser's own print dialog saves the PDF: no library, no
+   server. On paper only the report stays: the app chrome and the report's own controls are hidden. */
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report__table th,
+.report__table td {
+  border-bottom: 1px solid var(--card-border, currentColor);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.report__print-only {
+  display: none;
+}
+@media print {
+  .skip-link,
+  .topbar,
+  .nav,
+  .banner,
+  .toast-region,
+  .back,
+  .report__controls {
+    display: none !important;
+  }
+  .shell,
+  .shell__content,
+  .main {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .report__print-only {
+    display: block;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .report__table tr {
+    break-inside: avoid;
+  }
+}

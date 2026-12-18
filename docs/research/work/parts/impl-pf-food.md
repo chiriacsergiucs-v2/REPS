@@ -1,7 +1,7 @@
 # Implementation proposals: food domain (sub-step S20.food)
 
-Part file of step S20 of `goals/ritm-feature-plan.md`: possible implementation for the 52 PF entries whose Ritm domain is food.
-Proposals only; nothing here changes the approved scope. Facts about the repository come from `docs/research/work/ritm-current-state.md`,
+Part file of step S20 of `goals/reps-feature-plan.md`: possible implementation for the 52 PF entries whose Reps domain is food.
+Proposals only; nothing here changes the approved scope. Facts about the repository come from `docs/research/work/reps-current-state.md`,
 `docs/flow-04/domains.md` and the migration `supabase/migrations/20261210000100_food_entries.sql` read in this session. Pages were
 opened on 2026-12-11. Where a package or service is named it is in the table below, otherwise it is tagged [VERIFY]. The words
 "needs ADR" name the trigger; "blocked by owner item" names the open owner decision. Shared pieces are described once and referred
@@ -91,7 +91,7 @@ to by entry name in later entries.
 - Possible implementation: Lives in `src/domains/food/model/nutriscore.ts` (pure display logic) and a badge in
   `ui/FoodDaySummary.tsx`, with a migration `supabase/migrations/<timestamp>_food_nutriscore.sql`. Data model:
   additive nullable columns on `food_catalog_products` (`nutriscore_grade`, plus sugars, saturated fat, sodium, fibre
-  and protein per 100 g if the grade is computed in Ritm instead of imported). The grade comes either from the
+  and protein per 100 g if the grade is computed in Reps instead of imported). The grade comes either from the
   imported catalog field or from the published formula; the formula and its version were not opened in this session,
   so computing it is [VERIFY] and an OPEN item for the owner. API: a plain read of the catalog row under row-level
   security. UI: a grade letter with a text label (never colour alone), keys `food.nutriscore.grade` and
@@ -184,7 +184,7 @@ to by entry name in later entries.
   `food_repeat_entry(source id, dates[], operation id)` that creates all rows in one transaction and returns the same
   result on retry, so a double tap never duplicates (ADR-010). UI: a date multi-picker, keys `food.repeat.*`, with a
   visible count of rows created. No new dependency; no ADR, because the table is unchanged; the maximum number of days
-  is a Ritm choice for the owner, the competitor's 7 days is not a rule [VERIFY].
+  is a Reps choice for the owner, the competitor's 7 days is not a rule [VERIFY].
 
 #### PF-015 Voice logging
 
@@ -438,7 +438,7 @@ to by entry name in later entries.
 
 - Possible implementation: Lives in the plan generator of the training-aware plan entry and in `food_plan_settings`
   (additive columns `allergens text[]`, `max_cook_minutes smallint`). Data model: recipes need allergen tags and a
-  cooking time, which Ritm does not store, so `food_recipes` would gain `allergens text[]` and `cook_minutes`. API:
+  cooking time, which Reps does not store, so `food_recipes` would gain `allergens text[]` and `cook_minutes`. API:
   the filter is part of `food_generate_plan` and `food_meal_ideas`, under row-level security. UI: keys
   `food.plan.filters.*`. Allergy data is health data kept owner-only and out of logs (QG-05), and a wrong allergen tag
   is a safety risk, so correct tagging needs an owner or domain source and is [VERIFY]. No new dependency; needs ADR
@@ -506,7 +506,7 @@ to by entry name in later entries.
 - Possible implementation: Filters on recipes or plans: an additive `cook_minutes` and `cost_level` (small integer or
   text check) on `food_recipes` and `food_library_recipes`, and arguments on `food_search_library` and
   `food_meal_ideas`. Lives in the library and plan screens, keys `food.filter.time` and `food.filter.budget`. The cost
-  scale is an owner choice, because Ritm holds no prices, and a cost per currency would be a fact that must not be
+  scale is an owner choice, because Reps holds no prices, and a cost per currency would be a fact that must not be
   invented [VERIFY]. No new dependency; no ADR beyond the recipe entries it builds on.
 
 #### PF-072 Grocery app syncing and delivery
@@ -549,8 +549,8 @@ Source of `/tmp/claude-0/s/748617228305/scratchpad/verify_food.py`.
 
 ```python
 import re
-R='/home/user/RitM/docs/research/'
-t=open(R+'ritm-feature-proposals.md').read()
+R='/home/user/REPS/docs/research/'
+t=open(R+'reps-feature-proposals.md').read()
 exp={l.split('|')[1].strip():re.sub(r'^CAT-\d+ ','',l.split('|')[2].strip()) for l in t.splitlines() if re.match(r'\| PF-\d+ ',l) and l.split('|')[4].strip()=='food'}
 f=open(R+'work/parts/impl-pf-food.md').read()
 body=f.split('## Entries')[1].split('## Verification script')[0]

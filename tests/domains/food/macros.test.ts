@@ -9,9 +9,9 @@ import {
   type DayMacros,
   type DayTotals,
   type EnergyFactors,
-} from '@ritm/domain-food/model';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+} from '@reps/domain-food/model';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
 
 const DAY = '2026-12-08' as CivilDate;
 const D = (v: string) => v as Decimal;

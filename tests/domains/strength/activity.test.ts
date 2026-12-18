@@ -8,7 +8,7 @@ import {
   type ActivityFormValues,
   type ActivityMessageKey,
   type ActivityProblem,
-} from '@ritm/domain-strength/model';
+} from '@reps/domain-strength/model';
 
 const form = (over: Partial<ActivityFormValues> = {}): ActivityFormValues => ({
   activityDate: '2026-12-11',

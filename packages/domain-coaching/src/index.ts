@@ -1,13 +1,30 @@
-// @ritm/domain-coaching: the platform-neutral model and data of the coaching domain (ADR-032, Task 704b; source-only, no UI). Other
+// @reps/domain-coaching: the platform-neutral model and data of the coaching domain (ADR-032, Task 704b; source-only, no UI). Other
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/coaching/index.ts.
 export type {
   CoachingError,
   ComparisonSets,
+  PlanExerciseMark,
+  PlannedExercise,
+  PlanVersion,
   PreparationNote,
   SessionComment,
   SessionNote,
   TextCheck,
   UnreadNoteCount,
 } from './model/index.ts';
-export { checkText, commentAudience, selectComparisonSets, sendableText, TEXT_MAX_LENGTH } from './model/index.ts';
+export {
+  checkText,
+  commentAudience,
+  comparePlan,
+  selectComparisonSets,
+  sendableText,
+  TEXT_MAX_LENGTH,
+} from './model/index.ts';
 export { coachingData, type CoachingData } from './data/index.ts';
+export {
+  coachingWeekTags,
+  type CoachingWeekTags,
+  type WeekTag,
+  type WeekTagError,
+  type WeekTagReadError,
+} from './data/week-tags.ts';

@@ -10,7 +10,7 @@ let root = '';
 
 // The checker reads `apps/mobile` and `docs/runbooks/mobile-build.md` from the working directory; a copy has its own.
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'ritm-mobile-'));
+  root = mkdtempSync(join(tmpdir(), 'reps-mobile-'));
   mkdirSync(join(root, 'scripts'));
   mkdirSync(join(root, 'docs/runbooks'), { recursive: true });
   mkdirSync(join(root, 'apps/mobile'), { recursive: true });

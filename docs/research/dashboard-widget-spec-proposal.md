@@ -1,7 +1,7 @@
 # Proposal: component book and customizable dashboard (widgets)
 
 Proposal and research input only. It does not change the approved scope, the feature register, the scope manifest or any
-ADR, and nothing here is built. Status: draft for the owner. Evidence for the competitor claims is in
+ADR, and nothing here is built. Status: the scope and ADR-033 are owner-approved (Question 764); this file stays a proposal for the design record (Task 752). Evidence for the competitor claims is in
 `docs/research/ui-components.md` and its part files; this file does not repeat it. Created 2026-12-18.
 
 ## 1. Why this is a proposal and not a task

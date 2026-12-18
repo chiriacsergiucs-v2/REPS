@@ -1,0 +1,71 @@
+import type { ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useBlur, useTheme } from './theme.tsx';
+
+export type SurfaceProps = {
+  children: ReactNode;
+  /** Layout of the card (direction, gap, padding); the surface owns its radius, border, fill and glass edge. */
+  style?: StyleProp<ViewStyle>;
+  /** The radius token of the card; the large one by default. */
+  radius?: 'md' | 'lg';
+  /** The border colour, when the card is not a plain one (an error card uses the accent). */
+  borderColor?: string | undefined;
+};
+
+/**
+ * A card surface (Task 713). Solid themes: the fill and the border. Glass themes: the same translucent fill over a blur
+ * (when the app gave the theme a blur component) with the glass edge from the tokens, a 1px inset highlight at the top
+ * and the outer drop shadow. Text colours are the theme's, so ink and muted keep their token contrast over the blur.
+ */
+export function Surface({ children, style, radius = 'lg', borderColor }: SurfaceProps) {
+  const theme = useTheme();
+  const Blur = useBlur();
+  const edge = theme.glassEdge;
+  const radiusValue = theme.radius[radius];
+  const drawBlur = theme.glass && Blur !== null;
+  return (
+    <View
+      style={[
+        {
+          borderRadius: radiusValue,
+          borderWidth: 1,
+          borderColor: borderColor ?? theme.colors.cardBorder,
+          backgroundColor: theme.colors.surface200,
+          overflow: drawBlur || edge?.highlight ? 'hidden' : 'visible',
+        },
+        edge?.shadow
+          ? {
+              shadowColor: edge.shadow.color,
+              shadowOpacity: edge.shadow.opacity,
+              shadowRadius: edge.shadow.radius,
+              shadowOffset: { width: edge.shadow.offsetX, height: edge.shadow.offsetY },
+            }
+          : null,
+        style,
+      ]}
+    >
+      {drawBlur ? (
+        <Blur
+          intensity={Math.min(100, theme.glassBlur * 3)}
+          tint={theme.scheme}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+        />
+      ) : null}
+      {edge?.highlight ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: edge.highlight.height,
+            backgroundColor: edge.highlight.color,
+            opacity: edge.highlight.opacity,
+          }}
+        />
+      ) : null}
+      {children}
+    </View>
+  );
+}

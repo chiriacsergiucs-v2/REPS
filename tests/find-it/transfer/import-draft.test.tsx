@@ -9,8 +9,8 @@ import {
   keepSentImport,
   type ImportSummary,
 } from '../../../apps/web/src/domains/transfer/index.ts';
-import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
+import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT } from '../setup.tsx';

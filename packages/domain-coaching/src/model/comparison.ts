@@ -3,7 +3,7 @@
 // then confirmation time, descending; a session ordered at or after the viewed one is never "previous". Sets marked
 // excluded from comparison are skipped (D-346); a session whose sets of the exercise are all excluded does not count.
 // Pure, and no aggregate over the client's entries is computed (BR-025): the sets are returned as recorded.
-import type { WorkoutSession } from '@ritm/domain-strength';
+import type { WorkoutSession } from '@reps/domain-strength';
 import type { ComparisonSets } from './types.ts';
 
 /** Negative when `a` comes before `b` in time (D-350: date, then confirmation time). */

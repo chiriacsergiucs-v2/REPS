@@ -14,10 +14,10 @@ import {
   type FoodGoal,
   type LabelEntryDraft,
   type NutrientTarget,
-} from '@ritm/domain-food/model';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
+} from '@reps/domain-food/model';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 
 const CLIENT = '00000000-0000-4000-8000-0000000000c1' as AccountId;
 const TRAINER = '00000000-0000-4000-8000-0000000000a1' as AccountId;

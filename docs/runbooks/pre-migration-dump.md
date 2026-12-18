@@ -13,12 +13,12 @@ restore in WP-086, are open (G-107).
 ## The script
 
 ```bash
-read -rs RITM_DUMP_DB_URL && export RITM_DUMP_DB_URL
+read -rs REPS_DUMP_DB_URL && export REPS_DUMP_DB_URL
 scripts/ops/pre-migration-dump.sh <staging|production> <40-hex release sha> <directory in the encrypted storage>
 ```
 
 It refuses an output directory inside a git checkout, a short sha and a missing connection string; it never prints the
-connection string; it prints only the checklist row fields (file name and SHA-256). Setting `RITM_RESTORE_CHECK_DB_URL`
+connection string; it prints only the checklist row fields (file name and SHA-256). Setting `REPS_RESTORE_CHECK_DB_URL`
 to an empty scratch database (never the source) also restores the archive there and compares the table count. The
 manual steps below stay the reference.
 
@@ -48,15 +48,15 @@ the encrypted storage, never inside the repository checkout.
 
 ```bash
 # 1. Connection string from the provider console, entered by hand; never echoed.
-read -rs RITM_DUMP_DB_URL && export RITM_DUMP_DB_URL
+read -rs REPS_DUMP_DB_URL && export REPS_DUMP_DB_URL
 
 # 2. Server version, to pick a pg_dump of the same or a newer major version.
-psql "$RITM_DUMP_DB_URL" -XAt -c 'show server_version'
+psql "$REPS_DUMP_DB_URL" -XAt -c 'show server_version'
 pg_dump --version
 
 # 3. The dump: custom format, no ownership (OA-07). The name carries the environment, the release sha and the time.
-name="ritm-<environment>-<release sha>-$(date -u +%Y%m%dT%H%M%SZ).dump"
-pg_dump --format=custom --no-owner --file="$name" "$RITM_DUMP_DB_URL"
+name="reps-<environment>-<release sha>-$(date -u +%Y%m%dT%H%M%SZ).dump"
+pg_dump --format=custom --no-owner --file="$name" "$REPS_DUMP_DB_URL"
 
 # 4. The file is readable as an archive (lists its table of contents; no data is printed).
 pg_restore --list "$name" > /dev/null && echo "archive readable"
@@ -65,7 +65,7 @@ pg_restore --list "$name" > /dev/null && echo "archive readable"
 sha256sum "$name"
 
 # 6. Forget the connection string.
-unset RITM_DUMP_DB_URL
+unset REPS_DUMP_DB_URL
 ```
 
 If step 3 or 4 fails, stop: the production migration does not run without a dump reference (`environments-and-
@@ -78,7 +78,7 @@ with migrations. Only the file name and the hash are recorded, never the file, t
 
 | Release sha | Environment | Dump file name | SHA-256 | Taken by | Taken at (UTC) | Restore checked |
 | --- | --- | --- | --- | --- | --- | --- |
-| `<sha>` | production | `ritm-production-<sha>-<time>.dump` | `<64 hex>` | `<operator>` | `<time>` | `pg_restore --list` ok |
+| `<sha>` | production | `reps-production-<sha>-<time>.dump` | `<64 hex>` | `<operator>` | `<time>` | `pg_restore --list` ok |
 
 For the staging rehearsal the environment is `staging` and "Restore checked" names the WP-086 restore run.
 

@@ -1,7 +1,7 @@
 // Display helpers of the consent screens: category names and instants in ro-RO (ADR-014). Instants are shown in the
 // device's zone.
-import { LOCALE, plural, t } from '@ritm/i18n';
-import type { Category, GrantState } from '@ritm/domain-consent/model';
+import { LOCALE, plural, t } from '@reps/i18n';
+import type { Category, GrantState } from '@reps/domain-consent/model';
 
 /** "antrenamente, jurnalul de mâncare" or "nimic" (SCR-010 banner, SCR-030 summaries). */
 export function categoryList(categories: ReadonlyArray<Category>): string {

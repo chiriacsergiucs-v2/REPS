@@ -12,11 +12,11 @@ const RELEASE = {
 } as const;
 
 describe('T-294 controller identity from release configuration', () => {
-  test('T-294 with nothing set, every field is a placeholder: RitM, 12344567, Reg. Com. and contact pending', () => {
+  test('T-294 with nothing set, every field is a placeholder: REPS, 12344567, Reg. Com. and contact pending', () => {
     expect(readControllerIdentity({})).toEqual({
       ok: true,
       value: {
-        name: 'RitM',
+        name: 'REPS',
         cui: '12344567',
         regCom: null,
         contact: null,

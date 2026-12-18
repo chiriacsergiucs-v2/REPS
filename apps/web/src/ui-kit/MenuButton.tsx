@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactEleme
 import { Icon } from './Icon.tsx';
 
 export interface MenuButtonProps {
-  /** Accessible name of the button (an icon-only row menu, the Ritm design-system artifact). */
+  /** Accessible name of the button (an icon-only row menu, the Reps design-system artifact). */
   label: string;
   items: ReadonlyArray<{ label: string; onSelect: () => void; tone?: 'danger' }>;
 }

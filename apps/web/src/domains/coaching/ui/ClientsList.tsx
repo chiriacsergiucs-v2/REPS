@@ -1,0 +1,175 @@
+// The trainer's client list with a weekly tag and a filter by tag (Task 342 over Task 341; PF-131, SCR-030 "Clienții
+// mei"). Per client the trainer sets or clears one tag for the shown week; the tags are read back from the database
+// (the policy decides who sees them: accepted relationship and a current workouts or nutrition grant), so a reload shows
+// what is stored. The filter lists only the clients whose tag for the shown week is the chosen one. No automatic tag and
+// no notification. Props only for data: the app passes the adapter. Texts through t() (QG-07).
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { formatCivilDate, t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
+import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import { addDays, type CivilDate } from '@reps/shared/time';
+import type { Connection } from '../../consent/index.ts';
+import { Button, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
+
+export interface ClientsListProps {
+  clients: ReadonlyArray<Connection>;
+  tags: CoachingWeekTags;
+  accountId: AccountId;
+  /** The Monday of the current week (D-334). */
+  thisWeek: CivilDate;
+}
+
+type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; tags: WeekTag[] };
+
+const label = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
+
+function ClientRow({
+  client,
+  current,
+  weekStart,
+  tags,
+  accountId,
+  onChanged,
+}: {
+  client: Connection;
+  current: WeekTag | undefined;
+  weekStart: CivilDate;
+  tags: CoachingWeekTags;
+  accountId: AccountId;
+  onChanged: () => void;
+}): ReactElement {
+  const [draft, setDraft] = useState(current?.tag ?? '');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<'empty' | 'denied' | 'failed' | null>(null);
+  const id: Uuid = client.relationshipId;
+
+  const run = async (clear: boolean): Promise<void> => {
+    if (!clear && draft.trim() === '') return setProblem('empty');
+    setBusy(true);
+    setProblem(null);
+    const key = pendingKey(accountId, clear ? 'coaching_clear_week_tag' : 'coaching_set_week_tag', id, weekStart);
+    const answer = clear
+      ? await runWithPending(key, { id, weekStart }, (operationId) =>
+          tags.clearWeekTag({ relationshipId: id, weekStart }, { operationId, accountId }),
+        )
+      : await runWithPending(key, { id, weekStart, tag: draft.trim() }, (operationId) =>
+          tags.setWeekTag({ relationshipId: id, weekStart, tag: draft.trim() }, { operationId, accountId }),
+        );
+    setBusy(false);
+    if (answer.ok) return onChanged();
+    setProblem(answer.error.kind === 'denied' ? 'denied' : 'failed');
+  };
+
+  return (
+    <li className="clients__row">
+      <p className="clients__name">
+        <strong>{label(client)}</strong>
+      </p>
+      <p>{current ? t('coaching.tags.current', { tag: current.tag }) : t('coaching.tags.none')}</p>
+      <TextField
+        label={t('coaching.tags.field', { client: label(client) })}
+        value={draft}
+        onChange={setDraft}
+        {...(problem === 'empty' ? { error: t('coaching.tags.empty') } : {})}
+      />
+      {problem === 'denied' || problem === 'failed' ? (
+        <p role="alert">{t(problem === 'denied' ? 'coaching.tags.denied' : 'coaching.tags.failed')}</p>
+      ) : null}
+      <Button variant="secondary" busy={busy} onPress={() => void run(false)}>
+        {t('coaching.tags.save')}
+      </Button>
+      {current ? (
+        <Button variant="text" busy={busy} onPress={() => void run(true)}>
+          {t('coaching.tags.clear')}
+        </Button>
+      ) : null}
+    </li>
+  );
+}
+
+export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListProps): ReactElement {
+  const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
+  const [load, setLoad] = useState<Load>({ status: 'loading' });
+  const [filter, setFilter] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    let live = true;
+    void tags.listWeekTags(weekStart).then((r) => {
+      if (live) setLoad(r.ok ? { status: 'ready', tags: r.value } : { status: 'failed' });
+    });
+    return () => {
+      live = false;
+    };
+  }, [tags, weekStart, attempt]);
+
+  const goTo = (week: CivilDate): void => {
+    setLoad({ status: 'loading' });
+    setFilter('');
+    setWeekStart(week);
+  };
+  const read = load.status === 'ready' ? load.tags : [];
+  const byClient = new Map(read.map((row) => [row.relationshipId as string, row]));
+  const distinct = [...new Set(read.map((row) => row.tag))].sort((a, b) => a.localeCompare(b));
+  const shown = filter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === filter);
+
+  return (
+    <section className="clients" aria-labelledby="clients-tags">
+      <h3 id="clients-tags">{t('coaching.tags.heading')}</h3>
+      <nav aria-label={t('coaching.tags.heading')} className="clients__nav">
+        <Button variant="secondary" icon="chevron-left" onPress={() => goTo(addDays(weekStart, -7))}>
+          {t('coaching.tags.previous')}
+        </Button>
+        <Button variant="secondary" onPress={() => goTo(addDays(weekStart, 7))}>
+          {t('coaching.tags.next')}
+        </Button>
+      </nav>
+      <p aria-live="polite">
+        {t('coaching.tags.week', {
+          from: formatCivilDate(weekStart, 'dayMonth'),
+          to: formatCivilDate(addDays(weekStart, 6), 'short'),
+        })}
+      </p>
+      {load.status === 'loading' ? <LoadingState rows={2} /> : null}
+      {load.status === 'failed' ? (
+        <div role="alert">
+          <p>{t('coaching.tags.loadFailed')}</p>
+          <Button variant="secondary" onPress={reload}>
+            {t('action.retry')}
+          </Button>
+        </div>
+      ) : null}
+      {load.status === 'ready' ? (
+        <>
+          <label className="clients__filter">
+            <span>{t('coaching.tags.filter')}</span>
+            <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+              <option value="">{t('coaching.tags.all')}</option>
+              {distinct.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tag}
+                </option>
+              ))}
+            </select>
+          </label>
+          {shown.length === 0 ? <EmptyState text={t('coaching.tags.emptyFilter')} /> : null}
+          <ul className="clients__list">
+            {shown.map((c) => (
+              <ClientRow
+                key={[c.relationshipId, weekStart, byClient.get(c.relationshipId)?.tag ?? ''].join('|')}
+                client={c}
+                current={byClient.get(c.relationshipId)}
+                weekStart={weekStart}
+                tags={tags}
+                accountId={accountId}
+                onChanged={reload}
+              />
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </section>
+  );
+}

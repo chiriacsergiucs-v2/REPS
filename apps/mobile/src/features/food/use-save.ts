@@ -1,10 +1,10 @@
 // The save cycle of a native food form (SM-4 Editing → Saving → Saved; BR-019, D-317, D-345). One operation id per intended
 // save, kept by `runPending` until a definitive answer; an unconfirmed save locks the form and Retry resends the same id and
 // payload; offline sends nothing and keeps the values (online-first, ADR-010).
-import type { MessageKey } from '@ritm/i18n';
-import type { OperationId } from '@ritm/shared/ids';
-import type { Result } from '@ritm/shared/result';
-import type { FoodEntry, FoodError } from '@ritm/domain-food';
+import type { MessageKey } from '@reps/i18n';
+import type { OperationId } from '@reps/shared/ids';
+import type { Result } from '@reps/shared/result';
+import type { FoodEntry, FoodError } from '@reps/domain-food';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { runWithPending, type CommandError } from '../../platform/journal.ts';
 import { commandMessage } from './shared.ts';

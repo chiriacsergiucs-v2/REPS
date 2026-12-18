@@ -3,10 +3,10 @@
 // Reissue shows the new code once; a row accepted or cancelled elsewhere is removed with "Invitația nu mai este în
 // așteptare."; a stale revision refetches the list (RV3-011). The same states as
 // apps/web/src/domains/consent/ui/PendingInvitationsScreen.tsx.
-import { consentData, formatCode, type PendingInvitation } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import type { OperationId } from '@ritm/shared/ids';
-import { AppText, Button, ConfirmDialog, Loading, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+import { consentData, formatCode, type PendingInvitation } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import type { OperationId } from '@reps/shared/ids';
+import { AppText, Button, ConfirmDialog, Loading, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';

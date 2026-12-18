@@ -21,25 +21,25 @@ const domainsDoc = readFileSync('docs/flow-04/domains.md', 'utf8');
 const rules = (violations: Array<{ rule: string }>) => violations.map((v) => v.rule);
 
 // Synthetic trees: a minimal valid layout plus one violation each. Since Task 704b a domain is the package
-// `@ritm/domain-<d>` (model/, data/) plus its screens under apps/web/src/domains/<d>/ui, composed by the web index.
+// `@reps/domain-<d>` (model/, data/) plus its screens under apps/web/src/domains/<d>/ui, composed by the web index.
 const base: SourceTree = {
   'packages/shared/src/result.ts': 'export type R = 1;',
   'packages/shared/src/time.ts': "import type { R } from './result.ts';",
-  'packages/i18n/src/index.ts': "import '@ritm/shared/result';",
-  'packages/device/src/index.ts': "import '@ritm/shared/result';",
+  'packages/i18n/src/index.ts': "import '@reps/shared/result';",
+  'packages/device/src/index.ts': "import '@reps/shared/result';",
   'packages/backend/src/index.ts': "export * from './backend.ts';",
   'packages/backend/src/backend.ts':
-    "import '@ritm/shared/result';\nimport '@ritm/device';\nconst sdk = () => import('@supabase/supabase-js');",
-  'apps/web/src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '@ritm/i18n';",
+    "import '@reps/shared/result';\nimport '@reps/device';\nconst sdk = () => import('@supabase/supabase-js');",
+  'apps/web/src/ui-kit/Button.tsx': "import { useId } from 'react';\nimport { t } from '@reps/i18n';",
   'packages/domain-strength/src/index.ts': "export * from './model/index.ts';",
   'packages/domain-strength/src/model/index.ts': "export * from './sets.ts';",
-  'packages/domain-strength/src/model/sets.ts': "import type { R } from '@ritm/shared/result';",
-  'packages/domain-strength/src/data/index.ts': "import { callFunction } from '@ritm/backend';",
-  'apps/web/src/domains/strength/index.ts': "export * from '@ritm/domain-strength';",
-  'apps/web/src/domains/strength/ui/Own.tsx': "import { x } from '@ritm/domain-strength/model';",
+  'packages/domain-strength/src/model/sets.ts': "import type { R } from '@reps/shared/result';",
+  'packages/domain-strength/src/data/index.ts': "import { callFunction } from '@reps/backend';",
+  'apps/web/src/domains/strength/index.ts': "export * from '@reps/domain-strength';",
+  'apps/web/src/domains/strength/ui/Own.tsx': "import { x } from '@reps/domain-strength/model';",
   'apps/web/src/domains/coaching/index.ts': "export * from './ui/Panel.tsx';",
   'apps/web/src/domains/coaching/ui/Panel.tsx':
-    "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';\nimport { y } from '@ritm/domain-strength';",
+    "import { useId } from 'react';\nimport { x } from '../../strength/index.ts';\nimport { y } from '@reps/domain-strength';",
   'apps/web/src/app/App.tsx': "import '../domains/coaching/index.ts';",
   'apps/web/src/main.tsx': "import './app/App.tsx';",
 };
@@ -60,8 +60,8 @@ describe('T-174 domain boundaries on the source', () => {
     // The same edge between the packages, and from a screen to another domain's package root.
     const pkg = plus({
       'packages/domain-food/src/index.ts': '',
-      'packages/domain-strength/src/data/S.ts': "import '@ritm/domain-food';",
-      'apps/web/src/domains/strength/ui/T.tsx': "import '@ritm/domain-food';",
+      'packages/domain-strength/src/data/S.ts': "import '@reps/domain-food';",
+      'apps/web/src/domains/strength/ui/T.tsx': "import '@reps/domain-food';",
     });
     expect(rules(checkBoundaries(pkg)).filter((r) => r === 'EN-1/EN-2')).toHaveLength(2);
   });
@@ -76,11 +76,11 @@ describe('T-174 domain boundaries on the source', () => {
   });
 
   test('T-174 EN-3 a deep import into another domain fails', () => {
-    const bad = plus({ 'apps/web/src/domains/coaching/ui/Deep.tsx': "import '@ritm/domain-strength/model';" });
+    const bad = plus({ 'apps/web/src/domains/coaching/ui/Deep.tsx': "import '@reps/domain-strength/model';" });
     expect(rules(checkBoundaries(bad))).toContain('EN-3');
-    const fromApp = plus({ 'apps/web/src/app/Deep.tsx': "import '@ritm/domain-strength/model';" });
+    const fromApp = plus({ 'apps/web/src/app/Deep.tsx': "import '@reps/domain-strength/model';" });
     expect(rules(checkBoundaries(fromApp))).toContain('EN-3');
-    const fromPackage = plus({ 'packages/domain-coaching/src/data/Deep.ts': "import '@ritm/domain-strength/data';" });
+    const fromPackage = plus({ 'packages/domain-coaching/src/data/Deep.ts': "import '@reps/domain-strength/data';" });
     expect(rules(checkBoundaries(fromPackage))).toContain('EN-3');
   });
 
@@ -95,8 +95,8 @@ describe('T-174 domain boundaries on the source', () => {
       plus({ 'packages/domain-strength/src/data/x.ts': "import '../../../../apps/web/src/app/App.tsx';" }),
       plus({ 'packages/domain-strength/src/data/y.ts': "import '../../../../apps/web/src/ui-kit/Button.tsx';" }),
       plus({ 'packages/domain-strength/src/ui/z.tsx': '' }),
-      plus({ 'apps/web/src/platform/x.ts': "import '@ritm/domain-strength';" }),
-      plus({ 'apps/web/src/ui-kit/x.tsx': "import '@ritm/domain-strength';" }),
+      plus({ 'apps/web/src/platform/x.ts': "import '@reps/domain-strength';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import '@reps/domain-strength';" }),
     ]) {
       expect(rules(checkBoundaries(bad))).toContain('layer');
     }
@@ -104,16 +104,16 @@ describe('T-174 domain boundaries on the source', () => {
 
   test('T-174 layers: a package imports only the packages ADR-032 lets it, and only the backend one the SDK', () => {
     for (const bad of [
-      plus({ 'packages/shared/src/x.ts': "import '@ritm/i18n';" }),
-      plus({ 'packages/i18n/src/x.ts': "import '@ritm/backend';" }),
-      plus({ 'packages/device/src/x.ts': "import '@ritm/backend';" }),
+      plus({ 'packages/shared/src/x.ts': "import '@reps/i18n';" }),
+      plus({ 'packages/i18n/src/x.ts': "import '@reps/backend';" }),
+      plus({ 'packages/device/src/x.ts': "import '@reps/backend';" }),
       plus({ 'packages/shared/src/x.ts': "import { useState } from 'react';" }),
       plus({ 'packages/device/src/x.ts': "import { createClient } from '@supabase/supabase-js';" }),
       plus({ 'packages/backend/src/x.ts': "import { useState } from 'react';" }),
-      plus({ 'apps/web/src/ui-kit/x.tsx': "import { callFunction } from '@ritm/backend';" }),
+      plus({ 'apps/web/src/ui-kit/x.tsx': "import { callFunction } from '@reps/backend';" }),
       plus({ 'packages/domain-strength/src/data/x.ts': "import { useState } from 'react';" }),
       plus({ 'packages/domain-strength/src/data/y.ts': "import { createClient } from '@supabase/supabase-js';" }),
-      plus({ 'packages/domain-strength/src/data/z.ts': "import '@ritm/i18n';" }),
+      plus({ 'packages/domain-strength/src/data/z.ts': "import '@reps/i18n';" }),
     ]) {
       expect(checkBoundaries(bad), Object.values(bad).at(-1)).not.toEqual([]);
     }
@@ -174,13 +174,13 @@ describe('T-175 pure model (EN-4)', () => {
       { [model]: "import '../../../../apps/web/src/ui-kit/Button.tsx';" },
       { [model]: "import { createClient } from '@supabase/supabase-js';" },
       { [model]: "import Dexie from 'dexie';" },
-      { [model]: "import '@ritm/i18n';" },
-      { [model]: "import '@ritm/backend';" },
-      { [model]: "import '@ritm/device';" },
+      { [model]: "import '@reps/i18n';" },
+      { [model]: "import '@reps/backend';" },
+      { [model]: "import '@reps/device';" },
       { [model]: "import '../data/index.ts';" },
       { [model]: "import '../../../../apps/web/src/platform/setup.ts';" },
-      { 'packages/domain-coaching/src/model/a.ts': "import { x } from '@ritm/domain-strength';" },
-      { 'packages/domain-coaching/src/model/b.ts': "import type { x } from '@ritm/domain-strength/model';" },
+      { 'packages/domain-coaching/src/model/a.ts': "import { x } from '@reps/domain-strength';" },
+      { 'packages/domain-coaching/src/model/b.ts': "import type { x } from '@reps/domain-strength/model';" },
     ];
     for (const files of cases) expect(rules(checkBoundaries(plus(files))), Object.values(files)[0]).toContain('EN-4');
   });
@@ -188,7 +188,7 @@ describe('T-175 pure model (EN-4)', () => {
   test('T-175 model files may import kernel files and other domains’ root types', () => {
     const ok = plus({
       'packages/domain-coaching/src/model/a.ts':
-        "import type { x } from '@ritm/domain-strength';\nimport { ok } from '@ritm/shared/result';",
+        "import type { x } from '@reps/domain-strength';\nimport { ok } from '@reps/shared/result';",
     });
     expect(checkBoundaries(ok)).toEqual([]);
   });
@@ -208,13 +208,13 @@ describe('T-174 domain package graph (Task 704b)', () => {
   const ws = 'workspace:*';
   const good = (): Record<string, Manifest> => {
     const out: Record<string, Manifest> = {};
-    const all = Object.fromEntries(Object.keys(MATRIX).map((d) => [`@ritm/domain-${d}`, ws]));
+    const all = Object.fromEntries(Object.keys(MATRIX).map((d) => [`@reps/domain-${d}`, ws]));
     out['apps/web/package.json'] = { dependencies: all };
     out['package.json'] = { devDependencies: all };
     for (const [d, edges] of Object.entries(MATRIX)) {
       out[`packages/domain-${d}/package.json`] = manifest({
-        '@ritm/shared': ws,
-        ...Object.fromEntries(edges.map((e) => [`@ritm/domain-${e}`, ws])),
+        '@reps/shared': ws,
+        ...Object.fromEntries(edges.map((e) => [`@reps/domain-${e}`, ws])),
       });
     }
     return out;
@@ -226,13 +226,13 @@ describe('T-174 domain package graph (Task 704b)', () => {
 
   test('T-174 an extra, a missing or a non-workspace dependency fails', () => {
     const extra = good();
-    extra['packages/domain-food/package.json'] = manifest({ '@ritm/shared': ws, '@ritm/domain-strength': ws });
+    extra['packages/domain-food/package.json'] = manifest({ '@reps/shared': ws, '@reps/domain-strength': ws });
     expect(rules(checkPackageGraph(extra, {}))).toContain('EN-1/EN-2');
     const missing = good();
-    missing['packages/domain-coaching/package.json'] = manifest({ '@ritm/shared': ws, '@ritm/domain-food': ws });
+    missing['packages/domain-coaching/package.json'] = manifest({ '@reps/shared': ws, '@reps/domain-food': ws });
     expect(rules(checkPackageGraph(missing, {}))).toContain('EN-1/EN-2');
     const third = good();
-    third['packages/domain-food/package.json'] = manifest({ '@ritm/shared': ws, react: '19.3.1' });
+    third['packages/domain-food/package.json'] = manifest({ '@reps/shared': ws, react: '19.3.1' });
     expect(checkPackageGraph(third, {}).length).toBeGreaterThan(0);
     const notConsumed = good();
     notConsumed['apps/web/package.json'] = { dependencies: {} };
@@ -240,7 +240,7 @@ describe('T-174 domain package graph (Task 704b)', () => {
   });
 
   test('T-174 an import of a domain package its manifest does not declare fails', () => {
-    const tree = plus({ 'packages/domain-food/src/data/x.ts': "import '@ritm/domain-strength';" });
+    const tree = plus({ 'packages/domain-food/src/data/x.ts': "import '@reps/domain-strength';" });
     expect(rules(checkPackageGraph(good(), tree))).toContain('EN-1/EN-2');
   });
 
@@ -249,43 +249,43 @@ describe('T-174 domain package graph (Task 704b)', () => {
   });
 });
 
-// Task 717: every `@ritm/*` import in a package's or app's source is declared in its own package.json, and every
-// `@ritm/*` dependency is imported. This task IS a check, so its test is written now (D-729 defers only feature tests).
+// Task 717: every `@reps/*` import in a package's or app's source is declared in its own package.json, and every
+// `@reps/*` dependency is imported. This task IS a check, so its test is written now (D-729 defers only feature tests).
 describe('T-174 per-package dependency declarations (Task 717)', () => {
   const ws = 'workspace:*';
   const m = (name: string, deps: Record<string, string>): Manifest => ({ name, dependencies: deps });
   const sample = (): Record<string, Manifest> => ({
     'package.json': {},
-    'apps/web/package.json': m('@ritm/web', { '@ritm/shared': ws }),
-    'packages/i18n/package.json': m('@ritm/i18n', { '@ritm/shared': ws }),
+    'apps/web/package.json': m('@reps/web', { '@reps/shared': ws }),
+    'packages/i18n/package.json': m('@reps/i18n', { '@reps/shared': ws }),
   });
   const src: SourceTree = {
-    'apps/web/src/a.ts': "import '@ritm/shared/result';",
-    'packages/i18n/src/index.ts': "export * from '@ritm/shared/result';",
+    'apps/web/src/a.ts': "import '@reps/shared/result';",
+    'packages/i18n/src/index.ts': "export * from '@reps/shared/result';",
   };
 
   test('T-174 declarations that match the imports pass', () => {
     expect(checkDeclaredImports(sample(), src)).toEqual([]);
   });
 
-  test('T-174 an undeclared @ritm import fails, naming file and line', () => {
-    const bad = { ...src, 'packages/i18n/src/x.ts': "const a = 1;\nimport '@ritm/backend';" };
+  test('T-174 an undeclared @reps import fails, naming file and line', () => {
+    const bad = { ...src, 'packages/i18n/src/x.ts': "const a = 1;\nimport '@reps/backend';" };
     const found = checkDeclaredImports(sample(), bad);
     expect(rules(found)).toContain('EN-1/EN-2');
     expect(found[0]?.detail).toContain('packages/i18n/src/x.ts:2');
-    expect(found[0]?.detail).toContain('@ritm/backend');
+    expect(found[0]?.detail).toContain('@reps/backend');
   });
 
-  test('T-174 a declared but never imported @ritm dependency fails', () => {
+  test('T-174 a declared but never imported @reps dependency fails', () => {
     const extra = sample();
-    extra['apps/web/package.json'] = m('@ritm/web', { '@ritm/shared': ws, '@ritm/device': ws });
+    extra['apps/web/package.json'] = m('@reps/web', { '@reps/shared': ws, '@reps/device': ws });
     const found = checkDeclaredImports(extra, src);
-    expect(found.map((v) => v.detail).join()).toContain('declares @ritm/device');
+    expect(found.map((v) => v.detail).join()).toContain('declares @reps/device');
   });
 
   test('T-174 a non-workspace range fails', () => {
     const bad = sample();
-    bad['apps/web/package.json'] = m('@ritm/web', { '@ritm/shared': '1.0.0' });
+    bad['apps/web/package.json'] = m('@reps/web', { '@reps/shared': '1.0.0' });
     expect(checkDeclaredImports(bad, src).length).toBeGreaterThan(0);
   });
 

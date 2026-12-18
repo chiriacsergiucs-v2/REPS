@@ -1,6 +1,6 @@
 # FLOW 03 — Functional specifications
 
-- Stage: RUN FLOW 03 (in-depth business analysis), run 2026-12-08. Baseline `docs/baseline/Ritm-baseline.md`, sha256
+- Stage: RUN FLOW 03 (in-depth business analysis), run 2026-12-08. Baseline `docs/baseline/Reps-baseline.md`, sha256
   `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`. Register `docs/flow-02/features.json`.
 - Scope: the 26 eligible features of FLOW 02 plus F-090 (FLOW 09) (classification foundational, v1-standalone, v1-prereq). **Eligibility is not
   approval**: the owner selects V1 scope later (APF line 14). Candidate features keep their open adoption status.
@@ -666,7 +666,7 @@
 - **Actors:** Client.
 - **Initial state:** —
 - **Happy path:**
-  1. The app explains the scope: own confirmed strength sessions; no notes, comments or nutrition; the file leaves Ritm's access controls [B:438].
+  1. The app explains the scope: own confirmed strength sessions; no notes, comments or nutrition; the file leaves Reps's access controls [B:438].
   2. The client taps Download; an authenticated request returns the file (BR-037).
 - **Alternatives:** A1 No confirmed sessions: "No workouts to export"; no file.
 - **Exceptions:** E1 Not signed in or another account: denied.

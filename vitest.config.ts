@@ -4,8 +4,8 @@ import { featureDefines } from './apps/web/src/app/features.ts';
 
 // Projects (ADR-017, test-matrix.md CI stages): `unit` runs in Node (S1), `ui` runs in jsdom (S2), `build` builds the
 // production bundle and checks it (S4: T-177, T-178, T-201). `integration` runs against the local stack (S3) and is
-// defined only under `pnpm test:integration` (RITM_INTEGRATION=1), so `pnpm test` never needs a running stack.
-const integration = process.env.RITM_INTEGRATION === '1';
+// defined only under `pnpm test:integration` (REPS_INTEGRATION=1), so `pnpm test` never needs a running stack.
+const integration = process.env.REPS_INTEGRATION === '1';
 export default defineConfig({
   plugins: [react()],
   define: featureDefines(),

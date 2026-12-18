@@ -5,7 +5,7 @@
 
 ## Problem
 
-Ritm needs a server that stores journals, enforces per-request authorization [B:36-47] and confirms saves [B:398-402].
+Reps needs a server that stores journals, enforces per-request authorization [B:36-47] and confirms saves [B:398-402].
 Choose between a managed backend and a custom server.
 
 ## Constraints

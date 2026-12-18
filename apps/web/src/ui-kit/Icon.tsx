@@ -1,4 +1,4 @@
-// CMP-028 Icon set (the Ritm design-system artifact): monochrome SVG bundled in the code, drawn with currentColor, always
+// CMP-028 Icon set (the Reps design-system artifact): monochrome SVG bundled in the code, drawn with currentColor, always
 // decorative (aria-hidden) next to visible text or inside a named icon button.
 import type { ReactElement } from 'react';
 

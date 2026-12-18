@@ -5,11 +5,11 @@
 // conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both are open
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { newOperationId, pendingKey, runWithPending, type CommandError } from '@ritm/backend';
-import { formatCivilDate, formatDecimal, t, type MessageKey } from '@ritm/i18n';
+import { newOperationId, pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
 import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import { civilDateAt, type CivilDate } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
   Button,
   ConfirmDialog,
@@ -22,7 +22,7 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { ActivityServer } from '@ritm/domain-strength/data';
+import type { ActivityServer } from '@reps/domain-strength/data';
 import {
   activityProblemKey,
   validateActivity,
@@ -31,7 +31,7 @@ import {
   type ActivityField,
   type ActivityFormValues,
   type ActivityProblem,
-} from '@ritm/domain-strength/model';
+} from '@reps/domain-strength/model';
 import { inputText, type StrengthContext } from './shared.tsx';
 
 type Values = {

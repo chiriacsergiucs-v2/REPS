@@ -1,7 +1,7 @@
 # FLOW 01 — Stage report
 
 - Run: 2026-12-08 (UTC), by the lead orchestrator session with three delegated agents (Furniture Builder practice
-  inventory, Furniture Builder delivery trace, Ritm knowledge audit). Their outputs were checked by the orchestrator.
+  inventory, Furniture Builder delivery trace, Reps knowledge audit). Their outputs were checked by the orchestrator.
   Citations were spot-checked against the sources, for example `CLAUDE.md:340`, `auto/SKILL.md:17-18`, Deploy run
   48181916973 and CI run 47899525453.
 
@@ -9,8 +9,8 @@
 
 | Input | Version | How |
 | --- | --- | --- |
-| Ritm baseline | `docs/baseline/Ritm-baseline.md`, sha256 `296dccef…bc0c7`, 1082 lines, change history ending 2026-12-09 00:28 Europe/Bucharest | Read in full by the knowledge-audit agent. Key sections were read by the orchestrator. |
-| Ritm V1 APF | `docs/apf/Ritm-V1-APF.md`, sha256 `757b8dd9…0897` | Read in full |
+| Reps baseline | `docs/baseline/Reps-baseline.md`, sha256 `296dccef…bc0c7`, 1082 lines, change history ending 2026-12-09 00:28 Europe/Bucharest | Read in full by the knowledge-audit agent. Key sections were read by the orchestrator. |
+| Reps V1 APF | `docs/apf/Reps-V1-APF.md`, sha256 `757b8dd9…0897` | Read in full |
 | Furniture Builder | `main` @ `007b68ac83b67b4821af0436349e2b2cf787c973` (shallow clone of 50 commits) | Files, skills, agents, settings, scripts and workflows |
 | Furniture Builder on GitHub | REST API, read 2026-12-08 | PRs #403, #437 and #446 (`docs/flow-01/delivery-trace.md`); the last 30 merged PRs; the last 100 workflow runs; repository settings |
 
@@ -54,7 +54,7 @@
 ## Validation evidence
 
 - `node scripts/check-docs.mjs`: required files and headings, an unchanged APF, unique IDs and known GAP references.
-  It passes once this report exists; the run is recorded in `goals/reports/ritm-v1-flow-2026-12-08.md`.
+  It passes once this report exists; the run is recorded in `goals/reports/reps-v1-flow-2026-12-08.md`.
 - Spot checks: `CLAUDE.md` has 424 lines; `CLAUDE.md:340` and `auto/SKILL.md:17-18` contradict each other on
   `ship-adr` in burst; run 48181916973 is "Deploy GitHub Pages", conclusion success, at head `007b68ac`; run
   47899525453 is CI, status `queued` since 2026-12-07T19:12:17Z.

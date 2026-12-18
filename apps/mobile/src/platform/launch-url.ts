@@ -1,6 +1,6 @@
 // The address the app was opened at, as the backend door reads it (ADR-007 R-03): a link from the sign-in email opens
-// the app through its `ritm://` scheme with the session tokens in the fragment. A pure function over the URL text.
-import type { LaunchLocation } from '@ritm/backend';
+// the app through its `reps://` scheme with the session tokens in the fragment. A pure function over the URL text.
+import type { LaunchLocation } from '@reps/backend';
 
 /** Splits `scheme://host/path?query#fragment` into the fragment, the path and the query; the fragment keeps its `#`. */
 export function parseLaunchUrl(url: string): LaunchLocation {

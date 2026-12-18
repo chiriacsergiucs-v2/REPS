@@ -2,7 +2,7 @@
 // everything on `clear` (sign-out), and writes nothing to storage.
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { readCache } from '../../../apps/web/src/platform/read-cache/index.ts';
-import type { AccountId } from '@ritm/shared/ids';
+import type { AccountId } from '@reps/shared/ids';
 
 const A = 'aaaaaaaa-0000-4000-8000-000000000001' as AccountId;
 const B = 'bbbbbbbb-0000-4000-8000-000000000002' as AccountId;

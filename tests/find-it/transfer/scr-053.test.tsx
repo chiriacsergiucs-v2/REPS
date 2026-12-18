@@ -6,8 +6,8 @@
 // 600 px it is the table (screens.md SCR-053 Accessibility; ui-tests.md §7; G-076).
 import { act, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
-import type { CivilDate } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { CivilDate } from '@reps/shared/time';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import { importLabel, renderTransfer, resetTransfer, setOnline, toPreview } from './transfer-render.tsx';

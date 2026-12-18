@@ -50,7 +50,7 @@ export function controllerState(env: NodeJS.ProcessEnv = process.env): 'placehol
 
 function securityHeaders(): Plugin {
   return {
-    name: 'ritm-csp',
+    name: 'reps-csp',
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
@@ -82,7 +82,7 @@ function pwaShell(): Plugin {
   let root = process.cwd();
   let outDir = resolve(root, 'dist');
   return {
-    name: 'ritm-pwa-shell',
+    name: 'reps-pwa-shell',
     apply: 'build',
     configResolved(config) {
       // Resolved against the app root, so the build does not depend on the directory it is started from.
@@ -101,10 +101,10 @@ function pwaShell(): Plugin {
       const version = `${process.env.VITE_BUILD_SHA ?? 'dev'}-${hash.digest('hex').slice(0, 12)}`;
       const precache = files.map((file) => `${BASE}${file}`);
       const worker = readFileSync(join(root, 'src/app/pwa/sw.js'), 'utf8')
-        .replace('__RITM_VERSION__', version)
-        .replace('__RITM_SCOPE__', BASE)
-        .replace('__RITM_SHELL__', `${BASE}index.html`)
-        .replace('__RITM_PRECACHE__', JSON.stringify(precache));
+        .replace('__REPS_VERSION__', version)
+        .replace('__REPS_SCOPE__', BASE)
+        .replace('__REPS_SHELL__', `${BASE}index.html`)
+        .replace('__REPS_PRECACHE__', JSON.stringify(precache));
       writeFileSync(join(outDir, 'sw.js'), worker);
     },
   };

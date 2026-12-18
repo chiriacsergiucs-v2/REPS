@@ -3,7 +3,7 @@
 // (F-093), delete with Undo until leaving (D-342) and the add routes. The totals are the server's owner-only view over
 // unrounded values (BR-012, D-409), rounded once for display (BR-006) by the same `formatDayTotals` as the web, so the day
 // totals equal the web's for the same input. Offline: the loaded day stays, writes show the offline message (D-345).
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import {
   foodData,
   formatDayTotals,
@@ -14,9 +14,9 @@ import {
   type FoodDay,
   type FoodEntry,
   type FoodGoal,
-} from '@ritm/domain-food';
-import { addDays, type CivilDate } from '@ritm/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import { addDays, type CivilDate } from '@reps/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';

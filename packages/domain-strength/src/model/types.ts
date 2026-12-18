@@ -1,9 +1,9 @@
 // strength types (contracts.md §2.5; F-007, F-008, F-018, F-019, F-045, F-048, F-051, F-056). Decimals are canonical
 // strings (D-408); dates are civil dates (D-307); ids are device-generated UUIDs (D-401).
-import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 
 export type LoadUnit = 'kg' | 'lb';
 export const LOAD_UNITS: ReadonlyArray<LoadUnit> = ['kg', 'lb'];
@@ -17,7 +17,11 @@ export type SetInput = {
   loadUnit: LoadUnit;
   reps: number;
 };
-export type PerformedSet = SetInput & { exerciseName: string; excludedFromComparison: boolean };
+/**
+ * A set as the owner reads it. `groupId` and `isWarmup` come with the owner reads of Task 237 (migration 20261224010000);
+ * absent means no group and not a warm-up (a null group id from the server is read as absent, `toSession`).
+ */
+export type PerformedSet = SetInput & SetExtras & { exerciseName: string; excludedFromComparison: boolean };
 export type WorkoutSession = {
   id: Uuid;
   clientId: AccountId;
@@ -28,7 +32,12 @@ export type WorkoutSession = {
   deletedAt: Instant | null;
   sets: PerformedSet[];
 };
-export type DraftSet = SetInput & { exerciseName: string; savedAt: Instant };
+/**
+ * Optional per-set labels kept in the draft (Tasks 236, 239; ADR-010 revision 2026-12-17): `groupId` joins sets of a
+ * superset, `isWarmup` marks a warm-up. A key is absent when unset, so a draft saved before these fields reads back as is.
+ */
+export type SetExtras = { groupId?: Uuid; isWarmup?: boolean };
+export type DraftSet = SetInput & SetExtras & { exerciseName: string; savedAt: Instant };
 export type RestTimerRun = { exerciseId: Uuid; startedAt: Instant; durationSeconds: number };
 export type WorkoutDraft = {
   accountId: AccountId;

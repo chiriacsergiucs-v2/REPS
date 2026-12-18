@@ -11,8 +11,8 @@
 
 This section is the request. The owner approved it on 2026-12-18 (Question 764). Approval is recorded in
 `planning/`, because `docs/flow-10/owner-decisions.md` is frozen. The feature is not registered yet: `docs/flow-02/features.json`,
-the scope manifest and `apps/web/src/app/features.ts` wait for Task 749 and Question 765, because `pnpm docs:check` requires
-work packages and screens that frozen files cannot receive. Until Task 749 is done, no implementation task of Epic 198
+the scope manifest and `apps/web/src/app/features.ts` wait for Task 751 and Question 765, because `pnpm docs:check` requires
+work packages and screens that frozen files cannot receive. Until Task 751 is done, no implementation task of Epic 198
 starts (stop condition 7, `docs/flow-07/operating-model.md` §7.2; change-management §6).
 
 - **Trigger:** the owner asked for researched competitor components and for configurable dashboard widgets the user can

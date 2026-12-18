@@ -1,7 +1,7 @@
 // The native targets section of the goals screen (F-095; web: TargetsSection; D-484): list and add nutrient and water
 // targets. Absolute units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before
 // the list changes. No recommendation and no reference value. The start date is typed as YYYY-MM-DD (as the goal form's).
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
   formatAmount,
@@ -10,9 +10,9 @@ import {
   type NutrientTarget,
   type TargetDraft,
   type TargetError,
-} from '@ritm/domain-food';
-import type { AccountId } from '@ritm/shared/ids';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import type { AccountId } from '@reps/shared/ids';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';

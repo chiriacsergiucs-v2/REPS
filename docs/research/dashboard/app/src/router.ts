@@ -1,4 +1,4 @@
-// Hash routing: the site is static (GitHub Pages serves the app's 404.html for unknown paths, which is the Ritm app),
+// Hash routing: the site is static (GitHub Pages serves the app's 404.html for unknown paths, which is the Reps app),
 // so every dashboard location lives after '#/'. Routes: #/ (home), #/competitori, #/propuneri, #/drum, #/decizii,
 // #/incredere, and #/<id> for any entity (PF-001, PT-001, CAT-001, PM-01, PA-001, PO-001, PRK-001, ED-01, RAW-SRL-001),
 // #/linie/<n> for a research line, #/capitol/<n> for a chapter, #/decizii/<order> for one decision. Filters travel in

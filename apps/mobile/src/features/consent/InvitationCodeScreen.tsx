@@ -1,8 +1,8 @@
 // SCR-031 Invitation code (F-020, D-319): a typed code becomes the invitation screen; the secret is held in memory only
 // (UI-D25) and read only from this field (TH-048). A link carrying a token arrives with Task 712 and is not handled here.
-import { consentData, readInvitationSecret } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import { AppText, Button, Screen, TextField } from '@ritm/ui-native';
+import { consentData, readInvitationSecret } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import { AppText, Button, Screen, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useOnline } from '../../platform/network.ts';

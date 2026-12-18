@@ -8,11 +8,11 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { addSet, newDraft, type WorkoutDraft } from '../../../apps/web/src/domains/strength/index.ts';
-import { t } from '@ritm/i18n';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
-import { err } from '@ritm/shared/result';
-import type { IanaZone, Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { Decimal } from '@reps/shared/decimal';
+import type { OperationId, Uuid } from '@reps/shared/ids';
+import { err } from '@reps/shared/result';
+import type { IanaZone, Instant } from '@reps/shared/time';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
@@ -102,7 +102,7 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     // The note SCR-032 leaves in the tab session on acceptance; set after render, which starts a fresh tab.
     const { user } = renderStrength({ route: '/cont', width, strength: fakeStrength(), data: { food: fakeFood() } });
     window.sessionStorage.setItem(
-      'ritm.invitation.accepted',
+      'reps.invitation.accepted',
       JSON.stringify({ relationshipId: 'r1', trainer: 'Alex', workouts: 'shared', nutrition: 'not_shared' }),
     );
     await user.click(await screen.findByRole('link', { name: t('shell.homeLink') }));

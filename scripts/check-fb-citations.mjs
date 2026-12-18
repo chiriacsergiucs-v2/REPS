@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// G-005, goal check C2 of goals/ritm-v1-flow.md: every claim about Furniture Builder (FB) carries a citation. A script
+// G-005, goal check C2 of goals/reps-v1-flow.md: every claim about Furniture Builder (FB) carries a citation. A script
 // cannot tell a claim from a passing mention, and it cannot reach the FB repository, so this checks PRESENCE only: each
 // line, list item or table row of the stage documents that names Furniture Builder must also hold a citation form
 // (file:line, a path in backticks, `FB ADR-nnn`, `ER §`, PR #n, run id, commit sha). It does not check that a citation

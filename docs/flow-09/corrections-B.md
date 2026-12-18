@@ -134,7 +134,7 @@
 
 ## Checks run
 
-From `/home/user/RitM` after all edits:
+From `/home/user/REPS` after all edits:
 
 | Command | Result |
 | --- | --- |

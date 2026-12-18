@@ -1,6 +1,6 @@
 # FLOW 03 — Business rule register
 
-- Stage: RUN FLOW 03 (in-depth business analysis), run 2026-12-08. Baseline `docs/baseline/Ritm-baseline.md`, sha256
+- Stage: RUN FLOW 03 (in-depth business analysis), run 2026-12-08. Baseline `docs/baseline/Reps-baseline.md`, sha256
   `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`, 1082 lines. Feature register
   `docs/flow-02/features.json`.
 - Citation form: `[B:n]` is a baseline line. `D-3xx` is a decision of this stage and `OPEN-3xx` an open item, both in

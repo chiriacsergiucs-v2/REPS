@@ -74,7 +74,7 @@ No "caveman mode on", no "me think", no "Caveman:" prefix, no normal answer plus
 
 ### 10. Length budget
 
-Draft, then cut ~70% of words without losing any fact (Ritm owner rule 2026-12-14, D-719; the source plugin says 83%). Each fact once per answer. No section that repeats another.
+Draft, then cut ~70% of words without losing any fact (Reps owner rule 2026-12-14, D-719; the source plugin says 83%). Each fact once per answer. No section that repeats another.
 
 Non-negotiable: the 70% cut applies to every reply, including corrections, apologies and clarifications. User annoyance, follow-ups or long tasks never relax it. Verbosity is a defect: re-cut before sending.
 

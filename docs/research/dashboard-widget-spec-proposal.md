@@ -9,8 +9,8 @@ ADR, and nothing here is built. Status: draft for the owner. Evidence for the co
 - A customizable dashboard is not in the approved scope: a search of `docs/flow-10/scope-manifest.md` and
   `docs/flow-02/feature-register.md` for "dashboard", "widget" and "home screen" returned no match (2026-12-18). Building
   it needs a change request and a feature id first (CLAUDE.md, Hard rules › Scope).
-- Two parts of the design need an ADR or an owner decision before code (section 8): a shared package for the layout model
-  and where the layout is stored.
+- The change is drafted as a scope change request inside `docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md`
+  (Proposed). Section 8 records which decisions the owner has answered in the 2026-12-18 session and which stay open.
 - No researched competitor offers this (`ui-components.md` §4), so demand is untested. Section 9 phases the work so the
   owner can stop after any phase.
 
@@ -172,8 +172,8 @@ Widgets are lazy so a long layout does not load every widget's code up front.
 ### 5.9 Platform split
 
 Web and Expo both render the dashboard. The layout schema, validation and defaults must be platform-neutral and shared,
-like `packages/domain-<d>`. Each platform owns its renderer and its edit-mode gestures. A new shared package is an ADR
-question (section 8, D-W3).
+like the appearance vocabulary that moved to `@ritm/shared/appearance` (`docs/flow-04/domains.md:123`). Each platform owns
+its renderer and its edit-mode gestures. The proposal is a subpath `@ritm/shared/dashboard`, not a new package (D-W3).
 
 ### 5.10 Library options (all MIT, registry-checked 2026-12-18; see `ui-components.md` §6.3)
 
@@ -218,9 +218,9 @@ Each becomes an AC or UIAC with a test once a feature id exists. New tests follo
 | Id | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
 | D-W0 | Add the dashboard to scope | change request and feature id, or stop after the component book | Run the component-book phase regardless; it serves every screen |
-| D-W1 | Layout model | list with preset sizes, or free x, y grid | List with preset sizes: phone-first, accessible, no resize library |
-| D-W2 | Layout storage | server per account, or same-device only | Server with a device cache, so a new phone keeps the layout; costs a migration |
-| D-W3 | Shared layout package | new `packages/dashboard` (ADR), or duplicate per app | New package through an ADR; duplication would let web and mobile drift |
+| D-W1 | Layout model | list with preset sizes, or free x, y grid | **Answered 2026-12-18:** list with preset sizes (phone-first, accessible, no resize library) |
+| D-W2 | Layout storage | server per account, or same-device only | **Answered 2026-12-18:** server with a device cache, so a new phone keeps the layout; costs a migration. Appearance stays device-only (ADR-031), so this is a new kind of user setting |
+| D-W3 | Where the shared layout model lives | subpath `@ritm/shared/dashboard`, new package, or a copy per app | Subpath in `@ritm/shared`: precedent exists, no new package or domain edge. This refines the earlier recommendation of a new package; a copy per app would let web and mobile drift |
 | D-W4 | Phone grid and size labels | fixed number of columns per size | Open: no source fixes a number for a phone-first app |
 | D-W5 | Trainer dashboard | none in v1, or a trainer layout | None in v1; the trainer reads through consent, not a personal layout |
 
@@ -229,7 +229,7 @@ Each becomes an AC or UIAC with a test once a feature id exists. New tests follo
 1. **Component book gaps** (section 4): Card, StatTile, MacroBar, Chip, WeekStrip, BottomSheet in the artifact, the CMP
    contracts, web and native kits. No scope change needed.
 2. **Registry and fixed layout**: the widget registry, `defaultLayout`, SCR-010 rendered from it, no editing. Behaviour
-   unchanged. Needs D-W0, D-W3.
+   unchanged. Needs D-W0.
 3. **Edit mode, buttons only** (web, then native): move, size, configure, remove, add, reset; persistence per D-W2.
 4. **Drag enhancement** on top of phase 3.
 5. **Further widgets** from the catalogue, one per feature, as the features ship.

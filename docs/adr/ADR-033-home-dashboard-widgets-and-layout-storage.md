@@ -1,0 +1,167 @@
+# ADR-033: Customizable home dashboard: a widget registry, a platform-neutral layout model in `@ritm/shared` and a per-account layout stored by an idempotent command
+
+- Status: Proposed (owner decision required). Draft of 2026-12-18; nothing here is built or approved.
+- Date: 2026-12-18 · Stage: proposal from `docs/research/dashboard-widget-spec-proposal.md`; change class C5 with C4
+  (`docs/flow-07/change-management.md` §3: the highest class applies)
+- Evidence: competitor research in `docs/research/ui-components.md` (no researched competitor offers an editable
+  dashboard; evidence for the four food apps is thin) and the dashboard references in
+  `docs/research/work/parts/ui-dashboard-refs.md`.
+
+## Scope change request (C5, with C4)
+
+This section is the request. Until the owner answers, the dashboard is not in scope and no package for it starts (stop
+condition 7, `docs/flow-07/operating-model.md` §7.2; change-management §6).
+
+- **Trigger:** the owner asked for researched competitor components and for configurable dashboard widgets the user can
+  edit, reorder and resize, like an Android home screen (session of 2026-12-18).
+- **Feature proposed:** Customizable home dashboard. It has no feature id yet; the next free F-number is
+  assigned by the register change, not by this file.
+- **What changes for the user:** `/jurnal` (SCR-010 Journal today) shows a user-ordered list of widgets instead of two
+  fixed sections. An edit mode lets the user move, resize, configure, add, remove and reset widgets. A new account sees
+  today's composition, unchanged.
+- **Class:** C5 (adds a feature to the release) and C4 (a table, a command, a shared model: new authorization surface and
+  migration). The owner approves.
+- **Owner answers already given in the session of 2026-12-18 (to be confirmed in the decision record):**
+  - Layout model: an ordered list with preset sizes, not a free x, y grid.
+  - Storage: on the server, per account, with a same-device cache.
+- **Open for the owner:** the phone grid and size labels (Defaults below), whether trainers get a layout (proposed: no in
+  v1), and the value of the limits in Defaults.
+- **Not in this change:** OS home-screen widgets for the web app or Expo; any widget for a deferred feature (AI food
+  scanning, D-480); trainer screens; new tokens.
+
+Impact list (change-management §4; each item to be marked unchanged, changed or a follow-up task when the owner
+approves): `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
+`docs/flow-10/scope-manifest.*`, `docs/flow-03/functional-specs.md`, `docs/flow-03/business-rules.md`,
+`docs/flow-04/contracts.md`, `docs/flow-04/data-model.md`, `docs/flow-04/domains.md`, `docs/flow-05/screens.md`
+(SCR-010 revised; one edit surface), `docs/flow-05/navigation.md`, `docs/flow-05/components.md`,
+`docs/flow-05/ui-tests.md`, `docs/flow-06/test-matrix.md`, `planning/tasks.json`, `docs/flow-07/roadmap.md`,
+`docs/backlog.md`, `docs/gaps.md`, `docs/ui-inventory/inventory.md`. Merged packages touched: the screen of F-017 Food
+journal day view and daily totals and F-018 Strength set logging with resume last set (SCR-010 is their landing
+screen), so regression tests apply (change-management §5).
+
+## Problem
+
+SCR-010 composes the food and workout sections in a fixed order (`docs/flow-05/screens.md:292`). Users cannot choose
+which of the selected features they see first, and each new feature widens the fixed page. Two facts shape the answer:
+
+1. The layout must work on web and on the Expo app, so the model cannot live in `apps/web/src/app`.
+2. A per-account layout is user data stored on the server. ADR-031 kept appearance on the device only (Question 162), so
+   this is a new kind of user setting and needs its own decision.
+
+## Constraints
+
+- Authorization is decided in the database, never in the client (ADR-009, QG-13). The layout is not a journal category
+  and is never read through `can_read`.
+- Migrations are forward-only (QG-10); commands carry an operation id and are idempotent (ADR-010, ADR-025 pattern).
+- Typed errors, no silent clamping (QG-15, ADR-012).
+- No journal content or personal data in logs or in the layout (QG-05); no new origin, dependency or telemetry (QG-08,
+  ADR-016).
+- Visible text in Romanian through `t()` (QG-07, ADR-014).
+- Cross-domain composition happens only in `src/app` through slots (`docs/flow-05/components.md` §1, UI-D02), so widget
+  _rendering_ stays in the apps; only the model is shared.
+- WCAG 2.2 SC 2.5.7 Dragging Movements (AA) needs a single-pointer alternative to dragging.
+
+## Alternatives
+
+### Layout model
+
+| Option | Benefits | Costs |
+| --- | --- | --- |
+| A. Ordered list, each widget with a preset size from its type's allowed sizes | Flows on a phone with no collision rules; Move and Size are plain buttons, so WCAG 2.5.7 holds; no resize library on Expo | No free placement like a real home screen |
+| B. Free x, y, w, h grid (Grafana `gridPos` style) | Closest to an Android home screen | Needs a web grid library with no documented accessibility and a custom resize layer on Expo (no documented cross-cell resize); heaviest accessibility work |
+
+### Where the shared model lives
+
+| Option | Benefits | Costs |
+| --- | --- | --- |
+| A. A subpath `@ritm/shared/dashboard` (precedent: the appearance vocabulary moved to `@ritm/shared/appearance`, `docs/flow-04/domains.md:123`) | No new package, no new domain edge, no matrix change | `@ritm/shared` grows by one pure module |
+| B. A new package `@ritm/dashboard` | Clear ownership | New package, new edges and matrix row, EN-7 constant, architecture-test row |
+| C. A copy per app | No shared code | Web and Expo drift; the validator can disagree between clients |
+
+### Storage
+
+| Option | Benefits | Costs |
+| --- | --- | --- |
+| A. Server, one row per account, written by an idempotent command | Follows the user to a new phone | A forward-only migration, row-level security, a command and contract rows |
+| B. Same device only (ADR-031 appearance precedent) | No database surface | Layout lost on a new phone or browser; the two clients never agree |
+
+## Decision (proposed)
+
+Layout A, shared model A, storage A.
+
+1. **Shared model.** `@ritm/shared/dashboard` holds platform-neutral, pure code: the `DashboardLayout` and
+   `WidgetPlacement` types, `validateLayout`, `moveWidget`, `resizeWidget`, `addWidget`, `removeWidget`,
+   `reconcileLayout` and `defaultLayout`. No React, no I/O, no clock. The registry (the widget definitions with their
+   `render`) lives in each app and is passed to these functions as data, so the model never imports a domain or an app.
+2. **Layout shape.** `{ version: 1, widgets: [{ id, type, size, config }] }`. Order is list order. A type declares its
+   allowed sizes; the first is the default. Singleton and non-removable flags live in the registry.
+3. **Typed errors.** `validateLayout` returns `Result<DashboardLayout, LayoutError>` with kinds such as `unknown_type`,
+   `size_not_allowed`, `duplicate_singleton`, `too_many_widgets` and `config_invalid`. Nothing is clamped or repaired
+   silently. `reconcileLayout` returns the layout plus the list of widgets it dropped (for example because a feature is
+   disabled), and the host shows that list to the user.
+4. **Table.** `public.identity_dashboard_layouts(account_id, layout jsonb, revision, updated_at)`, owned by the identity
+   domain next to `identity_profiles`. Row-level security: the owner may read their own row; nobody writes directly. No
+   trainer path: the layout is not a journal category and is absent from `can_read`.
+5. **Commands.** `get_dashboard_layout()` returns the owner's row or none. `set_dashboard_layout(op_id, layout,
+   base_revision)` is `security definer`, requires `auth.uid()`, validates the layout server-side with the same rules,
+   records the operation receipt with `private.op_begin` and `private.op_finish`, and returns typed errors. A stale
+   `base_revision` returns the current layout, as in ADR-031 and ADR-012. [VERIFY: whether the health-consent gate of
+   `op_begin` applies to this operation-name prefix; `supabase/migrations/20261220000210_food_repeat_entry.sql:19` says it
+   applies to the `food_` prefix.]
+6. **Device cache.** The device store keeps the last known layout so the dashboard renders at once, without a flash.
+   The server copy wins on conflict and the user sees the conflict, not a silent overwrite.
+7. **Edit mode.** Per-widget Move up, Move down, Size, Configure and Remove buttons; drag is an enhancement that calls
+   the same functions. Each change is announced in a live region. Targets are at least 44 by 44 pt. Reduced motion is
+   respected.
+8. **Per-widget isolation.** Each widget has its own query and states and its own error boundary; one failure does not
+   blank the page.
+9. **Fixed widgets.** Start or continue workout and the trainer-note link are not removable; the draft-recovery
+   redirect (UI-D23) and the connection banner are not widgets.
+
+## Rationale
+
+- List-with-presets gives the same Move and Size actions that accessibility needs, so drag is optional, and it needs no
+  resize library on Expo.
+- A subpath in `@ritm/shared` repeats a precedent the repository already accepted, without a new package or a matrix
+  change.
+- Server storage is the only option that keeps the layout across devices, which a phone-first app needs. The cost is one
+  small, owner-only table.
+
+## Consequences
+
+- One migration, one table, two commands, contract rows and SQL policy tests.
+- SCR-010 is rendered from the registry; its default output must equal today's composition (acceptance criterion 1 in the
+  spec).
+- `docs/flow-05/components.md` gains contracts for the new shared components (Card, StatTile, MacroBar, Chip, WeekStrip,
+  BottomSheet, Banner) as the spec's phase 1 builds them.
+
+## Risks
+
+- Demand is untested: no competitor offers this. Mitigation: phase the work (spec §9) so the owner can stop after any
+  phase.
+- A server layout is user data on a new table: a policy mistake could expose it. Mitigation: owner-only read, no direct
+  write, SQL tests in the authorization matrix.
+- A client and server validator can disagree. Mitigation: one shared model; the command runs the same rules.
+- Free placement is not built, so a user who expects a true home-screen grid may be disappointed.
+
+## Reversibility
+
+The table and commands are additive. Removing the feature means rendering the default layout and leaving the table
+unused; the migration is not edited (QG-10), a later forward migration drops it. The shared model is a pure module.
+
+## Verification
+
+SQL tests: only the owner reads a row; no direct write; a stale revision returns the current layout; a repeated
+operation id returns the stored result and a changed payload under the same id is `operation_conflict`. Unit tests for
+the model functions and every error kind. Find-it tests for edit mode with buttons only. A browser smoke at 390 px with
+200 % text. New tests follow the deferral policy (`planning/test-gaps.md`, operating-model §7.5).
+
+## Dependencies
+
+ADR-009, ADR-010, ADR-012, ADR-014, ADR-016, ADR-022, ADR-025, ADR-031, ADR-032.
+
+Defaults (change if needed), proposed by the author and not owner decisions:
+
+- At most 24 widgets and 8 KB of serialized layout per account (`too_many_widgets`).
+- Sizes are named S, M and L until the phone grid is decided.
+- Edit-mode action label, size names and widget titles are new copy keys, Romanian, to be written with the screens.

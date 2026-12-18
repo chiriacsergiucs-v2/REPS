@@ -42,7 +42,14 @@ export const ELIGIBLE_FEATURES = [
   'F-097',
 ] as const;
 
-export type FeatureId = (typeof ELIGIBLE_FEATURES)[number];
+/**
+ * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
+ * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
+ * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions).
+ */
+export const NOT_SELECTED_FEATURES = ['F-031'] as const;
+
+export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
 
 /**
  * Built behind a constant but not selected by the owner yet (Tasks 237, 240; `docs/flow-10/scope-manifest.json` does not
@@ -65,5 +72,6 @@ export const featureConstant = (id: FeatureId): string => `__FEATURE_${id.replac
 
 /** Vite `define` entries: one boolean literal per eligible feature. */
 export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): Record<string, string> {
-  return Object.fromEntries(ELIGIBLE_FEATURES.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
+  const known: ReadonlyArray<FeatureId> = [...ELIGIBLE_FEATURES, ...NOT_SELECTED_FEATURES];
+  return Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
 }

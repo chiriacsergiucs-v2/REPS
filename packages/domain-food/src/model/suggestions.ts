@@ -22,6 +22,8 @@ export type RoutineItem = {
   portionQuantity: Decimal;
   weekdays: Weekday[];
   active: boolean;
+  /** The row's revision, read for the editor's replace (Task 197, C-FO-52); absent on a hand-made item. */
+  revision?: number;
 };
 
 /** The owner's answer for one item on one date; no row means no response. */

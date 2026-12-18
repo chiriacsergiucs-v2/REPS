@@ -111,6 +111,9 @@
 | SCR-063 | Weekly summary | `/saptamana` | app | F-017, F-018 | page |
 | SCR-064 | Nutrition report | `/mancare/raport` | food | F-017 | page |
 | SCR-065 | History | `/istoric` | app | F-017, F-018 | page |
+| SCR-066 | Saved meals | `/mancare/mese` | food | F-017 | page |
+| SCR-067 | Nutrient analysis | `/mancare/analiza` | food | F-017, F-094 | page |
+| SCR-068 | Routine items | `/mancare/rutine` | food | F-017 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -3736,3 +3739,61 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
   (`strength/data/series.ts`, over the session list), composed in `src/app/routes/History.tsx`; neither domain imports
   the other (UI-D02).
 - **State ownership:** the screen holds the range and the two reads.
+
+## SCR-066 Saved meals
+
+- **Objective:** log a saved meal to a chosen day in one press, and save the entries of a day as a saved meal (Task 149,
+  PF-005, over Tasks 147 and 148; Question 100: a saved meal is a reusable template of foods and portions, the register's
+  meal group stays only the diary slot, and the repository has no meal-group field, so the entries of a day are what the
+  athlete ticks). No sharing, no editing of lines, no delete (no command exists), no change to the copy action.
+- **Features:** F-017 (PF-005 has no register row of its own). **Route:** RT-42 (signed in). **Entry points:** "Salvează
+  ca masă" on SCR-011 when the day has entries; the address.
+- **Layout:** h1 "Mese salvate"; a date field and the list of saved meals with the energy per unit and one button per
+  meal; after a log the status line and the chosen day's total read again; a day field and a checkbox list to save from, a checkbox per
+  entry that has a label basis (energy-only entries are not offered), a name field and "Salvează masa".
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020, CMP-100.
+- **Data dependencies:** `foodSavedMeals` (`listSavedMeals` C-FO-50, `saveSavedMeal` C-FO-38, `logSavedMeal` C-FO-39) and
+  `getFoodDay` for the day total; the operation id is held per action so a double press or a retry writes once.
+- **State ownership:** the screen holds the list, the dates, the ticked entries and the name.
+
+## SCR-067 Nutrient analysis
+
+- **Objective:** a table of the nutrients of a day or a range, with the count of entries that have no value (Task 154,
+  PF-019, over Task 152). It lists every nutrient the model holds (`NUTRIENT_KEYS`, F-094: fibre, sugars, salt, saturated
+  fat, cholesterol, sodium); the task text says "four nutrients" and the repository names six, so all six are listed (the
+  task record is to be corrected). No comparison column and no note about it: the owner named the source (Question 99, EFSA by age and sex) but
+  no figure is in the repository, so a note says no comparison is shown. No trainer view, no chart.
+- **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** by address; no link yet.
+- **Layout:** h1 "Analiza nutrienților"; two date fields (today to start); "Arată analiza"; the
+  range; a table (nutrient, total in ro-RO with its unit or "necunoscut", entries without a value); the note. A range with
+  no nutrient values shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020.
+- **Data dependencies:** `foodSeriesReads.getNutrientSeries` (C-FO-49) passed as `load`; the totals are `analyseNutrients`
+  (C-FO-41). The screen sends nothing.
+- **State ownership:** the screen holds the two dates and the view.
+
+## SCR-068 Routine items
+
+- **Objective:** create and change the routine items that the suggestions card of SCR-011 offers on their weekdays (Task
+  197, PF-114, over Tasks 195 and 196; the write is the new C-FO-52). The card itself is part of SCR-011: it lists only the
+  items due that day and not yet answered, each with confirm (one ordinary entry), edit (opens this screen on the item)
+  and dismiss. Nothing is preselected for the energy, its unit, the basis or the portion. No push, no email.
+- **Features:** F-017, and the route is also gated by F-031 Scheduled food suggestions, which is registered but not
+  selected (so it is not in the index column, which lists eligible features only): the screen, the route
+  and the card are absent from every build until the owner selects it. **Route:** RT-44 (signed in). **Entry points:**
+  "Rutinele mele" on the card; the address.
+- **Layout:** h1 "Rutine de mâncare"; the list (name, days, inactive tag, edit) and "Adaugă o rutină"; the form: name,
+  energy, unit, basis, portion, seven weekday checkboxes, active, save and cancel.
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020.
+- **Data dependencies:** `foodSuggestions.getRoutineSources` (C-FO-46), `foodRoutineItems.saveRoutineItem` (C-FO-52),
+  `confirmSuggestion` and `skipSuggestion` (C-FO-36, C-FO-37) for the card.
+- **State ownership:** the screen holds the list and the open form.
+
+## Day view additions (Tasks 149, 197, 305; on SCR-011)
+
+- **Net carbohydrate (Task 305, PF-021):** with F-094 a toggle "Arată carbohidrații neți" under the day total, saved
+  through `food_set_settings` (C-FO-40) and read from `food_settings` (C-FO-51), so it is still set after a reload. With it
+  on the day shows net carbohydrate = carbohydrate minus fibre (Question 105; sugar alcohols not subtracted) from
+  `dayNetCarbs` (C-FO-47): an entry whose carbohydrate or fibre is unknown has no number and is counted as without a
+  value, a day with none known reads "necunoscut", never 0, and fibre above carbohydrate shows its typed message. Not shown
+  to a trainer; no settings screen. Not on the journal summary (SCR-010): the start bundle is at its gzip budget (D-481).

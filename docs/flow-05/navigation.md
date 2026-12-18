@@ -77,6 +77,9 @@ Signed in (any account)
 │   ├── /mancare/adauga ................... SCR-012 Label entry (new; ?data= ?copiaza= ?inlocuieste=)
 │   ├── /mancare/obiective ................ SCR-056 Goals and targets
 │   ├── /mancare/raport ................... SCR-064 Nutrition report (Task 135)
+│   ├── /mancare/mese ..................... SCR-066 Saved meals (Task 149; ?data=)
+│   ├── /mancare/analiza .................. SCR-067 Nutrient analysis (Task 154)
+│   ├── /mancare/rutine ................... SCR-068 Routine items (Task 197; ?rutina=)
 │   ├── /mancare/energie .................. SCR-013 Energy only (?data=)
 │   ├── /mancare/intrare/:id .............. SCR-014 Entry detail
 │   └── /mancare/intrare/:id/editeaza ..... SCR-012 Label entry (edit mode)
@@ -166,6 +169,9 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-39 | `/saptamana` | SCR-063 | S | client | F-017, F-018 | app | — |
 | RT-40 | `/mancare/raport` | SCR-064 | S | client | F-017 | food | — |
 | RT-41 | `/istoric` | SCR-065 | S | client | F-017, F-018 | app | — |
+| RT-42 | `/mancare/mese` | SCR-066 | S | client | F-017 | food | — |
+| RT-43 | `/mancare/analiza` | SCR-067 | S | client | F-017, F-094 | food | — |
+| RT-44 | `/mancare/rutine` | SCR-068 | S | client | F-017, F-031 | food | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

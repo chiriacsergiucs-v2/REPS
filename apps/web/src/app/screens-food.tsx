@@ -4,8 +4,9 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
-import { useEffect, type ComponentProps, type ReactElement } from 'react';
+import { useEffect, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
+  AnalysisScreen,
   EnergyOnlyScreen,
   FastingSection,
   FoodDayScreen,
@@ -17,7 +18,14 @@ import {
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
+  RoutineScreen,
+  SaveMealLink,
+  SavedMealScreen,
+  SuggestionsCard,
+  foodRoutineItems,
+  foodSavedMeals,
   foodSeriesReads,
+  foodSuggestions,
   TargetProgress,
   TargetsSection,
   WaterSection,
@@ -27,6 +35,7 @@ import {
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { useFoodContext } from './context-food.ts';
+import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { useRouter } from './router.tsx';
@@ -49,6 +58,10 @@ function TodayRedirect(): null {
   return null;
 }
 
+/** The suggestions card bound to its adapter (F-031 Scheduled food suggestions, Task 197); undefined while F-031 is off. */
+const SuggestionsSlot: ComponentType<Omit<ComponentProps<typeof SuggestionsCard>, 'suggestions'>> | undefined =
+  __FEATURE_F_031__ ? (props) => <SuggestionsCard {...props} suggestions={foodSuggestions} /> : undefined;
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -65,6 +78,9 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       GoalSlot={__FEATURE_F_093__ ? GoalProgress : undefined}
       NutrientSlot={__FEATURE_F_094__ ? NutrientTotals : undefined}
       TargetSlot={__FEATURE_F_095__ ? TargetProgress : undefined}
+      SaveMealSlot={__FEATURE_F_014__ ? SaveMealLink : undefined}
+      SuggestionsSlot={SuggestionsSlot}
+      NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
     />
   );
 }
@@ -133,6 +149,31 @@ function ReportRoute(): ReactElement | null {
   return <NutritionReportScreen today={ctx.today} load={loadReport} />;
 }
 
+/** RT-42 SCR-066 (Task 149): the saved meals read and write through their adapter; the day opens on `?data=`. */
+function MealsRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  if (!ctx) return null;
+  const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
+  return <SavedMealScreen {...ctx} savedMeals={foodSavedMeals} date={date} />;
+}
+
+/** RT-43 SCR-067 (Task 154): the nutrient rows of the range from the owner-only view; the screen sends nothing. */
+function AnalysisRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return <AnalysisScreen today={ctx.today} load={(from, to) => foodSeriesReads.getNutrientSeries(from, to)} />;
+}
+
+/** RT-44 SCR-068 (Task 197): the routine editor, opened on `?rutina=` from the card's "Editează". */
+function RoutineRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  if (!ctx) return null;
+  const itemId = uuidParam(new URLSearchParams(search).get('rutina'));
+  return <RoutineScreen {...ctx} routineItems={foodRoutineItems} suggestions={foodSuggestions} itemId={itemId} />;
+}
+
 function EntryRoute({ id }: { id: string }): ReactElement | null {
   const ctx = useFoodContext();
   const entryId = uuidParam(id);
@@ -189,6 +230,24 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
           <ReportRoute />
         </RouteGuard>
       );
+    case 'RT-42':
+      return __FEATURE_F_017__ ? (
+        <RouteGuard auth="signedIn" features={['F-017']}>
+          <MealsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-43':
+      return __FEATURE_F_017__ && __FEATURE_F_094__ ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-094']}>
+          <AnalysisRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-44':
+      return __FEATURE_F_031__ ? (
+        <RouteGuard auth="signedIn" features={['F-031']}>
+          <RoutineRoute />
+        </RouteGuard>
+      ) : null;
     case 'RT-10':
       return (
         <RouteGuard auth="signedIn" features={['F-017']}>

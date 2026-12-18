@@ -3194,6 +3194,15 @@
       "answer": "Owner decision 2026-12-18, in the Claude Code session: \"2 columns: S half, M full, L full tall\". S spans 1 of 2 columns and 1 row, M spans 2 columns and 1 row, L spans 2 columns and 2 rows; visible labels Mic, Mediu, Mare through t(); internal ids stay S, M and L.",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 769,
+      "title": "Task 289 (Manual code for a personal food): which printed code formats does the owner accept? The model accepts the GS1 trade item numbers of 8, 12, 13 and 14 digits with the mod-10 check digit; the source plan marks the accepted formats as owner-confirmed [VERIFY].",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
     }
   ]
 }

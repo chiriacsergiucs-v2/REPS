@@ -39864,11 +39864,15 @@
         ],
         "tests": []
       },
-      "evidence": "packages/domain-transfer/src/data/import-session.ts holds the held resent-import result, the sign-out generation and clearImportSession; wizard-store.ts registers its reset with onImportSessionCleared. Start JavaScript 119,418 -> 116,751 gzip bytes (local pnpm build, bundle-size.mjs budget: 97.8 %). Full test suite 1840 passed and build tests 29 passed locally.",
+      "evidence": "PR #289 (with Task 757, owner choice). packages/domain-transfer/src/data/import-session.ts holds the held resent-import result, the sign-out generation and clearImportSession; wizard-store.ts registers its reset with onImportSessionCleared. Start JavaScript 119,418 -> 116,751 gzip bytes (local pnpm build, bundle-size.mjs budget: 97.8 %). Full test suite 1840 passed and build tests 29 passed locally. With Task 757 on top: 117,037 gzip bytes (98.0 %).",
       "history": [
         {
           "date": "2026-12-18",
           "note": "Created after Task 757 (PR #289) failed S4 on the start budget with 11 bytes of headroom on main; owner chose to free start bytes and keep the cap."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Owner: put the fix in PR #289 rather than a separate PR."
         }
       ],
       "was": [],

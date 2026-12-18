@@ -1,7 +1,8 @@
 // The food export of SCR-055 (F-060 family; Task 98 on the web, Task 741 here): a date range and the food journal as CSV,
 // built on the device by formatFoodExportCsv (C-TR-11) over exportFood (C-TR-10), the web's own code and copy table, so the
 // CSV equals the web's for the same entries. An empty range shows the empty-history message and hands over no file. Same
-// share hand-off (React Native `Share`, the CSV as text) and online rule as the workout export. The dates are typed as
+// share hand-off (a .csv file named by formatFoodExportCsv, src/platform/files.ts, Task 740) and online rule as the
+// workout export. The dates are typed as
 // YYYY-MM-DD: a native date picker is Question 763.
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer';
 import { t, tFood } from '@reps/i18n';

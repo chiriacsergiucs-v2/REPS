@@ -2,7 +2,6 @@
 // The transfer data port is a fake.
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { Share } from 'react-native';
 import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
@@ -27,6 +26,11 @@ jest.mock('../../src/platform/commands.ts', () => ({
   checkClientVersion: jest.fn(async () => ({ ok: true, value: { supported: true } })),
 }));
 jest.mock('../../src/platform/features.ts', () => ({ newOperationId: () => '22222222-2222-4222-8222-222222222222' }));
+const mockFiles = { pickCsvFile: jest.fn(), shareCsvFile: jest.fn() };
+jest.mock('../../src/platform/files.ts', () => ({
+  pickCsvFile: (...args: unknown[]) => mockFiles.pickCsvFile(...args),
+  shareCsvFile: (...args: unknown[]) => mockFiles.shareCsvFile(...args),
+}));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 const mockTransfer: Record<string, jest.Mock> = {};
 const mockOffline = async () => ({ ok: false, error: { kind: 'offline' } });
@@ -57,6 +61,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   for (const key of Object.keys(mockTransfer)) mockTransfer[key]?.mockImplementation(mockOffline);
   mockOnline = true;
+  mockFiles.pickCsvFile.mockResolvedValue(null);
+  mockFiles.shareCsvFile.mockResolvedValue(true);
   mockTransfer.listSessions = jest.fn(async () => ok([{ id: 'w1' }]));
   mockTransfer.exportWorkouts = jest.fn(async () => ok([row]));
   mockTransfer.exportFood = jest.fn(async () => ok({ entries: [], totals: [] }));
@@ -68,14 +74,14 @@ beforeEach(() => {
 });
 
 describe('ExportScreen', () => {
-  it('shares the workouts CSV through the share sheet', async () => {
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
+  it('hands the workouts CSV to the share sheet as a .csv file named by formatExportCsv (Task 740)', async () => {
     await open(<ExportScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
-    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-    const message = (share.mock.calls[0]?.[0] as { message: string }).message;
-    expect(message).toContain('Genuflexiuni');
-    expect(message).toContain(t('export.col.exercise'));
+    await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(1));
+    const file = mockFiles.shareCsvFile.mock.calls[0]?.[0] as { fileName: string; text: string };
+    expect(file.fileName).toMatch(/^reps-antrenamente-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(file.text).toContain('Genuflexiuni');
+    expect(file.text).toContain(t('export.col.exercise'));
   });
   it('says there is nothing to export when there are no sessions, and offers no button', async () => {
     mockTransfer.listSessions = jest.fn(async () => ok([]));
@@ -96,7 +102,7 @@ describe('ExportScreen', () => {
     expect(await screen.findByText(t('export.failed'))).toBeTruthy();
   });
   it('says nothing was shared when the share sheet cannot open', async () => {
-    jest.spyOn(Share, 'share').mockRejectedValue(new Error('no'));
+    mockFiles.shareCsvFile.mockResolvedValue(false);
     await open(<ExportScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('export.send') }));
     expect(await screen.findByText(t('export.failed'))).toBeTruthy();
@@ -116,13 +122,36 @@ describe('food export section', () => {
     expect(screen.getByRole('button', { name: tFood('exportFood.download') })).toBeDisabled();
   });
   it('says there are no entries in an empty range and shares nothing', async () => {
-    const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
     await open(<ExportScreen />);
     await range('2026-12-01', '2026-12-10');
     await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
     expect(await screen.findByText(tFood('exportFood.none'))).toBeTruthy();
     expect(mockTransfer.exportFood).toHaveBeenCalledWith('2026-12-01', '2026-12-10');
-    expect(share).not.toHaveBeenCalled();
+    expect(mockFiles.shareCsvFile).not.toHaveBeenCalled();
+  });
+  it('hands the food CSV to the share sheet as a .csv file named by formatFoodExportCsv (Task 740)', async () => {
+    const entry = {
+      id: 'e1',
+      journalDate: '2026-12-05',
+      foodName: 'Ovăz',
+      labelEnergyValue: '380',
+      basis: 'per_100',
+      portionQuantity: null,
+      portionMeasure: null,
+      energyValue: '190',
+      energyUnit: 'kcal',
+      proteinPerBasis: null,
+      fatPerBasis: null,
+      carbohydratePerBasis: null,
+    };
+    mockTransfer.exportFood = jest.fn(async () => ok({ entries: [entry], totals: [] }));
+    await open(<ExportScreen />);
+    await range('2026-12-01', '2026-12-10');
+    await fireEvent.press(screen.getByRole('button', { name: tFood('exportFood.download') }));
+    await waitFor(() => expect(mockFiles.shareCsvFile).toHaveBeenCalledTimes(1));
+    const file = mockFiles.shareCsvFile.mock.calls[0]?.[0] as { fileName: string; text: string };
+    expect(file.fileName).toMatch(/^reps-mancare-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(file.text).toContain('Ovăz');
   });
   it('shows an error when the food export cannot be read', async () => {
     mockTransfer.exportFood = jest.fn(async () => err({ kind: 'offline' }));
@@ -159,6 +188,26 @@ describe('FileScreen', () => {
     await waitFor(() => expect(screen.queryByText(t('import.formatHint'))).toBeNull());
     await fireEvent.press(screen.getByRole('button', { name: t('action.continue') }));
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
+  });
+  it('takes a picked CSV file by its own name and shows the format choices (Task 740)', async () => {
+    mockFiles.pickCsvFile.mockResolvedValue({ name: 'antrenamente.csv', bytes: new TextEncoder().encode(csv) });
+    await open(<FileScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('import.chooseFile') }));
+    expect(await screen.findByText('antrenamente.csv')).toBeTruthy();
+    expect(screen.getByText(t('import.delimiter'))).toBeTruthy();
+  });
+  it('says the file cannot be read when the picked file cannot be read (Task 740)', async () => {
+    mockFiles.pickCsvFile.mockResolvedValue('unreadable');
+    await open(<FileScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('import.chooseFile') }));
+    expect(await screen.findByText(t('import.unreadable'))).toBeTruthy();
+  });
+  it('keeps the step as it was when the picker is cancelled (Task 740)', async () => {
+    await open(<FileScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('import.chooseFile') }));
+    await waitFor(() => expect(mockFiles.pickCsvFile).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(t('import.delimiter'))).toBeNull();
+    expect(screen.queryByText(t('import.unreadable'))).toBeNull();
   });
   it('says the file cannot be read for text that is not CSV-decodable', async () => {
     await open(<FileScreen />);

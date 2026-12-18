@@ -39608,7 +39608,7 @@
           "T-322"
         ]
       },
-      "evidence": "apps/web/src/app/dashboard: specs.ts (the WidgetSpec data: food_today M or L removable, workout_start M fixed, both singletons), client-home.tsx (views behind the feature constants), DashboardGrid.tsx (CMP-213 view mode) and WidgetFrame.tsx (CMP-214 section with its own error boundary and retry), dashboard.css (2-column grid). SCR-010 renders defaultLayout(client_home) through CMP-213 with the same headings, sections and order. Migration 20261224030200_dashboard_widget_types_client_home.sql seeds the two server registry rows; tests/shared/dashboard-registry.test.ts checks that app and server registries agree. T-322 in tests/find-it/app/scr-010.test.tsx; the existing SCR-010 tests pass unchanged (UI suite 973 passed locally).",
+      "evidence": "apps/web/src/app/dashboard: specs.ts (the WidgetSpec data: food_today M or L removable, workout_start M fixed, both singletons), client-home.tsx (views behind the feature constants), DashboardGrid.tsx (CMP-213 view mode) and WidgetFrame.tsx (CMP-214 section with its own error boundary and retry), dashboard.css (2-column grid). SCR-010 renders defaultLayout(client_home) through CMP-213 with the same headings, sections and order. Migration 20261224030200_dashboard_widget_types_client_home.sql seeds the two server registry rows; tests/shared/dashboard-registry.test.ts checks that app and server registries agree. PR #289. T-322 in tests/find-it/app/scr-010.test.tsx; the existing SCR-010 tests pass unchanged (UI suite 973 passed locally).",
       "history": [
         {
           "date": "2026-12-18",

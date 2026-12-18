@@ -3,6 +3,7 @@
 // are what the database lets this account read (C-CO-07, C-CO-06); the device only splits them by position.
 import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../../../../packages/i18n/src/ro-widgets.ts';
 import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';
@@ -76,7 +77,7 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
               <h2 id="conn-clients">{t('conn.myClients')}</h2>
               {hrefs.trainerHome ? (
                 <a className="btn btn--secondary consent__link-button" href={hrefs.trainerHome}>
-                  <span className="btn__label">{t('conn.trainerHome')}</span>
+                  <span className="btn__label">{tWidgets('conn.trainerHome')}</span>
                 </a>
               ) : null}
               {clients.length === 0 ? <EmptyState text={t('conn.noClients')} /> : null}

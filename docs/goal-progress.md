@@ -32,6 +32,26 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 - Lesson: check workflow runs (`actions/runs?head_sha=`), not check-run names, before a merge; a cancelled duplicate run can
   show a failed `verify`.
 
+## Track A: F-098 trainer home and client widgets (2026-12-18, goal runner auto merge)
+
+| Task | PR | Status |
+| --- | --- | --- |
+| 761 Trainer home SCR-069 at /conexiuni/panou, link on SCR-030 | #299 | merged (verify green on 967f5ae, run 50386386726) |
+| 763 Additional client widgets (8) | #303 | ready; merge when verify is green |
+
+Handoff (track A):
+
+- Done: Task 761 (shared `DashboardHost`, `TrainerHome`, `MyClientsWidget`, RT-45, migration `20261224030300`) and Task 763
+  (eight widgets in the lazy chunk `client-home-more.tsx`, `configureWidget`, migration `20261224030400`, `ro-widgets.ts`).
+- Next: Task 762 (other trainer widgets: Pending invitations, Weekly tag, pinned client widgets with `configKeys` and
+  reconcile of ended connections) can reuse `DashboardHost`, the `configure` view hook in `DashboardGrid.tsx` and
+  `configureWidget`. Task 758 stays partly done only for its trainer-home item now unblocked; Tasks 759 and 760 are open.
+- Start bundle is at 119,264 of 119,429 gzip bytes (D-481): 165 bytes of headroom. New client-home code must go in a lazy chunk.
+- Open question for the owner: the plate calculator shortcut should "open the breakdown with the last target", but the repo
+  stores no last target; it opens with an empty target (Task 763 history).
+- Debt: no new tests (D-729): rows for 761 and 763 in `planning/test-gaps.md`. Reviewer notes on #299 (non-blocking): empty-state
+  button shown when no widget can be added; alphabetical export order.
+
 ## Track C handoff (2026-12-18, F-015 barcode scan)
 
 | Step | Pull request | Status |

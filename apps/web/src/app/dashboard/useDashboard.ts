@@ -25,6 +25,8 @@ export type DashboardInput = {
   enabled: ReadonlySet<string>;
   /** A widget's title for messages, whether or not its feature is in this build. */
   titleOf: (type: string) => string;
+  /** False while the registry is still being completed (Task 763): the stored layout is not read yet, so no widget is dropped by mistake. */
+  ready?: boolean;
 };
 
 export type Dashboard = {
@@ -46,7 +48,7 @@ export type Dashboard = {
 const loadSync = () => import('./dashboard-sync.ts');
 
 export function useDashboard(input: DashboardInput): Dashboard {
-  const { surface, accountId, identity, registry, known, enabled, titleOf } = input;
+  const { surface, accountId, identity, registry, known, enabled, titleOf, ready = true } = input;
   const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
   const [shown, setShown] = useState<DashboardLayout>(fallback);
   const [draft, setDraft] = useState<DashboardLayout | null>(null);
@@ -78,6 +80,7 @@ export function useDashboard(input: DashboardInput): Dashboard {
   );
 
   useEffect(() => {
+    if (!ready) return;
     let live = true;
     void (async () => {
       const local = await layoutStore.get<CachedLayouts>(accountId);
@@ -98,7 +101,7 @@ export function useDashboard(input: DashboardInput): Dashboard {
     return () => {
       live = false;
     };
-  }, [accountId, surface, identity, apply, remember]);
+  }, [accountId, surface, identity, apply, remember, ready]);
 
   const done = useCallback(async () => {
     if (!draft) return;

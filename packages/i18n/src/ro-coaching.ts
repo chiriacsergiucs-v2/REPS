@@ -9,7 +9,6 @@ export const roCoaching = {
   'conn.invite': 'Invită un client',
   'conn.pending': 'Invitații în așteptare ({n})',
   'conn.noTrainers': 'Nu ai nicio conexiune cu un antrenor.',
-  'conn.trainerHome': 'Panou antrenor',
   'conn.noClients': 'Nu ai încă clienți conectați.',
   'conn.sharedWithTrainer': 'Partajat: {categories}',
   'conn.sharedWithYou': 'Partajează cu tine: {categories}',

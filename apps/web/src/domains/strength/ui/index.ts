@@ -5,6 +5,7 @@ export { CalendarScreen } from './CalendarScreen.tsx';
 export { ExerciseHistoryScreen, type ProgressSlot, type RecordsSlot } from './ExerciseHistoryScreen.tsx';
 export { ProgressGraph } from './ProgressGraph.tsx';
 export { RecordsSection } from './RecordsSection.tsx';
+export { PlatesDialog } from './dialogs.tsx';
 export { SessionScreen } from './SessionScreen.tsx';
 export { WorkoutsScreen } from './WorkoutsScreen.tsx';
 export { WorkoutStartCard } from './WorkoutStartCard.tsx';

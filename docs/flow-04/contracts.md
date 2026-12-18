@@ -54,6 +54,9 @@
   C-FO-37 `skipFoodSuggestion` (tables `food_routine_items`, `food_suggestion_states`, owner-only); §3 lists the
   three functions. Tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-15 (Epic 127 Exercise, steps and activity logging, PF-034; change class C4, owner scope decision 2026-12-15; ADR-030, Task 83):** planned, not built: the strength domain gets the owner-only `ActivityEntry` type, table `strength_activity_entries`, commands `strength_log_activity`, `strength_revise_activity`, `strength_set_activity_deleted` and the read `strength_list_activities(p_from, p_to)`. Their §2.5 rows are added by the tasks that build them (Tasks 84 and 86), so no contract row exists yet. No trainer path. The calorie-burn estimate is derived on read in two forms (ADR-030 decision 3) and is a later task.
+- **Revision 2026-12-18 (Task 753, F-098 Customizable home dashboard, ADR-033):** C-PL-06 (the dashboard layout model in
+  `@reps/shared/dashboard`), C-ID-13 `getDashboardLayout` and C-ID-14 `setDashboardLayout` (BR-050, BR-051); AC-F098-01..13
+  added to §5.
 - **Revision 2026-12-15 (F-055 Estimated one-rep max, F-096 Personal records per exercise, F-097 Exercise progress graph; change class C4, owner-approved in the 2026-12-15 session; D-495..D-501, ADR-029):** §2.5 adds C-ST-27 to C-ST-29 (pure device models) and the types `OneRepMaxEstimate`, `ExerciseRecords`, `RecordSource` and `ProgressPoint`. No new server function, table or view: the models read `listSessions` (C-ST-12), whose authorization is decided in the database. Impact: C-ST-27..29 → AC-F055-01..03, AC-F096-01..06, AC-F097-01..03 → T-300..T-309.
 - **Revision 2026-12-15 (F-093 Personal calorie and macro goals, F-094 Nutrient values on food entries, F-095 Nutrient and water targets; change class C4, owner-approved in the 2026-12-15 session; D-482..D-485, ADR-026):** §2.4 adds six optional nutrient fields to `LabelEntryInput` and `FoodEntry` (C-FO-01, C-FO-02, C-FO-06, C-FO-07, C-FO-08), the types `FoodGoal`, `GoalError`, `NutrientTarget`, `TargetError` and `DayNutrients`, and C-FO-22 to C-FO-31. Impact: C-FO-22..31 → T-261 to T-285 → WP-096, WP-097, WP-098.
 - **Revision 2026-12-14 (F-091 Water tracking, F-092 Intermittent fasting; change class C4, owner-approved in the 2026-12-14 session; D-477, D-478, ADR-025):** §2.4 adds C-FO-13 to C-FO-21 (water entries, fasting) with the types `WaterEntry`, `WaterError`, `Fast` and `FastError`; both are owner-only. Impact: C-FO-13..21 → T-247 to T-260 → WP-093, WP-094.
@@ -197,13 +200,14 @@ export type PendingCommand = { accountId: AccountId; operationId: OperationId; n
 | C-PL-03 | `draftStore` | device | device | `get(accountId)`, `put(draft)`, `remove(accountId)` → `Result<WorkoutDraft \| null, DraftStoreError>` | `{ kind: 'unreadable'; raw: unknown }`, `{ kind: 'storage_unavailable' }` | Account-scoped key (F-019 E2) | `put` is a full replace of the account's record | `src/platform/device-store`, IndexedDB `reps` / `workoutDrafts` (D-419); the same pattern keeps the import wizard draft in `importDrafts` (D-453) | AC-F019-01, AC-F019-02 |
 | C-PL-04 | `pendingCommands` | device | device | `put({ accountId; operationId; name; input })`, `remove(operationId)`, `list(accountId)` → `Result<PendingCommand[], DraftStoreError>`; at launch the app resends each listed command with its stored id | `{ kind: 'storage_unavailable' }` (the command is then not sent and the screen says so) | Account-scoped key | `put` before send; `remove` on a definitive answer (D-427, BR-019) | `src/platform/device-store`, IndexedDB `reps` / `pendingCommands`; `navigator.storage.persist()` requested on the first write (D-429) | AC-F004-01, AC-F004-03 |
 | C-PL-05 | `checkClientVersion` | query | any signed-in account (never `anon`, D-450) | `()` → `{ supported: boolean }` (this build ≥ `platform_min_client_version()`) | `Transport`, `Unauthenticated`, `Invalid` | — | — | `platform_min_client_version` (§4.1, `authenticated` only); checked after sign-in; an unsupported build shows "Update required" and sends no command (D-450) | — (ADR-019 rollback) |
+| C-PL-06 | dashboard layout model | model | device; the same rules run in C-ID-14 | `validateLayout(layout, registry)` → `Result<DashboardLayout, LayoutError>`; `moveWidget`, `resizeWidget`, `addWidget`, `removeWidget` → `Result<DashboardLayout, LayoutError>`; `reconcileLayout(layout, registry, enabled)` → `{ layout; dropped: WidgetPlacement[] }`; `defaultLayout(surface, registry)` → `DashboardLayout`. `DashboardLayout = { version: 1; surface; widgets: { id; type; size: 'S' \| 'M' \| 'L'; config }[] }` | `LayoutError` kinds of BR-050 | — | Pure | `@reps/shared/dashboard` (ADR-033); the registry is passed in by each app | AC-F098-02, AC-F098-04, AC-F098-05, AC-F098-13 |
 
 `CommandName` is the union of the SQL function names in §3; the platform maps `name` to `rpc(name, args)` and is the
 only module that imports the backend SDK (EN-5).
 
 ## 2. Domain contracts
 
-### 2.1 identity (F-001)
+### 2.1 identity (F-001, F-098)
 
 ```ts
 export type Profile = { id: AccountId; email: string; displayName: string | null; createdAt: Instant };
@@ -228,6 +232,8 @@ export type ConsentStatus = 'none' | 'given' | 'withdrawn';   // from the latest
 | C-ID-11 | `getAppSettings` | query | signed-in | `()` → `Result<AppSettings, Unauthenticated \| Transport>` | as typed | Every signed-in account reads (RLS) | — | table `app_settings` | Task 694 |
 | C-ID-12 | `setAppSetting` | command | admin | `({key, value, baseRevision})` → `Result<AppSetting, Denied \| Invalid \| StaleRevision<AppSetting>>` | `denied`, `invalid` (key, value, baseRevision), `stale_revision`, `operation_conflict` | `private.is_admin()`; fixed keys and values; audit row | idempotent by operation id | function `admin_set_app_setting` | Task 694 |
 | C-ID-09 | `getHealthConsents` | query | signed-in | `()` → `Result<HealthConsent[], Unauthenticated \| Transport>` | as typed | Own rows only (RLS) | — | table `identity_health_consents` | AC-F001-05, AC-F001-09 |
+| C-ID-13 | `getDashboardLayout` | query | signed-in | `{ surface: 'client_home' \| 'trainer_home' }` → `Result<DashboardLayoutRecord \| null, Unauthenticated \| Transport>`, `DashboardLayoutRecord = { surface; layout: DashboardLayout; revision: number; updatedAt: Instant }` | as typed | Own row only (RLS, BR-051) | — | function `identity_get_dashboard_layout` over table `identity_dashboard_layouts` | AC-F098-07, AC-F098-10 |
+| C-ID-14 | `setDashboardLayout` | command | signed-in | `{ surface; layout: DashboardLayout; baseRevision: number \| null }` → `Result<DashboardLayoutRecord, Invalid<LayoutError> \| StaleRevision<DashboardLayoutRecord> \| CommonCommandError>` | `invalid` with the `LayoutError` kinds of BR-050; `stale_revision` with the current record; `operation_conflict` | Own row only; `security definer`, `auth.uid()` required; the server runs the rules of C-PL-06 (BR-050, BR-051) | `operationId` + `baseRevision` (null creates the first row) | `identity_set_dashboard_layout`; not behind the health-consent gate, which covers only `food_*`, `strength_*` and the import commands (`supabase/migrations/20261222060100_transfer_activities.sql:130`) | AC-F098-04, AC-F098-08, AC-F098-10, AC-F098-13 |
 
 Every `food_*`, `strength_*` and `transfer_import_batch` command answers `ConsentRequired` without a current consent of
 its subject and stores nothing (D-494, AC-F001-06); a delete stays open after a withdrawal (AC-F001-07).
@@ -887,6 +893,19 @@ or layout are FLOW 05 work on top of the listed contract.
 | AC-F095-04 | C-FO-31 | D-484 |
 | AC-F095-05 | C-FO-28, C-FO-31 | D-484 |
 | AC-F095-06 | C-FO-30 | D-484 |
+| AC-F098-01 | C-ID-13, C-PL-06 | Default layout of the client home |
+| AC-F098-02 | C-PL-06 | Edit mode is screen work on top |
+| AC-F098-03 | C-PL-06 | Announcements are screen work |
+| AC-F098-04 | C-PL-06, C-ID-14 | BR-050 |
+| AC-F098-05 | C-PL-06 | `reconcileLayout` |
+| AC-F098-06 | — | Screen work: per-widget error boundary |
+| AC-F098-07 | C-ID-13, C-ID-14 |  |
+| AC-F098-08 | C-ID-14 | `stale_revision` with the current record |
+| AC-F098-09 | C-PL-06 | Fixed widgets |
+| AC-F098-10 | C-ID-13, C-ID-14 | BR-051 |
+| AC-F098-11 | C-CO-06, C-CO-07 | Link shown from existing reads |
+| AC-F098-12 | C-PL-06, C-CO-10 | Denied read through `can_read` |
+| AC-F098-13 | C-PL-06, C-ID-14 | BR-050 |
 
 ### Uncovered acceptance criteria
 

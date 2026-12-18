@@ -134,6 +134,10 @@ Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `a
 | UI-124 | ConsentWithdrawnBanner (CMP-212) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent journal routes, SCR-010) |
 | UI-125 | ReminderForm (CMP-130) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent SCR-027) |
 | UI-126 | RenameExerciseForm (CMP-131) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent SCR-028) |
+| UI-127 | Trainer home (SCR-069) /conexiuni/panou | page | trainer | F-067 Pending coaching invitations; F-068 Pinned trainer preparation note; F-090 Trainer reads an authorized client journal; F-093 Personal calorie and macro goals; F-098 Customizable home dashboard | app (composes consent, coaching, strength, food) | screens.md › SCR-069 | not drawn (widgets drawn in the dashboard canvas https://claude.ai/artifact/2ynTTh6Z5SRx62vDRhbPJr) | in scope |
+| UI-128 | DashboardGrid (CMP-213) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
+| UI-129 | WidgetFrame (CMP-214) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
+| UI-130 | AddWidgetSheet (CMP-215) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
 
 Totals: 41 screens and dialogs, 85 components, 126 items; 41 drawn (UI-001 to UI-041, all screens; components not drawn separately). Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
 

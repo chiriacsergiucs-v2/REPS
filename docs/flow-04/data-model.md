@@ -171,6 +171,22 @@ granted_at, granted_by)` is readable and writable by no API role; a row is added
 admin role grants nothing on journal tables: `can_read` and every journal policy are unchanged (ADR-031). This does not
 add a role column to the profile (D-318).
 
+### Entity: DashboardLayout (`identity_dashboard_layouts`) — owner: identity (F-098; ADR-033, Task 753)
+
+| Field | Type | Null | Notes |
+| --- | --- | --- | --- |
+| account_id | uuid | no | PK part; FK to `identity_profiles`, cascade on account deletion |
+| surface | text | no | PK part; `client_home` or `trainer_home` |
+| layout | jsonb | no | `{ version: 1, surface, widgets: [{ id, type, size, config }] }`; at most 24 widgets and 8 KB serialized (BR-050) |
+| revision | integer | no | Starts at 1; the base of the next write (ADR-012) |
+| updated_at | instant | no | Server time |
+
+Invariants: one row per account and surface; owner-only select; nobody writes directly; the only write is C-ID-14 with an
+operation receipt (BR-051). Not a journal category: absent from `can_read`, never in a trainer response. `config` holds
+ids only (an exercise id, or a relationship id on the trainer home), never a name or journal content (QG-05). A pinned
+relationship id can outlive its relationship until the next save after reconcile (legal item 50). The full copy of an
+access request includes the rows (`account_id`, §6.5).
+
 ### Entity: OperationReceipt (`platform_operations`) — owner: identity/platform (F-004)
 
 | Field | Type | Null | Notes |
@@ -1939,6 +1955,7 @@ periods below stay as recorded.
 | Operation receipts | `private.platform_purge_receipts` (§4.1), by `created_at`; a receipt must outlive any retry the device can still send (pending commands retry at the next launch, D-317, D-427), and its period must not exceed the soft-delete period, so no receipt keeps a copy of a purged row (D-435, FLOW 09 RV2-015) | OPEN-403 |
 | Account deletion | `private.delete_account(p_account uuid)` (§4.1) run by the operator. Order (D-434): (1) receipts of other actors whose stored value belongs to the account (`result.value.client_id`, for example a trainer's note receipts) are deleted (D-435); (2) the account's strength sessions are deleted first (their sets cascade; sets reference exercises without a cascade, so a single cascade from `auth.users` would fail on that check); (3) the `auth.users` row is deleted, which cascades through `identity_profiles` to every owned row: food, strength, transfer, relationships (and with them grant versions, notes, comments, cues), invitations the account issued, its own receipts, its pilot roster and pairing rows (the freeze trigger lets rows of a deleted account go); (4) invitations the account accepted keep `status = accepted` and `accepted_at`, with `accepted_by` and `relationship_id` set null; (5) `measurement_account_deleted` records an `account_deleted` event. Pilot events are never rewritten: they keep the ids (no FK, D-413). Whether events must instead lose the ids is part of OPEN-314 and would need a decision that overrides their append-only rule. Verified for a connected client, a connected trainer and a client with a pending invitation (`sql-checks.sql`) | Operator procedure (D-488): `docs/runbooks/account-deletion.md`; built by WP-083 (T-189, T-227) |
 | Access request (full copy) | `private.export_account(p_account uuid)` (WP-083) run by the operator: every row of every public table that names the account under `client_id`, `trainer_id`, `actor_id`, `account_id`, `changed_by`, `set_by` or `accepted_by` (and its profile), read from the catalog so a new table is included; token, code and payload hashes are left out. Runbook `docs/runbooks/access-request-export.md`; T-299, rehearsed on staging as T-190 | — |
+| Dashboard layouts (F-098) | Deleted with the account (FK cascade); a trainer layout may keep the relationship id of a client whose account was deleted until its next save (legal item 50) | Until account deletion (D-488) |
 | Unpinned preparation note | Hidden at unpin (`deleted_at`, FLOW 03 D-348); purged with the soft-deleted rows | OPEN-317, OPEN-314 |
 | Device drafts | Removed by discard or confirmed finish only | — |
 | Downloaded exports | Outside Reps's control; stated before download [B:438] | — |

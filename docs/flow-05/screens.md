@@ -114,6 +114,7 @@
 | SCR-066 | Saved meals | `/mancare/mese` | food | F-017 | page |
 | SCR-067 | Nutrient analysis | `/mancare/analiza` | food | F-017, F-094 | page |
 | SCR-068 | Routine items | `/mancare/rutine` | food | F-017 | page |
+| SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -300,7 +301,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Objective:** the landing screen; today's food and workout at a glance with the two first actions (J-01 step 3) and
   the connection banner after accepting an invitation (J-01 step 4). A launch with a recoverable draft does not stop
   here: it opens SCR-021 directly (UI-D23, F-019 step 1, RV3-008).
-- **Features:** F-017, F-018, F-019, F-020 (banner), F-098 (widget layout; design in Task 753, ADR-033). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
+- **Features:** F-017, F-018, F-019, F-020 (banner), F-098 (widget layout, ADR-033, Task 753). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
   decline (SCR-032).
 - **Layout:**
 
@@ -351,6 +352,30 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (The percentages count only the entries that have values.) [P]; a day with any kJ entry shows no percentage and
   `k:food.day.breakdown.kj` "Procentele nu se afișează într-o zi cu intrări în kJ." (Percentages are not shown on a day
   with kJ entries.) [P]. An unknown macro is never shown as 0 and gets no share.
+- **Dashboard layout (F-098, ADR-033, Task 753):** the content above is the default client-home layout, rendered from
+  the widget registry through CMP-213 DashboardGrid (C-ID-13, C-PL-06); a new account sees exactly this composition
+  (AC-F098-01). Widgets flow in list order on 2 columns: S takes one column, M and L both, L two rows; nothing is
+  reordered to fill a gap (Question 768). `k:dashboard.edit` "Personalizează" (Customize) [P] after the date opens edit
+  mode: each widget is a CMP-214 WidgetFrame with `k:dashboard.moveUp` "Mută sus" (Move up) [P], `k:dashboard.moveDown`
+  "Mută jos" (Move down) [P], `k:dashboard.size` "Mărime" (Size) [P] (a menu of the type's sizes:
+  `k:dashboard.size.small` "Mic" (Small) [P], `k:dashboard.size.medium` "Mediu" (Medium) [P], `k:dashboard.size.large`
+  "Mare" (Large) [P]), `k:dashboard.configure` "Configurează" (Configure) [P] when the type has settings and
+  `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
+  link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
+  AddWidgetSheet; `k:dashboard.reset` "Resetează la implicit" (Reset to default) [P]; `k:dashboard.done` "Gata" (Done)
+  [P] saves (C-ID-14); `k:dashboard.cancel` "Renunță" (Cancel) [P] discards. Each change is announced in the toast
+  region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
+  `k:dashboard.resized` "{widget}: mărimea {size}" ({widget}: size {size}) [P], `k:dashboard.added` "{widget} adăugat"
+  ({widget} added) [P], `k:dashboard.removed` "{widget} eliminat" ({widget} removed) [P]; focus stays on the moved
+  widget's toolbar (AC-F098-03). Messages: `k:dashboard.dropped` "Widgeturi scoase pentru că nu mai sunt disponibile:
+  {widgets}." (Widgets removed because they are no longer available: {widgets}.) [P] as a status after reconcile
+  (AC-F098-05); `k:dashboard.conflict` "Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată."
+  (The layout was changed on another device. We loaded the saved version.) [P] (AC-F098-08); `k:dashboard.tooMany`
+  "Poți avea cel mult 24 de widgeturi." (You can have at most 24 widgets.) [P]; offline, "Personalizează" is disabled
+  with `k:dashboard.offline` "Poți personaliza când ai conexiune." (You can customize when you are online.) [P]. A
+  widget's own loading, empty and error states are those of its section above; a failing widget shows
+  `k:error.generic` and "Încearcă din nou" and the others stay usable (AC-F098-06). Widget titles and the added widgets'
+  copy are written with them (Tasks 757, 763).
 - **States:**
 
 | State | Visible |
@@ -366,7 +391,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Accessibility:** two `section`s with `h2` headings; `h1` = "Jurnal" and the date is a separate `p` after it
   (RV3-022); the banner is `role=status`.
 - **Responsive:** 390 px stacked; 1280 px two panes.
-- **Proves:** AC-F001-01, AC-F001-02 (relaunch shows SCR-010, not SCR-001), AC-F008-04 (via SCR-029).
+- **Proves:** AC-F001-01, AC-F001-02 (relaunch shows SCR-010, not SCR-001), AC-F008-04 (via SCR-029), AC-F098-01,
+  AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-06, AC-F098-07, AC-F098-08, AC-F098-09.
 - **UIAC:**
   - UIAC-SCR010-01: Given a new account at 390 and 1280 px, When SCR-010 opens, Then "Adaugă mâncare" and "Începe
     antrenamentul" are found as buttons and no "0 kcal" text exists.
@@ -376,6 +402,16 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     Partajat: antrenamente" is shown as a status.
   - UIAC-SCR010-04: Given a draft whose finish is unconfirmed, When SCR-010 opens, Then "Antrenament neconfirmat" and
     "Încearcă din nou" are found and neither "Începe antrenamentul" nor "Continuă antrenamentul" exists (RV3-003).
+  - UIAC-SCR010-05: Given a new account at 390 and 1280 px, When SCR-010 opens, Then the food section with "Adaugă
+    mâncare" is found before the workout card with "Începe antrenamentul" (default layout, AC-F098-01).
+  - UIAC-SCR010-06: Given "Personalizează" chosen at 390 px, When "Mută jos" of the first widget is activated, Then its
+    new position is announced, focus is on that widget's toolbar, and the workout widget has no "Elimină"
+    (AC-F098-02, AC-F098-03, AC-F098-09).
+  - UIAC-SCR010-07: Given a stored layout with a widget of a feature that is not enabled, When SCR-010 opens, Then the
+    widget is absent and the status "Widgeturi scoase pentru că nu mai sunt disponibile" names it (AC-F098-05).
+  - UIAC-SCR010-08: Given a save answered with a stale revision, When "Gata" is activated, Then the conflict message is
+    shown and the saved layout is rendered; Given a reload, Then the saved layout is rendered (AC-F098-07, AC-F098-08);
+    Given one widget whose read fails, Then it shows "Încearcă din nou" and the other widgets are found (AC-F098-06).
 
 ## SCR-011 Food day
 
@@ -1400,7 +1436,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   last loaded lists with banner; sharing labels are the last server-confirmed values (labelled as such on SCR-033).
 - **Accessibility:** each list is a `ul` of links whose names include the sharing summary.
 - **Responsive:** 390 px stacked; 1280 px two panes.
-- **Proves:** AC-F020-01 (trainer side: client shows as connected), AC-F090-01 (client list: accepted connections only).
+- **Proves:** AC-F020-01 (trainer side: client shows as connected), AC-F090-01 (client list: accepted connections only),
+  AC-F098-11 (trainer-home link).
 - **UIAC:**
   - UIAC-SCR030-01: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
     "Invită un client" is present and "Clienții mei" is absent; Given one accepted client, Then "Clienții mei" lists it
@@ -1412,6 +1449,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR030-04: Given T connected to A and B and holding a pending invitation for C, When T opens SCR-030, Then A
     and B are listed under "Clienții mei" with their shared categories and C appears only under "Invitații în
     așteptare" (AC-F090-01).
+  - UIAC-SCR030-05: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
+    the "Panou antrenor" link is absent; Given one accepted client, Then the link is found and opens SCR-069
+    (AC-F098-11).
+- **Trainer home link (F-098, Question 769):** once the account has a client relationship or a pending invitation, a link
+  `k:conn.trainerHome` "Panou antrenor" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
 - **Weekly tag (Task 342, PF-131):** with F-090 a panel under "Clienții mei" shows, per client, the tag for the shown
   week (previous and next week), set or cleared by the trainer (C-CH-16, C-CH-17, read C-CH-18), and a filter that lists
   only the clients with the chosen tag. Authorization is the policy of `coaching_week_tags` (Task 341).
@@ -2819,6 +2861,16 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F097-01 | SCR-060 |
 | AC-F097-02 | SCR-060 |
 | AC-F097-04 | SCR-060 |
+| AC-F098-01 | SCR-010 |
+| AC-F098-02 | SCR-010, SCR-069 |
+| AC-F098-03 | SCR-010, SCR-069 |
+| AC-F098-05 | SCR-010 |
+| AC-F098-06 | SCR-010 |
+| AC-F098-07 | SCR-010 |
+| AC-F098-08 | SCR-010 |
+| AC-F098-09 | SCR-010 |
+| AC-F098-11 | SCR-030, SCR-069 |
+| AC-F098-12 | SCR-069 |
 
 ### Unmapped criteria (not UI-visible)
 
@@ -2858,6 +2910,9 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F096-07 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-306) |
 | AC-F097-03 | A draft is not plotted; no screen issues it | Unit test (T-307) |
 | AC-F097-05 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-309) |
+| AC-F098-04 | Layout validation and refusal; the server answers it | Unit and integration tests (T-316, T-319) |
+| AC-F098-10 | Reads and writes by another account; no screen issues them | Security test (T-318) |
+| AC-F098-13 | The limit is refused by the model and the server | Unit and integration tests (T-316, T-319) |
 
 ## Decisions of this document
 
@@ -3120,6 +3175,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `conn.sharedWithTrainer` | Partajat: {categories} | Shared: {categories} | proposed copy |
 | `conn.sharedWithYou` | Partajează cu tine: {categories} | Shares with you: {categories} | proposed copy |
 | `conn.title` | Conexiuni | Connections | proposed copy |
+| `conn.trainerHome` | Panou antrenor | Trainer panel | proposed copy |
 | `consent.agree` | Sunt de acord | I agree | approved (owner, 2026-12-15) |
 | `consent.controller` | Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare. | Controller: {name}, a provisional name. The firm's details will be shown before launch. | approved (owner, 2026-12-15) |
 | `consent.controllerNamed` | Operator: {name}. | Controller: {name}. | approved (owner, 2026-12-15) |
@@ -3134,6 +3190,27 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.title` | Acord pentru datele de sănătate | Consent for health data | approved (owner, 2026-12-15) |
 | `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge. | You can withdraw consent at any time from Account. After withdrawing you can no longer add entries; existing ones stay and you can delete them. | approved (owner, 2026-12-15) |
 | `consent.withdrawnBanner` | Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele. | You withdrew consent for health data. You can see and delete entries but cannot add others. | approved (owner, 2026-12-15) |
+| `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
+| `dashboard.added` | {widget} adăugat | {widget} added | proposed copy |
+| `dashboard.cancel` | Renunță | Cancel | proposed copy |
+| `dashboard.configure` | Configurează | Configure | proposed copy |
+| `dashboard.conflict` | Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată. | The layout was changed on another device. We loaded the saved version. | proposed copy |
+| `dashboard.done` | Gata | Done | proposed copy |
+| `dashboard.dropped` | Widgeturi scoase pentru că nu mai sunt disponibile: {widgets}. | Widgets removed because they are no longer available: {widgets}. | proposed copy |
+| `dashboard.edit` | Personalizează | Customize | proposed copy |
+| `dashboard.moved` | {widget}: poziția {position} din {total} | {widget}: position {position} of {total} | proposed copy |
+| `dashboard.moveDown` | Mută jos | Move down | proposed copy |
+| `dashboard.moveUp` | Mută sus | Move up | proposed copy |
+| `dashboard.offline` | Poți personaliza când ai conexiune. | You can customize when you are online. | proposed copy |
+| `dashboard.remove` | Elimină | Remove | proposed copy |
+| `dashboard.removed` | {widget} eliminat | {widget} removed | proposed copy |
+| `dashboard.reset` | Resetează la implicit | Reset to default | proposed copy |
+| `dashboard.resized` | {widget}: mărimea {size} | {widget}: size {size} | proposed copy |
+| `dashboard.size` | Mărime | Size | proposed copy |
+| `dashboard.size.large` | Mare | Large | proposed copy |
+| `dashboard.size.medium` | Mediu | Medium | proposed copy |
+| `dashboard.size.small` | Mic | Small | proposed copy |
+| `dashboard.tooMany` | Poți avea cel mult 24 de widgeturi. | You can have at most 24 widgets. | proposed copy |
 | `date.nextDay` | Ziua următoare | Next day | proposed copy |
 | `date.nextMonth` | Luna următoare | Next month | proposed copy |
 | `date.pick` | Alege data | Pick a date | proposed copy |
@@ -3663,6 +3740,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `timer.stop` | Oprește | Stop | proposed copy |
 | `timer.title` | Cronometru de pauză · {exercise} | Rest timer · {exercise} | proposed copy |
 | `trainer.previousSession` | Data trecută ({date}): | Last time, on {date}: | proposed copy |
+| `trainerHome.empty` | Adaugă un widget ca să-ți vezi clienții aici. | Add a widget to see your clients here. | proposed copy |
+| `trainerHome.pinnedGone` | Am scos un widget: un client nu mai partajează aceste date. | We removed a widget: a client no longer shares this data. | proposed copy |
+| `trainerHome.title` | Panou antrenor | Trainer panel | proposed copy |
 | `tsession.title` | {label} · antrenament din {date} | {label} · workout from {date} | approved (owner, 2026-12-14) |
 | `workouts.calendar` | Calendar | Calendar | proposed copy |
 | `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. | Could not restore the workout. | proposed copy |
@@ -3678,7 +3758,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 736 keys; 658 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 
@@ -3797,3 +3877,58 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
   `dayNetCarbs` (C-FO-47): an entry whose carbohydrate or fibre is unknown has no number and is counted as without a
   value, a day with none known reads "necunoscut", never 0, and fibre above carbohydrate shows its typed message. Not shown
   to a trainer; no settings screen. Not on the journal summary (SCR-010): the start bundle is at its gzip budget (D-481).
+
+## SCR-069 Trainer home
+
+- **Objective:** a trainer's own customizable overview of their clients (F-098, Question 766), separate from the client
+  home of the same account. It composes existing trainer screens and reads; it adds no data path.
+- **Features:** F-067, F-068, F-090, F-093, F-098. **Route:** RT-45 (signed in). **Entry:** the `k:conn.trainerHome`
+  link on SCR-030, shown only once the account has a client relationship or a pending invitation (UI-D01, Question
+  769); "Conexiuni" stays the current navigation destination.
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ h1 Panou antrenor            │
+│ [ Personalizează ]           │
+│ ┌ My clients (L) ──────────┐ │ CMP-161 rows → SCR-042
+│ └──────────────────────────┘ │
+│ ┌ Invitations (S) ┐┌ Pinned ┐│ → SCR-041 · → SCR-042
+│ ┌ Client's last session (M)┐ │ date and exercises → SCR-044
+│ ┌ Client's food today (M) ─┐ │ entries, no totals → SCR-045
+└──────────────────────────────┘
+1280 px: the same list in a 720 px column
+```
+
+- **Components:** CMP-213, CMP-214, CMP-215, CMP-161, CMP-019, CMP-020.
+- **Data dependencies:** `getDashboardLayout({ surface: 'trainer_home' })` (C-ID-13), `setDashboardLayout` (C-ID-14),
+  `reconcileLayout` (C-PL-06); widgets: `listMyConnections()` (C-CO-07), `listPendingInvitations()` (C-CO-06),
+  `listWeekTags` (C-CH-18), and for a pinned client `listSessions({ clientId })` (C-ST-12), `getClientFoodDay` (C-FO-08),
+  `getPreparationNote` (C-CH-11), `getClientGoals` (C-FO-25). Every client read is decided by `can_read` (C-CO-10).
+- **State ownership:** server queries per widget; device — the cached layout; local — edit mode and unsaved changes.
+- **Actions:** the edit mode of SCR-010 with the same keys; a pinned-client widget's `k:dashboard.configure` chooses one
+  accepted client and stores only the relationship id (AC-F098-12).
+- **Copy:** `k:trainerHome.title` "Panou antrenor" (Trainer panel) [P]; `k:trainerHome.empty` "Adaugă un widget ca să-ți
+  vezi clienții aici." (Add a widget to see your clients here.) [P]; `k:trainerHome.pinnedGone` "Am scos un widget: un
+  client nu mai partajează aceste date." (We removed a widget: a client no longer shares this data.) [P].
+- **States:**
+
+| State | Visible |
+| --- | --- |
+| Loading | Each widget shows CMP-020 skeleton lines independently |
+| Empty | `k:trainerHome.empty` with "Adaugă un widget" |
+| Error | The failing widget shows `k:error.generic` + "Încearcă din nou"; the others stay usable |
+| Denied | A pinned-client read is denied: the widget is dropped by reconcile and `k:trainerHome.pinnedGone` is shown, with no client data (AC-F098-12) |
+| Offline | Banner; the cached layout; "Personalizează" disabled as on SCR-010 |
+
+- **Accessibility:** one `h1`; each widget is a `section` named by its title; edit mode as SCR-010.
+- **Responsive:** 390 px two columns; 1280 px the same list in one 720 px column.
+- **Validation:** BR-050. No trainer widget shows a total, average or count over a client's entries (AC-F003-04).
+- **Proves:** AC-F098-02, AC-F098-03, AC-F098-11, AC-F098-12.
+- **UIAC:**
+  - UIAC-SCR069-01: Given trainer T with one accepted client A, When SCR-069 opens at 390 and 1280 px, Then "Panou
+    antrenor" is the heading and the client-home widgets of T are not shown (AC-F098-11).
+  - UIAC-SCR069-02: Given a pinned-client widget for A, When A ends the connection and SCR-069 opens, Then the widget is
+    absent, the status "Am scos un widget" is found and no text of A's journal exists (AC-F098-12).
+  - UIAC-SCR069-03: Given "Personalizează" chosen, When "Mută sus" of the second widget is activated, Then its new position
+    is announced and focus stays on its toolbar (AC-F098-02, AC-F098-03).

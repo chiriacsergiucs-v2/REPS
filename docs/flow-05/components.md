@@ -620,6 +620,22 @@ nou acordul" link.
 **CMP-212 ConsentWithdrawnBanner** — journal routes after a withdrawal (WP-065, D-494): a `role=status` line and the "Dă
 din nou acordul" link to SCR-057; not dismissible.
 
+**CMP-213 DashboardGrid** — SCR-010, SCR-069 (F-098, ADR-033): `{ surface: 'client_home' | 'trainer_home'; registry:
+WidgetRegistry; layout: DashboardLayout; editing: boolean; onChange(next: DashboardLayout): void }`. Lays the widgets out
+in list order on 2 columns (S one column, M and L two, L two rows; no reordering to fill a gap) and wraps each in
+CMP-214. It never decides validity: changes go through `@reps/shared/dashboard` (C-PL-06) and the host maps error kinds
+to copy keys (§1). Lives in `src/app`, the only place that composes domains (UI-D02).
+
+**CMP-214 WidgetFrame** — inside CMP-213: `{ title: string; size: 'S' | 'M' | 'L'; sizes: ('S' | 'M' | 'L')[]; fixed:
+boolean; configurable: boolean; editing: boolean; position: number; total: number; on: { up; down; size; configure;
+remove } }`. A `section` named by `title` with its own error boundary and retry, so one failing widget leaves the
+others usable. In edit mode a toolbar of 44 × 44 px buttons whose names include the widget title; Remove is absent when
+`fixed`; Size is absent with one size. Announces each change through the toast region and keeps focus on its toolbar.
+
+**CMP-215 AddWidgetSheet** — SCR-010, SCR-069: `{ available: { type: string; title: string }[]; count: number; max:
+24; onAdd(type: string): void; onClose(): void }`. A dialog listing the types not yet present; at 24 widgets it shows
+`k:dashboard.tooMany` and adds nothing.
+
 ## 4. Data hooks (orchestration, per domain `ui/hooks`)
 
 Hooks wrap the domain `data/` functions; they are not components and have no CMP id. Each mutation hook owns the

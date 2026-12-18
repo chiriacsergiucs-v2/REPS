@@ -206,6 +206,17 @@ export function fakeStrength(accountId: AccountId = '0b6a1e1c-6d1f-4b8e-9a51-3f3
       state.reminderList = [...state.reminderList.filter((r) => r.exerciseId !== exerciseId), next];
       return ok(next);
     },
+    async reassignSets({ setIds, exerciseId }) {
+      let changedSetCount = 0;
+      for (const session of live()) {
+        const moved = session.sets.filter((x) => setIds.includes(x.id) && x.exerciseId !== exerciseId);
+        if (moved.length === 0) continue;
+        for (const x of moved) x.exerciseId = exerciseId;
+        session.revision += 1;
+        changedSetCount += moved.length;
+      }
+      return ok({ changedSetCount, sessionsWithNotes: [] });
+    },
     async setReminderDeleted({ exerciseId, baseRevision, deleted }) {
       const found = state.reminderList.find((r) => r.exerciseId === exerciseId);
       if (!found) return err({ kind: 'not_found' });

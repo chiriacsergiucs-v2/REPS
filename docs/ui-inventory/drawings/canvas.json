@@ -1387,6 +1387,34 @@
    "w": 390,
    "x": 3290,
    "y": 26300
+  },
+  "UI-146.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets",
+   "w": 390,
+   "x": 3760,
+   "y": 5916
+  },
+  "UI-146-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 12300
+  },
+  "UI-146-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets · light glass",
+   "w": 390,
+   "x": 3760,
+   "y": 19300
+  },
+  "UI-146-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets · light solid",
+   "w": 390,
+   "x": 3760,
+   "y": 26300
   }
  },
  "createdOnFiles": {
@@ -1647,7 +1675,11 @@
   "UI-142-light-solid.dc.html",
   "UI-143-light-solid.dc.html",
   "UI-144-light-solid.dc.html",
-  "UI-145-light-solid.dc.html"
+  "UI-145-light-solid.dc.html",
+  "UI-146.dc.html",
+  "UI-146-dark-solid.dc.html",
+  "UI-146-light-glass.dc.html",
+  "UI-146-light-solid.dc.html"
  ],
  "pages": [],
  "title": "Reps UI inventory and drawings"

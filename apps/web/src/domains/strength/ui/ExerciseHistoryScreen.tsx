@@ -159,6 +159,11 @@ export function ExerciseHistoryScreen({
               );
             })}
           </ol>
+          {nav.reassign ? (
+            <a className="link" href={nav.href(nav.reassign(exerciseId))}>
+              {t('strength.reassign.link')}
+            </a>
+          ) : null}
         </>
       )}
     </section>

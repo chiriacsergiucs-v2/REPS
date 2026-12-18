@@ -13,6 +13,7 @@ import {
   exerciseProgress,
   exerciseRecords,
   ProgressGraph,
+  ReassignScreen,
   RecordsSection,
   SessionScreen,
   supersetParts,
@@ -141,6 +142,15 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
             />
           )}
         />
+      </RouteGuard>
+    );
+  }
+  if (__FEATURE_F_018__ && __FEATURE_F_054__ && routeId === 'RT-46') {
+    const id = parseUuid(params.id ?? '');
+    if (!id.ok) return <NotFound />;
+    return (
+      <RouteGuard auth="signedIn" features={['F-018', 'F-054']}>
+        <Screen render={(ctx) => <ReassignScreen ctx={ctx} exerciseId={id.value} />} />
       </RouteGuard>
     );
   }

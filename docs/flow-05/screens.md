@@ -3731,6 +3731,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `state.savedOnDevice` | Salvat pe acest dispozitiv | Saved on this device | proposed copy |
 | `state.saving` | Se salvează… | Saving… | proposed copy |
 | `state.unconfirmed` | Neconfirmat încă | Not yet confirmed | proposed copy |
+| `strength.reassign.confirm` | Confirmă mutarea | Confirm the move | proposed copy |
+| `strength.reassign.link` | Mută seturi la alt exercițiu | Move sets to another exercise | proposed copy |
+| `strength.reassign.title` | Mută seturile | Move sets | proposed copy |
 | `tfood.goal.clientConsent` | Clientul nu și-a dat acordul pentru datele de sănătate, așa că obiectivul nu se poate salva. | The client has not given consent for health data, so the goal cannot be saved. | approved (owner, 2026-12-15) |
 | `tfood.goal.save` | Salvează obiectivul clientului | Save the client's goal | proposed copy |
 | `tfood.goal.saved` | Obiectivul clientului a fost salvat. | The client's goal is saved. | proposed copy |
@@ -3766,7 +3769,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 739 keys; 661 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 742 keys; 664 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 
@@ -3941,3 +3944,60 @@ Total: 739 keys; 661 proposed copy, 68 approved by the owner, 10 observed in the
     absent, the status "Am scos un widget" is found and no text of A's journal exists (AC-F098-12).
   - UIAC-SCR069-03: Given "Personalizează" chosen, When "Mută sus" of the second widget is activated, Then its new position
     is announced and focus stays on its toolbar (AC-F098-02, AC-F098-03).
+
+## SCR-070 Reassign sets
+
+- **Objective:** a client moves sets that were saved under the wrong exercise to the right one (F-054, Task 245). The
+  person picks the sets, chooses the exercise, sees what changes, and only then confirms; nothing is stored before.
+- **Features:** F-054. **Route:** RT-46 (signed in). **Entry:** the `k:strength.reassign.link` link on SCR-060, shown only
+  in a build that enables F-054.
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ h1 Mută seturile             │
+│ Seturile de mutat            │  stage 1: pick
+│ ☐ 3 dec · 80 kg × 8          │
+│ ☐ 3 dec · 80 kg × 7          │
+│ Exercițiul corect  (◉ ○ ○)   │
+│ [ Previzualizează ]          │
+├──────────────────────────────┤
+│ h1 Mută seturile             │  stage 2: preview (UI-146)
+│ Se mută 2 seturi din „A” în  │
+│ „B”. Datele rămân neschimbate│
+│ Sesiuni cu note de la        │
+│ antrenor: 3 dec: o notă      │
+│ [ Confirmă mutarea ]         │
+│ [ Schimbă alegerea ]         │
+└──────────────────────────────┘
+1280 px: the same list in a 720 px column
+```
+
+- **Components:** CMP-017, CMP-016, CMP-001, CMP-019, CMP-020.
+- **Data dependencies:** `listSessions` (C-ST-12) and `listExercises` (C-ST-01) for the sets and the exercises;
+  `listSessionNotes` (C-CH-03, read by the shell, a count per affected session only); `reassignSets` (C-ST-34, Task 244)
+  on confirm with one operation id per preview, so a lost answer is retried safely. The preview is the chosen sets
+  unchanged plus the sessions that carry notes: the command changes only the exercise reference and each changed
+  session's revision (Question 11: label only). Authorization is decided in the database (BR-046).
+- **State ownership:** server queries; local — the chosen sets, the target and the stage.
+- **Actions:** choose sets, choose the exercise, "Previzualizează", "Confirmă mutarea", "Schimbă alegerea".
+- **Copy:** `k:strength.reassign.title` "Mută seturile" (Move sets) [P]; `k:strength.reassign.link` "Mută seturi la alt
+  exercițiu" (Move sets to another exercise) [P]; `k:strength.reassign.confirm` "Confirmă mutarea" (Confirm the move)
+  [P]; the other keys are `strength.reassign.*` in `ro-strength.ts`, proposed here for the
+  copy review.
+- **States:**
+
+| State | Visible |
+| --- | --- |
+| Loading | CMP-020 skeleton rows |
+| Empty | "Niciun set de mutat pentru acest exercițiu" |
+| Invalid | No set chosen, no exercise chosen, or every chosen set already on the target: an inline message, nothing sent |
+| Notes read failed | "Nu am putut verifica notele antrenorului" with "Încearcă din nou"; the confirm stays blocked (QG-15) |
+| Offline | "Confirmă mutarea" is blocked with `k:error.offlineWrite`; nothing is queued (ADR-010) |
+| Done | "Am mutat N seturi." with the sessions that carry notes named, and a link to the exercise history |
+
+- **Accessibility:** one `h1`, focused when the stage changes; the sets are checkboxes in a fieldset with a legend, the
+  exercises a radiogroup; the result is a `status`.
+- **Responsive:** 390 px one column; 1280 px the same column in 720 px.
+- **Validation:** BR-046 (own sets only).
+- **Proves:** none yet: F-054 has no acceptance ids (Question 786); the criteria are the acceptance text of Task 245.

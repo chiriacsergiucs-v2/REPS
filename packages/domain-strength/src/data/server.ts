@@ -27,6 +27,10 @@ export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 export type ReadError = Unauthenticated | Transport;
 export type StrengthCommandResult<T> = Promise<Result<T, CommandError<StrengthError>>>;
 export type FinishAnswer = { sessionId: Uuid; revision: number; confirmedAt: Instant; setCount: number };
+export type ReassignAnswer = {
+  changedSetCount: number;
+  sessionsWithNotes: { sessionId: Uuid; sessionDate: CivilDate; revision: number; noteCount: number }[];
+};
 export type RevisedSet = {
   id: Uuid;
   exerciseId: Uuid;
@@ -63,6 +67,14 @@ export interface StrengthServer {
     input: { sessionId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
   ): StrengthCommandResult<WorkoutSession>;
+  /**
+   * C-ST-34 (Task 244): move the named sets to another exercise; only the exercise reference and the session revision
+   * change. The answer names the changed sessions that carry trainer notes (a count only, never the text).
+   */
+  reassignSets(
+    input: { setIds: Uuid[]; exerciseId: Uuid },
+    opts: CommandOptions,
+  ): StrengthCommandResult<ReassignAnswer>;
   /** C-ST-14: days with at least one live session. */
   calendarDays(): Promise<Result<CalendarDay[], ReadError>>;
   restTimers(): Promise<Result<RestTimer[], ReadError>>;
@@ -96,6 +108,7 @@ const RENAME: CommandName = 'strength_rename_exercise';
 const FINISH: CommandName = 'strength_finish_session';
 const REVISE: CommandName = 'strength_revise_session';
 const SET_DELETED: CommandName = 'strength_set_session_deleted';
+const REASSIGN: CommandName = 'strength_reassign_sets';
 const SET_TIMER: CommandName = 'strength_set_rest_timer';
 const SAVE_EQUIPMENT: CommandName = 'strength_save_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
@@ -201,6 +214,9 @@ export const backendServer: StrengthServer = {
       opts,
     );
     return done.ok ? ok(toSession(done.value)) : done;
+  },
+  async reassignSets({ setIds, exerciseId }, opts) {
+    return runCommand<ReassignAnswer, StrengthError>(REASSIGN, { p_set_ids: setIds, p_exercise_id: exerciseId }, opts);
   },
   calendarDays: () => rows<CalendarDay>('strength_calendar_days', 'date:session_date,sessionCount:session_count'),
   restTimers: () =>

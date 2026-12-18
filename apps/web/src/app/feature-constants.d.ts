@@ -24,6 +24,7 @@ declare const __FEATURE_F_046__: boolean;
 declare const __FEATURE_F_048__: boolean;
 declare const __FEATURE_F_049__: boolean;
 declare const __FEATURE_F_051__: boolean;
+declare const __FEATURE_F_054__: boolean;
 declare const __FEATURE_F_055__: boolean;
 declare const __FEATURE_F_056__: boolean;
 declare const __FEATURE_F_060__: boolean;

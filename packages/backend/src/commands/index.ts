@@ -61,6 +61,8 @@ export type CommandName =
   | 'strength_save_equipment'
   | 'strength_save_reminder'
   | 'strength_set_reminder_deleted'
+  // strength reassign sets (Task 244, C-ST-34)
+  | 'strength_reassign_sets'
   // strength activity entries (Task 84, ADR-030)
   | 'strength_log_activity'
   | 'strength_revise_activity'

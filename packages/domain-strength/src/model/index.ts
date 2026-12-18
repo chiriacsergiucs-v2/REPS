@@ -8,6 +8,7 @@ export {
   searchExerciseList,
   validateExerciseName,
 } from './exercise-name.ts';
+export { previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
 export { validateSet, type SetFormValues, type SetProblem, type ValidSet } from './set.ts';
 export {
   ACTIVITY_COUNT_MAX,

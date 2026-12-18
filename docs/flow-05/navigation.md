@@ -173,6 +173,7 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-43 | `/mancare/analiza` | SCR-067 | S | client | F-017, F-094 | food | — |
 | RT-44 | `/mancare/rutine` | SCR-068 | S | client | F-017, F-031 | food | — |
 | RT-45 | `/conexiuni/panou` | SCR-069 | S | trainer | F-098, F-090 | app (composes consent, coaching, strength, food) | — |
+| RT-46 | `/antrenamente/exercitiu/:id/muta-seturi` | SCR-070 | S | client | F-054 | strength | `:id` |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

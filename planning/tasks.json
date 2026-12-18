@@ -21356,7 +21356,7 @@
           "T-201"
         ]
       },
-      "evidence": "PRNUM: apps/web/src/domains/food/ui/ScanFallbackSheet.tsx (UI-145; three reasons, label entry button, name search button only when a handler is supplied) with proposed texts in packages/i18n/src/ro-scan-fallback.ts. Done: acceptance (4) text through t(); (3) the label button hands over to the caller with no form data held. Not done: (1) no scan opens the sheet (Task 253 has no screen; F-015 not selected, Question 781); (2) name search needs the F-005 catalog (Question 781); the sheet is exported but no screen mounts it. Tests deferred (planning/test-gaps.md).",
+      "evidence": "#302: apps/web/src/domains/food/ui/ScanFallbackSheet.tsx (UI-145; three reasons, label entry button, name search button only when a handler is supplied) with proposed texts in packages/i18n/src/ro-scan-fallback.ts. Done: acceptance (4) text through t(); (3) the label button hands over to the caller with no form data held. Not done: (1) no scan opens the sheet (Task 253 has no screen; F-015 not selected, Question 781); (2) name search needs the F-005 catalog (Question 781); the sheet is exported but no screen mounts it. Tests deferred (planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-18",

@@ -51,3 +51,21 @@ Handoff (track A):
   stores no last target; it opens with an empty target (Task 763 history).
 - Debt: no new tests (D-729): rows for 761 and 763 in `planning/test-gaps.md`. Reviewer notes on #299 (non-blocking): empty-state
   button shown when no widget can be added; alphabetical export order.
+
+## Track C handoff (2026-12-18, F-015 barcode scan)
+
+| Step | Pull request | Status |
+| ---- | ------------ | ------ |
+| 1 F-015 scope change (C5) | #298 | merged as owner answer and questions only: not applied, blocked by Question 781 |
+| 2 Task 253 camera and decoder wrapper | #300 | partly done (native reader only) |
+| 3 Task 334 scan fallback sheet | #302 | partly done (label entry and three reasons) |
+
+- PARTIAL: 0 of 1 scope change applied, blocked by Question 781. F-015 depends on F-005, which is `blocked` and unselected;
+  `node scripts/build-scope.mjs` fails with F-015 selected. No check or frozen file was changed. F-013 and F-014 are met.
+- Owner answers needed: Question 781 (select F-005 too, make F-015 manual-fallback-only, or wait), Question 782 (decoder:
+  native only or barcode-detector over zxing-wasm, QG-08 check), Question 783 (Romanian camera and sheet wording; proposed
+  texts ship in `ro-camera.ts` and `ro-scan-fallback.ts`).
+- After Question 781 is answered: apply the scope change as F-098 was (`features.ts`, register, `selection.json`, regenerate
+  the manifest), build the F-005 catalog import and lookup, wire the scan screen to `openCamera`, `nativeDecoder` and
+  `startScan`, mount `ScanFallbackSheet` with `onSearchName`, and add the tests listed in `planning/test-gaps.md` (Tasks
+  253 and 334).

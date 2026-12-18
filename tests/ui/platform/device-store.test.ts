@@ -1,10 +1,11 @@
 // Device store (WP-025; C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429) with a fake IndexedDB (M-idb, S2).
 // T-082 (BR-021): a draft write resolves only once it is durably on the device, so "Salvat pe acest dispozitiv" never
-// precedes the write. T-202 (D-715): the version-1 to version-2 upgrade keeps a draft and a pending command (D-453).
+// precedes the write. T-202 (D-715): the upgrade from version 1 keeps a draft and a pending command (D-453) and adds
+// the later stores, the dashboard layouts of version 4 included (F-098, Task 758).
 // An unreadable record is returned with its raw value and kept.
 import { IDBDatabase as FakeIDBDatabase, IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { draftStore, importDraftStore, importResultStore, purgeImportRecordsExcept } from '@reps/device';
+import { draftStore, importDraftStore, importResultStore, layoutStore, purgeImportRecordsExcept } from '@reps/device';
 import { closeDeviceStore, DB_NAME, DB_VERSION, STORES } from '../../../apps/web/src/platform/device-store/index.ts';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { Instant } from '@reps/shared/time';
@@ -133,8 +134,8 @@ describe('C-PL-03 account scoping and unreadable records', () => {
 });
 
 describe('T-202 device-storage schema upgrade', () => {
-  test('T-202 a version-1 database with a workout draft and a pending command opens at version 3 with both intact (D-715, D-453, D-472)', async () => {
-    expect(DB_VERSION).toBe(3);
+  test('T-202 a version-1 database with a workout draft and a pending command opens at version 4 with both intact (D-715, D-453, D-472, Task 758)', async () => {
+    expect(DB_VERSION).toBe(4);
     // The version-1 layout as WP-025 created it, written by a separate connection (the app before this update).
     const v1 = await new Promise<IDBDatabase>((resolve) => {
       const request = indexedDB.open(DB_NAME, 1);
@@ -157,13 +158,14 @@ describe('T-202 device-storage schema upgrade', () => {
       const request = indexedDB.open(DB_NAME);
       request.onsuccess = () => resolve(request.result);
     });
-    expect(db.version).toBe(3);
+    expect(db.version).toBe(4);
     expect([...db.objectStoreNames].sort()).toEqual(
-      [STORES.pending, STORES.drafts, STORES.importDrafts, STORES.importResults].sort(),
+      [STORES.pending, STORES.drafts, STORES.importDrafts, STORES.importResults, STORES.layouts].sort(),
     );
     db.close();
     expect(await importDraftStore.get(A)).toEqual({ ok: true, value: null });
     expect(await importResultStore.get(A)).toEqual({ ok: true, value: null });
+    expect(await layoutStore.get(A)).toEqual({ ok: true, value: null });
   });
 });
 

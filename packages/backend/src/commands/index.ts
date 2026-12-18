@@ -16,6 +16,8 @@ export type CommandName =
   // health consent (WP-065)
   | 'identity_give_health_consent'
   | 'identity_withdraw_health_consent'
+  // dashboard layout (F-098, C-ID-14, Task 758)
+  | 'identity_set_dashboard_layout'
   // admin app settings (Task 694)
   | 'admin_set_app_setting'
   // food (WP-031..WP-035)

@@ -24,3 +24,21 @@
   grid-column: span 2;
   grid-row: span 2;
 }
+
+/* Edit mode (Task 758): the toolbar under each widget's title and the controls under the list wrap on a phone. The kit
+   buttons keep their 44 px targets. */
+.widget__toolbar,
+.dashboard__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+.dashboard__available {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}

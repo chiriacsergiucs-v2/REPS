@@ -1,17 +1,15 @@
 // SCR-010 Journal today (RT-05; WP-045, F-017, F-018, F-019): composition only (UI-D02, ADR-011). The sections are the
 // widgets of the client-home default layout (F-098, ADR-033, Task 757), rendered by CMP-213: food's day summary, then
-// strength's start card; each loads and fails on its own (AC-F098-01, AC-F098-06). The stored layout and edit mode
-// come with Task 758. The connection
+// strength's start card; each loads and fails on its own (AC-F098-01, AC-F098-06). The stored layout and edit mode are
+// CMP-213's host, ClientHome (Task 758). The connection
 // banner is a slot that consent fills after an acceptance (CMP-169, WP-058, RV4-018); with F-020 off it stays empty.
 // A launch at `/` with a draft opens SCR-021 before this screen (RootRedirect, UI-D23); so does a launch at `/jurnal`
 // (navigation.md › Draft at launch), told from an in-app visit by the router's launch flag.
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
-import { defaultLayout } from '@reps/shared/dashboard';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { deviceZone } from '../context-strength.ts';
-import { CLIENT_HOME_REGISTRY, CLIENT_HOME_VIEWS } from '../dashboard/client-home.tsx';
-import { DashboardGrid } from '../dashboard/DashboardGrid.tsx';
+import { ClientHome } from '../dashboard/ClientHome.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
 
@@ -22,8 +20,6 @@ function dayLine(date: CivilDate): string {
     new Date(Date.UTC(y, m - 1, d)),
   );
 }
-
-const DEFAULT_LAYOUT = defaultLayout('client_home', CLIENT_HOME_REGISTRY);
 
 export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactElement | null {
   const { now, data, account } = useServices();
@@ -53,8 +49,7 @@ export function JournalToday({ banner = null }: { banner?: ReactNode }): ReactEl
         {t('journal.title')}
       </h1>
       <p>{dayLine(today)}</p>
-      {banner}
-      <DashboardGrid layout={DEFAULT_LAYOUT} views={CLIENT_HOME_VIEWS} />
+      <ClientHome banner={banner} />
     </div>
   );
 }

@@ -28,6 +28,15 @@ export const CLIENT_HOME_REGISTRY: WidgetRegistry = [
   ...(__FEATURE_F_018__ ? [WORKOUT_START] : []),
 ];
 
+/** Each client-home type's title, also for a widget whose feature is not in this build (the dropped message). */
+const TITLES = { [FOOD_TODAY.type]: 'journal.food.heading', [WORKOUT_START.type]: 'journal.workout.heading' } as const;
+
+export function clientHomeTitle(type: string): string {
+  const key = TITLES[type as keyof typeof TITLES];
+  // A type this build does not know has no title here; its id is never shown (QG-07).
+  return key ? t(key) : t('dashboard.unknownWidget');
+}
+
 export const CLIENT_HOME_VIEWS: WidgetViews = {
   ...(__FEATURE_F_017__
     ? { [FOOD_TODAY.type]: { title: () => t('journal.food.heading'), render: () => <FoodToday /> } }
@@ -36,3 +45,9 @@ export const CLIENT_HOME_VIEWS: WidgetViews = {
     ? { [WORKOUT_START.type]: { title: () => t('journal.workout.heading'), render: () => <WorkoutStart /> } }
     : {}),
 };
+
+/** The features this build enables among the client-home types (reconcile drops the others, AC-F098-05). */
+export const CLIENT_HOME_ENABLED: ReadonlySet<string> = new Set([
+  ...(__FEATURE_F_017__ ? ['F-017'] : []),
+  ...(__FEATURE_F_018__ ? ['F-018'] : []),
+]);

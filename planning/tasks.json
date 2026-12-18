@@ -39647,7 +39647,7 @@
       "title": "Web: edit mode with Move up, Move down, Size, Configure, Remove, Add and Reset, saved through the layout commands with a same-device cache",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -39673,7 +39673,7 @@
           "T-323"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 3 of 4 acceptance items, blocked by Task 761 (SCR-069 trainer home does not exist yet) for the trainer-home item; Configure is not built while no client type has config keys (Tasks 762, 763). Built in PR #293: apps/web/src/app/dashboard ClientHome.tsx and useDashboard.ts (host and state; device copy then server copy, C-ID-14 save with base revision and one operation id reused after a transport failure), EditMode.tsx (CMP-214 toolbar and controls with the CMP-215 sheet, lazy chunk), dashboard-sync.ts (reconcile and validate, loaded on demand); identityData.getDashboardLayout and setDashboardLayout with layout-record.ts; device store v4 layoutStore (web and Expo); @reps/shared/dashboard-core for the types, defaultLayout and flowLayout. Start bundle 118,666 of 119,429 gzip bytes locally (D-481). T-323 in tests/find-it/app/dashboard-edit.test.tsx (14 tests); full suite 1861 passed locally; lint, format, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0.",
       "history": [
         {
           "date": "2026-12-18",
@@ -39686,6 +39686,10 @@
         {
           "date": "2026-12-18",
           "note": "From Task 757: the server requires every non-removable type of the surface in private.dashboard_widget_types, whatever features a build enables; a build without F-018 would get fixed_removed for workout_start on save. Decide before a feature can be turned off."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Built in PR #293. A fixed widget left alone has an empty toolbar; the toolbar itself takes focus (AC-F098-03). A stored type unknown to the build is named k:dashboard.unknownWidget, never by its id. The device copy of a layout is keyed by account and holds no journal content; it is not purged on account deletion (to decide with the deletion flow). The open item from Task 757 (server fixed-widget rule ignores build features) stays open."
         }
       ],
       "was": [],

@@ -11,4 +11,4 @@ export type {
   SignInError,
 } from './model/index.ts';
 export { consentStatus, HEALTH_CONSENT_VERSION, latestConsent, validateCode, validateEmail } from './model/index.ts';
-export { identityData, type IdentityData } from './data/index.ts';
+export { identityData, type DashboardLayoutRecord, type IdentityData, type LayoutRefusal } from './data/index.ts';

@@ -10229,7 +10229,7 @@
       "title": "Sync the docs and the matrix for activity entries",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [
@@ -10262,6 +10262,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Goal run (goals/run.md): contracts.md (C-ST-30..33, revision 2026-12-15) and data-model.md (ActivityEntry, D-514) were already updated by Tasks 84 and 86. The activity tests reuse existing T ids (T-010..T-026, T-175, T-187, T-226, T-243), so no new matrix row is needed (new T ids: none). docs/backlog.md and docs/gaps.md are frozen (D-728) so the backlog row is not edited. Unbuilt parts recorded as Tasks 749 (burn estimate), 750 (trainer read) and 751 (device sync)."
         }
       ],
       "was": [
@@ -38886,6 +38890,87 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 749,
+      "title": "Activity entries: calorie-burn estimate derived on read (ADR-030 decision 3, two forms)",
+      "epic": 127,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          89
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given an activity entry, when it is read, then the estimate is derived on read in the two forms ADR-030 decision 3 names and nothing is stored."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Added by Task 89: unbuilt part of the activity entries (PF-034), named in its acceptance criterion 3. Milestone v1 chosen by the goal run; the owner may move it."
+        }
+      ]
+    },
+    {
+      "number": 750,
+      "title": "Activity entries: trainer read path (owner-only today, ADR-030 has no trainer path)",
+      "epic": 127,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          89
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a client who shares activity with the trainer, when the trainer opens the client page, then only shared entries are read; with no share no row is returned."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Added by Task 89: unbuilt part of the activity entries (PF-034), named in its acceptance criterion 3. Milestone v1 chosen by the goal run; the owner may move it."
+        }
+      ]
+    },
+    {
+      "number": 751,
+      "title": "Activity entries: same-device (offline) store and sync, as for food and strength entries",
+      "epic": 127,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          89
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the device is offline, when an activity is logged, then it is kept on the device and sent once with the same operation id on reconnect."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Added by Task 89: unbuilt part of the activity entries (PF-034), named in its acceptance criterion 3. Milestone v1 chosen by the goal run; the owner may move it."
+        }
+      ]
     }
   ]
 }

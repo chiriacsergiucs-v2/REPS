@@ -10,6 +10,9 @@ select tap.new_account('f9800000-0000-4000-8000-0000000000a2', 'layout-other@exa
 \set a  '''f9800000-0000-4000-8000-0000000000a1'''
 \set b  '''f9800000-0000-4000-8000-0000000000a2'''
 
+-- The synthetic registry replaces the seeded rows inside this transaction, so the cases below do not depend on the
+-- app's widget types (a seeded fixed type would otherwise be missing from every case).
+delete from private.dashboard_widget_types;
 insert into private.dashboard_widget_types (type, surface, sizes, removable, singleton, config_keys) values
   ('tap_workout', 'client_home', array['M'], false, true, '{}'),
   ('tap_food', 'client_home', array['M', 'L'], true, true, '{}'),

@@ -3,12 +3,17 @@
 // start), UIAC-SCR010-04 (an unconfirmed finish: "Antrenament neconfirmat" and Retry with the same operation id, neither
 // start nor continue, RV3-003), and the composed states: today's totals, the last session line, the food section
 // failing alone, and start opening SCR-021. UIAC-SCR010-03: the slot holds consent's connection banner (CMP-169,
-// WP-058; G-019), whose own states are in `tests/ui/consent-banner.test.tsx`.
-import { screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, test } from 'vitest';
+// WP-058; G-019), whose own states are in `tests/ui/consent-banner.test.tsx`. T-322 (F-098, Task 757): the sections are
+// the widgets of the client-home default layout (AC-F098-01, UIAC-SCR010-05), a widget that fails leaves the others
+// usable (AC-F098-06), and the fixed workout widget is one tap from landing with no Remove (AC-F098-09).
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { DashboardGrid } from '../../../apps/web/src/app/dashboard/DashboardGrid.tsx';
 import { href } from '../../../apps/web/src/app/router.tsx';
 import { addSet, newDraft, type WorkoutDraft } from '../../../apps/web/src/domains/strength/index.ts';
 import { t } from '@reps/i18n';
+import { defaultLayout } from '@reps/shared/dashboard';
 import type { Decimal } from '@reps/shared/decimal';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { err } from '@reps/shared/result';
@@ -187,5 +192,77 @@ describe.each(WIDTHS)('SCR-010 at %i px', (width) => {
     await user.click(await screen.findByRole('button', { name: t('journal.startWorkout') }));
     await waitFor(() => expect(appPath()).toBe(href('/antrenamente/activ')));
     expect(strength.draft?.sessionDate).toBe('2026-12-08');
+  });
+});
+
+describe.each(WIDTHS)('T-322 SCR-010 default layout at %i px', (width) => {
+  test('UIAC-SCR010-05 AC-F098-01 a new account sees the food section with "Adaugă mâncare" before the workout card', async () => {
+    journal(width, fakeStrength());
+    const start = await screen.findByRole('button', { name: t('journal.startWorkout') });
+    const sections = screen.getAllByRole('region');
+    expect(sections.map((section) => within(section).getByRole('heading', { level: 2 }).textContent)).toEqual([
+      t('journal.food.heading'),
+      t('journal.workout.heading'),
+    ]);
+    const [food, workout] = sections as [HTMLElement, HTMLElement];
+    expect(within(food).getByRole('button', { name: t('journal.addFood') })).toBeTruthy();
+    expect(workout.contains(start)).toBe(true);
+  });
+
+  test('AC-F098-09 starting a workout is one tap from landing and no widget offers Remove', async () => {
+    const strength = fakeStrength();
+    const { user } = journal(width, strength);
+    const start = await screen.findByRole('button', { name: t('journal.startWorkout') });
+    expect(screen.queryByRole('button', { name: /Elimină/ })).toBeNull();
+    await user.click(start);
+    await waitFor(() => expect(appPath()).toBe(href('/antrenamente/activ')));
+  });
+});
+
+describe('T-322 AC-F098-06 a widget that fails to render', () => {
+  test('shows the error with Retry while the other widgets stay usable, and Retry renders it again', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let fail = true;
+    const layout = defaultLayout('client_home', [
+      {
+        type: 'one',
+        surface: 'client_home',
+        feature: 'F-017',
+        sizes: ['M'],
+        removable: true,
+        singleton: true,
+        inDefault: true,
+      },
+      {
+        type: 'two',
+        surface: 'client_home',
+        feature: 'F-018',
+        sizes: ['M'],
+        removable: false,
+        singleton: true,
+        inDefault: true,
+      },
+    ]);
+    function Broken(): never | string {
+      if (fail) throw new Error('render fault');
+      return 'restored';
+    }
+    render(
+      <DashboardGrid
+        layout={layout}
+        views={{
+          one: { title: () => 'Unu', render: () => <Broken /> },
+          two: { title: () => 'Doi', render: () => <button type="button">Acțiune</button> },
+        }}
+      />,
+    );
+    const [first, second] = screen.getAllByRole('region') as [HTMLElement, HTMLElement];
+    expect(within(first).getByRole('alert').textContent).toContain(t('error.generic'));
+    expect(within(second).getByRole('button', { name: 'Acțiune' })).toBeTruthy();
+    expect(within(second).queryByRole('alert')).toBeNull();
+    fail = false;
+    await userEvent.click(within(first).getByRole('button', { name: t('action.retry') }));
+    expect(within(first).getByText('restored')).toBeTruthy();
+    error.mockRestore();
   });
 });

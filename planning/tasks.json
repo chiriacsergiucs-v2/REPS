@@ -17215,7 +17215,7 @@
       "title": "Add the superset model and carry the group through the draft",
       "epic": 46,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62
@@ -17238,8 +17238,13 @@
           "T-074"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #269: packages/domain-strength/src/model/superset.ts (assignGroup, clearGroup, supersetGroups), optional groupId on DraftSet (types.ts SetExtras), parseDraft reads it (absent = unset, malformed = unreadable) and finishPayload sends groupId only for grouped sets with the finish operation id; selectResumeSet is unchanged and ignores it. The device-store IndexedDB structure is unchanged (DB_VERSION stays 3); ADR-010 revision 2026-12-17 (Question 62) in docs/adr-done/ADR-010-offline-and-sync.md. Docs: contracts.md C-ST-36 and the WorkoutDraft type, data-model.md WorkoutDraft. No UI. Checks: pnpm typecheck, lint, format:check, vitest related, check-ids, check-planning, docs-check (see PR). Not run: SQL tests (no Docker), CI. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: superset group in the draft and finish payload."
+        }
+      ],
       "was": [
         "PT-434"
       ],
@@ -17341,7 +17346,7 @@
       "title": "Add the warm-up parameter to volume figures and the draft",
       "epic": 49,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62,
@@ -17364,8 +17369,13 @@
           "T-082"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #269: volumeLoad(sets, { includeWarmups }) in packages/domain-strength/src/model/load.ts leaves flagged sets out by default (Question 113) and counts them when asked; setWarmup and optional isWarmup on the draft set (draft.ts, types.ts); parseDraft reads it (absent = not a warm-up, non-boolean = unreadable); finishPayload sends isWarmup: true only for flagged sets. Warm-ups stay in the set list (no list change). Prefill (selectResumeSet) is unchanged: Question 113 states only the totals rule, so no prefill or comparison rule was invented; the progress and records models read server sessions that do not yet return the flag (reads unchanged, Task 238 Out). ADR-010 revision 2026-12-17 (Question 62), contracts.md C-ST-37 and C-ST-38, data-model.md WorkoutDraft. Checks: see PR. Not run: SQL tests (no Docker), CI. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: warm-up parameter in volume figures and the draft."
+        }
+      ],
       "was": [
         "PT-437"
       ],
@@ -17612,7 +17622,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built (blocked): (1) F-054 is not selected (scope-manifest.json, features.ts) and the task depends on the owner selecting it; enabling it is a scope change (C5) with no recorded owner answer. (2) strength_reassign_sets (Task 244) stores at once and returns sessionsWithNotes only after the change; there is no dry-run, so acceptance (1) and (2) (preview and named flagged sessions before anything is stored) cannot be met without a backend change. (3) No screen id, route or drawing for the reassign screen exists in docs/ui-inventory or screens.md. Needs an owner answer or a new backend task (dry-run preview)."
+        }
+      ],
       "was": [
         "PT-443"
       ],

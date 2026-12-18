@@ -22,6 +22,7 @@
   in one tap; the register's meal group stays only the diary slot. Owner-only, no screen, no sharing. The log command
   copies the lines as stored values into `copy` entries; it is its own explicit Save and does not weaken BR-014.
   Impact: C-FO-38, C-FO-39 → tests deferred (D-729, `planning/test-gaps.md`).
+- **Revision 2026-12-17 (Tasks 236, 239; change class C4, cites ADR-010 revision 2026-12-17 per Question 62; Questions 11 and 113):** §2.5 adds C-ST-36 to C-ST-38 (the superset group and the warm-up flag in the device draft, and the warm-up parameter of `volumeLoad`); the `WorkoutDraft` set gains optional `groupId` and `isWarmup`. Warm-up sets are excluded from volume totals by default. Impact: tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-22 (Tasks 303, 152, 134, 327; change class C4, cites ADR-025 per Questions 53 and 64):** §2.4 adds C-FO-40 `setFoodSettings` (`food_set_settings`, table `food_settings`), C-FO-41 `analyseNutrients`, C-FO-42 `composeNutritionReport` and C-FO-43 `buildGroceryPayload`; §3 lists `food_set_settings`. Impact: tests deferred (D-729, `planning/test-gaps.md`).
 - **Revision 2026-12-15 (Tasks 79, 81, 96; change class C4, cites ADR-025 per Question 53):** §2.4 adds C-FO-33
   `macroBreakdown` (pure model over C-FO-32; no energy factor in code until the owner records one) and C-FO-34
@@ -425,7 +426,8 @@ export type WorkoutSession = { id: Uuid; clientId: AccountId; sessionDate: Civil
   confirmedAt: Instant; revision: number; deletedAt: Instant | null; sets: PerformedSet[] };
 export type WorkoutDraft = { accountId: AccountId; schemaVersion: 1; sessionId: Uuid; sessionDate: CivilDate;
   entryZone: IanaZone; startedAt: Instant; status: 'in_progress' | 'unconfirmed';
-  finishOperationId: OperationId | null; sets: (SetInput & { exerciseName: string; savedAt: Instant })[];
+  finishOperationId: OperationId | null;
+  sets: (SetInput & { groupId?: Uuid; isWarmup?: boolean; exerciseName: string; savedAt: Instant })[];   // groupId, isWarmup: Tasks 236, 239
   restTimerRun: { exerciseId: Uuid; startedAt: Instant; durationSeconds: number } | null };
 export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'exerciseId' | 'sets' | 'sessionDate' | 'name';
 export type AlreadyConfirmed = { kind: 'already_confirmed'; sessionId: Uuid; revision: number };   // D-426
@@ -501,6 +503,9 @@ export type ActivityError = ActivityProblem | Invalid<'baseRevision' | 'operatio
 | C-ST-33 | `listActivities` | query | client (own) | `{ from?: CivilDate; to?: CivilDate }` → `ActivityEntry[]` (live entries, newest date first) | `Unauthenticated` | Owner only, row-level security; never in a trainer response (ADR-030) | — | `strength_list_activities` over table `strength_activity_entries` | Task 84 (ADR-030); device adapter Task 87 |
 | C-ST-34 | `reassignSets` | command | client | `{ setIds: Uuid[]; exerciseId: Uuid }` → `{ changedSetCount: number; sessionsWithNotes: { sessionId: Uuid; sessionDate: CivilDate; revision: number; noteCount: number }[] }`; changes only the exercise reference of the named sets and the revision of each changed session (no date, quantity, unit or order change; prior exercise not shown, Question 11); no note text is returned | `Invalid<'setIds' \| 'exerciseId'>` (`required`, `duplicate`, `not_found`), `NotFound` for a set that is not the caller's live set, common | Owner only (BR-046) | `operationId`; a retry returns the first result | `strength_reassign_sets` (Task 244; the note count is read through one coaching-owned private function, an edge for the owner to confirm, ADR-022) | PF-121 |
 | C-ST-35 | `createLocation` | command | client | `{ name: string }` → `{ location: { id; name; revision }; created: boolean }`; `saveEquipment` (C-ST-19) takes an optional `locationId` | `Invalid<'name' \| 'locationId'>`, common | Owner only; never shared with a trainer | `operationId`; an existing name key returns the existing location | `strength_create_location`, table `strength_locations` (Task 292) | PF-119 |
+| C-ST-36 | `assignGroup` / `clearGroup` / `supersetGroups` | model | device | `{ draft; setIds: Uuid[]; groupId: Uuid }` → `WorkoutDraft` (the named sets get or lose the optional `groupId`); `supersetGroups(draft)` → `{ groupId; sets; exerciseIds }[]` in order of first set | — | — | Pure; never changes values, unit or position; the resume prefill ignores the group (C-ST-11); `finishPayload` (C-ST-08) sends `groupId` once per grouped set, under the finish operation id; a draft without the field restores as it is | `strength/model` `superset.ts`, `draft.ts` | PF-116 |
+| C-ST-37 | `setWarmup` | model | device | `{ draft; setId: Uuid; isWarmup: boolean }` → `WorkoutDraft` (optional `isWarmup` on the set, removed when false); `finishPayload` sends `isWarmup: true` only for flagged sets | — | — | Pure; the draft field is device-only until finished (Question 62, ADR-010 revision 2026-12-17) | `strength/model` `draft.ts` | PF-117 |
+| C-ST-38 | `volumeLoad` (warm-up parameter) | model | device | `{ sets: { loadValue; reps; isWarmup? }[]; options?: { includeWarmups?: boolean } }` → `Decimal`; warm-up sets are left out unless `includeWarmups` is true (Question 113); the two figures differ only by the flagged sets | — | — | Pure; BR-036 still not shown in V1; no stored total | `strength/model` `load.ts` | PF-117 |
 
 ### 2.6 coaching (F-022, F-068, F-069)
 

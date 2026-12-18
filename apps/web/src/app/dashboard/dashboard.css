@@ -1,0 +1,26 @@
+/* CMP-213 DashboardGrid (F-098, Question 768): 2 columns in list order; S one column, M both, L both and two rows.
+   The flow is not dense, so nothing is reordered to fill a gap. At 1280 px the same grid sits in one 720 px column. */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.widget {
+  min-width: 0;
+}
+
+.widget--S {
+  grid-column: span 1;
+}
+
+.widget--M {
+  grid-column: span 2;
+}
+
+.widget--L {
+  grid-column: span 2;
+  grid-row: span 2;
+}

@@ -39587,7 +39587,7 @@
       "title": "Web: widget registry and Journal today rendered from the default layout, with per-widget loading, empty and error states, behaviour unchanged",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -39608,7 +39608,7 @@
           "T-322"
         ]
       },
-      "evidence": "",
+      "evidence": "apps/web/src/app/dashboard: specs.ts (the WidgetSpec data: food_today M or L removable, workout_start M fixed, both singletons), client-home.tsx (views behind the feature constants), DashboardGrid.tsx (CMP-213 view mode) and WidgetFrame.tsx (CMP-214 section with its own error boundary and retry), dashboard.css (2-column grid). SCR-010 renders defaultLayout(client_home) through CMP-213 with the same headings, sections and order. Migration 20261224030200_dashboard_widget_types_client_home.sql seeds the two server registry rows; tests/shared/dashboard-registry.test.ts checks that app and server registries agree. T-322 in tests/find-it/app/scr-010.test.tsx; the existing SCR-010 tests pass unchanged (UI suite 973 passed locally).",
       "history": [
         {
           "date": "2026-12-18",
@@ -39617,6 +39617,10 @@
         {
           "date": "2026-12-18",
           "note": "From Task 756: add a migration that inserts each registered widget type into private.dashboard_widget_types (type, surface, sizes, removable, singleton, config_keys) matching the app's WidgetSpec, and a test that the two agree; without a row the server answers unknown_type."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Built. The default client home is two widgets, the existing food section and workout card, so the composition is unchanged (AC-F098-01); the catalogue split into Day totals, Add food, Last session and Trainer note link is not made here. supabase/tests/identity_dashboard_layouts.sql now clears the seeded registry inside its transaction before its synthetic rows."
         }
       ],
       "was": [],
@@ -39662,6 +39666,10 @@
         {
           "date": "2026-12-18",
           "note": "Question 766: edit mode serves both surfaces."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "From Task 757: the server requires every non-removable type of the surface in private.dashboard_widget_types, whatever features a build enables; a build without F-018 would get fixed_removed for workout_start on save. Decide before a feature can be turned off."
         }
       ],
       "was": [],

@@ -13404,7 +13404,7 @@
       "title": "Add the saved meal model and adapter",
       "epic": 100,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13421,8 +13421,13 @@
           "T-124"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #271 (branch claude/v1-r2-b): packages/domain-food/src/model/saved-meal.ts (SavedMeal, SavedMealLine, SavedMealLineInput, SavedMealInput, SavedMealError, savedMealTotals: one exact unrounded total per energy unit, kcal first, kcal and kJ never combined) and packages/domain-food/src/data/saved-meals.ts (foodSavedMeals.saveSavedMeal and logSavedMeal over C-FO-38 and C-FO-39 through runCommand; the caller's operation id is passed unchanged so a retry reuses it; null nutrients from the server are left out, never 0; not_found and invalid with line are typed values; imports only @reps/backend and @reps/shared, no other domain). Exports in model/index.ts and index.ts; command names food_save_saved_meal and food_log_saved_meal added to CommandName in packages/backend/src/commands/index.ts; contracts C-FO-44 and the SavedMealInput types; test-gaps row. Checks run locally: see PR body. NOT run: new tests (D-729), SQL tests (no Docker), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #271; adapter kept apart from FoodData so existing fakes are unchanged; no screen."
+        }
+      ],
       "was": [
         "PT-209"
       ],
@@ -13651,7 +13656,7 @@
       "title": "Capture the new nutrients in the label entry form",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13677,7 +13682,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "No new code: the label-entry capture was built under F-094 Nutrient values on food entries (Tasks 69 to 71, PR #130). apps/web/src/domains/food/ui/NutrientFields.tsx (optional fields for fibre, sugars, salt, saturated fat, cholesterol, sodium, passed to LabelEntryScreen as NutrientsSlot when __FEATURE_F_094__ is set in apps/web/src/app/screens-food.tsx), apps/mobile/src/features/food/EntryScreen.tsx (same fields), packages/domain-food/src/model/validate.ts (an empty field is left out so the entry saves; a negative value is invalid with code non_negative on that field), prefill-copy.ts (draftFromEntry reads stored values back), packages/i18n/src/ro-food.ts (food.nutrient.* typed keys, food.nutrient.invalid for the field error). Checked 2026-12-17 against the four acceptance points by reading the code; the screens were not run and no test was run in this session. Whether __FEATURE_F_094__ is on in a given build is the feature flag's setting, not checked here.",
       "history": [
         {
           "date": "",
@@ -13695,6 +13700,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: found already built by F-094; closed with evidence, no new code (as for Task 151)."
         }
       ],
       "was": [
@@ -15540,7 +15549,7 @@
       "title": "Add the suggestion model",
       "epic": 31,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15557,8 +15566,13 @@
           "T-061"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #271 (branch claude/v1-r2-b): packages/domain-food/src/model/suggestions.ts (RoutineItem, SuggestionState, Suggestion; isDueOn, suggestionsFor, offeredSuggestions: due days come from the civil date's ISO weekday with no zone, an inactive item is not due, an answer is its own status so a skipped item is not offered again that day, an answer for another date is ignored; a suggestion carries no energy and is not an entry, so day totals still read entries only) and packages/domain-food/src/data/suggestions.ts (foodSuggestions.getRoutineSources over the owner-only tables of Task 195, confirmSuggestion and skipSuggestion over C-FO-36 and C-FO-37 through runCommand with the caller's operation id). Exports in model/index.ts and index.ts; command names food_confirm_suggestion and food_skip_suggestion added to CommandName; contracts C-FO-45 and C-FO-46; test-gaps row. No command creates a routine item (none exists yet, see Task 195). Checks run locally: see PR body. NOT run: new tests (D-729), SQL tests (no Docker), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #271; no screen, no notification."
+        }
+      ],
       "was": [
         "PT-257"
       ],
@@ -19917,7 +19931,7 @@
       "title": "Write the net-carbohydrate calculation in the food model",
       "epic": 114,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           105
@@ -19935,8 +19949,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #271 (branch claude/v1-r2-b): packages/domain-food/src/model/net-carbs.ts (netCarbs, entryNetCarbs, dayNetCarbs) citing Question 105 in the header comment: net carbohydrate = carbohydrate minus fibre, sugar alcohols not subtracted and not read; an unknown carbohydrate or fibre is the typed unknown result, never 0; exact decimals through the existing addDecimals and multiplyDecimals, per entry from value per basis x portion x basis factor, per day a sum over the entries with a result with the count of entries without; fibre above carbohydrate is a typed invalid / negative error with messageKey food.netCarbs.negative, never clamped. Key food.netCarbs.negative added to packages/i18n/src/ro-food.ts. Exports in model/index.ts and index.ts; contract C-FO-47; test-gaps row. Not built: no screen and no use of the setting food_settings.net_carbs_mode (Task 303 stores it only). Checks run locally: see PR body. NOT run: new tests (D-729), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #271; the AC's sugar-alcohol wording is overridden by the owner's answer to Question 105 (sugar alcohols are not subtracted)."
+        }
+      ],
       "was": [
         "PT-601"
       ],
@@ -21188,7 +21207,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built (BLOCKED) in the goal run v1, batch claude/v1-r2-b: the task needs the photo rules (maximum photo count, accepted photo types and size, maximum description length) and the metadata-removal method; none of these is in the repository or in an answered question (Question 54 and Question 89 settle private storage and the signed-URL origin only; ADR-021 says only 'stripped location metadata'). Needs an owner answer with the limits and accepted types before the model can be written without inventing them."
+        }
+      ],
       "was": [
         "PT-629"
       ],

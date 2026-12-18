@@ -1,0 +1,62 @@
+// Saved meal (Task 148, PT-209; PF-005 saved meals; contracts.md §2.4 SavedMeal, C-FO-38, C-FO-39, C-FO-44). A meal is a
+// named list of lines; each line holds the label values and the portion of a food entry. The total of a meal keeps one
+// figure per energy unit: kcal and kJ lines are never converted or added together (BR-003), each total is the exact
+// unrounded sum of its lines' energy (BR-006, D-408) and the screen rounds once. Out: no screen, no change to the day
+// total rules. Pure: imports only the kernel (EN-4).
+import type { Decimal } from '@reps/shared/decimal';
+import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import { addDecimals } from './energy.ts';
+import type { EnergyUnit, FoodField, LabelEntryInput } from './types.ts';
+
+/** A line holds the label values and the portion as an entry does (the date, zone and route belong to the log). */
+export type SavedMealLine = Omit<
+  LabelEntryInput,
+  'route' | 'journalDate' | 'entryZone' | 'elapsedMs' | 'copiedFrom'
+> & {
+  /** The stored unrounded energy of the portion (BR-006). */
+  energyValue: Decimal;
+};
+/** A line as it is sent to save: the server computes the energy of the portion. */
+export type SavedMealLineInput = Omit<SavedMealLine, 'energyValue'>;
+export type SavedMeal = { id: Uuid; clientId: AccountId; name: string; lines: SavedMealLine[]; revision: number };
+
+/** C-FO-38 input: without `mealId` a meal is created; with it the caller's meal is replaced whole and `baseRevision` is required. */
+export type SavedMealInput = {
+  mealId?: Uuid;
+  baseRevision?: number;
+  name: string;
+  lines: SavedMealLineInput[];
+};
+
+/** The one place a bad line is named: the 1-based position of the line the server refused (QG-15). */
+export type SavedMealInvalid = Invalid<FoodField | 'name' | 'lines' | 'baseRevision' | 'journalDate' | 'entryZone'> & {
+  line?: number;
+};
+/** C-FO-38 and C-FO-39 errors: a missing meal is `not_found`, a failed save is a typed value, nothing is clamped. */
+export type SavedMealError = SavedMealInvalid | NotFound | StaleRevision<SavedMeal> | CommonCommandError;
+
+export type SavedMealTotal = { unit: EnergyUnit; totalUnrounded: Decimal; lineCount: number };
+
+const UNIT_ORDER: Record<EnergyUnit, number> = { kcal: 0, kJ: 1 };
+
+/** One total per unit that the meal has lines in, kcal first; `[]` for a meal with no lines. Never converts kcal to kJ. */
+export function savedMealTotals(
+  lines: ReadonlyArray<Pick<SavedMealLine, 'energyUnit' | 'energyValue'>>,
+): SavedMealTotal[] {
+  const byUnit = new Map<EnergyUnit, SavedMealTotal>();
+  for (const line of lines) {
+    const current = byUnit.get(line.energyUnit);
+    byUnit.set(
+      line.energyUnit,
+      current
+        ? {
+            unit: line.energyUnit,
+            totalUnrounded: addDecimals(current.totalUnrounded, line.energyValue),
+            lineCount: current.lineCount + 1,
+          }
+        : { unit: line.energyUnit, totalUnrounded: line.energyValue, lineCount: 1 },
+    );
+  }
+  return [...byUnit.values()].sort((a, b) => UNIT_ORDER[a.unit] - UNIT_ORDER[b.unit]);
+}

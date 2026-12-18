@@ -3212,6 +3212,15 @@
       "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Under Conexiuni: /conexiuni/panou\". A link on SCR-030 Connections, shown only once the account has a client or a pending invitation; Conexiuni stays the current destination; no fifth tab. Route RT-45; ADR-033 decision 10 revised.",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 771,
+      "title": "Native rest timer, background and locked-phone alert (Question 762 follow-up, Tasks 746 and 708): expo-notifications 58.1.12, the version Expo SDK 58 names, links the Firebase Cloud Messaging SDK (firebase-messaging 25.0.1 with firebase-datatransport, firebase-installations, transport-backend-cct and Play services cloud messaging) into every Android build and adds the Android permissions RECEIVE_BOOT_COMPLETED, POST_NOTIFICATIONS, WAKE_LOCK, ACCESS_NETWORK_STATE and com.google.android.c2dm.permission.RECEIVE, even when only local notifications are scheduled and no Firebase project is configured. Whether that SDK sends anything in that state cannot be shown from the repo (the no-telemetry condition of Question 762). May the app ship expo-notifications for local notifications only (never a push token), or should the background alert wait for another approach?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

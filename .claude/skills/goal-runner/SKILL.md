@@ -16,6 +16,8 @@ Input: nothing (list the goals), a goal id or path, `resume <goal>`, or a reques
 - **Evidence.** Only output you ran counts. A worker's report is not evidence: read the diff and run the check.
 - **Cost first.** Every step picks the cheapest option that still proves the goal. Long checks run as late and as few times as the rules below allow.
 - **Waits.** Wait for completion notifications. While waiting on workers or CI, check at most every 2-5 minutes and print one status line (`waiting: <what>, <n> min`). Never wait unbounded; after 3 checks with no change, log it and go on or stop.
+- **Never idle on CI.** Never end a turn only to wait for CI or a review. After a push, subscribe to the pull request's activity, then start the next ready task or batch; handle each CI result when its notification arrives. Stop only when every task is merged, ready or logged as debt, and say what each blocker waits for.
+- **Verify scripted edits.** After any sed, awk or script that edits a file, run `git diff --stat`, read the diff, and `tail` each edited file (no dropped last line, trailing newline kept, line counts as expected) before committing. Run the cheap checks (format, lint, type-check) locally before the first push of a branch; CI is not the first place a failure shows.
 - **Never** delete uncommitted files, force-push, or use `--admin`.
 
 ## Ledger
@@ -44,7 +46,8 @@ Agents come from the goal's Tasks table, written by goal-builder through the pro
 3. **Branches.** One branch and one draft pull request per task, named by the project's rules (else `task/<id>`), with the label and template the project requires. A dependent task branches from its dependency's branch and targets it. Parallel workers each get their own worktree, so branches never mix. The first push claims the task. Pull requests stay draft: draft usually runs no CI.
 4. **Brief** each worker fully; it knows only the brief: task and acceptance, exact files and the example (file:line), flow skill paths (at most 2), the project's hard rules this task touches, Decided and Rulings, the one test it may run. Tell it: do not commit; no lint, no type-check, no build, no full test run; run only the single test file of its task, and one test process at a time across all workers (take a lock file `/tmp/goal-test.lock`; wait, never kill another); report in at most 8 lines: files changed, test result, open doubts.
 5. **Verify after the batch returns**, per task: read the diff, check it stays inside the task's files, run the task's own check yourself. Wrong: re-delegate once with the exact error, then fix it yourself. Then commit the task (one commit, the project's message and attribution rules). Set status `verified`.
-6. **Repeat** for the next batch until every task is verified or logged as debt.
+6. **Repeat** for the next batch until every task is verified or logged as debt. While a batch's pull requests wait on CI, build the next batch (see Never idle on CI).
+7. **Checkpoint.** A goal of more than 10 tasks runs in waves of 5-8 tasks. After each wave update the progress file and the ledger (task, pull request, status) and print one status line (`wave <n>: <merged>/<total>`). At the end of a wave, or when the session's context is heavy, write a handoff note into the progress file: done, next tasks, open questions, setup steps (install, branch). A goal too large for the session ends with that note, not with silence.
 
 ## Part 4 — Check once, review once
 

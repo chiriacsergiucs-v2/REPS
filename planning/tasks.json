@@ -17289,7 +17289,7 @@
       "title": "Add the grouping controls and grouped history with Romanian keys",
       "epic": 46,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -17311,8 +17311,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: grouping controls on the active workout (exercise menu: group with another exercise, take out of the group; a new set of a grouped exercise joins its group; a group cue on the exercise block) in apps/web/src/domains/strength/ui/supersets.tsx, grouped history in SessionScreen (sets of a group shown together in performed order, each with its exercise; ungrouped as before), model sessionBlocks, groupExercises, ungroupExercise, groupOfExercise in packages/domain-strength/src/model/superset.ts (C-ST-40, C-ST-41), keys strength.superset.* in packages/i18n/src/ro-strength.ts. Read change needed by the acceptance: forward migration supabase/migrations/20261224010000_strength_reads_group_warmup.sql replaces private.strength_session_json, strength_list_sessions and strength_get_session (owner reads, same security and grants) to return groupId and isWarmup (C-ST-39); toSession leaves null/false out; supabase/tests/strength_settings.sql expectation updated for the two new keys; trainer reads unchanged (task Out). Gating: F-046 added to ELIGIBLE_FEATURES with its __FEATURE_F_046__ constant and listed in AWAITING_SELECTION (not in ENABLED_FEATURES) because the owner has not selected it; the parts are injected by screens-strength.tsx only under the constant, so the controls and the strength__superset marker are absent from the bundle (tests/build/bundle-presence.test.ts updated and run: 9 passed). Docs: contracts.md, data-model.md. Checks run: pnpm lint, format:check, typecheck, vitest related (1825 passed; 2 failures only in tests/research/workspace-progress.test.mjs, which reads git revisions missing from this shallow clone), check-ids, check-planning, docs-check (see PR). Not run: SQL tests (no Docker), CI, a browser pass at 390/1280 px. No new tests (D-729): row in planning/test-gaps.md. The feature stays off until the owner selects F-046 (remove it from AWAITING_SELECTION and add it to the scope manifest).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: grouping controls and grouped history. Built behind F-046/F-049, awaiting owner selection."
+        }
+      ],
       "was": [
         "PT-435"
       ],
@@ -17420,7 +17425,7 @@
       "title": "Add the warm-up toggle and Romanian keys",
       "epic": 49,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           113
@@ -17444,8 +17449,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: warm-up toggle (a checkbox per set row, label strength.warmup.toggle) on the active workout and the marker (strength.warmup.label) in the history and on a frozen draft, in apps/web/src/domains/strength/ui/warmups.tsx, wired in ActiveWorkoutScreen (setWarmup, Task 239) and SessionScreen; keys strength.warmup.* in packages/i18n/src/ro-strength.ts. The history reads return isWarmup through the same migration as Task 237 (20261224010000, C-ST-39). Totals shown to a trainer are unchanged (the trainer reads were not touched). Gating as Task 237: F-049 in AWAITING_SELECTION, parts injected only under __FEATURE_F_049__, strength__warmup absent from the bundle (bundle-presence test run: 9 passed). Checks run as Task 237. Not run: SQL tests (no Docker), CI, a browser pass. No new tests (D-729): row in planning/test-gaps.md. The feature stays off until the owner selects F-049.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: warm-up toggle and history marker. Built behind F-046/F-049, awaiting owner selection."
+        }
+      ],
       "was": [
         "PT-438"
       ],

@@ -108,11 +108,20 @@ export function canonical(value: string): Decimal {
   return (trimmed === '-0' ? '0' : trimmed) as Decimal;
 }
 
-type RawSet = Omit<PerformedSet, 'loadValue'> & { loadValue: string };
+type RawSet = Omit<PerformedSet, 'loadValue' | 'groupId'> & { loadValue: string; groupId?: Uuid | null };
 type RawSession = Omit<WorkoutSession, 'sets'> & { sets: RawSet[] };
 
 export function toSession(raw: RawSession): WorkoutSession {
-  return { ...raw, sets: raw.sets.map((s) => ({ ...s, loadValue: canonical(s.loadValue) })) };
+  return {
+    ...raw,
+    sets: raw.sets.map(({ groupId, isWarmup, ...s }) => ({
+      ...s,
+      loadValue: canonical(s.loadValue),
+      // Task 237: the owner reads carry a null group and a false flag for a plain set; the typed set leaves the keys out.
+      ...(groupId ? { groupId } : {}),
+      ...(isWarmup === true ? { isWarmup } : {}),
+    })),
+  };
 }
 
 function readError(outcome: { kind: string }): ReadError {

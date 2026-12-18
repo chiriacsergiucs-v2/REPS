@@ -30,7 +30,9 @@ import {
   formatCountdown,
   LOAD_UNITS,
   restCountdown,
+  assignGroup,
   restoreSet,
+  setWarmup,
   validateSet,
   type DraftSet,
   type Equipment,
@@ -43,7 +45,17 @@ import {
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
-import { inputText, newId, Problem, shortDate, setProblemText, setSummary, type StrengthContext } from './shared.tsx';
+import {
+  inputText,
+  newId,
+  Problem,
+  shortDate,
+  setProblemText,
+  setSummary,
+  type StrengthContext,
+  type SupersetParts,
+  type WarmupParts,
+} from './shared.tsx';
 
 type FormValues = { load: string; unit: LoadUnit | null; reps: string };
 const EMPTY: FormValues = { load: '', unit: null, reps: '' };
@@ -96,7 +108,17 @@ const toForm = (s: { loadValue: Decimal; loadUnit: LoadUnit; reps: number }): Fo
   reps: String(s.reps),
 });
 
-export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactElement {
+export function ActiveWorkoutScreen({
+  ctx,
+  superset,
+  warmup,
+}: {
+  ctx: StrengthContext;
+  /** F-046 parts, passed only by a build that enables it (T-201). */
+  superset?: SupersetParts | undefined;
+  /** F-049 parts, passed only by a build that enables it (T-201). */
+  warmup?: WarmupParts | undefined;
+}): ReactElement {
   const { data, accountId, nav, now, features } = ctx;
   const toast = useToast();
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
@@ -204,13 +226,17 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
     setProblems([]);
     const timer = timers.find((x) => x.exerciseId === current.id);
     const savedAt = now();
+    const setId = newId();
     let next = addSet(active, {
       ...valid.value,
-      id: newId(),
+      id: setId,
       exerciseId: current.id,
       exerciseName: current.name,
       savedAt,
     });
+    // F-046: a new set of an exercise that is in a superset joins its group.
+    const group = superset?.groupOf(active, current.id);
+    if (group !== undefined) next = assignGroup(next, [setId], group);
     if (features.restTimer && timer?.enabled && timer.durationSeconds) {
       next = {
         ...next,
@@ -337,6 +363,7 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
           ...(features.rename
             ? [{ label: t('exercise.rename'), onSelect: () => setDialog({ kind: 'rename', exercise }) }]
             : []),
+          ...(superset ? superset.menuItems({ draft: active, exerciseId, persist }) : []),
         ];
         const headId = 'ex-' + exerciseId;
         return (
@@ -347,6 +374,7 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
                 <MenuButton label={t('exercise.menu', { exercise: exercise.name })} items={items} />
               ) : null}
             </div>
+            {superset ? <superset.Cue draft={active} exerciseId={exerciseId} /> : null}
             {reminder ? <p className="strength__cue">{t('reminder.cue', { text: reminder.body })}</p> : null}
             {reminder ? <p className="strength__cue">{t('reminder.private')}</p> : null}
             <ol className="strength__sets">
@@ -355,6 +383,10 @@ export function ActiveWorkoutScreen({ ctx }: { ctx: StrengthContext }): ReactEle
                 .map((s) => (
                   <li key={s.id} className="strength__set">
                     <span>{setSummary(s)}</span>
+                    {warmup && frozen ? <warmup.Marker set={s} /> : null}
+                    {warmup && !frozen ? (
+                      <warmup.Toggle set={s} onChange={(isWarmup) => void persist(setWarmup(active, s.id, isWarmup))} />
+                    ) : null}
                     {frozen ? null : (
                       <span className="strength__set-actions">
                         <Button

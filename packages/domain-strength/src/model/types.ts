@@ -17,7 +17,11 @@ export type SetInput = {
   loadUnit: LoadUnit;
   reps: number;
 };
-export type PerformedSet = SetInput & { exerciseName: string; excludedFromComparison: boolean };
+/**
+ * A set as the owner reads it. `groupId` and `isWarmup` come with the owner reads of Task 237 (migration 20261224010000);
+ * absent means no group and not a warm-up (a null group id from the server is read as absent, `toSession`).
+ */
+export type PerformedSet = SetInput & SetExtras & { exerciseName: string; excludedFromComparison: boolean };
 export type WorkoutSession = {
   id: Uuid;
   clientId: AccountId;

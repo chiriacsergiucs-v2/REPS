@@ -119,7 +119,8 @@ select is(tap.st(:c, format('select public.strength_save_reminder(%L::uuid, %L::
 select is(tap.st(:c, $q$ select public.strength_get_session('5d500000-0000-4000-8000-000000000001') $q$)
             #>>'{sets,0}', '{"id": "5d5e0000-0000-4000-8000-000000000001", "reps": 6, "loadUnit": "kg",
             "position": 1, "loadValue": "40", "exerciseId": "5d0e0000-0000-4000-8000-000000000001",
-            "exerciseName": "Împins la piept", "excludedFromComparison": false}'::jsonb::text,
+            "exerciseName": "Împins la piept", "excludedFromComparison": false, "groupId": null,
+            "isWarmup": false}'::jsonb::text,
   'T-155 AC-F056-03 the past set is unchanged and carries no cue');
 select is(tap.st(:c, format('select public.strength_set_reminder_deleted(%L::uuid, %L::uuid, 2, true)',
             '5d0f0000-0000-4000-8000-000000000010', :ex))#>>'{value,revision}', '3',

@@ -2,8 +2,8 @@
 // The person types 1 to 7 destination dates (any dates, not the source's own day), sees every chosen date and how many
 // entries will be created, and saves only on Confirm; nothing is stored before it. The eighth date is blocked, never cut
 // (QG-15). Confirm sends one command with one operation id: an unconfirmed answer locks the list and Retry resends the same
-// id and dates (BR-019); offline sends nothing and keeps the dates. A native date picker is Question 763, so dates are
-// typed as YYYY-MM-DD (not built: the picker).
+// id and dates (BR-019); offline sends nothing and keeps the dates. Each date is picked in the native date picker
+// (DateField, Question 763); Adaugă checks it with addRepeatDate, as before.
 import { t, formatCivilDate, type MessageKey } from '@reps/i18n';
 import {
   addRepeatDate,
@@ -15,9 +15,10 @@ import {
 } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { commandMessage, entryName } from './shared.ts';
@@ -148,12 +149,12 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
         <AppText color="muted">{t('state.loading')}</AppText>
       )}
       <AppText>{t('food.repeat.intro', { max: String(REPEAT_MAX_DATES) })}</AppText>
-      <TextField
+      <DateField
         label={t('food.repeat.date')}
-        placeholder={today}
+        initial={today}
         value={picked}
-        editable={!full && !locked}
-        onChangeText={(value) => {
+        disabled={full || locked}
+        onChange={(value) => {
           setPicked(value);
           setProblem(null);
         }}

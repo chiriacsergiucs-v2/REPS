@@ -35,6 +35,15 @@ Question 173).
   draft otherwise (ADR-010). `src/platform/random-uuid.ts` makes ids with `expo-crypto`'s `randomUUID` (Question 178, Task 720) and adds
   `crypto.randomUUID` only when the runtime lacks it; with no secure randomness it throws a typed error (logged by
   code) and never uses `Math.random`. Task 707's `newOperationId` calls it first. Unverified on a device (Tasks 720 and 747).
+- Dates (Question 763; Tasks 745, 741, 708): every date that was typed is picked in the system picker of
+  `@react-native-community/datetimepicker` (9.2.1, the version Expo SDK 58 expects; MIT; no network, telemetry or
+  Android permission in its sources) through one field, `src/features/DateField.tsx`: the journal date, the repeat dates,
+  the goal and target start, the food export range, the import row date, and the fasting start and end (date and time).
+  It shows the value in ro-RO and gives the screens the same text they typed before (`YYYY-MM-DD`, or
+  `YYYY-MM-DDTHH:MM` as a wall-clock time), so the domain checks and their errors are unchanged. Android opens the
+  system dialog (the day, then the time); iOS shows the inline calendar in a sheet with Gata and Anulează; a cancel
+  keeps the value. No config plugin is added (the default dialog theme is used). The day steppers of the session and
+  activity dates stay. Unverified on a device (Task 747).
 
 ## Run
 

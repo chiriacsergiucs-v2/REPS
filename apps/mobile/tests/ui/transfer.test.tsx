@@ -2,6 +2,7 @@
 // The transfer data port is a fake.
 import { t } from '@reps/i18n';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { pickDate } from './date-picker.ts';
 import { err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
@@ -39,7 +40,7 @@ jest.mock('@reps/domain-transfer', () => ({
   transferData: new Proxy({}, { get: (_t, name: string) => (mockTransfer[name] ??= jest.fn(mockOffline)) }),
 }));
 
-import { updateWizard } from '@reps/domain-transfer';
+import { resetWizard, updateWizard } from '@reps/domain-transfer';
 import { router as mockRouter } from 'expo-router';
 import { ExportScreen } from '../../src/features/transfer/export-screen.tsx';
 import { FileScreen } from '../../src/features/transfer/file-screen.tsx';
@@ -59,6 +60,9 @@ const row = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // The wizard store is reset only by a deferred timer after the last screen unmounts; start every test from a clean
+  // state as the other transfer suites do, so one test's unreadable file cannot reach the next.
+  resetWizard();
   for (const key of Object.keys(mockTransfer)) mockTransfer[key]?.mockImplementation(mockOffline);
   mockOnline = true;
   mockFiles.pickCsvFile.mockResolvedValue(null);
@@ -111,8 +115,8 @@ describe('ExportScreen', () => {
 
 describe('food export section', () => {
   const range = async (from: string, to: string) => {
-    await fireEvent.changeText(await screen.findByLabelText(tFood('exportFood.from')), from);
-    await fireEvent.changeText(screen.getByLabelText(tFood('exportFood.to')), to);
+    await pickDate(tFood('exportFood.from'), from);
+    await pickDate(tFood('exportFood.to'), to);
   };
   it('asks for both dates and refuses an end before the start', async () => {
     await open(<ExportScreen />);

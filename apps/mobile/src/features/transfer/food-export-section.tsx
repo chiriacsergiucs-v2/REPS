@@ -2,13 +2,14 @@
 // built on the device by formatFoodExportCsv (C-TR-11) over exportFood (C-TR-10), the web's own code and copy table, so the
 // CSV equals the web's for the same entries. An empty range shows the empty-history message and hands over no file. Same
 // share hand-off (a .csv file named by formatFoodExportCsv, src/platform/files.ts, Task 740) and online rule as the
-// workout export. The dates are typed as
-// YYYY-MM-DD: a native date picker is Question 763.
+// workout export. The dates are picked in the native date picker (DateField, Question 763); the range rule
+// (both dates, start ≤ end) stays the domain's message.
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer';
 import { t, tFood } from '@reps/i18n';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
+import { DateField } from '../DateField.tsx';
 import type { TransferContext } from './shared.tsx';
 
 export const foodExportHeaders = (): FoodExportHeaders =>
@@ -40,6 +41,7 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
     setState(shared ? 'done' : 'failed');
   };
 
+  const today = civilDateAt(ctx.now(), ctx.zone);
   const reason = !ctx.online ? t('export.needsOnline') : blocked;
   return (
     <>
@@ -47,20 +49,8 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
         {tFood('exportFood.title')}
       </AppText>
       <AppText>{tFood('exportFood.scope')}</AppText>
-      <TextField
-        label={tFood('exportFood.from')}
-        placeholder={civilDateAt(ctx.now(), ctx.zone)}
-        value={from}
-        autoCapitalize="none"
-        onChangeText={setFrom}
-      />
-      <TextField
-        label={tFood('exportFood.to')}
-        placeholder={civilDateAt(ctx.now(), ctx.zone)}
-        value={to}
-        autoCapitalize="none"
-        onChangeText={setTo}
-      />
+      <DateField label={tFood('exportFood.from')} initial={today} value={from} onChange={setFrom} />
+      <DateField label={tFood('exportFood.to')} initial={from || today} value={to} onChange={setTo} />
       {reason ? <AppText color="muted">{reason}</AppText> : null}
       <Button
         label={tFood('exportFood.download')}

@@ -1,9 +1,11 @@
 // Task 715 part C (D-729 catch-up for Tasks 708 and 745): the water, fasting and targets sections of the food day. The food data port is a fake whose methods answer
 // "offline" unless a test supplies them; the sections below the day (macros, targets, water, fasting) then stay quiet.
 import { t } from '@reps/i18n';
-import type { CivilDate } from '@reps/shared/time';
+import { instantsAt, type CivilDate } from '@reps/shared/time';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+import { deviceZone } from '../../src/features/journal-context.ts';
+import { pickDate } from './date-picker.ts';
 import { OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
@@ -208,15 +210,20 @@ describe('FastingSection', () => {
       ),
     );
   });
-  it('refuses an unreadable time when editing', async () => {
+  it('sends the start picked in the native date and time picker, read in the journal zone (Question 763)', async () => {
     mockFood.getFasts = jest.fn(async () => ok([fast()]));
-    mockFood.reviseFast = jest.fn();
+    mockFood.reviseFast = jest.fn(async () => ok(fast({ revision: 2 })));
     await openFasting();
     await fireEvent.press(await screen.findByRole('button', { name: t('food.fasting.edit') }));
-    await fireEvent.changeText(screen.getByLabelText(t('food.fasting.startedAt')), 'ieri seara');
+    await pickDate(t('food.fasting.startedAt'), '2026-12-10T17:30');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
-    expect(await screen.findByText(t('food.fasting.invalidTime'))).toBeTruthy();
-    expect(mockFood.reviseFast).not.toHaveBeenCalled();
+    const startedAt = instantsAt('2026-12-10' as CivilDate, '17:30', deviceZone())[0];
+    await waitFor(() =>
+      expect(mockFood.reviseFast).toHaveBeenCalledWith(
+        expect.objectContaining({ fastId: 'fa1', startedAt, endedAt: null }),
+        expect.objectContaining({ operationId: OP_ID }),
+      ),
+    );
   });
   it('lists finished fasts with a duration and lets one be edited', async () => {
     mockFood.getFasts = jest.fn(async () =>

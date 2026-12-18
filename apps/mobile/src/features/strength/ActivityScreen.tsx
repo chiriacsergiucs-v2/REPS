@@ -4,7 +4,8 @@
 // way. A save is one command with an operation id kept across an unconfirmed answer (`runWithPending`, BR-019), a stale
 // revision shows the conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both
 // are open (ADR-030, Question 53). The copy is the web's own table (`@reps/i18n/activity`, proposed there for the copy review;
-// no text is added here). The date of an entry is chosen with a day stepper: the native date picker waits for Question 763.
+// no text is added here). The date of an entry is chosen with a day stepper; it was never typed, so the native date picker
+// (DateField, Question 763) did not replace it.
 // The activity adapter is loaded on first use, as on the web. Each day's list is kept with the account it answers for.
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';

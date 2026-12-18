@@ -150,6 +150,22 @@ export function captureLaunchLink(): void {
   launchLink = linkTokens(hash);
 }
 
+/**
+ * A sign-in link that arrives while the app is already running (the phone's warm start, Task 712): the same path as
+ * the launch link. Its tokens are taken once into memory, adopted through `currentSession`, and the session answered.
+ * Null when the address carries no tokens (not a sign-in link, or an expired-link error): nothing is changed. The
+ * fragment is never stored or logged here.
+ */
+export async function acceptSignInLink(
+  location: LaunchLocation,
+): Promise<Result<BackendSession | null, Transport> | null> {
+  if (!isAuthFragment(location.hash)) return null;
+  const tokens = linkTokens(location.hash);
+  if (!tokens) return null;
+  launchLink = tokens;
+  return currentSession();
+}
+
 /** Where the sign-in email's link opens: this app's start page on the same origin (allowed in the auth settings). */
 function linkTarget(): { emailRedirectTo: string } | Record<string, never> {
   const redirect = deps.environment.redirectUrl(deps.settings.basePath);

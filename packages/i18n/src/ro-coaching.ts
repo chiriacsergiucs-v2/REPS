@@ -66,6 +66,7 @@ export const roCoaching = {
   'invite.copyLink': 'Copiază linkul',
   'invite.copyCode': 'Copiază codul',
   'invite.share': 'Trimite…',
+  'invite.shareLink': 'Trimite linkul',
   'invite.copied': 'Copiat',
   'invite.labelRequired': 'Scrie o etichetă.',
   'invite.nameRequired': 'Scrie numele tău.',

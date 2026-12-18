@@ -8,6 +8,7 @@
 // Not set, by Reps rule: no `updates` url and no `runtimeVersion` (EAS Update is a new origin, EN-5, QG-08), no
 // error-reporting plugin (no telemetry), no signing material (QG-12).
 import { parseControllerIdentity } from '@reps/shared/controller';
+import { parseWebRoot } from '@reps/shared/web-origin';
 import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
@@ -36,6 +37,17 @@ export function assertControllerSettings(env: Readonly<Record<string, string | u
     );
 }
 
+/**
+ * The web app's address (EXPO_PUBLIC_WEB_ORIGIN, Task 722, Question 176): unset is allowed (no invitation link), a value
+ * that is not an https address without credentials, query or fragment fails the config with the setting's name.
+ */
+export function assertWebOriginSetting(env: Readonly<Record<string, string | undefined>> = process.env): void {
+  if (!parseWebRoot(env.EXPO_PUBLIC_WEB_ORIGIN).ok)
+    throw new Error(
+      'EXPO_PUBLIC_WEB_ORIGIN must be an https address like https://example.org/REPS; fix the release setting',
+    );
+}
+
 type ThemedValue = string | Record<string, string>;
 
 /** A colour of the default theme, dark glass, from tokens.json. */
@@ -49,6 +61,7 @@ function darkGlass(name: string): string {
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   assertControllerSettings();
+  assertWebOriginSetting();
   return {
     ...(config as ExpoConfig),
     name: config.name ?? 'Reps',

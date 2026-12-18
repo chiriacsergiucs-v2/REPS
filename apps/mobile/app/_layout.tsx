@@ -8,8 +8,9 @@ import { BlurView } from 'expo-blur';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearHeldInvitation } from '../src/features/consent/held.ts';
+import { useInvitationLinks } from '../src/features/consent/use-invitation-links.ts';
 import { AppearanceProvider, useAppDefaultsSync } from '../src/platform/appearance.tsx';
 import { setupPlatform } from '../src/platform/setup.ts';
 import { SessionProvider, useSession } from '../src/session/session.tsx';
@@ -27,9 +28,13 @@ function Routes() {
   useAppDefaultsSync(account !== null, readSettings);
 
   // The invitation secret and the connected note live in memory only and end with the session.
+  // An invitation link that arrived signed out stays held until sign-in, so only an end of a signed-in session clears it.
+  const wasSignedIn = useRef(false);
   useEffect(() => {
-    if (account === null) clearHeldInvitation();
+    if (account === null && wasSignedIn.current) clearHeldInvitation();
+    wasSignedIn.current = account !== null;
   }, [account]);
+  useInvitationLinks(account !== null);
 
   if (restoring) {
     return (

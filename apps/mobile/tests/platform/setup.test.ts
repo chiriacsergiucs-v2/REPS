@@ -6,6 +6,7 @@ type LinkingMock = {
   getInitialURL: jest.Mock<Promise<string | null>, []>;
   clearInitialURL: jest.Mock<void, []>;
   createURL: jest.Mock<string, [string]>;
+  addEventListener: jest.Mock<{ remove: jest.Mock }, [string, (event: { url: string }) => void]>;
 };
 type ConstantsMock = { default: { nativeBuildVersion: string | null } };
 
@@ -25,6 +26,7 @@ jest.mock('expo-linking', () => ({
   getInitialURL: jest.fn(async () => null),
   clearInitialURL: jest.fn(),
   createURL: jest.fn((path: string) => `reps://${path}`),
+  addEventListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { nativeBuildVersion: '42' } }));
 // Calls through to the real door, and records what it was given.
@@ -155,6 +157,14 @@ describe('setupPlatform', () => {
     await setup.setupPlatform();
     expect(configureBackend).toHaveBeenCalledTimes(1);
     expect(linking.getInitialURL).toHaveBeenCalledTimes(1);
+  });
+
+  it('registers one url listener for links that arrive while the app runs (Tasks 712, 722), once', async () => {
+    const { setup, linking } = load();
+    await setup.setupPlatform();
+    await setup.setupPlatform();
+    expect(linking.addEventListener).toHaveBeenCalledTimes(1);
+    expect(linking.addEventListener).toHaveBeenCalledWith('url', expect.any(Function));
   });
 
   it('never rejects: a failing set-up is logged by code', async () => {

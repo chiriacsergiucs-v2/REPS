@@ -68,4 +68,25 @@ describe('ADR-007 R-03 sign-in link', () => {
     expect(window.location.hash).toBe('#zi');
     expect(backend.linkTokens('#access_token=A')).toBeNull();
   });
+
+  // Task 712: a link that arrives while the app runs takes the launch link's path (the phone's warm start).
+  test('acceptSignInLink adopts the tokens of a link that arrives while running, once, and answers the session', async () => {
+    const answered = await backend.acceptSignInLink({
+      hash: '#access_token=AT&refresh_token=RT&type=magiclink',
+      pathname: '/',
+      search: '',
+    });
+    expect(auth.setSession).toHaveBeenCalledWith({ access_token: 'AT', refresh_token: 'RT' });
+    expect(answered).toEqual({ ok: true, value: expect.objectContaining({ accountId: 'acc-1' }) });
+    await backend.currentSession();
+    expect(auth.setSession).toHaveBeenCalledTimes(1); // the tokens were taken once, none are kept
+  });
+
+  test('acceptSignInLink does nothing for a fragment without tokens', async () => {
+    for (const hash of ['', '#zi', '#error=access_denied&error_code=otp_expired', '#access_token=A']) {
+      expect(await backend.acceptSignInLink({ hash, pathname: '/', search: '' })).toBeNull();
+    }
+    expect(auth.setSession).not.toHaveBeenCalled();
+    expect(auth.getSession).not.toHaveBeenCalled();
+  });
 });

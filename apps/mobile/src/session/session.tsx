@@ -10,6 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { resendAndKeep } from '../features/transfer/resend.ts';
 import { clearImportSession } from '@reps/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
+import { onSignInLink, setSignedInProbe } from '../platform/links.ts';
 
 export type Account = { id: AccountId; email: string };
 
@@ -56,6 +57,10 @@ export function SessionProvider({
     void identity.restoreSession().then((restored) => {
       if (!live) return;
       const session = restored.ok ? restored.value : null;
+      if (accountRef.current !== null) {
+        setRestoring(false); // a sign-in link started the session while this restore ran: it stays, whatever this answers
+        return;
+      }
       accountRef.current = session ? toAccount(session) : null;
       setAccount(accountRef.current);
       setRestoring(false);
@@ -91,6 +96,20 @@ export function SessionProvider({
       void resendAndKeep(session.accountId);
     },
     [checkVersion],
+  );
+
+  // A sign-in link that arrives while the app runs (Task 712) and finds nobody signed in has started a session through the
+  // door: show it. While an account is signed in the link is ignored before its tokens are adopted (links.ts), so a link
+  // from another app can never swap the account; the person signs out first.
+  useEffect(() => setSignedInProbe(() => accountRef.current !== null), []);
+  useEffect(
+    () =>
+      onSignInLink((session) => {
+        if (accountRef.current !== null) return;
+        signedIn(session);
+        setRestoring(false);
+      }),
+    [signedIn],
   );
 
   const signOut = useCallback(async () => {

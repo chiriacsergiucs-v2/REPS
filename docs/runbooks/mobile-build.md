@@ -44,6 +44,21 @@ Question 173).
   system dialog (the day, then the time); iOS shows the inline calendar in a sheet with Gata and Anulează; a cancel
   keeps the value. No config plugin is added (the default dialog theme is used). The day steppers of the session and
   activity dates stay. Unverified on a device (Task 747).
+- Rest timer (Question 762; Tasks 746, 708): while the countdown of the active workout runs the screen stays awake
+  (`expo-keep-awake` 58.0.4, tag `reps-rest-timer`, released when the countdown ends, on stop and when the screen
+  closes; AC-F048-05 as on the web), and the rest end gives one success haptic while the app is in the foreground
+  (`expo-haptics` 58.0.8; none for an end first seen more than 3 s late, so a return to the app stays silent), both in
+  `src/platform/rest-alerts.ts`. Both packages are the newest patch inside the range Expo SDK 58's
+  `bundledNativeModules.json` names (`~58.0.3`, `~58.0.7`; 58.0.4 is the copy `expo` already installs), exact pins, MIT,
+  no config plugin, no network, telemetry or analytics code in their sources; `expo-haptics` adds the Android
+  `VIBRATE` permission (a normal permission, no prompt), `expo-keep-awake` adds none. A refusal from either is an
+  expected platform answer: nothing throws or is logged. NOT BUILT: the alert in the background and on a locked phone
+  (a local notification, Question 771): `expo-notifications` (58.1.12) links the Firebase Cloud Messaging SDK
+  (`firebase-messaging` 25.0.1 with `firebase-datatransport`, `firebase-installations`, `transport-backend-cct` and
+  Play services cloud messaging) into every Android build and adds `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`,
+  `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and `com.google.android.c2dm.permission.RECEIVE` even when only local
+  notifications are used; whether that SDK sends anything without a Firebase project cannot be shown from the repo, so
+  it is not added until the owner answers. Unverified on a device (Task 747).
 
 ## Run
 

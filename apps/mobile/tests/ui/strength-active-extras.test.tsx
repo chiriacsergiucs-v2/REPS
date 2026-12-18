@@ -1,6 +1,7 @@
 // Task 715 part C (D-729 catch-up for Tasks 708 and 746): the active workout's rest timer countdown, plate calculator and reminder removal. The
 // strength data port is a fake whose methods answer "offline" unless a test supplies them.
 import { t } from '@reps/i18n';
+import { AppState } from 'react-native';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { OP_ID, fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
@@ -152,6 +153,45 @@ describe('rest timer countdown', () => {
         expect.objectContaining({ restTimerRun: expect.objectContaining({ exerciseId: EX, durationSeconds: 90 }) }),
       ),
     );
+  });
+});
+
+describe('rest timer screen wake and end haptic (Question 762)', () => {
+  const keepAwake = jest.requireMock<{ activateKeepAwakeAsync: jest.Mock; deactivateKeepAwake: jest.Mock }>(
+    'expo-keep-awake',
+  );
+  const haptics = jest.requireMock<{ notificationAsync: jest.Mock }>('expo-haptics');
+  // The React Native jest preset leaves currentState a mock function; the screen is in the foreground here.
+  beforeEach(() => Object.defineProperty(AppState, 'currentState', { configurable: true, get: () => 'active' }));
+  const run = (secondsAgo: number, duration: number) => ({
+    exerciseId: EX,
+    startedAt: new Date(Date.now() - secondsAgo * 1000).toISOString(),
+    durationSeconds: duration,
+  });
+  it('keeps the screen awake while the countdown runs and releases it on stop', async () => {
+    mockStrength.loadDraft = jest.fn(async () => ok(draft({ restTimerRun: run(10, 90) })));
+    await open(<ActiveWorkoutScreen />);
+    await waitFor(() => expect(keepAwake.activateKeepAwakeAsync).toHaveBeenCalledWith('reps-rest-timer'));
+    expect(keepAwake.deactivateKeepAwake).not.toHaveBeenCalled();
+    await fireEvent.press(await screen.findByRole('button', { name: t('timer.stop') }));
+    await waitFor(() => expect(keepAwake.deactivateKeepAwake).toHaveBeenCalledWith('reps-rest-timer'));
+  });
+  it('does not keep the screen awake once the pause has ended, and gives no haptic for an old end', async () => {
+    mockStrength.loadDraft = jest.fn(async () => ok(draft({ restTimerRun: run(120, 90) })));
+    await open(<ActiveWorkoutScreen />);
+    expect(await screen.findByText(t('timer.done'))).toBeTruthy();
+    expect(keepAwake.activateKeepAwakeAsync).not.toHaveBeenCalled();
+    expect(haptics.notificationAsync).not.toHaveBeenCalled();
+  });
+  it('gives one haptic when the pause ends on screen and releases the screen', async () => {
+    mockStrength.loadDraft = jest.fn(async () => ok(draft({ restTimerRun: run(0, 1) })));
+    await open(<ActiveWorkoutScreen />);
+    await waitFor(() => expect(keepAwake.activateKeepAwakeAsync).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(t('timer.done'), {}, { timeout: 4000 })).toBeTruthy();
+    await waitFor(() => expect(haptics.notificationAsync).toHaveBeenCalledWith('success'));
+    await waitFor(() => expect(keepAwake.deactivateKeepAwake).toHaveBeenCalledWith('reps-rest-timer'));
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    expect(haptics.notificationAsync).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -39468,7 +39468,7 @@
       "title": "Layout model in @reps/shared/dashboard: types (with the surface: client home or trainer home), validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout, defaultLayout and the 2-column flow of S, M and L, pure and platform-neutral, with unit tests",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -39490,7 +39490,7 @@
           "T-319"
         ]
       },
-      "evidence": "",
+      "evidence": "packages/shared/src/dashboard.ts (`@reps/shared/dashboard`): types, validateLayout (BR-050 kinds), parseLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout (unknown type, disabled feature, pinned client gone), defaultLayout and flowLayout (2-column flow). tests/shared/dashboard.test.ts: T-318 and T-319, 13 tests passing locally. Contract C-PL-06 updated to the built signatures.",
       "history": [
         {
           "date": "2026-12-18",
@@ -39499,6 +39499,10 @@
         {
           "date": "2026-12-18",
           "note": "Owner answers to Questions 766 and 768: surfaces and the 2-column grid added."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Built. Beyond the contract draft: parseLayout (shape check for the device cache and server answers), flowLayout, a drop reason per dropped widget, and edit errors NotFound and Invalid<'toIndex' | 'widgetId'> instead of clamping."
         }
       ],
       "was": [],
@@ -39542,6 +39546,10 @@
         {
           "date": "2026-12-18",
           "note": "Owner answers to Questions 766 and 767: one row per account and surface; limits per layout."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "From Task 755: the 8 KB limit is 8,192 UTF-8 bytes of the compact JSON (layoutBytes in packages/shared/src/dashboard.ts). Postgres jsonb::text adds spaces after ':' and ',', so the server must measure the same compact form, or a layout the client accepts near the limit would be refused."
         }
       ],
       "was": [],

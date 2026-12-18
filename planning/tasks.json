@@ -19433,7 +19433,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #PR: validateCode in packages/domain-food/src/model/gtin.ts (GTIN-8/12/13/14, mod-10); throwaway vector check passed locally (valid 8/12/13/14 digit codes, wrong check digit, bad length, non-digit); accepted formats await Question 769; test row in planning/test-gaps.md",
+      "evidence": "PR #284: validateCode in packages/domain-food/src/model/gtin.ts (GTIN-8/12/13/14, mod-10); throwaway vector check passed locally (valid 8/12/13/14 digit codes, wrong check digit, bad length, non-digit); accepted formats await Question 769; test row in planning/test-gaps.md",
       "history": [
         {
           "date": "2026-12-18",

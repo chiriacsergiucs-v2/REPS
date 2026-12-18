@@ -5,4 +5,4 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 | Task | Pull request | Status |
 | ---- | ------------ | ------ |
 | 89   | #282         | merged |
-| 289  | #PR          | open   |
+| 289  | #284          | open   |

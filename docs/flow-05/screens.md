@@ -367,10 +367,12 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
   `k:dashboard.resized` "{widget}: {size}" ({widget}: {size}) [P], `k:dashboard.added` "Widget adăugat: {widget}"
   (Widget added: {widget}) [P], `k:dashboard.removed` "Widget eliminat: {widget}" (Widget removed: {widget}) [P]; focus stays on the moved
-  widget's toolbar (AC-F098-03). Messages: `k:dashboard.droppedOne` "Am scos un widget care nu mai e disponibil: {widgets}." (We removed a widget
+  widget's toolbar (AC-F098-03). Each toolbar button's name is `k:dashboard.action` "{action}: {widget}" ({action}:
+  {widget}) [P], the action and the widget title. Messages: `k:dashboard.droppedOne` "Am scos un widget care nu mai e disponibil: {widgets}." (We removed a widget
   that is no longer available: {widgets}.) [P] for one and `k:dashboard.dropped` "Am scos widgeturi care nu mai sunt
   disponibile: {widgets}." (We removed widgets that are no longer available: {widgets}.) [P] for more, as a status after reconcile
-  (AC-F098-05); `k:dashboard.conflict` "Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată."
+  (AC-F098-05), where a type this build does not know is named `k:dashboard.unknownWidget` "widget necunoscut"
+  (unknown widget) [P], never by its id; `k:dashboard.conflict` "Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată."
   (The layout was changed on another device. We loaded the saved version.) [P] (AC-F098-08); `k:dashboard.tooMany`
   "Poți avea cel mult 24 de widgeturi." (You can have at most 24 widgets.) [P]; offline, "Personalizează" is disabled
   with `k:dashboard.offline` "Poți personaliza când ai conexiune." (You can customize when you are online.) [P]. A
@@ -3192,6 +3194,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.title` | Acord pentru datele de sănătate | Consent for health data | approved (owner, 2026-12-15) |
 | `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge. | You can withdraw consent at any time from Account. After withdrawing you can no longer add entries; existing ones stay and you can delete them. | approved (owner, 2026-12-15) |
 | `consent.withdrawnBanner` | Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele. | You withdrew consent for health data. You can see and delete entries but cannot add others. | approved (owner, 2026-12-15) |
+| `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
 | `dashboard.cancel` | Renunță | Cancel | proposed copy |
@@ -3214,6 +3217,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `dashboard.size.medium` | Mediu | Medium | proposed copy |
 | `dashboard.size.small` | Mic | Small | proposed copy |
 | `dashboard.tooMany` | Poți avea cel mult 24 de widgeturi. | You can have at most 24 widgets. | proposed copy |
+| `dashboard.unknownWidget` | widget necunoscut | unknown widget | proposed copy |
 | `date.nextDay` | Ziua următoare | Next day | proposed copy |
 | `date.nextMonth` | Luna următoare | Next month | proposed copy |
 | `date.pick` | Alege data | Pick a date | proposed copy |
@@ -3761,7 +3765,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 737 keys; 659 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 739 keys; 661 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

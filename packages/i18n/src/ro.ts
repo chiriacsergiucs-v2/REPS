@@ -9,6 +9,7 @@ import { roFood } from './ro-food.ts';
 import { roHistory } from './ro-history.ts';
 import { roImportUndo } from './ro-import-undo.ts';
 import { roIdentity } from './ro-identity.ts';
+import { roDashboard } from './ro-dashboard.ts';
 import { roJournal } from './ro-journal.ts';
 import { roLegal } from './ro-legal.ts';
 import { roMobile } from './ro-mobile.ts';
@@ -94,6 +95,7 @@ export const ro = {
   ...roStrength,
   ...roCoaching,
   ...roJournal,
+  ...roDashboard,
   ...roTransfer,
   ...roSecurity,
   ...roIdentity,

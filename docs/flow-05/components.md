@@ -679,7 +679,9 @@ din nou acordul" link to SCR-057; not dismissible.
 **CMP-213 DashboardGrid** — SCR-010, SCR-069 (F-098, ADR-033): `{ layout: DashboardLayout; views: WidgetViews;
 editing: boolean; onChange(next: DashboardLayout): void }`, where `views` maps each type to its title and render (the
 render half of the registry; the data half, `WidgetSpec`, is `apps/web/src/app/dashboard/specs.ts`). Task 757 built the
-view mode (`layout` and `views`); `editing` and `onChange` come with Task 758. Lays the widgets out
+view mode (`layout` and `views`). Task 758 built edit mode as a `toolbar?(placement, index)` slot instead of `editing`
+and `onChange`: the host (`ClientHome.tsx`, state in `useDashboard.ts`) passes the CMP-214 toolbar while editing, and
+the edit UI (`EditMode.tsx`) is its own chunk loaded on "Personalizează" (D-481). Lays the widgets out
 in list order on 2 columns (S one column, M and L two, L two rows; no reordering to fill a gap) and wraps each in
 CMP-214. It never decides validity: changes go through `@reps/shared/dashboard` (C-PL-06) and the host maps error kinds
 to copy keys (§1). Lives in `src/app`, the only place that composes domains (UI-D02).
@@ -687,12 +689,17 @@ to copy keys (§1). Lives in `src/app`, the only place that composes domains (UI
 **CMP-214 WidgetFrame** — inside CMP-213: `{ title: string; size: 'S' | 'M' | 'L'; sizes: ('S' | 'M' | 'L')[]; fixed:
 boolean; configurable: boolean; editing: boolean; position: number; total: number; on: { up; down; size; configure;
 remove } }`. A `section` named by `title` with its own error boundary and retry, so one failing widget leaves the
-others usable (Task 757 built `title`, `size` and the boundary; the edit props come with Task 758). In edit mode a toolbar of 44 × 44 px buttons whose names include the widget title; Remove is absent when
-`fixed`; Size is absent with one size. Announces each change through the toast region and keeps focus on its toolbar.
+others usable (Task 757 built `title`, `size` and the boundary). Task 758 built the edit half as `WidgetToolbar` in
+`apps/web/src/app/dashboard/EditMode.tsx`, rendered in the frame's `toolbar` slot: `role=toolbar` named by the title,
+Move up and Move down only where a move is possible, Size as a CMP-026 MenuButton, Remove; Configure is not built while
+no client type has config keys. In edit mode a toolbar of 44 × 44 px buttons whose names include the widget title; Remove is absent when
+`fixed`; Size is absent with one size. Announces each change through the toast region and keeps focus on its toolbar; a fixed widget left alone has no
+button, so its toolbar itself takes focus (Task 758).
 
 **CMP-215 AddWidgetSheet** — SCR-010, SCR-069: `{ available: { type: string; title: string }[]; count: number; max:
 24; onAdd(type: string): void; onClose(): void }`. A CMP-221 sheet listing the types not yet present; at 24 widgets it shows
-`k:dashboard.tooMany` and adds nothing.
+`k:dashboard.tooMany` and adds nothing. Task 758 built it inside `EditControls` (`EditMode.tsx`) with Reset, Gata and
+Renunță; a singleton's new id is its type, any other type gets the type and a short random suffix.
 
 ## 4. Data hooks (orchestration, per domain `ui/hooks`)
 

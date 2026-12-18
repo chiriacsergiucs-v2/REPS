@@ -1,0 +1,157 @@
+// The dashboard host's state (F-098, ADR-033, Task 758; screens.md SCR-010 › Dashboard layout). It shows the device copy
+// at once and the server copy when it arrives; the server wins (ADR-033 decision 6). Every change goes through the shared
+// model (C-PL-06) and is saved by C-ID-14 with the base revision; a stale base loads the saved version with the conflict
+// message (AC-F098-08). Reconcile drops what this build or account can no longer show and the user is told
+// (AC-F098-05). One operation id per "Gata", reused on retry until a definitive answer (BR-019).
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { layoutStore } from '@reps/device';
+import { t } from '@reps/i18n';
+import { defaultLayout } from '@reps/shared/dashboard-core';
+import type { DashboardLayout, Surface, WidgetRegistry } from '@reps/shared/dashboard';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { DashboardLayoutRecord, IdentityData } from '../../domains/identity/index.ts';
+
+/** The device record: the last known layout of each surface of one account (it holds no journal content). */
+type CachedLayouts = { accountId: AccountId; layouts: Partial<Record<Surface, DashboardLayoutRecord>> };
+
+export type DashboardInput = {
+  surface: Surface;
+  accountId: AccountId;
+  identity: IdentityData;
+  /** The surface's offer in this build: enabled features only. */
+  registry: WidgetRegistry;
+  /** Every type the app knows, so a stored widget of a disabled feature is reported as such. */
+  known: WidgetRegistry;
+  enabled: ReadonlySet<string>;
+  /** A widget's title for messages, whether or not its feature is in this build. */
+  titleOf: (type: string) => string;
+};
+
+export type Dashboard = {
+  layout: DashboardLayout;
+  editing: boolean;
+  saving: boolean;
+  /** A status line: the dropped widgets, the conflict, or why a save did not go through. */
+  message: string | null;
+  /** The widget whose toolbar takes focus after the last change (a new object per change). */
+  focus: { widgetId: string } | null;
+  edit(): void;
+  change(next: DashboardLayout, focusId: string | null): void;
+  reset(): void;
+  cancel(): void;
+  done(): Promise<void>;
+};
+
+/** Reading a stored record is not needed for first paint (the default layout is), so it loads on demand (D-481). */
+const loadSync = () => import('./dashboard-sync.ts');
+
+export function useDashboard(input: DashboardInput): Dashboard {
+  const { surface, accountId, identity, registry, known, enabled, titleOf } = input;
+  const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
+  const [shown, setShown] = useState<DashboardLayout>(fallback);
+  const [draft, setDraft] = useState<DashboardLayout | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [focus, setFocus] = useState<{ widgetId: string } | null>(null);
+  const revision = useRef<number | null>(null);
+  const operation = useRef<OperationId | null>(null);
+  const cache = useRef<CachedLayouts>({ accountId, layouts: {} });
+
+  /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
+  const apply = useCallback(
+    async (record: DashboardLayoutRecord) => {
+      const { readRecord } = await loadSync();
+      revision.current = record.revision;
+      const read = readRecord(record, { registry, known, enabled, fallback, titleOf });
+      setShown(read.layout);
+      setMessage(read.message);
+    },
+    [known, enabled, registry, fallback, titleOf],
+  );
+
+  const remember = useCallback(
+    (record: DashboardLayoutRecord) => {
+      cache.current = { accountId, layouts: { ...cache.current.layouts, [surface]: record } };
+      void layoutStore.put<CachedLayouts>(cache.current);
+    },
+    [accountId, surface],
+  );
+
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const local = await layoutStore.get<CachedLayouts>(accountId);
+      if (!live) return;
+      const cached = local.ok ? local.value : null;
+      if (cached) cache.current = cached;
+      const copy = cached?.layouts[surface];
+      if (copy) await apply(copy);
+      const server = await identity.getDashboardLayout({ surface });
+      if (!live || !server.ok) return;
+      if (server.value) {
+        await apply(server.value);
+        remember(server.value);
+      }
+    })().catch(() => {
+      // The reading code did not load (a chunk not yet cached, offline): the default layout stays, nothing is lost.
+    });
+    return () => {
+      live = false;
+    };
+  }, [accountId, surface, identity, apply, remember]);
+
+  const done = useCallback(async () => {
+    if (!draft) return;
+    const operationId = operation.current ?? (crypto.randomUUID() as OperationId);
+    operation.current = operationId;
+    setSaving(true);
+    const saved = await identity.setDashboardLayout(
+      { surface, layout: draft, baseRevision: revision.current },
+      { operationId, accountId },
+    );
+    setSaving(false);
+    if (saved.ok) {
+      operation.current = null;
+      await apply(saved.value);
+      remember(saved.value);
+      setDraft(null);
+      return;
+    }
+    const error = saved.error;
+    if (error.kind === 'stale_revision') {
+      operation.current = null;
+      await apply(error.current);
+      remember(error.current);
+      setDraft(null);
+      setMessage(t('dashboard.conflict'));
+      return;
+    }
+    // A transport failure keeps the edit and the operation id for the retry; any other answer is definitive.
+    if (error.kind !== 'offline' && error.kind !== 'unconfirmed') operation.current = null;
+    if (error.kind === 'offline') setMessage(t('dashboard.offline'));
+    else if (error.kind === 'invalid' && error.code === 'too_many_widgets') setMessage(t('dashboard.tooMany'));
+    else setMessage(t('error.generic'));
+  }, [draft, identity, surface, accountId, apply, remember]);
+
+  return {
+    layout: draft ?? shown,
+    editing: draft !== null,
+    saving,
+    message,
+    edit: () => {
+      setMessage(null);
+      setDraft(shown);
+    },
+    focus,
+    change: (next, focusId) => {
+      setDraft(next);
+      setFocus(focusId ? { widgetId: focusId } : null);
+    },
+    reset: () => setDraft(fallback),
+    cancel: () => {
+      operation.current = null;
+      setDraft(null);
+    },
+    done,
+  };
+}

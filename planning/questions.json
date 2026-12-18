@@ -3155,7 +3155,7 @@
       "title": "Customizable home dashboard: approve the scope change request and ADR-033 (change class C5 with C4; the owner chose a list layout with preset sizes and server storage with a device cache).",
       "kind": "decision",
       "status": "answered",
-      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Approve the scope change and ADR-033 (Recommended)\". Earlier answers the same day: layout model \"Ordered list with preset sizes (Recommended)\"; layout storage \"Server per account, with a device cache (Recommended)\". The shared model is the subpath @ritm/shared/dashboard (ADR-033). Recorded in docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md. Not yet registered as a feature: see Question 765.",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Approve the scope change and ADR-033 (Recommended)\". Earlier answers the same day: layout model \"Ordered list with preset sizes (Recommended)\"; layout storage \"Server per account, with a device cache (Recommended)\". The shared model is the subpath @ritm/shared/dashboard (ADR-033). Recorded in docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md. Registered as F-098 Customizable home dashboard (Question 765).",
       "was": [],
       "sources": []
     },
@@ -3163,8 +3163,8 @@
       "number": 765,
       "title": "Registering the customizable home dashboard as a feature: docs:check requires every eligible feature in a package of docs/flow-07/work-packages.json and a screen in docs/flow-05/screens.md, and plan:check freezes work-packages.json, work-packages.md, roadmap.md and owner-decisions.md. How should a feature added after the planning freeze be registered? (a) Change check-work-packages and check-flow05 to take packages from the epics and tasks in planning/ (a process change, its own ADR or change-management revision); (b) unfreeze those files for this one change; (c) keep the feature out of features.json and the scope manifest and track it only in planning/.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Change the checks to read planning/ (Recommended)\". scripts/check-work-packages.mjs now counts a feature as covered by a planning epic whose feature is the id and that has a task not dropped, and an acceptance id as covered by a planning task that lists it; the totals of the frozen files count only what the frozen packages cover. Recorded in docs/flow-07/change-management.md section 5.",
       "was": [],
       "sources": []
     },

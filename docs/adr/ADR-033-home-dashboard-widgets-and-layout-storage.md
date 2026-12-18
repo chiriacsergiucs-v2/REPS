@@ -1,6 +1,6 @@
 # ADR-033: Customizable home dashboard: a widget registry, a platform-neutral layout model in `@ritm/shared` and a per-account layout stored by an idempotent command
 
-- Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Nothing is built. The feature is not yet registered in the feature register or the scope manifest: Question 765.
+- Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Nothing is built. Feature F-098 Customizable home dashboard, Epic 198.
 - Date: 2026-12-18 · Stage: proposal from `docs/research/dashboard-widget-spec-proposal.md`; change class C5 with C4
   (`docs/flow-07/change-management.md` §3: the highest class applies)
 - Evidence: competitor research in `docs/research/ui-components.md` (no researched competitor offers an editable
@@ -9,16 +9,14 @@
 
 ## Scope change request (C5, with C4)
 
-This section is the request. The owner approved it on 2026-12-18 (Question 764). Approval is recorded in
-`planning/`, because `docs/flow-10/owner-decisions.md` is frozen. The feature is not registered yet: `docs/flow-02/features.json`,
-the scope manifest and `apps/web/src/app/features.ts` wait for Task 751 and Question 765, because `pnpm docs:check` requires
-work packages and screens that frozen files cannot receive. Until Task 751 is done, no implementation task of Epic 198
-starts (stop condition 7, `docs/flow-07/operating-model.md` §7.2; change-management §6).
+This section is the request. The owner approved it on 2026-12-18 (Question 764). Approval is recorded in `planning/`,
+because `docs/flow-10/owner-decisions.md` is frozen. The feature is registered as F-098 Customizable home dashboard and
+is covered by Epic 198 in `planning/`, not by a work package: the owner chose to let the work-package check read the
+planning store (Question 765, `docs/flow-07/change-management.md` §5).
 
 - **Trigger:** the owner asked for researched competitor components and for configurable dashboard widgets the user can
   edit, reorder and resize, like an Android home screen (session of 2026-12-18).
-- **Feature proposed:** Customizable home dashboard. It has no feature id yet; the next free F-number is
-  assigned by the register change, not by this file.
+- **Feature:** F-098 Customizable home dashboard (registered 2026-12-18, Task 751).
 - **What changes for the user:** `/jurnal` (SCR-010 Journal today) shows a user-ordered list of widgets instead of two
   fixed sections. An edit mode lets the user move, resize, configure, add, remove and reset widgets. A new account sees
   today's composition, unchanged.
@@ -27,7 +25,7 @@ starts (stop condition 7, `docs/flow-07/operating-model.md` §7.2; change-manage
 - **Owner answers, session of 2026-12-18 (Question 764):**
   - Layout model: an ordered list with preset sizes, not a free x, y grid.
   - Storage: on the server, per account, with a same-device cache.
-- **Open for the owner:** how to register the feature (Question 765), whether trainers get a layout (Question 766; proposed:
+- **Open for the owner:** whether trainers get a layout (Question 766; proposed:
   no in v1), the limits in Defaults (Question 767) and the phone grid and size names (Question 768).
 - **Not in this change:** OS home-screen widgets for the web app or Expo; any widget for a deferred feature (AI food
   scanning, D-480); trainer screens; new tokens.

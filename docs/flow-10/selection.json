@@ -26,6 +26,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-054",
     "F-055",
     "F-056",
     "F-060",
@@ -98,6 +99,17 @@
       "changeClass": "C5",
       "adr": "ADR-033",
       "note": "Covered by Epic 198 in planning/, not by a work package (Question 765)."
+    },
+    {
+      "features": [
+        "F-054"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-18",
+      "approvalText": "The owner chose to select F-054 Reassign exercise history and Task 245 on 2026-12-18 in the goal-run session; confirmed to this session by the owner with \"Yes, I decided it\". Recorded in planning/questions.json",
+      "changeClass": "C5",
+      "adr": null,
+      "note": "F-054 moves from conditional to v1-standalone. No ADR is written: the backend (Task 244) is built. Dependency F-018 is selected. Open blockers are questions on Task 245."
     }
   ],
   "clients": [

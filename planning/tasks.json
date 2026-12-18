@@ -17660,7 +17660,10 @@
       "status": "todo",
       "needs": {
         "questions": [
-          11
+          11,
+          784,
+          785,
+          786
         ],
         "tasks": [
           244
@@ -17685,6 +17688,10 @@
         {
           "date": "2026-12-17",
           "note": "Not built (blocked): (1) F-054 is not selected (scope-manifest.json, features.ts) and the task depends on the owner selecting it; enabling it is a scope change (C5) with no recorded owner answer. (2) strength_reassign_sets (Task 244) stores at once and returns sessionsWithNotes only after the change; there is no dry-run, so acceptance (1) and (2) (preview and named flagged sessions before anything is stored) cannot be met without a backend change. (3) No screen id, route or drawing for the reassign screen exists in docs/ui-inventory or screens.md. Needs an owner answer or a new backend task (dry-run preview)."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Goal run track B (Question 784): F-054 selected into scope (PR 301); SCR-070 named in screens.md. Preview gap in Question 785, acceptance ids in Question 786 (OPEN-307 is settled by Question 11)."
         }
       ],
       "was": [

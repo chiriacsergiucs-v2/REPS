@@ -5000,7 +5000,8 @@
     "domain": "strength",
     "sources": [
       "B:771",
-      "B:376-378"
+      "B:376-378",
+      "OWNER:2026-12-18"
     ],
     "source": "baseline",
     "phase": null,
@@ -5076,8 +5077,8 @@
     },
     "weightedScore": 58.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:378) and the candidate carries a material risk or an unresolved dependency.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-18 (C5): selected in the goal-run session (Question recorded on Task 245); correction preview for selected sets, flags sessions with trainer notes, keeps dates, quantities and units. Open decision B:824 stays recorded on the task.",
     "openDecisions": [
       "B:824"
     ],

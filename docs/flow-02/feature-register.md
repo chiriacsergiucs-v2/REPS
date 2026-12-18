@@ -61,7 +61,7 @@ the owner selects V1 scope later (APF line 14).
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 70 | 1 | F-008 | medium |
 | F-052 | Equipment profiles by training location | strength | conditional | 63.5 | 1 | F-007 | low |
 | F-053 | Undo a workout import batch | import | conditional | 60 | 1 | F-023 | medium |
-| F-054 | Reassign exercise history | strength | conditional | 58.5 | 1 | F-018 | medium |
+| F-054 | Reassign exercise history | strength | v1-standalone | 58.5 | 1 | F-018 | medium |
 | F-055 | Estimated one-rep max | strength | v1-standalone | 66.5 | 1 | F-018 | medium |
 | F-056 | Personal exercise reminder | strength | v1-prereq | 72 | 1 | F-018 | medium |
 | F-057 | Previous set reference by routine | strength | conditional | 65 | 1 | F-010, F-018 | medium |
@@ -116,9 +116,9 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 13 |
+| v1-standalone | 14 |
 | v1-prereq | 15 |
-| conditional | 40 |
+| conditional | 39 |
 | deferred | 15 |
 | blocked | 7 |
 | **Total** | **98** |
@@ -128,7 +128,7 @@ the owner selects V1 scope later (APF line 14).
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | food | 30 | 1 | 6 | 3 | 12 | 1 | 7 |
-| strength | 21 | 2 | 5 | 4 | 10 | 0 | 0 |
+| strength | 21 | 2 | 6 | 4 | 9 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
 | discovery | 6 | 0 | 0 | 0 | 1 | 5 | 0 |
@@ -137,7 +137,7 @@ the owner selects V1 scope later (APF line 14).
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | composition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **98** | **8** | **13** | **15** | **40** | **15** | **7** |
+| **Total** | **98** | **8** | **14** | **15** | **39** | **15** | **7** |
 
 ### By source
 
@@ -411,6 +411,8 @@ which depend on decisions still open:
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 
 > Revision 2026-12-18 (owner answer to Question 766): F-098 *Customizable home dashboard* also covers a separate trainer home, so it now depends on F-090 *Trainer reads an authorized client journal* as well as F-017 and F-018 (ADR-033 decision 10).
+
+> Revision 2026-12-18 (owner decision, change class C5, strength): moved F-054, *Reassign exercise history*, from conditional to v1-standalone (score 58.5, coverage 1). The owner chose to select F-054 and Task 245 on 2026-12-18 in the goal-run session (Question on Task 245, planning/questions.json); the backend is Task 244. The top-10 table above is not recomputed.
 
 > Revision 2026-12-15 (owner instruction, change class C5, strength): added the owner-added features F-096, *Personal records per exercise* (v1-standalone, score 75.5, coverage 1; G-146) and F-097, *Exercise progress graph* (v1-standalone, score 73.0, coverage 1; G-147), and moved F-055, *Estimated one-rep max*, from conditional to v1-standalone (Epley model chosen by the owner, D-497; B:839 answered). Ratings are estimates, not observations. The top-10 table above is not recomputed.
 

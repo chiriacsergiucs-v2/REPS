@@ -1,0 +1,48 @@
+// CMP-222 Banner (Task 754): a notice inside a card or a screen section, for example "Ai atins ținta de proteine".
+// Unlike StatusBanner (CMP-004, the app shell's offline or expired notice) it is local to its block, polite
+// (role="status") and may carry one action and a dismiss button. The text says what happened; the tone only adds
+// colour, never meaning of its own (WCAG 1.4.1).
+import type { ReactElement } from 'react';
+import { Button } from './Button.tsx';
+import { KitStateView, READY, type KitState } from './KitState.tsx';
+
+export interface BannerProps {
+  tone: 'info' | 'warn' | 'ok' | 'error';
+  text: string;
+  action?: { label: string; onPress: () => void };
+  /** Both or neither: a dismiss button needs its translated name. */
+  dismiss?: { label: string; onPress: () => void };
+  state?: KitState;
+  disabled?: boolean;
+}
+
+export function Banner({ tone, text, action, dismiss, state = READY, disabled = false }: BannerProps): ReactElement {
+  return (
+    <div
+      className={['banner', `banner--${tone}`, disabled ? 'banner--disabled' : ''].filter(Boolean).join(' ')}
+      role="status"
+      aria-disabled={disabled || undefined}
+      aria-busy={state.kind === 'loading' || undefined}
+    >
+      {state.kind === 'ready' ? (
+        <>
+          <p className="banner__text">{text}</p>
+          <div className="banner__actions" inert={disabled || undefined}>
+            {action ? (
+              <Button variant="text" onPress={action.onPress}>
+                {action.label}
+              </Button>
+            ) : null}
+            {dismiss ? (
+              <Button variant="text" onPress={dismiss.onPress}>
+                {dismiss.label}
+              </Button>
+            ) : null}
+          </div>
+        </>
+      ) : (
+        <KitStateView state={state} rows={1} />
+      )}
+    </div>
+  );
+}

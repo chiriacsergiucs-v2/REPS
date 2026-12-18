@@ -39325,6 +39325,34 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 751,
+      "title": "Owner skills beside the seven: add maker, goal-builder and goal-runner, remove the skill cap in the agent-file check (D-733)",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          6
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given .claude/skills/maker, goal-builder and goal-runner with name and description front matter, when node .claude/scripts/check-agent-files.mjs runs, then it exits 0 and its self-test catches an owner skill without a description.",
+          "Given D-733 in docs/flow-07/operating-model.md §9 and the revisions in operating-model.md and skills.md, when pnpm docs:check runs, then it exits 0."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request open, not merged; checks listed in the pull request.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner instruction \"1 + remove cap entirely\" (add the three skills, remove the cap)."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

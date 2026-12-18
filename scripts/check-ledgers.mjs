@@ -14,7 +14,7 @@ const PROOF = /\b[0-9a-f]{7,40}\b|#\d+|\brun \d+/;
 const BLOCKER = /\bOD-\d\b|OPEN-\d{3}|\bOA-\d+\b|GAP-\d{3}|\bG-\d{3}\b/;
 const NONE = new Set(['', '—', '-']);
 // Furniture Builder's own gap ids appear in the reference documents about it and on lines that cite it (FB, its
-// delivery trace DT or engineering reference ER, or its GAPS.md); they are not Ritm gaps. The generated integrated draft
+// delivery trace DT or engineering reference ER, or its GAPS.md); they are not Reps gaps. The generated integrated draft
 // and the review passes are skipped, as in check-refs.mjs: their sources are checked.
 const FOREIGN_FILES = new Set(['docs/flow-01/engineering-reference.md', 'docs/flow-01/delivery-trace.md']);
 const FOREIGN_LINE = /\bFB\b|Furniture Builder|\bDT\b|\bER §|docs\/adr\/GAPS\.md/;

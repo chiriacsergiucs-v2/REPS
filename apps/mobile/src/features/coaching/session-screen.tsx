@@ -3,11 +3,11 @@
 // (D-353, selectComparisonSets). Below: the trainer's notes with a composer and the client's comments. The database decides
 // what is readable (ADR-009); not readable and absent look alike (D-424), so both show the denied state with a way back. A
 // denied publish clears the session from the screen (F-022 E1).
-import { selectComparisonSets, type ComparisonSets } from '@ritm/domain-coaching';
-import { strengthTrainerReads, type WorkoutSession } from '@ritm/domain-strength';
-import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
-import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@ritm/ui-native';
+import { selectComparisonSets, type ComparisonSets } from '@reps/domain-coaching';
+import { strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
+import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
+import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useOnline } from '../../platform/network.ts';

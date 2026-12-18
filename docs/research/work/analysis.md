@@ -1,12 +1,12 @@
 # Analysis of the feature-plan goal (step S02)
 
-Output of step S02 of `goals/ritm-feature-plan.md`. Facts come from the goal file, from `docs/research/work/context.md`
+Output of step S02 of `goals/reps-feature-plan.md`. Facts come from the goal file, from `docs/research/work/context.md`
 (S01) or from a measurement made in this session. A statement from the S02 helper agent that the orchestrator did not
-re-measure carries `[VERIFY]`. Proposals only: nothing here changes Ritm's approved scope.
+re-measure carries `[VERIFY]`. Proposals only: nothing here changes Reps's approved scope.
 
 ## 1. The goal and its deliverables
 
-The goal turns competitor research into one unified research file, then a complete feature list for Ritm, then an
+The goal turns competitor research into one unified research file, then a complete feature list for Reps, then an
 architecture and implementation plan, then an execution method with full traceability (goal file, "Context"). Every step
 produces proposals with provisional ids; the owner later chooses and scopes them.
 
@@ -17,9 +17,9 @@ Deliverables, from the step table:
 | 0 Prepare | Context and this analysis | `docs/research/work/context.md`, `docs/research/work/analysis.md` |
 | A Unify | Baseline, unified research file, coverage check | `docs/research/work/baseline.md`, `docs/research/competitor-research.md`, `docs/research/work/coverage.md` |
 | B Catalogue | Raw feature list, catalogue inside the unified file | `docs/research/work/raw-features.md`, `docs/research/competitor-research.md` |
-| C Ritm features | Current-state snapshot, PF entries | `docs/research/work/ritm-current-state.md`, `docs/research/ritm-feature-proposals.md` |
-| D Plan | Dependency graph, architecture, PA, PM, PT, risks, plan check | `docs/research/ritm-implementation-plan.md`, `docs/research/work/plan-check.md` |
-| E Execution | Traceability, approval sheet, run method, goal report, final check | `docs/research/ritm-execution-traceability.md`, `docs/research/work/final-check.md`, `goals/reports/ritm-feature-plan-YYYY-MM-DD.md` |
+| C Reps features | Current-state snapshot, PF entries | `docs/research/work/reps-current-state.md`, `docs/research/reps-feature-proposals.md` |
+| D Plan | Dependency graph, architecture, PA, PM, PT, risks, plan check | `docs/research/reps-implementation-plan.md`, `docs/research/work/plan-check.md` |
+| E Execution | Traceability, approval sheet, run method, goal report, final check | `docs/research/ritm-execution-traceability.md`, `docs/research/work/final-check.md`, `goals/reports/reps-feature-plan-YYYY-MM-DD.md` |
 
 ## 2. Rules, numbers and limits, word for word
 
@@ -33,7 +33,7 @@ From "Rules for every step":
   feature conflicts with a hard rule or an accepted ADR, keep the row and name the conflict and the rule id; the owner
   decides."
 - "New features that go beyond the competition come from evidence: a user complaint, a gap or a conflict recorded in the
-  research, or a capability Ritm already has in its register. Cite the evidence for each."
+  research, or a capability Reps already has in its register. Cite the evidence for each."
 - "Follow the precedence in CLAUDE.md. Do not edit the scope manifest, the feature register, `work-packages.json` or any
   ADR. Write proposals and candidates with provisional ids instead; the owner approves and scopes them afterwards."
 - "Use the repo's own id schemes, domains and document conventions wherever they exist. Read them from the repo; do not
@@ -78,7 +78,7 @@ the phase-end reviewer verifies).
 | S14 | Unified file | raw-features.md | One row per feature per app, no merging, each with a source reference |
 | S15 | raw-features.md | Catalogue | Every raw row maps to a catalogue feature |
 | S16 | Catalogue | Per-app implementation notes | Every raw row maps; C4 and C5 for phase B |
-| S17 | Repo | ritm-current-state.md | Each fact with path and line |
+| S17 | Repo | reps-current-state.md | Each fact with path and line |
 | S18 | Catalogue, S17 | PF ids, domain, register status | Every catalogue feature has one PF row |
 | S19 to S23 | PF entries | Fields filled | Every entry has every required field; C4 and C5 for phase C |
 | S24 to S29 | PF entries | Graph, architecture, PA, PM, PT, risks | No dependency points to a later milestone |

@@ -3,9 +3,9 @@
 // implementation once at start-up with `registerDeviceStore` (the web app registers IndexedDB, apps/web/src/platform/
 // device-store). Until one is registered every call answers `storage_unavailable`, the same typed error a device
 // without storage gives (QG-15), so nothing is written and nothing is read.
-import { err, type Result } from '@ritm/shared/result';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, type Result } from '@reps/shared/result';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 export type StorageUnavailable = { kind: 'storage_unavailable' };
 export type Unreadable = { kind: 'unreadable'; raw: unknown };
@@ -55,6 +55,11 @@ export interface DeviceStore {
   importDraftStore: AccountDraftStore;
   /** C-PL-03 for the answered result of an import resent at launch (G-133, D-472): kept until the owner has seen it. */
   importResultStore: AccountDraftStore;
+  /**
+   * C-PL-03 for the last known dashboard layouts of an account (F-098, ADR-033 decision 6, Task 758): a cache so the
+   * home renders at once; the server copy wins. It holds widget types, sizes and ids only, no journal content.
+   */
+  layoutStore: AccountDraftStore;
   pendingCommands: PendingCommandStore;
   /**
    * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted
@@ -72,6 +77,7 @@ const none = () => Promise.resolve(err(unavailable));
 export const draftStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const importDraftStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const importResultStore: AccountDraftStore = { get: none, put: none, remove: none };
+export const layoutStore: AccountDraftStore = { get: none, put: none, remove: none };
 export const pendingCommands: PendingCommandStore = { put: none, remove: none, list: none };
 
 let purge: DeviceStore['purgeImportRecordsExcept'] = none;
@@ -86,6 +92,7 @@ export function registerDeviceStore(implementation: DeviceStore): void {
   Object.assign(draftStore, implementation.draftStore);
   Object.assign(importDraftStore, implementation.importDraftStore);
   Object.assign(importResultStore, implementation.importResultStore);
+  Object.assign(layoutStore, implementation.layoutStore);
   Object.assign(pendingCommands, implementation.pendingCommands);
   purge = implementation.purgeImportRecordsExcept;
 }

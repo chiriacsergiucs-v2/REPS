@@ -1,0 +1,71 @@
+# Goal progress
+
+Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-12-18.md`.
+
+| Task | Pull request | Status |
+| ---- | ------------ | ------ |
+| 89   | #282         | merged |
+| 289  | #284         | merged |
+| D1, D2 (Task 334 sheet; undrawn SCR-062..068) | #296 | merged: UI-138..UI-145 drawn in 4 themes |
+| goal-runner skill update | #292 | merged |
+
+## Handoff (2026-12-18)
+
+- Done: Tasks 89 (#282) and 289 (#284); PR #281 deletes the frozen goal files and carries the run file.
+- Next: open `goals/ready-2026-12-18.md` and run `goal runner auto merge` on it; start with the batches in its Tasks section
+  (epic 24: 336, 337; epic 145: 219, 220; epic 188: 228, 230), then Task 217 and Task 334 with their drawings D1, D2.
+- Check each task is still ready (`pnpm plan:ready`) before building; 713 and 715 may be stale (PR #222).
+- Open owner questions raised: Question 769 (accepted code formats, Task 289).
+- Local verify set per task: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers, check-agent-files.
+- Run `pnpm install --frozen-lockfile` after pulling main (package scope renamed to `@reps/*`).
+
+## Wave 2 note (2026-12-18, goal runner auto merge)
+
+- Scope finding: the CLAUDE.md hard rule "build only what the approved scope selects" leaves few ready tasks. Of the 64 ready
+  tasks, only F-098 tasks (761 Trainer home SCR-069, 763 more client widgets) are in selected scope and unclaimed; 60 and 694
+  are partly done and need the owner (legal items 33, 34, 35). Every other ready v1 task sits in an epic whose feature is not
+  selected (F-015, F-028, F-039, F-050, F-052, F-054, F-059, F-063, F-072, F-024, F-058) or that has no register row.
+- Task 228 (accent colour) is not clean: the accent set is an owner design choice and the stored choice needs a device-store
+  schema change with an ADR-010 amendment (PA-015). Not built.
+- Next picks: Task 761, then 763 (both F-098), or ask the owner to select a feature (suggested: F-054 Reassign exercise
+  history, Tasks 244 done and 245 screen; F-015 barcode scan, Tasks 253 and 334).
+- Lesson: check workflow runs (`actions/runs?head_sha=`), not check-run names, before a merge; a cancelled duplicate run can
+  show a failed `verify`.
+
+## Track A: F-098 trainer home and client widgets (2026-12-18, goal runner auto merge)
+
+| Task | PR | Status |
+| --- | --- | --- |
+| 761 Trainer home SCR-069 at /conexiuni/panou, link on SCR-030 | #299 | merged (verify green on 967f5ae, run 50386386726) |
+| 763 Additional client widgets (8) | #303 | ready; merge when verify is green |
+
+Handoff (track A):
+
+- Done: Task 761 (shared `DashboardHost`, `TrainerHome`, `MyClientsWidget`, RT-45, migration `20261224030300`) and Task 763
+  (eight widgets in the lazy chunk `client-home-more.tsx`, `configureWidget`, migration `20261224030400`, `ro-widgets.ts`).
+- Next: Task 762 (other trainer widgets: Pending invitations, Weekly tag, pinned client widgets with `configKeys` and
+  reconcile of ended connections) can reuse `DashboardHost`, the `configure` view hook in `DashboardGrid.tsx` and
+  `configureWidget`. Task 758 stays partly done only for its trainer-home item now unblocked; Tasks 759 and 760 are open.
+- Start bundle is at 119,264 of 119,429 gzip bytes (D-481): 165 bytes of headroom. New client-home code must go in a lazy chunk.
+- Open question for the owner: the plate calculator shortcut should "open the breakdown with the last target", but the repo
+  stores no last target; it opens with an empty target (Task 763 history).
+- Debt: no new tests (D-729): rows for 761 and 763 in `planning/test-gaps.md`. Reviewer notes on #299 (non-blocking): empty-state
+  button shown when no widget can be added; alphabetical export order.
+
+## Track C handoff (2026-12-18, F-015 barcode scan)
+
+| Step | Pull request | Status |
+| ---- | ------------ | ------ |
+| 1 F-015 scope change (C5) | #298 | merged as owner answer and questions only: not applied, blocked by Question 781 |
+| 2 Task 253 camera and decoder wrapper | #300 | partly done (native reader only) |
+| 3 Task 334 scan fallback sheet | #302 | partly done (label entry and three reasons) |
+
+- PARTIAL: 0 of 1 scope change applied, blocked by Question 781. F-015 depends on F-005, which is `blocked` and unselected;
+  `node scripts/build-scope.mjs` fails with F-015 selected. No check or frozen file was changed. F-013 and F-014 are met.
+- Owner answers needed: Question 781 (select F-005 too, make F-015 manual-fallback-only, or wait), Question 782 (decoder:
+  native only or barcode-detector over zxing-wasm, QG-08 check), Question 783 (Romanian camera and sheet wording; proposed
+  texts ship in `ro-camera.ts` and `ro-scan-fallback.ts`).
+- After Question 781 is answered: apply the scope change as F-098 was (`features.ts`, register, `selection.json`, regenerate
+  the manifest), build the F-005 catalog import and lookup, wire the scan screen to `openCamera`, `nativeDecoder` and
+  `startScan`, mount `ScanFallbackSheet` with `onSearchName`, and add the tests listed in `planning/test-gaps.md` (Tasks
+  253 and 334).

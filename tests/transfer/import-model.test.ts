@@ -26,10 +26,10 @@ import {
   type PreviewRow,
   type RawTable,
 } from '../../apps/web/src/domains/transfer/index.ts';
-import { EMPTY_LOAD_DRAFT, resetWizard, stepReady, updateWizard, wizardState } from '@ritm/domain-transfer';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import type { CivilDate, IanaZone } from '@ritm/shared/time';
+import { EMPTY_LOAD_DRAFT, resetWizard, stepReady, updateWizard, wizardState } from '@reps/domain-transfer';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate, IanaZone } from '@reps/shared/time';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const table = (text: string, delimiter: Delimiter): RawTable => {

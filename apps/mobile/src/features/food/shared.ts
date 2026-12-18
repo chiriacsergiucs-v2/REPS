@@ -1,6 +1,6 @@
 // Text and error helpers shared by the native food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO. The same rules as apps/web/src/domains/food/ui/shared.ts.
-import { formatCivilDate, LOCALE, t, type MessageKey } from '@ritm/i18n';
+import { formatCivilDate, LOCALE, t, type MessageKey } from '@reps/i18n';
 import {
   formatEnergy,
   type Basis,
@@ -11,9 +11,9 @@ import {
   type TargetNutrient,
   type TargetUnit,
   type Weekday,
-} from '@ritm/domain-food';
-import type { Decimal } from '@ritm/shared/decimal';
-import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
+} from '@reps/domain-food';
+import type { Decimal } from '@reps/shared/decimal';
+import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import type { CommandError } from '../../platform/journal.ts';
 
 export type PortionMeasure = 'g' | 'mL' | 'serving';

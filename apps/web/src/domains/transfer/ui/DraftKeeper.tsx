@@ -4,11 +4,11 @@
 // was resent at launch and answered. The draft holds journal data: it is removed when the import is sent, on
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
 import { useEffect, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Button } from '../../../ui-kit/index.ts';
-import type { ImportDraft } from '@ritm/domain-transfer/model';
+import type { ImportDraft } from '@reps/domain-transfer/model';
 import type { TransferContext } from './shared.tsx';
-import { draftOf, restoreWizard, stepReady, wizardState } from '@ritm/domain-transfer';
+import { draftOf, restoreWizard, stepReady, wizardState } from '@reps/domain-transfer';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
 
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {

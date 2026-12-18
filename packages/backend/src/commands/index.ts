@@ -3,12 +3,12 @@
 // so a reload during an unconfirmed save resends the same id and the server keeps one record (BR-019). `Offline` is
 // refused before sending and stores nothing; `Unconfirmed` keeps the pending command for Retry and for the next launch.
 import { backendSettings, callFunction, deviceOnline, withTimeout, type RpcOutcome } from '../backend.ts';
-import { logUnexpected } from '@ritm/shared/logger';
-import { pendingCommands, type DeviceStoreError } from '@ritm/device';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { logUnexpected } from '@reps/shared/logger';
+import { pendingCommands, type DeviceStoreError } from '@reps/device';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Invalid, OperationConflict, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 /** The SQL functions in `public` a command may call (contracts.md §3); each package adds its own. */
 export type CommandName =
@@ -16,6 +16,8 @@ export type CommandName =
   // health consent (WP-065)
   | 'identity_give_health_consent'
   | 'identity_withdraw_health_consent'
+  // dashboard layout (F-098, C-ID-14, Task 758)
+  | 'identity_set_dashboard_layout'
   // admin app settings (Task 694)
   | 'admin_set_app_setting'
   // food (WP-031..WP-035)
@@ -25,6 +27,14 @@ export type CommandName =
   | 'food_replace_energy_only'
   // food multi-day repeat (Task 79, BR-049)
   | 'food_repeat_entry'
+  // food saved meals (Task 147, 148) and routine suggestions (Task 195, 196)
+  | 'food_save_saved_meal'
+  | 'food_log_saved_meal'
+  | 'food_confirm_suggestion'
+  | 'food_skip_suggestion'
+  // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)
+  | 'food_save_routine_item'
+  | 'food_set_settings'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'
@@ -57,6 +67,8 @@ export type CommandName =
   | 'strength_set_activity_deleted'
   // transfer (WP-064)
   | 'transfer_import_batch'
+  // transfer undo (Task 198, C-TR-12)
+  | 'transfer_undo_import'
   // coaching (WP-055, WP-056, WP-057)
   | 'coaching_publish_note'
   | 'coaching_edit_note'
@@ -64,7 +76,10 @@ export type CommandName =
   | 'coaching_set_prep_note_hidden'
   | 'coaching_add_comment'
   | 'coaching_edit_comment'
-  | 'coaching_set_comment_deleted';
+  | 'coaching_set_comment_deleted'
+  // coaching week tags (Task 341, C-CH-16 and C-CH-17)
+  | 'coaching_set_week_tag'
+  | 'coaching_clear_week_tag';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

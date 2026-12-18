@@ -5,3 +5,4 @@ export {
   type CoachingFeatures,
   type SessionCoachingPanelProps,
 } from './SessionCoachingPanel.tsx';
+export { ClientsList, type ClientsListProps } from './ClientsList.tsx';

@@ -1,6 +1,6 @@
-// CMP-019 EmptyState, CMP-020 LoadingState, CMP-025 DeniedState, CMP-029 StatusTag (the Ritm design-system artifact).
+// CMP-019 EmptyState, CMP-020 LoadingState, CMP-025 DeniedState, CMP-029 StatusTag (the Reps design-system artifact).
 import type { ReactElement, ReactNode } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Icon, type IconName } from './Icon.tsx';
 
 export function EmptyState({ text, action }: { text: string; action?: ReactNode }): ReactElement {

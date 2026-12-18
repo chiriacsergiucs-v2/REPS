@@ -22,7 +22,7 @@
 
 | Input | How it was read |
 | --- | --- |
-| `docs/apf/Ritm-V1-APF.md` | In full (176 lines): operating contract, decision policy, quality contract, RUN FLOW 06 (lines 98-106) |
+| `docs/apf/Reps-V1-APF.md` | In full (176 lines): operating contract, decision policy, quality contract, RUN FLOW 06 (lines 98-106) |
 | `docs/apf/review.md` | In full (APF-R01..R10, D-001..D-007) |
 | `docs/flow-01/engineering-reference.md` | Sections C (CI gates), D (deploy), K (testing), L (i18n), M (dependencies), N (docs checks), Q (friction), R (adoption order) |
 | `docs/flow-01/delivery-trace.md` | In full |
@@ -30,7 +30,7 @@
 | `docs/flow-03/*` | `functional-specs.md`, `business-rules.md`, `decisions.md`, `journeys.md`, `state-models.md`, `stage-report.md`, all in full |
 | `docs/adr/*` | ADR-000 index and ADR-001..022: ADR-001, 002, 004-010, 012, 015-022 in full; ADR-003, 011, 013, 014 in full except their verification/dependency tails (first 60 lines each) |
 | `docs/flow-04/domains.md` | In full |
-| Baseline `docs/baseline/Ritm-baseline.md` | Lines 1-90 (roles and consent [B:24-77], including the access-check table [B:40-45], file links [B:61-65], location metadata [B:67-71], derived summaries [B:73-77]); 607-733 (pilot); targeted lines 438, 486, 498, 528, 807, 808, 854, 862; a keyword scan for privacy, retention, deletion and consent |
+| Baseline `docs/baseline/Reps-baseline.md` | Lines 1-90 (roles and consent [B:24-77], including the access-check table [B:40-45], file links [B:61-65], location metadata [B:67-71], derived summaries [B:73-77]); 607-733 (pilot); targeted lines 438, 486, 498, 528, 807, 808, 854, 862; a keyword scan for privacy, retention, deletion and consent |
 | `scripts/check-docs.mjs`, `scripts/check-refs.mjs` | Read to make the outputs pass the existing checks |
 | Primary legal and standards sources | Fetched in this session; list, URLs and hashes in `legal-and-privacy.md` › Sources |
 
@@ -38,8 +38,8 @@
 
 | Source | sha256 |
 | --- | --- |
-| Baseline `docs/baseline/Ritm-baseline.md` | `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7` |
-| `docs/apf/Ritm-V1-APF.md` | `757b8dd93a90e0e51200bece136d66b96ef0b1348a0cda67b23daed8efb10897` |
+| Baseline `docs/baseline/Reps-baseline.md` | `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7` |
+| `docs/apf/Reps-V1-APF.md` | `757b8dd93a90e0e51200bece136d66b96ef0b1348a0cda67b23daed8efb10897` |
 | `docs/flow-03/functional-specs.md` | `7da5685d60274dded6c375fe3ff724cc5bd4834a3914d144908d1d69d5ced314` |
 | `docs/flow-03/business-rules.md` | `9ebb9a95348e76fa60779344b524ea3ffa19449ef1b9d9c8e99b6f58c75cac9b` |
 | `docs/flow-03/decisions.md` | `b67c802f8dbc3907c0eb1c06b140b09973aa51b912b73772a09e5f865b49a8a8` |

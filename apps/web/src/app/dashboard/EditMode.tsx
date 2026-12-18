@@ -1,0 +1,231 @@
+// Edit mode of CMP-213 (F-098, ADR-033, Task 758; screens.md SCR-010 › Dashboard layout): the CMP-214 toolbar of each
+// widget and the controls under the list. Buttons only, no dragging (AC-F098-02, WCAG 2.5.7); each button's name holds
+// the widget title (`k:dashboard.action`). Each change goes through the shared model (C-PL-06), is announced in the
+// toast region and keeps focus on the moved widget's toolbar (AC-F098-03). CMP-215 AddWidgetSheet lists the types not
+// yet present; at 24 widgets it adds nothing (AC-F098-13).
+import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { t } from '@reps/i18n';
+import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import {
+  addWidget,
+  configureWidget,
+  MAX_WIDGETS,
+  moveWidget,
+  removeWidget,
+  resizeWidget,
+  type DashboardLayout,
+  type EditError,
+  type WidgetPlacement,
+  type WidgetRegistry,
+  type WidgetSize,
+} from '@reps/shared/dashboard';
+import type { Result } from '@reps/shared/result';
+import { BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
+import type { WidgetViews } from './DashboardGrid.tsx';
+import type { Dashboard } from './useDashboard.ts';
+
+const SIZE_KEY = {
+  S: 'dashboard.size.small',
+  M: 'dashboard.size.medium',
+  L: 'dashboard.size.large',
+} as const satisfies Record<WidgetSize, string>;
+
+export type EditContext = {
+  dashboard: Dashboard;
+  registry: WidgetRegistry;
+  titleOf: (type: string) => string;
+  /** The views, for a type's config chooser (Task 763). */
+  views: WidgetViews;
+};
+
+function apply(ctx: EditContext, next: Result<DashboardLayout, EditError>, announce: string, focusId: string | null) {
+  if (!next.ok) return next.error;
+  ctx.dashboard.change(next.value, focusId);
+  return announce;
+}
+
+export function WidgetToolbar({
+  ctx,
+  placement,
+  index,
+}: {
+  ctx: EditContext;
+  placement: WidgetPlacement;
+  index: number;
+}): ReactElement {
+  const toast = useToast();
+  const ref = useRef<HTMLDivElement>(null);
+  const [configuring, setConfiguring] = useState(false);
+  const { layout } = ctx.dashboard;
+  const total = layout.widgets.length;
+  const title = ctx.titleOf(placement.type);
+  const spec = ctx.registry.find((s) => s.type === placement.type);
+  const name = (action: string) => tWidgets('dashboard.action', { action, widget: title });
+  const say = (outcome: EditError | string) => {
+    if (typeof outcome === 'string') toast.show({ text: outcome, tone: 'info' });
+  };
+
+  // After a change the toolbar of the moved (or next) widget takes focus, once React has re-rendered the list. A fixed
+  // widget left alone has no button, so its toolbar itself takes focus rather than losing it to the page.
+  const { focus } = ctx.dashboard;
+  useEffect(() => {
+    if (focus?.widgetId !== placement.id) return;
+    (ref.current?.querySelector<HTMLButtonElement>('button') ?? ref.current)?.focus();
+  }, [focus, placement.id]);
+
+  const move = (to: number) =>
+    say(
+      apply(
+        ctx,
+        moveWidget(layout, placement.id, to),
+        tWidgets('dashboard.moved', { widget: title, position: String(to + 1), total: String(total) }),
+        placement.id,
+      ),
+    );
+
+  return (
+    <div ref={ref} role="toolbar" aria-label={title} tabIndex={-1} className="widget__toolbar">
+      {index > 0 ? (
+        <Button variant="secondary" onPress={() => move(index - 1)}>
+          {name(tWidgets('dashboard.moveUp'))}
+        </Button>
+      ) : null}
+      {index < total - 1 ? (
+        <Button variant="secondary" onPress={() => move(index + 1)}>
+          {name(tWidgets('dashboard.moveDown'))}
+        </Button>
+      ) : null}
+      {spec && spec.sizes.length > 1 ? (
+        <MenuButton
+          label={name(tWidgets('dashboard.size'))}
+          items={spec.sizes.map((size) => ({
+            label: tWidgets(SIZE_KEY[size]),
+            onSelect: () =>
+              say(
+                apply(
+                  ctx,
+                  resizeWidget(layout, ctx.registry, placement.id, size),
+                  tWidgets('dashboard.resized', { widget: title, size: tWidgets(SIZE_KEY[size]) }),
+                  placement.id,
+                ),
+              ),
+          }))}
+        />
+      ) : null}
+      {spec?.configKeys?.length && ctx.views[placement.type]?.configure ? (
+        <Button variant="secondary" onPress={() => setConfiguring(true)}>
+          {name(tWidgets('dashboard.configure'))}
+        </Button>
+      ) : null}
+      {spec?.removable ? (
+        <Button
+          variant="text"
+          onPress={() => {
+            const neighbour = layout.widgets[index + 1] ?? layout.widgets[index - 1];
+            say(
+              apply(
+                ctx,
+                removeWidget(layout, ctx.registry, placement.id),
+                tWidgets('dashboard.removed', { widget: title }),
+                neighbour?.id ?? null,
+              ),
+            );
+          }}
+        >
+          {name(tWidgets('dashboard.remove'))}
+        </Button>
+      ) : null}
+      <BottomSheet
+        open={configuring}
+        title={name(tWidgets('dashboard.configure'))}
+        onClose={() => setConfiguring(false)}
+      >
+        {ctx.views[placement.type]?.configure?.((config) => {
+          setConfiguring(false);
+          say(
+            apply(
+              ctx,
+              configureWidget(layout, ctx.registry, placement.id, config),
+              tWidgets('dashboard.configured', { widget: title }),
+              placement.id,
+            ),
+          );
+        })}
+      </BottomSheet>
+    </div>
+  );
+}
+
+/** A fresh placement id: the type for a singleton (one per layout), else the type and a short random suffix. */
+function newWidgetId(type: string, singleton: boolean): string {
+  return singleton ? type : `${type}-${crypto.randomUUID().slice(0, 8)}`;
+}
+
+export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
+  const toast = useToast();
+  const [adding, setAdding] = useState(false);
+  const [choosing, setChoosing] = useState<string | null>(null);
+  const { dashboard, registry } = ctx;
+  const present = new Set(dashboard.layout.widgets.map((w) => w.type));
+  const available = registry.filter((spec) => !spec.singleton || !present.has(spec.type));
+  const full = dashboard.layout.widgets.length >= MAX_WIDGETS;
+
+  const add = (type: string, config: Readonly<Record<string, string>> = {}) => {
+    const spec = registry.find((s) => s.type === type);
+    if (!spec) return;
+    const id = newWidgetId(type, spec.singleton);
+    const next = addWidget(dashboard.layout, registry, type, id, config);
+    setAdding(false);
+    setChoosing(null);
+    if (!next.ok) {
+      if (next.error.kind === 'too_many_widgets') toast.show({ text: t('dashboard.tooMany'), tone: 'info' });
+      return;
+    }
+    dashboard.change(next.value, id);
+    toast.show({ text: tWidgets('dashboard.added', { widget: ctx.titleOf(type) }), tone: 'info' });
+  };
+
+  return (
+    <div className="dashboard__controls">
+      <Button variant="secondary" onPress={() => setAdding(true)}>
+        {tWidgets('dashboard.add')}
+      </Button>
+      <Button variant="text" onPress={dashboard.reset}>
+        {tWidgets('dashboard.reset')}
+      </Button>
+      <Button variant="primary" busy={dashboard.saving} onPress={() => void dashboard.done()}>
+        {tWidgets('dashboard.done')}
+      </Button>
+      <Button variant="text" onPress={dashboard.cancel}>
+        {tWidgets('dashboard.cancel')}
+      </Button>
+      <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
+        {full ? (
+          <p role="status">{t('dashboard.tooMany')}</p>
+        ) : (
+          <ul className="dashboard__available">
+            {available.map((spec) => (
+              <li key={spec.type}>
+                <Button
+                  variant="secondary"
+                  onPress={() =>
+                    spec.configKeys?.length ? (setAdding(false), setChoosing(spec.type)) : add(spec.type)
+                  }
+                >
+                  {ctx.titleOf(spec.type)}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </BottomSheet>
+      <BottomSheet
+        open={choosing !== null}
+        title={choosing ? ctx.titleOf(choosing) : ''}
+        onClose={() => setChoosing(null)}
+      >
+        {choosing ? ctx.views[choosing]?.configure?.((config) => add(choosing, config)) : null}
+      </BottomSheet>
+    </div>
+  );
+}

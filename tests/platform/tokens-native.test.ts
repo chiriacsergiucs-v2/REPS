@@ -88,7 +88,7 @@ describe('src/native.ts', () => {
 describe('generate-native.mjs --check', () => {
   // A copy of the package in a temporary folder (the repository's node_modules linked in, its Prettier config copied),
   // so the committed file can be edited without touching the real one.
-  const root = mkdtempSync(join(tmpdir(), 'ritm-tokens-'));
+  const root = mkdtempSync(join(tmpdir(), 'reps-tokens-'));
   afterAll(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'packages/tokens/src'), { recursive: true });
   cpSync('packages/tokens/scripts', join(root, 'packages/tokens/scripts'), { recursive: true });
@@ -96,6 +96,7 @@ describe('generate-native.mjs --check', () => {
   cpSync('.prettierrc', join(root, '.prettierrc'));
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
   const copy = join(root, nativeFile);
+  const webCopy = join(root, 'packages/tokens/src/web.css');
   const check = () =>
     spawnSync(process.execPath, [join(root, 'packages/tokens/scripts/generate-native.mjs'), '--check'], {
       encoding: 'utf8',
@@ -103,6 +104,7 @@ describe('generate-native.mjs --check', () => {
 
   test('P: an unedited committed file passes', () => {
     cpSync(nativeFile, copy);
+    cpSync('packages/tokens/src/web.css', webCopy);
     const result = check();
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);

@@ -1,5 +1,5 @@
 // The signed-in routes (Task 707): the two tabs and the screens pushed over them. Each screen draws its own back button.
-import { useTheme } from '@ritm/ui-native';
+import { useTheme } from '@reps/ui-native';
 import { Stack } from 'expo-router';
 import { HealthConsentProvider } from '../../src/session/health-consent.tsx';
 

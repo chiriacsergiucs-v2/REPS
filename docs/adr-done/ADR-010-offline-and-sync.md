@@ -8,7 +8,7 @@
 
 ## Problem
 
-Decide how far Ritm works without connectivity. The baseline requires a draft on interruption [B:252], validates
+Decide how far Reps works without connectivity. The baseline requires a draft on interruption [B:252], validates
 same-device recovery [B:390], [B:820], and keeps offline finishing open pending evidence from pilot gyms [B:831].
 
 ## Constraints
@@ -88,7 +88,7 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
 ## Revision 2026-12-09 (FLOW 09, corrections-A)
 
 - **Pending commands persisted (D-427, RV2-011).** Every command's operation id, name and payload are written to the
-  device store (`ritm` / `pendingCommands`, account-keyed) before sending and removed on a definitive answer; at
+  device store (`reps` / `pendingCommands`, account-keyed) before sending and removed on a definitive answer; at
   launch the app resends each with its stored id. A reload or tab eviction during an unconfirmed food save, acceptance
   or note publication therefore no longer creates a second record (BR-019). Contract C-PL-04.
 - **Persistent storage (D-429, RV2-030).** The app calls `navigator.storage.persist()` on the first draft or pending
@@ -98,3 +98,15 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
   `already_confirmed`; both clear the draft. While `unconfirmed`, the draft is frozen (Retry or Discard only).
 - **Offline food save (FLOW 03 D-345).** A food save with no connection is refused and stores nothing on the device;
   only the workout draft is device-durable. Status and confidence unchanged.
+
+## Revision 2026-12-17 (Tasks 236, 239; owner answer Question 62, option (c) of PA-015)
+
+- **Device-only draft fields.** The workout draft's sets may carry two optional fields: `groupId` (a uuid that joins the
+  sets of a superset, Task 236) and `isWarmup` (a boolean, Task 239). Both stay on the device until the finish command
+  sends them with the finish operation id (`strength_finish_session`, Tasks 235 and 238); an absent key means no group and
+  not a warm-up.
+- **Device store schema.** The IndexedDB structure is unchanged (store `workoutDrafts`, `DB_VERSION` stays 3); only the
+  record content grows by the two optional keys, so no upgrade step is needed. A draft saved before them restores as it
+  was, and `parseDraft` reports a present but malformed value as unreadable, kept and not repaired.
+- Nothing else becomes device-durable; offline finishing and cross-device draft recovery stay not built. Status and
+  confidence unchanged.

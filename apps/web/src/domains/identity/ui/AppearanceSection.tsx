@@ -13,7 +13,7 @@ import {
   type Mode,
   type Surface,
 } from '../../../platform/appearance/index.ts';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { ChoiceGroup } from '../../../ui-kit/index.ts';
 
 export function AppearanceSection(): ReactElement {

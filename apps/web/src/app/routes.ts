@@ -1,7 +1,7 @@
 // Route constants and the navigation items (navigation.md §1-§3; UI-D02: links between domains are built from these
 // constants, never by importing another domain's screen). A path whose feature is disabled is written only inside its
 // feature constant's branch, so it is absent from a build that disables the feature (T-201).
-import type { MessageKey } from '@ritm/i18n';
+import type { MessageKey } from '@reps/i18n';
 import type { IconName } from '../ui-kit/index.ts';
 import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
@@ -22,6 +22,10 @@ export const PATHS = {
   about: '/despre',
   /** SCR-061 admin dashboard (Task 694, ADR-031); the database decides who may open it. */
   admin: '/admin',
+  /** SCR-063 weekly summary (Task 221); behind food and strength, which it composes. */
+  weekly: '/saptamana',
+  /** SCR-065 history (Task 218); behind food and strength, which it composes. */
+  history: '/istoric',
 } as const;
 
 export type NavItem = { to: string; labelKey: MessageKey; icon: IconName };
@@ -67,6 +71,14 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_017__ || __FEATURE_F_018__
     ? ([{ id: 'RT-05', pattern: PATHS.journal, auth: 'signedIn' }] as const)
+    : []),
+  // SCR-063 Weekly summary (Task 221, PF-052): composes the food and strength week views, so both features are needed.
+  ...(__FEATURE_F_017__ && __FEATURE_F_018__
+    ? ([{ id: 'RT-39', pattern: PATHS.weekly, auth: 'signedIn' }] as const)
+    : []),
+  // SCR-065 History (Task 218, PF-051): composes the food and strength series, so both features are needed.
+  ...(__FEATURE_F_017__ && __FEATURE_F_018__
+    ? ([{ id: 'RT-41', pattern: PATHS.history, auth: 'signedIn' }] as const)
     : []),
   ...FOOD_ROUTES,
   ...STRENGTH_ROUTES,

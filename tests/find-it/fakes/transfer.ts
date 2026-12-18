@@ -12,9 +12,9 @@ import type {
   TransferData,
 } from '../../../apps/web/src/domains/transfer/index.ts';
 import type { Exercise, StrengthData } from '../../../apps/web/src/domains/strength/index.ts';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok } from '@ritm/shared/result';
-import type { CivilDate } from '@ritm/shared/time';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok } from '@reps/shared/result';
+import type { CivilDate } from '@reps/shared/time';
 
 export type ImportFault = 'offline' | 'unconfirmed' | 'lose_answer' | 'invalid' | 'consent_required' | null;
 

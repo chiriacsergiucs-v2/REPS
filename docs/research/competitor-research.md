@@ -1,7 +1,7 @@
 # Competitor research: unified file
 
-Proposals and research input only: this file does not change Ritm's approved scope, the feature register, the scope
-manifest or any ADR. Created by step S04 of `goals/ritm-feature-plan.md` as the outline and overview; the chapters are
+Proposals and research input only: this file does not change Reps's approved scope, the feature register, the scope
+manifest or any ADR. Created by step S04 of `goals/reps-feature-plan.md` as the outline and overview; the chapters are
 filled by later steps. Language: English.
 
 ## Chapter 1. Overview
@@ -12,13 +12,13 @@ This file is the single home of the competitor research. It is built from two so
 `docs/research/competitor-features.md` (1018 lines at the start of step S03) and
 `docs/research/top-apps-feature-trees.md` (424 lines), counted in `docs/research/work/baseline.md`. Steps S05 to S10
 move each app's content into its own chapter without loss; steps S11 and S12 add cross-app tables and indexes; steps
-S15 and S16 add the feature catalogue (`goals/ritm-feature-plan.md`, steps table).
+S15 and S16 add the feature catalogue (`goals/reps-feature-plan.md`, steps table).
 
 Note on the sources: after step S13 this file replaces both source files. The coverage check
 (`docs/research/work/coverage.md`) compares them with this file, and only then are the two source files removed; git
-history keeps them (`goals/ritm-feature-plan.md`, Defaults).
+history keeps them (`goals/reps-feature-plan.md`, Defaults).
 
-Rules that hold for every chapter (`goals/ritm-feature-plan.md`, Rules for every step): no information is lost (every
+Rules that hold for every chapter (`goals/reps-feature-plan.md`, Rules for every step): no information is lost (every
 fact, table row, user story, quote, source, conflict note and `[VERIFY]` tag of the sources appears here); every
 statement traces to a source with file and line, or carries `[VERIFY]`; the file proposes and records, it decides
 nothing.
@@ -52,7 +52,7 @@ explain its scope decisions and the report merge. They are placed here by step S
 ```text
 # Competitor features: Eat & Track
 
-Research input only; it does not change Ritm's scope or feature register. Produced by `goals/competitor-features.md`.
+Research input only; it does not change Reps's scope or feature register. Produced by `goals/competitor-features.md`.
 
 Scope decisions (owner, 2026-12-11): "Eat and Track" is the Romanian nutrition journal "Eat & Track" by EAT & TRACK S.R.L.
 The other candidate, JOJO APPS "Food Diary", was not researched. Mero was dropped: the only food-related "Mero" found
@@ -1581,7 +1581,7 @@ Status: content moved, step S10
 
 ### Top apps feature trees — introduction
 
-Research input only; it does not change Ritm's scope or feature register. Companion to
+Research input only; it does not change Reps's scope or feature register. Companion to
 `docs/research/competitor-features.md` (Eat & Track). Feature tree only: no change timelines and no review appraisal.
 
 ### Ranking rationale — How the three apps were chosen
@@ -2394,7 +2394,7 @@ scratchpad).
 # checks coverage and prints the slot text for chapter 13.
 import re, sys, collections
 
-RAW = '/home/user/RitM/docs/research/work/raw-features.md'
+RAW = '/home/user/REPS/docs/research/work/raw-features.md'
 APPS = {  # RAW prefix -> app name as in chapter 11
     'SRL': 'Eat & Track (EAT & TRACK S.R.L.)',
     'CV': 'Eat and Track (Campbell Ventures LLC)',
@@ -2690,7 +2690,7 @@ its coverage numbers and its verification script. Overall coverage is checked af
 ### Implementation, part A (catalogue areas 13.1)
 
 
-Output of step S16 of `goals/ritm-feature-plan.md`, part A: catalogue features of area 13.1, Food logging and food
+Output of step S16 of `goals/reps-feature-plan.md`, part A: catalogue features of area 13.1, Food logging and food
 database (CAT-001 to CAT-018). For each feature, one table row per raw row. Every cell is copied or condensed from
 `docs/research/competitor-research.md` chapters 2-10 through `docs/research/work/raw-features.md`; the last column
 gives the line in the research file. No outside knowledge was added; "Not recorded" means the chapters are silent.
@@ -2987,8 +2987,8 @@ Kept outside the repository, in the session scratchpad. Output as run: `expected
 #!/usr/bin/env python3
 # S16 part A check: every raw row mapped to CAT-001..CAT-018 in chapter 13.13 appears exactly once, in the block of its CAT.
 import re
-R = '/home/user/RitM/docs/research/competitor-research.md'
-P = '/home/user/RitM/docs/research/work/parts/impl-a.md'
+R = '/home/user/REPS/docs/research/competitor-research.md'
+P = '/home/user/REPS/docs/research/work/parts/impl-a.md'
 t = open(R).read()
 mp = {'RAW-' + a: int(b) for a, b in re.findall(r'([A-Z]+-\d+)=CAT-(\d+)', t[t.index('### 13.13 Mapping'):])}
 expected = {k: v for k, v in mp.items() if 1 <= v <= 18}
@@ -3010,10 +3010,10 @@ print(f'expected={len(expected)} covered={len(found)} missing={missing} extra={e
 ### Implementation, part B (catalogue areas 13.2 to 13.4)
 
 
-Step S16 of `goals/ritm-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
+Step S16 of `goals/reps-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
 targets and calculators, and 13.4 Exercise, activity and devices. Every cell is copied or condensed from chapters 2 to
 10 of `docs/research/competitor-research.md`; line numbers refer to that file. Cells the chapters do not state say
-"Not recorded". Nothing here changes Ritm's scope.
+"Not recorded". Nothing here changes Reps's scope.
 
 Coverage: 21 catalogue features, 21 blocks. Raw rows expected from the chapter 13 mapping tables:
 79. Raw rows covered by a block row: 79. Every raw row appears in exactly one block row (script
@@ -3365,8 +3365,8 @@ Source of the script used for the coverage numbers (kept outside the repository)
 
 ```python
 import re, textwrap, sys
-R = '/home/user/RitM/docs/research/competitor-research.md'
-OUT = '/home/user/RitM/docs/research/work/parts/impl-b.md'
+R = '/home/user/REPS/docs/research/competitor-research.md'
+OUT = '/home/user/REPS/docs/research/work/parts/impl-b.md'
 m = open(R).read().split('\n')
 
 # 1. expected rows from the chapter 13 mapping tables (13.2 to 13.4)
@@ -3388,7 +3388,7 @@ for k, (n, rs) in cat.items():
 
 # 2. raw rows: source line number
 raw = {}
-for l in open('/home/user/RitM/docs/research/work/raw-features.md'):
+for l in open('/home/user/REPS/docs/research/work/raw-features.md'):
     r = re.match(r'\| (RAW-[A-Z]+-\d+) \|', l)
     if r:
         cells = [c.strip() for c in l.split('|')]
@@ -3530,10 +3530,10 @@ assert sorted(covered) == sorted(r for v in cat.values() for r in v[1])
 
 head = f"""# Catalogue implementation notes, part B
 
-Step S16 of `goals/ritm-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
+Step S16 of `goals/reps-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
 targets and calculators, and 13.4 Exercise, activity and devices. Every cell is copied or condensed from chapters 2 to
 10 of `docs/research/competitor-research.md`; line numbers refer to that file. Cells the chapters do not state say
-"Not recorded". Nothing here changes Ritm's scope.
+"Not recorded". Nothing here changes Reps's scope.
 
 Coverage: {len(cat)} catalogue features, {len(cat)} blocks. Raw rows expected from the chapter 13 mapping tables:
 {total_exp}. Raw rows covered by a block row: {len(covered)}. Every raw row appears in exactly one block row (script
@@ -3549,12 +3549,12 @@ print(len(cat), total_exp, len(covered))
 ### Implementation, part C (catalogue areas 13.5, 13.6 and 13.10)
 
 
-Step S16 (part C) of `goals/ritm-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
+Step S16 (part C) of `goals/reps-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
 13.6 Progress, charts and reports (CAT-049 to CAT-053) and 13.10 Platform, personalisation and onboarding (CAT-092 to
 CAT-096). Every cell is copied or condensed from chapters 2 to 9 of `docs/research/competitor-research.md`; the last
 column is the line of that file the row comes from. "Not recorded" means the chapters are silent. Chapter 7 (MyFitnessPal),
 chapter 8 (YAZIO) and chapter 9 (Lose It!) have no D section, so user opinion for those apps is not recorded; chapter 10
-says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Ritm's scope.
+says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Reps's scope.
 
 Coverage: 19 catalogue features, 19 blocks. Raw rows expected from the mapping table in chapter 13: 58
 (mapping 13.13 yields 58); rows covered in the blocks: 58; duplicates: 0; missing: 0.
@@ -3796,7 +3796,7 @@ asserts that expected and covered rows are equal.
 
 ```python
 import re, sys
-R='/home/user/RitM/'
+R='/home/user/REPS/'
 RES=open(R+'docs/research/competitor-research.md').read().split('\n')
 RAW=open(R+'docs/research/work/raw-features.md').read().split('\n')
 # catalogue table from chapter 13
@@ -3892,12 +3892,12 @@ mapped_mine=[k for k,v in mp.items() if v in mine]
 assert not wrong and len(mapped_mine)==len(exp),(wrong,len(mapped_mine),len(exp))
 head=f"""# Implementation per catalogue feature, part C
 
-Step S16 (part C) of `goals/ritm-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
+Step S16 (part C) of `goals/reps-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
 13.6 Progress, charts and reports (CAT-049 to CAT-053) and 13.10 Platform, personalisation and onboarding (CAT-092 to
 CAT-096). Every cell is copied or condensed from chapters 2 to 9 of `docs/research/competitor-research.md`; the last
 column is the line of that file the row comes from. "Not recorded" means the chapters are silent. Chapter 7 (MyFitnessPal),
 chapter 8 (YAZIO) and chapter 9 (Lose It!) have no D section, so user opinion for those apps is not recorded; chapter 10
-says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Ritm's scope.
+says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Reps's scope.
 
 Coverage: {len(mine)} catalogue features, {blocks} blocks. Raw rows expected from the mapping table in chapter 13: {len(exp)}
 (mapping 13.13 yields {len(mapped_mine)}); rows covered in the blocks: {len(cov)}; duplicates: {len(dup)}; missing: 0.
@@ -3912,10 +3912,10 @@ print(len(mine),blocks,len(exp),len(cov))
 ### Implementation, part D (catalogue areas 13.7)
 
 
-Step S16, part D, of `goals/ritm-feature-plan.md`. Area 13.7 of `docs/research/competitor-research.md` (catalogue features
+Step S16, part D, of `goals/reps-feature-plan.md`. Area 13.7 of `docs/research/competitor-research.md` (catalogue features
 CAT-054 to CAT-075, 22 features). Every cell is copied or condensed from chapters 2 to 9 through the raw rows in
 `docs/research/work/raw-features.md`; where a chapter is silent the cell says "Not recorded". Proposals only: nothing here
-changes Ritm's scope. Row text keeps the chapters' own `[VERIFY]` tags and conflict notes.
+changes Reps's scope. Row text keeps the chapters' own `[VERIFY]` tags and conflict notes.
 
 Coverage: raw rows expected from the mapping table in chapter 13 for CAT-054 to CAT-075: 70; rows covered in the
 blocks below: 70; duplicates: 0. Checked by the script at the end of this file.
@@ -4248,7 +4248,7 @@ Kept outside the repository at `/tmp/claude-0/s/748617228305/scratchpad/verify_i
 
 ```python
 import re
-R='/home/user/RitM/docs/research/'
+R='/home/user/REPS/docs/research/'
 t=open(R+'competitor-research.md').read().split('\n')
 exp=set()
 for l in t[2300:2330]:
@@ -4264,10 +4264,10 @@ print('blocks',body.count('\n#### '),'catalogue lines',len(re.findall(r'^Catalog
 ### Implementation, part E (catalogue areas 13.8 and 13.9)
 
 
-Step S16, part E of `goals/ritm-feature-plan.md`. Scope: catalogue areas 13.8 (Social, coach and community) and 13.9
+Step S16, part E of `goals/reps-feature-plan.md`. Scope: catalogue areas 13.8 (Social, coach and community) and 13.9
 (Premium, pricing and account) of `docs/research/competitor-research.md`. Every cell is copied or condensed from the
 raw rows and chapters 2-10, with the line of `docs/research/competitor-research.md` in the last column. "Not recorded"
-means the chapters are silent; nothing is filled from outside knowledge. Proposals only: nothing here changes Ritm's scope.
+means the chapters are silent; nothing is filled from outside knowledge. Proposals only: nothing here changes Reps's scope.
 
 Coverage: 16 catalogue features, 16 blocks. Raw rows expected from the mapping table in chapter 13: 40 (21 in area 13.8,
 19 in area 13.9). Raw rows covered: 40, each in exactly one block row (script at the end of this file).
@@ -4496,7 +4496,7 @@ Kept outside the repository at `/tmp/claude-0/s/748617228305/scratchpad/verify_e
 import re,sys
 sys.path.insert(0,'/tmp/claude-0/s/748617228305/scratchpad')
 import gen_e
-C=open('/home/user/RitM/docs/research/competitor-research.md').read()
+C=open('/home/user/REPS/docs/research/competitor-research.md').read()
 mapping={}
 for m in re.finditer(r'(SRL|CV|MERO|MFP|YAZIO|LOSEIT)-(\d+)=(CAT-\d+)',C.split('### 13.13')[1]): mapping['RAW-%s-%s'%(m.group(1),m.group(2))]=m.group(3)
 mine={r for r,c in mapping.items() if 76<=int(c[4:])<=91}

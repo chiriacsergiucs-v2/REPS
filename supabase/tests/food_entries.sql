@@ -110,7 +110,7 @@ select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000019', tap.label('60', '
 
 -- T-243 (D-437): invalid inputs are values with their field, never an exception; a raised SQLSTATE has one vector.
 select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000020', tap.label('60', 'per_100_g', '150', '2026-12-07', 'kcal',
-            '{"route":"RITM-MARKER-0243"}')) #> '{value,error}', '{"kind": "invalid", "code": "required", "field": "route"}'::jsonb,
+            '{"route":"REPS-MARKER-0243"}')) #> '{value,error}', '{"kind": "invalid", "code": "required", "field": "route"}'::jsonb,
   'T-243 an unknown route returns invalid with its field, and the value is not echoed');
 select is(tap.save(:c, 'b0000000-0000-4000-8000-000000000021', tap.label('60', 'per_100_g', '150', '2026-12-07', 'kcal',
             '{"proteinPerBasis":"-1"}')) #> '{value,error}', '{"kind": "invalid", "code": "non_negative", "field": "macros"}'::jsonb,

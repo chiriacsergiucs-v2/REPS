@@ -1,6 +1,6 @@
 // CMP-004 StatusBanner: a full-width strip under the top bar while offline or after the session expired.
 import type { ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Icon } from '../ui-kit/index.ts';
 
 export function StatusBanner({ status }: { status: 'offline' | 'expired' | null }): ReactElement {

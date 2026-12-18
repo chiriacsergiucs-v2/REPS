@@ -1,8 +1,8 @@
 # Plain explanations and technical summaries: entries with no fitting domain
 
-Sub-step S19.unassigned of `goals/ritm-feature-plan.md`. Source: `docs/research/ritm-feature-proposals.md` (rows whose
-Ritm domain is none fits), `docs/research/competitor-research.md` chapter 13 (line numbers in parentheses are lines of
-that file), `docs/flow-04/domains.md`, `docs/flow-02/feature-register.md` and `docs/research/work/ritm-current-
+Sub-step S19.unassigned of `goals/reps-feature-plan.md`. Source: `docs/research/reps-feature-proposals.md` (rows whose
+Reps domain is none fits), `docs/research/competitor-research.md` chapter 13 (line numbers in parentheses are lines of
+that file), `docs/flow-04/domains.md`, `docs/flow-02/feature-register.md` and `docs/research/work/reps-current-
 state.md`. Closest homes are named for the owner or a later ADR to decide; nothing here is a decision.
 
 #### PF-017 Combined food, exercise and weight logging
@@ -27,7 +27,7 @@ state.md`. Closest homes are named for the owner or a later ADR to decide; nothi
 - Technical summary: No register row or snapshot screen computes body statistics. By name the closest domain is
   measurement, but it holds only the pilot event log (domains.md:47); by purpose the nearest is food, which owns daily
   totals and calorie arithmetic (domains.md:49), yet it has no target or body-profile entity. The inputs (age, height,
-  weight, sex, activity) are personal data that Ritm does not store today: no entity in domains.md carries them
+  weight, sex, activity) are personal data that Reps does not store today: no entity in domains.md carries them
   [VERIFY whether the client profile would live in identity]. The formulas are domain facts that must not be invented
   in this plan; they become an OPEN item for the owner. Any stored result touches QG-05 (no personal data in logs) and
   the typed-error rule against silent clamping of inputs.
@@ -92,7 +92,7 @@ state.md`. Closest homes are named for the owner or a later ADR to decide; nothi
 - Technical summary: Health tracking with no register row and no domain. Measurement is the pilot event log and not
   user health data (domains.md:47); the closest by shape is food, a dated client journal (domains.md:49), but its
   purpose is food entries. The data would be dated cycle records owned by the client, which is sensitive personal
-  data: it touches QG-05, the database-side authorization rule (F-003, QG-13) and the consent categories, where Ritm
+  data: it touches QG-05, the database-side authorization rule (F-003, QG-13) and the consent categories, where Reps
   today has nutrition and workouts as separate categories (domains.md:48). Whether this kind of data is allowed at all
   is an owner decision and a possible legal question that this plan does not answer [VERIFY].
 
@@ -170,7 +170,7 @@ state.md`. Closest homes are named for the owner or a later ADR to decide; nothi
 - Plain explanation: One daily list showing planned meals and workouts together; the person taps meals as done or
   skipped and the day's macros add up without typing in food. Mero says the plan holds if a meal is skipped and it is
   not a logging tracker (lines 751, 982, 841, 1057).
-- Technical summary: The feature needs planned meals and planned workouts, and Ritm has neither a meal plan nor a plan
+- Technical summary: The feature needs planned meals and planned workouts, and Reps has neither a meal plan nor a plan
   entity built; coaching lists later Plan, Assignment and CheckIn entities (domains.md:51), and trainer-authored plans
   are a conditional row (F-011; feature-register.md:21). The closest home is coaching, but the checklist spans food
   and strength, so no single domain fits, and it would be composed in src/app like the journal-today screen. The data
@@ -205,7 +205,7 @@ state.md`. Closest homes are named for the owner or a later ADR to decide; nothi
 
 - Plain explanation: The app shows no advertising. The catalogue records it as a paid benefit for Eat & Track,
   MyFitnessPal, YAZIO and Lose It!, with free tiers showing ads (lines 203, 1207, 1242, 1347, 1481, 1544).
-- Technical summary: This is a product property, not a register feature, and it has no domain. Ritm's hard rule allows
+- Technical summary: This is a product property, not a register feature, and it has no domain. Reps's hard rule allows
   no telemetry, analytics or unlisted origin and one network door (QG-08, ADR-016, EN-5), so ad content from another
   origin is already excluded by that rule. The closest home to a paid, ad-free tier is commerce (deferred; payments
   and entitlements, domains.md:54), but there is nothing to remove as no ads exist; the item matters only if a free
@@ -228,7 +228,7 @@ state.md`. Closest homes are named for the owner or a later ADR to decide; nothi
 - Plain explanation: A small panel on the phone's home screen that gives quick access to the app. The catalogue
   records it for Eat & Track as a PRO feature listed on the website only, so the benefit is quick access (lines 199,
   393).
-- Technical summary: A device widget has no register row and no domain. Ritm is an installable web app (ADR-002); the
+- Technical summary: A device widget has no register row and no domain. Reps is an installable web app (ADR-002); the
   snapshot records a service worker that caches only the app shell and an update prompt, and no widget code (snapshot,
   'PWA'). The closest home is the app shell in src/app rather than a domain. What a widget would show would read
   existing food or workout data, so it touches the journal-today composition and consent only for the client's own
@@ -252,13 +252,13 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/verify.py`; source:
 
 ```python
 import re
-P=open('/home/user/RitM/docs/research/ritm-feature-proposals.md').read()
+P=open('/home/user/REPS/docs/research/reps-feature-proposals.md').read()
 rows={}
 for l in P.splitlines():
     c=[x.strip() for x in l.split('|')]
     if len(c)>5 and re.match(r'PF-\d+',c[1]) and c[4]=='none fits':
         rows[c[1]]=re.sub(r'^CAT-\d+ ','',c[2])
-t=open('/home/user/RitM/docs/research/work/parts/pf-unassigned.md').read()
+t=open('/home/user/REPS/docs/research/work/parts/pf-unassigned.md').read()
 bl=re.split(r'(?m)^#### ',t)[1:]
 assert len(bl)==len(rows)==20,(len(bl),len(rows))
 vc=0

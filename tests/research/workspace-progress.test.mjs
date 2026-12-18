@@ -52,7 +52,7 @@ describe('WS-18 explicit PT→WP mapping', () => {
     // A mapping whose provenance no longer matches its source fails the same check.
     const broken = structuredClone(mapping);
     broken.mappings[0].source.quote = `${broken.mappings[0].task} to WP-001`;
-    const tasks = planTaskIds(readFileSync('docs/research/ritm-implementation-plan.md', 'utf8'));
+    const tasks = planTaskIds(readFileSync('docs/research/reps-implementation-plan.md', 'utf8'));
     const packages = new Set(JSON.parse(readFileSync('docs/flow-07/work-packages.json', 'utf8')).map((p) => p.id));
     const readSource = (path) => readFileSync(path, 'utf8');
     expect(validateMapping(broken, { tasks, packages, readSource, readRevision: readGitRevision })).toEqual(

@@ -1,11 +1,11 @@
 // What the food and strength screens need from the backend door and the device port (ADR-032, Task 708). Screens never
-// import @ritm/backend or @ritm/device (EN-5): this file is their door. It hands them the retry-safe
+// import @reps/backend or @reps/device (EN-5): this file is their door. It hands them the retry-safe
 // command runner (one operation id per intent, kept until a definitive answer, ADR-010) and ids. The data objects are the
 // domain packages' own (`foodData`, `strengthData`), the same calls the web app makes, so authorization and totals are
 // decided exactly as there (the database decides, ADR-009).
-import { pendingKey, runWithPending } from '@ritm/backend';
-import type { CommandError } from '@ritm/backend';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
+import { pendingKey, runWithPending } from '@reps/backend';
+import type { CommandError } from '@reps/backend';
+import type { OperationId, Uuid } from '@reps/shared/ids';
 import { newOperationId } from './commands.ts';
 import { isOnline } from './network.ts';
 

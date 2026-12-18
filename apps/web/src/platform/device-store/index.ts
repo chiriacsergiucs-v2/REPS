@@ -1,11 +1,11 @@
-// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453, D-472): IndexedDB database `ritm`, version 3, with
+// Device store (C-PL-03, C-PL-04; ADR-010, D-419, D-427, D-429, D-453, D-472): IndexedDB database `reps`, version 4, with
 // the account-keyed stores `workoutDrafts`, `pendingCommands`, `importDrafts` (the import wizard's same-device draft,
-// G-075) and `importResults` (the answered result of an import resent at launch, kept until seen, G-133). A write resolves only after its transaction has
+// G-075), `importResults` (the answered result of an import resent at launch, kept until seen, G-133) and `dashboardLayouts` (the last known home layouts, F-098). A write resolves only after its transaction has
 // completed with strict durability, so "Salvat pe acest dispozitiv" is shown only for a record that is on the device
 // (T-082). A record that cannot be read is returned as `unreadable` with its raw value and never deleted (ADR-010,
 // FB ADR-012 "never delete rows the app cannot read"). Persistent storage is requested on the first write (D-429).
 //
-// This is the web adapter of the `@ritm/device` port (ADR-032, Task 704): the IndexedDB implementation, registered
+// This is the web adapter of the `@reps/device` port (ADR-032, Task 704): the IndexedDB implementation, registered
 // through `registerWebDeviceStore` (called by apps/web/src/platform/setup.ts and once more when this module loads).
 import {
   registerDeviceStore,
@@ -16,28 +16,33 @@ import {
   type PendingCommandStore,
   type StorageUnavailable,
   type StoredDraft,
-} from '@ritm/device';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
+} from '@reps/device';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { AccountId, OperationId } from '@reps/shared/ids';
 
-export const DB_NAME = 'ritm';
+export const DB_NAME = 'reps';
 /**
- * Version 2 (G-075, D-453) adds `importDrafts`; version 3 (G-133, D-472) adds `importResults`. A new version adds an
+ * Version 2 (G-075, D-453) adds `importDrafts`; version 3 (G-133, D-472) adds `importResults`; version 4 (F-098, Task
+ * 758) adds `dashboardLayouts`. A new version adds an
  * upgrade step and the T-202 test (D-715).
  */
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 export const STORES = {
   drafts: 'workoutDrafts',
   pending: 'pendingCommands',
   importDrafts: 'importDrafts',
   importResults: 'importResults',
+  layouts: 'dashboardLayouts',
 } as const;
 
 const unavailable: StorageUnavailable = { kind: 'storage_unavailable' };
 let connection: Promise<IDBDatabase | null> | null = null;
 let persistRequested = false;
 
-/** The upgrade steps, one per version; 1 creates the draft and pending stores, 2 the import drafts, 3 the import results. */
+/**
+ * The upgrade steps, one per version; 1 creates the draft and pending stores, 2 the import drafts, 3 the import results,
+ * 4 the dashboard layouts.
+ */
 function upgrade(db: IDBDatabase, oldVersion: number): void {
   if (oldVersion < 1) {
     db.createObjectStore(STORES.drafts, { keyPath: 'accountId' });
@@ -46,6 +51,7 @@ function upgrade(db: IDBDatabase, oldVersion: number): void {
   }
   if (oldVersion < 2) db.createObjectStore(STORES.importDrafts, { keyPath: 'accountId' });
   if (oldVersion < 3) db.createObjectStore(STORES.importResults, { keyPath: 'accountId' });
+  if (oldVersion < 4) db.createObjectStore(STORES.layouts, { keyPath: 'accountId' });
 }
 
 function open(): Promise<IDBDatabase | null> {
@@ -172,6 +178,9 @@ const importDraftStore = accountDraftStore(STORES.importDrafts);
 /** C-PL-03 for the answered result of an import resent at launch (G-133, D-472): kept until the owner has seen it. */
 const importResultStore = accountDraftStore(STORES.importResults);
 
+/** C-PL-03 for the last known dashboard layouts (F-098, Task 758): a cache; the server copy wins. */
+const layoutStore = accountDraftStore(STORES.layouts);
+
 /**
  * G-133 (D-472): at launch, the import draft and result of any account other than the signed-in one are deleted (`null`:
  * nobody is signed in). They hold journal data and are not kept for an account whose session is gone. A record is
@@ -219,11 +228,12 @@ export const webDeviceStore: DeviceStore = {
   draftStore,
   importDraftStore,
   importResultStore,
+  layoutStore,
   pendingCommands,
   purgeImportRecordsExcept,
 };
 
-/** Registers the IndexedDB store with `@ritm/device`; safe to call more than once. */
+/** Registers the IndexedDB store with `@reps/device`; safe to call more than once. */
 export function registerWebDeviceStore(): void {
   registerDeviceStore(webDeviceStore);
 }

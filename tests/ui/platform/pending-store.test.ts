@@ -8,9 +8,9 @@ import {
   operationIdFor,
   pendingKey,
   runWithPending,
-} from '@ritm/backend';
-import { err, ok } from '@ritm/shared/result';
-import type { OperationId } from '@ritm/shared/ids';
+} from '@reps/backend';
+import { err, ok } from '@reps/shared/result';
+import type { OperationId } from '@reps/shared/ids';
 
 const KEY = pendingKey('acc', 'food_save_entry', 'new');
 const PAYLOAD = { route: 'manual', labelEnergyValue: '60' };

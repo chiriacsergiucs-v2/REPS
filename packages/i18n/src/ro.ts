@@ -2,20 +2,29 @@
 // marked "proposed here" is not in the register yet and is listed in the FLOW 11 report for the copy review.
 // `Key` is derived from this object, so an unknown key fails `pnpm typecheck`.
 import { roCoaching } from './ro-coaching.ts';
+import { roCoachingTags } from './ro-coaching-tags.ts';
+import { roFoodMore } from './ro-food-more.ts';
+import { roScanFallback } from './ro-scan-fallback.ts';
+import { roCamera } from './ro-camera.ts';
+import { roFoodReport } from './ro-food-report.ts';
 import { roFood } from './ro-food.ts';
+import { roHistory } from './ro-history.ts';
+import { roImportUndo } from './ro-import-undo.ts';
 import { roIdentity } from './ro-identity.ts';
+import { roDashboard } from './ro-dashboard.ts';
 import { roJournal } from './ro-journal.ts';
 import { roLegal } from './ro-legal.ts';
 import { roMobile } from './ro-mobile.ts';
 import { roSecurity } from './ro-security.ts';
 import { roStrength } from './ro-strength.ts';
 import { roTransfer } from './ro-transfer.ts';
+import { roWeekly } from './ro-weekly.ts';
 
 const roBase = {
   'shell.skip': 'Sari la conținut',
-  'shell.homeLink': 'ritm. — Jurnal',
-  // The wordmark [B:885]; brand text, set in the UI font (the Ritm design-system artifact).
-  'shell.wordmark': 'ritm.',
+  'shell.homeLink': 'reps. — Jurnal',
+  // The wordmark [B:885]; brand text, set in the UI font (the Reps design-system artifact).
+  'shell.wordmark': 'reps.',
   'nav.journal': 'Jurnal',
   'nav.food': 'Mâncare',
   'nav.workouts': 'Antrenamente',
@@ -88,9 +97,18 @@ export const ro = {
   ...roStrength,
   ...roCoaching,
   ...roJournal,
+  ...roDashboard,
   ...roTransfer,
   ...roSecurity,
   ...roIdentity,
   ...roLegal,
   ...roMobile,
+  ...roWeekly,
+  ...roImportUndo,
+  ...roCoachingTags,
+  ...roFoodReport,
+  ...roCamera,
+  ...roFoodMore,
+  ...roScanFallback,
+  ...roHistory,
 } as const;

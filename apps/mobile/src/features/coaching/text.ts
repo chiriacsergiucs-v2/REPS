@@ -1,7 +1,7 @@
 // What the coaching screens share: the ro-RO time text, the message of a command error and the reason a bounded text
 // cannot be sent yet. Every visible string goes through t() (QG-07).
-import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@ritm/domain-coaching';
-import { LOCALE, t } from '@ritm/i18n';
+import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching';
+import { LOCALE, t } from '@reps/i18n';
 import type { CommandError } from '../../platform/features.ts';
 
 /** "8 dec., 19:02" in the device's zone. */

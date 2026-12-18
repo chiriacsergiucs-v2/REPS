@@ -1,8 +1,8 @@
 # PM-07 Health data basis (first part): tasks (PT-700 to PT-799)
 
-Part file of step S28 (sub-step S28.PM-07) of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes the
+Part file of step S28 (sub-step S28.PM-07) of `goals/reps-feature-plan.md`. Proposals only: nothing here changes the
 approved scope, the feature register, the work packages or any ADR, and no task starts before the owner approves it as
-written. Milestone section: `## Milestones (S27)` in `docs/research/ritm-implementation-plan.md`. Effort uses the
+written. Milestone section: `## Milestones (S27)` in `docs/research/reps-implementation-plan.md`. Effort uses the
 relative 1 to 100 scale of S23. Paths marked `<timestamp>` take the date at build time; paths marked [VERIFY] were not
 confirmed in the repository tree. Domain names such as `body`, `health`, `community` and `social` are candidates of
 PA-002 and PA-001, not decisions. Test ids come from `docs/flow-06/test-matrix.md`; where no id exists the task says

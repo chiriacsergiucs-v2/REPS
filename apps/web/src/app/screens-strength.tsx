@@ -15,11 +15,13 @@ import {
   ProgressGraph,
   RecordsSection,
   SessionScreen,
+  supersetParts,
+  warmupParts,
   WorkoutsScreen,
   type StrengthContext,
 } from '../domains/strength/index.ts';
-import { parseUuid } from '@ritm/shared/ids';
-import { civilDateAt, parseCivilMonth } from '@ritm/shared/time';
+import { parseUuid } from '@reps/shared/ids';
+import { civilDateAt, parseCivilMonth } from '@reps/shared/time';
 import { deviceZone, STRENGTH_BASE as BASE, useStrengthContext } from './context-strength.ts';
 import { NotFound } from './NotFound.tsx';
 import { SessionCoachingSlot } from './screens-coaching.tsx';
@@ -61,7 +63,16 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
       case 'RT-13':
         return (
           <RouteGuard auth="signedIn" features={['F-018']}>
-            <Screen render={(ctx) => <ActiveWorkoutScreen ctx={ctx} />} />
+            <Screen
+              render={(ctx) => (
+                <ActiveWorkoutScreen
+                  ctx={ctx}
+                  // F-046 and F-049 (Tasks 237, 240): the grouping and warm-up controls only in a build that enables them (T-201).
+                  superset={__FEATURE_F_046__ ? supersetParts : undefined}
+                  warmup={__FEATURE_F_049__ ? warmupParts : undefined}
+                />
+              )}
+            />
           </RouteGuard>
         );
       case 'RT-38':
@@ -80,6 +91,8 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                 <SessionScreen
                   ctx={ctx}
                   sessionId={id.value}
+                  superset={__FEATURE_F_046__ ? supersetParts : undefined}
+                  warmup={__FEATURE_F_049__ ? warmupParts : undefined}
                   // The coaching slot (WP-055, WP-057; RV2-016): notes and comments when F-022 or F-069 is on.
                   coaching={
                     __FEATURE_F_022__ || __FEATURE_F_069__ ? <SessionCoachingSlot sessionId={id.value} /> : null

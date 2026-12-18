@@ -1,8 +1,8 @@
-// CMP-012 Dialog (the Ritm design-system artifact; navigation.md §7). Native modal <dialog>; a full-screen sheet below 600 px.
+// CMP-012 Dialog (the Reps design-system artifact; navigation.md §7). Native modal <dialog>; a full-screen sheet below 600 px.
 // Opening pushes one history entry and the system Back closes the dialog (UI-D04); focus is trapped inside and
 // returns to the opener on close. A dirty dialog asks before closing (onDiscardRequest).
 import { useEffect, useId, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Icon } from './Icon.tsx';
 
 export interface DialogProps {
@@ -21,7 +21,7 @@ export interface DialogProps {
 }
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
-const HISTORY_MARK = 'ritmDialog';
+const HISTORY_MARK = 'repsDialog';
 
 export function Dialog(props: DialogProps): ReactElement | null {
   const { title, open, children, footer, role = 'dialog', hideClose = false } = props;

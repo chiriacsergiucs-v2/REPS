@@ -1,5 +1,5 @@
 // Feature registry (ADR-015): the feature ids enabled in this build. The list is the owner's FLOW 10 scope approval
-// (docs/flow-10/scope-manifest.json `selected`, 2026-12-09; F-091 and F-092 added 2026-12-14 and F-093, F-094, F-095, F-055, F-096 and F-097 added 2026-12-15, change class C5). The build turns each id into a compile-time constant
+// (docs/flow-10/scope-manifest.json `selected`, 2026-12-09; F-091 and F-092 added 2026-12-14 and F-093, F-094, F-095, F-055, F-096 and F-097 added 2026-12-15, F-098 and F-054 added 2026-12-18, change class C5). The build turns each id into a compile-time constant
 // (`__FEATURE_F_nnn__`, vite.config.ts), so code behind a disabled feature is removed from the bundle (T-201).
 // This file is read by vite.config.ts at build time: it imports nothing.
 export const ELIGIBLE_FEATURES = [
@@ -22,8 +22,11 @@ export const ELIGIBLE_FEATURES = [
   'F-032',
   'F-033',
   'F-045',
+  'F-046',
   'F-048',
+  'F-049',
   'F-051',
+  'F-054',
   'F-055',
   'F-056',
   'F-060',
@@ -38,12 +41,29 @@ export const ELIGIBLE_FEATURES = [
   'F-095',
   'F-096',
   'F-097',
+  'F-098',
 ] as const;
 
-export type FeatureId = (typeof ELIGIBLE_FEATURES)[number];
+/**
+ * Registered features the owner has not selected (docs/flow-02/feature-register.md, class conditional): known to the
+ * build and defined as `false`, so the code behind them is absent from every build until the owner selects them and
+ * the id moves to ELIGIBLE_FEATURES (Task 197, F-031 Scheduled food suggestions).
+ */
+export const NOT_SELECTED_FEATURES = ['F-031'] as const;
+
+export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTED_FEATURES)[number];
+
+/**
+ * Built behind a constant but not selected by the owner yet (Tasks 237, 240; `docs/flow-10/scope-manifest.json` does not
+ * list them): F-046 superset grouping and F-049 warm-up marking. They stay out of the build until the owner selects them
+ * (D-728 owner selection, 7.2 item 7); selecting one is removing its id from this list together with the manifest update.
+ */
+export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
 
 /** Enabled in this build: every selected feature (FLOW 10 approved all 27 eligible features; F-091 to F-095 were added by C5 changes). */
-export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES;
+export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filter(
+  (id) => !AWAITING_SELECTION.includes(id),
+);
 
 export function isEnabled(id: FeatureId, enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): boolean {
   return enabled.includes(id);
@@ -54,5 +74,6 @@ export const featureConstant = (id: FeatureId): string => `__FEATURE_${id.replac
 
 /** Vite `define` entries: one boolean literal per eligible feature. */
 export function featureDefines(enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): Record<string, string> {
-  return Object.fromEntries(ELIGIBLE_FEATURES.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
+  const known: ReadonlyArray<FeatureId> = [...ELIGIBLE_FEATURES, ...NOT_SELECTED_FEATURES];
+  return Object.fromEntries(known.map((id) => [featureConstant(id), JSON.stringify(enabled.includes(id))]));
 }

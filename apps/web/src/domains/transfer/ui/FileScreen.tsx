@@ -3,7 +3,7 @@
 // preselected; "Continuă" stays aria-disabled until all three are chosen (UIAC-SCR050-01). Cells are rendered as text
 // only, never as markup or formulas (T-117). The raw table scrolls inside its own labelled region (UIAC-SCR050-03).
 import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Checkbox, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
 import {
   decodeCsvText,
@@ -12,10 +12,10 @@ import {
   type DateOrder,
   type DecimalMark,
   type Delimiter,
-} from '@ritm/domain-transfer/model';
+} from '@reps/domain-transfer/model';
 import { ResumePanel, SentImportNotice } from './DraftKeeper.tsx';
 import { columnName, readFileBytes, sha256Hex, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { EMPTY_MAPPING, updateWizard } from '@ritm/domain-transfer';
+import { EMPTY_MAPPING, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 const PREVIEW_ROWS = 10; // display only (screens.md SCR-050)

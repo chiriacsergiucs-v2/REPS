@@ -1,7 +1,7 @@
 // The pair as the trainer of it, read from the server (C-CO-12): any other answer is "not found" (D-424). The database
 // decides what the account reads (ADR-009, BR-023); this hook only asks.
-import { consentData, type Connection } from '@ritm/domain-consent';
-import type { Uuid } from '@ritm/shared/ids';
+import { consentData, type Connection } from '@reps/domain-consent';
+import type { Uuid } from '@reps/shared/ids';
 import { useCallback, useEffect, useState } from 'react';
 import { useReloadOnFocus } from '../ui.tsx';
 

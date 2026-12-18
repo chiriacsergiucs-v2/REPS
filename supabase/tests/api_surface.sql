@@ -38,12 +38,18 @@ insert into tap.exposed_function values
   ('public.strength_revise_activity(uuid,uuid,integer,jsonb)'),     -- C-ST-31 (Task 84)
   ('public.strength_set_activity_deleted(uuid,uuid,integer,boolean)'), -- C-ST-32 (Task 84)
   ('public.strength_list_activities(date,date)'),                   -- C-ST-33 (Task 84)
+  ('public.strength_reassign_sets(uuid[],uuid,uuid)'),              -- C-ST-34 (Task 244)
+  ('public.strength_create_location(uuid,text)'),                   -- C-ST-35 (Task 292)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.transfer_import_candidates(text[],date[])'),             -- C-TR-04 (WP-063)
   ('public.transfer_import_batch(uuid,jsonb)');                     -- C-TR-06 (WP-064)
+
+-- imported activities (Task 274); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.transfer_import_activities(uuid,jsonb)');
 
 insert into tap.exposed_function values
   ('public.food_save_entry(uuid,jsonb)'),                           -- C-FO-01 (WP-031, WP-032, WP-033, WP-035)
@@ -63,7 +69,28 @@ insert into tap.exposed_function values
 -- food repeat and food export (Tasks 79, 96); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_repeat_entry(uuid,uuid,date[])'),                   -- C-FO-34 (Task 79)
+  ('public.food_save_saved_meal(uuid,jsonb)'),                      -- C-FO-38 (Task 147)
+  ('public.food_log_saved_meal(uuid,uuid,date,text)'),               -- C-FO-39 (Task 147)
   ('public.transfer_export_food(date,date)');                       -- C-TR-10 (Task 96)
+
+-- food settings (Task 303); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_set_settings(uuid,jsonb)');                         -- C-FO-40 (Task 303, PT-600)
+-- food catalog issue report (Task 331); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_report_catalog_issue(uuid,jsonb)');                -- C-FO-48 (Task 331)
+-- food routine item editor (Task 197); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_save_routine_item(uuid,jsonb)');                    -- C-FO-52 (Task 197)
+-- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)
+  ('public.identity_set_dashboard_layout(uuid,text,jsonb,integer)'); -- C-ID-14 (Task 756)
+-- food daily series and routine suggestions (Tasks 131, 195); one statement of their own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_daily_series(date,date)'),                          -- C-FO-35 (Task 131)
+  ('public.food_confirm_suggestion(uuid,uuid,date,text)'),          -- C-FO-36 (Task 195)
+  ('public.food_skip_suggestion(uuid,uuid,date)');                  -- C-FO-37 (Task 195)
 
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values
@@ -78,7 +105,12 @@ insert into tap.exposed_function values
   ('public.coaching_set_prep_note_hidden(uuid,uuid,integer,boolean)'), -- C-CH-10 (WP-056)
   ('public.coaching_add_comment(uuid,uuid,text)'),                  -- C-CH-05 (WP-057)
   ('public.coaching_edit_comment(uuid,uuid,integer,text)'),         -- C-CH-06 (WP-057)
-  ('public.coaching_set_comment_deleted(uuid,uuid,integer,boolean)'); -- C-CH-07 (WP-057)
+  ('public.coaching_set_comment_deleted(uuid,uuid,integer,boolean)'), -- C-CH-07 (WP-057)
+  ('public.coaching_schedule_message(uuid,uuid,text,timestamp with time zone)'), -- C-CH-14 (Task 297)
+  ('public.coaching_edit_scheduled_message(uuid,uuid,integer,text,timestamp with time zone)'), -- C-CH-15 (Task 297)
+  ('public.coaching_set_week_tag(uuid,uuid,date,text)'),            -- C-CH-16 (Task 341)
+  ('public.coaching_clear_week_tag(uuid,uuid,date)'),               -- C-CH-17 (Task 341)
+  ('public.transfer_undo_import(uuid,uuid)');                       -- C-TR-12 (Task 198)
 
 -- DP-01 private Workspace planning RPC boundary.
 insert into tap.exposed_function values

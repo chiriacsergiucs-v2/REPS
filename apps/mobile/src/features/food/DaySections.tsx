@@ -1,7 +1,7 @@
 // The totals sections under the native food day (Task 745; web: MacroTotals, NutrientTotals, TargetProgress). All three are
 // owner-only reads that load and fail on their own, so the entry list stays usable when one fails. Amounts only: a nutrient
 // no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
-import { formatPercent, t, type MessageKey } from '@ritm/i18n';
+import { formatPercent, t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
   formatAmount,
@@ -16,10 +16,10 @@ import {
   type MacroKey,
   type MacroSummaryLine,
   type NutrientTarget,
-} from '@ritm/domain-food';
-import type { AccountId } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
-import { AppText, useTheme } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import type { AccountId } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
+import { AppText, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL } from './shared.ts';

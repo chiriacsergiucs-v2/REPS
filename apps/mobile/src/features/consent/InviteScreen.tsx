@@ -1,16 +1,19 @@
 // SCR-040 Invite a client (F-020, D-318, D-319): a private label (and the account's display name, asked only when it has
 // none) creates an invitation; its code is shown once (D-410). A create answered from its receipt carries no secret, so the
 // screen offers a new code (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the operation id (one invitation).
-// The invitation link of the web is not built here: which address the native app shares is an open question (Task 707).
-import { consentData, formatCode } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
-import { AppText, Button, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+// The link (Task 722, owner decision of Question 176): the web's `<root>/invitatie#<token>` is offered through the system
+// share sheet when this build has the web address (EXPO_PUBLIC_WEB_ORIGIN, platform/web-origin.ts); without it only the
+// code is shown. The token stays in this screen's state (UI-D25, D-410).
+import { consentData, formatCode, invitationLink } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import type { OperationId, Uuid } from '@reps/shared/ids';
+import { AppText, Button, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Share } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
+import { webRoot } from '../../platform/web-origin.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
 
 export function InviteScreen() {
@@ -29,6 +32,7 @@ export function InviteScreen() {
   const nameOp = useRef<OperationId | null>(null);
   const reissueOp = useRef<OperationId | null>(null);
   const [issued, setIssued] = useState<string | null>(null);
+  const [issuedToken, setIssuedToken] = useState<string | null>(null);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
 
   useEffect(() => {
@@ -79,8 +83,10 @@ export function InviteScreen() {
     setBusy(false);
     if (result.ok) {
       setOperationId(null);
-      if ('code' in result.value) setIssued(result.value.code);
-      else setWithheld(result.value.invitationId);
+      if ('code' in result.value) {
+        setIssued(result.value.code);
+        setIssuedToken(result.value.token);
+      } else setWithheld(result.value.invitationId);
       return;
     }
     const e = result.error;
@@ -114,8 +120,12 @@ export function InviteScreen() {
     if (result?.ok && 'code' in result.value) {
       setWithheld(null);
       setIssued(result.value.code);
+      setIssuedToken(result.value.token);
     } else setErrors({ form: t('error.generic') });
   };
+
+  // The link to share: only when this build has the web address and an invitation with its token was just issued.
+  const link = webRoot !== null && issuedToken !== null ? invitationLink(webRoot, '/invitatie', issuedToken) : null;
 
   return (
     <Screen scroll>
@@ -127,8 +137,15 @@ export function InviteScreen() {
             {formatCode(issued)}
           </AppText>
           <AppText color="muted">{t('invite.sendHint')}</AppText>
+          {link !== null ? (
+            <Button
+              label={t('invite.shareLink')}
+              onPress={() => void Share.share({ message: link }).catch(() => undefined)}
+            />
+          ) : null}
           <Button
             label={t('invite.share')}
+            variant={link !== null ? 'secondary' : 'primary'}
             onPress={() => void Share.share({ message: formatCode(issued) }).catch(() => undefined)}
           />
         </>

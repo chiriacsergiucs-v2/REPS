@@ -3,7 +3,7 @@
 #   immutable <base-sha>  files under supabase/migrations that exist at <base-sha> are byte-identical at HEAD (only
 #                         additions are allowed). No usable base (first push, zero sha): nothing to compare.
 #   applied               every migration file is applied to the local stack, in file order, and nothing else is.
-#   remote                the same comparison against the hosted database in $RITM_DB_URL (staging deploy, WP-080:
+#   remote                the same comparison against the hosted database in $REPS_DB_URL (staging deploy, WP-080:
 #                         "migration list equals main"); needs `psql`; the connection string is never printed.
 set -euo pipefail
 dir=supabase/migrations
@@ -36,12 +36,12 @@ case "${1:-}" in
     echo "T-203 pass: $(printf '%s\n' "$files" | wc -l) migrations applied in order to an empty database"
     ;;
   remote)
-    if [ -z "${RITM_DB_URL:-}" ]; then
-      echo "migration check: RITM_DB_URL is not set (GitHub environment secret, OA-02)" >&2
+    if [ -z "${REPS_DB_URL:-}" ]; then
+      echo "migration check: REPS_DB_URL is not set (GitHub environment secret, OA-02)" >&2
       exit 2
     fi
     files=$(find "$dir" -maxdepth 1 -name '*.sql' -printf '%f\n' | sort | sed 's/_.*//')
-    applied=$(psql "$RITM_DB_URL" -XAt -v ON_ERROR_STOP=1 \
+    applied=$(psql "$REPS_DB_URL" -XAt -v ON_ERROR_STOP=1 \
       -c 'select version from supabase_migrations.schema_migrations order by version')
     if [ -z "$files" ] || [ "$files" != "$applied" ]; then
       echo "migration check FAIL: the hosted migration list differs from the files of this sha" >&2

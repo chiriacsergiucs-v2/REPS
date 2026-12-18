@@ -3,9 +3,9 @@
 // A device with no choice uses the admin defaults (`identity_app_settings`), cached here after the last read. `glassAllowed:
 // false` and a device that asks for less transparency always give solid. The result is written to the root element as
 // `data-mode` (light or dark) and `data-surface` (glass or solid); the design-system artifact defines the look.
-import { FALLBACK_DEFAULTS, MODES, SURFACES, type AppDefaults, type Mode, type Surface } from '@ritm/shared/appearance';
+import { FALLBACK_DEFAULTS, MODES, SURFACES, type AppDefaults, type Mode, type Surface } from '@reps/shared/appearance';
 
-// The vocabulary lives in @ritm/shared/appearance (ADR-032, Task 704b), so the identity data package reads it without
+// The vocabulary lives in @reps/shared/appearance (ADR-032, Task 704b), so the identity data package reads it without
 // importing the platform; it is re-exported here for the web app.
 export { FALLBACK_DEFAULTS, MODES, SURFACES };
 export type { AppDefaults, Mode, Surface };
@@ -16,8 +16,8 @@ export type AppearanceChoice = { mode: Mode | null; surface: Surface | null };
 export type Resolved = { mode: 'light' | 'dark'; surface: Surface };
 export type Environment = { systemDark: boolean; reducedTransparency: boolean };
 
-export const CHOICE_KEY = 'ritm-appearance';
-export const DEFAULTS_KEY = 'ritm-app-defaults';
+export const CHOICE_KEY = 'reps-appearance';
+export const DEFAULTS_KEY = 'reps-app-defaults';
 
 const isMode = (v: unknown): v is Mode => v === 'system' || v === 'light' || v === 'dark';
 const isSurface = (v: unknown): v is Surface => v === 'glass' || v === 'solid';

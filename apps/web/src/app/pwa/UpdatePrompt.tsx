@@ -1,6 +1,6 @@
 // The update prompt (D-428): shown while a new version waits; "Reîncarcă" activates it and reloads.
 import { useSyncExternalStore, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Icon } from '../../ui-kit/index.ts';
 import { updateStore } from './update.ts';
 

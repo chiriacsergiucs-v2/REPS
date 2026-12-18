@@ -7,10 +7,10 @@
 // which this app never uses, are not in the start chunk (they are still in the SDK chunk). It is still imported only
 // here, and it talks only to the backend origin.
 import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Offline, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Offline, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 /** The signed-in session as the app sees it; the tokens stay inside the SDK (ADR-007). */
 export type BackendSession = { accountId: AccountId; email: string; expiresAt: Instant };
@@ -97,7 +97,7 @@ export function deviceOnline(): boolean {
 }
 
 /** The SDK's storage key for the session on this device (ADR-007). */
-export const SESSION_STORAGE_KEY = 'ritm-auth';
+export const SESSION_STORAGE_KEY = 'reps-auth';
 
 type Sdk = Pick<typeof import('@supabase/supabase-js'), 'createClient' | 'isAuthApiError'>;
 
@@ -148,6 +148,22 @@ export function captureLaunchLink(): void {
     // History unavailable: the fragment stays visible, the session is still taken from it once.
   }
   launchLink = linkTokens(hash);
+}
+
+/**
+ * A sign-in link that arrives while the app is already running (the phone's warm start, Task 712): the same path as
+ * the launch link. Its tokens are taken once into memory, adopted through `currentSession`, and the session answered.
+ * Null when the address carries no tokens (not a sign-in link, or an expired-link error): nothing is changed. The
+ * fragment is never stored or logged here.
+ */
+export async function acceptSignInLink(
+  location: LaunchLocation,
+): Promise<Result<BackendSession | null, Transport> | null> {
+  if (!isAuthFragment(location.hash)) return null;
+  const tokens = linkTokens(location.hash);
+  if (!tokens) return null;
+  launchLink = tokens;
+  return currentSession();
 }
 
 /** Where the sign-in email's link opens: this app's start page on the same origin (allowed in the auth settings). */
@@ -466,12 +482,14 @@ export async function callFunction(name: string, args: Record<string, unknown>):
 /**
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
  * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
- * than row-level security admits.
+ * than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
+ * for a read over a span of civil dates; it too only asks for less.
  */
 export async function query<Row>(
   table: string,
   columns: string,
   equals: Readonly<Record<string, string>> = {},
+  between?: Readonly<{ column: string; from: string; to: string }>,
 ): Promise<Result<Row[], Unauthenticated | Transport | { kind: 'sql_error'; sqlstate: string }>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
@@ -479,6 +497,7 @@ export async function query<Row>(
   try {
     let request = api.from(table).select(columns);
     for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
+    if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
     const { data, error, status } = await request;
     if (!error) return ok((data ?? []) as Row[]);
     if (status === 401) return err({ kind: 'unauthenticated' });

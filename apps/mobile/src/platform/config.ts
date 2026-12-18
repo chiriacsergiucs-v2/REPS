@@ -15,7 +15,7 @@ export const config = {
   backendUrl: process.env.EXPO_PUBLIC_BACKEND_URL ?? '',
   /** The backend's publishable key (row-level security decides every read and write, ADR-009). */
   backendKey: process.env.EXPO_PUBLIC_BACKEND_PUBLISHABLE_KEY ?? '',
-  /** No path prefix: the sign-in link opens the app by its `ritm://` scheme. */
+  /** No path prefix: the sign-in link opens the app by its `reps://` scheme. */
   basePath: '/',
   production: !__DEV__,
   /** This build's number for the minimum-version check (C-PL-05, D-450). */

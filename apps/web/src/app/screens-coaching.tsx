@@ -11,24 +11,41 @@ import {
   PendingInvitationsScreen,
   SharingScreen,
 } from '../domains/consent/index.ts';
-import { commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
+import { ClientsList, coachingWeekTags, commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
-import { t } from '@ritm/i18n';
-import { parseUuid, type OperationId, type Uuid } from '@ritm/shared/ids';
-import { civilDateAt, parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import { parseUuid, type OperationId, type Uuid } from '@reps/shared/ids';
+import { civilDateAt, parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
+import { mondayOf } from './week.ts';
 import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
+import { TrainerHome } from './dashboard/TrainerHome.tsx';
 import { PATHS } from './routes.ts';
+import { TRAINER_HOME_PATH } from './routes-coaching.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, deviceZone } from './trainer-shared.ts';
 
 /** `<origin><base>` of this app, for the invitation link (D-410). */
 const appRoot = (): string => `${window.location.origin}${href('/').replace(/\/$/, '')}`;
+
+/** SCR-030 weekly tag panel (Task 342, PF-131); mounted only with F-090. */
+function TaggedClients({ clients }: { clients: ReadonlyArray<Connection> }): ReactElement | null {
+  const { account, now } = useServices();
+  if (!account) return null;
+  return (
+    <ClientsList
+      clients={clients}
+      tags={coachingWeekTags}
+      accountId={account.id}
+      thisWeek={mondayOf(civilDateAt(now(), deviceZone()))}
+    />
+  );
+}
 
 function ConnectionsRoute(): ReactElement {
   const { data } = useServices();
@@ -40,8 +57,10 @@ function ConnectionsRoute(): ReactElement {
         invite: href('/conexiuni/invita'),
         pending: href('/conexiuni/invitatii'),
         sharing: (id) => href(`/conexiuni/antrenor/${encodeURIComponent(id)}`),
+        trainerHome: __FEATURE_F_098__ && __FEATURE_F_090__ ? href(TRAINER_HOME_PATH) : null, // SCR-069 (Task 761)
         client: __FEATURE_F_090__ ? (id) => href(clientPath(id)) : null, // SCR-042 (WP-059)
       }}
+      {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
     />
   );
 }
@@ -261,6 +280,12 @@ export function coachingScreen(routeId: string, params: Record<string, string>):
     case 'RT-22':
     case 'RT-23':
       return __FEATURE_F_090__ ? trainerScreen(routeId, params) : null;
+    case 'RT-45':
+      return __FEATURE_F_090__ && __FEATURE_F_098__ ? (
+        <RouteGuard auth="signedIn" features={['F-020', 'F-090', 'F-098']}>
+          <TrainerHome />
+        </RouteGuard>
+      ) : null;
     default:
       return null;
   }

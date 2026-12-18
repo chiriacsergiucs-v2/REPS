@@ -70,6 +70,12 @@ memory:
 - **ADR.** Class C4 always writes an ADR in the same pull request as its first implementation (FB DT #403, Demonstrated).
   An ADR that supersedes an implemented one links it, and the old ADR's index row points to the new one. The ADR's
   lifecycle is §5.1.
+- **Coverage after the planning freeze.** Owner answer to Question 765, 2026-12-18: `docs/flow-07/work-packages.json`,
+  `work-packages.md` and `roadmap.md` are frozen (D-728), so a feature that becomes eligible later is covered by a
+  planning epic whose `feature` is its id and that has at least one task not dropped, and an acceptance id defined later
+  is covered by a planning task whose `needs.acceptance` lists it. `scripts/check-work-packages.mjs` checks both; the
+  totals in the frozen files count only what the frozen packages cover. First use: F-098 Customizable home dashboard
+  (Epic 198, ADR-033).
 - **Traceability.** The coverage script (QG-24) must stay green: every in-scope AC has at least one test, every test
   cites existing AC or TV ids, every package's acceptance list resolves. A change that breaks coverage is not merged.
 - **Planning.** Every change of class C1 or higher updates the task it touches in `planning/tasks.json` (the backlog

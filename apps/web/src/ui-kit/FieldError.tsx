@@ -1,4 +1,4 @@
-// CMP-018 FieldError and ErrorSummary (the Ritm design-system artifact): an error under its field, and a summary on submit that
+// CMP-018 FieldError and ErrorSummary (the Reps design-system artifact): an error under its field, and a summary on submit that
 // lists the problems as links to the fields (role=alert).
 import type { ReactElement } from 'react';
 import { Icon } from './Icon.tsx';

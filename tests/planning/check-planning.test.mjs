@@ -64,11 +64,11 @@ describe('plan:check', () => {
     expect(errors.some((e) => e.startsWith('docs/backlog.md changed after it was frozen'))).toBe(true);
   });
 
-  it('catches a goal-run step that was lost', () => {
+  it('keeps the history of a retired goal without its state file (owner deleted the goal files 2026-12-18)', () => {
     const errors = errorsOf((s) => {
       const t = s.tasks.find((x) => x.history.some((h) => h.goal));
       t.history = t.history.filter((h) => !h.goal);
     });
-    expect(errors.some((e) => /^goal .* step .* is in 0 history entries/.test(e))).toBe(true);
+    expect(errors.some((e) => /^goal .* step .* is in 0 history entries/.test(e))).toBe(false);
   });
 });

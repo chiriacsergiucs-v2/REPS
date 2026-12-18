@@ -1,7 +1,7 @@
 // CMP-003 PrimaryNav: one DOM; a bottom bar below 1024 px and a rail from 1024 px, switched by CSS only. The current
 // item has aria-current="page" and a 3 px --primary bar (UI-D28); labels wrap and are never truncated (UI-D29).
 import type { ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Icon } from '../ui-kit/index.ts';
 import { isCurrent, type NavItem } from './routes.ts';
 import { href } from './router.tsx';

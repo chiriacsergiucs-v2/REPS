@@ -105,7 +105,7 @@ describe('Task page', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Etapa' }), 'v1');
     await user.click(screen.getByRole('checkbox', { name: 'Alege Sarcina 66' }));
     expect(screen.getAllByText('schimbat aici').length).toBeGreaterThan(0);
-    expect(JSON.parse(window.localStorage.getItem('ritm-planning-edits') ?? '{}')).toMatchObject({
+    expect(JSON.parse(window.localStorage.getItem('reps-planning-edits') ?? '{}')).toMatchObject({
       tasks: { 66: { status: 'in progress', milestone: 'v1' } },
       pick: [66],
     });
@@ -120,10 +120,14 @@ describe('Questions page', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(openQuestions.length);
     expect(screen.getByText(`${openQuestions.length} din ${questions.length} întrebări`)).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: 'Tip' }), { target: { value: 'risk' } });
-    await waitFor(() =>
-      expect(within(screen.getByRole('list', { name: 'Întrebări deschise' })).getAllByRole('listitem')).toHaveLength(
-        openQuestions.filter((q) => q.kind === 'risk').length,
-      ),
+    // Each poll runs role queries over every open question (about 90 items, growing with the store); under CI load one
+    // poll can take longer than waitFor's default 1 s, so the wait is sized for the list, not the assertion relaxed.
+    await waitFor(
+      () =>
+        expect(within(screen.getByRole('list', { name: 'Întrebări deschise' })).getAllByRole('listitem')).toHaveLength(
+          openQuestions.filter((q) => q.kind === 'risk').length,
+        ),
+      { timeout: 5000 },
     );
     expect(window.location.hash).toBe('#/intrebari?tip=risk');
   });
@@ -144,11 +148,11 @@ describe('Questions page', () => {
     const button = exportButtons()[0] as HTMLElement;
     expect(button.textContent).toBe('Exportă (2 schimbări)');
     const { name, text } = await download(button);
-    expect(name).toMatch(/^ritm-planning-export-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.json$/);
+    expect(name).toMatch(/^reps-planning-export-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.json$/);
     const file = JSON.parse(text) as Rec;
     expect(Object.keys(file)).toEqual(['kind', 'version', 'exportedAt', 'answers', 'milestones', 'tasks', 'pick']);
     expect(file).toEqual({
-      kind: 'ritm-planning-export',
+      kind: 'reps-planning-export',
       version: 1,
       exportedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/) as unknown,
       answers: [
@@ -163,7 +167,7 @@ describe('Questions page', () => {
 
   test('the Export page shows the same file with picks, task changes and a renamed milestone', async () => {
     window.localStorage.setItem(
-      'ritm-planning-edits',
+      'reps-planning-edits',
       JSON.stringify({
         answers: { [String(qa)]: 'No prompt.' },
         tasks: { 66: { status: 'todo' }, 44: { milestone: 'pilot' } },

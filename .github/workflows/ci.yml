@@ -326,10 +326,12 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Mobile config, EAS profiles and package check (Task 706)
         run: pnpm check:mobile
+      - name: Maestro flows are well formed (Task 716)
+        run: pnpm check:maestro
       - name: Native theme is fresh
         run: pnpm tokens:check
       - name: Mobile unit tests (jest-expo, Task 715)
-        run: pnpm --filter @ritm/mobile run test
+        run: pnpm --filter @reps/mobile run test
       - name: Bundle the app for iOS and Android (Metro, expo export)
         run: pnpm mobile:export
 

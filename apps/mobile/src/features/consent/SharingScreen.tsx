@@ -3,9 +3,9 @@
 // confirmed value is refetched; a failure shows the previous confirmed state with "Modificarea nu a fost aplicată — încearcă
 // din nou"; a stale version refetches and says so, sending nothing again. The trainer's next read is decided by the
 // database at that request. Same states as apps/web/src/domains/consent/ui/SharingScreen.tsx.
-import { CATEGORIES, consentData, type Category, type GrantState } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
+import { CATEGORIES, consentData, type Category, type GrantState } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import type { OperationId, Uuid } from '@reps/shared/ids';
 import {
   AppText,
   Button,
@@ -15,7 +15,7 @@ import {
   Screen,
   StatusBanner,
   useTheme,
-} from '@ritm/ui-native';
+} from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';

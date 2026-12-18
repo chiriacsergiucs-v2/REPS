@@ -2,11 +2,11 @@
 // food_entries decides each row through private.can_read(nutrition, journal_date) (ADR-009, BR-023), so a day the
 // trainer may not read answers empty, like a day with no entry (D-424). Entries only: no total, count or average is
 // read or computed for a trainer (BR-025, AC-F090-07).
-import { callFunction, query } from '@ritm/backend';
-import { runCommand } from '@ritm/backend';
-import type { AccountId } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { CivilDate } from '@ritm/shared/time';
+import { callFunction, query } from '@reps/backend';
+import { runCommand } from '@reps/backend';
+import type { AccountId } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { CivilDate } from '@reps/shared/time';
 import type { FoodEntry } from '../model/types.ts';
 import type { FoodGoal, GoalError, GoalInput } from '../model/goals.ts';
 import {
@@ -18,7 +18,7 @@ import {
   type EntryRow,
   type ReadError,
 } from './index.ts';
-import type { CommandError } from '@ritm/backend';
+import type { CommandError } from '@reps/backend';
 
 export interface FoodTrainerReads {
   /** C-FO-08: the client's live entries of one journal date the caller may read now, oldest first. */

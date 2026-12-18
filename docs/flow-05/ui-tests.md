@@ -49,7 +49,7 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-001 Sign in | `tests/find-it/identity/scr-001.test.tsx` | UIAC-SCR001-01, UIAC-SCR001-02, UIAC-SCR001-03, UIAC-SCR001-04, UIAC-SCR001-05, UIAC-SCR001-06 | AC-F001-01, AC-F001-04 | B2 sign-in by test code on the production build |
 | SCR-002 Account | `tests/find-it/identity/scr-002.test.tsx`, `tests/find-it/identity/scr-002-consent.test.tsx` | UIAC-SCR002-01, UIAC-SCR002-02, UIAC-SCR002-03, UIAC-SCR002-04, UIAC-SCR002-05 | AC-F001-07 | — |
 | SCR-003 Page not found | `tests/find-it/app/scr-003.test.tsx` | UIAC-SCR003-02, UIAC-SCR003-03 | — | — |
-| SCR-010 Journal today | `tests/find-it/app/scr-010.test.tsx` | UIAC-SCR010-01, UIAC-SCR010-02, UIAC-SCR010-03, UIAC-SCR010-04 | AC-F001-01, AC-F001-02, AC-F008-04 | B8 installed PWA opens on /jurnal |
+| SCR-010 Journal today | `tests/find-it/app/scr-010.test.tsx` | UIAC-SCR010-01, UIAC-SCR010-02, UIAC-SCR010-03, UIAC-SCR010-04, UIAC-SCR010-05, UIAC-SCR010-06, UIAC-SCR010-07, UIAC-SCR010-08 | AC-F001-01, AC-F001-02, AC-F008-04, AC-F098-01, AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-06, AC-F098-07, AC-F098-08, AC-F098-09 | B8 installed PWA opens on /jurnal |
 | SCR-011 Food day | `tests/find-it/food/scr-011.test.tsx` | UIAC-SCR011-01, UIAC-SCR011-02, UIAC-SCR011-03, UIAC-SCR011-04, UIAC-SCR011-05, UIAC-SCR011-06, UIAC-SCR011-07, UIAC-SCR011-08, UIAC-SCR011-09, UIAC-SCR011-10, UIAC-SCR011-11, UIAC-SCR011-12, UIAC-SCR011-13, UIAC-SCR011-14 | AC-F017-01, AC-F017-02, AC-F017-03, AC-F017-04, AC-F017-05, AC-F017-06, AC-F017-07, AC-F032-02, AC-F032-04, AC-F033-01, AC-F033-04, AC-F091-01, AC-F091-02, AC-F091-03, AC-F092-01, AC-F092-02, AC-F092-03, AC-F092-04, AC-F093-04, AC-F093-05, AC-F094-04, AC-F095-04, AC-F095-05 | B5 no page overflow at 390 px |
 | SCR-012 Label entry | `tests/find-it/food/scr-012.test.tsx` | UIAC-SCR012-01, UIAC-SCR012-02, UIAC-SCR012-03, UIAC-SCR012-04, UIAC-SCR012-05, UIAC-SCR012-06, UIAC-SCR012-07, UIAC-SCR012-08, UIAC-SCR012-09, UIAC-SCR012-10 | AC-F006-01, AC-F014-01, AC-F014-02, AC-F014-03, AC-F014-04, AC-F014-05, AC-F014-06, AC-F014-07, AC-F017-02, AC-F017-08, AC-F032-01, AC-F032-02, AC-F032-03, AC-F032-04, AC-F033-04, AC-F094-01, AC-F094-02, AC-F094-03, AC-F094-05 | B5 no page overflow; B7 iOS no zoom on input focus (manual device check) |
 | SCR-013 Energy only | `tests/find-it/food/scr-013.test.tsx` | UIAC-SCR013-01, UIAC-SCR013-02 | AC-F017-08, AC-F033-01, AC-F033-02 | — |
@@ -64,7 +64,8 @@ Columns: screen; find-it file (jsdom, both widths); UI criteria; FLOW 03 criteri
 | SCR-027 Personal reminder | `tests/find-it/strength/scr-027.test.tsx` | UIAC-SCR027-01, UIAC-SCR027-02 | AC-F056-01, AC-F056-03 | — |
 | SCR-028 Rename exercise | `tests/find-it/strength/scr-028.test.tsx` | UIAC-SCR028-01 | AC-F007-03 | — |
 | SCR-029 Continue or discard | component test of CMP-135 (`src/domains/strength/ui/components/ResumeOrDiscardDialog.test.tsx`, RV3-026) | UIAC-SCR029-01 | AC-F008-04 | — |
-| SCR-030 Connections | `tests/find-it/consent/scr-030.test.tsx` | UIAC-SCR030-01, UIAC-SCR030-02, UIAC-SCR030-03, UIAC-SCR030-04 | AC-F020-01, AC-F090-01 | — |
+| SCR-030 Connections | `tests/find-it/consent/scr-030.test.tsx` | UIAC-SCR030-01, UIAC-SCR030-02, UIAC-SCR030-03, UIAC-SCR030-04, UIAC-SCR030-05 | AC-F020-01, AC-F090-01, AC-F098-11 | — |
+| SCR-069 Trainer home | `tests/find-it/app/scr-069.test.tsx` | UIAC-SCR069-01, UIAC-SCR069-02, UIAC-SCR069-03 | AC-F098-02, AC-F098-03, AC-F098-11, AC-F098-12 | — |
 | SCR-031 Invitation code | `tests/find-it/consent/scr-031.test.tsx` | UIAC-SCR031-01, UIAC-SCR031-02 | — | — |
 | SCR-032 Invitation | `tests/find-it/consent/scr-032.test.tsx` | UIAC-SCR032-01, UIAC-SCR032-02, UIAC-SCR032-03, UIAC-SCR032-04, UIAC-SCR032-05, UIAC-SCR032-06, UIAC-SCR032-07 | AC-F001-04, AC-F002-01, AC-F002-03, AC-F020-01, AC-F020-02, AC-F020-03, AC-F020-05, AC-F020-06, AC-F020-07, AC-F020-08, AC-F020-09 | B3 invitation deep link loads through the static host fallback |
 | SCR-033 Sharing with a trainer | `tests/find-it/consent/scr-033.test.tsx` | UIAC-SCR033-01, UIAC-SCR033-02, UIAC-SCR033-03, UIAC-SCR033-04 | AC-F002-01, AC-F002-02, AC-F021-01, AC-F021-02, AC-F021-04 | — |
@@ -115,7 +116,7 @@ Totals and the AC coverage check are in `stage-report.md` › Validation evidenc
 | A-04 | Errors are announced and linked (`aria-invalid`, `aria-describedby`, summary `role=alert`) | per-form find-it | SCR-001, SCR-012, SCR-013, SCR-021, SCR-025, SCR-026, SCR-040, SCR-051 |
 | A-05 | Keyboard: every action reachable by Tab, operable by Enter/Space; menus, combobox, grid and radiogroups follow the WAI-ARIA keyboard patterns | `user-event` keyboard scripts | CMP-016, CMP-026, CMP-127, CMP-133, dialogs |
 | A-06 | Focus management: route change → `h1`; dialog open → initial focus; close → opener; confirm dialogs focus the safe button | find-it | All routes and dialogs |
-| A-07 | Focus visible: `:focus-visible` style present on every interactive element (computed style in browser smoke B5; token contrast in the Ritm design-system artifact) | browser smoke + style lint | All |
+| A-07 | Focus visible: `:focus-visible` style present on every interactive element (computed style in browser smoke B5; token contrast in the Reps design-system artifact) | browser smoke + style lint | All |
 | A-08 | Status is not colour-only: every `StatusTag`, sharing state and import status contains text | C tests | CMP-029, CMP-164, CMP-206 |
 | A-09 | Live regions: energy preview, save status, timer end, toasts are polite; denials and form summaries are `alert` | find-it | SCR-012, SCR-021, SCR-033, SCR-044 |
 | A-10 | Target size ≥ 44 × 44 px under `pointer: coarse` | browser smoke B5 measures bounding boxes of all buttons, links in rows, checkboxes and segments at 390 px | All |
@@ -128,7 +129,7 @@ Totals and the AC coverage check are in `stage-report.md` › Validation evidenc
 
 | ID | Check | How |
 | --- | --- | --- |
-| T-01 | Removed 2026-12-15: token contrast is decided in the Ritm design-system artifact; the repo contrast test and `design-system.md` were deleted | — | — |
+| T-01 | Removed 2026-12-15: token contrast is decided in the Reps design-system artifact; the repo contrast test and `design-system.md` were deleted | — | — |
 | T-02 | No raw colour outside the token block | lint/test over `src/**/*.css` and inline styles |
 | T-03 | Every find-it test runs once with `prefers-color-scheme: dark` emulated for the automated accessibility check (A-01), at 390 px | find-it matrix (dark only at 390 px to bound runtime; light runs at both widths) |
 | T-04 | Browser smoke screenshots of SCR-010, SCR-011, SCR-012, SCR-021, SCR-032, SCR-033, SCR-044 in light and dark at 390 and 1280 px are saved as artifacts (not asserted pixel-by-pixel) for the FLOW 13 copy and design review | Playwright |

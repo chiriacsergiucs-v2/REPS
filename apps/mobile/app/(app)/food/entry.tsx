@@ -1,5 +1,5 @@
 // The entry detail route (Task 745; web SCR-014): /food/entry?id=<uuid>.
-import { parseUuid } from '@ritm/shared/ids';
+import { parseUuid } from '@reps/shared/ids';
 import { useLocalSearchParams } from 'expo-router';
 import { FoodEntryDetailScreen, MissingEntry } from '../../../src/features/food/EntryDetailScreen.tsx';
 

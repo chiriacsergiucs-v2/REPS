@@ -109,6 +109,7 @@ export function checkPlanning(root, store = loadStore(root)) {
 
   // 3. Verbatim: every quoted source is still byte-for-byte in its file, and every JSON source equals its object.
   const cache = new Map();
+  const retired = new Set(Object.keys(frozen.retired?.files ?? {}));
   const text = (f) => {
     if (!cache.has(f)) cache.set(f, read(`${root}/${f}`));
     return cache.get(f);
@@ -121,6 +122,7 @@ export function checkPlanning(root, store = loadStore(root)) {
   for (const [name, r] of records)
     for (const s of r.sources ?? []) {
       quoted++;
+      if (retired.has(s.file)) continue;
       if (s.json !== undefined) {
         if (!jsonObjects(s.file).some((o) => isDeepStrictEqual(o, s.json)))
           fail(`${name}: JSON source no longer in ${s.file}`);
@@ -136,7 +138,10 @@ export function checkPlanning(root, store = loadStore(root)) {
 
   // 5. Goal runs: every step of every goal state file lands in exactly one history entry.
   const goalSteps = Object.keys(frozen.files).filter((f) => f.endsWith('.state.json'));
-  const histories = [...epics, ...tasks].flatMap((r) => (r.history ?? []).filter((h) => h.goal));
+  const retiredGoals = new Set([...retired].map((f) => f.replace(/^goals\/|\.md$|\.state\.json$/g, '')));
+  const histories = [...epics, ...tasks]
+    .flatMap((r) => (r.history ?? []).filter((h) => h.goal))
+    .filter((h) => !retiredGoals.has(h.goal));
   let steps = 0;
   for (const f of goalSteps) {
     const goal = f.replace(/^goals\/|\.state\.json$/g, '');

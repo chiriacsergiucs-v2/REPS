@@ -1,9 +1,9 @@
 // The set form (load, unit, reps) of the native strength screens: "save set" and "edit set" in the active workout and the set
 // edit on a confirmed session. Same fields and messages as apps/web/src/domains/strength/ui/ActiveWorkoutScreen.tsx.
-import { t } from '@ritm/i18n';
-import { LOAD_UNITS, type LoadUnit, type SetProblem } from '@ritm/domain-strength';
-import type { Decimal } from '@ritm/shared/decimal';
-import { ChoiceGroup, TextField } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { LOAD_UNITS, type LoadUnit, type SetProblem } from '@reps/domain-strength';
+import type { Decimal } from '@reps/shared/decimal';
+import { ChoiceGroup, TextField } from '@reps/ui-native';
 import { inputText, setProblemText } from './shared.ts';
 
 export type FormValues = { load: string; unit: LoadUnit | null; reps: string };

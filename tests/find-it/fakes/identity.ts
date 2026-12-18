@@ -1,10 +1,17 @@
 // In-memory identity `data/` (ui-tests.md §2 rule 1): the same IdentityData interface as production, with a code
 // "mailbox" so a find-it test can type the code that was "sent". A wrong code and an unknown address give the same
 // answer, as the auth API does (F-001 E1).
-import type { HealthConsent, IdentityData, Profile, Session } from '../../../apps/web/src/domains/identity/index.ts';
-import { err, ok } from '@ritm/shared/result';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import type {
+  DashboardLayoutRecord,
+  HealthConsent,
+  IdentityData,
+  Profile,
+  Session,
+} from '../../../apps/web/src/domains/identity/index.ts';
+import type { Surface } from '@reps/shared/dashboard';
+import { err, ok } from '@reps/shared/result';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 export const GOOD_CODE = '246810';
 
@@ -17,6 +24,10 @@ export interface FakeIdentity extends IdentityData {
   expire(): void;
   /** The account's health consent records (C-ID-09); the latest decides the status. */
   consents: HealthConsent[];
+  /** The stored dashboard layouts (C-ID-13, C-ID-14); a test may set one to stand for another device's save. */
+  layouts: Partial<Record<Surface, DashboardLayoutRecord>>;
+  /** Each save sent, with its base revision. */
+  layoutSaves: { surface: Surface; baseRevision: number | null }[];
 }
 
 export interface FakeIdentityOptions {
@@ -56,6 +67,8 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
       options.consent === 'none'
         ? []
         : [consentRecord(options.consent === 'withdrawn' ? ('2026-12-05T09:00:00.000Z' as Instant) : null)],
+    layouts: {},
+    layoutSaves: [],
     expire() {
       fake.session = null;
       for (const notify of listeners) notify(null);
@@ -74,6 +87,28 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
     async setAppSetting() {
       fake.calls.push('setAppSetting');
       return err({ kind: 'denied' });
+    },
+    async getDashboardLayout({ surface }) {
+      fake.calls.push('getDashboardLayout');
+      if (options.offline) return err({ kind: 'offline' });
+      return ok(fake.layouts[surface] ?? null);
+    },
+    async setDashboardLayout({ surface, layout, baseRevision }) {
+      fake.calls.push('setDashboardLayout');
+      fake.layoutSaves.push({ surface, baseRevision });
+      if (options.offline) return err({ kind: 'offline' });
+      const current = fake.layouts[surface];
+      if (current && current.revision !== baseRevision)
+        return err({ kind: 'stale_revision', currentRevision: current.revision, current });
+      if (!current && baseRevision !== null) return err({ kind: 'invalid', field: 'baseRevision', code: 'no_row' });
+      const record: DashboardLayoutRecord = {
+        surface,
+        layout,
+        revision: (current?.revision ?? 0) + 1,
+        updatedAt: '2026-12-08T10:00:00.000Z' as Instant,
+      };
+      fake.layouts[surface] = record;
+      return ok(record);
     },
     async requestSignInCode() {
       fake.calls.push('requestSignInCode');

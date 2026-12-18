@@ -14,11 +14,11 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { newOperationId } from '@ritm/backend';
-import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@ritm/i18n';
-import { parseDecimalRo } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import { parseCivilDate } from '@ritm/shared/time';
+import { newOperationId } from '@reps/backend';
+import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
+import { parseDecimalRo } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import { parseCivilDate } from '@reps/shared/time';
 import { Button, ChoiceGroup, Dialog, LoadingState, StatusTag, TextField } from '../../../ui-kit/index.ts';
 import {
   buildImportPayload,
@@ -30,10 +30,10 @@ import {
   type PreviewRow,
   type RowFix,
   type RowStatus,
-} from '@ritm/domain-transfer/model';
+} from '@reps/domain-transfer/model';
 import { RawRowsTable } from './FileScreen.tsx';
 import { pluralText, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@ritm/domain-transfer';
+import { mappingOf, rowsOf, stepReady, updateWizard, wizardState } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 const STATUS_TEXT: Record<RowStatus, MessageKey> = {
@@ -51,7 +51,7 @@ const STATUS_TONE = {
   unresolved_exercise: 'neutral',
 } as const;
 
-/** `--bp-sm` (the Ritm design-system artifact): CSS custom properties cannot appear in a media query, so the value is repeated. */
+/** `--bp-sm` (the Reps design-system artifact): CSS custom properties cannot appear in a media query, so the value is repeated. */
 const BP_SM = '(min-width: 600px)';
 
 /** The focused element when the width last crossed `--bp-sm`, read once after the layouts swap (WCAG 2.4.3). */

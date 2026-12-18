@@ -1,4 +1,4 @@
-"""Theme transform: dark-glass drawings (kit.py) -> dark-solid, light-glass, light-solid, per the Ritm design-system artifact (tokens.json v3)."""
+"""Theme transform: dark-glass drawings (kit.py) -> dark-solid, light-glass, light-solid, per the Reps design-system artifact (tokens.json v3)."""
 import re
 BG_DG='radial-gradient(60% 40% at 10% 8%,rgba(250,17,79,.45),transparent),radial-gradient(55% 40% at 92% 45%,rgba(146,232,42,.32),transparent),radial-gradient(60% 45% at 25% 100%,rgba(30,234,239,.30),transparent),#050507'
 EDGE_DG='inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.35)'
@@ -27,7 +27,7 @@ def transform(html,theme):
 if __name__=='__main__':
     import sys,os,glob
     src,dst=sys.argv[1],sys.argv[2]
-    names=['Main.dc.html']+[os.path.basename(f) for f in sorted(glob.glob(os.path.join(src,'UI-0[0-9][0-9].dc.html')))]
+    names=['Main.dc.html']+[os.path.basename(f) for f in sorted(glob.glob(os.path.join(src,'UI-[0-9][0-9][0-9].dc.html')))]
     for n in names:
         uid='UI-001' if n=='Main.dc.html' else n[:6]
         h=open(os.path.join(src,n)).read()

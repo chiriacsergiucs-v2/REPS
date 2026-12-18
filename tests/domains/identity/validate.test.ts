@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { validateCode, validateEmail } from '../../../apps/web/src/domains/identity/index.ts';
 
 describe('SCR-001 validation', () => {
-  test.each(['ana@example.test', ' ana.pop+ritm@sub.example.ro ', 'a@b.co'])('SCR-001 %j is a valid address', (raw) => {
+  test.each(['ana@example.test', ' ana.pop+reps@sub.example.ro ', 'a@b.co'])('SCR-001 %j is a valid address', (raw) => {
     expect(validateEmail(raw)).toEqual({ ok: true, value: raw.trim() });
   });
 

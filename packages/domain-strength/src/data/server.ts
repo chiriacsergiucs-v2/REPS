@@ -2,13 +2,13 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, type RpcOutcome } from '@ritm/backend';
-import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { NotFound, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { CivilDate, Instant } from '@ritm/shared/time';
+import { callFunction, query, type RpcOutcome } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName } from '@reps/backend';
+import type { Decimal } from '@reps/shared/decimal';
+import type { NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { CivilDate, Instant } from '@reps/shared/time';
 import type {
   CalendarDay,
   Equipment,
@@ -108,11 +108,20 @@ export function canonical(value: string): Decimal {
   return (trimmed === '-0' ? '0' : trimmed) as Decimal;
 }
 
-type RawSet = Omit<PerformedSet, 'loadValue'> & { loadValue: string };
+type RawSet = Omit<PerformedSet, 'loadValue' | 'groupId'> & { loadValue: string; groupId?: Uuid | null };
 type RawSession = Omit<WorkoutSession, 'sets'> & { sets: RawSet[] };
 
 export function toSession(raw: RawSession): WorkoutSession {
-  return { ...raw, sets: raw.sets.map((s) => ({ ...s, loadValue: canonical(s.loadValue) })) };
+  return {
+    ...raw,
+    sets: raw.sets.map(({ groupId, isWarmup, ...s }) => ({
+      ...s,
+      loadValue: canonical(s.loadValue),
+      // Task 237: the owner reads carry a null group and a false flag for a plain set; the typed set leaves the keys out.
+      ...(groupId ? { groupId } : {}),
+      ...(isWarmup === true ? { isWarmup } : {}),
+    })),
+  };
 }
 
 function readError(outcome: { kind: string }): ReadError {

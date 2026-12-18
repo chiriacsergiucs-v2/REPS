@@ -9,8 +9,8 @@ import { resolveScope } from './scope/resolver.mjs';
 const read = (p) => readFileSync(p, 'utf8');
 const sha = (p) => createHash('sha256').update(read(p)).digest('hex');
 const SRC = {
-  apf: 'docs/apf/Ritm-V1-APF.md',
-  baseline: 'docs/baseline/Ritm-baseline.md',
+  apf: 'docs/apf/Reps-V1-APF.md',
+  baseline: 'docs/baseline/Reps-baseline.md',
   features: 'docs/flow-02/features.json',
   specs: 'docs/flow-03/functional-specs.md',
   decisions: 'docs/flow-03/decisions.md',

@@ -1,13 +1,13 @@
 // The small building blocks the feature screens share (Task 709): a section, a choice group, a multiline field, a note card,
-// a load hook with a retry and the signed-in guard. They sit here, not in @ritm/ui-native, so this change touches no shared
+// a load hook with a retry and the signed-in guard. They sit here, not in @reps/ui-native, so this change touches no shared
 // file; a later task may move them into the kit. Every visible string is passed in already translated (QG-07).
-import { AppText, Button, StatusBanner, useTheme } from '@ritm/ui-native';
+import { AppText, Button, StatusBanner, Surface, useTheme } from '@reps/ui-native';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { t } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Result } from '@ritm/shared/result';
+import { t } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
+import type { Result } from '@reps/shared/result';
 import { useSession } from '../session/session.tsx';
 
 /** The signed-in account of the session (Task 707), or a redirect to the sign-in route when there is none. */
@@ -32,20 +32,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
 
 export function Card({ children }: { children: ReactNode }) {
   const theme = useTheme();
-  return (
-    <View
-      style={{
-        gap: theme.spacing.space2,
-        padding: theme.spacing.space4,
-        borderRadius: theme.radius.lg,
-        borderWidth: 1,
-        borderColor: theme.colors.cardBorder,
-        backgroundColor: theme.colors.surface200,
-      }}
-    >
-      {children}
-    </View>
-  );
+  return <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>{children}</Surface>;
 }
 
 export function Row({ children }: { children: ReactNode }) {

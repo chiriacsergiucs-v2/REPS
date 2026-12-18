@@ -317,7 +317,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F06
 #### WP-014 Ledgers and ADR process
 
 - **Objective:** Ledgers: `docs/backlog.md` (four columns: id, item, status, evidence; one row per work package and per later change), a gaps ledger with archive for every unbuilt or skipped item, and the ADR process for new decisions (next number ADR-023 in `docs/flow-04/adr/` with the ADR-000 index until FLOW 09 or 11 moves the register).
-- **Justification and size (S):** Furniture Builder ledgers ER §F1-F2 are Configured and Demonstrated (commits 893d133 #441, 1e76236 #443); RitM starts strict, with no legacy exemptions (§Q4) and an archive from day one (§Q5). Size S.
+- **Justification and size (S):** Furniture Builder ledgers ER §F1-F2 are Configured and Demonstrated (commits 893d133 #441, 1e76236 #443); REPS starts strict, with no legacy exemptions (§Q4) and an archive from day one (§Q5). Size S.
 - **Features:** — · **Depends on:** WP-013 · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** D-702, D-703
 - **Boundaries:** Ledger files and their checks; statuses change only with evidence (QG-19).
@@ -414,7 +414,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F06
 
 #### WP-025 Platform commands and device store
 
-- **Objective:** Client side of save confirmation: `src/platform/backend` (the only SDK importer, session refresh), `src/platform/commands` (`runCommand`, `newOperationId`, transport outcomes `Unconfirmed` and `Offline`, error mapping), `src/platform/device-store` (`draftStore`, IndexedDB `ritm` v1, durable write before "Saved on this device", unreadable record kept). T-202 passes vacuously with a recorded reason until a second device-store version exists (D-715, RV4-022).
+- **Objective:** Client side of save confirmation: `src/platform/backend` (the only SDK importer, session refresh), `src/platform/commands` (`runCommand`, `newOperationId`, transport outcomes `Unconfirmed` and `Offline`, error mapping), `src/platform/device-store` (`draftStore`, IndexedDB `reps` v1, durable write before "Saved on this device", unreadable record kept). T-202 passes vacuously with a recorded reason until a second device-store version exists (D-715, RV4-022).
 - **Justification and size (M):** F-004 and ADR-010; D-419. Every journal command uses this seam (`architecture.md` §2). Size M.
 - **Features:** F-004 · **Depends on:** WP-020, WP-024 · **Blocked by:** — · **Parallelizable:** yes
 - **Decisions:** ADR-010, ADR-011, D-317, D-419, D-715
@@ -1268,7 +1268,7 @@ Acceptance criteria assigned to a package that is blocked: AC-F018-07 and AC-F06
 
 #### WP-083 Privacy and legal implementation
 
-- **Objective:** Privacy and legal implementation (OD-5 and OPEN-314 decided, D-487, D-488): privacy notice link, an in-app About screen, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts. The notice and the About screen show the controller's legal name, CUI and Reg. Com. number from release configuration, with the placeholders name `RitM` CUI `12344567` and Reg. Com. `în curs de înregistrare` until OA-17 supplies them (ADR-027, D-491).
+- **Objective:** Privacy and legal implementation (OD-5 and OPEN-314 decided, D-487, D-488): privacy notice link, an in-app About screen, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts. The notice and the About screen show the controller's legal name, CUI and Reg. Com. number from release configuration, with the placeholders name `REPS` CUI `12344567` and Reg. Com. `în curs de înregistrare` until OA-17 supplies them (ADR-027, D-491).
 - **Justification and size (M):** ADR-021, `legal-and-privacy.md` LEG-01..LEG-08; D-601 keeps every environment synthetic until then. Size M.
 - **Features:** F-001 · **Depends on:** WP-026, WP-003 · **Blocked by:** OA-13 · **Parallelizable:** yes
 - **Decisions:** ADR-021, OD-5, OPEN-314, OPEN-403, D-601, D-487, D-488, D-491, ADR-027

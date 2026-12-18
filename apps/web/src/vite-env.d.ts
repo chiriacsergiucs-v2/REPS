@@ -8,7 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_BACKEND_URL?: string;
   /** The backend's publishable (anonymous) key, a public setting; never a secret key (ADR-021, T-177). */
   readonly VITE_BACKEND_PUBLISHABLE_KEY?: string;
-  /** The data controller's legal name (ADR-027); the placeholder `RitM` when unset (D-491). */
+  /** The data controller's legal name (ADR-027); the placeholder `REPS` when unset (D-491). */
   readonly VITE_CONTROLLER_NAME?: string;
   /** The controller's fiscal code (CUI, ADR-027); the placeholder `12344567` when unset (D-491). */
   readonly VITE_CONTROLLER_CUI?: string;

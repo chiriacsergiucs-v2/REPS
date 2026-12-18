@@ -12,12 +12,14 @@ import {
   verifyEmailCode,
   type AuthRefusal,
   type BackendSession,
-} from '@ritm/backend';
-import { runCommand, type CommandError } from '@ritm/backend';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+} from '@reps/backend';
+import { runCommand, type CommandError } from '@reps/backend';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { DashboardLayout, LayoutError, Surface } from '@reps/shared/dashboard';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
+import type { DashboardLayoutRecord } from './layout-types.ts';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
   AppDefaults,
@@ -28,7 +30,9 @@ import type {
   Session,
   SignInError,
 } from '../model/types.ts';
-import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@ritm/shared/appearance';
+import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
+
+export type { DashboardLayoutRecord } from './layout-types.ts';
 
 export interface IdentityData {
   /** C-ID-01. `returnTo` stays in the app's URL (`next`); it is not sent, since the code is typed in the app. */
@@ -69,9 +73,30 @@ export interface IdentityData {
   ): Promise<
     Result<AppSetting, CommandError<Denied | Invalid<'key' | 'value' | 'baseRevision'> | StaleRevision<AppSetting>>>
   >;
+  /** C-ID-13. The account's own layout of the surface, or null when none is stored (AC-F098-07). */
+  getDashboardLayout(input: {
+    surface: Surface;
+  }): Promise<Result<DashboardLayoutRecord | null, Unauthenticated | Transport | Invalid<'layout'>>>;
+  /**
+   * C-ID-14. Saves the layout on `baseRevision` (null for the first save); a stale base answers the current record and
+   * stores nothing (AC-F098-08). Idempotent by operation id (BR-019).
+   */
+  setDashboardLayout(
+    input: { surface: Surface; layout: DashboardLayout; baseRevision: number | null },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<Result<DashboardLayoutRecord, CommandError<LayoutRefusal | StaleRevision<DashboardLayoutRecord>>>>;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
+
+/** The layout record parser loads on demand: it brings the shared model's shape rules, which first paint does not need (D-481). */
+const loadRecord = () => import('./layout-record.ts');
+
+/**
+ * A refused layout (BR-050): `field` is `layout` with `code` one of the `LayoutError` kinds and its detail, or
+ * `baseRevision` (`no_row`) and `surface`.
+ */
+export type LayoutRefusal = Invalid<'layout' | 'baseRevision' | 'surface'> & Partial<Omit<LayoutError, 'kind'>>;
 
 const toSession = (s: BackendSession): Session => ({ accountId: s.accountId, email: s.email, expiresAt: s.expiresAt });
 
@@ -188,6 +213,33 @@ export const identityData: IdentityData = {
       { p_key: key, p_value: value, p_base_revision: baseRevision },
       opts,
     );
+  },
+  async getDashboardLayout({ surface }) {
+    const outcome = await callFunction('identity_get_dashboard_layout', { p_surface: surface });
+    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
+    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    const body = outcome.body as { ok?: boolean; value?: unknown };
+    if (body.ok !== true) return err({ kind: 'unauthenticated' });
+    if (body.value === null || body.value === undefined) return ok(null);
+    const { toLayoutRecord } = await loadRecord();
+    return toLayoutRecord(body.value);
+  },
+  async setDashboardLayout({ surface, layout, baseRevision }, opts) {
+    const saved = await runCommand<unknown, LayoutRefusal | StaleRevision<DashboardLayoutRecord>>(
+      'identity_set_dashboard_layout',
+      { p_surface: surface, p_layout: layout, p_base_revision: baseRevision },
+      opts,
+    );
+    if (!saved.ok && saved.error.kind !== 'stale_revision') return saved;
+    const { toLayoutRecord } = await loadRecord();
+    if (!saved.ok) {
+      // Narrowed above; TypeScript does not carry it across the await.
+      if (saved.error.kind !== 'stale_revision') return saved;
+      const current = toLayoutRecord(saved.error.current);
+      return current.ok ? err({ ...saved.error, current: current.value }) : err(current.error);
+    }
+    const record = toLayoutRecord(saved.value);
+    return record.ok ? record : err(record.error);
   },
   watchSession(notify) {
     return onSessionChange((session) => notify(session ? toSession(session) : null));

@@ -2,10 +2,11 @@
 // account has a client relationship or a pending invitation; "Invită un client" for every account (D-318). The lists
 // are what the database lets this account read (C-CO-07, C-CO-06); the device only splits them by position.
 import { useCallback, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
+import { tWidgets } from '../../../../../../packages/i18n/src/ro-widgets.ts';
 import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
-import type { ConsentData } from '@ritm/domain-consent/data';
-import { type Connection, sharedCategories } from '@ritm/domain-consent/model';
+import type { ConsentData } from '@reps/domain-consent/data';
+import { type Connection, sharedCategories } from '@reps/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
 import { sharingSummaryText, type SharingPerspective } from './SharingSummary.tsx';
 import { useLoad } from './useLoad.ts';
@@ -17,9 +18,16 @@ export interface ConnectionsScreenProps {
     invite: string;
     pending: string;
     sharing: (relationshipId: string) => string;
+    /** SCR-069 (F-098); null while that route is not mounted. */
+    trainerHome?: string | null;
     /** SCR-042 (F-090); null while that route is not mounted. */
     client: ((relationshipId: string) => string) | null;
   };
+  /**
+   * Rendered under the list of "Clienții mei" (Task 342: the coaching weekly tag and its filter by tag).
+   * The app passes it only when its feature is on; consent imports no other domain, so it arrives as a slot.
+   */
+  ClientsSlot?: (props: { clients: ReadonlyArray<Connection> }) => ReactElement | null;
 }
 
 const nameOf = (name: string | null, email: string) => name ?? email;
@@ -28,7 +36,7 @@ const nameOf = (name: string | null, email: string) => name ?? email;
 const summary = (c: Connection, perspective: SharingPerspective): string =>
   sharingSummaryText(perspective, sharedCategories(c.grants));
 
-export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): ReactElement {
+export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScreenProps): ReactElement {
   const [connections, reloadConnections] = useLoad(useCallback(() => data.listMyConnections(), [data]));
   const [pending, reloadPending] = useLoad(useCallback(() => data.listPendingInvitations(), [data]));
 
@@ -67,6 +75,11 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
           {showClients ? (
             <>
               <h2 id="conn-clients">{t('conn.myClients')}</h2>
+              {hrefs.trainerHome ? (
+                <a className="btn btn--secondary consent__link-button" href={hrefs.trainerHome}>
+                  <span className="btn__label">{tWidgets('conn.trainerHome')}</span>
+                </a>
+              ) : null}
               {clients.length === 0 ? <EmptyState text={t('conn.noClients')} /> : null}
               {clients.length > 0 ? (
                 <ul className="consent__list">
@@ -81,6 +94,7 @@ export function ConnectionsScreen({ data, hrefs }: ConnectionsScreenProps): Reac
                   ))}
                 </ul>
               ) : null}
+              {clients.length > 0 && ClientsSlot ? <ClientsSlot clients={clients} /> : null}
             </>
           ) : null}
           {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} /> : null}

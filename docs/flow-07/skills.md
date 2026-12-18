@@ -1,7 +1,7 @@
 # FLOW 07 — Agent instruction file and skill specifications
 
 - Stage: RUN FLOW 07, run 2026-12-09. These are specifications only. The files they describe are **to be created** by
-  WP-010 in FLOW 11; no `.claude/` file, `CLAUDE.md` or `AGENTS.md` exists in Ritm yet, and this stage creates none.
+  WP-010 in FLOW 11; no `.claude/` file, `CLAUDE.md` or `AGENTS.md` exists in Reps yet, and this stage creates none.
 - Rules referenced here live in one place each (`operating-model.md` §1.2). A skill names the rule by id or section and
   never copies its text.
 - Furniture Builder evidence is cited as ER §section (`docs/flow-01/engineering-reference.md`) and DT
@@ -22,6 +22,9 @@
   `playwright-cli` (microsoft/playwright-cli, Apache-2.0) join the vendored skills, and `a11y-architect`
   (everything-claude-code, MIT) joins the vendored agents. All are copied unchanged; where they differ from a repository
   rule, the rule named in the list's "repository rules win" entry applies.
+- Revision 2026-12-18 (owner instruction, "1 + remove cap entirely"): §1.2 row 11 and §2 name the seven skills as the
+  core set, not a cap; any other skill folder with valid front matter is allowed (D-733), first `maker`, `goal-builder` and
+  `goal-runner`.
 - Revision 2026-12-14 (owner instruction, "Install caveman, enable by default in repo, set verbosity reduced by 70%"):
   the `caveman` skill is vendored from the owner's synced plugin with one edit (83% cut to 70%) and turned on by a
   SessionStart hook in `.claude/settings.json` (D-719). §1.1's "no style or reply-length hooks" is narrowed to this hook.
@@ -47,7 +50,7 @@
 
 | # | Section | Content | Links to (never copied) |
 | --- | --- | --- | --- |
-| 1 | Product in one paragraph | What Ritm is, phone-first PWA, roles (athlete, trainer) | `docs/flow-02/` |
+| 1 | Product in one paragraph | What Reps is, phone-first PWA, roles (athlete, trainer) | `docs/flow-02/` |
 | 2 | Read first | At most five paths: this file's precedence table, `planning/README.md` with `planning/tasks.json` (`work-packages.json` before D-728), `quality-gates.md`, `docs/flow-04/domains.md`, the ADR-000 index | — |
 | 3 | Stack | One line per fixed choice with its ADR id | ADR-002, ADR-003, ADR-004, ADR-005 (or its owner decision, OD-1), ADR-017, ADR-019, ADR-022 |
 | 4 | Repository layout | Folder purposes in one line each | ADR-022, `domains.md` |
@@ -57,7 +60,7 @@
 | 8 | Modes | normal and `auto` | `operating-model.md` §7.1 |
 | 9 | Git and merge | Branch per package, squash, `verify` required, never force-push `main` | `operating-model.md` §4 |
 | 10 | Evidence | Evidence ladder, `PARTIAL: X of Y`, claims need evidence | `operating-model.md` §6 |
-| 11 | Skills | The seven skill names with one-line triggers | `.claude/skills/` |
+| 11 | Skills | The seven skill names with one-line triggers, and the owner skills beside them (D-733) | `.claude/skills/` |
 
 ### 1.3 Size and change discipline
 
@@ -75,7 +78,7 @@
 
 ## 2. Skills
 
-Seven skills (D-705). Common rules for all of them:
+Seven core skills (D-705); owner skills beside them are not capped (D-733). Common rules for the seven:
 
 - **Required context** always includes the task entry in `planning/tasks.json` (the package entry in
   `work-packages.json` before D-728), its epic, and the documents it cites.

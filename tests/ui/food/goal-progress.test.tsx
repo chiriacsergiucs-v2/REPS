@@ -6,10 +6,10 @@ import { describe, expect, test } from 'vitest';
 import { GoalProgress } from '../../../apps/web/src/domains/food/index.ts';
 import type { DayTotals, FoodGoal } from '../../../apps/web/src/domains/food/index.ts';
 import type { FoodNav } from '../../../apps/web/src/domains/food/ui/shared.ts';
-import { t } from '@ritm/i18n';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 import { fakeFood, OWNER } from '../../find-it/fakes/food.ts';
 
 const CIRCUMFERENCE = 2 * Math.PI * 45;
@@ -22,6 +22,8 @@ const nav: FoodNav = {
   edit: (id) => `/mancare/intrare/${id}/editeaza`,
   add: () => '/mancare/adauga',
   energy: () => '/mancare/energie',
+  meals: () => '/mancare/mese',
+  routines: () => '/mancare/rutine',
   goals: () => '/mancare/obiective',
   href: (path) => path,
   go: () => undefined,

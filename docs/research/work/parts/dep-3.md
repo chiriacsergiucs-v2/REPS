@@ -1,6 +1,6 @@
 # Dependencies, conflicts and ADR marks for PF-097 to PF-143 (step S22, part 3)
 
-Part file of step S22 of `goals/ritm-feature-plan.md` for the 47 entries PF-097 to PF-143. Proposals only: no conflict
+Part file of step S22 of `goals/reps-feature-plan.md` for the 47 entries PF-097 to PF-143. Proposals only: no conflict
 is resolved here and no entry is changed; the owner decides. A statement not traced to a repo file read in this
 session carries [VERIFY]. Sources read: CLAUDE.md, the feature register, domains.md, the ADR files, quality-gates.md,
 operating-model.md section 7.2 and work-packages.json. 7.2 means that section; its items are numbered 1 to 7.
@@ -287,7 +287,7 @@ operating-model.md section 7.2 and work-packages.json. 7.2 means that section; i
   equipment_needed); OPEN-315 (seed content for the exercise library).
 - Conflicts: Scope (CLAUDE.md Scope; operating-model 7.2 item 7): the entry is not selected, so building it adds a
   feature outside the approved scope until the owner selects it. Facts (7.2 item 4): which equipment each exercise
-  needs is data Ritm may not hold; it must become an OPEN item and not be guessed. No other collision found.
+  needs is data Reps may not hold; it must become an OPEN item and not be guessed. No other collision found.
 - Needs ADR: no. Owner item: yes, the exercise-to-equipment source (an OPEN item) and OPEN-315.
 
 #### PF-120 Undo a workout import batch
@@ -585,9 +585,9 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/verify_dep3.py`; result: 47 blo
 
 ```python
 import re, json, subprocess, sys
-REPO = '/home/user/RitM'
+REPO = '/home/user/REPS'
 part = open(f'{REPO}/docs/research/work/parts/dep-3.md').read()
-prop = open(f'{REPO}/docs/research/ritm-feature-proposals.md').read()
+prop = open(f'{REPO}/docs/research/reps-feature-proposals.md').read()
 table = {}
 for l in prop.split('\n'):
     m = re.match(r'#### (PF-\d+) (.*)', l)

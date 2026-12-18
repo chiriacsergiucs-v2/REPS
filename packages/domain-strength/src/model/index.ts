@@ -18,7 +18,28 @@ export {
   type ActivityFormValues,
   type ActivityMessageKey,
 } from './activity.ts';
-export { addSet, deleteSet, editSet, exerciseOrder, finishPayload, newDraft, parseDraft, restoreSet } from './draft.ts';
+export {
+  addSet,
+  deleteSet,
+  editSet,
+  exerciseOrder,
+  finishPayload,
+  newDraft,
+  parseDraft,
+  restoreSet,
+  setWarmup,
+} from './draft.ts';
+export {
+  assignGroup,
+  clearGroup,
+  groupExercises,
+  groupOfExercise,
+  sessionBlocks,
+  supersetGroups,
+  ungroupExercise,
+  type SessionBlock,
+  type SupersetGroup,
+} from './superset.ts';
 export { selectResumeSet } from './prefill.ts';
 export { EPLEY_MODEL, ESTIMATE_MAX_REPS, estimateForSet, estimateOneRepMax } from './estimate.ts';
 export { exerciseRecords } from './records.ts';

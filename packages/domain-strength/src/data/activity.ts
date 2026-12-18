@@ -4,11 +4,11 @@
 // id, a retry passes the same id and the same input (BR-019, AC 1), and an answer that never arrived stays
 // `unconfirmed`, never success (AC 2). A stale revision answers `stale_revision` with the current record (AC 3,
 // BR-020). The distance comes back as numeric text and is turned into a canonical decimal (D-408).
-import { callFunction } from '@ritm/backend';
-import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Uuid } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
+import { callFunction } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Uuid } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 import type { ActivityEntry, ActivityError, ActivityInput } from '../model/types.ts';
 import { canonical, type CommandOptions, type ReadError } from './server.ts';
 

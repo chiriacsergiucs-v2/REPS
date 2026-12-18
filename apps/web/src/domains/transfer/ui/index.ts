@@ -7,5 +7,5 @@ export { FileScreen } from './FileScreen.tsx';
 export { PreviewScreen } from './PreviewScreen.tsx';
 export { ResultScreen } from './ResultScreen.tsx';
 export { pluralText, type TransferContext, type TransferNav } from './shared.tsx';
-export { clearImportSession, keepSentImport, resetWizard } from '@ritm/domain-transfer';
+export { clearImportSession, keepSentImport, resetWizard } from '@reps/domain-transfer';
 export { WizardDraftKeeper } from './DraftKeeper.tsx';

@@ -90,6 +90,50 @@
       "licence": "owner-owned (owner instruction 2026-12-14)",
       "edited": "§10 Length budget: 83% cut changed to 70% (owner instruction 2026-12-14, D-719); otherwise unchanged",
       "repository rules win": "on by default through the SessionStart hook in .claude/settings.json (D-719); the skill's own exemption keeps code, comments, commits, docs and pull requests in plain prose; the `ultracave`, `megacave` and `/caveman-compress` it names are not vendored"
+    },
+    "impeccable": {
+      "source": "https://github.com/pbakaus/impeccable",
+      "path": ".claude/skills/impeccable",
+      "sha": "e27f603",
+      "licence": "Apache-2.0 (LICENSE and NOTICE.md in folder)",
+      "omitted": "scripts/ (live-browser and a native launcher that load third-party code, QG-08); the SKILL.md steps that run scripts/impeccable are not available"
+    },
+    "baseline-ui": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/baseline-ui",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "fixing-accessibility": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/fixing-accessibility",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "fixing-metadata": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/fixing-metadata",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "fixing-motion-performance": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/fixing-motion-performance",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "improve-ui": {
+      "source": "https://github.com/ibelick/skills",
+      "path": "skills/improve-ui",
+      "sha": "9cbc21e",
+      "licence": "MIT (LICENSE in folder)"
+    },
+    "ui-ux-pro-max": {
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "sha": "babcba7",
+      "licence": "MIT (LICENSE in folder)",
+      "omitted": "scripts/preview.py and scripts/tests (Google Fonts origins, QG-08), data/phosphor-icons-upstream.json; google-fonts data kept as local reference only"
     }
   }
 }

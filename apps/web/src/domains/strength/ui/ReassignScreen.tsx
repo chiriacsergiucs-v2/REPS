@@ -8,6 +8,7 @@ import { formatCivilDate, t } from '@reps/i18n';
 import { newOperationId, type CommandError } from '@reps/backend';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
+import { tReassign } from '../../../../../../packages/i18n/src/ro-reassign.ts';
 import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
   previewReassign,
@@ -84,7 +85,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
 
   const title = (
     <h1 ref={heading} tabIndex={-1} className="screen__title">
-      {t('strength.reassign.title')}
+      {tReassign('strength.reassign.title')}
     </h1>
   );
 
@@ -127,18 +128,21 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
         {title}
         <p role="status">
           {pluralText(
-            t('strength.reassign.done', { n: String(stage.answer.changedSetCount) }),
+            tReassign('strength.reassign.done', { n: String(stage.answer.changedSetCount) }),
             stage.answer.changedSetCount,
           )}
         </p>
         {flagged.length > 0 ? (
           <>
-            <h2>{t('strength.reassign.notesTitle')}</h2>
+            <h2>{tReassign('strength.reassign.notesTitle')}</h2>
             <ul>
               {flagged.map((s) => (
                 <li key={s.sessionId}>
                   {pluralText(
-                    t('strength.reassign.notesItem', { date: shortDate(s.sessionDate, today), n: String(s.noteCount) }),
+                    tReassign('strength.reassign.notesItem', {
+                      date: shortDate(s.sessionDate, today),
+                      n: String(s.noteCount),
+                    }),
                     s.noteCount,
                   )}
                 </li>
@@ -147,7 +151,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
           </>
         ) : null}
         <a className="link" href={nav.href(nav.exerciseHistory ? nav.exerciseHistory(stage.targetId) : nav.workouts)}>
-          {t(nav.exerciseHistory ? 'strength.reassign.toHistory' : 'strength.reassign.toWorkouts')}
+          {tReassign(nav.exerciseHistory ? 'strength.reassign.toHistory' : 'strength.reassign.toWorkouts')}
         </a>
       </section>
     );
@@ -164,10 +168,10 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
   };
 
   const showPreview = () => {
-    if (chosen.size === 0) return setProblem(t('strength.reassign.noneSelected'));
-    if (!targetId) return setProblem(t('strength.reassign.noTarget'));
+    if (chosen.size === 0) return setProblem(tReassign('strength.reassign.noneSelected'));
+    if (!targetId) return setProblem(tReassign('strength.reassign.noTarget'));
     const preview = previewReassign({ sessions, setIds: chosen, targetExerciseId: targetId });
-    if (preview.moving.length === 0) return setProblem(t('strength.reassign.nothingToMove'));
+    if (preview.moving.length === 0) return setProblem(tReassign('strength.reassign.nothingToMove'));
     setProblem(null);
     setNotes('loading');
     setStage({ name: 'preview', preview, targetId, operationId: newOperationId() });
@@ -195,25 +199,29 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
     const blocked = !online
       ? t('error.offlineWrite')
       : notes === 'loading'
-        ? t('strength.reassign.notesChecking')
+        ? tReassign('strength.reassign.notesChecking')
         : notes === 'failed'
-          ? t('strength.reassign.notesFailed')
+          ? tReassign('strength.reassign.notesFailed')
           : null;
     return (
       <section className="strength strength__reassign">
         {title}
-        <h2>{t('strength.reassign.previewTitle')}</h2>
+        <h2>{tReassign('strength.reassign.previewTitle')}</h2>
         <p>
           {pluralText(
-            t('strength.reassign.summary', { n: String(n), from: source?.name ?? '', to: nameOf(stage.targetId) }),
+            tReassign('strength.reassign.summary', {
+              n: String(n),
+              from: source?.name ?? '',
+              to: nameOf(stage.targetId),
+            }),
             n,
           )}
         </p>
-        <p>{t('strength.reassign.unchanged')}</p>
+        <p>{tReassign('strength.reassign.unchanged')}</p>
         {preview.alreadyOnTarget > 0 ? (
           <p>
             {pluralText(
-              t('strength.reassign.already', { n: String(preview.alreadyOnTarget) }),
+              tReassign('strength.reassign.already', { n: String(preview.alreadyOnTarget) }),
               preview.alreadyOnTarget,
             )}
           </p>
@@ -226,12 +234,12 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
             </li>
           ))}
         </ol>
-        <h2>{t('strength.reassign.notesTitle')}</h2>
+        <h2>{tReassign('strength.reassign.notesTitle')}</h2>
         {notes === 'loading' ? (
           <LoadingState rows={1} />
         ) : notes === 'failed' ? (
           <>
-            <p role="alert">{t('strength.reassign.notesFailed')}</p>
+            <p role="alert">{tReassign('strength.reassign.notesFailed')}</p>
             <Button
               variant="secondary"
               onPress={() => {
@@ -243,17 +251,20 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
             </Button>
           </>
         ) : flagged.length === 0 ? (
-          <p>{t('strength.reassign.notesNone')}</p>
+          <p>{tReassign('strength.reassign.notesNone')}</p>
         ) : (
           <>
-            <p>{t('strength.reassign.notesIntro')}</p>
+            <p>{tReassign('strength.reassign.notesIntro')}</p>
             <ul>
               {flagged.map((s) => {
                 const count = notes.get(s.id) ?? 0;
                 return (
                   <li key={s.id}>
                     {pluralText(
-                      t('strength.reassign.notesItem', { date: shortDate(s.sessionDate, today), n: String(count) }),
+                      tReassign('strength.reassign.notesItem', {
+                        date: shortDate(s.sessionDate, today),
+                        n: String(count),
+                      }),
                       count,
                     )}
                   </li>
@@ -270,17 +281,17 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
             {...(blocked ? { blockedReason: blocked } : {})}
             onPress={() => void confirm()}
           >
-            {t('strength.reassign.confirm')}
+            {tReassign('strength.reassign.confirm')}
           </Button>
           <Button
             variant="text"
-            {...(busy ? { blockedReason: t('strength.reassign.sending') } : {})}
+            {...(busy ? { blockedReason: tReassign('strength.reassign.sending') } : {})}
             onPress={() => {
               setProblem(null);
               setStage({ name: 'pick' });
             }}
           >
-            {t('strength.reassign.edit')}
+            {tReassign('strength.reassign.edit')}
           </Button>
         </div>
       </section>
@@ -291,13 +302,13 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
   return (
     <section className="strength strength__reassign">
       {title}
-      {source ? <p>{t('strength.reassign.from', { name: source.name })}</p> : null}
+      {source ? <p>{tReassign('strength.reassign.from', { name: source.name })}</p> : null}
       {rows.length === 0 ? (
-        <EmptyState text={t('strength.reassign.noSets')} />
+        <EmptyState text={tReassign('strength.reassign.noSets')} />
       ) : (
         <>
           <fieldset>
-            <legend>{t('strength.reassign.pick')}</legend>
+            <legend>{tReassign('strength.reassign.pick')}</legend>
             {rows.map(({ session, set }) => (
               <Checkbox
                 key={set.id}
@@ -308,7 +319,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
             ))}
           </fieldset>
           <ChoiceGroup
-            legend={t('strength.reassign.target')}
+            legend={tReassign('strength.reassign.target')}
             appearance="radios"
             value={targetId}
             options={targets}
@@ -319,7 +330,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
           />
           <Problem text={problem} />
           <Button variant="primary" onPress={showPreview}>
-            {t('strength.reassign.preview')}
+            {tReassign('strength.reassign.preview')}
           </Button>
         </>
       )}
@@ -334,6 +345,6 @@ function pickLabel(date: CivilDate, set: PerformedSet): string {
 
 /** A refused reassignment: a set that is no longer the client's own says so; everything else is the common text. */
 function failureText(error: CommandError<StrengthError>): string {
-  if (error.kind === 'not_found') return t('strength.reassign.gone');
+  if (error.kind === 'not_found') return tReassign('strength.reassign.gone');
   return commandText(error);
 }

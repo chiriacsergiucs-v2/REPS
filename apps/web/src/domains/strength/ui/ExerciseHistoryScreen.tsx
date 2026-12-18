@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
+import { tReassign } from '../../../../../../packages/i18n/src/ro-reassign.ts';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
   EPLEY_MODEL,
@@ -161,7 +162,7 @@ export function ExerciseHistoryScreen({
           </ol>
           {nav.reassign ? (
             <a className="link" href={nav.href(nav.reassign(exerciseId))}>
-              {t('strength.reassign.link')}
+              {tReassign('strength.reassign.link')}
             </a>
           ) : null}
         </>

@@ -109,6 +109,8 @@
 | SCR-061 | Admin | `/admin` | app | F-001 | page |
 | SCR-062 | Activity | `/antrenamente/activitate` | strength | F-018 | page |
 | SCR-063 | Weekly summary | `/saptamana` | app | F-017, F-018 | page |
+| SCR-064 | Nutrition report | `/mancare/raport` | food | F-017 | page |
+| SCR-065 | History | `/istoric` | app | F-017, F-018 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -1407,6 +1409,9 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR030-04: Given T connected to A and B and holding a pending invitation for C, When T opens SCR-030, Then A
     and B are listed under "Clienții mei" with their shared categories and C appears only under "Invitații în
     așteptare" (AC-F090-01).
+- **Weekly tag (Task 342, PF-131):** with F-090 a panel under "Clienții mei" shows, per client, the tag for the shown
+  week (previous and next week), set or cleared by the trainer (C-CH-16, C-CH-17, read C-CH-18), and a filter that lists
+  only the clients with the chosen tag. Authorization is the policy of `coaching_week_tags` (Task 341).
 
 ## SCR-031 Invitation code
 
@@ -2330,6 +2335,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:import.dupSkipped` "Duplicate sărite: {n}" (Duplicates skipped: {n}) [P];
   `k:import.unlinkedLabels` "Denumiri nelegate: {labels}" (Unlinked labels: {labels}) [P]; `k:import.seeWorkouts` "Vezi
   antrenamentele" (See the workouts) [P].
+- **Undo (Task 199, PF-120):** "Desfă importul" opens a preview of the sessions the undo will remove (untouched since the
+  import) and those that stay (revised by the client), and a confirm sends C-TR-12; the answer shows the removed and the
+  kept counts. Typed refusals have their own text. Mounted only with F-023. Open: after an undo the import rows keep
+  outcome imported, so a re-import of the same file is still flagged duplicate (Task 198 note, owner decision needed).
 - **States:** only reached after confirmation; direct visit without result → SCR-050.
 - **Accessibility:** `h2` summary announced on arrival (focus to `h1`).
 - **Responsive:** single column.
@@ -3693,3 +3702,37 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
 - **Data dependencies:** `getWeekTotals` (`food/data/week.ts`) and `getWeekSummary` (`strength/data/week.ts`), composed in
   `src/app/routes/WeeklySummary.tsx`; neither domain imports the other (UI-D02).
 - **State ownership:** the screen holds the week shown and the two reads.
+
+## SCR-064 Nutrition report
+
+- **Objective:** let the athlete pick a civil date range, preview the report of their own food days and print it or
+  save it as a PDF through the browser's own print dialog (Task 135, PF-053, over the model of Task 134). No PDF or
+  Word library, no email, no share link, no trainer access. Legal item 31 (OPEN-314, export rights) is a warning only.
+- **Features:** F-017 (PF-053 has no register row of its own). **Route:** RT-40 (signed in). **Entry points:** by
+  address; no link yet.
+- **Layout:** h1 "Raport de nutriție"; intro; two date fields (from, to; the last seven days to start); "Arată
+  raportul"; the preview: the range, a table with one row per day that has entries (energy per unit, kcal and kJ
+  apart; carbohydrate, protein and fat, "necunoscut" where no entry has a value, never 0) and the nutrient totals of
+  the range; a note; "Tipărește sau salvează PDF". The print stylesheet (`food.css`) hides the app chrome and the
+  controls, so the paper shows the report only. A range with no entries shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020.
+- **Data dependencies:** the app passes `load` (`foodSeriesReads`: `food_daily_series` and `food_day_nutrients`); the
+  screen sends nothing itself; the report is composed by `composeNutritionReport` (C-FO-42, C-FO-49).
+- **State ownership:** the screen holds the two dates and the view (idle, loading, empty, report).
+
+## SCR-065 History
+
+- **Objective:** show the athlete's own food and workout history over 7, 30 or 90 days (Question 111) from the owner-only
+  series, drawn with the chart component and its text table (Task 218, PF-051, Epic 144). No new SQL, no body series,
+  no goal overlay, no trainer view (Question 67). The weight trend (exponential moving average, Question 111) is not
+  drawn: the repository holds no body-weight data.
+- **Features:** F-017 and F-018 (the screen composes food and strength). **Route:** RT-41 (signed in). **Entry points:**
+  by address; no link yet.
+- **Layout:** h1 "Istoric"; intro; three range buttons; the period; h2 "Mâncare" with one energy chart per unit in use,
+  or "not enough data" when food is logged on fewer than 5 of the last 7 days of the range; h2 "Antrenamente" with sets
+  per day. An empty part shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-019, CMP-020, the chart component (Task 217).
+- **Data dependencies:** `getDailySeries` (`food/data/series.ts`, over C-FO-35) and `getDailySeries`
+  (`strength/data/series.ts`, over the session list), composed in `src/app/routes/History.tsx`; neither domain imports
+  the other (UI-D02).
+- **State ownership:** the screen holds the range and the two reads.

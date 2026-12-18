@@ -4,10 +4,12 @@
 import { useEffect, useRef, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { WizardPage, type TransferContext } from './shared.tsx';
-import { dropSentImport } from '@reps/domain-transfer';
+import { dropSentImport, type TransferUndo } from '@reps/domain-transfer';
+import { UndoImport } from './UndoImport.tsx';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
 
-export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
+/** `undo`: the undo action of Task 199; the app passes it only when F-023 is enabled, so without it nothing shows. */
+export function ResultScreen({ ctx, undo }: { ctx: TransferContext; undo?: TransferUndo }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   // The result of this session's import, or of one resent at launch and answered (G-075, D-427).
   const sent = useSentImport(ctx.accountId);
@@ -48,6 +50,7 @@ export function ResultScreen({ ctx }: { ctx: TransferContext }): ReactElement | 
           <li>{t('import.unlinkedLabels', { labels: result.unresolvedLabels.join(', ') })}</li>
         ) : null}
       </ul>
+      {undo ? <UndoImport ctx={ctx} undo={undo} batchId={result.batchId} sessionIds={result.sessionIds} /> : null}
       <a className="btn btn--primary" href={ctx.nav.href(ctx.nav.workouts)}>
         <span className="btn__label">{t('import.seeWorkouts')}</span>
       </a>

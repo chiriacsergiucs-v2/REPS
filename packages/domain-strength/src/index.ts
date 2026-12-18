@@ -18,4 +18,5 @@ export {
   type StrengthServer,
   type StrengthTrainerReads,
 } from './data/index.ts';
+export { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from './data/series.ts';
 export { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from './data/week.ts';

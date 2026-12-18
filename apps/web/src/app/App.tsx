@@ -52,12 +52,15 @@ const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) 
 const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
 const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
 const WeeklyRoute = lazyRoute(() => import('./routes/WeeklySummary.tsx').then((m) => m.WeeklySummary));
+const HistoryRoute = lazyRoute(() => import('./routes/History.tsx').then((m) => m.History));
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
 export function preloadRouteChunks(): Promise<unknown> {
   return Promise.all(
-    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute, WeeklyRoute].map((route) => route.preload()),
+    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute, WeeklyRoute, HistoryRoute].map((route) =>
+      route.preload(),
+    ),
   );
 }
 
@@ -294,6 +297,13 @@ function Outlet(): ReactElement | null {
       screen = (
         <RouteGuard auth="signedIn" features={['F-017', 'F-018']}>
           <WeeklyRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-41':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-018']}>
+          <HistoryRoute />
         </RouteGuard>
       );
       break;

@@ -11,13 +11,14 @@ import {
   PendingInvitationsScreen,
   SharingScreen,
 } from '../domains/consent/index.ts';
-import { commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
+import { ClientsList, coachingWeekTags, commentAudience, SessionCoachingPanel } from '../domains/coaching/index.ts';
 import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
 import { t } from '@reps/i18n';
 import { parseUuid, type OperationId, type Uuid } from '@reps/shared/ids';
 import { civilDateAt, parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
+import { mondayOf } from './week.ts';
 import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { ClientSession } from './ClientSession.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -29,6 +30,20 @@ import { clientLabel, coachingSwitches, deviceZone } from './trainer-shared.ts';
 
 /** `<origin><base>` of this app, for the invitation link (D-410). */
 const appRoot = (): string => `${window.location.origin}${href('/').replace(/\/$/, '')}`;
+
+/** SCR-030 weekly tag panel (Task 342, PF-131); mounted only with F-090. */
+function TaggedClients({ clients }: { clients: ReadonlyArray<Connection> }): ReactElement | null {
+  const { account, now } = useServices();
+  if (!account) return null;
+  return (
+    <ClientsList
+      clients={clients}
+      tags={coachingWeekTags}
+      accountId={account.id}
+      thisWeek={mondayOf(civilDateAt(now(), deviceZone()))}
+    />
+  );
+}
 
 function ConnectionsRoute(): ReactElement {
   const { data } = useServices();
@@ -42,6 +57,7 @@ function ConnectionsRoute(): ReactElement {
         sharing: (id) => href(`/conexiuni/antrenor/${encodeURIComponent(id)}`),
         client: __FEATURE_F_090__ ? (id) => href(clientPath(id)) : null, // SCR-042 (WP-059)
       }}
+      {...(__FEATURE_F_090__ ? { ClientsSlot: TaggedClients } : {})}
     />
   );
 }

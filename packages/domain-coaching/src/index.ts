@@ -21,3 +21,10 @@ export {
   TEXT_MAX_LENGTH,
 } from './model/index.ts';
 export { coachingData, type CoachingData } from './data/index.ts';
+export {
+  coachingWeekTags,
+  type CoachingWeekTags,
+  type WeekTag,
+  type WeekTagError,
+  type WeekTagReadError,
+} from './data/week-tags.ts';

@@ -3,6 +3,14 @@
 export * from './model/index.ts';
 export { transferData, type ReadError, type TransferData } from './data/index.ts';
 export {
+  transferUndo,
+  type TransferUndo,
+  type UndoError,
+  type UndoPreview,
+  type UndoResult,
+  type UndoSession,
+} from './data/undo.ts';
+export {
   adoptAccount,
   clearImportSession,
   importSessionGeneration,

@@ -12814,7 +12814,7 @@
       "title": "Add the report screen with the print stylesheet",
       "epic": 146,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -12840,8 +12840,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "RT-40 SCR-064 /mancare/raport: apps/web/src/domains/food/ui/NutritionReportScreen.tsx (range picker, preview table, nutrient totals, print button) over composeNutritionReport (Task 134); apps/web/src/domains/food/ui/food.css (print rules hide chrome and controls); packages/domain-food/src/data/series.ts (foodSeriesReads over food_daily_series and food_day_nutrients, C-FO-49); packages/backend query gains an optional inclusive range filter; keys food.report.* in packages/i18n/src/ro-food-report.ts; route gated by F-017 in routes-food.ts and screens-food.tsx; docs screens.md and navigation.md, check-flow05 route count 41. The screen sends no request itself (load is a prop). No PDF library. Legal item 31 stays a warning. Checks run locally: lint, format:check, typecheck, check-ids, check-planning, docs check, vitest related on the changed files (99 files, 1149 tests pass). NOT run: new tests (D-729), CI, a browser print preview (unverified).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch claude/v1-r2-c."
+        }
+      ],
       "was": [
         "PT-105"
       ],
@@ -15663,7 +15668,7 @@
       "title": "Add the undo action to the import result screen",
       "epic": 53,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15686,8 +15691,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "apps/web/src/domains/transfer/ui/UndoImport.tsx on the import result screen (SCR-054): Desfă importul opens a preview of sessions to remove (revision 1) and sessions that stay (revised), a confirm sends transfer_undo_import (C-TR-12) and shows counts; typed failures have their own text; packages/domain-transfer/src/data/undo.ts (transferUndo, preview over strength's session list, C-TR-14); 'transfer_undo_import' added to CommandName; keys import.undo.* in ro-import-undo.ts; the app passes the action only inside the F-023 branch. Open (Task 198 note, not decided here): after an undo the import rows keep outcome imported, so a re-import of the same file is still flagged duplicate; needs an owner decision. Checks as Task 135 (vitest related 1149 pass). NOT run: new tests (D-729), CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch claude/v1-r2-c."
+        }
+      ],
       "was": [
         "PT-260"
       ],
@@ -16489,7 +16499,7 @@
       "title": "Compose the history screen in the app layer from food and strength series",
       "epic": 144,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -16514,8 +16524,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "RT-41 SCR-065 /istoric: apps/web/src/app/routes/History.tsx composes food (foodSeriesReads over food_daily_series, C-FO-35) and strength (packages/domain-strength/src/data/series.ts over the session list) series with the LineChart of Task 217 and its table; ranges 7, 30, 90 days (Question 111); food shows 'not enough data' when fewer than 5 of the last 7 days of the range are logged (my reading: the last 7 days of the window, food only); keys charts.* in ro-history.ts; gated by F-017 and F-018 in routes.ts and App.tsx (lazy chunk), HealthConsent roots. NOT built: the weight trend (exponential moving average, Question 111): the repository holds no body-weight data and the task excludes a body series; needs an owner source decision. Checks as Task 135. NOT run: new tests (D-729), CI, light and dark rendering in a browser (unverified).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch claude/v1-r2-c."
+        }
+      ],
       "was": [
         "PT-416"
       ],
@@ -21113,7 +21128,7 @@
       "title": "Add the food_report_catalog_issue command",
       "epic": 190,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -21136,8 +21151,13 @@
           "T-181"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration supabase/migrations/20261223030100_food_report_catalog_issue.sql: public.food_report_catalog_issue(p_operation_id, p_report {description?, photoPaths?}) (C-FO-48): security definer, search_path '', actor from auth.uid(); same operation id returns the first result (private.op_begin); blank description with no photo is invalid description required; photo path outside the caller's own folder or with '..' is invalid photoPaths invalid_path with position; writes the report and its photo rows in one transaction; no event and no log line. Files: that migration, docs/flow-04/contracts.md (C-FO-48), supabase/tests/api_surface.sql, planning/test-gaps.md. Note: the health-consent gate of op_begin applies by the food_ name prefix (private.health_consent_subject). Checks run locally: lint, format:check, typecheck, check-ids, check-planning, docs check (see PR). NOT run: SQL tests (SQL not run locally, no Docker), CI; no new tests (D-729).",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch claude/v1-r2-c."
+        }
+      ],
       "was": [
         "PT-628"
       ],
@@ -21561,7 +21581,7 @@
       "title": "Add the tag filter to the trainer's client list",
       "epic": 75,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -21584,8 +21604,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Panel under Clienții mei on SCR-030: apps/web/src/domains/coaching/ui/ClientsList.tsx (week stepper, per client a tag field with save and clear, filter by tag listing only clients with the chosen tag), packages/domain-coaching/src/data/week-tags.ts (coachingWeekTags: read of coaching_week_tags C-CH-18, commands C-CH-16 and C-CH-17), 'coaching_set_week_tag' and 'coaching_clear_week_tag' added to CommandName, keys coaching.tags.* in ro-coaching-tags.ts; ConnectionsScreen takes a ClientsSlot (consent imports no other domain), passed only with F-090; app/week.ts shares mondayOf. The existing list and its tests are unchanged. Open: no fixed tag list or bound exists (Task 341 note), so only an empty check. Checks as Task 135. NOT run: new tests (D-729), CI.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in the goal run v1, batch claude/v1-r2-c."
+        }
+      ],
       "was": [
         "PT-639"
       ],

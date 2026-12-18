@@ -74,5 +74,14 @@ export {
   type Weekday,
 } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
+export {
+  composeNutritionReport,
+  type NutrientTotal,
+  type NutritionReport,
+  type NutritionReportResult,
+  type ReportDay,
+  type ReportError,
+} from './model/index.ts';
+export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadError } from './data/series.ts';
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';

@@ -6,6 +6,7 @@ export const roDashboard = {
   'dashboard.added': 'Widget adăugat: {widget}',
   'dashboard.cancel': 'Renunță',
   'dashboard.configure': 'Configurează',
+  'dashboard.configured': 'Widget configurat: {widget}',
   'dashboard.conflict': 'Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată.',
   'dashboard.done': 'Gata',
   'dashboard.dropped': 'Am scos widgeturi care nu mai sunt disponibile: {widgets}.',

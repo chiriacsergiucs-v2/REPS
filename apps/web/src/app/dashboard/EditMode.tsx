@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import {
   addWidget,
+  configureWidget,
   MAX_WIDGETS,
   moveWidget,
   removeWidget,
@@ -19,6 +20,7 @@ import {
 } from '@reps/shared/dashboard';
 import type { Result } from '@reps/shared/result';
 import { BottomSheet, Button, MenuButton, useToast } from '../../ui-kit/index.ts';
+import type { WidgetViews } from './DashboardGrid.tsx';
 import type { Dashboard } from './useDashboard.ts';
 
 const SIZE_KEY = {
@@ -31,6 +33,8 @@ export type EditContext = {
   dashboard: Dashboard;
   registry: WidgetRegistry;
   titleOf: (type: string) => string;
+  /** The views, for a type's config chooser (Task 763). */
+  views: WidgetViews;
 };
 
 function apply(ctx: EditContext, next: Result<DashboardLayout, EditError>, announce: string, focusId: string | null) {
@@ -50,6 +54,7 @@ export function WidgetToolbar({
 }): ReactElement {
   const toast = useToast();
   const ref = useRef<HTMLDivElement>(null);
+  const [configuring, setConfiguring] = useState(false);
   const { layout } = ctx.dashboard;
   const total = layout.widgets.length;
   const title = ctx.titleOf(placement.type);
@@ -106,6 +111,11 @@ export function WidgetToolbar({
           }))}
         />
       ) : null}
+      {spec?.configKeys?.length && ctx.views[placement.type]?.configure ? (
+        <Button variant="secondary" onPress={() => setConfiguring(true)}>
+          {name(t('dashboard.configure'))}
+        </Button>
+      ) : null}
       {spec?.removable ? (
         <Button
           variant="text"
@@ -124,6 +134,19 @@ export function WidgetToolbar({
           {name(t('dashboard.remove'))}
         </Button>
       ) : null}
+      <BottomSheet open={configuring} title={name(t('dashboard.configure'))} onClose={() => setConfiguring(false)}>
+        {ctx.views[placement.type]?.configure?.((config) => {
+          setConfiguring(false);
+          say(
+            apply(
+              ctx,
+              configureWidget(layout, ctx.registry, placement.id, config),
+              t('dashboard.configured', { widget: title }),
+              placement.id,
+            ),
+          );
+        })}
+      </BottomSheet>
     </div>
   );
 }
@@ -136,17 +159,19 @@ function newWidgetId(type: string, singleton: boolean): string {
 export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
   const toast = useToast();
   const [adding, setAdding] = useState(false);
+  const [choosing, setChoosing] = useState<string | null>(null);
   const { dashboard, registry } = ctx;
   const present = new Set(dashboard.layout.widgets.map((w) => w.type));
   const available = registry.filter((spec) => !spec.singleton || !present.has(spec.type));
   const full = dashboard.layout.widgets.length >= MAX_WIDGETS;
 
-  const add = (type: string) => {
+  const add = (type: string, config: Readonly<Record<string, string>> = {}) => {
     const spec = registry.find((s) => s.type === type);
     if (!spec) return;
     const id = newWidgetId(type, spec.singleton);
-    const next = addWidget(dashboard.layout, registry, type, id);
+    const next = addWidget(dashboard.layout, registry, type, id, config);
     setAdding(false);
+    setChoosing(null);
     if (!next.ok) {
       if (next.error.kind === 'too_many_widgets') toast.show({ text: t('dashboard.tooMany'), tone: 'info' });
       return;
@@ -176,13 +201,25 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
           <ul className="dashboard__available">
             {available.map((spec) => (
               <li key={spec.type}>
-                <Button variant="secondary" onPress={() => add(spec.type)}>
+                <Button
+                  variant="secondary"
+                  onPress={() =>
+                    spec.configKeys?.length ? (setAdding(false), setChoosing(spec.type)) : add(spec.type)
+                  }
+                >
                   {ctx.titleOf(spec.type)}
                 </Button>
               </li>
             ))}
           </ul>
         )}
+      </BottomSheet>
+      <BottomSheet
+        open={choosing !== null}
+        title={choosing ? ctx.titleOf(choosing) : ''}
+        onClose={() => setChoosing(null)}
+      >
+        {choosing ? ctx.views[choosing]?.configure?.((config) => add(choosing, config)) : null}
       </BottomSheet>
     </div>
   );

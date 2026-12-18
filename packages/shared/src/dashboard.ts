@@ -200,6 +200,19 @@ export function addWidget(
   return validateLayout({ ...layout, widgets: [...layout.widgets, widget] }, registry);
 }
 
+/** Replaces one widget's config (an id the user picked); the whole layout is checked again, so a bad key or value is a typed error. */
+export function configureWidget(
+  layout: DashboardLayout,
+  registry: WidgetRegistry,
+  widgetId: string,
+  config: WidgetConfig,
+): Result<DashboardLayout, EditError> {
+  const at = indexOf(layout, widgetId);
+  if (at < 0) return err(NOT_FOUND);
+  const widgets = layout.widgets.map((w, i) => (i === at ? { ...w, config } : w));
+  return validateLayout({ ...layout, widgets }, registry);
+}
+
 /** Removes a widget; a fixed one is `fixed_removed`. */
 export function removeWidget(
   layout: DashboardLayout,

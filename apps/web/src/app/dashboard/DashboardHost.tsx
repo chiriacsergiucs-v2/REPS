@@ -24,6 +24,9 @@ export type DashboardHostProps = {
   /** The surface's offer in this build: enabled features only. */
   registry: WidgetRegistry;
   views: WidgetViews;
+  /** Every type the app knows, enabled or not; defaults to the base registry. */
+  known?: WidgetRegistry;
+  ready?: boolean;
   enabled: ReadonlySet<string>;
   titleOf: (type: string) => string;
   banner?: ReactNode;
@@ -36,6 +39,8 @@ export function DashboardHost({
   accountId,
   registry,
   views,
+  known = WIDGET_SPECS,
+  ready = true,
   enabled,
   titleOf,
   banner = null,
@@ -48,11 +53,15 @@ export function DashboardHost({
     accountId,
     identity: data.identity,
     registry,
-    known: WIDGET_SPECS,
+    known,
     enabled,
     titleOf,
+    ready,
   });
-  const ctx: EditContext = useMemo(() => ({ dashboard, registry, titleOf }), [dashboard, registry, titleOf]);
+  const ctx: EditContext = useMemo(
+    () => ({ dashboard, registry, titleOf, views }),
+    [dashboard, registry, titleOf, views],
+  );
   return (
     <>
       {dashboard.editing ? null : (

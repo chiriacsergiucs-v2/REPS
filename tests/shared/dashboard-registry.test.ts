@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { WIDGET_SPECS } from '../../apps/web/src/app/dashboard/specs.ts';
+import { MORE_SPECS } from '../../apps/web/src/app/dashboard/specs-more.ts';
 
 type Row = {
   type: string;
@@ -63,7 +64,7 @@ describe('Task 757 the app and server widget registries agree', () => {
   });
 
   test('each app type has the same server row, and the server has no other type', () => {
-    const app: Row[] = WIDGET_SPECS.map((spec) => ({
+    const app: Row[] = [...WIDGET_SPECS, ...MORE_SPECS].map((spec) => ({
       type: spec.type,
       surface: spec.surface,
       sizes: [...spec.sizes],

@@ -19,6 +19,7 @@ export {
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
+  RepeatEntryDialog,
   TargetProgress,
   TargetsSection,
   TrainerGoalForm,

@@ -2,6 +2,23 @@
 // merged `ro` table and loaded with the widgets' own chunk, so the start bundle stays within its budget (QG-18, D-481).
 // Typed keys as `t()` (QG-07).
 export const roWidgets = {
+  'dashboard.action': '{action}: {widget}',
+  'dashboard.add': 'Adaugă un widget',
+  'dashboard.added': 'Widget adăugat: {widget}',
+  'dashboard.cancel': 'Renunță',
+  'dashboard.configure': 'Configurează',
+  'dashboard.done': 'Gata',
+  'dashboard.moved': '{widget}: poziția {position} din {total}',
+  'dashboard.moveDown': 'Mută jos',
+  'dashboard.moveUp': 'Mută sus',
+  'dashboard.remove': 'Elimină',
+  'dashboard.removed': 'Widget eliminat: {widget}',
+  'dashboard.reset': 'Revino la aranjamentul implicit',
+  'dashboard.resized': '{widget}: {size}',
+  'dashboard.size': 'Mărime',
+  'dashboard.size.large': 'Mare',
+  'dashboard.size.medium': 'Mediu',
+  'dashboard.size.small': 'Mic',
   'conn.trainerHome': 'Panou antrenor',
   'dashboard.configured': 'Widget configurat: {widget}',
   'trainerHome.empty': 'Adaugă un widget ca să-ți vezi clienții aici.',

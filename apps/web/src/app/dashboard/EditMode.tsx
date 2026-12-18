@@ -60,7 +60,7 @@ export function WidgetToolbar({
   const total = layout.widgets.length;
   const title = ctx.titleOf(placement.type);
   const spec = ctx.registry.find((s) => s.type === placement.type);
-  const name = (action: string) => t('dashboard.action', { action, widget: title });
+  const name = (action: string) => tWidgets('dashboard.action', { action, widget: title });
   const say = (outcome: EditError | string) => {
     if (typeof outcome === 'string') toast.show({ text: outcome, tone: 'info' });
   };
@@ -78,7 +78,7 @@ export function WidgetToolbar({
       apply(
         ctx,
         moveWidget(layout, placement.id, to),
-        t('dashboard.moved', { widget: title, position: String(to + 1), total: String(total) }),
+        tWidgets('dashboard.moved', { widget: title, position: String(to + 1), total: String(total) }),
         placement.id,
       ),
     );
@@ -87,25 +87,25 @@ export function WidgetToolbar({
     <div ref={ref} role="toolbar" aria-label={title} tabIndex={-1} className="widget__toolbar">
       {index > 0 ? (
         <Button variant="secondary" onPress={() => move(index - 1)}>
-          {name(t('dashboard.moveUp'))}
+          {name(tWidgets('dashboard.moveUp'))}
         </Button>
       ) : null}
       {index < total - 1 ? (
         <Button variant="secondary" onPress={() => move(index + 1)}>
-          {name(t('dashboard.moveDown'))}
+          {name(tWidgets('dashboard.moveDown'))}
         </Button>
       ) : null}
       {spec && spec.sizes.length > 1 ? (
         <MenuButton
-          label={name(t('dashboard.size'))}
+          label={name(tWidgets('dashboard.size'))}
           items={spec.sizes.map((size) => ({
-            label: t(SIZE_KEY[size]),
+            label: tWidgets(SIZE_KEY[size]),
             onSelect: () =>
               say(
                 apply(
                   ctx,
                   resizeWidget(layout, ctx.registry, placement.id, size),
-                  t('dashboard.resized', { widget: title, size: t(SIZE_KEY[size]) }),
+                  tWidgets('dashboard.resized', { widget: title, size: tWidgets(SIZE_KEY[size]) }),
                   placement.id,
                 ),
               ),
@@ -114,7 +114,7 @@ export function WidgetToolbar({
       ) : null}
       {spec?.configKeys?.length && ctx.views[placement.type]?.configure ? (
         <Button variant="secondary" onPress={() => setConfiguring(true)}>
-          {name(t('dashboard.configure'))}
+          {name(tWidgets('dashboard.configure'))}
         </Button>
       ) : null}
       {spec?.removable ? (
@@ -126,16 +126,20 @@ export function WidgetToolbar({
               apply(
                 ctx,
                 removeWidget(layout, ctx.registry, placement.id),
-                t('dashboard.removed', { widget: title }),
+                tWidgets('dashboard.removed', { widget: title }),
                 neighbour?.id ?? null,
               ),
             );
           }}
         >
-          {name(t('dashboard.remove'))}
+          {name(tWidgets('dashboard.remove'))}
         </Button>
       ) : null}
-      <BottomSheet open={configuring} title={name(t('dashboard.configure'))} onClose={() => setConfiguring(false)}>
+      <BottomSheet
+        open={configuring}
+        title={name(tWidgets('dashboard.configure'))}
+        onClose={() => setConfiguring(false)}
+      >
         {ctx.views[placement.type]?.configure?.((config) => {
           setConfiguring(false);
           say(
@@ -178,24 +182,24 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
       return;
     }
     dashboard.change(next.value, id);
-    toast.show({ text: t('dashboard.added', { widget: ctx.titleOf(type) }), tone: 'info' });
+    toast.show({ text: tWidgets('dashboard.added', { widget: ctx.titleOf(type) }), tone: 'info' });
   };
 
   return (
     <div className="dashboard__controls">
       <Button variant="secondary" onPress={() => setAdding(true)}>
-        {t('dashboard.add')}
+        {tWidgets('dashboard.add')}
       </Button>
       <Button variant="text" onPress={dashboard.reset}>
-        {t('dashboard.reset')}
+        {tWidgets('dashboard.reset')}
       </Button>
       <Button variant="primary" busy={dashboard.saving} onPress={() => void dashboard.done()}>
-        {t('dashboard.done')}
+        {tWidgets('dashboard.done')}
       </Button>
       <Button variant="text" onPress={dashboard.cancel}>
-        {t('dashboard.cancel')}
+        {tWidgets('dashboard.cancel')}
       </Button>
-      <BottomSheet open={adding} title={t('dashboard.add')} onClose={() => setAdding(false)}>
+      <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
         {full ? (
           <p role="status">{t('dashboard.tooMany')}</p>
         ) : (

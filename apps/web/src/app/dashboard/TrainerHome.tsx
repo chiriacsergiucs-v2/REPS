@@ -36,7 +36,7 @@ export function TrainerHome(): ReactElement | null {
                 onPress={dashboard.edit}
                 {...(online ? {} : { blockedReason: t('dashboard.offline') })}
               >
-                {t('dashboard.add')}
+                {tWidgets('dashboard.add')}
               </Button>
             )}
           </div>

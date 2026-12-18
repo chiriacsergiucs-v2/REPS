@@ -4,9 +4,11 @@ How the sign-in settings of `supabase/config.toml` reach the hosted staging and 
 checks that they match (T-183 staging half, RV4-021). The values come from D-439 and D-440 (`docs/flow-04/data-model.md`
 §7, OPEN-404 closed); `tests/platform/auth-config.test.ts` checks the file against them (T-183 file half).
 
-Status: the provider is Supabase (OD-1, accepted 2026-12-09). The production build points at the staging project
-`reps-staging` (`.github/workflows/pages.yml`), but the push below has not been run on it (Task 539, unverified on the
-hosted side).
+Status: the provider is Supabase (OD-1, accepted 2026-12-09). On 2026-12-18 (Task 539) staging `reps-staging` was given the
+table values below, except the session length, through the provider Management API (`PATCH /v1/projects/<ref>/config/auth`),
+and they were read back. The provider refuses the session length on the free plan ("User sessions can only be configured on
+Pro Plans and up"), so staging sessions have no time limit until the plan changes. `supabase config push` was not used,
+because `config.toml` also carries local-only `site_url` and redirect values.
 
 ## Values
 

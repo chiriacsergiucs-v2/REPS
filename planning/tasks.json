@@ -29746,7 +29746,7 @@
       "title": "T-183 staging half: `docs/runbooks/hosted-auth-settings.md` names `supabase config push` and the FLOW 11 checks; nothing has been pushed or verified on a hoste…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -29756,8 +29756,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
-      "history": [],
+      "evidence": "Staging auth settings set through the Supabase Management API on 2026-12-18 and read back: code lifetime 600 s, 6-digit code, 8 verifications per 5 minutes per IP, email confirmations off, TOTP enrolment and verification off; anonymous, phone and phone MFA were already off. Not applied: the 720 h session limit (D-440); the provider refused it with \"User sessions can only be configured on Pro Plans and up\" (entitlement_required), so staging sessions have no time limit until the owner moves the project to a paid plan. Email templates also need a paid plan (G-108). `supabase config push` was not used: config.toml carries local-only site_url and redirect values.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Partly done: 6 of 7 auth values on staging; the session limit needs the Pro plan (owner decision)."
+        }
+      ],
       "was": [
         "G-093"
       ],
@@ -29953,7 +29958,7 @@
       "title": "Sign-in on the published app (`/REPS/`, staging backend since 2026-12-09) is not verified end to end. The hosted free plan cannot edit email templates, so the…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           2,
@@ -29966,8 +29971,17 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
-      "history": [],
+      "evidence": "Sign-in by emailed link verified end to end on 2026-12-18 on https://chiriacsergiucs-v2.github.io/REPS/ against staging: auth logs show POST /otp 200 at 00:02:05Z (referer /REPS/), a magic_link email sent, and GET /verify 303 at 00:02:18Z (referer /REPS/); auth.users last_sign_in_at updated to 00:02:18Z; the owner confirmed the link opened the app signed in. Site URL and Redirect URL are https://chiriacsergiucs-v2.github.io/REPS/ (Management API, read back). Still open elsewhere: a real sender (OD-2 / OA-06) and custom email templates (paid plan).",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Staging Site URL and Redirect URL set to https://chiriacsergiucs-v2.github.io/REPS/ (Management API, read back 2026-12-17). Left: one sign-in by link on the phone, confirmed in the auth logs."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Done: sign-in by link on the phone confirmed in the staging auth logs."
+        }
+      ],
       "was": [
         "G-108"
       ],

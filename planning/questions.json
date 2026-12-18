@@ -3221,6 +3221,43 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 780,
+      "title": "Select F-015 Barcode scan and catalog match into the approved scope and build Tasks 253 and 334 (change class C5, goal-run track C).",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the goal-run session: select F-015 into the approved scope, then build Task 253 (camera and decoder platform wrapper) and Task 334 (scan fallback sheet, drawn as UI-145). The selection is not applied to the scope files: Question 781 blocks it.",
+      "answeredOn": "2026-12-18",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 781,
+      "title": "F-015 Barcode scan and catalog match depends on F-005 Food catalog lookup by GTIN and name (and on F-014 and F-013). F-014 and F-013 are selected; F-005 is classified blocked and is not selected, so adding F-015 to docs/flow-10/selection.json makes `node scripts/build-scope.mjs` fail (closure not releasable; F-005 added as an unapproved prerequisite). Question 24 (2026-12-15) chose Open Food Facts as the provider, but no feature record, selection or task builds the server-side import and the GTIN and name lookup. Which way do you want it: (a) select F-005 too, reclassify it from blocked on the strength of Question 24, and accept it as an added prerequisite, which adds the catalog import to the scope; (b) keep F-005 out and select F-015 as manual-fallback-only (a change of what F-015 means, so a C3 requirement change); (c) leave F-015 unselected until the catalog is built?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 782,
+      "title": "Task 253 camera and decoder wrapper: which decoder? (a) the browser-native BarcodeDetector only, no dependency, and a typed unsupported value where the browser lacks it; (b) barcode-detector 3.2.6 (MIT) over zxing-wasm 3.1.9 (MIT), with the .wasm file served from the app origin so no new origin is added, after the QG-08 licence and telemetry check; (c) another library. The proposal PF-003 names (b) but the pilot device check (ADR-002, OPEN-322) that chooses the decoder is not recorded as done. The wrapper is built behind a decoder port with no library until you answer.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 783,
+      "title": "Task 253: what is the Romanian wording of the camera permission explanation and of the denied, unavailable and unsupported messages? The wrapper returns typed values and takes its text through t() keys; the Romanian strings are product copy and the repository holds none for the camera.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

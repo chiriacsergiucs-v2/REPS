@@ -3264,7 +3264,7 @@
       "title": "Select F-054 Reassign exercise history into the approved scope and build Task 245 (change class C5, goal-run track B).",
       "kind": "decision",
       "status": "answered",
-      "answer": "Owner decision 2026-12-18: the owner chose to select F-054 and Task 245 on 2026-12-18 in the goal-run session, and confirmed it directly to this session (\"Yes, I decided it\"). F-054 moves from conditional to v1-standalone in features.json, the register, selection.json, the scope manifest and features.ts; SCR-070 Reassign sets is added to the screen index. No frozen file and no check was changed.",
+      "answer": "Owner decision 2026-12-18: the owner chose to select F-054 and Task 245 on 2026-12-18 in the goal-run session, and confirmed it directly to this session through the question picker (\"Yes, I decided it\"). F-054 moves from conditional to v1-standalone in features.json, the register, selection.json, the scope manifest and features.ts; SCR-070 Reassign sets is added to the screen index. No frozen file and no check was changed.",
       "answeredOn": "2026-12-18",
       "was": [],
       "sources": []
@@ -3280,7 +3280,7 @@
     },
     {
       "number": 786,
-      "title": "Task 245 depends on OPEN-307 (retain earlier set values after a reviewed workout is corrected; docs/flow-03/decisions.md, current V1 default: label only, D-326, pilot decision). Does a reassignment follow that default (the moved sets keep their values and the session carries \"Workout changed after this note\", no earlier values shown)? Separately, the F-054 specification is frozen as \"not specified: conditional\" (functional-specs.md), so scope-manifest.json lists F-054 with no AC-F054-nn criteria and coverage comes from Epic 54 and Task 245 acceptance text. Do you want AC-F054-nn criteria written after the planning freeze (covered by Task 245 needs.acceptance, as Question 765 allows)?",
+      "title": "The F-054 specification is frozen as \"not specified: conditional\" (functional-specs.md), so scope-manifest.json lists F-054 with no AC-F054-nn criteria and coverage comes from Epic 54 and Task 245 acceptance text. Do you want AC-F054-nn criteria written after the planning freeze (covered by Task 245 needs.acceptance, as Question 765 allows)? OPEN-307 is already settled by Question 11 (label only, D-326).",
       "kind": "decision",
       "status": "open",
       "answer": null,

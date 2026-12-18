@@ -19,20 +19,26 @@
     "docs/research/dashboard/workspace/work-packages.json": "544ffa2d135b852538f868b23a9cb964135c0f0ee61521aa31ea41069853aa17",
     "docs/research/ritm-execution-traceability.md": "d9b8f66715e0ac1ef279929543a941a241ddbdd10f8434e0119763de3f3a0135",
     "docs/research/reps-feature-proposals.md": "f575e7a0fdbaca99b1d0aea04e96bc2cb59771ca715a3bde5576f8f243874632",
-    "docs/research/reps-implementation-plan.md": "b2595b7eb75e196cf02406938a7cd35f55ff321803089e256821707fd76b01ee",
-    "goals/competitor-features.md": "1acaa267b9f78aa5a35bacecbd7fcf512c1fc926d93da4000822ea34f81e8bfd",
-    "goals/no-input-chains.md": "5341f6b8ccc90067141c0f7100c4435414dcc4f34b3452ea132385a91e67616f",
-    "goals/no-input-chains.state.json": "3d3f615d51b6ea4df8278b6c36c8a60f23ba15e8027733e893863de39a40f5ac",
-    "goals/reps-app.md": "b278b72a404a3c8b0945f271dfda3769d97c6baf315753a50ce5abeb140a04eb",
-    "goals/reps-app.state.json": "41b5e4567c3e3c6a6859eb76f24c0b1875f48a4eff7a20e2293b779c5e8d4a81",
-    "goals/reps-feature-plan.md": "ef7d8fe2cc8eaa60b1f3a2fbda18dac98e92f13f7d78f0a479660237c0f803ff",
-    "goals/reps-feature-plan.state.json": "bb88915c289b32cae4ec7e8edcabf9c84d04c7c585af98fad910a634b8d295d6",
-    "goals/reps-pf-full.md": "13af23f4946d7b9e60e7f2ae366f718846187f1066f38225491c281172d44acc",
-    "goals/reps-pf-full.state.json": "2caba6ab64a3c41b68c6efaf7661a8e66337c3e51886ab424e174a0ec3b7f1c6",
-    "goals/reps-v1-flow.md": "bfae4ec951b7b5417e7b1d465beb2929628680fb77e5989611ff76a8588a4531",
-    "goals/workspace-exec.md": "7f4cd58d31087567e4319a2146e61e0347b5a5a98d2dea93d417820629538556",
-    "goals/workspace-exec.state.json": "01dda4984668bd1525e86c45d025e174e801df45653b60b85e32903b86caeeb8",
-    "goals/workspace-next5.md": "5d0645390851c175177ed9f945cb8ec5a7a9b29383e71bd3cc710f655d3bc9b9",
-    "goals/workspace-next5.state.json": "726214130b619b0e4c905bde3f8d71258fa46ad11c2b5f15586384315b34b9f7"
+    "docs/research/reps-implementation-plan.md": "b2595b7eb75e196cf02406938a7cd35f55ff321803089e256821707fd76b01ee"
+  },
+  "retired": {
+    "on": "2026-12-18",
+    "note": "Goal files deleted by owner request; the planning records keep their text and goal steps. Value is the sha256 the file had when frozen.",
+    "files": {
+      "goals/competitor-features.md": "1acaa267b9f78aa5a35bacecbd7fcf512c1fc926d93da4000822ea34f81e8bfd",
+      "goals/no-input-chains.md": "5341f6b8ccc90067141c0f7100c4435414dcc4f34b3452ea132385a91e67616f",
+      "goals/no-input-chains.state.json": "3d3f615d51b6ea4df8278b6c36c8a60f23ba15e8027733e893863de39a40f5ac",
+      "goals/reps-app.md": "b278b72a404a3c8b0945f271dfda3769d97c6baf315753a50ce5abeb140a04eb",
+      "goals/reps-app.state.json": "41b5e4567c3e3c6a6859eb76f24c0b1875f48a4eff7a20e2293b779c5e8d4a81",
+      "goals/reps-feature-plan.md": "ef7d8fe2cc8eaa60b1f3a2fbda18dac98e92f13f7d78f0a479660237c0f803ff",
+      "goals/reps-feature-plan.state.json": "bb88915c289b32cae4ec7e8edcabf9c84d04c7c585af98fad910a634b8d295d6",
+      "goals/reps-pf-full.md": "13af23f4946d7b9e60e7f2ae366f718846187f1066f38225491c281172d44acc",
+      "goals/reps-pf-full.state.json": "2caba6ab64a3c41b68c6efaf7661a8e66337c3e51886ab424e174a0ec3b7f1c6",
+      "goals/reps-v1-flow.md": "bfae4ec951b7b5417e7b1d465beb2929628680fb77e5989611ff76a8588a4531",
+      "goals/workspace-exec.md": "7f4cd58d31087567e4319a2146e61e0347b5a5a98d2dea93d417820629538556",
+      "goals/workspace-exec.state.json": "01dda4984668bd1525e86c45d025e174e801df45653b60b85e32903b86caeeb8",
+      "goals/workspace-next5.md": "5d0645390851c175177ed9f945cb8ec5a7a9b29383e71bd3cc710f655d3bc9b9",
+      "goals/workspace-next5.state.json": "726214130b619b0e4c905bde3f8d71258fa46ad11c2b5f15586384315b34b9f7"
+    }
   }
 }

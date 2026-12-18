@@ -17,24 +17,10 @@ the owner picks (now: every ready v1 task that needs no outside information and 
 five run in parallel, maker first per task), deferred tests (D-729) and merge when green. When the owner says `run goals` or `run goal`, follow `goals/run.md`.
 
 `goals/answer-questions.md` (owner instruction 2026-12-16) is the second live goal: it asks the owner the open questions of
-v1 tasks, skippable one by one. When the owner says `run answer-questions`, follow it. It does not change the frozen
-list below.
+v1 tasks, skippable one by one. When the owner says `run answer-questions`, follow it. 
 
-## Goal files
+## Deleted goal files
 
-The goal files and their state files below are frozen in place (`planning/frozen.json`): they stay byte for byte as
-history and as the source the planning records were migrated from. Every goal-run step is kept once in the `history`
-of the task or epic it worked on. Nothing new is written to these files, and no new goal is added.
-
-| Goal | File | State file |
-| --- | --- | --- |
-| Reps feature plan from competitor research | `goals/reps-feature-plan.md` | `goals/reps-feature-plan.state.json` |
-| Implement every open item that needs no owner input | `goals/no-input-chains.md` | `goals/no-input-chains.state.json` |
-| Workspace (command center): WS-15, WS-16, WS-17, WS-21, WS-22, G-127, G-126, WS-23, WS-20 | `goals/workspace-next5.md` | `goals/workspace-next5.state.json` |
-| Workspace (command center) execution integration: WS-27, WS-24, WS-25, WS-26, WS-28 | `goals/workspace-exec.md` | `goals/workspace-exec.state.json` |
-| Reps approved PFs done in full: PF to PT hierarchy | `goals/reps-pf-full.md` | `goals/reps-pf-full.state.json` |
-| Reps main app: every in-scope work package not yet Done | `goals/reps-app.md` | `goals/reps-app.state.json` |
-| Competitor feature tree | `goals/competitor-features.md` | none |
-| Reps V1 flow | `goals/reps-v1-flow.md` | none |
+The frozen goal files and their state files were deleted on 2026-12-18 (owner request). Their hashes are in `planning/frozen.json` › `retired`; the text and every goal step stay in `planning/` records and in git history. Live goal files: `goals/run.md`, `goals/answer-questions.md` and the run file `goals/ready-2026-12-18.md`.
 
 Goal reports in `goals/reports/` stay as history.

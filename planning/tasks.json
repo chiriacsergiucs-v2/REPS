@@ -10009,7 +10009,8 @@
           "T-025",
           "T-026",
           "T-187",
-          "T-226"
+          "T-226",
+          "T-316"
         ]
       },
       "evidence": "PR #180, CI run 49668629498",
@@ -10066,7 +10067,8 @@
         "tests": [
           "T-175",
           "T-216",
-          "T-243"
+          "T-243",
+          "T-317"
         ]
       },
       "evidence": "PR #180, CI run 49668629498",
@@ -10229,7 +10231,7 @@
       "title": "Sync the docs and the matrix for activity entries",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -10244,7 +10246,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #282: T-316 and T-317 added to the test matrix for the activity entries tests (Tasks 85, 86); `pnpm docs:check` 13 of 13 pass locally",
       "history": [
         {
           "date": "",
@@ -10262,6 +10264,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Built in PR #282 (goal run goals/ready-2026-12-18.md): matrix rows T-316, T-317 and counts; unbuilt parts stay in the gaps ledger; no backlog row exists for PF-034 (work packages frozen)."
         }
       ],
       "was": [

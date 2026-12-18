@@ -3,7 +3,7 @@
 // reused; sets keep the unit they were saved with. `parseDraft` is the integrity check on load (F-019 validation): a
 // record it cannot read is reported as unreadable and kept, never repaired.
 import { isDecimal } from '@reps/shared/decimal';
-import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { parseUuid, type AccountId, type OperationId, type Uuid } from '@reps/shared/ids';
 import {
   civilDateAt,
   isIanaZone,
@@ -12,7 +12,7 @@ import {
   type IanaZone,
   type Instant,
 } from '@reps/shared/time';
-import type { DraftSet, WorkoutDraft } from './types.ts';
+import type { DraftSet, SetExtras, WorkoutDraft } from './types.ts';
 import type { ValidSet } from './set.ts';
 
 /** C-ST-04: a new draft; the session date is the device's local date at start (BR-045, D-334). */
@@ -33,7 +33,7 @@ export function newDraft(input: { accountId: AccountId; sessionId: Uuid; now: In
 
 export function addSet(
   draft: WorkoutDraft,
-  set: ValidSet & { id: Uuid; exerciseId: Uuid; exerciseName: string; savedAt: Instant },
+  set: ValidSet & SetExtras & { id: Uuid; exerciseId: Uuid; exerciseName: string; savedAt: Instant },
 ): WorkoutDraft {
   const next: DraftSet = { ...set, position: draft.sets.length + 1 };
   return { ...draft, sets: [...draft.sets, next] };
@@ -41,6 +41,20 @@ export function addSet(
 
 export function editSet(draft: WorkoutDraft, setId: Uuid, values: ValidSet): WorkoutDraft {
   return { ...draft, sets: draft.sets.map((s) => (s.id === setId ? { ...s, ...values } : s)) };
+}
+
+/** Task 239: marks or unmarks a set as a warm-up; the key is removed when unmarked (a draft stays as an older one reads). */
+export function setWarmup(draft: WorkoutDraft, setId: Uuid, isWarmup: boolean): WorkoutDraft {
+  return {
+    ...draft,
+    sets: draft.sets.map((s) => {
+      if (s.id !== setId) return s;
+      const next: DraftSet = { ...s };
+      if (isWarmup) next.isWarmup = true;
+      else delete next.isWarmup;
+      return next;
+    }),
+  };
 }
 
 export function deleteSet(draft: WorkoutDraft, setId: Uuid): WorkoutDraft {
@@ -77,6 +91,9 @@ export function finishPayload(draft: WorkoutDraft): Record<string, unknown> {
       loadValue: s.loadValue,
       loadUnit: s.loadUnit,
       reps: s.reps,
+      // Sent only when set: an absent key means none / not a warm-up on finish (strength_finish_session).
+      ...(s.groupId === undefined ? {} : { groupId: s.groupId }),
+      ...(s.isWarmup === true ? { isWarmup: true } : {}),
     })),
   };
 }
@@ -87,11 +104,14 @@ const isPositiveInt = (v: unknown): v is number => Number.isSafeInteger(v) && (v
 
 function parseSet(raw: unknown, index: number): DraftSet | null {
   if (!isRecord(raw)) return null;
-  const { id, exerciseId, exerciseName, position, loadValue, loadUnit, reps, savedAt } = raw;
+  const { id, exerciseId, exerciseName, position, loadValue, loadUnit, reps, savedAt, groupId, isWarmup } = raw;
   if (!isString(id) || !isString(exerciseId) || !isString(exerciseName) || !isString(savedAt)) return null;
   if (position !== index + 1 || !isPositiveInt(reps)) return null;
   if (!isString(loadValue) || !isDecimal(loadValue) || loadValue.startsWith('-')) return null;
   if (loadUnit !== 'kg' && loadUnit !== 'lb') return null;
+  // Fields added after version 1 (Tasks 236, 239): absent reads as unset; a present value must be well formed.
+  if (groupId !== undefined && (!isString(groupId) || !parseUuid(groupId).ok)) return null;
+  if (isWarmup !== undefined && typeof isWarmup !== 'boolean') return null;
   return {
     id: id as Uuid,
     exerciseId: exerciseId as Uuid,
@@ -101,6 +121,8 @@ function parseSet(raw: unknown, index: number): DraftSet | null {
     loadUnit,
     reps,
     savedAt: savedAt as Instant,
+    ...(groupId === undefined ? {} : { groupId: groupId as Uuid }),
+    ...(isWarmup === undefined ? {} : { isWarmup }),
   };
 }
 

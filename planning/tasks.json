@@ -13409,7 +13409,7 @@
       "title": "Add the saved meal model and adapter",
       "epic": 100,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13426,8 +13426,13 @@
           "T-124"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #271 (branch claude/v1-r2-b): packages/domain-food/src/model/saved-meal.ts (SavedMeal, SavedMealLine, SavedMealLineInput, SavedMealInput, SavedMealError, savedMealTotals: one exact unrounded total per energy unit, kcal first, kcal and kJ never combined) and packages/domain-food/src/data/saved-meals.ts (foodSavedMeals.saveSavedMeal and logSavedMeal over C-FO-38 and C-FO-39 through runCommand; the caller's operation id is passed unchanged so a retry reuses it; null nutrients from the server are left out, never 0; not_found and invalid with line are typed values; imports only @reps/backend and @reps/shared, no other domain). Exports in model/index.ts and index.ts; command names food_save_saved_meal and food_log_saved_meal added to CommandName in packages/backend/src/commands/index.ts; contracts C-FO-44 and the SavedMealInput types; test-gaps row. Checks run locally: see PR body. NOT run: new tests (D-729), SQL tests (no Docker), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #271; adapter kept apart from FoodData so existing fakes are unchanged; no screen."
+        }
+      ],
       "was": [
         "PT-209"
       ],
@@ -13656,7 +13661,7 @@
       "title": "Capture the new nutrients in the label entry form",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13682,7 +13687,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "No new code: the label-entry capture was built under F-094 Nutrient values on food entries (Tasks 69 to 71, PR #130). apps/web/src/domains/food/ui/NutrientFields.tsx (optional fields for fibre, sugars, salt, saturated fat, cholesterol, sodium, passed to LabelEntryScreen as NutrientsSlot when __FEATURE_F_094__ is set in apps/web/src/app/screens-food.tsx), apps/mobile/src/features/food/EntryScreen.tsx (same fields), packages/domain-food/src/model/validate.ts (an empty field is left out so the entry saves; a negative value is invalid with code non_negative on that field), prefill-copy.ts (draftFromEntry reads stored values back), packages/i18n/src/ro-food.ts (food.nutrient.* typed keys, food.nutrient.invalid for the field error). Checked 2026-12-17 against the four acceptance points by reading the code; the screens were not run and no test was run in this session. Whether __FEATURE_F_094__ is on in a given build is the feature flag's setting, not checked here.",
       "history": [
         {
           "date": "",
@@ -13700,6 +13705,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Done: found already built by F-094; closed with evidence, no new code (as for Task 151)."
         }
       ],
       "was": [
@@ -15545,7 +15554,7 @@
       "title": "Add the suggestion model",
       "epic": 31,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15562,8 +15571,13 @@
           "T-061"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #271 (branch claude/v1-r2-b): packages/domain-food/src/model/suggestions.ts (RoutineItem, SuggestionState, Suggestion; isDueOn, suggestionsFor, offeredSuggestions: due days come from the civil date's ISO weekday with no zone, an inactive item is not due, an answer is its own status so a skipped item is not offered again that day, an answer for another date is ignored; a suggestion carries no energy and is not an entry, so day totals still read entries only) and packages/domain-food/src/data/suggestions.ts (foodSuggestions.getRoutineSources over the owner-only tables of Task 195, confirmSuggestion and skipSuggestion over C-FO-36 and C-FO-37 through runCommand with the caller's operation id). Exports in model/index.ts and index.ts; command names food_confirm_suggestion and food_skip_suggestion added to CommandName; contracts C-FO-45 and C-FO-46; test-gaps row. No command creates a routine item (none exists yet, see Task 195). Checks run locally: see PR body. NOT run: new tests (D-729), SQL tests (no Docker), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #271; no screen, no notification."
+        }
+      ],
       "was": [
         "PT-257"
       ],
@@ -17230,7 +17244,7 @@
       "title": "Add the superset model and carry the group through the draft",
       "epic": 46,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62
@@ -17253,8 +17267,13 @@
           "T-074"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #269: packages/domain-strength/src/model/superset.ts (assignGroup, clearGroup, supersetGroups), optional groupId on DraftSet (types.ts SetExtras), parseDraft reads it (absent = unset, malformed = unreadable) and finishPayload sends groupId only for grouped sets with the finish operation id; selectResumeSet is unchanged and ignores it. The device-store IndexedDB structure is unchanged (DB_VERSION stays 3); ADR-010 revision 2026-12-17 (Question 62) in docs/adr-done/ADR-010-offline-and-sync.md. Docs: contracts.md C-ST-36 and the WorkoutDraft type, data-model.md WorkoutDraft. No UI. Checks: pnpm typecheck, lint, format:check, vitest related, check-ids, check-planning, docs-check (see PR). Not run: SQL tests (no Docker), CI. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: superset group in the draft and finish payload."
+        }
+      ],
       "was": [
         "PT-434"
       ],
@@ -17356,7 +17375,7 @@
       "title": "Add the warm-up parameter to volume figures and the draft",
       "epic": 49,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62,
@@ -17379,8 +17398,13 @@
           "T-082"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #269: volumeLoad(sets, { includeWarmups }) in packages/domain-strength/src/model/load.ts leaves flagged sets out by default (Question 113) and counts them when asked; setWarmup and optional isWarmup on the draft set (draft.ts, types.ts); parseDraft reads it (absent = not a warm-up, non-boolean = unreadable); finishPayload sends isWarmup: true only for flagged sets. Warm-ups stay in the set list (no list change). Prefill (selectResumeSet) is unchanged: Question 113 states only the totals rule, so no prefill or comparison rule was invented; the progress and records models read server sessions that do not yet return the flag (reads unchanged, Task 238 Out). ADR-010 revision 2026-12-17 (Question 62), contracts.md C-ST-37 and C-ST-38, data-model.md WorkoutDraft. Checks: see PR. Not run: SQL tests (no Docker), CI. No new tests (D-729): row in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done: warm-up parameter in volume figures and the draft."
+        }
+      ],
       "was": [
         "PT-437"
       ],
@@ -17627,7 +17651,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built (blocked): (1) F-054 is not selected (scope-manifest.json, features.ts) and the task depends on the owner selecting it; enabling it is a scope change (C5) with no recorded owner answer. (2) strength_reassign_sets (Task 244) stores at once and returns sessionsWithNotes only after the change; there is no dry-run, so acceptance (1) and (2) (preview and named flagged sessions before anything is stored) cannot be met without a backend change. (3) No screen id, route or drawing for the reassign screen exists in docs/ui-inventory or screens.md. Needs an owner answer or a new backend task (dry-run preview)."
+        }
+      ],
       "was": [
         "PT-443"
       ],
@@ -19917,7 +19946,7 @@
       "title": "Write the net-carbohydrate calculation in the food model",
       "epic": 114,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           105
@@ -19935,8 +19964,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #271 (branch claude/v1-r2-b): packages/domain-food/src/model/net-carbs.ts (netCarbs, entryNetCarbs, dayNetCarbs) citing Question 105 in the header comment: net carbohydrate = carbohydrate minus fibre, sugar alcohols not subtracted and not read; an unknown carbohydrate or fibre is the typed unknown result, never 0; exact decimals through the existing addDecimals and multiplyDecimals, per entry from value per basis x portion x basis factor, per day a sum over the entries with a result with the count of entries without; fibre above carbohydrate is a typed invalid / negative error with messageKey food.netCarbs.negative, never clamped. Key food.netCarbs.negative added to packages/i18n/src/ro-food.ts. Exports in model/index.ts and index.ts; contract C-FO-47; test-gaps row. Not built: no screen and no use of the setting food_settings.net_carbs_mode (Task 303 stores it only). Checks run locally: see PR body. NOT run: new tests (D-729), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Done in PR #271; the AC's sugar-alcohol wording is overridden by the owner's answer to Question 105 (sugar alcohols are not subtracted)."
+        }
+      ],
       "was": [
         "PT-601"
       ],
@@ -21193,7 +21227,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Not built (BLOCKED) in the goal run v1, batch claude/v1-r2-b: the task needs the photo rules (maximum photo count, accepted photo types and size, maximum description length) and the metadata-removal method; none of these is in the repository or in an answered question (Question 54 and Question 89 settle private storage and the signed-URL origin only; ADR-021 says only 'stripped location metadata'). Needs an owner answer with the limits and accepted types before the model can be written without inventing them."
+        }
+      ],
       "was": [
         "PT-629"
       ],
@@ -29756,7 +29795,7 @@
       "title": "T-183 staging half: `docs/runbooks/hosted-auth-settings.md` names `supabase config push` and the FLOW 11 checks; nothing has been pushed or verified on a hoste…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -29766,8 +29805,13 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
-      "history": [],
+      "evidence": "Staging auth settings set through the Supabase Management API on 2026-12-18 and read back: code lifetime 600 s, 6-digit code, 8 verifications per 5 minutes per IP, email confirmations off, TOTP enrolment and verification off; anonymous, phone and phone MFA were already off. Not applied: the 720 h session limit (D-440); the provider refused it with \"User sessions can only be configured on Pro Plans and up\" (entitlement_required), so staging sessions have no time limit until the owner moves the project to a paid plan. Email templates also need a paid plan (G-108). `supabase config push` was not used: config.toml carries local-only site_url and redirect values.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Partly done: 6 of 7 auth values on staging; the session limit needs the Pro plan (owner decision)."
+        }
+      ],
       "was": [
         "G-093"
       ],
@@ -29963,7 +30007,7 @@
       "title": "Sign-in on the published app (`/REPS/`, staging backend since 2026-12-09) is not verified end to end. The hosted free plan cannot edit email templates, so the…",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           2,
@@ -29976,8 +30020,17 @@
         "acceptance": [],
         "tests": []
       },
-      "evidence": "—",
-      "history": [],
+      "evidence": "Sign-in by emailed link verified end to end on 2026-12-18 on https://chiriacsergiucs-v2.github.io/REPS/ against staging: auth logs show POST /otp 200 at 00:02:05Z (referer /REPS/), a magic_link email sent, and GET /verify 303 at 00:02:18Z (referer /REPS/); auth.users last_sign_in_at updated to 00:02:18Z; the owner confirmed the link opened the app signed in. Site URL and Redirect URL are https://chiriacsergiucs-v2.github.io/REPS/ (Management API, read back). Still open elsewhere: a real sender (OD-2 / OA-06) and custom email templates (paid plan).",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Staging Site URL and Redirect URL set to https://chiriacsergiucs-v2.github.io/REPS/ (Management API, read back 2026-12-17). Left: one sign-in by link on the phone, confirmed in the auth logs."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Done: sign-in by link on the phone confirmed in the staging auth logs."
+        }
+      ],
       "was": [
         "G-108"
       ],

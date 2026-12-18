@@ -111,3 +111,30 @@ export {
   type GroceryPayloadError,
   type GroceryPayloadItem,
 } from './grocery-sync.ts';
+export {
+  savedMealTotals,
+  type SavedMeal,
+  type SavedMealError,
+  type SavedMealInput,
+  type SavedMealInvalid,
+  type SavedMealLine,
+  type SavedMealLineInput,
+  type SavedMealTotal,
+} from './saved-meal.ts';
+export {
+  isDueOn,
+  offeredSuggestions,
+  suggestionsFor,
+  type RoutineItem,
+  type Suggestion,
+  type SuggestionState,
+  type SuggestionStatus,
+} from './suggestions.ts';
+export {
+  dayNetCarbs,
+  entryNetCarbs,
+  netCarbs,
+  type DayNetCarbs,
+  type NetCarbs,
+  type NetCarbsError,
+} from './net-carbs.ts';

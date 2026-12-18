@@ -25,6 +25,11 @@ export type CommandName =
   | 'food_replace_energy_only'
   // food multi-day repeat (Task 79, BR-049)
   | 'food_repeat_entry'
+  // food saved meals (Task 147, 148) and routine suggestions (Task 195, 196)
+  | 'food_save_saved_meal'
+  | 'food_log_saved_meal'
+  | 'food_confirm_suggestion'
+  | 'food_skip_suggestion'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'

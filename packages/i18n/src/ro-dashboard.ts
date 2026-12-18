@@ -25,4 +25,6 @@ export const roDashboard = {
   'dashboard.size.small': 'Mic',
   'dashboard.tooMany': 'Poți avea cel mult 24 de widgeturi.',
   'dashboard.unknownWidget': 'widget necunoscut',
+  'trainerHome.empty': 'Adaugă un widget ca să-ți vezi clienții aici.',
+  'trainerHome.title': 'Panou antrenor',
 } as const;

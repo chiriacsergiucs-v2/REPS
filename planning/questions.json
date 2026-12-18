@@ -3252,7 +3252,7 @@
     },
     {
       "number": 783,
-      "title": "Task 253: what is the Romanian wording of the camera permission explanation and of the denied, unavailable and unsupported messages? The wrapper returns typed values and takes its text through t() keys; the Romanian strings are product copy and the repository holds none for the camera.",
+      "title": "Task 253: what is the Romanian wording of the camera permission explanation and of the denied, unavailable and unsupported messages? Task 253 ships proposed texts in packages/i18n/src/ro-camera.ts (the camera.* keys) and returns typed values and takes its text through t() keys; the Romanian strings are product copy and the repository holds none for the camera.",
       "kind": "decision",
       "status": "open",
       "answer": null,

@@ -8,7 +8,7 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 | 289  | #284         | merged |
 | D1, D2 (Task 334 sheet; undrawn SCR-062..068) | #296 | merged: UI-138..UI-145 drawn in 4 themes |
 | goal-runner skill update | #292 | merged |
-| F-054 scope change (C5) | #301 | green, ready, merge pending |
+| F-054 scope change (C5) | #301 | merged |
 | 245 (SCR-070 reassign screen, UI-146 drawing) | #304 | draft, based on #301 |
 
 ## Handoff (2026-12-18)
@@ -37,8 +37,25 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 ## Track B handoff (2026-12-18, F-054 and Task 245)
 
 - Done: PR #301 selects F-054 (Question 784, owner answered through the question picker); PR #304 builds Task 245 on top of it.
-- Order: merge #301 first, then retarget #304 to `main`, re-run `pnpm docs:check`, wait for green CI, merge.
+- Order: #301 merged (owner allowed the merge); #304 retargeted to `main` with main merged in; merge it when CI is green.
 - Open: Question 785 (preview is built in the client; a database preview function would be exact but needs a migration and
   SQL test), Question 786 (no AC-F054-nn ids; OPEN-307 is settled by Question 11).
 - Test gaps: five rows for Task 245 in `planning/test-gaps.md`; the `strength__reassign` marker is not yet in `tests/build/bundle-presence.test.ts`.
-- Merge note: the merge call for #301 was refused by the permission classifier; the owner must allow it or merge by hand.
+
+## Track C handoff (2026-12-18, F-015 barcode scan)
+
+| Step | Pull request | Status |
+| ---- | ------------ | ------ |
+| 1 F-015 scope change (C5) | #298 | merged as owner answer and questions only: not applied, blocked by Question 781 |
+| 2 Task 253 camera and decoder wrapper | #300 | partly done (native reader only) |
+| 3 Task 334 scan fallback sheet | #302 | partly done (label entry and three reasons) |
+
+- PARTIAL: 0 of 1 scope change applied, blocked by Question 781. F-015 depends on F-005, which is `blocked` and unselected;
+  `node scripts/build-scope.mjs` fails with F-015 selected. No check or frozen file was changed. F-013 and F-014 are met.
+- Owner answers needed: Question 781 (select F-005 too, make F-015 manual-fallback-only, or wait), Question 782 (decoder:
+  native only or barcode-detector over zxing-wasm, QG-08 check), Question 783 (Romanian camera and sheet wording; proposed
+  texts ship in `ro-camera.ts` and `ro-scan-fallback.ts`).
+- After Question 781 is answered: apply the scope change as F-098 was (`features.ts`, register, `selection.json`, regenerate
+  the manifest), build the F-005 catalog import and lookup, wire the scan screen to `openCamera`, `nativeDecoder` and
+  `startScan`, mount `ScanFallbackSheet` with `onSearchName`, and add the tests listed in `planning/test-gaps.md` (Tasks
+  253 and 334).

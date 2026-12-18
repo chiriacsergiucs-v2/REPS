@@ -25,5 +25,16 @@ export const WORKOUT_START: WidgetSpec = {
   inDefault: true,
 };
 
+/** SCR-069's My clients list (Task 761; F-098, F-090): the accepted clients as CMP-161 rows, large by default. */
+export const MY_CLIENTS: WidgetSpec = {
+  type: 'my_clients',
+  surface: 'trainer_home',
+  feature: 'F-090',
+  sizes: ['L', 'M'],
+  removable: true,
+  singleton: true,
+  inDefault: true,
+};
+
 /** Every type this build registers, in default order. */
-export const WIDGET_SPECS: WidgetRegistry = [FOOD_TODAY, WORKOUT_START];
+export const WIDGET_SPECS: WidgetRegistry = [FOOD_TODAY, WORKOUT_START, MY_CLIENTS];

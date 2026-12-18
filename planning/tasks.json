@@ -17980,7 +17980,7 @@
       "title": "Add the camera and decoder platform wrapper",
       "epic": 15,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           56,
@@ -18001,8 +18001,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PRNUM: apps/web/src/platform/camera/index.ts (openCamera, CodeDecoder port, nativeDecoder, startScan; typed denied, unavailable and unsupported with Romanian messages from packages/i18n/src/ro-camera.ts; no dependency, no network, no logging). Acceptance (1), (2), (4), (5) hold by construction (no origin, no dependency added, no log call, no network API); (3) holds in the code. Not done: a library decoder (Question 782), final wording (Question 783), a consumer screen (F-015 not in scope, Question 781); tests deferred (planning/test-gaps.md).",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Built the wrapper as far as the open questions allow: PARTIAL: camera, decoder port and the browser's native reader of 1 of 2 decoder routes, blocked by Question 782 (library decoder) and Question 781 (F-015 not selected, no screen uses it)."
+        }
+      ],
       "was": [
         "PT-505"
       ],

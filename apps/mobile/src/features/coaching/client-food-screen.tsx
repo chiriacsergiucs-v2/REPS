@@ -3,7 +3,7 @@
 // (BR-025, BR-048, AC-F090-07). The database decides what is readable (C-FO-08, row policy `private.can_read`, ADR-009); the
 // screen passes the server-confirmed nutrition state, so a category that is not shared (or was revoked) shows the denied
 // state and sends no entry request. Offline: nothing from cache (UI-D09, ADR-011). The result is stored with the client and
-// date it belongs to, so another day or client reads as loading. The trainer's goal form (F-093) is not built here.
+// date it belongs to, so another day or client reads as loading. The trainer's goal form (F-093) shows under the entries while nutrition is shared and the phone is online.
 import { foodTrainerReads, type FoodEntry } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
@@ -16,6 +16,7 @@ import { useOnline } from '../../platform/network.ts';
 import { energyText, entryName, portionText, shortDate } from '../food/shared.ts';
 import { LoadingLine, RetryLine, useAccountGuard } from '../ui.tsx';
 import { clientLabel, todayHere } from './format.ts';
+import { TrainerGoalForm } from './TrainerGoalForm.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 
 type Answer = { key: string } & ({ kind: 'ready'; entries: FoodEntry[] } | { kind: 'error' });
@@ -117,6 +118,9 @@ export function ClientFoodDayScreen() {
           />
         ))
       )}
+      {shared && online && clientId !== null ? (
+        <TrainerGoalForm accountId={guard.accountId} clientId={clientId} today={today} online={online} />
+      ) : null}
     </Screen>
   );
 }

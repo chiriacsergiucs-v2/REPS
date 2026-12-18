@@ -296,7 +296,7 @@ REPS/
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
 │       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome), sign-in (e-mail code, Task 707), and the signed-in group (app)/ with the Conexiuni and Cont tabs and the consent, sharing, invitation, invite and pending screens
-│       ├── src/features/                 native screens of identity and consent (Task 707; call `@reps/domain-identity` and `@reps/domain-consent`, text through `t()`)
+│       ├── src/features/                 native screens of identity and consent (Task 707; call `@reps/domain-identity` and `@reps/domain-consent`, text through `t()`) and DateField.tsx, the one date field over @react-native-community/datetimepicker (Question 763)
 │       ├── src/session/                  the session and health-consent providers (restore, sign-in, sign-out, expiry, minimum version)
 │       └── src/platform/                 native services, no business rules: setup.ts, session-store.ts (expo-secure-store), network.ts, launch-url.ts, files.ts (CSV file pick and file share, Task 740), device-store.ts (AsyncStorage adapter of @reps/device); the only mobile code that imports @reps/backend or @reps/device
 ├── packages/                         source-only workspace packages (ADR-032; no build step, `exports` point at src/*.ts)

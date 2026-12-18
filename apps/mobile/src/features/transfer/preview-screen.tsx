@@ -17,11 +17,12 @@ import {
 } from '@reps/domain-transfer';
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
-import { parseCivilDate } from '@reps/shared/time';
+import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { AppText, Button, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { newOperationId, newUuid } from '../../platform/features.ts';
+import { DateField } from '../DateField.tsx';
 import { Card, ChoiceGroup, LoadingLine, RetryLine, Row } from '../ui.tsx';
 import {
   pluralText,
@@ -45,10 +46,13 @@ const STATUS_TEXT: Record<RowStatus, MessageKey> = {
 /** CMP-207 RowResolutionDialog: set the date, unit, load and repetitions of one row (reps ≥ 1, load ≥ 0, D-352). */
 function RowDialog({
   row,
+  today,
   onConfirm,
   onClose,
 }: {
   row: PreviewRow;
+  /** Where the date picker opens when the row has no readable date. */
+  today: string;
   onConfirm: (fix: RowFix) => void;
   onClose: () => void;
 }) {
@@ -83,12 +87,11 @@ function RowDialog({
           {t('import.row', { n: String(row.rowNumber) })}
         </AppText>
         <RawRowsTable rows={[row.cells]} caption={t('import.original')} />
-        <TextField
+        <DateField
           label={t('import.field.date')}
+          initial={today}
           value={date}
-          onChangeText={setDate}
-          keyboardType="numbers-and-punctuation"
-          placeholder="2026-12-07"
+          onChange={setDate}
           {...show(errors.date)}
         />
         <ChoiceGroup<LoadUnit>
@@ -334,6 +337,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       {dialogRow ? (
         <RowDialog
           row={dialogRow}
+          today={civilDateAt(ctx.now(), ctx.zone)}
           onClose={() => setOpen(null)}
           onConfirm={(change) => {
             fix(dialogRow.rowNumber, change);

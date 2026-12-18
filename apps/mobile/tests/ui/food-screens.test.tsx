@@ -4,6 +4,7 @@ import { t } from '@reps/i18n';
 import type { CivilDate } from '@reps/shared/time';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
+import { pickDate } from './date-picker.ts';
 import { OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
@@ -142,6 +143,19 @@ describe('GoalsScreen', () => {
     );
     expect(await screen.findByText(t('food.goals.saved'))).toBeTruthy();
   });
+  it('saves the start date picked in the native date picker (Question 763)', async () => {
+    mockFood.saveGoal = jest.fn(async () => ok({}));
+    await open(<GoalsScreen />);
+    await fill('2000');
+    await pickDate(t('food.goals.from'), '2027-01-04');
+    await fireEvent.press(screen.getByRole('button', { name: t('food.goals.save') }));
+    await waitFor(() =>
+      expect(mockFood.saveGoal).toHaveBeenCalledWith(
+        expect.objectContaining({ effectiveFrom: '2027-01-04' }),
+        expect.objectContaining({ operationId: OP_ID }),
+      ),
+    );
+  });
   it('does not save while offline', async () => {
     mockOnline = false;
     mockFood.saveGoal = jest.fn(async () => ok({}));
@@ -221,12 +235,14 @@ describe('FoodEntryDetailScreen', () => {
 
 describe('RepeatEntryScreen', () => {
   const addDate = async (date: string) => {
-    await fireEvent.changeText(await screen.findByLabelText(t('food.repeat.date')), date);
+    await pickDate(t('food.repeat.date'), date);
     await fireEvent.press(screen.getByRole('button', { name: t('food.repeat.add') }));
   };
-  it('refuses an unreadable date, the entry day and a duplicate', async () => {
+  it('asks for a date before adding, and refuses the entry day and a duplicate', async () => {
     await open(<RepeatEntryScreen entryId={ENTRY_ID} />);
-    await addDate('nu-e-data');
+    const add = await screen.findByRole('button', { name: t('food.repeat.add') });
+    await waitFor(() => expect(add).toBeEnabled());
+    await fireEvent.press(add);
     expect(await screen.findByText(t('food.repeat.pickDate'))).toBeTruthy();
     await addDate(ENTRY_DAY);
     expect(await screen.findByText(t('food.repeat.sameDay'))).toBeTruthy();
@@ -304,6 +320,21 @@ describe('FoodEntryScreen', () => {
       ),
     );
     await waitFor(() => expect(mockRouter.navigate).toHaveBeenCalled());
+  });
+  it('saves an entry on the journal date picked in the native date picker (Question 763)', async () => {
+    mockFood.saveFoodEntry = jest.fn(async () => ok(savedEntry));
+    await open(<FoodEntryScreen mode="energy" date={day} />);
+    await fireEvent.changeText(await screen.findByLabelText(t('food.energy.value')), '300');
+    await fireEvent.press(screen.getByRole('radio', { name: t('food.unit.kcal') }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: t('food.energy.confirm') }));
+    await pickDate(t('food.form.date'), '2026-12-09');
+    await fireEvent.press(screen.getByRole('button', { name: t('food.form.save') }));
+    await waitFor(() =>
+      expect(mockFood.saveFoodEntry).toHaveBeenCalledWith(
+        expect.objectContaining({ journalDate: '2026-12-09' }),
+        expect.objectContaining({ operationId: OP_ID }),
+      ),
+    );
   });
   it('does not send an energy-only entry without the whole-portion box', async () => {
     mockFood.saveFoodEntry = jest.fn(async () => ok(savedEntry));

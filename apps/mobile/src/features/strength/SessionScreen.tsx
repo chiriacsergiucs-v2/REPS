@@ -3,8 +3,8 @@
 // last set cannot be deleted alone (D-347): the session is deleted instead, with Undo (D-342). Every command keeps one
 // operation id per intended action until a definitive answer (`runWithPending`, BR-019), so a press repeated after an
 // unconfirmed answer is the same command. The result is kept with the account and session it answers for, so another
-// session never shows this one's data. The session date is changed with a day stepper and an explicit save: the native date
-// picker waits for Question 763. Offline the writes are refused with the offline message (ADR-010).
+// session never shows this one's data. The session date is changed with a day stepper and an explicit save; it was never typed,
+// so the native date picker (DateField, Question 763) did not replace it. Offline the writes are refused with the offline message (ADR-010).
 // Task 743 mounts `SessionCoaching` (mode 'client') in the `coaching` slot below the sets; the route file passes it.
 import { formatCivilDate, t } from '@reps/i18n';
 import {

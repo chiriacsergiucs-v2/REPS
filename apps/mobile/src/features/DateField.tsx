@@ -1,0 +1,186 @@
+// The native date field (Question 763; Tasks 745, 741, 708): a labelled button that shows the chosen date in ro-RO and opens
+// the system picker of @react-native-community/datetimepicker. It produces the same text the screens typed before, so every
+// domain call and every typed error stays as it was: 'YYYY-MM-DD' for a date and 'YYYY-MM-DDTHH:MM' (a wall-clock time,
+// no zone) for a date and time. The field never checks or clamps a value (QG-15): range rules (start ≤ end, the repeat
+// limit, the source day) stay in the domain and their errors come in through `errorText`. Android opens the system
+// dialog (date, then time for a date and time); iOS shows the inline calendar in a sheet with Gata and Anulează. A
+// cancel keeps the value. Visible text comes through t() (QG-07).
+import DateTimePicker, {
+  DateTimePickerAndroid,
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker';
+import { formatCivilDate, LOCALE, t } from '@reps/i18n';
+import { parseCivilDate } from '@reps/shared/time';
+import { AppText, Button, Surface, useTheme } from '@reps/ui-native';
+import { useState } from 'react';
+import { Modal, Platform, Pressable, View } from 'react-native';
+
+export type DateFieldMode = 'date' | 'datetime';
+
+export type DateFieldProps = {
+  /** Already translated label; it is also the accessibility label. */
+  label: string;
+  /** 'YYYY-MM-DD' (date) or 'YYYY-MM-DDTHH:MM' (datetime); empty or unreadable shows the pick prompt. */
+  value: string;
+  onChange: (value: string) => void;
+  /** Where the picker opens when `value` is empty or unreadable, in the same format (usually today). */
+  initial: string;
+  mode?: DateFieldMode;
+  disabled?: boolean;
+  /** Already translated error text from the domain check; shown under the field when set. */
+  errorText?: string;
+};
+
+const DATE_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/;
+const pad = (n: number, width = 2) => String(n).padStart(width, '0');
+
+/** The wall-clock fields of a value, or null when it is not a real date (and, for datetime, a real time). */
+function fieldsOf(value: string, mode: DateFieldMode): [number, number, number, number, number] | null {
+  const text = value.trim();
+  let date = text;
+  let hour = 0;
+  let minute = 0;
+  if (mode === 'datetime') {
+    const m = DATE_TIME.exec(text);
+    if (!m) return null;
+    date = m[1] as string;
+    hour = Number(m[2]);
+    minute = Number(m[3]);
+    if (hour > 23 || minute > 59) return null;
+  }
+  if (!parseCivilDate(date).ok) return null;
+  const [y, mo, d] = date.split('-').map(Number) as [number, number, number];
+  return [y, mo, d, hour, minute];
+}
+
+/** The picker's Date for a value: the same wall-clock fields in the device's calendar, so no zone shifts the day. */
+export function toPickerDate(value: string, mode: DateFieldMode): Date | null {
+  const f = fieldsOf(value, mode);
+  return f ? new Date(f[0], f[1] - 1, f[2], mode === 'date' ? 12 : f[3], f[4]) : null;
+}
+
+/** The value for the picker's Date: its wall-clock fields in the device's calendar. */
+export function fromPickerDate(date: Date, mode: DateFieldMode): string {
+  const day = `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return mode === 'date' ? day : `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** The value as ro-RO text ("7 decembrie 2026", "07.12.2026, 18:30"), or null when it is unreadable. */
+export function dateFieldText(value: string, mode: DateFieldMode): string | null {
+  const f = fieldsOf(value, mode);
+  if (!f) return null;
+  const day = `${pad(f[0], 4)}-${pad(f[1])}-${pad(f[2])}`;
+  if (mode === 'date') return formatCivilDate(day as Parameters<typeof formatCivilDate>[0], 'long');
+  return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' }).format(
+    new Date(Date.UTC(f[0], f[1] - 1, f[2], f[3], f[4])),
+  );
+}
+
+export function DateField({
+  label,
+  value,
+  onChange,
+  initial,
+  mode = 'date',
+  disabled = false,
+  errorText,
+}: DateFieldProps) {
+  const theme = useTheme();
+  // The date shown in the iOS sheet while the person scrolls; null while the sheet is closed.
+  const [draft, setDraft] = useState<Date | null>(null);
+  const shown = dateFieldText(value, mode);
+  const prompt = mode === 'date' ? t('date.pick') : t('datePicker.pickDateTime');
+  const buttons = { positiveButton: { label: t('datePicker.done') }, negativeButton: { label: t('action.cancel') } };
+
+  const open = () => {
+    const start = toPickerDate(value, mode) ?? toPickerDate(initial, mode) ?? new Date(2000, 0, 1, 12);
+    if (Platform.OS !== 'android') return setDraft(start);
+    DateTimePickerAndroid.open({
+      value: start,
+      mode: 'date',
+      ...buttons,
+      onChange: (event: DateTimePickerEvent, picked?: Date) => {
+        if (event.type !== 'set' || !picked) return;
+        if (mode === 'date') return onChange(fromPickerDate(picked, 'date'));
+        DateTimePickerAndroid.open({
+          value: picked,
+          mode: 'time',
+          is24Hour: true,
+          ...buttons,
+          onChange: (timeEvent: DateTimePickerEvent, time?: Date) => {
+            if (timeEvent.type === 'set' && time) onChange(fromPickerDate(time, 'datetime'));
+          },
+        });
+      },
+    });
+  };
+
+  const done = () => {
+    if (draft) onChange(fromPickerDate(draft, mode));
+    setDraft(null);
+  };
+
+  return (
+    <View style={{ gap: theme.spacing.space1 }}>
+      <AppText variant="caption" color="muted">
+        {label}
+      </AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityValue={{ text: shown ?? prompt }}
+        accessibilityHint={t('datePicker.hint')}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={open}
+        style={({ pressed }) => ({
+          paddingVertical: theme.spacing.space2,
+          paddingHorizontal: theme.spacing.space4,
+          borderRadius: theme.radius.md,
+          borderWidth: 1,
+          borderColor: errorText ? theme.colors.accent : theme.colors.cardBorder,
+          backgroundColor: theme.colors.surface200,
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        })}
+      >
+        <AppText color={shown ? 'ink' : 'muted'}>{shown ?? prompt}</AppText>
+      </Pressable>
+      {errorText ? (
+        <AppText variant="caption" color="accent">
+          {errorText}
+        </AppText>
+      ) : null}
+      {draft ? (
+        <Modal visible transparent animationType="fade" onRequestClose={() => setDraft(null)}>
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              padding: theme.spacing.space6,
+              backgroundColor: theme.colors.surface100,
+            }}
+          >
+            <View accessibilityViewIsModal>
+              <Surface style={{ gap: theme.spacing.space4, padding: theme.spacing.space4 }}>
+                <AppText accessibilityRole="header">{label}</AppText>
+                <DateTimePicker
+                  value={draft}
+                  mode={mode}
+                  display="inline"
+                  locale={LOCALE}
+                  themeVariant={theme.scheme}
+                  accentColor={theme.colors.brand}
+                  onChange={(_event: DateTimePickerEvent, picked?: Date) => {
+                    if (picked) setDraft(picked);
+                  }}
+                />
+                <Button label={t('datePicker.done')} onPress={done} />
+                <Button label={t('action.cancel')} variant="secondary" onPress={() => setDraft(null)} />
+              </Surface>
+            </View>
+          </View>
+        </Modal>
+      ) : null}
+    </View>
+  );
+}

@@ -1,6 +1,7 @@
 // The native targets section of the goals screen (F-095; web: TargetsSection; D-484): list and add nutrient and water
 // targets. Absolute units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before
-// the list changes. No recommendation and no reference value. The start date is typed as YYYY-MM-DD (as the goal form's).
+// the list changes. No recommendation and no reference value. The start date is picked in the native date picker (DateField, Question 763), as
+// the goal form's.
 import { t, type MessageKey } from '@reps/i18n';
 import {
   foodData,
@@ -16,6 +17,7 @@ import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from 
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL, WEEKDAY_KEY } from './shared.ts';
 
@@ -124,11 +126,11 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
         }))}
         onChange={(weekday) => update({ weekday })}
       />
-      <TextField
+      <DateField
         label={t('food.goals.from')}
+        initial={today}
         value={draft.effectiveFrom}
-        autoCapitalize="none"
-        onChangeText={(effectiveFrom) => update({ effectiveFrom })}
+        onChange={(effectiveFrom) => update({ effectiveFrom })}
       />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}
       {saved ? <StatusBanner message={t('food.targets.saved')} /> : null}

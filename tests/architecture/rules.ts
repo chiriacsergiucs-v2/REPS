@@ -67,9 +67,10 @@ const PACKAGES: Record<string, RegExp> = {
   app: /^react(?:-dom)?$/,
   main: /^react(?:-dom)?$/,
   domain: /^react(?:-dom)?$/,
-  // The mobile app: React, React Native and the Expo and storage libraries of its package.json.
+  // The mobile app: React, React Native and the Expo and storage libraries of its package.json, and the native date
+  // picker the owner approved in Question 763 (2026-12-17).
   mobile:
-    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage)$/,
+    /^(?:react|react-native|react-native-safe-area-context|react-native-screens|expo(?:-[a-z-]+)?|@react-native-async-storage\/async-storage|@react-native-community\/datetimepicker)$/,
   model: /^$/,
   'domain-package': /^$/,
 };

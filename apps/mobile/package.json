@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@reps/backend": "workspace:*",
     "@reps/device": "workspace:*",
     "@reps/domain-coaching": "workspace:*",

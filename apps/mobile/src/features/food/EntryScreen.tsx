@@ -35,6 +35,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { DateField } from '../DateField.tsx';
 import { foodRoutes } from '../routes.ts';
 import {
   AMOUNT_UNIT_KEY,
@@ -412,12 +413,12 @@ export function FoodEntryScreen({
           {...errorProp('wholePortionConfirmed')}
         />
       )}
-      <TextField
+      <DateField
         label={t('food.form.date')}
-        placeholder={today}
+        initial={today}
         value={draft.journalDate}
-        editable={!locked}
-        onChangeText={(next) => update({ journalDate: next })}
+        disabled={locked}
+        onChange={(next) => update({ journalDate: next })}
         {...(dateProblem && showAll ? { errorText: dateProblem } : {})}
       />
       {blocked ? <StatusBanner tone="error" message={t(blocked)} /> : null}

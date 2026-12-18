@@ -13,6 +13,7 @@ import {
 import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { TargetsSection } from './TargetsSection.tsx';
@@ -148,11 +149,11 @@ export function GoalsScreen() {
         keyboardType="decimal-pad"
         onChangeText={(fatG) => update({ fatG })}
       />
-      <TextField
+      <DateField
         label={t('food.goals.from')}
+        initial={today}
         value={draft.effectiveFrom}
-        autoCapitalize="none"
-        onChangeText={(effectiveFrom) => update({ effectiveFrom })}
+        onChange={(effectiveFrom) => update({ effectiveFrom })}
       />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}

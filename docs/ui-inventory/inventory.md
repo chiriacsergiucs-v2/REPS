@@ -138,6 +138,13 @@ Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `a
 | UI-128 | DashboardGrid (CMP-213) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
 | UI-129 | WidgetFrame (CMP-214) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
 | UI-130 | AddWidgetSheet (CMP-215) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
+| UI-131 | Card (CMP-216) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Card`) | in scope (parents CMP-214, CMP-134, CMP-185) |
+| UI-132 | StatTile (CMP-217) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/StatTile`) | in scope (parents SCR-010, SCR-069) |
+| UI-133 | MacroBar (CMP-218) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/MacroBar`) | in scope (parents SCR-010, SCR-011) |
+| UI-134 | Chip (CMP-219) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Chip`) | in scope (parents SCR-030, SCR-069) |
+| UI-135 | WeekStrip (CMP-220) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/WeekStrip`) | in scope (parents SCR-010) |
+| UI-136 | BottomSheet (CMP-221) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/BottomSheet`) | in scope (parents CMP-215) |
+| UI-137 | Banner (CMP-222) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Banner`) | in scope (parents SCR-010, SCR-069) |
 
 Totals: 41 screens and dialogs, 85 components, 126 items; 41 drawn (UI-001 to UI-041, all screens; components not drawn separately). Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
 

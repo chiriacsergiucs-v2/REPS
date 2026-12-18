@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@reps/tokens/web.css';
 import './ui-kit/tokens.css';
+import './ui-kit/kit.css';
 import { App } from './app/App.tsx';
 import { FrameRefusal, isFramed } from './app/FrameGuard.tsx';
 import { registerServiceWorker } from './app/pwa/update.ts';

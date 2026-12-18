@@ -22,3 +22,4 @@ export { NetCarbsSection, type NetCarbsSectionProps } from './NetCarbsSection.ts
 export { RoutineScreen, type RoutineScreenProps } from './RoutineScreen.tsx';
 export { SavedMealScreen, SaveMealLink, type SavedMealScreenProps } from './SavedMealScreen.tsx';
 export { SuggestionsCard, type SuggestionsCardProps } from './SuggestionsCard.tsx';
+export { ScanFallbackSheet, type ScanFallbackReason, type ScanFallbackSheetProps } from './ScanFallbackSheet.tsx';

@@ -77,15 +77,31 @@ export const onInvitationLink = (listener: (secret: InvitationSecret) => void): 
 export const onSignInLink = (listener: (session: BackendSession) => void): (() => void) => signIns.listen(listener);
 
 let lastSignIn: string | null = null;
+let signedInProbe: () => boolean = () => false;
+
+/**
+ * Tells the link handler whether an account is signed in. A sign-in link is taken only while nobody is signed in: any app can
+ * open a `reps://` address, so a link must never replace a running session with another account's (review of Task 712).
+ * Returns the function that removes the probe.
+ */
+export function setSignedInProbe(probe: () => boolean): () => void {
+  signedInProbe = probe;
+  return () => {
+    if (signedInProbe === probe) signedInProbe = () => false;
+  };
+}
 
 async function takeSignIn(url: string): Promise<void> {
+  if (signedInProbe()) return; // signed in: the link is ignored and its tokens are never adopted
   const seen = fingerprint(url);
   if (seen === lastSignIn) return; // the same link twice is handled once
   lastSignIn = seen;
   try {
     const answered = await acceptSignInLink(parseLaunchUrl(url));
     if (answered?.ok && answered.value) signIns.emit(answered.value);
+    else lastSignIn = null; // nothing started (offline, expired, no tokens): the same link may be tried again
   } catch {
+    lastSignIn = null;
     logUnexpected({ source: 'platform.links', code: 'sign_in_link_failed' });
   }
 }
@@ -133,4 +149,5 @@ export function resetLinksForTests(): void {
   invitations.reset();
   signIns.reset();
   lastSignIn = null;
+  signedInProbe = () => false;
 }

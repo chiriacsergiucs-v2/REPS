@@ -84,6 +84,8 @@ describe('sign-in link while the app runs (Task 712)', () => {
     expect(await screen.findByText(`in:${session.email}`)).toBeTruthy();
     await act(async () => handleIncomingUrl('reps://#access_token=AT&refresh_token=RT'));
     expect(screen.getByText(`in:${session.email}`)).toBeTruthy();
+    // Signed in, the link is ignored before the door adopts its tokens: another app cannot swap the account (Task 712 review).
+    expect(mockAcceptSignInLink).not.toHaveBeenCalled();
   });
 
   it('keeps the person signed out when the door took no session', async () => {

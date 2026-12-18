@@ -171,6 +171,9 @@ Built (code only; nothing here was run on a device):
   (`captureLaunchLink`), and the session provider shows the signed-in account. It is handled once: a second delivery of the
   same link is ignored (a fingerprint, not the URL, is kept), the tokens live only in memory and are never logged, and a link
   of another scheme, host or path is ignored. A link carrying an expired-link error changes nothing.
+  While an account is signed in the link is ignored before its tokens are adopted, because any app can open a `reps://`
+  address: a link must not swap the account, so the person signs out first. A link that started nothing (offline, expired)
+  may be tried again.
 - Invitation link (Task 722, Question 176): the invite screen shows the code and, when the build has `EXPO_PUBLIC_WEB_ORIGIN`,
   a "Trimite linkul" button that shares `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie#<token>` through the system share sheet (the
   web's format). `EXPO_PUBLIC_WEB_ORIGIN` is the web app's `<origin><base>` (for example `https://example.org/REPS`, https only,

@@ -104,6 +104,35 @@ describe('sign-in link while the app runs (Task 712)', () => {
     expect(JSON.stringify(warn.mock.calls)).not.toMatch(/access_token|refresh_token|AT RT/);
   });
 
+  it('ignores the link while someone is signed in, never adopting its tokens, and takes it once nobody is', async () => {
+    const links = load();
+    let signedIn = true;
+    links.setSignedInProbe(() => signedIn);
+    links.handleIncomingUrl(link);
+    await flush();
+    expect(mockAcceptSignInLink).not.toHaveBeenCalled();
+    signedIn = false;
+    links.handleIncomingUrl(link); // the ignored delivery was not marked as seen
+    await flush();
+    expect(mockAcceptSignInLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the same link be tried again when nothing started (offline, expired) or the door threw', async () => {
+    const links = load();
+    mockAcceptSignInLink.mockResolvedValueOnce({ ok: false, error: { kind: 'unconfirmed' } });
+    links.handleIncomingUrl(link);
+    await flush();
+    mockAcceptSignInLink.mockRejectedValueOnce(new Error('x'));
+    links.handleIncomingUrl(link);
+    await flush();
+    links.handleIncomingUrl(link);
+    await flush();
+    expect(mockAcceptSignInLink).toHaveBeenCalledTimes(3);
+    links.handleIncomingUrl(link); // a started session marks it as handled
+    await flush();
+    expect(mockAcceptSignInLink).toHaveBeenCalledTimes(3);
+  });
+
   it('keeps a session that arrived before anyone listened for the first listener only', async () => {
     const links = load();
     links.handleIncomingUrl(link);

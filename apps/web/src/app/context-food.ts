@@ -35,6 +35,9 @@ export function useFoodContext(): FoodContext | null {
         return text ? `${FOOD_PATHS.add}?${text}` : FOOD_PATHS.add;
       },
       energy: (date) => (date ? `${FOOD_PATHS.energy}?data=${date}` : FOOD_PATHS.energy),
+      meals: (date) => (date ? `${FOOD_PATHS.meals}?data=${date}` : FOOD_PATHS.meals),
+      analysis: () => FOOD_PATHS.analysis,
+      routines: (itemId) => (itemId ? `${FOOD_PATHS.routines}?rutina=${itemId}` : FOOD_PATHS.routines),
       goals: () => FOOD_PATHS.goals,
       href,
       go: (path, options) => navigate(path, options),

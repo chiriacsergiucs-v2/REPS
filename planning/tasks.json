@@ -13448,7 +13448,7 @@
       "title": "Add the save-as-meal action and the meals picker",
       "epic": 100,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13472,8 +13472,13 @@
           "T-063"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built (branch claude/v1-r3-e): apps/web/src/domains/food/ui/SavedMealScreen.tsx (SCR-066, RT-42 /mancare/mese: picker logs a saved meal to a chosen day through foodSavedMeals.logSavedMeal with the held operation id and an in-flight lock so a double press logs once, then reads the day total again; save part turns ticked entries of a day into one saved meal through saveSavedMeal; energy-only entries are not offered) and SaveMealLink on SCR-011; packages/domain-food: listSavedMeals read (C-FO-50), savedMealLineFromEntry; route in routes-food.ts, screens-food.tsx; keys food.savedMeal.* in packages/i18n/src/ro-food-more.ts; docs navigation.md, screens.md, contracts.md C-FO-50; test-gaps row. Interpretations: the repository has no meal-group field (Question 100 keeps it only the diary slot), so the entries of a day are what is chosen; the task text lists delete but no delete command exists and no AC asks for it, so none was built. No own feature id exists for PF-005 in the register, so the route is behind F-017 and the day-view link behind F-014 (same as Task 135). Checks run locally: see PR body. NOT run: new tests (D-729), SQL tests (no Docker), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in branch claude/v1-r3-e (Run goal v1, round 3); see evidence."
+        }
+      ],
       "was": [
         "PT-210"
       ],
@@ -13726,7 +13731,7 @@
       "title": "Add the analysis screen",
       "epic": 112,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13752,7 +13757,7 @@
           "T-062"
         ]
       },
-      "evidence": "",
+      "evidence": "Built (branch claude/v1-r3-e): apps/web/src/domains/food/ui/AnalysisScreen.tsx (SCR-067, RT-43 /mancare/analiza, behind F-017 and F-094): range picker, table over analyseNutrients (Task 152) of foodSeriesReads.getNutrientSeries; each nutrient total in ro-RO or 'necunoscut' (never 0) with the count of entries without a value; no comparison column, a note says why (Question 99 names the source, EFSA by age and sex, but no figure is in the repository); keys food.analysis.*; docs navigation.md, screens.md; test-gaps row. DISCREPANCY: the task text says 'the four nutrients'; the repository names six (NUTRIENT_KEYS in packages/domain-food/src/model/nutrients.ts, F-094) and no document names a set of four, so all six are listed; the task text should be corrected by the owner. History note earlier said 'feature not selected'; the nutrient rows it reads are F-094 (selected). Checks run locally: see PR body. NOT run: new tests (D-729), CI at the time of writing.",
       "history": [
         {
           "date": "",
@@ -13771,6 +13776,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-17",
+          "note": "Built in branch claude/v1-r3-e (Run goal v1, round 3); see evidence."
         }
       ],
       "was": [
@@ -15593,7 +15602,7 @@
       "title": "Add the suggestions card and the routine editor",
       "epic": 31,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -15616,8 +15625,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built (branch claude/v1-r3-e): SuggestionsCard.tsx on the day view (only due, unanswered items via offeredSuggestions; confirm = C-FO-36 one ordinary entry, dismiss = C-FO-37, edit = opens the routine editor on the item; day and card read again after an answer; in-flight lock and held operation id) and RoutineScreen.tsx (SCR-068, RT-44 /mancare/rutine: list, create, replace, active flag, weekdays; nothing preselected). New migration supabase/migrations/20261224020100_food_save_routine_item.sql: food_save_routine_item(uuid,jsonb) (C-FO-52), the write Task 195 left out (owner-only, op_begin receipt, private.food_validate on the label values, weekdays 1..7, baseRevision on replace, no new table, no trainer path); api_surface.sql updated; adapter packages/domain-food/src/data/routine-items.ts; RoutineItem gains optional revision, read by getRoutineSources. Gating: F-031 Scheduled food suggestions is registered but not selected, so features.ts gains NOT_SELECTED_FEATURES (defined false, not in ENABLED_FEATURES) and feature-constants.d.ts declares __FEATURE_F_031__; the card, route and screen are absent from every build until F-031 is selected. Keys food.suggestions.*, food.routine.*; docs updated; test-gaps row. Checks run locally: see PR body. NOT run: SQL tests (no Docker, SQL not run locally), new tests (D-729), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in branch claude/v1-r3-e (Run goal v1, round 3); see evidence."
+        }
+      ],
       "was": [
         "PT-258"
       ],
@@ -19986,7 +20000,7 @@
       "title": "Add the settings adapter and the net-carbs toggle to the day summary",
       "epic": 114,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -20010,8 +20024,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built (branch claude/v1-r3-e): packages/domain-food/src/data/settings.ts (foodSettings.getSettings over the owner-only food_settings row, C-FO-51; setNetCarbsMode over food_set_settings, C-FO-40, with the caller's operation id; command name food_set_settings added to CommandName) and apps/web/src/domains/food/ui/NetCarbsSection.tsx, a toggle on the day view and the journal day summary behind F-094 (apps/web/src/app/net-carbs-slot.tsx). With it on the day shows dayNetCarbs (Task 304, Question 105: carbohydrate minus fibre, sugar alcohols not subtracted): an entry with unknown carbohydrate or fibre has no number and is counted without a value, a day with none known reads 'necunoscut', never 0; fibre above carbohydrate shows the typed message. Keys food.netCarbs.*; docs contracts.md C-FO-51, screens.md; test-gaps row. PF-021 has no own feature id; gated by F-094 because fibre is a nutrient value. Checks run locally: see PR body. NOT run: new tests (D-729), CI at the time of writing.",
+      "history": [
+        {
+          "date": "2026-12-17",
+          "note": "Built in branch claude/v1-r3-e (Run goal v1, round 3); see evidence."
+        }
+      ],
       "was": [
         "PT-602"
       ],

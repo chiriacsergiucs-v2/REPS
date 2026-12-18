@@ -86,6 +86,13 @@ export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadE
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export { foodSettings, type FoodSettings, type FoodSettingsData, type FoodSettingsError } from './data/settings.ts';
+export {
+  foodRoutineItems,
+  type FoodRoutineItems,
+  type RoutineItemError,
+  type RoutineItemInput,
+} from './data/routine-items.ts';
 export {
   foodSuggestions,
   type FoodSuggestions,
@@ -98,6 +105,7 @@ export {
   isDueOn,
   netCarbs,
   offeredSuggestions,
+  savedMealLineFromEntry,
   savedMealTotals,
   suggestionsFor,
   type DayNetCarbs,

@@ -79,6 +79,9 @@ insert into tap.exposed_function values
 -- food catalog issue report (Task 331); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_report_catalog_issue(uuid,jsonb)');                -- C-FO-48 (Task 331)
+-- food routine item editor (Task 197); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_save_routine_item(uuid,jsonb)');                    -- C-FO-52 (Task 197)
 -- food daily series and routine suggestions (Tasks 131, 195); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_daily_series(date,date)'),                          -- C-FO-35 (Task 131)

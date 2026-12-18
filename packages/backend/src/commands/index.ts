@@ -30,6 +30,9 @@ export type CommandName =
   | 'food_log_saved_meal'
   | 'food_confirm_suggestion'
   | 'food_skip_suggestion'
+  // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)
+  | 'food_save_routine_item'
+  | 'food_set_settings'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'

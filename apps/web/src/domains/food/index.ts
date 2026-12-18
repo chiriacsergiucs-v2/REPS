@@ -2,6 +2,12 @@
 // stay here (apps/web/src/domains/food/ui). Other areas reach food only through this file (EN-3).
 export * from '@reps/domain-food';
 export {
+  AnalysisScreen,
+  NetCarbsSection,
+  RoutineScreen,
+  SaveMealLink,
+  SavedMealScreen,
+  SuggestionsCard,
   ClientFoodDayScreen,
   EnergyOnlyScreen,
   FastingSection,
@@ -24,6 +30,11 @@ export {
   type GoalsScreenProps,
   type LabelEntryMode,
   type NutrientFieldsProps,
+  type AnalysisScreenProps,
+  type NetCarbsSectionProps,
+  type RoutineScreenProps,
+  type SavedMealScreenProps,
+  type SuggestionsCardProps,
   type NutritionReportScreenProps,
   type ReportRows,
   type TrainerGoalFormProps,

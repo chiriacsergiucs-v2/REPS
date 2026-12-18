@@ -39,13 +39,14 @@ export interface FoodSuggestions {
 }
 
 const ITEM_COLUMNS =
-  'id,clientId:client_id,foodName:food_name,labelEnergyValue:label_energy_value::text,energyUnit:energy_unit,basis,preparationState:preparation_state,portionQuantity:portion_quantity::text,weekdays,active';
+  'id,clientId:client_id,foodName:food_name,labelEnergyValue:label_energy_value::text,energyUnit:energy_unit,basis,preparationState:preparation_state,portionQuantity:portion_quantity::text,weekdays,active,revision';
 const STATE_COLUMNS = 'itemId:item_id,date:suggestion_date,state,entryId:entry_id';
 
 type ItemRow = Omit<RoutineItem, 'labelEnergyValue' | 'portionQuantity'> & {
   clientId: AccountId;
   labelEnergyValue: string;
   portionQuantity: string;
+  revision: number;
 };
 
 const readError = (e: ReadError | { kind: 'sql_error'; sqlstate: string }): ReadError =>
@@ -72,6 +73,7 @@ export const foodSuggestions: FoodSuggestions = {
           labelEnergyValue: canonical(row.labelEnergyValue) as Decimal,
           portionQuantity: canonical(row.portionQuantity) as Decimal,
           weekdays: row.weekdays.map(Number) as Weekday[],
+          revision: Number(row.revision),
         })),
       states: states.value.filter((row) => row.date === date),
     });

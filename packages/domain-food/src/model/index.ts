@@ -112,6 +112,7 @@ export {
   type GroceryPayloadItem,
 } from './grocery-sync.ts';
 export {
+  savedMealLineFromEntry,
   savedMealTotals,
   type SavedMeal,
   type SavedMealError,

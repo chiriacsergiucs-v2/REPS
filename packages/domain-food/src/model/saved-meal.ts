@@ -7,7 +7,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDecimals } from './energy.ts';
-import type { EnergyUnit, FoodField, LabelEntryInput } from './types.ts';
+import type { EnergyUnit, FoodEntry, FoodField, LabelEntryInput } from './types.ts';
 
 /** A line holds the label values and the portion as an entry does (the date, zone and route belong to the log). */
 export type SavedMealLine = Omit<
@@ -59,4 +59,41 @@ export function savedMealTotals(
     );
   }
   return [...byUnit.values()].sort((a, b) => UNIT_ORDER[a.unit] - UNIT_ORDER[b.unit]);
+}
+
+/**
+ * The line a saved meal keeps from a logged entry (Task 149): the label values and the portion exactly as stored, a
+ * value that was not entered left out, never 0 (BR-008). An energy-only entry has no label basis and no portion, so it
+ * has no line (null; the server refuses it too, BR-002). Nothing is converted or rounded.
+ */
+export function savedMealLineFromEntry(entry: FoodEntry): SavedMealLineInput | null {
+  if (entry.route === 'energy_only' || entry.basis === 'whole_portion') return null;
+  if (entry.portionQuantity === null || entry.portionMeasure === null) return null;
+  const preparationState = entry.preparationState ?? 'not_stated';
+  const optional = Object.fromEntries(
+    (
+      [
+        ['proteinPerBasis', entry.proteinPerBasis],
+        ['fatPerBasis', entry.fatPerBasis],
+        ['carbohydratePerBasis', entry.carbohydratePerBasis],
+        ['fibrePerBasis', entry.fibrePerBasis],
+        ['sugarsPerBasis', entry.sugarsPerBasis],
+        ['saltPerBasis', entry.saltPerBasis],
+        ['saturatedFatPerBasis', entry.saturatedFatPerBasis],
+        ['cholesterolPerBasis', entry.cholesterolPerBasis],
+        ['sodiumPerBasis', entry.sodiumPerBasis],
+      ] as const
+    ).filter(([, value]) => value !== null),
+  );
+  return {
+    ...(entry.foodName === null ? {} : { foodName: entry.foodName }),
+    labelEnergyValue: entry.labelEnergyValue,
+    energyUnit: entry.energyUnit,
+    basis: entry.basis,
+    preparationState,
+    portionPreparationState: preparationState,
+    portionQuantity: entry.portionQuantity,
+    portionMeasure: entry.portionMeasure,
+    ...optional,
+  };
 }

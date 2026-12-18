@@ -631,6 +631,15 @@
       "sources": [],
       "added": "2026-12-16",
       "note": "Added by Claude after warning the owner in chat on 2026-12-16; the owner chose the name afterwards and no explicit acknowledgment was recorded. A warning only; it blocks no work."
+    },
+    {
+      "number": 50,
+      "title": "Customizable home dashboard trainer home (Question 766, ADR-033 decision 10): a pinned-client widget keeps the relationship id in the trainer's own layout row after the connection ends or a grant is revoked, until the next reconcile save; whether a retention or erasure rule is needed for that pseudonymous id (data minimisation, storage limitation)",
+      "status": "open",
+      "was": [],
+      "sources": [],
+      "added": "2026-12-18",
+      "note": "Added by Claude at the owner's request on 2026-12-18, after the warning in chat. A warning only; it blocks no work."
     }
   ]
 }

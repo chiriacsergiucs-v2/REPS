@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 35 features. Closure: 35. Prerequisites added by the closure:
+- Selected: 36 features. Closure: 36. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 35 selected features are delivered on every listed client.
+web, android, ios. The 36 selected features are delivered on every listed client.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
 
@@ -22,7 +22,7 @@ web, android, ios. The 35 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `6cc695c6b5f2c4b9` |
+| features | `docs/flow-02/features.json` | `0c51826e24512980` |
 | specs | `docs/flow-03/functional-specs.md` | `a8b48ec35d8324b3` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `cce810d8611a1c0e` |
@@ -70,6 +70,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-095 | Nutrient and water targets | food | v1-standalone | 6 |
 | F-096 | Personal records per exercise | strength | v1-standalone | 7 |
 | F-097 | Exercise progress graph | strength | v1-standalone | 5 |
+| F-098 | Customizable home dashboard | composition | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -112,6 +113,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-188 acceptance criteria across 35 features (per-feature list in the
+188 acceptance criteria across 36 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

@@ -39,7 +39,8 @@
     "F-094",
     "F-095",
     "F-096",
-    "F-097"
+    "F-097",
+    "F-098"
   ],
   "additions": [
     {
@@ -86,6 +87,17 @@
       "changeClass": "C5",
       "adr": "ADR-032",
       "note": "No feature is added: the 35 selected features are delivered on the native clients too. F-061 to F-063 (Health Connect) stay conditional and out of scope."
+    },
+    {
+      "features": [
+        "F-098"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-18",
+      "approvalText": "Approve the scope change and ADR-033 (Recommended). Earlier answers the same day: layout model \"Ordered list with preset sizes (Recommended)\"; storage \"Server per account, with a device cache (Recommended)\". Recorded in docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md and Question 764 (planning/questions.json)",
+      "changeClass": "C5",
+      "adr": "ADR-033",
+      "note": "Covered by Epic 198 in planning/, not by a work package (Question 765)."
     }
   ],
   "clients": [

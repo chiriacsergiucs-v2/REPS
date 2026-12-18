@@ -71,7 +71,7 @@
 | SCR-001 | Sign in | `/autentificare` | identity | F-001 | page |
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
-| SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020 | page |
+| SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098 | page |
 | SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-091, F-092, F-093, F-094, F-095 | page |
 | SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
@@ -300,7 +300,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Objective:** the landing screen; today's food and workout at a glance with the two first actions (J-01 step 3) and
   the connection banner after accepting an invitation (J-01 step 4). A launch with a recoverable draft does not stop
   here: it opens SCR-021 directly (UI-D23, F-019 step 1, RV3-008).
-- **Features:** F-017, F-018, F-019, F-020 (banner). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
+- **Features:** F-017, F-018, F-019, F-020 (banner), F-098 (widget layout; design in Task 753, ADR-033). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
   decline (SCR-032).
 - **Layout:**
 

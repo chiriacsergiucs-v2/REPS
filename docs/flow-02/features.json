@@ -8992,11 +8992,106 @@
       "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
       "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
     },
-    "weightedScore": 73.0,
+    "weightedScore": 73,
     "scoreCoverage": 1,
     "classification": "v1-standalone",
     "classificationReason": "Owner approved adding the exercise progress graph to scope on 2026-12-15 (C5); one series, derived from set data.",
     "openDecisions": [],
     "confidence": "medium"
+  },
+  {
+    "id": "F-098",
+    "name": "Customizable home dashboard",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-18",
+      "ADR-033"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The landing screen composes the food and workout sections in a fixed order, so a user cannot choose what to see first, and every new feature widens the fixed page.",
+    "outcome": "The client sees a list of widgets on the Journal today screen and can move, resize, configure, add, remove and reset them; a new account sees today's composition. An account with a client or a pending invitation also gets a separate trainer home with its own widgets (Question 766).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Journal today (SCR-010)"
+    ],
+    "flowOutline": [
+      "Open Journal today",
+      "Choose the edit action",
+      "Move, resize, configure, add or remove a widget with buttons",
+      "Finish to save, or cancel to discard"
+    ],
+    "requiredInput": [],
+    "defaults": [
+      "Today's composition of Journal today"
+    ],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "A layout is the owner's own data and is never read through the journal-category authorization predicate",
+      "Invalid layouts are rejected with typed errors and never repaired silently",
+      "Start workout and the trainer-note link are not removable",
+      "Widgets of other features are composed by src/app through slots (UI-D02); the layout model is @ritm/shared/dashboard and the layout table belongs to identity (ADR-033)"
+    ],
+    "data": [
+      "One layout per account, stored by an idempotent command"
+    ],
+    "dependsOn": [
+      "F-017",
+      "F-018",
+      "F-090"
+    ],
+    "externalDeps": [],
+    "failures": [
+      "Layout of a disabled feature",
+      "Stale revision from a second device",
+      "Layout over the size limit"
+    ],
+    "acceptanceOutline": [
+      "A new account sees the default composition",
+      "Every layout change is possible with buttons only",
+      "An invalid layout is rejected with a typed error"
+    ],
+    "complexity": {
+      "implementation": "L",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Hypothesis: choosing what to see first shortens the path to the user's most frequent action; no researched competitor offers an editable dashboard (docs/research/ui-components.md).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-18 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-18 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding the customizable home dashboard to scope on 2026-12-18 (C5 with C4, ADR-033, Question 764).",
+    "openDecisions": [],
+    "confidence": "low"
   }
 ]

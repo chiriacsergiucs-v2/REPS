@@ -174,8 +174,8 @@ decides every read (`can_read`, ADR-009). A pinned-client widget stores only the
 | Client's current goal | F-093 Personal calorie and macro goals | `getClientGoals` (C-FO-25) | S | yes |
 
 No trainer widget shows a total, average or count computed over a client's entries (AC-F003-04): the drawings' sample counts on Client's last session and Client's food today are not part of the design (Task 753).
-A pinned-client widget whose connection ended or whose grant was revoked gets a denied read; `reconcileLayout` drops it
-and reports it to the trainer.
+A pinned-client widget whose connection ended or whose grant was revoked is dropped by `reconcileLayout`, which reads the
+account's connections (C-CO-07), and reported to the trainer.
 
 Not widgets: ConnectedBanner (transient), the draft-recovery redirect (UI-D23), and anything in the trainer screens
 (UI-024 to UI-029), which stay fixed; the trainer home in 5.5.1 links to them.

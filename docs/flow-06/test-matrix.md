@@ -678,13 +678,13 @@ the dialog), which list them in `needs.tests`.
 | Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-316 | validateLayout returns each BR-050 kind (unknown type, wrong surface, size not allowed, duplicated singleton, fixed widget removed, invalid config, 25 widgets, over 8 KB) and never repairs or cuts the layout | unit | N,B | AC-F098-04, AC-F098-13, BR-050 | — | — | D1 | S1 | identity | ready |
-| T-317 | moveWidget, resizeWidget, addWidget, removeWidget and defaultLayout return the expected list; reconcileLayout drops a widget of a disabled feature and reports it; the 2-column flow leaves a half row empty after an S before an M | unit | P,N | AC-F098-02, AC-F098-05, AC-F098-09, BR-050 | — | — | D1 | S1 | identity | ready |
+| T-317 | moveWidget, resizeWidget, addWidget, removeWidget and defaultLayout return the expected list; reconcileLayout drops a widget of a disabled feature, and a pinned-client widget whose relationship is not in the connections or whose category is not shared, and reports each; the 2-column flow leaves a half row empty after an S before an M | unit | P,N | AC-F098-02, AC-F098-05, AC-F098-09, AC-F098-12, BR-050 | — | — | D1 | S1 | identity | ready |
 | T-318 | Only the owner reads its rows for each surface; a direct insert, update or delete is refused; a trainer with every grant receives no client layout (BR-051) | integration | N | AC-F098-10, BR-051 | FX-01 | — | D4 | S3 | identity | ready |
-| T-319 | set_dashboard_layout: a repeated operation id returns the stored result, a changed payload is operation_conflict, a stale base revision returns the current record, the server refuses every BR-050 kind and a 25th widget with nothing stored | integration | P,N,B | AC-F098-04, AC-F098-07, AC-F098-08, AC-F098-13, BR-050 | FX-01 | — | D4 | S3 | identity | ready |
+| T-319 | set_dashboard_layout: a repeated operation id returns the stored result, a changed payload is operation_conflict, a stale base revision returns the current record, the server refuses every BR-050 kind, a 25th widget and a layout over 8 KB with nothing stored | integration | P,N,B | AC-F098-04, AC-F098-07, AC-F098-08, AC-F098-13, BR-050 | FX-01 | — | D4 | S3 | identity | ready |
 | T-320 | A new account's Journal today shows the default layout equal to SCR-010 before F-098; one failing widget leaves the others usable; the workout widget is one tap from landing and has no Remove, at 390 and 1280 px | component | P,N | AC-F098-01, AC-F098-06, AC-F098-09 | FX-04 | M-backend | D1 | S2 | identity | ready |
 | T-321 | Edit mode with buttons only: move, size, add, remove, reset and done; each change announced with focus on the toolbar; a stored widget of a disabled feature is reported; a stale save shows the conflict and the saved layout; a reload shows the saved layout, at 390 and 1280 px | component | P,N | AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-07, AC-F098-08 | FX-04 | M-backend | D1 | S2 | identity | ready |
-| T-322 | The trainer-home link on SCR-030 is absent with no client and no pending invitation and present with one accepted client; SCR-069 shows its own layout, not the client home | component | P,N | AC-F098-11 | FX-04 | M-backend | D1 | S2 | identity | ready |
-| T-323 | A pinned-client widget stores only the relationship id; after the connection ends or the grant is revoked the read is denied, the widget is dropped and the message shows no client data; no trainer widget shows a total, average or count over client entries | component | N | AC-F098-12, AC-F003-04 | FX-04 | M-backend | D1 | S2 | identity | ready |
+| T-322 | The trainer-home link on SCR-030 is absent with no client and no pending invitation and present with one accepted client; SCR-069 shows its own layout, not the client home; opened by URL with no client it shows the empty My clients widget; on SCR-069 "Mută sus" moves a widget, announces it and keeps focus on its toolbar | component | P,N | AC-F098-02, AC-F098-03, AC-F098-11 | FX-04 | M-backend | D1 | S2 | identity | ready |
+| T-323 | A pinned-client widget stores only the relationship id; after the connection ends or the grant is revoked reconcile drops the widget before any client read and the message shows no client data; no trainer widget shows a total, average or count over client entries | component | N | AC-F098-12, AC-F003-04 | FX-04 | M-backend | D1 | S2 | identity | ready |
 
 ## Reverse index: acceptance criteria → tests
 
@@ -879,8 +879,8 @@ the dialog), which list them in `needs.tests`.
 | AC-F097-04 | T-308 |
 | AC-F097-05 | T-309 |
 | AC-F098-01 | T-320 |
-| AC-F098-02 | T-317, T-321 |
-| AC-F098-03 | T-321 |
+| AC-F098-02 | T-317, T-321, T-322 |
+| AC-F098-03 | T-321, T-322 |
 | AC-F098-04 | T-316, T-319 |
 | AC-F098-05 | T-317, T-321 |
 | AC-F098-06 | T-320 |
@@ -889,7 +889,7 @@ the dialog), which list them in `needs.tests`.
 | AC-F098-09 | T-317, T-320 |
 | AC-F098-10 | T-318 |
 | AC-F098-11 | T-322 |
-| AC-F098-12 | T-323 |
+| AC-F098-12 | T-317, T-323 |
 | AC-F098-13 | T-316, T-319 |
 
 ## Reverse index: business rules → tests

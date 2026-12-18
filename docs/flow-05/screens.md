@@ -362,13 +362,14 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Mare" (Large) [P]), `k:dashboard.configure` "Configurează" (Configure) [P] when the type has settings and
   `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
   link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
-  AddWidgetSheet; `k:dashboard.reset` "Resetează la implicit" (Reset to default) [P]; `k:dashboard.done` "Gata" (Done)
+  AddWidgetSheet; `k:dashboard.reset` "Revino la aranjamentul implicit" (Back to the default layout) [P]; `k:dashboard.done` "Gata" (Done)
   [P] saves (C-ID-14); `k:dashboard.cancel` "Renunță" (Cancel) [P] discards. Each change is announced in the toast
   region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
-  `k:dashboard.resized` "{widget}: mărimea {size}" ({widget}: size {size}) [P], `k:dashboard.added` "{widget} adăugat"
-  ({widget} added) [P], `k:dashboard.removed` "{widget} eliminat" ({widget} removed) [P]; focus stays on the moved
-  widget's toolbar (AC-F098-03). Messages: `k:dashboard.dropped` "Widgeturi scoase pentru că nu mai sunt disponibile:
-  {widgets}." (Widgets removed because they are no longer available: {widgets}.) [P] as a status after reconcile
+  `k:dashboard.resized` "{widget}: {size}" ({widget}: {size}) [P], `k:dashboard.added` "Widget adăugat: {widget}"
+  (Widget added: {widget}) [P], `k:dashboard.removed` "Widget eliminat: {widget}" (Widget removed: {widget}) [P]; focus stays on the moved
+  widget's toolbar (AC-F098-03). Messages: `k:dashboard.droppedOne` "Am scos un widget care nu mai e disponibil: {widgets}." (We removed a widget
+  that is no longer available: {widgets}.) [P] for one and `k:dashboard.dropped` "Am scos widgeturi care nu mai sunt
+  disponibile: {widgets}." (We removed widgets that are no longer available: {widgets}.) [P] for more, as a status after reconcile
   (AC-F098-05); `k:dashboard.conflict` "Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată."
   (The layout was changed on another device. We loaded the saved version.) [P] (AC-F098-08); `k:dashboard.tooMany`
   "Poți avea cel mult 24 de widgeturi." (You can have at most 24 widgets.) [P]; offline, "Personalizează" is disabled
@@ -390,7 +391,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Accessibility:** two `section`s with `h2` headings; `h1` = "Jurnal" and the date is a separate `p` after it
   (RV3-022); the banner is `role=status`.
-- **Responsive:** 390 px stacked; 1280 px two panes.
+- **Responsive:** 390 px the dashboard on a 2-column grid (S one column, M and L both, Question 768); 1280 px the same grid
+  in one 720 px column.
 - **Proves:** AC-F001-01, AC-F001-02 (relaunch shows SCR-010, not SCR-001), AC-F008-04 (via SCR-029), AC-F098-01,
   AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-06, AC-F098-07, AC-F098-08, AC-F098-09.
 - **UIAC:**
@@ -3191,21 +3193,22 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge. | You can withdraw consent at any time from Account. After withdrawing you can no longer add entries; existing ones stay and you can delete them. | approved (owner, 2026-12-15) |
 | `consent.withdrawnBanner` | Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele. | You withdrew consent for health data. You can see and delete entries but cannot add others. | approved (owner, 2026-12-15) |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
-| `dashboard.added` | {widget} adăugat | {widget} added | proposed copy |
+| `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
 | `dashboard.cancel` | Renunță | Cancel | proposed copy |
 | `dashboard.configure` | Configurează | Configure | proposed copy |
 | `dashboard.conflict` | Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată. | The layout was changed on another device. We loaded the saved version. | proposed copy |
 | `dashboard.done` | Gata | Done | proposed copy |
-| `dashboard.dropped` | Widgeturi scoase pentru că nu mai sunt disponibile: {widgets}. | Widgets removed because they are no longer available: {widgets}. | proposed copy |
+| `dashboard.dropped` | Am scos widgeturi care nu mai sunt disponibile: {widgets}. | We removed widgets that are no longer available: {widgets}. | proposed copy |
+| `dashboard.droppedOne` | Am scos un widget care nu mai e disponibil: {widgets}. | We removed a widget that is no longer available: {widgets}. | proposed copy |
 | `dashboard.edit` | Personalizează | Customize | proposed copy |
 | `dashboard.moved` | {widget}: poziția {position} din {total} | {widget}: position {position} of {total} | proposed copy |
 | `dashboard.moveDown` | Mută jos | Move down | proposed copy |
 | `dashboard.moveUp` | Mută sus | Move up | proposed copy |
 | `dashboard.offline` | Poți personaliza când ai conexiune. | You can customize when you are online. | proposed copy |
 | `dashboard.remove` | Elimină | Remove | proposed copy |
-| `dashboard.removed` | {widget} eliminat | {widget} removed | proposed copy |
-| `dashboard.reset` | Resetează la implicit | Reset to default | proposed copy |
-| `dashboard.resized` | {widget}: mărimea {size} | {widget}: size {size} | proposed copy |
+| `dashboard.removed` | Widget eliminat: {widget} | Widget removed: {widget} | proposed copy |
+| `dashboard.reset` | Revino la aranjamentul implicit | Back to the default layout | proposed copy |
+| `dashboard.resized` | {widget}: {size} | {widget}: {size} | proposed copy |
 | `dashboard.size` | Mărime | Size | proposed copy |
 | `dashboard.size.large` | Mare | Large | proposed copy |
 | `dashboard.size.medium` | Mediu | Medium | proposed copy |
@@ -3758,7 +3761,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 736 keys; 658 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 737 keys; 659 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 
@@ -3904,7 +3907,7 @@ Total: 736 keys; 658 proposed copy, 68 approved by the owner, 10 observed in the
 - **Data dependencies:** `getDashboardLayout({ surface: 'trainer_home' })` (C-ID-13), `setDashboardLayout` (C-ID-14),
   `reconcileLayout` (C-PL-06); widgets: `listMyConnections()` (C-CO-07), `listPendingInvitations()` (C-CO-06),
   `listWeekTags` (C-CH-18), and for a pinned client `listSessions({ clientId })` (C-ST-12), `getClientFoodDay` (C-FO-08),
-  `getPreparationNote` (C-CH-11), `getClientGoals` (C-FO-25). Every client read is decided by `can_read` (C-CO-10).
+  `getPreparationNote` (C-CH-11), `getClientGoals` (C-FO-25). Every client read is decided in the database: `can_read` (C-CO-10) or the coaching policies (C-CH-11, C-CH-18).
 - **State ownership:** server queries per widget; device — the cached layout; local — edit mode and unsaved changes.
 - **Actions:** the edit mode of SCR-010 with the same keys; a pinned-client widget's `k:dashboard.configure` chooses one
   accepted client and stores only the relationship id (AC-F098-12).
@@ -3918,11 +3921,12 @@ Total: 736 keys; 658 proposed copy, 68 approved by the owner, 10 observed in the
 | Loading | Each widget shows CMP-020 skeleton lines independently |
 | Empty | `k:trainerHome.empty` with "Adaugă un widget" |
 | Error | The failing widget shows `k:error.generic` + "Încearcă din nou"; the others stay usable |
-| Denied | A pinned-client read is denied: the widget is dropped by reconcile and `k:trainerHome.pinnedGone` is shown, with no client data (AC-F098-12) |
+| No client | Opened by URL with no client relationship (UI-D01): the layout loads, the My clients widget shows `k:conn.noClients` with "Invită un client", and no client read is made; never a client-only error |
+| Pinned gone | The pinned relationship is not in `listMyConnections` or its category is not shared: reconcile drops the widget before any client read and `k:trainerHome.pinnedGone` is shown, with no client data (AC-F098-12) |
 | Offline | Banner; the cached layout; "Personalizează" disabled as on SCR-010 |
 
 - **Accessibility:** one `h1`; each widget is a `section` named by its title; edit mode as SCR-010.
-- **Responsive:** 390 px two columns; 1280 px the same list in one 720 px column.
+- **Responsive:** 390 px the 2-column grid; 1280 px the same 2-column grid in one 720 px column.
 - **Validation:** BR-050. No trainer widget shows a total, average or count over a client's entries (AC-F003-04).
 - **Proves:** AC-F098-02, AC-F098-03, AC-F098-11, AC-F098-12.
 - **UIAC:**

@@ -112,7 +112,7 @@ Layout A, shared model A, storage A.
    and two rows. Two consecutive S widgets share a row; an S followed by an M or L leaves the other half of its row
    empty. Nothing is reordered to fill gaps.
 3. **Typed errors.** `validateLayout` returns `Result<DashboardLayout, LayoutError>` with kinds such as `unknown_type`,
-   `size_not_allowed`, `duplicate_singleton`, `too_many_widgets` and `config_invalid`. Nothing is clamped or repaired
+   `size_not_allowed`, `duplicate_singleton`, `too_many_widgets`, `layout_too_large` and `config_invalid`. Nothing is clamped or repaired
    silently. `reconcileLayout` returns the layout plus the list of widgets it dropped (for example because a feature is
    disabled), and the host shows that list to the user.
 4. **Table.** `public.identity_dashboard_layouts(account_id, surface, layout jsonb, revision, updated_at)`, primary key
@@ -143,7 +143,7 @@ Layout A, shared model A, storage A.
     AC-F003-04), `getPreparationNote` (C-CH-11) and `getClientGoals` (C-FO-25). A pinned-client widget stores only
     the relationship id in its config, never a name or journal content. The database still decides every read through
     `can_read` (ADR-009). The layout command checks only the id's shape, so identity gains no edge to consent. When a
-    connection ends or a grant is revoked, the read is denied and `reconcileLayout` drops the widget and reports it. No
+    connection ends or a grant is revoked, `reconcileLayout`, given the account's connections (C-CO-07), drops the widget before any client read and reports it; an empty read alone cannot tell a revoked grant from an empty day. No
     trainer widget shows a total, average or count computed over a client's entries (AC-F003-04, BR-025).
 
 ## Rationale
@@ -194,7 +194,7 @@ ADR-009, ADR-010, ADR-012, ADR-014, ADR-016, ADR-022, ADR-025, ADR-031, ADR-032.
 
 Defaults (change if needed), proposed by the author and not owner decisions:
 
-- At most 24 widgets and 8 KB of serialized layout per layout, so per account and surface (`too_many_widgets`);
+- At most 24 widgets and 8 KB of serialized layout per layout, so per account and surface (`too_many_widgets`, `layout_too_large`);
   owner decision 2026-12-18, Question 767.
 - Sizes S, M and L on a 2-column phone grid, visible as Mic, Mediu and Mare through `t()`; owner decision 2026-12-18,
   Question 768.

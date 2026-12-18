@@ -39464,7 +39464,9 @@
           "Given a layout in list order, when it is flowed on the 2-column phone grid, then S takes one column, M and L take both columns, two consecutive S widgets share a row, and an S followed by an M or L leaves the other half of its row empty (nothing is reordered).",
           "Given a trainer-home widget type in a client-home layout, or the reverse, when it is validated, then a typed error is returned.",
           "AC-F098-04",
-          "AC-F098-13"
+          "AC-F098-13",
+          "AC-F098-12",
+          "Given a pinned-client widget whose relationship id is not in the account's connections, or whose needed category is not shared there, when reconcileLayout runs with listMyConnections (C-CO-07), then the widget is dropped and reported before any client read."
         ],
         "tests": [
           "T-316",
@@ -39503,7 +39505,11 @@
           "Given a repeated operation id with the same payload, when set_dashboard_layout runs, then the stored result is returned; with a changed payload under the same id, then operation_conflict is returned and nothing is stored.",
           "Given a stale base revision, when set_dashboard_layout runs, then the current layout is returned.",
           "Given an account, when it saves a client-home and a trainer-home layout, then each is stored and revised separately, and each is limited to 24 widgets and 8 KB.",
-          "AC-F098-10"
+          "AC-F098-10",
+          "AC-F098-04",
+          "AC-F098-07",
+          "AC-F098-08",
+          "AC-F098-13"
         ],
         "tests": [
           "T-318",
@@ -39689,7 +39695,10 @@
           "AC-F098-11",
           "UIAC-SCR030-05",
           "UIAC-SCR069-01",
-          "UIAC-SCR069-03"
+          "UIAC-SCR069-03",
+          "AC-F098-02",
+          "AC-F098-03",
+          "Given an account with no client relationship, when /conexiuni/panou is opened by URL, then the layout loads with the empty My clients widget and no client read is made."
         ],
         "tests": [
           "T-322"
@@ -39729,7 +39738,7 @@
         ],
         "acceptance": [
           "Given a pinned-client widget, when its config is stored, then it holds only the relationship id, never a name or journal content.",
-          "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then the read is denied by the database and reconcileLayout drops the widget and reports it to the trainer.",
+          "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then reconcileLayout, given listMyConnections (C-CO-07), drops the widget before any client read and reports it to the trainer.",
           "Given the Client food today widget, when it renders, then it shows entries and no totals (AC-F003-04).",
           "AC-F098-12",
           "UIAC-SCR069-02"

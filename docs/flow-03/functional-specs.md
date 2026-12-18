@@ -1122,7 +1122,7 @@ and, for an account with a client or a pending invitation, the trainer home (SCR
   3. Each change goes through the shared model (C-PL-06) and is announced; "Adaugă un widget" lists the types not yet present; "Resetează la implicit" restores the default.
   4. "Gata" saves through C-ID-14 with the base revision; the device copy is replaced by the server's answer.
 - **Alternatives:** A1 Drag reorders where the device supports it, through the same move function (Task 760). A2 "Renunță" discards the unsaved changes.
-- **Exceptions:** E1 A layout that breaks BR-050 is refused with a typed error and nothing is stored. E2 A stale base revision returns the current layout; the user sees the conflict message and the server copy. E3 A widget of a disabled feature, or whose read is denied (a pinned client's connection ended or a grant was revoked), is dropped by reconcile and listed to the user. E4 One widget's read fails: that widget shows its error and retry; the others stay usable. E5 Offline: the device copy is shown and "Personalizează" is unavailable until online (ADR-010).
+- **Exceptions:** E1 A layout that breaks BR-050 is refused with a typed error and nothing is stored. E2 A stale base revision returns the current layout; the user sees the conflict message and the server copy. E3 A widget of a disabled feature, or a pinned-client widget whose relationship is no longer among the account's connections or whose needed category is no longer shared (C-CO-07), is dropped by reconcile and listed to the user. E4 One widget's read fails: that widget shows its error and retry; the others stay usable. E5 Offline: the device copy is shown and "Personalizează" is unavailable until online (ADR-010).
 - **Validation:** BR-050.
 - **State transitions:** The layout revision goes from n to n + 1 on each accepted save; the first save creates revision 1.
 - **Postconditions:** At most one row per account and surface, with the layout and its revision.
@@ -1143,8 +1143,8 @@ and, for an account with a client or a pending invitation, the trainer home (SCR
   - AC-F098-09: Given any client layout, When Journal today opens, Then starting or continuing a workout is one tap from landing, and the start-workout and trainer-note widgets offer no Remove.
   - AC-F098-10: Given two accounts, When one reads or writes layouts, Then it gets only its own rows, a direct table write is refused, and a trainer never receives a client's layout.
   - AC-F098-11: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then no trainer-home link exists; Given one accepted client, Then the link opens SCR-069 with a layout separate from the client home.
-  - AC-F098-12: Given a pinned-client widget, When its config is stored, Then it holds only the relationship id; When that connection ends or the grant is revoked, Then the read is denied, the widget is dropped and the trainer is told without any of the client's data.
-  - AC-F098-13: Given a layout with 25 widgets or more than 8 KB serialized, When it is saved, Then `too_many_widgets` is returned and nothing is cut or stored.
+  - AC-F098-12: Given a pinned-client widget, When its config is stored, Then it holds only the relationship id; When that connection ends or the needed grant is no longer shared, Then reconcile drops the widget before any client read and the trainer is told without any of the client's data.
+  - AC-F098-13: Given a layout with 25 widgets or more than 8 KB serialized, When it is saved, Then `too_many_widgets` or `layout_too_large` is returned and nothing is cut or stored.
 - **Open items:** Legal item 50 (retention of a pinned relationship id after the connection ends). Widget titles are copy keys written with the widgets (Tasks 757, 762, 763).
 
 ## Features not specified here

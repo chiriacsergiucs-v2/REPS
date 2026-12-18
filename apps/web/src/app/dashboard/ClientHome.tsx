@@ -12,7 +12,9 @@ type More = typeof import('./client-home-more.tsx');
 
 export function ClientHome({ banner = null }: { banner?: ReactNode }): ReactElement | null {
   const { account } = useServices();
-  // null while loading; 'failed' when the chunk did not load (the base widgets stay usable).
+  // null while loading; 'failed' when the chunk did not load: the stored layout is then never read (it may hold widgets
+  // this code cannot name, and dropping them would lose them on the next save); the default layout stays and a save
+  // answers with the stored one instead of overwriting it (AC-F098-08).
   const [more, setMore] = useState<More | 'failed' | null>(null);
   useEffect(() => {
     void import('./client-home-more.tsx').then(setMore, () => setMore('failed'));
@@ -37,7 +39,7 @@ export function ClientHome({ banner = null }: { banner?: ReactNode }): ReactElem
       known={set.known}
       enabled={set.enabled}
       titleOf={set.titleOf}
-      ready={more !== null}
+      ready={more !== null && more !== 'failed'}
       banner={banner}
     />
   ) : null;

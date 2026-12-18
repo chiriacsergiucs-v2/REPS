@@ -64,7 +64,7 @@ export function DashboardHost({
   );
   return (
     <>
-      {dashboard.editing ? null : (
+      {dashboard.editing || !ready ? null : (
         <Button variant="text" onPress={dashboard.edit} {...(online ? {} : { blockedReason: t('dashboard.offline') })}>
           {t('dashboard.edit')}
         </Button>

@@ -3,7 +3,7 @@
 // existing trainer reads and adds no data path; a trainer with no client sees the layout with the empty My clients
 // widget and no client read is made (UI-D01).
 import type { ReactElement } from 'react';
-import { t } from '@reps/i18n';
+import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
 import { DashboardHost } from './DashboardHost.tsx';
@@ -14,7 +14,7 @@ export function TrainerHome(): ReactElement | null {
   if (!account) return null;
   return (
     <div className="screen">
-      <ScreenTitle>{t('trainerHome.title')}</ScreenTitle>
+      <ScreenTitle>{tWidgets('trainerHome.title')}</ScreenTitle>
       <DashboardHost
         key={account.id}
         surface="trainer_home"
@@ -23,7 +23,7 @@ export function TrainerHome(): ReactElement | null {
         views={TRAINER_HOME_VIEWS}
         enabled={TRAINER_HOME_ENABLED}
         titleOf={trainerHomeTitle}
-        empty={t('trainerHome.empty')}
+        empty={tWidgets('trainerHome.empty')}
       />
     </div>
   );

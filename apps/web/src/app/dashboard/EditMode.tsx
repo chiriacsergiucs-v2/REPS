@@ -5,6 +5,7 @@
 // yet present; at 24 widgets it adds nothing (AC-F098-13).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
 import {
   addWidget,
   configureWidget,
@@ -141,7 +142,7 @@ export function WidgetToolbar({
             apply(
               ctx,
               configureWidget(layout, ctx.registry, placement.id, config),
-              t('dashboard.configured', { widget: title }),
+              tWidgets('dashboard.configured', { widget: title }),
               placement.id,
             ),
           );

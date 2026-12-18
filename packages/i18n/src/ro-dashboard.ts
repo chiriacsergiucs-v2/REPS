@@ -6,7 +6,6 @@ export const roDashboard = {
   'dashboard.added': 'Widget adăugat: {widget}',
   'dashboard.cancel': 'Renunță',
   'dashboard.configure': 'Configurează',
-  'dashboard.configured': 'Widget configurat: {widget}',
   'dashboard.conflict': 'Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată.',
   'dashboard.done': 'Gata',
   'dashboard.dropped': 'Am scos widgeturi care nu mai sunt disponibile: {widgets}.',
@@ -26,6 +25,4 @@ export const roDashboard = {
   'dashboard.size.small': 'Mic',
   'dashboard.tooMany': 'Poți avea cel mult 24 de widgeturi.',
   'dashboard.unknownWidget': 'widget necunoscut',
-  'trainerHome.empty': 'Adaugă un widget ca să-ți vezi clienții aici.',
-  'trainerHome.title': 'Panou antrenor',
 } as const;

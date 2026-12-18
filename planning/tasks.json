@@ -38393,7 +38393,7 @@
       "title": "Supabase auth redirect URL for the reps:// scheme (owner action in the hosted auth settings) and the warm-start sign-in link",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           170
@@ -38409,11 +38409,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Code built 2026-12-18 (branch task-712-722-links): packages/backend acceptSignInLink(location) adopts the tokens of a sign-in link that reaches the running app through currentSession, same path as the launch link, nothing kept or logged; apps/mobile/src/platform/links.ts accepts only reps:// with empty host, root path and a fragment, handles one URL once (fingerprint only, never the URL), setup.ts registers one Linking url listener (removed on cleanup); session.tsx signs the account in (same account: no change; another account replaces it and ends its import session; a late restore with no session does not override a link). Tests: mobile jest, backend unit. NOT done (owner action): add the reps:// redirect URL in the hosted Supabase auth settings (docs/runbooks/hosted-auth-settings.md; Question 170 for the accounts). Not device-run; unverified OS hand-over of the link.",
       "history": [
         {
           "date": "2026-12-16",
           "note": "Created by Task 705 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Warm-start sign-in link code built; hosted redirect URL and a device run remain."
         }
       ],
       "was": [],
@@ -38770,7 +38774,7 @@
       "title": "Native invitation link: share the link a trainer creates and open an invitation that arrives as a link in the installed app (token in the fragment, handled once and not kept)",
       "epic": 196,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           176
@@ -38787,11 +38791,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built 2026-12-18 (Question 176 answered: universal link): InviteScreen offers Trimite linkul (invite.shareLink) beside the code when EXPO_PUBLIC_WEB_ORIGIN is set (parseWebRoot in packages/shared, assertWebOriginSetting in app.config.ts; unset: no link button, nothing invented), sharing <web root>/invitatie#token through RN Share, token in screen state only; an invitation link that reaches the app (cold or warm start) opens the invitation screen from a token held in memory only (use-invitation-links.ts, held.ts), signed out waits until sign-in, malformed token shows the invalid-invitation state, fragment cleared; Accept and Decline unchanged. NOT built: associatedDomains, Android intent filters and any domain (depend on Question 170 and the web domain; the runbook lists apple-app-site-association, assetlinks.json and the config fields the owner adds); until then the link opens the web page (owner fallback, unverified). Gaps: root layout wiring not render-tested (row to add); unverified on a device.",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Created by Task 707 for work it deferred. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Share and open built; OS association waits for Question 170."
         }
       ],
       "was": [],

@@ -13,6 +13,7 @@ import { useDashboard } from '../../../apps/web/src/app/dashboard/useDashboard.t
 import type { DashboardLayoutRecord } from '../../../apps/web/src/domains/identity/index.ts';
 import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
 import { t } from '@reps/i18n';
+import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
 import type { DashboardLayout } from '@reps/shared/dashboard';
 import type { Instant } from '@reps/shared/time';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
@@ -32,7 +33,7 @@ afterEach(async () => {
 
 const FOOD = () => t('journal.food.heading');
 const WORKOUT = () => t('journal.workout.heading');
-const action = (name: string, widget: string) => t('dashboard.action', { action: name, widget });
+const action = (name: string, widget: string) => tWidgets('dashboard.action', { action: name, widget });
 
 const layout = (...widgets: [type: string, size: 'S' | 'M' | 'L'][]): DashboardLayout => ({
   version: 1,
@@ -61,7 +62,7 @@ const order = () =>
 
 async function openEdit(user: ReturnType<typeof home>['user']) {
   await user.click(await screen.findByRole('button', { name: t('dashboard.edit') }));
-  return screen.findByRole('button', { name: t('dashboard.done') });
+  return screen.findByRole('button', { name: tWidgets('dashboard.done') });
 }
 
 describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
@@ -69,15 +70,15 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     const { user } = home(width, fakeIdentity());
     await openEdit(user);
     const food = await screen.findByRole('toolbar', { name: FOOD() });
-    expect(within(food).getByRole('button', { name: action(t('dashboard.moveDown'), FOOD()) })).toBeTruthy();
-    expect(within(food).getByRole('button', { name: action(t('dashboard.size'), FOOD()) })).toBeTruthy();
-    expect(within(food).getByRole('button', { name: action(t('dashboard.remove'), FOOD()) })).toBeTruthy();
-    expect(within(food).queryByRole('button', { name: action(t('dashboard.moveUp'), FOOD()) })).toBeNull();
+    expect(within(food).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD()) })).toBeTruthy();
+    expect(within(food).getByRole('button', { name: action(tWidgets('dashboard.size'), FOOD()) })).toBeTruthy();
+    expect(within(food).getByRole('button', { name: action(tWidgets('dashboard.remove'), FOOD()) })).toBeTruthy();
+    expect(within(food).queryByRole('button', { name: action(tWidgets('dashboard.moveUp'), FOOD()) })).toBeNull();
     // The fixed workout card (AC-F098-09) moves but has no Remove; its one size gives no size menu.
     const workout = screen.getByRole('toolbar', { name: WORKOUT() });
-    expect(within(workout).getByRole('button', { name: action(t('dashboard.moveUp'), WORKOUT()) })).toBeTruthy();
-    expect(within(workout).queryByRole('button', { name: action(t('dashboard.remove'), WORKOUT()) })).toBeNull();
-    expect(within(workout).queryByRole('button', { name: action(t('dashboard.size'), WORKOUT()) })).toBeNull();
+    expect(within(workout).getByRole('button', { name: action(tWidgets('dashboard.moveUp'), WORKOUT()) })).toBeTruthy();
+    expect(within(workout).queryByRole('button', { name: action(tWidgets('dashboard.remove'), WORKOUT()) })).toBeNull();
+    expect(within(workout).queryByRole('button', { name: action(tWidgets('dashboard.size'), WORKOUT()) })).toBeNull();
   });
 
   test("UIAC-SCR010-07 AC-F098-03 a move is announced and focus stays on the moved widget's toolbar; Gata saves it", async () => {
@@ -85,14 +86,16 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     const { user } = home(width, identity);
     await openEdit(user);
     const food = await screen.findByRole('toolbar', { name: FOOD() });
-    await user.click(within(food).getByRole('button', { name: action(t('dashboard.moveDown'), FOOD()) }));
+    await user.click(within(food).getByRole('button', { name: action(tWidgets('dashboard.moveDown'), FOOD()) }));
     expect(order()).toEqual([WORKOUT(), FOOD()]);
-    expect(await screen.findByText(t('dashboard.moved', { widget: FOOD(), position: '2', total: '2' }))).toBeTruthy();
+    expect(
+      await screen.findByText(tWidgets('dashboard.moved', { widget: FOOD(), position: '2', total: '2' })),
+    ).toBeTruthy();
     await waitFor(() =>
       expect(document.activeElement?.closest('[role="toolbar"]')?.getAttribute('aria-label')).toBe(FOOD()),
     );
-    await user.click(screen.getByRole('button', { name: t('dashboard.done') }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: t('dashboard.done') })).toBeNull());
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull());
     expect(identity.layoutSaves).toEqual([{ surface: 'client_home', baseRevision: null }]);
     expect(identity.layouts.client_home?.layout.widgets.map((w) => w.type)).toEqual(['workout_start', 'food_today']);
     expect(screen.queryByRole('toolbar')).toBeNull();
@@ -103,38 +106,40 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     const { user } = home(width, identity);
     await openEdit(user);
     const food = await screen.findByRole('toolbar', { name: FOOD() });
-    await user.click(within(food).getByRole('button', { name: action(t('dashboard.size'), FOOD()) }));
-    await user.click(screen.getByRole('menuitem', { name: t('dashboard.size.large') }));
+    await user.click(within(food).getByRole('button', { name: action(tWidgets('dashboard.size'), FOOD()) }));
+    await user.click(screen.getByRole('menuitem', { name: tWidgets('dashboard.size.large') }));
     expect(
-      await screen.findByText(t('dashboard.resized', { widget: FOOD(), size: t('dashboard.size.large') })),
+      await screen.findByText(
+        tWidgets('dashboard.resized', { widget: FOOD(), size: tWidgets('dashboard.size.large') }),
+      ),
     ).toBeTruthy();
 
     await user.click(
       within(screen.getByRole('toolbar', { name: FOOD() })).getByRole('button', {
-        name: action(t('dashboard.remove'), FOOD()),
+        name: action(tWidgets('dashboard.remove'), FOOD()),
       }),
     );
     expect(order()).toEqual([WORKOUT()]);
-    expect(await screen.findByText(t('dashboard.removed', { widget: FOOD() }))).toBeTruthy();
+    expect(await screen.findByText(tWidgets('dashboard.removed', { widget: FOOD() }))).toBeTruthy();
     // Focus goes to the neighbour's toolbar, never lost to the page.
     await waitFor(() =>
       expect(document.activeElement?.closest('[role="toolbar"]')?.getAttribute('aria-label')).toBe(WORKOUT()),
     );
 
-    await user.click(screen.getByRole('button', { name: t('dashboard.add') }));
-    const sheet = await screen.findByRole('dialog', { name: t('dashboard.add') });
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.add') }));
+    const sheet = await screen.findByRole('dialog', { name: tWidgets('dashboard.add') });
     await user.click(within(sheet).getByRole('button', { name: FOOD() }));
     expect(order()).toEqual([WORKOUT(), FOOD()]);
-    expect(await screen.findByText(t('dashboard.added', { widget: FOOD() }))).toBeTruthy();
+    expect(await screen.findByText(tWidgets('dashboard.added', { widget: FOOD() }))).toBeTruthy();
 
-    await user.click(screen.getByRole('button', { name: t('dashboard.reset') }));
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.reset') }));
     expect(order()).toEqual([FOOD(), WORKOUT()]);
     await user.click(
       within(screen.getByRole('toolbar', { name: FOOD() })).getByRole('button', {
-        name: action(t('dashboard.moveDown'), FOOD()),
+        name: action(tWidgets('dashboard.moveDown'), FOOD()),
       }),
     );
-    await user.click(screen.getByRole('button', { name: t('dashboard.cancel') }));
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.cancel') }));
     expect(order()).toEqual([FOOD(), WORKOUT()]);
     expect(identity.layoutSaves).toEqual([]);
   });
@@ -145,7 +150,7 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     const edit = await screen.findByRole('button', { name: t('dashboard.edit') });
     expect(screen.getByText(t('dashboard.offline'))).toBeTruthy();
     await user.click(edit);
-    expect(screen.queryByRole('button', { name: t('dashboard.done') })).toBeNull();
+    expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull();
   });
 
   test('AC-F098-07 a reload shows the saved layout from the server, and offline from the device copy', async () => {
@@ -154,10 +159,10 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     await openEdit(first.user);
     await first.user.click(
       within(await screen.findByRole('toolbar', { name: FOOD() })).getByRole('button', {
-        name: action(t('dashboard.moveDown'), FOOD()),
+        name: action(tWidgets('dashboard.moveDown'), FOOD()),
       }),
     );
-    await first.user.click(screen.getByRole('button', { name: t('dashboard.done') }));
+    await first.user.click(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
     await waitFor(() => expect(identity.layouts.client_home?.revision).toBe(1));
     await resetStrength();
     await closeDeviceStore(); // relaunch
@@ -179,16 +184,16 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     await openEdit(user);
     await user.click(
       within(await screen.findByRole('toolbar', { name: FOOD() })).getByRole('button', {
-        name: action(t('dashboard.moveDown'), FOOD()),
+        name: action(tWidgets('dashboard.moveDown'), FOOD()),
       }),
     );
     // Another device saves first: food removed.
     identity.layouts.client_home = record(2, layout(['workout_start', 'M']));
-    await user.click(screen.getByRole('button', { name: t('dashboard.done') }));
+    await user.click(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
     expect(await screen.findByText(t('dashboard.conflict'))).toBeTruthy();
     expect(order()).toEqual([WORKOUT()]);
     expect(identity.layoutSaves).toEqual([{ surface: 'client_home', baseRevision: 1 }]);
-    expect(screen.queryByRole('button', { name: t('dashboard.done') })).toBeNull();
+    expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull();
   });
 });
 

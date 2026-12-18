@@ -6,6 +6,7 @@ export { ExerciseHistoryScreen, type ProgressSlot, type RecordsSlot } from './Ex
 export { ReassignScreen } from './ReassignScreen.tsx';
 export { ProgressGraph } from './ProgressGraph.tsx';
 export { RecordsSection } from './RecordsSection.tsx';
+export { PlatesDialog } from './dialogs.tsx';
 export { SessionScreen } from './SessionScreen.tsx';
 export { WorkoutsScreen } from './WorkoutsScreen.tsx';
 export { WorkoutStartCard } from './WorkoutStartCard.tsx';

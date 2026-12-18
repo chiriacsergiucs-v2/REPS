@@ -10,6 +10,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { Button } from '../../ui-kit/index.ts';
 import { useOnlineStatus, useServices } from '../services.tsx';
 import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
+import type { Dashboard } from './useDashboard.ts';
 import type { EditContext } from './EditMode.tsx';
 import { WIDGET_SPECS } from './specs.ts';
 import { useDashboard } from './useDashboard.ts';
@@ -24,11 +25,14 @@ export type DashboardHostProps = {
   /** The surface's offer in this build: enabled features only. */
   registry: WidgetRegistry;
   views: WidgetViews;
+  /** Every type the app knows, enabled or not; defaults to the base registry. */
+  known?: WidgetRegistry;
+  ready?: boolean;
   enabled: ReadonlySet<string>;
   titleOf: (type: string) => string;
   banner?: ReactNode;
-  /** Shown instead of the list when it holds no widget (SCR-069 Empty). */
-  empty?: string;
+  /** Shown when the list holds no widget (SCR-069 Empty); rendered by the screen, so first paint does not carry it. */
+  empty?: (dashboard: Dashboard, online: boolean) => ReactNode;
 };
 
 export function DashboardHost({
@@ -36,6 +40,8 @@ export function DashboardHost({
   accountId,
   registry,
   views,
+  known = WIDGET_SPECS,
+  ready = true,
   enabled,
   titleOf,
   banner = null,
@@ -48,14 +54,18 @@ export function DashboardHost({
     accountId,
     identity: data.identity,
     registry,
-    known: WIDGET_SPECS,
+    known,
     enabled,
     titleOf,
+    ready,
   });
-  const ctx: EditContext = useMemo(() => ({ dashboard, registry, titleOf }), [dashboard, registry, titleOf]);
+  const ctx: EditContext = useMemo(
+    () => ({ dashboard, registry, titleOf, views }),
+    [dashboard, registry, titleOf, views],
+  );
   return (
     <>
-      {dashboard.editing ? null : (
+      {dashboard.editing || !ready ? null : (
         <Button variant="text" onPress={dashboard.edit} {...(online ? {} : { blockedReason: t('dashboard.offline') })}>
           {t('dashboard.edit')}
         </Button>
@@ -66,20 +76,7 @@ export function DashboardHost({
           {dashboard.message}
         </p>
       ) : null}
-      {dashboard.layout.widgets.length === 0 && empty ? (
-        <div className="dashboard__empty">
-          <p>{empty}</p>
-          {dashboard.editing ? null : (
-            <Button
-              variant="secondary"
-              onPress={dashboard.edit}
-              {...(online ? {} : { blockedReason: t('dashboard.offline') })}
-            >
-              {t('dashboard.add')}
-            </Button>
-          )}
-        </div>
-      ) : null}
+      {dashboard.layout.widgets.length === 0 ? empty?.(dashboard, online) : null}
       <DashboardGrid
         layout={dashboard.layout}
         views={views}

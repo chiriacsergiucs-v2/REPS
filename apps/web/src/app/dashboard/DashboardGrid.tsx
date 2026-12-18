@@ -11,6 +11,8 @@ import { WidgetFrame } from './WidgetFrame.tsx';
 export type WidgetView = {
   readonly title: () => string;
   readonly render: (placement: WidgetPlacement) => ReactNode;
+  /** A type with config: the chooser shown by "Configurează" and when the widget is added; it calls `onPick` with the config. */
+  readonly configure?: (onPick: (config: Readonly<Record<string, string>>) => void) => ReactNode;
 };
 
 export type WidgetViews = Readonly<Record<string, WidgetView>>;

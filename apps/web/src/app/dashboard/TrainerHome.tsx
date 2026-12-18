@@ -4,8 +4,11 @@
 // widget and no client read is made (UI-D01).
 import type { ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { Button } from '../../ui-kit/index.ts';
+import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
+import { TRAINER_SPECS } from './specs-trainer.ts';
 import { DashboardHost } from './DashboardHost.tsx';
 import { TRAINER_HOME_ENABLED, TRAINER_HOME_REGISTRY, TRAINER_HOME_VIEWS, trainerHomeTitle } from './trainer-home.tsx';
 
@@ -14,7 +17,7 @@ export function TrainerHome(): ReactElement | null {
   if (!account) return null;
   return (
     <div className="screen">
-      <ScreenTitle>{t('trainerHome.title')}</ScreenTitle>
+      <ScreenTitle>{tWidgets('trainerHome.title')}</ScreenTitle>
       <DashboardHost
         key={account.id}
         surface="trainer_home"
@@ -23,7 +26,21 @@ export function TrainerHome(): ReactElement | null {
         views={TRAINER_HOME_VIEWS}
         enabled={TRAINER_HOME_ENABLED}
         titleOf={trainerHomeTitle}
-        empty={t('trainerHome.empty')}
+        known={TRAINER_SPECS}
+        empty={(dashboard, online) => (
+          <div className="dashboard__empty">
+            <p>{tWidgets('trainerHome.empty')}</p>
+            {dashboard.editing ? null : (
+              <Button
+                variant="secondary"
+                onPress={dashboard.edit}
+                {...(online ? {} : { blockedReason: t('dashboard.offline') })}
+              >
+                {tWidgets('dashboard.add')}
+              </Button>
+            )}
+          </div>
+        )}
       />
     </div>
   );

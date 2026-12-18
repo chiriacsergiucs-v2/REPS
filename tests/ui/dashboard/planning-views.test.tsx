@@ -120,10 +120,14 @@ describe('Questions page', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(openQuestions.length);
     expect(screen.getByText(`${openQuestions.length} din ${questions.length} întrebări`)).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: 'Tip' }), { target: { value: 'risk' } });
-    await waitFor(() =>
-      expect(within(screen.getByRole('list', { name: 'Întrebări deschise' })).getAllByRole('listitem')).toHaveLength(
-        openQuestions.filter((q) => q.kind === 'risk').length,
-      ),
+    // Each poll runs role queries over every open question (about 90 items, growing with the store); under CI load one
+    // poll can take longer than waitFor's default 1 s, so the wait is sized for the list, not the assertion relaxed.
+    await waitFor(
+      () =>
+        expect(within(screen.getByRole('list', { name: 'Întrebări deschise' })).getAllByRole('listitem')).toHaveLength(
+          openQuestions.filter((q) => q.kind === 'risk').length,
+        ),
+      { timeout: 5000 },
     );
     expect(window.location.hash).toBe('#/intrebari?tip=risk');
   });

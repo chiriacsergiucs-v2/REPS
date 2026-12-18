@@ -90,6 +90,22 @@
       "licence": "owner-owned (owner instruction 2026-12-14)",
       "edited": "§10 Length budget: 83% cut changed to 70% (owner instruction 2026-12-14, D-719); otherwise unchanged",
       "repository rules win": "on by default through the SessionStart hook in .claude/settings.json (D-719); the skill's own exemption keeps code, comments, commits, docs and pull requests in plain prose; the `ultracave`, `megacave` and `/caveman-compress` it names are not vendored"
+    },
+    "ui-ux-pro-max": {
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "sha": "babcba7",
+      "licence": "MIT (LICENSE in folder)",
+      "omitted": "scripts/tests/ (upstream test suite and fixtures)",
+      "repository rules win": "design source and QG-16 rule Reps app screens; no analytics or telemetry (QG-08)"
+    },
+    "impeccable": {
+      "source": "https://github.com/pbakaus/impeccable",
+      "path": ".claude/skills/impeccable",
+      "sha": "e27f603",
+      "licence": "Apache-2.0 (LICENSE in folder)",
+      "repository rules win": "design source and QG-16 rule Reps app screens; no binary download or live browser mode without the owner's consent (QG-08, QG-21)",
+      "omitted": "scripts/ (binary launcher, live-browser and font-index files; the SKILL.md steps that call scripts/impeccable do not run here)"
     }
   }
 }

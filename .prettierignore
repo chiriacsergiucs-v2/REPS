@@ -40,6 +40,8 @@ goals/
 .claude/skills/vercel-cli-with-tokens/
 .claude/skills/vercel-optimize/
 .claude/skills/web-design-guidelines/
+.claude/skills/ui-ux-pro-max/
+.claude/skills/impeccable/
 .claude/skills/writing-guidelines/
 # Vendored third-party agents (D-717, .claude/vendored-agents.json): copied unchanged, same reason.
 .claude/agents/

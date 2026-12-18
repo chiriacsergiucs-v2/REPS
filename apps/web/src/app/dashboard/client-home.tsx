@@ -9,7 +9,7 @@ import type { WidgetRegistry } from '@reps/shared/dashboard';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import type { WidgetViews } from './DashboardGrid.tsx';
-import { enabledSpecs, FOOD_TODAY, WORKOUT_START } from './specs.ts';
+import { FOOD_TODAY, WORKOUT_START } from './specs.ts';
 
 function FoodToday(): ReactElement | null {
   const ctx = useFoodContext();
@@ -22,10 +22,11 @@ function WorkoutStart(): ReactElement | null {
   return ctx ? <WorkoutStartCard ctx={ctx} /> : null;
 }
 
-const FEATURES: Readonly<Record<string, boolean>> = { 'F-017': __FEATURE_F_017__, 'F-018': __FEATURE_F_018__ };
-
-/** The client-home registry of this build: the types whose feature is enabled. */
-export const CLIENT_HOME_REGISTRY: WidgetRegistry = enabledSpecs((feature) => FEATURES[feature] === true);
+/** The client-home registry of this build: the types whose feature is enabled, in default order. */
+export const CLIENT_HOME_REGISTRY: WidgetRegistry = [
+  ...(__FEATURE_F_017__ ? [FOOD_TODAY] : []),
+  ...(__FEATURE_F_018__ ? [WORKOUT_START] : []),
+];
 
 export const CLIENT_HOME_VIEWS: WidgetViews = {
   ...(__FEATURE_F_017__

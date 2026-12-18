@@ -27,8 +27,3 @@ export const WORKOUT_START: WidgetSpec = {
 
 /** Every type this build registers, in default order. */
 export const WIDGET_SPECS: WidgetRegistry = [FOOD_TODAY, WORKOUT_START];
-
-/** The registry of the enabled features only (the host passes this to the model, C-PL-06). */
-export function enabledSpecs(enabled: (feature: string) => boolean): WidgetRegistry {
-  return WIDGET_SPECS.filter((spec) => enabled(spec.feature));
-}

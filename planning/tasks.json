@@ -37912,7 +37912,7 @@
       "title": "Presentation page at /dashboard and technical dashboards under /dashboard-technical",
       "epic": 192,
       "milestone": "mvp",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -37924,7 +37924,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) and the tooling epics 192 and 193 are left out (owner answers). Category = epic title (owner answer). Screens are grouped by milestone (earliest milestone with a task in one of the screen's feature epics) and the table has milestone jump links. Uncovered items are rows in planning/test-gaps.md. Design-language picker added: checked in Chromium (nine radios, scores, switch and reload persistence, no page errors); lint, format, typecheck, docs:check and presentation test pass locally. Not pushed, merged, deployed or live-verified.",
+      "evidence": "Built locally: scripts/build-presentation.mjs writes the page; tests/docs/presentation.test.mjs (6 tests) passes; rendered in Chromium (43 screen cards from 166 artboards, planner move updates counts, theme and surface switch the drawings). Not pushed, merged, deployed or live-verified. Dropped tasks (31) and the tooling epics 192 and 193 are left out (owner answers). Category = epic title (owner answer). Screens are grouped by milestone (earliest milestone with a task in one of the screen's feature epics) and the table has milestone jump links. Uncovered items are rows in planning/test-gaps.md. Design-language picker added: checked in Chromium (nine radios, scores, switch and reload persistence, no page errors); lint, format, typecheck, docs:check and presentation test pass locally. Not pushed, merged, deployed or live-verified. Merged and live in PRs #197 (page), #199 (section titles), #200 (design-language picker), #277 (Sand and Sage languages) and #279 (reps. design language), all merged 2026-12-16 to 2026-12-18; status corrected by the goal run.",
       "history": [
         {
           "date": "2026-12-16",
@@ -37937,6 +37937,10 @@
         {
           "date": "2026-12-17",
           "note": "Theme picker on /dashboard gained a design-language picker (nine languages, approximated colors and corner radii, scores as given by the owner; Radix Themes unscored); same picker published to the Reps theme changer artifact."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Goal run (goals/run.md): every acceptance item shipped in the merged PRs above; the record still said partly done. Marked done on that evidence (Ruling: recommended option, no question asked)."
         }
       ],
       "was": [],

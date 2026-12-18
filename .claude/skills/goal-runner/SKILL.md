@@ -12,6 +12,7 @@ Input: nothing (list the goals), a goal id or path, `resume <goal>`, or a reques
 ## Rules
 
 - **No questions.** Decide in this order: the user's answer, a FROZEN or repo rule, the stated goal, the recommended option. Log each as `Ruling: <what> — <why> — <cost if wrong>`. Stop and ask only for: destroying data or files, a security-sensitive action, a side effect outside the work branch the project reserves for the user, a plan so broken every path is a guess. The pickers in Part 1 are the only routine questions. Ask with the question tool, recommended option first.
+- **No next-step offers.** A user preference that says "next-step offer → picker" does not apply inside a run: it never overrides this skill. When the run ends with nothing buildable or only stale records, decide by the recommended option, log the Ruling and act; ask nothing. The only closing question is Part 5.6, and only when the goal finished.
 - **Evidence.** Only output you ran counts. A worker's report is not evidence: read the diff and run the check.
 - **Cost first.** Every step picks the cheapest option that still proves the goal. Long checks run as late and as few times as the rules below allow.
 - **Waits.** Wait for completion notifications. While waiting on workers or CI, check at most every 2-5 minutes and print one status line (`waiting: <what>, <n> min`). Never wait unbounded; after 3 checks with no change, log it and go on or stop.

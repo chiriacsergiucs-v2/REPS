@@ -132,11 +132,11 @@ as a behaviour change (QG-09). No person is named: roles are assigned in FLOW 07
 | Business rules (BR) | 51 | 51 / 51 | none | none |
 | Test vectors (TV) | 41 | 41 / 41 | none | none |
 
-Revision 2026-12-09 (FLOW 09), recounted by script over this file: 323 ids (T-001..T-323), of which T-185 is retired;
+Revision 2026-12-09 (FLOW 09), recounted by script over this file: 323 ids (T-001..T-325), of which T-185 is retired;
 322 active: ready 318, blocked 4 (T-159: pilot participants' tools; T-206: OD-4; T-211: OD-2, OA-08; T-215: OD-2, OA-08). T-043
 is no longer blocked. Revision 2026-12-19 (plan task PT-001, ADR-025): T-311 and T-312 added for the view `food_day_macro_totals`. Revision 2026-12-14 (WP-053, D-462): T-088 and T-163 are ready (OPEN-305 answered: seven days). Revision 2026-12-14 (WP-062, D-476): T-160 is ready (OPEN-312 base format and formula cells decided; T-159 stays blocked until the pilot check in the participants' tools). Revision 2026-12-14 (owner approval, plan task PT-047, change class C3): T-246 added for AC-F048-05 (Screen Wake Lock). Revision 2026-12-14 (owner decision, G-141, D-475, change class C3): T-220 no longer expects a discard of an unconfirmed finish; it expects the refusal (UI-D21). Revision 2026-12-14 (owner approval, features F-091 and F-092, change class C5): T-247..T-260 added for AC-F091-01..05, AC-F092-01..05 and the ad-free record (D-479). Revision 2026-12-15 (owner approval, features F-093, F-094 and F-095, change class C5): T-261..T-285 added for AC-F093-01..08, AC-F094-01..06 and AC-F095-01..06 (D-482..D-485). Revision 2026-12-15 (owner approval, G-141, D-486, change class C4): T-220 also expects a finish answered `unauthenticated` to open sign-in with the expired-session banner, keeping the frozen draft (SM-3 row 18).
 Revision 2026-12-15 (owner decision OD-5 in part, WP-065, change class C3): T-286..T-293 added for AC-F001-05..AC-F001-09 (ADR-028, D-494).
-Revision 2026-12-18 (Task 753, F-098, ADR-033): T-316..T-323 added for AC-F098-01..13, BR-050 and BR-051, assigned to Tasks 755 to 762 in `planning/tasks.json` (D-728).
+Revision 2026-12-18 (Task 753, F-098, ADR-033): T-318..T-325 added for AC-F098-01..13, BR-050 and BR-051, assigned to Tasks 755 to 762 in `planning/tasks.json` (D-728).
 Revision 2026-12-15 (Task 78, BR-049): T-313..T-315 added for the multi-day repeat (TV-039..TV-041), assigned to Tasks 79 and 80 in `planning/tasks.json`, since the work packages are frozen (D-728).
 Revision 2026-12-15 (owner scope change C5, WP-099..WP-101): T-300..T-309 added for AC-F055-01..03, AC-F096-01..07 and AC-F097-01..05 (D-495..D-497).
 Revision 2026-12-09 (FLOW 11, WP-003): T-183 is ready, its values set by D-439 and D-440.
@@ -677,14 +677,14 @@ the dialog), which list them in `needs.tests`.
 
 | Test | What it proves | Level | P/N/B | Covers | Fixtures | Mocks | Determinism | CI stage | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-316 | validateLayout returns each BR-050 kind (unknown type, wrong surface, size not allowed, duplicated singleton, fixed widget removed, invalid config, 25 widgets, over 8 KB) and never repairs or cuts the layout | unit | N,B | AC-F098-04, AC-F098-13, BR-050 | — | — | D1 | S1 | identity | ready |
-| T-317 | moveWidget, resizeWidget, addWidget, removeWidget and defaultLayout return the expected list; reconcileLayout drops a widget of a disabled feature, and a pinned-client widget whose relationship is not in the connections or whose category is not shared, and reports each; the 2-column flow leaves a half row empty after an S before an M | unit | P,N | AC-F098-02, AC-F098-05, AC-F098-09, AC-F098-12, BR-050 | — | — | D1 | S1 | identity | ready |
-| T-318 | Only the owner reads its rows for each surface; a direct insert, update or delete is refused; a trainer with every grant receives no client layout (BR-051) | integration | N | AC-F098-10, BR-051 | FX-01 | — | D4 | S3 | identity | ready |
-| T-319 | set_dashboard_layout: a repeated operation id returns the stored result, a changed payload is operation_conflict, a stale base revision returns the current record, the server refuses every BR-050 kind, a 25th widget and a layout over 8 KB with nothing stored | integration | P,N,B | AC-F098-04, AC-F098-07, AC-F098-08, AC-F098-13, BR-050 | FX-01 | — | D4 | S3 | identity | ready |
-| T-320 | A new account's Journal today shows the default layout equal to SCR-010 before F-098; one failing widget leaves the others usable; the workout widget is one tap from landing and has no Remove, at 390 and 1280 px | component | P,N | AC-F098-01, AC-F098-06, AC-F098-09 | FX-04 | M-backend | D1 | S2 | identity | ready |
-| T-321 | Edit mode with buttons only: move, size, add, remove, reset and done; each change announced with focus on the toolbar; a stored widget of a disabled feature is reported; a stale save shows the conflict and the saved layout; a reload shows the saved layout, at 390 and 1280 px | component | P,N | AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-07, AC-F098-08 | FX-04 | M-backend | D1 | S2 | identity | ready |
-| T-322 | The trainer-home link on SCR-030 is absent with no client and no pending invitation and present with one accepted client; SCR-069 shows its own layout, not the client home; opened by URL with no client it shows the empty My clients widget; on SCR-069 "Mută sus" moves a widget, announces it and keeps focus on its toolbar | component | P,N | AC-F098-02, AC-F098-03, AC-F098-11 | FX-04 | M-backend | D1 | S2 | identity | ready |
-| T-323 | A pinned-client widget stores only the relationship id; after the connection ends or the grant is revoked reconcile drops the widget before any client read and the message shows no client data; no trainer widget shows a total, average or count over client entries | component | N | AC-F098-12, AC-F003-04 | FX-04 | M-backend | D1 | S2 | identity | ready |
+| T-318 | validateLayout returns each BR-050 kind (unknown type, wrong surface, size not allowed, duplicated singleton, fixed widget removed, invalid config, 25 widgets, over 8 KB) and never repairs or cuts the layout | unit | N,B | AC-F098-04, AC-F098-13, BR-050 | — | — | D1 | S1 | identity | ready |
+| T-319 | moveWidget, resizeWidget, addWidget, removeWidget and defaultLayout return the expected list; reconcileLayout drops a widget of a disabled feature, and a pinned-client widget whose relationship is not in the connections or whose category is not shared, and reports each; the 2-column flow leaves a half row empty after an S before an M | unit | P,N | AC-F098-02, AC-F098-05, AC-F098-09, AC-F098-12, BR-050 | — | — | D1 | S1 | identity | ready |
+| T-320 | Only the owner reads its rows for each surface; a direct insert, update or delete is refused; a trainer with every grant receives no client layout (BR-051) | integration | N | AC-F098-10, BR-051 | FX-01 | — | D4 | S3 | identity | ready |
+| T-321 | set_dashboard_layout: a repeated operation id returns the stored result, a changed payload is operation_conflict, a stale base revision returns the current record, the server refuses every BR-050 kind, a 25th widget and a layout over 8 KB with nothing stored | integration | P,N,B | AC-F098-04, AC-F098-07, AC-F098-08, AC-F098-13, BR-050 | FX-01 | — | D4 | S3 | identity | ready |
+| T-322 | A new account's Journal today shows the default layout equal to SCR-010 before F-098; one failing widget leaves the others usable; the workout widget is one tap from landing and has no Remove, at 390 and 1280 px | component | P,N | AC-F098-01, AC-F098-06, AC-F098-09 | FX-04 | M-backend | D1 | S2 | identity | ready |
+| T-323 | Edit mode with buttons only: move, size, add, remove, reset and done; each change announced with focus on the toolbar; a stored widget of a disabled feature is reported; a stale save shows the conflict and the saved layout; a reload shows the saved layout, at 390 and 1280 px | component | P,N | AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-07, AC-F098-08 | FX-04 | M-backend | D1 | S2 | identity | ready |
+| T-324 | The trainer-home link on SCR-030 is absent with no client and no pending invitation and present with one accepted client; SCR-069 shows its own layout, not the client home; opened by URL with no client it shows the empty My clients widget; on SCR-069 "Mută sus" moves a widget, announces it and keeps focus on its toolbar | component | P,N | AC-F098-02, AC-F098-03, AC-F098-11 | FX-04 | M-backend | D1 | S2 | identity | ready |
+| T-325 | A pinned-client widget stores only the relationship id; after the connection ends or the grant is revoked reconcile drops the widget before any client read and the message shows no client data; no trainer widget shows a total, average or count over client entries | component | N | AC-F098-12, AC-F003-04 | FX-04 | M-backend | D1 | S2 | identity | ready |
 
 ## Reverse index: acceptance criteria → tests
 
@@ -706,7 +706,7 @@ the dialog), which list them in `needs.tests`.
 | AC-F003-01 | T-010, T-011, T-012 |
 | AC-F003-02 | T-013 |
 | AC-F003-03 | T-014, T-272 |
-| AC-F003-04 | T-015, T-265, T-312, T-323 |
+| AC-F003-04 | T-015, T-265, T-312, T-325 |
 | AC-F003-05 | T-016 |
 | AC-F004-01 | T-021, T-022, T-193 |
 | AC-F004-02 | T-023 |
@@ -878,19 +878,19 @@ the dialog), which list them in `needs.tests`.
 | AC-F097-03 | T-307 |
 | AC-F097-04 | T-308 |
 | AC-F097-05 | T-309 |
-| AC-F098-01 | T-320 |
-| AC-F098-02 | T-317, T-321, T-322 |
-| AC-F098-03 | T-321, T-322 |
-| AC-F098-04 | T-316, T-319 |
-| AC-F098-05 | T-317, T-321 |
-| AC-F098-06 | T-320 |
-| AC-F098-07 | T-319, T-321 |
-| AC-F098-08 | T-319, T-321 |
-| AC-F098-09 | T-317, T-320 |
-| AC-F098-10 | T-318 |
-| AC-F098-11 | T-322 |
-| AC-F098-12 | T-317, T-323 |
-| AC-F098-13 | T-316, T-319 |
+| AC-F098-01 | T-322 |
+| AC-F098-02 | T-319, T-323, T-324 |
+| AC-F098-03 | T-323, T-324 |
+| AC-F098-04 | T-318, T-321 |
+| AC-F098-05 | T-319, T-323 |
+| AC-F098-06 | T-322 |
+| AC-F098-07 | T-321, T-323 |
+| AC-F098-08 | T-321, T-323 |
+| AC-F098-09 | T-319, T-322 |
+| AC-F098-10 | T-320 |
+| AC-F098-11 | T-324 |
+| AC-F098-12 | T-319, T-325 |
+| AC-F098-13 | T-318, T-321 |
 
 ## Reverse index: business rules → tests
 
@@ -945,8 +945,8 @@ the dialog), which list them in `needs.tests`.
 | BR-047 | T-001, T-003, T-120 |
 | BR-048 | T-237, T-239, T-241 |
 | BR-049 | T-313, T-314, T-315 |
-| BR-050 | T-316, T-317, T-319 |
-| BR-051 | T-318 |
+| BR-050 | T-318, T-319, T-321 |
+| BR-051 | T-320 |
 
 ## Reverse index: test vectors → tests
 

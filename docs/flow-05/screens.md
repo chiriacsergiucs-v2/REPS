@@ -2912,9 +2912,9 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F096-07 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-306) |
 | AC-F097-03 | A draft is not plotted; no screen issues it | Unit test (T-307) |
 | AC-F097-05 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-309) |
-| AC-F098-04 | Layout validation and refusal; the server answers it | Unit and integration tests (T-316, T-319) |
-| AC-F098-10 | Reads and writes by another account; no screen issues them | Security test (T-318) |
-| AC-F098-13 | The limit is refused by the model and the server | Unit and integration tests (T-316, T-319) |
+| AC-F098-04 | Layout validation and refusal; the server answers it | Unit and integration tests (T-318, T-321) |
+| AC-F098-10 | Reads and writes by another account; no screen issues them | Security test (T-320) |
+| AC-F098-13 | The limit is refused by the model and the server | Unit and integration tests (T-318, T-321) |
 
 ## Decisions of this document
 

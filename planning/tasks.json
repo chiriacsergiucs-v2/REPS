@@ -39404,7 +39404,7 @@
         ],
         "tests": []
       },
-      "evidence": "Design record written on branch claude/elegant-planck-t5naue (pull request opened with this task): docs/flow-03/functional-specs.md F-098 with AC-F098-01..13; docs/flow-03/business-rules.md BR-050, BR-051; docs/flow-04/contracts.md C-PL-06, C-ID-13, C-ID-14 and section 5 rows; docs/flow-04/data-model.md entity DashboardLayout and the deletion row; docs/flow-05/screens.md SCR-010 dashboard layout and UIAC-SCR010-05..08, SCR-030 link and UIAC-SCR030-05, new SCR-069 Trainer home with UIAC-SCR069-01..03, acceptance coverage rows; docs/flow-05/navigation.md RT-45; docs/flow-05/components.md CMP-213..CMP-215; docs/flow-05/ui-tests.md rows; docs/flow-06/test-matrix.md T-316..T-323 assigned to Tasks 755 to 762; docs/ui-inventory/inventory.md UI-127..UI-130. pnpm check:coverage passed (AC 201, BR 51). Both acceptance items hold: the nine spec criteria map to AC-F098-01..09 with test rows, and C-ID-14 names its typed error kinds and receipt behaviour.",
+      "evidence": "Design record written on branch claude/elegant-planck-t5naue (pull request opened with this task): docs/flow-03/functional-specs.md F-098 with AC-F098-01..13; docs/flow-03/business-rules.md BR-050, BR-051; docs/flow-04/contracts.md C-PL-06, C-ID-13, C-ID-14 and section 5 rows; docs/flow-04/data-model.md entity DashboardLayout and the deletion row; docs/flow-05/screens.md SCR-010 dashboard layout and UIAC-SCR010-05..08, SCR-030 link and UIAC-SCR030-05, new SCR-069 Trainer home with UIAC-SCR069-01..03, acceptance coverage rows; docs/flow-05/navigation.md RT-45; docs/flow-05/components.md CMP-213..CMP-215; docs/flow-05/ui-tests.md rows; docs/flow-06/test-matrix.md T-318..T-325 assigned to Tasks 755 to 762; docs/ui-inventory/inventory.md UI-127..UI-130. pnpm check:coverage passed (AC 201, BR 51). Both acceptance items hold: the nine spec criteria map to AC-F098-01..09 with test rows, and C-ID-14 names its typed error kinds and receipt behaviour.",
       "history": [
         {
           "date": "2026-12-18",
@@ -39469,8 +39469,8 @@
           "Given a pinned-client widget whose relationship id is not in the account's connections, or whose needed category is not shared there, when reconcileLayout runs with listMyConnections (C-CO-07), then the widget is dropped and reported before any client read."
         ],
         "tests": [
-          "T-316",
-          "T-317"
+          "T-318",
+          "T-319"
         ]
       },
       "evidence": "",
@@ -39512,8 +39512,8 @@
           "AC-F098-13"
         ],
         "tests": [
-          "T-318",
-          "T-319"
+          "T-320",
+          "T-321"
         ]
       },
       "evidence": "",
@@ -39553,7 +39553,7 @@
           "UIAC-SCR010-05"
         ],
         "tests": [
-          "T-320"
+          "T-322"
         ]
       },
       "evidence": "",
@@ -39594,7 +39594,7 @@
           "UIAC-SCR010-08"
         ],
         "tests": [
-          "T-321"
+          "T-323"
         ]
       },
       "evidence": "",
@@ -39701,7 +39701,7 @@
           "Given an account with no client relationship, when /conexiuni/panou is opened by URL, then the layout loads with the empty My clients widget and no client read is made."
         ],
         "tests": [
-          "T-322"
+          "T-324"
         ]
       },
       "history": [
@@ -39744,7 +39744,7 @@
           "UIAC-SCR069-02"
         ],
         "tests": [
-          "T-323"
+          "T-325"
         ]
       },
       "history": [

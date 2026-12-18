@@ -21347,7 +21347,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Design drawn: UI-145 scan fallback sheet in 4 themes (docs/ui-inventory/drawings, goal run goals/ready-2026-12-18.md). The sheet is not built; it needs the scan trigger of Task 253."
+        }
+      ],
       "was": [
         "PT-631"
       ],

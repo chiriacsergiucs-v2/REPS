@@ -145,7 +145,15 @@ Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `a
 | UI-135 | WeekStrip (CMP-220) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/WeekStrip`) | in scope (parents SCR-010) |
 | UI-136 | BottomSheet (CMP-221) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/BottomSheet`) | in scope (parents CMP-215) |
 | UI-137 | Banner (CMP-222) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Banner`) | in scope (parents SCR-010, SCR-069) |
+| UI-138 | Activity (SCR-062) /antrenamente/activitate | page | athlete | F-018 Strength set logging with resume last set | strength | screens.md › SCR-062 | drawn | in scope |
+| UI-139 | Weekly summary (SCR-063) /saptamana | page | athlete | F-017 Food journal day view and daily totals; F-018 Strength set logging with resume last set | app | screens.md › SCR-063 | drawn | in scope |
+| UI-140 | Nutrition report (SCR-064) /mancare/raport | page | athlete | F-017 Food journal day view and daily totals | food | screens.md › SCR-064 | drawn | in scope |
+| UI-141 | History (SCR-065) /istoric | page | athlete | F-017 Food journal day view and daily totals; F-018 Strength set logging with resume last set | app | screens.md › SCR-065 | drawn | in scope |
+| UI-142 | Saved meals (SCR-066) /mancare/mese | page | athlete | F-017 Food journal day view and daily totals | food | screens.md › SCR-066 | drawn | in scope |
+| UI-143 | Nutrient analysis (SCR-067) /mancare/analiza | page | athlete | F-017 Food journal day view and daily totals; F-094 Nutrient values on food entries | food | screens.md › SCR-067 | drawn | in scope |
+| UI-144 | Routine items (SCR-068) /mancare/rutine | page | athlete | F-017 Food journal day view and daily totals | food | screens.md › SCR-068 | drawn | in scope |
+| UI-145 | Scan fallback sheet (Task 334, PT-631) | dialog | athlete | F-017 Food journal day view and daily totals | food | planning Task 334 (no screen id yet) | drawn | in scope |
 
-Totals: 41 screens and dialogs, 85 components, 126 items; 41 drawn (UI-001 to UI-041, all screens; components not drawn separately). Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
+Totals: 41 screens and dialogs, 85 components, 126 items; 41 drawn (UI-001 to UI-041, all screens; components not drawn separately). Added 2026-12-18: UI-138 to UI-145 (SCR-062 to SCR-068 and the scan fallback sheet of Task 334), each in 4 themes (`drawings/gen-ui-138-145.py`; dark glass drawn with `kit.py`, the other themes by `themes.py`); the totals above count the original 126 items. Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
 
 Notes: CMP-027 is deliberately unassigned (components.md). SCR-057 has a section and route RT-33 but no screen-index row: a gap in screens.md. Domain components with no parent named are marked by their screens. Role is derived, not stated: [VERIFY].

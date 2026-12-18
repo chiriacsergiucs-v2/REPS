@@ -27,7 +27,7 @@ def transform(html,theme):
 if __name__=='__main__':
     import sys,os,glob
     src,dst=sys.argv[1],sys.argv[2]
-    names=['Main.dc.html']+[os.path.basename(f) for f in sorted(glob.glob(os.path.join(src,'UI-0[0-9][0-9].dc.html')))]
+    names=['Main.dc.html']+[os.path.basename(f) for f in sorted(glob.glob(os.path.join(src,'UI-[0-9][0-9][0-9].dc.html')))]
     for n in names:
         uid='UI-001' if n=='Main.dc.html' else n[:6]
         h=open(os.path.join(src,n)).read()

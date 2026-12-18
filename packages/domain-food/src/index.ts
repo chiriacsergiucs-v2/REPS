@@ -76,3 +76,32 @@ export {
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
+export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export {
+  foodSuggestions,
+  type FoodSuggestions,
+  type RoutineSources,
+  type SuggestionError,
+} from './data/suggestions.ts';
+export {
+  dayNetCarbs,
+  entryNetCarbs,
+  isDueOn,
+  netCarbs,
+  offeredSuggestions,
+  savedMealTotals,
+  suggestionsFor,
+  type DayNetCarbs,
+  type NetCarbs,
+  type NetCarbsError,
+  type RoutineItem,
+  type SavedMeal,
+  type SavedMealError,
+  type SavedMealInput,
+  type SavedMealLine,
+  type SavedMealLineInput,
+  type SavedMealTotal,
+  type Suggestion,
+  type SuggestionState,
+  type SuggestionStatus,
+} from './model/index.ts';

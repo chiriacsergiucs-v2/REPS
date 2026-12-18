@@ -163,7 +163,7 @@ const TOTAL_COLUMNS =
   'journalDate:journal_date,unit:energy_unit,totalUnrounded:total_unrounded::text,entryCount:entry_count';
 
 /** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals. */
-function canonical(value: string | null): Decimal | null {
+export function canonical(value: string | null): Decimal | null {
   if (value === null) return null;
   if (!value.includes('.')) return value as Decimal;
   const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');

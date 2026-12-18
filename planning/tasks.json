@@ -39871,7 +39871,7 @@
       "epic": 198,
       "milestone": "v1",
       "status": "done",
-      "evidence": "Built in PR #300: eight client-home widgets, each in the lazy chunk client-home-more.tsx (loaded by ClientHome right after first paint, the stored layout is read once it is in, so the start bundle stays at 119,264 of 119,429 gzip bytes, D-481): Nutrients vs targets (getNutrientTargets, then TargetProgress), Week calories trend (food series read, LineChart with its table), Repeat a recent entry (newest entry of today, RepeatEntryDialog, repeatFoodEntry), Quick energy add (link to the direct energy form), Estimated 1RM (listSessions with exerciseRecords; config holds only exerciseId; chooser in Configurează and when added), Plate calculator shortcut (PlatesDialog with the saved equipment), Exercise reminders (reminders, owner only) and Recent trainer notes (listUnreadNotes, listSessionNotes). Each has its own loading, empty and error with retry. Data: specs-more.ts and migration 20261224030400 (rows checked by tests/shared/dashboard-registry.test.ts); configureWidget in @reps/shared/dashboard; texts in packages/i18n/src/ro-widgets.ts. Not found in the repo: a stored \"last target\" for the plate calculator, so the shortcut opens the breakdown with an empty target (question for the owner). T-323..: no new tests (D-729), rows in planning/test-gaps.md.",
+      "evidence": "Built in PR #303: eight client-home widgets, each in the lazy chunk client-home-more.tsx (loaded by ClientHome right after first paint, the stored layout is read once it is in, so the start bundle stays at 119,264 of 119,429 gzip bytes, D-481): Nutrients vs targets (getNutrientTargets, then TargetProgress), Week calories trend (food series read, LineChart with its table), Repeat a recent entry (newest entry of today, RepeatEntryDialog, repeatFoodEntry), Quick energy add (link to the direct energy form), Estimated 1RM (listSessions with exerciseRecords; config holds only exerciseId; chooser in Configurează and when added), Plate calculator shortcut (PlatesDialog with the saved equipment), Exercise reminders (reminders, owner only) and Recent trainer notes (listUnreadNotes, listSessionNotes). Each has its own loading, empty and error with retry. Data: specs-more.ts and migration 20261224030400 (rows checked by tests/shared/dashboard-registry.test.ts); configureWidget in @reps/shared/dashboard; texts in packages/i18n/src/ro-widgets.ts. Not found in the repo: a stored \"last target\" for the plate calculator, so the shortcut opens the breakdown with an empty target (question for the owner). T-323..: no new tests (D-729), rows in planning/test-gaps.md.",
       "was": [],
       "sources": [],
       "needs": {
@@ -39895,7 +39895,7 @@
         },
         {
           "date": "2026-12-18",
-          "note": "Task 763 built (PR #300). Plate shortcut: no stored last target exists in the repo; it opens with an empty target."
+          "note": "Task 763 built (PR #303). Plate shortcut: no stored last target exists in the repo; it opens with an empty target."
         }
       ]
     },

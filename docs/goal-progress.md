@@ -37,7 +37,7 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 | Task | PR | Status |
 | --- | --- | --- |
 | 761 Trainer home SCR-069 at /conexiuni/panou, link on SCR-030 | #299 | merged (verify green on 967f5ae, run 50386386726) |
-| 763 Additional client widgets (8) | #300 | ready; merge when verify is green |
+| 763 Additional client widgets (8) | #303 | ready; merge when verify is green |
 
 Handoff (track A):
 

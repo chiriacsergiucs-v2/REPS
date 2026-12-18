@@ -22,7 +22,9 @@ export const ELIGIBLE_FEATURES = [
   'F-032',
   'F-033',
   'F-045',
+  'F-046',
   'F-048',
+  'F-049',
   'F-051',
   'F-055',
   'F-056',
@@ -42,8 +44,17 @@ export const ELIGIBLE_FEATURES = [
 
 export type FeatureId = (typeof ELIGIBLE_FEATURES)[number];
 
+/**
+ * Built behind a constant but not selected by the owner yet (Tasks 237, 240; `docs/flow-10/scope-manifest.json` does not
+ * list them): F-046 superset grouping and F-049 warm-up marking. They stay out of the build until the owner selects them
+ * (D-728 owner selection, 7.2 item 7); selecting one is removing its id from this list together with the manifest update.
+ */
+export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
+
 /** Enabled in this build: every selected feature (FLOW 10 approved all 27 eligible features; F-091 to F-095 were added by C5 changes). */
-export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES;
+export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filter(
+  (id) => !AWAITING_SELECTION.includes(id),
+);
 
 export function isEnabled(id: FeatureId, enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): boolean {
   return enabled.includes(id);

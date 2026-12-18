@@ -183,4 +183,15 @@ export const roStrength = {
   'exerciseHistory.empty': 'Niciun set înregistrat pentru acest exercițiu',
   /** proposed here: a failed export read. */
   'export.failed': 'Exportul nu a reușit. Încearcă din nou.',
+
+  /** proposed here (Task 237, F-046): superset grouping of exercises in a workout. */
+  'strength.superset.label': 'Superset',
+  'strength.superset.with': 'Superset cu {exercises}',
+  'strength.superset.groupWith': 'Grupează cu {exercise}',
+  'strength.superset.ungroup': 'Scoate din superset',
+  'strength.superset.groupTitle': 'Superset: {exercises}',
+  'strength.superset.set': '{exercise} · {summary}',
+  /** proposed here (Task 240, F-049): the warm-up mark on a set. */
+  'strength.warmup.label': 'Încălzire',
+  'strength.warmup.toggle': 'Încălzire, setul {n}',
 } as const satisfies Record<string, string>;

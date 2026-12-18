@@ -1,7 +1,12 @@
 // T-201 (QG-18, ADR-015): features not enabled in apps/web/src/app/features.ts are absent from the build; route chunk sizes are
 // reported (report only: no size budget until FLOW 13 measures a baseline).
 import { describe, expect, test } from 'vitest';
-import { ELIGIBLE_FEATURES, ENABLED_FEATURES, type FeatureId } from '../../apps/web/src/app/features.ts';
+import {
+  AWAITING_SELECTION,
+  ELIGIBLE_FEATURES,
+  ENABLED_FEATURES,
+  type FeatureId,
+} from '../../apps/web/src/app/features.ts';
 import { buildApp, scripts } from './build.ts';
 
 // Code that exists today behind a feature constant, and a string only that code carries (navigation.md §1).
@@ -16,12 +21,14 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-055': 'strength__estimate',
   'F-096': 'strength__records',
   'F-097': 'strength__progress',
+  'F-046': 'strength__superset',
+  'F-049': 'strength__warmup',
   'F-020': '/conexiuni',
 };
 
 describe('T-201 disabled features are absent from the bundle', () => {
   test('T-201 this build enables exactly the FLOW 10 selection, and every disabled feature leaves no marker', async () => {
-    expect([...ENABLED_FEATURES].sort()).toEqual([...ELIGIBLE_FEATURES].sort());
+    expect([...ENABLED_FEATURES, ...AWAITING_SELECTION].sort()).toEqual([...ELIGIBLE_FEATURES].sort());
     const js = scripts(await buildApp());
     for (const [id, marker] of Object.entries(MARKERS)) {
       expect(js.includes(marker), `${id} enabled: ${marker} present`).toBe(ENABLED_FEATURES.includes(id as FeatureId));

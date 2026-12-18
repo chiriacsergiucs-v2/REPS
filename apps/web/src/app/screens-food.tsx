@@ -4,7 +4,7 @@
 // the entry points of disabled features (copy F-032, energy only F-033) are not passed (ADR-015, RV3-025).
 // This module is loaded on demand as its own route chunk (App.tsx, G-092); the context hook lives in context-food.ts so
 // the journal (RT-05, in the start chunk) does not pull these screens in.
-import { useEffect, type ReactElement } from 'react';
+import { useEffect, type ComponentProps, type ReactElement } from 'react';
 import {
   EnergyOnlyScreen,
   FastingSection,
@@ -16,10 +16,13 @@ import {
   LabelEntryScreen,
   NutrientFields,
   NutrientTotals,
+  NutritionReportScreen,
+  foodSeriesReads,
   TargetProgress,
   TargetsSection,
   WaterSection,
   type LabelEntryMode,
+  type ReportRows,
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
@@ -105,6 +108,31 @@ function EnergyRoute(): ReactElement | null {
   return <EnergyOnlyScreen {...ctx} date={dateParam(new URLSearchParams(search).get('data'))} />;
 }
 
+/** RT-40 SCR-064 (Task 135): the report reads the owner's days through the series reads; the screen sends nothing. */
+async function loadReport(
+  from: CivilDate,
+  to: CivilDate,
+): ReturnType<ComponentProps<typeof NutritionReportScreen>['load']> {
+  const [series, nutrients] = await Promise.all([
+    foodSeriesReads.getDailySeries(from, to),
+    foodSeriesReads.getNutrientSeries(from, to),
+  ]);
+  if (!series.ok) return series;
+  if (!nutrients.ok) return nutrients;
+  const rows: ReportRows = {
+    totals: series.value.map((d) => d.totals),
+    macros: series.value.map((d) => d.macros),
+    nutrients: nutrients.value,
+  };
+  return { ok: true, value: rows };
+}
+
+function ReportRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return <NutritionReportScreen today={ctx.today} load={loadReport} />;
+}
+
 function EntryRoute({ id }: { id: string }): ReactElement | null {
   const ctx = useFoodContext();
   const entryId = uuidParam(id);
@@ -153,6 +181,12 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return (
         <RouteGuard auth="signedIn" features={__FEATURE_F_093__ ? ['F-093'] : ['F-095']}>
           <GoalsRoute />
+        </RouteGuard>
+      );
+    case 'RT-40':
+      return (
+        <RouteGuard auth="signedIn" features={['F-017']}>
+          <ReportRoute />
         </RouteGuard>
       );
     case 'RT-10':

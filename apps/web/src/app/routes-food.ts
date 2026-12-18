@@ -9,6 +9,8 @@ export const FOOD_PATHS = {
   energy: '/mancare/energie',
   entry: '/mancare/intrare',
   goals: '/mancare/obiective',
+  /** SCR-064 nutrition report (Task 135, PF-053). */
+  report: '/mancare/raport',
 } as const;
 
 export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
@@ -16,6 +18,7 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
     ? ([
         { id: 'RT-06', pattern: FOOD_PATHS.food, auth: 'signedIn' },
         { id: 'RT-10', pattern: `${FOOD_PATHS.entry}/:id`, auth: 'signedIn' },
+        { id: 'RT-40', pattern: FOOD_PATHS.report, auth: 'signedIn' },
       ] as const)
     : []),
   ...(__FEATURE_F_014__

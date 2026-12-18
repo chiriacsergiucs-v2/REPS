@@ -2,7 +2,11 @@
 // marked "proposed here" is not in the register yet and is listed in the FLOW 11 report for the copy review.
 // `Key` is derived from this object, so an unknown key fails `pnpm typecheck`.
 import { roCoaching } from './ro-coaching.ts';
+import { roCoachingTags } from './ro-coaching-tags.ts';
+import { roFoodReport } from './ro-food-report.ts';
 import { roFood } from './ro-food.ts';
+import { roHistory } from './ro-history.ts';
+import { roImportUndo } from './ro-import-undo.ts';
 import { roIdentity } from './ro-identity.ts';
 import { roJournal } from './ro-journal.ts';
 import { roLegal } from './ro-legal.ts';
@@ -95,4 +99,8 @@ export const ro = {
   ...roLegal,
   ...roMobile,
   ...roWeekly,
+  ...roImportUndo,
+  ...roCoachingTags,
+  ...roFoodReport,
+  ...roHistory,
 } as const;

@@ -466,12 +466,14 @@ export async function callFunction(name: string, args: Record<string, unknown>):
 /**
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
  * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
- * than row-level security admits.
+ * than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
+ * for a read over a span of civil dates; it too only asks for less.
  */
 export async function query<Row>(
   table: string,
   columns: string,
   equals: Readonly<Record<string, string>> = {},
+  between?: Readonly<{ column: string; from: string; to: string }>,
 ): Promise<Result<Row[], Unauthenticated | Transport | { kind: 'sql_error'; sqlstate: string }>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
@@ -479,6 +481,7 @@ export async function query<Row>(
   try {
     let request = api.from(table).select(columns);
     for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
+    if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
     const { data, error, status } = await request;
     if (!error) return ok((data ?? []) as Row[]);
     if (status === 401) return err({ kind: 'unauthenticated' });

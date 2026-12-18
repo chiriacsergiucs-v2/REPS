@@ -16,3 +16,4 @@ export { NutrientTotals } from './NutrientTotals.tsx';
 export { TargetProgress } from './TargetProgress.tsx';
 export { TargetsSection } from './TargetsSection.tsx';
 export { TrainerGoalForm, type TrainerGoalFormProps } from './TrainerGoalForm.tsx';
+export { NutritionReportScreen, type NutritionReportScreenProps, type ReportRows } from './NutritionReportScreen.tsx';

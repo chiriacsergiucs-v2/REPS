@@ -12,6 +12,7 @@ export {
   GoalsScreen,
   NutrientFields,
   NutrientTotals,
+  NutritionReportScreen,
   TargetProgress,
   TargetsSection,
   TrainerGoalForm,
@@ -23,5 +24,7 @@ export {
   type GoalsScreenProps,
   type LabelEntryMode,
   type NutrientFieldsProps,
+  type NutritionReportScreenProps,
+  type ReportRows,
   type TrainerGoalFormProps,
 } from './ui/index.ts';

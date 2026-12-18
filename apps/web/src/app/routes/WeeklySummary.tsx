@@ -15,13 +15,9 @@ import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { deviceZone } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
+import { mondayOf } from '../week.ts';
 
-/** The Monday of the week that holds this civil date (D-334). */
-export function mondayOf(date: CivilDate): CivilDate {
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday
-  return addDays(date, -((weekday + 6) % 7));
-}
+export { mondayOf };
 
 const plurals = new Intl.PluralRules(LOCALE);
 function pluralText(text: string, count: number): string {

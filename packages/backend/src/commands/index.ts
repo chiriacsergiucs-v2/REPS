@@ -62,6 +62,8 @@ export type CommandName =
   | 'strength_set_activity_deleted'
   // transfer (WP-064)
   | 'transfer_import_batch'
+  // transfer undo (Task 198, C-TR-12)
+  | 'transfer_undo_import'
   // coaching (WP-055, WP-056, WP-057)
   | 'coaching_publish_note'
   | 'coaching_edit_note'
@@ -69,7 +71,10 @@ export type CommandName =
   | 'coaching_set_prep_note_hidden'
   | 'coaching_add_comment'
   | 'coaching_edit_comment'
-  | 'coaching_set_comment_deleted';
+  | 'coaching_set_comment_deleted'
+  // coaching week tags (Task 341, C-CH-16 and C-CH-17)
+  | 'coaching_set_week_tag'
+  | 'coaching_clear_week_tag';
 
 /** The transport the command layer uses; production is the backend door, tests pass a fake (M-net). */
 export type Send = (name: string, args: Record<string, unknown>, signal?: AbortSignal) => Promise<RpcOutcome>;

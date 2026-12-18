@@ -11,6 +11,7 @@ import {
   WizardDraftKeeper,
   PreviewScreen,
   ResultScreen,
+  transferUndo,
   type TransferContext,
 } from '../domains/transfer/index.ts';
 import { isIanaZone, type IanaZone } from '@reps/shared/time';
@@ -74,7 +75,7 @@ export function transferScreen(routeId: string): ReactElement | null {
       'RT-27': (ctx) => <ColumnsScreen ctx={ctx} />,
       'RT-28': (ctx) => <ExercisesScreen ctx={ctx} />,
       'RT-29': (ctx) => <PreviewScreen ctx={ctx} />,
-      'RT-30': (ctx) => <ResultScreen ctx={ctx} />,
+      'RT-30': (ctx) => <ResultScreen ctx={ctx} undo={transferUndo} />,
     };
     const render = screens[routeId];
     if (render) {

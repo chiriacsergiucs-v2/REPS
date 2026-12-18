@@ -149,8 +149,8 @@ whole number).
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
 `@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
-sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
-the app is already running is not handled until Task 712); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
+sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; the handler for a link
+that arrives while the app is running is built, Task 712, and untested on a device); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.
 
 ## Coaching and transfer screens (Task 709)
@@ -160,3 +160,43 @@ Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account 
 ## Maestro flows (Task 716)
 
 The flows `welcome.yaml` and `sign-in.yaml` in `apps/mobile/.maestro` drive a development build. The application id is not in the repository: pass it with `maestro test -e APP_ID=<id> apps/mobile/.maestro` (the ids are Task 711). The run on a device or simulator is paused in CI like browser E2E (G-124) until the owner decides; `pnpm check:maestro` is the static check and runs in the S4 `mobile` job. No e-mail or code is typed by a flow: a real sign-in is the manual device check (Tasks 719, 720, 747).
+
+## Links that reach the app (Tasks 712 and 722)
+
+Built (code only; nothing here was run on a device):
+
+- Sign-in link while the app runs (Task 712): `src/platform/setup.ts` registers one `expo-linking` `url` listener
+  (`src/platform/links.ts`, removed by `stopLinkListener`). A `reps://` link (no host, root path) with `access_token` and
+  `refresh_token` in the fragment goes to `acceptSignInLink` in `@reps/backend`, the same adoption as the launch link
+  (`captureLaunchLink`), and the session provider shows the signed-in account. It is handled once: a second delivery of the
+  same link is ignored (a fingerprint, not the URL, is kept), the tokens live only in memory and are never logged, and a link
+  of another scheme, host or path is ignored. A link carrying an expired-link error changes nothing.
+- Invitation link (Task 722, Question 176): the invite screen shows the code and, when the build has `EXPO_PUBLIC_WEB_ORIGIN`,
+  a "Trimite linkul" button that shares `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie#<token>` through the system share sheet (the
+  web's format). `EXPO_PUBLIC_WEB_ORIGIN` is the web app's `<origin><base>` (for example `https://example.org/REPS`, https only,
+  no query or fragment); a malformed value fails the config, unset means no link button and no link recognized. No address is
+  built in. A link of that form that reaches the installed app, at launch or while it runs, holds the token in memory
+  (`src/features/consent/held.ts`) and opens the invitation screen; signed out, it waits in memory and opens after sign-in;
+  Accept and Decline are the same as with a typed code. The fragment is not kept and a token already held is not opened twice.
+
+Owner actions (not done, not claimed done):
+
+1. Hosted Supabase auth settings: add the `reps://` redirect URL (the value `Linking.createURL('')` gives in a release build) to
+   the allowed redirect URLs (Authentication, URL configuration), as in `docs/runbooks/hosted-auth-settings.md`. Until then the
+   sign-in e-mail's link does not open the app and neither the cold-start nor the warm-start handler is used.
+2. Set `EXPO_PUBLIC_WEB_ORIGIN` in the EAS profiles that should offer the link (a public value).
+3. After Question 170 (store accounts and the application ids), associate the web domain with the app so the system hands
+   `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie` links to it instead of the browser:
+   - iOS: serve `/.well-known/apple-app-site-association` (JSON, no redirect, content type `application/json`) on the web
+     domain with the app id `<TEAM_ID>.<bundle identifier>` and the path `/invitatie` (under the base path if the web app is
+     served from one; a GitHub Pages project site cannot serve the file at the domain root, which this needs), and add
+     `ios.associatedDomains: ["applinks:<web host>"]` to `app.json`.
+   - Android: serve `/.well-known/assetlinks.json` with `android.package` and the SHA-256 fingerprint of the signing
+     certificate, and add an `android.intentFilters` entry with `autoVerify: true`, action `VIEW`, categories `BROWSABLE` and
+     `DEFAULT`, and data `scheme: https`, `host: <web host>`, `pathPrefix: <base>/invitatie`.
+   - The web domain, the bundle identifier and package, the team id and the certificate fingerprint are the owner's facts
+     (Question 170, Task 711); they are not invented here, so `associatedDomains` and the intent filter are not in the config.
+4. Without the association the link opens the web `/invitatie#token` page in the browser, which is the fallback the owner chose.
+
+Unverified: that the OS hands the link over once the association exists, `Linking` events on a device, and
+`router.replace('/invitation')` from the root layout on a cold start (Task 747).

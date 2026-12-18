@@ -17,6 +17,8 @@ export interface ConnectionsScreenProps {
     invite: string;
     pending: string;
     sharing: (relationshipId: string) => string;
+    /** SCR-069 (F-098); null while that route is not mounted. */
+    trainerHome?: string | null;
     /** SCR-042 (F-090); null while that route is not mounted. */
     client: ((relationshipId: string) => string) | null;
   };
@@ -72,6 +74,11 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
           {showClients ? (
             <>
               <h2 id="conn-clients">{t('conn.myClients')}</h2>
+              {hrefs.trainerHome ? (
+                <a className="btn btn--secondary consent__link-button" href={hrefs.trainerHome}>
+                  <span className="btn__label">{t('conn.trainerHome')}</span>
+                </a>
+              ) : null}
               {clients.length === 0 ? <EmptyState text={t('conn.noClients')} /> : null}
               {clients.length > 0 ? (
                 <ul className="consent__list">

@@ -8,6 +8,9 @@
 // under F-017. They live under `/conexiuni`, so they also need F-020.
 import type { RouteDef } from './route-def.ts';
 
+/** RT-45 SCR-069 Trainer home (Task 761): reached from the link on SCR-030, never a navigation tab. */
+export const TRAINER_HOME_PATH = '/conexiuni/panou';
+
 export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
   ...(__FEATURE_F_020__
     ? ([
@@ -30,5 +33,8 @@ export const COACHING_ROUTES: ReadonlyArray<RouteDef> = [
     : []),
   ...(__FEATURE_F_020__ && __FEATURE_F_090__ && __FEATURE_F_017__
     ? ([{ id: 'RT-23', pattern: '/conexiuni/client/:relatieId/mancare/:data', auth: 'signedIn' }] as const)
+    : []),
+  ...(__FEATURE_F_020__ && __FEATURE_F_090__ && __FEATURE_F_098__
+    ? ([{ id: 'RT-45', pattern: TRAINER_HOME_PATH, auth: 'signedIn' }] as const)
     : []),
 ];

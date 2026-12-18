@@ -39713,6 +39713,10 @@
         {
           "date": "2026-12-18",
           "note": "Built in PR #293. A fixed widget left alone has an empty toolbar; the toolbar itself takes focus (AC-F098-03). A stored type unknown to the build is named k:dashboard.unknownWidget, never by its id. The device copy of a layout is keyed by account and holds no journal content; it is not purged on account deletion (to decide with the deletion flow). The open item from Task 757 (server fixed-widget rule ignores build features) stays open."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Task 761 now provides the trainer-home surface (SCR-069); it uses the same host, buttons and announcements as the client home."
         }
       ],
       "was": [],
@@ -39786,8 +39790,8 @@
       "title": "Trainer home screen and route: build SCR-069 Trainer home at /conexiuni/panou (RT-45), reached from a link on SCR-030 shown only once the account has a client or a pending invitation, with no role flag and no fifth navigation tab",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
-      "evidence": "",
+      "status": "done",
+      "evidence": "Built in PR #299: RT-45 /conexiuni/panou (routes-coaching.ts, screens-coaching.tsx, behind F-020, F-090 and F-098); apps/web/src/app/dashboard TrainerHome.tsx (SCR-069: one h1 \"Panou antrenor\", the shared host on the trainer_home surface, k:trainerHome.empty with \"Adaugă un widget\"), DashboardHost.tsx (the host of Task 758 made generic; ClientHome.tsx now wraps it), trainer-home.tsx (registry, views, titles) and the my_clients spec in specs.ts with its server row in migration 20261224030300_dashboard_widget_types_trainer_home.sql; MyClientsWidget in the consent domain (listMyConnections only, no journal read; empty state k:conn.noClients with \"Invită un client\"); the k:conn.trainerHome link on SCR-030 under \"Clienții mei\", shown once there is a client or a pending invitation, with no role flag and no fifth tab. Other trainer widgets are Task 762. Existing related tests pass (82 files, 1027 tests), including tests/shared/dashboard-registry.test.ts; lint, format, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0 locally. T-324 not written (D-729): rows in planning/test-gaps.md.",
       "was": [],
       "sources": [],
       "needs": {
@@ -39819,6 +39823,10 @@
         {
           "date": "2026-12-18",
           "note": "Question 770: the trainer home sits under Conexiuni at /conexiuni/panou; the screen is specified by Task 753."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Task 761 built: SCR-069 route, screen, My clients widget and the SCR-030 link (PR #299)."
         }
       ]
     },

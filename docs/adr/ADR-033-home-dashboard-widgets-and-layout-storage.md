@@ -168,7 +168,7 @@ Layout A, shared model A, storage A.
 - Free placement is not built, so a user who expects a true home-screen grid may be disappointed.
 - A pinned-client widget keeps a relationship id in the trainer's own row after the connection ends, until the next
   reconcile save. The id is pseudonymous and owner-only; whether keeping it needs a retention rule is a legal question,
-  not a constraint (operating-model §7.2).
+  not a constraint (operating-model §7.2); legal item 50.
 
 ## Reversibility
 

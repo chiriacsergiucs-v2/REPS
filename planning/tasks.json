@@ -39657,7 +39657,9 @@
           755,
           760
         ],
-        "legal": [],
+        "legal": [
+          50
+        ],
         "acceptance": [
           "Given a pinned-client widget, when its config is stored, then it holds only the relationship id, never a name or journal content.",
           "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then the read is denied by the database and reconcileLayout drops the widget and reports it to the trainer.",

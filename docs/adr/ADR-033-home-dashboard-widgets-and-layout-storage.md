@@ -5,7 +5,7 @@
   (SCR-069, Task 761) with its own widget catalogue; the layout is stored per account and surface; limits 24 widgets and
   8 KB per layout; a 2-column phone grid with S, M and L. Decisions 2, 4, 5 and 10, Not in this change and Defaults
   below are revised.
-- Revision 2026-12-18 (Question 769, Task 753): the trainer home is `/conexiuni/panou`, reached from SCR-030; the shared
+- Revision 2026-12-18 (Question 770, Task 753): the trainer home is `/conexiuni/panou`, reached from SCR-030; the shared
   package is `@reps/shared` (earlier text said `@ritm/shared`, which does not exist); the design record is written
   (functional spec F-098, BR-050, BR-051, C-PL-06, C-ID-13, C-ID-14, SCR-069, RT-45).
 - Date: 2026-12-18 · Stage: proposal from `docs/research/dashboard-widget-spec-proposal.md`; change class C5 with C4
@@ -137,7 +137,7 @@ Layout A, shared model A, storage A.
 9. **Fixed widgets.** Start or continue workout and the trainer-note link are not removable; the draft-recovery
    redirect (UI-D23) and the connection banner are not widgets.
 10. **Trainer home.** SCR-069 at `/conexiuni/panou` (RT-45), reached from a link on SCR-030 Connections shown only once
-    the account has a client or a pending invitation (Question 769; the navigation bar keeps its 4 destinations), the same progressive disclosure as SCR-030 (RV3-009, no role flag). Its widgets use only
+    the account has a client or a pending invitation (Question 770; the navigation bar keeps its 4 destinations), the same progressive disclosure as SCR-030 (RV3-009, no role flag). Its widgets use only
     existing trainer reads: `listMyConnections` (C-CO-07), `listPendingInvitations` (C-CO-06), `listWeekTags`
     (C-CH-18), and, for one pinned client, `listSessions` (C-ST-12), `getClientFoodDay` (C-FO-08, no totals,
     AC-F003-04), `getPreparationNote` (C-CH-11) and `getClientGoals` (C-FO-25). A pinned-client widget stores only

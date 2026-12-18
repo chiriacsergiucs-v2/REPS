@@ -19419,9 +19419,11 @@
       "title": "Add the code check-digit model",
       "epic": 28,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
-        "questions": [],
+        "questions": [
+          769
+        ],
         "tasks": [],
         "legal": [],
         "acceptance": [
@@ -19431,8 +19433,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #284: validateCode in packages/domain-food/src/model/gtin.ts (GTIN-8/12/13/14, mod-10); throwaway vector check passed locally (valid 8/12/13/14 digit codes, wrong check digit, bad length, non-digit); accepted formats await Question 770; test row in planning/test-gaps.md",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Built in goal run goals/ready-2026-12-18.md. The plan marks the accepted formats as owner-confirmed [VERIFY]; the standard GS1 lengths are used and Question 770 asks the owner. No new tests (D-729)."
+        }
+      ],
       "was": [
         "PT-541"
       ],
@@ -39418,7 +39425,7 @@
         },
         {
           "date": "2026-12-18",
-          "note": "Done: design record written (Question 769 answered for the route; the package name corrected to @reps/shared)."
+          "note": "Done: design record written (Question 770 answered for the route; the package name corrected to @reps/shared)."
         }
       ],
       "was": [],
@@ -39717,7 +39724,7 @@
         },
         {
           "date": "2026-12-18",
-          "note": "Question 769: the trainer home sits under Conexiuni at /conexiuni/panou; the screen is specified by Task 753."
+          "note": "Question 770: the trainer home sits under Conexiuni at /conexiuni/panou; the screen is specified by Task 753."
         }
       ]
     },

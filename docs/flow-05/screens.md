@@ -1454,7 +1454,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR030-05: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
     the "Panou antrenor" link is absent; Given one accepted client, Then the link is found and opens SCR-069
     (AC-F098-11).
-- **Trainer home link (F-098, Question 769):** once the account has a client relationship or a pending invitation, a link
+- **Trainer home link (F-098, Question 770):** once the account has a client relationship or a pending invitation, a link
   `k:conn.trainerHome` "Panou antrenor" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
 - **Weekly tag (Task 342, PF-131):** with F-090 a panel under "Clienții mei" shows, per client, the tag for the shown
   week (previous and next week), set or cleared by the trainer (C-CH-16, C-CH-17, read C-CH-18), and a filter that lists
@@ -3887,7 +3887,7 @@ Total: 737 keys; 659 proposed copy, 68 approved by the owner, 10 observed in the
   home of the same account. It composes existing trainer screens and reads; it adds no data path.
 - **Features:** F-067, F-068, F-090, F-093, F-098. **Route:** RT-45 (signed in). **Entry:** the `k:conn.trainerHome`
   link on SCR-030, shown only once the account has a client relationship or a pending invitation (UI-D01, Question
-  769); "Conexiuni" stays the current navigation destination.
+  770); "Conexiuni" stays the current navigation destination.
 - **Layout:**
 
 ```text

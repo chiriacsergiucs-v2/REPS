@@ -1108,7 +1108,7 @@ of the exercise in each confirmed session. No volume series and no estimate seri
 
 ## F-098 Customizable home dashboard
 
-Added by the owner on 2026-12-18 (change class C5 with C4; ADR-033; Questions 764 to 769). Domain: composition (`src/app`
+Added by the owner on 2026-12-18 (change class C5 with C4; ADR-033; Questions 764 to 768 and 770). Domain: composition (`src/app`
 composes the widgets; the layout table belongs to identity). Two surfaces: the client home on Journal today (SCR-010)
 and, for an account with a client or a pending invitation, the trainer home (SCR-069).
 

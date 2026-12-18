@@ -3197,6 +3197,15 @@
     },
     {
       "number": 769,
+      "title": "Task 289 (Manual code for a personal food): which printed code formats does the owner accept? The model accepts the GS1 trade item numbers of 8, 12, 13 and 14 digits with the mod-10 check digit; the source plan marks the accepted formats as owner-confirmed [VERIFY].",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 770,
       "title": "Customizable home dashboard: where does the trainer home (SCR-069) sit in navigation, given that the navigation bar has 4 destinations, the same for every account (docs/flow-05/navigation.md section 1, UI-D01)?",
       "kind": "decision",
       "status": "answered",

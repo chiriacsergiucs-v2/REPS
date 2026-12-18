@@ -18,7 +18,7 @@
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "955e1ff9fd2814160f5dae9126f016720f6921948c2314ac62f30bcf9b7b415f"
+      "sha256": "f82ad19742c273fd627172a6041dc1dd29a93ce98ac042fd9dd33febdee2e4dc"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",

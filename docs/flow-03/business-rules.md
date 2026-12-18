@@ -20,7 +20,7 @@
   destination dates, a preview of the dates and a confirm before saving; the competitor's 7 is not the source, the owner's
   answer is); BR-014 states that the repeat's Confirm is its explicit Save; new TV-039..TV-041. The decision row lives in
   `planning/questions.json` (Question 94), since `decisions.md` is frozen (D-728).
-- **Revision 2026-12-18 (Task 753, ADR-033, Questions 764 to 769):** new BR-050 (dashboard layout validity) and
+- **Revision 2026-12-18 (Task 753, ADR-033, Questions 764 to 768 and 770):** new BR-050 (dashboard layout validity) and
   BR-051 (dashboard layout privacy) for F-098 Customizable home dashboard; no test vector.
 - "Display" means what the screen shows; "stored" means the persisted value. No rule invents a user value, threshold,
   provider or legal requirement.

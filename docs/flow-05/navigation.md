@@ -208,7 +208,7 @@ account because every account owns its own journal (F-001 AC-F001-01).
 - The same person can be a client (of their own journal, and of a trainer) and a trainer (of other clients). The
   `Conexiuni` screen shows "Antrenorii mei" always and "Clienții mei" once the account has a client relationship or a
   pending invitation. No role switcher exists.
-- **Trainer home (F-098, Question 769):** SCR-069 at `/conexiuni/panou` (RT-45) follows UI-D01: its link on SCR-030
+- **Trainer home (F-098, Question 770):** SCR-069 at `/conexiuni/panou` (RT-45) follows UI-D01: its link on SCR-030
   appears only with a client relationship or a pending invitation, and "Conexiuni" stays current by path prefix. The
   navigation keeps its 4 destinations.
 - **UI-D24:** the navigation label stays "Conexiuni" rather than the prototype's "Antrenori" [B:874], because the

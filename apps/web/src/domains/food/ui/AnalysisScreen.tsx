@@ -112,7 +112,6 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
               ))}
             </tbody>
           </table>
-          <p className="food__meta">{t('food.analysis.noComparison')}</p>
         </article>
       ) : null}
     </section>

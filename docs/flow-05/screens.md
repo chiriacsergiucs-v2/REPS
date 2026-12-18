@@ -3750,7 +3750,7 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
   ca masă" on SCR-011 when the day has entries; the address.
 - **Layout:** h1 "Mese salvate"; a date field and the list of saved meals with the energy per unit and one button per
   meal; after a log the status line and the chosen day's total read again; a day field and a checkbox list to save from, a checkbox per
-  entry that has a label basis (energy-only entries are not offered, a note says so), a name field and "Salvează masa".
+  entry that has a label basis (energy-only entries are not offered), a name field and "Salvează masa".
 - **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020, CMP-100.
 - **Data dependencies:** `foodSavedMeals` (`listSavedMeals` C-FO-50, `saveSavedMeal` C-FO-38, `logSavedMeal` C-FO-39) and
   `getFoodDay` for the day total; the operation id is held per action so a double press or a retry writes once.
@@ -3761,7 +3761,7 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
 - **Objective:** a table of the nutrients of a day or a range, with the count of entries that have no value (Task 154,
   PF-019, over Task 152). It lists every nutrient the model holds (`NUTRIENT_KEYS`, F-094: fibre, sugars, salt, saturated
   fat, cholesterol, sodium); the task text says "four nutrients" and the repository names six, so all six are listed (the
-  task record is to be corrected). No comparison column: the owner named the source (Question 99, EFSA by age and sex) but
+  task record is to be corrected). No comparison column and no note about it: the owner named the source (Question 99, EFSA by age and sex) but
   no figure is in the repository, so a note says no comparison is shown. No trainer view, no chart.
 - **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** by address; no link yet.
 - **Layout:** h1 "Analiza nutrienților"; two date fields (today to start); "Arată analiza"; the

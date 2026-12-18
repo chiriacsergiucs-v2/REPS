@@ -173,7 +173,6 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
   }, [data, accountId, date]);
 
   const saveable = (entries ?? []).filter((entry) => savedMealLineFromEntry(entry) !== null);
-  const hasEnergyOnly = (entries ?? []).length > saveable.length;
 
   const save = async (): Promise<void> => {
     if (inFlight.current) return;
@@ -228,7 +227,6 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
           ))}
         </ul>
       ) : null}
-      {hasEnergyOnly ? <p className="food__meta">{t('food.savedMeal.energyOnlyNote')}</p> : null}
       <TextField label={t('food.savedMeal.name')} value={name} onChange={setName} />
       {message ? (
         <p
@@ -239,7 +237,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
         </p>
       ) : null}
       <Button variant="primary" busy={busy} onPress={() => void save()}>
-        {t('food.savedMeal.save')}
+        {t('action.save')}
       </Button>
     </section>
   );

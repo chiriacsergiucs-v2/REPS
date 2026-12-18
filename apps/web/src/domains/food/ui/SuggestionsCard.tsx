@@ -141,7 +141,7 @@ export function SuggestionsCard(props: SuggestionsCardProps): ReactElement | nul
         </ul>
       ) : null}
       <a className="link link--standalone" href={nav.href(nav.routines())}>
-        {t('food.suggestions.manage')}
+        {t('food.routine.title')}
       </a>
     </section>
   );

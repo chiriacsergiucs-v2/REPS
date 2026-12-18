@@ -3994,6 +3994,8 @@ Total: 742 keys; 664 proposed copy, 68 approved by the owner, 10 observed in the
 | Invalid | No set chosen, no exercise chosen, or every chosen set already on the target: an inline message, nothing sent |
 | Notes read failed | "Nu am putut verifica notele antrenorului" with "Încearcă din nou"; the confirm stays blocked (QG-15) |
 | Offline | "Confirmă mutarea" is blocked with `k:error.offlineWrite`; nothing is queued (ADR-010) |
+| Checking notes | "Confirmă mutarea" is blocked with "Verificăm notele antrenorului…" until the note read ends |
+| Sending | "Schimbă alegerea" is blocked, so one preview sends one operation id |
 | Done | "Am mutat N seturi." with the sessions that carry notes named, and a link to the exercise history |
 
 - **Accessibility:** one `h1`, focused when the stage changes; the sets are checkboxes in a fieldset with a legend, the

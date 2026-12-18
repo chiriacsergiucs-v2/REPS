@@ -39,6 +39,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
   const [noteAttempt, setNoteAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const sending = useRef(false);
   const today = civilDateAt(now(), zone);
 
   useEffect(() => {
@@ -63,9 +64,13 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
     if (!previewSessions) return;
     let live = true;
     const found = sessionNoteCounts ? sessionNoteCounts(previewSessions) : Promise.resolve(new Map<string, number>());
-    void found.then((counts) => {
-      if (live) setNotes(counts ?? 'failed');
-    });
+    void found
+      .then((counts) => {
+        if (live) setNotes(counts ?? 'failed');
+      })
+      .catch(() => {
+        if (live) setNotes('failed');
+      });
     return () => {
       live = false;
     };
@@ -174,16 +179,26 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
     const flagged =
       notes === 'loading' || notes === 'failed' ? [] : preview.sessions.filter((s) => (notes.get(s.id) ?? 0) > 0);
     const confirm = async () => {
+      if (sending.current) return;
+      sending.current = true;
       setBusy(true);
       setProblem(null);
       const done = await data.reassignSets(
         { setIds: preview.moving.map((r) => r.set.id), exerciseId: stage.targetId },
         { operationId: stage.operationId, accountId },
       );
+      sending.current = false;
       setBusy(false);
       if (done.ok) return setStage({ name: 'done', answer: done.value, targetId: stage.targetId });
       setProblem(failureText(done.error));
     };
+    const blocked = !online
+      ? t('error.offlineWrite')
+      : notes === 'loading'
+        ? t('strength.reassign.notesChecking')
+        : notes === 'failed'
+          ? t('strength.reassign.notesFailed')
+          : null;
     return (
       <section className="strength strength__reassign">
         {title}
@@ -252,12 +267,19 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
           <Button
             variant="primary"
             busy={busy}
-            {...(online ? {} : { blockedReason: t('error.offlineWrite') })}
-            {...(notes === 'loading' || notes === 'failed' ? {} : { onPress: () => void confirm() })}
+            {...(blocked ? { blockedReason: blocked } : {})}
+            onPress={() => void confirm()}
           >
             {t('strength.reassign.confirm')}
           </Button>
-          <Button variant="text" onPress={() => setStage({ name: 'pick' })}>
+          <Button
+            variant="text"
+            {...(busy ? { blockedReason: t('strength.reassign.sending') } : {})}
+            onPress={() => {
+              setProblem(null);
+              setStage({ name: 'pick' });
+            }}
+          >
             {t('strength.reassign.edit')}
           </Button>
         </div>
@@ -269,7 +291,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
   return (
     <section className="strength strength__reassign">
       {title}
-      {source ? <p>{source.name}</p> : null}
+      {source ? <p>{t('strength.reassign.from', { name: source.name })}</p> : null}
       {rows.length === 0 ? (
         <EmptyState text={t('strength.reassign.noSets')} />
       ) : (

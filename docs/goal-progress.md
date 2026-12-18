@@ -8,6 +8,8 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 | 289  | #284         | merged |
 | D1, D2 (Task 334 sheet; undrawn SCR-062..068) | #296 | merged: UI-138..UI-145 drawn in 4 themes |
 | goal-runner skill update | #292 | merged |
+| F-054 scope change (C5) | #301 | green, ready, merge pending |
+| 245 (SCR-070 reassign screen, UI-146 drawing) | #304 | draft, based on #301 |
 
 ## Handoff (2026-12-18)
 
@@ -31,3 +33,12 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
   history, Tasks 244 done and 245 screen; F-015 barcode scan, Tasks 253 and 334).
 - Lesson: check workflow runs (`actions/runs?head_sha=`), not check-run names, before a merge; a cancelled duplicate run can
   show a failed `verify`.
+
+## Track B handoff (2026-12-18, F-054 and Task 245)
+
+- Done: PR #301 selects F-054 (Question 784, owner answered through the question picker); PR #304 builds Task 245 on top of it.
+- Order: merge #301 first, then retarget #304 to `main`, re-run `pnpm docs:check`, wait for green CI, merge.
+- Open: Question 785 (preview is built in the client; a database preview function would be exact but needs a migration and
+  SQL test), Question 786 (no AC-F054-nn ids; OPEN-307 is settled by Question 11).
+- Test gaps: five rows for Task 245 in `planning/test-gaps.md`; the `strength__reassign` marker is not yet in `tests/build/bundle-presence.test.ts`.
+- Merge note: the merge call for #301 was refused by the permission classifier; the owner must allow it or merge by hand.

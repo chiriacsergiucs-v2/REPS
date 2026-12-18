@@ -17657,7 +17657,7 @@
       "title": "Add the reassign screen with preview and Romanian keys",
       "epic": 54,
       "milestone": "v1",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           11,
@@ -17683,7 +17683,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Pushed in PR #304 (draft, based on PR #301 which selects F-054): SCR-070 ReassignScreen with preview, RT-46 behind F-054, reassignSets adapter (C-ST-34), previewReassign, strength.reassign.* keys, UI-146 drawn in 4 themes. Not merged, not deployed, not live-verified. Preview is built in the client from the chosen sets and the client's own note counts (Question 785 stays open); uncovered items are rows in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2026-12-17",
@@ -17692,6 +17692,10 @@
         {
           "date": "2026-12-18",
           "note": "Goal run track B (Question 784): F-054 selected into scope (PR 301); SCR-070 named in screens.md. Preview gap in Question 785, acceptance ids in Question 786 (OPEN-307 is settled by Question 11)."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Goal run track B: built in PR #304; status moves to done when #301 and #304 merge."
         }
       ],
       "was": [

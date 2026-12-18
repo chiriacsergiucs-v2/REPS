@@ -92,7 +92,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
     if (!done.ok) return setStatus({ tone: 'error', text: t(failMessage(done.error, 'error.generic')) });
     setStatus({
       tone: 'ok',
-      text: t('food.savedMeal.logged', { name: meal.name, date: parsed.value }),
+      text: t('food.savedMeal.logged', { name: meal.name }),
     });
     const day = await data.getFoodDay({ date: parsed.value, accountId });
     setDayAfterLog(day.ok ? day.value : null);
@@ -202,7 +202,7 @@ function SaveSection(props: SavedMealScreenProps & { onSaved(): void }): ReactEl
 
   return (
     <section aria-labelledby="saved-meals-save">
-      <h2 id="saved-meals-save">{t('food.savedMeal.saveHeading')}</h2>
+      <h2 id="saved-meals-save">{t('food.savedMeal.saveAction')}</h2>
       <TextField type="date" label={t('food.savedMeal.pickEntries')} value={date} onChange={setDate} />
       {entries === null ? <LoadingState rows={2} /> : null}
       {entries !== null && saveable.length === 0 ? <EmptyState text={t('food.day.empty')} /> : null}

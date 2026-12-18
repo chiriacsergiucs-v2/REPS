@@ -9,7 +9,6 @@ import { WorkoutStartCard } from '../../domains/strength/index.ts';
 import { LOCALE, t } from '@reps/i18n';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { useFoodContext } from '../context-food.ts';
-import { NetCarbsSlot } from '../net-carbs-slot.tsx';
 import { deviceZone, useStrengthContext } from '../context-strength.ts';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';
@@ -25,13 +24,7 @@ function dayLine(date: CivilDate): string {
 function FoodSection(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return (
-    <FoodDaySummary
-      {...ctx}
-      addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']}
-      NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
-    />
-  );
+  return <FoodDaySummary {...ctx} addItems={__FEATURE_F_033__ ? ['label', 'energyOnly'] : ['label']} />;
 }
 
 function WorkoutSection(): ReactElement | null {

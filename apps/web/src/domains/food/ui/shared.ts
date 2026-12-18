@@ -29,8 +29,6 @@ export interface FoodNav {
   energy(date?: CivilDate): string;
   /** SCR-066 Saved meals (RT-42), opened on a day. */
   meals(date?: CivilDate): string;
-  /** SCR-067 Nutrient analysis (RT-43). */
-  analysis(): string;
   /** SCR-068 Routine items (RT-44), opened on an item. */
   routines(itemId?: Uuid): string;
   /** SCR-056 Goals and targets (RT-32). */

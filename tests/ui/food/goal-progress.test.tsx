@@ -23,7 +23,6 @@ const nav: FoodNav = {
   add: () => '/mancare/adauga',
   energy: () => '/mancare/energie',
   meals: () => '/mancare/mese',
-  analysis: () => '/mancare/analiza',
   routines: () => '/mancare/rutine',
   goals: () => '/mancare/obiective',
   href: (path) => path,

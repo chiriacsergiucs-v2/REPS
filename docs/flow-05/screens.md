@@ -3789,11 +3789,11 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
   `confirmSuggestion` and `skipSuggestion` (C-FO-36, C-FO-37) for the card.
 - **State ownership:** the screen holds the list and the open form.
 
-## Day view additions (Tasks 149, 197, 305; on SCR-010 and SCR-011)
+## Day view additions (Tasks 149, 197, 305; on SCR-011)
 
 - **Net carbohydrate (Task 305, PF-021):** with F-094 a toggle "Arată carbohidrații neți" under the day total, saved
   through `food_set_settings` (C-FO-40) and read from `food_settings` (C-FO-51), so it is still set after a reload. With it
   on the day shows net carbohydrate = carbohydrate minus fibre (Question 105; sugar alcohols not subtracted) from
   `dayNetCarbs` (C-FO-47): an entry whose carbohydrate or fibre is unknown has no number and is counted as without a
   value, a day with none known reads "necunoscut", never 0, and fibre above carbohydrate shows its typed message. Not shown
-  to a trainer; no settings screen.
+  to a trainer; no settings screen. Not on the journal summary (SCR-010): the start bundle is at its gzip budget (D-481).

@@ -68,12 +68,7 @@ export function NetCarbsSection(props: NetCarbsSectionProps): ReactElement {
   }
   return (
     <section aria-label={t('food.netCarbs.toggle')} className="food__netcarbs">
-      <Checkbox
-        label={t('food.netCarbs.toggle')}
-        hint={t('food.netCarbs.hint')}
-        checked={on}
-        onChange={(value) => void change(value)}
-      />
+      <Checkbox label={t('food.netCarbs.toggle')} checked={on} onChange={(value) => void change(value)} />
       {problem === 'save' || problem === 'offline' ? (
         <p role="alert" className="field__error">
           {t(problem === 'offline' ? 'error.offlineWrite' : 'error.generic')}

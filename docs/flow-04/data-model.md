@@ -181,6 +181,8 @@ add a role column to the profile (D-318).
 | revision | integer | no | Starts at 1; the base of the next write (ADR-012) |
 | updated_at | instant | no | Server time |
 
+The server's widget registry is `private.dashboard_widget_types` (type, surface, sizes, removable, singleton, config_keys), the data half of each app's `WidgetSpec` (C-PL-06); it is not exposed, and each task that registers a widget type adds its row in its own migration (Task 756).
+
 Invariants: one row per account and surface; owner-only select; nobody writes directly; the only write is C-ID-14 with an
 operation receipt (BR-051). Not a journal category: absent from `can_read`, never in a trainer response. `config` holds
 ids only (an exercise id, or a relationship id on the trainer home), never a name or journal content (QG-05). A pinned

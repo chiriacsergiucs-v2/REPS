@@ -1,6 +1,6 @@
 # Phase A coverage: the two source files against the unified file
 
-Output of step S13.coverage of `goals/ritm-feature-plan.md` (check C4, phase A). Counted on 2026-12-11 at commit `0d49963` (working tree clean at the start) against `docs/research/competitor-research.md` as it stood then (2203 lines). Every number below is the output of the script in section 5, run from the repository root with `node coverage-count.mjs`; the "before" side is the baseline in `docs/research/work/baseline.md` and the script recomputes it from the source files. Nothing here changes the approved scope.
+Output of step S13.coverage of `goals/reps-feature-plan.md` (check C4, phase A). Counted on 2026-12-11 at commit `0d49963` (working tree clean at the start) against `docs/research/competitor-research.md` as it stood then (2203 lines). Every number below is the output of the script in section 5, run from the repository root with `node coverage-count.mjs`; the "before" side is the baseline in `docs/research/work/baseline.md` and the script recomputes it from the source files. Nothing here changes the approved scope.
 
 ## Result in short
 
@@ -311,8 +311,8 @@ Hits (path:line), 57 lines in all (26 of them in the unified file itself), group
 
 | File:line | What it is | Update before removal? |
 | --- | --- | --- |
-| `goals/ritm-feature-plan.md:43`, `:45` | The Inputs list names both source files and says the unified file replaces them after S13 | Yes, reword so the input is `docs/research/competitor-research.md` (otherwise the goal points to files that no longer exist) |
-| `goals/ritm-feature-plan.state.json:102`, `:114`, `:126`, `:181`, `:193` | Step texts of S07, S07, S07, S10, S10 cite source line ranges ("competitor-features.md:363-405" and similar) | No: historical step wording, and the state file is not edited by this sub-step; the parent decides |
+| `goals/reps-feature-plan.md:43`, `:45` | The Inputs list names both source files and says the unified file replaces them after S13 | Yes, reword so the input is `docs/research/competitor-research.md` (otherwise the goal points to files that no longer exist) |
+| `goals/reps-feature-plan.state.json:102`, `:114`, `:126`, `:181`, `:193` | Step texts of S07, S07, S07, S10, S10 cite source line ranges ("competitor-features.md:363-405" and similar) | No: historical step wording, and the state file is not edited by this sub-step; the parent decides |
 | `goals/README.md:23` | Names `goals/competitor-features.md` (the goal file), not the source file | No (false positive of the pattern; the goal file stays) |
 | `goals/competitor-features.md:13` | "Output: `docs/research/competitor-features.md`", the goal that produced the file | No, historical (optional: add a note that the output moved to the unified file) |
 | `goals/reports/competitor-features-2026-12-11.md:6`, `:25`, `:37`, `:43` | Report of the run that produced the sources | No, historical report |

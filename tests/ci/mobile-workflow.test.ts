@@ -43,7 +43,7 @@ describe('Task 706 ci.yml mobile output and job', () => {
   });
 
   test('P: the job runs the jest-expo unit tests of apps/mobile (Task 715)', () => {
-    expect(mobile).toContain('run: pnpm --filter @ritm/mobile run test');
+    expect(mobile).toContain('run: pnpm --filter @reps/mobile run test');
   });
 
   test('N: the job has no secrets reference and no Expo or EAS login', () => {

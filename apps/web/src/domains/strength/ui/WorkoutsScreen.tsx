@@ -1,11 +1,11 @@
 // SCR-020 Workouts (F-018, F-019; screens.md): start or continue the one workout draft, the unconfirmed-draft card, and
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
-import { civilDateAt } from '@ritm/shared/time';
+import { civilDateAt } from '@reps/shared/time';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
-import type { WorkoutDraft, WorkoutSession } from '@ritm/domain-strength/model';
+import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 
@@ -13,7 +13,7 @@ const PAGE = 20;
 
 // UIAC-SCR020-03: the import offer (F-023) is dismissed per account on this device; a display preference, no journal
 // data (screens.md SCR-020 state ownership).
-const offerKey = (accountId: string) => `ritm.importOfferDismissed.${accountId}`;
+const offerKey = (accountId: string) => `reps.importOfferDismissed.${accountId}`;
 function importOfferDismissed(accountId: string): boolean {
   try {
     return window.localStorage.getItem(offerKey(accountId)) === '1';

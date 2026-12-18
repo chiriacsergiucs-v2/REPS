@@ -1,11 +1,11 @@
 # Implementation per catalogue feature, part C
 
-Step S16 (part C) of `goals/ritm-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
+Step S16 (part C) of `goals/reps-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
 13.6 Progress, charts and reports (CAT-049 to CAT-053) and 13.10 Platform, personalisation and onboarding (CAT-092 to
 CAT-096). Every cell is copied or condensed from chapters 2 to 9 of `docs/research/competitor-research.md`; the last
 column is the line of that file the row comes from. "Not recorded" means the chapters are silent. Chapter 7 (MyFitnessPal),
 chapter 8 (YAZIO) and chapter 9 (Lose It!) have no D section, so user opinion for those apps is not recorded; chapter 10
-says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Ritm's scope.
+says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Reps's scope.
 
 Coverage: 19 catalogue features, 19 blocks. Raw rows expected from the mapping table in chapter 13: 58
 (mapping 13.13 yields 58); rows covered in the blocks: 58; duplicates: 0; missing: 0.
@@ -247,7 +247,7 @@ asserts that expected and covered rows are equal.
 
 ```python
 import re, sys
-R='/home/user/RitM/'
+R='/home/user/REPS/'
 RES=open(R+'docs/research/competitor-research.md').read().split('\n')
 RAW=open(R+'docs/research/work/raw-features.md').read().split('\n')
 # catalogue table from chapter 13
@@ -343,12 +343,12 @@ mapped_mine=[k for k,v in mp.items() if v in mine]
 assert not wrong and len(mapped_mine)==len(exp),(wrong,len(mapped_mine),len(exp))
 head=f"""# Implementation per catalogue feature, part C
 
-Step S16 (part C) of `goals/ritm-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
+Step S16 (part C) of `goals/reps-feature-plan.md`. Areas 13.5 Body, health and wellbeing tracking (CAT-040 to CAT-048),
 13.6 Progress, charts and reports (CAT-049 to CAT-053) and 13.10 Platform, personalisation and onboarding (CAT-092 to
 CAT-096). Every cell is copied or condensed from chapters 2 to 9 of `docs/research/competitor-research.md`; the last
 column is the line of that file the row comes from. "Not recorded" means the chapters are silent. Chapter 7 (MyFitnessPal),
 chapter 8 (YAZIO) and chapter 9 (Lose It!) have no D section, so user opinion for those apps is not recorded; chapter 10
-says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Ritm's scope.
+says sections C and D were left out for the top-apps trees. Proposals only: nothing here changes Reps's scope.
 
 Coverage: {len(mine)} catalogue features, {blocks} blocks. Raw rows expected from the mapping table in chapter 13: {len(exp)}
 (mapping 13.13 yields {len(mapped_mine)}); rows covered in the blocks: {len(cov)}; duplicates: {len(dup)}; missing: 0.

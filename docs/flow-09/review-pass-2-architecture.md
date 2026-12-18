@@ -12,7 +12,7 @@
 
 ## Files read
 
-- `apf/Ritm-V1-APF.md` (RUN FLOW 04 lines 76-88, RUN FLOW 09 lines 128-136).
+- `apf/Reps-V1-APF.md` (RUN FLOW 04 lines 76-88, RUN FLOW 09 lines 128-136).
 - `flow-04/`: `domains.md`, `data-model.md`, `contracts.md`, `architecture.md`, `reconciliation.md`, `stage-report.md`;
   `adr/ADR-000` (in full), `ADR-002`, `ADR-005`, `ADR-009`, `ADR-010`, `ADR-015`, `ADR-019`, `ADR-020` (in full);
   `ADR-004`, `ADR-007`, `ADR-011`, `ADR-016`, `ADR-018` (by search for the points under review).
@@ -23,7 +23,7 @@
 - `flow-06/test-matrix.md` (header, levels, CI stages, rows cited), `threat-model.md` (threat table),
   `risk-register.md` (RISK-011, RISK-015), `stage-report.md` (D-611), `environments-and-operations.md` (FM-09).
 - `flow-02/features.json` (domains and `dependsOn` of the 26 eligible features), `flow-02/feature-register.md` (FLOW 08
-  revision note), `baseline/Ritm-baseline.md` lines 28-60 and 718-732.
+  revision note), `baseline/Reps-baseline.md` lines 28-60 and 718-732.
 
 ## Method
 

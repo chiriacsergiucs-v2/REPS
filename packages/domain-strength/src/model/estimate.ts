@@ -2,7 +2,7 @@
 // decimal places half away from zero, in the unit of the set. Pure and exact (D-408): scaled integers, no binary float.
 // A load of 0 or less, reps below 1 or above 12 (D-498) and a set excluded from comparison (D-346) have no estimate:
 // the answer is null and a caller never shows a zero. The estimate is a label beside the raw set, never a replacement.
-import type { Decimal } from '@ritm/shared/decimal';
+import type { Decimal } from '@reps/shared/decimal';
 import { compare, divideRounded, multiply } from './decimal-math.ts';
 import type { LoadUnit, OneRepMaxEstimate, PerformedSet } from './types.ts';
 

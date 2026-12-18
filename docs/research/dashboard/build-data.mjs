@@ -65,7 +65,7 @@ const leadInt = (s) => (/^\d+/.test(s ?? '') ? Number(/^\d+/.exec(s)[0]) : null)
 
 const cr = read('docs/research/competitor-research.md');
 const crl = cr.split('\n');
-const pr = read('docs/research/ritm-feature-proposals.md');
+const pr = read('docs/research/reps-feature-proposals.md');
 const raw = read('docs/research/work/raw-features.md');
 
 // chapters and headings of the research document
@@ -420,8 +420,8 @@ function buildPlanning(dir = 'planning') {
 
 const outDir = process.argv[2] ?? 'docs/research/dashboard/app/public/data';
 mkdirSync(outDir, { recursive: true });
-// RITM_PLANNING_DIR: another planning folder, for the data tests only.
-const planning = buildPlanning(process.env.RITM_PLANNING_DIR || 'planning');
+// REPS_PLANNING_DIR: another planning folder, for the data tests only.
+const planning = buildPlanning(process.env.REPS_PLANNING_DIR || 'planning');
 writeFileSync(join(outDir, 'planning.json'), JSON.stringify(planning));
 writeFileSync(join(outDir, 'plan.json'), JSON.stringify(plan));
 writeFileSync(join(outDir, 'research.json'), JSON.stringify(research));

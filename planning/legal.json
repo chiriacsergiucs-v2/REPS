@@ -304,7 +304,7 @@
       "sources": [
         {
           "file": "docs/flow-06/legal-and-privacy.md",
-          "text": "| LEG-22 | Medical device rules | Regulation (EU) 2017/745 Art. 2(1): software is a medical device when \"intended by the manufacturer to be used … for … diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease\" or of an injury or disability | may apply only if Ritm is presented with such a medical purpose; the V1 features (journal, sharing, notes) claim none | Product copy and store descriptions avoid medical claims; any change that adds one is reviewed first | OD-5 (marketing claims) |"
+          "text": "| LEG-22 | Medical device rules | Regulation (EU) 2017/745 Art. 2(1): software is a medical device when \"intended by the manufacturer to be used … for … diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease\" or of an injury or disability | may apply only if Reps is presented with such a medical purpose; the V1 features (journal, sharing, notes) claim none | Product copy and store descriptions avoid medical claims; any change that adds one is reviewed first | OD-5 (marketing claims) |"
         }
       ]
     },
@@ -332,7 +332,7 @@
       "sources": [
         {
           "file": "docs/flow-06/legal-and-privacy.md",
-          "text": "| LEG-24 | Food information conversion factors (input to OPEN-301) | Regulation 1169/2011 Annex XIV gives energy conversion factors per nutrient (for example \"protein, 17 kJ/g — 4 kcal/g\", \"fat, 37 kJ/g — 9 kcal/g\") and states no single kJ-per-kcal factor; NIST SP 811 lists two kilocalories, 4.1868 kJ (IT) and 4.184 kJ (thermochemical) | may apply (no obligation on Ritm was identified: Ritm records values the client copies from labels and does not place food on the market) | OPEN-301 cannot be closed with one authoritative factor from these sources; D-302 (separate kcal and kJ subtotals, no conversion) stays | Team; owner only if a combined total is wanted |"
+          "text": "| LEG-24 | Food information conversion factors (input to OPEN-301) | Regulation 1169/2011 Annex XIV gives energy conversion factors per nutrient (for example \"protein, 17 kJ/g — 4 kcal/g\", \"fat, 37 kJ/g — 9 kcal/g\") and states no single kJ-per-kcal factor; NIST SP 811 lists two kilocalories, 4.1868 kJ (IT) and 4.184 kJ (thermochemical) | may apply (no obligation on Reps was identified: Reps records values the client copies from labels and does not place food on the market) | OPEN-301 cannot be closed with one authoritative factor from these sources; D-302 (separate kcal and kJ subtotals, no conversion) stays | Team; owner only if a combined total is wanted |"
         }
       ]
     },
@@ -448,29 +448,29 @@
     },
     {
       "number": 36,
-      "title": "Does Ritm store data the entries call health data, and under which consent basis?",
+      "title": "Does Reps store data the entries call health data, and under which consent basis?",
       "status": "open",
       "was": [
         "PA-012"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PA-012 | Does Ritm store data the entries call health data, and under which consent basis? | (a) treat it as data concerning health and add explicit-consent flows - safest, more flows; (b) treat it as non-health data - ADR-021 lists this as legal exposure if wrong; (c) keep such data out of the product - removes 18 entries. | ADR-021 (Proposed, owner decision required), lines 13-17 (GDPR Article 9 question \"not decided here\") and 44 (export and deletion in-app); OD-5; the Facts rule (no invented legal fact); QG-05.; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 18: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-063, PF-075, PF-078, PF-082 | layer 0, PF-027 | PM-07 | OD-5 (16), OPEN-314 (1) | This candidate is the open owner decision on ADR-021 itself, not a new ADR; ADR-021 stays Proposed until the owner decides. PA-002, PA-010 and PA-013 depend on it. |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PA-012 | Does Reps store data the entries call health data, and under which consent basis? | (a) treat it as data concerning health and add explicit-consent flows - safest, more flows; (b) treat it as non-health data - ADR-021 lists this as legal exposure if wrong; (c) keep such data out of the product - removes 18 entries. | ADR-021 (Proposed, owner decision required), lines 13-17 (GDPR Article 9 question \"not decided here\") and 44 (export and deletion in-app); OD-5; the Facts rule (no invented legal fact); QG-05.; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 18: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-063, PF-075, PF-078, PF-082 | layer 0, PF-027 | PM-07 | OD-5 (16), OPEN-314 (1) | This candidate is the open owner decision on ADR-021 itself, not a new ADR; ADR-021 stays Proposed until the owner decides. PA-002, PA-010 and PA-013 depend on it. |"
         }
       ]
     },
     {
       "number": 37,
-      "title": "Who moderates user-posted content, and what legal duties does hosting it create for Ritm?",
+      "title": "Who moderates user-posted content, and what legal duties does hosting it create for Reps?",
       "status": "open",
       "was": [
         "PO-005"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PO-005 | Who moderates user-posted content, and what legal duties does hosting it create for Ritm? | PA-011; PF-059, PF-081; PT: PT-750, PT-1000, PT-1004 | not stated in the entries | Owner and a legal source; a legal duty is not stated by the plan (7.2 item 4) | none found | PM-07 |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PO-005 | Who moderates user-posted content, and what legal duties does hosting it create for Reps? | PA-011; PF-059, PF-081; PT: PT-750, PT-1000, PT-1004 | not stated in the entries | Owner and a legal source; a legal duty is not stated by the plan (7.2 item 4) | none found | PM-07 |"
         }
       ]
     },
@@ -483,7 +483,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-006 | Is feeding a child in scope, how is a child's data processed, and what may friends see under which privacy and child-protection rules? | PA-010, PA-001, PA-012, OD-5; PF-080, PF-084; PT: PT-744, PT-760 | not stated in the entries | Owner and a legal source (7.2 items 3 and 4) | none found | PM-07 |"
         }
       ]
@@ -497,7 +497,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-008 | Which of the new data kinds count as data concerning health under the OD-5 decision (fasting, weight, measurements, cycle, medication, photos, a grocery list sent out, a stored place or link)? | PA-012; ED-12 (18 entries); PT: PT-624, PT-715, PT-823, PT-826, PT-900, PT-906, PT-909 (PF: PF-042, PF-046, PF-050, PF-072, PF-135, PF-137, PF-138) | (a) health data with explicit-consent flows; (b) non-health data; (c) keep such data out (ED-12) | Owner with a legal source; the classification is a legal fact and is not given here | OPEN-314 overlaps in the legal basis for processing and retention (`docs/flow-03/decisions.md:90`); OPEN-316 (pilot metric definitions, F-013, `docs/flow-03/decisions.md:92`) is adjacent because a pilot event for a health-kind entry depends on this classification [VERIFY the overlap]; OD-5 is the decision this question feeds; RISK-002 and RISK-020 are the existing risks | PM-06 |"
         }
       ]
@@ -511,7 +511,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-048 | What health wording may the fasting screen use? | PF-042; PT: PT-717 | not stated | Owner supplies the wording; a legal source where it is a health claim | none found | PM-07 |"
         }
       ]
@@ -525,7 +525,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-060 | Which recognition or guidance provider, at what cost, with which credential, content-safety review and processing basis? | PA-007, PA-008, PA-012, OD-5; PF-007, PF-082; PT: PT-755, PT-757, PT-801 | not stated; `@anthropic-ai/sdk` 1.20.0 was verified in S20, no provider was chosen | Owner (credential, expenditure, 7.2 item 3); legal source for the processor | none found | PM-07 |"
         }
       ]
@@ -539,7 +539,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-061 | Which grocery-delivery provider, account and spend, and which privacy basis for the list sent out? | PA-007, PA-008, OD-5; PF-072, PF-054; PT: PT-624, PT-625 | not stated | Owner (7.2 item 3) | none found | PM-06 |"
         }
       ]
@@ -553,7 +553,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-065 | What are the marketplace scope and commercial rules (published trainer profiles, offers, response times, bundles, booking time-zone semantics, a stored place for in-person offers)? | PA-019, PA-001, OD-5; PF-132, PF-135, PF-138, PF-139, PF-142; PT: PT-900, PT-909, PT-911, PT-1035, PT-1043, PT-1044 | not stated | Owner (7.2 items 3 and 7); legal source for published personal data | none found | PM-09 |"
         }
       ]
@@ -567,7 +567,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-006 | The legal basis for health data is undecided, and a large share of the plan waits for it. | ADR-021 is Proposed (owner decision required, `ADR-000-index.md` register row) and OD-5 is open; ED-12: 18 entries depend on it (14 in layers 0 and 1). 52 tasks cite OD-5 (PM-07 18, PM-08 17, PM-09 7, PM-01 5, PM-10 3, PM-05 1, PM-06 1; script). | PM-07 and PM-08 hold 31 entries and 1477 of 5052 effort; entries PF-017 and PF-078, whose nearest register row is selected, sit in PM-08 and PM-07 behind it. | Likelihood high: ADR-021 is Proposed today. Impact high: no schema for those entries should be built before it (S25 ED-12). | Schedule neither PM-07 nor PM-08 before OD-5 is decided; the ADR index recommends synthetic data only until then; use the record-only tasks PT-812 and PT-839 and ask PO-008. | Owner (OD-5); stop conditions 7.2 items 3 and 4 | RISK-002, RISK-016, RISK-020 |"
         }
       ]
@@ -581,7 +581,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-013 | User-posted content, anonymous use and children's data create duties the repository does not state. | ED-11: 8 entries need a public or anonymous route class; ADR-009 denies by default and QG-13 denies anonymous access. Tasks PT-744, PT-750, PT-760 and PT-1000 name moderation, hosting duty and a child's data as unknown legal facts. | PM-07 (PF-080, PF-081, PF-084, PF-096) and PM-09 (PF-059) are blocked on facts the plan may not invent (7.2 item 4). | Likelihood high: the duties are unnamed in the entries. Impact high: a public surface or a child profile without a basis is a legal exposure the owner holds. | Ask PO-004, PO-005 and PO-006; build no public route, post table or dependent profile before the answers; keep QG-13 anonymous-denied tests unchanged. | Owner and a legal source; stop conditions 7.2 items 3 and 4 | none found |"
         }
       ]
@@ -595,7 +595,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-017 | Domain, legal or provider facts the repository does not hold block many tasks, and a default would be an invented fact. | Facts rule (`CLAUDE.md`, 7.2 item 4): 65 questions below name an unresolved fact or decision, 45 tasks use the \"to be opened\" family of phrases (script). Examples: energy per gram, reference intakes, formulas, allergen source, recipe rights. | Needed-by counts of the PO table: PM-01 12, PM-02 4, PM-03 9, PM-04 7, PM-05 11, PM-06 8, PM-07 7, PM-08 4, PM-09 3. | Likelihood high: the questions exist in the entries. Impact medium: each blocks its own tasks; a default would break the Facts rule. | Raise the PO items in batches ahead of each milestone; keep an unknown value unknown and typed (QG-15); never fill a task with a plausible default. | Owner; stop condition 7.2 item 4 | none found |"
         }
       ]
@@ -609,7 +609,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-018 | Entries of selected register rows land behind unselected or legal gates, so approved scope arrives late. | S27 scope reading, revised marking: PF-011 (mixed) is in PM-05 by a hard need; PF-088 (mixed) is in PM-09 because its membership screen reads PF-090 (the S24 edge is [VERIFY]). Five entries whose nearest register row is selected, where the capability itself is not named, sit in later milestones: PF-017 in PM-08 by a hard need, PF-078 in PM-07, PF-019, PF-067 and PF-079 in PM-03; their milestones were assigned with the earlier marking and are kept (S27 note for the owner). | Features of selected register rows (F-001, F-002, F-014, F-017, F-018, F-021, F-032, F-090) have entries in milestones whose gate is OD-5, a provider decision or the deferred commerce domain. | Likelihood medium: two selected or mixed entries and five entries with a selected nearest row are placed outside PM-01. Impact medium: delivery order differs from the approved scope order. | Ask PO-011; read the S27 table of selected register features; re-run the S27 assignment after the owner scope decision; split an entry when its selected part has no hard need on the gate. | Owner; stop condition 7.2 item 7 | none found (RISK-016 is adjacent) |"
         }
       ]

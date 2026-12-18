@@ -2,9 +2,9 @@
 // (screens.md; SCR-029 ResumeOrDiscard is in ResumeOrDiscardDialog.tsx). Each one writes through one command with a fresh operation id; errors are
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
 import { useState, type ReactElement } from 'react';
-import { formatDecimal, t } from '@ritm/i18n';
-import { newOperationId } from '@ritm/backend';
-import { parseDecimalRo, type Decimal } from '@ritm/shared/decimal';
+import { formatDecimal, t } from '@reps/i18n';
+import { newOperationId } from '@reps/backend';
+import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import { Button, Checkbox, ChoiceGroup, Dialog, NumberField, TextField, useToast } from '../../../ui-kit/index.ts';
 import {
   computePlateBreakdown,
@@ -19,7 +19,7 @@ import {
   type PlateResult,
   type Reminder,
   type RestTimer,
-} from '@ritm/domain-strength/model';
+} from '@reps/domain-strength/model';
 import { commandText, inputText, Problem, type StrengthContext } from './shared.tsx';
 
 const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));

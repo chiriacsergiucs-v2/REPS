@@ -12,9 +12,9 @@
 // in the UI language (QG-07). Imports only the kernel and the food index types (EN-4; transfer → food, domains.md).
 //
 // Legal 31 (export rights, retention, legal basis) stays open; the owner acknowledged it on 2026-12-15 for this build.
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
-import type { EnergyUnit, FoodEntry } from '@ritm/domain-food';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
+import type { EnergyUnit, FoodEntry } from '@reps/domain-food';
 
 /** One `totals` row of C-TR-10: a `food_day_totals` row as read. */
 export type FoodExportTotal = {
@@ -88,7 +88,7 @@ export function formatFoodExportCsv(
     lines.push(FOOD_EXPORT_COLUMNS.map((c) => row[c]));
   }
   return {
-    fileName: `ritm-mancare-${today}.csv`,
+    fileName: `reps-mancare-${today}.csv`,
     text: `${BOM}${lines.map((l) => l.join(',')).join('\r\n')}\r\n`,
   };
 }

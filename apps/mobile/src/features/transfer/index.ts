@@ -6,4 +6,4 @@ export { FileScreen } from './file-screen.tsx';
 export { PreviewScreen } from './preview-screen.tsx';
 export { resendAndKeep } from './resend.ts';
 export { ResultScreen } from './result-screen.tsx';
-export { clearImportSession, resetWizard } from '@ritm/domain-transfer';
+export { clearImportSession, resetWizard } from '@reps/domain-transfer';

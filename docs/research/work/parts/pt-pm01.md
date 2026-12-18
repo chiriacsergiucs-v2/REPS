@@ -1,8 +1,8 @@
 ### PM-01 Finish the approved scope: tasks PT-001 to PT-058
 
-Sub-step S28.PM-01 of `goals/ritm-feature-plan.md`. Proposals only: nothing here changes the approved scope, and every
+Sub-step S28.PM-01 of `goals/reps-feature-plan.md`. Proposals only: nothing here changes the approved scope, and every
 task needs the owner's approval before it becomes a work package. PT ids PT-001 to PT-058 sit inside the range PT-001
-to PT-099. Entry effort ("S23") is the score in `docs/research/ritm-feature-proposals.md`; a task effort uses the same
+to PT-099. Entry effort ("S23") is the score in `docs/research/reps-feature-proposals.md`; a task effort uses the same
 relative 1 to 100 scale. Existing work packages are cited where an entry is already built or part-built; for those
 entries only the remaining work is written, and the parts the repository does not name are tagged [VERIFY]. Domain
 folders, edges and ADR needs follow `docs/flow-04/domains.md`; each task is one pull request in the slice order of the
@@ -63,7 +63,7 @@ Task effort sum: 10 (entry effort in S23: 10; sum capped at 100 for the feature 
 
 ##### PT-003 Record the multi-day repeat rule
 
-- In: Records the owner's rule for repeating an entry: the maximum number of days (the competitor's 7 is not a Ritm
+- In: Records the owner's rule for repeating an entry: the maximum number of days (the competitor's 7 is not a Reps
   rule), and whether the repeat shows a preview and needs a confirm, which resolves the conflict with the copy rule of
   BR-014 (a copy is a draft saved only on explicit Save). Writes the result into the docs and test-matrix rows in the
   same pull request.
@@ -74,7 +74,7 @@ Task effort sum: 10 (entry effort in S23: 10; sum capped at 100 for the feature 
   choice is written and BR-014 is consistent with it; (3) the new test-matrix rows name the vectors the later tasks
   must pass; (4) `pnpm docs:check` and `pnpm check:ids` pass.
 - Tests: none to run; the matrix rows are written here. New tests needed: none beyond the rows.
-- Dependencies: owner decision (a Ritm choice, not a fact to invent, operating-model 7.2 item 3); PA-005 for the
+- Dependencies: owner decision (a Reps choice, not a fact to invent, operating-model 7.2 item 3); PA-005 for the
   command type question. Stop condition: item 3.
 - Serves: PF-014; As a client, I want to repeat a food over several days in one go, so that I do not log the same meal
   again each day.
@@ -1159,7 +1159,7 @@ Script-checked (the script below, run against this file; result: 19 PF entries, 
 
 ```python
 import re, sys
-P = '/home/user/RitM/docs/research/work/parts/pt-pm01.md'
+P = '/home/user/REPS/docs/research/work/parts/pt-pm01.md'
 S23 = {'PF-002': 10, 'PF-014': 20, 'PF-022': 13, 'PF-034': 44, 'PF-035': 28, 'PF-049': 17, 'PF-076': 37,
        'PF-092': 52, 'PF-099': 11, 'PF-100': 5, 'PF-101': 6, 'PF-102': 5, 'PF-103': 11, 'PF-104': 5,
        'PF-105': 5, 'PF-106': 5, 'PF-107': 5, 'PF-108': 5, 'PF-109': 4}

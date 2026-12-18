@@ -2,8 +2,8 @@
 import { parseLaunchUrl } from '../../src/platform/launch-url.ts';
 
 describe('parseLaunchUrl', () => {
-  it('keeps the fragment with its # for a ritm:// sign-in link, with an empty search and the path /', () => {
-    expect(parseLaunchUrl('ritm://#access_token=a.b.c&refresh_token=r')).toEqual({
+  it('keeps the fragment with its # for a reps:// sign-in link, with an empty search and the path /', () => {
+    expect(parseLaunchUrl('reps://#access_token=a.b.c&refresh_token=r')).toEqual({
       hash: '#access_token=a.b.c&refresh_token=r',
       search: '',
       pathname: '/',
@@ -11,7 +11,7 @@ describe('parseLaunchUrl', () => {
   });
 
   it('splits a path, a query and a fragment', () => {
-    expect(parseLaunchUrl('ritm://host/journal/day?date=2026-12-17&x=1#frag')).toEqual({
+    expect(parseLaunchUrl('reps://host/journal/day?date=2026-12-17&x=1#frag')).toEqual({
       hash: '#frag',
       search: '?date=2026-12-17&x=1',
       pathname: '/journal/day',
@@ -24,14 +24,14 @@ describe('parseLaunchUrl', () => {
   });
 
   it('reads a ? inside the fragment as part of the fragment, not as a query', () => {
-    const location = parseLaunchUrl('ritm://h/p#a=b?c=d');
+    const location = parseLaunchUrl('reps://h/p#a=b?c=d');
     expect(location.hash).toBe('#a=b?c=d');
     expect(location.search).toBe('');
     expect(location.pathname).toBe('/p');
   });
 
   it('is the shape the backend door reads: hash, search and pathname strings only', () => {
-    const location = parseLaunchUrl('ritm://#access_token=t&refresh_token=u');
+    const location = parseLaunchUrl('reps://#access_token=t&refresh_token=u');
     expect(Object.keys(location).sort()).toEqual(['hash', 'pathname', 'search']);
     expect(new URLSearchParams(location.hash.slice(1)).get('access_token')).toBe('t');
   });

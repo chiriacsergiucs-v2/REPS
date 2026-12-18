@@ -1,7 +1,7 @@
-# Ritm feature proposals: plain and technical entries, other domains
+# Reps feature proposals: plain and technical entries, other domains
 
 Output of step S19 sub-steps strength, transfer, coaching, consent, identity, discovery, commerce and measurement of
-`goals/ritm-feature-plan.md`. It covers the 24 PF rows of `docs/research/ritm-feature-proposals.md` whose Ritm domain is
+`goals/reps-feature-plan.md`. It covers the 24 PF rows of `docs/research/reps-feature-proposals.md` whose Reps domain is
 one of those seven (strength 4, commerce 6, transfer 3, coaching 3, consent 3, identity 3, discovery 2). The measurement
 domain has no PF row, so it has no entry here. Entries are in PF-id order; later steps add the other fields. Chapter
 line numbers refer to `docs/research/competitor-research.md`; domains.md and feature-register.md lines refer to
@@ -64,7 +64,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   is at hand (chapter lines 1218, 1350, 1483, 1410). The catalogue records watch, tablet, Mac and Vision builds, and
   also notes that Eat & Track users asked for a watch app (line 290).
 - Technical summary: Register row F-047 (paired-watch set logging) covers a watch for strength sets, in the strength
-  domain (domains.md:50); it is not selected and has no code. Tablet and other device apps have no row. Ritm is an
+  domain (domains.md:50); it is not selected and has no code. Tablet and other device apps have no row. Reps is an
   installable phone-first web app (ADR-002, CLAUDE.md Stack), so a tablet already runs the same web app, while a native
   watch app is outside that platform decision [VERIFY]. A watch app would need its own sign-in and sync path to the same
   database, which touches the authorization rule (QG-13) and the draft store (ADR-010).
@@ -111,7 +111,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   the trial.
 - Technical summary: Commerce is a deferred domain (domains.md:54: payments, entitlements, offers; F-081 to F-089
   deferred), and no register row covers a preview before a subscription. The preview content depends on a generated meal
-  plan and macro targets, which Ritm does not produce today; no food-plan row is named in the register for it [VERIFY].
+  plan and macro targets, which Reps does not produce today; no food-plan row is named in the register for it [VERIFY].
   A pre-sign-up preview would be shown to a visitor with no account, which meets the authorization rule (CLAUDE.md Hard
   rules, QG-13) and needs a decision on what an anonymous actor may read [VERIFY]. Commerce is built only if the
   approved scope selects it (CLAUDE.md Scope).
@@ -122,7 +122,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   plans, daily activities and video workouts; the specialist sees the person's food journal and progress and sends
   feedback (chapter lines 180, 213, 377, 379, 381). The client side is free, and the specialist side has its own paid
   plans (lines 180, 381).
-- Technical summary: Coaching and consent (domains.md:51, 48). Ritm's equivalent is a trainer who reads a client only
+- Technical summary: Coaching and consent (domains.md:51, 48). Reps's equivalent is a trainer who reads a client only
   with consent: connection F-020, per-category sharing F-021, the trainer read F-090 and trainer notes F-022 (selected;
   ConnectionsScreen.tsx:33, ClientPage.tsx:51, SessionCoachingPanel.tsx:46). The pair relationship in identity says
   'trainer' is a position in an accepted relationship, not a role (domains.md:46); a nutritionist or specialist as
@@ -157,7 +157,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   a third-party overview; the catalogue marks the date limit as unconfirmed.
 - Technical summary: Transfer (domains.md:52) combined with coaching. The nearest register rows are F-037 (date-limited
   printable nutrition report, not selected) and the trainer read F-090 (selected); an export of a plan from a specialist
-  to a client is not named, and Ritm has no plan entity yet (later Plan and Assignment in coaching, domains.md:51)
+  to a client is not named, and Reps has no plan entity yet (later Plan and Assignment in coaching, domains.md:51)
   [VERIFY]. A PDF or Word output is a file format decision that the register does not make [VERIFY]. An export reads
   another person's data only under consent (QG-13) and leaves the app through the one network door (QG-08).
 
@@ -203,7 +203,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   plain PRO entry (chapter lines 225-228). The rows are prices, not features, and the catalogue flags them for the
   owner, who decides whether they are a feature at all.
 - Technical summary: Commerce, deferred (domains.md:54). It is not a feature by the catalogue's own note, and the
-  register has no row for app plans: F-081 (payments, reconciliation and refunds) is for trainer payments, not Ritm
+  register has no row for app plans: F-081 (payments, reconciliation and refunds) is for trainer payments, not Reps
   plans. Prices, billing periods and a pricing page would be owner and commercial decisions; the payment provider and
   commercial rules are open items in the register's notes (feature-register.md:311). Nothing is in the code today, and a
   price or plan cannot be invented (CLAUDE.md Facts, Scope).
@@ -215,7 +215,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   for notifications come every two weeks (line 578).
 - Technical summary: Commerce, deferred (domains.md:54), with identity for the walkthrough and sign-in. Register row
   F-081 (payments, reconciliation and refunds, deferred) is the closest; a trial, plans and an onboarding walkthrough
-  are not named. Ritm signs in with an email and a code (snapshot, SignInScreen.tsx:52), so a password-recovery flow
+  are not named. Reps signs in with an email and a code (snapshot, SignInScreen.tsx:52), so a password-recovery flow
   does not apply as such [VERIFY]. A trial needs an entitlement record per account (domains.md:54: entitlements, offers)
   and an owner decision on price and length. Nothing is in the code today; the walkthrough alone could be a screen in
   the app shell, which is [VERIFY].
@@ -228,7 +228,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
 - Technical summary: Consent domain (domains.md:48) with identity. Sharing controls exist: F-021 and F-001 are selected
   and built (SharingScreen.tsx:41, AccountScreen.tsx:25), F-064 is not selected. Account deletion is not built (the
   snapshot leaves it to later packages) and no register row names it; it deletes user data, which is operating-model
-  stop condition 2 and needs the owner. An analytics opt-out has no counterpart because Ritm has no analytics at all
+  stop condition 2 and needs the owner. An analytics opt-out has no counterpart because Reps has no analytics at all
   (CLAUDE.md Hard rules: no telemetry, QG-08). A membership screen belongs to commerce, deferred (domains.md:54).
   Retention rules for deleted data are a legal fact and so [VERIFY].
 
@@ -239,7 +239,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
 - Technical summary: Commerce, deferred (domains.md:54). Register rows F-081 (payments) and F-082 (content library and
   entitlements) are the closest, both deferred and not selected; neither names an app subscription, and F-081 is for
   trainer payments. It needs an entitlement per account and a gate in the client or the database; the database must
-  decide it (CLAUDE.md Hard rules, QG-13), not the client. Ritm has no advertisements, so the ad-removal half has
+  decide it (CLAUDE.md Hard rules, QG-13), not the client. Reps has no advertisements, so the ad-removal half has
   nothing to remove (see the ad-free row PF-085 in the proposals table). Price and provider are open items [VERIFY].
   Nothing is in the code today.
 
@@ -249,7 +249,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
   system and the web, and a web purchase works everywhere (chapter lines 1484, 1546). The rules come from the vendor's
   own blog only, so the catalogue marks them unconfirmed.
 - Technical summary: Commerce, deferred (domains.md:54). Register row F-082 (content library and entitlements, deferred)
-  is the closest, with F-081; a cross-platform entitlement is not named. Ritm is one web app (ADR-002), so one
+  is the closest, with F-081; a cross-platform entitlement is not named. Reps is one web app (ADR-002), so one
   entitlement per account already spans devices and no store-specific purchase is involved unless a native shell is
   added later [VERIFY]. The entitlement record belongs in the database and is checked there (QG-13). Nothing is in the
   code today.
@@ -270,7 +270,7 @@ line numbers refer to `docs/research/competitor-research.md`; domains.md and fea
 
 - Plain explanation: The person uses the app in a web browser on a computer, to log from there (chapter lines 200, 395).
   The catalogue records it as a paid feature on the vendor's site only.
-- Technical summary: Identity and platform (domains.md:46). Ritm is already an installable phone-first web app (ADR-002,
+- Technical summary: Identity and platform (domains.md:46). Reps is already an installable phone-first web app (ADR-002,
   CLAUDE.md Stack): the service worker caches the app shell only and an update prompt exists (src/app/pwa/sw.js,
   UpdatePrompt.tsx), and the PWA package WP-029 is partially done (snapshot, Work packages section). So the access
   itself is built, and no register row names it. A desktop layout and its screens are not described in the snapshot
@@ -294,9 +294,9 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/verify_pf_other.py`; source:
 ```python
 import re, sys
 D = {'strength', 'transfer', 'coaching', 'consent', 'identity', 'discovery', 'commerce'}
-root = '/home/user/RitM/docs/research/'
+root = '/home/user/REPS/docs/research/'
 rows = {}
-for l in open(root + 'ritm-feature-proposals.md'):
+for l in open(root + 'reps-feature-proposals.md'):
     if l.startswith('| PF-'):
         c = [x.strip() for x in l.strip().strip('|').split('|')]
         if c[3] in D:

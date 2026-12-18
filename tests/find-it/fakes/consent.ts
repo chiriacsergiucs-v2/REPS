@@ -13,9 +13,9 @@ import type {
   PendingInvitation,
 } from '../../../apps/web/src/domains/consent/index.ts';
 import { normalizeCode } from '../../../apps/web/src/domains/consent/index.ts';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 export const ALEX = {
   id: '0c0c0c0c-0000-4000-8000-00000000a1e0' as AccountId,

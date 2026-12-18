@@ -2,7 +2,7 @@
 
 - Stage: RUN FLOW 06 (security, QA and production operations design), run 2026-12-08.
 - Inputs: FLOW 03 specs (`docs/flow-03/*`, functional-specs sha256 `7da5685d…d314`), FLOW 04a ADRs
-  (`docs/adr/ADR-001..022`), `docs/flow-04/domains.md`, baseline `docs/baseline/Ritm-baseline.md` (sha256
+  (`docs/adr/ADR-001..022`), `docs/flow-04/domains.md`, baseline `docs/baseline/Reps-baseline.md` (sha256
   `296dccef…bc0c7`). FLOW 04b (data model, contracts) and FLOW 05 (UI) were written in parallel and were not read; where a
   control needs a table, function or screen name this file cites the AC, BR or ADR instead. FLOW 09 reconciles.
 - Citation form: `[B:n]` baseline line; `AC-`, `BR-`, `TV-`, `D-3xx`, `OPEN-3xx` from FLOW 03; `ADR-0NN` from FLOW 04;
@@ -40,7 +40,7 @@ approval). Out of scope for V1 and recorded as not applicable: private files, me
 | A-08 Session credentials | Access and refresh tokens; emailed one-time codes | Device; email; auth server | identity | C5 |
 | A-09 Pilot events | Event type, actor and subject ids, server time, grant state (F-013, BR-044) | Server | measurement | C3 (pseudonymous ids; linkable to accounts) |
 | A-10 Import files and batches | CSV bytes (read on the device only), batch fingerprint, mappings, source row references (F-023) | Device (file), server (batch) | transfer | C4 |
-| A-11 Export files | Workout CSV downloaded by the client (F-060) | Leaves Ritm [B:438] | transfer | C4 outside Ritm's control |
+| A-11 Export files | Workout CSV downloaded by the client (F-060) | Leaves Reps [B:438] | transfer | C4 outside Reps's control |
 | A-12 Secrets | Backend service key, SMTP credentials, CI deploy and migration credentials, database password | Backend secret store, GitHub environment secrets (ADR-015) | platform | C5 |
 | A-13 Source, build and pipeline | Repository, lockfile, workflows, built `dist/` | GitHub, static host | platform | C2 (integrity-critical) |
 | A-14 Backups and dumps | Provider daily backups (if Pro, OD-4), pre-migration dumps (ADR-020) | Provider; owner-controlled storage | platform | Same as source data (C4) |
@@ -68,7 +68,7 @@ approval). Out of scope for V1 and recorded as not applicable: private files, me
 flowchart LR
   subgraph Device["Person's device (TB-1, TB-2)"]
     person(["Client or trainer"])
-    app["Ritm web app in browser"]
+    app["Reps web app in browser"]
     store[("Device storage: draft, session token, query cache")]
     file[/"CSV file: import in, export out (TB-10)"/]
   end
@@ -117,7 +117,7 @@ flowchart LR
 | TB-7 | Pull request code ↔ CI secrets and production | Workflow runs, environment secrets | `permissions: contents: read`; environment approval (ADR-019); QG-14 |
 | TB-8 | Operator ↔ production data | Dashboard, service role, backups, dumps | Owner-only access; MFA (owner action, not verified to exist); dumps encrypted (ADR-020) |
 | TB-9 | Static host ↔ browser | Application code | HTTPS; CSP meta (ADR-018); build from the verified sha (ADR-019) |
-| TB-10 | Ritm ↔ files outside it | Import CSV in, export CSV out | Local parsing as text; explicit scope notice [B:438] |
+| TB-10 | Reps ↔ files outside it | Import CSV in, export CSV out | Local parsing as text; explicit scope notice [B:438] |
 | TB-11 | Invitation link ↔ automated fetchers | GET of the link | GET never consumes or accepts (BR-026) |
 | TB-12 | Third-party code ↔ build | Packages and actions | Exact pins, lockfile, install-script allowlist, SHA-pinned actions (ADR-004) |
 
@@ -136,7 +136,7 @@ to the physical or mental health of a natural person, including the provision of
 information about his or her health status", and recital 35 extends it to information on "the physiological or
 biomedical state of the data subject independent of its source" (Regulation (EU) 2016/679, OJ L 119, 4.5.2016, read
 from the Publications Office in this session, see `legal-and-privacy.md`). Whether food intake, energy values and
-training loads in Ritm "reveal information about … health status" is **not decided here**. It is OPEN for legal review
+training loads in Reps "reveal information about … health status" is **not decided here**. It is OPEN for legal review
 (LEG-02) and an owner decision (OD-5). Until it is decided, engineering treats class C4 as if it were special-category
 data: the strictest handling in this file applies to all of C4, and only synthetic data is used (ADR-021).
 
@@ -178,11 +178,11 @@ risk is the risk left after the listed mitigation is built and its test passes.
 | TH-028 | TB-11 | E | A preview agent consumes the token or creates consent by fetching the link | BR-026: a GET or preview never changes state; acceptance needs a signed-in explicit action | T-085 | Low |
 | TH-029 | TB-11 | S | A forwarded link is accepted by someone other than the intended client (D-319 consequence) | Client sees trainer identity; trainer sees who accepted; nothing is shared unless ticked (BR-027) | T-084, T-086 | Accepted residual (D-319): low impact because sharing starts empty |
 | TH-030 | TB-11 | I/E | Guessing invitation tokens or typed codes | High-entropy opaque token; attempt limiting on code acceptance; code length set in FLOW 04b (no value invented here) | T-091 | Residual risk (D-461, G-006, owner-accepted 2026-12-14): the typed code (50 bits, D-441) is stored as an unsalted SHA-256 (D-410), so a reader of the database could test guesses offline; the code is not an authenticator, is single use, expires with the invitation (7 days, D-462) and failed tries are capped at 100 per account per hour (D-441); the token, not the code, has 256 bits. NIST SP 800-63B-4 §3.1.2.2 (salted hashing) is not met for the code and is recorded as kept by decision |
-| TH-031 | TB-10 | I | An exported CSV leaves Ritm's access controls | Scope stated before download [B:438]; export only own confirmed strength sessions (BR-037) | T-157, T-158 | Accepted: a downloaded copy cannot be recalled |
+| TH-031 | TB-10 | I | An exported CSV leaves Reps's access controls | Scope stated before download [B:438]; export only own confirmed strength sessions (BR-037) | T-157, T-158 | Accepted: a downloaded copy cannot be recalled |
 | TH-032 | TB-10 | T | Spreadsheet formula execution from exported cells (an exercise name beginning with `=`, `+`, `-` or `@`) | Neutralize formula-leading cells or document the risk; conflicts with "original values" round trip (AC-F060-04), so the choice is made with OPEN-312 | T-160 | Medium until OPEN-312 decides (RISK-014) |
 | TH-033 | TB-10 | T/D | Hostile import file: huge, malformed, wrong encoding, HTML or formula cells | Parse on the device as text, never evaluate; every row gets exactly one status; a technical size limit is a FLOW 04b decision (no value invented); server re-validates imported rows | T-117, T-119, T-120 | Low |
 | TH-034 | TB-5 | I | Email provider tracks opens or clicks, or stores addresses beyond need | Tracking off (ADR-008); processor agreement (LEG-05) | T-215 | Pending OD-2 |
-| TH-035 | TB-5 | S | Spoofed emails imitating Ritm sign-in codes | Owner's domain with sender authentication (ADR-008) | T-215 | Pending OD-2; domain not verified to exist |
+| TH-035 | TB-5 | S | Spoofed emails imitating Reps sign-in codes | Owner's domain with sender authentication (ADR-008) | T-215 | Pending OD-2; domain not verified to exist |
 | TH-036 | TB-5 | D | Email delivery failure blocks sign-in (codes are the only method, ADR-007) | Production sender (OD-2); monitoring of sign-in failures; manual operator support during the pilot | T-211, T-215 | Medium (RISK-003) |
 | TH-037 | TB-7 | E | A pull request workflow exfiltrates secrets or deploys to production | No secrets available to pull-request jobs; `pull_request_target` not used; production environment requires the owner's approval (ADR-019) | QG-14 | Low if the GitHub environment protection exists (not verified; owner action) |
 | TH-038 | TB-7 | T | Unreviewed or destructive migration on production | Owner approval gate, backup before production migrations, destructive migration needs an ADR (ADR-019, ADR-020) | T-203, T-205 | Low |

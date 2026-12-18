@@ -14,9 +14,10 @@
 // `strength/session/[sessionId].tsx` and `strength/exercise/[exerciseId].tsx`. The mount point of Task 743 is the athlete's
 // session screen: `SessionScreen`'s `coaching` slot (`features/strength/SessionScreen.tsx`), filled from its route file
 // `app/(app)/strength/session/[sessionId].tsx` with `SessionCoaching` in client mode (`features/coaching`).
-import type { MessageKey } from '@ritm/i18n';
-import type { CivilDate, CivilMonth } from '@ritm/shared/time';
+import type { MessageKey } from '@reps/i18n';
+import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { router, type Href } from 'expo-router';
+import { ABOUT_PATH, PRIVACY_PATH } from './registry.ts';
 
 export const ROUTE_PATHS = {
   foodDay: '/food',
@@ -75,6 +76,9 @@ export const strengthRoutes = {
   signIn: () => router.replace(SIGN_IN_ROUTE),
 };
 
+// Task 721: the privacy notice (SCR-058) and About (SCR-059), open signed in and signed out (registry.ts).
+export const PRIVACY_HREF = PRIVACY_PATH satisfies Href;
+export const ABOUT_HREF = ABOUT_PATH satisfies Href;
 export const CLIENTS_HREF = '/clients' as const satisfies Href;
 export const IMPORT_HREF = '/import' as const satisfies Href;
 export const EXPORT_HREF = '/export' as const satisfies Href;

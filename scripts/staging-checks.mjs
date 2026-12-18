@@ -8,7 +8,7 @@
 //   api-surface               T-200 (G-102): the hosted `public` functions the signed-in role may run equal the list
 //                             in supabase/tests/api_surface.sql, and the anonymous role runs no function and reads no
 //                             relation; every readable relation is classified in supabase/tests/data_paths.json
-//                             (journal ones name their T-010 test); prints the inventory. Needs RITM_DB_URL, psql
+//                             (journal ones name their T-010 test); prints the inventory. Needs REPS_DB_URL, psql
 //   t205 [level]              T-205: the rehearsal from the production migration level; vacuous pass with the
 //                             recorded reason while no production project exists (D-715)
 import { execFileSync } from 'node:child_process';
@@ -23,7 +23,7 @@ export const SETTINGS = {
   ],
   migrate: [
     { name: 'VITE_BACKEND_URL', kind: 'variable', url: true },
-    { name: 'RITM_DB_URL', kind: 'secret' },
+    { name: 'REPS_DB_URL', kind: 'secret' },
   ],
 };
 
@@ -159,12 +159,12 @@ async function main() {
     return;
   }
   if (command === 'api-surface') {
-    if (!(env.RITM_DB_URL ?? '').trim()) {
-      console.error('::error::secret RITM_DB_URL is not set in this GitHub environment');
+    if (!(env.REPS_DB_URL ?? '').trim()) {
+      console.error('::error::secret REPS_DB_URL is not set in this GitHub environment');
       process.exit(2);
     }
     const listed = listedFunctions(readFileSync('supabase/tests/api_surface.sql', 'utf8'));
-    const out = execFileSync('psql', [env.RITM_DB_URL, '-At', '-F', '|', '-v', 'ON_ERROR_STOP=1', '-c', HOSTED_QUERY], {
+    const out = execFileSync('psql', [env.REPS_DB_URL, '-At', '-F', '|', '-v', 'ON_ERROR_STOP=1', '-c', HOSTED_QUERY], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'inherit'],
     });

@@ -6,22 +6,22 @@
 // exercise list and the session list are strength's own reads (transfer → strength is a V1 edge). The export is a
 // read that records one event; it takes no parameter, so only the caller's own rows come back (AC-F060-03). The
 // find-it harness passes an in-memory `TransferData`.
-import { callFunction } from '@ritm/backend';
-import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
+import { callFunction } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import {
   importDraftStore,
   importResultStore,
   purgeImportRecordsExcept,
   type DraftStoreError,
   type StorageUnavailable,
-} from '@ritm/device';
-import type { Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+} from '@reps/device';
+import type { Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
 import type { FoodExportError } from './export-food.ts';
-import { backendServer, type Exercise, type WorkoutSession } from '@ritm/domain-strength';
+import { backendServer, type Exercise, type WorkoutSession } from '@reps/domain-strength';
 import {
   parseImportDraft,
   parseSentImport,

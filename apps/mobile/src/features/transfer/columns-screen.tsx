@@ -1,12 +1,12 @@
 // Import 2/5, columns (SCR-051, F-023 step 3, E2; SM-5 row 4; native). Each field is a choice over the file's columns, with
 // the first non-empty cell of the chosen column as an example (original text). The unit comes from a column or is one fixed
 // unit for every row (BR-039). "Continuă" is disabled until the required fields are mapped and says which are missing.
-import type { LoadUnit } from '@ritm/domain-transfer';
-import { t, type MessageKey } from '@ritm/i18n';
-import { AppText } from '@ritm/ui-native';
+import type { LoadUnit } from '@reps/domain-transfer';
+import { t, type MessageKey } from '@reps/i18n';
+import { AppText } from '@reps/ui-native';
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { TextField } from '@ritm/ui-native';
+import { TextField } from '@reps/ui-native';
 import { ChoiceGroup } from '../ui.tsx';
 import { columnName, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
@@ -18,7 +18,7 @@ import {
   updateWizard,
   type LoadDraft,
   type MappingDraft,
-} from '@ritm/domain-transfer';
+} from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';

@@ -13,7 +13,7 @@ const tooling = new Set(['scripts/check-workspace-traceability.mjs', 'tests/ci/w
 // The research documents build-data.mjs reads.
 const research = new Set([
   'docs/research/competitor-research.md',
-  'docs/research/ritm-feature-proposals.md',
+  'docs/research/reps-feature-proposals.md',
   'docs/research/work/raw-features.md',
 ]);
 

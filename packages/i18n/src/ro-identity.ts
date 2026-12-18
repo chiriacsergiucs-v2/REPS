@@ -10,7 +10,7 @@ export const roIdentity = {
   'consent.retention': 'Datele rămân salvate până îți ștergi contul.',
   'consent.withdraw':
     'Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge.',
-  // While the firm identity is the D-491 placeholder `{name}` is "RitM" and the line reads as approved; once the release
+  // While the firm identity is the D-491 placeholder `{name}` is "REPS" and the line reads as approved; once the release
   // settings carry the firm's name (WP-083, OA-17) the line is `consent.controllerNamed`.
   'consent.controller': 'Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.',
   'consent.controllerNamed': 'Operator: {name}.',

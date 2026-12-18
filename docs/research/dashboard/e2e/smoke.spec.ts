@@ -39,7 +39,7 @@ test('a task page lists what it needs and an answer is exported as a file', asyn
       .click(),
   ]);
   const file = JSON.parse(readFileSync(await download.path(), 'utf8')) as { kind: string; answers: unknown[] };
-  expect(file.kind).toBe('ritm-planning-export');
+  expect(file.kind).toBe('reps-planning-export');
   expect(file.answers).toEqual([{ question: 6, answer: 'No prompt.' }]);
   expect(await page.locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(390);
 });

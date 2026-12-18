@@ -1,6 +1,7 @@
-// The bytes of a pasted CSV text and their SHA-256, computed on the device (data-model.md §4.7: the batch's file
-// fingerprint). Hermes has no `crypto.subtle` and no pinned Expo package offers a digest, so both are written out here: a
-// UTF-8 encoder and the FIPS 180-4 SHA-256 over 32-bit words. Pure functions, no dependency.
+// The SHA-256 of an import's bytes, computed on the device (data-model.md §4.7: the batch's file fingerprint), for a picked
+// file's own bytes and for a pasted text's UTF-8 bytes (Task 740, Question 761). Hermes has no `crypto.subtle`, so both
+// are written out here: a UTF-8 encoder and the FIPS 180-4 SHA-256 over 32-bit words, over the same bytes the web's
+// `crypto.subtle.digest` reads. Pure functions, no dependency.
 
 /** UTF-8 bytes of a string (code points; a lone surrogate becomes U+FFFD, as TextEncoder does). */
 export function utf8Bytes(text: string): Uint8Array {

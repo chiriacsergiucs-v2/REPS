@@ -7,7 +7,7 @@ import { clearHeldInvitation, ConnectionBanner } from '../domains/consent/index.
 import { AccountScreen, ConsentScreen, SignInScreen, type Session } from '../domains/identity/index.ts';
 import { applyAppearance, saveDefaults, watchEnvironment } from '../platform/appearance/index.ts';
 import { config } from '../platform/config.ts';
-import type { MessageKey } from '@ritm/i18n';
+import type { MessageKey } from '@reps/i18n';
 import { AppShell } from './AppShell.tsx';
 import {
   ConsentRedirect,
@@ -51,12 +51,16 @@ const FoodRoute = lazyRoute(() => import('./screens-food.tsx').then((m) => m.Foo
 const StrengthRoute = lazyRoute(() => import('./screens-strength.tsx').then((m) => m.StrengthRoute));
 const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) => m.CoachingRoute));
 const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
+const WeeklyRoute = lazyRoute(() => import('./routes/WeeklySummary.tsx').then((m) => m.WeeklySummary));
+const HistoryRoute = lazyRoute(() => import('./routes/History.tsx').then((m) => m.History));
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
 export function preloadRouteChunks(): Promise<unknown> {
   return Promise.all(
-    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute].map((route) => route.preload()),
+    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute, WeeklyRoute, HistoryRoute].map((route) =>
+      route.preload(),
+    ),
   );
 }
 
@@ -286,6 +290,20 @@ function Outlet(): ReactElement | null {
       screen = (
         <RouteGuard auth="signedIn" features={['F-001']}>
           <AdminRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-39':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-018']}>
+          <WeeklyRoute />
+        </RouteGuard>
+      );
+      break;
+    case 'RT-41':
+      screen = (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-018']}>
+          <HistoryRoute />
         </RouteGuard>
       );
       break;

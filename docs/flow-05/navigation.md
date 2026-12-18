@@ -1,6 +1,6 @@
 # FLOW 05 — Navigation, app shell and routes
 
-- Stage: RUN FLOW 05 (senior UI engineering), run 2026-12-08. Baseline `docs/baseline/Ritm-baseline.md`, sha256
+- Stage: RUN FLOW 05 (senior UI engineering), run 2026-12-08. Baseline `docs/baseline/Reps-baseline.md`, sha256
   `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`.
 - Inputs: `docs/flow-03/*` (functional specs, rules, journeys, state models, decisions), `docs/flow-04/domains.md`,
   `docs/adr/*`, `docs/flow-02/features.json` (26 eligible features). FLOW 04 data model and contracts were being
@@ -23,8 +23,8 @@
 Phone, 390 px                                   Desktop, 1280 px
 ┌──────────────────────────────┐               ┌───────────┬──────────────────────────────────────────┐
 │ [CMP-002 TopBar]             │               │ CMP-003   │ [CMP-002 TopBar: Cont]                   │
-│ ritm.                   Cont │               │ NavRail   ├──────────────────────────────────────────┤
-├──────────────────────────────┤               │ ritm.     │ [CMP-004 StatusBanner: offline/expired]  │
+│ reps.                   Cont │               │ NavRail   ├──────────────────────────────────────────┤
+├──────────────────────────────┤               │ reps.     │ [CMP-004 StatusBanner: offline/expired]  │
 │ [CMP-004 StatusBanner]       │               │ Jurnal    │                                          │
 ├──────────────────────────────┤               │ Mâncare   │  <main id="main"> screen content,        │
 │ <main id="main">             │               │ Antrena-  │  max width 720 px for forms and lists,   │
@@ -39,7 +39,7 @@ Full labels on the phone bar; a label may wrap to two lines (UI-D29).
 ```
 
 - `CMP-001 AppShell` owns: the skip link `k:shell.skip` "Sari la conținut" (Skip to content) [P]; the top bar with the
-  wordmark "ritm." [B:885] (a link to `/jurnal` named `k:shell.homeLink` "ritm. — Jurnal" (ritm. — Journal) [P]) and the account button `k:nav.account` "Cont" (Account) [P]; the status banner; the primary
+  wordmark "reps." [B:885] (a link to `/jurnal` named `k:shell.homeLink` "reps. — Jurnal" (reps. — Journal) [P]) and the account button `k:nav.account` "Cont" (Account) [P]; the status banner; the primary
   navigation; the toast region (`CMP-015`, one `aria-live="polite"` region); the route outlet.
 - The screen title lives only in `main` as the `h1`; the top bar holds the wordmark and "Cont" (RV3-031).
 - Signed-out routes (`/autentificare`, and the not-found page for a signed-out visitor) render the shell **without** the
@@ -76,6 +76,10 @@ Signed in (any account)
 │   ├── /mancare/:data .................... SCR-011 Food day
 │   ├── /mancare/adauga ................... SCR-012 Label entry (new; ?data= ?copiaza= ?inlocuieste=)
 │   ├── /mancare/obiective ................ SCR-056 Goals and targets
+│   ├── /mancare/raport ................... SCR-064 Nutrition report (Task 135)
+│   ├── /mancare/mese ..................... SCR-066 Saved meals (Task 149; ?data=)
+│   ├── /mancare/analiza .................. SCR-067 Nutrient analysis (Task 154)
+│   ├── /mancare/rutine ................... SCR-068 Routine items (Task 197; ?rutina=)
 │   ├── /mancare/energie .................. SCR-013 Energy only (?data=)
 │   ├── /mancare/intrare/:id .............. SCR-014 Entry detail
 │   └── /mancare/intrare/:id/editeaza ..... SCR-012 Label entry (edit mode)
@@ -87,6 +91,8 @@ Signed in (any account)
 │   ├── /antrenamente/sesiune/:id ......... SCR-022 Session (client)
 │   └── /antrenamente/calendar/:luna ...... SCR-023 Calendar (luna = YYYY-MM; /antrenamente/calendar → current month)
 │         dialog on SCR-020/SCR-010: SCR-029 continue or discard
+├── /saptamana ............................ SCR-063 Weekly summary (Task 221)
+├── /istoric .............................. SCR-065 History (Task 218)
 ├── /conexiuni ............................ SCR-030 Connections (my trainers; my clients once any exist)
 │   ├── /conexiuni/antrenor/:relatieId .... SCR-033 Sharing with a trainer (dialog SCR-034 confirm change)
 │   ├── /conexiuni/invita ................. SCR-040 Invite a client            [trainer role]
@@ -160,6 +166,12 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-36 | `/antrenamente/exercitiu/:id` | SCR-060 | S | client | F-055, F-096, F-097 | strength | `:id` |
 | RT-37 | `/admin` | SCR-061 | S | any (the database asks `identity_is_admin`; a non-admin sees SCR-003) | F-001 | app | — |
 | RT-38 | `/antrenamente/activitate` | SCR-062 | S | client | F-018 | strength | — |
+| RT-39 | `/saptamana` | SCR-063 | S | client | F-017, F-018 | app | — |
+| RT-40 | `/mancare/raport` | SCR-064 | S | client | F-017 | food | — |
+| RT-41 | `/istoric` | SCR-065 | S | client | F-017, F-018 | app | — |
+| RT-42 | `/mancare/mese` | SCR-066 | S | client | F-017 | food | — |
+| RT-43 | `/mancare/analiza` | SCR-067 | S | client | F-017, F-094 | food | — |
+| RT-44 | `/mancare/rutine` | SCR-068 | S | client | F-017, F-031 | food | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

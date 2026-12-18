@@ -1,6 +1,6 @@
 // The retry block of a failed read (the native counterpart of the web's RetryBlock).
-import { t } from '@ritm/i18n';
-import { AppText, Button, useTheme } from '@ritm/ui-native';
+import { t } from '@reps/i18n';
+import { AppText, Button, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 
 export function RetryBlock({ onRetry, text }: { onRetry: () => void; text?: string }) {

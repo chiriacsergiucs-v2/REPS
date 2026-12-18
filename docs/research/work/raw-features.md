@@ -1,7 +1,7 @@
 # Raw feature list
 
-Output of step S14 of `goals/ritm-feature-plan.md`. One row per feature per app, copied from `docs/research/competitor-research.md`
-without merging; each row carries its source reference (line in that file). Proposals only: nothing here changes Ritm's scope.
+Output of step S14 of `goals/reps-feature-plan.md`. One row per feature per app, copied from `docs/research/competitor-research.md`
+without merging; each row carries its source reference (line in that file). Proposals only: nothing here changes Reps's scope.
 S15 merges these rows into catalogue features.
 
 Definition of a raw row: every data row of every table under a "B. Feature inventory" heading plus every user-story leaf under an "E. Feature tree"
@@ -140,8 +140,8 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/raw_srl.py` (outside the reposi
 
 ```python
 import re
-SRC='/home/user/RitM/docs/research/competitor-research.md'
-OUT='/home/user/RitM/docs/research/work/parts/raw-eat-track-srl.md'
+SRC='/home/user/REPS/docs/research/competitor-research.md'
+OUT='/home/user/REPS/docs/research/work/parts/raw-eat-track-srl.md'
 L=open(SRC,encoding='utf-8').read().split('\n')
 LO,HI=132,482
 B0,E0,C0=163,302,234   # B heading, E heading, C heading (B ends before C)
@@ -253,8 +253,8 @@ Build script (kept in the scratchpad, `/tmp/claude-0/s/748617228305/scratchpad/r
 
 ```python
 import re
-SRC='/home/user/RitM/docs/research/competitor-research.md'
-OUT='/home/user/RitM/docs/research/work/parts/raw-eat-track-cv.md'
+SRC='/home/user/REPS/docs/research/competitor-research.md'
+OUT='/home/user/REPS/docs/research/work/parts/raw-eat-track-cv.md'
 L=open(SRC,encoding='utf-8').read().split('\n')
 LO,HI=532,707
 def sec(h):
@@ -404,8 +404,8 @@ The `RAW-` prefix is used nowhere else in the repository (grep) except in siblin
 
 ```python
 import re, sys
-SRC = '/home/user/RitM/docs/research/competitor-research.md'
-OUT = '/home/user/RitM/docs/research/work/parts/raw-mero.md'
+SRC = '/home/user/REPS/docs/research/competitor-research.md'
+OUT = '/home/user/REPS/docs/research/work/parts/raw-mero.md'
 SELF = '/tmp/claude-0/s/748617228305/scratchpad/build_raw_mero.py'
 L = open(SRC, encoding='utf-8').read().split('\n')   # L[i] is line i+1
 
@@ -689,8 +689,8 @@ Build script (kept in the session scratchpad, not the repository):
 
 ```python
 import re, sys
-SRC = '/home/user/RitM/docs/research/competitor-research.md'
-OUT = '/home/user/RitM/docs/research/work/parts/raw-yazio.md'
+SRC = '/home/user/REPS/docs/research/competitor-research.md'
+OUT = '/home/user/REPS/docs/research/work/parts/raw-yazio.md'
 SELF = '/tmp/claude-0/s/748617228305/scratchpad/raw_yazio.py'
 lines = open(SRC, encoding='utf-8').read().split('\n')
 LO, HI = 1306, 1441  # 1-based inclusive
@@ -836,8 +836,8 @@ Kept at `/tmp/claude-0/s/748617228305/scratchpad/raw_loseit.py`; run with `pytho
 
 ```python
 import re, sys
-SRC = '/home/user/RitM/docs/research/competitor-research.md'
-OUT = '/home/user/RitM/docs/research/work/parts/raw-lose-it.md'
+SRC = '/home/user/REPS/docs/research/competitor-research.md'
+OUT = '/home/user/REPS/docs/research/work/parts/raw-lose-it.md'
 SELF = '/tmp/claude-0/s/748617228305/scratchpad/raw_loseit.py'
 REF = 'docs/research/competitor-research.md'
 L = open(SRC, encoding='utf-8').read().split('\n')

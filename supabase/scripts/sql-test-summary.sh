@@ -6,22 +6,22 @@
 set -euo pipefail
 project=$(sed -n 's/^project_id = "\(.*\)"$/\1/p' supabase/config.toml)
 db="supabase_db_${project}"
-docker exec "$db" rm -rf /tmp/ritm-sql-tests
-docker cp supabase/tests "$db:/tmp/ritm-sql-tests" > /dev/null
+docker exec "$db" rm -rf /tmp/reps-sql-tests
+docker cp supabase/tests "$db:/tmp/reps-sql-tests" > /dev/null
 
 status=0
 tap=""
 for f in supabase/tests/*.sql; do
   name=$(basename "$f")
   out=""
-  if ! out=$(docker exec -w /tmp/ritm-sql-tests "$db" psql -U postgres -d postgres -XAtq -v ON_ERROR_STOP=1 \
+  if ! out=$(docker exec -w /tmp/reps-sql-tests "$db" psql -U postgres -d postgres -XAtq -v ON_ERROR_STOP=1 \
       -f "$name" 2> /dev/null); then
     status=1
     tap+="not ok - $name did not run to the end"$'\n'
   fi
   tap+=$(printf '%s\n' "$out" | { grep -E '^(not )?ok [0-9]+' || true; } | sed "s|^|$name: |")$'\n'
 done
-docker exec "$db" rm -rf /tmp/ritm-sql-tests
+docker exec "$db" rm -rf /tmp/reps-sql-tests
 
 if printf '%s' "$tap" | grep -q 'not ok'; then status=1; fi
 

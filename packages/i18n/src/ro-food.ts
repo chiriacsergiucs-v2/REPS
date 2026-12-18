@@ -123,6 +123,8 @@ export const roFood = {
   'food.unit.mg': 'mg',
   'food.nutrient.section': 'Valori nutriționale (opțional)',
   'food.nutrient.invalid': 'Introdu un număr, zero sau mai mare.',
+  'food.netCarbs.negative':
+    'Fibrele sunt mai mari decât carbohidrații, deci carbohidrații neți ar fi sub zero. Verifică valorile.',
   'food.nutrient.fibre': 'Fibre',
   'food.nutrient.sugars': 'Zaharuri',
   'food.nutrient.salt': 'Sare',

@@ -352,7 +352,7 @@
     "phase": 1,
     "featureIds": [],
     "objective": "Ledgers: `docs/backlog.md` (four columns: id, item, status, evidence; one row per work package and per later change), a gaps ledger with archive for every unbuilt or skipped item, and the ADR process for new decisions (next number ADR-023 in `docs/flow-04/adr/` with the ADR-000 index until FLOW 09 or 11 moves the register).",
-    "justification": "Furniture Builder ledgers ER §F1-F2 are Configured and Demonstrated (commits 893d133 #441, 1e76236 #443); RitM starts strict, with no legacy exemptions (§Q4) and an archive from day one (§Q5). Size S.",
+    "justification": "Furniture Builder ledgers ER §F1-F2 are Configured and Demonstrated (commits 893d133 #441, 1e76236 #443); REPS starts strict, with no legacy exemptions (§Q4) and an archive from day one (§Q5). Size S.",
     "dependsOn": [
       "WP-013"
     ],
@@ -603,7 +603,7 @@
     "featureIds": [
       "F-004"
     ],
-    "objective": "Client side of save confirmation: `src/platform/backend` (the only SDK importer, session refresh), `src/platform/commands` (`runCommand`, `newOperationId`, transport outcomes `Unconfirmed` and `Offline`, error mapping), `src/platform/device-store` (`draftStore`, IndexedDB `ritm` v1, durable write before \"Saved on this device\", unreadable record kept). T-202 passes vacuously with a recorded reason until a second device-store version exists (D-715, RV4-022).",
+    "objective": "Client side of save confirmation: `src/platform/backend` (the only SDK importer, session refresh), `src/platform/commands` (`runCommand`, `newOperationId`, transport outcomes `Unconfirmed` and `Offline`, error mapping), `src/platform/device-store` (`draftStore`, IndexedDB `reps` v1, durable write before \"Saved on this device\", unreadable record kept). T-202 passes vacuously with a recorded reason until a second device-store version exists (D-715, RV4-022).",
     "justification": "F-004 and ADR-010; D-419. Every journal command uses this seam (`architecture.md` §2). Size M.",
     "dependsOn": [
       "WP-020",
@@ -2950,7 +2950,7 @@
     "featureIds": [
       "F-001"
     ],
-    "objective": "Privacy and legal implementation (OD-5 and OPEN-314 decided, D-487, D-488): privacy notice link, an in-app About screen, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts. The notice and the About screen show the controller's legal name, CUI and Reg. Com. number from release configuration, with the placeholders name `RitM` CUI `12344567` and Reg. Com. `în curs de înregistrare` until OA-17 supplies them (ADR-027, D-491).",
+    "objective": "Privacy and legal implementation (OD-5 and OPEN-314 decided, D-487, D-488): privacy notice link, an in-app About screen, retention periods in the purge job, operator account deletion and access-request export procedures on synthetic accounts. The notice and the About screen show the controller's legal name, CUI and Reg. Com. number from release configuration, with the placeholders name `REPS` CUI `12344567` and Reg. Com. `în curs de înregistrare` until OA-17 supplies them (ADR-027, D-491).",
     "justification": "ADR-021, `legal-and-privacy.md` LEG-01..LEG-08; D-601 keeps every environment synthetic until then. Size M.",
     "dependsOn": [
       "WP-026",

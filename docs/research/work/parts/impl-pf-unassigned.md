@@ -1,7 +1,7 @@
 # Possible implementation: entries with no fitting domain
 
-Sub-step S20.unassigned of `goals/ritm-feature-plan.md`. Source: `docs/research/ritm-feature-proposals.md` (the 20 rows whose Ritm
-domain is none fits), `docs/flow-04/domains.md` (tree and boundaries), `docs/research/work/ritm-current-state.md`, and the
+Sub-step S20.unassigned of `goals/reps-feature-plan.md`. Source: `docs/research/reps-feature-proposals.md` (the 20 rows whose Reps
+domain is none fits), `docs/flow-04/domains.md` (tree and boundaries), `docs/research/work/reps-current-state.md`, and the
 migration `supabase/migrations/20261210000100_food_entries.sql` for naming style. Table, function and key names below are
 proposals, not decisions. Home options are listed, never chosen: a new domain folder is always marked needs ADR (ADR-022).
 No effort numbers and no dependency lists here.
@@ -113,7 +113,7 @@ Tried and not verified: the MDN page and the Microsoft Edge page on PWA widgets 
   first design. API: named SQL functions with operation id and revision, for example health_save_cycle_entry and
   health_set_cycle_entry_deleted; no function is granted to a trainer. UI: a calendar-like entry screen and a history
   list with typed keys such as health.cycle.title, health.cycle.event. No new dependency. Needs ADR: new domain and a
-  data-protection decision. Blocked by owner item: this is sensitive health data; whether Ritm may store it at all,
+  data-protection decision. Blocked by owner item: this is sensitive health data; whether Reps may store it at all,
   the legal basis and the privacy baseline (proposed ADR with an owner decision pending) are owner and legal
   questions, and this plan states no legal fact.
 
@@ -248,7 +248,7 @@ Tried and not verified: the MDN page and the Microsoft Edge page on PWA widgets 
 
 #### PF-085 Ad-free experience
 
-- Possible implementation: Placement: no code or folder; ads do not exist in Ritm, and the hard rule allowing no
+- Possible implementation: Placement: no code or folder; ads do not exist in Reps, and the hard rule allowing no
   unlisted origin and no telemetry already forbids an ad network. Data model: none; a paid ad-free tier would add an
   entitlement row only if a free tier with ads were ever chosen, in the deferred commerce domain, which has no folder.
   API: none. UI: none; at most a statement in the privacy text under typed keys, which belongs to the privacy and
@@ -297,8 +297,8 @@ Generator (entries text omitted here, kept in the scratchpad) and the check scri
 
 ```python
 import re
-P='/home/user/RitM/docs/research/work/parts/impl-pf-unassigned.md'
-src=open('/home/user/RitM/docs/research/ritm-feature-proposals.md').read()
+P='/home/user/REPS/docs/research/work/parts/impl-pf-unassigned.md'
+src=open('/home/user/REPS/docs/research/reps-feature-proposals.md').read()
 exp={}
 for l in src.split('\n'):
     if l.startswith('| PF-') and '| none fits |' in l:

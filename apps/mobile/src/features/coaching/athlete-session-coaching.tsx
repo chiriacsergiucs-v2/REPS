@@ -5,9 +5,9 @@
 //   <AthleteSessionCoaching sessionId={session.id} />
 // It renders nothing until the connections are read, and the signed-in account comes from the session provider. The database
 // decides what is readable and writable (ADR-009); no copy of its own, every string is in SessionCoaching.
-import { commentAudience } from '@ritm/domain-coaching';
-import { consentData, type Connection } from '@ritm/domain-consent';
-import type { Uuid } from '@ritm/shared/ids';
+import { commentAudience } from '@reps/domain-coaching';
+import { consentData, type Connection } from '@reps/domain-consent';
+import type { Uuid } from '@reps/shared/ids';
 import { useEffect, useState } from 'react';
 import { useAccount } from '../../session/session.tsx';
 import { SessionCoaching, type CoachingFeatures } from './session-coaching.tsx';

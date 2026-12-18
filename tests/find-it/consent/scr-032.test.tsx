@@ -5,7 +5,7 @@
 // supabase/tests/consent_invitations.sql (T-006, T-008, T-092).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { ALEX, connection, fakeConsent, invitation, TOKEN } from '../fakes/consent.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 import { appPath, signIn } from './helpers.ts';
@@ -63,8 +63,8 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     expect(consent.connections[0]?.grants.workouts.state).toBe('not_shared');
     expect(consent.connections[0]?.grants.nutrition.state).toBe('not_shared');
     // The SCR-010 banner note: "Conexiune cu Alex · Partajat: nimic" (shown by CMP-169, tests/ui/consent-banner).
-    expect(window.sessionStorage.getItem('ritm.invitation.accepted')).toContain('"workouts":"not_shared"');
-    expect(window.sessionStorage.getItem('ritm.invitation')).toBeNull();
+    expect(window.sessionStorage.getItem('reps.invitation.accepted')).toContain('"workouts":"not_shared"');
+    expect(window.sessionStorage.getItem('reps.invitation')).toBeNull();
   });
 
   test('UIAC-SCR032-05 T-004 T-225 signed out: no request before sign-in, the address bar drops the token, next is /invitatie; after sign-in the invitation shows', async () => {
@@ -138,7 +138,7 @@ describe.each(WIDTHS)('SCR-032 at %i px', (width) => {
     await user.click(await screen.findByRole('button', { name: t('inv.decline') }));
     await waitFor(() => expect(appPath()).toBe('/jurnal'));
     expect(consent.calls.map((c) => c.name)).toEqual(['previewInvitation']);
-    expect(window.sessionStorage.getItem('ritm.invitation')).toBeNull();
+    expect(window.sessionStorage.getItem('reps.invitation')).toBeNull();
     expect(consent.invitations[0]?.status).toBe('pending');
     // G-019: "Invitație refuzată" shows on SCR-010 itself, not on the route after it.
     expect(await screen.findByRole('heading', { level: 1, name: t('journal.title') })).toBeTruthy();

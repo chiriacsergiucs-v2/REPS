@@ -1,7 +1,7 @@
 // Shared steps of the consent find-it tests: sign in through the identity fake (SCR-001) and read the app's path.
 import { screen } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { GOOD_CODE } from '../fakes/identity.ts';
 
 export const appPath = (): string => `${window.location.pathname}${window.location.search}`;

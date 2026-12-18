@@ -34,7 +34,7 @@ describe('G-128 milestone exit evidence', () => {
   });
 
   test('WS-T-19-04 the plan parser lists PM-01 to PM-10 with their quality gates', () => {
-    const gates = planMilestoneGates(readFileSync('docs/research/ritm-implementation-plan.md', 'utf8'));
+    const gates = planMilestoneGates(readFileSync('docs/research/reps-implementation-plan.md', 'utf8'));
     expect([...gates.keys()]).toEqual(Array.from({ length: 10 }, (_, i) => `PM-${String(i + 1).padStart(2, '0')}`));
     for (const listed of gates.values()) expect(listed.length).toBeGreaterThan(0);
     expect(gates.get('PM-01')).toContain('QG-13');

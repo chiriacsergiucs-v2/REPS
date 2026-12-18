@@ -1,11 +1,11 @@
 // SCR-002 health consent section (WP-065; AC-F001-07; Art. 7(3): as easy to withdraw as to give). Shows when consent was
 // given or withdrawn; "Retrage acordul" asks one confirmation and withdraws (C-ID-08); after a withdrawal, "Dă din nou
 // acordul" opens the consent step. Journal data stays (D-488); the server refuses new journal writes (D-494).
-import { formatCivilDate, t } from '@ritm/i18n';
-import { consentStatus } from '@ritm/domain-identity';
-import type { OperationId } from '@ritm/shared/ids';
-import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@ritm/shared/time';
-import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@ritm/ui-native';
+import { formatCivilDate, t } from '@reps/i18n';
+import { consentStatus } from '@reps/domain-identity';
+import type { OperationId } from '@reps/shared/ids';
+import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@reps/shared/time';
+import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';

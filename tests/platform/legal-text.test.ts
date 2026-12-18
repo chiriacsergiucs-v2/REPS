@@ -11,7 +11,7 @@ describe('T-298 legal texts hold labels and decided facts only', () => {
   test('T-298 no firm value lives in the translation table (ADR-027)', () => {
     for (const [key, text] of texts) {
       expect(text, key).not.toContain(CONTROLLER_PLACEHOLDER.cui);
-      expect(text, key).not.toMatch(/\bRitM\b/);
+      expect(text, key).not.toMatch(/\bREPS\b/);
       expect(text, key).not.toMatch(/\bJ\d{2}\/|\bRO\d{4,}|@/);
     }
   });

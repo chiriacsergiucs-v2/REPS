@@ -3,7 +3,7 @@
 // False only when the device reports no connection; unknown counts as online, as on the web.
 import * as Network from 'expo-network';
 import { useSyncExternalStore } from 'react';
-import { logUnexpected } from '@ritm/shared/logger';
+import { logUnexpected } from '@reps/shared/logger';
 
 let online = true;
 const listeners = new Set<() => void>();

@@ -183,7 +183,7 @@ select is(tap.act_del(:b, gen_random_uuid(), :e1, 2, true),
   'T-187 a delete of another account''s entry answers as for an id that does not exist');
 select is(tap.act_revise(:b, gen_random_uuid(), :e1, 2, tap.act_entry('Alergare'))#>>'{error,kind}', 'not_found',
   'T-187 the answer is not_found');
-select ok(position('RITM-MARKER' in concat(
+select ok(position('REPS-MARKER' in concat(
     tap.act_revise(:t, gen_random_uuid(), tap.act_id('a7c00000-0000-4000-8000-000000000020'), 1,
       tap.act_entry('Alergare'))::text,
     tap.act_del(:t, gen_random_uuid(), tap.act_id('a7c00000-0000-4000-8000-000000000020'), 1, true)::text,

@@ -1,9 +1,9 @@
 // food types (contracts.md §2.4; F-006, F-014, F-017, F-032, F-033). Every value is the client's label input (D-301,
 // D-302); decimals are canonical strings (D-408) and E is kept unrounded (BR-006).
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@ritm/shared/errors';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, IanaZone, Instant } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, IanaZone, Instant } from '@reps/shared/time';
 import type { NutrientKey } from './nutrients.ts';
 
 export type EnergyUnit = 'kcal' | 'kJ';

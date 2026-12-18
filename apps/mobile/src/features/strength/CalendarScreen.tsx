@@ -2,11 +2,11 @@
 // least one confirmed, live session of the athlete (BR-042), and the sessions of a chosen date. Drafts are never marked
 // (AC-F045-04); the counts come from the owner-only view `strength_calendar_days` (D-409). A date with exactly one session
 // opens it; otherwise the date's sessions are listed (UI-D10). Each result is kept with the account it answers for.
-import { formatCivilDate, formatMonth, LOCALE, t } from '@ritm/i18n';
-import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@ritm/domain-strength';
-import { addMonths, type CivilDate, type CivilMonth } from '@ritm/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@ritm/ui-native';
-import { useState } from 'react';
+import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
+import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@reps/domain-strength';
+import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
+import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -39,6 +39,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
     strengthData.listSessions(chosen, chosen),
   );
   const [message, setMessage] = useState<string | null>(null);
+  // The single-session read is keyed like the other reads: it answers for the account and the date it was started for, and
+  // an answer for another account or an older tap is dropped (it never opens a session of another person or day).
+  const openSeq = useRef(0);
+  const current = useRef(accountId);
+  useEffect(() => {
+    current.current = accountId;
+  });
 
   if (accountId === null) return null;
   const list: CalendarDay[] | null = days.status === 'ready' ? days.value : null;
@@ -47,8 +54,11 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
 
   const open = async (date: CivilDate, count: number) => {
     setMessage(null);
+    const seq = ++openSeq.current;
     if (count === 1) {
       const found = await strengthData.listSessions(date, date);
+      if (openSeq.current !== seq || current.current !== accountId) return;
+      if (!found.ok && found.error.kind === 'unauthenticated') return strengthRoutes.signIn();
       const only = found.ok && found.value.length === 1 ? found.value[0] : undefined;
       if (only) return strengthRoutes.session(only.id);
       if (!found.ok) return setMessage(t('error.generic'));

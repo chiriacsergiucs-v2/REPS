@@ -32,4 +32,4 @@ if (result.status !== 0) {
   console.error('demo seed failed: is the local stack running? (pnpm exec supabase start)');
   process.exit(result.status ?? 1);
 }
-console.log('demo seed applied: atlet@demo.ritm.test and antrenor@demo.ritm.test (local stack)');
+console.log('demo seed applied: atlet@demo.reps.test and antrenor@demo.reps.test (local stack)');

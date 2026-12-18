@@ -8,4 +8,6 @@ export { RecordsSection } from './RecordsSection.tsx';
 export { SessionScreen } from './SessionScreen.tsx';
 export { WorkoutsScreen } from './WorkoutsScreen.tsx';
 export { WorkoutStartCard } from './WorkoutStartCard.tsx';
-export type { StrengthContext, StrengthFeatures, StrengthNav } from './shared.tsx';
+export { supersetParts } from './supersets.tsx';
+export { warmupParts } from './warmups.tsx';
+export type { StrengthContext, StrengthFeatures, StrengthNav, SupersetParts, WarmupParts } from './shared.tsx';

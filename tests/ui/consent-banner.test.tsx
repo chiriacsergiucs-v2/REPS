@@ -5,11 +5,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { ConnectionBanner } from '../../apps/web/src/domains/consent/index.ts';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 
 const note = (workouts: string, nutrition: string) =>
   window.sessionStorage.setItem(
-    'ritm.invitation.accepted',
+    'reps.invitation.accepted',
     JSON.stringify({ relationshipId: 'r1', trainer: 'Alex', workouts, nutrition }),
   );
 
@@ -32,7 +32,7 @@ describe('CMP-169 connection banner', () => {
     expect(screen.getByText(t('journal.connected', { trainer: 'Alex', categories: t('category.none') }))).toBeTruthy();
     await userEvent.setup().click(screen.getByRole('button', { name: t('action.close') }));
     expect(screen.queryByRole('status')).toBeNull();
-    expect(window.sessionStorage.getItem('ritm.invitation.accepted')).toBeNull();
+    expect(window.sessionStorage.getItem('reps.invitation.accepted')).toBeNull();
   });
 
   test('SCR-010 no acceptance in this tab: no banner', () => {

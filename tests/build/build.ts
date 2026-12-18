@@ -9,7 +9,7 @@ import { featureConstant, type FeatureId } from '../../apps/web/src/app/features
 export type Built = { dir: string; files: Record<string, string> };
 
 export async function buildApp(options: { disable?: FeatureId[]; env?: Record<string, string> } = {}): Promise<Built> {
-  const dir = mkdtempSync(join(tmpdir(), 'ritm-build-'));
+  const dir = mkdtempSync(join(tmpdir(), 'reps-build-'));
   // Vitest runs with NODE_ENV=test; the shipped build is a production build.
   const env = { NODE_ENV: 'production', ...options.env };
   const saved = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));

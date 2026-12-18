@@ -4,9 +4,9 @@
 // estimate shows none, never a zero (AC-F055-02). Owner-only: a trainer never reaches this screen (BR-025, D-500).
 // Personal records (F-096, WP-100) and the progress graph (F-097, WP-101) join this screen through optional slots.
 import { useEffect, useState, type ReactElement } from 'react';
-import { formatDecimal, t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
-import { civilDateAt, type CivilDate } from '@ritm/shared/time';
+import { formatDecimal, t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
+import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
   EPLEY_MODEL,
@@ -16,7 +16,7 @@ import {
   type PerformedSet,
   type ProgressPoint,
   type WorkoutSession,
-} from '@ritm/domain-strength/model';
+} from '@reps/domain-strength/model';
 import { setSummary, shortDate, type StrengthContext } from './shared.tsx';
 
 type Row = { session: WorkoutSession; set: PerformedSet };

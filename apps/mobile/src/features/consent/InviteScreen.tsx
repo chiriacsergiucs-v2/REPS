@@ -2,10 +2,10 @@
 // none) creates an invitation; its code is shown once (D-410). A create answered from its receipt carries no secret, so the
 // screen offers a new code (C-CO-01 → C-CO-02). Retrying an unconfirmed create reuses the operation id (one invitation).
 // The invitation link of the web is not built here: which address the native app shares is an open question (Task 707).
-import { consentData, formatCode } from '@ritm/domain-consent';
-import { t } from '@ritm/i18n';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
-import { AppText, Button, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+import { consentData, formatCode } from '@reps/domain-consent';
+import { t } from '@reps/i18n';
+import type { OperationId, Uuid } from '@reps/shared/ids';
+import { AppText, Button, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Share } from 'react-native';

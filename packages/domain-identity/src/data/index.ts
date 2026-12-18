@@ -12,12 +12,12 @@ import {
   verifyEmailCode,
   type AuthRefusal,
   type BackendSession,
-} from '@ritm/backend';
-import { runCommand, type CommandError } from '@ritm/backend';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+} from '@reps/backend';
+import { runCommand, type CommandError } from '@reps/backend';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
   AppDefaults,
@@ -28,7 +28,7 @@ import type {
   Session,
   SignInError,
 } from '../model/types.ts';
-import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@ritm/shared/appearance';
+import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
 
 export interface IdentityData {
   /** C-ID-01. `returnTo` stays in the app's URL (`next`); it is not sent, since the code is typed in the app. */

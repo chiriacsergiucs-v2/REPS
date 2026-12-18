@@ -1,5 +1,6 @@
 import { Switch, View } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { Surface } from './Surface.tsx';
 import { useTheme } from './theme.tsx';
 
 export type ToggleRowProps = {
@@ -15,17 +16,8 @@ export type ToggleRowProps = {
 export function ToggleRow({ label, hint, value, onValueChange, disabled = false }: ToggleRowProps) {
   const theme = useTheme();
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.spacing.space2,
-        padding: theme.spacing.space4,
-        borderRadius: theme.radius.lg,
-        borderWidth: 1,
-        borderColor: theme.colors.cardBorder,
-        backgroundColor: theme.colors.surface200,
-      }}
+    <Surface
+      style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2, padding: theme.spacing.space4 }}
     >
       <View style={{ flex: 1, gap: theme.spacing.space1 }}>
         <AppText>{label}</AppText>
@@ -42,6 +34,6 @@ export function ToggleRow({ label, hint, value, onValueChange, disabled = false 
         disabled={disabled}
         trackColor={{ true: theme.colors.brand, false: theme.colors.cardBorder }}
       />
-    </View>
+    </Surface>
   );
 }

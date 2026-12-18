@@ -29,7 +29,7 @@ this one file. Work is tracked in `planning/` (`planning/README.md`, D-728); thi
    Group by epic. Drop from the list a question another answer already settles, and say so.
 2. **Ask.** One batch at a time through the picker (rules above). Record each answer as given; a partial answer is kept
    in `answer` and the question stays open.
-3. **Apply.** Build one `ritm-planning-export` file (`planning/README.md` › Dashboard export) with the answers and
+3. **Apply.** Build one `reps-planning-export` file (`planning/README.md` › Dashboard export) with the answers and
    run `pnpm plan:apply <file>`. Skipped questions are not in the file.
 4. **Check.** Run `pnpm plan:check` and `pnpm docs:check`. Fix a failure at its cause.
 5. **Pull request.** One short-lived branch and one pull request titled `Questions: answer v1 (N answered, M skipped)`;

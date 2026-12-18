@@ -1,5 +1,5 @@
 // The food day route and tab (ADR-032, Task 708): /food, optionally ?date=YYYY-MM-DD.
-import { parseCivilDate } from '@ritm/shared/time';
+import { parseCivilDate } from '@reps/shared/time';
 import { useLocalSearchParams } from 'expo-router';
 import { FoodDayScreen } from '../../../src/features/food/DayScreen.tsx';
 import { foodRoutes } from '../../../src/features/routes.ts';

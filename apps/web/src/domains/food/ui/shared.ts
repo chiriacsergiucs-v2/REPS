@@ -1,10 +1,10 @@
 // Text and error helpers shared by the food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO.
-import { formatCivilDate, LOCALE, t, type MessageKey } from '@ritm/i18n';
-import type { CommandError } from '@ritm/backend';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
+import { formatCivilDate, LOCALE, t, type MessageKey } from '@reps/i18n';
+import type { CommandError } from '@reps/backend';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import {
   type Basis,
   type EnergyUnit,
@@ -17,8 +17,8 @@ import {
   type TargetNutrient,
   type TargetUnit,
   type Weekday,
-} from '@ritm/domain-food/model';
-import type { FoodData } from '@ritm/domain-food/data';
+} from '@reps/domain-food/model';
+import type { FoodData } from '@reps/domain-food/data';
 
 /** In-app paths of the food routes, built by src/app from its route constants (UI-D02). */
 export interface FoodNav {
@@ -27,6 +27,10 @@ export interface FoodNav {
   edit(id: Uuid): string;
   add(params?: { date?: CivilDate; copy?: Uuid; replace?: Uuid }): string;
   energy(date?: CivilDate): string;
+  /** SCR-066 Saved meals (RT-42), opened on a day. */
+  meals(date?: CivilDate): string;
+  /** SCR-068 Routine items (RT-44), opened on an item. */
+  routines(itemId?: Uuid): string;
   /** SCR-056 Goals and targets (RT-32). */
   goals(): string;
   /** The href of an in-app path. */

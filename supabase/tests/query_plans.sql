@@ -4,7 +4,7 @@
 -- the statistics and the rows are rolled back with it. Index and report only: no budget (D-604).
 begin;
 \ir _helpers.psql
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, email, aud, role)
 select ('7d000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'qp' || g || '@example.test', 'authenticated',
@@ -42,6 +42,10 @@ create function tap.uses(p_plan jsonb, p_index text) returns boolean language sq
 -- Owner reads (C-FO-06, C-ST-12, C-ST-05, C-ST-01, F-045 calendar).
 select ok(tap.uses(tap.plan_of(:me, $$ select * from public.food_day_totals where journal_date = '2026-10-05' $$),
   'food_entries_client_day'), 'T-199 the owner day totals (food_day_totals) use food_entries_client_day');
+select ok(tap.uses(tap.plan_of(:me, $$ select * from public.food_week_totals where week_start = '2026-10-05' $$),
+  'food_entries_client_day'), 'T-199 the owner weekly totals (food_week_totals) use food_entries_client_day');
+select ok(tap.uses(tap.plan_of(:me, $$ select * from public.strength_week_summary where week_start = '2026-10-05' $$),
+  'strength_sessions_client_date'), 'T-199 the owner weekly strength summary (strength_week_summary) uses strength_sessions_client_date');
 select ok(tap.uses(tap.plan_of(:me, $$ select id from public.food_entries where client_id = (select auth.uid())
                                        and journal_date = '2026-10-05' and deleted_at is null $$),
   'food_entries_client_day'), 'T-199 the owner day entries use food_entries_client_day');

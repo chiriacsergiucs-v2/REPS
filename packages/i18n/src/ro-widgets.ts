@@ -2,6 +2,7 @@
 // merged `ro` table and loaded with the widgets' own chunk, so the start bundle stays within its budget (QG-18, D-481).
 // Typed keys as `t()` (QG-07).
 export const roWidgets = {
+  'conn.trainerHome': 'Panou antrenor',
   'dashboard.configured': 'Widget configurat: {widget}',
   'trainerHome.empty': 'Adaugă un widget ca să-ți vezi clienții aici.',
   'trainerHome.title': 'Panou antrenor',

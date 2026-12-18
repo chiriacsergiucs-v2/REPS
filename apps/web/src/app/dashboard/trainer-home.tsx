@@ -9,7 +9,7 @@ import { clientPath } from '../ClientPage.tsx';
 import { href } from '../router.tsx';
 import { useServices } from '../services.tsx';
 import type { WidgetViews } from './DashboardGrid.tsx';
-import { MY_CLIENTS } from './specs.ts';
+import { MY_CLIENTS } from './specs-trainer.ts';
 
 function MyClients(): ReactElement {
   const { data } = useServices();

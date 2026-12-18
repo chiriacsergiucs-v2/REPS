@@ -12,8 +12,8 @@
 -- caller's own folder (`<caller id>/...`), the folder Task 330's storage policies allow; anything else is `invalid`
 -- (`photoPaths`, `invalid_path`, with the 1-based `position`). Photos keep the order given. The same operation id
 -- returns the first result and writes nothing twice; the same id with another body is `operation_conflict`.
--- The function writes no event and no log line: the description and the photo paths are never copied anywhere but
--- the two owner-only tables (QG-05).
+-- The function writes no event and no log line. The description and the photo paths are stored in the two owner-only
+-- tables, and the success result (the owner's own operation receipt) repeats them to that same owner (QG-05).
 
 create function public.food_report_catalog_issue(p_operation_id uuid, p_report jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$

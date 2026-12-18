@@ -18001,7 +18001,7 @@
           "T-201"
         ]
       },
-      "evidence": "PRNUM: apps/web/src/platform/camera/index.ts (openCamera, CodeDecoder port, nativeDecoder, startScan; typed denied, unavailable and unsupported with Romanian messages from packages/i18n/src/ro-camera.ts; no dependency, no network, no logging). Acceptance (1), (2), (4), (5) hold by construction (no origin, no dependency added, no log call, no network API); (3) holds in the code. Not done: a library decoder (Question 782), final wording (Question 783), a consumer screen (F-015 not in scope, Question 781); tests deferred (planning/test-gaps.md).",
+      "evidence": "#300: apps/web/src/platform/camera/index.ts (openCamera, CodeDecoder port, nativeDecoder, startScan; typed denied, unavailable and unsupported with Romanian messages from packages/i18n/src/ro-camera.ts; no dependency, no network, no logging). Acceptance (1), (2), (4), (5) hold by construction (no origin, no dependency added, no log call, no network API); (3) holds in the code. Not done: a library decoder (Question 782), final wording (Question 783), a consumer screen (F-015 not in scope, Question 781); tests deferred (planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-18",

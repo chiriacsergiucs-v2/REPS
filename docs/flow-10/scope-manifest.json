@@ -14,7 +14,7 @@
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "4756c272eac49ae1cb0a7030db13a1c4406d84a05a157a4d281bec82ab9c8e6c"
+      "sha256": "2d969b2a5293b79fce8c9e7eee6ff0c7068be98d704bf1d948b99f091e85b72c"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
@@ -55,6 +55,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-054",
     "F-055",
     "F-056",
     "F-060",
@@ -109,6 +110,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-054",
     "F-055",
     "F-056",
     "F-060",
@@ -365,6 +367,7 @@
         "AC-F051-04",
         "AC-F051-05"
       ],
+      "F-054": [],
       "F-055": [
         "AC-F055-01",
         "AC-F055-02",

@@ -24,7 +24,7 @@
   (`src/domains/transfer/model/export-food-csv.ts`) imports the food index types `FoodEntry` and `EnergyUnit`, so the
   V1 TypeScript edges gain transfer → food and the EN-7 matrix constant (`tests/architecture/rules.ts`) gains it in the
   same pull request.
-- **Revision 2026-12-18 (Task 751, owner answer of 2026-12-18; ADR-033):** the graph gains a `composition` node for
+- **Revision 2026-12-18 (Task 752, owner answer of 2026-12-18; ADR-033):** the graph gains a `composition` node for
   what `src/app` already does through slots (UI-D02): it composes the screens of several domains and owns no table, no
   model and no TypeScript domain folder. It exists so that a feature whose substance is that composition, F-098
   Customizable home dashboard, can record its real dependencies (F-017, F-018). The V1 TypeScript edges, the Domain

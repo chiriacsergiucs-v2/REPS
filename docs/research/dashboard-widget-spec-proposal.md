@@ -1,7 +1,7 @@
 # Proposal: component book and customizable dashboard (widgets)
 
 Proposal and research input only. It does not change the approved scope, the feature register, the scope manifest or any
-ADR, and nothing here is built. Status: the scope and ADR-033 are owner-approved (Question 764); this file stays a proposal for the design record (Task 752). Owner answers of 2026-12-18 to Questions 766 (separate trainer home and the widget catalogue in 5.5), 767 (24 widgets and 8 KB per layout) and 768 (2-column phone grid) are applied below. Evidence for the competitor claims is in
+ADR, and nothing here is built. Status: the scope and ADR-033 are owner-approved (Question 764); this file stays a proposal for the design record (Task 753). Owner answers of 2026-12-18 to Questions 766 (separate trainer home and the widget catalogue in 5.5), 767 (24 widgets and 8 KB per layout) and 768 (2-column phone grid) are applied below. Evidence for the competitor claims is in
 `docs/research/ui-components.md` and its part files; this file does not repeat it. Created 2026-12-18.
 
 ## 1. Why this is a proposal and not a task

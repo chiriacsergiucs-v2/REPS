@@ -300,7 +300,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Objective:** the landing screen; today's food and workout at a glance with the two first actions (J-01 step 3) and
   the connection banner after accepting an invitation (J-01 step 4). A launch with a recoverable draft does not stop
   here: it opens SCR-021 directly (UI-D23, F-019 step 1, RV3-008).
-- **Features:** F-017, F-018, F-019, F-020 (banner), F-098 (widget layout; design in Task 752, ADR-033). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
+- **Features:** F-017, F-018, F-019, F-020 (banner), F-098 (widget layout; design in Task 753, ADR-033). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
   decline (SCR-032).
 - **Layout:**
 

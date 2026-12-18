@@ -2,7 +2,7 @@
 
 - Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Nothing is built. Feature F-098 Customizable home dashboard, Epic 198.
 - Revision 2026-12-18 (owner answers to Questions 766, 767 and 768): a separate trainer home layout on a new route
-  (SCR-069, Task 760) with its own widget catalogue; the layout is stored per account and surface; limits 24 widgets and
+  (SCR-069, Task 761) with its own widget catalogue; the layout is stored per account and surface; limits 24 widgets and
   8 KB per layout; a 2-column phone grid with S, M and L. Decisions 2, 4, 5 and 10, Not in this change and Defaults
   below are revised.
 - Date: 2026-12-18 · Stage: proposal from `docs/research/dashboard-widget-spec-proposal.md`; change class C5 with C4
@@ -20,7 +20,7 @@ planning store (Question 765, `docs/flow-07/change-management.md` §5).
 
 - **Trigger:** the owner asked for researched competitor components and for configurable dashboard widgets the user can
   edit, reorder and resize, like an Android home screen (session of 2026-12-18).
-- **Feature:** F-098 Customizable home dashboard (registered 2026-12-18, Task 751).
+- **Feature:** F-098 Customizable home dashboard (registered 2026-12-18, Task 752).
 - **What changes for the user:** `/jurnal` (SCR-010 Journal today) shows a user-ordered list of widgets instead of two
   fixed sections. An edit mode lets the user move, resize, configure, add, remove and reset widgets. A new account sees
   today's composition, unchanged. An account with a client or a pending invitation also gets a trainer home (SCR-069) with its own
@@ -152,7 +152,7 @@ Layout A, shared model A, storage A.
 ## Consequences
 
 - One migration, one table, two commands, contract rows and SQL policy tests.
-- A new screen, SCR-069 Trainer home, and its route and navigation entry (Task 760).
+- A new screen, SCR-069 Trainer home, and its route and navigation entry (Task 761).
 - SCR-010 is rendered from the registry; its default output must equal today's composition (acceptance criterion 1 in the
   spec).
 - `docs/flow-05/components.md` gains contracts for the new shared components (Card, StatTile, MacroBar, Chip, WeekStrip,

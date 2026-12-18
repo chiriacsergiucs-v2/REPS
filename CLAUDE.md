@@ -58,7 +58,7 @@ creates it.
 - `docs/adr/` the ADR index and pending or in-progress ADRs; `docs/adr-done/` ADRs merged on `main` (D-731)
 - `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` retired goal files,
   frozen (`goals/README.md`)
-- `.claude/skills/` the seven skills; `.claude/settings.json` permissions for the Commands table
+- `.claude/skills/` the seven skills and the owner skills beside them (D-733); `.claude/settings.json` permissions for the Commands table
   and the caveman SessionStart hook (D-719)
 
 ## Commands
@@ -177,6 +177,7 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `review` — independent read-only review of a diff
 - `documentation` — planning task status, matrix status and change management for a change
 - `release` — release candidate, rehearsals and the owner-approved deploy
+- `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`
 - Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
   and tests in Precedence (D-717)
 - `caveman` — terse reply voice, on by default through the SessionStart hook, 70% cut; code, commits and docs stay plain

@@ -7,9 +7,10 @@
 // - AGENTS.md is more than one line pointing to CLAUDE.md (skills.md §1.1);
 // - one of the seven skills (D-705) is missing, has no name/description front matter, lacks a required section, cites
 //   no QG id or an undefined one, or does not cite skills.md;
-// - a folder in .claude/skills is neither one of the seven skills nor a vendored skill listed in
-//   .claude/vendored-skills.json with source, sha and licence, or a listed one has no SKILL.md (D-717); vendored skills
-//   are third-party text and are not checked for commands, paths or QG rule text;
+// - a vendored skill listed in .claude/vendored-skills.json lacks source, sha or licence, or has no SKILL.md (D-717);
+//   vendored skills are third-party text and are not checked for commands, paths or QG rule text;
+// - any other skill folder (the owner's own skills beside the seven; no cap, D-733) has no SKILL.md or no name and
+//   description front matter, where the name is the folder name;
 // - an agent file restates QG rule text: any run of 8 words of a QG rule cell appears in it (operating-model.md §1.2);
 // - a cited `docs/`, `scripts/`, `planning/`, `.claude/` or `.github/` path does not exist.
 // A negative self-test runs first: corrupted in-memory copies of the real files must each fail.
@@ -215,9 +216,19 @@ export function analyze(d) {
     for (const k of ['source', 'sha', 'licence']) if (!v?.[k]) errors.push(`${VENDORED}: "${name}" has no ${k}`);
     if (!d.skills[name]) errors.push(`${VENDORED}: "${name}" has no .claude/skills/${name}/SKILL.md`);
   }
-  for (const name of Object.keys(d.skills))
-    if (!SKILLS.includes(name) && !Object.hasOwn(vendored, name))
-      errors.push(`.claude/skills/${name}: not one of the seven skills (D-705) nor listed in ${VENDORED} (D-717)`);
+  // Any other skill folder is an owner skill (D-733): no cap, but it must be a well-formed skill.
+  for (const [name, text] of Object.entries(d.skills)) {
+    if (SKILLS.includes(name) || Object.hasOwn(vendored, name)) continue;
+    const f = `.claude/skills/${name}/SKILL.md`;
+    if (!text) {
+      errors.push(`${f}: missing`);
+      continue;
+    }
+    const fm = text.match(/^---\nname: (.+)\ndescription: (.+)\n---\n/);
+    if (!fm) errors.push(`${f}: needs front matter with name and description`);
+    else if (fm[1].trim().replace(/^["']|["']$/g, '') !== name)
+      errors.push(`${f}: front matter name "${fm[1]}" is not "${name}"`);
+  }
 
   // No QG rule text restated (one source per rule).
   const ruleShingles = Object.entries(rules).map(([id, t]) => [id, shingles(words(t))]);
@@ -249,7 +260,11 @@ function selfTest(base) {
       /test\/SKILL\.md: missing section/,
     ],
     ['AGENTS.md with rules', { agents: `${base.agents}Never push to main.\n` }, /AGENTS\.md: must be one line/],
-    ['unlisted skill folder', { skills: { ...base.skills, 'no-such-pack': '---\nname: x\n---\n' } }, /no-such-pack/],
+    [
+      'owner skill without description',
+      { skills: { ...base.skills, 'no-such-pack': '---\nname: no-such-pack\n---\n' } },
+      /no-such-pack/,
+    ],
     [
       'vendored skill without licence',
       { vendored: JSON.stringify({ skills: { 'no-such-pack': { source: 'x', sha: 'y' } } }) },

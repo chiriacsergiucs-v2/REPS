@@ -28,7 +28,12 @@ export type WorkoutSession = {
   deletedAt: Instant | null;
   sets: PerformedSet[];
 };
-export type DraftSet = SetInput & { exerciseName: string; savedAt: Instant };
+/**
+ * Optional per-set labels kept in the draft (Tasks 236, 239; ADR-010 revision 2026-12-17): `groupId` joins sets of a
+ * superset, `isWarmup` marks a warm-up. A key is absent when unset, so a draft saved before these fields reads back as is.
+ */
+export type SetExtras = { groupId?: Uuid; isWarmup?: boolean };
+export type DraftSet = SetInput & SetExtras & { exerciseName: string; savedAt: Instant };
 export type RestTimerRun = { exerciseId: Uuid; startedAt: Instant; durationSeconds: number };
 export type WorkoutDraft = {
   accountId: AccountId;

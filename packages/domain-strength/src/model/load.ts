@@ -18,7 +18,18 @@ export function convertLoadForDisplay(input: { value: Decimal; from: LoadUnit; t
   return input.from === 'lb' ? roundTo(multiply(input.value, KG_PER_LB), 2) : divideRounded(input.value, KG_PER_LB, 2);
 }
 
-/** BR-036 VL = Σ reps × load over the given sets (one unit); defined for later features, shown nowhere in V1. */
-export function volumeLoad(sets: ReadonlyArray<{ loadValue: Decimal; reps: number }>): Decimal {
-  return sets.reduce<Decimal>((sum, s) => add(sum, multiply(s.loadValue, String(s.reps) as Decimal)), '0' as Decimal);
+/**
+ * BR-036 VL = Σ reps × load over the given sets (one unit); defined for later features, shown nowhere in V1.
+ * Warm-up sets are left out unless `includeWarmups` is true (Question 113, Task 239); the two figures differ only by the
+ * flagged sets. A set with no flag counts as a working set.
+ */
+export function volumeLoad(
+  sets: ReadonlyArray<{ loadValue: Decimal; reps: number; isWarmup?: boolean }>,
+  options: { includeWarmups?: boolean } = {},
+): Decimal {
+  const counted = options.includeWarmups === true ? sets : sets.filter((s) => s.isWarmup !== true);
+  return counted.reduce<Decimal>(
+    (sum, s) => add(sum, multiply(s.loadValue, String(s.reps) as Decimal)),
+    '0' as Decimal,
+  );
 }

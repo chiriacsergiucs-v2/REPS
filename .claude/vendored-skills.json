@@ -104,7 +104,8 @@
       "path": ".claude/skills/impeccable",
       "sha": "e27f603",
       "licence": "Apache-2.0 (LICENSE in folder)",
-      "repository rules win": "design source and QG-16 rule Reps app screens; the scripts/impeccable launcher may download a binary and live mode opens a browser: run neither without the owner's consent (QG-08, QG-21); browse only the local app with synthetic data"
+      "repository rules win": "design source and QG-16 rule Reps app screens; no binary download or live browser mode without the owner's consent (QG-08, QG-21)",
+      "omitted": "scripts/ (binary launcher, live-browser and font-index files; the SKILL.md steps that call scripts/impeccable do not run here)"
     }
   }
 }

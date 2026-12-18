@@ -41,20 +41,26 @@ function kindOfFailure(cause: unknown): CameraErrorKind {
   return 'unavailable';
 }
 
-/** Opens the rear camera. A missing API is `unsupported`, a refused permission is `denied`, anything else is `unavailable`. */
-export async function openCamera(source: CameraSource | null = browserSource()): Promise<Result<Camera, CameraError>> {
+/** Opens the rear camera; an `AbortSignal` already aborted when the camera arrives stops it and answers `unavailable`. A missing API is `unsupported`, a refused permission is `denied`, anything else is `unavailable`. */
+export async function openCamera(
+  source: CameraSource | null = browserSource(),
+  signal?: AbortSignal,
+): Promise<Result<Camera, CameraError>> {
   if (!source || typeof source.getUserMedia !== 'function') return err(cameraError('unsupported'));
   try {
     const stream = await source.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
     let stopped = false;
-    return ok({
-      stream,
-      stop: () => {
-        if (stopped) return;
-        stopped = true;
-        for (const track of stream.getTracks()) track.stop();
-      },
-    });
+    const stop = (): void => {
+      if (stopped) return;
+      stopped = true;
+      for (const track of stream.getTracks()) track.stop();
+    };
+    // A caller that gave up while the permission prompt was open gets no camera and the light goes off.
+    if (signal?.aborted) {
+      stop();
+      return err(cameraError('unavailable'));
+    }
+    return ok({ stream, stop });
   } catch (cause) {
     return err(cameraError(kindOfFailure(cause)));
   }
@@ -111,18 +117,21 @@ export function startScan(options: ScanOptions): { stop: () => void } {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tick = async (): Promise<void> => {
     if (!running) return;
+    let code: DecodedCode | null = null;
     try {
-      const code = await options.decoder.decode(options.video);
-      if (!running) return;
-      if (code) {
-        running = false;
-        options.onEvent({ kind: 'code', code });
-        return;
-      }
+      // A video with no frame yet is skipped; a decoder would reject on it.
+      const ready = (options.video as { readyState?: number }).readyState;
+      if (ready === undefined || ready >= 2) code = await options.decoder.decode(options.video);
     } catch {
       if (!running) return;
       running = false;
       options.onEvent({ kind: 'failed', error: cameraError('unavailable') });
+      return;
+    }
+    if (!running) return;
+    if (code) {
+      running = false;
+      options.onEvent({ kind: 'code', code });
       return;
     }
     timer = setTimeout(() => void tick(), interval);

@@ -17984,7 +17984,10 @@
       "needs": {
         "questions": [
           56,
-          61
+          61,
+          781,
+          782,
+          783
         ],
         "tasks": [],
         "legal": [],
@@ -18003,6 +18006,10 @@
       },
       "evidence": "#300: apps/web/src/platform/camera/index.ts (openCamera, CodeDecoder port, nativeDecoder, startScan; typed denied, unavailable and unsupported with Romanian messages from packages/i18n/src/ro-camera.ts; no dependency, no network, no logging). Acceptance (1), (2), (4), (5) hold by construction (no origin, no dependency added, no log call, no network API); (3) holds in the code. Not done: a library decoder (Question 782), final wording (Question 783), a consumer screen (F-015 not in scope, Question 781); tests deferred (planning/test-gaps.md).",
       "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Goal run track C (Question 780): F-015 selection blocked by Question 781; decoder and wording asked in Questions 782 and 783."
+        },
         {
           "date": "2026-12-18",
           "note": "Built the wrapper as far as the open questions allow: PARTIAL: camera, decoder port and the browser's native reader of 1 of 2 decoder routes, blocked by Question 782 (library decoder) and Question 781 (F-015 not selected, no screen uses it)."
@@ -21332,7 +21339,9 @@
       "milestone": "v1",
       "status": "todo",
       "needs": {
-        "questions": [],
+        "questions": [
+          781
+        ],
         "tasks": [],
         "legal": [],
         "acceptance": [
@@ -21356,6 +21365,10 @@
         {
           "date": "2026-12-18",
           "note": "Design drawn: UI-145 scan fallback sheet in 4 themes (docs/ui-inventory/drawings, goal run goals/ready-2026-12-18.md). The sheet is not built; it needs the scan trigger of Task 253."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Goal run track C (Question 780): name search needs the catalog of F-005 (Question 781); label entry (F-014) and the not-found trigger are buildable."
         }
       ],
       "was": [

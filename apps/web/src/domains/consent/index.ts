@@ -5,6 +5,7 @@ export {
   clearHeldInvitation,
   ConnectionBanner,
   ConnectionsScreen,
+  MyClientsWidget,
   InvitationEntry,
   InviteScreen,
   PendingInvitationsScreen,

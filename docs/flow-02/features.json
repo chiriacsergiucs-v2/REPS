@@ -8992,7 +8992,7 @@
       "opsBurden": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed.",
       "extensibility": "Owner-added 2026-12-15 (C5); rating is an estimate, not observed."
     },
-    "weightedScore": 73.0,
+    "weightedScore": 73,
     "scoreCoverage": 1,
     "classification": "v1-standalone",
     "classificationReason": "Owner approved adding the exercise progress graph to scope on 2026-12-15 (C5); one series, derived from set data.",
@@ -9011,7 +9011,7 @@
     "phase": null,
     "baselineStatus": "Owner-added",
     "problem": "The landing screen composes the food and workout sections in a fixed order, so a user cannot choose what to see first, and every new feature widens the fixed page.",
-    "outcome": "The client sees a list of widgets on the Journal today screen and can move, resize, configure, add, remove and reset them; a new account sees today's composition.",
+    "outcome": "The client sees a list of widgets on the Journal today screen and can move, resize, configure, add, remove and reset them; a new account sees today's composition. An account with a client or a pending invitation also gets a separate trainer home with its own widgets (Question 766).",
     "actors": [
       "client"
     ],
@@ -9047,7 +9047,8 @@
     ],
     "dependsOn": [
       "F-017",
-      "F-018"
+      "F-018",
+      "F-090"
     ],
     "externalDeps": [],
     "failures": [

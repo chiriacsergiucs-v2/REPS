@@ -3172,8 +3172,8 @@
       "number": 766,
       "title": "Customizable home dashboard: do trainers get a layout of their own in V1? ADR-033 proposes no: trainer screens stay fixed and the trainer reads the client's journal only through consent.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Yes, trainers get a layout too\"; then \"Separate trainer home layout\" on a \"New trainer home route\" (shown once the account has a client or a pending invitation, no role flag, RV3-009). Trainer widgets chosen: \"My clients list\", \"Pending invitations count\", \"Pinned client\", \"Weekly tag filter\", \"Client's last session\", \"Client's food today\", \"Client's preparation note\", \"Client's current goal\". The owner also asked for more client widgets per domain and chose: food \"Nutrients vs targets\", \"Week calories trend\", \"Repeat a recent entry\", \"Quick energy add\"; strength \"Estimated 1RM\", \"Plate calculator shortcut\", \"Exercise reminders\"; coaching \"Recent trainer notes\"; import and export \"None\". Recorded in ADR-033 and docs/research/dashboard-widget-spec-proposal.md section 5.5; Tasks 760 to 762.",
       "was": [],
       "sources": []
     },
@@ -3181,8 +3181,8 @@
       "number": 767,
       "title": "Customizable home dashboard limits: ADR-033 proposes at most 24 widgets and 8 KB of serialized layout per account. These are the author's defaults, not owner decisions. Keep or change?",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Keep 24 widgets / 8 KB\". The limits apply per layout (client home and trainer home are separate layouts, Question 766).",
       "was": [],
       "sources": []
     },
@@ -3190,8 +3190,8 @@
       "number": 768,
       "title": "Customizable home dashboard: how many columns does the phone grid have, and what are the size names and spans (the proposal uses S, M and L as placeholders)? No researched source fixes a number for a phone-first app.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"2 columns: S half, M full, L full tall\". S spans 1 of 2 columns and 1 row, M spans 2 columns and 1 row, L spans 2 columns and 2 rows; visible labels Mic, Mediu, Mare through t(); internal ids stay S, M and L.",
       "was": [],
       "sources": []
     }

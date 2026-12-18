@@ -1,7 +1,7 @@
 # Proposal: component book and customizable dashboard (widgets)
 
 Proposal and research input only. It does not change the approved scope, the feature register, the scope manifest or any
-ADR, and nothing here is built. Status: the scope and ADR-033 are owner-approved (Question 764); this file stays a proposal for the design record (Task 752). Evidence for the competitor claims is in
+ADR, and nothing here is built. Status: the scope and ADR-033 are owner-approved (Question 764); this file stays a proposal for the design record (Task 752). Owner answers of 2026-12-18 to Questions 766 (separate trainer home and the widget catalogue in 5.5), 767 (24 widgets and 8 KB per layout) and 768 (2-column phone grid) are applied below. Evidence for the competitor claims is in
 `docs/research/ui-components.md` and its part files; this file does not repeat it. Created 2026-12-18.
 
 ## 1. Why this is a proposal and not a task
@@ -103,12 +103,17 @@ type (`ui-dashboard-refs.md`). Per-type allowed sizes keep every widget designab
 
 ```ts
 interface WidgetPlacement { id: string; type: WidgetType; size: WidgetSize; config: unknown }
-interface DashboardLayout { version: 1; widgets: ReadonlyArray<WidgetPlacement> }
+type Surface = 'client_home' | 'trainer_home';
+interface DashboardLayout { version: 1; surface: Surface; widgets: ReadonlyArray<WidgetPlacement> }
 ```
 
 Order is the list order; position is derived. This is deliberately simpler than Grafana's `gridPos` x, y, w, h. A list
 with sizes flows on a phone with no collision rules and gives the same Move up and Move down actions that WCAG 2.5.7
 needs. Free x, y placement is a later option if the owner wants a true home-screen grid (decision D-W1).
+
+Phone grid (Question 768): 2 columns. S spans one column and one row, M two columns and one row, L two columns and two
+rows. Two consecutive S widgets share a row; an S followed by an M or L leaves the other half of its row empty, and
+nothing is reordered. Visible size labels: Mic, Mediu, Mare, through `t()`.
 
 ### 5.4 Pure functions (in `model`, no React, no I/O)
 
@@ -123,7 +128,7 @@ needs. Free x, y placement is a later option if the owner wants a true home-scre
 ### 5.5 Starter catalogue
 
 Each row maps to existing features and components (names from `docs/ui-inventory/inventory.md`). Sizes S, M, L are
-placeholders until D-W1 fixes the grid.
+on the 2-column grid (Question 768). Rows marked "added" were chosen by the owner on 2026-12-18 (Question 766).
 
 | Widget | Feature | Reuses | Sizes | Removable |
 | --- | --- | --- | --- | --- |
@@ -138,9 +143,41 @@ placeholders until D-W1 fixes the grid.
 | Personal records | F-096 Personal records per exercise | SCR-060 data | M | yes |
 | Exercise progress | F-097 Exercise progress graph | SCR-060 data | L | yes |
 | Trainer note link | F-020 Coaching invitation and connection | unread-note link, shown only with an unread note | S | no, conditional |
+| Nutrients vs targets (added) | F-094 Nutrient values on food entries, F-095 Nutrient and water targets | `getDayNutrients` (C-FO-28), `getNutrientTargets` (C-FO-30) | M, L | yes |
+| Week calories trend (added) | F-017 Food journal day view and daily totals | `readFoodSeries` (C-FO-49), 7 days | M | yes |
+| Repeat a recent entry (added) | F-032 Copy a previous diary entry | `repeatFoodEntry` (C-FO-34) | S, M | yes |
+| Quick energy add (added) | F-033 Direct energy entry | the direct energy form | S | yes |
+| Estimated 1RM (added) | F-055 Estimated one-rep max | config: one exercise id | S, M | yes |
+| Plate calculator shortcut (added) | F-051 Plate breakdown for a target load | opens the breakdown with the last target | S | yes |
+| Exercise reminders (added) | F-056 Personal exercise reminder | `getExerciseReminders` (C-ST-23, owner only) | S, M | yes |
+| Recent trainer notes (added) | F-022 Trainer session notes | `listUnreadNotes` (C-CH-13), `listSessionNotes` (C-CH-03) | M | yes |
+
+Not added (owner, 2026-12-18): session comments (F-069 Client comments on workout sessions has no cross-session read;
+it would need a new query) and import or export shortcuts (F-023 Sheets CSV import, F-060 Export a personal workout
+history CSV; rare actions, they stay in Settings).
+
+### 5.5.1 Trainer home catalogue (SCR-069, Question 766)
+
+A separate layout (surface `trainer_home`) on a new route `/antrenor`, shown once the account has a client or a pending
+invitation (progressive disclosure, no role flag, RV3-009). Every widget uses an existing trainer read; the database
+decides every read (`can_read`, ADR-009). A pinned-client widget stores only the relationship id.
+
+| Widget | Feature | Reuses | Sizes | Removable |
+| --- | --- | --- | --- | --- |
+| My clients | F-090 Trainer reads an authorized client journal | `listMyConnections` (C-CO-07), CMP-161 ClientList | M, L | yes |
+| Pending invitations | F-067 Pending coaching invitations | `listPendingInvitations` (C-CO-06), count | S | yes |
+| Weekly tag filter | F-090 Trainer reads an authorized client journal | `listWeekTags` (C-CH-18), Task 342 | M, L | yes |
+| Pinned client | F-090 Trainer reads an authorized client journal | link to SCR-042; config: relationship id | S | yes |
+| Client's last session | F-090 Trainer reads an authorized client journal | `listSessions({ clientId })` (C-ST-12), link to SCR-044 | M | yes |
+| Client's food today | F-090 Trainer reads an authorized client journal | `getClientFoodDay` (C-FO-08), no totals (AC-F003-04), link to SCR-045 | M, L | yes |
+| Client's preparation note | F-068 Pinned trainer preparation note | `getPreparationNote` (C-CH-11) | S, M | yes |
+| Client's current goal | F-093 Personal calorie and macro goals | `getClientGoals` (C-FO-25) | S | yes |
+
+A pinned-client widget whose connection ended or whose grant was revoked gets a denied read; `reconcileLayout` drops it
+and reports it to the trainer.
 
 Not widgets: ConnectedBanner (transient), the draft-recovery redirect (UI-D23), and anything in the trainer screens
-(UI-024 to UI-029). In v1 the trainer views are not customizable. Whether trainers get a dashboard is open (D-W5).
+(UI-024 to UI-029), which stay fixed; the trainer home in 5.5.1 links to them.
 
 ### 5.6 Edit mode
 
@@ -168,7 +205,8 @@ Widgets are lazy so a long layout does not load every widget's code up front.
   only the owner read and write it, and a command through the one network door (CLAUDE.md, Hard rules).
 - Saves are online-first with idempotent commands (ADR-010). A same-device cache avoids a layout flash on launch.
 - No telemetry on layout use (QG-08, ADR-016).
-- Layout holds only widget types, sizes and non-personal config. No journal content goes in it (QG-05).
+- Layout holds only widget types, sizes and config ids (an exercise id, or a relationship id on the trainer home). No
+  name or journal content goes in it (QG-05).
 
 ### 5.9 Platform split
 
@@ -222,8 +260,9 @@ Each becomes an AC or UIAC with a test once a feature id exists. New tests follo
 | D-W1 | Layout model | list with preset sizes, or free x, y grid | **Answered 2026-12-18:** list with preset sizes (phone-first, accessible, no resize library) |
 | D-W2 | Layout storage | server per account, or same-device only | **Answered 2026-12-18:** server with a device cache, so a new phone keeps the layout; costs a migration. Appearance stays device-only (ADR-031), so this is a new kind of user setting |
 | D-W3 | Where the shared layout model lives | subpath `@ritm/shared/dashboard`, new package, or a copy per app | Subpath in `@ritm/shared`: precedent exists, no new package or domain edge. This refines the earlier recommendation of a new package; a copy per app would let web and mobile drift |
-| D-W4 | Phone grid and size labels | fixed number of columns per size | Open: no source fixes a number for a phone-first app |
-| D-W5 | Trainer dashboard | none in v1, or a trainer layout | None in v1; the trainer reads through consent, not a personal layout |
+| D-W4 | Phone grid and size labels | fixed number of columns per size | **Answered 2026-12-18 (Question 768):** 2 columns; S half, M full, L full and double height; labels Mic, Mediu, Mare |
+| D-W5 | Trainer dashboard | none in v1, or a trainer layout | **Answered 2026-12-18 (Question 766):** a separate trainer home layout on a new route, catalogue in 5.5.1 |
+| D-W6 | Limits | 24 widgets and 8 KB, or other | **Answered 2026-12-18 (Question 767):** 24 widgets and 8 KB per layout |
 
 ## 9. Phases (each can stop the work)
 

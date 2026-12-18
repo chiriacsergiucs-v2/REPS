@@ -39416,7 +39416,7 @@
     },
     {
       "number": 754,
-      "title": "Layout model in @ritm/shared/dashboard: types, validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout and defaultLayout, pure and platform-neutral, with unit tests",
+      "title": "Layout model in @ritm/shared/dashboard: types (with the surface: client home or trainer home), validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout, defaultLayout and the 2-column flow of S, M and L, pure and platform-neutral, with unit tests",
       "epic": 198,
       "milestone": "v1",
       "status": "todo",
@@ -39428,7 +39428,9 @@
         "legal": [],
         "acceptance": [
           "Given a layout with an unknown type, a size not allowed, a duplicated singleton, too many widgets or an invalid config, when it is validated, then a typed error kind is returned and nothing is repaired silently.",
-          "Given a layout containing a widget of a disabled feature, when it is reconciled, then the widget is dropped and reported."
+          "Given a layout containing a widget of a disabled feature, when it is reconciled, then the widget is dropped and reported.",
+          "Given a layout in list order, when it is flowed on the 2-column phone grid, then S takes one column, M and L take both columns, two consecutive S widgets share a row, and an S followed by an M or L leaves the other half of its row empty (nothing is reordered).",
+          "Given a trainer-home widget type in a client-home layout, or the reverse, when it is validated, then a typed error is returned."
         ],
         "tests": []
       },
@@ -39437,6 +39439,10 @@
         {
           "date": "2026-12-18",
           "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Owner answers to Questions 766 and 768: surfaces and the 2-column grid added."
         }
       ],
       "was": [],
@@ -39444,7 +39450,7 @@
     },
     {
       "number": 755,
-      "title": "Layout storage: forward-only migration for identity_dashboard_layouts, owner-only read, get_dashboard_layout and set_dashboard_layout with operation receipts and base revision, SQL policy tests, and the check of whether the health-consent gate of op_begin applies to the operation prefix",
+      "title": "Layout storage: forward-only migration for identity_dashboard_layouts keyed by account and surface (client home, trainer home), owner-only read, get_dashboard_layout and set_dashboard_layout with operation receipts and base revision, SQL policy tests, and the check of whether the health-consent gate of op_begin applies to the operation prefix",
       "epic": 198,
       "milestone": "v1",
       "status": "todo",
@@ -39458,7 +39464,8 @@
         "acceptance": [
           "Given two accounts, when one reads or writes, then it sees only its own row and cannot write the table directly.",
           "Given a repeated operation id with the same payload, when set_dashboard_layout runs, then the stored result is returned; with a changed payload under the same id, then operation_conflict is returned and nothing is stored.",
-          "Given a stale base revision, when set_dashboard_layout runs, then the current layout is returned."
+          "Given a stale base revision, when set_dashboard_layout runs, then the current layout is returned.",
+          "Given an account, when it saves a client-home and a trainer-home layout, then each is stored and revised separately, and each is limited to 24 widgets and 8 KB."
         ],
         "tests": []
       },
@@ -39467,6 +39474,10 @@
         {
           "date": "2026-12-18",
           "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Owner answers to Questions 766 and 767: one row per account and surface; limits per layout."
         }
       ],
       "was": [],
@@ -39518,7 +39529,8 @@
         "acceptance": [
           "Given a phone, when the user edits the layout, then every change is possible with buttons only, with no dragging.",
           "Given each change, when it is made, then it is announced in a live region and focus stays on the moved widget's toolbar.",
-          "Given a layout saved on another device, when this device saves with a stale revision, then the user sees the conflict, not a silent overwrite."
+          "Given a layout saved on another device, when this device saves with a stale revision, then the user sees the conflict, not a silent overwrite.",
+          "Given the trainer home, when the trainer edits it, then the same buttons and announcements apply."
         ],
         "tests": []
       },
@@ -39527,6 +39539,10 @@
         {
           "date": "2026-12-18",
           "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Question 766: edit mode serves both surfaces."
         }
       ],
       "was": [],
@@ -39534,7 +39550,7 @@
     },
     {
       "number": 758,
-      "title": "Expo app: dashboard renderer and edit mode with buttons, on the same layout model and commands",
+      "title": "Expo app: dashboard renderer and edit mode with buttons for the client home and the trainer home, on the same layout model and commands",
       "epic": 198,
       "milestone": "v1",
       "status": "todo",
@@ -39557,6 +39573,10 @@
         {
           "date": "2026-12-18",
           "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Question 766: the trainer home is included."
         }
       ],
       "was": [],
@@ -39590,6 +39610,97 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 760,
+      "title": "Trainer home screen and route: specify SCR-069 Trainer home at /antrenor in docs/flow-05 (route, navigation entry shown only once the account has a client or a pending invitation, states, copy keys, UIAC), with no role flag",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "needs": {
+        "questions": [],
+        "tasks": [
+          752
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given an account with no client and no pending invitation, when any screen opens, then the trainer home entry is absent.",
+          "Given an account with one accepted client, when the navigation renders, then the trainer home entry is present and opens /antrenor."
+        ],
+        "tests": []
+      },
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner answer to Question 766 (separate trainer home layout on a new route). Milestone v1 is a default to confirm."
+        }
+      ]
+    },
+    {
+      "number": 761,
+      "title": "Trainer widgets on the web: My clients, Pending invitations, Weekly tag filter, and the pinned-client widgets (last session, food today, preparation note, current goal), each on its existing consented read",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "needs": {
+        "questions": [],
+        "tasks": [
+          342,
+          753,
+          754,
+          755,
+          760
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a pinned-client widget, when its config is stored, then it holds only the relationship id, never a name or journal content.",
+          "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then the read is denied by the database and reconcileLayout drops the widget and reports it to the trainer.",
+          "Given the Client food today widget, when it renders, then it shows entries and no totals (AC-F003-04)."
+        ],
+        "tests": []
+      },
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner answer to Question 766. Milestone v1 is a default to confirm."
+        }
+      ]
+    },
+    {
+      "number": 762,
+      "title": "Additional client widgets on the web: Nutrients vs targets, Week calories trend, Repeat a recent entry, Quick energy add, Estimated 1RM, Plate calculator shortcut, Exercise reminders and Recent trainer notes",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "needs": {
+        "questions": [],
+        "tasks": [
+          753,
+          754,
+          756
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given each added widget, when it renders, then it uses only the existing read or command named for it in the spec section 5.5, with its own loading, empty and error states.",
+          "Given the Estimated 1RM widget, when it is configured, then its config holds only an exercise id."
+        ],
+        "tests": []
+      },
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner answer to Question 766 (more client widgets per domain). Milestone v1 is a default to confirm."
+        }
+      ]
     }
   ]
 }

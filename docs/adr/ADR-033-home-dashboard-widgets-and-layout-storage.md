@@ -1,6 +1,10 @@
 # ADR-033: Customizable home dashboard: a widget registry, a platform-neutral layout model in `@ritm/shared` and a per-account layout stored by an idempotent command
 
 - Status: Accepted (owner, 2026-12-18, Question 764: "Approve the scope change and ADR-033"). Nothing is built. Feature F-098 Customizable home dashboard, Epic 198.
+- Revision 2026-12-18 (owner answers to Questions 766, 767 and 768): a separate trainer home layout on a new route
+  (SCR-069, Task 760) with its own widget catalogue; the layout is stored per account and surface; limits 24 widgets and
+  8 KB per layout; a 2-column phone grid with S, M and L. Decisions 2, 4, 5 and 10, Not in this change and Defaults
+  below are revised.
 - Date: 2026-12-18 · Stage: proposal from `docs/research/dashboard-widget-spec-proposal.md`; change class C5 with C4
   (`docs/flow-07/change-management.md` §3: the highest class applies)
 - Evidence: competitor research in `docs/research/ui-components.md` (no researched competitor offers an editable
@@ -19,16 +23,19 @@ planning store (Question 765, `docs/flow-07/change-management.md` §5).
 - **Feature:** F-098 Customizable home dashboard (registered 2026-12-18, Task 751).
 - **What changes for the user:** `/jurnal` (SCR-010 Journal today) shows a user-ordered list of widgets instead of two
   fixed sections. An edit mode lets the user move, resize, configure, add, remove and reset widgets. A new account sees
-  today's composition, unchanged.
+  today's composition, unchanged. An account with a client or a pending invitation also gets a trainer home (SCR-069) with its own
+  layout and widgets (Question 766).
 - **Class:** C5 (adds a feature to the release) and C4 (a table, a command, a shared model: new authorization surface and
   migration). The owner approves.
 - **Owner answers, session of 2026-12-18 (Question 764):**
   - Layout model: an ordered list with preset sizes, not a free x, y grid.
   - Storage: on the server, per account, with a same-device cache.
-- **Open for the owner:** whether trainers get a layout (Question 766; proposed:
-  no in v1), the limits in Defaults (Question 767) and the phone grid and size names (Question 768).
+  - Trainer home: a separate layout on a new route, shown once the account has a client or a pending invitation
+    (Question 766).
+  - Limits: 24 widgets and 8 KB per layout (Question 767).
+  - Phone grid: 2 columns; S is half width, M full width, L full width and double height (Question 768).
 - **Not in this change:** OS home-screen widgets for the web app or Expo; any widget for a deferred feature (AI food
-  scanning, D-480); trainer screens; new tokens.
+  scanning, D-480); the existing trainer screens SCR-030 and SCR-042 to SCR-045 (they stay fixed; the trainer home links to them); new tokens.
 
 Impact list (change-management §4; each item to be marked unchanged, changed or a follow-up task when the owner
 approves): `docs/flow-02/features.json`, `docs/flow-02/feature-register.md`, `docs/flow-10/selection.json`,
@@ -94,17 +101,23 @@ Layout A, shared model A, storage A.
    `WidgetPlacement` types, `validateLayout`, `moveWidget`, `resizeWidget`, `addWidget`, `removeWidget`,
    `reconcileLayout` and `defaultLayout`. No React, no I/O, no clock. The registry (the widget definitions with their
    `render`) lives in each app and is passed to these functions as data, so the model never imports a domain or an app.
-2. **Layout shape.** `{ version: 1, widgets: [{ id, type, size, config }] }`. Order is list order. A type declares its
-   allowed sizes; the first is the default. Singleton and non-removable flags live in the registry.
+2. **Layout shape.** `{ version: 1, surface, widgets: [{ id, type, size, config }] }`, where `surface` is
+   `client_home` (SCR-010) or `trainer_home` (SCR-069). Order is list order. A type declares its surface and its
+   allowed sizes; the first size is the default. Singleton and non-removable flags live in the registry. A type on the
+   wrong surface is a typed error.
+   On a phone the list flows into 2 columns: S spans one column and one row, M two columns and one row, L two columns
+   and two rows. Two consecutive S widgets share a row; an S followed by an M or L leaves the other half of its row
+   empty. Nothing is reordered to fill gaps.
 3. **Typed errors.** `validateLayout` returns `Result<DashboardLayout, LayoutError>` with kinds such as `unknown_type`,
    `size_not_allowed`, `duplicate_singleton`, `too_many_widgets` and `config_invalid`. Nothing is clamped or repaired
    silently. `reconcileLayout` returns the layout plus the list of widgets it dropped (for example because a feature is
    disabled), and the host shows that list to the user.
-4. **Table.** `public.identity_dashboard_layouts(account_id, layout jsonb, revision, updated_at)`, owned by the identity
-   domain next to `identity_profiles`. Row-level security: the owner may read their own row; nobody writes directly. No
-   trainer path: the layout is not a journal category and is absent from `can_read`.
-5. **Commands.** `get_dashboard_layout()` returns the owner's row or none. `set_dashboard_layout(op_id, layout,
-   base_revision)` is `security definer`, requires `auth.uid()`, validates the layout server-side with the same rules,
+4. **Table.** `public.identity_dashboard_layouts(account_id, surface, layout jsonb, revision, updated_at)`, primary key
+   `(account_id, surface)`, owned by the identity domain next to `identity_profiles`. Row-level security: the owner may
+   read their own rows; nobody writes directly. The layout is not a journal category and is absent from `can_read`; a
+   trainer never reads a client's layout.
+5. **Commands.** `get_dashboard_layout(surface)` returns the owner's row for that surface or none.
+   `set_dashboard_layout(op_id, surface, layout, base_revision)` is `security definer`, requires `auth.uid()`, validates the layout server-side with the same rules,
    records the operation receipt with `private.op_begin` and `private.op_finish`, and returns typed errors. A stale
    `base_revision` returns the current layout, as in ADR-031 and ADR-012. [VERIFY: whether the health-consent gate of
    `op_begin` applies to this operation-name prefix; `supabase/migrations/20261220000210_food_repeat_entry.sql:19` says it
@@ -118,6 +131,14 @@ Layout A, shared model A, storage A.
    blank the page.
 9. **Fixed widgets.** Start or continue workout and the trainer-note link are not removable; the draft-recovery
    redirect (UI-D23) and the connection banner are not widgets.
+10. **Trainer home.** SCR-069 at `/antrenor`, reached from a navigation entry shown only once the account has a client
+    or a pending invitation, the same progressive disclosure as SCR-030 (RV3-009, no role flag). Its widgets use only
+    existing trainer reads: `listMyConnections` (C-CO-07), `listPendingInvitations` (C-CO-06), `listWeekTags`
+    (C-CH-18), and, for one pinned client, `listSessions` (C-ST-12), `getClientFoodDay` (C-FO-08, no totals,
+    AC-F003-04), `getPreparationNote` (C-CH-11) and `getClientGoals` (C-FO-25). A pinned-client widget stores only
+    the relationship id in its config, never a name or journal content. The database still decides every read through
+    `can_read` (ADR-009). The layout command checks only the id's shape, so identity gains no edge to consent. When a
+    connection ends or a grant is revoked, the read is denied and `reconcileLayout` drops the widget and reports it.
 
 ## Rationale
 
@@ -131,6 +152,7 @@ Layout A, shared model A, storage A.
 ## Consequences
 
 - One migration, one table, two commands, contract rows and SQL policy tests.
+- A new screen, SCR-069 Trainer home, and its route and navigation entry (Task 760).
 - SCR-010 is rendered from the registry; its default output must equal today's composition (acceptance criterion 1 in the
   spec).
 - `docs/flow-05/components.md` gains contracts for the new shared components (Card, StatTile, MacroBar, Chip, WeekStrip,
@@ -144,6 +166,9 @@ Layout A, shared model A, storage A.
   write, SQL tests in the authorization matrix.
 - A client and server validator can disagree. Mitigation: one shared model; the command runs the same rules.
 - Free placement is not built, so a user who expects a true home-screen grid may be disappointed.
+- A pinned-client widget keeps a relationship id in the trainer's own row after the connection ends, until the next
+  reconcile save. The id is pseudonymous and owner-only; whether keeping it needs a retention rule is a legal question,
+  not a constraint (operating-model §7.2).
 
 ## Reversibility
 
@@ -163,6 +188,8 @@ ADR-009, ADR-010, ADR-012, ADR-014, ADR-016, ADR-022, ADR-025, ADR-031, ADR-032.
 
 Defaults (change if needed), proposed by the author and not owner decisions:
 
-- At most 24 widgets and 8 KB of serialized layout per account (`too_many_widgets`).
-- Sizes are named S, M and L until the phone grid is decided.
+- At most 24 widgets and 8 KB of serialized layout per layout, so per account and surface (`too_many_widgets`);
+  owner decision 2026-12-18, Question 767.
+- Sizes S, M and L on a 2-column phone grid, visible as Mic, Mediu and Mare through `t()`; owner decision 2026-12-18,
+  Question 768.
 - Edit-mode action label, size names and widget titles are new copy keys, Romanian, to be written with the screens.

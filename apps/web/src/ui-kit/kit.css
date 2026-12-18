@@ -1,0 +1,244 @@
+/* Styles of the dashboard components CMP-216..CMP-222 (Task 754), drawn in the Reps design-system artifact first
+   (components/Card … components/Banner there; the artifact wins on any difference). Every value is a token from
+   `@reps/tokens/web.css` or `tokens.css`; layout and motion are the same in all four themes. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  color: var(--ink);
+}
+.card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.card__title {
+  margin: 0;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  font-weight: 700;
+}
+.card--disabled .card__body,
+.stat--disabled,
+.macro--disabled,
+.chip--disabled,
+.banner--disabled {
+  opacity: 0.55;
+}
+.card__reason,
+.kit-error__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+.kit-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--target);
+  padding: var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+button.stat {
+  cursor: pointer;
+}
+.stat__label {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: var(--text-caption-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat__number {
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: var(--text-display-weight);
+  font-variant-numeric: tabular-nums;
+}
+.stat__unit {
+  color: var(--muted);
+}
+.stat__trend {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--muted);
+}
+
+.macro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.macro__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.macro__value {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.macro__track {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--card-border);
+  overflow: hidden;
+}
+.macro__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transform-origin: left center;
+  transform: scaleX(var(--bar-fill, 0));
+  transition: transform 600ms ease-out;
+}
+.macro--brand .macro__fill {
+  background: var(--brand);
+}
+.macro--accent .macro__fill {
+  background: var(--accent);
+}
+.macro--fresh .macro__fill {
+  background: var(--fresh);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-200);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+}
+button.chip {
+  cursor: pointer;
+}
+.chip__check::before {
+  content: '✓';
+  margin-inline-end: var(--space-1);
+}
+.chip--selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+.week__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.week__day[aria-current='date'] {
+  border-color: var(--card-border);
+  background: var(--surface-200);
+}
+.week__day[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+.week__weekday {
+  color: var(--muted);
+  font-size: var(--text-caption-size);
+}
+.week__number {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.week__mark {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+}
+.week__day--logged .week__mark {
+  background: var(--fresh);
+}
+.week__day--goal .week__mark {
+  background: var(--brand);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+@media (max-width: 599px) {
+  .dialog:has(.sheet) {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-200);
+}
+.banner__text {
+  margin: 0;
+}
+.banner__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+.banner--ok {
+  border-color: var(--brand);
+}
+.banner--info {
+  border-color: var(--fresh);
+}
+.banner--warn,
+.banner--error {
+  border-color: var(--accent);
+}

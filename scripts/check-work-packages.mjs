@@ -4,6 +4,11 @@
 // risk, OPEN, ADR, D and blocker ids, and the totals in work-packages.md and roadmap.md. Seeded from the FLOW 07
 // validator embedded in docs/flow-07/stage-report.md (FLOW 09 RV5-007). Test assignment is checked by
 // check-coverage.mjs. A negative self-test runs first: corrupted in-memory copies of the real data must fail.
+// Since the planning freeze (D-728) work-packages.json, work-packages.md and roadmap.md are frozen, so a feature or an
+// acceptance id added later is covered by the planning store instead: an epic whose `feature` is the id and that has at
+// least one task not dropped, or a task whose `needs.acceptance` lists the id (owner answer to Question 765,
+// 2026-12-18; docs/flow-07/change-management.md section 5). The totals of the frozen files count only what the frozen
+// packages cover.
 import { readFileSync, readdirSync } from 'node:fs';
 
 const read = (p) => readFileSync(p, 'utf8');
@@ -40,6 +45,10 @@ export function load() {
     screens: read('docs/flow-05/screens.md'),
     contracts: read('docs/flow-04/contracts.md'),
     risks: read('docs/flow-06/risk-register.md'),
+    planning: {
+      epics: JSON.parse(read('planning/epics.json')).epics,
+      tasks: JSON.parse(read('planning/tasks.json')).tasks,
+    },
     decisionText: [
       'docs/flow-03/decisions.md',
       'docs/flow-04/data-model.md',
@@ -89,20 +98,40 @@ export function analyze(d) {
 
   // Features and acceptance ids.
   const eligible = d.features.filter((f) => ELIGIBLE.includes(f.classification)).map((f) => f.id);
-  const covered = new Set(wps.flatMap((w) => w.featureIds));
+  const wpCovered = new Set(wps.flatMap((w) => w.featureIds));
   const known = new Set(d.features.map((f) => f.id));
-  for (const f of eligible) if (!covered.has(f)) errors.push(`eligible ${f} is in no package`);
+  const planTasks = (d.planning?.tasks ?? []).filter((t) => t.status !== 'dropped');
+  const planCovered = new Set(
+    (d.planning?.epics ?? [])
+      .filter((e) => e.feature && planTasks.some((t) => t.epic === e.number))
+      .map((e) => e.feature),
+  );
+  const covered = new Set([...wpCovered, ...planCovered]);
+  for (const f of eligible)
+    if (!covered.has(f)) errors.push(`eligible ${f} is in no package and no planning epic with tasks`);
   for (const f of covered) if (!known.has(f)) errors.push(`unknown feature ${f}`);
-  for (const f of covered) if (known.has(f) && !eligible.includes(f)) errors.push(`non-eligible ${f} in a package`);
+  for (const f of wpCovered) if (known.has(f) && !eligible.includes(f)) errors.push(`non-eligible ${f} in a package`);
+  // Features covered only by the planning store are outside the frozen totals.
+  const planOnly = new Set(eligible.filter((f) => !wpCovered.has(f) && planCovered.has(f)));
+  const frozenEligible = eligible.filter((f) => !planOnly.has(f));
   const acs = new Set([...d.specs.matchAll(/^\s*- (AC-F\d{3}-\d{2}):/gm)].map((m) => m[1]));
   const uiacs = new Set([...d.screens.matchAll(/^\s*- (UIAC-SCR\d{3}-\d{2}): (?!\*\*Retired)/gm)].map((m) => m[1]));
   const retiredUi = [...d.screens.matchAll(/^\s*- (UIAC-SCR\d{3}-\d{2}): \*\*Retired/gm)].map((m) => m[1]);
-  const acc = new Set(wps.flatMap((w) => w.acceptance));
+  const wpAcc = new Set(wps.flatMap((w) => w.acceptance));
+  const planAcc = new Set(
+    planTasks.flatMap((t) => t.needs?.acceptance ?? []).filter((a) => /^(AC-F\d{3}|UIAC-SCR\d{3})-\d{2}$/.test(a)),
+  );
+  const acc = new Set([...wpAcc, ...planAcc]);
   for (const a of acs) if (!acc.has(a)) errors.push(`${a} is in no acceptance list`);
   for (const u of uiacs) if (!acc.has(u)) errors.push(`${u} is in no acceptance list`);
   for (const u of retiredUi) if (acc.has(u)) errors.push(`retired ${u} is assigned`);
-  for (const a of acc)
+  for (const a of wpAcc)
     if (!acs.has(a) && !uiacs.has(a) && !retiredUi.includes(a)) errors.push(`undefined acceptance id ${a}`);
+  for (const a of planAcc)
+    if (!acs.has(a) && !uiacs.has(a)) errors.push(`planning task cites undefined or retired acceptance id ${a}`);
+  // Acceptance ids covered only by the planning store are outside the frozen totals.
+  const frozenAcs = [...acs].filter((a) => wpAcc.has(a) || !planAcc.has(a));
+  const frozenUiacs = [...uiacs].filter((u) => wpAcc.has(u) || !planAcc.has(u));
 
   // Cited ids.
   const cdefs = Object.fromEntries(
@@ -136,8 +165,8 @@ export function analyze(d) {
   const blocked = count((w) => (w.blockedBy.length ? 1 : 0));
   const parallel = count((w) => (w.parallelizable ? 1 : 0));
   const tests = new Set(wps.flatMap((w) => w.tests)).size;
-  const acsAssigned = [...acs].filter((a) => acc.has(a)).length;
-  const uiAssigned = [...uiacs].filter((u) => acc.has(u)).length;
+  const acsAssigned = frozenAcs.filter((a) => wpAcc.has(a)).length;
+  const uiAssigned = frozenUiacs.filter((u) => wpAcc.has(u)).length;
   const want = [
     ['Packages', /Packages: (\d+)/, [wps.length]],
     ['By phase', /By phase: 0: (\d+), 1: (\d+), 2: (\d+), 3: (\d+), 4: (\d+), 5: (\d+), 6: (\d+)/, byPhase],
@@ -145,12 +174,12 @@ export function analyze(d) {
     [
       'Eligible features covered',
       /Eligible features covered: (\d+) of (\d+)/,
-      [eligible.filter((f) => covered.has(f)).length, eligible.length],
+      [frozenEligible.filter((f) => wpCovered.has(f)).length, frozenEligible.length],
     ],
     [
       'Acceptance ids assigned',
       /Acceptance ids assigned: (\d+) FLOW 03 acceptance criteria \(of (\d+)\) and (\d+) UI criteria \(of (\d+) live/,
-      [acsAssigned, acs.size, uiAssigned, uiacs.size],
+      [acsAssigned, frozenAcs.length, uiAssigned, frozenUiacs.length],
     ],
     ['Test assignments', /Test assignments: (\d+) distinct tests/, [tests]],
     [
@@ -174,12 +203,25 @@ export function analyze(d) {
   if (!rp || +rp[1] !== wps.length || +rp[2] !== edges)
     errors.push(`roadmap.md says ${rp?.[0]}; JSON gives ${wps.length} packages, ${edges} dependency edges`);
 
-  const summary = `${wps.length} packages, ${edges} edges, acyclic, no later-phase dependency; ${eligible.length} eligible features, ${acs.size} ACs and ${uiacs.size} live UIACs covered; md and roadmap totals agree`;
+  const summary = `${wps.length} packages, ${edges} edges, acyclic, no later-phase dependency; ${eligible.length} eligible features (${planOnly.size} by planning epics), ${acs.size} ACs and ${uiacs.size} live UIACs covered; md and roadmap totals agree`;
   return { errors, summary };
 }
 
+/** An eligible feature that only a planning epic covers, or undefined. */
+function planOnlyFeature(real) {
+  const eligible = new Set(real.features.filter((f) => ELIGIBLE.includes(f.classification)).map((f) => f.id));
+  return real.planning.epics.find(
+    (e) => e.feature && eligible.has(e.feature) && !real.wps.some((w) => w.featureIds.includes(e.feature)),
+  );
+}
+
+/** The number of injected defects the self-test runs on these data. */
+export function selfTestCount(real) {
+  return planOnlyFeature(real) ? 7 : 6;
+}
+
 export function selfTest(real) {
-  const clone = () => ({ ...real, wps: structuredClone(real.wps) });
+  const clone = () => ({ ...real, wps: structuredClone(real.wps), planning: structuredClone(real.planning) });
   const cases = [];
   const c1 = clone();
   c1.wps[1].id = c1.wps[0].id;
@@ -197,6 +239,16 @@ export function selfTest(real) {
   const c5 = clone();
   c5.wps.pop();
   cases.push(['md totals that no longer match', c5, 'work-packages.md "Packages"']);
+  // A planning epic covers a feature only while it has a task that is not dropped.
+  const planFeature = planOnlyFeature(real);
+  if (planFeature) {
+    const c6 = clone();
+    for (const t of c6.planning.tasks) if (t.epic === planFeature.number) t.status = 'dropped';
+    cases.push(['a planning epic with only dropped tasks', c6, `eligible ${planFeature.feature} is in no package`]);
+  }
+  const c7 = clone();
+  c7.planning.tasks[0].needs.acceptance = [...c7.planning.tasks[0].needs.acceptance, 'AC-F999-99'];
+  cases.push(['a planning task citing an undefined acceptance id', c7, 'planning task cites undefined']);
   const problems = [];
   for (const [name, data, needle] of cases)
     if (!analyze(data).errors.some((e) => e.includes(needle))) problems.push(`self-test did not catch ${name}`);
@@ -210,5 +262,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(all.map((e) => `FAIL ${e}`).join('\n'));
     process.exit(1);
   }
-  console.log(`work packages: self-test passed (5 injected defects caught); ${analyze(real).summary}`);
+  const caught = selfTestCount(real);
+  console.log(`work packages: self-test passed (${caught} injected defects caught); ${analyze(real).summary}`);
 }

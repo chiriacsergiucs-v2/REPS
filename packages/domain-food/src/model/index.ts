@@ -139,3 +139,4 @@ export {
   type NetCarbs,
   type NetCarbsError,
 } from './net-carbs.ts';
+export { GTIN_LENGTHS, validateCode, type CodeError } from './gtin.ts';

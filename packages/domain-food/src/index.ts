@@ -73,6 +73,7 @@ export {
   type TargetUnit,
   type Weekday,
 } from './model/index.ts';
+export { GTIN_LENGTHS, validateCode, type CodeError } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export {
   composeNutritionReport,

@@ -10009,7 +10009,8 @@
           "T-025",
           "T-026",
           "T-187",
-          "T-226"
+          "T-226",
+          "T-316"
         ]
       },
       "evidence": "PR #180, CI run 49668629498",
@@ -10066,7 +10067,8 @@
         "tests": [
           "T-175",
           "T-216",
-          "T-243"
+          "T-243",
+          "T-317"
         ]
       },
       "evidence": "PR #180, CI run 49668629498",
@@ -10229,7 +10231,7 @@
       "title": "Sync the docs and the matrix for activity entries",
       "epic": 127,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -10244,7 +10246,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #282: T-316 and T-317 added to the test matrix for the activity entries tests (Tasks 85, 86); `pnpm docs:check` 13 of 13 pass locally",
       "history": [
         {
           "date": "",
@@ -10262,6 +10264,10 @@
             "date": "",
             "notes": "OWNER scope decision: steps and general activity are not named in the register (F-061 not selected; F-018/F-008 strength sets are built)."
           }
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Built in PR #282 (goal run goals/ready-2026-12-18.md): matrix rows T-316, T-317 and counts; unbuilt parts stay in the gaps ledger; no backlog row exists for PF-034 (work packages frozen)."
         }
       ],
       "was": [
@@ -19413,9 +19419,11 @@
       "title": "Add the code check-digit model",
       "epic": 28,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
-        "questions": [],
+        "questions": [
+          769
+        ],
         "tasks": [],
         "legal": [],
         "acceptance": [
@@ -19425,8 +19433,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #284: validateCode in packages/domain-food/src/model/gtin.ts (GTIN-8/12/13/14, mod-10); throwaway vector check passed locally (valid 8/12/13/14 digit codes, wrong check digit, bad length, non-digit); accepted formats await Question 770; test row in planning/test-gaps.md",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Built in goal run goals/ready-2026-12-18.md. The plan marks the accepted formats as owner-confirmed [VERIFY]; the standard GS1 lengths are used and Question 770 asks the owner. No new tests (D-729)."
+        }
+      ],
       "was": [
         "PT-541"
       ],
@@ -39337,6 +39350,468 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 751,
+      "title": "Owner skills beside the seven: add maker, goal-builder and goal-runner, remove the skill cap in the agent-file check (D-733)",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          6
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given .claude/skills/maker, goal-builder and goal-runner with name and description front matter, when node .claude/scripts/check-agent-files.mjs runs, then it exits 0 and its self-test catches an owner skill without a description.",
+          "Given D-733 in docs/flow-07/operating-model.md §9 and the revisions in operating-model.md and skills.md, when pnpm docs:check runs, then it exits 0."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request open, not merged; checks listed in the pull request.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner instruction \"1 + remove cap entirely\" (add the three skills, remove the cap)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 752,
+      "title": "Register the customizable home dashboard as a feature: features.json, feature register, selection, scope manifest, work-package or planning coverage and the feature registry in apps/web/src/app/features.ts, in the way Question 765 decides",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [
+          765
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the owner's answer to Question 765, when the feature is registered, then pnpm docs:check passes with the feature included, without editing a frozen file or weakening a check.",
+          "Given the registered feature, when apps/web/src/app/features.ts is read, then its ids equal the selected list of docs/flow-10/scope-manifest.json."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #278 (pushed, not merged): F-098 Customizable home dashboard in features.json (domain composition, depends on F-017 and F-018), the feature register, selection and the generated scope manifest; apps/web/src/app/features.ts; SCR-010 lists F-098; docs/flow-04/domains.md gains the composition node (owner answer 2026-12-18); scripts/check-work-packages.mjs reads planning/ (Question 765). Local: pnpm docs:check all 13 passed; vitest related 1827 passed. CI result on the head: see PR #278.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Done in PR #278 after the owner answered Question 765."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 753,
+      "title": "Write the design record of the customizable home dashboard: functional spec and acceptance criteria, business rules, contracts for get and set of the layout, data-model note, domain note for @reps/shared/dashboard, SCR-010 revised plus the edit surface, navigation, component contracts, UI tests, test-matrix rows and the UI inventory",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          752
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given docs/research/dashboard-widget-spec-proposal.md section 6, when the design record is written, then each of its nine acceptance criteria has an AC or UIAC id and a test row.",
+          "Given ADR-033, when the contracts are written, then the two commands name their typed error kinds and the operation receipt behaviour."
+        ],
+        "tests": []
+      },
+      "evidence": "Design record written on branch claude/elegant-planck-t5naue (pull request opened with this task): docs/flow-03/functional-specs.md F-098 with AC-F098-01..13; docs/flow-03/business-rules.md BR-050, BR-051; docs/flow-04/contracts.md C-PL-06, C-ID-13, C-ID-14 and section 5 rows; docs/flow-04/data-model.md entity DashboardLayout and the deletion row; docs/flow-05/screens.md SCR-010 dashboard layout and UIAC-SCR010-05..08, SCR-030 link and UIAC-SCR030-05, new SCR-069 Trainer home with UIAC-SCR069-01..03, acceptance coverage rows; docs/flow-05/navigation.md RT-45; docs/flow-05/components.md CMP-213..CMP-215; docs/flow-05/ui-tests.md rows; docs/flow-06/test-matrix.md T-318..T-325 assigned to Tasks 755 to 762; docs/ui-inventory/inventory.md UI-127..UI-130. pnpm check:coverage passed (AC 201, BR 51). Both acceptance items hold: the nine spec criteria map to AC-F098-01..09 with test rows, and C-ID-14 names its typed error kinds and receipt behaviour.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Done: design record written (Question 770 answered for the route; the package name corrected to @reps/shared)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 754,
+      "title": "Component gaps for the dashboard: Card, StatTile, MacroBar, Chip, WeekStrip, BottomSheet and Banner drawn in the design-system artifact first, then a CMP contract each, then the web kit and the native kit with the same props",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          752
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given each new component, when it is rendered, then it has default, loading, empty, error and disabled states and its text comes through props or t().",
+          "Given each new component, when it is proposed as shared, then it has at least two distinct users (docs/flow-05/components.md section 2)."
+        ],
+        "tests": []
+      },
+      "evidence": "Design-system artifact b3e13caa: components/Card, StatTile, MacroBar, Chip, WeekStrip, BottomSheet and Banner (README.md and preview.html, each with default, loading, empty, error and disabled). Contracts CMP-216..CMP-222 in docs/flow-05/components.md §2 and §3 with the shared KitState; inventory UI-131..UI-137. Web kit apps/web/src/ui-kit/{KitState,Card,StatTile,MacroBar,Chip,WeekStrip,BottomSheet,Banner}.tsx and kit.css; native kit packages/ui-native/src/ with the same props. New tests deferred (D-729): rows in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Owner decision 2026-12-18: build all seven as planned, after being told that StatusBanner (CMP-004) already covers the shell notice and that WeekStrip has one user. Banner is the in-card notice, distinct from StatusBanner; WeekStrip is shared by this decision as an exception to components.md §2 (one user). BottomSheet has two users (SCR-010, SCR-069)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 755,
+      "title": "Layout model in @reps/shared/dashboard: types (with the surface: client home or trainer home), validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout, defaultLayout and the 2-column flow of S, M and L, pure and platform-neutral, with unit tests",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          753
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a layout with an unknown type, a size not allowed, a duplicated singleton, too many widgets or an invalid config, when it is validated, then a typed error kind is returned and nothing is repaired silently.",
+          "Given a layout containing a widget of a disabled feature, when it is reconciled, then the widget is dropped and reported.",
+          "Given a layout in list order, when it is flowed on the 2-column phone grid, then S takes one column, M and L take both columns, two consecutive S widgets share a row, and an S followed by an M or L leaves the other half of its row empty (nothing is reordered).",
+          "Given a trainer-home widget type in a client-home layout, or the reverse, when it is validated, then a typed error is returned.",
+          "AC-F098-04",
+          "AC-F098-13",
+          "AC-F098-12",
+          "Given a pinned-client widget whose relationship id is not in the account's connections, or whose needed category is not shared there, when reconcileLayout runs with listMyConnections (C-CO-07), then the widget is dropped and reported before any client read."
+        ],
+        "tests": [
+          "T-318",
+          "T-319"
+        ]
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Owner answers to Questions 766 and 768: surfaces and the 2-column grid added."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 756,
+      "title": "Layout storage: forward-only migration for identity_dashboard_layouts keyed by account and surface (client home, trainer home), owner-only read, get_dashboard_layout and set_dashboard_layout with operation receipts and base revision, SQL policy tests, and the check of whether the health-consent gate of op_begin applies to the operation prefix",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          753,
+          755
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given two accounts, when one reads or writes, then it sees only its own row and cannot write the table directly.",
+          "Given a repeated operation id with the same payload, when set_dashboard_layout runs, then the stored result is returned; with a changed payload under the same id, then operation_conflict is returned and nothing is stored.",
+          "Given a stale base revision, when set_dashboard_layout runs, then the current layout is returned.",
+          "Given an account, when it saves a client-home and a trainer-home layout, then each is stored and revised separately, and each is limited to 24 widgets and 8 KB.",
+          "AC-F098-10",
+          "AC-F098-04",
+          "AC-F098-07",
+          "AC-F098-08",
+          "AC-F098-13"
+        ],
+        "tests": [
+          "T-320",
+          "T-321"
+        ]
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Owner answers to Questions 766 and 767: one row per account and surface; limits per layout."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 757,
+      "title": "Web: widget registry and Journal today rendered from the default layout, with per-widget loading, empty and error states, behaviour unchanged",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          754,
+          755
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a new account, when Journal today opens, then its content equals the composition of SCR-010 before this change.",
+          "Given one widget whose query fails, when the page renders, then the other widgets stay usable.",
+          "Given Journal today, when the user starts a workout, then the first action is still one tap from landing.",
+          "AC-F098-01",
+          "AC-F098-06",
+          "AC-F098-09",
+          "UIAC-SCR010-05"
+        ],
+        "tests": [
+          "T-322"
+        ]
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 758,
+      "title": "Web: edit mode with Move up, Move down, Size, Configure, Remove, Add and Reset, saved through the layout commands with a same-device cache",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          756,
+          757
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a phone, when the user edits the layout, then every change is possible with buttons only, with no dragging.",
+          "Given each change, when it is made, then it is announced in a live region and focus stays on the moved widget's toolbar.",
+          "Given a layout saved on another device, when this device saves with a stale revision, then the user sees the conflict, not a silent overwrite.",
+          "Given the trainer home, when the trainer edits it, then the same buttons and announcements apply.",
+          "AC-F098-02",
+          "AC-F098-03",
+          "AC-F098-05",
+          "AC-F098-07",
+          "AC-F098-08",
+          "UIAC-SCR010-06",
+          "UIAC-SCR010-07",
+          "UIAC-SCR010-08"
+        ],
+        "tests": [
+          "T-323"
+        ]
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Question 766: edit mode serves both surfaces."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 759,
+      "title": "Expo app: dashboard renderer and edit mode with buttons for the client home and the trainer home, on the same layout model and commands",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          755,
+          756,
+          758
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the same account on web and on the Expo app, when the layout is saved on one, then the other shows it after refetch.",
+          "Given the native edit mode, when a screen reader is on, then each change is announced and targets are at least 44 by 44 pt."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Question 766: the trainer home is included."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 760,
+      "title": "Drag as an enhancement on web and native: dnd-kit sortable on web, a sortable library on Expo, both calling the same moveWidget",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          758,
+          759
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a drag reorder, when it ends, then the layout equals the result of the same moveWidget call made with buttons.",
+          "Given reduced motion is on, when the user reorders, then no animation plays."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 761,
+      "title": "Trainer home screen and route: build SCR-069 Trainer home at /conexiuni/panou (RT-45), reached from a link on SCR-030 shown only once the account has a client or a pending invitation, with no role flag and no fifth navigation tab",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "needs": {
+        "questions": [],
+        "tasks": [
+          753
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given an account with no client and no pending invitation, when any screen opens, then the trainer home link is absent.",
+          "Given an account with one accepted client, when SCR-030 opens, then the trainer home link is present and opens /conexiuni/panou.",
+          "AC-F098-11",
+          "UIAC-SCR030-05",
+          "UIAC-SCR069-01",
+          "UIAC-SCR069-03",
+          "AC-F098-02",
+          "AC-F098-03",
+          "Given an account with no client relationship, when /conexiuni/panou is opened by URL, then the layout loads with the empty My clients widget and no client read is made."
+        ],
+        "tests": [
+          "T-324"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner answer to Question 766 (separate trainer home layout on a new route). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Question 770: the trainer home sits under Conexiuni at /conexiuni/panou; the screen is specified by Task 753."
+        }
+      ]
+    },
+    {
+      "number": 762,
+      "title": "Trainer widgets on the web: My clients, Pending invitations, Weekly tag filter, and the pinned-client widgets (last session, food today, preparation note, current goal), each on its existing consented read",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "needs": {
+        "questions": [],
+        "tasks": [
+          342,
+          754,
+          755,
+          756,
+          761
+        ],
+        "legal": [
+          50
+        ],
+        "acceptance": [
+          "Given a pinned-client widget, when its config is stored, then it holds only the relationship id, never a name or journal content.",
+          "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then reconcileLayout, given listMyConnections (C-CO-07), drops the widget before any client read and reports it to the trainer.",
+          "Given the Client food today widget, when it renders, then it shows entries and no totals (AC-F003-04).",
+          "AC-F098-12",
+          "UIAC-SCR069-02"
+        ],
+        "tests": [
+          "T-325"
+        ]
+      },
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner answer to Question 766. Milestone v1 is a default to confirm."
+        }
+      ]
+    },
+    {
+      "number": 763,
+      "title": "Additional client widgets on the web: Nutrients vs targets, Week calories trend, Repeat a recent entry, Quick energy add, Estimated 1RM, Plate calculator shortcut, Exercise reminders and Recent trainer notes",
+      "epic": 198,
+      "milestone": "v1",
+      "status": "todo",
+      "evidence": "",
+      "was": [],
+      "sources": [],
+      "needs": {
+        "questions": [],
+        "tasks": [
+          754,
+          755,
+          757
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given each added widget, when it renders, then it uses only the existing read or command named for it in the spec section 5.5, with its own loading, empty and error states.",
+          "Given the Estimated 1RM widget, when it is configured, then its config holds only an exercise id."
+        ],
+        "tests": []
+      },
+      "history": [
+        {
+          "date": "2026-12-18",
+          "note": "Created from the owner answer to Question 766 (more client widgets per domain). Milestone v1 is a default to confirm."
+        }
+      ]
     }
   ]
 }

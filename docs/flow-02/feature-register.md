@@ -105,6 +105,7 @@ the owner selects V1 scope later (APF line 14).
 | F-095 | Nutrient and water targets | food | v1-standalone | 73.5 | 1 | F-093, F-094, F-091 | medium |
 | F-096 | Personal records per exercise | strength | v1-standalone | 75.5 | 1 | F-018, F-055 | medium |
 | F-097 | Exercise progress graph | strength | v1-standalone | 73 | 1 | F-018 | medium |
+| F-098 | Customizable home dashboard | composition | v1-standalone | — | 0 | F-017, F-018, F-090 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -115,12 +116,12 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 12 |
+| v1-standalone | 13 |
 | v1-prereq | 15 |
 | conditional | 40 |
 | deferred | 15 |
 | blocked | 7 |
-| **Total** | **97** |
+| **Total** | **98** |
 
 ### By domain
 
@@ -135,7 +136,8 @@ the owner selects V1 scope later (APF line 14).
 | import | 6 | 0 | 0 | 2 | 4 | 0 | 0 |
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **97** | **8** | **12** | **15** | **40** | **15** | **7** |
+| composition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| **Total** | **98** | **8** | **13** | **15** | **40** | **15** | **7** |
 
 ### By source
 
@@ -143,7 +145,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 7 |
+| owner | 8 |
 
 ### Top 10 by weighted score
 
@@ -405,6 +407,10 @@ which depend on decisions still open:
 | IC-1 | F-047 Paired-watch logging together with a single-editor policy | If the pilot restricts workouts to one editor at a time, the watch can only act through the phone as primary editor. | [B:408], [B:414], decision [B:830] |
 | IC-2 | F-070 Exercise video, F-034 Meal photo or F-035 Catalog photo reports, delivered through bearer (presigned) links that check consent only at issue | Incompatible with the server-side revocation requirement unless delivery is permission-checked or the issued access can be invalidated. | [B:32], [B:63-65], decision [B:834] |
 | IC-3 | Trainer-facing totals (F-025 Weekly check-in, F-072 Digest) together with date-bounded sharing windows | Totals must be recomputed under the current scope or suppressed; a stale cached aggregate discloses hidden days. | [B:75-77], decisions [B:833], [B:854] |
+
+> Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
+
+> Revision 2026-12-18 (owner answer to Question 766): F-098 *Customizable home dashboard* also covers a separate trainer home, so it now depends on F-090 *Trainer reads an authorized client journal* as well as F-017 and F-018 (ADR-033 decision 10).
 
 > Revision 2026-12-15 (owner instruction, change class C5, strength): added the owner-added features F-096, *Personal records per exercise* (v1-standalone, score 75.5, coverage 1; G-146) and F-097, *Exercise progress graph* (v1-standalone, score 73.0, coverage 1; G-147), and moved F-055, *Estimated one-rep max*, from conditional to v1-standalone (Epley model chosen by the owner, D-497; B:839 answered). Ratings are estimates, not observations. The top-10 table above is not recomputed.
 

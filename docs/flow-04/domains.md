@@ -24,6 +24,15 @@
   (`src/domains/transfer/model/export-food-csv.ts`) imports the food index types `FoodEntry` and `EnergyUnit`, so the
   V1 TypeScript edges gain transfer → food and the EN-7 matrix constant (`tests/architecture/rules.ts`) gains it in the
   same pull request.
+- **Revision 2026-12-18 (Task 752, owner answer of 2026-12-18; ADR-033):** the graph gains a `composition` node for
+  what `src/app` already does through slots (UI-D02): it composes the screens of several domains and owns no table, no
+  model and no TypeScript domain folder. It exists so that a feature whose substance is that composition, F-098
+  Customizable home dashboard, can record its real dependencies (F-017, F-018). The V1 TypeScript edges, the Domain
+  table and EN-1 to EN-8 do not change; the dashboard's layout model is `@reps/shared/dashboard` and its table belongs to
+  identity (ADR-033).
+- **Revision 2026-12-18 (owner answer to Question 766; ADR-033 decision 10):** `composition --> coaching` added, because
+  the trainer home (SCR-069) composes coaching reads (C-CH-11, C-CH-18) with consent, strength and food reads. F-098 now
+  also depends on F-090 Trainer reads an authorized client journal. No V1 TypeScript edge changes.
 - **Revision 2026-12-16 (Task 115, PF-099; change class C3):** measurement gets a `src/domains/measurement/` folder (`model/`,
   `data/`, `index.ts`; no `ui/`): the read-only types of a pilot event and of a gap row, and a typed read port over the
   operator read. No new domain edge (the matrix row stays empty), no screen, no recording call from the client, no new
@@ -186,6 +195,7 @@ flowchart TD
   transfer["transfer (import/export)"]
   discovery["discovery (deferred)"]
   commerce["commerce (deferred)"]
+  composition["composition (src/app, not a domain; F-098, ADR-033)"]
   measurement --> identity
   consent --> identity
   consent --> measurement
@@ -210,6 +220,12 @@ flowchart TD
   discovery --> identity
   commerce --> discovery
   commerce --> identity
+  composition --> identity
+  composition --> consent
+  composition --> measurement
+  composition --> food
+  composition --> strength
+  composition --> coaching
   classDef deferred stroke-dasharray: 5 5
   class discovery,commerce deferred
 ```

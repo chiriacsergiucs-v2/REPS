@@ -1,7 +1,7 @@
 # FLOW 05 — Screen register
 
 - Stage: RUN FLOW 05, run 2026-12-08. Baseline sha256 `296dccef…bc0c7`. Routes and shell: `navigation.md`. Tokens and
-  controls: the Ritm design-system artifact (the repo copy was removed, 2026-12-15). Component contracts: `components.md`. Tests: `ui-tests.md`.
+  controls: the Reps design-system artifact (the repo copy was removed, 2026-12-15). Component contracts: `components.md`. Tests: `ui-tests.md`.
 - Scope: screens for the 27 eligible features only (26 at FLOW 05, plus F-090 "Trainer reads an authorized client journal",
   added by FLOW 09 RV1-001 and served by SCR-030, SCR-042, SCR-044 and SCR-045). Deferred, conditional and blocked
   features have no screen.
@@ -58,7 +58,7 @@
 - **Accessibility rule (all screens).** One `h1` per screen = the screen title; landmarks `banner`, `navigation`,
   `main`; every control has a visible label (placeholder text is never the only label); errors are tied to fields with
   `aria-describedby` and announced by a form summary on submit; focus moves to the `h1` after route change; focus is
-  visible (the Ritm design-system artifact › Focus); touch targets ≥ 44 × 44 px.
+  visible (the Reps design-system artifact › Focus); touch targets ≥ 44 × 44 px.
 - **Responsive rule (all screens).** 390 px: one column, no horizontal page scroll (tables become stacked rows).
   1280 px: content column max 720 px unless the screen states two panes; navigation rail on the left.
 - **Acceptance.** "Proves" lists FLOW 03 acceptance criteria whose observable outcome is on the screen. `UIAC-SCRnnn-mm`
@@ -71,7 +71,7 @@
 | SCR-001 | Sign in | `/autentificare` | identity | F-001 | page |
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
-| SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020 | page |
+| SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098 | page |
 | SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-091, F-092, F-093, F-094, F-095 | page |
 | SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
@@ -108,6 +108,13 @@
 | SCR-059 | About | `/despre` | app (legal) | F-001 | page |
 | SCR-061 | Admin | `/admin` | app | F-001 | page |
 | SCR-062 | Activity | `/antrenamente/activitate` | strength | F-018 | page |
+| SCR-063 | Weekly summary | `/saptamana` | app | F-017, F-018 | page |
+| SCR-064 | Nutrition report | `/mancare/raport` | food | F-017 | page |
+| SCR-065 | History | `/istoric` | app | F-017, F-018 | page |
+| SCR-066 | Saved meals | `/mancare/mese` | food | F-017 | page |
+| SCR-067 | Nutrient analysis | `/mancare/analiza` | food | F-017, F-094 | page |
+| SCR-068 | Routine items | `/mancare/rutine` | food | F-017 | page |
+| SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -124,7 +131,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 ```text
 ┌──────────────────────────────┐
-│ ritm.                        │  CMP-002 (no nav, no account button)
+│ reps.                        │  CMP-002 (no nav, no account button)
 │ [CMP-004 banner: expired]    │
 │ h1 Intră în cont sau         │
 │    creează unul              │
@@ -220,7 +227,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 │ │   mele (CSV)             │ │
 │ │ > Informare privind      │ │ CMP-021 ListRow → SCR-058  (WP-083)
 │ │   confidențialitatea     │ │
-│ │ > Despre Ritm            │ │ CMP-021 ListRow → SCR-059  (WP-083)
+│ │ > Despre Reps            │ │ CMP-021 ListRow → SCR-059  (WP-083)
 │ └──────────────────────────┘ │
 │ [ Ieși din cont ]            │ CMP-010 secondary → CMP-013 when a draft exists
 └──────────────────────────────┘
@@ -232,7 +239,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **State ownership:** server query `['account']`; device — draft presence.
 - **Actions:** `k:account.import` "Importă dintr-o foaie de calcul (CSV)" (Import from a spreadsheet, CSV) [P];
   `k:account.export` "Exportă antrenamentele mele (CSV)" (Export my workouts, CSV) [P]; `k:legal.privacyLink` (SCR-058)
-  and `k:legal.aboutLink` "Despre Ritm" (About Ritm) [P] (SCR-059), always present (LEG-04, ADR-027);
+  and `k:legal.aboutLink` "Despre Reps" (About Reps) [P] (SCR-059), always present (LEG-04, ADR-027);
   `k:account.signOut` "Ieși din cont" (Sign out) [P]. With a draft on the device, sign out first asks `k:account.signOutDraft` "Antrenamentul în
   desfășurare rămâne pe acest dispozitiv și revine doar când intri din nou în acest cont." (The workout in progress stays
   on this device and returns only when you sign in to this account again.) [P] with "Ieși din cont" / "Anulează".
@@ -257,7 +264,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then `k:consent.withdrawnBanner` and the "Dă din
     nou acordul" link (CMP-212) are found above the journal (AC-F001-07).
   - UIAC-SCR002-05: Given a signed-in account at 390 and 1280 px, When "Cont" is opened, Then the links "Informare
-    privind confidențialitatea" and "Despre Ritm" are found; When "Despre Ritm" is followed, Then SCR-059 opens.
+    privind confidențialitatea" and "Despre Reps" are found; When "Despre Reps" is followed, Then SCR-059 opens.
 - **Health consent section (WP-065, CMP-211):** `h2` `k:account.consent.title` "Date de sănătate" (Health data) [A:2026-12-15]; one
   line `k:account.consent.given` "Acord dat pe {date}." (Consent given on {date}.) [A:2026-12-15], `k:account.consent.withdrawn`
   "Acord retras pe {date}." (Consent withdrawn on {date}.) [A:2026-12-15] or `k:account.consent.none` "Nu ai dat acordul." (You
@@ -294,7 +301,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Objective:** the landing screen; today's food and workout at a glance with the two first actions (J-01 step 3) and
   the connection banner after accepting an invitation (J-01 step 4). A launch with a recoverable draft does not stop
   here: it opens SCR-021 directly (UI-D23, F-019 step 1, RV3-008).
-- **Features:** F-017, F-018, F-019, F-020 (banner). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
+- **Features:** F-017, F-018, F-019, F-020 (banner), F-098 (widget layout, ADR-033, Task 753). **Route:** RT-05. **Entry:** sign-in; nav "Jurnal"; after accept or
   decline (SCR-032).
 - **Layout:**
 
@@ -345,6 +352,31 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   (The percentages count only the entries that have values.) [P]; a day with any kJ entry shows no percentage and
   `k:food.day.breakdown.kj` "Procentele nu se afișează într-o zi cu intrări în kJ." (Percentages are not shown on a day
   with kJ entries.) [P]. An unknown macro is never shown as 0 and gets no share.
+- **Dashboard layout (F-098, ADR-033, Task 753):** the content above is the default client-home layout, rendered from
+  the widget registry through CMP-213 DashboardGrid (C-ID-13, C-PL-06); a new account sees exactly this composition
+  (AC-F098-01). Widgets flow in list order on 2 columns: S takes one column, M and L both, L two rows; nothing is
+  reordered to fill a gap (Question 768). `k:dashboard.edit` "Personalizează" (Customize) [P] after the date opens edit
+  mode: each widget is a CMP-214 WidgetFrame with `k:dashboard.moveUp` "Mută sus" (Move up) [P], `k:dashboard.moveDown`
+  "Mută jos" (Move down) [P], `k:dashboard.size` "Mărime" (Size) [P] (a menu of the type's sizes:
+  `k:dashboard.size.small` "Mic" (Small) [P], `k:dashboard.size.medium` "Mediu" (Medium) [P], `k:dashboard.size.large`
+  "Mare" (Large) [P]), `k:dashboard.configure` "Configurează" (Configure) [P] when the type has settings and
+  `k:dashboard.remove` "Elimină" (Remove) [P] unless the widget is fixed (start or continue workout, the trainer-note
+  link; AC-F098-09). Under the list: `k:dashboard.add` "Adaugă un widget" (Add a widget) [P] opens CMP-215
+  AddWidgetSheet; `k:dashboard.reset` "Revino la aranjamentul implicit" (Back to the default layout) [P]; `k:dashboard.done` "Gata" (Done)
+  [P] saves (C-ID-14); `k:dashboard.cancel` "Renunță" (Cancel) [P] discards. Each change is announced in the toast
+  region: `k:dashboard.moved` "{widget}: poziția {position} din {total}" ({widget}: position {position} of {total}) [P],
+  `k:dashboard.resized` "{widget}: {size}" ({widget}: {size}) [P], `k:dashboard.added` "Widget adăugat: {widget}"
+  (Widget added: {widget}) [P], `k:dashboard.removed` "Widget eliminat: {widget}" (Widget removed: {widget}) [P]; focus stays on the moved
+  widget's toolbar (AC-F098-03). Messages: `k:dashboard.droppedOne` "Am scos un widget care nu mai e disponibil: {widgets}." (We removed a widget
+  that is no longer available: {widgets}.) [P] for one and `k:dashboard.dropped` "Am scos widgeturi care nu mai sunt
+  disponibile: {widgets}." (We removed widgets that are no longer available: {widgets}.) [P] for more, as a status after reconcile
+  (AC-F098-05); `k:dashboard.conflict` "Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată."
+  (The layout was changed on another device. We loaded the saved version.) [P] (AC-F098-08); `k:dashboard.tooMany`
+  "Poți avea cel mult 24 de widgeturi." (You can have at most 24 widgets.) [P]; offline, "Personalizează" is disabled
+  with `k:dashboard.offline` "Poți personaliza când ai conexiune." (You can customize when you are online.) [P]. A
+  widget's own loading, empty and error states are those of its section above; a failing widget shows
+  `k:error.generic` and "Încearcă din nou" and the others stay usable (AC-F098-06). Widget titles and the added widgets'
+  copy are written with them (Tasks 757, 763).
 - **States:**
 
 | State | Visible |
@@ -359,8 +391,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Accessibility:** two `section`s with `h2` headings; `h1` = "Jurnal" and the date is a separate `p` after it
   (RV3-022); the banner is `role=status`.
-- **Responsive:** 390 px stacked; 1280 px two panes.
-- **Proves:** AC-F001-01, AC-F001-02 (relaunch shows SCR-010, not SCR-001), AC-F008-04 (via SCR-029).
+- **Responsive:** 390 px the dashboard on a 2-column grid (S one column, M and L both, Question 768); 1280 px the same grid
+  in one 720 px column.
+- **Proves:** AC-F001-01, AC-F001-02 (relaunch shows SCR-010, not SCR-001), AC-F008-04 (via SCR-029), AC-F098-01,
+  AC-F098-02, AC-F098-03, AC-F098-05, AC-F098-06, AC-F098-07, AC-F098-08, AC-F098-09.
 - **UIAC:**
   - UIAC-SCR010-01: Given a new account at 390 and 1280 px, When SCR-010 opens, Then "Adaugă mâncare" and "Începe
     antrenamentul" are found as buttons and no "0 kcal" text exists.
@@ -370,6 +404,16 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
     Partajat: antrenamente" is shown as a status.
   - UIAC-SCR010-04: Given a draft whose finish is unconfirmed, When SCR-010 opens, Then "Antrenament neconfirmat" and
     "Încearcă din nou" are found and neither "Începe antrenamentul" nor "Continuă antrenamentul" exists (RV3-003).
+  - UIAC-SCR010-05: Given a new account at 390 and 1280 px, When SCR-010 opens, Then the food section with "Adaugă
+    mâncare" is found before the workout card with "Începe antrenamentul" (default layout, AC-F098-01).
+  - UIAC-SCR010-06: Given "Personalizează" chosen at 390 px, When "Mută jos" of the first widget is activated, Then its
+    new position is announced, focus is on that widget's toolbar, and the workout widget has no "Elimină"
+    (AC-F098-02, AC-F098-03, AC-F098-09).
+  - UIAC-SCR010-07: Given a stored layout with a widget of a feature that is not enabled, When SCR-010 opens, Then the
+    widget is absent and the status "Widgeturi scoase pentru că nu mai sunt disponibile" names it (AC-F098-05).
+  - UIAC-SCR010-08: Given a save answered with a stale revision, When "Gata" is activated, Then the conflict message is
+    shown and the saved layout is rendered; Given a reload, Then the saved layout is rendered (AC-F098-07, AC-F098-08);
+    Given one widget whose read fails, Then it shows "Încearcă din nou" and the other widgets are found (AC-F098-06).
 
 ## SCR-011 Food day
 
@@ -799,7 +843,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `finishWorkout({ draft })` (C-ST-08; the retry reuses the draft's stored `finishOperationId`, D-317),
   `startWorkout({ today; zone })` (C-ST-04).
 - **State ownership:** server query `['strength','sessions']` (infinite); device — draft and its finish status; local —
-  import card dismissed (persisted in `localStorage` key `ritm.importOfferDismissed.<accountId>`, a display preference,
+  import card dismissed (persisted in `localStorage` key `reps.importOfferDismissed.<accountId>`, a display preference,
   no journal data).
 - **Actions:** start / continue; row → SCR-022; `k:workouts.calendar` "Calendar" (Calendar) [P] → SCR-023;
   `k:activity.link` "Activitate" (Activity) [P] → SCR-062 (Task 88);
@@ -1394,7 +1438,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   last loaded lists with banner; sharing labels are the last server-confirmed values (labelled as such on SCR-033).
 - **Accessibility:** each list is a `ul` of links whose names include the sharing summary.
 - **Responsive:** 390 px stacked; 1280 px two panes.
-- **Proves:** AC-F020-01 (trainer side: client shows as connected), AC-F090-01 (client list: accepted connections only).
+- **Proves:** AC-F020-01 (trainer side: client shows as connected), AC-F090-01 (client list: accepted connections only),
+  AC-F098-11 (trainer-home link).
 - **UIAC:**
   - UIAC-SCR030-01: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
     "Invită un client" is present and "Clienții mei" is absent; Given one accepted client, Then "Clienții mei" lists it
@@ -1406,6 +1451,14 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR030-04: Given T connected to A and B and holding a pending invitation for C, When T opens SCR-030, Then A
     and B are listed under "Clienții mei" with their shared categories and C appears only under "Invitații în
     așteptare" (AC-F090-01).
+  - UIAC-SCR030-05: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then
+    the "Panou antrenor" link is absent; Given one accepted client, Then the link is found and opens SCR-069
+    (AC-F098-11).
+- **Trainer home link (F-098, Question 770):** once the account has a client relationship or a pending invitation, a link
+  `k:conn.trainerHome` "Panou antrenor" (Trainer panel) [P] under the "Clienții mei" heading opens SCR-069.
+- **Weekly tag (Task 342, PF-131):** with F-090 a panel under "Clienții mei" shows, per client, the tag for the shown
+  week (previous and next week), set or cleared by the trainer (C-CH-16, C-CH-17, read C-CH-18), and a filter that lists
+  only the clients with the chosen tag. Authorization is the policy of `coaching_week_tags` (Task 341).
 
 ## SCR-031 Invitation code
 
@@ -1447,7 +1500,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ┌──────────────────────────────┐
 │ h1 Invitație de la Alex      │ [B:874]
 │ Alex · alex@exemplu.ro       │ display name + account identifier [B:472]
-│ Alex te invită să vă conectați în Ritm. │
+│ Alex te invită să vă conectați în Reps. │
 │ Nimic nu se partajează dacă nu bifezi.  │
 │ CMP-163 InvitationAcceptance │
 │  [ ] Partajez antrenamentele │ [B:874], unticked (BR-027)
@@ -1475,8 +1528,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Validation:** none on the client side; server outcomes below.
 - **Outcomes:** a `Relationship` (accepted) and two `CategoryGrant`s from the ticks (BR-027, D-321).
 - **Copy:** `k:inv.title` "Invitație de la {trainer}" (Invitation from {trainer}) [B:874]; `k:inv.identity` "{trainer}
-  · {email}" (trainer · account identifier) [P]; `k:inv.intro` "{trainer} te invită să vă conectați în Ritm." ({trainer}
-  invites you to connect in Ritm.) [P]; `k:inv.nothingShared` "Nimic nu se partajează dacă nu bifezi." (Nothing is
+  · {email}" (trainer · account identifier) [P]; `k:inv.intro` "{trainer} te invită să vă conectați în Reps." ({trainer}
+  invites you to connect in Reps.) [P]; `k:inv.nothingShared` "Nimic nu se partajează dacă nu bifezi." (Nothing is
   shared unless you tick it.) [P]; `k:inv.shareWorkouts` "Partajez antrenamentele" (I share my workouts) [B:874];
   `k:inv.shareFood` "Partajez jurnalul de mâncare" (I share my food journal) [P]; `k:inv.scope` "Dacă partajezi o
   categorie, {trainer} vede tot istoricul ei până când retragi accesul." (If you share a category, {trainer} sees all of
@@ -2056,7 +2109,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Datele rămân salvate până îți ștergi contul." (The data stays saved until you delete your account.) [A:2026-12-15];
   `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele
   existente rămân și le poți șterge." (You can withdraw consent at any time from Account. After withdrawing you can no
-  longer add entries; existing ones stay and you can delete them.) [A:2026-12-15]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = RitM), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
+  longer add entries; existing ones stay and you can delete them.) [A:2026-12-15]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
   now) [A:2026-12-15]; `k:consent.offline` "Acordul se poate da doar cu conexiune." (Consent can be given only when connected.) [A:2026-12-15];
   `k:consent.stale` "Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou." (The consent text has
   changed. Reload the app to see the new text.) [A:2026-12-15]; banner `k:consent.withdrawnBanner` "Ai retras acordul pentru datele
@@ -2329,6 +2382,10 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   `k:import.dupSkipped` "Duplicate sărite: {n}" (Duplicates skipped: {n}) [P];
   `k:import.unlinkedLabels` "Denumiri nelegate: {labels}" (Unlinked labels: {labels}) [P]; `k:import.seeWorkouts` "Vezi
   antrenamentele" (See the workouts) [P].
+- **Undo (Task 199, PF-120):** "Desfă importul" opens a preview of the sessions the undo will remove (untouched since the
+  import) and those that stay (revised by the client), and a confirm sends C-TR-12; the answer shows the removed and the
+  kept counts. Typed refusals have their own text. Mounted only with F-023. Open: after an undo the import rows keep
+  outcome imported, so a re-import of the same file is still flagged duplicate (Task 198 note, owner decision needed).
 - **States:** only reached after confirmation; direct visit without result → SCR-050.
 - **Accessibility:** `h2` summary announced on arrival (focus to `h1`).
 - **Responsive:** single column.
@@ -2353,7 +2410,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   sau jurnalul de mâncare." (The file contains only your finished strength workouts: workout identifier, date,
   exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal.) [P] (RV3-029,
   AC-F060-01); `k:export.leaves` "După descărcare, fișierul nu mai este protejat de controalele de
-  acces din Ritm." (After download, the file is no longer protected by Ritm's access controls.) [P] (restates [B:438]);
+  acces din Reps." (After download, the file is no longer protected by Reps's access controls.) [P] (restates [B:438]);
   `k:export.none` "Niciun antrenament de exportat" (No workouts to export) [P].
 - **Validation:** none.
 - **Outcomes:** one file per request; file format per OPEN-312 (not decided here).
@@ -2366,7 +2423,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** AC-F060-01, AC-F060-02 (file content checked in the same test).
 - **UIAC:**
   - UIAC-SCR055-01: Given the screen, When read, Then both the scope text and "După descărcare, fișierul nu mai este
-    protejat de controalele de acces din Ritm." are found before "Descarcă fișierul".
+    protejat de controalele de acces din Reps." are found before "Descarcă fișierul".
   - UIAC-SCR055-02: Given no confirmed session, When opened, Then "Niciun antrenament de exportat" is found and no
     download button exists.
 
@@ -2403,12 +2460,12 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Data dependencies:** none from the backend: the controller's name, CUI, Reg. Com. number and contact are release
   settings `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM`, `VITE_CONTROLLER_CONTACT`
   (ADR-015, ADR-027), read by `src/platform/controller.ts`; unset, they show the placeholders of D-491 (legal name
-  "RitM", CUI "12344567", Reg. Com. "în curs de înregistrare") until owner action OA-17 sets them on release day.
+  "REPS", CUI "12344567", Reg. Com. "în curs de înregistrare") until owner action OA-17 sets them on release day.
 - **State ownership:** none (static text and build settings).
 - **Actions:** "Înapoi" only.
 - **Copy:** `k:legal.privacy.title` "Informare privind confidențialitatea" (Privacy notice) [P];
-  `k:legal.privacy.intro` "Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește,
-  cât timp le păstrăm și ce drepturi ai." (Here you learn who is responsible for your data, what data Ritm processes
+  `k:legal.privacy.intro` "Aici afli cine răspunde de datele tale, ce date prelucrează Reps și de ce, cine le primește,
+  cât timp le păstrăm și ce drepturi ai." (Here you learn who is responsible for your data, what data Reps processes
   and why, who receives it, how long we keep it and which rights you have.) [P]; `k:legal.controller.title` "Cine
   răspunde de datele tale" (Who is responsible for your data) [P]; `k:legal.controller.body` "Operatorul datelor tale
   este firma de mai jos." (The controller of your data is the firm below.) [P]; `k:legal.name` "Denumire" (Name) [P];
@@ -2468,7 +2525,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** — (LEG-04 obligation, no FLOW 03 AC).
 - **UIAC:**
   - UIAC-SCR058-01: Given a signed-out visitor at 390 and 1280 px with no release values set, When
-    `/confidentialitate` opens, Then the heading "Informare privind confidențialitatea", "RitM (provizoriu)", "12344567
+    `/confidentialitate` opens, Then the heading "Informare privind confidențialitatea", "REPS (provizoriu)", "12344567
     (provizoriu)", "în curs de înregistrare" and "Adresa de contact va fi publicată aici înainte de lansare." are found.
   - UIAC-SCR058-02: Given the notice, When read, Then the six section headings are found in order (controller, data,
     basis, recipients, retention, rights) with "Păstrăm datele personale până la ștergerea contului." in the retention
@@ -2486,8 +2543,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 ```text
 ┌──────────────────────────────┐
 │ < Înapoi                     │  → SCR-002 when signed in, SCR-001 when signed out
-│ h1 Despre Ritm               │
-│ Aplicația: Ritm              │
+│ h1 Despre Reps               │
+│ Aplicația: Reps              │
 │ Versiunea: 42 (3f2a…)        │  VITE_CLIENT_BUILD and VITE_BUILD_SHA
 │ h2 Operatorul datelor        │
 │ Denumire / CUI / Nr. Reg.    │  as SCR-058, without the contact
@@ -2502,8 +2559,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   of SCR-058.
 - **State ownership:** none.
 - **Actions:** "Înapoi"; the notice link.
-- **Copy:** `k:legal.about.title` "Despre Ritm" (About Ritm) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
-  `k:legal.about.appName` "Ritm" (Ritm, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
+- **Copy:** `k:legal.about.title` "Despre Reps" (About Reps) [P]; `k:legal.about.app` "Aplicația" (The app) [P];
+  `k:legal.about.appName` "Reps" (Reps, the product name) [P]; `k:legal.about.build` "Versiunea" (Version) [P];
   `k:legal.about.buildValue` "{build} ({sha})" (build number and commit) [P]; `k:legal.about.controller` "Operatorul
   datelor" (The data controller) [P]; the identity labels and the notice link as SCR-058.
 - **Validation:** none.
@@ -2514,7 +2571,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Proves:** — (ADR-027 placement).
 - **UIAC:**
   - UIAC-SCR059-01: Given a signed-in account at 390 and 1280 px with no release values set, When `/despre` opens, Then
-    "Ritm", the build line, "RitM (provizoriu)", "12344567 (provizoriu)" and "în curs de înregistrare" are found, and no
+    "Reps", the build line, "REPS (provizoriu)", "12344567 (provizoriu)" and "în curs de înregistrare" are found, and no
     contact line.
   - UIAC-SCR059-02: Given About, When "Informare privind confidențialitatea" is followed, Then SCR-058 opens.
 
@@ -2806,6 +2863,16 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F097-01 | SCR-060 |
 | AC-F097-02 | SCR-060 |
 | AC-F097-04 | SCR-060 |
+| AC-F098-01 | SCR-010 |
+| AC-F098-02 | SCR-010, SCR-069 |
+| AC-F098-03 | SCR-010, SCR-069 |
+| AC-F098-05 | SCR-010 |
+| AC-F098-06 | SCR-010 |
+| AC-F098-07 | SCR-010 |
+| AC-F098-08 | SCR-010 |
+| AC-F098-09 | SCR-010 |
+| AC-F098-11 | SCR-030, SCR-069 |
+| AC-F098-12 | SCR-069 |
 
 ### Unmapped criteria (not UI-visible)
 
@@ -2845,6 +2912,9 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F096-07 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-306) |
 | AC-F097-03 | A draft is not plotted; no screen issues it | Unit test (T-307) |
 | AC-F097-05 | Reads by another client or a trainer without a grant; no screen issues them | Security test (T-309) |
+| AC-F098-04 | Layout validation and refusal; the server answers it | Unit and integration tests (T-318, T-321) |
+| AC-F098-10 | Reads and writes by another account; no screen issues them | Security test (T-320) |
+| AC-F098-13 | The limit is refused by the model and the server | Unit and integration tests (T-318, T-321) |
 
 ## Decisions of this document
 
@@ -2938,8 +3008,8 @@ G-081, G-115): the register's _Source_ reads `approved (owner, 2026-12-14)`. Mar
 - `k:coach.textRequired` "Scrie un text." (Write a text.) [A]
 - `k:note.discardAction` "Renunță" (Discard) [A]
 - `k:note.keepEditing` "Continuă editarea" (Keep editing) [A]
-- `k:security.framed.title` "Ritm nu se deschide în interiorul altei pagini." (Ritm does not open inside another page.) [A]
-- `k:security.framed.body` "Pentru siguranța datelor tale, deschide Ritm direct, în propria filă a browserului." (For the safety of your data, open Ritm directly, in its own browser tab.) [A]
+- `k:security.framed.title` "Reps nu se deschide în interiorul altei pagini." (Reps does not open inside another page.) [A]
+- `k:security.framed.body` "Pentru siguranța datelor tale, deschide Reps direct, în propria filă a browserului." (For the safety of your data, open Reps directly, in its own browser tab.) [A]
 - `k:nav.primary` "Navigare principală" (Main navigation) [A]
 - `k:workouts.links` "Alte pagini de antrenamente" (Other workout pages) [A]
 - `k:active.setForm` "Set nou: {exercise}" (New set: {exercise}) [A]
@@ -3107,6 +3177,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `conn.sharedWithTrainer` | Partajat: {categories} | Shared: {categories} | proposed copy |
 | `conn.sharedWithYou` | Partajează cu tine: {categories} | Shares with you: {categories} | proposed copy |
 | `conn.title` | Conexiuni | Connections | proposed copy |
+| `conn.trainerHome` | Panou antrenor | Trainer panel | proposed copy |
 | `consent.agree` | Sunt de acord | I agree | approved (owner, 2026-12-15) |
 | `consent.controller` | Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare. | Controller: {name}, a provisional name. The firm's details will be shown before launch. | approved (owner, 2026-12-15) |
 | `consent.controllerNamed` | Operator: {name}. | Controller: {name}. | approved (owner, 2026-12-15) |
@@ -3121,6 +3192,28 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.title` | Acord pentru datele de sănătate | Consent for health data | approved (owner, 2026-12-15) |
 | `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge. | You can withdraw consent at any time from Account. After withdrawing you can no longer add entries; existing ones stay and you can delete them. | approved (owner, 2026-12-15) |
 | `consent.withdrawnBanner` | Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele. | You withdrew consent for health data. You can see and delete entries but cannot add others. | approved (owner, 2026-12-15) |
+| `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
+| `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
+| `dashboard.cancel` | Renunță | Cancel | proposed copy |
+| `dashboard.configure` | Configurează | Configure | proposed copy |
+| `dashboard.conflict` | Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată. | The layout was changed on another device. We loaded the saved version. | proposed copy |
+| `dashboard.done` | Gata | Done | proposed copy |
+| `dashboard.dropped` | Am scos widgeturi care nu mai sunt disponibile: {widgets}. | We removed widgets that are no longer available: {widgets}. | proposed copy |
+| `dashboard.droppedOne` | Am scos un widget care nu mai e disponibil: {widgets}. | We removed a widget that is no longer available: {widgets}. | proposed copy |
+| `dashboard.edit` | Personalizează | Customize | proposed copy |
+| `dashboard.moved` | {widget}: poziția {position} din {total} | {widget}: position {position} of {total} | proposed copy |
+| `dashboard.moveDown` | Mută jos | Move down | proposed copy |
+| `dashboard.moveUp` | Mută sus | Move up | proposed copy |
+| `dashboard.offline` | Poți personaliza când ai conexiune. | You can customize when you are online. | proposed copy |
+| `dashboard.remove` | Elimină | Remove | proposed copy |
+| `dashboard.removed` | Widget eliminat: {widget} | Widget removed: {widget} | proposed copy |
+| `dashboard.reset` | Revino la aranjamentul implicit | Back to the default layout | proposed copy |
+| `dashboard.resized` | {widget}: {size} | {widget}: {size} | proposed copy |
+| `dashboard.size` | Mărime | Size | proposed copy |
+| `dashboard.size.large` | Mare | Large | proposed copy |
+| `dashboard.size.medium` | Mediu | Medium | proposed copy |
+| `dashboard.size.small` | Mic | Small | proposed copy |
+| `dashboard.tooMany` | Poți avea cel mult 24 de widgeturi. | You can have at most 24 widgets. | proposed copy |
 | `date.nextDay` | Ziua următoare | Next day | proposed copy |
 | `date.nextMonth` | Luna următoare | Next month | proposed copy |
 | `date.pick` | Alege data | Pick a date | proposed copy |
@@ -3160,7 +3253,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.col.workoutDate` | data | CSV header: date | approved (owner, 2026-12-14) |
 | `export.download` | Descarcă fișierul | Download the file | proposed copy |
 | `export.failed` | Exportul nu a reușit. Încearcă din nou. | The export did not succeed. Try again. | approved (owner, 2026-12-14) |
-| `export.leaves` | După descărcare, fișierul nu mai este protejat de controalele de acces din Ritm. | After download, the file is no longer protected by Ritm's access controls. | proposed copy |
+| `export.leaves` | După descărcare, fișierul nu mai este protejat de controalele de acces din Reps. | After download, the file is no longer protected by Reps's access controls. | proposed copy |
 | `export.needsOnline` | Exportul are nevoie de conexiune. | Export needs a connection. | proposed copy |
 | `export.none` | Niciun antrenament de exportat | No workouts to export | proposed copy |
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
@@ -3429,7 +3522,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `inv.declined` | Ai refuzat invitația. | You declined the invitation. | proposed copy |
 | `inv.expired` | Această invitație a expirat; cere-i antrenorului una nouă. | This invitation has expired; ask your trainer for a new one. | proposed copy |
 | `inv.identity` | {trainer} · {email} | trainer · account identifier | proposed copy |
-| `inv.intro` | {trainer} te invită să vă conectați în Ritm. | {trainer} invites you to connect in Ritm. | proposed copy |
+| `inv.intro` | {trainer} te invită să vă conectați în Reps. | {trainer} invites you to connect in Reps. | proposed copy |
 | `inv.noLongerValid` | Această invitație nu mai este valabilă; cere-i antrenorului una nouă. | This invitation is no longer valid; ask your trainer for a new one. | proposed copy |
 | `inv.nothingShared` | Nimic nu se partajează dacă nu bifezi. | Nothing is shared unless you tick it. | proposed copy |
 | `inv.offline` | Invitația se poate deschide doar cu conexiune. | The invitation can only be opened when online. | proposed copy |
@@ -3464,12 +3557,12 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `journal.title` | Jurnal | Journal | B:873 |
 | `journal.workout.heading` | Antrenament | Workout | proposed copy |
 | `legal.about.app` | Aplicația | The app | proposed copy |
-| `legal.about.appName` | Ritm | Ritm, the product name | proposed copy |
+| `legal.about.appName` | Reps | Reps, the product name | proposed copy |
 | `legal.about.build` | Versiunea | Version | proposed copy |
 | `legal.about.buildValue` | {build} ({sha}) | build number and commit | proposed copy |
 | `legal.about.controller` | Operatorul datelor | The data controller | proposed copy |
-| `legal.about.title` | Despre Ritm | About Ritm | proposed copy |
-| `legal.aboutLink` | Despre Ritm | About Ritm | proposed copy |
+| `legal.about.title` | Despre Reps | About Reps | proposed copy |
+| `legal.aboutLink` | Despre Reps | About Reps | proposed copy |
 | `legal.basis.body` | Datele din jurnal le prelucrăm pe baza consimțământului tău explicit, conform art. 9 alin. (2) lit. a) din Regulamentul (UE) 2016/679 (RGPD), pe care îl dai înainte de prima înregistrare. Îți poți retrage consimțământul oricând, din Cont. După retragere nu mai poți adăuga înregistrări noi, iar datele existente rămân până la ștergerea contului. | We process the journal data on your explicit consent under GDPR Art. 9 2 a, which you give before the first entry. You can withdraw it at any time, from Account. After withdrawal you cannot add new entries, and the existing data stays until the account is deleted. | proposed copy |
 | `legal.basis.title` | Temeiul prelucrării | Legal basis | proposed copy |
 | `legal.contact` | Contact | Contact | proposed copy |
@@ -3485,7 +3578,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `legal.data.title` | Ce date prelucrăm și de ce | What data we process and why | proposed copy |
 | `legal.name` | Denumire | Name | proposed copy |
 | `legal.placeholder` | {value} (provizoriu) | {value}, provisional | proposed copy |
-| `legal.privacy.intro` | Aici afli cine răspunde de datele tale, ce date prelucrează Ritm și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai. | Here you learn who is responsible for your data, what data Ritm processes and why, who receives it, how long we keep it and which rights you have. | proposed copy |
+| `legal.privacy.intro` | Aici afli cine răspunde de datele tale, ce date prelucrează Reps și de ce, cine le primește, cât timp le păstrăm și ce drepturi ai. | Here you learn who is responsible for your data, what data Reps processes and why, who receives it, how long we keep it and which rights you have. | proposed copy |
 | `legal.privacy.title` | Informare privind confidențialitatea | Privacy notice | proposed copy |
 | `legal.privacyLink` | Informare privind confidențialitatea | Privacy notice | proposed copy |
 | `legal.recipients.backend` | Supabase: baza de date și autentificarea. Datele sunt stocate într-o regiune din Uniunea Europeană. | Supabase: the database and sign-in. The data is stored in a region of the European Union. | proposed copy |
@@ -3592,8 +3685,8 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `rename.title` | Redenumește exercițiul | Rename the exercise | proposed copy |
 | `resume.body` | Continuă-l sau renunță la el înainte de a începe altul. | Continue it or discard it before starting another. | proposed copy |
 | `resume.title` | Ai un antrenament în desfășurare | You have a workout in progress | proposed copy |
-| `security.framed.body` | Pentru siguranța datelor tale, deschide Ritm direct, în propria filă a browserului. | For the safety of your data, open Ritm directly, in its own browser tab. | approved (owner, 2026-12-14) |
-| `security.framed.title` | Ritm nu se deschide în interiorul altei pagini. | Ritm does not open inside another page. | approved (owner, 2026-12-14) |
+| `security.framed.body` | Pentru siguranța datelor tale, deschide Reps direct, în propria filă a browserului. | For the safety of your data, open Reps directly, in its own browser tab. | approved (owner, 2026-12-14) |
+| `security.framed.title` | Reps nu se deschide în interiorul altei pagini. | Reps does not open inside another page. | approved (owner, 2026-12-14) |
 | `session.comments` | Comentariile tale | Your comments | proposed copy |
 | `session.delete` | Șterge antrenamentul | Delete the workout | proposed copy |
 | `session.deleteConfirm` | Ștergi antrenamentul? Notițele și comentariile lui dispar odată cu el. | Delete the workout? Its notes and comments go with it. | proposed copy |
@@ -3627,7 +3720,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `sharing.stale` | Între timp, partajarea a fost modificată. | Meanwhile, the sharing was changed. | proposed copy |
 | `sharing.title` | Partajare cu {trainer} | Sharing with {trainer} | proposed copy |
 | `sharing.workouts` | Antrenamente | Workouts | proposed copy |
-| `shell.homeLink` | ritm. — Jurnal | ritm. — Journal | proposed copy (defined in navigation.md) |
+| `shell.homeLink` | reps. — Jurnal | reps. — Journal | proposed copy (defined in navigation.md) |
 | `shell.skip` | Sari la conținut | Skip to content | proposed copy (defined in navigation.md) |
 | `state.loading` | Se încarcă… | Loading… | proposed copy |
 | `state.savedOnDevice` | Salvat pe acest dispozitiv | Saved on this device | proposed copy |
@@ -3650,6 +3743,9 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `timer.stop` | Oprește | Stop | proposed copy |
 | `timer.title` | Cronometru de pauză · {exercise} | Rest timer · {exercise} | proposed copy |
 | `trainer.previousSession` | Data trecută ({date}): | Last time, on {date}: | proposed copy |
+| `trainerHome.empty` | Adaugă un widget ca să-ți vezi clienții aici. | Add a widget to see your clients here. | proposed copy |
+| `trainerHome.pinnedGone` | Am scos un widget: un client nu mai partajează aceste date. | We removed a widget: a client no longer shares this data. | proposed copy |
+| `trainerHome.title` | Panou antrenor | Trainer panel | proposed copy |
 | `tsession.title` | {label} · antrenament din {date} | {label} · workout from {date} | approved (owner, 2026-12-14) |
 | `workouts.calendar` | Calendar | Calendar | proposed copy |
 | `workouts.draftUnreadable` | Antrenamentul nu a putut fi restaurat. | Could not restore the workout. | proposed copy |
@@ -3665,7 +3761,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 737 keys; 659 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 
@@ -3676,3 +3772,167 @@ Total: 711 keys; 633 proposed copy, 68 approved by the owner, 10 observed in the
   `approved (owner, 2026-12-14)`; the register generator reads the marker `[A]`. No text changed.
 - **SCR-050 header choice (G-074, D-471):** `k:import.hasHeader` and `k:import.columnNamed` are proposed copy; the
   choice is unchecked at the start (BR-038).
+
+## SCR-063 Weekly summary
+
+- **Objective:** show the athlete's own week, Monday to Sunday, from the two owner-only week views (Task 221, Epic 145,
+  Question 116). It shows only what the views provide: the energy total and entry count per unit (`food_week_totals`) and
+  the session, set and rep counts (`strength_week_summary`). Averages and macros against the target, adherence days, the
+  weight trend and a training volume are not provided by the views and are not shown. No recall sheet, no trainer view.
+- **Features:** F-017 and F-018 (the screen composes food and strength; PF-052 has no register row of its own).
+  **Route:** RT-39 (signed in). **Entry points:** by address; no link yet.
+- **Layout:** h1 "Săptămâna"; one line of intro; two buttons (previous week, next week; the next is blocked on the
+  current week); the range of the week; h2 "Mâncare" with one line per energy unit; h2 "Antrenamente" with sessions,
+  sets and reps. A week with no data shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-019, CMP-020.
+- **Data dependencies:** `getWeekTotals` (`food/data/week.ts`) and `getWeekSummary` (`strength/data/week.ts`), composed in
+  `src/app/routes/WeeklySummary.tsx`; neither domain imports the other (UI-D02).
+- **State ownership:** the screen holds the week shown and the two reads.
+
+## SCR-064 Nutrition report
+
+- **Objective:** let the athlete pick a civil date range, preview the report of their own food days and print it or
+  save it as a PDF through the browser's own print dialog (Task 135, PF-053, over the model of Task 134). No PDF or
+  Word library, no email, no share link, no trainer access. Legal item 31 (OPEN-314, export rights) is a warning only.
+- **Features:** F-017 (PF-053 has no register row of its own). **Route:** RT-40 (signed in). **Entry points:** by
+  address; no link yet.
+- **Layout:** h1 "Raport de nutriție"; intro; two date fields (from, to; the last seven days to start); "Arată
+  raportul"; the preview: the range, a table with one row per day that has entries (energy per unit, kcal and kJ
+  apart; carbohydrate, protein and fat, "necunoscut" where no entry has a value, never 0) and the nutrient totals of
+  the range; a note; "Tipărește sau salvează PDF". The print stylesheet (`food.css`) hides the app chrome and the
+  controls, so the paper shows the report only. A range with no entries shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020.
+- **Data dependencies:** the app passes `load` (`foodSeriesReads`: `food_daily_series` and `food_day_nutrients`); the
+  screen sends nothing itself; the report is composed by `composeNutritionReport` (C-FO-42, C-FO-49).
+- **State ownership:** the screen holds the two dates and the view (idle, loading, empty, report).
+
+## SCR-065 History
+
+- **Objective:** show the athlete's own food and workout history over 7, 30 or 90 days (Question 111) from the owner-only
+  series, drawn with the chart component and its text table (Task 218, PF-051, Epic 144). No new SQL, no body series,
+  no goal overlay, no trainer view (Question 67). The weight trend (exponential moving average, Question 111) is not
+  drawn: the repository holds no body-weight data.
+- **Features:** F-017 and F-018 (the screen composes food and strength). **Route:** RT-41 (signed in). **Entry points:**
+  by address; no link yet.
+- **Layout:** h1 "Istoric"; intro; three range buttons; the period; h2 "Mâncare" with one energy chart per unit in use,
+  or "not enough data" when food is logged on fewer than 5 of the last 7 days of the range; h2 "Antrenamente" with sets
+  per day. An empty part shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-019, CMP-020, the chart component (Task 217).
+- **Data dependencies:** `getDailySeries` (`food/data/series.ts`, over C-FO-35) and `getDailySeries`
+  (`strength/data/series.ts`, over the session list), composed in `src/app/routes/History.tsx`; neither domain imports
+  the other (UI-D02).
+- **State ownership:** the screen holds the range and the two reads.
+
+## SCR-066 Saved meals
+
+- **Objective:** log a saved meal to a chosen day in one press, and save the entries of a day as a saved meal (Task 149,
+  PF-005, over Tasks 147 and 148; Question 100: a saved meal is a reusable template of foods and portions, the register's
+  meal group stays only the diary slot, and the repository has no meal-group field, so the entries of a day are what the
+  athlete ticks). No sharing, no editing of lines, no delete (no command exists), no change to the copy action.
+- **Features:** F-017 (PF-005 has no register row of its own). **Route:** RT-42 (signed in). **Entry points:** "Salvează
+  ca masă" on SCR-011 when the day has entries; the address.
+- **Layout:** h1 "Mese salvate"; a date field and the list of saved meals with the energy per unit and one button per
+  meal; after a log the status line and the chosen day's total read again; a day field and a checkbox list to save from, a checkbox per
+  entry that has a label basis (energy-only entries are not offered), a name field and "Salvează masa".
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020, CMP-100.
+- **Data dependencies:** `foodSavedMeals` (`listSavedMeals` C-FO-50, `saveSavedMeal` C-FO-38, `logSavedMeal` C-FO-39) and
+  `getFoodDay` for the day total; the operation id is held per action so a double press or a retry writes once.
+- **State ownership:** the screen holds the list, the dates, the ticked entries and the name.
+
+## SCR-067 Nutrient analysis
+
+- **Objective:** a table of the nutrients of a day or a range, with the count of entries that have no value (Task 154,
+  PF-019, over Task 152). It lists every nutrient the model holds (`NUTRIENT_KEYS`, F-094: fibre, sugars, salt, saturated
+  fat, cholesterol, sodium); the task text says "four nutrients" and the repository names six, so all six are listed (the
+  task record is to be corrected). No comparison column and no note about it: the owner named the source (Question 99, EFSA by age and sex) but
+  no figure is in the repository, so a note says no comparison is shown. No trainer view, no chart.
+- **Features:** F-017 and F-094. **Route:** RT-43 (signed in). **Entry points:** by address; no link yet.
+- **Layout:** h1 "Analiza nutrienților"; two date fields (today to start); "Arată analiza"; the
+  range; a table (nutrient, total in ro-RO with its unit or "necunoscut", entries without a value); the note. A range with
+  no nutrient values shows one CMP-019 EmptyState.
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020.
+- **Data dependencies:** `foodSeriesReads.getNutrientSeries` (C-FO-49) passed as `load`; the totals are `analyseNutrients`
+  (C-FO-41). The screen sends nothing.
+- **State ownership:** the screen holds the two dates and the view.
+
+## SCR-068 Routine items
+
+- **Objective:** create and change the routine items that the suggestions card of SCR-011 offers on their weekdays (Task
+  197, PF-114, over Tasks 195 and 196; the write is the new C-FO-52). The card itself is part of SCR-011: it lists only the
+  items due that day and not yet answered, each with confirm (one ordinary entry), edit (opens this screen on the item)
+  and dismiss. Nothing is preselected for the energy, its unit, the basis or the portion. No push, no email.
+- **Features:** F-017, and the route is also gated by F-031 Scheduled food suggestions, which is registered but not
+  selected (so it is not in the index column, which lists eligible features only): the screen, the route
+  and the card are absent from every build until the owner selects it. **Route:** RT-44 (signed in). **Entry points:**
+  "Rutinele mele" on the card; the address.
+- **Layout:** h1 "Rutine de mâncare"; the list (name, days, inactive tag, edit) and "Adaugă o rutină"; the form: name,
+  energy, unit, basis, portion, seven weekday checkboxes, active, save and cancel.
+- **Components:** CMP-001, CMP-010, CMP-011, CMP-019, CMP-020.
+- **Data dependencies:** `foodSuggestions.getRoutineSources` (C-FO-46), `foodRoutineItems.saveRoutineItem` (C-FO-52),
+  `confirmSuggestion` and `skipSuggestion` (C-FO-36, C-FO-37) for the card.
+- **State ownership:** the screen holds the list and the open form.
+
+## Day view additions (Tasks 149, 197, 305; on SCR-011)
+
+- **Net carbohydrate (Task 305, PF-021):** with F-094 a toggle "Arată carbohidrații neți" under the day total, saved
+  through `food_set_settings` (C-FO-40) and read from `food_settings` (C-FO-51), so it is still set after a reload. With it
+  on the day shows net carbohydrate = carbohydrate minus fibre (Question 105; sugar alcohols not subtracted) from
+  `dayNetCarbs` (C-FO-47): an entry whose carbohydrate or fibre is unknown has no number and is counted as without a
+  value, a day with none known reads "necunoscut", never 0, and fibre above carbohydrate shows its typed message. Not shown
+  to a trainer; no settings screen. Not on the journal summary (SCR-010): the start bundle is at its gzip budget (D-481).
+
+## SCR-069 Trainer home
+
+- **Objective:** a trainer's own customizable overview of their clients (F-098, Question 766), separate from the client
+  home of the same account. It composes existing trainer screens and reads; it adds no data path.
+- **Features:** F-067, F-068, F-090, F-093, F-098. **Route:** RT-45 (signed in). **Entry:** the `k:conn.trainerHome`
+  link on SCR-030, shown only once the account has a client relationship or a pending invitation (UI-D01, Question
+  770); "Conexiuni" stays the current navigation destination.
+- **Layout:**
+
+```text
+┌──────────────────────────────┐
+│ h1 Panou antrenor            │
+│ [ Personalizează ]           │
+│ ┌ My clients (L) ──────────┐ │ CMP-161 rows → SCR-042
+│ └──────────────────────────┘ │
+│ ┌ Invitations (S) ┐┌ Pinned ┐│ → SCR-041 · → SCR-042
+│ ┌ Client's last session (M)┐ │ date and exercises → SCR-044
+│ ┌ Client's food today (M) ─┐ │ entries, no totals → SCR-045
+└──────────────────────────────┘
+1280 px: the same list in a 720 px column
+```
+
+- **Components:** CMP-213, CMP-214, CMP-215, CMP-161, CMP-019, CMP-020.
+- **Data dependencies:** `getDashboardLayout({ surface: 'trainer_home' })` (C-ID-13), `setDashboardLayout` (C-ID-14),
+  `reconcileLayout` (C-PL-06); widgets: `listMyConnections()` (C-CO-07), `listPendingInvitations()` (C-CO-06),
+  `listWeekTags` (C-CH-18), and for a pinned client `listSessions({ clientId })` (C-ST-12), `getClientFoodDay` (C-FO-08),
+  `getPreparationNote` (C-CH-11), `getClientGoals` (C-FO-25). Every client read is decided in the database: `can_read` (C-CO-10) or the coaching policies (C-CH-11, C-CH-18).
+- **State ownership:** server queries per widget; device — the cached layout; local — edit mode and unsaved changes.
+- **Actions:** the edit mode of SCR-010 with the same keys; a pinned-client widget's `k:dashboard.configure` chooses one
+  accepted client and stores only the relationship id (AC-F098-12).
+- **Copy:** `k:trainerHome.title` "Panou antrenor" (Trainer panel) [P]; `k:trainerHome.empty` "Adaugă un widget ca să-ți
+  vezi clienții aici." (Add a widget to see your clients here.) [P]; `k:trainerHome.pinnedGone` "Am scos un widget: un
+  client nu mai partajează aceste date." (We removed a widget: a client no longer shares this data.) [P].
+- **States:**
+
+| State | Visible |
+| --- | --- |
+| Loading | Each widget shows CMP-020 skeleton lines independently |
+| Empty | `k:trainerHome.empty` with "Adaugă un widget" |
+| Error | The failing widget shows `k:error.generic` + "Încearcă din nou"; the others stay usable |
+| No client | Opened by URL with no client relationship (UI-D01): the layout loads, the My clients widget shows `k:conn.noClients` with "Invită un client", and no client read is made; never a client-only error |
+| Pinned gone | The pinned relationship is not in `listMyConnections` or its category is not shared: reconcile drops the widget before any client read and `k:trainerHome.pinnedGone` is shown, with no client data (AC-F098-12) |
+| Offline | Banner; the cached layout; "Personalizează" disabled as on SCR-010 |
+
+- **Accessibility:** one `h1`; each widget is a `section` named by its title; edit mode as SCR-010.
+- **Responsive:** 390 px the 2-column grid; 1280 px the same 2-column grid in one 720 px column.
+- **Validation:** BR-050. No trainer widget shows a total, average or count over a client's entries (AC-F003-04).
+- **Proves:** AC-F098-02, AC-F098-03, AC-F098-11, AC-F098-12.
+- **UIAC:**
+  - UIAC-SCR069-01: Given trainer T with one accepted client A, When SCR-069 opens at 390 and 1280 px, Then "Panou
+    antrenor" is the heading and the client-home widgets of T are not shown (AC-F098-11).
+  - UIAC-SCR069-02: Given a pinned-client widget for A, When A ends the connection and SCR-069 opens, Then the widget is
+    absent, the status "Am scos un widget" is found and no text of A's journal exists (AC-F098-12).
+  - UIAC-SCR069-03: Given "Personalizează" chosen, When "Mută sus" of the second widget is activated, Then its new position
+    is announced and focus stays on its toolbar (AC-F098-02, AC-F098-03).

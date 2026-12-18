@@ -11,7 +11,7 @@ import {
   type CivilDate,
   type IanaZone,
   type Instant,
-} from '@ritm/shared/time';
+} from '@reps/shared/time';
 
 const BUCHAREST = 'Europe/Bucharest' as IanaZone;
 const LONDON = 'Europe/London' as IanaZone;

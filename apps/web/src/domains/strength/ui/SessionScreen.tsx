@@ -4,10 +4,10 @@
 // notes and the client's comments arrive with WP-059 through the `coaching` slot: 390 px below the sets, 1280 px in a
 // right pane (G-057).
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { formatCivilDate, t } from '@ritm/i18n';
-import { newOperationId } from '@ritm/backend';
-import type { Uuid } from '@ritm/shared/ids';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
+import { formatCivilDate, t } from '@reps/i18n';
+import { newOperationId } from '@reps/backend';
+import type { Uuid } from '@reps/shared/ids';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
   Button,
   ConfirmDialog,
@@ -18,10 +18,24 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { validateSet, type PerformedSet, type SetProblem, type WorkoutSession } from '@ritm/domain-strength/model';
-import type { RevisedSet } from '@ritm/domain-strength/data';
+import {
+  sessionBlocks,
+  validateSet,
+  type PerformedSet,
+  type SetProblem,
+  type WorkoutSession,
+} from '@reps/domain-strength/model';
+import type { RevisedSet } from '@reps/domain-strength/data';
 import { SetFields } from './ActiveWorkoutScreen.tsx';
-import { commandText, inputText, Problem, setSummary, type StrengthContext } from './shared.tsx';
+import {
+  commandText,
+  inputText,
+  Problem,
+  setSummary,
+  type StrengthContext,
+  type SupersetParts,
+  type WarmupParts,
+} from './shared.tsx';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const toRevised = (s: PerformedSet): RevisedSet => ({
@@ -37,10 +51,16 @@ export function SessionScreen({
   ctx,
   sessionId,
   coaching,
+  superset,
+  warmup,
 }: {
   ctx: StrengthContext;
   sessionId: Uuid;
   coaching?: ReactNode;
+  /** F-046 parts (grouped sets together), passed only by a build that enables it (T-201). */
+  superset?: SupersetParts | undefined;
+  /** F-049 parts (the warm-up marker), passed only by a build that enables it (T-201). */
+  warmup?: WarmupParts | undefined;
 }): ReactElement {
   const { data, accountId, nav } = ctx;
   const toast = useToast();
@@ -168,7 +188,31 @@ export function SessionScreen({
     );
   }
 
-  const exercises = [...new Map(current.sets.map((s) => [s.exerciseId, s.exerciseName])).entries()];
+  // Without the F-046 parts a group is not shown: every exercise keeps its own block, as before.
+  const blocks = sessionBlocks(current.sets, { groups: superset !== undefined });
+  const renderSet = (s: PerformedSet, text: string): ReactElement => (
+    <li key={s.id} className="strength__set">
+      <span>{text}</span>
+      {warmup ? <warmup.Marker set={s} /> : null}
+      <span className="strength__set-actions">
+        <Button
+          variant="text"
+          onPress={() =>
+            setEditing({
+              set: s,
+              values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
+              problems: [],
+            })
+          }
+        >
+          {t('active.editSet')}
+        </Button>
+        <Button variant="text" onPress={() => removeSet(s)}>
+          {t('active.deleteSet')}
+        </Button>
+      </span>
+    </li>
+  );
   return (
     <section className="strength">
       <h1 tabIndex={-1} className="screen__title">
@@ -193,46 +237,30 @@ export function SessionScreen({
       ) : null}
       <div className={coaching ? 'strength__session' : 'strength__pane'}>
         <div className="strength__pane">
-          {exercises.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
-          {exercises.map(([exerciseId, name]) => (
-            <section key={exerciseId} className="strength__block">
-              <h2>
-                {nav.exerciseHistory ? (
-                  <a className="link" href={nav.href(nav.exerciseHistory(exerciseId))}>
-                    {name}
-                  </a>
-                ) : (
-                  name
-                )}
-              </h2>
-              <ol className="strength__sets">
-                {current.sets
-                  .filter((s) => s.exerciseId === exerciseId)
-                  .map((s) => (
-                    <li key={s.id} className="strength__set">
-                      <span>{setSummary(s)}</span>
-                      <span className="strength__set-actions">
-                        <Button
-                          variant="text"
-                          onPress={() =>
-                            setEditing({
-                              set: s,
-                              values: { load: inputText(s.loadValue), unit: s.loadUnit, reps: String(s.reps) },
-                              problems: [],
-                            })
-                          }
-                        >
-                          {t('active.editSet')}
-                        </Button>
-                        <Button variant="text" onPress={() => removeSet(s)}>
-                          {t('active.deleteSet')}
-                        </Button>
-                      </span>
-                    </li>
-                  ))}
-              </ol>
-            </section>
-          ))}
+          {blocks.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
+          {blocks.map((block) =>
+            block.kind === 'superset' && superset ? (
+              <superset.Block key={'g-' + block.groupId} block={block} renderSet={renderSet} />
+            ) : (
+              <section
+                key={block.kind === 'exercise' ? 'e-' + block.exerciseId : 'g-' + block.groupId}
+                className="strength__block"
+              >
+                {block.kind === 'exercise' ? (
+                  <h2>
+                    {nav.exerciseHistory ? (
+                      <a className="link" href={nav.href(nav.exerciseHistory(block.exerciseId))}>
+                        {block.exerciseName}
+                      </a>
+                    ) : (
+                      block.exerciseName
+                    )}
+                  </h2>
+                ) : null}
+                <ol className="strength__sets">{block.sets.map((s) => renderSet(s, setSummary(s)))}</ol>
+              </section>
+            ),
+          )}
           <Problem text={message} />
         </div>
         {coaching ? <div className="strength__pane">{coaching}</div> : null}

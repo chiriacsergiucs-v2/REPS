@@ -20,10 +20,10 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
   reauthentication_token, phone_change, phone_change_token)
 select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
-       extensions.crypt('ritm-demo-only', extensions.gen_salt('bf')), now(),
+       extensions.crypt('reps-demo-only', extensions.gen_salt('bf')), now(),
        '{"provider":"email","providers":["email"]}', '{}', now(), now(),
        '', '', '', '', '', '', '', ''
-from (values (:athlete::uuid, 'atlet@demo.ritm.test'), (:trainer::uuid, 'antrenor@demo.ritm.test')) u(id, email);
+from (values (:athlete::uuid, 'atlet@demo.reps.test'), (:trainer::uuid, 'antrenor@demo.reps.test')) u(id, email);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
 select gen_random_uuid(), u.id, u.id::text, 'email',

@@ -14,7 +14,7 @@ import {
 const full = {
   VITE_BACKEND_URL: 'https://staging.example.test',
   VITE_BACKEND_PUBLISHABLE_KEY: 'public-key-value',
-  RITM_DB_URL: 'postgresql://user:pass@db.example.test:5432/postgres',
+  REPS_DB_URL: 'postgresql://user:pass@db.example.test:5432/postgres',
 };
 
 describe('WP-080 settings fail closed', () => {
@@ -26,7 +26,7 @@ describe('WP-080 settings fail closed', () => {
     expect(settingProblems({}, 'build')).toHaveLength(2);
     expect(settingProblems({}, 'migrate')).toEqual([
       'variable VITE_BACKEND_URL is not set in this GitHub environment',
-      'secret RITM_DB_URL is not set in this GitHub environment',
+      'secret REPS_DB_URL is not set in this GitHub environment',
     ]);
   });
   test('N: a non-https backend URL is refused', () => {
@@ -35,7 +35,7 @@ describe('WP-080 settings fail closed', () => {
   test('N: no problem message contains a setting value (QG-12)', () => {
     const messages = [
       ...settingProblems({ ...full, VITE_BACKEND_URL: 'http://leak.example.test' }, 'build'),
-      ...settingProblems({ ...full, RITM_DB_URL: '' }, 'migrate'),
+      ...settingProblems({ ...full, REPS_DB_URL: '' }, 'migrate'),
     ].join('\n');
     expect(messages).not.toContain('leak.example.test');
     expect(messages).not.toContain('pass@');

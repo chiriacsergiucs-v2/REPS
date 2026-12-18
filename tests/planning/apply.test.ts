@@ -43,7 +43,7 @@ const store = () => ({
   legal: [],
 });
 const exp = (extra: Record<string, unknown> = {}) => ({
-  kind: 'ritm-planning-export',
+  kind: 'reps-planning-export',
   version: 1,
   exportedAt: '2026-12-15T10:00:00.000Z',
   answers: [],
@@ -124,7 +124,7 @@ describe('plan:apply', () => {
   });
 
   it.each([
-    ['a wrong kind', { kind: 'other' }, 'kind must be "ritm-planning-export", got "other"'],
+    ['a wrong kind', { kind: 'other' }, 'kind must be "reps-planning-export", got "other"'],
     ['a wrong version', { version: 2 }, 'version must be 1, got 2'],
     ['an unknown field', { extra: true }, 'unknown field "extra"'],
     ['a list that is not a list', { tasks: {} }, 'tasks must be a list'],

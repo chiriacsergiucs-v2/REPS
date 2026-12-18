@@ -1,4 +1,4 @@
-# RitM Workspace execution restructure
+# REPS Workspace execution restructure
 
 This record describes the owner-directed delivery restructure. The [delivery manifest](delivery-packages.json) and [delivery ledger](delivery-backlog.md) govern active registration and scheduling. Owner delegated grouping on 2026-12-13; no separate grouping approval required. Do not start legacy WS execution. Apply this plan through the planning-registration change before resuming feature implementation.
 
@@ -6,8 +6,8 @@ Audited main: `f739d5141f5c7a381a3d372fbd2ef68a7b4acf06`.
 
 ## 1. Verified baseline and preservation
 
-- Main CI [49079101558](https://github.com/chiriacsergiucs-v2/RitM/actions/runs/49079101558): all ten jobs, including `verify`, returned success. Historical evidence is not a new local test run.
-- GitHub reported zero open PRs. PRs #38, #39, #40, #42, #43 and #45 are confirmed merged. All inspected RitM execution and documentation automations were disabled.
+- Main CI [49079101558](https://github.com/chiriacsergiucs-v2/REPS/actions/runs/49079101558): all ten jobs, including `verify`, returned success. Historical evidence is not a new local test run.
+- GitHub reported zero open PRs. PRs #38, #39, #40, #42, #43 and #45 are confirmed merged. All inspected REPS execution and documentation automations were disabled.
 - WS-00, WS-01 and WS-06 are recorded Done, with 18 original acceptance/test mappings. Preserve the existing disposition; outstanding deferred criteria are not passed. WS-02 is Partially done; 25 others are ledger Blocked. AUTO authority removes routine package approval requests but not unresolved technical or mandatory gates.
 - Comparison against the planning baseline `ac31e4f69e69ba0515c6acf19eeb0f9866d03342` showed 41 commits and 47 changed files. Relevant production changes are source normalization, snapshot decoding, source audit UI, the seventh Workspace route and private owner guard. The Workspace route currently renders SourceAudit; it is not the complete list or operational dashboard. The owner migration creates `workspace_private.owner_binding` and `workspace_private.require_owner()` with the least-privilege `workspace_executor` role. SQL and PostgREST denial tests exist. No complete public owner planning RPCs or synchronized decision store are proven.
 - Do not recreate normalization, route, localization shell, authorization guard or existing test infrastructure. Extend them only for a documented integration requirement or verified defect.
@@ -145,11 +145,11 @@ The owner instructed a documentation-only push after disclosure that local check
 
 ## Source records (pinned)
 
-- [Workspace specification](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace-specification.md)
-- [Manifest](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/work-packages.json)
-- [Acceptance matrix](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/acceptance-matrix.md)
-- [Test matrix](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/test-matrix.md)
-- [Ledger](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/backlog.md)
-- [Execution disposition](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/execution-disposition.md)
-- [Infrastructure assessment](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/infrastructure-assessment.md)
-- [Traceability validator](https://github.com/chiriacsergiucs-v2/RitM/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/scripts/check-workspace-traceability.mjs)
+- [Workspace specification](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace-specification.md)
+- [Manifest](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/work-packages.json)
+- [Acceptance matrix](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/acceptance-matrix.md)
+- [Test matrix](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/test-matrix.md)
+- [Ledger](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/backlog.md)
+- [Execution disposition](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/execution-disposition.md)
+- [Infrastructure assessment](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/docs/research/dashboard/workspace/infrastructure-assessment.md)
+- [Traceability validator](https://github.com/chiriacsergiucs-v2/REPS/blob/f739d5141f5c7a381a3d372fbd2ef68a7b4acf06/scripts/check-workspace-traceability.mjs)

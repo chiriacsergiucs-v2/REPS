@@ -19,7 +19,7 @@
           "text": "| OD-1 | Backend provider, region, plan (ADR-005) | Supabase, EU region, paid plan for production during the pilot — **Accepted by the owner 2026-12-09** (\\\"Accept all defaults\\\"); account, payment and domain remain owner actions OA-xx | WP-001, WP-080, WP-084, WP-090 |"
         },
         {
-          "file": "goals/ritm-app.md",
+          "file": "goals/reps-app.md",
           "text": "- OD-1 to OD-4 accepted by the owner on 2026-12-09 (backlog, WP-001 row)."
         }
       ]
@@ -83,7 +83,7 @@
           "text": "| OD-4 | Backups (ADR-020) | See ADR-020 — **Accepted by the owner 2026-12-09** (\\\"Accept all defaults\\\"); account, payment and domain remain owner actions OA-xx | WP-001, WP-086 and the deploy packages |"
         },
         {
-          "file": "goals/ritm-app.md",
+          "file": "goals/reps-app.md",
           "text": "- OD-1 to OD-4 accepted by the owner on 2026-12-09 (backlog, WP-001 row)."
         }
       ]
@@ -104,7 +104,7 @@
           "text": "| OPEN-301 | kJ↔kcal conversion for a combined daily total. **Resolved 2026-12-13 (D-610, G-007): keep D-302, no conversion.** | F-014, F-017, F-033 | The baseline states no factor [B:81]. FLOW 06 read the primary sources (D-610, LEG-24): NIST SP 811 Appendix B.9 lists two kilocalories (4.1868 kJ IT and 4.184 kJ thermochemical) and Regulation 1169/2011 Annex XIV gives per-nutrient factors only, so no single authoritative factor is given by these sources. | Keep separate subtotals (current D-302); convert with 4.184; kcal only. | Resolved: keep D-302 (kcal and kJ shown as separate subtotals, no conversion). A combined total would be a new owner request that picks a factor (LEG-24). The earlier recommendation (verify 4.184 in FLOW 06, then a combined kcal total) is withdrawn by D-610. | 85% (D-610) | Team (FLOW 06) | Nothing; D-302 covers V1. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-020 | What energy per gram does each macro carry in the macro breakdown and in nutrient targets? | PF-022, PF-028; PT: PT-006, PT-604 | not stated | Owner supplies the source (7.2 item 4) | none found (OPEN-301 is kJ to kcal only) | PM-01 |"
         }
       ]
@@ -113,8 +113,9 @@
       "number": 6,
       "title": "Late-entry journal-date prompt.",
       "kind": "decision",
-      "status": "open",
-      "answer": "Prompt in a fixed window (owner, 2026-12-17). The window length is not given, so the question stays open until it is.",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: the prompt appears until 04:00 local time the next day; the window is one config constant.",
+      "answeredOn": "2026-12-17",
       "was": [
         "OPEN-302",
         "PO-038"
@@ -125,7 +126,7 @@
           "text": "| OPEN-302 | Late-entry journal-date prompt. | F-017, F-014 | Baseline open [B:843]; a time threshold would be invented. | No prompt (D-306); prompt in a fixed window; always ask. | Keep D-306 and use pilot examples [B:645] to decide. | 70% | Pilot | Nothing. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-038 | Which meal slots exist, and what is the split rule for per-meal targets? | PA-004, PA-016; PF-012, PF-032; PT: PT-400, PT-406 | not stated | Owner choice | none found (OPEN-302 is the late-entry prompt) | PM-04 |"
         }
       ]
@@ -186,7 +187,7 @@
           "text": "| OPEN-305 | Invitation expiry duration | 7 days, labelled as the comparator's value — **Answered by the owner 2026-12-14: 7 days** (D-462, WP-053 built); before this F-067 shipped without the valid/expired split | WP-002 |"
         },
         {
-          "file": "goals/ritm-app.md",
+          "file": "goals/reps-app.md",
           "text": "- OPEN-305 answered, 7-day invitation expiry (PR #93)."
         }
       ]
@@ -259,7 +260,7 @@
           "text": "| OPEN-309 | Finishing a workout offline. | F-019, F-008 | Baseline keeps it open [B:831]; F-059 is conditional. | Refuse offline finish (D-317); queue. | Keep D-317 until F-059 is approved. | 80% | Owner (scope) | Nothing. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-003 | Is a native or hybrid shell (for example a store app or a watch companion) in scope at all? | PA-014; PF-036, PF-039, PF-091, PF-126 (ED-14); PT: PT-413, PT-414 | (a) PWA and file import only; (b) a Capacitor shell with a health plugin; (c) a separate watch companion; (d) none (ED-14) | Owner scope decision | none found (OPEN-309 is offline finishing only) | PM-04 |"
         }
       ]
@@ -317,11 +318,11 @@
           "text": "| OPEN-312 | Export file format (team and pilot item that WP-002 waits on) | Comma variant (RFC 4180, ISO dates, decimal point, UTF-8) first, tested with the participants' spreadsheet tools before release. **Base format decided by the owner 2026-12-14: the comma variant** (D-476, WP-062); the check in the participants' tools (T-159) stays before release. **Formula cells decided by the owner 2026-12-14** (G-037, D-470): a text cell (exercise name, header names) starting `=`, `+`, `-` or `@` is written with a leading apostrophe `'` (OWASP CSV-injection guidance); numeric, date and unit cells are unaffected | WP-002 |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-057 | Which file format does the specialist plan export use (a printed or saved PDF from the browser, or a built PDF or Word file)? | PA-001, PA-004, PA-018; PF-079; PT: PT-249, PT-252 | (a) browser print; (b) built PDF or Word file (`pdfmake` 0.3.16 and `docx` 9.16.2 verified in S20) | Owner decision (7.2 item 3) | none found (OPEN-312 is the CSV export format of F-060) | PM-03 |"
         },
         {
-          "file": "goals/ritm-app.md",
+          "file": "goals/reps-app.md",
           "text": "- OPEN-312 base format: the comma variant (owner, 2026-12-14, D-476); the pilot check in the participants' tools (T-159)\n  stays open."
         }
       ]
@@ -360,11 +361,11 @@
           "text": "| OPEN-315 | Seed content for the exercise library. | F-007 | Not in the baseline (KA-063). | Empty (D-309); owner-provided list. | Owner supplies a list if wanted. | — | Owner | Nothing. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-015 | Who writes and who reviews Romanian content (workout ideas, coach content, questionnaire questions, the sample content of a paid-offer preview)? | PF-035, PF-130, PF-060, PF-083; PT: PT-015, PT-848, PT-1006, PT-1012 | not stated in the entries | Owner (7.2 items 3 and 4) | none found (OPEN-315 asks for exercise library seed content only) | PM-01 |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-046 | What is the source of the exercise-to-equipment content? | PA-018; PF-119; PT: PT-544 | not stated | Owner supplies the content source (7.2 item 4) | none found (OPEN-315 asks for seed content of the exercise library) | PM-05 |"
         }
       ]
@@ -384,7 +385,7 @@
           "text": "| OPEN-316 | Pilot metric definitions (week-four activity, invitation acceptance, note exposure, Sheets migration). | F-013 | Baseline open [B:815], [B:817], [B:819], [B:825]. | — | Keep raw events (D-337); decide definitions before the pilot. | — | Pilot | Pilot reporting, not V1 features. |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- OPEN-316 (2026-12-15): PT-042 builds raw event types only; metric definitions are decided before the pilot."
         },
         {
@@ -440,7 +441,7 @@
           "text": "| OPEN-320 | Whether entries interrupted before save confirmation are recovered. | F-019 | Baseline: \"agree on its recovery behavior\" [B:390]. | Not recovered (D-316); recover typed input. | Keep D-316. | 80% | Pilot | Nothing. |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- OPEN-320 (2026-12-15): keep D-316, interrupted entries are not recovered, typed input only."
         }
       ]
@@ -464,7 +465,7 @@
           "text": "| OPEN-321 | Pilot time zone and roster freeze | Facts only the owner has; provide before kickoff [B:722] — **Time zone answered by the owner 2026-12-15: Europe/Bucharest** (D-490); roster freeze open | WP-002 |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- OPEN-321 (2026-12-15): not a build input; kickoff stays owner action OA-16."
         }
       ]
@@ -487,12 +488,12 @@
           "text": "| OPEN-322 | Food catalog provider and its rights. | F-005, F-015, F-027, F-029, F-035, F-041, F-043; C02, C11 | Owner-level choice [B:805]; FLOW 02 classifies F-005 and its dependents blocked on it. | Licensed catalog; open data catalog; no catalog in V1. | Owner decides before FLOW 10. Without it, V1 runs the food pilot test only as manual entry (F-014, F-033): it measures the fallback, not catalog coverage, and the barcode outcome categories [B:637-639] stay unpopulated. | — | Owner (pilot-gating) | C02 phase 1 [B:913]; pilot test row \"Food scanning\" [B:613]; F-005, F-015. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PO-029 | What is the source of recipe and diet content (library recipes, plan templates, meal ideas), and what rights does Ritm hold over it? | PA-022, PA-007; PF-056, PF-069, PF-070, PF-075; PT: PT-534, PT-610, PT-839, PT-840 | not stated | Owner and a rights source (7.2 items 3 and 4) | none found (OPEN-322 covers the food catalog provider, not recipe content [VERIFY]) | PM-05 |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PO-029 | What is the source of recipe and diet content (library recipes, plan templates, meal ideas), and what rights does Reps hold over it? | PA-022, PA-007; PF-056, PF-069, PF-070, PF-075; PT: PT-534, PT-610, PT-839, PT-840 | not stated | Owner and a rights source (7.2 items 3 and 4) | none found (OPEN-322 covers the food catalog provider, not recipe content [VERIFY]) | PM-05 |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PO-058 | Which obligations do the licence terms, rate limits, attribution and keys of the chosen catalogue source place on Ritm, and what does it cost? | PA-003, PA-007, PA-008, OA-01; PF-001, PF-003 (11 entries need PF-001); PT: PT-500, PT-501, PT-504 | (a) Open Food Facts export (ODbL, 15 product reads per minute per IP); (b) USDA FoodData Central (public domain, key needed) (S20 table) | Owner; licence reading by a legal source (7.2 items 3 and 4) | OPEN-322 (provider and rights; this question adds terms, keys and cost) | PM-05 |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PO-058 | Which obligations do the licence terms, rate limits, attribution and keys of the chosen catalogue source place on Reps, and what does it cost? | PA-003, PA-007, PA-008, OA-01; PF-001, PF-003 (11 entries need PF-001); PT: PT-500, PT-501, PT-504 | (a) Open Food Facts export (ODbL, 15 product reads per minute per IP); (b) USDA FoodData Central (public domain, key needed) (S20 table) | Owner; licence reading by a legal source (7.2 items 3 and 4) | OPEN-322 (provider and rights; this question adds terms, keys and cost) | PM-05 |"
         }
       ]
     },
@@ -980,7 +981,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-001 | How is a new domain, or a cross-domain edge that is not in the V1 TypeScript matrix, added, and which new domains are planned at all? | (a) keep the ADR-022 rule and decide per entry: matrix row and architecture-test row move together in the change that first needs the domain (ADR-022 line 40) - least up-front work, the argument repeats per entry; (b) one ADR fixes the set of new domains and their edges before the first is built - one argument, but it decides domains the owner may never select (`domains.md` lines 229-230: no folder until selected); (c) compose every cross-domain screen in `src/app`, the one place that may import every domain index (`domains.md` line 87) - no new edge, but a SQL join across two domains is not solved; (d) change an existing matrix row - only the owner can. | ADR-022 line 40; `domains.md` rows 46-54, lines 89-90 (an edge is added by the change that first needs it), checks EN-1, EN-7, EN-8; S22 question Q3 (is an edge alone an ADR trigger) is open; entries assume edges the matrix forbids (PF-049, PF-120, PF-121).; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 48: PF-017, PF-025, PF-027, PF-029, PF-030, PF-031, PF-037, PF-041, PF-043, PF-044, PF-045, PF-047, PF-048, PF-049, PF-050, PF-051, PF-052, PF-057, PF-059, PF-060, PF-061, PF-066, PF-073, PF-077, PF-078, PF-079, PF-081, PF-083, PF-084, PF-085, PF-086, PF-087, PF-090, PF-091, PF-120, PF-121, PF-124, PF-132, PF-133, PF-134, PF-135, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 | layer 0, PF-027 | PM-01 | OD-5 (16), OPEN-314 (2), OPEN-312 (1), OPEN-307 (1), OA-01 (1) | Sits beside ADR-022; (b) or (d) would amend its matrix rule. Does not depend on ADR-021. |"
         }
       ]
@@ -996,7 +997,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-002 | Which folder and table prefix hold weight, measurements, cycle, digestion, medication, mood and the body profile? | (a) one new body domain - one consent and deletion rule for all of it; (b) a body domain plus a separate health domain, so consent and deletion rules differ (PF-043 asks for this) - more folders and matrix rows; (c) a second journal inside food or strength (PF-031 names it) - no new domain, but food and strength then hold data the matrix assigns elsewhere; (d) the existing measurement domain - `domains.md` line 47 defines it as pilot evidence only (PF-050 records the conflict). | `domains.md` line 47; ADR-009 line 37 (two categories only); EN-8 (table prefix fixes the owning domain); QG-05 (no personal data in logs); 12 entries, PF-031 is a hard prerequisite of PF-017, PF-030, PF-050.; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 12: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-047, PF-048, PF-050 | layer 0, PF-027 | PM-07 | OD-5 (11), OPEN-314 (1) | Sits beside ADR-009 and ADR-022. Depends on ADR-021 (Proposed) through PA-012, and on PA-010 and PA-001. |"
         }
       ]
@@ -1013,7 +1014,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-003 | Where does a read-only catalogue (foods, library recipes, workout ideas) live, who may read it, and how is it loaded? | (a) a food-owned table readable by every signed-in user, no client write policy, filled by a server-side bulk import (PF-001 text) - fits EN-8 but a table without `client_id` is a new class under ADR-009 line 57; (b) a separate reference domain or schema - clean ownership, a new domain (PA-001); (c) read an outside catalogue through a server function without storing it (PF-001 lists a 15-reads-per-minute limit for one source) - no import job, but a runtime dependency and an origin (PA-008); (d) no shared catalogue, personal foods only (PF-004) - no ADR, smaller product. | ADR-009 line 57; ADR-006 line 31 (Edge Functions only where SQL cannot); EN-8; QG-12 (a USDA key is a server secret); `domains.md` line 49 lists CatalogProduct as a later food entity; PF-001 licence and Romanian coverage are [VERIFY].; competitor research (`competitor-research.md` lines as cited in the entry): PF-001 lines 169, 289, 1187, 1328; PF-035 lines 189, 373 | 19: PF-001, PF-003, PF-006, PF-007, PF-008, PF-010, PF-011, PF-013, PF-016, PF-018, PF-020, PF-035, PF-056, PF-061, PF-069, PF-070, PF-071, PF-097, PF-119 | layer 0, PF-001 | PM-01 | OPEN-322 (7), OD-5 (1), OPEN-315 (1) | Sits beside ADR-009 and ADR-006. Depends on PA-007 (import job) and PA-008 (if an outside source is read). Not dependent on ADR-021. |"
         }
       ]
@@ -1030,7 +1031,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-004 | Which domain owns the Recipe, the meal plan and the meal slot, and do trainer-authored and client plans share one set of tables? | (a) food owns Recipe, plan and meal slot, coaching owns trainer plans in separate tables, a `src/app` screen joins them - respects `domains.md` lines 49 and 51, duplicates the plan concept; (b) one shared Plan entity with a source (self, generator, trainer) in one domain - one model, needs an edge change (PA-001); (c) a new planning domain - clearest owner, a new matrix row; (d) coaching owns every plan and food reads it - no duplicate, food then depends on coaching, which the matrix forbids. | `domains.md` lines 49 and 51 (Plan and Assignment are later coaching entities); EN-8; `domains.md` Derived values (SQL views only); PF-057 records a client-owned plan in food next to coaching Plan, PF-066 that no domain owns a plan across food and strength.; competitor research (`competitor-research.md` lines as cited in the entry): PF-004 lines 173, 322, 1198; PF-005 lines 174, 324, 1332 | 31: PF-004, PF-005, PF-012, PF-032, PF-037, PF-038, PF-046, PF-054, PF-055, PF-056, PF-057, PF-058, PF-059, PF-061, PF-062, PF-063, PF-064, PF-065, PF-066, PF-067, PF-068, PF-069, PF-070, PF-071, PF-073, PF-074, PF-075, PF-076, PF-079, PF-111, PF-131 | layer 0, PF-004 | PM-01 | OD-5 (5), OPEN-302 (1) | Sits beside ADR-022 (amends the matrix if (b), (c) or (d)). Depends on PA-001. Not dependent on ADR-021. |"
         }
       ]
@@ -1046,11 +1047,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-005 | Does a new table, view or command over a new row shape need its own ADR, or may it cite an accepted ADR (S22 questions Q1 to Q3)? | (a) as the marks stand: a new ADR per entry that creates a type (99 entries) and a cite for additive columns (22) - strict reading of 7.2 item 1, most ADRs; (b) one ADR per area that covers its additive tables, later entries cite it - fewer ADRs, a wider first ADR; (c) the owner reads \"not additive\" in 7.2 item 1 as qualifying contract types as well as migrations - the 99 and 22 change, fewest ADRs. | `docs/flow-07/operating-model.md` 7.2 item 1; QG-24; `docs/flow-07/change-management.md` classes C2 (query shape inside a contract) and C4 (stop condition); `contracts.md` line 21 and lines 230-239 (each table has its own type); ADR-006 line 39.; competitor research (`competitor-research.md` lines as cited in the entry): PF-001 lines 169, 289, 1187, 1328; PF-002 lines 170, 320, 1186, 1327 | 121: PF-001, PF-002, PF-003, PF-004, PF-005, PF-006, PF-007, PF-008, PF-009, PF-011, PF-012, PF-013, PF-014, PF-015, PF-016, PF-017, PF-018, PF-019, PF-020, PF-021, PF-024, PF-025, PF-026, PF-028, PF-029, PF-030, PF-031, PF-032, PF-033, PF-034, PF-036, PF-037, PF-038, PF-039, PF-040, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-049, PF-050, PF-052, PF-054, PF-055, PF-056, PF-057, PF-058, PF-059, PF-060, PF-061, PF-062, PF-063, PF-064, PF-065, PF-066, PF-067, PF-069, PF-070, PF-071, PF-072, PF-073, PF-075, PF-076, PF-077, PF-078, PF-079, PF-080, PF-081, PF-082, PF-084, PF-086, PF-087, PF-088, PF-090, PF-091, PF-092, PF-093, PF-095, PF-096, PF-097, PF-098, PF-099, PF-106, PF-107, PF-110, PF-111, PF-112, PF-113, PF-114, PF-115, PF-116, PF-117, PF-118, PF-119, PF-120, PF-121, PF-123, PF-124, PF-125, PF-126, PF-127, PF-128, PF-129, PF-130, PF-131, PF-132, PF-133, PF-134, PF-135, PF-136, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 | layer 0, PF-001 | PM-01 | OD-5 (29), OPEN-322 (8), OA-01 (3), OD-1 (3), OPEN-314 (3) | No ADR of the plan: an owner reading that would be written into the operating model or change management [VERIFY which file]. Sits beside ADR-006. Not dependent on ADR-021. PA-016, PA-017 and PA-018 depend on its answer. |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-005, PA-017 (2026-12-15): one ADR per area, later entries cite it. For food this is ADR-025 (accepted 2026-12-14)."
         }
       ]
@@ -1067,7 +1068,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-006 | Does the app store files on the server, in which bucket layout, with which read rule and delete rule? | (a) private Supabase Storage buckets with policies that call `private.can_read` and short-lived signed reads (PF-009, PF-044) - reuses the one predicate, adds a storage surface, backup scope and CSP entry; (b) device-only images that never reach the server (PF-052, PF-077) - no storage, no sharing across devices; (c) no files in the product - nothing to decide, drops PF-009 and PF-044. | ADR-009 lines 46-47 (private files only through a permission-checked request; no V1-eligible feature needs files); `data-model.md` line 1810 (D-418, no file storage); ADR-016, EN-5; ADR-020 (backup scope); QG-05.; competitor research (`competitor-research.md` lines as cited in the entry): PF-009 lines 191, 326; PF-035 lines 189, 373 | 8: PF-007, PF-009, PF-035, PF-044, PF-082, PF-097, PF-140, PF-141 | layer 0, PF-009 | PM-01 | OD-5 (4), OA-01 (2), OD-1 (2), OPEN-322 (1) | Sits beside ADR-009 (extends its Files clause) and ADR-020. Depends on ADR-021 for the personal-data basis of photos and on PA-008 (CSP).  |"
         }
       ]
@@ -1084,7 +1085,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-007 | Where does code run that SQL cannot do (imports, webhooks, provider calls, auth-user deletion, scheduled sends) and how are its secrets held? | (a) SQL functions only, plus a scheduled database job where the plan allows it (availability of `pg_cron` is [VERIFY]) - no new runtime, limited to what SQL can do; (b) Supabase Edge Functions with project secrets (PF-082, PF-087, PF-088, PF-092 name them) - matches ADR-006 only where SQL cannot, adds a deploy path and secret store; (c) a separate worker host - most flexible, a new origin (PA-008) and a new deploy target. | ADR-006 line 31; ADR-015 line 30 (no server function deployed for a disabled feature); QG-12; ADR-019 (deploy after CI); ADR-017 (tests). No server function exists today.; competitor research (`competitor-research.md` lines as cited in the entry): PF-001 lines 169, 289, 1187, 1328; PF-082 lines 1205, 1255 | 11: PF-001, PF-007, PF-069, PF-072, PF-082, PF-087, PF-088, PF-090, PF-092, PF-128, PF-129 | layer 0, PF-001 | PM-01 | OD-5 (3), OD-2 (3), OA-06 (3), OPEN-314 (1), OA-01 (1) | Sits beside ADR-006 (extends its Edge Function clause) and ADR-015. Not dependent on ADR-021. PA-003, PA-009 and PA-013 depend on it. |"
         }
       ]
@@ -1101,7 +1102,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-008 | Under which rule may a provider origin be added: every call behind a server function, or an allow-listed origin in the client? | (a) the client never contacts a provider, only a server function does, so EN-5 stays as it is - one door, needs PA-007; (b) an allow-list of origins, one ADR per origin and a content-security-policy entry - direct calls, each origin argued separately; (c) no outside origin at all, so affected entries are dropped or kept on-device - no ADR, smaller product. | EN-5 (`domains.md` line 243, one network door); `domains.md` line 161 (no other runtime origin); QG-08; QG-12; ADR-016; 16 entries name an origin as the base case, 9 as a variant (S25 script).; competitor research (`competitor-research.md` lines as cited in the entry): PF-001 lines 169, 289, 1187, 1328; PF-036 lines 198, 371, 575, 1201 | 32: PF-001, PF-003, PF-007, PF-013, PF-015, PF-029, PF-036, PF-049, PF-055, PF-058, PF-072, PF-076, PF-081, PF-082, PF-085, PF-086, PF-087, PF-089, PF-090, PF-091, PF-092, PF-096, PF-103, PF-110, PF-135, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 | layer 0, PF-001 | PM-01 | OD-5 (6), OPEN-322 (2), OPEN-312 (1), OPEN-314 (1), OD-2 (1) | Sits beside ADR-016 and ADR-021 (both named in `domains.md` line 161); would amend that line if (b). Depends on PA-007 for (a); ADR-021 lists processors, so providers that receive personal data depend on it. |"
         }
       ]
@@ -1118,7 +1119,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-009 | How is a reminder, scheduled message or digest delivered and what triggers it? | (a) email through the existing SMTP sender, triggered by a scheduled database job and a server function - reuses ADR-008, needs PA-007; (b) opt-in web push for installed apps with a signing library and a service-worker handler - instant, iPhone only after install, and no feature may depend on it; (c) in-app prompts when the app opens (PF-130) - no new infrastructure, no unprompted reminder; (d) none. | ADR-002 lines 48-49 (email first, no feature may depend on push); ADR-008; QG-05 (no journal content in a message); F-009 is conditional and has no table.; competitor research (`competitor-research.md` lines as cited in the entry): PF-047 lines 1208, 1257, 1476, 1536; PF-080 lines 577, 651, 652 | 7: PF-047, PF-080, PF-087, PF-092, PF-103, PF-128, PF-129 | layer 0, PF-047 | PM-01 | OD-2 (3), OA-06 (3), OD-5 (2), OA-01 (1), OD-1 (1) | Sits beside ADR-002 and ADR-008. Depends on PA-007. Not dependent on ADR-021 unless the message carries personal data (PF-129). |"
         }
       ]
@@ -1134,15 +1135,15 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-010 | How does a new data kind or a new kind of relationship (specialist, friend, circle) enter the single authorization predicate? | (a) add a category to the constant and to every journal table - one predicate, a migration per table; (b) an owner-only class with no trainer path, so no grant is needed (PF-043, PF-047 propose it first) - no predicate change, no sharing; (c) a `kind` column on `consent_relationships` (PF-076, PF-078) - one table, the grant model grows; (d) separate relationship tables per kind (PF-078 alternative, PF-080 circles) - isolated rules, more tables and policies. | ADR-009 lines 37, 57, 96-97 (one predicate `private.can_read`, two categories); ADR-007 (trainer is a position, not a role); `data-model.md` line 192; stop condition 7.2 item 1 (authorization).; competitor research (`competitor-research.md` lines as cited in the entry): PF-027 lines 211, 349, 1196, 1250; PF-031 lines 1195, 1269 | 24: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-059, PF-066, PF-076, PF-078, PF-080, PF-081, PF-084, PF-098, PF-108, PF-127, PF-130 | layer 0, PF-027 | PM-01 | OD-5 (17), OPEN-314 (1), OPEN-325 (1), OPEN-318 (1), OPEN-317 (1) | Amends ADR-009 if (a), (c) or (d); sits beside ADR-007. Depends on ADR-021 (Proposed) through PA-012 and feeds PA-002 and PA-020. |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-010, PA-020 (2026-12-15): owner-only class, no trainer path (option b)."
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-010, PA-020 for PF-099 (2026-12-15): the pilot operator stays outside the app (service role or SQL console);\n  PT-040 and PT-041 are not built."
         }
       ]
@@ -1158,7 +1159,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-011 | Is any read or route allowed without a signed-in actor, and in which form? | (a) static signed-out pages with compiled data and no database read (PF-060, PF-083) - no policy change; (b) published-only views readable by the anonymous role (PF-132) - a public read class, contradicts deny by default unless scoped; (c) Supabase anonymous sign-ins so every row still has an owner (PF-096) - one account type kept, a new account state and a CAPTCHA origin; (d) none. | ADR-009 (deny by default); ADR-007 (one account type); QG-13 (anonymous is denied, quoted in PF-060); `domains.md` line 53 (public link exposes only published information); ADR-016 (no analytics on a public page).; competitor research (`competitor-research.md` lines as cited in the entry): PF-081 lines 1200, 1278; PF-084 lines 1466, 1540, 1560 | 8: PF-029, PF-059, PF-060, PF-081, PF-084, PF-096, PF-132, PF-133 | layer 0, PF-081 | PM-07 | OD-5 (4) | Amends ADR-009 for (b) and ADR-007 for (c). Not dependent on ADR-021 as such; moderation duty is an owner item. |"
         }
       ]
@@ -1175,7 +1176,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-013 | What is the one rule for deleting a person's rows across domains and the auth user, for what a data export contains, and for how long receipts and pilot events are kept? | (a) one `identity_delete_account` function cascading over every owning domain - one place, grows with each new table; (b) a delete function per domain called in order - each domain owns its rule, ordering must be tested; (c) soft delete with a retention period - recoverable, the period is a legal fact and an OPEN item. | ADR-021 line 44 (in-app export and deletion); stop condition 7.2 item 2 (deletes user data); QG-10; EN-8 (checks foreign keys between tables); OPEN-314 and OD-5.; competitor research (`competitor-research.md` lines as cited in the entry): PF-049 lines 195, 400, 1352; PF-096 lines 1351 | 4: PF-049, PF-087, PF-088, PF-096 | layer 0, PF-049 | PM-01 | OPEN-314 (2), OD-5 (2), OPEN-312 (1) | Sits beside ADR-021 and ADR-007. Depends on ADR-021 (retention and legal basis) and PA-007 (auth-user deletion is a privileged call). |"
         }
       ]
@@ -1192,7 +1193,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-014 | Is a native or hybrid shell in scope at all? | (a) stay a PWA and use file import only (PF-036 path A) - no store accounts, no automatic sync; (b) a Capacitor shell with a health plugin, ADR-002 option C (PF-036 path B) - native APIs, store accounts and a second release process; (c) a separate native watch companion (PF-039) - widest reach, a second code base; (d) none. | ADR-002 option C (line 38) and line 50 (Health Connect needs Option C for Android only); ADR-010; ADR-007 (sign-in storage).; competitor research (`competitor-research.md` lines as cited in the entry): PF-036 lines 198, 371, 575, 1201; PF-039 lines 290, 1218, 1350, 1410 | 4: PF-036, PF-039, PF-091, PF-126 | layer 0, PF-036 | PM-04 | none found | Would supersede or amend ADR-002 (platform) if (b) or (c); sits beside ADR-010 and ADR-007. Not dependent on ADR-021 unless health data is read (PA-012). |"
         }
       ]
@@ -1208,11 +1209,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-015 | Does more than the workout draft become device-durable, and may finishing a workout be queued? | (a) keep ADR-010 as it is - no change, offline finishing stays unbuilt; (b) extend the pending queue to the finish command (PF-125) - reverses an accepted ADR, needs the OPEN-309 decision; (c) allow a few device-only settings and caches (PF-095 theme, PF-093 cached summary, PF-101 wizard state) - each field is a device store schema change (store is at version 1). | ADR-010 lines 45 and 97 (only the workout draft is device-durable; offline finishing not built); `data-model.md` lines 1811 and 1820 (D-419, D-429); device store schema is a 7.2 item 1 trigger.; competitor research (`competitor-research.md` lines as cited in the entry): PF-036 lines 198, 371, 575, 1201; PF-039 lines 290, 1218, 1350, 1410 | 11: PF-036, PF-039, PF-093, PF-095, PF-100, PF-101, PF-109, PF-116, PF-117, PF-118, PF-125 | layer 0, PF-036 | PM-01 | OPEN-306 (1), OPEN-309 (1) | Amends or supersedes ADR-010 for (b); sits beside ADR-010 for (c). Not dependent on ADR-021. |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-015 (2026-12-15): option (c), device-only fields allowed; each is a device-store schema change with an ADR-010\n  amendment."
         }
       ]
@@ -1229,11 +1230,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-016 | When an entry references a food, recipe, nutrient set or meal slot, does the FoodEntry contract type change once for all of them or once per entry? | (a) one ADR widens FoodEntry for every linked-reference entry - one migration shape, a wide first decision; (b) one ADR per entry, as the marks stand - small steps, repeated reasoning and ordering between ADRs (PF-021 and PF-028 wait on the one of PF-020); (c) leave FoodEntry as it is and keep references in side tables joined by id - no type change, adds tables (PA-017). | `contracts.md` line 177 (`FoodEntry` type); 7.2 item 1 (a model or contract type); QG-24; entries PF-004, PF-011, PF-012, PF-019, PF-020, PF-021, PF-032, PF-067 name the FoodEntry type in their ADR mark.; competitor research (`competitor-research.md` lines as cited in the entry): PF-004 lines 173, 322, 1198; PF-012 lines 565, 613 | 8: PF-004, PF-011, PF-012, PF-019, PF-020, PF-021, PF-032, PF-067 | layer 0, PF-004 | PM-03 | OPEN-322 (1), OPEN-302 (1) | Sits beside ADR-006 and ADR-012; depends on PA-005 (granularity) and PA-004 (recipe and slot ownership). |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-016 | model or contract type: FoodEntry widened | PF-019, PF-021 | 8 |"
         }
       ]
@@ -1249,15 +1250,15 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-017 | Does each additive food table or view get its own ADR for its row shape, or does one ADR fix the pattern that later entries cite? | (a) one ADR per entry (20 entries today), as rule A marks stand - exact, most ADRs; (b) one food additive-table ADR stating the pattern (own type, `client_id`, row-level security, command with operation id) and each entry cites it as rule B - fewer ADRs, reviewer must still check each shape; (c) follow whatever the owner answers under PA-005. | `contracts.md` lines 230-239 (each table has its own type) and line 190 (energy-only `DayTotals`); ADR-006 line 39; ADR-009 line 57 (`client_id` on every journal table); ADR-010 (idempotent commands); ADR-012 (SQL constraints); QG-24.; competitor research (`competitor-research.md` lines as cited in the entry): PF-002 lines 170, 320, 1186, 1327; PF-005 lines 174, 324, 1332 | 20: PF-002, PF-005, PF-008, PF-016, PF-021, PF-026, PF-028, PF-032, PF-033, PF-038, PF-040, PF-042, PF-052, PF-054, PF-065, PF-067, PF-095, PF-113, PF-114, PF-115 | layer 0, PF-002 | PM-01 | OPEN-322 (1), OPEN-303 (1) | Sits beside ADR-006, ADR-009, ADR-010 and ADR-012. Depends on PA-005. Not dependent on ADR-021 except goals and targets that may be health-adjacent (PA-012). |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-017 | model or contract type: row shape of an additive food table, view or command | PF-002, PF-021, PF-026, PF-028, PF-033, PF-040, PF-113, PF-114, PF-115 | 20 |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-005, PA-017 (2026-12-15): one ADR per area, later entries cite it. For food this is ADR-025 (accepted 2026-12-14)."
         }
       ]
@@ -1274,11 +1275,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-018 | Does each additive strength, coaching, discovery or transfer table (or a new field on an existing type) get its own ADR, or one per domain? | (a) one ADR per entry, as the marks stand - exact, most ADRs; (b) one ADR per domain stating its table pattern and widening of `SetInput` or `Equipment`, entries cite it - fewer ADRs; (c) follow the PA-005 answer. | `contracts.md` lines 214 (`SetInput`) and 230-239 (strength tables with their own types), as quoted in PF-118 and PF-119; `domains.md` rows 49-54; QG-24; 7.2 item 1.; competitor research (`competitor-research.md` lines as cited in the entry): PF-034 lines 178, 369, 1197, 1333; PF-037 lines 748, 829, 983, 1035 | 8: PF-034, PF-037, PF-052, PF-077, PF-079, PF-118, PF-119, PF-131 | layer 0, PF-034 | PM-01 | OPEN-315 (1) | Sits beside ADR-006, ADR-009, ADR-010 and ADR-022. Depends on PA-005 and, for a new discovery table, on PA-001. Not dependent on ADR-021. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-018 | model or contract type: row shape of a table in another domain, or a new field on an existing type | PF-034 | 8 |"
         }
       ]
@@ -1294,11 +1295,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-019 | Does a booking slot or lead time need a new time model beyond ADR-013? | (a) store a UTC instant plus the IANA zone of the trainer and render in the viewer zone, as ADR-013 does for entries - one rule, recurring availability needs care; (b) store a civil date, time and zone for recurring availability and derive instants - handles daylight changes, a second form; (c) cite ADR-013 unchanged and add no time kind - least work, only valid if the slot is just another entry. | ADR-013 Decision (UTC instants, civil date, IANA zone; \"the Temporal API or a library is reconsidered when booking (F-079, deferred) is selected\"); 7.2 item 1 in PF-135 and PF-136; ADR-014 (`ro-RO` formatting).; no competitor line cited by the entry text | 2: PF-135, PF-136 | layer 6, PF-135 | PM-10 | none found | Amends ADR-013 for (a) or (b) (it names booking itself); depends on PA-001 (discovery domain) and PA-008 (calendar provider). Not dependent on ADR-021. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-019 | model or contract type: the time model of booking | PF-136 | 2 |"
         }
       ]
@@ -1314,19 +1315,19 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-020 | When a trainer may read a new data kind (goals, water, activity, measurements, weekly summary, pilot views), is it a new consent category or covered by the derived-data clause? | (a) owner-only by default, no trainer path - no authorization change; (b) a new category through PA-010 - explicit consent per kind, a policy change on each table; (c) the ADR-009 derived-data clause: totals and counts computed at request time from rows that pass the predicate - no new category, only for derived values, not raw rows. | ADR-009 line 44 (derived data computed at request time from rows that pass the predicate); ADR-009 lines 96-97; 7.2 item 1 (authorization); the trainer variant is named in the Needs ADR bullet of each listed entry.; competitor research (`competitor-research.md` lines as cited in the entry): PF-051 lines 212, 356, 1335, 1379; PF-052 lines 576, 645 | 7: PF-026, PF-040, PF-050, PF-051, PF-052, PF-098, PF-099 | layer 0, PF-051 | PM-01 | OD-5 (3), OPEN-312 (1), OPEN-321 (1), OPEN-316 (1), OPEN-304 (1) | Sits beside ADR-009; depends on PA-010. Depends on ADR-021 through PA-012 for health-adjacent kinds. |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-020 | authorization: a trainer reads an additive or derived data kind (variant) | none (variant only) | 7 |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-010, PA-020 (2026-12-15): owner-only class, no trainer path (option b)."
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-010, PA-020 for PF-099 (2026-12-15): the pilot operator stays outside the app (service role or SQL console);\n  PT-040 and PT-041 are not built."
         }
       ]
@@ -1342,15 +1343,15 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-021 | How is a constraint or event-type migration handled when existing rows may break it? | (a) treat it as additive and cite ADR-012 when no existing row breaks the bound, checked before the migration - cheapest, the check is manual; (b) a separate ADR when existing rows break the bound (not additive, stop conditions 7.2 item 1 and 2) - safest, slower; (c) never tighten a stored bound, validate only in the client - conflicts with ADR-012 (SQL constraints, no silent clamping). | QG-10 (forward-only, applied migration never edited); ADR-012; ADR-016 (pilot event types); ADR-019 (forward-only migrations); 7.2 items 1 and 2; PF-106 and PF-107 length bound is OPEN-401; PF-099 widens the pilot event type.; competitor research (`competitor-research.md` lines as cited in the entry): PF-020 lines 1188, 1471, 1518; PF-088 lines 753, 846 | 5: PF-020, PF-088, PF-099, PF-106, PF-107 | layer 0, PF-099 | PM-01 | OD-5 (2), OPEN-304 (2), OPEN-401 (2), OPEN-314 (1), OPEN-312 (1) | Sits beside ADR-012, ADR-016 and ADR-019. Not dependent on ADR-021 except retention of pilot events (PA-013). |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-021 | migration that is not additive: constraint or event type over existing rows (variant) | none (variant only) | 5 |"
         },
         {
-          "file": "goals/ritm-pf-full.md",
+          "file": "goals/reps-pf-full.md",
           "text": "- PA-021 (2026-12-15): option (a), a widened event-type check is additive and cites ADR-012. No new event type now."
         }
       ]
@@ -1359,18 +1360,19 @@
       "number": 69,
       "title": "Where do generated meal plans and imported recipe content come from, under which rule and licence, and is a generator a new model type?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: option (a): a rules-based pure function in food/model over typed inputs, no stored or imported content, no licence dependency.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PA-022"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-022 | Where do generated meal plans and imported recipe content come from, under which rule and licence, and is a generator a new model type? | (a) a pure function in `food/model` over typed inputs, no stored content - no import, rules are domain facts and must come from the owner; (b) a SQL function - testable in SQL tests, harder to change; (c) a content import from a licensed source through a server job (PA-007) with a review step - largest, licence and rights unknown; (d) no generator, user-built plans only (PF-057) - no ADR. | The Facts rule and 7.2 item 4 (a recipe, nutrition or licence fact is never invented, it becomes an OPEN item); `domains.md` Derived values; ADR-006 line 31; entries PF-061, PF-062, PF-069, PF-070, PF-075.; competitor research (`competitor-research.md` lines as cited in the entry): PF-069 lines 1199, 1210, 1338; PF-061 lines 744, 974, 989 | 5: PF-061, PF-062, PF-069, PF-070, PF-075 | layer 1, PF-069 | PM-05 | OD-5 (1) | Sits beside ADR-006 and ADR-022. Depends on PA-004, PA-003 and PA-007. Depends on ADR-021 for PF-075 (OD-5). |"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PA-022 | model type: a generator, and a content import with licence terms (variant) | none (variant only) | 5 |"
         }
       ]
@@ -1386,11 +1388,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-01 Rule for new domains and domain edges\n\n- Decision to take: How a new domain, or a cross-domain edge that is not in the V1 TypeScript matrix, is added\n  (`domains.md:89-90`: such an edge is added to the matrix by the change that first needs it, with EN-7 checking that\n  it is also a domain edge), and which new domains are planned at all.\n- Options only: (a) keep the ADR-022 rule and decide per entry: each new domain gets its matrix row and test in the\n  change that first needs it; (b) decide one set of new domains and their edges in a single ADR before the first is\n  built (candidate names appear in ED-02, ED-04 and ED-11); (c) compose every cross-domain screen in `src/app`, the\n  one place that may import every domain index, and add no edges; (d) change an existing row of the domain table,\n  which only the owner can decide.\n- Why early: 48 entries depend on it (28 of them in layers 0 and 1). The entries assume edges that are not in the V1\n  TypeScript matrix (`domains.md:83-87`): PF-049 (transfer reading food), PF-120 and PF-121 (transfer and strength\n  reading coaching tables), PF-037 and PF-061 (food and strength), PF-060, PF-090, PF-134 and PF-139 (commerce or\n  discovery reaching consent or food), PF-073 (consent and food). Each new table's prefix fixes its owning domain for\n  the EN-8 key check, so the first migration of a new domain fixes the edge.\n- Earliest need: layer 0, lowest id PF-027.\n- Rules and ADRs touched: ADR-022 line 40 (matrix row and test together); `docs/flow-04/domains.md` rows 46-54, lines\n  77-90 and checks EN-1, EN-2, EN-3, EN-6, EN-7, EN-8; QG-10.\n- Needs ADR: yes by the entries' own marks for a new domain; whether an edge change alone is an ADR trigger is\n  question Q3 of the S22 overview and stays open for the owner.\n- Entries: PF-017, PF-025, PF-027, PF-029, PF-030, PF-031, PF-037, PF-041, PF-043, PF-044, PF-045, PF-047, PF-048,\n  PF-049, PF-050, PF-051, PF-052, PF-057, PF-059, PF-060, PF-061, PF-066, PF-073, PF-077, PF-078, PF-079, PF-081,\n  PF-083, PF-084, PF-085, PF-086, PF-087, PF-090, PF-091, PF-120, PF-121, PF-124, PF-132, PF-133, PF-134, PF-135,\n  PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-01 | Rule for new domains and domain edges | PF-017, PF-025, PF-027, PF-029, PF-030, PF-031, PF-037, PF-041, PF-043, PF-044, PF-045, PF-047, PF-048, PF-049, PF-050, PF-051, PF-052, PF-057, PF-059, PF-060, PF-061, PF-066, PF-073, PF-077, PF-078, PF-079, PF-081, PF-083, PF-084, PF-085, PF-086, PF-087, PF-090, PF-091, PF-120, PF-121, PF-124, PF-132, PF-133, PF-134, PF-135, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 (48) | 28 | yes (see block) |"
         }
       ]
@@ -1406,11 +1408,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-02 Placement of body, health and wellbeing data\n\n- Decision to take: Which folder and table prefix hold weight, measurements, cycle, digestion, medication, mood and\n  the body profile.\n- Options only: (a) one new body domain; (b) a body domain and a separate health domain, so consent and deletion rules\n  differ (PF-043 asks for this); (c) a second journal inside food or strength (PF-031 names it as an option); (d) the\n  existing `measurement` domain, which `domains.md:47` defines as pilot evidence only (PF-050 records that conflict).\n- Why early: 12 entries depend on it (11 of them in layers 0 and 1). PF-031 is a hard prerequisite of PF-017, PF-030\n  and PF-050; PF-025, PF-041, PF-044 and PF-048 name the same undecided home. Every one of them also needs ED-10 and\n  ED-12.\n- Earliest need: layer 0, lowest id PF-027.\n- Rules and ADRs touched: `docs/flow-04/domains.md:47`; EN-8; ADR-009 (two categories); ADR-021 (Proposed); QG-05.\n- Needs ADR: yes (PF-031, PF-041 and PF-043 each mark a new domain and a consent or data-protection decision).\n- Entries: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-047, PF-048, PF-050"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-02 | Placement of body, health and wellbeing data | PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-047, PF-048, PF-050 (12) | 11 | yes |"
         }
       ]
@@ -1426,11 +1428,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-03 Shared reference data: where it lives and who may read it\n\n- Decision to take: Where a read-only catalogue (foods, library recipes, workout ideas) lives, who may read it, and\n  how it is loaded.\n- Options only: (a) a food-owned table readable by every signed-in user, no client write policy, loaded by a\n  server-side bulk import (the PF-001 text); (b) a separate reference domain or schema; (c) read an outside catalogue\n  through a server function without storing it (PF-001 lists a 15-reads-per-minute limit for Open Food Facts reads);\n  (d) no shared catalogue, personal foods only (PF-004).\n- Why early: 19 entries depend on it (13 of them in layers 0 and 1). PF-001 is a hard prerequisite of 11 entries and\n  PF-069 of 4 more; PF-035 and PF-119 repeat the pattern for workout ideas. ADR-009 line 57 gives every journal table\n  a `client_id`, so a table without one is a new class of table.\n- Earliest need: layer 0, lowest id PF-001.\n- Rules and ADRs touched: EN-8; ADR-009 line 57; ADR-006 line 31; QG-12 (a USDA key would be a server secret); PF-001\n  licence and Romanian coverage are [VERIFY]; owner item OPEN-322 (provider, rights, cost).\n- Needs ADR: yes (PF-001: new CatalogProduct type and read function and a server-side import).\n- Entries: PF-001, PF-003, PF-006, PF-007, PF-008, PF-010, PF-011, PF-013, PF-016, PF-018, PF-020, PF-035, PF-056,\n  PF-061, PF-069, PF-070, PF-071, PF-097, PF-119"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-03 | Shared reference data | PF-001, PF-003, PF-006, PF-007, PF-008, PF-010, PF-011, PF-013, PF-016, PF-018, PF-020, PF-035, PF-056, PF-061, PF-069, PF-070, PF-071, PF-097, PF-119 (19) | 13 | yes |"
         }
       ]
@@ -1446,11 +1448,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-04 Shared entity set for plans, recipes and meal slots\n\n- Decision to take: Which domain owns the Recipe, the meal plan and the meal slot, and whether trainer-authored plans\n  and client plans share one set of tables.\n- Options only: (a) food owns Recipe, plan and meal slot; coaching owns trainer plans in separate tables; a screen in\n  `src/app` joins them; (b) one shared Plan entity with a source (self, generator, trainer) placed in one domain; (c)\n  a new planning domain; (d) coaching owns every plan and food reads it. Where `meal_slot` and the plan author live\n  must be fixed in the same decision (PF-012, PF-032, PF-062, PF-124).\n- Why early: 31 entries depend on it (14 of them in layers 0 and 1). PF-004 is a hard prerequisite of 15 entries and\n  PF-057 of 10; the chain PF-004, PF-057, PF-061, PF-062, PF-070, PF-075 reaches layer 4. PF-057 records that a\n  client-owned plan in food adds a model type next to coaching's Plan; PF-066 records that no domain owns a plan\n  spanning food and strength.\n- Earliest need: layer 0, lowest id PF-004.\n- Rules and ADRs touched: `docs/flow-04/domains.md:49,51`; EN-8; domains Derived values (SQL views only).\n- Needs ADR: yes (PF-057 and PF-066 name stop condition 1: a new model type and a boundary change).\n- Entries: PF-004, PF-005, PF-012, PF-032, PF-037, PF-038, PF-046, PF-054, PF-055, PF-056, PF-057, PF-058, PF-059,\n  PF-061, PF-062, PF-063, PF-064, PF-065, PF-066, PF-067, PF-068, PF-069, PF-070, PF-071, PF-073, PF-074, PF-075,\n  PF-076, PF-079, PF-111, PF-131"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-04 | Shared entity set for plans, recipes, meal slots | PF-004, PF-005, PF-012, PF-032, PF-037, PF-038, PF-046, PF-054, PF-055, PF-056, PF-057, PF-058, PF-059, PF-061, PF-062, PF-063, PF-064, PF-065, PF-066, PF-067, PF-068, PF-069, PF-070, PF-071, PF-073, PF-074, PF-075, PF-076, PF-079, PF-111, PF-131 (31) | 14 | yes |"
         }
       ]
@@ -1466,11 +1468,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-05 Contract-type policy for additive tables\n\n- Decision to take: Whether a new table, view or command over a new row shape needs its own ADR or may cite an\n  accepted one (questions Q1 to Q3 of the S22 overview).\n- Options only: (a) as the marks stand: an ADR per entry that creates a type (99 entries) and a cite for additive\n  columns (22); (b) one ADR per area that covers its additive tables, later entries cite it; (c) the owner reads \"not\n  additive\" in stop condition 7.2 item 1 as qualifying a contract type as well as a migration, which changes the 99\n  and 22.\n- Why early: 121 entries depend on it (76 of them in layers 0 and 1). It decides how many ADRs the plan needs before\n  the first table of layer 0 is built. 121 of the 143 entries carry a creates or cites mark; the counts depend only on\n  the reading, not on the design.\n- Earliest need: layer 0, lowest id PF-001.\n- Rules and ADRs touched: `docs/flow-07/operating-model.md` stop condition 7.2 item 1; QG-24; ADR-006 line 39; the\n  change classes quoted in the S22 overview.\n- Needs ADR: no ADR of the plan: it is an owner reading of the operating model; the answer is written into\n  `operating-model.md` or `change-management.md` [VERIFY which file the owner wants it in].\n- Entries: PF-001, PF-002, PF-003, PF-004, PF-005, PF-006, PF-007, PF-008, PF-009, PF-011, PF-012, PF-013, PF-014,\n  PF-015, PF-016, PF-017, PF-018, PF-019, PF-020, PF-021, PF-024, PF-025, PF-026, PF-028, PF-029, PF-030, PF-031,\n  PF-032, PF-033, PF-034, PF-036, PF-037, PF-038, PF-039, PF-040, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046,\n  PF-047, PF-048, PF-049, PF-050, PF-052, PF-054, PF-055, PF-056, PF-057, PF-058, PF-059, PF-060, PF-061, PF-062,\n  PF-063, PF-064, PF-065, PF-066, PF-067, PF-069, PF-070, PF-071, PF-072, PF-073, PF-075, PF-076, PF-077, PF-078,\n  PF-079, PF-080, PF-081, PF-082, PF-084, PF-086, PF-087, PF-088, PF-090, PF-091, PF-092, PF-093, PF-095, PF-096,\n  PF-097, PF-098, PF-099, PF-106, PF-107, PF-110, PF-111, PF-112, PF-113, PF-114, PF-115, PF-116, PF-117, PF-118,\n  PF-119, PF-120, PF-121, PF-123, PF-124, PF-125, PF-126, PF-127, PF-128, PF-129, PF-130, PF-131, PF-132, PF-133,\n  PF-134, PF-135, PF-136, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-05 | Contract-type policy for additive tables | PF-001, PF-002, PF-003, PF-004, PF-005, PF-006, PF-007, PF-008, PF-009, PF-011, PF-012, PF-013, PF-014, PF-015, PF-016, PF-017, PF-018, PF-019, PF-020, PF-021, PF-024, PF-025, PF-026, PF-028, PF-029, PF-030, PF-031, PF-032, PF-033, PF-034, PF-036, PF-037, PF-038, PF-039, PF-040, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-049, PF-050, PF-052, PF-054, PF-055, PF-056, PF-057, PF-058, PF-059, PF-060, PF-061, PF-062, PF-063, PF-064, PF-065, PF-066, PF-067, PF-069, PF-070, PF-071, PF-072, PF-073, PF-075, PF-076, PF-077, PF-078, PF-079, PF-080, PF-081, PF-082, PF-084, PF-086, PF-087, PF-088, PF-090, PF-091, PF-092, PF-093, PF-095, PF-096, PF-097, PF-098, PF-099, PF-106, PF-107, PF-110, PF-111, PF-112, PF-113, PF-114, PF-115, PF-116, PF-117, PF-118, PF-119, PF-120, PF-121, PF-123, PF-124, PF-125, PF-126, PF-127, PF-128, PF-129, PF-130, PF-131, PF-132, PF-133, PF-134, PF-135, PF-136, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 (121) | 76 | owner reading |"
         }
       ]
@@ -1486,11 +1488,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-06 Files and private media storage\n\n- Decision to take: Whether the app stores files on the server, in which bucket layout, with which read rule and\n  delete rule.\n- Options only: (a) private Supabase Storage buckets with policies that call `private.can_read` and short-lived signed\n  reads (PF-009, PF-044); (b) device-only images that never reach the server (PF-052 and PF-077 draw them on the\n  canvas and share them); (c) no files in the product.\n- Why early: 8 entries depend on it (4 of them in layers 0 and 1). ADR-009 lines 46-47 say no V1-eligible feature\n  needs files, so no bucket, policy or delete cascade exists; PF-009 sets the first pattern and PF-007, PF-044,\n  PF-097, PF-140 and PF-141 reuse it. The bucket layout, backup scope and content-security-policy change are shared by\n  all of them.\n- Earliest need: layer 0, lowest id PF-009.\n- Rules and ADRs touched: ADR-009 Files; `docs/flow-04/data-model.md:1810` (D-418, no file storage); ADR-016; EN-5;\n  ADR-020; QG-05.\n- Needs ADR: yes (PF-009: a new storage surface and authorization on media).\n- Entries: PF-007, PF-009, PF-035, PF-044, PF-082, PF-097, PF-140, PF-141"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-06 | Files and private media storage | PF-007, PF-009, PF-035, PF-044, PF-082, PF-097, PF-140, PF-141 (8) | 4 | yes |"
         }
       ]
@@ -1506,11 +1508,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-07 Server-side code runtime and secrets\n\n- Decision to take: Where code runs that SQL cannot do (imports, webhooks, provider calls, auth-user deletion,\n  scheduled sends), and how its secrets are held.\n- Options only: (a) SQL functions only, plus a scheduled database job where the plan allows it (`pg_cron` availability\n  is [VERIFY]); (b) Supabase Edge Functions with project secrets (PF-082, PF-087, PF-088, PF-092 name them); (c) a\n  separate worker host, which is a new origin (ED-08).\n- Why early: 11 entries depend on it (7 of them in layers 0 and 1). No server function exists today. ADR-006 allows\n  Edge Functions only where SQL cannot do the work, so each entry above must justify it; the first one fixes the\n  deploy path, the secret store and the test pattern that the others copy.\n- Earliest need: layer 0, lowest id PF-001.\n- Rules and ADRs touched: ADR-006 line 31; ADR-015 line 30; QG-12; ADR-019 (deploy after CI); ADR-017 (tests).\n- Needs ADR: yes (PF-001, PF-082, PF-087 and PF-088 each mark Edge Functions or a server secret as a trigger).\n- Entries: PF-001, PF-007, PF-069, PF-072, PF-082, PF-087, PF-088, PF-090, PF-092, PF-128, PF-129"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-07 | Server-side runtime and secrets | PF-001, PF-007, PF-069, PF-072, PF-082, PF-087, PF-088, PF-090, PF-092, PF-128, PF-129 (11) | 7 | yes |"
         }
       ]
@@ -1526,11 +1528,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-08 Outside origins and the single network door\n\n- Decision to take: Under which rule a provider origin may be added: every call behind a server function, or an\n  allow-listed origin in the client.\n- Options only: (a) the client never contacts a provider; only a server function does, so EN-5 stays as it is; (b) an\n  allow-list of origins with one ADR per origin and a content-security-policy entry; (c) no outside origin at all, so\n  the affected entries are dropped or kept on-device.\n- Why early: 32 entries depend on it (18 of them in layers 0 and 1). The 32 entries include 16 that name an origin as\n  the base case, 9 that name one as a variant (for example a CDN-served decoder in PF-003, an outside matcher in\n  PF-013) and the commerce entries that hard-need PF-087. Taking the rule late means each provider is argued\n  separately.\n- Earliest need: layer 0, lowest id PF-001.\n- Rules and ADRs touched: EN-5; QG-08; QG-12; ADR-016; the content security policy of ADR-018 and ADR-021 (named in\n  PF-029 and PF-143 text); `domains.md:161`.\n- Needs ADR: yes (each of the 16 base-case entries marks 7.2 item 1: network boundary or new origin).\n- Entries: PF-001, PF-003, PF-007, PF-013, PF-015, PF-029, PF-036, PF-049, PF-055, PF-058, PF-072, PF-076, PF-081,\n  PF-082, PF-085, PF-086, PF-087, PF-089, PF-090, PF-091, PF-092, PF-096, PF-103, PF-110, PF-135, PF-137, PF-138,\n  PF-139, PF-140, PF-141, PF-142, PF-143"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-08 | Outside origins and the network door | PF-001, PF-003, PF-007, PF-013, PF-015, PF-029, PF-036, PF-049, PF-055, PF-058, PF-072, PF-076, PF-081, PF-082, PF-085, PF-086, PF-087, PF-089, PF-090, PF-091, PF-092, PF-096, PF-103, PF-110, PF-135, PF-137, PF-138, PF-139, PF-140, PF-141, PF-142, PF-143 (32) | 18 | yes |"
         }
       ]
@@ -1546,11 +1548,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-09 Notification and scheduler mechanism\n\n- Decision to take: How a reminder, scheduled message or digest is delivered and what triggers it.\n- Options only: (a) email through the existing SMTP sender, triggered by a scheduled database job and a server\n  function; (b) opt-in web push for installed apps, with a signing library (`web-push`, MPL-2.0, in the verified\n  table) and a service-worker handler; (c) in-app prompts shown when the app opens (PF-130 uses this); (d) none.\n- Why early: 7 entries depend on it (7 of them in layers 0 and 1). ADR-002 says email first and that no feature may\n  depend on push; F-009 (notification delivery) is conditional and has no table. The preference table, the scheduler\n  and the message template are shared by every reminder or digest.\n- Earliest need: layer 0, lowest id PF-047.\n- Rules and ADRs touched: ADR-002 lines 48-49; ADR-008; QG-05 (no journal content in the message); ED-07.\n- Needs ADR: yes (PF-092 and PF-103 mark the push path; PF-128 marks a delivery channel).\n- Entries: PF-047, PF-080, PF-087, PF-092, PF-103, PF-128, PF-129"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-09 | Notification and scheduler | PF-047, PF-080, PF-087, PF-092, PF-103, PF-128, PF-129 (7) | 7 | yes |"
         }
       ]
@@ -1566,11 +1568,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-10 Consent categories and relationship kinds beyond workouts and nutrition\n\n- Decision to take: How a new data kind or a new kind of relationship (specialist, friend, circle) enters the single\n  authorization predicate.\n- Options only: (a) add a category to the constant and to every journal table; (b) an owner-only class with no trainer\n  path, so no grant is needed (PF-043 and PF-047 propose this first); (c) a `kind` column on `consent_relationships`\n  (PF-076, PF-078); (d) separate relationship tables per kind (PF-078 alternative, PF-080 circles).\n- Why early: 24 entries depend on it (20 of them in layers 0 and 1). Today the constant has two values and the grant\n  model keys on them. The body entries (ED-02), the coaching extensions and the social entries each ask for a\n  different answer; the predicate `private.can_read` is shared, so a late change rewrites every policy that calls it.\n- Earliest need: layer 0, lowest id PF-027.\n- Rules and ADRs touched: ADR-009 lines 37, 57, 96-97; ADR-007; `src/domains/consent/model/types.ts:10`;\n  `docs/flow-04/data-model.md:192`; stop condition 7.2 item 1 (authorization).\n- Needs ADR: yes (PF-031, PF-076, PF-078, PF-080 and PF-084 each mark authorization or a new category).\n- Entries: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050,\n  PF-059, PF-066, PF-076, PF-078, PF-080, PF-081, PF-084, PF-098, PF-108, PF-127, PF-130"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-10 | Consent categories and relationship kinds | PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-059, PF-066, PF-076, PF-078, PF-080, PF-081, PF-084, PF-098, PF-108, PF-127, PF-130 (24) | 20 | yes |"
         }
       ]
@@ -1586,11 +1588,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-11 Public, signed-out and anonymous access\n\n- Decision to take: Whether any read or route is allowed without a signed-in actor, and in which form.\n- Options only: (a) static signed-out pages with compiled data and no database read (PF-060, PF-083); (b)\n  published-only views readable by the anonymous role (PF-132); (c) Supabase anonymous sign-ins, so every row still\n  has an owner (PF-096); (d) none.\n- Why early: 8 entries depend on it (5 of them in layers 0 and 1). ADR-009 denies by default and QG-13 says anonymous\n  is denied (quoted in PF-060); a public route class does not exist. PF-081 and PF-096 (layer 0) and PF-029 and PF-059\n  (layer 1) need it first; PF-132 (layer 4) and the discovery and commerce entries stack on it.\n- Earliest need: layer 0, lowest id PF-081.\n- Rules and ADRs touched: ADR-009; ADR-007; `domains.md:53`; QG-13; ADR-016 (no analytics on a public page).\n- Needs ADR: yes (PF-059, PF-081, PF-096 and PF-132 mark an authorization or authentication change).\n- Entries: PF-029, PF-059, PF-060, PF-081, PF-084, PF-096, PF-132, PF-133"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-11 | Public, signed-out and anonymous access | PF-029, PF-059, PF-060, PF-081, PF-084, PF-096, PF-132, PF-133 (8) | 5 | yes |"
         }
       ]
@@ -1606,11 +1608,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "#### ED-12 Basis for sensitive health data\n\n- Decision to take: Whether Ritm stores data the entries call health data, and under which consent basis; it gates\n  ED-02 and ED-10.\n- Options only: (a) treat it as data concerning health and add explicit-consent flows; (b) treat it as non-health\n  data, which ADR-021 lists as legal exposure if wrong; (c) keep such data out of the product.\n- Why early: 18 entries depend on it (14 of them in layers 0 and 1). ADR-021 is still Proposed (owner decision\n  required), and the entries name it as the open owner item for weight, measurements, cycle, digestion, medication,\n  allergy, fasting and any processor that receives health-adjacent data. No schema for those entries should be built\n  before it.\n- Earliest need: layer 0, lowest id PF-027.\n- Rules and ADRs touched: ADR-021 (Proposed), lines 13-17 and 44; OD-5 (named in PF-075 and PF-078 text); QG-05; the\n  Facts rule (no invented legal fact).\n- Needs ADR: ADR-021 needs the owner's decision first; the entries then cite it.\n- Entries: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048,\n  PF-050, PF-063, PF-075, PF-078, PF-082"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "#### ED-12 Basis for sensitive health data\n\n- Decision to take: Whether Reps stores data the entries call health data, and under which consent basis; it gates\n  ED-02 and ED-10.\n- Options only: (a) treat it as data concerning health and add explicit-consent flows; (b) treat it as non-health\n  data, which ADR-021 lists as legal exposure if wrong; (c) keep such data out of the product.\n- Why early: 18 entries depend on it (14 of them in layers 0 and 1). ADR-021 is still Proposed (owner decision\n  required), and the entries name it as the open owner item for weight, measurements, cycle, digestion, medication,\n  allergy, fasting and any processor that receives health-adjacent data. No schema for those entries should be built\n  before it.\n- Earliest need: layer 0, lowest id PF-027.\n- Rules and ADRs touched: ADR-021 (Proposed), lines 13-17 and 44; OD-5 (named in PF-075 and PF-078 text); QG-05; the\n  Facts rule (no invented legal fact).\n- Needs ADR: ADR-021 needs the owner's decision first; the entries then cite it.\n- Entries: PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048,\n  PF-050, PF-063, PF-075, PF-078, PF-082"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-12 | Sensitive health data basis | PF-017, PF-025, PF-027, PF-030, PF-031, PF-041, PF-042, PF-043, PF-044, PF-045, PF-046, PF-047, PF-048, PF-050, PF-063, PF-075, PF-078, PF-082 (18) | 14 | owner decision on ADR-021 |"
         }
       ]
@@ -1626,11 +1628,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-13 Account deletion, data export and retention\n\n- Decision to take: One rule for deleting a person's rows across domains and the auth user, for what a data export\n  contains, and for how long operation receipts and pilot events are kept.\n- Options only: (a) one `identity_delete_account` function cascading over every owning domain; (b) a delete function\n  per domain called in order; (c) soft delete with a retention period, whose length is a legal fact and an OPEN item.\n- Why early: 4 entries depend on it (3 of them in layers 0 and 1). Four entries name it directly; every client-owned\n  table that later entries add must follow the same foreign-key and cascade rule, and EN-8 checks those keys. Counting\n  the entries that add a client-owned table gives the number in section 1.\n- Earliest need: layer 0, lowest id PF-049.\n- Rules and ADRs touched: ADR-021 line 44; stop condition 2 (deletes user data); QG-10; EN-8; PF-088 text on receipts\n  and pilot events.\n- Needs ADR: yes (PF-088: deletion of user data and a privileged server call).\n- Entries: PF-049, PF-087, PF-088, PF-096"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-13 | Account deletion, export and retention | PF-049, PF-087, PF-088, PF-096 (4) | 3 | yes |"
         }
       ]
@@ -1646,11 +1648,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-14 Native shell\n\n- Decision to take: Whether a native or hybrid shell is in scope at all.\n- Options only: (a) stay a PWA and use file import only (PF-036 path A); (b) a Capacitor shell with a health plugin,\n  as ADR-002 option C (PF-036 path B); (c) a separate native watch companion (PF-039); (d) none.\n- Why early: 4 entries depend on it (3 of them in layers 0 and 1). PF-036 and PF-039 are layer 0 entries; PF-126 and\n  PF-091 follow. It changes the platform decision, sign-in storage and the device store, so the web code would be\n  shaped differently if taken late.\n- Earliest need: layer 0, lowest id PF-036.\n- Rules and ADRs touched: ADR-002 option C (line 38) and line 50; ADR-010; ADR-007.\n- Needs ADR: yes (PF-036 path B and PF-039).\n- Entries: PF-036, PF-039, PF-091, PF-126"
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-14 | Native shell | PF-036, PF-039, PF-091, PF-126 (4) | 3 | yes |"
         }
       ]
@@ -1666,11 +1668,11 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "#### ED-15 Offline behaviour and the device store\n\n- Decision to take: Whether more than the workout draft becomes device-durable, and whether finishing a workout may be\n  queued.\n- Options only: (a) keep ADR-010 as it is; (b) extend the pending queue to the finish command (PF-125); (c) allow a\n  few device-only settings and caches (PF-095 theme, PF-093 cached summary, PF-101 wizard state).\n- Why early: 11 entries depend on it (10 of them in layers 0 and 1). ADR-010 says only the workout draft is\n  device-durable and that offline finishing is not built; the device store is at version 1, so each added field is a\n  schema change. PF-116, PF-117 and PF-118 add draft fields now.\n- Earliest need: layer 0, lowest id PF-036.\n- Rules and ADRs touched: ADR-010 lines 45 and 97; `docs/flow-04/data-model.md:1811` and `:1820` (D-419, D-429);\n  device store schema is a 7.2 item 1 trigger.\n- Needs ADR: yes (PF-125 reverses ADR-010; PF-095, PF-093 and PF-101 touch the device store).\n- Entries: PF-036, PF-039, PF-093, PF-095, PF-100, PF-101, PF-109, PF-116, PF-117, PF-118, PF-125\n\nDecisions considered and not marked early: the chart or PDF library (the entries prefer inline SVG and the browser\nprint dialog and add no dependency, PF-051 and PF-053), the recognition, speech and checkout provider names (they\ninherit ED-07, ED-08 and ED-12 and are owner choices), and recipe or diet content (a domain fact the Facts rule keeps\nout of this plan)."
         },
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| ED-15 | Offline and device store | PF-036, PF-039, PF-093, PF-095, PF-100, PF-101, PF-109, PF-116, PF-117, PF-118, PF-125 (11) | 10 | yes |"
         }
       ]
@@ -1687,7 +1689,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-001 | Reading of stop condition 7.2 item 1 (S22 questions Q1 and Q2): does a new type for an additive table need its own ADR, and does \"contract type\" mean a TypeScript type or any contract entry? | PA-005, PA-016, PA-017, PA-018; 121 entries (ED-05); 97 tasks cite PA-005 (first PT-001) | (a) an ADR per entry that creates a type (99 entries) and a cite for 22; (b) one ADR per area; (c) \"not additive\" also qualifies a contract type (ED-05) | Owner reading; the answer goes into `operating-model.md` or `change-management.md` [VERIFY which file] | none found | PM-01 |"
         }
       ]
@@ -1704,7 +1706,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-002 | Reading of stop condition 7.2 item 1 (S22 question Q3): is a domain edge that is not in the V1 TypeScript matrix of `domains.md:83-87` an ADR trigger by itself? | PA-001; 48 entries (ED-01, 28 in layers 0 and 1); PT: PT-020, PT-216, PT-229, PT-245, PT-249 (PF: PF-037, PF-049, PF-057, PF-073, PF-079) | (a) keep the ADR-022 rule per entry; (b) one ADR for the new domains and edges; (c) compose in `src/app`, no edge; (d) change a domain table row (ED-01) | Owner reading | none found | PM-01 |"
         }
       ]
@@ -1720,7 +1722,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-004 | Is signed-out or anonymous use wanted, in which form, and which service guards it against abuse? | PA-011; PF-029, PF-059, PF-060, PF-081, PF-084, PF-096, PF-132, PF-133 (ED-11); PT: PT-765, PT-767 | (a) static signed-out pages; (b) published-only views for the anonymous role; (c) anonymous sign-in; (d) none (ED-11) | Owner; abuse-protection service and spend are owner actions (7.2 item 3) | none found | PM-07 |"
         }
       ]
@@ -1736,7 +1738,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-007 | Is social sharing between athletes (a friend relationship kind) in scope? | PA-010, PA-012; PF-078; PT: PT-740 | not stated in the entries | Owner scope decision (7.2 item 7) | none found | PM-07 |"
         }
       ]
@@ -1745,14 +1747,15 @@
       "number": 89,
       "title": "Does a signed-URL read from private file storage count as a new runtime origin, and is the Files clause of ADR-021 accepted?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: yes, a signed-URL read from private file storage counts as a new runtime origin (EN-5, QG-08 review, listed), and the Files clause of ADR-021 is accepted.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-009"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-009 | Does a signed-URL read from private file storage count as a new runtime origin, and is the Files clause of ADR-021 accepted? | PA-008, PA-007; ED-06 (8 entries); ADR-021 Proposed; PT: PT-627, PT-629, PT-701 (PF: PF-009, PF-097) | not stated in the entries | Owner reading; evidence: the Supabase Storage access-control page opened in S20 and the ADR-021 text | none found | PM-06 |"
         }
       ]
@@ -1769,7 +1772,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-010 | Which entries that the approved scope does not select does the owner select (71 not selected, 55 not in the register, the unselected part of 5 mixed entries)? | all milestones; 185 tasks name an owner selection or scope decision (first PT-002); 7.2 item 7 | select, defer or reject per entry (change-management section 7 options) | Owner (class C5 of `change-management.md`) | none found | PM-01 |"
         }
       ]
@@ -1785,7 +1788,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-011 | Is the membership screen of PF-088 split from its deletion and privacy part, so that the selected part stays out of the deferred commerce milestones? | PF-088, PF-090; PM-09 placement (S27 scope reading, [VERIFY the edge]); PT: PT-1024, PT-1025, PT-1026, PT-1027 | split the entry or keep it whole | Owner scope decision; the S24 edge to PF-090 is to be re-checked | none found | PM-09 |"
         }
       ]
@@ -1802,7 +1805,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-012 | Is a specialist position (a second kind of position in an accepted relationship) in scope? | PA-010, PA-004; PF-076 (12 entries need it); PT: PT-024 | not stated beyond \"a `kind` on `consent_relationships`\" | Owner scope decision; OD-5 for the legal basis (7.2 items 1 and 3) | none found (OPEN-317, OPEN-318 and OPEN-325 are about ending a connection) | PM-01 |"
         }
       ]
@@ -1819,14 +1822,14 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-013 | Which formula gives a calorie-burn estimate for activity entries? | PF-034; PT: PT-008 | not stated; the task lists the estimate as an OPEN item, not designed | Owner supplies the source (7.2 item 4) | none found | PM-01 |"
         }
       ]
     },
     {
       "number": 94,
-      "title": "How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Ritm rule)?",
+      "title": "How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Reps rule)?",
       "kind": "decision",
       "status": "answered",
       "answer": "Owner 2026-12-15 (MVP questions in bulk): A repeat may run up to 7 days, with a preview of the days and a confirm before saving.",
@@ -1836,8 +1839,8 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PO-014 | How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Ritm rule)? | PA-005; PF-014; PT: PT-003 | not stated | Owner decision (7.2 item 3) | none found | PM-01 |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PO-014 | How many days may a repeat run, and does it show a preview and need a confirm (the competitor's 7 is not a Reps rule)? | PA-005; PF-014; PT: PT-003 | not stated | Owner decision (7.2 item 3) | none found | PM-01 |"
         }
       ]
     },
@@ -1852,7 +1855,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-016 | How does the pilot operator hold access to the pilot read functions from the client? | PA-005, PA-020; PF-099; PT: PT-039, PT-041 | not stated; how the role is held is [VERIFY] | Evidence: a read of the operator functions and roles (7.2 item 1 if authorization changes) | none found | PM-01 |"
         }
       ]
@@ -1869,7 +1872,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-017 | Is `pg_cron` (or another scheduler) available on the plan the owner picks under OD-1? | PA-007, PA-009; PF-092, PF-128; PT: PT-032, PT-550 | not stated | Evidence: the provider documentation for the chosen plan; OA-01 for the plan and spend | none found | PM-01 |"
         }
       ]
@@ -1886,7 +1889,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-018 | Which credential and provider deliver a push notification at the end of a rest timer? | PA-008, PA-009; PF-103; PT: PT-049 | not stated; `web-push` 4.0.0 (MPL-2.0) was verified in S20, no provider was | Owner (credential, 7.2 item 3) | none found | PM-01 |"
         }
       ]
@@ -1903,7 +1906,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-019 | What does the platform do with background timers and the screen wake lock during a rest countdown? | PF-103; PT: PT-047 | not stated | Evidence: platform documentation or a device test ([VERIFY] in the task) | none found | PM-01 |"
         }
       ]
@@ -1912,14 +1915,15 @@
       "number": 99,
       "title": "Which reference intake values, from which source and for which nutrients, does the nutrient analysis compare against?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: EFSA reference values (PRI/AI) by age and sex (EFSA DRV summary report 2017).",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-021"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-021 | Which reference intake values, from which source and for which nutrients, does the nutrient analysis compare against? | PF-019; PT: PT-211, PT-213 | not stated | Owner supplies the source (7.2 item 4) | none found | PM-03 |"
         }
       ]
@@ -1928,14 +1932,15 @@
       "number": 100,
       "title": "What is a saved meal, and how does it relate to the undefined meal group of the register?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: a saved meal is a reusable template of foods and portions, logged in one tap; the register's meal group stays only the diary slot (breakfast, lunch...).",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-022"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-022 | What is a saved meal, and how does it relate to the undefined meal group of the register? | PF-005; PT: PT-207 | not stated | Owner scope answer against the two nearest register rows | none found | PM-03 |"
         }
       ]
@@ -1944,14 +1949,15 @@
       "number": 101,
       "title": "What is the carbohydrate timing rule (hours before a session, grams), who writes the rules, and what is the weekly cap?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: trainers write the rule; default 1-2 g/kg carbohydrate 2-3 hours before the session, advisory only; the weekly cap is trainer-set with no default.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-023"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-023 | What is the carbohydrate timing rule (hours before a session, grams), who writes the rules, and what is the weekly cap? | PA-004, PA-017; PF-038; PT: PT-220, PT-221 | not stated; \"up to 3 a week\" is a competitor description | Owner supplies the rule (7.2 item 4) | none found | PM-03 |"
         }
       ]
@@ -1960,14 +1966,15 @@
       "number": 102,
       "title": "What rule combines ingredient quantities across recipes (units, rounding)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: merge by food id; convert within mass (g/kg) and volume (ml/l) families, never between them; countables summed as pieces; round up to a buyable step.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-024"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-024 | What rule combines ingredient quantities across recipes (units, rounding)? | PA-004, PA-017; PF-054; PT: PT-224, PT-226 | not stated | Owner supplies the rule (7.2 item 4) | none found | PM-03 |"
         }
       ]
@@ -1976,14 +1983,15 @@
       "number": 103,
       "title": "In which order are prep tasks sequenced?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: longest passive time first, shared ingredient prep done once, portioning last, cooling before storage; the user may reorder manually.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-025"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-025 | In which order are prep tasks sequenced? | PA-004, PA-017; PF-065; PT: PT-237, PT-239 | not stated | Owner supplies the rule (7.2 item 4) | none found | PM-03 |"
         }
       ]
@@ -1992,14 +2000,15 @@
       "number": 104,
       "title": "What is the cost scale for recipes?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: three cost bands per serving (cheap, medium, expensive).",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-026"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-026 | What is the cost scale for recipes? | PA-003, PA-004; PF-071; PT: PT-621 | not stated | Owner supplies the scale (7.2 item 4) | none found | PM-06 |"
         }
       ]
@@ -2008,14 +2017,15 @@
       "number": 105,
       "title": "What subtraction rule gives net carbohydrate from carbohydrate, fibre and sugar alcohols?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: net carbohydrate = carbohydrate minus fibre (the EU label view); sugar alcohols are not subtracted.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-027"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-027 | What subtraction rule gives net carbohydrate from carbohydrate, fibre and sugar alcohols? | PF-021, PF-020; PT: PT-601 | not stated | Owner supplies the rule (7.2 item 4) | none found | PM-06 |"
         }
       ]
@@ -2024,14 +2034,15 @@
       "number": 106,
       "title": "Which nutrition rules, baseline targets and goal rules drive the plan generator?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: inputs are kcal and macro targets, diet, allergens, meals per day and training days; rules: higher carbohydrate on training days, protein spread over 3 or more meals; goal rules are set by the trainer.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-028"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-028 | Which nutrition rules, baseline targets and goal rules drive the plan generator? | PA-022, PA-004; PF-061, PF-062, PF-070; PT: PT-614, PT-617, PT-618 | not stated | Owner supplies the rules (7.2 item 4) | none found | PM-06 |"
         }
       ]
@@ -2047,7 +2058,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-030 | What is the source of allergen and cooking-time tags? | PA-022, PA-012; PF-063; PT: PT-832, PT-833 | not stated | Owner supplies a safety source (7.2 item 4); OD-5 | none found | PM-08 |"
         }
       ]
@@ -2063,7 +2074,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-031 | How many meals and at which times does the three-meal plan variant use? | PA-022; PF-046; PT: PT-824 | not stated | Owner supplies the rule (7.2 item 4) | none found | PM-08 |"
         }
       ]
@@ -2073,13 +2084,13 @@
       "title": "Which formulas and activity factors does the body-stat calculator use, what are the sample-week rules, and who may set goals?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): Mifflin-St Jeor times standard activity factors, labelled as an estimate, and Katch-McArdle when body fat is known. Still open: the sample-week rules and who may set goals.",
       "was": [
         "PO-032"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-032 | Which formulas and activity factors does the body-stat calculator use, what are the sample-week rules, and who may set goals? | PA-002, PA-001; PF-026, PF-027, PF-029; PT: PT-403, PT-705, PT-816 | not stated | Owner supplies the formulas (7.2 item 4) | none found | PM-04 |"
         }
       ]
@@ -2095,7 +2106,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-033 | What are the weekly weight check-in adjustment rule and its limits, and the life-stage adjustment rule? | PA-010, PA-020; PF-030, PF-098; PT: PT-819, PT-842, PT-843, PT-844 | not stated | Owner supplies the rule (7.2 item 4); OD-5 | none found | PM-08 |"
         }
       ]
@@ -2104,14 +2115,15 @@
       "number": 111,
       "title": "Which ranges and pattern rules does the trend analysis use?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: ranges 7, 30 and 90 days; weight trend is an exponential moving average; fewer than 5 of 7 days logged shows 'not enough data'.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-034"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-034 | Which ranges and pattern rules does the trend analysis use? | PA-005; PF-024; PT: PT-102 | not stated | Owner choice | none found | PM-02 |"
         }
       ]
@@ -2128,7 +2140,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-035 | Which formula estimates a one-rep max? | PF-122; PT: PT-107 | not stated | Owner choice (7.2 item 4) | none found | PM-02 |"
         }
       ]
@@ -2145,7 +2157,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-036 | Do volume totals include warm-up sets by default? | PA-015; PF-117; PT: PT-437, PT-438 | not stated | Owner records the totals rule | none found | PM-04 |"
         }
       ]
@@ -2162,7 +2174,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-037 | Which scale records perceived effort on a set? | PF-118; PT: PT-439, PT-441 | not stated | Owner choice | none found | PM-04 |"
         }
       ]
@@ -2172,13 +2184,13 @@
       "title": "When does a week start, and what carries over in the flexible weekly calorie budget?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): a week starts on Monday (D-334). Still open: what carries over in the flexible weekly budget.",
       "was": [
         "PO-039"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-039 | When does a week start, and what carries over in the flexible weekly calorie budget? | PF-033; PT: PT-409, PT-410 | not stated | Owner supplies the rule | none found | PM-04 |"
         }
       ]
@@ -2187,14 +2199,15 @@
       "number": 116,
       "title": "What does the weekly summary contain, what is its scope, and how often is the recall sheet shown?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: Monday-to-Sunday summary of the athlete's own data (average kcal and macros against target, adherence days, weight trend, training volume); the recall sheet is shown monthly or on trainer request; the trainer sees it only with consent.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-040"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-040 | What does the weekly summary contain, what is its scope, and how often is the recall sheet shown? | PF-052; PT: PT-419, PT-420, PT-421, PT-422 | not stated | Owner choice; F-025 selection for the trainer table | none found | PM-04 |"
         }
       ]
@@ -2211,7 +2224,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-041 | Which values does the food comparison compare? | PF-010; PT: PT-512 | not stated | Owner choice | none found | PM-05 |"
         }
       ]
@@ -2221,13 +2234,13 @@
       "title": "What does a food rating mean (taste or health), and which scale does it use?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): a food rating means taste. Still open: the scale.",
       "was": [
         "PO-042"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-042 | What does a food rating mean (taste or health), and which scale does it use? | PA-017; PF-016; PT: PT-519, PT-520 | (a) taste; (b) health; the scale is also an owner choice and no value is proposed here | Owner decision | none found | PM-05 |"
         }
       ]
@@ -2236,14 +2249,15 @@
       "number": 119,
       "title": "What is the source and formula of the Nutri-Score grade?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: show Open Food Facts' precomputed Nutri-Score grade with its source; no own formula; no grade when the product has none.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-043"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-043 | What is the source and formula of the Nutri-Score grade? | PA-016, PA-017, OPEN-322; PF-006; PT: PT-508, PT-509 | not stated | Owner supplies the source and formula (7.2 item 4) | none found | PM-05 |"
         }
       ]
@@ -2252,14 +2266,15 @@
       "number": 120,
       "title": "Which source field maps to the verified-foods quality flag?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: verified = Open Food Facts 'checked' state, no data-quality errors, nutrition facts present. The field names and the 'checked' state must be confirmed against the Open Food Facts schema before Task 269 builds it.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-044"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-044 | Which source field maps to the verified-foods quality flag? | PA-016, PA-017, OPEN-322; PF-018; PT: PT-521 | not stated | Owner confirms the source field | none found | PM-05 |"
         }
       ]
@@ -2268,14 +2283,15 @@
       "number": 121,
       "title": "Which nutrients does micronutrient tracking list?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: micronutrient tracking lists only the nutrients food labels usually print.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-045"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-045 | Which nutrients does micronutrient tracking list? | PA-016, PA-021; PF-020; PT: PT-523 | not stated | Owner supplies the list (7.2 item 4) | none found | PM-05 |"
         }
       ]
@@ -2291,7 +2307,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-047 | Which measurement, digestion, side-effect and health-metric kinds exist, and which domain holds them? | PA-002, PA-010, PA-012, OD-5; PF-025, PF-041, PF-045, PF-047, PF-048; PT: PT-712, PT-728, PT-732, PT-736, PT-812 | not stated | Owner supplies the lists; OD-5 first (7.2 items 3 and 4) | none found | PM-07 |"
         }
       ]
@@ -2307,7 +2323,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-049 | How are planned meals created for the Today checklist? | PF-066; PT: PT-835 | not stated | Owner choice | none found | PM-08 |"
         }
       ]
@@ -2316,14 +2332,15 @@
       "number": 124,
       "title": "Which concrete capability does the store wording \"advanced calorie tools\" promise?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: 'advanced calorie tools' means custom kcal and macro goals, the flexible weekly budget and trend-based target adjustment.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-050"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-050 | Which concrete capability does the store wording \"advanced calorie tools\" promise? | PF-023; PT: PT-100 | record the answer or close the entry | Owner (7.2 items 4 and 7) | none found | PM-02 |"
         }
       ]
@@ -2332,14 +2349,15 @@
       "number": 125,
       "title": "Which concrete capability does the Meal Prep Mode and Diet Preference help text mean (batch prep, a diet type for plans, or something else)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: both: batch prep (the Prep Session) and a diet-type preference that feeds generated plans.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-051"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-051 | Which concrete capability does the Meal Prep Mode and Diet Preference help text mean (batch prep, a diet type for plans, or something else)? | PF-074; PT: PT-248 | record the answer or close the entry | Owner (7.2 items 4 and 7) | none found | PM-03 |"
         }
       ]
@@ -2349,13 +2367,13 @@
       "title": "Which devices, tablet widths and phones does the plan target, and may a device be bought for the decoder check?",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): phones 360-430 px; tablets responsive at 768 and 820 px, no separate tablet layout. Still open: whether a device may be bought for the decoder check.",
       "was": [
         "PO-052"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-052 | Which devices, tablet widths and phones does the plan target, and may a device be bought for the decoder check? | PF-094, PF-039, PF-093, PF-003; PT: PT-106, PT-412, PT-423, PT-507 | not stated | Owner (expenditure, 7.2 item 3) | none found | PM-02 |"
         }
       ]
@@ -2371,7 +2389,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-053 | What are the support channel and address shown on the account screen? | PF-089; PT: PT-537 | not stated | Owner | none found | PM-05 |"
         }
       ]
@@ -2380,14 +2398,15 @@
       "number": 128,
       "title": "Who owns the routine entity (register feature F-010 has no PF entry)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: the strength domain owns the routine entity (as domains.md already lists: later Routine).",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-054"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-054 | Who owns the routine entity (register feature F-010 has no PF entry)? | PF-123, PF-124; S26 note on the routine entity; PT: PT-261 | not stated | Owner decision, not specified in any task | none found | PM-03 |"
         }
       ]
@@ -2396,14 +2415,15 @@
       "number": 129,
       "title": "How is authorship stored when a routine is updated from a session?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: the routine stays owned by its creator; a session change needs an explicit prompt; an athlete's edits to a trainer's routine become a personal copy.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-055"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-055 | How is authorship stored when a routine is updated from a session? | PF-124; PT: PT-636 | not stated | Evidence: a read of the coaching tables ([VERIFY] in the task) | none found | PM-06 |"
         }
       ]
@@ -2420,7 +2440,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-056 | May a per-portion value be divided on the device, or must a SQL view derive it (derived-values rule)? | PF-067; PT: PT-241 | (a) SQL view; (b) device division with the decimal type (the entry) | Owner reading of the derived-values rule ([VERIFY] in the task) | none found | PM-03 |"
         }
       ]
@@ -2429,14 +2449,15 @@
       "number": 131,
       "title": "Which device-side OCR engine, at what cost and licence, reads nutrition labels?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: ML Kit text recognition on Android and Apple Vision on iOS, on device. Licence and cost to be checked under QG-08 before adding.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-059"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-059 | Which device-side OCR engine, at what cost and licence, reads nutrition labels? | PA-008; PF-110; PT: PT-538 | not stated; no engine was verified | Owner (7.2 item 3); dependency review under QG-08 | none found | PM-05 |"
         }
       ]
@@ -2445,31 +2466,32 @@
       "number": 132,
       "title": "What is the reviewer and correction process for catalogue issue reports?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: a report goes to a queue; an admin reviews, corrects and notifies the reporter.",
+      "answeredOn": "2026-12-17",
       "was": [
         "PO-062"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-062 | What is the reviewer and correction process for catalogue issue reports? | PF-097; PT: PT-627, PT-632 | not stated | Owner | none found | PM-06 |"
         }
       ]
     },
     {
       "number": 133,
-      "title": "Does Ritm charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Ritm show advertising (PT-536), and at which interval is…",
+      "title": "Does Reps charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Reps show advertising (PT-536), and at which interval is…",
       "kind": "decision",
       "status": "open",
-      "answer": null,
+      "answer": "Partial (owner, 2026-12-17): Ritm is a paid tier. Still open: what is sold, price, trial length, what the tier unlocks, advertising (PT-536), notification re-prompt interval.",
       "was": [
         "PO-063"
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PO-063 | Does Ritm charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Ritm show advertising (PT-536), and at which interval is a notification re-prompt shown (PT-1023)? | PF-085, PF-083, PF-086, PF-087, PF-090, PF-091; PT: PT-536, PT-1014, PT-1015, PT-1019, PT-1021, PT-1028, PT-1029, PT-1032 | not stated | Owner (7.2 items 3 and 7) | none found | PM-05 |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PO-063 | Does Reps charge, what is sold, at what price and trial length, and what does a paid tier unlock, does Reps show advertising (PT-536), and at which interval is a notification re-prompt shown (PT-1023)? | PF-085, PF-083, PF-086, PF-087, PF-090, PF-091; PT: PT-536, PT-1014, PT-1015, PT-1019, PT-1021, PT-1028, PT-1029, PT-1032 | not stated | Owner (7.2 items 3 and 7) | none found | PM-05 |"
         }
       ]
     },
@@ -2484,7 +2506,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PO-064 | Which payment provider, account, spend and webhook arrangement? | PA-007, PA-008, OA-01; PF-087, PF-140, PF-137, PF-143; PT: PT-1019, PT-1020, PT-1046, PT-906, PT-913, PT-914 | not stated; `stripe` 23.3.0 was verified in S20, no provider was chosen | Owner (credential, expenditure, 7.2 item 3) | none found (OA-01 is the provider account action) | PM-09 |"
         }
       ]
@@ -2500,7 +2522,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-001 | No milestone lies fully inside the approved scope, so most of the plan cannot start without an owner scope decision. | S27 scope reading: no milestone has every entry selected; PM-02, PM-03, PM-04, PM-06, PM-07, PM-08 and PM-10 hold no selected or mixed entry. Of the 143 entries 12 are selected, 5 mixed, 71 not selected (9 of them with a selected nearest register row, because the capability itself is not named) and 55 not in the register (script); the scope manifest selects 27 of the 90 register features. Hard rule Scope in `CLAUDE.md`; stop condition 7.2 item 7. | PM-01 holds 19 entries whose nearest register row is selected and that are built or partly built (12 selected, 3 mixed, 4 not selected with a selected nearest row; effort 288), not the approved scope finished: 2 selected or mixed entries (PF-011, PF-088) and 5 entries with a selected nearest row (PF-017, PF-019, PF-067, PF-078, PF-079) sit in later milestones, and the S27 table of selected register features shows which of the 27 features have entries after PM-01. Every other entry needs a scope decision first; 185 of 461 tasks name an owner selection or scope decision (script). | Likelihood high: the register selects 27 of 90 features and the plan lists 143 entries. Impact high: 126 entries (71 not selected, 55 not in the register) cannot be built without a decision of class C5. | PO-010 in one pass before PM-01 closes; until then start only the PM-01 tasks that name no open decision (PT-046, PT-047, PT-048, PT-050; S27 prerequisites) and prepare the others, for example PT-001 and PT-002 serve F-017 but PT-001 waits for PA-005 and PA-017 before merging and PT-002 for an owner confirmation; keep the 7.2 item 7 line in every task. | Owner; stop condition 7.2 item 7 | none found |"
         }
       ]
@@ -2516,8 +2538,8 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
-          "text": "| PRK-002 | The research basis is unverified in many places, so a competitor fact may be wrong when an entry is built. | The index of `docs/research/competitor-research.md` (lines 2081-2090) reports 330 [VERIFY] tags in chapters 2 to 10; 196 tags sit in 114 of the 143 entries of `ritm-feature-proposals.md`; 106 of the 461 tasks carry [VERIFY] (script). The goal rule \"No assumptions\" keeps each tag. | 114 of 143 entries rest on at least one unverified fact. In the S23 rubric each tag adds an unknown, so effort scores of those entries carry uncertainty; a wrong fact changes the entry and the tasks of its milestone, not the milestone order. | Likelihood high: the tags exist by construction. Impact medium: each is local to one entry unless a decision rests on it (PT-100, PT-248). | Verify or close each [VERIFY] before its task starts; never carry a competitor value into a Ritm rule (PT-003 treats the competitor's 7 days as not a Ritm rule); PO-050 and PO-051 let the owner close entries whose store wording names no capability. | Owner; stop condition 7.2 item 4 | none found |"
+          "file": "docs/research/reps-implementation-plan.md",
+          "text": "| PRK-002 | The research basis is unverified in many places, so a competitor fact may be wrong when an entry is built. | The index of `docs/research/competitor-research.md` (lines 2081-2090) reports 330 [VERIFY] tags in chapters 2 to 10; 196 tags sit in 114 of the 143 entries of `reps-feature-proposals.md`; 106 of the 461 tasks carry [VERIFY] (script). The goal rule \"No assumptions\" keeps each tag. | 114 of 143 entries rest on at least one unverified fact. In the S23 rubric each tag adds an unknown, so effort scores of those entries carry uncertainty; a wrong fact changes the entry and the tasks of its milestone, not the milestone order. | Likelihood high: the tags exist by construction. Impact medium: each is local to one entry unless a decision rests on it (PT-100, PT-248). | Verify or close each [VERIFY] before its task starts; never carry a competitor value into a Reps rule (PT-003 treats the competitor's 7 days as not a Reps rule); PO-050 and PO-051 let the owner close entries whose store wording names no capability. | Owner; stop condition 7.2 item 4 | none found |"
         }
       ]
     },
@@ -2532,7 +2554,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-003 | Competitor sources contradict each other, so an entry may copy one side of a conflict. | The same index reports 27 conflict lines over the seven sources (chapters 2 to 10); chapter 12 part B lists the sections. The entries were derived from those chapters. | Which entries rest on a conflict line is not mapped by any script [VERIFY]; the number of affected PF entries and milestones is not determined. | Likelihood medium: 27 conflict lines over seven sources. Impact low: a conflict changes the wording or a threshold of one entry. | Before an entry is selected, read its conflict lines in chapter 12 part B and record the reading chosen as an owner decision; a script that maps conflict lines to PF ids is a possible S30 addition (not built here). | Owner; stop condition 7.2 item 4 | none found |"
         }
       ]
@@ -2548,7 +2570,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-004 | ADR volume and review load: the entries need many architecture decisions before their first table or function. | S25 script output: 99 entries mark \"creates\" an ADR, 22 \"cites\", 22 \"no\"; S26 proposes 22 candidates (PA-001 to PA-022); 121 entries depend on ED-05. A change of class C4 needs the owner or a human reviewer through an ADR (`change-management.md` section 3) and QG-24 blocks merge when a model, data, schema or network change cites no ADR. The next free number is ADR-023. | The entries of PM-01 name 15 candidates (S27), each of which gates the tasks that name it in their Dependencies, so only the 4 tasks that name none (PT-046, PT-047, PT-048, PT-050) can start without a decision; every entry marked \"creates\" meets stop condition 7.2 item 1 and halts its task until the ADR exists. If the marks stand, 99 ADR files are written; under another reading the count falls (not determined). | Likelihood high: the marks follow the reading the S22 overview used. Impact high: the ADR queue sits before the first migration of layer 0. | PO-001 as the first owner question (PA-005); one ADR per area if the owner agrees; the decision tasks PT-008, PT-020, PT-024, PT-032 and PT-039 come first in PM-01. | Owner or human reviewer (C4); stop condition 7.2 item 1 | none found |"
         }
       ]
@@ -2564,7 +2586,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-005 | Entries assume domain edges that are not in the V1 TypeScript matrix, and a wrong edge costs a new migration. | ED-01: 48 entries depend on it (28 in layers 0 and 1); PF-049, PF-120, PF-121, PF-037, PF-061, PF-060, PF-090, PF-134, PF-139 and PF-073 assume edges outside the V1 TypeScript matrix (`domains.md:89-90`: the change that first needs an edge adds it). `docs/flow-04/domains.md` lists the allowed edges and EN-8 checks foreign keys between domains; applied migrations are never edited (QG-10), so the first migration of a new domain fixes its edge (inference of S25, not a measured cost). | Layer 0 and 1 entries wait for PA-001; the tasks PT-020, PT-216, PT-229, PT-245 and PT-249 only settle an edge or a boundary. | Likelihood high: 48 entries assume an edge. Impact medium: a wrong edge is fixed by a new migration and a matrix row, not by editing an applied one. | PO-002 first; if no edge is added, compose cross-domain screens in `src/app` (ED-01 option c); where an edge is added, change `domains.md` and the architecture test in the same change (ADR-022). | Owner; stop condition 7.2 item 1 | none found |"
         }
       ]
@@ -2580,7 +2602,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-007 | Finishing a workout offline reverses an accepted ADR and changes the device store. | ADR-010 keeps offline finishing (F-059) not built; decision D-317 refuses a Finish with no connection; OPEN-309 keeps it open. PF-125 (tasks PT-444 and PT-445) queues the finish; ED-15: 11 entries touch the device store, which is at version 1, so each added field is a schema change (7.2 item 1). | PM-04 holds PF-125; PF-116, PF-117 and PF-118 add draft fields in the same milestone and wait on PA-015. | Likelihood medium: OPEN-309 says keep D-317 until F-059 is approved. Impact medium: a device-store schema change and an ADR that reverses ADR-010. | Keep D-317 until the owner approves F-059 (OPEN-309 recommendation); decide PA-015 before PT-444; keep the draft fields of PF-116 to PF-118 separate from the queue. | Owner (scope); stop conditions 7.2 items 1 and 7 | RISK-006 |"
         }
       ]
@@ -2596,7 +2618,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-008 | Effort scores are relative, so the totals are mistaken for time or cost. | S23 rubric: relative weights per factor; no factor for content authoring, legal review or owner waiting time. S27 sums 5052 over 143 entries; the 461 tasks sum to 5046 (script), and per milestone the entry and task sums differ for PM-01 (288 against 283), PM-04 (486 against 480), PM-07 (936 against 924) and PM-08 (541 against 558). | A milestone share (PM-07 19 percent, PM-05 15 percent) is not a duration. Work that carries no score, such as the content of PT-015 or the legal step of OD-5, is outside every total. | Likelihood medium: totals invite conversion. Impact medium: a wrong plan length or cost is read from a relative scale. | Use scores to order and compare only; before any estimate, compare the score of the first delivered tasks (for example PT-001 at 4 and PT-002 at 6) with the real size of their pull requests, and let the owner decide whether to measure. | Owner | none found |"
         }
       ]
@@ -2612,7 +2634,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-009 | A few entries are single points: one decision or entry blocks many others. | S24 most needed: PF-034 (16 dependents, PM-01), PF-004 (15, PM-03), PF-076 (12, PM-01), PF-001 (11, PM-05), PF-057 (10, PM-03), PF-026 (9, PM-04), PF-087 (9, PM-09), PF-132 (9, PM-09). Dependents sit in the same milestone or later (S27 rule, script-asserted). | PF-034 is mixed (F-061 not selected) and PF-076 needs OD-5 and a specialist decision; PF-001 waits for OPEN-322; PF-004 and PF-057 sit in PM-03 (0 selected, 0 mixed, 18 outside, 3 of them with a selected nearest row). A \"no\" or a delay on one of them leaves its dependents without a start. | Likelihood medium: several of the eight wait for an owner decision. Impact high: 16, 15, 12 and 11 entries hang on the first four. | Decide scope for these eight first (PO-010, PO-012, PO-058); split tasks so the selected part of PF-034 ships alone (PT-009 and PT-013 already carry the owner-selection line). | Owner; stop conditions 7.2 items 3 and 7 | none found |"
         }
       ]
@@ -2628,7 +2650,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-010 | Provider accounts, plans and spend are owner actions that gate server-side and outbound entries. | OA-01 appears in 13 tasks and OA-06 in 4 (script); OD-1 and OD-2 are accepted but the accounts and payment remain owner actions (S26). ED-07: 11 entries need server code (none exists today); ED-09: 7 need a scheduler or notification path; PM-05 (21 entries, 774) and PM-06 (13 entries, 427) are the provider milestones. | Tasks PT-032, PT-501, PT-550, PT-553 and the commerce tasks wait for a credential, an account or a plan; a plan change can also touch quotas and backups. | Likelihood high: no server function exists today. Impact high: PM-05 and PM-06 carry 1201 of 5052 effort. | PO-017, PO-064 and PO-060 as owner questions before PM-05; keep every outside call behind the single network door (EN-5) and the server-held secret path chosen by PA-007; read plan limits before choosing a plan. | Owner; stop condition 7.2 item 3 | RISK-001, RISK-004, RISK-005, RISK-016 |"
         }
       ]
@@ -2644,7 +2666,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-011 | The catalogue provider and its licence are undecided, so food search, barcode and their dependents cannot start. | OPEN-322 (provider and rights) is open; PF-001 is a hard prerequisite of 11 entries (S24). S20 records Open Food Facts (ODbL database, 15 product reads per minute per IP) and USDA FoodData Central (public domain, key required); Romanian coverage is [VERIFY]. 12 tasks cite OPEN-322 (script). | PM-05 starts with PT-500 and PT-501; PF-003, PF-006, PF-008, PF-010, PF-011, PF-013, PF-016, PF-018, PF-020 wait. Coverage of Romanian products is unknown. | Likelihood high: the item is open and blocks by register classification. Impact high: eleven entries depend on PF-001. | Ask PO-058 with the S20 table as evidence; keep PT-500 free of any provider name until answered; a Romanian coverage check is an evidence task for the owner. | Owner; stop conditions 7.2 items 3 and 4 | none found |"
         }
       ]
@@ -2660,7 +2682,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-012 | New runtime origins and dependencies conflict with the one-network-door rule and the dependency rules. | ED-08: 32 entries depend on it, 16 name an origin as an option; EN-5 allows requests only under `src/platform/backend`; QG-08 requires exact pins, licence and telemetry check per dependency and no telemetry package. S20 verified `stripe` 23.3.0, `web-push` 4.0.0 (MPL-2.0), `@anthropic-ai/sdk` 1.20.0 and `zxing-wasm` 3.1.9 (default `.wasm` from a CDN to be overridden). | Tasks that call a provider (PT-625, PT-801, PT-1020, PT-914) are stop condition 7.2 item 1 and may not start before PA-008 is decided. | Likelihood high: 16 entries name an origin. Impact high: a request outside the door fails EN-5. | Decide PA-008 first (one rule for a provider origin); where a library defaults to a CDN, override it as the S20 note says; review each dependency under QG-08 in its task. | Owner or human reviewer; stop condition 7.2 item 1 | RISK-009, RISK-012 |"
         }
       ]
@@ -2676,7 +2698,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-014 | Letting a trainer read a new data kind widens the consent promise. | ED-10: 24 entries depend on it (20 in layers 0 and 1); the consent category constant has two values today. PA-020 asks whether a new data kind is a new consent category or covered by the derived-data clause; 7 entries carry the trainer-read variant. | Each new data kind (goals, water, activity, measurements) needs an authorization ADR before a trainer path exists; a wrong default exposes data the client did not share (QG-13). | Likelihood medium: 7 entries carry the variant. Impact high: disclosure to a trainer cannot be undone (OPEN-304 rationale). | Default every new kind to owner-only (PA-010 option b, PA-020 option a); add a trainer path only through an ADR; keep the four-access-state tests in front of every new table. | Owner or human reviewer; stop condition 7.2 item 1 | none found (RISK-009 is adjacent) |"
         }
       ]
@@ -2692,7 +2714,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-015 | CI instability slows the 461 pull requests the plan implies. | Observations from this goal's own pull request, verifiable through the GitHub Actions API and not generalised: (a) run 48883036772, job 150329928676 (S5 e2e) failed in the step 'Install the Playwright browser (Chromium)' with exit code 100 because the runner's apt source packages.microsoft.com answered 403 (Forbidden) and 'is no longer signed'; (b) run 48893459272 attempt 1, job 150366031734 (S5 e2e) failed one test, `e2e/invite-accept-read.spec.ts:39` (a 30 s locator.click timeout) with 99 passed, and attempt 2 of the same run succeeded; (c) every other red `verify` on the pull request was a run cancelled by the concurrency rule when a newer push arrived (jobs show `cancelled`). Both causes were outside the changed files (the pull request changes documents only). No rate was measured. QG-20 requires a quarantine record for a test that fails and then passes without a code change. | One task is one pull request (S28 rule), so any per-run flake meets 461 runs; this is arithmetic, not a measured rate. | Likelihood medium: two failures (a, b) on one pull request give no rate. Impact medium: reruns and a quarantine record per flake. | Rerun once and record under QG-20; keep authorization tests out of any quarantine (QG-20); treat an apt 403 as an environment fault (7.2 item 5), not a code fault. | Team; stop condition 7.2 item 5 | RISK-018 |"
         }
       ]
@@ -2708,7 +2730,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-016 | Tasks that only record an owner decision look like delivered work in the counts. | Script of this section: 22 tasks have a title that decides, records, raises, settles or proposes (20 whose In line opens that way); 10 of the 22 sit in PM-03. Examples: PT-003, PT-008, PT-024, PT-100, PT-207, PT-249, PT-839. | PM-03 task counts and effort overstate code delivered; each such task waits on the owner, not on the team, and the following tasks of its entry wait on it. | Likelihood high: 22 exist. Impact medium: milestone progress is misread and the owner queue is hidden. | Report decision tasks separately from code tasks; batch them into one owner session per milestone from the PO table below; record each answer as a decision under `change-management.md` (class C3, C4 or C5). | Owner; stop condition 7.2 item 3 | RISK-016 |"
         }
       ]
@@ -2724,7 +2746,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-019 | The plan's own ids are not validated by CI and were written in parallel, so they can drift from the repository. | PF, PT, PA, PM, PO and PRK are not families of `scripts/check-refs.mjs` or `scripts/check-ids.mjs`; uniqueness is by script in this goal (S30). S28 was written by eight workers and merged by script. | If the owner adopts items, ids must map to real F, WP and ADR numbers, which are never renumbered or reused (`change-management.md` section 2). | Likelihood medium: no automatic check exists. Impact low: an id clash is found by the S30 script before adoption. | Keep the S30 uniqueness script in the goal report; map each adopted id through a C5 record (`change-management.md` section 7). | Owner (C5) | RISK-008 |"
         }
       ]
@@ -2740,7 +2762,7 @@
       ],
       "sources": [
         {
-          "file": "docs/research/ritm-implementation-plan.md",
+          "file": "docs/research/reps-implementation-plan.md",
           "text": "| PRK-020 | SQL tests cannot run in this environment, so most migration tasks are verified only in CI. | S01 observed that the Docker daemon is not reachable here (`context.md` section 1); CLAUDE.md says SQL tests then run in CI only (D-714). 153 of 461 tasks touch `supabase/migrations` and 159 list SQL tests (script). | Feedback on RLS and policy tasks arrives per CI run, not per edit; PM-03 to PM-08 are table-heavy. | Likelihood high: observed. Impact medium: slower feedback; the checks still run in CI. | Use a Docker-capable environment for migration milestones; keep CI as the source of truth; do not weaken a check to get a pass. | Team; stop condition 7.2 item 5 | RISK-018 |"
         }
       ]
@@ -2750,20 +2772,20 @@
       "title": "Resolved 2026-12-08: the owner uploaded the baseline. It had been unreadable (SRC-01).",
       "kind": "decision",
       "status": "answered",
-      "answer": "| GAP-001 | Access | **Resolved 2026-12-08:** the owner uploaded the baseline. It had been unreadable (SRC-01). | FLOW 01 knowledge audit, FLOW 02–09 | claude.ai project knowledge is not reachable from Claude Code | Owner commits `Ritm-baseline.md` to `RitM/docs/baseline/` or pastes it into the session | S (owner) |",
+      "answer": "| GAP-001 | Access | **Resolved 2026-12-08:** the owner uploaded the baseline. It had been unreadable (SRC-01). | FLOW 01 knowledge audit, FLOW 02–09 | claude.ai project knowledge is not reachable from Claude Code | Owner commits `Reps-baseline.md` to `REPS/docs/baseline/` or pastes it into the session | S (owner) |",
       "was": [
         "GAP-001"
       ],
       "sources": [
         {
           "file": "docs/flow-01/gap-register.md",
-          "text": "| GAP-001 | Access | **Resolved 2026-12-08:** the owner uploaded the baseline. It had been unreadable (SRC-01). | FLOW 01 knowledge audit, FLOW 02–09 | claude.ai project knowledge is not reachable from Claude Code | Owner commits `Ritm-baseline.md` to `RitM/docs/baseline/` or pastes it into the session | S (owner) |"
+          "text": "| GAP-001 | Access | **Resolved 2026-12-08:** the owner uploaded the baseline. It had been unreadable (SRC-01). | FLOW 01 knowledge audit, FLOW 02–09 | claude.ai project knowledge is not reachable from Claude Code | Owner commits `Reps-baseline.md` to `REPS/docs/baseline/` or pastes it into the session | S (owner) |"
         }
       ]
     },
     {
       "number": 152,
-      "title": "Other Ritm project knowledge (SRC-02: the Sites prototype, the pitch, the comparator pages) cannot be read. The baseline embeds the findings it relies on.",
+      "title": "Other Reps project knowledge (SRC-02: the Sites prototype, the pitch, the comparator pages) cannot be read. The baseline embeds the findings it relies on.",
       "kind": "decision",
       "status": "open",
       "answer": null,
@@ -2773,7 +2795,7 @@
       "sources": [
         {
           "file": "docs/flow-01/gap-register.md",
-          "text": "| GAP-002 | Access | Other Ritm project knowledge (SRC-02: the Sites prototype, the pitch, the comparator pages) cannot be read. The baseline embeds the findings it relies on. | FLOW 01 inventory, FLOW 02 | Same as GAP-001 | Same as GAP-001 | S (owner) |"
+          "text": "| GAP-002 | Access | Other Reps project knowledge (SRC-02: the Sites prototype, the pitch, the comparator pages) cannot be read. The baseline embeds the findings it relies on. | FLOW 01 inventory, FLOW 02 | Same as GAP-001 | Same as GAP-001 | S (owner) |"
         }
       ]
     },
@@ -2921,8 +2943,9 @@
       "number": 165,
       "title": "Who supplies data for Romanian dishes (sarmale, mămăligă, telemea) that Open Food Facts does not hold?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: Open Food Facts RO for packaged foods, USDA generic foods bridged, plus 100-200 hand-curated Romanian dishes with the source noted per item. Open Food Facts attribution (ODbL) applies.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -2983,7 +3006,7 @@
     },
     {
       "number": 172,
-      "title": "Phase 2 found no stylesheet and no design tokens in the repository: apps/web uses class names such as btn and btn--primary with no CSS under apps/web/src or apps/web/public, and the look comes from the Ritm design-system artifact (CLAUDE.md, Design source). Where should packages/tokens get its values: exported from the design-system artifact into the repo as a tokens JSON, or defined by hand? Until you answer, no tokens package is built and the Expo app (phase 3) has no theme source.",
+      "title": "Phase 2 found no stylesheet and no design tokens in the repository: apps/web uses class names such as btn and btn--primary with no CSS under apps/web/src or apps/web/public, and the look comes from the Reps design-system artifact (CLAUDE.md, Design source). Where should packages/tokens get its values: exported from the design-system artifact into the repo as a tokens JSON, or defined by hand? Until you answer, no tokens package is built and the Expo app (phase 3) has no theme source.",
       "kind": "decision",
       "status": "answered",
       "answer": "Export the values from the design-system artifact into the repo as a tokens JSON (packages/tokens); the artifact stays the source. (Owner, 2026-12-17)",
@@ -2993,7 +3016,7 @@
     },
     {
       "number": 173,
-      "title": "The owner asked to follow reserv's infrastructure and app-building logic exactly. Reserv uses Sentry error reporting, EAS Update over-the-air updates, i18next and TanStack Query; Ritm forbids telemetry and unlisted origins (QG-08, EN-5, ADR-016), has its own t() (ADR-014) and its own commands and data layer. Should the mobile app follow reserv except for Sentry, EAS Update, i18next and TanStack Query (recommended), or do you decide to allow any of them (each needs its own ADR)?",
+      "title": "The owner asked to follow reserv's infrastructure and app-building logic exactly. Reserv uses Sentry error reporting, EAS Update over-the-air updates, i18next and TanStack Query; Reps forbids telemetry and unlisted origins (QG-08, EN-5, ADR-016), has its own t() (ADR-014) and its own commands and data layer. Should the mobile app follow reserv except for Sentry, EAS Update, i18next and TanStack Query (recommended), or do you decide to allow any of them (each needs its own ADR)?",
       "kind": "decision",
       "status": "answered",
       "answer": "Owner allows all four: TanStack Query, i18next, EAS Update and Sentry. Each needs its own ADR before use (Sentry and EAS Update conflict with QG-08, EN-5 and ADR-016 until those ADRs amend them; i18next overlaps the own t() of ADR-014). (Owner, 2026-12-17)",
@@ -3003,10 +3026,10 @@
     },
     {
       "number": 174,
-      "title": "App name: the owner chose REPS on 2026-12-16 to replace the provisional name RitM (D-491). REPS stays provisional until the domain and trademark checks of Question 175 and Legal 49 are settled.",
+      "title": "App name: the owner chose REPS on 2026-12-16 to replace the provisional name REPS (D-491). REPS stays provisional until the domain and trademark checks of Question 175 and Legal 49 are settled.",
       "kind": "decision",
       "status": "answered",
-      "answer": "Owner decision 2026-12-16, in chat: the name will be REPS. Chosen from the owner shortlist of 2026-12-16 (DuoFit, PACT, Trainr, PACE, HiFive, NEXUS, REPS, PlusOne, Dojo, CrewFit, Groove). Not applied yet: the placeholder RitM stays in code, copy and documents until Question 175 is answered.",
+      "answer": "Owner decision 2026-12-16, in chat: the name will be REPS. Chosen from the owner shortlist of 2026-12-16 (DuoFit, PACT, Trainr, PACE, HiFive, NEXUS, REPS, PlusOne, Dojo, CrewFit, Groove). Not applied yet: the placeholder REPS stays in code, copy and documents until Question 175 is answered.",
       "was": [],
       "sources": []
     },
@@ -3021,28 +3044,31 @@
     },
     {
       "number": 176,
-      "title": "Native invitation link: which address does the mobile app share when a trainer invites a client (the web origin's /invitatie#token link, a ritm:// link, or a universal link), and may an invitation link opened on a phone open the installed app? Task 707 shows and shares only the typed code (D-410); no address is assumed.",
+      "title": "Native invitation link: which address does the mobile app share when a trainer invites a client (the web origin's /invitatie#token link, a reps:// link, or a universal link), and may an invitation link opened on a phone open the installed app? Task 707 shows and shares only the typed code (D-410); no address is assumed.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: a universal link (https web-origin link that opens the installed app, falling back to the web /invitatie#token page). Needs app-domain association, which depends on the store accounts (Question 170).",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
     {
       "number": 177,
-      "title": "Native data controller identity: where does the mobile build read the firm's name, CUI, Trade Register number and contact for the consent step and the privacy notice (the web reads VITE_CONTROLLER_* at build time, owner action OA-17)? Task 707 shows the approved placeholder wording with the placeholder name 'RitM' (D-491) and invents no value.",
+      "title": "Native data controller identity: where does the mobile build read the firm's name, CUI, Trade Register number and contact for the consent step and the privacy notice (the web reads VITE_CONTROLLER_* at build time, owner action OA-17)? Task 707 shows the approved placeholder wording with the placeholder name 'REPS' (D-491) and invents no value.",
       "kind": "action",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17 (chat): the mobile build reads the controller identity at build time, like the web (OA-17 values). Task 721 builds the reading with the approved placeholder 'REPS' wording; the real firm name, CUI, Trade Register number and contact are still values the owner supplies before a store build.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
     {
       "number": 178,
-      "title": "Operation ids on the phone: @ritm/backend's newOperationId calls crypto.randomUUID, which the installed Expo SDK 58 and React Native 0.88 do not define (not found in expo/src/winter or react-native in the repo). May the app add a reviewed dependency for it (expo-crypto, with its licence on the allowlist) or should the id come from another source the owner accepts? Task 708 added a shim, apps/mobile/src/platform/random-uuid.ts, that adds crypto.randomUUID from crypto.getRandomValues when absent and throws a typed error when no secure randomness exists (never Math.random); it is unverified on a device (Hermes may not define crypto.getRandomValues either). Until the owner answers and a device run is done, every command in the mobile app is unverified on a device.",
+      "title": "Operation ids on the phone: @reps/backend's newOperationId calls crypto.randomUUID, which the installed Expo SDK 58 and React Native 0.88 do not define (not found in expo/src/winter or react-native in the repo). May the app add a reviewed dependency for it (expo-crypto, with its licence on the allowlist) or should the id come from another source the owner accepts? Task 708 added a shim, apps/mobile/src/platform/random-uuid.ts, that adds crypto.randomUUID from crypto.getRandomValues when absent and throws a typed error when no secure randomness exists (never Math.random); it is unverified on a device (Hermes may not define crypto.getRandomValues either). Until the owner answers and a device run is done, every command in the mobile app is unverified on a device.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17 (chat): add expo-crypto; the phone's operation ids and session ids come from expo-crypto's randomUUID. Built by Task 720 part 1 (apps/mobile/src/platform/random-uuid.ts); device verification stays Task 720 part 2 and Task 747.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3050,8 +3076,9 @@
       "number": 179,
       "title": "Should realtime trainer-trainee chat be added to the selected scope (new feature, not in docs/flow-10/scope-manifest.md; register notes 'No in-app messaging channel is defined', KA-068), and does it replace or extend F-071 Scheduled coaching message?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: add realtime trainer-trainee chat to the selected scope; it extends F-071 Scheduled coaching message, it does not replace it.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3059,8 +3086,9 @@
       "number": 180,
       "title": "Realtime transport for chat: may a WebSocket (Supabase Realtime) be added behind the one network door (EN-5, QG-08, ADR-016), or must chat use polling over the existing request path? Photo and video storage may also need a new origin or storage host (EN-5, QG-08); the repo does not name one.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-17: a WebSocket (Supabase Realtime) may be added behind the one network door. Needs an ADR-016 / EN-5 amendment and a QG-08 review of the new connection before Task 724 builds it.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3069,7 +3097,7 @@
       "title": "Chat rules: text only or also photos and video; allowed per consent category or for the whole pair; allowed after a connection ends (Epic 65); message retention and deletion; moderation and reporting?",
       "kind": "decision",
       "status": "open",
-      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits.",
+      "answer": "Partial (owner, 2026-12-16): photos and video are included, not text only. Still open: per category or per pair, after a connection ends, retention, moderation, size and length limits. Owner 2026-12-17: allowed for the whole trainer-client pair, not per consent category. Still open: after a connection ends, retention, moderation, size and length limits.",
       "was": [],
       "sources": []
     },
@@ -3086,8 +3114,9 @@
       "number": 760,
       "title": "Task 709: which Expo packages may the mobile app add for choosing and sharing a CSV file (expo-document-picker, expo-file-system, expo-sharing)? Each needs an exact pin, an allowlisted licence and no telemetry; until then the import takes pasted text and the export is shared as text (Task 740).",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: add expo-document-picker, expo-file-system and expo-sharing; each with an exact pin, an allowlisted licence and no telemetry, checked when added.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3095,8 +3124,9 @@
       "number": 761,
       "title": "Task 709: must the file fingerprint of an import equal the web's for the same file? A pasted text has no file bytes, so its SHA-256 can differ from the file's (line endings, a byte order mark); the server dedupes rows by row fingerprint, and the file fingerprint is a stored 64-hex value. Not found in the repo: whether the file fingerprint is used to refuse a second import of the same file.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: yes, the import's file fingerprint is the SHA-256 of the real file bytes and equals the web's for the same file; a pasted text is a separate path.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3104,8 +3134,9 @@
       "number": 762,
       "title": "Native rest timer: when the app is in the background or the phone is locked, may it alert (sound, vibration or a local notification) and keep the screen awake while the countdown runs (Task 708)? Each needs a new Expo package (expo-notifications, expo-haptics, expo-keep-awake) and, for notifications, a permission prompt.",
       "kind": "decision",
-      "status": "open",
-      "answer": "",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: the rest timer alerts in the background and on a locked phone (local notification with permission prompt, haptics) and keeps the screen awake while it runs: expo-notifications, expo-haptics, expo-keep-awake, each with exact pin, allowlisted licence and no telemetry.",
+      "answeredOn": "2026-12-17",
       "was": [],
       "sources": []
     },
@@ -3113,8 +3144,81 @@
       "number": 763,
       "title": "Native date entry: the goals form takes the start date as typed text (YYYY-MM-DD). Should the app add a native date picker package (for example @react-native-community/datetimepicker) for dates (Task 708)?",
       "kind": "decision",
+      "status": "answered",
+      "answer": "Owner 2026-12-17: add a native date picker package (for example @react-native-community/datetimepicker) for dates; exact pin, allowlisted licence and no telemetry checked when added.",
+      "answeredOn": "2026-12-17",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 764,
+      "title": "Customizable home dashboard: approve the scope change request and ADR-033 (change class C5 with C4; the owner chose a list layout with preset sizes and server storage with a device cache).",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Approve the scope change and ADR-033 (Recommended)\". Earlier answers the same day: layout model \"Ordered list with preset sizes (Recommended)\"; layout storage \"Server per account, with a device cache (Recommended)\". The shared model is the subpath @reps/shared/dashboard (ADR-033). Recorded in docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md. Registered as F-098 Customizable home dashboard (Question 765).",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 765,
+      "title": "Registering the customizable home dashboard as a feature: docs:check requires every eligible feature in a package of docs/flow-07/work-packages.json and a screen in docs/flow-05/screens.md, and plan:check freezes work-packages.json, work-packages.md, roadmap.md and owner-decisions.md. How should a feature added after the planning freeze be registered? (a) Change check-work-packages and check-flow05 to take packages from the epics and tasks in planning/ (a process change, its own ADR or change-management revision); (b) unfreeze those files for this one change; (c) keep the feature out of features.json and the scope manifest and track it only in planning/.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Change the checks to read planning/ (Recommended)\". scripts/check-work-packages.mjs now counts a feature as covered by a planning epic whose feature is the id and that has a task not dropped, and an acceptance id as covered by a planning task that lists it; the totals of the frozen files count only what the frozen packages cover. Recorded in docs/flow-07/change-management.md section 5.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 766,
+      "title": "Customizable home dashboard: do trainers get a layout of their own in V1? ADR-033 proposes no: trainer screens stay fixed and the trainer reads the client's journal only through consent.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Yes, trainers get a layout too\"; then \"Separate trainer home layout\" on a \"New trainer home route\" (shown once the account has a client or a pending invitation, no role flag, RV3-009). Trainer widgets chosen: \"My clients list\", \"Pending invitations count\", \"Pinned client\", \"Weekly tag filter\", \"Client's last session\", \"Client's food today\", \"Client's preparation note\", \"Client's current goal\". The owner also asked for more client widgets per domain and chose: food \"Nutrients vs targets\", \"Week calories trend\", \"Repeat a recent entry\", \"Quick energy add\"; strength \"Estimated 1RM\", \"Plate calculator shortcut\", \"Exercise reminders\"; coaching \"Recent trainer notes\"; import and export \"None\". Recorded in ADR-033 and docs/research/dashboard-widget-spec-proposal.md section 5.5; Tasks 761 to 763.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 767,
+      "title": "Customizable home dashboard limits: ADR-033 proposes at most 24 widgets and 8 KB of serialized layout per account. These are the author's defaults, not owner decisions. Keep or change?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Keep 24 widgets / 8 KB\". The limits apply per layout (client home and trainer home are separate layouts, Question 766).",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 768,
+      "title": "Customizable home dashboard: how many columns does the phone grid have, and what are the size names and spans (the proposal uses S, M and L as placeholders)? No researched source fixes a number for a phone-first app.",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"2 columns: S half, M full, L full tall\". S spans 1 of 2 columns and 1 row, M spans 2 columns and 1 row, L spans 2 columns and 2 rows; visible labels Mic, Mediu, Mare through t(); internal ids stay S, M and L.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 769,
+      "title": "Task 289 (Manual code for a personal food): which printed code formats does the owner accept? The model accepts the GS1 trade item numbers of 8, 12, 13 and 14 digits with the mod-10 check digit; the source plan marks the accepted formats as owner-confirmed [VERIFY].",
+      "kind": "decision",
       "status": "open",
       "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 770,
+      "title": "Customizable home dashboard: where does the trainer home (SCR-069) sit in navigation, given that the navigation bar has 4 destinations, the same for every account (docs/flow-05/navigation.md section 1, UI-D01)?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Under Conexiuni: /conexiuni/panou\". A link on SCR-030 Connections, shown only once the account has a client or a pending invitation; Conexiuni stays the current destination; no fifth tab. Route RT-45; ADR-033 decision 10 revised.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 771,
+      "title": "Native rest timer, background and locked-phone alert (Question 762 follow-up, Tasks 746 and 708): expo-notifications 58.1.12, the version Expo SDK 58 names, links the Firebase Cloud Messaging SDK (firebase-messaging 25.0.1 with firebase-datatransport, firebase-installations, transport-backend-cct and Play services cloud messaging) into every Android build and adds the Android permissions RECEIVE_BOOT_COMPLETED, POST_NOTIFICATIONS, WAKE_LOCK, ACCESS_NETWORK_STATE and com.google.android.c2dm.permission.RECEIVE, even when only local notifications are scheduled and no Firebase project is configured. Whether that SDK sends anything in that state cannot be shown from the repo (the no-telemetry condition of Question 762). May the app ship expo-notifications for local notifications only (never a push token), or should the background alert wait for another approach?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
       "was": [],
       "sources": []
     }

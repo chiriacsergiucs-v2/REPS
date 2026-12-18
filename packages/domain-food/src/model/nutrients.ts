@@ -1,8 +1,8 @@
 // Nutrient values (F-094; contracts.md §2.4 C-FO-28; ADR-026, D-483). Six optional per-basis values on a label entry:
 // fibre, sugars, salt and saturated fat in grams, cholesterol and sodium in milligrams. A value that was not entered is
 // null, never 0 (AC-F094-02); nothing is converted or clamped (QG-15). No reference intake value is coded.
-import type { Decimal } from '@ritm/shared/decimal';
-import type { CivilDate } from '@ritm/shared/time';
+import type { Decimal } from '@reps/shared/decimal';
+import type { CivilDate } from '@reps/shared/time';
 
 export const NUTRIENT_KEYS = ['fibre', 'sugars', 'salt', 'saturatedFat', 'cholesterol', 'sodium'] as const;
 export type NutrientKey = (typeof NUTRIENT_KEYS)[number];

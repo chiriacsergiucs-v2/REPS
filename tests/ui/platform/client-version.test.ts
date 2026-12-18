@@ -2,7 +2,7 @@
 // with a fake transport (M-net). Unsupported only when the build is older than the minimum; a failed or malformed
 // answer is an error, never "unsupported".
 import { describe, expect, test } from 'vitest';
-import { checkClientVersion, setCommandLog, type Send } from '@ritm/backend';
+import { checkClientVersion, setCommandLog, type Send } from '@reps/backend';
 
 const answer =
   (body: unknown): Send =>

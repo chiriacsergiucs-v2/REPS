@@ -1,6 +1,6 @@
 // The calendar route (Task 746): /strength/calendar, with the month in the `month` parameter (YYYY-MM); without it, the
 // device's current month.
-import { civilDateAt, parseCivilMonth, type CivilMonth } from '@ritm/shared/time';
+import { civilDateAt, parseCivilMonth, type CivilMonth } from '@reps/shared/time';
 import { useLocalSearchParams } from 'expo-router';
 import { CalendarScreen } from '../../../src/features/strength/CalendarScreen.tsx';
 import { deviceZone, nowInstant } from '../../../src/features/journal-context.ts';

@@ -7,7 +7,7 @@
 // Task 745 adds the other modes of the same form, as the web's SCR-012 has them: edit (C-FO-02, an energy-only entry is
 // edited in the energy form), copy (C-FO-12, D-340: today's date, the source's inputs, `copiedFrom`), replace an
 // energy-only entry (C-FO-05, BR-013) and the optional nutrient fields (F-094). A stale revision shows the conflict choice.
-import { t, type MessageKey } from '@ritm/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import {
   BASIS_MEASURE,
   computePortionEnergy,
@@ -27,14 +27,15 @@ import {
   type NutrientKey,
   type PortionMeasure,
   type PreparationState,
-} from '@ritm/domain-food';
-import type { OperationId, Uuid } from '@ritm/shared/ids';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+} from '@reps/domain-food';
+import type { OperationId, Uuid } from '@reps/shared/ids';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { AppText, Button, Checkbox, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { DateField } from '../DateField.tsx';
 import { foodRoutes } from '../routes.ts';
 import {
   AMOUNT_UNIT_KEY,
@@ -412,12 +413,12 @@ export function FoodEntryScreen({
           {...errorProp('wholePortionConfirmed')}
         />
       )}
-      <TextField
+      <DateField
         label={t('food.form.date')}
-        placeholder={today}
+        initial={today}
         value={draft.journalDate}
-        editable={!locked}
-        onChangeText={(next) => update({ journalDate: next })}
+        disabled={locked}
+        onChange={(next) => update({ journalDate: next })}
         {...(dateProblem && showAll ? { errorText: dateProblem } : {})}
       />
       {blocked ? <StatusBanner tone="error" message={t(blocked)} /> : null}

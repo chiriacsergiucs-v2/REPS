@@ -1,7 +1,7 @@
 # Runbook: the mobile app (run, export check, EAS builds)
 
-Task 705 (ADR-032 phase 3). The app is `apps/mobile` (`@ritm/mobile`): one role-aware Expo app for Android and iPhone,
-following reserv's `apps/mobile` and ADR-015/016 except where a Ritm rule forbids it (ADR-032 revision of 2026-12-16;
+Task 705 (ADR-032 phase 3). The app is `apps/mobile` (`@reps/mobile`): one role-aware Expo app for Android and iPhone,
+following reserv's `apps/mobile` and ADR-015/016 except where a Reps rule forbids it (ADR-032 revision of 2026-12-16;
 Question 173).
 
 ## What exists
@@ -13,13 +13,13 @@ Question 173).
   out, only those two routes exist; signed in, the `app/(app)` routes (two tabs, Conexiuni and Cont, and the consent,
   sharing, invitation, invite and pending-invitation screens; the screens are in `src/features`, the session in
   `src/session`). The journal, food and workout tabs arrive with Task 708.
-- `src/platform` is the only place that imports `@ritm/backend` and `@ritm/device` (lint and `tests/architecture`). The
+- `src/platform` is the only place that imports `@reps/backend` and `@reps/device` (lint and `tests/architecture`). The
   Supabase session is in `expo-secure-store`; the same-device draft and pending-command store is on AsyncStorage with the
   semantics of the web IndexedDB adapter; the connection state is `expo-network`; the launch link is `expo-linking`.
 - `packages/tokens` holds `tokens.json` (the design-system artifact's file, byte for byte) and the generated native
   theme; `packages/ui-native` is the kit. No web stylesheet is generated (follow-up task).
 - Not added on purpose: Sentry and any telemetry (QG-08), EAS Update (`updates` url, `runtimeVersion`, a new origin),
-  i18next (`@ritm/i18n` `t()` instead), TanStack Query, NestJS, Drizzle. Every Expo or EAS script sets
+  i18next (`@reps/i18n` `t()` instead), TanStack Query, NestJS, Drizzle. Every Expo or EAS script sets
   `EXPO_NO_TELEMETRY=1`.
 
 ## Food and strength screens (Task 708)
@@ -32,9 +32,33 @@ Question 173).
 - The screens reach the backend and the device store only through `src/platform/journal.ts` and the domain packages'
   own `foodData` and `strengthData`, the same calls as the web, so the day totals and authorization are the web's.
 - The workout draft is in the native device store (AsyncStorage); finishing a workout needs the connection and keeps the
-  draft otherwise (ADR-010). `src/platform/random-uuid.ts` adds `crypto.randomUUID` only when the runtime lacks it, from
-  `crypto.getRandomValues`; with no secure randomness it throws a typed error (logged by code) and never uses
-  `Math.random`. Task 707's `newOperationId` calls it first. Unverified on a device (Task 747, Question 178).
+  draft otherwise (ADR-010). `src/platform/random-uuid.ts` makes ids with `expo-crypto`'s `randomUUID` (Question 178, Task 720) and adds
+  `crypto.randomUUID` only when the runtime lacks it; with no secure randomness it throws a typed error (logged by
+  code) and never uses `Math.random`. Task 707's `newOperationId` calls it first. Unverified on a device (Tasks 720 and 747).
+- Dates (Question 763; Tasks 745, 741, 708): every date that was typed is picked in the system picker of
+  `@react-native-community/datetimepicker` (9.2.1, the version Expo SDK 58 expects; MIT; no network, telemetry or
+  Android permission in its sources) through one field, `src/features/DateField.tsx`: the journal date, the repeat dates,
+  the goal and target start, the food export range, the import row date, and the fasting start and end (date and time).
+  It shows the value in ro-RO and gives the screens the same text they typed before (`YYYY-MM-DD`, or
+  `YYYY-MM-DDTHH:MM` as a wall-clock time), so the domain checks and their errors are unchanged. Android opens the
+  system dialog (the day, then the time); iOS shows the inline calendar in a sheet with Gata and Anulează; a cancel
+  keeps the value. No config plugin is added (the default dialog theme is used). The day steppers of the session and
+  activity dates stay. Unverified on a device (Task 747).
+- Rest timer (Question 762; Tasks 746, 708): while the countdown of the active workout runs the screen stays awake
+  (`expo-keep-awake` 58.0.4, tag `reps-rest-timer`, released when the countdown ends, on stop and when the screen
+  closes; AC-F048-05 as on the web), and the rest end gives one success haptic while the app is in the foreground
+  (`expo-haptics` 58.0.8; none for an end first seen more than 3 s late, so a return to the app stays silent), both in
+  `src/platform/rest-alerts.ts`. Both packages are the newest patch inside the range Expo SDK 58's
+  `bundledNativeModules.json` names (`~58.0.3`, `~58.0.7`; 58.0.4 is the copy `expo` already installs), exact pins, MIT,
+  no config plugin, no network, telemetry or analytics code in their sources; `expo-haptics` adds the Android
+  `VIBRATE` permission (a normal permission, no prompt), `expo-keep-awake` adds none. A refusal from either is an
+  expected platform answer: nothing throws or is logged. NOT BUILT: the alert in the background and on a locked phone
+  (a local notification, Question 771): `expo-notifications` (58.1.12) links the Firebase Cloud Messaging SDK
+  (`firebase-messaging` 25.0.1 with `firebase-datatransport`, `firebase-installations`, `transport-backend-cct` and
+  Play services cloud messaging) into every Android build and adds `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`,
+  `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and `com.google.android.c2dm.permission.RECEIVE` even when only local
+  notifications are used; whether that SDK sends anything without a Firebase project cannot be shown from the repo, so
+  it is not added until the owner answers. Unverified on a device (Task 747).
 
 ## Run
 
@@ -48,17 +72,23 @@ secret). The `development` and `preview` EAS profiles carry the staging values t
 (`.github/workflows/pages.yml`); for a local run put them in a git-ignored `apps/mobile/.env.local`. Without them the app
 starts signed out and sends nothing.
 
+The data controller's identity on the privacy notice and About screens (Task 721, owner decision 2026-12-17, Question 177)
+is read at build time, like the web's `VITE_CONTROLLER_*`, from `EXPO_PUBLIC_CONTROLLER_NAME`, `EXPO_PUBLIC_CONTROLLER_CUI`,
+`EXPO_PUBLIC_CONTROLLER_REG_COM` and `EXPO_PUBLIC_CONTROLLER_CONTACT` (owner action OA-17); a field left unset shows its
+approved placeholder (D-491). `EXPO_PUBLIC_BUILD_SHA` is the commit shown on About (`dev` when unset). None is a secret.
+
 ## Checks
 
 | Check | Command |
 | --- | --- |
 | Bundle both platforms (Metro) | `pnpm mobile:export` (`expo export --platform ios --platform android`) |
-| Types | `pnpm typecheck` (root program, then `@ritm/ui-native` and `@ritm/mobile` each with their own tsconfig) |
+| Types | `pnpm typecheck` (root program, then `@reps/ui-native` and `@reps/mobile` each with their own tsconfig) |
 | Native theme is fresh | `pnpm tokens:check` (regenerate with `pnpm tokens:generate`) |
 | Config, EAS profiles and packages (no secret, no signing path, public variables only, exact pins, no network or telemetry package, placeholders listed here) | `pnpm check:mobile` |
+| Maestro flows (`apps/mobile/.maestro`): `appId: ${APP_ID}`, allowed commands, every text a typed Romanian key, links of the app scheme to existing routes, no literal input | `pnpm check:maestro` |
 | Build tools absent from the web bundle (after `pnpm build`) | `node scripts/check-mobile.mjs --web-dist apps/web/dist` |
 
-CI runs `pnpm check:mobile`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. An EAS build workflow is not built (Task 718).
+CI runs `pnpm check:mobile`, `pnpm check:maestro`, `pnpm tokens:check` and `pnpm mobile:export` in the S4 `mobile` job (`.github/workflows/ci.yml`) when the impact matcher says a changed path can reach the app (`node scripts/ci/impact-matcher.mjs --mobile`); the job sets `EXPO_NO_TELEMETRY=1`, has no Expo or EAS login and no secret. The on-demand EAS build workflow is `.github/workflows/eas-build.yml` (Task 718, below).
 | Expo setup | `npx expo-doctor` in `apps/mobile` (needs the network) |
 
 ## EAS builds (on demand, never on every push)
@@ -71,6 +101,34 @@ variables set until the owner decides). `pnpm mobile:build:dev:ios`, `…:dev:an
 the stores, Apple and Google accounts: owner actions (Question 170, Task 711). No signing material is ever in the
 repository (QG-12); EAS manages credentials.
 
+### Build from GitHub on demand (Task 718)
+
+`.github/workflows/eas-build.yml` ("EAS build (manual)") queues an EAS build from the Actions tab. It runs only on
+`workflow_dispatch` (never on a push or pull request), has `contents: read` and no other permission, and is the only
+workflow that has an Expo login; `pnpm check:workflows` fails if `EXPO_TOKEN` or an EAS command appears in any other
+workflow, or if this one gains another trigger, another secret, a missing `mobile-build` environment or an unpinned CLI.
+
+Owner setup (once; needs the Expo account of Task 711 and Question 170):
+
+1. Create an Expo access token in the Expo account (Settings, Access tokens).
+2. In GitHub: Settings, Environments, New environment `mobile-build`. Add required reviewers (the approval) and, if wanted,
+   a deployment-branch rule limited to `main`.
+3. In that environment add the secret `EXPO_TOKEN` with the token. Do not add it as a repository secret.
+4. Replace the Task 711 placeholders (EAS `owner` and `extra.eas.projectId` in `app.config.ts`, the application ids in
+   `app.json`, and `ascAppId` in `eas.json`) in a normal pull request.
+
+Start a build: Actions, "EAS build (manual)", Run workflow, choose `platform` (`ios`, `android` or `all`) and `profile`
+(`development`, `preview` or `production`), then approve the run if the environment requires it. If `EXPO_TOKEN` is
+missing from the environment the first step fails with an error that names it and nothing else runs; the value is never
+printed. The job then runs `pnpm check:mobile` and `pnpm tokens:check` (the S4 `mobile` checks) and
+`pnpm dlx eas-cli@28.5.0 build --platform <platform> --profile <profile> --non-interactive --no-wait` in `apps/mobile`
+with `EXPO_NO_TELEMETRY=1`. The CLI is pinned in the workflow, not a repository dependency; change the version there.
+
+What it does not do: wait for or download the build (follow it on expo.dev), submit to TestFlight or Play (`eas submit`
+stays manual), run the Metro export, hold or create signing material (EAS manages credentials), or choose the
+`development-device`, `preview-apk` profiles (run those locally). Unverified: a real run needs the owner's Expo account and
+token and the Task 711 identifiers; none has been made.
+
 ## Placeholders the owner replaces (Task 711, Question 170)
 
 | Where | Placeholder |
@@ -82,7 +140,7 @@ repository (QG-12); EAS manages credentials.
 | `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
 Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the Supabase
-auth redirect URL for `ritm://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
+auth redirect URL for `reps://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 
@@ -90,11 +148,15 @@ whole number).
 
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
-`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@ritm/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
+`@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
 sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; a link that arrives while
 the app is already running is not handled until Task 712); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.
 
 ## Coaching and transfer screens (Task 709)
 
-Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. `src/platform/features.ts` is the only door the screens use for operation ids and the resend; the account comes from `useSession`. A file picker and file sharing are not pinned yet (Task 740, Question 760): the import takes the CSV as pasted text and the export goes to the system share sheet as text. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the share sheet.
+Routes sit inside the signed-in group `app/(app)/`, so only a signed-in account reaches them: `/clients`, `/clients/:relationshipId`, `/clients/:relationshipId/session/:sessionId` (trainer) and `/import`, `/import/columns`, `/import/exercises`, `/import/preview`, `/import/result`, `/export` (athlete). Screens are in `apps/mobile/src/features/{coaching,transfer}`; `src/features/routes.ts` (one file with the food and strength routes) lists the paths. Links: Connections opens the client list and each client; Account opens import and export. The session provider (`src/session/session.tsx`) calls `resendAndKeep` once after the session is restored or sign-in, and `clearImportSession` at sign-out and expiry. `src/platform/features.ts` is the only door the screens use for operation ids and the resend; the account comes from `useSession`. Files (Task 740, Question 760): `src/platform/files.ts` picks the import's CSV with `expo-document-picker` and reads its bytes with `expo-file-system` (the same decode and SHA-256 fingerprint as the web's chosen file, Question 761; pasting the text stays as a separate path), and hands each export (workouts and food) to the system share sheet as a `.csv` file named by `formatExportCsv` or `formatFoodExportCsv`, written to the app cache by `expo-file-system` and shared by `expo-sharing`. No config plugin of these packages is added: the picker does not use iCloud and the app receives no shares. Not done: mounting `SessionCoaching` (Task 743). Unverified on a device: operation ids (Question 178), `Intl` ro-RO, the row dialog, the file picker and the file share sheet (Tasks 744, 747).
+
+## Maestro flows (Task 716)
+
+The flows `welcome.yaml` and `sign-in.yaml` in `apps/mobile/.maestro` drive a development build. The application id is not in the repository: pass it with `maestro test -e APP_ID=<id> apps/mobile/.maestro` (the ids are Task 711). The run on a device or simulator is paused in CI like browser E2E (G-124) until the owner decides; `pnpm check:maestro` is the static check and runs in the S4 `mobile` job. No e-mail or code is typed by a flow: a real sign-in is the manual device check (Tasks 719, 720, 747).

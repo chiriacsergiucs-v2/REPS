@@ -63,7 +63,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="source-hash" content="${hash}">
-<title>Ritm V1 — feature selection dashboard</title>
+<title>Reps V1 — feature selection dashboard</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#1b1b1f;--mut:#5b5b66;--line:#d9d9e0;--acc:#1f5fbf;--warn:#9a3b00;--ok:#1d6b2f}
 @media (prefers-color-scheme:dark){:root{--bg:#141418;--fg:#ececf1;--mut:#a3a3ad;--line:#33333b;--acc:#8ab4ff;--warn:#ffb27a;--ok:#7fd08f}}
@@ -83,7 +83,7 @@ td:nth-child(2){white-space:nowrap}td.num{text-align:right;font-variant-numeric:
 </head>
 <body>
 <header>
-<h1>Ritm V1 — feature selection dashboard</h1>
+<h1>Reps V1 — feature selection dashboard</h1>
 <p>Derived view of <code>docs/flow-02/features.json</code> (source hash <code>${hash.slice(0, 12)}</code>). Eligibility is not approval: selecting features here records nothing. The owner's selection is made in FLOW 10.</p>
 <div class="bar" role="search">
 <label>Search<input id="q" type="search" placeholder="id or name"></label>

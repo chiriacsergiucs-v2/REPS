@@ -1,4 +1,4 @@
-// @ritm/domain-food: the platform-neutral model and data of the food domain (ADR-032, Task 704b; source-only, no UI). Other
+// @reps/domain-food: the platform-neutral model and data of the food domain (ADR-032, Task 704b; source-only, no UI). Other
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/food/index.ts.
 export type {
   Basis,
@@ -73,5 +73,53 @@ export {
   type TargetUnit,
   type Weekday,
 } from './model/index.ts';
+export { GTIN_LENGTHS, validateCode, type CodeError } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
+export {
+  composeNutritionReport,
+  type NutrientTotal,
+  type NutritionReport,
+  type NutritionReportResult,
+  type ReportDay,
+  type ReportError,
+} from './model/index.ts';
+export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadError } from './data/series.ts';
+export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
+export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export { foodSettings, type FoodSettings, type FoodSettingsData, type FoodSettingsError } from './data/settings.ts';
+export {
+  foodRoutineItems,
+  type FoodRoutineItems,
+  type RoutineItemError,
+  type RoutineItemInput,
+} from './data/routine-items.ts';
+export {
+  foodSuggestions,
+  type FoodSuggestions,
+  type RoutineSources,
+  type SuggestionError,
+} from './data/suggestions.ts';
+export {
+  dayNetCarbs,
+  entryNetCarbs,
+  isDueOn,
+  netCarbs,
+  offeredSuggestions,
+  savedMealLineFromEntry,
+  savedMealTotals,
+  suggestionsFor,
+  type DayNetCarbs,
+  type NetCarbs,
+  type NetCarbsError,
+  type RoutineItem,
+  type SavedMeal,
+  type SavedMealError,
+  type SavedMealInput,
+  type SavedMealLine,
+  type SavedMealLineInput,
+  type SavedMealTotal,
+  type Suggestion,
+  type SuggestionState,
+  type SuggestionStatus,
+} from './model/index.ts';

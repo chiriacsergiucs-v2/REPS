@@ -4,9 +4,9 @@
 // state, so a category that is not shared (or was revoked) shows the denied state and sends no entry request. Offline:
 // nothing from cache (UI-D09, ADR-011).
 import { useCallback, useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
-import type { CivilDate } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
+import type { CivilDate } from '@reps/shared/time';
 import {
   Button,
   DateStepper,
@@ -16,8 +16,8 @@ import {
   LoadingState,
   StatusTag,
 } from '../../../ui-kit/index.ts';
-import type { FoodTrainerReads } from '@ritm/domain-food';
-import type { FoodEntry } from '@ritm/domain-food/model';
+import type { FoodTrainerReads } from '@reps/domain-food';
+import type { FoodEntry } from '@reps/domain-food/model';
 import { energyText, entryName, portionText } from './shared.ts';
 import type { TrainerGoalFormProps } from './TrainerGoalForm.tsx';
 

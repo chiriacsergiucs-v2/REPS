@@ -3,12 +3,12 @@
 // actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
 import { Fragment, useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, t, type MessageKey } from '@ritm/i18n';
-import { pendingKey, runWithPending } from '@ritm/backend';
+import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Uuid } from '@ritm/shared/ids';
-import type { FoodEntry } from '@ritm/domain-food/model';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Uuid } from '@reps/shared/ids';
+import type { FoodEntry } from '@reps/domain-food/model';
 import { RepeatEntryDialog } from './RepeatEntryDialog.tsx';
 import {
   BASIS_KEY,

@@ -1,6 +1,6 @@
 # FLOW 02 — Eligibility method
 
-- Stage: RUN FLOW 02 (feature inventory and eligibility), run 2026-12-08. Input: `docs/baseline/Ritm-baseline.md`
+- Stage: RUN FLOW 02 (feature inventory and eligibility), run 2026-12-08. Input: `docs/baseline/Reps-baseline.md`
   (sha256 `296dccef…bc0c7`, 1082 lines, read in full) and `docs/flow-01/knowledge-audit.md`.
 - Outputs: `features.json` (the register; the single source), `feature-register.md` (generated from the JSON), this file.
 - Reviewer: an in-context analytical pass, not an independent agent. Every rating is this stage's **estimate**; every
@@ -97,7 +97,7 @@ Inventory coverage was checked by the generator script, which exits with an erro
 any feature's `sources`:
 
 - all 56 Feature-priorities rows [B:738-793];
-- all 51 "Ritm candidate" paragraphs (including the adherence-tags candidate at [B:797]);
+- all 51 "Reps candidate" paragraphs (including the adherence-tags candidate at [B:797]);
 - the six service offers [B:546-551];
 - coverage-index rows C02–C09, C11–C13 and O01 [B:913-925].
 

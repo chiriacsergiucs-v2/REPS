@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { consentStatus, latestConsent, type HealthConsent } from '../domains/identity/index.ts';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { href, useRouter } from './router.tsx';
 import { PATHS } from './routes.ts';
 import { useServices } from './services.tsx';
@@ -39,6 +39,7 @@ const JOURNAL_ROOTS: ReadonlyArray<string> = [
   ...(__FEATURE_F_017__ || __FEATURE_F_018__ ? [PATHS.journal] : []),
   ...(__FEATURE_F_017__ ? ['/mancare'] : []),
   ...(__FEATURE_F_018__ ? ['/antrenamente'] : []),
+  ...(__FEATURE_F_017__ && __FEATURE_F_018__ ? [PATHS.weekly, PATHS.history] : []),
   ...(__FEATURE_F_023__ ? ['/cont/import'] : []),
 ];
 

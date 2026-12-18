@@ -3,7 +3,7 @@
 export type Lang = 'ro' | 'en';
 
 const table = {
-  brand: ['RITM / PLAN', 'RITM / PLAN'],
+  brand: ['REPS / PLAN', 'REPS / PLAN'],
   skip: ['Sari la conținut', 'Skip to content'],
   theme: ['Temă', 'Theme'],
   navLabel: ['Secțiuni', 'Sections'],
@@ -68,7 +68,7 @@ const table = {
     'The number of the area’s distinct features the app has. Darker = more.',
   ],
   hasIt: ['{n} aplicații o au', '{n} apps have it'],
-  proposedAs: ['Propusă pentru Ritm ca', 'Proposed for Ritm as'],
+  proposedAs: ['Propusă pentru Reps ca', 'Proposed for Reps as'],
   howEachApp: ['Cum o face fiecare aplicație', 'How each app does it'],
   usersSay: ['Ce spun utilizatorii', 'What users say'],
   noUsersSay: [

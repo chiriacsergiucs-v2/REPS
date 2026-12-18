@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
 import { useTheme } from './theme.tsx';
 
@@ -12,19 +13,14 @@ export type StatusBannerProps = {
 export function StatusBanner({ message, tone = 'info' }: StatusBannerProps) {
   const theme = useTheme();
   return (
-    <View
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={{
-        padding: theme.spacing.space2,
-        paddingHorizontal: theme.spacing.space4,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
-        borderColor: tone === 'error' ? theme.colors.accent : theme.colors.cardBorder,
-        backgroundColor: theme.colors.surface200,
-      }}
-    >
-      <AppText variant="caption">{message}</AppText>
+    <View accessibilityRole="alert" accessibilityLiveRegion="polite">
+      <Surface
+        radius="md"
+        borderColor={tone === 'error' ? theme.colors.accent : undefined}
+        style={{ padding: theme.spacing.space2, paddingHorizontal: theme.spacing.space4 }}
+      >
+        <AppText variant="caption">{message}</AppText>
+      </Surface>
     </View>
   );
 }

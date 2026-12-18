@@ -1,0 +1,30 @@
+// Romanian keys of the nutrition report screen (Task 135, PF-053; SCR-064) `food.report.*`. Kept in its own table so
+// domain work does not collide; merged into `ro`. All texts are proposed here, for the copy review. Label-then-number
+// copy, so no plural agreement is needed (RV3-012).
+export const roFoodReport = {
+  'food.report.title': 'Raport de nutriție',
+  'food.report.intro': 'Alege perioada și vezi raportul. Îl poți tipări sau salva ca PDF din fereastra browserului.',
+  'food.report.from': 'De la',
+  'food.report.to': 'Până la',
+  'food.report.show': 'Arată raportul',
+  'food.report.print': 'Tipărește sau salvează PDF',
+  'food.report.rangeInvalid': 'Data de început nu poate fi după data de sfârșit.',
+  'food.report.rangeMissing': 'Alege ambele date.',
+  'food.report.loadFailed': 'Raportul nu s-a putut încărca. Încearcă din nou.',
+  'food.report.range': 'Perioada {from} – {to}',
+  'food.report.empty': 'Nu ai intrări de mâncare în această perioadă.',
+  'food.report.daysHeading': 'Zile',
+  'food.report.col.date': 'Data',
+  'food.report.col.energy': 'Energie',
+  'food.report.col.carbohydrate': 'Carbohidrați (g)',
+  'food.report.col.protein': 'Proteine (g)',
+  'food.report.col.fat': 'Grăsimi (g)',
+  'food.report.energyCell': '{value} {unit}',
+  'food.report.unknown': 'necunoscut',
+  'food.report.incomplete': '{value} (incomplet)',
+  'food.report.nutrientsHeading': 'Valori nutriționale în perioadă',
+  'food.report.nutrientLine': '{nutrient}: {amount} {unit}',
+  'food.report.nutrientIncomplete': '{line} · intrări fără valoare: {n}',
+  'food.report.nutrientUnknown': '{nutrient}: necunoscut',
+  'food.report.note': 'Valorile sunt cele introduse de tine. Ce nu ai introdus apare ca necunoscut, nu ca zero.',
+} as const satisfies Record<string, string>;

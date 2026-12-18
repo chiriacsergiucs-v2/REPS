@@ -3,8 +3,8 @@
 // add menu. The totals come from the server's owner-only view over unrounded values (BR-012, D-409) and are rounded
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
 import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import { pendingKey, runWithPending } from '@ritm/backend';
+import { t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
 import { readCache } from '../../../platform/read-cache/index.ts';
 import {
   Button,
@@ -18,9 +18,9 @@ import {
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
-import { parseCivilDate, type CivilDate } from '@ritm/shared/time';
-import { type DayTotals, type FoodEntry, formatDayTotals } from '@ritm/domain-food/model';
-import type { FoodDay } from '@ritm/domain-food/data';
+import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { type DayTotals, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
+import type { FoodDay } from '@reps/domain-food/data';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 
@@ -43,6 +43,13 @@ export interface FoodDayScreenProps extends FoodContext {
   GoalSlot?: ComponentType<FoodContext & { date: CivilDate; totals: DayTotals | null; reloadKey: number }> | undefined;
   NutrientSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
   TargetSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number }> | undefined;
+  /**
+   * The "Save as meal" action (Task 149), the suggestions card (F-031, Task 197) and the net-carbohydrate toggle
+   * (Task 305), each passed only when its feature is enabled. `onChanged` makes the day read again.
+   */
+  SaveMealSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
+  SuggestionsSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number; onChanged(): void }> | undefined;
+  NetCarbsSlot?: ComponentType<FoodContext & { date: CivilDate; entries: ReadonlyArray<FoodEntry> }> | undefined;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -228,12 +235,19 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
       </div>
       {load.kind === 'ready' ? <DayTotalsLines totals={load.day.totals} /> : null}
       {load.kind === 'ready' && load.day.entries.length > 0 ? <MacroTotals {...props} reloadKey={attempt} /> : null}
+      {props.NetCarbsSlot && load.kind === 'ready' ? (
+        <props.NetCarbsSlot {...props} entries={load.day.entries} />
+      ) : null}
+      {props.SuggestionsSlot ? <props.SuggestionsSlot {...props} reloadKey={attempt} onChanged={reload} /> : null}
       {props.GoalSlot ? (
         <props.GoalSlot {...props} totals={load.kind === 'ready' ? load.day.totals : null} reloadKey={attempt} />
       ) : null}
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       <AddFoodMenu {...props} items={props.addItems} />
+      {props.SaveMealSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
+        <props.SaveMealSlot {...props} />
+      ) : null}
       {writeError ? (
         <p role="alert" className="field__error">
           {writeError}

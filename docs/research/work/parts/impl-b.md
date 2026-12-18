@@ -1,9 +1,9 @@
 # Catalogue implementation notes, part B
 
-Step S16 of `goals/ritm-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
+Step S16 of `goals/reps-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
 targets and calculators, and 13.4 Exercise, activity and devices. Every cell is copied or condensed from chapters 2 to
 10 of `docs/research/competitor-research.md`; line numbers refer to that file. Cells the chapters do not state say
-"Not recorded". Nothing here changes Ritm's scope.
+"Not recorded". Nothing here changes Reps's scope.
 
 Coverage: 21 catalogue features, 21 blocks. Raw rows expected from the chapter 13 mapping tables:
 79. Raw rows covered by a block row: 79. Every raw row appears in exactly one block row (script
@@ -355,8 +355,8 @@ Source of the script used for the coverage numbers (kept outside the repository)
 
 ```python
 import re, textwrap, sys
-R = '/home/user/RitM/docs/research/competitor-research.md'
-OUT = '/home/user/RitM/docs/research/work/parts/impl-b.md'
+R = '/home/user/REPS/docs/research/competitor-research.md'
+OUT = '/home/user/REPS/docs/research/work/parts/impl-b.md'
 m = open(R).read().split('\n')
 
 # 1. expected rows from the chapter 13 mapping tables (13.2 to 13.4)
@@ -378,7 +378,7 @@ for k, (n, rs) in cat.items():
 
 # 2. raw rows: source line number
 raw = {}
-for l in open('/home/user/RitM/docs/research/work/raw-features.md'):
+for l in open('/home/user/REPS/docs/research/work/raw-features.md'):
     r = re.match(r'\| (RAW-[A-Z]+-\d+) \|', l)
     if r:
         cells = [c.strip() for c in l.split('|')]
@@ -520,10 +520,10 @@ assert sorted(covered) == sorted(r for v in cat.values() for r in v[1])
 
 head = f"""# Catalogue implementation notes, part B
 
-Step S16 of `goals/ritm-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
+Step S16 of `goals/reps-feature-plan.md`, part B: catalogue areas 13.2 Nutrient tracking and analysis, 13.3 Goals,
 targets and calculators, and 13.4 Exercise, activity and devices. Every cell is copied or condensed from chapters 2 to
 10 of `docs/research/competitor-research.md`; line numbers refer to that file. Cells the chapters do not state say
-"Not recorded". Nothing here changes Ritm's scope.
+"Not recorded". Nothing here changes Reps's scope.
 
 Coverage: {len(cat)} catalogue features, {len(cat)} blocks. Raw rows expected from the chapter 13 mapping tables:
 {total_exp}. Raw rows covered by a block row: {len(covered)}. Every raw row appears in exactly one block row (script

@@ -4,11 +4,11 @@
 // aplicată — încearcă din nou"; a stale version refetches and says so, sending nothing again. The trainer's next read
 // is decided by the database at that request (private.can_read).
 import { useCallback, useState, type ReactElement } from 'react';
-import { t } from '@ritm/i18n';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
+import { t } from '@reps/i18n';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import { Button, ConfirmDialog, LoadingState } from '../../../ui-kit/index.ts';
-import { newConsentOperationId, type ConsentData } from '@ritm/domain-consent/data';
-import { CATEGORIES, type Category, type Connection, type GrantState } from '@ritm/domain-consent/model';
+import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
+import { CATEGORIES, type Category, type Connection, type GrantState } from '@reps/domain-consent/model';
 import { categoryName, formatDateTime, stateName } from './format.ts';
 import { RetryBlock, Title } from './parts.tsx';
 import { useLoad } from './useLoad.ts';

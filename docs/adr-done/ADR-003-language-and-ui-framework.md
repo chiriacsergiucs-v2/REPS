@@ -31,7 +31,7 @@ Domain `model/` code is plain TypeScript with no React import (ADR-022).
 
 ## Rationale
 
-Reuses the proven stack and its checks (typecheck, ESLint rules, type-level i18n keys). No Ritm requirement favours
+Reuses the proven stack and its checks (typecheck, ESLint rules, type-level i18n keys). No Reps requirement favours
 another framework.
 
 ## Consequences

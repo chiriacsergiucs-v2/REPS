@@ -1,9 +1,9 @@
 {
-  "name": "@ritm/ui-native",
+  "name": "@reps/ui-native",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Ritm React Native kit: ThemeProvider and the small components of the mobile shell, built from @ritm/tokens; text comes in through props (ADR-032, source-only).",
+  "description": "Reps React Native kit: ThemeProvider and the small components of the mobile shell, built from @reps/tokens; text comes in through props (ADR-032, source-only).",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ritm/tokens": "workspace:*"
+    "@reps/tokens": "workspace:*"
   },
   "peerDependencies": {
     "react": "19.3.0",

@@ -1,7 +1,7 @@
 # UI inventory
 
 Sources: `docs/flow-05/screens.md` (screen index), `docs/flow-05/components.md` (components), `docs/flow-02/feature-register.md` (feature names), `docs/flow-10/scope-manifest.json` (scope).
-Design: the "Ritm" design-system artifact (owner decision): Fitness Glass, dark/light × glass/solid. Where it differs from `docs/flow-05/design-system.md` and `apps/web/src/ui-kit/tokens.css`, the artifact wins and the repo files need a same-PR correction (precedence).
+Design: the "Reps" design-system artifact (owner decision): Fitness Glass, dark/light × glass/solid. Where it differs from `docs/flow-05/design-system.md` and `apps/web/src/ui-kit/tokens.css`, the artifact wins and the repo files need a same-PR correction (precedence).
 Drawings: design canvas https://claude.ai/artifact/Wmi4CqvBEPiVDLMuk3Wh1p (UI-001 to UI-041 drawn, each in 4 themes: dark glass, dark solid, light glass, light solid; 166 artboards. Solid and light variants are generated from the dark glass drawings by `drawings/themes.py`, unverified for contrast by a person.)
 Role is derived from route and owner domain, not stated in the register: [VERIFY].
 Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `apps/web/src/app/features.ts`. A screen is in scope if all its features are selected, partial if some; a component follows the screens that use it.
@@ -11,7 +11,7 @@ Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `a
 | UI-001 | Sign in (SCR-001) /autentificare | page | signed-out | F-001 Accounts and sign-in | identity | screens.md › SCR-001 | drawn (3 artboards) | in scope |
 | UI-002 | Account (SCR-002) /cont | page | any signed-in | F-001 Accounts and sign-in; F-023 Sheets CSV import; F-060 Export a personal workout history CSV | identity | screens.md › SCR-002 | drawn | in scope |
 | UI-003 | Page not found (SCR-003) * | page | any | — | app | screens.md › SCR-003 | drawn | in scope (shell, no feature) |
-| UI-004 | Journal today (SCR-010) /jurnal | page | athlete | F-017 Food journal day view and daily totals; F-018 Strength set logging with resume last set; F-019 Workout draft recovery; F-020 Coaching invitation and connection | app (composes food, strength, consent) | screens.md › SCR-010 | drawn | in scope |
+| UI-004 | Journal today (SCR-010) /jurnal | page | athlete | F-017 Food journal day view and daily totals; F-018 Strength set logging with resume last set; F-019 Workout draft recovery; F-020 Coaching invitation and connection; F-098 Customizable home dashboard | app (composes food, strength, consent) | screens.md › SCR-010 | drawn | in scope |
 | UI-005 | Food day (SCR-011) /mancare/:data | page | athlete | F-017 Food journal day view and daily totals; F-032 Copy a previous diary entry; F-033 Direct energy entry; F-091 Water tracking; F-092 Intermittent fasting timer; F-093 Personal calorie and macro goals; F-094 Nutrient values on food entries; F-095 Nutrient and water targets | food | screens.md › SCR-011 | drawn | in scope |
 | UI-006 | Label entry (SCR-012) /mancare/adauga`, `/mancare/intrare/:id/editeaza | page | athlete | F-006 Food journal entry model; F-014 Manual label entry and portion calculation; F-032 Copy a previous diary entry; F-033 Direct energy entry | food | screens.md › SCR-012 | drawn | in scope |
 | UI-007 | Energy only (SCR-013) /mancare/energie | page | athlete | F-033 Direct energy entry | food | screens.md › SCR-013 | drawn | in scope |
@@ -134,6 +134,17 @@ Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `a
 | UI-124 | ConsentWithdrawnBanner (CMP-212) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent journal routes, SCR-010) |
 | UI-125 | ReminderForm (CMP-130) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent SCR-027) |
 | UI-126 | RenameExerciseForm (CMP-131) | component (domain) | — | — | per screen | components.md | not drawn | in scope (parent SCR-028) |
+| UI-127 | Trainer home (SCR-069) /conexiuni/panou | page | trainer | F-067 Pending coaching invitations; F-068 Pinned trainer preparation note; F-090 Trainer reads an authorized client journal; F-093 Personal calorie and macro goals; F-098 Customizable home dashboard | app (composes consent, coaching, strength, food) | screens.md › SCR-069 | not drawn (widgets drawn in the dashboard canvas https://claude.ai/artifact/2ynTTh6Z5SRx62vDRhbPJr) | in scope |
+| UI-128 | DashboardGrid (CMP-213) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
+| UI-129 | WidgetFrame (CMP-214) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
+| UI-130 | AddWidgetSheet (CMP-215) | component (app) | — | — | app | components.md | not drawn | in scope (parents SCR-010, SCR-069) |
+| UI-131 | Card (CMP-216) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Card`) | in scope (parents CMP-214, CMP-134, CMP-185) |
+| UI-132 | StatTile (CMP-217) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/StatTile`) | in scope (parents SCR-010, SCR-069) |
+| UI-133 | MacroBar (CMP-218) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/MacroBar`) | in scope (parents SCR-010, SCR-011) |
+| UI-134 | Chip (CMP-219) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Chip`) | in scope (parents SCR-030, SCR-069) |
+| UI-135 | WeekStrip (CMP-220) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/WeekStrip`) | in scope (parents SCR-010) |
+| UI-136 | BottomSheet (CMP-221) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/BottomSheet`) | in scope (parents CMP-215) |
+| UI-137 | Banner (CMP-222) | component (shared) | — | — | shared | components.md | drawn (design-system artifact `components/Banner`) | in scope (parents SCR-010, SCR-069) |
 
 Totals: 41 screens and dialogs, 85 components, 126 items; 41 drawn (UI-001 to UI-041, all screens; components not drawn separately). Scope: all 126 in scope, 0 partial, 0 out (parents named per component).
 

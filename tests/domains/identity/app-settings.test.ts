@@ -2,7 +2,7 @@
 // keeps the fallback; `glass_allowed` false is read. The backend door is replaced by a fake: no request leaves.
 import { describe, expect, test, vi } from 'vitest';
 
-vi.mock('@ritm/backend/backend', () => ({
+vi.mock('@reps/backend/backend', () => ({
   callFunction: vi.fn(),
   currentSession: vi.fn(),
   endSession: vi.fn(),
@@ -13,7 +13,7 @@ vi.mock('@ritm/backend/backend', () => ({
   verifyEmailCode: vi.fn(),
 }));
 
-const { toAppSettings } = await import('@ritm/domain-identity/data');
+const { toAppSettings } = await import('@reps/domain-identity/data');
 
 const row = (key: string, value: string, revision = 1) => ({ key, value, revision });
 const FALLBACK = { mode: 'system', surface: 'glass', glassAllowed: true };

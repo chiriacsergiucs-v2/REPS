@@ -1,13 +1,21 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
-import { useEffect, useState, type ReactElement } from 'react';
-import { formatCivilDate, formatDecimal, LOCALE, t } from '@ritm/i18n';
-import type { CommandError } from '@ritm/backend';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { CivilDate, CivilMonth, IanaZone, Instant } from '@ritm/shared/time';
-import type { StrengthData } from '@ritm/domain-strength/data';
-import type { LoadUnit, SetProblem, StrengthError } from '@ritm/domain-strength/model';
+import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
+import { formatCivilDate, formatDecimal, LOCALE, t } from '@reps/i18n';
+import type { CommandError } from '@reps/backend';
+import type { Decimal } from '@reps/shared/decimal';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { CivilDate, CivilMonth, IanaZone, Instant } from '@reps/shared/time';
+import type { StrengthData } from '@reps/domain-strength/data';
+import type {
+  DraftSet,
+  LoadUnit,
+  PerformedSet,
+  SessionBlock,
+  SetProblem,
+  StrengthError,
+  WorkoutDraft,
+} from '@reps/domain-strength/model';
 
 /** In-app paths of the strength routes, built by src/app from its route constants (UI-D02). */
 export interface StrengthNav {
@@ -33,6 +41,37 @@ export type StrengthFeatures = {
   reminder: boolean;
   rename: boolean;
 };
+
+/**
+ * F-046 superset grouping (Task 237): the parts a build injects only when the feature is enabled, so a build without it
+ * carries none of their code (T-201; screens-strength.tsx). The screens work without them.
+ */
+export interface SupersetParts {
+  /** Menu items that group an exercise of the draft with another one, or take it out of its group. */
+  menuItems(input: {
+    draft: WorkoutDraft;
+    exerciseId: Uuid;
+    persist: (next: WorkoutDraft) => Promise<boolean>;
+  }): ReadonlyArray<{ label: string; onSelect: () => void }>;
+  /** The group a new set of the exercise joins (its saved sets' group), if any. */
+  groupOf(draft: WorkoutDraft, exerciseId: Uuid): Uuid | undefined;
+  /** The group label shown with an exercise of the draft; renders nothing when it is not grouped. */
+  Cue: ComponentType<{ draft: WorkoutDraft; exerciseId: Uuid }>;
+  /** One group of the session view: its sets together, in the performed order. */
+  Block: ComponentType<{
+    block: Extract<SessionBlock, { kind: 'superset' }>;
+    /** `text` is the set line to show (the exercise first, inside a group). */
+    renderSet: (set: PerformedSet, text: string) => ReactElement;
+  }>;
+}
+
+/** F-049 warm-up marking (Task 240); injected like SupersetParts. */
+export interface WarmupParts {
+  /** The toggle on a set row of the active workout. */
+  Toggle: ComponentType<{ set: DraftSet; onChange: (isWarmup: boolean) => void }>;
+  /** The marker of a warm-up set in the draft and in the history; renders nothing for another set. */
+  Marker: ComponentType<{ set: { isWarmup?: boolean } }>;
+}
 
 export interface StrengthContext {
   data: StrengthData;
@@ -118,7 +157,7 @@ export const inputText = (value: Decimal): string => value.replace('.', ',');
 
 export const newId = (): Uuid => crypto.randomUUID() as Uuid;
 
-/** An inline problem message (announced; never colour alone, the Ritm design-system artifact). */
+/** An inline problem message (announced; never colour alone, the Reps design-system artifact). */
 export function Problem({ text }: { text: string | null }): ReactElement | null {
   return text ? (
     <p className="field__error" role="alert">

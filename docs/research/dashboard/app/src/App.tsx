@@ -148,9 +148,9 @@ function systemTheme(): Theme {
 }
 
 export function App(): ReactElement {
-  const [lang, setLangState] = useState<Lang>(() => (readStored('ritm-plan-lang') === 'en' ? 'en' : 'ro'));
+  const [lang, setLangState] = useState<Lang>(() => (readStored('reps-plan-lang') === 'en' ? 'en' : 'ro'));
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = readStored('ritm-plan-theme');
+    const stored = readStored('reps-plan-theme');
     return stored === 'light' || stored === 'dark' ? stored : systemTheme();
   });
   const [data, setData] = useState<Data | null>(null);
@@ -164,7 +164,7 @@ export function App(): ReactElement {
   }, [theme, lang]);
   useEffect(() => {
     // Follow the system until the viewer picks a theme.
-    if (readStored('ritm-plan-theme')) return;
+    if (readStored('reps-plan-theme')) return;
     const mq = window.matchMedia('(prefers-color-scheme: light)');
     const onChange = () => setThemeState(mq.matches ? 'light' : 'dark');
     mq.addEventListener('change', onChange);
@@ -189,12 +189,12 @@ export function App(): ReactElement {
         lang,
         setLang: (l: Lang) => {
           setLangState(l);
-          writeStored('ritm-plan-lang', l);
+          writeStored('reps-plan-lang', l);
         },
         theme,
         setTheme: (th: Theme) => {
           setThemeState(th);
-          writeStored('ritm-plan-theme', th);
+          writeStored('reps-plan-theme', th);
         },
         data,
       },

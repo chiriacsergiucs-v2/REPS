@@ -12,11 +12,11 @@ import {
   type CoachingError,
   type SessionComment,
   type SessionNote,
-} from '@ritm/domain-coaching';
-import { t } from '@ritm/i18n';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import type { Result } from '@ritm/shared/result';
-import { AppText, Button, StatusBanner } from '@ritm/ui-native';
+} from '@reps/domain-coaching';
+import { t } from '@reps/i18n';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import type { Result } from '@reps/shared/result';
+import { AppText, Button, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/features.ts';

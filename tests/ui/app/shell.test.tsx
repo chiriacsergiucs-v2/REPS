@@ -17,8 +17,8 @@ import { href, RouterProvider, useRouter } from '../../../apps/web/src/app/route
 import { defaultServices, ServicesProvider, type Account } from '../../../apps/web/src/app/services.tsx';
 import { StatusBanner } from '../../../apps/web/src/app/StatusBanner.tsx';
 import { TopBar } from '../../../apps/web/src/app/TopBar.tsx';
-import { t } from '@ritm/i18n';
-import type { AccountId } from '@ritm/shared/ids';
+import { t } from '@reps/i18n';
+import type { AccountId } from '@reps/shared/ids';
 
 const ACCOUNT: Account = { id: '0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d' as AccountId, email: 'ana@example.test' };
 
@@ -187,7 +187,7 @@ describe('G-092 lazyRoute', () => {
 });
 
 describe('CMP-002 TopBar', () => {
-  test('the wordmark links to the journal, named "ritm. — Jurnal"; "Cont" only when signed in', () => {
+  test('the wordmark links to the journal, named "reps. — Jurnal"; "Cont" only when signed in', () => {
     at('/');
     const { rerender } = withApp(<TopBar signedIn={false} />);
     const home = screen.getByRole('link', { name: t('shell.homeLink') });

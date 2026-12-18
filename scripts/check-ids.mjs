@@ -40,7 +40,7 @@ export const isScanned = (p) =>
   p.startsWith('docs/') &&
   (p.endsWith('.md') || p.endsWith('.json')) &&
   !p.startsWith('docs/baseline/') &&
-  !p.startsWith('docs/apf/Ritm-V1-APF') &&
+  !p.startsWith('docs/apf/Reps-V1-APF') &&
   !p.startsWith('docs/flow-09/review-pass-') &&
   p !== 'docs/flow-09/integrated-baseline-draft.md';
 

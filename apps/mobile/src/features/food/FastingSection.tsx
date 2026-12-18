@@ -1,15 +1,17 @@
 // The native fasting section of the food day (F-092; web: FastingSection): start and end a fast, the elapsed time of the open
 // fast, the duration of finished fasts in hours and minutes, and a correction of the start or end. Durations only: no
 // target, protocol or advice. Owner-only. The elapsed time is computed on the device from the stored start. The correction
-// takes the date and time typed as YYYY-MM-DDTHH:MM in the device's zone (a native date and time picker is Question 763).
-import { LOCALE, t, type MessageKey } from '@ritm/i18n';
-import { fastDuration, foodData, type Fast, type FastError } from '@ritm/domain-food';
-import type { AccountId } from '@ritm/shared/ids';
-import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@ritm/shared/time';
-import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@ritm/ui-native';
+// picks the date and time in the native date and time picker (DateField, Question 763) as YYYY-MM-DDTHH:MM in the journal's
+// zone; an unreadable value still shows the invalid-time message.
+import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import { fastDuration, foodData, type Fast, type FastError } from '@reps/domain-food';
+import type { AccountId } from '@reps/shared/ids';
+import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
+import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 
 const HISTORY = 5;
@@ -76,9 +78,21 @@ function EditForm(props: {
   };
   return (
     <View style={{ gap: 8 }}>
-      <TextField label={t('food.fasting.startedAt')} value={start} autoCapitalize="none" onChangeText={setStart} />
+      <DateField
+        mode="datetime"
+        label={t('food.fasting.startedAt')}
+        initial={toLocalInput(fast.startedAt, zone)}
+        value={start}
+        onChange={setStart}
+      />
       {fast.endedAt !== null ? (
-        <TextField label={t('food.fasting.endedAt')} value={end} autoCapitalize="none" onChangeText={setEnd} />
+        <DateField
+          mode="datetime"
+          label={t('food.fasting.endedAt')}
+          initial={toLocalInput(fast.endedAt, zone)}
+          value={end}
+          onChange={setEnd}
+        />
       ) : null}
       {invalid || props.message ? (
         <StatusBanner

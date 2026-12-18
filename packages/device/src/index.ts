@@ -3,9 +3,9 @@
 // implementation once at start-up with `registerDeviceStore` (the web app registers IndexedDB, apps/web/src/platform/
 // device-store). Until one is registered every call answers `storage_unavailable`, the same typed error a device
 // without storage gives (QG-15), so nothing is written and nothing is read.
-import { err, type Result } from '@ritm/shared/result';
-import type { AccountId, OperationId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, type Result } from '@reps/shared/result';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 export type StorageUnavailable = { kind: 'storage_unavailable' };
 export type Unreadable = { kind: 'unreadable'; raw: unknown };

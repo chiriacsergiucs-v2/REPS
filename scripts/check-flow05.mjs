@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // FLOW 05 validators, ported from docs/flow-05/stage-report.md (FLOW 09 RV5-007 rest, G-002): the screen, UIAC,
 // component, route, acceptance and feature cross-checks (`validate05.mjs`) and the copy-key register (`copy.mjs`). The
-// contrast table went with the repo's design values; the Ritm design-system artifact is the design source. Usage: node scripts/check-flow05.mjs [--write]. `--write` regenerates the
+// contrast table went with the repo's design values; the Reps design-system artifact is the design source. Usage: node scripts/check-flow05.mjs [--write]. `--write` regenerates the
 // copy register in docs/flow-05/screens.md; without it the register must already equal the regenerated one.
 // A negative self-test runs first: corrupted in-memory copies of the real files must fail the named check.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -66,7 +66,7 @@ export function validate(files) {
     [...cmpRef].filter((c) => !cmpDef.has(c)).join(' '),
   );
   const routes = [...N.matchAll(/^\| (RT-\d{2}) \|/gm)].map((m) => m[1]);
-  ok('38 unique routes', routes.length === 38 && new Set(routes).size === 38, `${routes.length}`);
+  ok('45 unique routes', routes.length === 45 && new Set(routes).size === 45, `${routes.length}`);
 
   const acAll = new Set([...FS.matchAll(/^\s*- (AC-F\d{3}-\d{2}):/gm)].map((m) => m[1]));
   const coverage = S.slice(S.indexOf('### Mapped criteria'), S.indexOf('## Decisions of this document'));

@@ -6,7 +6,7 @@
 # Usage: bash supabase/scripts/scan-log-markers.sh [ci-output-file ...]   (run from the repository root)
 set -euo pipefail
 
-prefix_a='RITM'
+prefix_a='REPS'
 prefix_b='-MARKER-'
 pattern="${prefix_a}${prefix_b}"   # assembled here so this file does not match itself
 

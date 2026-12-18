@@ -13,14 +13,14 @@ owner may answer or proceed anyway (`docs/flow-07/operating-model.md` §7.4).
 ## The live goal files
 
 `goals/run.md` (owner decision 2026-12-15) is a goal file that is not frozen: it runs the ready tasks of a target
-the owner picks (now: every ready task in mvp), with the cheapest execution plan (D-730), deferred tests (D-729) and
-merge when green. When the owner says `run goals` or `run goal`, follow `goals/run.md`.
+the owner picks (now: every ready v1 task that needs no outside information and no paid service, in batches of at most
+five run in parallel, maker first per task), deferred tests (D-729) and merge when green. When the owner says `run goals` or `run goal`, follow `goals/run.md`.
 
 `goals/answer-questions.md` (owner instruction 2026-12-16) is the second live goal: it asks the owner the open questions of
 v1 tasks, skippable one by one. When the owner says `run answer-questions`, follow it. 
 
 ## Deleted goal files
 
-The frozen goal files and their state files were deleted on 2026-12-18 (owner request). Their hashes are in `planning/frozen.json` › `retired`; the text and every goal step stay in `planning/` records and in git history. Only `goals/run.md` and `goals/answer-questions.md` remain live.
+The frozen goal files and their state files were deleted on 2026-12-18 (owner request). Their hashes are in `planning/frozen.json` › `retired`; the text and every goal step stay in `planning/` records and in git history. Live goal files: `goals/run.md`, `goals/answer-questions.md` and the run file `goals/ready-2026-12-18.md`.
 
 Goal reports in `goals/reports/` stay as history.

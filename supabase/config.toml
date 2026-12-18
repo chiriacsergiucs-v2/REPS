@@ -1,8 +1,8 @@
-# Ritm local backend (WP-024). Provider CLI local stack only: CI and developer machines, no hosted project (ADR-005
+# Reps local backend (WP-024). Provider CLI local stack only: CI and developer machines, no hosted project (ADR-005
 # Option A is recommended and OD-1 is still open, so nothing here assumes a hosted project). The local stack uses the
 # CLI's public local demo keys; no real credential belongs in this file (QG-12).
 # Reference: https://supabase.com/docs/guides/local-development/cli/config (CLI 2.122.1).
-project_id = "ritm"
+project_id = "reps"
 
 [api]
 enabled = true
@@ -11,7 +11,7 @@ port = 54321
 schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
-# Ritm grants every read and every function explicitly (ADR-006, data-model.md §4.8): new objects in `public` get no
+# Reps grants every read and every function explicitly (ADR-006, data-model.md §4.8): new objects in `public` get no
 # automatic grants to the API roles.
 auto_expose_new_tables = false
 
@@ -85,11 +85,11 @@ otp_expiry = 600
 # magic-link template for a sign-in and, for a new address, may use the confirmation template; both carry the code.
 # The wording is proposed copy (no FLOW 05 key covers the email); real delivery is OD-2 (WP-081).
 [auth.email.template.magic_link]
-subject = "Codul tău Ritm"
+subject = "Codul tău Reps"
 content_path = "./supabase/templates/sign-in-code.html"
 
 [auth.email.template.confirmation]
-subject = "Codul tău Ritm"
+subject = "Codul tău Reps"
 content_path = "./supabase/templates/sign-in-code.html"
 
 [auth.sessions]

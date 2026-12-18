@@ -1,6 +1,6 @@
 # FLOW 03 — Functional specifications
 
-- Stage: RUN FLOW 03 (in-depth business analysis), run 2026-12-08. Baseline `docs/baseline/Ritm-baseline.md`, sha256
+- Stage: RUN FLOW 03 (in-depth business analysis), run 2026-12-08. Baseline `docs/baseline/Reps-baseline.md`, sha256
   `296dccef2d216d64406132a728ce7784bf63672d1a1f35545c257da7cbfbc0c7`. Register `docs/flow-02/features.json`.
 - Scope: the 26 eligible features of FLOW 02 plus F-090 (FLOW 09) (classification foundational, v1-standalone, v1-prereq). **Eligibility is not
   approval**: the owner selects V1 scope later (APF line 14). Candidate features keep their open adoption status.
@@ -666,7 +666,7 @@
 - **Actors:** Client.
 - **Initial state:** —
 - **Happy path:**
-  1. The app explains the scope: own confirmed strength sessions; no notes, comments or nutrition; the file leaves Ritm's access controls [B:438].
+  1. The app explains the scope: own confirmed strength sessions; no notes, comments or nutrition; the file leaves Reps's access controls [B:438].
   2. The client taps Download; an authenticated request returns the file (BR-037).
 - **Alternatives:** A1 No confirmed sessions: "No workouts to export"; no file.
 - **Exceptions:** E1 Not signed in or another account: denied.
@@ -1105,6 +1105,47 @@ of the exercise in each confirmed session. No volume series and no estimate seri
   - AC-F097-04: Given a point, When the client taps it, Then that session opens.
   - AC-F097-05: Given another client or any trainer, with or without a workout grant, When they read the exercise history, Then no graph data is returned.
 - **Open items:** None.
+
+## F-098 Customizable home dashboard
+
+Added by the owner on 2026-12-18 (change class C5 with C4; ADR-033; Questions 764 to 768 and 770). Domain: composition (`src/app`
+composes the widgets; the layout table belongs to identity). Two surfaces: the client home on Journal today (SCR-010)
+and, for an account with a client or a pending invitation, the trainer home (SCR-069).
+
+- **Preconditions:** F-001 signed in. A widget exists only for an enabled feature; F-017 and F-018 give the default client home, F-090 the trainer widgets.
+- **Trigger:** The user opens Journal today or the trainer home, or chooses "Personalizează".
+- **Actors:** The account on its own client home and, as a trainer, on its own trainer home. Nobody reads another account's layout (BR-051).
+- **Initial state:** No stored layout: the default layout of the surface. The client default equals the composition of SCR-010 before this feature.
+- **Happy path:**
+  1. The app reads the layout of the surface (C-ID-13); it shows the device copy at once and the server copy when it arrives.
+  2. The user chooses "Personalizează"; each widget shows Move up, Move down, Size, Configure (when its type has settings) and Remove (when it is removable).
+  3. Each change goes through the shared model (C-PL-06) and is announced; "Adaugă un widget" lists the types not yet present; "Resetează la implicit" restores the default.
+  4. "Gata" saves through C-ID-14 with the base revision; the device copy is replaced by the server's answer.
+- **Alternatives:** A1 Drag reorders where the device supports it, through the same move function (Task 760). A2 "Renunță" discards the unsaved changes.
+- **Exceptions:** E1 A layout that breaks BR-050 is refused with a typed error and nothing is stored. E2 A stale base revision returns the current layout; the user sees the conflict message and the server copy. E3 A widget of a disabled feature, or a pinned-client widget whose relationship is no longer among the account's connections or whose needed category is no longer shared (C-CO-07), is dropped by reconcile and listed to the user. E4 One widget's read fails: that widget shows its error and retry; the others stay usable. E5 Offline: the device copy is shown and "Personalizează" is unavailable until online (ADR-010).
+- **Validation:** BR-050.
+- **State transitions:** The layout revision goes from n to n + 1 on each accepted save; the first save creates revision 1.
+- **Postconditions:** At most one row per account and surface, with the layout and its revision.
+- **Failure recovery:** A save that failed in transport is resent with the same operation id (C-PL-04).
+- **Cancellation:** "Renunță" in edit mode; nothing is sent.
+- **Undo:** Reset to the default, then "Gata"; no per-change undo after "Gata".
+- **Persistence:** `identity_dashboard_layouts` on the server; the device copy is a cache and the server wins.
+- **Cross-domain interactions:** Widgets render through each domain's existing reads and slots (UI-D02). Trainer widgets use only consented trainer reads (C-CO-06, C-CO-07, C-CH-11, C-CH-18, C-ST-12, C-FO-08, C-FO-25) and show no total, average or count over a client's entries (AC-F003-04). The layout is not a journal category and is absent from `can_read`.
+- **Acceptance criteria:**
+  - AC-F098-01: Given a new account with no stored layout, When Journal today opens, Then it shows the same sections, actions and order as SCR-010 did before this feature.
+  - AC-F098-02: Given edit mode on a 390 px phone, When the user moves, resizes, adds, removes and resets widgets, Then every change is made with buttons and no dragging is needed.
+  - AC-F098-03: Given edit mode, When a widget is moved, resized, added or removed, Then the change is announced in a live region and focus stays on the moved widget's toolbar.
+  - AC-F098-04: Given a layout with an unknown type, a size its type does not allow, a duplicated singleton, a type of the other surface, a removed fixed widget or an invalid config, When it is validated or saved, Then the matching typed error is returned, nothing is stored and nothing is repaired.
+  - AC-F098-05: Given a stored layout with a widget of a feature that is not enabled, When the surface opens, Then that widget is not rendered and the user is told which widget was dropped.
+  - AC-F098-06: Given one widget whose read fails, When the surface renders, Then that widget shows its error with a retry and the other widgets stay usable.
+  - AC-F098-07: Given a layout saved on one device, When the same account opens the surface after a reload or on another device, Then the saved layout is shown.
+  - AC-F098-08: Given a layout saved meanwhile on another device, When this device saves with the older base revision, Then the current layout is returned and shown with the conflict message, and nothing is overwritten.
+  - AC-F098-09: Given any client layout, When Journal today opens, Then starting or continuing a workout is one tap from landing, and the start-workout and trainer-note widgets offer no Remove.
+  - AC-F098-10: Given two accounts, When one reads or writes layouts, Then it gets only its own rows, a direct table write is refused, and a trainer never receives a client's layout.
+  - AC-F098-11: Given an account with no client relationship and no pending invitation, When SCR-030 opens, Then no trainer-home link exists; Given one accepted client, Then the link opens SCR-069 with a layout separate from the client home.
+  - AC-F098-12: Given a pinned-client widget, When its config is stored, Then it holds only the relationship id; When that connection ends or the needed grant is no longer shared, Then reconcile drops the widget before any client read and the trainer is told without any of the client's data.
+  - AC-F098-13: Given a layout with 25 widgets or more than 8 KB serialized, When it is saved, Then `too_many_widgets` or `layout_too_large` is returned and nothing is cut or stored.
+- **Open items:** Legal item 50 (retention of a pinned relationship id after the connection ends). Widget titles are copy keys written with the widgets (Tasks 757, 762, 763).
 
 ## Features not specified here
 

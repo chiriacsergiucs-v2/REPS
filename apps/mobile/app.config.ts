@@ -5,10 +5,36 @@
 //  - EAS `owner` `[EXPO_OWNER]` and `extra.eas.projectId` `[EAS_PROJECT_ID]`: the keys are left out here on purpose, so
 //    `expo export` works without an Expo account; the owner adds them when the account exists (Task 711);
 //  - App Store Connect id `[ASC_APP_ID]` in eas.json.
-// Not set, by Ritm rule: no `updates` url and no `runtimeVersion` (EAS Update is a new origin, EN-5, QG-08), no
+// Not set, by Reps rule: no `updates` url and no `runtimeVersion` (EAS Update is a new origin, EN-5, QG-08), no
 // error-reporting plugin (no telemetry), no signing material (QG-12).
-import tokens from '@ritm/tokens/tokens.json';
+import { parseControllerIdentity } from '@reps/shared/controller';
+import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+const CONTROLLER_SETTING = {
+  name: 'EXPO_PUBLIC_CONTROLLER_NAME',
+  cui: 'EXPO_PUBLIC_CONTROLLER_CUI',
+  regCom: 'EXPO_PUBLIC_CONTROLLER_REG_COM',
+  contact: 'EXPO_PUBLIC_CONTROLLER_CONTACT',
+} as const;
+
+/**
+ * The data controller's identity (ADR-027, ADR-032; the web's controllerState in apps/web/vite.config.ts): a malformed
+ * release value (a line break or another control character) fails the config, so `expo export` and the EAS build stop
+ * with the setting's name instead of shipping a notice that cannot be shown. Unset or blank means the placeholder.
+ */
+export function assertControllerSettings(env: Readonly<Record<string, string | undefined>> = process.env): void {
+  const parsed = parseControllerIdentity({
+    name: env[CONTROLLER_SETTING.name],
+    cui: env[CONTROLLER_SETTING.cui],
+    regCom: env[CONTROLLER_SETTING.regCom],
+    contact: env[CONTROLLER_SETTING.contact],
+  });
+  if (!parsed.ok)
+    throw new Error(
+      `${CONTROLLER_SETTING[parsed.error.field]} must be one line of text (ADR-027); fix the release setting`,
+    );
+}
 
 type ThemedValue = string | Record<string, string>;
 
@@ -21,21 +47,24 @@ function darkGlass(name: string): string {
   return colour;
 }
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...(config as ExpoConfig),
-  name: config.name ?? 'Ritm',
-  slug: config.slug ?? 'ritm',
-  android: {
-    ...config.android,
-    // The adaptive icon's tile colour: the dark page colour.
-    adaptiveIcon: { ...config.android?.adaptiveIcon, backgroundColor: darkGlass('surface-100') },
-  },
-  plugins: [
-    ...(config.plugins ?? []),
-    // The launch screen in the dark page colour with the mark; the first frame matches the app's first screen.
-    [
-      'expo-splash-screen',
-      { backgroundColor: darkGlass('surface-100'), image: './assets/splash-icon.png', imageWidth: 200 },
+export default ({ config }: ConfigContext): ExpoConfig => {
+  assertControllerSettings();
+  return {
+    ...(config as ExpoConfig),
+    name: config.name ?? 'Reps',
+    slug: config.slug ?? 'reps',
+    android: {
+      ...config.android,
+      // The adaptive icon's tile colour: the dark page colour.
+      adaptiveIcon: { ...config.android?.adaptiveIcon, backgroundColor: darkGlass('surface-100') },
+    },
+    plugins: [
+      ...(config.plugins ?? []),
+      // The launch screen in the dark page colour with the mark; the first frame matches the app's first screen.
+      [
+        'expo-splash-screen',
+        { backgroundColor: darkGlass('surface-100'), image: './assets/splash-icon.png', imageWidth: 200 },
+      ],
     ],
-  ],
-});
+  };
+};

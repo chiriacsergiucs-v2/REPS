@@ -6,10 +6,10 @@
 // the container clears the session (F-022 E1). One operation id per intended action, kept across retries (BR-019,
 // AC-F022-05, RV3-016). Each mode shows only the parts whose feature is enabled (RV2-016).
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
-import { newOperationId, type CommandError } from '@ritm/backend';
-import { t } from '@ritm/i18n';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import type { Result } from '@ritm/shared/result';
+import { newOperationId, type CommandError } from '@reps/backend';
+import { t } from '@reps/i18n';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import type { Result } from '@reps/shared/result';
 import {
   afterDialogClosed,
   Button,
@@ -21,7 +21,7 @@ import {
   useLeaveGuard,
   useToast,
 } from '../../../ui-kit/index.ts';
-import type { CoachingData } from '@ritm/domain-coaching/data';
+import type { CoachingData } from '@reps/domain-coaching/data';
 import {
   checkText,
   sendableText,
@@ -29,7 +29,7 @@ import {
   type CoachingError,
   type SessionComment,
   type SessionNote,
-} from '@ritm/domain-coaching/model';
+} from '@reps/domain-coaching/model';
 import { blockedTextReason, commandText, formatDateTime, useLoad } from './shared.ts';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };

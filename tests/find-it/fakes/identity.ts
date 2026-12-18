@@ -2,9 +2,9 @@
 // "mailbox" so a find-it test can type the code that was "sent". A wrong code and an unknown address give the same
 // answer, as the auth API does (F-001 E1).
 import type { HealthConsent, IdentityData, Profile, Session } from '../../../apps/web/src/domains/identity/index.ts';
-import { err, ok } from '@ritm/shared/result';
-import type { AccountId, Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, ok } from '@reps/shared/result';
+import type { AccountId, Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 export const GOOD_CODE = '246810';
 

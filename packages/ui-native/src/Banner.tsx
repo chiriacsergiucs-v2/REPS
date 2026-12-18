@@ -1,0 +1,51 @@
+import { View } from 'react-native';
+import { AppText } from './AppText.tsx';
+import { Button } from './Button.tsx';
+import { KitStateView, READY, type KitState } from './KitState.tsx';
+import { Surface } from './Surface.tsx';
+import { useTheme } from './theme.tsx';
+
+export type BannerProps = {
+  tone: 'info' | 'warn' | 'ok' | 'error';
+  text: string;
+  action?: { label: string; onPress: () => void };
+  dismiss?: { label: string; onPress: () => void };
+  state?: KitState;
+  disabled?: boolean;
+};
+
+/**
+ * CMP-222 Banner (Task 754): a polite notice inside a card or section, with one optional action and a dismiss button.
+ * StatusBanner stays the app shell's notice (offline, expired); the text says what happened, the tone only adds colour.
+ */
+export function Banner({ tone, text, action, dismiss, state = READY, disabled = false }: BannerProps) {
+  const theme = useTheme();
+  const edge = tone === 'ok' ? theme.colors.brand : tone === 'info' ? theme.colors.fresh : theme.colors.accent;
+  return (
+    <View accessibilityLiveRegion="polite">
+      <Surface
+        radius="md"
+        borderColor={edge}
+        style={{ padding: theme.spacing.space2, paddingHorizontal: theme.spacing.space4, gap: theme.spacing.space2 }}
+      >
+        {state.kind === 'ready' ? (
+          <>
+            <AppText variant="caption">{text}</AppText>
+            {action || dismiss ? (
+              <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+                {action ? (
+                  <Button label={action.label} variant="secondary" disabled={disabled} onPress={action.onPress} />
+                ) : null}
+                {dismiss ? (
+                  <Button label={dismiss.label} variant="secondary" disabled={disabled} onPress={dismiss.onPress} />
+                ) : null}
+              </View>
+            ) : null}
+          </>
+        ) : (
+          <KitStateView state={state} />
+        )}
+      </Surface>
+    </View>
+  );
+}

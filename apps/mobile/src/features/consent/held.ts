@@ -1,7 +1,7 @@
 // The invitation secret and the one-shot "connected" note, held in memory only (UI-D25, D-410): never in a path, a route
 // parameter, storage or a log. The secret lives from the code screen to Accept or Decline; the note from Accept to the
 // banner on the connections screen. Both are cleared at sign-out.
-import type { GrantState, InvitationError, InvitationPreview, InvitationSecret } from '@ritm/domain-consent';
+import type { GrantState, InvitationError, InvitationPreview, InvitationSecret } from '@reps/domain-consent';
 
 let secret: InvitationSecret | null = null;
 

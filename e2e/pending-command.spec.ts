@@ -10,12 +10,12 @@ test.skip(!MAILPIT, NEEDS_STACK);
 
 const SAVE = '**/rest/v1/rpc/food_save_entry';
 
-/** The pending commands in the device store `ritm` (C-PL-04), read from the real IndexedDB of the page. */
+/** The pending commands in the device store `reps` (C-PL-04), read from the real IndexedDB of the page. */
 function pendingIds(page: Page): Promise<string[]> {
   return page.evaluate(
     () =>
       new Promise<string[]>((resolve, reject) => {
-        const open = indexedDB.open('ritm');
+        const open = indexedDB.open('reps');
         open.onerror = () => reject(new Error('the device store did not open'));
         open.onsuccess = () => {
           const db = open.result;

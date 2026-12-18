@@ -1,4 +1,4 @@
-// @ritm/domain-consent: the platform-neutral model and data of the consent domain (ADR-032, Task 704b; source-only, no UI). Other
+// @reps/domain-consent: the platform-neutral model and data of the consent domain (ADR-032, Task 704b; source-only, no UI). Other
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/consent/index.ts.
 export type {
   AcceptedConnection,

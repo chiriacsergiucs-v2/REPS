@@ -2,9 +2,9 @@
 // F-068 E2, UIAC-SCR045-01..04 and T-239 (day part) at 390 and 1280 px (WP-056, WP-036).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
-import type { Uuid } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 import { WIDTHS } from '../setup.tsx';
 import { clientRoute, LABEL, renderTrainer, resetCoaching, revoke, trainerWorld } from './coaching-render.tsx';
 

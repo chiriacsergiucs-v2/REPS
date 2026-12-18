@@ -1,7 +1,7 @@
 // SCR-029 ResumeOrDiscard (screens.md): a draft already exists (C-ST-04 session_active, D-315). Kept apart from the other
 // strength dialogs so the journal's start card does not pull them into the start chunk (D-481).
 import type { ReactElement } from 'react';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { Button, Dialog } from '../../../ui-kit/index.ts';
 
 export function ResumeOrDiscardDialog(props: {

@@ -2,9 +2,9 @@
 // container owns the local state; the session itself is held by the backend SDK (never in component state). The
 // typed address is kept in tab session storage so a reload on the code step keeps it (SCR-001 Partial).
 import { useEffect, useId, useState, type ReactElement } from 'react';
-import { t, type MessageKey } from '@ritm/i18n';
-import type { IdentityData } from '@ritm/domain-identity/data';
-import { type Session, type SignInError, validateCode, validateEmail } from '@ritm/domain-identity/model';
+import { t, type MessageKey } from '@reps/i18n';
+import type { IdentityData } from '@reps/domain-identity/data';
+import { type Session, type SignInError, validateCode, validateEmail } from '@reps/domain-identity/model';
 import { SignInForm } from './SignInForm.tsx';
 
 export interface SignInScreenProps {
@@ -18,7 +18,7 @@ export interface SignInScreenProps {
   onSignedIn(session: Session): void;
 }
 
-const EMAIL_KEY = 'ritm-signin-email';
+const EMAIL_KEY = 'reps-signin-email';
 
 function keptEmail(): string {
   try {

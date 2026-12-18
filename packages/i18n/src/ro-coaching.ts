@@ -18,7 +18,7 @@ export const roCoaching = {
   'code.invalid': 'Codul nu este valid. Verifică-l sau cere-i antrenorului unul nou.',
   'inv.title': 'Invitație de la {trainer}',
   'inv.identity': '{trainer} · {email}',
-  'inv.intro': '{trainer} te invită să vă conectați în Ritm.',
+  'inv.intro': '{trainer} te invită să vă conectați în Reps.',
   'inv.nothingShared': 'Nimic nu se partajează dacă nu bifezi.',
   'inv.shareWorkouts': 'Partajez antrenamentele',
   'inv.shareFood': 'Partajez jurnalul de mâncare',

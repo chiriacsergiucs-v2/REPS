@@ -102,7 +102,7 @@ ADR-005, ADR-008. Used by ADR-009, ADR-016.
 - **The email link is accepted in the app (R-03).** Owner pick 2026-12-10 "Accept the link in app": the staging
   project is on the provider's free plan, whose email templates cannot be edited, so its sign-in email carries a link,
   not the typed code (G-108). Option A already names the magic link as the secondary path; it is now built. The code
-  request names the app's start page (`/RitM/` on the same origin) as the link target; a link opened at launch puts the
+  request names the app's start page (`/REPS/` on the same origin) as the link target; a link opened at launch puts the
   session in the URL fragment, which `src/platform/backend` reads once before the router runs and removes from the
   address bar; an expired link falls back to the stored session. The typed code stays the primary path wherever the
   template carries `{{ .Token }}` (local stack, a custom sender, ADR-008). The install/browser split of option D still

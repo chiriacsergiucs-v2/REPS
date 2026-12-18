@@ -4,7 +4,7 @@
 // opens the account; a non-journal route (connections) is not gated.
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import { fakeIdentity } from '../fakes/identity.ts';
 import { CLIENT, expectHeadingOutline, renderApp, WIDTHS } from '../setup.tsx';
 
@@ -18,7 +18,7 @@ describe.each(WIDTHS)('SCR-057 at %i px', (width) => {
     expect(screen.getByText(t('consent.withdraw'))).toBeTruthy();
     // The approved wording with the D-491 placeholder (D-502).
     expect(
-      screen.getByText('Operator: RitM (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.'),
+      screen.getByText('Operator: REPS (denumire provizorie). Datele firmei vor fi afișate înainte de lansare.'),
     ).toBeTruthy();
     expect(appPath()).toContain('/cont/acord?next=');
     expectHeadingOutline();

@@ -4,8 +4,8 @@ Date: 2026-12-09. Branch `ccr-03b1a378-enb5b6`, pull request #1.
 
 ## Inputs inspected
 
-- The APF `docs/apf/Ritm-V1-APF.md` (sha256 checked by `check-docs`).
-- The baseline `docs/baseline/Ritm-baseline.md`, owner upload of 2026-12-08, 1082 lines. Whether it is the latest
+- The APF `docs/apf/Reps-V1-APF.md` (sha256 checked by `check-docs`).
+- The baseline `docs/baseline/Reps-baseline.md`, owner upload of 2026-12-08, 1082 lines. Whether it is the latest
   library revision is unverified (GAP-006).
 - Outputs of FLOW 01–08 in `docs/flow-01` … `docs/flow-08`.
 
@@ -54,7 +54,7 @@ stale). It embeds the baseline unchanged (Part I) and every FLOW 01–09 output 
 transitions and lifecycles, CI/CD and deployment, implementation dependencies) and a source hash table.
 
 It is a **labelled draft with a blocker report**, not a completed revision: the latest library revision cannot be read
-(GAP-006) and the library cannot be written (GAP-003). `docs/baseline/Ritm-baseline.md` is not modified.
+(GAP-006) and the library cannot be written (GAP-003). `docs/baseline/Reps-baseline.md` is not modified.
 
 ## Strengths and gaps
 

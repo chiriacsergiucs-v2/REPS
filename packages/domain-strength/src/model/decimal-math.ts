@@ -1,6 +1,6 @@
 // Exact decimal arithmetic on canonical strings (D-408): values are scaled BigInts, never binary floats. Used by the
 // load conversion (BR-015), the plate search in thousandths (BR-034) and the volume load (BR-036).
-import type { Decimal } from '@ritm/shared/decimal';
+import type { Decimal } from '@reps/shared/decimal';
 
 export type Scaled = { units: bigint; scale: number };
 

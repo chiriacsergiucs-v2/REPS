@@ -3,9 +3,9 @@
 // (`coaching`, `strengthTrainer`, `foodTrainer`; G-054).
 import type { Connection } from '../domains/consent/index.ts';
 import type { PerformedSet } from '../domains/strength/index.ts';
-import { formatCivilDate, formatDecimal, t } from '@ritm/i18n';
-import type { CivilDate, IanaZone } from '@ritm/shared/time';
-import { isIanaZone } from '@ritm/shared/time';
+import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
+import type { CivilDate, IanaZone } from '@reps/shared/time';
+import { isIanaZone } from '@reps/shared/time';
 
 /** Which coaching parts are on; each is also bound to its feature constant (RV2-016, UIAC-SCR042-06). */
 export type CoachingSwitches = { notes: boolean; comments: boolean; prep: boolean };

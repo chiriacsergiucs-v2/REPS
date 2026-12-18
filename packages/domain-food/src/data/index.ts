@@ -2,13 +2,13 @@
 // record, typed errors); reads go through the backend door under row-level security (the owner's rows only, BR-047;
 // the database decides, ADR-009). Screens receive this interface; the find-it harness passes an in-memory
 // implementation of the same interface (ui-tests.md §2).
-import { callFunction, query } from '@ritm/backend';
-import { runCommand, type CommandError, type CommandName } from '@ritm/backend';
-import type { Decimal } from '@ritm/shared/decimal';
-import type { Invalid, NotFound, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId, OperationId, Uuid } from '@ritm/shared/ids';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { CivilDate, Instant } from '@ritm/shared/time';
+import { callFunction, query } from '@reps/backend';
+import { runCommand, type CommandError, type CommandName } from '@reps/backend';
+import type { Decimal } from '@reps/shared/decimal';
+import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { CivilDate, Instant } from '@reps/shared/time';
 import type { Fast, FastError } from '../model/fasting.ts';
 import type { DayTotals, EnergyUnit, FoodEntry, FoodEntryInput, FoodError, LabelEntryInput } from '../model/types.ts';
 import type { WaterDay, WaterEntry, WaterEntryInput, WaterError } from '../model/water.ts';
@@ -163,7 +163,7 @@ const TOTAL_COLUMNS =
   'journalDate:journal_date,unit:energy_unit,totalUnrounded:total_unrounded::text,entryCount:entry_count';
 
 /** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals. */
-function canonical(value: string | null): Decimal | null {
+export function canonical(value: string | null): Decimal | null {
   if (value === null) return null;
   if (!value.includes('.')) return value as Decimal;
   const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');

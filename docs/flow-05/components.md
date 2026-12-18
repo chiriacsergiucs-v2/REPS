@@ -62,6 +62,13 @@ different domains or screens). Otherwise it lives in its owning domain.
 | CMP-026 | MenuButton | `src/shared/ui` | SCR-011 row menu, SCR-021 exercise and set menus, SCR-022 set and comment menus, CMP-104 |
 | CMP-028 | Icon set | `src/shared/ui/icons` | PrimaryNav, buttons, tags, banners |
 | CMP-029 | StatusTag | `src/shared/ui` | SCR-011 (energy only, unconfirmed), SCR-014, SCR-033 (state), SCR-041 (pending), SCR-053 (row status) |
+| CMP-216 | Card | `src/shared/ui`, `packages/ui-native` | CMP-214 WidgetFrame (SCR-010, SCR-069), CMP-134 WorkoutStartCard, CMP-185 PreparationNoteCard |
+| CMP-217 | StatTile | `src/shared/ui`, `packages/ui-native` | SCR-010 widgets (water, energy, estimated 1RM), SCR-069 widgets (pending invitations) |
+| CMP-218 | MacroBar | `src/shared/ui`, `packages/ui-native` | SCR-010 widgets (goals progress, nutrients vs targets), SCR-011 goal progress (AC-F093-04) |
+| CMP-219 | Chip | `src/shared/ui`, `packages/ui-native` | SCR-069 weekly tag filter, SCR-030 client tag filter (CMP-161) |
+| CMP-220 | WeekStrip | `src/shared/ui`, `packages/ui-native` | SCR-010 week calories widget; one user: shared by owner decision 2026-12-18 (Task 754), as the component book's week strip |
+| CMP-221 | BottomSheet | `src/shared/ui`, `packages/ui-native` | CMP-215 AddWidgetSheet and the widget configure and size pickers, on SCR-010 and SCR-069 |
+| CMP-222 | Banner | `src/shared/ui`, `packages/ui-native` | SCR-010 widget notices (goal reached, `k:dashboard.dropped`), SCR-069 `k:trainerHome.pinnedGone` |
 
 CMP-027 is not assigned (an invite "copy field" was considered and kept inside consent CMP-167 because only one screen
 pair uses it, both in consent). Domain components shared **across domains** go through the owner's `index.ts`:
@@ -257,6 +264,55 @@ Tests: C — keyboard menu pattern.
 **CMP-028 Icon** — `{ name: IconName; size?: 20 | 24 }`, always `aria-hidden`. Tests: U — every `IconName` has an SVG.
 
 **CMP-029 StatusTag** — `{ tone: 'neutral' | 'info' | 'warn' | 'ok' | 'error'; text: string; icon?: IconName }`. Tests: C.
+
+**Dashboard kit (CMP-216..CMP-222, Task 754, ADR-033).** Drawn first in the Reps design-system artifact
+(`components/<Name>/`), then built with the same props in the web kit (`apps/web/src/ui-kit`, styles in `kit.css`) and
+the native kit (`packages/ui-native`). Every text arrives translated through props; the kits add none. Each takes
+`state?: KitState` and `disabled?: boolean`:
+
+```ts
+type KitState =
+  | { kind: 'ready' }
+  | { kind: 'loading'; label: string }
+  | { kind: 'empty'; text: string }
+  | { kind: 'error'; text: string; retryLabel: string; onRetry(): void };
+```
+
+Loading shows CMP-020 skeleton lines with the label; empty shows the text (CMP-019); error shows the text and a
+secondary retry button in a polite status, so one failing widget leaves the others usable (AC-F098-06). Disabled keeps
+the content visible, sets `aria-disabled` (web) or `accessibilityState.disabled` (native) and ignores presses; native
+`disabled` on web buttons is never used (RV3-024).
+
+**CMP-216 Card** — `{ title?: string; headingLevel?: 2 | 3; state?; disabled?; disabledReason?: string; action?: ReactNode;
+children? }`. A `section` named by its title (native: a Surface with a header); the body is replaced by the state view; a
+disabled body is inert and the reason is shown under it. Tests: C.
+
+**CMP-217 StatTile** — `{ label: string; value: string; unit?: string; trend?: { direction: 'up' | 'down' | 'flat'; text:
+string }; state?; disabled?; onPress?(): void }`. The value arrives formatted (ro-RO, BR-006); the trend is an arrow plus
+its text, never colour alone; with `onPress` the tile is one button named by label, value, unit and trend. Tests: C.
+
+**CMP-218 MacroBar** — `{ label: string; valueText: string; fraction: number; tone?: 'brand' | 'accent' | 'fresh';
+state?; disabled? }`. The bar is decorative and hidden from assistive technology (as ProgressRing, UI-D30); the text
+carries the value. `drawnFraction` draws 0..1 (0 for a value that is not a number, full above the target); the text is
+never clamped (QG-15). Tests: U (`drawnFraction`), C.
+
+**CMP-219 Chip** — `{ text: string; selected?: boolean; onPress?(): void; state?; disabled? }`. With `onPress` a toggle
+button (`aria-pressed`, native `accessibilityState.selected`); a selected chip shows a check mark, not colour alone;
+without `onPress`, static text. StatusTag (CMP-029) stays the read-only status label. Tests: C.
+
+**CMP-220 WeekStrip** — `{ label: string; days: readonly { date: CivilDate; weekday: string; dayNumber: string; status:
+'none' | 'logged' | 'goal'; statusText: string }[]; selected: CivilDate; onSelect(date): void; state?; disabled? }`. A
+named group of seven day buttons; the chosen day has `aria-current="date"`; each day's accessible name is its
+`statusText` (the day and its state in words), the dot only repeats it. Tests: C.
+
+**CMP-221 BottomSheet** — `{ open: boolean; title: string; onClose(): void; children?; footer?: ReactNode; state?;
+disabled? }`. Web: CMP-012 Dialog anchored to the bottom below 600 px, keeping its Back, focus trap and focus return
+(UI-D04); native: a modal that slides up, closed by the back gesture or a tap outside. Tests: C.
+
+**CMP-222 Banner** — `{ tone: 'info' | 'warn' | 'ok' | 'error'; text: string; action?: { label: string; onPress(): void
+}; dismiss?: { label: string; onPress(): void }; state?; disabled? }`. A polite notice (`role=status`) inside a card or
+section, with at most one action and a dismiss button. StatusBanner (CMP-004) stays the app shell's offline or expired
+notice. The text says what happened; the tone only adds a border colour. Tests: C.
 
 ### identity (`src/domains/identity/ui`)
 
@@ -619,6 +675,22 @@ nou acordul" link.
 
 **CMP-212 ConsentWithdrawnBanner** — journal routes after a withdrawal (WP-065, D-494): a `role=status` line and the "Dă
 din nou acordul" link to SCR-057; not dismissible.
+
+**CMP-213 DashboardGrid** — SCR-010, SCR-069 (F-098, ADR-033): `{ surface: 'client_home' | 'trainer_home'; registry:
+WidgetRegistry; layout: DashboardLayout; editing: boolean; onChange(next: DashboardLayout): void }`. Lays the widgets out
+in list order on 2 columns (S one column, M and L two, L two rows; no reordering to fill a gap) and wraps each in
+CMP-214. It never decides validity: changes go through `@reps/shared/dashboard` (C-PL-06) and the host maps error kinds
+to copy keys (§1). Lives in `src/app`, the only place that composes domains (UI-D02).
+
+**CMP-214 WidgetFrame** — inside CMP-213: `{ title: string; size: 'S' | 'M' | 'L'; sizes: ('S' | 'M' | 'L')[]; fixed:
+boolean; configurable: boolean; editing: boolean; position: number; total: number; on: { up; down; size; configure;
+remove } }`. A `section` named by `title` with its own error boundary and retry, so one failing widget leaves the
+others usable. In edit mode a toolbar of 44 × 44 px buttons whose names include the widget title; Remove is absent when
+`fixed`; Size is absent with one size. Announces each change through the toast region and keeps focus on its toolbar.
+
+**CMP-215 AddWidgetSheet** — SCR-010, SCR-069: `{ available: { type: string; title: string }[]; count: number; max:
+24; onAdd(type: string): void; onClose(): void }`. A CMP-221 sheet listing the types not yet present; at 24 widgets it shows
+`k:dashboard.tooMany` and adds nothing.
 
 ## 4. Data hooks (orchestration, per domain `ui/hooks`)
 

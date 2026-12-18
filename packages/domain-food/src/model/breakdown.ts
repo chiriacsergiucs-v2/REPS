@@ -6,12 +6,12 @@
 //
 // The energy factor per gram of each macro is the owner's decision D-512 (2026-12-15): protein 4, fat 9, carbohydrate
 // 4 kcal/g, the Regulation (EU) No 1169/2011 Annex XIV figures quoted in docs/flow-06/legal-and-privacy.md LEG-24
-// (protein, fat) and docs/baseline/Ritm-baseline.md [B:138] (carbohydrate). A caller may pass other factors; the
+// (protein, fat) and docs/baseline/Reps-baseline.md [B:138] (carbohydrate). A caller may pass other factors; the
 // default is the recorded set. A day with kJ entries gets no share (D-302, Question 5: no kJ↔kcal conversion), a day
 // whose entries lack a macro gets shares only over the macros that have values and says so (`incomplete`), and a
 // missing macro is never read as 0 (BR-012). Arithmetic is exact (scaled BigInt), rounding is half away from zero, and
 // nothing is clamped or adjusted to sum to 100 (QG-15). Imports only the kernel and this model folder (EN-4).
-import type { Decimal } from '@ritm/shared/decimal';
+import type { Decimal } from '@reps/shared/decimal';
 import { addDecimals, compareDecimals, multiplyDecimals } from './energy.ts';
 import { macroSummary, MACRO_KEYS, type DayMacros, type MacroKey, type MacroSummaryLine } from './totals.ts';
 import type { DayTotals } from './types.ts';

@@ -1,8 +1,8 @@
 // CMP-022 DateStepper: previous / next day or month with the current value in a polite live region. Arithmetic is
 // civil-date arithmetic from src/shared (ADR-013); the container's onChange replaces the route (UI-D03).
 import type { ReactElement } from 'react';
-import { formatCivilDate, formatMonth, t } from '@ritm/i18n';
-import { addDays, addMonths, type CivilDate, type CivilMonth } from '@ritm/shared/time';
+import { formatCivilDate, formatMonth, t } from '@reps/i18n';
+import { addDays, addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import { Icon } from './Icon.tsx';
 
 export type DateStepperProps =

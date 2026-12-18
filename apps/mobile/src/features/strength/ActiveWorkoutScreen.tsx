@@ -5,7 +5,7 @@
 // freezes the draft the same way and opens sign-in (SM-3 row 18, D-486). Offline finishing is not built: the draft stays
 // on the device and finishing needs the connection (D-317). The rest timer counts from the saved set's own time, so it is
 // right after a relaunch too (`restCountdown`, the web's function).
-import { t } from '@ritm/i18n';
+import { t } from '@reps/i18n';
 import {
   addSet,
   deleteSet,
@@ -24,13 +24,14 @@ import {
   type RestTimer,
   type SetProblem,
   type WorkoutDraft,
-} from '@ritm/domain-strength';
-import type { Uuid } from '@ritm/shared/ids';
-import { civilDateAt } from '@ritm/shared/time';
-import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@ritm/ui-native';
+} from '@reps/domain-strength';
+import type { Uuid } from '@reps/shared/ids';
+import { civilDateAt } from '@reps/shared/time';
+import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { newCommandId, newId } from '../../platform/journal.ts';
+import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
@@ -183,6 +184,17 @@ export function ActiveWorkoutScreen() {
     return () => clearInterval(id);
   }, [run, now]);
 
+  // AC-F048-05 (Question 762): the screen stays awake only while the countdown runs, and the rest end gives one haptic
+  // while the app is in the foreground. Both hooks run before the early returns below, as the hook rules require.
+  const runCountdown = run
+    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
+    : null;
+  useScreenAwake(runCountdown !== null && !runCountdown.done);
+  useRestEndHaptic(
+    run && runCountdown?.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null,
+    Date.parse(tick),
+  );
+
   const persist = useCallback(async (next: WorkoutDraft): Promise<boolean> => {
     const stored = await strengthData.saveDraft(next);
     if (!stored.ok) {
@@ -311,9 +323,7 @@ export function ActiveWorkoutScreen() {
       { text: t('active.discard'), style: 'destructive', onPress: () => void discard() },
     ]);
 
-  const countdown = run
-    ? restCountdown({ startedAt: run.startedAt, durationSeconds: run.durationSeconds, now: tick })
-    : null;
+  const countdown = runCountdown;
   const exerciseOf = (id: Uuid, name: string): Exercise =>
     exercises.find((e) => e.id === id) ?? { id, name, revision: 1 };
 

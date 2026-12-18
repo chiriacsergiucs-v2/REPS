@@ -7,10 +7,10 @@
 // which this app never uses, are not in the start chunk (they are still in the SDK chunk). It is still imported only
 // here, and it talks only to the backend origin.
 import type { Session as SdkSession, SupabaseClient } from '@supabase/supabase-js';
-import { err, ok, type Result } from '@ritm/shared/result';
-import type { Offline, Transport, Unauthenticated } from '@ritm/shared/errors';
-import type { AccountId } from '@ritm/shared/ids';
-import type { Instant } from '@ritm/shared/time';
+import { err, ok, type Result } from '@reps/shared/result';
+import type { Offline, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { AccountId } from '@reps/shared/ids';
+import type { Instant } from '@reps/shared/time';
 
 /** The signed-in session as the app sees it; the tokens stay inside the SDK (ADR-007). */
 export type BackendSession = { accountId: AccountId; email: string; expiresAt: Instant };
@@ -97,7 +97,7 @@ export function deviceOnline(): boolean {
 }
 
 /** The SDK's storage key for the session on this device (ADR-007). */
-export const SESSION_STORAGE_KEY = 'ritm-auth';
+export const SESSION_STORAGE_KEY = 'reps-auth';
 
 type Sdk = Pick<typeof import('@supabase/supabase-js'), 'createClient' | 'isAuthApiError'>;
 
@@ -466,12 +466,14 @@ export async function callFunction(name: string, args: Record<string, unknown>):
 /**
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
  * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
- * than row-level security admits.
+ * than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
+ * for a read over a span of civil dates; it too only asks for less.
  */
 export async function query<Row>(
   table: string,
   columns: string,
   equals: Readonly<Record<string, string>> = {},
+  between?: Readonly<{ column: string; from: string; to: string }>,
 ): Promise<Result<Row[], Unauthenticated | Transport | { kind: 'sql_error'; sqlstate: string }>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
@@ -479,6 +481,7 @@ export async function query<Row>(
   try {
     let request = api.from(table).select(columns);
     for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
+    if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
     const { data, error, status } = await request;
     if (!error) return ok((data ?? []) as Row[]);
     if (status === 401) return err({ kind: 'unauthenticated' });

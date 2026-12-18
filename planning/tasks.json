@@ -19433,11 +19433,11 @@
         ],
         "tests": []
       },
-      "evidence": "PR #284: validateCode in packages/domain-food/src/model/gtin.ts (GTIN-8/12/13/14, mod-10); throwaway vector check passed locally (valid 8/12/13/14 digit codes, wrong check digit, bad length, non-digit); accepted formats await Question 769; test row in planning/test-gaps.md",
+      "evidence": "PR #284: validateCode in packages/domain-food/src/model/gtin.ts (GTIN-8/12/13/14, mod-10); throwaway vector check passed locally (valid 8/12/13/14 digit codes, wrong check digit, bad length, non-digit); accepted formats await Question 770; test row in planning/test-gaps.md",
       "history": [
         {
           "date": "2026-12-18",
-          "note": "Built in goal run goals/ready-2026-12-18.md. The plan marks the accepted formats as owner-confirmed [VERIFY]; the standard GS1 lengths are used and Question 769 asks the owner. No new tests (D-729)."
+          "note": "Built in goal run goals/ready-2026-12-18.md. The plan marks the accepted formats as owner-confirmed [VERIFY]; the standard GS1 lengths are used and Question 770 asks the owner. No new tests (D-729)."
         }
       ],
       "was": [
@@ -39401,10 +39401,10 @@
     },
     {
       "number": 753,
-      "title": "Write the design record of the customizable home dashboard: functional spec and acceptance criteria, business rules, contracts for get and set of the layout, data-model note, domain note for @ritm/shared/dashboard, SCR-010 revised plus the edit surface, navigation, component contracts, UI tests, test-matrix rows and the UI inventory",
+      "title": "Write the design record of the customizable home dashboard: functional spec and acceptance criteria, business rules, contracts for get and set of the layout, data-model note, domain note for @reps/shared/dashboard, SCR-010 revised plus the edit surface, navigation, component contracts, UI tests, test-matrix rows and the UI inventory",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -39417,11 +39417,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Design record written on branch claude/elegant-planck-t5naue (pull request opened with this task): docs/flow-03/functional-specs.md F-098 with AC-F098-01..13; docs/flow-03/business-rules.md BR-050, BR-051; docs/flow-04/contracts.md C-PL-06, C-ID-13, C-ID-14 and section 5 rows; docs/flow-04/data-model.md entity DashboardLayout and the deletion row; docs/flow-05/screens.md SCR-010 dashboard layout and UIAC-SCR010-05..08, SCR-030 link and UIAC-SCR030-05, new SCR-069 Trainer home with UIAC-SCR069-01..03, acceptance coverage rows; docs/flow-05/navigation.md RT-45; docs/flow-05/components.md CMP-213..CMP-215; docs/flow-05/ui-tests.md rows; docs/flow-06/test-matrix.md T-318..T-325 assigned to Tasks 755 to 762; docs/ui-inventory/inventory.md UI-127..UI-130. pnpm check:coverage passed (AC 201, BR 51). Both acceptance items hold: the nine spec criteria map to AC-F098-01..09 with test rows, and C-ID-14 names its typed error kinds and receipt behaviour.",
       "history": [
         {
           "date": "2026-12-18",
           "note": "Created from ADR-033 and the dashboard spec. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Done: design record written (Question 770 answered for the route; the package name corrected to @reps/shared)."
         }
       ],
       "was": [],
@@ -39457,7 +39461,7 @@
     },
     {
       "number": 755,
-      "title": "Layout model in @ritm/shared/dashboard: types (with the surface: client home or trainer home), validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout, defaultLayout and the 2-column flow of S, M and L, pure and platform-neutral, with unit tests",
+      "title": "Layout model in @reps/shared/dashboard: types (with the surface: client home or trainer home), validateLayout, moveWidget, resizeWidget, addWidget, removeWidget, reconcileLayout, defaultLayout and the 2-column flow of S, M and L, pure and platform-neutral, with unit tests",
       "epic": 198,
       "milestone": "v1",
       "status": "todo",
@@ -39471,9 +39475,16 @@
           "Given a layout with an unknown type, a size not allowed, a duplicated singleton, too many widgets or an invalid config, when it is validated, then a typed error kind is returned and nothing is repaired silently.",
           "Given a layout containing a widget of a disabled feature, when it is reconciled, then the widget is dropped and reported.",
           "Given a layout in list order, when it is flowed on the 2-column phone grid, then S takes one column, M and L take both columns, two consecutive S widgets share a row, and an S followed by an M or L leaves the other half of its row empty (nothing is reordered).",
-          "Given a trainer-home widget type in a client-home layout, or the reverse, when it is validated, then a typed error is returned."
+          "Given a trainer-home widget type in a client-home layout, or the reverse, when it is validated, then a typed error is returned.",
+          "AC-F098-04",
+          "AC-F098-13",
+          "AC-F098-12",
+          "Given a pinned-client widget whose relationship id is not in the account's connections, or whose needed category is not shared there, when reconcileLayout runs with listMyConnections (C-CO-07), then the widget is dropped and reported before any client read."
         ],
-        "tests": []
+        "tests": [
+          "T-318",
+          "T-319"
+        ]
       },
       "evidence": "",
       "history": [
@@ -39506,9 +39517,17 @@
           "Given two accounts, when one reads or writes, then it sees only its own row and cannot write the table directly.",
           "Given a repeated operation id with the same payload, when set_dashboard_layout runs, then the stored result is returned; with a changed payload under the same id, then operation_conflict is returned and nothing is stored.",
           "Given a stale base revision, when set_dashboard_layout runs, then the current layout is returned.",
-          "Given an account, when it saves a client-home and a trainer-home layout, then each is stored and revised separately, and each is limited to 24 widgets and 8 KB."
+          "Given an account, when it saves a client-home and a trainer-home layout, then each is stored and revised separately, and each is limited to 24 widgets and 8 KB.",
+          "AC-F098-10",
+          "AC-F098-04",
+          "AC-F098-07",
+          "AC-F098-08",
+          "AC-F098-13"
         ],
-        "tests": []
+        "tests": [
+          "T-320",
+          "T-321"
+        ]
       },
       "evidence": "",
       "history": [
@@ -39540,9 +39559,15 @@
         "acceptance": [
           "Given a new account, when Journal today opens, then its content equals the composition of SCR-010 before this change.",
           "Given one widget whose query fails, when the page renders, then the other widgets stay usable.",
-          "Given Journal today, when the user starts a workout, then the first action is still one tap from landing."
+          "Given Journal today, when the user starts a workout, then the first action is still one tap from landing.",
+          "AC-F098-01",
+          "AC-F098-06",
+          "AC-F098-09",
+          "UIAC-SCR010-05"
         ],
-        "tests": []
+        "tests": [
+          "T-322"
+        ]
       },
       "evidence": "",
       "history": [
@@ -39571,9 +39596,19 @@
           "Given a phone, when the user edits the layout, then every change is possible with buttons only, with no dragging.",
           "Given each change, when it is made, then it is announced in a live region and focus stays on the moved widget's toolbar.",
           "Given a layout saved on another device, when this device saves with a stale revision, then the user sees the conflict, not a silent overwrite.",
-          "Given the trainer home, when the trainer edits it, then the same buttons and announcements apply."
+          "Given the trainer home, when the trainer edits it, then the same buttons and announcements apply.",
+          "AC-F098-02",
+          "AC-F098-03",
+          "AC-F098-05",
+          "AC-F098-07",
+          "AC-F098-08",
+          "UIAC-SCR010-06",
+          "UIAC-SCR010-07",
+          "UIAC-SCR010-08"
         ],
-        "tests": []
+        "tests": [
+          "T-323"
+        ]
       },
       "evidence": "",
       "history": [
@@ -39654,7 +39689,7 @@
     },
     {
       "number": 761,
-      "title": "Trainer home screen and route: specify SCR-069 Trainer home at /antrenor in docs/flow-05 (route, navigation entry shown only once the account has a client or a pending invitation, states, copy keys, UIAC), with no role flag",
+      "title": "Trainer home screen and route: build SCR-069 Trainer home at /conexiuni/panou (RT-45), reached from a link on SCR-030 shown only once the account has a client or a pending invitation, with no role flag and no fifth navigation tab",
       "epic": 198,
       "milestone": "v1",
       "status": "todo",
@@ -39668,15 +39703,28 @@
         ],
         "legal": [],
         "acceptance": [
-          "Given an account with no client and no pending invitation, when any screen opens, then the trainer home entry is absent.",
-          "Given an account with one accepted client, when the navigation renders, then the trainer home entry is present and opens /antrenor."
+          "Given an account with no client and no pending invitation, when any screen opens, then the trainer home link is absent.",
+          "Given an account with one accepted client, when SCR-030 opens, then the trainer home link is present and opens /conexiuni/panou.",
+          "AC-F098-11",
+          "UIAC-SCR030-05",
+          "UIAC-SCR069-01",
+          "UIAC-SCR069-03",
+          "AC-F098-02",
+          "AC-F098-03",
+          "Given an account with no client relationship, when /conexiuni/panou is opened by URL, then the layout loads with the empty My clients widget and no client read is made."
         ],
-        "tests": []
+        "tests": [
+          "T-324"
+        ]
       },
       "history": [
         {
           "date": "2026-12-18",
           "note": "Created from the owner answer to Question 766 (separate trainer home layout on a new route). Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-18",
+          "note": "Question 770: the trainer home sits under Conexiuni at /conexiuni/panou; the screen is specified by Task 753."
         }
       ]
     },
@@ -39703,10 +39751,14 @@
         ],
         "acceptance": [
           "Given a pinned-client widget, when its config is stored, then it holds only the relationship id, never a name or journal content.",
-          "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then the read is denied by the database and reconcileLayout drops the widget and reports it to the trainer.",
-          "Given the Client food today widget, when it renders, then it shows entries and no totals (AC-F003-04)."
+          "Given a pinned client whose connection ended or whose category grant was revoked, when the trainer home renders, then reconcileLayout, given listMyConnections (C-CO-07), drops the widget before any client read and reports it to the trainer.",
+          "Given the Client food today widget, when it renders, then it shows entries and no totals (AC-F003-04).",
+          "AC-F098-12",
+          "UIAC-SCR069-02"
         ],
-        "tests": []
+        "tests": [
+          "T-325"
+        ]
       },
       "history": [
         {

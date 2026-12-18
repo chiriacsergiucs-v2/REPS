@@ -14,11 +14,11 @@
     },
     "features": {
       "path": "docs/flow-02/features.json",
-      "sha256": "0c51826e245129805b13417460358a5c325a76470260a8c2ca1d508553089ad7"
+      "sha256": "4756c272eac49ae1cb0a7030db13a1c4406d84a05a157a4d281bec82ab9c8e6c"
     },
     "specs": {
       "path": "docs/flow-03/functional-specs.md",
-      "sha256": "a8b48ec35d8324b3014b1369d3d997b27a0f72cbdc207d11541e71e39d051091"
+      "sha256": "f82ad19742c273fd627172a6041dc1dd29a93ce98ac042fd9dd33febdee2e4dc"
     },
     "decisions": {
       "path": "docs/flow-03/decisions.md",
@@ -26,7 +26,7 @@
     },
     "tests": {
       "path": "docs/flow-06/test-matrix.md",
-      "sha256": "ed6d313a1842ff4bed8d3c36b3fcf124323fea4c02ccd8c3b86284b6e6bdf00a"
+      "sha256": "06451cae69340c48bfba7e945e0e61969fce31e2808066f720fa8a2dc08426ce"
     },
     "workPackages": {
       "path": "docs/flow-07/work-packages.json",
@@ -466,9 +466,23 @@
         "AC-F097-04",
         "AC-F097-05"
       ],
-      "F-098": []
+      "F-098": [
+        "AC-F098-01",
+        "AC-F098-02",
+        "AC-F098-03",
+        "AC-F098-04",
+        "AC-F098-05",
+        "AC-F098-06",
+        "AC-F098-07",
+        "AC-F098-08",
+        "AC-F098-09",
+        "AC-F098-10",
+        "AC-F098-11",
+        "AC-F098-12",
+        "AC-F098-13"
+      ]
     },
-    "criteriaCount": 188,
+    "criteriaCount": 201,
     "tests": [
       "T-001",
       "T-002",

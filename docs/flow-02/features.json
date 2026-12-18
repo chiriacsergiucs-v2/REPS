@@ -9040,7 +9040,7 @@
       "A layout is the owner's own data and is never read through the journal-category authorization predicate",
       "Invalid layouts are rejected with typed errors and never repaired silently",
       "Start workout and the trainer-note link are not removable",
-      "Widgets of other features are composed by src/app through slots (UI-D02); the layout model is @ritm/shared/dashboard and the layout table belongs to identity (ADR-033)"
+      "Widgets of other features are composed by src/app through slots (UI-D02); the layout model is @reps/shared/dashboard and the layout table belongs to identity (ADR-033)"
     ],
     "data": [
       "One layout per account, stored by an idempotent command"

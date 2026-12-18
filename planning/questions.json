@@ -3155,7 +3155,7 @@
       "title": "Customizable home dashboard: approve the scope change request and ADR-033 (change class C5 with C4; the owner chose a list layout with preset sizes and server storage with a device cache).",
       "kind": "decision",
       "status": "answered",
-      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Approve the scope change and ADR-033 (Recommended)\". Earlier answers the same day: layout model \"Ordered list with preset sizes (Recommended)\"; layout storage \"Server per account, with a device cache (Recommended)\". The shared model is the subpath @ritm/shared/dashboard (ADR-033). Recorded in docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md. Registered as F-098 Customizable home dashboard (Question 765).",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Approve the scope change and ADR-033 (Recommended)\". Earlier answers the same day: layout model \"Ordered list with preset sizes (Recommended)\"; layout storage \"Server per account, with a device cache (Recommended)\". The shared model is the subpath @reps/shared/dashboard (ADR-033). Recorded in docs/adr/ADR-033-home-dashboard-widgets-and-layout-storage.md. Registered as F-098 Customizable home dashboard (Question 765).",
       "was": [],
       "sources": []
     },
@@ -3201,6 +3201,15 @@
       "kind": "decision",
       "status": "open",
       "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 770,
+      "title": "Customizable home dashboard: where does the trainer home (SCR-069) sit in navigation, given that the navigation bar has 4 destinations, the same for every account (docs/flow-05/navigation.md section 1, UI-D01)?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Owner decision 2026-12-18, in the Claude Code session: \"Under Conexiuni: /conexiuni/panou\". A link on SCR-030 Connections, shown only once the account has a client or a pending invitation; Conexiuni stays the current destination; no fifth tab. Route RT-45; ADR-033 decision 10 revised.",
       "was": [],
       "sources": []
     }

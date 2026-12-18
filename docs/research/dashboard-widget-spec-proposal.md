@@ -158,7 +158,7 @@ history CSV; rare actions, they stay in Settings).
 
 ### 5.5.1 Trainer home catalogue (SCR-069, Question 766)
 
-A separate layout (surface `trainer_home`) on a new route `/antrenor`, shown once the account has a client or a pending
+A separate layout (surface `trainer_home`) on a new route `/conexiuni/panou`, shown once the account has a client or a pending
 invitation (progressive disclosure, no role flag, RV3-009). Every widget uses an existing trainer read; the database
 decides every read (`can_read`, ADR-009). A pinned-client widget stores only the relationship id.
 
@@ -173,8 +173,9 @@ decides every read (`can_read`, ADR-009). A pinned-client widget stores only the
 | Client's preparation note | F-068 Pinned trainer preparation note | `getPreparationNote` (C-CH-11) | S, M | yes |
 | Client's current goal | F-093 Personal calorie and macro goals | `getClientGoals` (C-FO-25) | S | yes |
 
-A pinned-client widget whose connection ended or whose grant was revoked gets a denied read; `reconcileLayout` drops it
-and reports it to the trainer.
+No trainer widget shows a total, average or count computed over a client's entries (AC-F003-04): the drawings' sample counts on Client's last session and Client's food today are not part of the design (Task 753).
+A pinned-client widget whose connection ended or whose grant was revoked is dropped by `reconcileLayout`, which reads the
+account's connections (C-CO-07), and reported to the trainer.
 
 Not widgets: ConnectedBanner (transient), the draft-recovery redirect (UI-D23), and anything in the trainer screens
 (UI-024 to UI-029), which stay fixed; the trainer home in 5.5.1 links to them.
@@ -211,8 +212,8 @@ Widgets are lazy so a long layout does not load every widget's code up front.
 ### 5.9 Platform split
 
 Web and Expo both render the dashboard. The layout schema, validation and defaults must be platform-neutral and shared,
-like the appearance vocabulary that moved to `@ritm/shared/appearance` (`docs/flow-04/domains.md:123`). Each platform owns
-its renderer and its edit-mode gestures. The proposal is a subpath `@ritm/shared/dashboard`, not a new package (D-W3).
+like the appearance vocabulary that moved to `@reps/shared/appearance` (`docs/flow-04/domains.md:123`). Each platform owns
+its renderer and its edit-mode gestures. The proposal is a subpath `@reps/shared/dashboard`, not a new package (D-W3).
 
 ### 5.10 Library options (all MIT, registry-checked 2026-12-18; see `ui-components.md` §6.3)
 
@@ -259,7 +260,7 @@ Each becomes an AC or UIAC with a test once a feature id exists. New tests follo
 | D-W0 | Add the dashboard to scope | change request and feature id, or stop after the component book | Run the component-book phase regardless; it serves every screen |
 | D-W1 | Layout model | list with preset sizes, or free x, y grid | **Answered 2026-12-18:** list with preset sizes (phone-first, accessible, no resize library) |
 | D-W2 | Layout storage | server per account, or same-device only | **Answered 2026-12-18:** server with a device cache, so a new phone keeps the layout; costs a migration. Appearance stays device-only (ADR-031), so this is a new kind of user setting |
-| D-W3 | Where the shared layout model lives | subpath `@ritm/shared/dashboard`, new package, or a copy per app | Subpath in `@ritm/shared`: precedent exists, no new package or domain edge. This refines the earlier recommendation of a new package; a copy per app would let web and mobile drift |
+| D-W3 | Where the shared layout model lives | subpath `@reps/shared/dashboard`, new package, or a copy per app | Subpath in `@reps/shared`: precedent exists, no new package or domain edge. This refines the earlier recommendation of a new package; a copy per app would let web and mobile drift |
 | D-W4 | Phone grid and size labels | fixed number of columns per size | **Answered 2026-12-18 (Question 768):** 2 columns; S half, M full, L full and double height; labels Mic, Mediu, Mare |
 | D-W5 | Trainer dashboard | none in v1, or a trainer layout | **Answered 2026-12-18 (Question 766):** a separate trainer home layout on a new route, catalogue in 5.5.1 |
 | D-W6 | Limits | 24 widgets and 8 KB, or other | **Answered 2026-12-18 (Question 767):** 24 widgets and 8 KB per layout |

@@ -28,7 +28,7 @@
   what `src/app` already does through slots (UI-D02): it composes the screens of several domains and owns no table, no
   model and no TypeScript domain folder. It exists so that a feature whose substance is that composition, F-098
   Customizable home dashboard, can record its real dependencies (F-017, F-018). The V1 TypeScript edges, the Domain
-  table and EN-1 to EN-8 do not change; the dashboard's layout model is `@ritm/shared/dashboard` and its table belongs to
+  table and EN-1 to EN-8 do not change; the dashboard's layout model is `@reps/shared/dashboard` and its table belongs to
   identity (ADR-033).
 - **Revision 2026-12-18 (owner answer to Question 766; ADR-033 decision 10):** `composition --> coaching` added, because
   the trainer home (SCR-069) composes coaching reads (C-CH-11, C-CH-18) with consent, strength and food reads. F-098 now

@@ -8412,12 +8412,13 @@
     {
       "number": 198,
       "title": "Customizable home dashboard",
-      "summary": "A user-ordered list of widgets on Journal today (SCR-010) and, for an account with clients, on a separate trainer home (SCR-069, Question 766): move, resize, configure, add, remove and reset, with buttons first and drag as an enhancement. A widget registry in the apps, a platform-neutral layout model in @ritm/shared/dashboard, and a layout per account and surface stored by an idempotent command with a same-device cache. Approved by the owner on 2026-12-18 (Question 764, ADR-033, change class C5 with C4). Register feature F-098 (Question 765 answered: covered by this epic, not a work package). Spec: docs/research/dashboard-widget-spec-proposal.md; evidence: docs/research/ui-components.md.",
+      "summary": "A user-ordered list of widgets on Journal today (SCR-010) and, for an account with clients, on a separate trainer home (SCR-069, Question 766): move, resize, configure, add, remove and reset, with buttons first and drag as an enhancement. A widget registry in the apps, a platform-neutral layout model in @reps/shared/dashboard, and a layout per account and surface stored by an idempotent command with a same-device cache. Approved by the owner on 2026-12-18 (Question 764, ADR-033, change class C5 with C4). Register feature F-098 (Question 765 answered: covered by this epic, not a work package). Spec: docs/research/dashboard-widget-spec-proposal.md; evidence: docs/research/ui-components.md.",
       "feature": "F-098",
       "questions": [
         766,
         767,
-        768
+        768,
+        770
       ],
       "history": [
         {

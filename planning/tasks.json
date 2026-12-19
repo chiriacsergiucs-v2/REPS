@@ -15900,7 +15900,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-103 Meal category reassignment and entry timestamps selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-400"
       ],
@@ -15936,7 +15941,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-103 Meal category reassignment and entry timestamps selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-401"
       ],
@@ -15978,7 +15988,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-103 Meal category reassignment and entry timestamps selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-402"
       ],

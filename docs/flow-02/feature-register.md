@@ -110,6 +110,7 @@ the owner selects V1 scope later (APF line 14).
 | F-100 | Nutri-Score display | food | v1-standalone | — | 0 | F-005, F-017 | low |
 | F-101 | Food and nutrition comparison | food | v1-standalone | — | 0 | F-005, F-017 | low |
 | F-102 | Search, previous-meal and manual-entry logging | food | v1-standalone | — | 0 | F-005, F-006, F-017 | low |
+| F-103 | Meal category reassignment and entry timestamps | food | v1-standalone | — | 0 | F-017 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -120,18 +121,18 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 19 |
+| v1-standalone | 20 |
 | v1-prereq | 16 |
 | conditional | 39 |
 | deferred | 15 |
 | blocked | 5 |
-| **Total** | **102** |
+| **Total** | **103** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 34 | 1 | 11 | 4 | 12 | 1 | 5 |
+| food | 35 | 1 | 12 | 4 | 12 | 1 | 5 |
 | strength | 21 | 2 | 6 | 4 | 9 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -141,7 +142,7 @@ the owner selects V1 scope later (APF line 14).
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | composition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **102** | **8** | **19** | **16** | **39** | **15** | **5** |
+| **Total** | **103** | **8** | **20** | **16** | **39** | **15** | **5** |
 
 ### By source
 
@@ -149,7 +150,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 12 |
+| owner | 13 |
 
 ### Top 10 by weighted score
 
@@ -417,6 +418,8 @@ which depend on decisions still open:
 > Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-101, *Food and nutrition comparison* (food; v1-standalone; not rated, coverage 0; Epic 104, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
 > Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-102, *Search, previous-meal and manual-entry logging* (food; v1-standalone; not rated, coverage 0; Epic 105, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-103, *Meal category reassignment and entry timestamps* (food; v1-standalone; not rated, coverage 0; Epic 106, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

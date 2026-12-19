@@ -3643,7 +3643,7 @@
       "number": 106,
       "title": "Meal category reassignment and entry timestamps",
       "summary": "The person sees the time of each entry and can move a logged meal between breakfast, lunch, dinner and snacks by long-pressing it (lines 565, 613).",
-      "feature": null,
+      "feature": "F-103",
       "questions": [
         52,
         53,
@@ -3653,7 +3653,8 @@
       ],
       "history": [],
       "was": [
-        "PF-012"
+        "PF-012",
+        "F-103"
       ],
       "sources": [
         {

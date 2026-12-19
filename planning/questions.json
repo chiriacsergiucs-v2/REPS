@@ -1381,8 +1381,9 @@
       "number": 70,
       "title": "Rule for new domains and domain edges",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) Decide one set of new domains and their edges in a single ADR before the first is built (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-01"
       ],
@@ -1421,8 +1422,9 @@
       "number": 72,
       "title": "Shared reference data: where it lives and who may read it",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(a) A food-owned table readable by every signed-in user, no client write policy, loaded by a server-side bulk import (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-03"
       ],
@@ -1441,8 +1443,9 @@
       "number": 73,
       "title": "Shared entity set for plans, recipes and meal slots",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) One shared Plan entity with a source (self, generator, trainer), placed in one domain; where meal_slot and the plan author live is fixed in the same decision (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-04"
       ],
@@ -1461,8 +1464,9 @@
       "number": 74,
       "title": "Contract-type policy for additive tables",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) One ADR per area covers its additive tables; later entries cite it (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-05"
       ],
@@ -1481,8 +1485,9 @@
       "number": 75,
       "title": "Files and private media storage",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) Device-only images that never reach the server (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-06"
       ],
@@ -1521,8 +1526,9 @@
       "number": 77,
       "title": "Outside origins and the single network door",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(a) The client never contacts a provider; only a server function does, so EN-5 stays as it is (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-08"
       ],
@@ -1661,8 +1667,9 @@
       "number": 84,
       "title": "Offline behaviour and the device store",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(c) Allow a few device-only settings and caches, each a device-store schema change under ADR-010 (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-15"
       ],

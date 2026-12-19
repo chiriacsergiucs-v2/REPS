@@ -87,3 +87,14 @@ Handoff (track A):
 
 - Start bundle 119,308 of 119,429 gzip bytes (121 bytes of headroom); texts used only in lazy chunks live in `ro-widgets.ts`.
 - Next F-098 tasks: 759 (Expo renderer and edit mode) and 760 (drag enhancement); 758's trainer-home item is now covered.
+
+## Plan update (2026-12-19)
+
+- Dashboard: `pnpm docs:generate` leaves `docs/flow-08/dashboard.html` unchanged (already current at 39 selected features, 201 ACs).
+- Planning store, by milestone and status: mvp 209 done, 2 partly done, 32 todo, 30 dropped; pilot 3 done, 4 partly done, 11 todo;
+  v1 84 done, 21 partly done, 1 in progress, 166 todo; v2 3 done, 187 todo.
+- This goal run merged: #282 (Task 89), #284 (Task 289), #296 (UI-138..UI-145), #299 (Task 761), #303 (Task 763), #304 (Task 245
+  with F-054 scope #301), #308 (Task 762); partly done: #300 (Task 253), #302 (Task 334, waits on F-005 catalog). Task 228 not built.
+- Open: #311 (Task 759 Expo dashboard renderer, another session), #305 (vendored design skills).
+- Next: F-015 and F-005 are selected (#312); F-005 catalog import and lookup, then wire the scan screen to `openCamera`, `nativeDecoder`
+  and `ScanFallbackSheet` (Tasks 253, 334 remainders); F-098 Tasks 759 and 760.

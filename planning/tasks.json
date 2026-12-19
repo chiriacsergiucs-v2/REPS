@@ -18753,7 +18753,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-105 Verified-foods filter selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-521"
       ],
@@ -18789,7 +18794,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-105 Verified-foods filter selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-522"
       ],

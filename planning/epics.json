@@ -3926,7 +3926,7 @@
       "number": 111,
       "title": "Verified-foods filter",
       "summary": "The person limits the food search to foods marked as verified, so entries are more reliable (lines 1482, 1503).",
-      "feature": null,
+      "feature": "F-105",
       "questions": [
         51,
         53,
@@ -3935,7 +3935,8 @@
       ],
       "history": [],
       "was": [
-        "PF-018"
+        "PF-018",
+        "F-105"
       ],
       "sources": [
         {

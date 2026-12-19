@@ -13056,6 +13056,10 @@
         {
           "date": "2026-12-17",
           "note": "Not built in the v1 run: the task gives a trainer a read path (private.can_read nutrition), which ADR-025 says needs its own ADR (stop condition 1); no ADR for PersonalFood exists. Needs the owner's ADR decision."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -13096,7 +13100,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-201"
       ],
@@ -13139,7 +13148,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-202"
       ],
@@ -13184,7 +13198,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-203"
       ],
@@ -13221,7 +13240,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-204"
       ],
@@ -13262,7 +13286,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-205"
       ],
@@ -13310,7 +13339,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-206"
       ],

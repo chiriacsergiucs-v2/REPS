@@ -43,7 +43,8 @@
     "F-095",
     "F-096",
     "F-097",
-    "F-098"
+    "F-098",
+    "F-099"
   ],
   "additions": [
     {
@@ -123,6 +124,17 @@
       "approvalText": "Select F-015 Barcode scan and catalog match (owner decision 2026-12-18, Question 780); \"Select F-005 too (Recommended)\" (Question 781, 2026-12-19)",
       "changeClass": "C5",
       "note": "F-005 is the added prerequisite of F-015; the provider is Open Food Facts (Question 24). Covered by Epics 5 and 15 in planning/ and the frozen work packages that name them."
+    },
+    {
+      "features": [
+        "F-099"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 99 Custom foods and recipes creation: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 99 in planning/ (no work package). Domain placement per ADR-034."
     }
   ],
   "clients": [

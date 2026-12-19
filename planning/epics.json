@@ -3278,7 +3278,7 @@
       "number": 99,
       "title": "Custom foods and recipes creation",
       "summary": "The person creates their own foods and recipes, and the app works out the values per serving, so home dishes can be logged again later (lines 173, 322, 1198).",
-      "feature": null,
+      "feature": "F-099",
       "questions": [
         51,
         52,
@@ -3290,7 +3290,8 @@
       ],
       "history": [],
       "was": [
-        "PF-004"
+        "PF-004",
+        "F-099"
       ],
       "sources": [
         {

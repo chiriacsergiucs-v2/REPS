@@ -101,7 +101,7 @@ Handoff (track A):
 
 ## Epic scope pass (2026-12-19)
 
-Owner iterated the 40 open v1 epics that have no feature row. Rule: an epic the owner answered is to be added to scope. Scope itself is NOT changed yet: each added epic still needs a feature row and a C5 scope change (features.json, register, selection.json, scope manifest, features.ts).
+Owner iterated the 40 open v1 epics that have no feature row. Rule: an epic the owner answered is to be added to scope. Applied 2026-12-19 as C5 scope changes: E99 F-099 (#318), E101 F-100 (#319), E104 F-101 (#320), E105 F-102 (#321), E106 F-103 (#322), E109 F-104 (#323), E111 F-105 (#324), and E125 to E188 as F-106 to F-124 in one PR (#325). ADR-034 (#317) fixes the placement; D-734 raised the start-chunk budget to 131,371 bytes. Nothing is built; screen routes are placeholders (SCR-072 to SCR-097).
 
 - Wanted in scope (26): E99, E101, E104, E105, E106, E109, E111, E125, E126, E130, E131, E132, E145, E147, E148, E149, E150, E154, E155, E157, E158, E160, E164, E186, E187, E188.
 - Skipped (14): E117, E129, E161, E162, E163, E165, E166, E169, E172, E182, E190, E192, E196, E197.

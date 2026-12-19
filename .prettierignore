@@ -48,3 +48,8 @@ goals/
 .claude/skills/supabase-postgres-best-practices/
 .claude/skills/supabase/
 .claude/skills/playwright-cli/
+.claude/skills/baseline-ui/
+.claude/skills/fixing-accessibility/
+.claude/skills/fixing-metadata/
+.claude/skills/fixing-motion-performance/
+.claude/skills/improve-ui/

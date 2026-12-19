@@ -48,3 +48,4 @@ declare const __FEATURE_F_101__: boolean;
 declare const __FEATURE_F_102__: boolean;
 declare const __FEATURE_F_103__: boolean;
 declare const __FEATURE_F_104__: boolean;
+declare const __FEATURE_F_105__: boolean;

@@ -1,0 +1,98 @@
+// The native widget views of the client home and the trainer home (F-098, Task 759): the types the Expo app can draw today.
+// Each loads, empties and fails on its own (AC-F098-06). The other types of the shared registry stay in a saved layout and
+// are drawn by the web (`Host.tsx`). Texts are the web's keys.
+import { consentData } from '@reps/domain-consent';
+import { foodData } from '@reps/domain-food';
+import { t } from '@reps/i18n';
+import { tWidgets } from '@reps/i18n/widgets';
+import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
+import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
+import { AppText, Button, ListRow } from '@reps/ui-native';
+import { useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { View } from 'react-native';
+import { DayTotalsLines } from '../food/DayScreen.tsx';
+import { useJournalContext } from '../journal-context.ts';
+import { clientHref, foodRoutes, strengthRoutes } from '../routes.ts';
+import { clientLabel, sharedText } from '../coaching/format.ts';
+import { LoadingLine, RetryLine, useLoad } from '../ui.tsx';
+import type { NativeViews } from './Host.tsx';
+
+function FoodToday() {
+  const { accountId, today } = useJournalContext();
+  const read = useCallback(
+    () =>
+      accountId
+        ? foodData.getFoodDay({ date: today, accountId })
+        : Promise.resolve({ ok: false as const, error: null }),
+    [accountId, today],
+  );
+  const [day, reload] = useLoad(read);
+  return (
+    <View style={{ gap: 8 }}>
+      {day.status === 'loading' ? <LoadingLine /> : null}
+      {day.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
+      {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
+      <Button label={t('journal.seeDay')} variant="secondary" onPress={() => foodRoutes.day(today)} />
+    </View>
+  );
+}
+
+function WorkoutStart() {
+  return <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />;
+}
+
+function MyClients() {
+  const router = useRouter();
+  const read = useCallback(() => consentData.listMyConnections(), []);
+  const [connections, reload] = useLoad(read);
+  if (connections.status === 'loading') return <LoadingLine />;
+  if (connections.status === 'error') return <RetryLine onRetry={reload} />;
+  const clients = connections.value.filter((c) => c.myPosition === 'trainer');
+  if (clients.length === 0) {
+    return (
+      <View style={{ gap: 8 }}>
+        <AppText>{t('conn.noClients')}</AppText>
+        <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
+      </View>
+    );
+  }
+  return (
+    <View style={{ gap: 8 }}>
+      {clients.map((c) => (
+        <ListRow
+          key={c.relationshipId}
+          title={clientLabel(c)}
+          subtitle={sharedText(c)}
+          onPress={() => router.push(clientHref(c.relationshipId))}
+        />
+      ))}
+    </View>
+  );
+}
+
+function PendingInvitations() {
+  const router = useRouter();
+  const read = useCallback(() => consentData.listPendingInvitations(), []);
+  const [pending, reload] = useLoad(read);
+  if (pending.status === 'loading') return <LoadingLine />;
+  if (pending.status === 'error') return <RetryLine onRetry={reload} />;
+  if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
+  return (
+    <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />
+  );
+}
+
+export const CLIENT_HOME_VIEWS: NativeViews = {
+  [FOOD_TODAY.type]: { title: () => t('journal.food.heading'), render: () => <FoodToday /> },
+  [WORKOUT_START.type]: { title: () => t('journal.workout.heading'), render: () => <WorkoutStart /> },
+};
+
+export const TRAINER_HOME_VIEWS: NativeViews = {
+  [MY_CLIENTS.type]: { title: () => t('conn.myClients'), render: () => <MyClients /> },
+  [PENDING_INVITATIONS.type]: {
+    title: () => tWidgets('trainerWidgets.pending.title'),
+    render: () => <PendingInvitations />,
+  },
+};

@@ -39751,7 +39751,7 @@
       "title": "Expo app: dashboard renderer and edit mode with buttons for the client home and the trainer home, on the same layout model and commands",
       "epic": 198,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -39766,7 +39766,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: renderer and edit mode on both surfaces, 4 of the 17 widget types drawn natively. Built in PR #311: the Expo app's dashboard on the same layout model and commands as the web. apps/mobile/src/features/dashboard: Host.tsx (the 2-column list in list order, edit mode with buttons only: Mută sus, Mută jos, Mărime, Elimină, Adaugă, Revino la aranjamentul implicit, Gata, Renunță; each change announced with AccessibilityInfo; targets are the kit Button, 44 pt or more), useDashboard.ts and sync.ts (the web hook and reconcile over getDashboardLayout and setDashboardLayout with base revision and the same-device layouts store via platform/layouts.ts), views.tsx (food_today, workout_start, my_clients, pending_invitations), screens.tsx; routes app/(app)/(tabs)/journal.tsx (Journal today tab) and app/(app)/clients/panou.tsx (SCR-069, RT-45) with the Panou antrenor link on the native Connections screen. The widget type data moved to packages/shared (dashboard-specs, -more, -trainer) so web and Expo read one list; the web files re-export it (start bundle unchanged at 119,322 of 119,429 gzip bytes). Types the Expo app cannot draw yet (the Task 762 and 763 widgets except two) stay in a saved layout, are not drawn and cannot be added there, so saving on the phone never loses a web widget. typecheck, lint, check:mobile and mobile:export pass. No new tests (D-729): rows in planning/test-gaps.md. Not done: native views for the other widgets and the pinned-client widgets (follow-up), the Journal tab is not yet the landing screen after sign-in.",
       "history": [
         {
           "date": "2026-12-18",
@@ -39775,6 +39775,10 @@
         {
           "date": "2026-12-18",
           "note": "Question 766: the trainer home is included."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Task 759 built in part (PR #311): host, edit mode, routes and four widgets; the other native widget views remain."
         }
       ],
       "was": [],

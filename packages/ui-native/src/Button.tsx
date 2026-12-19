@@ -25,6 +25,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
       style={({ pressed }) => ({
         alignItems: 'center',
         justifyContent: 'center',
+        minHeight: 44,
         paddingVertical: theme.spacing.space4,
         paddingHorizontal: theme.spacing.space6,
         borderRadius: theme.radius.pill,

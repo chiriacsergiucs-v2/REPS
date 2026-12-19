@@ -78,3 +78,12 @@ Handoff (track A):
   the manifest), build the F-005 catalog import and lookup, wire the scan screen to `openCamera`, `nativeDecoder` and
   `startScan`, mount `ScanFallbackSheet` with `onSearchName`, and add the tests listed in `planning/test-gaps.md` (Tasks
   253 and 334).
+
+## Track A continued: Task 762 (2026-12-19)
+
+| Task | PR | Status |
+| --- | --- | --- |
+| 762 Trainer widgets (pending invitations, weekly tags, pinned client, last session, food today, prep note, goal) | #308 | ready; merge when verify is green |
+
+- Start bundle 119,308 of 119,429 gzip bytes (121 bytes of headroom); texts used only in lazy chunks live in `ro-widgets.ts`.
+- Next F-098 tasks: 759 (Expo renderer and edit mode) and 760 (drag enhancement); 758's trainer-home item is now covered.

@@ -2,7 +2,7 @@
 // from the client home of the same account. One `h1`, then the shared host on the `trainer_home` surface. It composes
 // existing trainer reads and adds no data path; a trainer with no client sees the layout with the empty My clients
 // widget and no client read is made (UI-D01).
-import type { ReactElement } from 'react';
+import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button } from '../../ui-kit/index.ts';
 import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
@@ -13,7 +13,11 @@ import { DashboardHost } from './DashboardHost.tsx';
 import { TRAINER_HOME_ENABLED, TRAINER_HOME_REGISTRY, TRAINER_HOME_VIEWS, trainerHomeTitle } from './trainer-home.tsx';
 
 export function TrainerHome(): ReactElement | null {
-  const { account } = useServices();
+  const { account, data } = useServices();
+  const connections = useCallback(async () => {
+    const listed = await data.consent.listMyConnections();
+    return listed.ok ? listed.value : null;
+  }, [data.consent]);
   if (!account) return null;
   return (
     <div className="screen">
@@ -27,6 +31,7 @@ export function TrainerHome(): ReactElement | null {
         enabled={TRAINER_HOME_ENABLED}
         titleOf={trainerHomeTitle}
         known={TRAINER_SPECS}
+        connections={connections}
         empty={(dashboard, online) => (
           <div className="dashboard__empty">
             <p>{tWidgets('trainerHome.empty')}</p>

@@ -24,7 +24,7 @@
   (`src/domains/transfer/model/export-food-csv.ts`) imports the food index types `FoodEntry` and `EnergyUnit`, so the
   V1 TypeScript edges gain transfer → food and the EN-7 matrix constant (`tests/architecture/rules.ts`) gains it in the
   same pull request.
-- **Revision 2026-12-19 (ADR-034, owner answers of 2026-12-19):** the graph does **not** gain `food --> strength` yet (ADR-034 decision 5: planned, not added now): the training schedule (Epics 130 and 131, F-108) is a strength table and the training-aware meal plan (F-110) and the fuel top-ups (F-111) read it through strength's public contract. When the change that first adds the read lands, it adds in the same pull request the edge to the graph, `strength` in food's Allowed column (and out of its Forbidden column), the EN-7 matrix constant and the EN-8 edge data row. The edge is a domain (SQL) edge only. Until then `food` still lists `strength` as forbidden.
+- **Revision 2026-12-19 (ADR-034, owner answers of 2026-12-19):** the graph gains `food --> strength` and food's Allowed column gains `strength` (out of its Forbidden column), because the feature register already has food features that depend on strength features (F-110 and F-111 on F-108) and the resolver test requires each feature dependency to follow an allowed domain edge. The training schedule (Epics 130 and 131, F-108) is a strength table; the training-aware meal plan (F-110) and the fuel top-ups (F-111) read it through strength's public contract. The edge is a domain (SQL) edge only. No V1 TypeScript edge and no table exist yet, so the EN-7 matrix constant (`tests/architecture/rules.ts`) and the EN-8 edge data row are added by the change that first adds the read (ADR-034 decision 5).
 - **Revision 2026-12-18 (Task 752, owner answer of 2026-12-18; ADR-033):** the graph gains a `composition` node for
   what `src/app` already does through slots (UI-D02): it composes the screens of several domains and owns no table, no
   model and no TypeScript domain folder. It exists so that a feature whose substance is that composition, F-098
@@ -203,6 +203,7 @@ flowchart TD
   food --> consent
   food --> measurement
   food --> identity
+  food --> strength
   strength --> consent
   strength --> measurement
   strength --> identity

@@ -396,7 +396,8 @@
       "B:102-104",
       "B:126-128",
       "B:186-188",
-      "B:805"
+      "B:805",
+      "OWNER:2026-12-19"
     ],
     "source": "derived",
     "phase": "1",
@@ -439,7 +440,8 @@
       "Catalog record id, source, revision"
     ],
     "dependsOn": [
-      "F-001"
+      "F-001",
+      "F-006"
     ],
     "externalDeps": [
       "Catalog provider (commercial, open or proprietary; undecided [B:805])"
@@ -480,10 +482,9 @@
     },
     "weightedScore": null,
     "scoreCoverage": 0,
-    "classification": "blocked",
-    "classificationReason": "Blocked by an owner-level open decision: catalog provider, usage rights and cost [B:805] (APF owner involvement for expenditure and rights [APF:21]). Foundation for every catalog-dependent food feature.",
+    "classification": "v1-prereq",
+    "classificationReason": "Owner approved on 2026-12-19 (C5): selected with F-015 as its added prerequisite; the catalog provider decision B:805 was answered by Question 24 (Open Food Facts, 2026-12-15).",
     "openDecisions": [
-      "B:805",
       "B:845",
       "B:860",
       "B:829"
@@ -1372,7 +1373,8 @@
       "B:593",
       "B:637-639",
       "B:806",
-      "B:913"
+      "B:913",
+      "OWNER:2026-12-19"
     ],
     "source": "baseline",
     "phase": "1",
@@ -1461,10 +1463,9 @@
     },
     "weightedScore": 62.5,
     "scoreCoverage": 1,
-    "classification": "blocked",
-    "classificationReason": "Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-19 (C5): barcode scan selected into the approved scope with F-005 as its prerequisite (Question 780, Question 781); the catalog provider decision B:805 was answered by Question 24.",
     "openDecisions": [
-      "B:805",
       "B:806",
       "B:816",
       "B:845"

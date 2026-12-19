@@ -16452,7 +16452,7 @@
       "title": "Add the weekly budget table, set command and week progress read",
       "epic": 126,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -16478,11 +16478,15 @@
           "T-199"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261225010100_food_weekly_budgets.sql (food_weekly_budgets, food_set_weekly_budget, food_week_progress; owner-only, ADR-025, Question 115: Monday start, nothing carries into the next week), api_surface and data_paths rows, contracts C-FO-53 and C-FO-54. Not run: pnpm test:sql (no Docker in the session); SQL tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: weekly budget table, command and week progress read (pull request pending)."
         }
       ],
       "was": [

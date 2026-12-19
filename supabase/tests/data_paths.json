@@ -33,6 +33,7 @@
     "food_routine_items",
     "food_suggestion_states",
     "food_week_totals",
+    "food_weekly_budgets",
     "food_water_day_totals",
     "food_water_entries",
     "identity_health_consents",

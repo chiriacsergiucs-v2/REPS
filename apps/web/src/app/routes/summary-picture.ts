@@ -18,7 +18,8 @@ export interface SummaryPictureContent {
   fileName: string;
 }
 
-export type SavePictureResult = { ok: true; how: 'shared' | 'downloaded' } | { ok: false; reason: 'unavailable' };
+export type SavePictureResult =
+  { ok: true; how: 'shared' | 'downloaded' | 'cancelled' } | { ok: false; reason: 'unavailable' };
 
 function token(name: string, fallback: string): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -92,7 +93,7 @@ export async function saveSummaryPicture(content: SummaryPictureContent): Promis
       return { ok: true, how: 'shared' };
     } catch (error) {
       // The person closed the share sheet: nothing to save, nothing to report as a failure.
-      if (error instanceof DOMException && error.name === 'AbortError') return { ok: true, how: 'shared' };
+      if (error instanceof DOMException && error.name === 'AbortError') return { ok: true, how: 'cancelled' };
       // Any other share failure falls through to the download.
     }
   }
@@ -103,6 +104,6 @@ export async function saveSummaryPicture(content: SummaryPictureContent): Promis
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return { ok: true, how: 'downloaded' };
 }

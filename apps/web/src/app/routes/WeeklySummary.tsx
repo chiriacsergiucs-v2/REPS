@@ -173,9 +173,11 @@ export function WeeklySummary({
       fileName: t('weekly.picture.file'),
     }).then((r) => {
       setPictureNote(
-        r.ok
-          ? t(r.how === 'shared' ? 'weekly.picture.shared' : 'weekly.picture.downloaded')
-          : t('weekly.picture.failed'),
+        !r.ok
+          ? t('weekly.picture.failed')
+          : r.how === 'cancelled'
+            ? null
+            : t(r.how === 'shared' ? 'weekly.picture.shared' : 'weekly.picture.downloaded'),
       );
     });
   };

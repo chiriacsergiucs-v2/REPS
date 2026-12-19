@@ -50,7 +50,8 @@
     "F-102",
     "F-103",
     "F-104",
-    "F-105"
+    "F-105",
+    "F-106"
   ],
   "additions": [
     {
@@ -207,6 +208,17 @@
       "changeClass": "C5",
       "adr": "ADR-034",
       "note": "Covered by Epic 111 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-106"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 125 Meal-level calorie and macro targets: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 125 in planning/ (no work package). Domain placement per ADR-034."
     }
   ],
   "clients": [

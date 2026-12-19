@@ -16209,7 +16209,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-106 Meal-level calorie and macro targets selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-406"
       ],
@@ -16244,7 +16249,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-106 Meal-level calorie and macro targets selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-407"
       ],
@@ -16283,7 +16293,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-106 Meal-level calorie and macro targets selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-408"
       ],

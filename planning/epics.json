@@ -4706,7 +4706,7 @@
       "number": 125,
       "title": "Meal-level calorie and macro targets",
       "summary": "The person sets calorie and macro targets per meal, so each meal fits the day's macros (lines 1473, 1521).",
-      "feature": null,
+      "feature": "F-106",
       "questions": [
         52,
         53,
@@ -4717,7 +4717,8 @@
       ],
       "history": [],
       "was": [
-        "PF-032"
+        "PF-032",
+        "F-106"
       ],
       "sources": [
         {

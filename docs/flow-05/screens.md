@@ -2724,6 +2724,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | SCR-076 | Entry time and meal group | `/mancare/intrare/:id/grup` | food | F-103 | page |
 | SCR-077 | Food rating | `/mancare/evaluare` | food | F-104 | page |
 | SCR-078 | Verified foods filter | `/mancare/cauta/verificate` | food | F-105 | page |
+| SCR-079 | Meal targets | `/mancare/tinte-masa` | food | F-106 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |

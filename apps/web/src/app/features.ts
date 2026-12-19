@@ -46,6 +46,7 @@ export const ELIGIBLE_FEATURES = [
   'F-098',
   'F-099',
   'F-100',
+  'F-101',
 ] as const;
 
 /**

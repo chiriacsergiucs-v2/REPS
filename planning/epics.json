@@ -3532,14 +3532,15 @@
       "number": 104,
       "title": "Food and nutrition comparison",
       "summary": "The person compares two foods side by side to choose between them (lines 193, 215, 317).",
-      "feature": null,
+      "feature": "F-101",
       "questions": [
         51,
         72
       ],
       "history": [],
       "was": [
-        "PF-010"
+        "PF-010",
+        "F-101"
       ],
       "sources": [
         {

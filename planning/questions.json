@@ -2183,8 +2183,9 @@
       "number": 115,
       "title": "When does a week start, and what carries over in the flexible weekly calorie budget?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): a week starts on Monday (D-334). Still open: what carries over in the flexible weekly budget.",
+      "status": "answered",
+      "answer": "A week starts on Monday (D-334). In the flexible weekly budget only the remaining budget carries within the week; it resets on Monday, nothing rolls into the next week (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "PO-039"
       ],
@@ -2233,8 +2234,9 @@
       "number": 118,
       "title": "What does a food rating mean (taste or health), and which scale does it use?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): a food rating means taste. Still open: the scale.",
+      "status": "answered",
+      "answer": "A food rating means taste (owner, 2026-12-17). The scale is 1 to 5 stars (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "PO-042"
       ],
@@ -2366,8 +2368,9 @@
       "number": 126,
       "title": "Which devices, tablet widths and phones does the plan target, and may a device be bought for the decoder check?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): phones 360-430 px; tablets responsive at 768 and 820 px, no separate tablet layout. Still open: whether a device may be bought for the decoder check.",
+      "status": "answered",
+      "answer": "Phones 360-430 px; tablets responsive at 768 and 820 px, no separate tablet layout (owner, 2026-12-17). No device is bought for the decoder check; use testers (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "PO-052"
       ],

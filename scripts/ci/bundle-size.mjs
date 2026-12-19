@@ -20,7 +20,8 @@ import { gzipSync } from 'node:zlib';
  * on the head of PR #94 (`index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it; 108,572 gzip bytes as this script
  * measures the same build with Node's zlib). Ceiling = 108,572 × 1.10, rounded down: 119,429 bytes (120.64 kB in Vite's
  * figure). Raising it needs a new decision record.
- * D-734 (owner decision 2026-12-19): the ceiling rises by 10 % to 131,371 bytes (119,429 × 1.10, rounded down).
+ * D-734 (owner decision 2026-12-19) amends D-481: the ceiling rises by a further 10 % to 131,371 bytes (119,429 × 1.10,
+ * rounded down), which is what the constants below compute (baseline × 1.10 × 1.10).
  */
 export const START_GZIP_BASELINE = 108_572;
 export const START_GZIP_BUDGET = Math.floor(Math.floor(START_GZIP_BASELINE * 1.1) * 1.1);

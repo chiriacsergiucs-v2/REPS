@@ -116,3 +116,28 @@ Owner iterated the 40 open v1 epics that have no feature row. Rule: an epic the 
 - Open owner questions (need answers, unanswerable by the agent): 45, 33, 38, 127, 170, 181, 182, 771, and 83 (native shell).
 - Skipped epics, not in scope: 117, 129, 161, 162, 163, 165, 166, 169, 172, 182, 190, 192, 196, 197.
 - Open PRs of other sessions, not mine: #305 (vendored design skills), #311.
+
+## Ready-tasks goal run (2026-12-19, goal runner auto merge)
+
+Scope: the 16 tasks of the handoff above. Ruling: sequential inline (each task is 1-3 files with an example to copy;
+workers would re-read the codebase). Ruling: no questions asked; tasks that need an owner answer or an ADR are marked
+not ready by a history note on the task. Ruling: `pnpm test:sql` not run (no Docker); SQL tests deferred (D-729).
+
+| Task | PR | Status |
+| ---- | -- | ------ |
+| 211 Weekly budget table, set command, week progress read | #327 | merged on green CI after an independent SQL review (debt: `food_week_progress('infinity')` skips the Monday check) |
+| 223 Save the weekly summary as a picture | #328 | merged on green CI after an independent review (nits fixed: delayed URL revoke, no message when the share sheet is closed) |
+| 139, 202, 215, 222, 224, 228, 230, 279, 313, 316, 324 | #329 (planning notes, merged) | not ready: reason on each task's history |
+| 253 library decoder | none | not built: needs `'wasm-unsafe-eval'` in the CSP (owner security decision), pinned by T-178 and T-260 |
+| 694, 758 | none | nothing buildable left; 758 trainer-home item looks done, unverified |
+
+Run end: 2 of 16 tasks built and merged (211, 223); 14 not built, reasons on each task. Remaining owner inputs: ADR for FoodEntry widening (202), trainer read ruling (139, 224), device-store ADR (222), CSP `'wasm-unsafe-eval'` approval (253), accent palette (228), label bound (230), hard-days range (316), recipe tables (279, 313, 324).
+
+### Continuation (same session)
+
+| Task | PR | Status |
+| ---- | -- | ------ |
+| 212 Weekly budget model and data adapter | #331 | merged on green CI after an independent review (non-blocking: the adapter maps a SQL error to unauthenticated) |
+| 213 Weekly budget section on the goals screen | #332 | merged on green CI after an independent review (its two nits fixed: Enter saves, a rounded-zero overrun reads as zero left) |
+
+Still ready but not buildable by the agent: 60 (privacy and legal implementation, needs legal input), 155 and 168 (decision tasks that end in an ADR), 214 (the tablet widths are an owner item), 225 (needs the target phones). 694 and 758 have nothing left to build.

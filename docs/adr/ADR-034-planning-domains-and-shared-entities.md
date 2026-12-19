@@ -23,8 +23,10 @@ food planning, recipes, the training schedule and device-side items.
    (the `coaching → food` edge already exists, `domains.md` _Notes on the edges_). Coaching owns no plan table.
 4. **The training schedule lives in `strength`** (Epics 130 and 131): day type (hard, easy, rest), in-week moves and
    overrides, and the top-up trigger. The training-aware plan (Epic 154) reads it.
-5. **One new domain edge: `food → strength`** (read of the schedule). It is not added now. By the ADR-022 rule the
-   change that first needs it adds, in the same pull request, the domain-table row, the EN-7 matrix constant
+5. **One new domain edge: `food → strength`** (read of the schedule). The edge is recorded now in `domains.md` (Allowed
+   column and graph), because the feature register already has food features that depend on strength features and the
+   resolver checks that. The code edges are not added now. By the ADR-022 rule the change that first needs the read adds,
+   in the same pull request, the EN-7 matrix constant
    (`tests/architecture/rules.ts`) and the EN-8 data row. Strength still imports no other domain.
 6. **Shared reference data** (Question 72 a): the catalogue (foods, library recipes) is a food-owned table readable by
    every signed-in user, with no client write policy, loaded by a server-side bulk import.

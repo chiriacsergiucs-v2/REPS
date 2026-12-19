@@ -16,6 +16,7 @@ import { ScreenTitle } from '../ScreenTitle.tsx';
 import { deviceZone } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 import { mondayOf } from '../week.ts';
+import { saveSummaryPicture } from './summary-picture.ts';
 
 export { mondayOf };
 
@@ -112,6 +113,7 @@ export function WeeklySummary({
   const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
   const [foodState, setFoodState] = useState<Load<WeekTotals>>({ status: 'loading' });
   const [strengthState, setStrengthState] = useState<Load<WeekSummary | null>>({ status: 'loading' });
+  const [pictureNote, setPictureNote] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -140,6 +142,45 @@ export function WeeklySummary({
     from: formatCivilDate(weekStart, 'dayMonth'),
     to: formatCivilDate(addDays(weekStart, 6), 'short'),
   });
+  const pictureLines = (): string[] => {
+    const lines: string[] = [];
+    if (foodState.status === 'ready') {
+      for (const line of weekLines(foodState.value)) {
+        lines.push(
+          t('weekly.food.line', {
+            total: t('weekly.food.total', { value: line.displayTotal, unit: t(`food.unit.${line.unit}`) }),
+            entries: pluralText(t('weekly.food.entries', { count: count(line.entryCount) }), line.entryCount),
+          }),
+        );
+      }
+    }
+    if (strengthState.status === 'ready' && strengthState.value !== null && strengthState.value.sessionCount > 0) {
+      const week = strengthState.value;
+      lines.push(
+        pluralText(t('weekly.strength.sessions', { count: count(week.sessionCount) }), week.sessionCount),
+        pluralText(t('weekly.strength.sets', { count: count(week.setCount) }), week.setCount),
+        pluralText(t('weekly.strength.reps', { count: count(week.repCount) }), week.repCount),
+      );
+    }
+    return lines;
+  };
+  const savePicture = (): void => {
+    setPictureNote(null);
+    void saveSummaryPicture({
+      title: t('weekly.title'),
+      range,
+      lines: pictureLines(),
+      fileName: t('weekly.picture.file'),
+    }).then((r) => {
+      setPictureNote(
+        !r.ok
+          ? t('weekly.picture.failed')
+          : r.how === 'cancelled'
+            ? null
+            : t(r.how === 'shared' ? 'weekly.picture.shared' : 'weekly.picture.downloaded'),
+      );
+    });
+  };
 
   return (
     <section className="weekly">
@@ -166,6 +207,12 @@ export function WeeklySummary({
         <>
           <FoodPart state={foodState} />
           <StrengthPart state={strengthState} />
+          {foodState.status === 'ready' && strengthState.status === 'ready' ? (
+            <Button variant="secondary" onPress={savePicture}>
+              {t('weekly.picture.save')}
+            </Button>
+          ) : null}
+          <p aria-live="polite">{pictureNote}</p>
         </>
       )}
     </section>

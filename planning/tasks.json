@@ -13065,6 +13065,10 @@
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: AC 5 and the source give a trainer with a nutrition grant a read path (private.can_read), which ADR-025 says needs its own ADR; Question 67 says owner-only for new data kinds, so the two conflict. Needs the owner's ruling: owner-only (ADR-025 pattern) or trainer read plus ADR."
         }
       ],
       "was": [
@@ -16042,6 +16046,10 @@
         {
           "date": "2026-12-19",
           "note": "F-103 Meal category reassignment and entry timestamps selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: the task adds columns to an existing table (food_entries), which ADR-025 says needs its own ADR; Question 63 chose one ADR widening FoodEntry but no such ADR exists. Write that ADR first (stop condition 1)."
         }
       ],
       "was": [
@@ -16452,7 +16460,7 @@
       "title": "Add the weekly budget table, set command and week progress read",
       "epic": 126,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -16478,11 +16486,15 @@
           "T-199"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261225010100_food_weekly_budgets.sql (food_weekly_budgets, food_set_weekly_budget, food_week_progress; owner-only, ADR-025, Question 115: Monday start, nothing carries into the next week), api_surface and data_paths rows, contracts C-FO-53 and C-FO-54. Not run: pnpm test:sql (no Docker in the session); SQL tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: weekly budget table, command and week progress read (pull request pending)."
         }
       ],
       "was": [
@@ -16500,7 +16512,7 @@
       "title": "Add the budget model and data adapter",
       "epic": 126,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           115
@@ -16517,11 +16529,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in this run: packages/domain-food/src/model/budget.ts (remainingBudget: budget minus kcal logged, days left counting today to Sunday, per-day rounded half away from zero, kJ counted apart and never converted, non-Monday week start typed invalid; checked with a throwaway run of five cases) and data/budget.ts (foodBudget: getWeekProgress over food_week_progress and setWeeklyBudget over food_set_weekly_budget, offline, unconfirmed, invalid and unauthenticated as typed values), command name added in packages/backend/src/commands/index.ts. Not run: any adapter call against a live database; unit tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: weekly budget model and data adapter."
         }
       ],
       "was": [
@@ -16539,7 +16555,7 @@
       "title": "Add the weekly budget section and Romanian keys to the goals screen",
       "epic": 126,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16563,11 +16579,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: apps/web/src/domains/food/ui/BudgetSection.tsx (set the current week's kcal budget through foodBudget.setWeeklyBudget with one operation id retried through runWithPending; remaining and per-day from remainingBudget, ro-RO numbers and date, kJ entries shown apart; load failure is a status text, not an alert), BudgetSlot on GoalsScreen passed only when F-107 is on (apps/web/src/app/screens-food.tsx), keys food.budget.* in packages/i18n/src/ro-food-more.ts, weekStartOf in the model. Ran: tests/find-it/food (186 passed), pnpm build (start chunk 120.92 kB gzip, under the 131,371 byte budget). Not done: new find-it tests (D-729, planning/test-gaps.md), a look at the screen in a browser, a run against a live database.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: weekly budget section on the goals screen."
         }
       ],
       "was": [
@@ -16663,6 +16683,10 @@
         {
           "date": "2026-12-19",
           "note": "F-120 Watch, tablet and other device apps selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: no native shell or watch companion exists (Question 61), no watch set payload shape is defined in the repo, and queuing a finish payload is offline finishing, kept unbuilt by Question 13; also a device-store schema change (Question 62). Reopens with the native shell (Question 83)."
         }
       ],
       "was": [
@@ -16974,6 +16998,10 @@
         {
           "date": "2026-12-19",
           "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: the recall sheet must appear no more than monthly and be dismissable, so the dismissal date must survive a reload; that is a device-store field (PA-015 option c needs a device-store schema change and an ADR-010 amendment, stop condition), and 'on trainer request' has no defined source. Needs the owner's ADR decision."
         }
       ],
       "was": [
@@ -16991,7 +17019,7 @@
       "title": "Add saving the summary as a picture",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           54,
@@ -17010,11 +17038,15 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: apps/web/src/app/routes/summary-picture.ts (canvas drawn from the screen's own lines, Web Share with files, download fallback, theme tokens for colour, no network, no logging) and a Save as picture button on SCR-063 with keys weekly.picture.* in packages/i18n/src/ro-weekly.ts. Not done: real phone check of navigator.share with files [VERIFY on target phones]; ui tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: save the weekly summary as a picture."
         }
       ],
       "was": [
@@ -17065,6 +17097,10 @@
         {
           "date": "2026-12-19",
           "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: Question 67 (PA-010, PA-020) makes new data kinds owner-only with no trainer path, which conflicts with a consent-gated trainer read; the source says not built unless F-025 is selected. Needs the owner's ruling."
         }
       ],
       "was": [
@@ -17226,6 +17262,10 @@
         {
           "date": "2026-12-19",
           "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: the offered accent palette is an owner design choice (the design-system artifact wins on colour) and is not recorded; building it would invent the palette. Stored setting is Task PT-427, a device-store schema change."
         }
       ],
       "was": [
@@ -17320,6 +17360,10 @@
         {
           "date": "2026-12-19",
           "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: acceptance 3 refuses a label longer than the owner's bound and no bound is recorded in the repo or in an answered question. Needs a question and an owner answer."
         }
       ],
       "was": [
@@ -18316,6 +18360,10 @@
         {
           "date": "2026-12-19",
           "note": "F-005 and F-015 selected into the approved scope (Question 780, Question 781; C5). Open: the F-005 catalog import and lookup has no task yet for the server side beyond Epic 5, and no screen mounts the scan or the sheet."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Library decoder (Question 782) NOT built in the goal run: zxing-wasm needs 'wasm-unsafe-eval' in the CSP script-src (apps/web/vite.config.ts cspContent), which tests T-178 and T-260 pin to an exact policy; widening the policy is a security decision for the owner (ADR-016, ADR-021, TH-025), not made by the agent. Also needs a consumer screen (F-015) before the chunk ships. Reopen once the CSP change is approved."
         }
       ],
       "was": [
@@ -19412,6 +19460,10 @@
         {
           "date": "2026-12-19",
           "note": "F-119 Recipe links to any URL selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: the prerequisite food_recipes table and food_save_recipe do not exist in supabase/migrations and no ready in-scope task creates them. Build the recipe tables first."
         }
       ],
       "was": [
@@ -20865,6 +20917,10 @@
         {
           "date": "2026-12-19",
           "note": "F-117 Meal ideas fitting the calorie limit selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: needs food_recipes (not in supabase/migrations) and food_library_recipes (Task 281, Epic 162 skipped, not in scope), so there is nothing to read."
         }
       ],
       "was": [
@@ -20995,6 +21051,10 @@
         {
           "date": "2026-12-19",
           "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: the valid range of hard_days_per_week and the allowed target-source values are not recorded in the repo or an answered question (the research gives 2-5 only as a [VERIFY] figure). Needs an owner answer; no invented limit."
         }
       ],
       "was": [
@@ -21342,6 +21402,10 @@
         {
           "date": "2026-12-19",
           "note": "F-116 Budget and time-friendly meal options selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Not built in the goal run: the prerequisite food_recipes table does not exist in supabase/migrations and food_library_recipes (Epic 162) is out of scope."
         }
       ],
       "was": [
@@ -38200,6 +38264,10 @@
         {
           "date": "2026-12-15",
           "note": "Built; status partly done: tests deferred by D-729, SQL suite not run, no browser check, Fitness restyle is Task 695."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Goal run 2026-12-19: nothing left that the agent can build: SQL tests need Docker (not available), new tests are deferred (D-729), the browser look and the Fitness restyle (Task 695) are not part of this task. Stays partly done."
         }
       ],
       "was": [],
@@ -40138,6 +40206,10 @@
         {
           "date": "2026-12-18",
           "note": "Task 761 now provides the trainer-home surface (SCR-069); it uses the same host, buttons and announcements as the client home."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Goal run 2026-12-19: Task 761 (trainer home) and Task 762 (pinned-client config chooser) are now done, and TrainerHome.tsx mounts the shared DashboardHost with the edit button, so the blocked items look complete; not verified in the browser or by a test run here. Left partly done until the owner's own check or a find-it run confirms AC for the trainer home and Configure."
         }
       ],
       "was": [],

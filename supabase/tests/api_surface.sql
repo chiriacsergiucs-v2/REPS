@@ -82,6 +82,10 @@ insert into tap.exposed_function values
 -- food routine item editor (Task 197); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_routine_item(uuid,jsonb)');                    -- C-FO-52 (Task 197)
+-- food weekly budget (Task 211); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_set_weekly_budget(uuid,jsonb)'),                   -- C-FO-53 (Task 211)
+  ('public.food_week_progress(date)');                              -- C-FO-54 (Task 211)
 -- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)

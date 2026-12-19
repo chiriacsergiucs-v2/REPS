@@ -158,10 +158,15 @@ export function useDashboard(input: DashboardInput): Dashboard {
     },
     focus,
     change: (next, focusId) => {
+      // A changed draft is a new save: an operation id kept after a transport failure belongs to the earlier draft.
+      operation.current = null;
       setDraft(next);
       setFocus(focusId ? { widgetId: focusId } : null);
     },
-    reset: () => setDraft(fallback),
+    reset: () => {
+      operation.current = null;
+      setDraft(fallback);
+    },
     cancel: () => {
       operation.current = null;
       setDraft(null);

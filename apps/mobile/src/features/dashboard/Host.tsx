@@ -25,6 +25,7 @@ import type { Result } from '@reps/shared/result';
 import { AppText, BottomSheet, Button, OfflineBanner, Surface, useTheme } from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
@@ -53,7 +54,7 @@ export type HostProps = {
 };
 
 const newWidgetId = (type: string, singleton: boolean) =>
-  singleton ? type : `${type}-${Math.random().toString(36).slice(2, 10)}`;
+  singleton ? type : `${type}-${String(newOperationId()).slice(0, 8)}`;
 
 export function DashboardHost({
   surface,

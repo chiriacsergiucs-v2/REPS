@@ -9625,5 +9625,1435 @@
     "classificationReason": "Owner approved adding Epic 111 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
     "openDecisions": [],
     "confidence": "low"
+  },
+  {
+    "id": "F-106",
+    "name": "Meal-level calorie and macro targets",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person sets calorie and macro targets per meal, so each meal fits the day's macros (lines 1473, 1521).",
+    "outcome": "The person sets calorie and macro targets per meal, so each meal fits the day's macros (lines 1473, 1521).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Meal targets (SCR-079)"
+    ],
+    "flowOutline": [
+      "Open meal targets",
+      "Set calories and macros per meal",
+      "See each meal against its target"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-093",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 125 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-107",
+    "name": "Flexible weekly calorie budget",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person gets a weekly calorie budget they can move between days (lines 1478, 1497).",
+    "outcome": "The person gets a weekly calorie budget they can move between days (lines 1478, 1497).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Weekly budget (SCR-080)"
+    ],
+    "flowOutline": [
+      "Open the weekly budget",
+      "Set the week total",
+      "See remaining budget move between days within the week"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-093"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 126 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-108",
+    "name": "Training schedule inputs and in-week overrides",
+    "domain": "strength",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person sets which days are hard, easy or rest, and can move, retime, skip or change the intensity of a session during the week; the day's screen and meals then reorder to follow (chapter lines 748, 983, 829, 1035). Mero adds small carb-first food top-ups tied to the moved session (line 748).",
+    "outcome": "The person sets which days are hard, easy or rest, and can move, retime, skip or change the intensity of a session during the week; the day's screen and meals then reorder to follow (chapter lines 748, 983, 829, 1035). Mero adds small carb-first food top-ups tied to the moved session (line 748).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Training schedule (SCR-081)"
+    ],
+    "flowOutline": [
+      "Mark days hard, easy or rest",
+      "Move, retime, skip or change a session for this week"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-018"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 130 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-109",
+    "name": "User-built weekly meal plan with drafts",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person builds their own Monday to Sunday plan from their own meals and recipes, can assign one meal to several days and save drafts (lines 570, 632).",
+    "outcome": "The person builds their own Monday to Sunday plan from their own meals and recipes, can assign one meal to several days and save drafts (lines 570, 632).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Weekly meal plan (SCR-082)"
+    ],
+    "flowOutline": [
+      "Open the Monday to Sunday plan",
+      "Assign own meals and recipes to slots",
+      "Save as a draft or accept"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-099",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 150 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-110",
+    "name": "Training-aware weekly meal plan",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app generates a week of meals whose size follows hard, easy and rest training days, starting from today when joined mid-week (lines 744, 974, 989).",
+    "outcome": "The app generates a week of meals whose size follows hard, easy and rest training days, starting from today when joined mid-week (lines 744, 974, 989).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Training-aware plan (SCR-083)"
+    ],
+    "flowOutline": [
+      "Ask for a week of meals",
+      "Meal sizes follow hard, easy and rest days",
+      "Review and accept"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-108",
+      "F-109",
+      "F-093"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 154 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-111",
+    "name": "Carb-first fuel top-ups",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "When a training session moves, the app suggests extra carbohydrate-first top-ups, up to 3 a week (lines 984, 1037).",
+    "outcome": "When a training session moves, the app suggests extra carbohydrate-first top-ups, up to 3 a week (lines 984, 1037).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Fuel top-ups (SCR-084)"
+    ],
+    "flowOutline": [
+      "A session moves",
+      "See up to 3 carb-first top-ups for the week",
+      "Accept or dismiss each"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-108",
+      "F-107"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 131 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-112",
+    "name": "Selective meal-slot planning",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person asks the plan to cover only some meals, for example weekday lunches and dinners, and can set their own baseline targets (lines 745, 978, 824).",
+    "outcome": "The person asks the plan to cover only some meals, for example weekday lunches and dinners, and can set their own baseline targets (lines 745, 978, 824).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Meal-slot selection (SCR-085)"
+    ],
+    "flowOutline": [
+      "Choose which meals the plan covers",
+      "Set days",
+      "Generate or build only those slots"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-109"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 155 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-113",
+    "name": "Plan review and meal swapping",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person reviews the planned meals and swaps a dish for a replacement before accepting the week; swapping stays open until shopping, prep or logging starts (lines 747, 977).",
+    "outcome": "The person reviews the planned meals and swaps a dish for a replacement before accepting the week; swapping stays open until shopping, prep or logging starts (lines 747, 977).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Plan review and swap (SCR-086)"
+    ],
+    "flowOutline": [
+      "Review the planned meals",
+      "Swap a dish for a replacement",
+      "Accept the week"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-110"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 157 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-114",
+    "name": "Batch-prep plan (Prep Session)",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app groups prep steps shared by the week's recipes into one prep session and portions batches in whole grams (lines 750, 980).",
+    "outcome": "The app groups prep steps shared by the week's recipes into one prep session and portions batches in whole grams (lines 750, 980).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Prep session (SCR-087)"
+    ],
+    "flowOutline": [
+      "Open the prep session",
+      "See shared prep steps grouped",
+      "Portion batches in whole grams"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-110",
+      "F-099"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 158 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-115",
+    "name": "Recipes with calories and macros per portion",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Each recipe shows ingredient amounts, steps and calories and macros per portion (lines 976, 1042). The source's recipes come from a reviewed library and cannot be user-made.",
+    "outcome": "Each recipe shows ingredient amounts, steps and calories and macros per portion (lines 976, 1042). The source's recipes come from a reviewed library and cannot be user-made.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Recipe (SCR-088)"
+    ],
+    "flowOutline": [
+      "Open a recipe",
+      "See ingredients, steps and per-portion calories and macros"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-099"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 160 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-116",
+    "name": "Budget and time-friendly meal options",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Meal plan options can be filtered by budget or time to cook (line 1211). The sources say nothing more.",
+    "outcome": "Meal plan options can be filtered by budget or time to cook (line 1211). The sources say nothing more.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Budget and time options (SCR-089)"
+    ],
+    "flowOutline": [
+      "Filter plan options by budget or cook time",
+      "Pick an option"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-115"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 164 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-117",
+    "name": "Meal ideas fitting the calorie limit",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app suggests meal ideas that fit the person's calorie limit; the counts differ between sources, 300+ or 350+ (lines 188, 337).",
+    "outcome": "The app suggests meal ideas that fit the person's calorie limit; the counts differ between sources, 300+ or 350+ (lines 188, 337).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Meal ideas (SCR-090)"
+    ],
+    "flowOutline": [
+      "Open meal ideas",
+      "See ideas within the calorie limit",
+      "Log or save one"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-115",
+      "F-093"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 149 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-118",
+    "name": "Grocery list from diary or plan",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A shopping list is built from the diary or the meal plan, combined across recipes and, in one app, grouped by store section (lines 176, 339, 571, 749, 979, 1212, 1339).",
+    "outcome": "A shopping list is built from the diary or the meal plan, combined across recipes and, in one app, grouped by store section (lines 176, 339, 571, 749, 979, 1212, 1339).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Grocery list (SCR-091)"
+    ],
+    "flowOutline": [
+      "Build a list from the diary or plan",
+      "Combine ingredients across recipes",
+      "Tick items off"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-109",
+      "F-099"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 147 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-119",
+    "name": "Recipe links to any URL",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A saved recipe can link to any web address, not only video, so the person keeps the source (lines 185, 341).",
+    "outcome": "A saved recipe can link to any web address, not only video, so the person keeps the source (lines 185, 341).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Recipe link (SCR-092)"
+    ],
+    "flowOutline": [
+      "Open a recipe",
+      "Add a web address as its source",
+      "Open the link from the recipe"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-115"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 148 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-120",
+    "name": "Watch, tablet and other device apps",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app also runs on a watch, a tablet or other devices, so the person can log on whichever device is at hand (chapter lines 1218, 1350, 1483, 1410). The catalogue records watch, tablet, Mac and Vision builds, and also notes that Eat & Track users asked for a watch app (line 290).",
+    "outcome": "The app also runs on a watch, a tablet or other devices, so the person can log on whichever device is at hand (chapter lines 1218, 1350, 1483, 1410). The catalogue records watch, tablet, Mac and Vision builds, and also notes that Eat & Track users asked for a watch app (line 290).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Tablet layout check (SCR-093)"
+    ],
+    "flowOutline": [
+      "Open the app at tablet widths 768 and 820 px",
+      "Use the same screens, responsive"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-017",
+      "F-018"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 132 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-121",
+    "name": "Weekly summary and recall",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person gets a weekly summary, which they can save as a photo, and a Weekly Recall pop-up to look back on the week's habits (chapter lines 576, 645). The catalogue marks the tier and dates as unconfirmed (line 576).",
+    "outcome": "The person gets a weekly summary, which they can save as a photo, and a Weekly Recall pop-up to look back on the week's habits (chapter lines 576, 645). The catalogue marks the tier and dates as unconfirmed (line 576).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Weekly summary and recall (SCR-094)"
+    ],
+    "flowOutline": [
+      "Open the weekly summary",
+      "Save it as a picture on the device",
+      "See the Weekly Recall pop-up"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-017",
+      "F-018"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 145 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-122",
+    "name": "Home-screen widget",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A small panel on the phone's home screen that gives quick access to the app. The catalogue records it for Eat & Track as a PRO feature listed on the website only, so the benefit is quick access (lines 199, 393).",
+    "outcome": "A small panel on the phone's home screen that gives quick access to the app. The catalogue records it for Eat & Track as a PRO feature listed on the website only, so the benefit is quick access (lines 199, 393).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Home-screen widget (SCR-095)"
+    ],
+    "flowOutline": [
+      "Check widget support on the phone",
+      "Add the widget to the home screen"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-098"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 186 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-123",
+    "name": "Web app access",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person uses the app in a web browser on a computer, to log from there (chapter lines 200, 395). The catalogue records it as a paid feature on the vendor's site only.",
+    "outcome": "The person uses the app in a web browser on a computer, to log from there (chapter lines 200, 395). The catalogue records it as a paid feature on the vendor's site only.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Web app on a computer (SCR-096)"
+    ],
+    "flowOutline": [
+      "Open the app in a computer browser",
+      "Log from there"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 187 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-124",
+    "name": "Personalisation (colours, customisable meals)",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person can pick the app's colours, customise the meals in their food journal and, per the catalogue note, set different goals per day. Eat & Track lists it as a PRO feature on its website only; the itemised list was not seen (lines 201, 397).",
+    "outcome": "The person can pick the app's colours, customise the meals in their food journal and, per the catalogue note, set different goals per day. Eat & Track lists it as a PRO feature on its website only; the itemised list was not seen (lines 201, 397).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Personalisation (SCR-097)"
+    ],
+    "flowOutline": [
+      "Choose an accent colour",
+      "Rename or reorder meal labels"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 188 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
   }
 ]

@@ -113,6 +113,25 @@ the owner selects V1 scope later (APF line 14).
 | F-103 | Meal category reassignment and entry timestamps | food | v1-standalone | — | 0 | F-017 | low |
 | F-104 | Food ratings | food | v1-standalone | — | 0 | F-017 | low |
 | F-105 | Verified-foods filter | food | v1-standalone | — | 0 | F-005 | low |
+| F-106 | Meal-level calorie and macro targets | food | v1-standalone | — | 0 | F-093, F-017 | low |
+| F-107 | Flexible weekly calorie budget | food | v1-standalone | — | 0 | F-093 | low |
+| F-108 | Training schedule inputs and in-week overrides | strength | v1-standalone | — | 0 | F-018 | low |
+| F-109 | User-built weekly meal plan with drafts | food | v1-standalone | — | 0 | F-099, F-017 | low |
+| F-110 | Training-aware weekly meal plan | food | v1-standalone | — | 0 | F-108, F-109, F-093 | low |
+| F-111 | Carb-first fuel top-ups | food | v1-standalone | — | 0 | F-108, F-107 | low |
+| F-112 | Selective meal-slot planning | food | v1-standalone | — | 0 | F-109 | low |
+| F-113 | Plan review and meal swapping | food | v1-standalone | — | 0 | F-110 | low |
+| F-114 | Batch-prep plan (Prep Session) | food | v1-standalone | — | 0 | F-110, F-099 | low |
+| F-115 | Recipes with calories and macros per portion | food | v1-standalone | — | 0 | F-099 | low |
+| F-116 | Budget and time-friendly meal options | food | v1-standalone | — | 0 | F-115 | low |
+| F-117 | Meal ideas fitting the calorie limit | food | v1-standalone | — | 0 | F-115, F-093 | low |
+| F-118 | Grocery list from diary or plan | food | v1-standalone | — | 0 | F-109, F-099 | low |
+| F-119 | Recipe links to any URL | food | v1-standalone | — | 0 | F-115 | low |
+| F-120 | Watch, tablet and other device apps | composition | v1-standalone | — | 0 | F-017, F-018 | low |
+| F-121 | Weekly summary and recall | composition | v1-standalone | — | 0 | F-017, F-018 | low |
+| F-122 | Home-screen widget | composition | v1-standalone | — | 0 | F-098 | low |
+| F-123 | Web app access | composition | v1-standalone | — | 0 | F-001, F-017 | low |
+| F-124 | Personalisation (colours, customisable meals) | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -123,19 +142,19 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 22 |
+| v1-standalone | 41 |
 | v1-prereq | 16 |
 | conditional | 39 |
 | deferred | 15 |
 | blocked | 5 |
-| **Total** | **105** |
+| **Total** | **124** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 37 | 1 | 14 | 4 | 12 | 1 | 5 |
-| strength | 21 | 2 | 6 | 4 | 9 | 0 | 0 |
+| food | 50 | 1 | 27 | 4 | 12 | 1 | 5 |
+| strength | 22 | 2 | 7 | 4 | 9 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
 | discovery | 6 | 0 | 0 | 0 | 1 | 5 | 0 |
@@ -143,8 +162,8 @@ the owner selects V1 scope later (APF line 14).
 | import | 6 | 0 | 0 | 2 | 4 | 0 | 0 |
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| composition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **105** | **8** | **22** | **16** | **39** | **15** | **5** |
+| composition | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
+| **Total** | **124** | **8** | **41** | **16** | **39** | **15** | **5** |
 
 ### By source
 
@@ -152,7 +171,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 15 |
+| owner | 34 |
 
 ### Top 10 by weighted score
 
@@ -426,6 +445,44 @@ which depend on decisions still open:
 > Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-104, *Food ratings* (food; v1-standalone; not rated, coverage 0; Epic 109, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
 > Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-105, *Verified-foods filter* (food; v1-standalone; not rated, coverage 0; Epic 111, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-106, *Meal-level calorie and macro targets* (food; v1-standalone; not rated, coverage 0; Epic 125, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-107, *Flexible weekly calorie budget* (food; v1-standalone; not rated, coverage 0; Epic 126, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, strength): added the owner-added feature F-108, *Training schedule inputs and in-week overrides* (strength; v1-standalone; not rated, coverage 0; Epic 130, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-109, *User-built weekly meal plan with drafts* (food; v1-standalone; not rated, coverage 0; Epic 150, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-110, *Training-aware weekly meal plan* (food; v1-standalone; not rated, coverage 0; Epic 154, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-111, *Carb-first fuel top-ups* (food; v1-standalone; not rated, coverage 0; Epic 131, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-112, *Selective meal-slot planning* (food; v1-standalone; not rated, coverage 0; Epic 155, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-113, *Plan review and meal swapping* (food; v1-standalone; not rated, coverage 0; Epic 157, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-114, *Batch-prep plan (Prep Session)* (food; v1-standalone; not rated, coverage 0; Epic 158, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-115, *Recipes with calories and macros per portion* (food; v1-standalone; not rated, coverage 0; Epic 160, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-116, *Budget and time-friendly meal options* (food; v1-standalone; not rated, coverage 0; Epic 164, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-117, *Meal ideas fitting the calorie limit* (food; v1-standalone; not rated, coverage 0; Epic 149, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-118, *Grocery list from diary or plan* (food; v1-standalone; not rated, coverage 0; Epic 147, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-119, *Recipe links to any URL* (food; v1-standalone; not rated, coverage 0; Epic 148, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-120, *Watch, tablet and other device apps* (composition; v1-standalone; not rated, coverage 0; Epic 132, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-121, *Weekly summary and recall* (composition; v1-standalone; not rated, coverage 0; Epic 145, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-122, *Home-screen widget* (composition; v1-standalone; not rated, coverage 0; Epic 186, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-123, *Web app access* (composition; v1-standalone; not rated, coverage 0; Epic 187, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-124, *Personalisation (colours, customisable meals)* (composition; v1-standalone; not rated, coverage 0; Epic 188, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

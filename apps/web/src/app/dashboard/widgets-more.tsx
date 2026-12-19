@@ -2,10 +2,10 @@
 // existing read or command the spec names for it, and loads, empties and fails on its own with a retry (AC-F098-06).
 // Composed in `src/app`, the only place that joins domains (UI-D02). Loaded as one chunk with `client-home-more.tsx`,
 // so the start bundle does not carry it (D-481). Texts: `ro-widgets.ts`.
-import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useState, type ReactElement } from 'react';
 import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
 import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
-import { err, ok, type Result } from '@reps/shared/result';
+import { err, ok } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays } from '@reps/shared/time';
 import {
@@ -22,48 +22,11 @@ import {
   type Equipment,
   type Exercise,
 } from '../../domains/strength/index.ts';
-import { Button, EmptyState, LineChart, LoadingState, type ChartPoint } from '../../ui-kit/index.ts';
+import { Button, EmptyState, LineChart, type ChartPoint } from '../../ui-kit/index.ts';
 import { useFoodContext } from '../context-food.ts';
 import { useStrengthContext } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
-
-type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T };
-
-/** One read of a widget: loading, then the value or an error with "Încearcă din nou" (the others stay usable). */
-function Loaded<T>({
-  read,
-  children,
-}: {
-  read: () => Promise<Result<T, unknown>>;
-  children: (value: T, reload: () => void) => ReactNode;
-}): ReactElement {
-  const [state, setState] = useState<Load<T>>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let live = true;
-    void read().then((result) => {
-      if (live) setState(result.ok ? { status: 'ready', value: result.value } : { status: 'error' });
-    });
-    return () => {
-      live = false;
-    };
-    // The read closes over the services of this mount; a new attempt is the only reason to read again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt]);
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  if (state.status === 'loading') return <LoadingState rows={2} />;
-  if (state.status === 'error') {
-    return (
-      <div>
-        <p role="alert">{t('error.generic')}</p>
-        <Button variant="secondary" onPress={reload}>
-          {t('action.retry')}
-        </Button>
-      </div>
-    );
-  }
-  return <>{children(state.value, reload)}</>;
-}
+import { Loaded } from './loaded.tsx';
 
 const linkButton = (to: string, label: string) => (
   <a className="btn btn--secondary" href={to}>

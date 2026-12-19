@@ -13,7 +13,7 @@ import { DashboardGrid, type WidgetViews } from './DashboardGrid.tsx';
 import type { Dashboard } from './useDashboard.ts';
 import type { EditContext } from './EditMode.tsx';
 import { WIDGET_SPECS } from './specs.ts';
-import { useDashboard } from './useDashboard.ts';
+import { useDashboard, type DashboardInput } from './useDashboard.ts';
 
 const loadEdit = () => import('./EditMode.tsx');
 const WidgetToolbar = lazy(() => loadEdit().then((m) => ({ default: m.WidgetToolbar })));
@@ -28,6 +28,7 @@ export type DashboardHostProps = {
   /** Every type the app knows, enabled or not; defaults to the base registry. */
   known?: WidgetRegistry;
   ready?: boolean;
+  connections?: DashboardInput['connections'];
   enabled: ReadonlySet<string>;
   titleOf: (type: string) => string;
   banner?: ReactNode;
@@ -42,6 +43,7 @@ export function DashboardHost({
   views,
   known = WIDGET_SPECS,
   ready = true,
+  connections,
   enabled,
   titleOf,
   banner = null,
@@ -58,6 +60,7 @@ export function DashboardHost({
     enabled,
     titleOf,
     ready,
+    ...(connections ? { connections } : {}),
   });
   const ctx: EditContext = useMemo(
     () => ({ dashboard, registry, titleOf, views }),

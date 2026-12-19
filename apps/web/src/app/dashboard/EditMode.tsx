@@ -4,7 +4,6 @@
 // toast region and keeps focus on the moved widget's toolbar (AC-F098-03). CMP-215 AddWidgetSheet lists the types not
 // yet present; at 24 widgets it adds nothing (AC-F098-13).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { t } from '@reps/i18n';
 import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
 import {
   addWidget,
@@ -178,7 +177,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
     setAdding(false);
     setChoosing(null);
     if (!next.ok) {
-      if (next.error.kind === 'too_many_widgets') toast.show({ text: t('dashboard.tooMany'), tone: 'info' });
+      if (next.error.kind === 'too_many_widgets') toast.show({ text: tWidgets('dashboard.tooMany'), tone: 'info' });
       return;
     }
     dashboard.change(next.value, id);
@@ -201,7 +200,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
       </Button>
       <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
         {full ? (
-          <p role="status">{t('dashboard.tooMany')}</p>
+          <p role="status">{tWidgets('dashboard.tooMany')}</p>
         ) : (
           <ul className="dashboard__available">
             {available.map((spec) => (

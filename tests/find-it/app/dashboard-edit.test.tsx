@@ -190,7 +190,7 @@ describe.each(WIDTHS)('T-323 SCR-010 edit mode at %i px', (width) => {
     // Another device saves first: food removed.
     identity.layouts.client_home = record(2, layout(['workout_start', 'M']));
     await user.click(screen.getByRole('button', { name: tWidgets('dashboard.done') }));
-    expect(await screen.findByText(t('dashboard.conflict'))).toBeTruthy();
+    expect(await screen.findByText(tWidgets('dashboard.conflict'))).toBeTruthy();
     expect(order()).toEqual([WORKOUT()]);
     expect(identity.layoutSaves).toEqual([{ surface: 'client_home', baseRevision: 1 }]);
     expect(screen.queryByRole('button', { name: tWidgets('dashboard.done') })).toBeNull();
@@ -213,7 +213,7 @@ describe('T-323 AC-F098-05 a stored widget this build cannot show', () => {
         titleOf: clientHomeTitle,
       }),
     );
-    await waitFor(() => expect(result.current.message).toBe(t('dashboard.droppedOne', { widgets: FOOD() })));
+    await waitFor(() => expect(result.current.message).toBe(tWidgets('dashboard.droppedOne', { widgets: FOOD() })));
     expect(result.current.layout.widgets.map((w) => w.type)).toEqual(['workout_start']);
     // Nothing is saved until the user presses "Gata" (reconcile is not a save).
     expect(identity.layoutSaves).toEqual([]);
@@ -224,7 +224,9 @@ describe('T-323 AC-F098-05 a stored widget this build cannot show', () => {
     const identity = fakeIdentity();
     identity.layouts.client_home = record(1, layout(['water_today', 'S'], ['food_today', 'M'], ['workout_start', 'M']));
     home(390, identity);
-    expect(await screen.findByText(t('dashboard.droppedOne', { widgets: t('dashboard.unknownWidget') }))).toBeTruthy();
+    expect(
+      await screen.findByText(tWidgets('dashboard.droppedOne', { widgets: t('dashboard.unknownWidget') })),
+    ).toBeTruthy();
     expect(order()).toEqual([FOOD(), WORKOUT()]);
     expect(screen.queryByText(/water_today/)).toBeNull();
   });

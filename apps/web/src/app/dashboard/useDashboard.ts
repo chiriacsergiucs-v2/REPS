@@ -5,9 +5,8 @@
 // (AC-F098-05). One operation id per "Gata", reused on retry until a definitive answer (BR-019).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { layoutStore } from '@reps/device';
-import { t } from '@reps/i18n';
 import { defaultLayout } from '@reps/shared/dashboard-core';
-import type { DashboardLayout, Surface, WidgetRegistry } from '@reps/shared/dashboard';
+import type { ConnectionGrants, DashboardLayout, Surface, WidgetRegistry } from '@reps/shared/dashboard';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import type { DashboardLayoutRecord, IdentityData } from '../../domains/identity/index.ts';
 
@@ -27,6 +26,8 @@ export type DashboardInput = {
   titleOf: (type: string) => string;
   /** False while the registry is still being completed (Task 763): the stored layout is not read yet, so no widget is dropped by mistake. */
   ready?: boolean;
+  /** Trainer home: the account's connections, read before a stored layout is shown (AC-F098-12); null when unreadable. */
+  connections?: () => Promise<readonly ConnectionGrants[] | null>;
 };
 
 export type Dashboard = {
@@ -48,7 +49,7 @@ export type Dashboard = {
 const loadSync = () => import('./dashboard-sync.ts');
 
 export function useDashboard(input: DashboardInput): Dashboard {
-  const { surface, accountId, identity, registry, known, enabled, titleOf, ready = true } = input;
+  const { surface, accountId, identity, registry, known, enabled, titleOf, ready = true, connections } = input;
   const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
   const [shown, setShown] = useState<DashboardLayout>(fallback);
   const [draft, setDraft] = useState<DashboardLayout | null>(null);
@@ -63,12 +64,24 @@ export function useDashboard(input: DashboardInput): Dashboard {
   const apply = useCallback(
     async (record: DashboardLayoutRecord) => {
       const { readRecord } = await loadSync();
+      const grants = connections ? await connections() : [];
+      // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
+      // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
+      // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
+      if (grants === null) return;
       revision.current = record.revision;
-      const read = readRecord(record, { registry, known, enabled, fallback, titleOf });
+      const read = readRecord(record, {
+        registry,
+        known,
+        enabled,
+        fallback,
+        titleOf,
+        connections: grants,
+      });
       setShown(read.layout);
       setMessage(read.message);
     },
-    [known, enabled, registry, fallback, titleOf],
+    [known, enabled, registry, fallback, titleOf, connections],
   );
 
   const remember = useCallback(
@@ -126,14 +139,12 @@ export function useDashboard(input: DashboardInput): Dashboard {
       await apply(error.current);
       remember(error.current);
       setDraft(null);
-      setMessage(t('dashboard.conflict'));
+      setMessage((await loadSync()).saveMessage(error));
       return;
     }
     // A transport failure keeps the edit and the operation id for the retry; any other answer is definitive.
     if (error.kind !== 'offline' && error.kind !== 'unconfirmed') operation.current = null;
-    if (error.kind === 'offline') setMessage(t('dashboard.offline'));
-    else if (error.kind === 'invalid' && error.code === 'too_many_widgets') setMessage(t('dashboard.tooMany'));
-    else setMessage(t('error.generic'));
+    setMessage((await loadSync()).saveMessage(error));
   }, [draft, identity, surface, accountId, apply, remember]);
 
   return {

@@ -35,6 +35,8 @@ export type CommandName =
   // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)
   | 'food_save_routine_item'
   | 'food_set_settings'
+  // food weekly budget (Task 211, C-FO-53; adapter Task 212)
+  | 'food_set_weekly_budget'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'

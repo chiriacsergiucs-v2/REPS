@@ -121,7 +121,7 @@
 | SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-099 | page |
 | SCR-073 | Nutri-Score | `/mancare/nutri-score` | food | F-100 | page |
 | SCR-074 | Compare foods | `/mancare/compara` | food | F-101 | page |
-| SCR-075 | Add a meal | `/mancare/adauga` | food | F-102 | page |
+| SCR-075 | Add a meal | `/mancare/adauga-masa` | food | F-102 | page |
 | SCR-076 | Entry time and meal group | `/mancare/intrare/:id/grup` | food | F-103 | page |
 | SCR-077 | Food rating | `/mancare/evaluare` | food | F-104 | page |
 | SCR-078 | Verified foods filter | `/mancare/cauta/verificate` | food | F-105 | page |

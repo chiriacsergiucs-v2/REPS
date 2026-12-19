@@ -80,6 +80,9 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
   };
 
   const r = view.state === 'ready' ? view.remaining : null;
+  // Over budget only when the shown whole number is above zero: -0.4 kcal reads as 0 left, not "over by 0".
+  const shown = r?.kind === 'budget' && r.over ? formatEnergy(r.remaining.replace('-', '') as typeof r.remaining) : '0';
+  const over = r?.kind === 'budget' && r.over && shown !== '0';
   return (
     <section className="food__section" aria-labelledby="food-budget-title">
       <h2 id="food-budget-title" className="food__section-title">
@@ -92,8 +95,8 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
       {r?.kind === 'budget' ? (
         <div aria-live="polite">
           <p className="food__totals">
-            {r.over
-              ? t('food.budget.over', { value: formatEnergy(r.remaining.replace('-', '') as typeof r.remaining) })
+            {over
+              ? t('food.budget.over', { value: shown })
               : t('food.budget.remaining', { value: formatEnergy(r.remaining) })}
           </p>
           {r.perDay !== null ? (
@@ -109,6 +112,7 @@ export function BudgetSection(props: BudgetSectionProps): ReactElement {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          void save();
         }}
       >
         <NumberField

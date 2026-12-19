@@ -101,8 +101,18 @@ Handoff (track A):
 
 ## Epic scope pass (2026-12-19)
 
-Owner iterated the 40 open v1 epics that have no feature row. Rule: an epic the owner answered is to be added to scope. Scope itself is NOT changed yet: each added epic still needs a feature row and a C5 scope change (features.json, register, selection.json, scope manifest, features.ts).
+Owner iterated the 40 open v1 epics that have no feature row. Rule: an epic the owner answered is to be added to scope. Applied 2026-12-19 as C5 scope changes: E99 F-099 (#318), E101 F-100 (#319), E104 F-101 (#320), E105 F-102 (#321), E106 F-103 (#322), E109 F-104 (#323), E111 F-105 (#324), and E125 to E188 as F-106 to F-124 in one PR (#325). ADR-034 (#317) fixes the placement; D-734 raised the start-chunk budget to 131,371 bytes. Nothing is built; screen routes are placeholders (SCR-072 to SCR-097).
 
 - Wanted in scope (26): E99, E101, E104, E105, E106, E109, E111, E125, E126, E130, E131, E132, E145, E147, E148, E149, E150, E154, E155, E157, E158, E160, E164, E186, E187, E188.
 - Skipped (14): E117, E129, E161, E162, E163, E165, E166, E169, E172, E182, E190, E192, E196, E197.
 - Answered with it: Q70 (b), Q72 (a), Q73 (b), Q74 (b), Q75 (b), Q77 (a), Q84 (c). Q83 skipped; Q171, Q170, Q181, Q182, Q127, Q45, Q33, Q38, Q771 still open.
+
+## Handoff (2026-12-19, end of the epic scope goal)
+
+- Done: 26 epics selected into scope (F-099 to F-124), ADR-034, D-734 (start budget 131,371 gzip bytes), 10 answers recorded (Q70, 72-75, 77, 84, 115, 118, 126).
+- Next goal: build the tasks that are ready and need no owner input (16 on 2026-12-19, from `pnpm plan:ready`): 139, 202, 211, 215, 222, 223, 224, 228*, 230, 253*, 279, 313*, 316, 324, 694, 758.
+  `*` 228: palette is an owner design choice and the stored setting is a device-store schema change; 253: partly done; 313: the library epic 162 was skipped, so it reads own recipes only.
+- Rules: one PR per task, wait for CI, merge only on green; D-729 defers new tests; planning files change only through `pnpm plan:apply`; run `pnpm install --frozen-lockfile` first.
+- Open owner questions (need answers, unanswerable by the agent): 45, 33, 38, 127, 170, 181, 182, 771, and 83 (native shell).
+- Skipped epics, not in scope: 117, 129, 161, 162, 163, 165, 166, 169, 172, 182, 190, 192, 196, 197.
+- Open PRs of other sessions, not mine: #305 (vendored design skills), #311.

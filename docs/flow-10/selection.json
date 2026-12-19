@@ -441,5 +441,15 @@
     "web",
     "android",
     "ios"
+  ],
+  "caveats": [
+    {
+      "features": [
+        "F-120",
+        "F-122"
+      ],
+      "text": "Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).",
+      "source": "ADR-034; docs/goal-progress.md (Open owner questions)"
+    }
   ]
 }

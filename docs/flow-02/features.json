@@ -9131,7 +9131,9 @@
       "permissions": [],
       "steps": 1
     },
-    "businessRules": [],
+    "businessRules": [
+      "Owns the person's own foods and the recipes the person creates (food tables, ADR-034 decision 2); the reviewed library recipes are F-115, not this feature"
+    ],
     "data": [],
     "dependsOn": [
       "F-006",
@@ -10339,7 +10341,9 @@
       "permissions": [],
       "steps": 1
     },
-    "businessRules": [],
+    "businessRules": [
+      "Shows and logs recipes: those from the reviewed library (a food-owned catalogue table, read-only for the client, ADR-034 decision 6) and, through F-099, the person's own; creating a recipe is F-099, not this feature"
+    ],
     "data": [],
     "dependsOn": [
       "F-099"
@@ -11014,11 +11018,14 @@
       "permissions": [],
       "steps": 1
     },
-    "businessRules": [],
+    "businessRules": [
+      "Meal labels (rename, reorder) are stored in food's `meal_slot` table (ADR-034 decision 2); composition owns no table (ADR-033); the app colours are a device item in identity and platform (ADR-034 decision 7)"
+    ],
     "data": [],
     "dependsOn": [
       "F-001",
-      "F-017"
+      "F-017",
+      "F-103"
     ],
     "externalDeps": [],
     "failures": [],

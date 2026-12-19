@@ -12,7 +12,7 @@ the owner selects V1 scope later (APF line 14).
 | F-002 | Pair relationship and consent-grant model | consent | foundational | — | 0 | F-001 | high |
 | F-003 | Server-side authorization on every protected request | consent | foundational | — | 0 | F-001, F-002 | high |
 | F-004 | Journal persistence and save confirmation | platform | foundational | — | 0 | F-001 | high |
-| F-005 | Food catalog lookup by GTIN and name | food | blocked | — | 0 | F-001 | medium |
+| F-005 | Food catalog lookup by GTIN and name | food | v1-prereq | — | 0 | F-001, F-006 | medium |
 | F-006 | Food journal entry model | food | foundational | — | 0 | F-001, F-004, F-003, F-013 | high |
 | F-007 | Exercise library | strength | foundational | — | 0 | F-001 | low |
 | F-008 | Workout session and set model | strength | foundational | — | 0 | F-001, F-004, F-007, F-003, F-013 | high |
@@ -22,7 +22,7 @@ the owner selects V1 scope later (APF line 14).
 | F-012 | Reusable personal foods | food | conditional | — | 0 | F-006 | medium |
 | F-013 | Pilot measurement event log | measurement | foundational | — | 0 | F-001 | medium |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 79.5 | 1 | F-001, F-006, F-004 | high |
-| F-015 | Barcode scan and catalog match | food | blocked | 62.5 | 1 | F-005, F-014, F-013 | medium |
+| F-015 | Barcode scan and catalog match | food | v1-standalone | 62.5 | 1 | F-005, F-014, F-013 | medium |
 | F-016 | OCR of the nutrition table | food | deferred | 52.5 | 1 | F-014 | medium |
 | F-017 | Food journal day view and daily totals | food | v1-prereq | 78.5 | 1 | F-014 | medium |
 | F-018 | Strength set logging with resume last set | strength | v1-standalone | 81.5 | 1 | F-008, F-007, F-004 | high |
@@ -116,18 +116,18 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 14 |
-| v1-prereq | 15 |
+| v1-standalone | 15 |
+| v1-prereq | 16 |
 | conditional | 39 |
 | deferred | 15 |
-| blocked | 7 |
+| blocked | 5 |
 | **Total** | **98** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 30 | 1 | 6 | 3 | 12 | 1 | 7 |
+| food | 30 | 1 | 7 | 4 | 12 | 1 | 5 |
 | strength | 21 | 2 | 6 | 4 | 9 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -137,7 +137,7 @@ the owner selects V1 scope later (APF line 14).
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | composition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **98** | **8** | **14** | **15** | **39** | **15** | **7** |
+| **Total** | **98** | **8** | **15** | **16** | **39** | **15** | **5** |
 
 ### By source
 
@@ -296,12 +296,10 @@ Scored features with unknown setup (criterion left unscored): F-081.
 
 Every deferred, blocked and conditional feature, with its reason (copied from `classificationReason`).
 
-### blocked (7)
+### blocked (5)
 
 | ID | Name | Reason | Open decisions |
 | --- | --- | --- | --- |
-| F-005 | Food catalog lookup by GTIN and name | Blocked by an owner-level open decision: catalog provider, usage rights and cost [B:805] (APF owner involvement for expenditure and rights [APF:21]). Foundation for every catalog-dependent food feature. | [B:805], [B:845], [B:860], [B:829] |
-| F-015 | Barcode scan and catalog match | Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805]. | [B:805], [B:806], [B:816], [B:845] |
 | F-027 | Correct a mismatched barcode result | Depends on blocked F-015 Barcode scan and catalog match; the catalog provider decision is open [B:805]. | [B:805], [B:860] |
 | F-029 | Save favorite foods for a new portion | Depends on blocked F-005 Food catalog lookup by GTIN and name; the catalog provider decision is open [B:805]. | [B:829] |
 | F-035 | Photo-backed catalog issue reports | Depends on blocked F-015 Barcode scan and catalog match; the catalog provider decision is open [B:805]. | [B:805] |
@@ -413,6 +411,8 @@ which depend on decisions still open:
 > Revision 2026-12-18 (owner answer to Question 766): F-098 *Customizable home dashboard* also covers a separate trainer home, so it now depends on F-090 *Trainer reads an authorized client journal* as well as F-017 and F-018 (ADR-033 decision 10).
 
 > Revision 2026-12-18 (owner decision, change class C5, strength): moved F-054, *Reassign exercise history*, from conditional to v1-standalone (score 58.5, coverage 1). The owner chose to select F-054 and Task 245 on 2026-12-18 in the goal-run session (Question on Task 245, planning/questions.json); the backend is Task 244. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner instruction, change class C5, food): F-015, *Barcode scan and catalog match*, moved from blocked to v1-standalone and F-005, *Food catalog lookup by GTIN and name*, from blocked to v1-prereq (Question 780 and Question 781; the catalog provider decision B:805 was answered by Question 24, Open Food Facts). F-005 also gains the edge to F-006, *Food journal entry model*, so its closure carries F-003 and F-013 as `tests/resolver.test.mjs` requires of every V1 feature. F-027, F-029, F-035, F-041 and F-043 stay blocked and unselected. Scores are unchanged and the top-10 table above is not recomputed.
 
 > Revision 2026-12-15 (owner instruction, change class C5, strength): added the owner-added features F-096, *Personal records per exercise* (v1-standalone, score 75.5, coverage 1; G-146) and F-097, *Exercise progress graph* (v1-standalone, score 73.0, coverage 1; G-147), and moved F-055, *Estimated one-rep max*, from conditional to v1-standalone (Epley model chosen by the owner, D-497; B:839 answered). Ratings are estimates, not observations. The top-10 table above is not recomputed.
 

@@ -116,6 +116,7 @@
 | SCR-068 | Routine items | `/mancare/rutine` | food | F-017 | page |
 | SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098 | page |
 | SCR-070 | Reassign sets | `/antrenamente/exercitiu/:id/muta-seturi` | strength | F-054 | page |
+| SCR-071 | Scan product | `/mancare/scaneaza` | food | F-005, F-015 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.

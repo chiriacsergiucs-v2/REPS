@@ -9,11 +9,13 @@
     "F-002",
     "F-003",
     "F-004",
+    "F-005",
     "F-006",
     "F-007",
     "F-008",
     "F-013",
     "F-014",
+    "F-015",
     "F-017",
     "F-018",
     "F-019",
@@ -110,6 +112,17 @@
       "changeClass": "C5",
       "adr": null,
       "note": "F-054 moves from conditional to v1-standalone. No ADR is written: the backend (Task 244) is built. Dependency F-018 is selected. Open blockers are questions on Task 245."
+    },
+    {
+      "features": [
+        "F-005",
+        "F-015"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Select F-015 Barcode scan and catalog match (owner decision 2026-12-18, Question 780); \"Select F-005 too (Recommended)\" (Question 781, 2026-12-19)",
+      "changeClass": "C5",
+      "note": "F-005 is the added prerequisite of F-015; the provider is Open Food Facts (Question 24). Covered by Epics 5 and 15 in planning/ and the frozen work packages that name them."
     }
   ],
   "clients": [

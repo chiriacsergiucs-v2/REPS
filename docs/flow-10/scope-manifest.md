@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 37 features. Closure: 37. Prerequisites added by the closure:
+- Selected: 39 features. Closure: 39. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 37 selected features are delivered on every listed client.
+web, android, ios. The 39 selected features are delivered on every listed client.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
 
@@ -22,7 +22,7 @@ web, android, ios. The 37 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `2d969b2a5293b79f` |
+| features | `docs/flow-02/features.json` | `a6eb03d9863918a2` |
 | specs | `docs/flow-03/functional-specs.md` | `f82ad19742c273fd` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `06451cae69340c48` |
@@ -39,11 +39,13 @@ A change to any frozen source after this point goes through impact analysis
 | F-002 | Pair relationship and consent-grant model | consent | foundational | 4 |
 | F-003 | Server-side authorization on every protected request | consent | foundational | 5 |
 | F-004 | Journal persistence and save confirmation | platform | foundational | 4 |
+| F-005 | Food catalog lookup by GTIN and name | food | v1-prereq | 0 |
 | F-006 | Food journal entry model | food | foundational | 3 |
 | F-007 | Exercise library | strength | foundational | 3 |
 | F-008 | Workout session and set model | strength | foundational | 4 |
 | F-013 | Pilot measurement event log | measurement | foundational | 4 |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 7 |
+| F-015 | Barcode scan and catalog match | food | v1-standalone | 0 |
 | F-017 | Food journal day view and daily totals | food | v1-prereq | 8 |
 | F-018 | Strength set logging with resume last set | strength | v1-standalone | 9 |
 | F-019 | Workout draft recovery | strength | v1-prereq | 4 |
@@ -114,6 +116,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-201 acceptance criteria across 37 features (per-feature list in the
+201 acceptance criteria across 39 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

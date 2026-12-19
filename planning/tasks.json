@@ -18028,6 +18028,10 @@
         {
           "date": "2026-12-18",
           "note": "Built the wrapper as far as the open questions allow: PARTIAL: camera, decoder port and the browser's native reader of 1 of 2 decoder routes, blocked by Question 782 (library decoder) and Question 781 (F-015 not selected, no screen uses it)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-005 and F-015 selected into the approved scope (Question 780, Question 781; C5). Open: the F-005 catalog import and lookup has no task yet for the server side beyond Epic 5, and no screen mounts the scan or the sheet."
         }
       ],
       "was": [
@@ -21389,6 +21393,10 @@
         {
           "date": "2026-12-18",
           "note": "Built the sheet as far as the dependencies allow: PARTIAL: label entry and the three reasons of 2 paths, blocked by Question 781 (F-005 catalog and F-015 scope)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-005 and F-015 selected into the approved scope (Question 780, Question 781; C5). Open: the F-005 catalog import and lookup has no task yet for the server side beyond Epic 5, and no screen mounts the scan or the sheet."
         }
       ],
       "was": [

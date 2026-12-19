@@ -107,6 +107,7 @@ the owner selects V1 scope later (APF line 14).
 | F-097 | Exercise progress graph | strength | v1-standalone | 73 | 1 | F-018 | medium |
 | F-098 | Customizable home dashboard | composition | v1-standalone | — | 0 | F-017, F-018, F-090 | low |
 | F-099 | Custom foods and recipes creation | food | v1-standalone | — | 0 | F-006, F-017 | low |
+| F-100 | Nutri-Score display | food | v1-standalone | — | 0 | F-005, F-017 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -117,18 +118,18 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 16 |
+| v1-standalone | 17 |
 | v1-prereq | 16 |
 | conditional | 39 |
 | deferred | 15 |
 | blocked | 5 |
-| **Total** | **99** |
+| **Total** | **100** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 31 | 1 | 8 | 4 | 12 | 1 | 5 |
+| food | 32 | 1 | 9 | 4 | 12 | 1 | 5 |
 | strength | 21 | 2 | 6 | 4 | 9 | 0 | 0 |
 | coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -138,7 +139,7 @@ the owner selects V1 scope later (APF line 14).
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | composition | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **99** | **8** | **16** | **16** | **39** | **15** | **5** |
+| **Total** | **100** | **8** | **17** | **16** | **39** | **15** | **5** |
 
 ### By source
 
@@ -146,7 +147,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 9 |
+| owner | 10 |
 
 ### Top 10 by weighted score
 
@@ -408,6 +409,8 @@ which depend on decisions still open:
 | IC-3 | Trainer-facing totals (F-025 Weekly check-in, F-072 Digest) together with date-bounded sharing windows | Totals must be recomputed under the current scope or suppressed; a stale cached aggregate discloses hidden days. | [B:75-77], decisions [B:833], [B:854] |
 
 > Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-099, *Custom foods and recipes creation* (food; v1-standalone; not rated, coverage 0; Epic 99, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-19 (owner decision, change class C5, food): added the owner-added feature F-100, *Nutri-Score display* (food; v1-standalone; not rated, coverage 0; Epic 101, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

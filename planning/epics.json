@@ -3383,7 +3383,7 @@
       "number": 101,
       "title": "Nutri-Score display",
       "summary": "A food shows a simple quality grade (Nutri-Score) so the person can judge it at a glance (lines 182, 315). The sources do not say where the grade comes from.",
-      "feature": null,
+      "feature": "F-100",
       "questions": [
         51,
         53,
@@ -3392,7 +3392,8 @@
       ],
       "history": [],
       "was": [
-        "PF-006"
+        "PF-006",
+        "F-100"
       ],
       "sources": [
         {

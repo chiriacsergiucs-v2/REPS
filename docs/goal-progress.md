@@ -98,3 +98,11 @@ Handoff (track A):
 - Open: #311 (Task 759 Expo dashboard renderer, another session), #305 (vendored design skills).
 - Next: F-015 and F-005 are selected (#312); F-005 catalog import and lookup, then wire the scan screen to `openCamera`, `nativeDecoder`
   and `ScanFallbackSheet` (Tasks 253, 334 remainders); F-098 Tasks 759 and 760.
+
+## Epic scope pass (2026-12-19)
+
+Owner iterated the 40 open v1 epics that have no feature row. Rule: an epic the owner answered is to be added to scope. Scope itself is NOT changed yet: each added epic still needs a feature row and a C5 scope change (features.json, register, selection.json, scope manifest, features.ts).
+
+- Wanted in scope (26): E99, E101, E104, E105, E106, E109, E111, E125, E126, E130, E131, E132, E145, E147, E148, E149, E150, E154, E155, E157, E158, E160, E164, E186, E187, E188.
+- Skipped (14): E117, E129, E161, E162, E163, E165, E166, E169, E172, E182, E190, E192, E196, E197.
+- Answered with it: Q70 (b), Q72 (a), Q73 (b), Q74 (b), Q75 (b), Q77 (a), Q84 (c). Q83 skipped; Q171, Q170, Q181, Q182, Q127, Q45, Q33, Q38, Q771 still open.

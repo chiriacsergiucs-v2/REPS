@@ -138,4 +138,6 @@ Run end: 2 of 16 tasks built and merged (211, 223); 14 not built, reasons on eac
 | Task | PR | Status |
 | ---- | -- | ------ |
 | 212 Weekly budget model and data adapter | #331 | merged on green CI after an independent review (non-blocking: the adapter maps a SQL error to unauthenticated) |
-| 213 Weekly budget section on the goals screen | next PR | built, waiting for CI |
+| 213 Weekly budget section on the goals screen | #332 | merged on green CI after an independent review (its two nits fixed: Enter saves, a rounded-zero overrun reads as zero left) |
+
+Still ready but not buildable by the agent: 60 (privacy and legal implementation, needs legal input), 155 and 168 (decision tasks that end in an ADR), 214 (the tablet widths are an owner item), 225 (needs the target phones). 694 and 758 have nothing left to build.

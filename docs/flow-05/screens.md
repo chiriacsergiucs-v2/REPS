@@ -2719,6 +2719,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | SCR-060 | Exercise history | `/antrenamente/exercitiu/:id` | strength | F-055, F-096, F-097 | page |
 | SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-099 | page |
 | SCR-073 | Nutri-Score | `/mancare/nutri-score` | food | F-100 | page |
+| SCR-074 | Compare foods | `/mancare/compara` | food | F-101 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |

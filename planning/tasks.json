@@ -18340,7 +18340,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-101 Food and nutrition comparison selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-512"
       ],
@@ -18378,7 +18383,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-101 Food and nutrition comparison selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-513"
       ],

@@ -44,7 +44,8 @@
     "F-096",
     "F-097",
     "F-098",
-    "F-099"
+    "F-099",
+    "F-100"
   ],
   "additions": [
     {
@@ -135,6 +136,17 @@
       "changeClass": "C5",
       "adr": "ADR-034",
       "note": "Covered by Epic 99 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-100"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 101 Nutri-Score display: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 101 in planning/ (no work package). Domain placement per ADR-034."
     }
   ],
   "clients": [

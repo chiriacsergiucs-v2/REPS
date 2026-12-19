@@ -17683,7 +17683,7 @@
           "T-201"
         ]
       },
-      "evidence": "Built in PR #304 (merged, with F-054 selected by PR #301): SCR-070 ReassignScreen with preview, RT-46 behind F-054, reassignSets adapter (C-ST-34), previewReassign, strength.reassign.* keys in ro-reassign.ts (own table, start bundle within budget), UI-146 drawn in 4 themes. CI verify green on the head sha. Merged, not deployed, not live-verified. Preview is built in the client from the chosen sets and the client's own note counts (Question 785 stays open); uncovered items are rows in planning/test-gaps.md (D-729).",
+      "evidence": "Built in PR #304 (merged, with F-054 selected by PR #301): SCR-070 ReassignScreen with preview, RT-46 behind F-054, reassignSets adapter (C-ST-34), previewReassign, strength.reassign.* keys in ro-reassign.ts (own table, start bundle within budget), UI-146 drawn in 4 themes. CI verify green on the head sha. Merged, not deployed, not live-verified. Preview is built in the client from the chosen sets and the client's own note counts (Question 785 answered: keep the client preview); uncovered items are rows in planning/test-gaps.md (D-729).",
       "history": [
         {
           "date": "2026-12-17",
@@ -17700,6 +17700,10 @@
         {
           "date": "2026-12-19",
           "note": "Done: PR #304 merged."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Question 785 answered by the owner: keep the client preview; Question 786 (acceptance ids) stays open."
         }
       ],
       "was": [

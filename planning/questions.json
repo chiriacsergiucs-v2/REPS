@@ -3273,10 +3273,11 @@
       "number": 785,
       "title": "Task 245 acceptance (1) and (2) need the preview and the sessions flagged for trainer notes BEFORE anything is stored. strength_reassign_sets (Task 244) stores at once and returns sessionsWithNotes only after the change; it has no dry-run. Which way: (a) a forward migration adding a read-only preview function (or a dry_run flag) that returns the same counts and sessionsWithNotes without writing - the preview is then exact and decided in the database (F-003); (b) compute the preview in the client from the selected sets and a notes read - duplicates the rule in the client and may drift; (c) accept the post-change result as the preview. Recommended: (a). It is a new SQL function, so it also needs the C2 or C3 check of change-management and, if the owner reads QG-24 strictly, an ADR (PA-005).",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-19, chosen in the session question picker: keep the client preview (option b). The reassign preview stays built in the client from the chosen sets plus the client's own trainer-note counts (merged in PR #304); no database preview function and no new migration.",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 786,

@@ -3236,28 +3236,31 @@
       "number": 781,
       "title": "F-015 Barcode scan and catalog match depends on F-005 Food catalog lookup by GTIN and name (and on F-014 and F-013). F-014 and F-013 are selected; F-005 is classified blocked and is not selected, so adding F-015 to docs/flow-10/selection.json makes `node scripts/build-scope.mjs` fail (closure not releasable; F-005 added as an unapproved prerequisite). Question 24 (2026-12-15) chose Open Food Facts as the provider, but no feature record, selection or task builds the server-side import and the GTIN and name lookup. Which way do you want it: (a) select F-005 too, reclassify it from blocked on the strength of Question 24, and accept it as an added prerequisite, which adds the catalog import to the scope; (b) keep F-005 out and select F-015 as manual-fallback-only (a change of what F-015 means, so a C3 requirement change); (c) leave F-015 unselected until the catalog is built?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-19: option (a), select F-005 too: reclassify F-005 from blocked on the strength of Question 24 (Open Food Facts) and accept it as an added prerequisite of F-015. This brings the catalog import and the GTIN and name lookup into scope. Applied by the scope change PR that follows.",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 782,
       "title": "Task 253 camera and decoder wrapper: which decoder? (a) the browser-native BarcodeDetector only, no dependency, and a typed unsupported value where the browser lacks it; (b) barcode-detector 3.2.6 (MIT) over zxing-wasm 3.1.9 (MIT), with the .wasm file served from the app origin so no new origin is added, after the QG-08 licence and telemetry check; (c) another library. The proposal PF-003 names (b) but the pilot device check (ADR-002, OPEN-322) that chooses the decoder is not recorded as done. The wrapper is built behind a decoder port with no library until you answer.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-19: native, then library. Keep the browser BarcodeDetector where it exists and add barcode-detector 3.2.6 (MIT) over zxing-wasm 3.1.9 (MIT) behind the CodeDecoder port, with the .wasm file served from the app origin (no new origin), after the QG-08 licence and telemetry check and exact pins (ADR-004). Not built yet: it waits on Question 781 (F-015 not in scope).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 783,
       "title": "Task 253: what is the Romanian wording of the camera permission explanation and of the denied, unavailable and unsupported messages? Task 253 ships proposed texts in packages/i18n/src/ro-camera.ts (the camera.* keys) and returns typed values and takes its text through t() keys; the Romanian strings are product copy and the repository holds none for the camera.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-19: keep the proposed Romanian texts of packages/i18n/src/ro-camera.ts and ro-scan-fallback.ts.",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 784,

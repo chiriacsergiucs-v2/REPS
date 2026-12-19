@@ -16512,7 +16512,7 @@
       "title": "Add the budget model and data adapter",
       "epic": 126,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           115
@@ -16529,11 +16529,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in this run: packages/domain-food/src/model/budget.ts (remainingBudget: budget minus kcal logged, days left counting today to Sunday, per-day rounded half away from zero, kJ counted apart and never converted, non-Monday week start typed invalid; checked with a throwaway run of five cases) and data/budget.ts (foodBudget: getWeekProgress over food_week_progress and setWeeklyBudget over food_set_weekly_budget, offline, unconfirmed, invalid and unauthenticated as typed values), command name added in packages/backend/src/commands/index.ts. Not run: any adapter call against a live database; unit tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: weekly budget model and data adapter."
         }
       ],
       "was": [

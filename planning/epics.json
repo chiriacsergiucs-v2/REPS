@@ -4759,7 +4759,7 @@
       "number": 126,
       "title": "Flexible weekly calorie budget",
       "summary": "The person gets a weekly calorie budget they can move between days (lines 1478, 1497).",
-      "feature": null,
+      "feature": "F-107",
       "questions": [
         53,
         64,
@@ -4767,7 +4767,8 @@
       ],
       "history": [],
       "was": [
-        "PF-033"
+        "PF-033",
+        "F-107"
       ],
       "sources": [
         {
@@ -5001,7 +5002,7 @@
       "number": 130,
       "title": "Training schedule inputs and in-week overrides",
       "summary": "The person sets which days are hard, easy or rest, and can move, retime, skip or change the intensity of a session during the week; the day's screen and meals then reorder to follow (chapter lines 748, 983, 829, 1035). Mero adds small carb-first food top-ups tied to the moved session (line 748).",
-      "feature": null,
+      "feature": "F-108",
       "questions": [
         49,
         52,
@@ -5013,7 +5014,8 @@
       ],
       "history": [],
       "was": [
-        "PF-037"
+        "PF-037",
+        "F-108"
       ],
       "sources": [
         {
@@ -5058,7 +5060,7 @@
       "number": 131,
       "title": "Carb-first fuel top-ups",
       "summary": "When a training session moves, the app suggests extra carbohydrate-first top-ups, up to 3 a week (lines 984, 1037).",
-      "feature": null,
+      "feature": "F-111",
       "questions": [
         52,
         53,
@@ -5068,7 +5070,8 @@
       ],
       "history": [],
       "was": [
-        "PF-038"
+        "PF-038",
+        "F-111"
       ],
       "sources": [
         {
@@ -5109,7 +5112,7 @@
       "number": 132,
       "title": "Watch, tablet and other device apps",
       "summary": "The app also runs on a watch, a tablet or other devices, so the person can log on whichever device is at hand (chapter lines 1218, 1350, 1483, 1410). The catalogue records watch, tablet, Mac and Vision builds, and also notes that Eat & Track users asked for a watch app (line 290).",
-      "feature": null,
+      "feature": "F-120",
       "questions": [
         53,
         61,
@@ -5120,7 +5123,8 @@
       ],
       "history": [],
       "was": [
-        "PF-039"
+        "PF-039",
+        "F-120"
       ],
       "sources": [
         {
@@ -5823,7 +5827,7 @@
       "number": 145,
       "title": "Weekly summary and recall",
       "summary": "The person gets a weekly summary, which they can save as a photo, and a Weekly Recall pop-up to look back on the week's habits (chapter lines 576, 645). The catalogue marks the tier and dates as unconfirmed (line 576).",
-      "feature": null,
+      "feature": "F-121",
       "questions": [
         49,
         53,
@@ -5837,7 +5841,8 @@
       ],
       "history": [],
       "was": [
-        "PF-052"
+        "PF-052",
+        "F-121"
       ],
       "sources": [
         {
@@ -5921,7 +5926,7 @@
       "number": 147,
       "title": "Grocery list from diary or plan",
       "summary": "A shopping list is built from the diary or the meal plan, combined across recipes and, in one app, grouped by store section (lines 176, 339, 571, 749, 979, 1212, 1339).",
-      "feature": null,
+      "feature": "F-118",
       "questions": [
         52,
         53,
@@ -5931,7 +5936,8 @@
       ],
       "history": [],
       "was": [
-        "PF-054"
+        "PF-054",
+        "F-118"
       ],
       "sources": [
         {
@@ -5972,7 +5978,7 @@
       "number": 148,
       "title": "Recipe links to any URL",
       "summary": "A saved recipe can link to any web address, not only video, so the person keeps the source (lines 185, 341).",
-      "feature": null,
+      "feature": "F-119",
       "questions": [
         52,
         53,
@@ -5983,7 +5989,8 @@
       ],
       "history": [],
       "was": [
-        "PF-055"
+        "PF-055",
+        "F-119"
       ],
       "sources": [
         {
@@ -6024,7 +6031,7 @@
       "number": 149,
       "title": "Meal ideas fitting the calorie limit",
       "summary": "The app suggests meal ideas that fit the person's calorie limit; the counts differ between sources, 300+ or 350+ (lines 188, 337).",
-      "feature": null,
+      "feature": "F-117",
       "questions": [
         51,
         52,
@@ -6035,7 +6042,8 @@
       ],
       "history": [],
       "was": [
-        "PF-056"
+        "PF-056",
+        "F-117"
       ],
       "sources": [
         {
@@ -6076,7 +6084,7 @@
       "number": 150,
       "title": "User-built weekly meal plan with drafts",
       "summary": "The person builds their own Monday to Sunday plan from their own meals and recipes, can assign one meal to several days and save drafts (lines 570, 632).",
-      "feature": null,
+      "feature": "F-109",
       "questions": [
         49,
         52,
@@ -6088,7 +6096,8 @@
       ],
       "history": [],
       "was": [
-        "PF-057"
+        "PF-057",
+        "F-109"
       ],
       "sources": [
         {
@@ -6289,7 +6298,7 @@
       "number": 154,
       "title": "Training-aware weekly meal plan",
       "summary": "The app generates a week of meals whose size follows hard, easy and rest training days, starting from today when joined mid-week (lines 744, 974, 989).",
-      "feature": null,
+      "feature": "F-110",
       "questions": [
         49,
         51,
@@ -6303,7 +6312,8 @@
       ],
       "history": [],
       "was": [
-        "PF-061"
+        "PF-061",
+        "F-110"
       ],
       "sources": [
         {
@@ -6344,7 +6354,7 @@
       "number": 155,
       "title": "Selective meal-slot planning",
       "summary": "The person asks the plan to cover only some meals, for example weekday lunches and dinners, and can set their own baseline targets (lines 745, 978, 824).",
-      "feature": null,
+      "feature": "F-112",
       "questions": [
         52,
         53,
@@ -6354,7 +6364,8 @@
       ],
       "history": [],
       "was": [
-        "PF-062"
+        "PF-062",
+        "F-112"
       ],
       "sources": [
         {
@@ -6442,7 +6453,7 @@
       "number": 157,
       "title": "Plan review and meal swapping",
       "summary": "The person reviews the planned meals and swaps a dish for a replacement before accepting the week; swapping stays open until shopping, prep or logging starts (lines 747, 977).",
-      "feature": null,
+      "feature": "F-113",
       "questions": [
         52,
         53,
@@ -6451,7 +6462,8 @@
       ],
       "history": [],
       "was": [
-        "PF-064"
+        "PF-064",
+        "F-113"
       ],
       "sources": [
         {
@@ -6492,7 +6504,7 @@
       "number": 158,
       "title": "Batch-prep plan (Prep Session)",
       "summary": "The app groups prep steps shared by the week's recipes into one prep session and portions batches in whole grams (lines 750, 980).",
-      "feature": null,
+      "feature": "F-114",
       "questions": [
         52,
         53,
@@ -6502,7 +6514,8 @@
       ],
       "history": [],
       "was": [
-        "PF-065"
+        "PF-065",
+        "F-114"
       ],
       "sources": [
         {
@@ -6593,7 +6606,7 @@
       "number": 160,
       "title": "Recipes with calories and macros per portion",
       "summary": "Each recipe shows ingredient amounts, steps and calories and macros per portion (lines 976, 1042). The source's recipes come from a reviewed library and cannot be user-made.",
-      "feature": null,
+      "feature": "F-115",
       "questions": [
         52,
         53,
@@ -6622,7 +6635,8 @@
         }
       ],
       "was": [
-        "PF-067"
+        "PF-067",
+        "F-115"
       ],
       "sources": [
         {
@@ -6807,7 +6821,7 @@
       "number": 164,
       "title": "Budget and time-friendly meal options",
       "summary": "Meal plan options can be filtered by budget or time to cook (line 1211). The sources say nothing more.",
-      "feature": null,
+      "feature": "F-116",
       "questions": [
         51,
         52,
@@ -6818,7 +6832,8 @@
       ],
       "history": [],
       "was": [
-        "PF-071"
+        "PF-071",
+        "F-116"
       ],
       "sources": [
         {
@@ -8055,7 +8070,7 @@
       "number": 186,
       "title": "Home-screen widget",
       "summary": "A small panel on the phone's home screen that gives quick access to the app. The catalogue records it for Eat & Track as a PRO feature listed on the website only, so the benefit is quick access (lines 199, 393).",
-      "feature": null,
+      "feature": "F-122",
       "questions": [
         53,
         62,
@@ -8064,7 +8079,8 @@
       ],
       "history": [],
       "was": [
-        "PF-093"
+        "PF-093",
+        "F-122"
       ],
       "sources": [
         {
@@ -8101,11 +8117,12 @@
       "number": 187,
       "title": "Web app access",
       "summary": "The person uses the app in a web browser on a computer, to log from there (chapter lines 200, 395). The catalogue records it as a paid feature on the vendor's site only.",
-      "feature": null,
+      "feature": "F-123",
       "questions": [],
       "history": [],
       "was": [
-        "PF-094"
+        "PF-094",
+        "F-123"
       ],
       "sources": [
         {
@@ -8142,7 +8159,7 @@
       "number": 188,
       "title": "Personalisation (colours, customisable meals)",
       "summary": "The person can pick the app's colours, customise the meals in their food journal and, per the catalogue note, set different goals per day. Eat & Track lists it as a PRO feature on its website only; the itemised list was not seen (lines 201, 397).",
-      "feature": null,
+      "feature": "F-124",
       "questions": [
         53,
         62,
@@ -8152,7 +8169,8 @@
       ],
       "history": [],
       "was": [
-        "PF-095"
+        "PF-095",
+        "F-124"
       ],
       "sources": [
         {

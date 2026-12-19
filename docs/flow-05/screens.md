@@ -2725,6 +2725,24 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | SCR-077 | Food rating | `/mancare/evaluare` | food | F-104 | page |
 | SCR-078 | Verified foods filter | `/mancare/cauta/verificate` | food | F-105 | page |
 | SCR-079 | Meal targets | `/mancare/tinte-masa` | food | F-106 | page |
+| SCR-080 | Weekly budget | `/mancare/buget-saptamanal` | food | F-107 | page |
+| SCR-081 | Training schedule | `/antrenamente/program` | strength | F-108 | page |
+| SCR-082 | Weekly meal plan | `/mancare/plan` | food | F-109 | page |
+| SCR-083 | Training-aware plan | `/mancare/plan/automat` | food | F-110 | page |
+| SCR-084 | Fuel top-ups | `/mancare/realimentare` | food | F-111 | page |
+| SCR-085 | Meal-slot selection | `/mancare/plan/sloturi` | food | F-112 | page |
+| SCR-086 | Plan review and swap | `/mancare/plan/revizuire` | food | F-113 | page |
+| SCR-087 | Prep session | `/mancare/plan/pregatire` | food | F-114 | page |
+| SCR-088 | Recipe | `/mancare/reteta/:id` | food | F-115 | page |
+| SCR-089 | Budget and time options | `/mancare/plan/optiuni` | food | F-116 | page |
+| SCR-090 | Meal ideas | `/mancare/idei` | food | F-117 | page |
+| SCR-091 | Grocery list | `/mancare/cumparaturi` | food | F-118 | page |
+| SCR-092 | Recipe link | `/mancare/reteta/:id/link` | food | F-119 | page |
+| SCR-093 | Tablet layout check | `/` | composition | F-120 | page |
+| SCR-094 | Weekly summary and recall | `/rezumat-saptamanal` | composition | F-121 | page |
+| SCR-095 | Home-screen widget | `/setari/widget` | composition | F-122 | page |
+| SCR-096 | Web app on a computer | `/` | composition | F-123 | page |
+| SCR-097 | Personalisation | `/setari/personalizare` | composition | F-124 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |

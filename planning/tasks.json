@@ -12896,7 +12896,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-123 Web app access selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-106"
       ],
@@ -13856,7 +13861,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-216"
       ],
@@ -13902,7 +13912,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-217"
       ],
@@ -13936,7 +13951,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-218"
       ],
@@ -13976,7 +13996,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-219"
       ],
@@ -14012,7 +14037,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-220"
       ],
@@ -14057,7 +14087,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-221"
       ],
@@ -14091,7 +14126,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-222"
       ],
@@ -14131,7 +14171,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-223"
       ],
@@ -14167,7 +14212,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-224"
       ],
@@ -14212,7 +14262,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-225"
       ],
@@ -14257,7 +14312,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-226"
       ],
@@ -14291,7 +14351,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-227"
       ],
@@ -14331,7 +14396,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-118 Grocery list from diary or plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-228"
       ],
@@ -14365,7 +14435,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-229"
       ],
@@ -14412,7 +14487,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-230"
       ],
@@ -14455,7 +14535,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-231"
       ],
@@ -14488,7 +14573,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-232"
       ],
@@ -14528,7 +14618,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-233"
       ],
@@ -14571,7 +14666,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-234"
       ],
@@ -14618,7 +14718,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-113 Plan review and meal swapping selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-235"
       ],
@@ -14659,7 +14764,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-113 Plan review and meal swapping selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-236"
       ],
@@ -14695,7 +14805,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-237"
       ],
@@ -14740,7 +14855,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-238"
       ],
@@ -14776,7 +14896,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-239"
       ],
@@ -14817,7 +14942,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-240"
       ],
@@ -14878,6 +15008,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-115 Recipes with calories and macros per portion selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -14938,6 +15072,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-115 Recipes with calories and macros per portion selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -16341,7 +16479,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-409"
       ],
@@ -16375,7 +16518,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-410"
       ],
@@ -16416,7 +16564,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-411"
       ],
@@ -16457,7 +16610,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-120 Watch, tablet and other device apps selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-412"
       ],
@@ -16501,6 +16659,10 @@
         {
           "date": "2026-12-17",
           "note": "Batch 7: BLOCKED, not built. Question 61 (answered 2026-12-15): no native or hybrid shell and no watch companion in the pilot or V1 (ADR-002 option A), so no paired-watch set payload exists to queue, and its shape is not defined anywhere in the repo. Question 62 allows device-only fields only with a device-store schema change plus an ADR-010 amendment, and the held payload is sent through the finish path, which is the offline finishing that Question 13 keeps unbuilt. Reopens when a native-only feature is selected into scope (Question 61) or F-059 is approved (Question 13)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-120 Watch, tablet and other device apps selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -16542,7 +16704,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-120 Watch, tablet and other device apps selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-414"
       ],
@@ -16803,7 +16970,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-420"
       ],
@@ -16839,7 +17011,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-421"
       ],
@@ -16884,7 +17061,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-422"
       ],
@@ -16915,7 +17097,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-122 Home-screen widget selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-423"
       ],
@@ -16953,7 +17140,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-122 Home-screen widget selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-424"
       ],
@@ -16988,7 +17180,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-122 Home-screen widget selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-425"
       ],
@@ -17025,7 +17222,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-426"
       ],
@@ -17063,7 +17265,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-427"
       ],
@@ -17109,6 +17316,10 @@
         {
           "date": "2026-12-17",
           "note": "Not built in the v1 run: AC 3 refuses a label longer than 'the owner's bound' and no bound is recorded in the repo or planning/questions.json; needs a question and an owner answer (no invented limit)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -17148,7 +17359,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-429"
       ],
@@ -19192,6 +19408,10 @@
         {
           "date": "2026-12-17",
           "note": "Blocked: the prerequisite `food_recipes` table (and `food_save_recipe`) does not exist in supabase/migrations on main; no merged task creates it (PF-004 custom foods and recipes). Not built and not invented; build after the task that adds `food_recipes`."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-119 Recipe links to any URL selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -19227,7 +19447,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-119 Recipe links to any URL selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-532"
       ],
@@ -20636,6 +20861,10 @@
         {
           "date": "2026-12-17",
           "note": "Blocked: needs `food_library_recipes` (Task 281) and `food_recipes`, neither exists in supabase/migrations on main. Not built."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-117 Meal ideas fitting the calorie limit selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -20668,7 +20897,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-117 Meal ideas fitting the calorie limit selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-611"
       ],
@@ -20708,7 +20942,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-117 Meal ideas fitting the calorie limit selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-612"
       ],
@@ -20752,6 +20991,10 @@
         {
           "date": "2026-12-17",
           "note": "Not built in the goal run v1, batch 3: the task names a 'target source' column and an out-of-range rule for hard days, but neither the allowed target-source values nor the valid range of hard days is recorded in the repository or in an answered question (the competitor research gives '2-5 hard days' only as a [VERIFY] vendor figure). Needs an owner answer; stays todo."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -20788,7 +21031,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-614"
       ],
@@ -20831,7 +21079,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-615"
       ],
@@ -20872,7 +21125,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-112 Selective meal-slot planning selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-616"
       ],
@@ -20915,7 +21173,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-112 Selective meal-slot planning selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-617"
       ],
@@ -21075,6 +21338,10 @@
         {
           "date": "2026-12-17",
           "note": "Blocked: the prerequisite `food_recipes` table (and `food_save_recipe`) does not exist in supabase/migrations on main; no merged task creates it (PF-004 custom foods and recipes). Not built and not invented; build after the task that adds `food_recipes`."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-116 Budget and time-friendly meal options selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -21116,7 +21383,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-116 Budget and time-friendly meal options selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-622"
       ],
@@ -21158,7 +21430,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-116 Budget and time-friendly meal options selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-623"
       ],

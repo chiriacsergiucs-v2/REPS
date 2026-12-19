@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 47 features. Closure: 47. Prerequisites added by the closure:
+- Selected: 65 features. Closure: 65. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 47 selected features are delivered on every listed client.
+web, android, ios. The 65 selected features are delivered on every listed client.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
 
@@ -22,7 +22,7 @@ web, android, ios. The 47 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `e53107b418260ff1` |
+| features | `docs/flow-02/features.json` | `a4df1a2e7158f0a7` |
 | specs | `docs/flow-03/functional-specs.md` | `f82ad19742c273fd` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `06451cae69340c48` |
@@ -82,6 +82,24 @@ A change to any frozen source after this point goes through impact analysis
 | F-104 | Food ratings | food | v1-standalone | 0 |
 | F-105 | Verified-foods filter | food | v1-standalone | 0 |
 | F-106 | Meal-level calorie and macro targets | food | v1-standalone | 0 |
+| F-107 | Flexible weekly calorie budget | food | v1-standalone | 0 |
+| F-108 | Training schedule inputs and in-week overrides | strength | v1-standalone | 0 |
+| F-109 | User-built weekly meal plan with drafts | food | v1-standalone | 0 |
+| F-110 | Training-aware weekly meal plan | food | v1-standalone | 0 |
+| F-111 | Carb-first fuel top-ups | food | v1-standalone | 0 |
+| F-112 | Selective meal-slot planning | food | v1-standalone | 0 |
+| F-113 | Plan review and meal swapping | food | v1-standalone | 0 |
+| F-114 | Batch-prep plan (Prep Session) | food | v1-standalone | 0 |
+| F-115 | Recipes with calories and macros per portion | food | v1-standalone | 0 |
+| F-116 | Budget and time-friendly meal options | food | v1-standalone | 0 |
+| F-117 | Meal ideas fitting the calorie limit | food | v1-standalone | 0 |
+| F-118 | Grocery list from diary or plan | food | v1-standalone | 0 |
+| F-119 | Recipe links to any URL | food | v1-standalone | 0 |
+| F-120 | Watch, tablet and other device apps | composition | v1-standalone | 0 |
+| F-121 | Weekly summary and recall | composition | v1-standalone | 0 |
+| F-122 | Home-screen widget | composition | v1-standalone | 0 |
+| F-123 | Web app access | composition | v1-standalone | 0 |
+| F-124 | Personalisation (colours, customisable meals) | composition | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -124,6 +142,6 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-201 acceptance criteria across 47 features (per-feature list in the
+201 acceptance criteria across 65 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.

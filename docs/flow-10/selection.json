@@ -51,7 +51,25 @@
     "F-103",
     "F-104",
     "F-105",
-    "F-106"
+    "F-106",
+    "F-107",
+    "F-108",
+    "F-109",
+    "F-110",
+    "F-111",
+    "F-112",
+    "F-113",
+    "F-114",
+    "F-115",
+    "F-116",
+    "F-117",
+    "F-118",
+    "F-119",
+    "F-120",
+    "F-121",
+    "F-122",
+    "F-123",
+    "F-124"
   ],
   "additions": [
     {
@@ -219,6 +237,204 @@
       "changeClass": "C5",
       "adr": "ADR-034",
       "note": "Covered by Epic 125 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-107"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 126 Flexible weekly calorie budget: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 126 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-108"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 130 Training schedule inputs and in-week overrides: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 130 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-109"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 150 User-built weekly meal plan with drafts: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 150 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-110"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 154 Training-aware weekly meal plan: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 154 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-111"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 131 Carb-first fuel top-ups: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 131 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-112"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 155 Selective meal-slot planning: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 155 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-113"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 157 Plan review and meal swapping: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 157 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-114"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 158 Batch-prep plan (Prep Session): answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 158 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-115"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 160 Recipes with calories and macros per portion: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 160 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-116"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 164 Budget and time-friendly meal options: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 164 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-117"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 149 Meal ideas fitting the calorie limit: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 149 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-118"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 147 Grocery list from diary or plan: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 147 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-119"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 148 Recipe links to any URL: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 148 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-120"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 132 Watch, tablet and other device apps: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 132 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-121"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 145 Weekly summary and recall: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 145 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-122"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 186 Home-screen widget: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 186 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-123"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 187 Web app access: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 187 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-124"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 188 Personalisation (colours, customisable meals): answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 188 in planning/ (no work package). Domain placement per ADR-034."
     }
   ],
   "clients": [

@@ -88,9 +88,43 @@ export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTE
  */
 export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
 
-/** Enabled in this build: every selected feature (FLOW 10 approved all 27 eligible features; F-091 to F-095 were added by C5 changes). */
+/**
+ * Selected into the scope (C5, 2026-12-19) but no code exists behind them yet: F-099 to F-124. They are eligible, so
+ * the build knows them, but not enabled, so a route guard never lets an unbuilt feature through and the start chunk
+ * does not carry them. The PR that builds a feature removes its id from this list.
+ */
+export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = [
+  'F-099',
+  'F-100',
+  'F-101',
+  'F-102',
+  'F-103',
+  'F-104',
+  'F-105',
+  'F-106',
+  'F-107',
+  'F-108',
+  'F-109',
+  'F-110',
+  'F-111',
+  'F-112',
+  'F-113',
+  'F-114',
+  'F-115',
+  'F-116',
+  'F-117',
+  'F-118',
+  'F-119',
+  'F-120',
+  'F-121',
+  'F-122',
+  'F-123',
+  'F-124',
+];
+
+/** Enabled in this build: every selected feature that is built and not awaiting selection (the 27 of FLOW 10 plus the C5 additions that have code). */
 export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filter(
-  (id) => !AWAITING_SELECTION.includes(id),
+  (id) => !AWAITING_SELECTION.includes(id) && !NOT_BUILT_FEATURES.includes(id),
 );
 
 export function isEnabled(id: FeatureId, enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): boolean {

@@ -47,7 +47,8 @@
     "F-099",
     "F-100",
     "F-101",
-    "F-102"
+    "F-102",
+    "F-103"
   ],
   "additions": [
     {
@@ -171,6 +172,17 @@
       "changeClass": "C5",
       "adr": "ADR-034",
       "note": "Covered by Epic 105 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-103"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 106 Meal category reassignment and entry timestamps: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 106 in planning/ (no work package). Domain placement per ADR-034."
     }
   ],
   "clients": [

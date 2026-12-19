@@ -149,4 +149,5 @@ A release is accepted when every listed AC holds and every listed test passes on
 ## Caveats
 
 - 29 of 65 selected features list no acceptance criteria yet (F-005, F-015, F-054, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
+- 28 selected features carry confidence low in the feature register (F-007, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124): treat their scope text as provisional.
 - F-120, F-122: Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).

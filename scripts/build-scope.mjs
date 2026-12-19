@@ -48,6 +48,7 @@ if (badClients.length || !clients.includes('web')) {
 }
 const clientAdditions = (selection.additions ?? []).filter((a) => a.clients);
 const caveats = selection.caveats ?? [];
+const lowConfidence = selection.selected.filter((id) => byId[id]?.confidence === 'low').sort();
 
 const inScope = new Set(r.closure);
 // A package is in scope when it serves a selected feature or no feature (cross-cutting); others are kept, marked out.
@@ -196,9 +197,11 @@ ${(() => {
     ? `
 ## Caveats
 
-- ${noAc.length} of ${manifest.selected.length} selected features list no acceptance criteria yet (${noAc.join(', ')}). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.${caveats
-        .map((c) => `\n- ${c.features.join(', ')}: ${c.text}`)
-        .join('')}
+- ${noAc.length} of ${manifest.selected.length} selected features list no acceptance criteria yet (${noAc.join(', ')}). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.${
+        lowConfidence.length
+          ? `\n- ${lowConfidence.length} selected features carry confidence low in the feature register (${lowConfidence.join(', ')}): treat their scope text as provisional.`
+          : ''
+      }${caveats.map((c) => `\n- ${c.features.join(', ')}: ${c.text}`).join('')}
 `
     : '';
 })()}`;

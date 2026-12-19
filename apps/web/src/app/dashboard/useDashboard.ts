@@ -64,6 +64,11 @@ export function useDashboard(input: DashboardInput): Dashboard {
   const apply = useCallback(
     async (record: DashboardLayoutRecord) => {
       const { readRecord } = await loadSync();
+      const grants = connections ? await connections() : [];
+      // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
+      // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
+      // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
+      if (grants === null) return;
       revision.current = record.revision;
       const read = readRecord(record, {
         registry,
@@ -71,7 +76,7 @@ export function useDashboard(input: DashboardInput): Dashboard {
         enabled,
         fallback,
         titleOf,
-        connections: connections ? await connections() : [],
+        connections: grants,
       });
       setShown(read.layout);
       setMessage(read.message);

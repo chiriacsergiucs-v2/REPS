@@ -19,8 +19,8 @@ export type ReadContext = {
   enabled: ReadonlySet<string>;
   fallback: DashboardLayout;
   titleOf: (type: string) => string;
-  /** The account's connections for pinned-client widgets (AC-F098-12); null when they could not be read. */
-  connections?: readonly ConnectionGrants[] | null;
+  /** The account's connections for pinned-client widgets (AC-F098-12). */
+  connections?: readonly ConnectionGrants[];
 };
 
 function droppedText(dropped: readonly DroppedWidget[], titleOf: (type: string) => string): string | null {
@@ -34,14 +34,7 @@ export function readRecord(
   record: DashboardLayoutRecord,
   ctx: ReadContext,
 ): { layout: DashboardLayout; message: string | null } {
-  // Connections unknown (not read, or unreadable): a pinned widget cannot be checked, so it is left out of this view
-  // rather than read or dropped from the stored layout; no client read is made for it (AC-F098-12).
-  const pinnedTypes = new Set(ctx.known.filter((spec) => spec.pinned).map((spec) => spec.type));
-  const base: DashboardLayout =
-    ctx.connections === null
-      ? { ...record.layout, widgets: record.layout.widgets.filter((w) => !pinnedTypes.has(w.type)) }
-      : record.layout;
-  const kept = reconcileLayout(base, ctx.known, ctx.enabled, ctx.connections ?? []);
+  const kept = reconcileLayout(record.layout, ctx.known, ctx.enabled, ctx.connections ?? []);
   const valid = validateLayout(kept.layout, ctx.registry);
   const gone = kept.dropped.some((d) => d.reason === 'pinned_gone');
   const text = droppedText(

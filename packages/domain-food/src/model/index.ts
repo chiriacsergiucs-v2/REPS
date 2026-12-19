@@ -142,6 +142,7 @@ export {
 export { GTIN_LENGTHS, validateCode, type CodeError } from './gtin.ts';
 export {
   remainingBudget,
+  weekStartOf,
   type BudgetError,
   type BudgetRemaining,
   type WeekBudget,

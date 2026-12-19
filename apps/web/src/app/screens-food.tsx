@@ -7,6 +7,7 @@
 import { useEffect, type ComponentProps, type ComponentType, type ReactElement } from 'react';
 import {
   AnalysisScreen,
+  BudgetSection,
   EnergyOnlyScreen,
   FastingSection,
   FoodDayScreen,
@@ -22,6 +23,7 @@ import {
   SaveMealLink,
   SavedMealScreen,
   SuggestionsCard,
+  foodBudget,
   foodRoutineItems,
   foodSavedMeals,
   foodSeriesReads,
@@ -61,6 +63,11 @@ function TodayRedirect(): null {
 /** The suggestions card bound to its adapter (F-031 Scheduled food suggestions, Task 197); undefined while F-031 is off. */
 const SuggestionsSlot: ComponentType<Omit<ComponentProps<typeof SuggestionsCard>, 'suggestions'>> | undefined =
   __FEATURE_F_031__ ? (props) => <SuggestionsCard {...props} suggestions={foodSuggestions} /> : undefined;
+
+/** The weekly budget section bound to its adapter (F-107, Task 213); undefined while F-107 is off. */
+const BudgetSlot: ComponentType<Omit<ComponentProps<typeof BudgetSection>, 'budget'>> | undefined = __FEATURE_F_107__
+  ? (props) => <BudgetSection {...props} budget={foodBudget} />
+  : undefined;
 
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
@@ -113,6 +120,7 @@ function GoalsRoute(): ReactElement | null {
       {...ctx}
       GoalSlot={__FEATURE_F_093__ ? GoalSection : undefined}
       TargetsSlot={__FEATURE_F_095__ ? TargetsSection : undefined}
+      BudgetSlot={BudgetSlot}
     />
   );
 }

@@ -16555,7 +16555,7 @@
       "title": "Add the weekly budget section and Romanian keys to the goals screen",
       "epic": 126,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16579,11 +16579,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: apps/web/src/domains/food/ui/BudgetSection.tsx (set the current week's kcal budget through foodBudget.setWeeklyBudget with one operation id retried through runWithPending; remaining and per-day from remainingBudget, ro-RO numbers and date, kJ entries shown apart; load failure is a status text, not an alert), BudgetSlot on GoalsScreen passed only when F-107 is on (apps/web/src/app/screens-food.tsx), keys food.budget.* in packages/i18n/src/ro-food-more.ts, weekStartOf in the model. Ran: tests/find-it/food (186 passed), pnpm build (start chunk 120.92 kB gzip, under the 131,371 byte budget). Not done: new find-it tests (D-729, planning/test-gaps.md), a look at the screen in a browser, a run against a live database.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-107 Flexible weekly calorie budget selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: weekly budget section on the goals screen."
         }
       ],
       "was": [

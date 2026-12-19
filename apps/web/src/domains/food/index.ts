@@ -3,6 +3,7 @@
 export * from '@reps/domain-food';
 export {
   AnalysisScreen,
+  BudgetSection,
   NetCarbsSection,
   RoutineScreen,
   SaveMealLink,

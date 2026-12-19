@@ -97,6 +97,7 @@ export {
 } from './data/budget.ts';
 export {
   remainingBudget,
+  weekStartOf,
   type BudgetError,
   type BudgetRemaining,
   type WeekBudget,

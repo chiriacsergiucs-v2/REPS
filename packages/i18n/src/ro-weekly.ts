@@ -24,4 +24,9 @@ export const roWeekly = {
   'weekly.strength.empty': 'Niciun antrenament în această săptămână.',
   'weekly.empty': 'Nu ai date în această săptămână.',
   'weekly.loadFailed': 'Săptămâna nu s-a putut încărca.',
+  'weekly.picture.save': 'Salvează ca imagine',
+  'weekly.picture.shared': 'Imaginea este gata.',
+  'weekly.picture.downloaded': 'Imaginea a fost descărcată.',
+  'weekly.picture.failed': 'Imaginea nu s-a putut crea.',
+  'weekly.picture.file': 'saptamana-ta',
 } as const satisfies Record<string, string>;

@@ -16995,7 +16995,7 @@
       "title": "Add saving the summary as a picture",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           54,
@@ -17014,11 +17014,15 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: apps/web/src/app/routes/summary-picture.ts (canvas drawn from the screen's own lines, Web Share with files, download fallback, theme tokens for colour, no network, no logging) and a Save as picture button on SCR-063 with keys weekly.picture.* in packages/i18n/src/ro-weekly.ts. Not done: real phone check of navigator.share with files [VERIFY on target phones]; ui tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-121 Weekly summary and recall selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-19",
+          "note": "Built: save the weekly summary as a picture."
         }
       ],
       "was": [

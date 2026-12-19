@@ -5,12 +5,13 @@
 // …" (the client's journal opens with Task 709). After an acceptance the banner of SCR-010 shows here.
 import { CATEGORIES, consentData, type Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
+import { tWidgets } from '@reps/i18n/widgets';
 import { AppText, Button, ListRow, Loading, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
-import { CLIENTS_HREF, clientHref } from '../routes.ts';
+import { CLIENTS_HREF, clientHref, TRAINER_HOME_HREF } from '../routes.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
@@ -80,6 +81,7 @@ export function ConnectionsScreen() {
       {showClients ? (
         <>
           <ListRow title={t('conn.myClients')} onPress={() => router.push(CLIENTS_HREF)} />
+          <ListRow title={tWidgets('conn.trainerHome')} onPress={() => router.push(TRAINER_HOME_HREF)} />
           {clients.length === 0 ? <AppText color="muted">{t('conn.noClients')}</AppText> : null}
           <View style={{ gap: theme.spacing.space2 }}>
             {clients.map((c) => (

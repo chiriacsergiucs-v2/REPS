@@ -9095,5 +9095,82 @@
     "classificationReason": "Owner approved adding the customizable home dashboard to scope on 2026-12-18 (C5 with C4, ADR-033, Question 764).",
     "openDecisions": [],
     "confidence": "low"
+  },
+  {
+    "id": "F-099",
+    "name": "Custom foods and recipes creation",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person creates their own foods and recipes, and the app works out the values per serving, so home dishes can be logged again later (lines 173, 322, 1198).",
+    "outcome": "The person creates their own foods and recipes, and the app works out the values per serving, so home dishes can be logged again later (lines 173, 322, 1198).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Custom foods and recipes (SCR-072)"
+    ],
+    "flowOutline": [
+      "Open Custom foods and recipes",
+      "Create a food or a recipe with ingredients and servings",
+      "Save; the values per serving are worked out",
+      "Use it when logging a meal"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-006",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 99 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
   }
 ]

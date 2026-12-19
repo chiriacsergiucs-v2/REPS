@@ -192,3 +192,21 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - Authorization is decided in the database, never in the client (F-003, ADR-009, QG-13).
 - Migrations are forward-only; an applied one is never edited (QG-10).
 - Never invent a domain, legal or provider fact; it becomes a question on the task (operating-model §7.2 item 4, D-728).
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues (`chiriacsergiucs-v2/reps`, via `gh`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default seven labels, unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
+
+### External peers
+
+`auto` mode, model default, effort `high`. See `docs/agents/cross-model.json`.

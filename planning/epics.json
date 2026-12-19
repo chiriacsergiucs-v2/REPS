@@ -3577,7 +3577,7 @@
       "number": 105,
       "title": "Search, previous-meal and manual-entry logging",
       "summary": "The person adds a meal by searching foods, picking a previous meal, or typing serving size, calories and macros by hand, for breakfast, lunch, dinner or snacks (lines 564, 611).",
-      "feature": null,
+      "feature": "F-102",
       "questions": [
         51,
         53,
@@ -3605,7 +3605,8 @@
         }
       ],
       "was": [
-        "PF-011"
+        "PF-011",
+        "F-102"
       ],
       "sources": [
         {

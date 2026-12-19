@@ -83,3 +83,9 @@ function perDay(remaining: Decimal, days: number): Decimal {
   const rounded = (digits * 2n + denominator) / (denominator * 2n);
   return rounded.toString() as Decimal;
 }
+
+/** The Monday of the week that holds a journal date (D-334): the week the budget belongs to. */
+export function weekStartOf(date: CivilDate): CivilDate {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, -((day + 6) % 7));
+}

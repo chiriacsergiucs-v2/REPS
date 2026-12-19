@@ -132,3 +132,10 @@ not ready by a history note on the task. Ruling: `pnpm test:sql` not run (no Doc
 | 694, 758 | none | nothing buildable left; 758 trainer-home item looks done, unverified |
 
 Run end: 2 of 16 tasks built and merged (211, 223); 14 not built, reasons on each task. Remaining owner inputs: ADR for FoodEntry widening (202), trainer read ruling (139, 224), device-store ADR (222), CSP `'wasm-unsafe-eval'` approval (253), accent palette (228), label bound (230), hard-days range (316), recipe tables (279, 313, 324).
+
+### Continuation (same session)
+
+| Task | PR | Status |
+| ---- | -- | ------ |
+| 212 Weekly budget model and data adapter | #331 | merged on green CI after an independent review (non-blocking: the adapter maps a SQL error to unauthenticated) |
+| 213 Weekly budget section on the goals screen | next PR | built, waiting for CI |

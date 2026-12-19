@@ -10,6 +10,7 @@ export { WaterSection } from './WaterSection.tsx';
 export type { FoodContext, FoodNav } from './shared.ts';
 export { GoalProgress } from './GoalProgress.tsx';
 export { GoalsScreen, type GoalsScreenProps } from './GoalsScreen.tsx';
+export { BudgetSection, type BudgetSectionProps } from './BudgetSection.tsx';
 export { GoalSection } from './GoalSection.tsx';
 export { NutrientFields, type NutrientFieldsProps } from './NutrientFields.tsx';
 export { NutrientTotals } from './NutrientTotals.tsx';

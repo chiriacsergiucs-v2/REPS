@@ -8,6 +8,8 @@ import type { FoodContext } from './shared.ts';
 export interface GoalsScreenProps extends FoodContext {
   GoalSlot?: ComponentType<FoodContext> | undefined;
   TargetsSlot?: ComponentType<FoodContext> | undefined;
+  /** The weekly budget section (F-107, Task 213); passed only when F-107 is enabled. */
+  BudgetSlot?: ComponentType<FoodContext> | undefined;
 }
 
 export function GoalsScreen(props: GoalsScreenProps): ReactElement {
@@ -21,6 +23,7 @@ export function GoalsScreen(props: GoalsScreenProps): ReactElement {
       </h1>
       {props.GoalSlot ? <props.GoalSlot {...props} /> : null}
       {props.TargetsSlot ? <props.TargetsSlot {...props} /> : null}
+      {props.BudgetSlot ? <props.BudgetSlot {...props} /> : null}
     </div>
   );
 }

@@ -18667,7 +18667,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-104 Food ratings selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-519"
       ],
@@ -18703,7 +18708,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-19",
+          "note": "F-104 Food ratings selected into the approved scope (owner, epic scope pass, C5)."
+        }
+      ],
       "was": [
         "PT-520"
       ],

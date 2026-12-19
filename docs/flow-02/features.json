@@ -9476,5 +9476,79 @@
     "classificationReason": "Owner approved adding Epic 106 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
     "openDecisions": [],
     "confidence": "low"
+  },
+  {
+    "id": "F-104",
+    "name": "Food ratings",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person gives a rating to a logged food (line 1331). The sources record only this one line and say nothing more about how ratings are shown.",
+    "outcome": "The person gives a rating to a logged food (line 1331). The sources record only this one line and say nothing more about how ratings are shown.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Food rating (SCR-077)"
+    ],
+    "flowOutline": [
+      "Open a logged food",
+      "Give a 1 to 5 star taste rating"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 109 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
   }
 ]

@@ -3804,7 +3804,7 @@
       "number": 109,
       "title": "Food ratings",
       "summary": "The person gives a rating to a logged food (line 1331). The sources record only this one line and say nothing more about how ratings are shown.",
-      "feature": null,
+      "feature": "F-104",
       "questions": [
         51,
         53,
@@ -3814,7 +3814,8 @@
       ],
       "history": [],
       "was": [
-        "PF-016"
+        "PF-016",
+        "F-104"
       ],
       "sources": [
         {

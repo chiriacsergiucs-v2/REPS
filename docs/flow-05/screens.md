@@ -2722,6 +2722,7 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | SCR-074 | Compare foods | `/mancare/compara` | food | F-101 | page |
 | SCR-075 | Add a meal | `/mancare/adauga` | food | F-102 | page |
 | SCR-076 | Entry time and meal group | `/mancare/intrare/:id/grup` | food | F-103 | page |
+| SCR-077 | Food rating | `/mancare/evaluare` | food | F-104 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |

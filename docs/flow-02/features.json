@@ -9324,5 +9324,82 @@
     "classificationReason": "Owner approved adding Epic 104 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
     "openDecisions": [],
     "confidence": "low"
+  },
+  {
+    "id": "F-102",
+    "name": "Search, previous-meal and manual-entry logging",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-19",
+      "ADR-034"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person adds a meal by searching foods, picking a previous meal, or typing serving size, calories and macros by hand, for breakfast, lunch, dinner or snacks (lines 564, 611).",
+    "outcome": "The person adds a meal by searching foods, picking a previous meal, or typing serving size, calories and macros by hand, for breakfast, lunch, dinner or snacks (lines 564, 611).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Add a meal (SCR-075)"
+    ],
+    "flowOutline": [
+      "Search a food, pick a previous meal or type values",
+      "Set the serving",
+      "Save to breakfast, lunch, dinner or snacks"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [],
+    "data": [],
+    "dependsOn": [
+      "F-005",
+      "F-006",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-19 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-19 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-19 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 105 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
+    "openDecisions": [],
+    "confidence": "low"
   }
 ]

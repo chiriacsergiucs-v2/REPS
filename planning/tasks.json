@@ -18441,6 +18441,10 @@
             "date": "",
             "notes": "OWNER scope decision: catalog search serves F-005 Food catalog search (not selected); needs PT-500 (PF-001, not selected)."
           }
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-102 Search, previous-meal and manual-entry logging selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [
@@ -18496,6 +18500,10 @@
             "date": "",
             "notes": "OWNER scope decision: catalog search serves F-005 Food catalog search (not selected); needs PT-500 (PF-001, not selected)."
           }
+        },
+        {
+          "date": "2026-12-19",
+          "note": "F-102 Search, previous-meal and manual-entry logging selected into the approved scope (owner, epic scope pass, C5)."
         }
       ],
       "was": [

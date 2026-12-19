@@ -46,7 +46,8 @@
     "F-098",
     "F-099",
     "F-100",
-    "F-101"
+    "F-101",
+    "F-102"
   ],
   "additions": [
     {
@@ -159,6 +160,17 @@
       "changeClass": "C5",
       "adr": "ADR-034",
       "note": "Covered by Epic 104 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-102"
+      ],
+      "approvedBy": "Owner (repository owner, in the goal-run session)",
+      "approvedOn": "2026-12-19",
+      "approvalText": "Epic 105 Search, previous-meal and manual-entry logging: answered \"Add to scope\" in the epic scope pass of 2026-12-19",
+      "changeClass": "C5",
+      "adr": "ADR-034",
+      "note": "Covered by Epic 105 in planning/ (no work package). Domain placement per ADR-034."
     }
   ],
   "clients": [

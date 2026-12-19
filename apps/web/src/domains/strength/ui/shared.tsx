@@ -24,6 +24,8 @@ export interface StrengthNav {
   session(id: Uuid): string;
   /** Null when F-055 is not enabled: the history of one exercise (SCR-060). */
   exerciseHistory?: ((id: Uuid) => string) | null;
+  /** Null when F-054 is not enabled: the reassign screen of one exercise (SCR-070). */
+  reassign?: ((id: Uuid) => string) | null;
   /** Null when F-045 is not enabled. */
   calendar: ((month?: CivilMonth) => string) | null;
   /** Null when F-060 is not enabled. */
@@ -91,6 +93,12 @@ export interface StrengthContext {
    * otherwise. A failed read answers an empty map: the indicator is a passive hint and never blocks a screen.
    */
   unreadNotes?: (() => Promise<ReadonlyMap<string, number>>) | undefined;
+  /**
+   * F-054 (Task 245): the number of trainer notes on each of the client's own sessions (C-CH-03, read in the database), for
+   * the sessions named; filled by the shell when F-022 is built, absent otherwise. A failed read answers null, so the
+   * reassign preview never hides a possible note.
+   */
+  sessionNoteCounts?: ((sessionIds: ReadonlyArray<Uuid>) => Promise<ReadonlyMap<string, number> | null>) | undefined;
 }
 
 const NO_UNREAD: ReadonlyMap<string, number> = new Map();

@@ -8,6 +8,8 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 | 289  | #284         | merged |
 | D1, D2 (Task 334 sheet; undrawn SCR-062..068) | #296 | merged: UI-138..UI-145 drawn in 4 themes |
 | goal-runner skill update | #292 | merged |
+| F-054 scope change (C5) | #301 | merged |
+| 245 (SCR-070 reassign screen, UI-146 drawing) | #304 | draft, based on #301 |
 
 ## Handoff (2026-12-18)
 
@@ -32,6 +34,13 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 - Lesson: check workflow runs (`actions/runs?head_sha=`), not check-run names, before a merge; a cancelled duplicate run can
   show a failed `verify`.
 
+## Track B handoff (2026-12-18, F-054 and Task 245)
+
+- Done: PR #301 selects F-054 (Question 784, owner answered through the question picker); PR #304 builds Task 245 on top of it.
+- Order: #301 merged (owner allowed the merge); #304 retargeted to `main` with main merged in; merge it when CI is green.
+- Open: Question 785 (preview is built in the client; a database preview function would be exact but needs a migration and
+  SQL test), Question 786 (no AC-F054-nn ids; OPEN-307 is settled by Question 11).
+- Test gaps: five rows for Task 245 in `planning/test-gaps.md`; the `strength__reassign` marker is not yet in `tests/build/bundle-presence.test.ts`.
 ## Track A: F-098 trainer home and client widgets (2026-12-18, goal runner auto merge)
 
 | Task | PR | Status |

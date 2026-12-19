@@ -33,6 +33,7 @@ export function useStrengthContext(): StrengthContext | null {
         active: `${STRENGTH_BASE}/activ`,
         session: (id) => `${STRENGTH_BASE}/sesiune/${id}`,
         exerciseHistory: __FEATURE_F_055__ ? (id) => `${STRENGTH_BASE}/exercitiu/${id}` : null,
+        reassign: __FEATURE_F_054__ ? (id) => `${STRENGTH_BASE}/exercitiu/${id}/muta-seturi` : null,
         calendar: __FEATURE_F_045__
           ? (month?: CivilMonth) => `${STRENGTH_BASE}/calendar${month ? `/${month}` : ''}`
           : null,
@@ -48,6 +49,18 @@ export function useStrengthContext(): StrengthContext | null {
             return new Map(found.ok ? found.value.map((u) => [u.sessionId, u.unreadCount] as const) : []);
           }
         : undefined,
+      sessionNoteCounts:
+        __FEATURE_F_054__ && __FEATURE_F_022__
+          ? async (sessionIds) => {
+              const counts = new Map<string, number>();
+              for (const sessionId of sessionIds) {
+                const found = await data.coaching.listSessionNotes({ sessionId });
+                if (!found.ok) return null;
+                counts.set(sessionId, found.value.length);
+              }
+              return counts;
+            }
+          : undefined,
       features: {
         plates: __FEATURE_F_051__,
         restTimer: __FEATURE_F_048__,

@@ -16,7 +16,7 @@ import type { DraftError, ResumePrefill, StrengthError, WorkoutDraft } from '../
 import type { ActivityServer } from './activity.ts';
 import { backendServer, type StrengthServer } from './server.ts';
 
-export type { CommandOptions, FinishAnswer, ReadError, RevisedSet, StrengthServer } from './server.ts';
+export type { CommandOptions, FinishAnswer, ReadError, ReassignAnswer, RevisedSet, StrengthServer } from './server.ts';
 export { backendServer, canonical } from './server.ts';
 export type { ActivityServer } from './activity.ts';
 

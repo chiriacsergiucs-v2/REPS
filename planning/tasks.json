@@ -16146,7 +16146,8 @@
           52,
           53,
           63,
-          6
+          6,
+          787
         ],
         "tasks": [],
         "legal": [],
@@ -16181,6 +16182,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G4): meal slots are a reference table with renamable slots, not a fixed list in a check constraint; the entry gets a nullable meal_slot_id and eaten_at. Tasks 202 and 230 are one design (ADR-036, rewritten, Proposed). OPEN-302 is already answered by Question 6 (prompt until 04:00 local time the next day): eaten_at never changes the journal date by itself, only an explicit date correction does. Open: the initial slots and deleting a used slot (ADR-036 open questions). The task text 'meal_slot (text, check against a fixed list)' is superseded by ADR-036 once it is accepted. (hand edit; not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run 2026-12-20: ADR-036 is still Proposed (not accepted) and its open questions (initial slots, deleting a used slot, slot ownership) are unanswered; building would invent the slot list and widen the FoodEntry contract without an accepted ADR (stop conditions 1 and 4). Question 787 asked."
         }
       ],
       "was": [
@@ -17549,7 +17554,8 @@
       "status": "todo",
       "needs": {
         "questions": [
-          52
+          52,
+          787
         ],
         "tasks": [
           230
@@ -17572,6 +17578,10 @@
         {
           "date": "2026-12-19",
           "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run 2026-12-20: the day view carries no meal slot on entries until Task 202 is built, so acceptance 1 (a renamed meal shows its label on the day view) cannot hold; the data adapter for the Task 230 label layer does not exist, and decision G4 (ADR-036, Proposed) replaces that layer with a slot table, so the screen would be built on a model that is about to change. Question 787 asked."
         }
       ],
       "was": [

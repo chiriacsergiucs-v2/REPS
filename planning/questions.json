@@ -3301,6 +3301,24 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 819,
+      "title": "Task 319 needs the plan tables of Task 169 (food_meal_plans, food_save_plan), which do not exist in supabase/migrations: build Task 169 (and its needs 168, 142) first, or may Task 319 create the plan tables itself?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 820,
+      "title": "Task 317: what is the numeric portion-scaling rule per day type (hard, easy, rest) and the shape of a recipe in the generator input? Question 106 records only \"higher carbohydrate on training days, protein spread over 3 or more meals\", with no factors, and the repo has no Recipe type or plan command (Task 169) to save a draft through.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -5,6 +5,9 @@ import { config } from '../../platform/config.ts';
 
 type Listener = () => void;
 let waiting: ServiceWorker | null = null;
+// Set when the person pressed Reload: the next controllerchange reloads even in a tab that had no controller at
+// registration (a first-install tab the worker claimed later, then kept open until a release).
+let applied = false;
 const listeners = new Set<Listener>();
 
 function setWaiting(worker: ServiceWorker | null): void {
@@ -20,6 +23,7 @@ export const updateStore = {
   hasUpdate: (): boolean => waiting !== null,
   /** Activates the waiting worker; the page reloads when it takes control. */
   apply(): void {
+    if (waiting) applied = true;
     waiting?.postMessage({ type: 'SKIP_WAITING' });
   },
 };
@@ -31,8 +35,9 @@ export function registerServiceWorker(container: ServiceWorkerContainer | undefi
   let reloading = false;
   const hadController = Boolean(container.controller);
   container.addEventListener('controllerchange', () => {
-    // The first install claims the page (no reload needed); an update reloads once into the new build.
-    if (!hadController || reloading) return;
+    // The first install claims the page (no reload needed); an update the person applied reloads once into the new
+    // build, also in a tab that had no controller at registration (UpdatePrompt and UpdateRequired both call apply()).
+    if ((!hadController && !applied) || reloading) return;
     reloading = true;
     window.location.reload();
   });

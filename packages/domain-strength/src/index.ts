@@ -2,6 +2,7 @@
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/strength/index.ts.
 export * from './model/index.ts';
 export {
+  backendEquipmentTags,
   backendServer,
   createStrengthData,
   deviceDrafts,
@@ -11,6 +12,7 @@ export {
   type ActivityServer,
   type CommandOptions,
   type DraftPort,
+  type EquipmentTagServer,
   type FinishOutcome,
   type ReadError,
   type RevisedSet,

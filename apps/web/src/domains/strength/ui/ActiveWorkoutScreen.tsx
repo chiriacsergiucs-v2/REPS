@@ -131,6 +131,8 @@ export function ActiveWorkoutScreen({
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  // Task 246: the last finish answer that leaves the draft on the device, shown as its own tag (D-317, ADR-010, ADR-024).
+  const [finishState, setFinishState] = useState<'offline' | 'draft_kept' | null>(null);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<
     | { kind: 'picker' }
@@ -270,6 +272,7 @@ export function ActiveWorkoutScreen({
   const finish = async () => {
     if (active.sets.length === 0) return setMessage(t('active.finishNeedsSet'));
     setBusy(true);
+    setFinishState(null);
     const outcome = await data.finishDraft(active, { now: now(), online: ctx.online });
     setBusy(false);
     switch (outcome.kind) {
@@ -280,6 +283,7 @@ export function ActiveWorkoutScreen({
         toast.show({ text: t('active.alreadySaved'), tone: 'info' }, { afterNavigation: true });
         return nav.go(nav.session(outcome.sessionId), { replace: true });
       case 'offline':
+        setFinishState('offline');
         return setMessage(t('active.offlineFinish'));
       case 'unconfirmed':
         setDraft(outcome.draft);
@@ -289,6 +293,7 @@ export function ActiveWorkoutScreen({
         return ctx.sessionEnded();
       case 'rejected':
         setDraft(outcome.draft);
+        setFinishState('draft_kept');
         return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
       case 'storage_unavailable':
         return setMessage(t('active.storageFailed'));
@@ -322,6 +327,8 @@ export function ActiveWorkoutScreen({
         {t('active.title')}
       </h1>
       {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
+      {finishState === 'offline' ? <StatusTag tone="info" text={t('active.stateOffline')} /> : null}
+      {finishState === 'draft_kept' ? <StatusTag tone="error" text={t('active.stateDraftKept')} /> : null}
       {resumed ? <p role="status">{t('active.resumed')}</p> : null}
       {frozen ? <p role="status">{t('active.unconfirmedReadOnly')}</p> : null}
       <TextField

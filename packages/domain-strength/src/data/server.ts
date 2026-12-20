@@ -20,6 +20,7 @@ import type {
   RestTimer,
   ResumeSource,
   StrengthError,
+  StrengthLocation,
   WorkoutSession,
 } from '../model/types.ts';
 
@@ -111,6 +112,8 @@ const SET_DELETED: CommandName = 'strength_set_session_deleted';
 const REASSIGN: CommandName = 'strength_reassign_sets';
 const SET_TIMER: CommandName = 'strength_set_rest_timer';
 const SAVE_EQUIPMENT: CommandName = 'strength_save_equipment';
+const SET_LOCATION_EQUIPMENT: CommandName = 'strength_set_location_equipment';
+const SET_EXERCISE_EQUIPMENT: CommandName = 'strength_set_exercise_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
 const SET_REMINDER_DELETED: CommandName = 'strength_set_reminder_deleted';
 
@@ -176,7 +179,7 @@ const toEquipment = (e: RawEquipment): Equipment => ({
 
 export const backendServer: StrengthServer = {
   // The owner-only view: the table also holds the exercise names of readable clients (D-433, WP-059).
-  listExercises: () => rows<Exercise>('strength_my_exercises', 'id,name,revision'),
+  listExercises: () => rows<Exercise>('strength_my_exercises', 'id,name,revision,equipmentNeeded:equipment_needed'),
   async createExercise(nameText, opts) {
     return runCommand(CREATE, { p_name: nameText }, opts);
   },
@@ -265,6 +268,40 @@ export const backendServer: StrengthServer = {
     return runCommand(
       SET_REMINDER_DELETED,
       { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_deleted: deleted },
+      opts,
+    );
+  },
+};
+
+/**
+ * Equipment tags of places and exercises (Task 768, C-ST-46, C-ST-47). Owner only; no tag list is seeded (Question 18).
+ * Tags are stored trimmed, NFC-normalized and lower-case by the function, so `filterByEquipment` compares them exactly.
+ */
+export type EquipmentTagServer = {
+  locations(): Promise<Result<StrengthLocation[], ReadError>>;
+  setLocationEquipment(
+    input: { locationId: Uuid; baseRevision: number; tags: string[] },
+    opts: CommandOptions,
+  ): StrengthCommandResult<StrengthLocation>;
+  setExerciseEquipment(
+    input: { exerciseId: Uuid; baseRevision: number; tags: string[] },
+    opts: CommandOptions,
+  ): StrengthCommandResult<Required<Exercise>>;
+};
+
+export const backendEquipmentTags: EquipmentTagServer = {
+  locations: () => rows<StrengthLocation>('strength_locations', 'id,name,revision,equipmentTags:equipment_tags'),
+  async setLocationEquipment({ locationId, baseRevision, tags }, opts) {
+    return runCommand(
+      SET_LOCATION_EQUIPMENT,
+      { p_location_id: locationId, p_base_revision: baseRevision, p_tags: tags },
+      opts,
+    );
+  },
+  async setExerciseEquipment({ exerciseId, baseRevision, tags }, opts) {
+    return runCommand(
+      SET_EXERCISE_EQUIPMENT,
+      { p_exercise_id: exerciseId, p_base_revision: baseRevision, p_tags: tags },
       opts,
     );
   },

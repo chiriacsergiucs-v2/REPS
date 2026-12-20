@@ -16,6 +16,7 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: theme.colors.surface200, borderTopColor: theme.colors.cardBorder },
       }}
     >
+      <Tabs.Screen name="journal" options={{ title: t('nav.journal'), tabBarAccessibilityLabel: t('nav.journal') }} />
       <Tabs.Screen name="food" options={{ title: t('nav.food'), tabBarAccessibilityLabel: t('nav.food') }} />
       <Tabs.Screen
         name="strength"

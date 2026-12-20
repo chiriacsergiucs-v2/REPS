@@ -88,6 +88,15 @@ Handoff (track A):
 - Start bundle 119,308 of 119,429 gzip bytes (121 bytes of headroom); texts used only in lazy chunks live in `ro-widgets.ts`.
 - Next F-098 tasks: 759 (Expo renderer and edit mode) and 760 (drag enhancement); 758's trainer-home item is now covered.
 
+## Track A: Task 759 (2026-12-19)
+
+| Task | PR | Status |
+| --- | --- | --- |
+| 759 Expo dashboard renderer and edit mode (client home, trainer home) | #311 | partly done: host, edit mode, routes and 4 of 17 widget views; ready, merge when verify is green |
+
+- Follow-up: native views for the other widgets (Tasks 762 and 763 types), Journal as the landing tab after sign-in.
+- Widget type data now lives in `packages/shared/src/dashboard-specs*.ts`; keep a bundle's imports on the module it needs (start bundle, D-481).
+
 ## Plan update (2026-12-19)
 
 - Dashboard: `pnpm docs:generate` leaves `docs/flow-08/dashboard.html` unchanged (already current at 39 selected features, 201 ACs).

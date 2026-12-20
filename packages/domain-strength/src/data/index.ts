@@ -17,7 +17,7 @@ import type { ActivityServer } from './activity.ts';
 import { backendServer, type StrengthServer } from './server.ts';
 
 export type { CommandOptions, FinishAnswer, ReadError, ReassignAnswer, RevisedSet, StrengthServer } from './server.ts';
-export { backendServer, canonical } from './server.ts';
+export { backendEquipmentTags, backendServer, canonical, type EquipmentTagServer } from './server.ts';
 export type { ActivityServer } from './activity.ts';
 
 let activityServer: Promise<ActivityServer> | null = null;

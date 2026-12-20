@@ -6,7 +6,8 @@
   "description": "Reps copy: t(), the typed Romanian key tables and ro-RO formatting (ADR-014, ADR-032, source-only).",
   "exports": {
     ".": "./src/index.ts",
-    "./activity": "./src/ro-activity.ts"
+    "./activity": "./src/ro-activity.ts",
+    "./widgets": "./src/ro-widgets.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

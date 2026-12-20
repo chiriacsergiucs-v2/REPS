@@ -40,6 +40,8 @@ insert into tap.exposed_function values
   ('public.strength_list_activities(date,date)'),                   -- C-ST-33 (Task 84)
   ('public.strength_reassign_sets(uuid[],uuid,uuid)'),              -- C-ST-34 (Task 244)
   ('public.strength_create_location(uuid,text)'),                   -- C-ST-35 (Task 292)
+  ('public.strength_set_location_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-46 (Task 768)
+  ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.
@@ -86,9 +88,19 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_set_weekly_budget(uuid,jsonb)'),                   -- C-FO-53 (Task 211)
   ('public.food_week_progress(date)');                              -- C-FO-54 (Task 211)
+-- training schedule (Task 156, F-108); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.strength_save_schedule_day(uuid,integer,jsonb)'),        -- C-ST-43 (Task 156)
+  ('public.strength_set_schedule_override(uuid,integer,jsonb)'),    -- C-ST-44 (Task 156)
+  ('public.strength_get_week_schedule(date)');                      -- C-ST-45 (Task 156)
 -- food plan settings (Task 316); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_plan_settings(uuid,jsonb)');                   -- C-FO-56 (Task 316)
+-- personal foods, library recipes and meal ideas (Tasks 139, 290, 281, 313); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
+  ('public.food_search_library(text)'),                            -- C-FO-62 (Task 281)
+  ('public.food_meal_ideas(date,numeric,text)');                   -- C-FO-63 (Task 313)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)
@@ -100,6 +112,10 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.identity_get_recall_state()'),                           -- C-ID-15 (Task 222)
   ('public.identity_dismiss_recall(uuid,jsonb)');                   -- C-ID-16 (Task 222)
+-- weekly check-in (Task 224, F-121); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_get_weekly_checkin(date)'),                     -- C-ID-17 (Task 224)
+  ('public.identity_set_weekly_checkin(uuid,jsonb)');               -- C-ID-18 (Task 224)
 -- food daily series and routine suggestions (Tasks 131, 195); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_daily_series(date,date)'),                          -- C-FO-35 (Task 131)

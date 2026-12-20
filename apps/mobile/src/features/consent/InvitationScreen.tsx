@@ -179,6 +179,9 @@ export function InvitationScreen() {
 
   const { preview } = view;
   const name = trainerOf(preview);
+  // While an accept is held unconfirmed its operation id goes out again on Retry, so the choices it sent stay as they were
+  // (a changed payload under the same id is refused, Task 785).
+  const locked = busy || operationId !== null;
   return (
     <Screen scroll>
       <AppText variant="title">{t('inv.title', { trainer: name })}</AppText>
@@ -190,12 +193,14 @@ export function InvitationScreen() {
         hint={t('inv.scope', { trainer: name })}
         value={workouts}
         onValueChange={setWorkouts}
+        disabled={locked}
       />
       <ToggleRow
         label={t('inv.shareFood')}
         hint={t('inv.scope', { trainer: name })}
         value={nutrition}
         onValueChange={setNutrition}
+        disabled={locked}
       />
       {acceptError ? <StatusBanner tone="error" message={acceptError} /> : null}
       <Button

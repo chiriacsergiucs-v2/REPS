@@ -24,6 +24,7 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-097': 'strength__progress',
   'F-046': 'strength__superset',
   'F-049': 'strength__warmup',
+  'F-054': 'strength__reassign',
   'F-020': '/conexiuni',
 };
 

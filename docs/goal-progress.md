@@ -238,3 +238,21 @@ Still open:
 - Task 189 adds coaching plan tables, but ADR-034 decision 3 says coaching owns no plan table.
 - Task 295 has no reader for its detail level once the trainer read is dropped.
 - ADR-036 open: the initial meal slots and deleting a used slot. ADR-037: the revision sum can repeat (edit plus delete).
+
+## Ready v1 run (goal `goals/ready-2026-12-20.md`, 2026-12-20)
+
+Estimate (information only, D-730): sequential about 1.0 M tokens, batched about 0.8 M, parallel about 1.1 M, mixed about 0.9 M; the plan is the owner's: batches of at most five, run in parallel. Actual: unverified.
+
+| Batch | PR | Tasks | Result |
+| --- | --- | --- | --- |
+| B1 | #364 | 202, 231 | not built: ADR-036 not accepted; Question 787 |
+| B2 | #367 | 224 built; 232, 295 not built | Questions 830-832 |
+| B3 | #368 | 139, 290, 281, 313 built | merged |
+| B4 | #365 | 319, 317 | not built: Task 169 missing, scaling factors unknown; Questions 819, 820 |
+| B5 | #370 | 768, 246 built; 214 partly done | merged |
+| B6 | #366 | 332, 334 | not built: photo limits, scan screen and name lookup missing; Question 833 |
+| B7 | #369 | 156 built; 159, 176 as Proposed ADR-038 and ADR-039; 132 not built | Question 788 |
+
+- All seven pull requests merged on green `verify` (the first run of each draft-to-ready push shows cancelled; the re-run decides).
+- Owner to confirm: ADR-035 time zone for the civil date (Task 139), minimal recipe table shape (Task 281), unit-mismatch reading and the 50-row cap (Task 313), the 4000-character check-in cap (Task 224).
+- Not run: `pnpm test:sql` (no Docker); tests deferred (D-729), rows in `planning/test-gaps.md`.

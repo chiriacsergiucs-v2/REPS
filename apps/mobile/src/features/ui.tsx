@@ -40,50 +40,6 @@ export function Row({ children }: { children: ReactNode }) {
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>{children}</View>;
 }
 
-/** One-of-many choice: a radio group (no option preselected unless `value` says so, BR-038). */
-export function ChoiceGroup<V extends string>({
-  legend,
-  value,
-  options,
-  onChange,
-}: {
-  legend: string;
-  value: V | null;
-  options: ReadonlyArray<{ value: V; label: string }>;
-  onChange: (value: V) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {legend}
-      </AppText>
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.value)}
-            style={{
-              padding: theme.spacing.space2,
-              paddingHorizontal: theme.spacing.space4,
-              borderRadius: theme.radius.md,
-              borderWidth: 1,
-              borderColor: selected ? theme.colors.brand : theme.colors.cardBorder,
-              backgroundColor: theme.colors.surface200,
-            }}
-          >
-            <AppText color={selected ? 'brand' : 'ink'}>{option.label}</AppText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 /** A yes/no choice with a label (a checkbox). */
 export function Toggle({
   label,

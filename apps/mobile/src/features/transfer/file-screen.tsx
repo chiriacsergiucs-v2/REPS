@@ -7,9 +7,9 @@
 // formulas (T-117).
 import { parseCsvText, rawLines, type DateOrder, type DecimalMark, type Delimiter } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner } from '@reps/ui-native';
 import { useState } from 'react';
-import { ChoiceGroup, NoteField, Toggle } from '../ui.tsx';
+import { NoteField, Toggle } from '../ui.tsx';
 import { ResumePanel, SentImportNotice, WizardDraftKeeper } from './draft.tsx';
 import { pickCsvFile } from '../../platform/files.ts';
 import { applyCsvBytes, markUnreadable } from './csv-file.ts';

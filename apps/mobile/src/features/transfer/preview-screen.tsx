@@ -18,12 +18,12 @@ import {
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { newOperationId, newUuid } from '../../platform/features.ts';
 import { DateField } from '../DateField.tsx';
-import { Card, ChoiceGroup, LoadingLine, RetryLine, Row } from '../ui.tsx';
+import { Card, LoadingLine, RetryLine, Row } from '../ui.tsx';
 import {
   pluralText,
   RawRowsTable,

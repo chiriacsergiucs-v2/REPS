@@ -3,11 +3,10 @@
 // unit for every row (BR-039). "Continuă" is disabled until the required fields are mapped and says which are missing.
 import type { LoadUnit } from '@reps/domain-transfer';
 import { t, type MessageKey } from '@reps/i18n';
-import { AppText } from '@reps/ui-native';
+import { AppText, ChoiceGroup } from '@reps/ui-native';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { TextField } from '@reps/ui-native';
-import { ChoiceGroup } from '../ui.tsx';
 import { columnName, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
   headerOf,

@@ -54,8 +54,15 @@ export interface StrengthServer {
   finishSession(payload: Record<string, unknown>, opts: CommandOptions): StrengthCommandResult<FinishAnswer>;
   /** C-ST-11 part (b). */
   resumeSet(exerciseId: Uuid): Promise<Result<ResumeSource | null, ReadError>>;
-  /** C-ST-12: live sessions between two civil dates (null = open), newest first. */
-  listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
+  /**
+   * C-ST-12: live sessions between two civil dates (null = open), newest first. `limit` keeps only the newest that many
+   * (Task 782); left out, every session in the span is read.
+   */
+  listSessions(
+    from: CivilDate | null,
+    to: CivilDate | null,
+    limit?: number,
+  ): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-ST-13. */
   getSession(id: Uuid): Promise<Result<WorkoutSession, NotFound | ReadError>>;
   /** C-ST-09: the full ordered set list. */
@@ -200,8 +207,9 @@ export const backendServer: StrengthServer = {
         ? ok(null)
         : found;
   },
-  async listSessions(from, to) {
-    const found = await read<RawSession[]>('strength_list_sessions', { p_from: from, p_to: to });
+  async listSessions(from, to, limit) {
+    const args = limit === undefined ? { p_from: from, p_to: to } : { p_from: from, p_to: to, p_limit: limit };
+    const found = await read<RawSession[]>('strength_list_sessions', args);
     return found.ok ? ok(found.value.map(toSession)) : found;
   },
   async getSession(id) {

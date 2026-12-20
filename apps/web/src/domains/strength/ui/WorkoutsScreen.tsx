@@ -34,6 +34,8 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
+  // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
+  const readSize = useRef(PAGE + 1);
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [offerShown, setOfferShown] = useState(() => !importOfferDismissed(accountId));
@@ -44,7 +46,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
   useEffect(() => {
     let live = true;
     const loadSessions = () =>
-      data.listSessions(null, null).then((r) => live && setSessions(r.ok ? r.value : 'failed'));
+      data.listSessions(null, null, readSize.current).then((r) => live && setSessions(r.ok ? r.value : 'failed'));
     void data.loadDraft(accountId).then(async (r) => {
       if (!live) return;
       const found = r.ok ? r.value : null;
@@ -73,6 +75,13 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
     // Runs once per screen: a launch retry, not a retry on every connectivity change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId]);
+
+  const showMore = async () => {
+    readSize.current = shown + PAGE + 1;
+    const found = await data.listSessions(null, null, readSize.current);
+    setSessions(found.ok ? found.value : 'failed');
+    setShown((n) => n + PAGE);
+  };
 
   const start = async () => {
     const started = await data.startDraft({ accountId, now: now(), zone });
@@ -176,7 +185,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
         </ul>
       ) : null}
       {Array.isArray(sessions) && sessions.length > shown ? (
-        <Button variant="secondary" onPress={() => setShown((n) => n + PAGE)}>
+        <Button variant="secondary" onPress={() => void showMore()}>
           {t('workouts.loadMore')}
         </Button>
       ) : null}

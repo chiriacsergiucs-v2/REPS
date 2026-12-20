@@ -7,7 +7,7 @@ import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
@@ -22,6 +22,8 @@ export function WorkoutsScreen() {
   const [draft, setDraft] = useState<DraftState>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
+  // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
+  const readSize = useRef(PAGE + 1);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -29,7 +31,9 @@ export function WorkoutsScreen() {
     if (accountId === null) return;
     let live = true;
     const loadSessions = () =>
-      strengthData.listSessions(null, null).then((r) => live && setSessions(r.ok ? r.value : 'failed'));
+      strengthData
+        .listSessions(null, null, readSize.current)
+        .then((r) => live && setSessions(r.ok ? r.value : 'failed'));
     void strengthData.loadDraft(accountId).then(async (r) => {
       if (!live) return;
       const found = r.ok ? r.value : null;
@@ -63,7 +67,9 @@ export function WorkoutsScreen() {
     if (refocus === 0 || accountId === null) return;
     let live = true;
     void strengthData.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
-    void strengthData.listSessions(null, null).then((r) => live && setSessions(r.ok ? r.value : 'failed'));
+    void strengthData
+      .listSessions(null, null, readSize.current)
+      .then((r) => live && setSessions(r.ok ? r.value : 'failed'));
     return () => {
       live = false;
     };
@@ -75,6 +81,13 @@ export function WorkoutsScreen() {
     const done = await strengthData.discardDraft(other);
     if (!done.ok) return setMessage(t('active.unconfirmedNoDiscard'));
     setDraft(null);
+  };
+
+  const showMore = async () => {
+    readSize.current = shown + PAGE + 1;
+    const found = await strengthData.listSessions(null, null, readSize.current);
+    setSessions(found.ok ? found.value : 'failed');
+    setShown((n) => n + PAGE);
   };
 
   const start = async () => {
@@ -109,7 +122,9 @@ export function WorkoutsScreen() {
       case 'finished':
       case 'already_confirmed':
         setDraft(null);
-        return void strengthData.listSessions(null, null).then((r) => setSessions(r.ok ? r.value : 'failed'));
+        return void strengthData
+          .listSessions(null, null, readSize.current)
+          .then((r) => setSessions(r.ok ? r.value : 'failed'));
       case 'unconfirmed':
         setDraft(outcome.draft);
         return setMessage(t('active.unconfirmed'));
@@ -166,7 +181,7 @@ export function WorkoutsScreen() {
             ))
         : null}
       {Array.isArray(sessions) && sessions.length > shown ? (
-        <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => setShown((n) => n + PAGE)} />
+        <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
       ) : null}
     </Screen>
   );

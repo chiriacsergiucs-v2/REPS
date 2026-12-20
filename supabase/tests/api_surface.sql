@@ -27,6 +27,7 @@ insert into tap.exposed_function values
   ('public.strength_finish_session(uuid,jsonb)'),                   -- C-ST-08 (WP-041)
   ('public.strength_resume_set(uuid)'),                             -- C-ST-11 (WP-042)
   ('public.strength_list_sessions(date,date)'),                     -- C-ST-12 (WP-042)
+  ('public.strength_list_sessions(date,date,integer)'),             -- C-ST-12 bounded (Task 782)
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
   ('public.strength_revise_session(uuid,uuid,integer,jsonb)'),      -- C-ST-09 (WP-042)
   ('public.strength_set_session_deleted(uuid,uuid,integer,boolean)'), -- C-ST-10 (WP-042)

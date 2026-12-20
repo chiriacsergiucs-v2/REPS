@@ -22,20 +22,30 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const [busy, setBusy] = useState(false);
   const today = civilDateAt(now(), zone);
 
-  const loadSessions = useCallback(
-    () => data.listSessions(null, null).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
-    [data],
-  );
   const unread = useUnreadNotes(ctx);
+  // Task 782: the card shows the newest session, so it reads one; only with unread notes does it read on to find the
+  // newest session that has one.
+  const readAll = unread.size > 0;
+  const loadSessions = useCallback(
+    () => data.listSessions(null, null, readAll ? undefined : 1).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
+    [data, readAll],
+  );
 
   useEffect(() => {
     let live = true;
     void data.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
+    return () => {
+      live = false;
+    };
+  }, [data, accountId]);
+
+  useEffect(() => {
+    let live = true;
     void loadSessions().then((found) => live && setSessions(found));
     return () => {
       live = false;
     };
-  }, [data, accountId, loadSessions]);
+  }, [loadSessions]);
 
   const start = async () => {
     setMessage(null);

@@ -41,7 +41,7 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
   // UIAC-SCR055-02: with no confirmed session there is nothing to download (a read, not an export event).
   useEffect(() => {
     let live = true;
-    void ctx.data.listSessions(null, null).then((r) => {
+    void ctx.data.listSessions(null, null, 1).then((r) => {
       if (live) setState(r.ok && r.value.length === 0 ? 'none' : 'idle');
     });
     return () => {

@@ -3301,6 +3301,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 787,
+      "title": "Do you accept ADR-036 (meal slots as a reference table; slot and entry time on food entries) and answer its open questions: the initial slots a new owner starts with (none are seeded now), whether a slot that entries use can be deleted and what those entries show, and whether the slot set is one per owner? Tasks 202 and 231 wait for it; Task 231 also needs the screen to follow the slot table of decision G4, not the label layer of Task 230.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -88,6 +88,15 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
 
 export type { RouteDef };
 
+/** A path segment decoded, or null for a malformed escape such as `%` (the route does not match: Not found, Task 775). */
+function decodeSegment(part: string): string | null {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return null;
+  }
+}
+
 export function matchRoute(path: string, routes: ReadonlyArray<RouteDef> = ROUTES) {
   const parts = path.split('/').filter(Boolean);
   for (const route of routes) {
@@ -97,7 +106,9 @@ export function matchRoute(path: string, routes: ReadonlyArray<RouteDef> = ROUTE
     const hit = pattern.every((seg, i) => {
       const part = parts[i] ?? '';
       if (seg.startsWith(':')) {
-        params[seg.slice(1)] = decodeURIComponent(part);
+        const value = decodeSegment(part);
+        if (value === null) return false;
+        params[seg.slice(1)] = value;
         return true;
       }
       return seg === part;

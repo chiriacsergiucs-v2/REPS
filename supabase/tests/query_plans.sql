@@ -4,7 +4,7 @@
 -- the statistics and the rows are rolled back with it. Index and report only: no budget (D-604).
 begin;
 \ir _helpers.psql
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email, aud, role)
 select ('7d000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'qp' || g || '@example.test', 'authenticated',
@@ -47,6 +47,13 @@ select ok(tap.uses(tap.plan_of(:me, $$ select * from public.food_day_totals wher
   'food_entries_client_day'), 'T-199 the owner day totals (food_day_totals) use food_entries_client_day');
 select ok(tap.uses(tap.plan_of(:me, $$ select * from public.food_week_totals where week_start = '2026-10-05' $$),
   'food_entries_client_day'), 'T-199 the owner weekly totals (food_week_totals) use food_entries_client_day');
+-- Task 131 (C-FO-35 food_daily_series): the range read of both views it uses, one account, a date range.
+select ok(tap.uses(tap.plan_of(:me, $$ select * from public.food_day_totals
+                                       where journal_date between '2026-10-05' and '2026-10-31' $$),
+  'food_entries_client_day'), 'T-199 the daily series energy range (food_day_totals) uses food_entries_client_day');
+select ok(tap.uses(tap.plan_of(:me, $$ select * from public.food_day_macro_totals
+                                       where journal_date between '2026-10-05' and '2026-10-31' $$),
+  'food_entries_client_day'), 'T-199 the daily series macro range (food_day_macro_totals) uses food_entries_client_day');
 select ok(tap.uses(tap.plan_of(:me, $$ select * from public.strength_week_summary where week_start = '2026-10-05' $$),
   'strength_sessions_client_date'), 'T-199 the owner weekly strength summary (strength_week_summary) uses strength_sessions_client_date');
 select ok(tap.uses(tap.plan_of(:me, $$ select id from public.food_entries where client_id = (select auth.uid())

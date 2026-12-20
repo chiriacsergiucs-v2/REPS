@@ -252,6 +252,8 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
   const [comments, reload] = useLoad(read);
   const [open, setOpen] = useState<{ editing: SessionComment | null } | null>(null);
   const [text, setText] = useState('');
+  // A delete or an undo the server did not take says why (commandText), instead of only reading again.
+  const [failure, setFailure] = useState<string | null>(null);
   const visibleTo =
     audience.length > 0 ? t('comment.visibleTo', { trainers: audience.join(', ') }) : t('comment.onlyYou');
 
@@ -276,11 +278,12 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
   const [send, go, reset] = useSender(run, done);
 
   const remove = (c: SessionComment) => {
+    setFailure(null);
     void data
       .setSessionCommentDeleted({ commentId: c.id, baseRevision: c.revision, deleted: true }, opts())
       .then((answer) => {
         reload();
-        if (!answer.ok) return;
+        if (!answer.ok) return setFailure(commandText(answer.error));
         const removed = answer.value;
         toast.show({
           text: t('comment.deleted'),
@@ -293,7 +296,10 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
                   { commentId: removed.id, baseRevision: removed.revision, deleted: false },
                   opts(),
                 )
-                .then(reload),
+                .then((back) => {
+                  reload();
+                  setFailure(back.ok ? null : commandText(back.error));
+                }),
           },
         });
       });
@@ -306,6 +312,11 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
       <h2 id="coaching-comments">{t('session.comments')}</h2>
       {comments.status === 'loading' ? <LoadingState rows={1} /> : null}
       {comments.status === 'error' ? <Retry onRetry={reload} /> : null}
+      {failure ? (
+        <p className="field__error" role="alert">
+          {failure}
+        </p>
+      ) : null}
       {live.map((c) => (
         <article key={c.id} className="coaching__item">
           <header className="coaching__meta">

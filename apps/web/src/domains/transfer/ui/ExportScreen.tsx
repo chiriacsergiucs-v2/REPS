@@ -31,7 +31,8 @@ export const browserSave: SaveFile = ({ fileName, text }) => {
   anchor.href = url;
   anchor.download = fileName;
   anchor.click();
-  URL.revokeObjectURL(url);
+  // Revoked later, as the summary picture does (routes/summary-picture.ts): Safari and iOS read the URL after click().
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 
 export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext; save?: SaveFile }): ReactElement {

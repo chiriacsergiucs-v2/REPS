@@ -15,7 +15,11 @@ export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T>, () =
   useEffect(() => {
     let live = true;
     void read().then((result) => {
-      if (live) setState(result.ok ? { status: 'ready', value: result.value } : { status: 'error' });
+      if (!live) return;
+      // A refetch that fails after a read succeeded (offline focus refetch) keeps the panel it already shows.
+      setState((prev) =>
+        result.ok ? { status: 'ready', value: result.value } : prev.status === 'ready' ? prev : { status: 'error' },
+      );
     });
     return () => {
       live = false;

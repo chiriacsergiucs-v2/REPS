@@ -3301,6 +3301,33 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 787,
+      "title": "Task 232 (Day review): F-039 is not selected into the approved scope and ADR-037 is Proposed. Do you want F-039 selected (scope change C5) and ADR-037 accepted, so the day review table, command and consent-gated trainer read can be built? Until then the task is not built (CLAUDE.md Scope).",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 788,
+      "title": "Task 295 (Detail level on imported activities): which detail levels exist, and which is the default? The records name only the example of hiding the exact start time; the set of levels is a product fact and is not invented. F-063 (per-activity detail visibility) is also not selected into the approved scope, and with no trainer path (Questions 67 and 58) the column has no reader to hide fields from. Select F-063 and name the levels, or drop Task 295?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 789,
+      "title": "Task 224 (Weekly check-in): is there a product limit on the length of the check-in text? The table refuses a body over 4000 characters as a storage guard only (typed invalid, never cut); the records give no limit.",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -28,8 +28,8 @@ import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native'
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
+import { useLoad } from '../useLoad.ts';
 import { setSummary, shortDate } from './shared.ts';
-import { useKeyedLoad } from './use-keyed-load.ts';
 
 type Row = { session: WorkoutSession; set: PerformedSet };
 
@@ -114,9 +114,10 @@ function ProgressSection({ points, today }: { points: ReadonlyArray<ProgressPoin
 
 export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
   const { accountId, today } = useJournalContext();
-  const [sessions, reload] = useKeyedLoad(accountId === null ? null : `${accountId}|history`, () =>
-    strengthData.listSessions(null, null),
-  );
+  const [sessions, reload] = useLoad(() => strengthData.listSessions(null, null), {
+    key: accountId === null ? null : `${accountId}|history`,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
   if (accountId === null) return null;
 
   if (sessions.status !== 'ready') {

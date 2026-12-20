@@ -23,9 +23,9 @@ import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
+import { useLoad } from '../useLoad.ts';
 import { SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, setSummary } from './shared.ts';
-import { useKeyedLoad } from './use-keyed-load.ts';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const toRevised = (s: PerformedSet): RevisedSet => ({
@@ -45,7 +45,10 @@ type Shown = { key: string; session: WorkoutSession; after: unknown };
 export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coaching?: ReactNode }) {
   const { accountId, online } = useJournalContext();
   const key = accountId === null ? null : `${accountId}|session|${sessionId}`;
-  const [load, reload] = useKeyedLoad(key, () => strengthData.getSession(sessionId));
+  const [load, reload] = useLoad(() => strengthData.getSession(sessionId), {
+    key,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
   // A command's answer replaces the read at once; a later read replaces that (`after` is the read it was made after).
   const [override, setOverride] = useState<Shown | null>(null);
   const [deleted, setDeleted] = useState<Shown | null>(null);

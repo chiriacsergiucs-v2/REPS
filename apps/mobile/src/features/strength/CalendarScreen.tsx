@@ -10,8 +10,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
+import { useLoad } from '../useLoad.ts';
 import { pluralText, setsText } from './shared.ts';
-import { useKeyedLoad } from './use-keyed-load.ts';
 
 /** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's accessibility name. */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => {
@@ -32,12 +32,14 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   const theme = useTheme();
   const { accountId, today } = useJournalContext();
   const [chosen, setChosen] = useState<CivilDate | null>(null);
-  const [days, reloadDays] = useKeyedLoad(accountId === null ? null : `${accountId}|calendar`, () =>
-    strengthData.calendarDays(),
-  );
-  const [sessions] = useKeyedLoad(accountId === null || chosen === null ? null : `${accountId}|day|${chosen}`, () =>
-    strengthData.listSessions(chosen, chosen),
-  );
+  const [days, reloadDays] = useLoad(() => strengthData.calendarDays(), {
+    key: accountId === null ? null : `${accountId}|calendar`,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
+  const [sessions] = useLoad(() => strengthData.listSessions(chosen, chosen), {
+    key: accountId === null || chosen === null ? null : `${accountId}|day|${chosen}`,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
   const [message, setMessage] = useState<string | null>(null);
   // The single-session read is keyed like the other reads: it answers for the account and the date it was started for, and
   // an answer for another account or an older tap is dropped (it never opens a session of another person or day).

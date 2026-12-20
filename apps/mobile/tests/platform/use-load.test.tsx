@@ -1,5 +1,6 @@
-// Task 750 (planning/test-gaps.md row 746): useKeyedLoad. Loads per key, reads as loading for another key's answer,
-// sends `unauthenticated` to sign-in, reads again on focus and on `reload`, and shows the error path.
+// Task 750 (planning/test-gaps.md row 746): the keyed form of useLoad (Task 786 merged useKeyedLoad into
+// features/useLoad.ts). Loads per key, reads as loading for another key's answer, sends `unauthenticated` to sign-in,
+// reads again on focus and on `reload`, and shows the error path.
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { ok, err } from '@reps/shared/result';
 
@@ -11,9 +12,8 @@ jest.mock('expo-router', () => {
     useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
   };
 });
-jest.mock('../../src/features/routes.ts', () => ({ strengthRoutes: { signIn: () => mockSignIn() } }));
 
-import { useKeyedLoad } from '../../src/features/strength/use-keyed-load.ts';
+import { useLoad } from '../../src/features/useLoad.ts';
 
 type E = { kind: 'offline' } | { kind: 'unauthenticated' } | { kind: 'boom' };
 
@@ -27,10 +27,10 @@ function deferred<T>() {
 
 beforeEach(() => mockSignIn.mockClear());
 
-describe('useKeyedLoad', () => {
+describe('useLoad with a key', () => {
   it('reads nothing while the key is null', async () => {
     const read = jest.fn(async () => ok('x'));
-    const { result } = await renderHook(() => useKeyedLoad<string, E>(null, read));
+    const { result } = await renderHook(() => useLoad<string, E>(read, { key: null, onUnauthenticated: mockSignIn }));
     expect(result.current[0]).toEqual({ status: 'loading' });
     expect(read).not.toHaveBeenCalled();
   });
@@ -38,7 +38,7 @@ describe('useKeyedLoad', () => {
   it('loads, then holds the value for the key', async () => {
     const gate = deferred<ReturnType<typeof ok<string>>>();
     const read = jest.fn(() => gate.promise);
-    const { result } = await renderHook(() => useKeyedLoad<string, E>('a', read));
+    const { result } = await renderHook(() => useLoad<string, E>(read, { key: 'a', onUnauthenticated: mockSignIn }));
     expect(result.current[0]).toEqual({ status: 'loading' });
     await act(async () => gate.resolve(ok('one')));
     await waitFor(() => expect(result.current[0]).toEqual({ status: 'ready', value: 'one' }));
@@ -49,9 +49,12 @@ describe('useKeyedLoad', () => {
     const second = deferred<ReturnType<typeof ok<string>>>();
     let calls = 0;
     const read = jest.fn(() => (++calls === 1 ? Promise.resolve(ok('for-a')) : second.promise));
-    const { result, rerender } = await renderHook(({ k }: { k: string }) => useKeyedLoad<string, E>(k, read), {
-      initialProps: { k: 'a' },
-    });
+    const { result, rerender } = await renderHook(
+      ({ k }: { k: string }) => useLoad<string, E>(read, { key: k, onUnauthenticated: mockSignIn }),
+      {
+        initialProps: { k: 'a' },
+      },
+    );
     await waitFor(() => expect(result.current[0]).toEqual({ status: 'ready', value: 'for-a' }));
     await rerender({ k: 'b' });
     expect(result.current[0]).toEqual({ status: 'loading' });
@@ -65,9 +68,12 @@ describe('useKeyedLoad', () => {
     const second = deferred<ReturnType<typeof ok<string>>>();
     const pending = [first, second];
     const read = jest.fn(() => (pending.shift() ?? second).promise);
-    const { result, rerender } = await renderHook(({ k }: { k: string }) => useKeyedLoad<string, E>(k, read), {
-      initialProps: { k: 'a' },
-    });
+    const { result, rerender } = await renderHook(
+      ({ k }: { k: string }) => useLoad<string, E>(read, { key: k, onUnauthenticated: mockSignIn }),
+      {
+        initialProps: { k: 'a' },
+      },
+    );
     await rerender({ k: 'b' });
     await act(async () => first.resolve(ok('stale-a')));
     expect(result.current[0]).toEqual({ status: 'loading' });
@@ -78,7 +84,7 @@ describe('useKeyedLoad', () => {
   it('reads again on reload and shows the new answer', async () => {
     let n = 0;
     const read = jest.fn(async () => ok(`v${++n}`));
-    const { result } = await renderHook(() => useKeyedLoad<string, E>('a', read));
+    const { result } = await renderHook(() => useLoad<string, E>(read, { key: 'a', onUnauthenticated: mockSignIn }));
     await waitFor(() => expect(result.current[0]).toEqual({ status: 'ready', value: 'v1' }));
     await act(async () => result.current[1]());
     await waitFor(() => expect(result.current[0]).toEqual({ status: 'ready', value: 'v2' }));
@@ -87,14 +93,14 @@ describe('useKeyedLoad', () => {
 
   it('shows an error answer as the error state', async () => {
     const read = jest.fn(async () => err<E>({ kind: 'offline' }));
-    const { result } = await renderHook(() => useKeyedLoad<string, E>('a', read));
+    const { result } = await renderHook(() => useLoad<string, E>(read, { key: 'a', onUnauthenticated: mockSignIn }));
     await waitFor(() => expect(result.current[0]).toEqual({ status: 'error', error: { kind: 'offline' } }));
     expect(mockSignIn).not.toHaveBeenCalled();
   });
 
   it('opens sign-in on `unauthenticated` and does not store the answer', async () => {
     const read = jest.fn(async () => err<E>({ kind: 'unauthenticated' }));
-    const { result } = await renderHook(() => useKeyedLoad<string, E>('a', read));
+    const { result } = await renderHook(() => useLoad<string, E>(read, { key: 'a', onUnauthenticated: mockSignIn }));
     await waitFor(() => expect(mockSignIn).toHaveBeenCalledTimes(1));
     expect(result.current[0]).toEqual({ status: 'loading' });
   });
@@ -103,7 +109,8 @@ describe('useKeyedLoad', () => {
     const readA = jest.fn(async () => ok('A'));
     const readB = jest.fn(async () => ok('B'));
     const { result, rerender } = await renderHook(
-      ({ r }: { r: () => Promise<ReturnType<typeof ok<string>>> }) => useKeyedLoad<string, E>('a', r),
+      ({ r }: { r: () => Promise<ReturnType<typeof ok<string>>> }) =>
+        useLoad<string, E>(r, { key: 'a', onUnauthenticated: mockSignIn }),
       { initialProps: { r: readA } },
     );
     await waitFor(() => expect(result.current[0]).toEqual({ status: 'ready', value: 'A' }));

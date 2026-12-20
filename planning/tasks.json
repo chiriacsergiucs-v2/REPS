@@ -20212,7 +20212,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Not built (missing facts, never guessed): (1) a place has no equipment-tag list anywhere: strength_equipment (20261210000250) holds only bar, collars and plate pairs, so there is nothing to filter against; (2) no function writes strength_exercises.equipment_needed and strength_my_exercises does not return it, and no tag vocabulary or content source exists (Question 18: library starts empty; PO-046 in the plan asks for the content source, open); (3) F-052 Equipment profiles by training location is conditional and not in the approved scope (docs/flow-10/scope-manifest.json), and PT-546 lists an owner scope decision as a dependency. Needs an owner answer on the tag vocabulary and where a place and an exercise get their tags, and the scope decision for F-052; then a data task (read and write the tags) before this screen task."
+        }
+      ],
       "was": [
         "PT-546"
       ],

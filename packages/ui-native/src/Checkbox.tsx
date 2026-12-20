@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
 
 export type CheckboxProps = {
@@ -45,11 +46,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
           <AppText>{label}</AppText>
         </View>
       </Pressable>
-      {errorText ? (
-        <AppText variant="caption" color="ink">
-          {errorText}
-        </AppText>
-      ) : null}
+      {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );
 }

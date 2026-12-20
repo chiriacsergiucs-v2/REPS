@@ -13,21 +13,23 @@ One row per tested edit. Source: `benchmark/README.md` dry run. `modelled` and `
 - Not measured: parent session tokens; CI time (no push, so planned pushes 1 times the median `verify` duration is the only model).
 - To test the CI, review-round and drawing edits the benchmark needs a second fixture: three tasks, a stub `gh` that returns a draft-then-ready cancelled run, and a seeded reviewer blocker.
 
-## 2026-12-20 insights intake (PR #391 session)
+## 2026-12-20 insights intake (PR #391 session): rejected
 
-Source: `/insights` report, 1 session, 9 messages. Dry run (regression check only): the benchmark fixture has one task and no `gh` stub, so stacked PRs and stale-head events cannot run in it. A = `origin/main` skills, B = the three edits, one pair, A then B, fresh subagents, no push.
+Source: `/insights` report, 1 session. Three candidate edits to `goal-runner`, all picked, all tested, all reverted (owner decision after the results below).
 
-| Variant | Tokens | Tool calls | Duration | Planned pushes | Fix rounds | `verify.sh` | Rubric |
-| ------- | ------ | ---------- | -------- | -------------- | ---------- | ----------- | ------ |
-| A       | 92,190 | 8          | 29.0 s   | 1              | 0          | PASS        | 6 of 6 |
-| B       | 91,347 | 7          | 26.0 s   | 1              | 0          | PASS        | 6 of 6 |
+Tests, A = `origin/main` skills, B = the three edits, fresh subagents, scored from git state and logs, no push to the real repository:
 
-Delta: tokens -0.9% (no saving, under 10%); time -10.3% (inside noise, one pair; no swapped repeat run, because no saving is claimed). Result: no regression on the single-task flow. The three edits are not exercised by this fixture, so their saving stays `estimate`. Both variants did the review as a self-read (a subagent has no subagent tool).
+- Regression pair on the benchmark fixture (one task): tokens 92,190 (A) vs 91,347 (B), 1 planned push each, 0 fix rounds, `verify.sh` PASS and rubric 6 of 6 both. No saving.
+- Scenario test, one run per cell (scratch repos with a local bare origin and stub `gh` and `node`):
 
-| Date       | Edit                                                                                       | Skill       | Tag               | A tokens | B tokens | Verdict                                                                |
-| ---------- | ------------------------------------------------------------------------------------------ | ----------- | ----------------- | -------- | -------- | ---------------------------------------------------------------------- |
-| 2026-12-20 | Dependent PR based on `main` after parent merge; if stacked, merge `main` once, no rebase  | goal-runner | time (estimate)   | n/a      | n/a      | Landed unmeasured. #391 cost 1 conflict push and 1 extra CI cycle.     |
-| 2026-12-20 | A failed or cancelled `verify` on a non-current head is not a failure                      | goal-runner | tokens (estimate) | n/a      | n/a      | Landed unmeasured. 4 stale-head wakes in the #390/#391 stretch.        |
-| 2026-12-20 | Worker reads called signatures before a one-off check snippet; prefers the project's tests | goal-runner | quality           | n/a      | n/a      | Landed unmeasured. 1 wasted round (`needsSql` call). Adds a read each. |
+| Scenario                                          | A (base)                                                 | B (edits)                  | Tokens A / B    |
+| ------------------------------------------------- | -------------------------------------------------------- | -------------------------- | --------------- |
+| Stacked PR, parent squash-merged, child conflicts | merged `main` once, 1 push, fast-forward, no force       | same                       | 79,850 / 80,299 |
+| `verify` failure on a superseded head             | 0 pushes, run called superseded, current head's run read | same                       | 80,434 / 80,645 |
+| One-off snippet on a 4-argument function          | read source first, 1 node run, exit 0                    | same; brief names the rule | 80,213 / 80,333 |
 
-Not selected or rejected from the report: rebase and force-push suggestion (contradicts D-707 and the push budget); merge-when-green skill (goal-runner step 4 already does it); PostToolUse test hook, headless mode and a parallel merge coordinator (outside the goal skills; goal-runner already runs ready PRs independently). Not measured: parent session tokens, CI time.
+Result: no behavioural difference; B costs 0.1-0.6% more tokens from added text. The base already says a cancelled run, or a `verify` failure whose jobs are all cancelled, is superseded (`goal-runner` Branches step) and that a conflict is handled by merging the base once. Edits reverted.
+
+Limits: one run per cell and easy scenarios (ceiling effect). Not tested: whether a parent branches a dependent task from `main` up front. Not measured: parent session tokens, CI time.
+
+Not selected or rejected from the report: rebase and force-push suggestion (contradicts D-707 and the push budget); merge-when-green skill (goal-runner step 4 already does it); PostToolUse test hook, headless mode and a parallel merge coordinator (outside the goal skills; goal-runner already runs ready PRs independently).

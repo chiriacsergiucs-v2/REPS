@@ -16,7 +16,8 @@ jest.mock('expo-router', () => {
     replace: jest.fn(),
     canGoBack: jest.fn(() => true),
   };
-  return { router, useRouter: () => router };
+  // Focus is not simulated: the refocus read (Task 777) runs only after a second focus.
+  return { router, useRouter: () => router, useFocusEffect: () => undefined };
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({

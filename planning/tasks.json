@@ -14095,7 +14095,7 @@
       "title": "Raise the OPEN item for the carbohydrate timing rule and the FuelRule type",
       "epic": 131,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14114,11 +14114,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request: this batch (task/b7-ready-2026-12-20). The OPEN item is Question 101, answered 2026-12-17 (trainers write the rule; default 1-2 g/kg carbohydrate 2-3 hours before the session, advisory only; weekly cap trainer-set, no default; decisions.md is frozen, D-728). docs/adr/ADR-038-fuel-rule-type.md (Proposed, indexed in docs/adr/ADR-000-index.md) lists the rule fields and the decision that closes the item (acceptance 1), marks the cap unconfirmed with no default and \"up to 3 a week\" as a competitor description (acceptance 2), and raises three open questions for the owner (client with no trainer, range or single figure, source of body weight). No rule value is written anywhere. Docs checks run locally (see PR). No code.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Built in goal ready-2026-12-20 batch B7; ADR-038 proposed for the owner to accept."
         }
       ],
       "was": [

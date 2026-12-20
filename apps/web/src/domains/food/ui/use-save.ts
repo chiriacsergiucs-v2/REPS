@@ -79,7 +79,9 @@ export function useSave<T>(onSaved: (value: T) => void): SaveCycle<T> {
 
   const save = useCallback(
     (send: Send<T>, intent: SaveIntent) => {
-      pending.current ??= { intent, send };
+      // Always the intent on screen: after an unauthenticated answer the user may have edited the form, and the old
+      // payload must not be resent (Task 773). The pending store still resends the held id for an unchanged payload.
+      pending.current = { intent, send };
       void attempt();
     },
     [attempt],

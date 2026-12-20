@@ -21211,7 +21211,7 @@
         },
         {
           "date": "2026-12-20",
-          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+          "note": "Built: food_plan_settings table and command (pull request #352)"
         }
       ],
       "was": [

@@ -65,6 +65,17 @@ describe('T-218 impact matcher', () => {
     ['M\tdocs/flow-13/release.md', 'full'],
     ['M\tdocs/research/dashboard/app/src/auth.ts', 'full'],
     ['', 'full'],
+    // Cases kept from the retired docs-only-matcher.sh test (Task 813).
+    ['M\tdocs/flow-08/dashboard.html', 'docs'],
+    ['M\tdocs/research/dashboard/README.md', 'docs'],
+    ['M\tdocs/flow-01/stage-report.md\nM\tpackage.json', 'full'],
+    ['M\tpnpm-lock.yaml', 'full'],
+    ['M\tscripts/check-docs.mjs', 'full'],
+    ['M\tsrc/readme.mdx', 'full'],
+    ['M\tdocs/notes with spaces.md', 'full'],
+    ['C075\tdocs/a.md\tdocs/c.md', 'full'],
+    ['T\tdocs/a.md', 'full'],
+    ['docs/a.md', 'full'],
   ])('classifies %s as %s', (input, mode) => {
     expect(classify(input, 'pull_request')).toBe(mode);
   });

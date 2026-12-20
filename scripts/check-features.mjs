@@ -5,10 +5,6 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const errors = [];
 const file = 'docs/flow-02/features.json';
-if (!existsSync(file)) {
-  console.log('features: not produced yet (FLOW 02 pending) — skipped');
-  process.exit(0);
-}
 const features = JSON.parse(readFileSync(file, 'utf8'));
 const W = {
   value: 0.25,

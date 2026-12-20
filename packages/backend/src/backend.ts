@@ -483,7 +483,8 @@ export async function callFunction(name: string, args: Record<string, unknown>):
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
  * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
  * than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
- * for a read over a span of civil dates; it too only asks for less.
+ * for a read over a span of civil dates; it too only asks for less. The read runs under the D-451 timeout: no answer
+ * within it is `Unconfirmed`, as for `callFunction`.
  */
 export async function query<Row>(
   table: string,
@@ -498,7 +499,9 @@ export async function query<Row>(
     let request = api.from(table).select(columns);
     for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
     if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
-    const { data, error, status } = await request;
+    const answered = await withTimeout((signal) => request.abortSignal(signal));
+    if (answered.timedOut) return err({ kind: 'unconfirmed' });
+    const { data, error, status } = answered.value;
     if (!error) return ok((data ?? []) as Row[]);
     if (status === 401) return err({ kind: 'unauthenticated' });
     if (status === 0 || !error.code) return err({ kind: 'unconfirmed' });

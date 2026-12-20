@@ -34,3 +34,12 @@ same two REST reads (predecessor CI run on `main` succeeded; the commit belongs 
 request into `main`). The conditions, their order and the fail-closed default are unchanged: any error, a forced push,
 a non-ancestor, a pending or missing run or a release association gives `false` and a full run. This changes no gate.
 Its T-218 unit cases are deferred by D-729 (`planning/test-gaps.md`); the first `main` push after the merge is watched.
+
+## Correction — progress log and goal files are documentation (2026-12-20)
+
+`docs/goal-progress.md` and the goal files `goals/<name>.md` (not `goals/reports/`, already allowed) were unknown paths
+to `scripts/ci/impact-matcher.mjs`, so a pull request that only appended to the run log ran every stage, including the
+product build and UI tests. They are prose that no build, test or script reads (`docs:check` still runs in S0), so they
+join the explicitly recognized documentation paths. A pull request that also changes `planning/test-gaps.md` now
+classifies as `dashboard`, as before for planning files; any other unknown path still gives `full`. Its T-218 cases
+are in `tests/ci/impact-matcher.test.mjs`.

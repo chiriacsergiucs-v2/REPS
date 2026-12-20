@@ -40,8 +40,8 @@ insert into tap.exposed_function values
   ('public.strength_list_activities(date,date)'),                   -- C-ST-33 (Task 84)
   ('public.strength_reassign_sets(uuid[],uuid,uuid)'),              -- C-ST-34 (Task 244)
   ('public.strength_create_location(uuid,text)'),                   -- C-ST-35 (Task 292)
-  ('public.strength_set_location_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-43 (Task 768)
-  ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-44 (Task 768)
+  ('public.strength_set_location_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-46 (Task 768)
+  ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.
@@ -88,6 +88,11 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_set_weekly_budget(uuid,jsonb)'),                   -- C-FO-53 (Task 211)
   ('public.food_week_progress(date)');                              -- C-FO-54 (Task 211)
+-- training schedule (Task 156, F-108); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.strength_save_schedule_day(uuid,integer,jsonb)'),        -- C-ST-43 (Task 156)
+  ('public.strength_set_schedule_override(uuid,integer,jsonb)'),    -- C-ST-44 (Task 156)
+  ('public.strength_get_week_schedule(date)');                      -- C-ST-45 (Task 156)
 -- food plan settings (Task 316); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_plan_settings(uuid,jsonb)');                   -- C-FO-56 (Task 316)

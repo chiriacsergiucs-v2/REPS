@@ -12,10 +12,10 @@ export type Exercise = {
   id: Uuid;
   name: string;
   revision: number;
-  /** Equipment tags the exercise needs (Task 768, C-ST-44); free text stored trimmed and lower-case; absent or empty = none. */
+  /** Equipment tags the exercise needs (Task 768, C-ST-47); free text stored trimmed and lower-case; absent or empty = none. */
   equipmentNeeded?: string[];
 };
-/** A place of the owner with its equipment tags (Task 768, C-ST-43). */
+/** A place of the owner with its equipment tags (Task 768, C-ST-46). */
 export type StrengthLocation = { id: Uuid; name: string; revision: number; equipmentTags: string[] };
 export type SetInput = {
   id: Uuid;

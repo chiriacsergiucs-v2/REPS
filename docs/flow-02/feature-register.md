@@ -59,7 +59,7 @@ the owner selects V1 scope later (APF line 14).
 | F-049 | Mark a set as warm-up | strength | conditional | 72 | 1 | F-018 | medium |
 | F-050 | Record perceived effort on a set | strength | conditional | 60.5 | 1 | F-018 | medium |
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 70 | 1 | F-008 | medium |
-| F-052 | Equipment profiles by training location | strength | v1-standalone | 63.5 | 1 | F-007 | low |
+| F-052 | Equipment profiles by training location | strength | v1-standalone | 63.5 | 1 | F-007, F-018 | low |
 | F-053 | Undo a workout import batch | import | conditional | 60 | 1 | F-023 | medium |
 | F-054 | Reassign exercise history | strength | v1-standalone | 58.5 | 1 | F-018 | medium |
 | F-055 | Estimated one-rep max | strength | v1-standalone | 66.5 | 1 | F-018 | medium |
@@ -496,7 +496,7 @@ which depend on decisions still open:
 
 > Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-124, *Personalisation (colours, customisable meals)* (composition; v1-standalone; not rated, coverage 0; Epic 188, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
-> Revision 2026-12-20 (owner decision, change class C5, strength): moved F-052, *Equipment profiles by training location*, from conditional to v1-standalone (score 63.5, coverage 1). The owner answered "Select F-052 into scope; add a tag-data task first" for Task 294 in the goal unblock-v1 session. The equipment tag vocabulary is not fixed; the owner defines it later as free text (Task 768). The top-10 table above is not recomputed.
+> Revision 2026-12-20 (owner decision, change class C5, strength): moved F-052, *Equipment profiles by training location*, from conditional to v1-standalone (score 63.5, coverage 1). The owner answered "Select F-052 into scope; add a tag-data task first" for Task 294 in the goal unblock-v1 session. The equipment tag vocabulary is not fixed; the owner defines it later as free text (Task 768). F-052 now also depends on F-018, which brings in the foundational closure (F-001, F-003, F-013) that the resolver test requires and matches the exercise picker it filters. The top-10 table above is not recomputed.
 
 > Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-125, *Insights and long-term trend analysis* (food; v1-standalone; not rated, coverage 0; Epic 117; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
 

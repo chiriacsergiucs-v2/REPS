@@ -2,7 +2,7 @@
 // live sessions and the sets and reps of those sessions (sets excluded from comparison stay out, BR-016). No load total:
 // kg and lb are never combined. Owner-only: the view filters on the caller, so a trainer reads nothing (D-409). Kept apart
 // from `StrengthServer` so the owner's screens and their fakes are unchanged; the weekly screen passes it as a prop.
-import { query } from '@reps/backend';
+import { query, readError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
 import type { ReadError } from './server.ts';
@@ -19,14 +19,7 @@ const COLUMNS = 'weekStart:week_start,sessionCount:session_count,setCount:set_co
 export const strengthWeekReads: StrengthWeekReads = {
   async getWeekSummary(weekStart) {
     const rows = await query<WeekSummary>('strength_week_summary', COLUMNS, { week_start: weekStart });
-    if (!rows.ok)
-      return err(
-        rows.error.kind === 'sql_error'
-          ? { kind: 'unauthenticated' }
-          : rows.error.kind === 'truncated'
-            ? { kind: 'unconfirmed' }
-            : rows.error,
-      );
+    if (!rows.ok) return err(readError(rows.error));
     const row = rows.value.find((r) => r.weekStart === weekStart);
     return ok(
       row

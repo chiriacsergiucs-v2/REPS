@@ -1,7 +1,7 @@
 // C-TR-10 exportFood: the caller's own live food entries between two civil dates and the day totals as read (Task 98).
 // Loaded on demand by `transferData.exportFood` so the start bundle does not carry it (QG-18, D-481). A read with no
 // operation id and no client id (contracts.md §3): only the caller's own rows come back.
-import { callFunction } from '@reps/backend';
+import { callFunction, readError } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -14,8 +14,7 @@ export type FoodExportError = Unauthenticated | Transport | Invalid<'from' | 'to
 
 export async function readFoodExport(from: CivilDate, to: CivilDate): Promise<Result<FoodExport, FoodExportError>> {
   const outcome = await callFunction('transfer_export_food', { p_from: from, p_to: to });
-  if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-  if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+  if (outcome.kind !== 'answer') return err(readError(outcome));
   const body = outcome.body as
     { ok: true; value: FoodExport } | { ok: false; error: { kind: string; field?: string; code?: string } };
   if (!body.ok) {

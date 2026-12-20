@@ -12,6 +12,7 @@ import {
   verifyEmailCode,
   type AuthRefusal,
   type BackendSession,
+  readError,
 } from '@reps/backend';
 import { runCommand, type CommandError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -165,10 +166,7 @@ export const identityData: IdentityData = {
   async getMyProfile() {
     const rows = await query<ProfileRow>('identity_profiles', 'id, email, display_name, created_at');
     if (!rows.ok) {
-      const e = rows.error;
-      return err(
-        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
-      );
+      return err(readError(rows.error));
     }
     const row = rows.value[0];
     if (!row) return err({ kind: 'unauthenticated' });
@@ -189,10 +187,7 @@ export const identityData: IdentityData = {
   async getHealthConsents() {
     const rows = await query<ConsentRow>('identity_health_consents', 'id, text_version, given_at, withdrawn_at');
     if (!rows.ok) {
-      const e = rows.error;
-      return err(
-        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
-      );
+      return err(readError(rows.error));
     }
     return ok(
       rows.value.map((row) => ({
@@ -215,18 +210,14 @@ export const identityData: IdentityData = {
   },
   async isAdmin() {
     const outcome = await callFunction('identity_is_admin', {});
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok?: boolean; value?: { isAdmin?: boolean } };
     return body.ok === true ? ok(body.value?.isAdmin === true) : err({ kind: 'unauthenticated' });
   },
   async getAppSettings() {
     const rows = await query<SettingRow>('identity_app_settings', 'key, value, revision');
     if (!rows.ok) {
-      const e = rows.error;
-      return err(
-        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
-      );
+      return err(readError(rows.error));
     }
     return ok(toAppSettings(rows.value));
   },
@@ -239,8 +230,7 @@ export const identityData: IdentityData = {
   },
   async getDashboardLayout({ surface }) {
     const outcome = await callFunction('identity_get_dashboard_layout', { p_surface: surface });
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok?: boolean; value?: unknown };
     if (body.ok !== true) return err({ kind: 'unauthenticated' });
     if (body.value === null || body.value === undefined) return ok(null);
@@ -266,8 +256,7 @@ export const identityData: IdentityData = {
   },
   async getRecallState() {
     const outcome = await callFunction('identity_get_recall_state', {});
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok?: boolean; value?: { recallDismissedUntil?: string; revision?: number } | null };
     if (body.ok !== true) return err({ kind: 'unauthenticated' });
     const value = body.value;

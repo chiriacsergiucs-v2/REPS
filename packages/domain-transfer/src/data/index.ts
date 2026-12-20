@@ -6,7 +6,7 @@
 // exercise list and the session list are strength's own reads (transfer → strength is a V1 edge). The export is a
 // read that records one event; it takes no parameter, so only the caller's own rows come back (AC-F060-03). The
 // find-it harness passes an in-memory `TransferData`.
-import { callFunction } from '@reps/backend';
+import { callFunction, readError } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import {
   importDraftStore,
@@ -79,8 +79,7 @@ export const transferData: TransferData = {
   async getImportCandidates({ fingerprints, dates }) {
     const outcome = await callFunction('transfer_import_candidates', { p_fingerprints: fingerprints, p_dates: dates });
     if (outcome.kind === 'answer') return ok(outcome.body as ImportCandidates);
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    return err({ kind: 'unauthenticated' });
+    return err(readError(outcome));
   },
   async importWorkouts(batch, opts) {
     const sent = await runCommand<ImportSummary, TransferError>(IMPORT, { p_batch: batch }, opts);
@@ -100,8 +99,7 @@ export const transferData: TransferData = {
   async exportWorkouts() {
     // C-TR-07 takes no parameter and no operation id: it is a read that records one event (contracts.md §3).
     const outcome = await callFunction('transfer_export_workouts', {});
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok: boolean; value?: { rows: (Omit<ExportRow, 'load'> & { load: string })[] } };
     if (!body.ok || !body.value) return err({ kind: 'unauthenticated' });
     return ok(body.value.rows.map((r) => ({ ...r, load: canonical(r.load) })));

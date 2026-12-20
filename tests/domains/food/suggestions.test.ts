@@ -254,7 +254,7 @@ describe('Task 196 foodSuggestions adapter', () => {
     ['offline', { ok: false, error: { kind: 'offline' } }, { kind: 'offline' }],
     ['unconfirmed', { ok: false, error: { kind: 'unconfirmed' } }, { kind: 'unconfirmed' }],
     ['unauthenticated', { ok: false, error: { kind: 'unauthenticated' } }, { kind: 'unauthenticated' }],
-    ['a refusal', { ok: false, error: { kind: 'sql_error', sqlstate: '42501' } }, { kind: 'unauthenticated' }],
+    ['a database error', { ok: false, error: { kind: 'sql_error', sqlstate: '42501' } }, { kind: 'unconfirmed' }],
   ])('a read that fails as %s is a typed error', async (_name, outcome, expected) => {
     door.query.mockResolvedValue(outcome);
     expect(await foodSuggestions.getRoutineSources({ date: MONDAY, accountId: ACCOUNT })).toEqual({

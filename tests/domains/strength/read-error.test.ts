@@ -1,8 +1,7 @@
 // Task 769 characterization: what backendServer's two read paths answer when the backend door refuses. The function
 // path (`callFunction`, here through resumeSet) and the table path (`query`, here through calendarDays) map each refusal
-// to a ReadError; a SQL error reads as unauthenticated (the same rule activity-server.test.ts pins). These tests pin
-// today's behavior before the strength read-error mapping is merged into one function; they claim it stays the same,
-// not that it is right (Question 836).
+// to a ReadError; a SQL error reads as unconfirmed, never as a sign-out (Task 790, the owner's answer to Question 836;
+// the same rule activity-server.test.ts pins).
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Uuid } from '@reps/shared/ids';
 
@@ -21,7 +20,7 @@ const refusals = [
   [{ kind: 'offline' }, { kind: 'offline' }],
   [{ kind: 'unconfirmed' }, { kind: 'unconfirmed' }],
   [{ kind: 'unauthenticated' }, { kind: 'unauthenticated' }],
-  [{ kind: 'sql_error', sqlstate: '57014' }, { kind: 'unauthenticated' }],
+  [{ kind: 'sql_error', sqlstate: '57014' }, { kind: 'unconfirmed' }],
 ] as const;
 
 beforeEach(() => {

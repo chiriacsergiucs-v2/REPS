@@ -3,7 +3,7 @@
 // this interface; the find-it harness passes an in-memory implementation of the same interface (ui-tests.md §2).
 // The invitation secret is sent only in a request body (D-410): acceptance is delivered without a device record, so
 // the secret is never written to the device's pending-command store (UI-D25 keeps it to memory and the tab session).
-import { callFunction, query } from '@reps/backend';
+import { callFunction, query, readError } from '@reps/backend';
 import { newOperationId, retryCommand, runCommand, type CommandError, type RunOptions } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
@@ -117,13 +117,6 @@ function toConnection(row: ConnectionRow): Connection {
   };
 }
 
-/** A read refused by the database is a value; nothing about the SQLSTATE reaches the screen beyond its kind. */
-function readError(e: { kind: string; sqlstate?: string }): ReadError {
-  if (e.kind === 'sql_error') return { kind: 'invalid', field: 'unknown', code: e.sqlstate ?? '' };
-  if (e.kind === 'truncated') return { kind: 'unconfirmed' };
-  return e as ReadError;
-}
-
 const secretArgs = (secret: InvitationSecret) =>
   'token' in secret ? { p_token: secret.token, p_code: null } : { p_token: null, p_code: secret.code };
 
@@ -155,10 +148,9 @@ export const consentData: ConsentData = {
         if (body?.ok === false && body.error) return err(body.error);
         return err({ kind: 'invalid', field: 'unknown', code: 'shape' });
       }
-      case 'sql_error':
-        return err({ kind: 'invalid', field: 'unknown', code: outcome.sqlstate });
       default:
-        return err(outcome);
+        // A database error is `Unconfirmed` (Task 790): its SQLSTATE stays in the data layer, never in screen state.
+        return err(readError(outcome));
     }
   },
   acceptInvitation({ secret, share }, opts) {

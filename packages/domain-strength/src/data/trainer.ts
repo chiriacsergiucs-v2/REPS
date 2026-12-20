@@ -2,7 +2,7 @@
 // decides every row through private.can_read (ADR-009, BR-023), so a read the trainer may not make answers like a
 // missing id (D-424): an empty list or `not_found`. No aggregate is read (BR-025). Kept apart from `StrengthServer`
 // so the owner's screens and their fakes are unchanged; the find-it harness passes an in-memory implementation.
-import { callFunction } from '@reps/backend';
+import { callFunction, readError } from '@reps/backend';
 import type { NotFound } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -21,8 +21,7 @@ type Raw = Parameters<typeof toSession>[0];
 async function read<T>(fn: string, args: Record<string, unknown>): Promise<Result<T, ReadError>> {
   const outcome = await callFunction(fn, args);
   if (outcome.kind === 'answer') return ok(outcome.body as T);
-  if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-  return err({ kind: 'unauthenticated' });
+  return err(readError(outcome));
 }
 
 export const strengthTrainerReads: StrengthTrainerReads = {

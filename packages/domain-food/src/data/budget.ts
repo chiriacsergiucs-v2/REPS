@@ -2,7 +2,7 @@
 // `food_set_weekly_budget` (C-FO-53) with `runCommand` (C-PL-01). The caller holds the operation id and passes the same one
 // on a retry (ADR-010). Owner-only: the database decides (ADR-009). Kept apart from `FoodData` so the day screens and their
 // fakes are unchanged. Imports only the backend door and the kernel, no other domain (EN-3).
-import { callFunction, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { callFunction, runCommand, type CommandError, type CommandName, readError } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -38,8 +38,7 @@ type Reply<T> = { ok: true; value: T } | { ok: false; error: { kind: string; fie
 export const foodBudget: FoodBudgetData = {
   async getWeekProgress(weekStart) {
     const outcome = await callFunction('food_week_progress', { p_week_start: weekStart });
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as Reply<RawProgress>;
     if (!body.ok) {
       return err(

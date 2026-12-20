@@ -3,7 +3,7 @@
 // operation id and passes the same one on a retry (ADR-010). A missing row is the default, off. Owner-only: row-level
 // security decides the read (ADR-009). Kept apart from `FoodData` so the day screens and their fakes are unchanged.
 // Imports only the backend door and the kernel, no other domain (EN-3).
-import { query, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { query, runCommand, type CommandError, type CommandName, readError } from '@reps/backend';
 import type { Invalid } from '@reps/shared/errors';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -31,14 +31,7 @@ export const foodSettings: FoodSettingsData = {
     const rows = await query<Row>('food_settings', 'clientId:client_id,netCarbsMode:net_carbs_mode,revision', {
       client_id: accountId,
     });
-    if (!rows.ok)
-      return err(
-        rows.error.kind === 'sql_error'
-          ? { kind: 'unauthenticated' }
-          : rows.error.kind === 'truncated'
-            ? { kind: 'unconfirmed' }
-            : rows.error,
-      );
+    if (!rows.ok) return err(readError(rows.error));
     const row = rows.value.find((r) => r.clientId === accountId);
     return ok(
       row ? { netCarbsMode: row.netCarbsMode, revision: Number(row.revision) } : { netCarbsMode: false, revision: 0 },

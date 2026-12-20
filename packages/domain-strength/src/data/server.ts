@@ -2,7 +2,7 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, type RpcOutcome } from '@reps/backend';
+import { callFunction, query, readError, type RpcOutcome } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
@@ -144,15 +144,6 @@ export function toSession(raw: RawSession): WorkoutSession {
       ...(typeof effort === 'number' ? { effort } : {}),
     })),
   };
-}
-
-/** A refused read as a ReadError; shared with the activity adapter so the two strength read paths map alike. */
-export function readError(outcome: { kind: string }): ReadError {
-  return outcome.kind === 'offline'
-    ? { kind: 'offline' }
-    : outcome.kind === 'unconfirmed' || outcome.kind === 'truncated'
-      ? { kind: 'unconfirmed' }
-      : { kind: 'unauthenticated' };
 }
 
 /** A read-only SQL function (invoker rights, RLS applies). */

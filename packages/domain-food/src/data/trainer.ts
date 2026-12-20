@@ -2,7 +2,7 @@
 // food_entries decides each row through private.can_read(nutrition, journal_date) (ADR-009, BR-023), so a day the
 // trainer may not read answers empty, like a day with no entry (D-424). Entries only: no total, count or average is
 // read or computed for a trainer (BR-025, AC-F090-07).
-import { callFunction, query } from '@reps/backend';
+import { callFunction, query, readError } from '@reps/backend';
 import { runCommand } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -36,8 +36,7 @@ export const foodTrainerReads: FoodTrainerReads = {
   async getClientFoodDay({ clientId, date }) {
     const outcome = await callFunction('food_get_client_day', { p_client_id: clientId, p_date: date });
     if (outcome.kind === 'answer') return ok((outcome.body as EntryRow[]).map(toEntry));
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    return err({ kind: 'unauthenticated' });
+    return err(readError(outcome));
   },
   async saveTrainerGoal({ clientId, input }, opts) {
     const done = await runCommand<FoodGoal, GoalError>(
@@ -49,14 +48,7 @@ export const foodTrainerReads: FoodTrainerReads = {
   },
   async getClientGoals({ clientId }) {
     const rows = await query<Parameters<typeof toGoalFromRow>[0]>('food_goals', GOAL_COLUMNS, { client_id: clientId });
-    if (!rows.ok)
-      return err(
-        rows.error.kind === 'sql_error'
-          ? { kind: 'unauthenticated' }
-          : rows.error.kind === 'truncated'
-            ? { kind: 'unconfirmed' }
-            : rows.error,
-      );
+    if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.map(toGoalFromRow));
   },
 };

@@ -141,3 +141,20 @@ Run end: 2 of 16 tasks built and merged (211, 223); 14 not built, reasons on eac
 | 213 Weekly budget section on the goals screen | #332 | merged on green CI after an independent review (its two nits fixed: Enter saves, a rounded-zero overrun reads as zero left) |
 
 Still ready but not buildable by the agent: 60 (privacy and legal implementation, needs legal input), 155 and 168 (decision tasks that end in an ADR), 214 (the tablet widths are an owner item), 225 (needs the target phones). 694 and 758 have nothing left to build.
+
+## Review-fix goal (2026-12-19, `goals/review-fix-2026-12-19.md`)
+
+Code review of PRs #317-#326 found 8 issues; one PR per task, merged on green `verify` after an independent review.
+
+| Task | PR | Status |
+| ---- | -- | ------ |
+| T1 unbuilt features out of the enabled set; D-734 text (A1, A2, A6) | #337 | merged |
+| T2 SCR rows into the inventory, unique routes (A3) | #338 | merged |
+| T3 food to strength edge and ADR-034 index (A4, A7) | #339 | merged |
+| T4 scope manifest caveats, F-099, F-115, F-124 rules (A5, A8) | #340 | merged |
+
+- Kept: the 131,371 start-chunk budget (D-734 is an owner decision). Open for the owner: lower it back to 119,429 now that unbuilt features are out of the enabled list?
+- Review correction: SCR-010 is `/jurnal`, so SCR-093 and SCR-096 only clashed with each other; SCR-075 clashed with SCR-012 and got its own route.
+- A4 went the other way than the review proposed: the resolver test needs the food to strength edge, so the edge stays and ADR-034 decision 5 was amended.
+- Local `docs:check` (WS-T-18) and `test:unit` (WS-T-18, G-127) fail on a shallow clone, also on untouched `main`; CI is green.
+- Not done: ADR-034 depends-on not extended (the ADR does not cite ADR-031 or ADR-033).

@@ -3391,6 +3391,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 836,
+      "title": "Task 769 (strength cleanup): a SQL error on a read is mapped differently by domain. consent turns sql_error into invalid with the SQLSTATE (packages/domain-consent/src/data/index.ts readError); food and strength turn it into unauthenticated (packages/domain-food/src/data/index.ts and packages/domain-strength/src/data/server.ts readError). Which rule does the owner want for every domain?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -41029,6 +41029,35 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 769,
+      "title": "Clean up the strength data and draft code without changing behavior",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [
+          836
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the two copies of readError in packages/domain-strength/src/data, when the cleanup is done, then one function maps a refused read and both read paths use it, and characterization tests pin the mapping (offline, unconfirmed, unauthenticated, a SQL error) before the merge.",
+          "Given editSet, setWarmup and setEffort in the workout draft model, when the cleanup is done, then they share one set updater and the draft tests pass unchanged.",
+          "Given the cleanup is a refactor, when it is reviewed, then no existing test file changed and the total code is not larger."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created by the owner request to run the cleanup-sweep skill for real on packages/domain-strength (findings 1 and 3 of its audit). Findings 2 (one elapsed-time rule), 4 (pass-through Result wrapping in loadDraft and startDraft) and 5 (nested ternary in resumeSet) were left for later. The cross-domain read-error rule is Question 836."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

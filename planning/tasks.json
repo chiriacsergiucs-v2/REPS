@@ -13127,6 +13127,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: AC 5 and the source give a trainer with a nutrition grant a read path (private.can_read), which ADR-025 says needs its own ADR; Question 67 says owner-only for new data kinds, so the two conflict. Needs the owner's ruling: owner-only (ADR-025 pattern) or trainer read plus ADR."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G5): trainer read of personal foods through private.can_read and the existing nutrition grant; entry_date for a row with no date is the created_at date; the trainer reads current non-deleted rows only. ADR-035 is Accepted (docs/adr, pending until built); the Question 67 conflict is resolved for this table only. The task is no longer blocked on the ADR; build it before Task 290. The time zone used to take the date from created_at is not stated: note for the build, do not guess. (hand edit; not a plan:apply export)"
         }
       ],
       "was": [
@@ -16173,6 +16177,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the task adds columns to an existing table (food_entries), which ADR-025 says needs its own ADR; Question 63 chose one ADR widening FoodEntry but no such ADR exists. Write that ADR first (stop condition 1)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G4): meal slots are a reference table with renamable slots, not a fixed list in a check constraint; the entry gets a nullable meal_slot_id and eaten_at. Tasks 202 and 230 are one design (ADR-036, rewritten, Proposed). OPEN-302 is already answered by Question 6 (prompt until 04:00 local time the next day): eaten_at never changes the journal date by itself, only an explicit date correction does. Open: the initial slots and deleting a used slot (ADR-036 open questions). The task text 'meal_slot (text, check against a fixed list)' is superseded by ADR-036 once it is accepted. (hand edit; not a plan:apply export)"
         }
       ],
       "was": [
@@ -17511,7 +17519,7 @@
         },
         {
           "date": "2026-12-20",
-          "note": "Owner decision G1: the label bound is 1 to 40 characters after trim, refused with a typed value beyond it. Built (pull request pending)."
+          "note": "Owner decision 2026-12-20 (G1): a meal label is 1 to 40 characters after trimming; longer or empty is a typed refusal, never cut (acceptance 3 bound answered). With decision G4 the labels are the renamable slots of the reference table in ADR-036; Tasks 202 and 230 are one design. (hand edit; not a plan:apply export)"
         },
         {
           "date": "2026-12-20",
@@ -17607,6 +17615,10 @@
         {
           "date": "2026-12-17",
           "note": "Not built in the v1 run: the task adds a trainer consent-gated read path, which ADR-025 says needs its own ADR (stop condition 1); no ADR for day reviews exists. Needs the owner's ADR decision."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G7): any edit, add or delete of a day's entries lapses the reviewed mark; the day revision is the maximum entry revision plus the entry count (ADR-037, Proposed). F-039 is still not selected into the approved scope: not decided by the owner, reported; the task is not built until a C5 change selects F-039. (hand edit; not a plan:apply export)"
         }
       ],
       "was": [

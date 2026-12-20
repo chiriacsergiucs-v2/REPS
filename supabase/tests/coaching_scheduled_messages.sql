@@ -1,7 +1,8 @@
 -- Scheduled trainer messages (Task 297, PT-549, PF-128; coaching_schedule_message, coaching_edit_scheduled_message,
--- private.coaching_dispatch_due_messages; PA-005, PA-009): migration 20261222050100. Repeated dispatch calls claim a due
--- message once and a second call returns nothing; a message whose relationship is no longer accepted is not claimed; only
--- the trainer of an accepted relationship schedules or edits it, and not after `sent_at`; a client, another trainer and
+-- private.coaching_dispatch_due_messages; PA-005, PA-009): migrations 20261222050100 and 20261231090200 (Task 806).
+-- Repeated dispatch calls within the 15-minute lease claim a due message once and a second call returns nothing; a claim
+-- sets claimed_at, never sent_at (Questions 848, 849); a message whose relationship is no longer accepted is not claimed; only
+-- the trainer of an accepted relationship schedules or edits it, and not once it is claimed; a client, another trainer and
 -- anon read no row; no function logs the body (T-181); the same operation id stores one row. Synthetic accounts only
 -- (FX-01, FX-02, FX-04); the trainer fixture's relationships r2..r4 belong to trainer T. A relationship can only be
 -- `accepted` today (check on `state`, OPEN-318), so the check is dropped inside this transaction to model its ending.
@@ -142,21 +143,22 @@ select is(tap.call(:t, 'select to_jsonb(count(*)) from public.coaching_scheduled
   'and the trainer no longer reads its messages (only the two of r3 and r4)');
 
 select is(tap.ids_of(tap.dispatch(1)), 'due-1', 'a dispatch with limit 1 claims the earliest due message of an accepted relationship');
-select is((select jsonb_build_array(revision, sent_at is not null) from public.coaching_scheduled_messages where body = 'due-1'), '[2, true]'::jsonb,
-  'the claim sets sent_at and adds a revision');
+select is((select jsonb_build_array(revision, claimed_at is not null, sent_at is null) from public.coaching_scheduled_messages where body = 'due-1'), '[2, true, true]'::jsonb,
+  'the claim sets claimed_at, not sent_at, and adds a revision');
 create temp table d2 as select tap.dispatch() as v;
 select is(tap.ids_of((select v from d2)), 'due-2', 'a second call claims only the other due message, never due-1 again');
-select is((select (v #> '{0}') - 'id' - 'sentAt' from d2), '{"body": "due-2", "clientId": "7e000000-0000-4000-8000-0000000000c4",
+select is((select (v #> '{0}') - 'id' - 'claimedAt' from d2), '{"body": "due-2", "clientId": "7e000000-0000-4000-8000-0000000000c4",
   "trainerId": "7e000000-0000-4000-8000-0000000000a1", "relationshipId": "7e7e0000-0000-4000-8000-0000000000c4"}'::jsonb,
   'the claimed message carries body, client, trainer and relationship for the channel');
-select is(tap.dispatch(), '[]'::jsonb, 'a third call returns nothing: the claim happens once');
-select is((select count(*) from public.coaching_scheduled_messages where sent_at is not null), 2::bigint, 'two messages are marked sent');
-select is((select sent_at from public.coaching_scheduled_messages where body = 'due-ended'), null, 'a due message of an ended relationship is not claimed');
-select is((select sent_at from public.coaching_scheduled_messages where body = 'Mesaj nou'), null, 'a message not yet due is not claimed');
+select is(tap.dispatch(), '[]'::jsonb, 'a third call within the lease returns nothing: the claim happens once');
+select is((select jsonb_build_array(count(*) filter (where claimed_at is not null), count(*) filter (where sent_at is not null))
+  from public.coaching_scheduled_messages), '[2, 0]'::jsonb, 'two messages are claimed and none is marked sent');
+select is((select claimed_at from public.coaching_scheduled_messages where body = 'due-ended'), null, 'a due message of an ended relationship is not claimed');
+select is((select claimed_at from public.coaching_scheduled_messages where body = 'Mesaj nou'), null, 'a message not yet due is not claimed');
 
--- Not after sent_at.
+-- Not once claimed.
 select is(tap.sedit(:t, '2970e000-0000-4000-8000-000000000060', tap.msg_id('due-1'), 2, 'schimbat', '2099-03-01T08:00:00Z') #> '{error}',
-  '{"kind": "invalid", "field": "sentAt", "code": "already_sent"}'::jsonb, 'a message cannot be edited after sent_at');
+  '{"kind": "invalid", "field": "sentAt", "code": "already_sent"}'::jsonb, 'a message cannot be edited once claimed');
 select is((select body from public.coaching_scheduled_messages where created_operation_id = '2970e000-0000-4000-8000-000000000050'), 'due-1',
   'the refused edit changed nothing');
 

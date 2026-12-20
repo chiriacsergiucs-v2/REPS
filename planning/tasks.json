@@ -17216,14 +17216,15 @@
       "title": "Add the client's weekly check-in table, owner-only (no trainer read)",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
           65,
           67,
           116,
-          58
+          58,
+          832
         ],
         "tasks": [],
         "legal": [],
@@ -17249,7 +17250,7 @@
           "T-014"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261231020100_identity_weekly_checkins.sql (table identity_weekly_checkins: account_id, week_start Monday, body, revision; owner-only select policy, no trainer policy, no can_read call, no write grant; identity_get_weekly_checkin(date) and identity_set_weekly_checkin(uuid, jsonb): operation id receipt, baseRevision guard answering stale_revision with the current row, typed invalid errors never clamped; outside the health-consent gate). No trainer path and no count, total or average built (owner decision G8 2026-12-20). api_surface and data_paths rows, contracts C-ID-17 and C-ID-18, test-gap row. The 4000-character body bound is a storage guard only, asked as Question 832. Not built: a client adapter or screen (not in the task). Not run: pnpm test:sql (no Docker in the session), CI, new tests (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17262,6 +17263,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G8): owner-only, the trainer read is dropped. Question 116's clause 'the trainer sees it only with consent' is superseded by Questions 67 and 58 (owner-only class, no trainer path). Re-scoped to the client-side part only: the title and acceptance are rewritten (the old acceptance 1 to 4 were about a consent-gated trainer read and T-015 and T-094 are dropped from the tests); the quoted source text above is unchanged and still describes the earlier scope. The relationship_id key of the source shape has no use without a trainer path; the table shape is for the build to state, not guessed here. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in the ready run (batch B2): the table shape stated by the build is (account_id, week_start, body, revision, updated_at), keyed per account and week; the relationship_id of the source shape is dropped (no trainer path). Question 832 asks whether a body length limit exists."
         }
       ],
       "was": [
@@ -17603,7 +17608,8 @@
         "questions": [
           53,
           64,
-          7
+          7,
+          830
         ],
         "tasks": [],
         "legal": [],
@@ -17633,6 +17639,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G7): any edit, add or delete of a day's entries lapses the reviewed mark; the day revision is the maximum entry revision plus the entry count (ADR-037, Proposed). F-039 is still not selected into the approved scope: not decided by the owner, reported; the task is not built until a C5 change selects F-039. (hand edit; not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run (batch B2): F-039 is not selected into the approved scope and ADR-037 is Proposed, so building a trainer consent-gated read path would exceed the approved scope (CLAUDE.md Scope; operating-model 7.2 items 1 and 7). Question 830 asks for the scope change and the ADR decision. Status stays todo."
         }
       ],
       "was": [
@@ -20322,7 +20332,8 @@
       "needs": {
         "questions": [
           67,
-          58
+          58,
+          831
         ],
         "tasks": [
           274
@@ -20346,6 +20357,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G8): owner-only, the trainer read is dropped (Questions 67 and 58). Re-scoped to the client-side part only: the filtered trainer read function and the preview of what the trainer would see are removed from the acceptance; the quoted source text above is unchanged. Open doubt: with no trainer path the level has no reader to hide fields from, so the column has no effect until a trainer path is decided; the owner may prefer to drop the task. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run (batch B2): the set of detail levels and the default are not in the records and are not invented; F-063 is not selected into the approved scope; with no trainer path the column has no reader. Question 831 asks for the levels and the scope, or to drop the task. Status stays todo."
         }
       ],
       "was": [

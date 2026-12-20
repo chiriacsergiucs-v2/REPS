@@ -241,7 +241,7 @@ Still open:
 
 ## Ready v1 run (goal `goals/ready-2026-12-20.md`, 2026-12-20)
 
-Estimate (information only, D-730): sequential about 1.0 M tokens, batched about 0.8 M, parallel about 1.1 M, mixed about 0.9 M; the plan is the owner's: batches of at most five, run in parallel. Actual: unverified.
+Estimate of the four plans (D-730): not computed in this run; the plan is the owner's (batches of at most five, run in parallel). Actual tokens: unverified.
 
 | Batch | PR | Tasks | Result |
 | --- | --- | --- | --- |

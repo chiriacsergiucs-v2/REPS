@@ -17844,7 +17844,7 @@
       "history": [
         {
           "date": "2026-12-20",
-          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+          "note": "Built: effort column on sets and widened set input (pull request #342)"
         }
       ],
       "was": [
@@ -20013,7 +20013,7 @@
       "history": [
         {
           "date": "2026-12-20",
-          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+          "note": "Built: equipment filter model (pull request #342)"
         }
       ],
       "was": [

@@ -257,3 +257,33 @@ Estimate of the four plans (D-730): not computed in this run; the plan is the ow
 - All seven pull requests merged on green `verify` (the first run of each draft-to-ready push shows cancelled; the re-run decides).
 - Owner to confirm: ADR-035 time zone for the civil date (Task 139), minimal recipe table shape (Task 281), unit-mismatch reading and the 50-row cap (Task 313), the 4000-character check-in cap (Task 224).
 - Not run: `pnpm test:sql` (no Docker); tests deferred (D-729), rows in `planning/test-gaps.md`.
+
+## Test catch-up run (goal `goals/test-catchup-2026-12-20.md`, 2026-12-20)
+
+Owner asked for the D-729 catch-up; tests were written for the deferred rows of `planning/test-gaps.md`. Estimate of the four plans (D-730): not computed; batches run by up to three workers. Actual tokens: unverified.
+
+| Batch | PR | Level | Result |
+| --- | --- | --- | --- |
+| Goal | #375 | goal file | merged |
+| S1 | #376 | sql: Tasks 79, 84, 96 | merged; S3 sql green |
+| U1 | #377 | unit: Tasks 59-115 | merged |
+| I1 | #379 | ui: Tasks 88-223 | merged |
+| U2 | #380 | unit: Tasks 134-253 | merged |
+| S2 | #381 | sql: Tasks 124-245 | merged; one test fixed (jsonb shape), S3 sql green |
+| U3 | #382 | unit: Tasks 289-768 | merged |
+| I2 | #384 | ui: Tasks 237-722 | merged |
+| S3 | #385 | sql: Tasks 274-768 | merged; S4 build re-run once after an artifact upload reset |
+| E1 | #386 | e2e, find-it: Tasks 214, 246, 700, 757-759 | merged; e2e specs ran locally only (S5 paused) |
+| I3 | #387 | ui: Tasks 745-763 | merged |
+
+- All pull requests merged on green `verify` (the first run after a draft-to-ready push shows cancelled; the re-run decides).
+- Rows left in `planning/test-gaps.md` (8): Task 699 seed (own transaction, needs the auth service), Task 722 invitation screen after sign-in, Task 237 first superset from the menu, Task 758 and 759 44 px targets (web and native), Task 214 tablet pass (needs the local stack), Tasks 281 and 313 (product defect below).
+- Product defects found, not fixed (each needs a task):
+  - Tasks 281, 313: `food_search_library` and `food_meal_ideas` are security invoker but call `private.ok`, `private.err` and `private.library_recipe_json`, which API roles cannot execute; every signed-in call answers 42501. Needs security definer or a grant.
+  - The web kit `Button` has no CSS (`.btn` styling removed in #176): buttons render about 21 px high, so a 44 px target check fails (Task 758 toolbar, T-196, A-10).
+  - `supersetParts.menuItems` filters on `groupOfExercise(...) !== mine`, so two ungrouped exercises never get "Grupează cu" (Task 237).
+  - Task 722: `use-invitation-links.ts` calls `replace('/invitation')` after sign-in, but under the expo-router harness the navigation ends on the first app route; may be a harness artifact, unverified in the real app.
+  - Recall sheet over `/jurnal`: axe `landmark-unique` (the sheet region names repeat the journal's).
+- Task 64 pre-migration dump test uses stand-in `pg_dump`, `psql` and `pg_restore`; a real dump against a database stays a manual check.
+- Gap rows: the stray duplicate copies of covered rows were removed here.
+- Not run locally: `pnpm test:sql` (no Docker daemon); CI S3 sql ran every new SQL file. Full `pnpm test`: CI S1 and S2 per pull request.

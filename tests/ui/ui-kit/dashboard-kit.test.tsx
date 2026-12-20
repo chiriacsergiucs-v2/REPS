@@ -48,6 +48,8 @@ const DAYS: WeekDay[] = [
   },
 ];
 
+const dayName = (index: number): string => DAYS[index]?.statusText ?? '';
+
 /** The five states every component of the kit answers to, through one render function. */
 type Render = (state: KitState, extra?: { disabled?: boolean }) => ReturnType<typeof render>;
 
@@ -257,20 +259,20 @@ describe('CMP-220 WeekStrip', () => {
     draw();
     const group = screen.getByRole('group', { name: 'Săptămâna' });
     for (const day of DAYS) expect(within(group).getByRole('button', { name: day.statusText })).toBeTruthy();
-    expect(screen.getByRole('button', { name: DAYS[1]?.statusText }).getAttribute('aria-current')).toBe('date');
-    expect(screen.getByRole('button', { name: DAYS[0]?.statusText }).getAttribute('aria-current')).toBeNull();
+    expect(screen.getByRole('button', { name: dayName(1) }).getAttribute('aria-current')).toBe('date');
+    expect(screen.getByRole('button', { name: dayName(0) }).getAttribute('aria-current')).toBeNull();
   });
   test('a press on a day gives its date', async () => {
     const onSelect = vi.fn();
     draw(READY, { onSelect });
-    await userEvent.click(screen.getByRole('button', { name: DAYS[2]?.statusText }));
+    await userEvent.click(screen.getByRole('button', { name: dayName(2) }));
     expect(onSelect).toHaveBeenCalledWith('2026-12-09');
   });
   test('loading is busy with its label; empty shows its text; the days are not drawn', () => {
     const { unmount } = draw(LOADING);
     expect(screen.getByRole('group', { name: 'Săptămâna' }).getAttribute('aria-busy')).toBe('true');
     expect(screen.getByText('Se încarcă energia')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: DAYS[0]?.statusText })).toBeNull();
+    expect(screen.queryByRole('button', { name: dayName(0) })).toBeNull();
     unmount();
     draw(EMPTY);
     expect(screen.getByText('Nu ai nimic de arătat')).toBeTruthy();
@@ -286,7 +288,7 @@ describe('CMP-220 WeekStrip', () => {
     const onSelect = vi.fn();
     draw(READY, { disabled: true, onSelect });
     expect(screen.getByRole('group', { name: 'Săptămâna' }).getAttribute('aria-disabled')).toBe('true');
-    const day = screen.getByRole('button', { name: DAYS[2]?.statusText });
+    const day = screen.getByRole('button', { name: dayName(2) });
     expect(day.getAttribute('aria-disabled')).toBe('true');
     await userEvent.click(day);
     expect(onSelect).not.toHaveBeenCalled();

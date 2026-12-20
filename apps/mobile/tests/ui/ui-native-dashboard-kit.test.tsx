@@ -49,6 +49,8 @@ const DAYS: WeekDay[] = [
   },
 ];
 
+const dayName = (index: number): string => DAYS[index]?.statusText ?? '';
+
 /** The nearest ancestor of an element (or the element) whose props satisfy `test`. */
 function ancestor(
   element: ReactTestInstance | null,
@@ -261,19 +263,19 @@ describe('CMP-220 WeekStrip', () => {
     await themed(draw());
     expect(screen.getByLabelText('Săptămâna')).toBeTruthy();
     for (const day of DAYS) expect(screen.getByRole('button', { name: day.statusText })).toBeTruthy();
-    expect(screen.getByRole('button', { name: DAYS[1]?.statusText })).toBeSelected();
-    expect(screen.getByRole('button', { name: DAYS[0]?.statusText })).not.toBeSelected();
+    expect(screen.getByRole('button', { name: dayName(1) })).toBeSelected();
+    expect(screen.getByRole('button', { name: dayName(0) })).not.toBeSelected();
   });
   it('a press on a day gives its date', async () => {
     const onSelect = jest.fn();
     await themed(draw(READY, false, onSelect));
-    await fireEvent.press(screen.getByRole('button', { name: DAYS[2]?.statusText }));
+    await fireEvent.press(screen.getByRole('button', { name: dayName(2) }));
     expect(onSelect).toHaveBeenCalledWith('2026-12-09');
   });
   it('loading and empty replace the days with their text', async () => {
     const { unmount } = await themed(draw(LOADING));
     expect(screen.getByText('Se încarcă energia')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: DAYS[0]?.statusText })).toBeNull();
+    expect(screen.queryByRole('button', { name: dayName(0) })).toBeNull();
     await unmount();
     await themed(draw(EMPTY));
     expect(screen.getByText('Nu ai nimic de arătat')).toBeTruthy();
@@ -288,7 +290,7 @@ describe('CMP-220 WeekStrip', () => {
   it('disabled reports it on each day and a press is ignored', async () => {
     const onSelect = jest.fn();
     await themed(draw(READY, true, onSelect));
-    const day = screen.getByRole('button', { name: DAYS[2]?.statusText });
+    const day = screen.getByRole('button', { name: dayName(2) });
     expect(day).toBeDisabled();
     await fireEvent.press(day);
     expect(onSelect).not.toHaveBeenCalled();

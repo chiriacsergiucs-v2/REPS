@@ -302,12 +302,7 @@ describe('TargetsSection', () => {
     const [field] = await screen.findAllByRole('button', { name: t('food.goals.from') });
     if (!field) throw new Error('no start date field');
     await fireEvent.press(field);
-    await fireEvent(
-      await screen.findByTestId('date-time-picker'),
-      'change',
-      { type: 'set' },
-      new Date(2026, 5, 1, 12),
-    );
+    await fireEvent(await screen.findByTestId('date-time-picker'), 'change', { type: 'set' }, new Date(2026, 5, 1, 12));
     await fireEvent.press(screen.getByRole('button', { name: t('action.cancel') }));
     expect(screen.queryByTestId('date-time-picker')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: t('food.targets.add') }));

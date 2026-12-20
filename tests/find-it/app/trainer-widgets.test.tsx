@@ -10,7 +10,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
-import { err, ok } from '@reps/shared/result';
+import { err } from '@reps/shared/result';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, Instant } from '@reps/shared/time';

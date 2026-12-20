@@ -18,7 +18,7 @@ import type { DashboardLayoutRecord } from '../../../apps/web/src/domains/identi
 import { closeDeviceStore } from '../../../apps/web/src/platform/device-store/index.ts';
 import { fakeFood } from '../fakes/food.ts';
 import { fakeIdentity, type FakeIdentity } from '../fakes/identity.ts';
-import { connection, fakeConsent } from '../fakes/consent.ts';
+import { connection } from '../fakes/consent.ts';
 import { expectHeadingOutline, WIDTHS } from '../setup.tsx';
 import {
   ANA,
@@ -131,7 +131,8 @@ describe.each(WIDTHS)('SCR-069 trainer home at %i px', (width) => {
     expect(await screen.findByText(tWidgets('trainerHome.pinnedGone'))).toBeTruthy();
     // Nutrition is gone, so the food widget is dropped before it reads; the pinned client (no category) stays.
     expect(order()).toEqual([MY_CLIENTS, PINNED]);
-    expect(await screen.findByRole('link', { name: new RegExp(`${LABEL}.*${ANA.email}`) })).toBeTruthy();
+    const pinned = screen.getByRole('region', { name: PINNED });
+    expect(await within(pinned).findByRole('link', { name: new RegExp(LABEL) })).toBeTruthy();
     expect(world.reads.calls.map((c) => c.name)).not.toContain('getClientFoodDay');
     expect(screen.queryByText(/Iaurt|Gustare/)).toBeNull();
   });

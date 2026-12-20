@@ -4,7 +4,7 @@
 -- the statistics and the rows are rolled back with it. Index and report only: no budget (D-604).
 begin;
 \ir _helpers.psql
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email, aud, role)
 select ('7d000000-0000-4000-8000-' || lpad(g::text, 12, '0'))::uuid, 'qp' || g || '@example.test', 'authenticated',
@@ -25,7 +25,10 @@ from generate_series(1, 60) g cross join generate_series(0, 59) d;
 insert into public.strength_sets (id, session_id, client_id, exercise_id, position, load_value, load_unit, reps)
 select gen_random_uuid(), s.id, s.client_id, s.client_id, 1, 60, 'kg', 5 from public.strength_sessions s
 where s.client_id in (select tap.acct(g) from generate_series(1, 60) g);
+insert into public.strength_activity_entries (client_id, activity_date, kind, steps)
+select tap.acct(g), date '2026-10-01' + d, 'Mers', 8000 from generate_series(1, 60) g cross join generate_series(0, 59) d;
 analyze public.food_entries;
+analyze public.strength_activity_entries;
 analyze public.strength_exercises;
 analyze public.strength_sessions;
 analyze public.strength_sets;
@@ -59,6 +62,13 @@ select ok(tap.uses(tap.plan_of(:me, $$ select * from public.strength_my_exercise
 select ok(tap.uses(tap.plan_of(:me, format($$ select t.id from public.strength_sets t where t.client_id = (select auth.uid())
                                        and t.exercise_id = %L::uuid $$, :me)),
   'strength_sets_client_exercise'), 'T-199 the sets of one exercise use strength_sets_client_exercise');
+
+-- Activity entries (Task 84, C-ST-33 strength_list_activities): the owner's date-range read of live rows.
+select ok(tap.uses(tap.plan_of(:me, $$ select a.id from public.strength_activity_entries a
+                                       where a.client_id = (select auth.uid()) and a.deleted_at is null
+                                       and a.activity_date >= '2026-11-01' and a.activity_date <= '2026-11-30' $$),
+  'strength_activity_entries_client_date'),
+  'T-199 the owner activity range read (strength_list_activities) uses strength_activity_entries_client_date');
 
 -- Trainer reads (C-ST-12, C-FO-08) filter on the client column passed as a parameter.
 select ok(tap.uses(tap.plan_of(:other, format($$ select id from public.food_entries where client_id = %L::uuid

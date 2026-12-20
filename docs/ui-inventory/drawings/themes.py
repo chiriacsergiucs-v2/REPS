@@ -27,9 +27,10 @@ def transform(html,theme):
 if __name__=='__main__':
     import sys,os,glob
     src,dst=sys.argv[1],sys.argv[2]
+    themes=sys.argv[3].split(',') if len(sys.argv)>3 else list(T)  # optional: only these themes, e.g. dark-solid
     names=['Main.dc.html']+[os.path.basename(f) for f in sorted(glob.glob(os.path.join(src,'UI-[0-9][0-9][0-9].dc.html')))]
     for n in names:
         uid='UI-001' if n=='Main.dc.html' else n[:6]
         h=open(os.path.join(src,n)).read()
-        for th in T: open(os.path.join(dst,f'{uid}-{th}.dc.html'),'w').write(transform(h,th))
-    print(len(names)*len(T))
+        for th in themes: open(os.path.join(dst,f'{uid}-{th}.dc.html'),'w').write(transform(h,th))
+    print(len(names)*len(themes))

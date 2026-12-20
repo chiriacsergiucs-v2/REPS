@@ -53,7 +53,7 @@ export type WorkoutDraft = {
   sets: DraftSet[];
   restTimerRun: RestTimerRun | null;
 };
-export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'exerciseId' | 'sets' | 'sessionDate' | 'name';
+export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'effort' | 'exerciseId' | 'sets' | 'sessionDate' | 'name';
 /** D-426: the session id is confirmed under another operation id. */
 export type AlreadyConfirmed = { kind: 'already_confirmed'; sessionId: Uuid; revision: number };
 export type StrengthError =

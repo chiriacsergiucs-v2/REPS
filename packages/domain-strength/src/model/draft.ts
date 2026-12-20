@@ -57,6 +57,20 @@ export function setWarmup(draft: WorkoutDraft, setId: Uuid, isWarmup: boolean): 
   };
 }
 
+/** Task 242: sets or clears the perceived effort of a set (RPE 1 to 10, validated by `validateEffort`); the key is removed when cleared. */
+export function setEffort(draft: WorkoutDraft, setId: Uuid, effort: number | null): WorkoutDraft {
+  return {
+    ...draft,
+    sets: draft.sets.map((s) => {
+      if (s.id !== setId) return s;
+      const next: DraftSet = { ...s };
+      if (effort === null) delete next.effort;
+      else next.effort = effort;
+      return next;
+    }),
+  };
+}
+
 export function deleteSet(draft: WorkoutDraft, setId: Uuid): WorkoutDraft {
   return {
     ...draft,
@@ -94,6 +108,8 @@ export function finishPayload(draft: WorkoutDraft): Record<string, unknown> {
       // Sent only when set: an absent key means none / not a warm-up on finish (strength_finish_session).
       ...(s.groupId === undefined ? {} : { groupId: s.groupId }),
       ...(s.isWarmup === true ? { isWarmup: true } : {}),
+      // Task 242: sent only when rated; an absent key means no rating on finish (strength_finish_session).
+      ...(s.effort === undefined ? {} : { effort: s.effort }),
     })),
   };
 }
@@ -104,14 +120,17 @@ const isPositiveInt = (v: unknown): v is number => Number.isSafeInteger(v) && (v
 
 function parseSet(raw: unknown, index: number): DraftSet | null {
   if (!isRecord(raw)) return null;
-  const { id, exerciseId, exerciseName, position, loadValue, loadUnit, reps, savedAt, groupId, isWarmup } = raw;
+  const { id, exerciseId, exerciseName, position, loadValue, loadUnit, reps, savedAt, groupId, isWarmup, effort } = raw;
   if (!isString(id) || !isString(exerciseId) || !isString(exerciseName) || !isString(savedAt)) return null;
   if (position !== index + 1 || !isPositiveInt(reps)) return null;
   if (!isString(loadValue) || !isDecimal(loadValue) || loadValue.startsWith('-')) return null;
   if (loadUnit !== 'kg' && loadUnit !== 'lb') return null;
-  // Fields added after version 1 (Tasks 236, 239): absent reads as unset; a present value must be well formed.
+  // Fields added after version 1 (Tasks 236, 239, 242): absent reads as unset; a present value must be well formed.
   if (groupId !== undefined && (!isString(groupId) || !parseUuid(groupId).ok)) return null;
   if (isWarmup !== undefined && typeof isWarmup !== 'boolean') return null;
+  if (effort !== undefined && !(Number.isSafeInteger(effort) && (effort as number) >= 1 && (effort as number) <= 10)) {
+    return null;
+  }
   return {
     id: id as Uuid,
     exerciseId: exerciseId as Uuid,
@@ -123,6 +142,7 @@ function parseSet(raw: unknown, index: number): DraftSet | null {
     savedAt: savedAt as Instant,
     ...(groupId === undefined ? {} : { groupId: groupId as Uuid }),
     ...(isWarmup === undefined ? {} : { isWarmup }),
+    ...(effort === undefined ? {} : { effort: effort as number }),
   };
 }
 

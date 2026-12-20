@@ -6,8 +6,8 @@
 //   health                    the backend answers before migrations and S6; a network error or a 5xx answer fails
 //                             with "staging paused or unreachable" (FM-12), exit 3, not a test failure
 //   api-surface               T-200 (G-102): the hosted `public` functions the signed-in role may run equal the list
-//                             in supabase/tests/api_surface.sql, and the anonymous role runs no function and reads no
-//                             relation; every readable relation is classified in supabase/tests/data_paths.json
+//                             in supabase/tests/api_surface.sql, and the anonymous role runs no function and reads,
+//                             inserts, updates or deletes no relation (column grants included); every readable relation is classified in supabase/tests/data_paths.json
 //                             (journal ones name their T-010 test); prints the inventory. Needs REPS_DB_URL, psql
 //   t205 [level]              T-205: the rehearsal from the production migration level; vacuous pass with the
 //                             recorded reason while no production project exists (D-715)
@@ -67,14 +67,20 @@ export function listedFunctions(sqlText) {
   return [...sqlText.matchAll(/\('public\.([a-z_]+\([^)]*\))'\)/g)].map((m) => m[1]).sort();
 }
 
-/** One hosted row: `kind|name|anon|authenticated` (kind `function` or a relkind; flags `t`/`f`). */
+/**
+ * One hosted row: `kind|name|anon|authenticated|anonWrite` (kind `function` or a relkind; flags `t`/`f`). For a relation
+ * `anon` and `authenticated` mean select on the table or any column; `anonWrite` means the anonymous role may insert,
+ * update (table or any column) or delete (Task 810). Functions carry `f` there.
+ */
 const HOSTED_QUERY = `
 select 'function', p.oid::regprocedure::text,
-  has_function_privilege('anon', p.oid, 'execute'), has_function_privilege('authenticated', p.oid, 'execute')
+  has_function_privilege('anon', p.oid, 'execute'), has_function_privilege('authenticated', p.oid, 'execute'), false
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
 union all
 select c.relkind::text, c.relname,
-  has_table_privilege('anon', c.oid, 'select'), has_table_privilege('authenticated', c.oid, 'select')
+  has_any_column_privilege('anon', c.oid, 'select'), has_any_column_privilege('authenticated', c.oid, 'select'),
+  has_any_column_privilege('anon', c.oid, 'insert') or has_any_column_privilege('anon', c.oid, 'update')
+    or has_table_privilege('anon', c.oid, 'delete')
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'f', 'p')
 order by 1, 2`;
@@ -84,15 +90,21 @@ export function parseHosted(text) {
     .split('\n')
     .filter((line) => line.trim() !== '')
     .map((line) => {
-      const [kind, name, anon, authenticated] = line.split('|');
-      return { kind, name, anon: anon === 't', authenticated: authenticated === 't' };
+      const [kind, name, anon, authenticated, anonWrite] = line.split('|');
+      return {
+        kind,
+        name,
+        anon: anon === 't',
+        authenticated: authenticated === 't',
+        anonWrite: anonWrite === undefined ? undefined : anonWrite === 't',
+      };
     });
 }
 
 /**
  * Listed signatures + hosted rows (+ the data-path classification) → { problems, readable } (T-200; names only).
  * @param {string[]} listed
- * @param {{ kind: string, name: string, anon: boolean, authenticated: boolean }[]} hosted
+ * @param {{ kind: string, name: string, anon: boolean, authenticated: boolean, anonWrite?: boolean }[]} hosted
  * @param {{ journal: Record<string, string>, other: string[] } | null} [paths]
  */
 export function compareSurface(listed, hosted, paths = null) {
@@ -102,8 +114,10 @@ export function compareSurface(listed, hosted, paths = null) {
   for (const sig of listed) if (!runnable.has(sig)) problems.push(`listed function not runnable on the host: ${sig}`);
   for (const sig of runnable)
     if (!listed.includes(sig)) problems.push(`unlisted function runnable on the host: ${sig}`);
-  for (const r of hosted)
+  for (const r of hosted) {
     if (r.anon) problems.push(`anonymous role can ${r.kind === 'function' ? 'run' : 'read'} ${r.name}`);
+    if (r.anonWrite) problems.push(`anonymous role can write ${r.name}`);
+  }
   const readable = hosted.filter((r) => r.kind !== 'function' && r.authenticated).map((r) => r.name);
   if (paths) {
     const known = new Set([...Object.keys(paths.journal), ...paths.other]);
@@ -175,7 +189,7 @@ async function main() {
       process.exit(1);
     }
     console.log(
-      `T-200: ${listed.length} listed functions equal the hosted ones; the anonymous role runs and reads nothing`,
+      `T-200: ${listed.length} listed functions equal the hosted ones; the anonymous role runs, reads and writes nothing`,
     );
     console.log(`T-200 readable relations (signed-in, row-level security decides): ${readable.join(', ')}`);
     return;

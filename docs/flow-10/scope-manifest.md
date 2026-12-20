@@ -22,7 +22,7 @@ web, android, ios. The 77 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `9f8c361c66b636ea` |
+| features | `docs/flow-02/features.json` | `6c5a0dbd2091b4f3` |
 | specs | `docs/flow-03/functional-specs.md` | `f82ad19742c273fd` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `06451cae69340c48` |
@@ -109,7 +109,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-131 | Recipe and grocery list sharing | food | v1-standalone | 0 |
 | F-132 | Nutritionist or specialist collaboration | coaching | v1-standalone | 0 |
 | F-133 | Specialist plan export | coaching | v1-standalone | 0 |
-| F-134 | Priority customer support | platform | v1-standalone | 0 |
+| F-134 | Priority customer support | composition | v1-standalone | 0 |
 | F-135 | Report a missing or wrong catalog product from a failed scan | food | v1-standalone | 0 |
 | F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | 0 |
 

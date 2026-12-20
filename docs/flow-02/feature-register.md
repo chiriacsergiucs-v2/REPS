@@ -141,9 +141,9 @@ the owner selects V1 scope later (APF line 14).
 | F-131 | Recipe and grocery list sharing | food | v1-standalone | — | 0 | F-115, F-118 | low |
 | F-132 | Nutritionist or specialist collaboration | coaching | v1-standalone | — | 0 | F-002, F-003, F-017 | low |
 | F-133 | Specialist plan export | coaching | v1-standalone | — | 0 | F-132, F-109, F-136 | low |
-| F-134 | Priority customer support | platform | v1-standalone | — | 0 | F-001 | low |
+| F-134 | Priority customer support | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-135 | Report a missing or wrong catalog product from a failed scan | food | v1-standalone | — | 0 | F-015, F-006 | low |
-| F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | — | 0 | F-002, F-003 | low |
+| F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | — | 0 | F-002, F-003, F-090 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -172,9 +172,9 @@ the owner selects V1 scope later (APF line 14).
 | discovery | 6 | 0 | 0 | 0 | 1 | 5 | 0 |
 | commerce | 9 | 0 | 0 | 0 | 0 | 9 | 0 |
 | import | 7 | 0 | 1 | 2 | 4 | 0 | 0 |
-| platform | 4 | 2 | 1 | 0 | 1 | 0 | 0 |
+| platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| composition | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
+| composition | 7 | 0 | 7 | 0 | 0 | 0 | 0 |
 | **Total** | **136** | **8** | **53** | **16** | **39** | **15** | **5** |
 
 ### By source
@@ -514,7 +514,7 @@ which depend on decisions still open:
 
 > Revision 2026-12-20 (owner decision, change class C5, coaching): added the owner-added feature F-133, *Specialist plan export* (coaching; v1-standalone; not rated, coverage 0; Epic 172; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
 
-> Revision 2026-12-20 (owner decision, change class C5, platform): added the owner-added feature F-134, *Priority customer support* (platform; v1-standalone; not rated, coverage 0; Epic 182; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+> Revision 2026-12-20 (owner decision, change class C5, composition): added the owner-added feature F-134, *Priority customer support* (composition; v1-standalone; not rated, coverage 0; Epic 182; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
 
 > Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-135, *Report a missing or wrong catalog product from a failed scan* (food; v1-standalone; not rated, coverage 0; Epic 190; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
 

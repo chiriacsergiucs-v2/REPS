@@ -11777,7 +11777,7 @@
   {
     "id": "F-134",
     "name": "Priority customer support",
-    "domain": "platform",
+    "domain": "composition",
     "sources": [
       "OWNER:2026-12-20"
     ],
@@ -11808,11 +11808,12 @@
       "steps": 1
     },
     "businessRules": [
-      "Paying members get faster help. The repo defines no paying tier (F-081 Payments is deferred) and no support channel (Question 127 skipped, Task 285), so this row records the epic and invents neither; a provider origin is reached only by a server function (ADR-034 decision 9, Questions 56 and 77 answered). No ADR fixes this epic's placement; platform is the proposed domain"
+      "Paying members get faster help. The repo defines no paying tier (F-081 Payments is deferred) and no support channel (Question 127 skipped, Task 285), so this row records the epic and invents neither; a provider origin is reached only by a server function (ADR-034 decision 9, Questions 56 and 77 answered). No ADR fixes this epic's placement; composition is the proposed domain (it composes a settings screen and owns no table, as ADR-033 says of composition); platform cannot depend on consent, which the closure rule needs"
     ],
     "data": [],
     "dependsOn": [
-      "F-001"
+      "F-001",
+      "F-017"
     ],
     "externalDeps": [],
     "failures": [],
@@ -11973,7 +11974,8 @@
     "data": [],
     "dependsOn": [
       "F-002",
-      "F-003"
+      "F-003",
+      "F-090"
     ],
     "externalDeps": [],
     "failures": [],

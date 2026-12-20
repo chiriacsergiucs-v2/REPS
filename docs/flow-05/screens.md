@@ -153,7 +153,7 @@
 | SCR-104 | Recipe and grocery list sharing | `/mancare/partajare` | food | F-131 | page |
 | SCR-105 | Nutritionist or specialist collaboration | `/specialist` | coaching | F-132 | page |
 | SCR-106 | Specialist plan export | `/specialist/export` | coaching | F-133 | page |
-| SCR-107 | Priority customer support | `/setari/suport` | platform | F-134 | page |
+| SCR-107 | Priority customer support | `/setari/suport` | composition | F-134 | page |
 | SCR-108 | Report a missing or wrong catalog product from a failed scan | `/mancare/scanare/raportare` | food | F-135 | page |
 | SCR-109 | Realtime trainer-client chat with photos and video | `/conversatie` | coaching | F-136 | page |
 

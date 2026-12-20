@@ -1,4 +1,4 @@
-// T-201 for the screens of Tasks 135, 154, 218, 245, 761 and 197: with the feature that gates a route off, the route is not in the
+// T-201 for the screens of Tasks 135, 154, 218, 761 and 197: with the feature that gates a route off, the route is not in the
 // route table (the path no longer reaches the screen), and with it on the route is there. The feature
 // constants are plain globals in the test run, so each case stubs them and loads the route table afresh.
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -20,7 +20,7 @@ async function patterns(
   };
 }
 
-const CASES: ReadonlyArray<{ screen: string; id: string; path: string; pattern?: string; gates: string[] }> = [
+const CASES: ReadonlyArray<{ screen: string; id: string; path: string; gates: string[] }> = [
   {
     screen: 'SCR-065 History (Task 218)',
     id: 'RT-41',
@@ -35,13 +35,6 @@ const CASES: ReadonlyArray<{ screen: string; id: string; path: string; pattern?:
     gates: ['__FEATURE_F_017__', '__FEATURE_F_094__'],
   },
   {
-    screen: 'SCR-070 Reassign sets (Task 245)',
-    id: 'RT-46',
-    path: '/antrenamente/exercitiu/0b6a1e1c-6d1f-4b8e-9a51-3f3c1a2b4c5d/muta-seturi',
-    pattern: '/antrenamente/exercitiu/:id/muta-seturi',
-    gates: ['__FEATURE_F_018__', '__FEATURE_F_054__'],
-  },
-  {
     screen: 'SCR-069 Trainer home (Task 761)',
     id: 'RT-45',
     path: '/conexiuni/panou',
@@ -49,16 +42,16 @@ const CASES: ReadonlyArray<{ screen: string; id: string; path: string; pattern?:
   },
 ];
 
-describe.each(CASES)('T-201 $screen', ({ id, path, pattern = path, gates }) => {
+describe.each(CASES)('T-201 $screen', ({ id, path, gates }) => {
   test('the route is in the table with its features on', async () => {
     const on = await patterns([]);
-    expect(on.has(pattern)).toBe(true);
+    expect(on.has(path)).toBe(true);
     expect(on.match(path)?.route.id).toBe(id);
   });
 
   test.each(gates)('the route is absent with %s off', async (gate) => {
     const off = await patterns([gate]);
-    expect(off.has(pattern)).toBe(false);
+    expect(off.has(path)).toBe(false);
     // The path may fall to the date route of the food day, which shows SCR-003 for a word that is not a date.
     expect(off.match(path)?.route.id).not.toBe(id);
   });

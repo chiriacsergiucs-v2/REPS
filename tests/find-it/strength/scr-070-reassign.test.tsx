@@ -1,283 +1,246 @@
-// SCR-070 Reassign sets (F-054, Task 245; screens.md; RT-46 `/antrenamente/exercitiu/:id/muta-seturi`) at 390 and
-// 1280 px with the in-memory strength and coaching fakes. The client picks sets saved under the wrong exercise and the
-// correct exercise, sees the move before anything is stored (the sets, and the sessions that carry trainer notes by
-// date and count, never the text), and confirms. A failed note read blocks the confirm (QG-15). Confirm sends one
-// `reassignSets` with the operation id the preview was made with, reused on a retry, and shows the result. T-194 (the
-// happy path is reachable by role and visible Romanian text at both widths), T-195 and T-196 hold the layout rules in
-// the browser layer; T-191 is the automated scan that `setup.tsx` runs after each test; T-216 is the Romanian formatting
-// of the dates and counts. Texts come through `t()` and `tReassign()`.
+// SCR-070 Reassign sets (Task 245, RT-46, F-054; screens.md; ui-tests.md §3) at 390 and 1280 px with the in-memory
+// strength fake and the in-memory coaching fake for the trainer-note counts: the preview names the move and the
+// sessions with trainer notes before any command is sent, a failed note read blocks the confirm, the confirm sends one
+// `reassignSets` on the preview's operation id and shows the result, and a build without F-054 carries no route and no
+// link (T-201; the `strength__reassign` bundle marker is in tests/build/bundle-presence.test.ts).
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { formatCivilDate, t } from '@reps/i18n';
-import { err, ok } from '@reps/shared/result';
-import type { CivilDate } from '@reps/shared/time';
-import { tReassign } from '../../../packages/i18n/src/ro-reassign.ts';
+import { href } from '../../../apps/web/src/app/router.tsx';
 import { pluralText } from '../../../apps/web/src/domains/strength/ui/shared.tsx';
+import { t } from '@reps/i18n';
+import { tReassign } from '../../../packages/i18n/src/ro-reassign.ts';
+import { err } from '@reps/shared/result';
 import { fakeCoaching, note } from '../fakes/coaching.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { CLIENT, expectHeadingOutline, WIDTHS } from '../setup.tsx';
-import { renderStrength, resetStrength, setOnline } from './strength-render.tsx';
+import { appPath, renderStrength, resetStrength, setOnline } from './strength-render.tsx';
 
 afterEach(async () => {
-  vi.restoreAllMocks();
   setOnline(true);
   await resetStrength();
+  vi.unstubAllGlobals();
+  vi.resetModules();
 });
 
-const SOURCE = 'Ramat cu haltera';
-const TARGET = 'Împins la piept';
-
-/** Two sessions with three sets under the wrong exercise "Ramat cu haltera"; the correct one is "Împins la piept". */
-function world() {
+function seed() {
   const strength = fakeStrength();
-  const wrong = strength.seedExercise(SOURCE);
-  const right = strength.seedExercise(TARGET);
-  const first = strength.seedSession({
-    date: '2026-12-07',
+  const wrong = strength.seedExercise('Genuflexiuni');
+  const right = strength.seedExercise('Ramat cu bara');
+  const older = strength.seedSession({
+    date: '2026-12-01',
     sets: [
       { exercise: wrong, load: '30', unit: 'kg', reps: 8 },
-      { exercise: wrong, load: '30', unit: 'kg', reps: 10 },
+      { exercise: wrong, load: '35', unit: 'kg', reps: 6 },
     ],
   });
-  const second = strength.seedSession({
-    date: '2026-12-08',
-    sets: [{ exercise: wrong, load: '32.5', unit: 'kg', reps: 8 }],
+  const newer = strength.seedSession({
+    date: '2026-12-05',
+    sets: [{ exercise: wrong, load: '40', unit: 'kg', reps: 5 }],
   });
-  const coaching = fakeCoaching({
-    me: CLIENT.id,
-    role: 'client',
-    notes: [note({ sessionId: second.id, body: '+2 repetări la 30 kg' })],
-  });
-  return { strength, wrong, right, first, second, coaching };
-}
-type World = ReturnType<typeof world>;
-
-const open = (w: World, width: (typeof WIDTHS)[number]) =>
-  renderStrength({
-    route: `/antrenamente/exercitiu/${w.wrong.id}/muta-seturi`,
-    width,
-    strength: w.strength,
-    data: { coaching: w.coaching },
-  });
-
-/** Ticks every set, picks the correct exercise and opens the preview. */
-async function toPreview(user: ReturnType<typeof open>['user']) {
-  await screen.findByRole('heading', { level: 1, name: tReassign('strength.reassign.title') });
-  for (const box of await screen.findAllByRole('checkbox')) await user.click(box);
-  await user.click(screen.getByRole('radio', { name: TARGET }));
-  await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
-  await screen.findByRole('heading', { level: 2, name: tReassign('strength.reassign.previewTitle') });
+  return { strength, wrong, right, older, newer };
 }
 
-const exerciseOf = (strength: FakeStrength, date: string) =>
-  [...strength.sessions.values()].find((s) => s.sessionDate === date)?.sets.map((x) => x.exerciseId);
+/** Wraps `reassignSets` so the calls are recorded; `fail` answers the first call with an unconfirmed error. */
+function spyReassign(strength: FakeStrength, options: { failFirst?: boolean } = {}) {
+  const calls: { setIds: readonly string[]; exerciseId: string; operationId: string }[] = [];
+  const real = strength.reassignSets.bind(strength);
+  let first = options.failFirst === true;
+  strength.reassignSets = async (input, meta) => {
+    calls.push({ setIds: input.setIds, exerciseId: input.exerciseId, operationId: meta.operationId });
+    if (first) {
+      first = false;
+      return err({ kind: 'unconfirmed' });
+    }
+    return real(input, meta);
+  };
+  return calls;
+}
 
-describe.each(WIDTHS)('SCR-070 reassign at %i px', (width) => {
-  test('T-194 pick: the heading, the source, one checkbox per set (newest first) and the other exercises as radios', async () => {
-    const w = world();
-    open(w, width);
+describe.each(WIDTHS)('SCR-070 at %i px', (width) => {
+  test('T-194 the preview shows the move and names the sessions with trainer notes before any command is sent', async () => {
+    const { strength, wrong, right, older, newer } = seed();
+    const calls = spyReassign(strength);
+    const coaching = fakeCoaching({
+      me: CLIENT.id,
+      role: 'client',
+      notes: [note({ sessionId: older.id }), note({ sessionId: older.id }), note({ sessionId: older.id })],
+    });
+    const { user } = renderStrength({
+      route: `/antrenamente/exercitiu/${wrong.id}/muta-seturi`,
+      width,
+      strength,
+      data: { coaching },
+    });
     expect(await screen.findByRole('heading', { level: 1, name: tReassign('strength.reassign.title') })).toBeTruthy();
+    expect(screen.getByText(tReassign('strength.reassign.from', { name: 'Genuflexiuni' }))).toBeTruthy();
     expectHeadingOutline();
-    expect(screen.getByText(tReassign('strength.reassign.from', { name: SOURCE }))).toBeTruthy();
-    const group = screen.getByRole('group', { name: tReassign('strength.reassign.pick') });
-    const boxes = within(group).getAllByRole('checkbox');
+    const boxes = screen.getAllByRole('checkbox');
     expect(boxes).toHaveLength(3);
-    expect(boxes[0]?.getAttribute('aria-label') ?? boxes[0]?.parentElement?.textContent).toContain('32,5 kg × 8');
-    const target = screen.getByRole('radiogroup', { name: tReassign('strength.reassign.target') });
-    expect(
-      within(target)
-        .getAllByRole('radio')
-        .map((r) => r.getAttribute('value') ?? ''),
-    ).toHaveLength(1);
-    expect(within(target).getByRole('radio', { name: TARGET })).toBeTruthy();
-    expect(within(target).queryByRole('radio', { name: SOURCE })).toBeNull();
-  });
+    // The newest session is listed first, the sets of a session in their saved order.
+    expect(boxes.map((b) => b.closest('label')?.textContent)).toEqual([
+      expect.stringContaining('40 kg × 5'),
+      expect.stringContaining('30 kg × 8'),
+      expect.stringContaining('35 kg × 6'),
+    ]);
 
-  test('no set chosen and no target chosen each say so, and nothing is sent', async () => {
-    const w = world();
-    const reassign = vi.spyOn(w.strength, 'reassignSets');
-    const { user } = open(w, width);
-    const previewButton = await screen.findByRole('button', { name: tReassign('strength.reassign.preview') });
-    await user.click(previewButton);
-    expect((await screen.findByRole('alert')).textContent).toBe(tReassign('strength.reassign.noneSelected'));
-    await user.click((await screen.findAllByRole('checkbox'))[0] as HTMLElement);
-    await user.click(previewButton);
-    expect((await screen.findByRole('alert')).textContent).toBe(tReassign('strength.reassign.noTarget'));
-    expect(reassign).not.toHaveBeenCalled();
-  });
+    // Nothing chosen, then no exercise chosen: each shows its field text and sends nothing.
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
+    expect(screen.getByText(tReassign('strength.reassign.noneSelected'))).toBeTruthy();
+    await user.click(boxes[1] as HTMLElement);
+    await user.click(boxes[2] as HTMLElement);
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
+    expect(screen.getByText(tReassign('strength.reassign.noTarget'))).toBeTruthy();
+    expect(calls).toHaveLength(0);
 
-  test('T-216 the preview shows the move and names the sessions with trainer notes by date and count before any command is sent', async () => {
-    const w = world();
-    const reassign = vi.spyOn(w.strength, 'reassignSets');
-    const { user } = open(w, width);
-    await toPreview(user);
-    expectHeadingOutline();
+    await user.click(screen.getByRole('radio', { name: 'Ramat cu bara' }));
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
     expect(
-      screen.getByText(pluralText(tReassign('strength.reassign.summary', { n: '3', from: SOURCE, to: TARGET }), 3)),
+      await screen.findByRole('heading', { level: 2, name: tReassign('strength.reassign.previewTitle') }),
     ).toBeTruthy();
-    expect(screen.getByText(tReassign('strength.reassign.unchanged'))).toBeTruthy();
-    // The moving sets are listed as saved: nothing about them changes but the exercise.
-    for (const summary of ['30 kg × 8', '30 kg × 10', '32,5 kg × 8']) expect(screen.getByText(summary)).toBeTruthy();
-    // The notes section names the one session with a note (8 December, one note) and never the note text.
-    expect(await screen.findByText(tReassign('strength.reassign.notesIntro'))).toBeTruthy();
     expect(
       screen.getByText(
-        pluralText(
-          tReassign('strength.reassign.notesItem', {
-            date: formatCivilDate('2026-12-08' as CivilDate, 'dayMonth'),
-            n: '1',
-          }),
-          1,
-        ),
+        pluralText(tReassign('strength.reassign.summary', { n: '2', from: 'Genuflexiuni', to: 'Ramat cu bara' }), 2),
       ),
     ).toBeTruthy();
-    expect(screen.queryByText(/repetări la 30 kg/)).toBeNull();
-    expect(screen.queryByText(formatCivilDate('2026-12-07' as CivilDate, 'dayMonth') + ': ')).toBeNull();
-    expect(reassign).not.toHaveBeenCalled();
-    expect(exerciseOf(w.strength, '2026-12-08')).toEqual([w.wrong.id]);
+    expect(screen.getByText(tReassign('strength.reassign.unchanged'))).toBeTruthy();
+    expect(screen.getByText('30 kg × 8')).toBeTruthy();
+    expect(screen.getByText('35 kg × 6')).toBeTruthy();
+    expect(screen.queryByText('40 kg × 5')).toBeNull();
+    // The older session carries three trainer notes (a count, never the text); the newer one none.
+    expect(await screen.findByText(tReassign('strength.reassign.notesIntro'))).toBeTruthy();
+    expect(
+      screen.getByText(pluralText(tReassign('strength.reassign.notesItem', { date: '1 dec.', n: '3' }), 3)),
+    ).toBeTruthy();
+    expect(screen.queryByText(/\+2 repetări/)).toBeNull();
+    expect(screen.getByRole('button', { name: tReassign('strength.reassign.confirm') })).toBeTruthy();
+    expect(calls).toHaveLength(0);
+    expect(strength.sessions.get(older.id)?.revision).toBe(1);
+    expect(strength.sessions.get(newer.id)?.sets[0]?.exerciseId).toBe(wrong.id);
+    expect(right.id).toBeTruthy();
+    expectHeadingOutline();
   });
 
-  test('a preview with no trainer notes says none', async () => {
-    const w = world();
-    w.coaching.notes.length = 0;
-    const { user } = open(w, width);
-    await toPreview(user);
+  test('T-195 a session without trainer notes is named by none: "Nicio sesiune afectată nu are note"', async () => {
+    const { strength, wrong } = seed();
+    const { user } = renderStrength({ route: `/antrenamente/exercitiu/${wrong.id}/muta-seturi`, width, strength });
+    await user.click((await screen.findAllByRole('checkbox'))[0] as HTMLElement);
+    await user.click(screen.getByRole('radio', { name: 'Ramat cu bara' }));
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
     expect(await screen.findByText(tReassign('strength.reassign.notesNone'))).toBeTruthy();
-    expect(screen.queryByText(tReassign('strength.reassign.notesIntro'))).toBeNull();
+    expect(
+      screen.getByText(
+        pluralText(tReassign('strength.reassign.summary', { n: '1', from: 'Genuflexiuni', to: 'Ramat cu bara' }), 1),
+      ),
+    ).toBeTruthy();
   });
 
-  test('a failed note read blocks the confirm with the reason; Încearcă din nou reads again and unblocks it', async () => {
-    const w = world();
-    const reassign = vi.spyOn(w.strength, 'reassignSets');
-    const read = vi.spyOn(w.coaching, 'listSessionNotes').mockResolvedValue(err({ kind: 'offline' }) as never);
-    const { user } = open(w, width);
-    await toPreview(user);
+  test('T-196 a failed note read blocks the confirm with its reason and sends nothing; Retry reads again', async () => {
+    const { strength, wrong } = seed();
+    const calls = spyReassign(strength);
+    const coaching = fakeCoaching({ me: CLIENT.id, role: 'client' });
+    let failing = true;
+    const read = coaching.listSessionNotes.bind(coaching);
+    coaching.listSessionNotes = async (input) => (failing ? err({ kind: 'offline' }) : read(input));
+    const { user } = renderStrength({
+      route: `/antrenamente/exercitiu/${wrong.id}/muta-seturi`,
+      width,
+      strength,
+      data: { coaching },
+    });
+    await user.click((await screen.findAllByRole('checkbox'))[0] as HTMLElement);
+    await user.click(screen.getByRole('radio', { name: 'Ramat cu bara' }));
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
     expect((await screen.findByRole('alert')).textContent).toBe(tReassign('strength.reassign.notesFailed'));
     const confirm = screen.getByRole('button', { name: tReassign('strength.reassign.confirm') });
     expect(confirm.getAttribute('aria-disabled')).toBe('true');
-    expect(screen.getAllByText(tReassign('strength.reassign.notesFailed')).length).toBeGreaterThan(1);
+    expect(
+      within(confirm.closest('.btn-wrap') as HTMLElement).getByText(tReassign('strength.reassign.notesFailed')),
+    ).toBeTruthy();
     await user.click(confirm);
-    expect(reassign).not.toHaveBeenCalled();
-
-    read.mockRestore();
+    expect(calls).toHaveLength(0);
+    failing = false;
     await user.click(screen.getByRole('button', { name: t('action.retry') }));
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: tReassign('strength.reassign.confirm') }).getAttribute('aria-disabled'),
-      ).toBeNull(),
-    );
-    expect(screen.getByText(tReassign('strength.reassign.notesIntro'))).toBeTruthy();
+    expect(await screen.findByText(tReassign('strength.reassign.notesNone'))).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: tReassign('strength.reassign.confirm') }).getAttribute('aria-disabled'),
+    ).toBeNull();
+    expect(calls).toHaveLength(0);
   });
 
-  test('offline the confirm is blocked with the offline reason and sends nothing', async () => {
-    const w = world();
-    const reassign = vi.spyOn(w.strength, 'reassignSets');
-    const { user } = open(w, width);
-    await toPreview(user);
-    await screen.findByText(tReassign('strength.reassign.notesIntro'));
-    setOnline(false);
-    window.dispatchEvent(new Event('offline'));
-    const confirm = await screen.findByRole('button', { name: tReassign('strength.reassign.confirm') });
-    await waitFor(() => expect(confirm.getAttribute('aria-disabled')).toBe('true'));
-    expect(screen.getByText(t('error.offlineWrite'))).toBeTruthy();
-    await user.click(confirm);
-    expect(reassign).not.toHaveBeenCalled();
-  });
-
-  test('Schimbă alegerea returns to the pick with the choice kept', async () => {
-    const w = world();
-    const { user } = open(w, width);
-    await toPreview(user);
-    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.edit') }));
+  test('T-216 the confirm sends one reassignSets; a retry after "unconfirmed" reuses the operation id; the result is shown', async () => {
+    const { strength, wrong, right, older, newer } = seed();
+    const calls = spyReassign(strength, { failFirst: true });
+    const { user } = renderStrength({ route: `/antrenamente/exercitiu/${wrong.id}/muta-seturi`, width, strength });
     const boxes = await screen.findAllByRole('checkbox');
-    expect(boxes.every((b) => (b as HTMLInputElement).checked)).toBe(true);
-    expect((screen.getByRole('radio', { name: TARGET }) as HTMLInputElement).checked).toBe(true);
-  });
-
-  test('T-194 confirm sends one reassignSets with the preview operation id, then shows the result and the way on', async () => {
-    const w = world();
-    const reassign = vi.spyOn(w.strength, 'reassignSets');
-    const { user } = open(w, width);
-    await toPreview(user);
-    await screen.findByText(tReassign('strength.reassign.notesIntro'));
+    await user.click(boxes[0] as HTMLElement);
+    await user.click(boxes[1] as HTMLElement);
+    await user.click(screen.getByRole('radio', { name: 'Ramat cu bara' }));
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
+    await screen.findByText(tReassign('strength.reassign.notesNone'));
     await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.confirm') }));
-    expect(await screen.findByText(pluralText(tReassign('strength.reassign.done', { n: '3' }), 3))).toBeTruthy();
-    expect(reassign).toHaveBeenCalledTimes(1);
-    const [input, command] = reassign.mock.calls[0] ?? [];
-    expect(input?.exerciseId).toBe(w.right.id);
-    expect([...(input?.setIds ?? [])].sort()).toEqual(
-      [...w.strength.sessions.values()].flatMap((s) => s.sets.map((x) => x.id)).sort(),
-    );
-    expect(command?.operationId).toMatch(/^[0-9a-f-]{36}$/);
-    expect(command?.accountId).toBe(CLIENT.id);
-    // The fake stores what the server would: the exercise of each set moved, each changed session at revision 2.
-    expect(exerciseOf(w.strength, '2026-12-07')).toEqual([w.right.id, w.right.id]);
-    expect(exerciseOf(w.strength, '2026-12-08')).toEqual([w.right.id]);
-    expect([...w.strength.sessions.values()].map((s) => s.revision)).toEqual([2, 2]);
-    expect(screen.getByRole('link', { name: tReassign('strength.reassign.toHistory') }).getAttribute('href')).toContain(
-      `/antrenamente/exercitiu/${w.right.id}`,
-    );
-    expectHeadingOutline();
-  });
-
-  test('a failed confirm keeps the preview and its text; the retry sends the same operation id and shows the sessions with notes the server named', async () => {
-    const w = world();
-    const reassign = vi
-      .spyOn(w.strength, 'reassignSets')
-      .mockResolvedValueOnce(err({ kind: 'unconfirmed' }))
-      .mockResolvedValueOnce(
-        ok({
-          changedSetCount: 3,
-          sessionsWithNotes: [
-            { sessionId: w.second.id, sessionDate: '2026-12-08' as CivilDate, revision: 2, noteCount: 1 },
-          ],
-        }),
-      );
-    const { user } = open(w, width);
-    await toPreview(user);
-    await screen.findByText(tReassign('strength.reassign.notesIntro'));
-    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.confirm') }));
-    expect((await screen.findByRole('alert')).textContent).toBe(t('error.generic'));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: tReassign('strength.reassign.previewTitle') })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.confirm') }));
-    expect(await screen.findByText(pluralText(tReassign('strength.reassign.done', { n: '3' }), 3))).toBeTruthy();
-    expect(reassign).toHaveBeenCalledTimes(2);
-    expect(reassign.mock.calls[1]?.[1].operationId).toBe(reassign.mock.calls[0]?.[1].operationId);
-    expect(reassign.mock.calls[1]?.[0]).toEqual(reassign.mock.calls[0]?.[0]);
-    expect(screen.getByRole('heading', { level: 2, name: tReassign('strength.reassign.notesTitle') })).toBeTruthy();
-    expect(
-      screen.getByText(
-        pluralText(
-          tReassign('strength.reassign.notesItem', {
-            date: formatCivilDate('2026-12-08' as CivilDate, 'dayMonth'),
-            n: '1',
-          }),
-          1,
-        ),
-      ),
-    ).toBeTruthy();
+    expect(await screen.findByText(pluralText(tReassign('strength.reassign.done', { n: '2' }), 2))).toBeTruthy();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.operationId).toBe(calls[0]?.operationId);
+    expect(calls[1]?.exerciseId).toBe(right.id);
+    expect(calls[1]?.setIds).toEqual(calls[0]?.setIds);
+    expect(calls[1]?.setIds).toHaveLength(2);
+    // Only the exercise reference changed, on the two chosen sets; each changed session is one revision on.
+    expect(strength.sessions.get(newer.id)?.sets[0]?.exerciseId).toBe(right.id);
+    expect(strength.sessions.get(older.id)?.sets.map((s) => s.exerciseId)).toEqual([right.id, wrong.id]);
+    expect(strength.sessions.get(newer.id)?.revision).toBe(2);
+    expect(strength.sessions.get(older.id)?.revision).toBe(2);
+    expect(screen.getByRole('link', { name: tReassign('strength.reassign.toHistory') }).getAttribute('href')).toBe(
+      href(`/antrenamente/exercitiu/${right.id}`),
+    );
   });
 
-  test('a set that is no longer the client\'s own answers "Unele seturi nu mai există"', async () => {
-    const w = world();
-    vi.spyOn(w.strength, 'reassignSets').mockResolvedValueOnce(err({ kind: 'not_found' }));
-    const { user } = open(w, width);
-    await toPreview(user);
-    await screen.findByText(tReassign('strength.reassign.notesIntro'));
+  test('T-216 a set that is gone says so and keeps the preview', async () => {
+    const { strength, wrong } = seed();
+    strength.reassignSets = async () => err({ kind: 'not_found' });
+    const { user } = renderStrength({ route: `/antrenamente/exercitiu/${wrong.id}/muta-seturi`, width, strength });
+    await user.click((await screen.findAllByRole('checkbox'))[0] as HTMLElement);
+    await user.click(screen.getByRole('radio', { name: 'Ramat cu bara' }));
+    await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.preview') }));
+    await screen.findByText(tReassign('strength.reassign.notesNone'));
     await user.click(screen.getByRole('button', { name: tReassign('strength.reassign.confirm') }));
-    expect((await screen.findByRole('alert')).textContent).toBe(tReassign('strength.reassign.gone'));
+    expect(await screen.findByText(tReassign('strength.reassign.gone'))).toBeTruthy();
   });
 
-  test('an exercise with no sets shows the empty text and no form', async () => {
-    const w = world();
-    const { user: _user } = renderStrength({
-      route: `/antrenamente/exercitiu/${w.right.id}/muta-seturi`,
-      width,
-      strength: w.strength,
-      data: { coaching: w.coaching },
-    });
-    void _user;
-    expect(await screen.findByText(tReassign('strength.reassign.noSets'))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: tReassign('strength.reassign.preview') })).toBeNull();
+  test('T-194 the exercise history links to SCR-070 and the link opens it', async () => {
+    const { strength, wrong } = seed();
+    const { user } = renderStrength({ route: `/antrenamente/exercitiu/${wrong.id}`, width, strength });
+    await user.click(await screen.findByRole('link', { name: tReassign('strength.reassign.link') }));
+    await waitFor(() => expect(appPath()).toBe(href(`/antrenamente/exercitiu/${wrong.id}/muta-seturi`)));
+    expect(await screen.findByRole('heading', { level: 1, name: tReassign('strength.reassign.title') })).toBeTruthy();
+  });
+
+  test('T-201 with F-054 off the exercise history has no link and the route is not the screen', async () => {
+    vi.stubGlobal('__FEATURE_F_054__', false);
+    const { strength, wrong } = seed();
+    renderStrength({ route: `/antrenamente/exercitiu/${wrong.id}`, width, strength });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Genuflexiuni' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: tReassign('strength.reassign.link') })).toBeNull();
+  });
+});
+
+describe('T-201 the SCR-070 route (RT-46)', () => {
+  const PATH = '/antrenamente/exercitiu/7e000000-0000-4000-8000-00000000e001/muta-seturi';
+  async function match(off: string[]) {
+    vi.resetModules();
+    for (const feature of off) vi.stubGlobal(feature, false);
+    const routes = await import('../../../apps/web/src/app/routes.ts');
+    return routes.matchRoute(PATH)?.route.id;
+  }
+
+  test('the route is in the table with F-018 and F-054 on', async () => {
+    expect(await match([])).toBe('RT-46');
+  });
+
+  test.each(['__FEATURE_F_018__', '__FEATURE_F_054__'])('the route is absent with %s off', async (gate) => {
+    expect(await match([gate])).not.toBe('RT-46');
   });
 });

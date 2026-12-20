@@ -1,6 +1,7 @@
 // Romanian text of the activity screen (SCR-062, Task 88; proposed here, for the copy review). Kept out of the merged
 // `ro` table and loaded with the strength route chunk, so the start bundle stays within its budget (QG-18, D-481).
 // Typed keys as `t()` (QG-07); the keys of `ActivityMessageKey` (strength model) are all defined here.
+import { fill, type Params } from './index.ts';
 export const roActivity = {
   'activity.title': 'Activitate',
   'activity.link': 'Activitate',
@@ -40,13 +41,7 @@ export const roActivity = {
 
 export type ActivityKey = keyof typeof roActivity;
 
-type Params<K extends ActivityKey> = (typeof roActivity)[K] extends `${string}{${string}}${string}`
-  ? [params: Record<string, string>]
-  : [];
-
 /** The text of an activity key; `{name}` placeholders are filled from `params` (never parsed as markup). */
-export function tActivity<K extends ActivityKey>(key: K, ...args: Params<K>): string {
-  const text: string = roActivity[key];
-  const params = args[0];
-  return params ? text.replace(/\{(\w+)\}/g, (whole, name: string) => params[name] ?? whole) : text;
+export function tActivity<K extends ActivityKey>(key: K, ...args: Params<typeof roActivity, K>): string {
+  return fill(roActivity[key], args[0]);
 }

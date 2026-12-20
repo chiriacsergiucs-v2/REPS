@@ -41045,7 +41045,7 @@
         "acceptance": [
           "Given the two copies of readError in packages/domain-strength/src/data, when the cleanup is done, then one function maps a refused read and both read paths use it, and characterization tests pin the mapping (offline, unconfirmed, unauthenticated, a SQL error) before the merge.",
           "Given editSet, setWarmup and setEffort in the workout draft model, when the cleanup is done, then they share one set updater and the draft tests pass unchanged.",
-          "Given the cleanup is a refactor, when it is reviewed, then no existing test file changed and the total code is not larger."
+          "Given the cleanup is a refactor, when it is reviewed, then no existing test file changed and the non-test code is not larger (new characterization tests are counted apart)."
         ],
         "tests": []
       },

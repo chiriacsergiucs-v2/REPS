@@ -1,0 +1,234 @@
+// The dashboard host's state, once for the web and the Expo app (F-098, ADR-033, Tasks 758, 759, 791). It shows the device
+// copy at once and the server copy when it arrives; the server wins (ADR-033 decision 6). Every change goes through the
+// shared model (C-PL-06) and is saved by C-ID-14 with the base revision; a stale base loads the saved version with the
+// conflict message (AC-F098-08). Reconcile drops what this build or account can no longer show and the user is told
+// (AC-F098-05). One operation id per "Gata", reused on retry until a definitive answer (BR-019).
+//
+// React-free: the platform hands in the same-device store, the operation-id factory and a loader for the reading and
+// wording code (on demand on the web, D-481); each app's `useDashboard` reads it through `useSyncExternalStore`. In data/,
+// not model/: it carries the shared dashboard model's types and drives the identity data (EN-4).
+import type { Result } from '@reps/shared/result';
+import type { ConnectionGrants, DashboardLayout, Surface, WidgetRegistry } from '@reps/shared/dashboard';
+import type { AccountId, OperationId } from '@reps/shared/ids';
+import type { CommandError } from '@reps/backend';
+import type { StaleRevision } from '@reps/shared/errors';
+import type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
+
+/** The device record: the last known layout of each surface of one account (it holds no journal content). */
+export type CachedLayouts = { accountId: AccountId; layouts: Partial<Record<Surface, DashboardLayoutRecord>> };
+
+/** The part of the same-device store port (`@reps/device` `AccountDraftStore`) the dashboard uses. */
+export interface DashboardLayoutStore {
+  get<D extends { accountId: AccountId }>(accountId: AccountId): Promise<Result<D | null, unknown>>;
+  put<D extends { accountId: AccountId }>(record: D): Promise<unknown>;
+}
+
+/** What reading a stored record needs: the build's offer, the default and the account's connections (AC-F098-12). */
+export type DashboardReadContext = {
+  registry: WidgetRegistry;
+  known: WidgetRegistry;
+  enabled: ReadonlySet<string>;
+  fallback: DashboardLayout;
+  titleOf: (type: string) => string;
+  connections?: readonly ConnectionGrants[];
+};
+
+/** The app's reading and wording code (it holds the visible text, so it stays in the app). */
+export type DashboardSync = {
+  readRecord(
+    record: DashboardLayoutRecord,
+    context: DashboardReadContext,
+  ): { layout: DashboardLayout; message: string | null };
+  saveMessage(error: { kind: string; code?: string }): string;
+};
+
+export type DashboardPlatform = {
+  layoutStore: DashboardLayoutStore;
+  newOperationId: () => OperationId;
+  /** Resolves the reading and wording code; a rejection on read keeps the default layout. */
+  loadSync: () => Promise<DashboardSync>;
+};
+
+/** The part of `IdentityData` the dashboard uses: C-ID-13 and C-ID-14. */
+export interface DashboardLayoutData {
+  getDashboardLayout(input: { surface: Surface }): Promise<Result<DashboardLayoutRecord | null, unknown>>;
+  setDashboardLayout(
+    input: { surface: Surface; layout: DashboardLayout; baseRevision: number | null },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<Result<DashboardLayoutRecord, CommandError<LayoutRefusal | StaleRevision<DashboardLayoutRecord>>>>;
+}
+
+/** The inputs of one render: what to read and save, and against which offer. */
+export type DashboardContext = {
+  surface: Surface;
+  accountId: AccountId;
+  identity: DashboardLayoutData;
+  registry: WidgetRegistry;
+  known: WidgetRegistry;
+  enabled: ReadonlySet<string>;
+  titleOf: (type: string) => string;
+  /** The surface's default layout in this build. */
+  fallback: DashboardLayout;
+  /** Trainer home: the account's connections, read before a stored layout is shown (AC-F098-12); null when unreadable. */
+  connections?: () => Promise<readonly ConnectionGrants[] | null>;
+};
+
+/** One immutable value per change, so `useSyncExternalStore` sees the same object until something changes. */
+export type DashboardSnapshot = {
+  /** The layout shown outside edit mode. */
+  shown: DashboardLayout;
+  /** The edit in progress; null outside edit mode. */
+  draft: DashboardLayout | null;
+  saving: boolean;
+  message: string | null;
+  focus: { widgetId: string } | null;
+};
+
+export type DashboardController = {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): DashboardSnapshot;
+  /** Reads the device copy, then the server copy; the returned function stops a read still in flight. */
+  load(context: DashboardContext): () => void;
+  edit(): void;
+  change(next: DashboardLayout, focusId: string | null): void;
+  reset(fallback: DashboardLayout): void;
+  cancel(): void;
+  done(context: DashboardContext): Promise<void>;
+};
+
+/** Structural equality of plain data (a layout is JSON: objects, arrays, strings, numbers, booleans, null). */
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every((key) => Object.hasOwn(right, key) && sameData(left[key], right[key]));
+}
+
+export function createDashboardController(
+  platform: DashboardPlatform,
+  initial: { accountId: AccountId; fallback: DashboardLayout },
+): DashboardController {
+  const { layoutStore, newOperationId, loadSync } = platform;
+  let snapshot: DashboardSnapshot = { shown: initial.fallback, draft: null, saving: false, message: null, focus: null };
+  const listeners = new Set<() => void>();
+  let revision: number | null = null;
+  let operation: OperationId | null = null;
+  let cache: CachedLayouts = { accountId: initial.accountId, layouts: {} };
+
+  /** A patch that changes nothing keeps the snapshot and tells no one, so a repeated read does not render again. */
+  const set = (patch: Partial<DashboardSnapshot>) => {
+    const keys = Object.keys(patch) as (keyof DashboardSnapshot)[];
+    if (keys.every((key) => patch[key] === snapshot[key])) return;
+    snapshot = { ...snapshot, ...patch };
+    for (const listener of listeners) listener();
+  };
+
+  /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
+  const apply = async (context: DashboardContext, record: DashboardLayoutRecord) => {
+    const { readRecord } = await loadSync();
+    const grants = context.connections ? await context.connections() : [];
+    // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
+    // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
+    // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
+    if (grants === null) return;
+    revision = record.revision;
+    const read = readRecord(record, {
+      registry: context.registry,
+      known: context.known,
+      enabled: context.enabled,
+      fallback: context.fallback,
+      titleOf: context.titleOf,
+      connections: grants,
+    });
+    // The same layout read again keeps the shown object, so an unchanged read is not a change (see `set`).
+    set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
+  };
+
+  const remember = (context: DashboardContext, record: DashboardLayoutRecord) => {
+    cache = { accountId: context.accountId, layouts: { ...cache.layouts, [context.surface]: record } };
+    void layoutStore.put<CachedLayouts>(cache);
+  };
+
+  return {
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getSnapshot: () => snapshot,
+    load(context) {
+      let live = true;
+      void (async () => {
+        const local = await layoutStore.get<CachedLayouts>(context.accountId);
+        if (!live) return;
+        const cached = local.ok ? local.value : null;
+        if (cached) cache = cached;
+        const copy = cached?.layouts[context.surface];
+        if (copy) await apply(context, copy);
+        const server = await context.identity.getDashboardLayout({ surface: context.surface });
+        if (!live || !server.ok) return;
+        if (server.value) {
+          await apply(context, server.value);
+          remember(context, server.value);
+        }
+      })().catch(() => {
+        // The reading code did not load (a chunk not yet cached, offline): the default layout stays, nothing is lost.
+      });
+      return () => {
+        live = false;
+      };
+    },
+    edit() {
+      set({ message: null, draft: snapshot.shown });
+    },
+    change(next, focusId) {
+      // A changed draft is a new save: an operation id kept after a transport failure belongs to the earlier draft.
+      operation = null;
+      set({ draft: next, focus: focusId ? { widgetId: focusId } : null });
+    },
+    reset(fallback) {
+      operation = null;
+      set({ draft: fallback });
+    },
+    cancel() {
+      operation = null;
+      set({ draft: null });
+    },
+    async done(context) {
+      const draft = snapshot.draft;
+      if (!draft) return;
+      const operationId = operation ?? newOperationId();
+      operation = operationId;
+      set({ saving: true });
+      const saved = await context.identity.setDashboardLayout(
+        { surface: context.surface, layout: draft, baseRevision: revision },
+        { operationId, accountId: context.accountId },
+      );
+      set({ saving: false });
+      if (saved.ok) {
+        operation = null;
+        await apply(context, saved.value);
+        remember(context, saved.value);
+        set({ draft: null });
+        return;
+      }
+      const error = saved.error;
+      if (error.kind === 'stale_revision') {
+        operation = null;
+        await apply(context, error.current);
+        remember(context, error.current);
+        set({ draft: null });
+        set({ message: (await loadSync()).saveMessage(error) });
+        return;
+      }
+      // A transport failure keeps the edit and the operation id for the retry; any other answer is definitive.
+      if (error.kind !== 'offline' && error.kind !== 'unconfirmed') operation = null;
+      set({ message: (await loadSync()).saveMessage(error) });
+    },
+  };
+}

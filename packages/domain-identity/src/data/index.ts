@@ -16,10 +16,10 @@ import {
 import { runCommand, type CommandError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@reps/shared/errors';
-import type { DashboardLayout, LayoutError, Surface } from '@reps/shared/dashboard';
+import type { DashboardLayout, Surface } from '@reps/shared/dashboard';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, Instant } from '@reps/shared/time';
-import type { DashboardLayoutRecord } from './layout-types.ts';
+import type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
   AppDefaults,
@@ -33,7 +33,19 @@ import type {
 import type { RecallState } from '../model/recall.ts';
 import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
 
-export type { DashboardLayoutRecord } from './layout-types.ts';
+export type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
+export {
+  createDashboardController,
+  type CachedLayouts,
+  type DashboardContext,
+  type DashboardController,
+  type DashboardLayoutData,
+  type DashboardLayoutStore,
+  type DashboardPlatform,
+  type DashboardReadContext,
+  type DashboardSnapshot,
+  type DashboardSync,
+} from './dashboard-controller.ts';
 
 export interface IdentityData {
   /** C-ID-01. `returnTo` stays in the app's URL (`next`); it is not sent, since the code is typed in the app. */
@@ -102,12 +114,6 @@ export interface IdentityData {
 
 /** The layout record parser loads on demand: it brings the shared model's shape rules, which first paint does not need (D-481). */
 const loadRecord = () => import('./layout-record.ts');
-
-/**
- * A refused layout (BR-050): `field` is `layout` with `code` one of the `LayoutError` kinds and its detail, or
- * `baseRevision` (`no_row`) and `surface`.
- */
-export type LayoutRefusal = Invalid<'layout' | 'baseRevision' | 'surface'> & Partial<Omit<LayoutError, 'kind'>>;
 
 const toSession = (s: BackendSession): Session => ({ accountId: s.accountId, email: s.email, expiresAt: s.expiresAt });
 

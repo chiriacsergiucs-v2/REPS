@@ -41035,7 +41035,7 @@
       "title": "Clean up the strength data and draft code without changing behavior",
       "epic": 18,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           836
@@ -41049,11 +41049,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created by the owner request to run the cleanup-sweep skill for real on packages/domain-strength (findings 1 and 3 of its audit). Findings 2 (one elapsed-time rule), 4 (pass-through Result wrapping in loadDraft and startDraft) and 5 (nested ternary in resumeSet) were left for later. The cross-domain read-error rule is Question 836."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41064,7 +41068,7 @@
       "title": "Make food_search_library and food_meal_ideas callable by a signed-in user",
       "epic": 162,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41074,7 +41078,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). New migration 20261231070100_food_library_reads_as_caller.sql. All 85 migrations applied to a local PostgreSQL 16 with Supabase stubs; as authenticated, food_search_library and food_meal_ideas return ok results and typed invalid answers (before: permission denied for function ok, reproduced). pnpm test:sql not run (no Supabase stack).",
+      "evidence": "New migration 20261231070100_food_library_reads_as_caller.sql. All 85 migrations applied to a local PostgreSQL 16 with Supabase stubs; as authenticated, food_search_library and food_meal_ideas return ok results and typed invalid answers (before: permission denied for function ok, reproduced). pnpm test:sql not run (no Supabase stack). Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41083,6 +41087,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41093,7 +41101,7 @@
       "title": "Remove catalog-issue photo files when an account is deleted",
       "epic": 190,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           837
@@ -41105,7 +41113,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). docs/runbooks/account-deletion.md steps 3.1, 3.3 and a step 4 check remove the account folder of food-catalog-issue-photos through Storage. Operator procedure; not rehearsed (no staging, OA-01). Question 837 asks the owner to acknowledge the legal item.",
+      "evidence": "docs/runbooks/account-deletion.md steps 3.1, 3.3 and a step 4 check remove the account folder of food-catalog-issue-photos through Storage. Operator procedure; not rehearsed (no staging, OA-01). Question 837 asks the owner to acknowledge the legal item. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41114,6 +41122,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41124,7 +41136,7 @@
       "title": "Keep protein, fat and carbohydrate when a food entry is edited or copied",
       "epic": 94,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41134,7 +41146,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). LabelEntryDraft carries proteinPerBasis, fatPerBasis and carbohydratePerBasis from the entry into edit and copy (validate.ts, prefill-copy.ts). vitest related: 105 files, 1397 tests passed. Limitation: a changed basis keeps the carried macro values.",
+      "evidence": "LabelEntryDraft carries proteinPerBasis, fatPerBasis and carbohydratePerBasis from the entry into edit and copy (validate.ts, prefill-copy.ts). vitest related: 105 files, 1397 tests passed. Limitation: a changed basis keeps the carried macro values. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41143,6 +41155,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41153,7 +41169,7 @@
       "title": "Send the edited payload after a sign-in interrupted a food save",
       "epic": 14,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41163,7 +41179,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). use-save.ts holds the intent on screen at each save. vitest related: 90 files, 1224 tests passed.",
+      "evidence": "use-save.ts holds the intent on screen at each save. vitest related: 90 files, 1224 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41172,6 +41188,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41182,7 +41202,7 @@
       "title": "Write one water entry, target or goal per press",
       "epic": 91,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41192,7 +41212,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). WaterSection, TargetsSection and GoalForm ignore a press while one is in flight and show busy. vitest related: 91 files, 1228 tests passed.",
+      "evidence": "WaterSection, TargetsSection and GoalForm ignore a press while one is in flight and show busy. vitest related: 91 files, 1228 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41201,6 +41221,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41211,7 +41235,7 @@
       "title": "Show Not found instead of a blank app for a malformed link",
       "epic": 187,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41221,7 +41245,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). routes.ts decodes segments in a try; /mancare/% matched no route in a throwaway vitest check (not committed). vitest feature-routes-off passed.",
+      "evidence": "routes.ts decodes segments in a try; /mancare/% matched no route in a throwaway vitest check (not committed). vitest feature-routes-off passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41230,6 +41254,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41240,7 +41268,7 @@
       "title": "Name the trainer on the already-connected invitation screen",
       "epic": 20,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41250,7 +41278,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). InvitationScreen reads the preview for an already_connected answer. Host re-check: consent_preview_invitation answers an alreadyConnected flag, never that error, so the path is unreachable today (Must fix downgraded to Nice). vitest related: 1224 tests passed.",
+      "evidence": "InvitationScreen reads the preview for an already_connected answer. Host re-check: consent_preview_invitation answers an alreadyConnected flag, never that error, so the path is unreachable today (Must fix downgraded to Nice). vitest related: 1224 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41259,6 +41287,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41269,7 +41301,7 @@
       "title": "Refresh the mobile food day when the tab is focused again",
       "epic": 17,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41279,7 +41311,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). New apps/mobile/src/features/use-refocus.ts; DayScreen reads again on refocus. Mobile jest tests/ui: 36 suites, 494 tests passed.",
+      "evidence": "New apps/mobile/src/features/use-refocus.ts; DayScreen reads again on refocus. Mobile jest tests/ui: 36 suites, 494 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41288,6 +41320,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41298,7 +41334,7 @@
       "title": "Refresh the mobile workouts tab after a workout ends",
       "epic": 19,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41308,7 +41344,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). WorkoutsScreen reads draft and sessions again on refocus, without the launch retry. Mobile jest tests/ui: 494 tests passed.",
+      "evidence": "WorkoutsScreen reads draft and sessions again on refocus, without the launch retry. Mobile jest tests/ui: 494 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41317,6 +41353,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41327,7 +41367,7 @@
       "title": "Show the connected banner on mobile after accepting an invitation",
       "epic": 20,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41337,7 +41377,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). ConnectionsScreen reads the accepted note again on refocus. Mobile jest tests/ui: 494 tests passed.",
+      "evidence": "ConnectionsScreen reads the accepted note again on refocus. Mobile jest tests/ui: 494 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41346,6 +41386,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41356,7 +41400,7 @@
       "title": "Offer retry when the trainer session screen cannot read the connection",
       "epic": 22,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41366,7 +41410,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). session-screen.tsx shows RetryLine and Back for a failed connection read. Mobile jest tests/ui: 494 tests passed.",
+      "evidence": "session-screen.tsx shows RetryLine and Back for a failed connection read. Mobile jest tests/ui: 494 tests passed. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41375,6 +41419,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41385,7 +41433,7 @@
       "title": "Fail the secret scan when a folder it should scan is missing",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41395,7 +41443,7 @@
         ],
         "tests": []
       },
-      "evidence": "PR #393 (open). scan-secrets.mjs exits 2 naming a missing path; checked by hand: a missing path exits 2, existing paths exit 0.",
+      "evidence": "scan-secrets.mjs exits 2 naming a missing path; checked by hand: a missing path exits 2, existing paths exit 0. Merged in PR #393 on 2026-12-20; verify green on the head (CI run 50645028413, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41404,6 +41452,10 @@
         {
           "date": "2026-12-20",
           "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #393 merged (squash); status done."
         }
       ],
       "was": [],

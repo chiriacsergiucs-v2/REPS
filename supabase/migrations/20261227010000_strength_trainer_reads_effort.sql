@@ -1,7 +1,7 @@
 -- Task 242 (PT-440; PF-118): the trainer session reads return the perceived effort of each set, so the trainer's session
 -- view can read it under the workouts grant. Replaces, with `effort` added and nothing else changed,
 -- public.strength_list_client_sessions and public.strength_get_client_session (20261211000100_trainer_read.sql).
--- Forward-only (QG-10): the applied migrations are not edited. Contract C-ST-43: each set carries `effort` (1 to 10, or
+-- Forward-only (QG-10): the applied migrations are not edited. Contract for the effort field: each set carries `effort` (1 to 10, or
 -- null when unrated; the column is strength_sets.effort of 20261226030100). Authorization is unchanged (ADR-009, QG-13):
 -- both functions stay invoker functions, so row-level security on strength_sessions (policy strength_sessions_granted,
 -- private.can_read for 'workouts', evaluated at each request, BR-023, BR-024) decides every row, and a denied read and a

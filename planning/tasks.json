@@ -17958,7 +17958,7 @@
       "title": "Add the effort model, draft field and trainer read",
       "epic": 50,
       "milestone": "v1",
-      "status": "done",
+      "status": "partly done",
       "needs": {
         "questions": [
           62
@@ -17979,11 +17979,11 @@
           "T-080"
         ]
       },
-      "evidence": "Built in PR #348: packages/domain-strength model validateEffort (set.ts, whole 1 to 10, empty = null, typed problems, never clamped), setEffort and the optional device-only effort on the draft set (draft.ts: parseDraft reads it, a malformed value is unreadable; finishPayload sends it only when rated), SetField gains effort; toSession reads effort (data/server.ts). Trainer read: migration 20261227010000 returns effort in strength_list_client_sessions and strength_get_client_session (invoker functions; the unchanged policy strength_sessions_granted and private.can_read decide the rows under the workouts grant; no write path, BR-046). Draft field: no device-store schema change (store workoutDrafts, DB_VERSION stays 3, only an optional key in the record content), recorded as ADR-010 revision 2026-12-27 (Question 62, option (c)), contracts.md C-ST-43, data-model.md WorkoutDraft. Not built (Out): no effort control or Romanian keys (Task 243), no trainer screen display, owner reads unchanged. Not run: SQL tests (no Docker), CI. No new tests (D-729): rows in planning/test-gaps.md.",
+      "evidence": "Built in PR #348: packages/domain-strength model validateEffort (set.ts, whole 1 to 10, empty = null, typed problems, never clamped), setEffort and the optional device-only effort on the draft set (draft.ts: parseDraft reads it, a malformed value is unreadable; finishPayload sends it only when rated), SetField gains effort; toSession reads effort (data/server.ts). Trainer read: migration 20261227010000 returns effort in strength_list_client_sessions and strength_get_client_session (invoker functions; the unchanged policy strength_sessions_granted and private.can_read decide the rows under the workouts grant; no write path, BR-046). Draft field: code is in place (optional device-only effort key in the draft record, store workoutDrafts, DB_VERSION unchanged) but it is NOT recorded in ADR-010, contracts.md or data-model.md: it awaits the Question 62 ruling. PARTIAL: model, server validation, finish payload and trainer read built; the draft-field decision and its ADR-010 revision and contract entry are left. Not built (Out): no effort control or Romanian keys (Task 243), no trainer screen display, owner reads unchanged. Not run: SQL tests (no Docker), CI. No new tests (D-729): rows in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-20",
-          "note": "Built in PR #348; status changed from todo to done. The draft field needs no device-store schema change (record content only, as for groupId and isWarmup), so ADR-010 revision 2026-12-27 records it."
+          "note": "Built in PR #348 (model, server validation, trainer read, draft code). Owner decision 2026-12-20: the ADR-010 revision 2026-12-27 and the C-ST-43 contract text are removed from PR #348 and the data-model note reverted; the draft effort field waits for a Question 62 ruling. Status set to partly done (not done); this is a hand edit, not a plan:apply export."
         }
       ],
       "was": [

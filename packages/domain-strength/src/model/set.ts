@@ -39,7 +39,7 @@ export function validateSet(values: SetFormValues): Result<ValidSet, SetProblem[
 export type EffortProblem = Invalid<'effort'>;
 
 /**
- * Task 242 (C-ST-43): perceived effort, RPE, a whole number from 1 to 10 (Question 114). Empty text is no rating (`null`,
+ * Task 242: perceived effort, RPE, a whole number from 1 to 10 (Question 114). Empty text is no rating (`null`,
  * never 0). A value outside 1 to 10 or not whole is a typed problem, never clamped or rounded (QG-15). The server repeats
  * the same checks (strength_finish_session, migration 20261226030100, T-035).
  */

@@ -110,14 +110,3 @@ ADR-002, ADR-005. Realized through ADR-006 (commands carry the operation id and 
   was, and `parseDraft` reports a present but malformed value as unreadable, kept and not repaired.
 - Nothing else becomes device-durable; offline finishing and cross-device draft recovery stay not built. Status and
   confidence unchanged.
-
-## Revision 2026-12-27 (Task 242; owner answer Question 62, option (c) of PA-015)
-
-- **Device-only draft field.** A set of the workout draft may also carry `effort` (perceived effort, RPE: a whole number
-  from 1 to 10, Question 114), optional like `groupId` and `isWarmup`. It stays on the device until the finish command
-  sends it with the finish operation id; an absent key means no rating.
-- **Device store schema.** Unchanged: store `workoutDrafts`, `DB_VERSION` stays 3; only the record content grows by one
-  optional key, so no upgrade step is needed (as for the two keys of the revision 2026-12-17). A draft saved before it
-  restores as it was; `parseDraft` reports a present value that is not a whole number from 1 to 10 as unreadable, kept
-  and not repaired.
-- Nothing else becomes device-durable. Status and confidence unchanged.

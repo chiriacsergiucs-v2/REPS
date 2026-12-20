@@ -417,7 +417,7 @@ no calorie estimate is stored (ADR-030 Decision 3).
 | startedAt | Instant (device clock) | Used only for the F-013 elapsed time |
 | status | `in_progress` · `unconfirmed` | `unconfirmed` after a timed-out Finish (D-317) |
 | finishOperationId | uuid? | Assigned at the first Finish tap and reused for every retry (BR-019) |
-| sets | array of `{id, exerciseId, exerciseName, position, loadValue: Decimal, loadUnit, reps, savedAt, groupId?, isWarmup?, effort?}` | Written before "Saved on this device" is shown (D-316). `groupId` (uuid, superset, Task 236), `isWarmup` (boolean, Task 239) and `effort` (integer 1 to 10, Task 242) are optional device-only fields; a key is absent when unset, so a draft saved before them reads back as it was (ADR-010 revisions 2026-12-17 and 2026-12-27, Question 62) |
+| sets | array of `{id, exerciseId, exerciseName, position, loadValue: Decimal, loadUnit, reps, savedAt, groupId?, isWarmup?}` | Written before "Saved on this device" is shown (D-316). `groupId` (uuid, superset, Task 236) and `isWarmup` (boolean, Task 239) are optional device-only fields; a key is absent when unset, so a draft saved before them reads back as it was (ADR-010 revision 2026-12-17, Question 62) |
 | restTimerRun | `{exerciseId, startedAt, durationSeconds}?` | Countdown recomputed from `startedAt` (D-329) |
 
 Invariants: recovered with sets in order, units kept, no duplicates; out of completed history; a discarded draft never

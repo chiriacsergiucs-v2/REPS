@@ -108,7 +108,7 @@ select tap.save_food(:c2, '7e139000-0000-4000-8000-000000000030', tap.food_in())
 select is(tap.rows_seen(:t, :c2), '0', 'T-010 ADR-035 a trainer without the nutrition grant reads nothing (C2 shares workouts only)');
 select is(tap.rows_seen(:t, :c1), '0', 'T-010 a pending invitation reads nothing');
 select is(tap.rows_seen(:t, :c3), '1', 'T-010 ADR-035 a trainer with the nutrition grant reads the client''s current row');
-select is(tap.call(:t, format($q$ select to_jsonb(f) ->> 'name' from public.food_personal_foods f where client_id = %L::uuid $q$, :c3)),
+select is(tap.call(:t, format($q$ select to_jsonb(f.name) from public.food_personal_foods f where client_id = %L::uuid $q$, :c3)),
   to_jsonb(tap.marker(139)), 'T-010 the granted trainer reads the same food');
 select is(tap.as_role('authenticated', '7e000000-0000-4000-8000-0000000000a1', $$ update public.food_personal_foods set name = 'x' $$)
   ->>'sqlstate', '42501', 'T-014 BR-046 a trainer cannot write a client''s food');

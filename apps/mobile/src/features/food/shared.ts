@@ -1,6 +1,6 @@
 // Text and error helpers shared by the native food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO. The same rules as apps/web/src/domains/food/ui/shared.ts.
-import { formatCivilDate, LOCALE, t, type MessageKey } from '@reps/i18n';
+import { LOCALE, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
 import {
   formatEnergy,
   type Basis,
@@ -56,17 +56,10 @@ export function portionText(entry: FoodEntry): string | null {
 
 export const entryName = (entry: FoodEntry): string => entry.foodName ?? t('food.entry.unnamed');
 
-const plurals = new Intl.PluralRules(LOCALE);
 /** "{n} intrare | {n} intrări | {n} de intrări" (Intl.PluralRules ro: one, few, other). */
-export function entriesText(count: number): string {
-  const [one = '', few = '', other = ''] = t('food.entries', { n: String(count) }).split(' | ');
-  const category = plurals.select(count);
-  return category === 'one' ? one : category === 'few' ? few : other;
-}
+export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
 
-/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (G-029). */
-export const shortDate = (date: CivilDate, today: CivilDate): string =>
-  formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
+export { shortDate };
 
 /** The message of a failed command next to its control (QG-15). */
 export function commandMessage(error: CommandError<FoodError>): MessageKey {

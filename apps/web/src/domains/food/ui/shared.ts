@@ -1,6 +1,6 @@
 // Text and error helpers shared by the food screens: every visible string goes through t() (QG-07, ADR-014), every
 // number through the model's formatters (BR-006) or Intl in ro-RO.
-import { formatCivilDate, LOCALE, t, type MessageKey } from '@reps/i18n';
+import { LOCALE, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -110,16 +110,9 @@ export function portionText(entry: FoodEntry): string | null {
 export const entryName = (entry: FoodEntry): string => entry.foodName ?? t('food.entry.unnamed');
 
 /** "{n} intrare | {n} intrări | {n} de intrări" (Intl.PluralRules ro: one, few, other). */
-const plurals = new Intl.PluralRules(LOCALE);
-export function entriesText(count: number): string {
-  const [one = '', few = '', other = ''] = t('food.entries', { n: String(count) }).split(' | ');
-  const category = plurals.select(count);
-  return category === 'one' ? one : category === 'few' ? few : other;
-}
+export const entriesText = (count: number): string => pluralText(t('food.entries', { n: String(count) }), count);
 
-/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (screens.md formatting bullet and Revision 2026-12-13; G-029). */
-export const shortDate = (date: CivilDate, today: CivilDate): string =>
-  formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
+export { shortDate };
 
 /** A server instant as local date and time in the entry's zone, e.g. "8 dec. 2026, 00:15". */
 export const instantText = (instant: Instant, zone: IanaZone): string =>

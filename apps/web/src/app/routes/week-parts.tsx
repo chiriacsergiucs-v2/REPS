@@ -1,17 +1,12 @@
 // The parts of the weekly summary shared by SCR-063 and the recall sheet (Task 222): the food and strength sections of
 // one week, drawn from the two domains' week views. Not a route; no data is read here.
 import { useId, type ReactElement, type ReactNode } from 'react';
-import { LOCALE, t } from '@reps/i18n';
+import { LOCALE, pluralText, t } from '@reps/i18n';
 import { formatDayTotals, type WeekTotals } from '../../domains/food/index.ts';
 import type { WeekSummary } from '../../domains/strength/index.ts';
 import { EmptyState, LoadingState } from '../../ui-kit/index.ts';
 
-const plurals = new Intl.PluralRules(LOCALE);
-export function pluralText(text: string, count: number): string {
-  const [one = '', few = '', other = ''] = text.split(' | ');
-  const category = plurals.select(count);
-  return category === 'one' ? one : category === 'few' ? few : other;
-}
+export { pluralText };
 /** The week's lines as the day formatter reads them: one line per unit, kcal first, each total rounded once. */
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
 export const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);

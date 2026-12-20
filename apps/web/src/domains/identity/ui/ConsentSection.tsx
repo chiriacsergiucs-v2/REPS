@@ -5,7 +5,7 @@ import { useState, type ReactElement } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import { newOperationId } from '@reps/backend';
 import type { AccountId } from '@reps/shared/ids';
-import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@reps/shared/time';
+import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { Button, ConfirmDialog, useToast } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { consentStatus, type HealthConsent } from '@reps/domain-identity/model';
@@ -21,8 +21,7 @@ export interface ConsentSectionProps {
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
 function dateText(instant: Instant): string {
-  const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const zone = isIanaZone(device) ? device : ('Europe/Bucharest' as IanaZone);
+  const zone = deviceZone('Europe/Bucharest' as IanaZone);
   return formatCivilDate(civilDateAt(instant, zone), 'long');
 }
 

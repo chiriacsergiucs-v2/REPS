@@ -3,7 +3,7 @@
 // through t() (QG-07, ADR-014). "Anulează importul" and "Înapoi" are not rendered while the import is sending or
 // unconfirmed, because the import may already be committed (RV3-006).
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone, Instant } from '@reps/shared/time';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
@@ -36,13 +36,7 @@ export interface TransferContext {
   nav: TransferNav;
 }
 
-const plurals = new Intl.PluralRules(LOCALE);
-/** A register text with ` | `-separated one, few and other forms (RV3-012). */
-export function pluralText(text: string, count: number): string {
-  const [one = '', few = '', other = ''] = text.split(' | ');
-  const category = plurals.select(count);
-  return category === 'one' ? one : category === 'few' ? few : other;
-}
+export { pluralText } from '@reps/i18n';
 
 const STEP_NAMES: ReadonlyArray<MessageKey> = [
   'import.stepName.1',

@@ -66,6 +66,17 @@ export function plural(count: number, forms: PluralForms): string {
   return category === 'one' || category === 'few' ? forms[category] : forms.other;
 }
 
+/** A register text with ` | `-separated one, few and other forms (RV3-012), e.g. t('food.entries', { n }). */
+export function pluralText(text: string, count: number): string {
+  const [one = '', few = '', other = ''] = text.split(' | ');
+  const category = plurals.select(count);
+  return category === 'one' ? one : category === 'few' ? few : other;
+}
+
+/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (SCR-020, G-029). */
+export const shortDate = (date: CivilDate, today: CivilDate): string =>
+  formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
+
 /** A calendar month as Romanian text, e.g. "decembrie 2026". */
 export function formatMonth(month: CivilMonth): string {
   const [y, m] = month.split('-').map(Number) as [number, number];

@@ -2,15 +2,12 @@
 // screens-strength.tsx so the journal, in the start chunk, does not load the strength route chunk (G-092).
 import { useMemo } from 'react';
 import type { StrengthContext } from '../domains/strength/index.ts';
-import { isIanaZone, type CivilMonth, type IanaZone } from '@reps/shared/time';
+import { deviceZone, type CivilMonth } from '@reps/shared/time';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 
 /** The device's zone (D-334); tests fix it through `AppData.zone`. */
-export function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return isIanaZone(zone) ? zone : ('UTC' as IanaZone);
-}
+export { deviceZone };
 
 /** The workouts path; empty in a build without F-018 (T-201). */
 export const STRENGTH_BASE = __FEATURE_F_018__ ? '/antrenamente' : '';

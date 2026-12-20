@@ -2,22 +2,17 @@
 // screens-food.tsx so the journal, in the start chunk, does not load the food route chunk (G-092).
 import { useMemo } from 'react';
 import type { FoodContext, FoodNav } from '../domains/food/index.ts';
-import { civilDateAt, isIanaZone, type IanaZone } from '@reps/shared/time';
+import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { FOOD_PATHS } from './routes-food.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-
-/** The device's zone (D-306, D-307: only the default date depends on it; a stored date never does). */
-function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return (isIanaZone(zone) ? zone : 'UTC') as IanaZone;
-}
 
 /** The services and links every food screen needs; null until the account is known (the guard waits for it). */
 export function useFoodContext(): FoodContext | null {
   const { account, data, now } = useServices();
   const { navigate } = useRouter();
   const online = useOnlineStatus();
+  // The device's zone (D-306, D-307: only the default date depends on it; a stored date never does).
   const zone = useMemo(() => deviceZone(), []);
   // The date when the screen opened (D-306), fixed for the screen's life.
   const today = useMemo(() => civilDateAt(now(), zone), [now, zone]);

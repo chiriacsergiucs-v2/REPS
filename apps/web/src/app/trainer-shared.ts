@@ -3,9 +3,7 @@
 // (`coaching`, `strengthTrainer`, `foodTrainer`; G-054).
 import type { Connection } from '../domains/consent/index.ts';
 import type { PerformedSet } from '../domains/strength/index.ts';
-import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
-import type { CivilDate, IanaZone } from '@reps/shared/time';
-import { isIanaZone } from '@reps/shared/time';
+import { formatDecimal, shortDate, t } from '@reps/i18n';
 
 /** Which coaching parts are on; each is also bound to its feature constant (RV2-016, UIAC-SCR042-06). */
 export type CoachingSwitches = { notes: boolean; comments: boolean; prep: boolean };
@@ -19,18 +17,13 @@ export const coachingSwitches = (): CoachingSwitches => ({
   prep: __FEATURE_F_068__ && coachingParts.prep,
 });
 
-export function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return (isIanaZone(zone) ? zone : 'UTC') as IanaZone;
-}
+export { deviceZone } from '@reps/shared/time';
 
 /** The trainer's private label for the client (D-318), else her name, else her account email. */
 export const clientLabel = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
 
 /** "7 dec." without the year when the date is in the current year (as SCR-020). */
-export function dayText(date: CivilDate, today: CivilDate): string {
-  return formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
-}
+export const dayText = shortDate;
 
 /** "30 kg × 8": the stored value and unit, never converted (BR-015). */
 export const setText = (s: Pick<PerformedSet, 'loadValue' | 'loadUnit' | 'reps'>): string =>

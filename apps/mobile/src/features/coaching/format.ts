@@ -1,13 +1,8 @@
 // Text helpers of the trainer views (the native counterpart of apps/web/src/app/trainer-shared.ts; never imported from it).
 import { sharedCategories, type Category, type Connection } from '@reps/domain-consent';
 import type { PerformedSet } from '@reps/domain-strength';
-import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
-import { civilDateAt, isIanaZone, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
-
-export function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return (isIanaZone(zone) ? zone : 'UTC') as IanaZone;
-}
+import { formatDecimal, shortDate, t } from '@reps/i18n';
+import { civilDateAt, deviceZone, type CivilDate, type Instant } from '@reps/shared/time';
 
 /** The trainer's private label for the client (D-318), else the client's name, else the account email. */
 export const clientLabel = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
@@ -25,9 +20,7 @@ export function sharedText(connection: Connection): string {
 }
 
 /** "7 dec." without the year when the date is in the current year. */
-export function dayText(date: CivilDate, today: CivilDate): string {
-  return formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
-}
+export const dayText = shortDate;
 
 /** "30 kg × 8": the stored value and unit, never converted (BR-015). */
 export const setText = (s: Pick<PerformedSet, 'loadValue' | 'loadUnit' | 'reps'>): string =>

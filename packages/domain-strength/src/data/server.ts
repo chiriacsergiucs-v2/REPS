@@ -121,18 +121,24 @@ export function canonical(value: string): Decimal {
   return (trimmed === '-0' ? '0' : trimmed) as Decimal;
 }
 
-type RawSet = Omit<PerformedSet, 'loadValue' | 'groupId'> & { loadValue: string; groupId?: Uuid | null };
+type RawSet = Omit<PerformedSet, 'loadValue' | 'groupId' | 'effort'> & {
+  loadValue: string;
+  groupId?: Uuid | null;
+  effort?: number | null;
+};
 type RawSession = Omit<WorkoutSession, 'sets'> & { sets: RawSet[] };
 
 export function toSession(raw: RawSession): WorkoutSession {
   return {
     ...raw,
-    sets: raw.sets.map(({ groupId, isWarmup, ...s }) => ({
+    sets: raw.sets.map(({ groupId, isWarmup, effort, ...s }) => ({
       ...s,
       loadValue: canonical(s.loadValue),
       // Task 237: the owner reads carry a null group and a false flag for a plain set; the typed set leaves the keys out.
       ...(groupId ? { groupId } : {}),
       ...(isWarmup === true ? { isWarmup } : {}),
+      // Task 242: the trainer reads return a null rating for an unrated set; the typed set leaves the key out.
+      ...(typeof effort === 'number' ? { effort } : {}),
     })),
   };
 }

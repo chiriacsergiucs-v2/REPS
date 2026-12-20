@@ -51,6 +51,7 @@
     "transfer_import_batches",
     "transfer_import_rows",
     "transfer_imported_activities",
-    "identity_dashboard_layouts"
+    "identity_dashboard_layouts",
+    "identity_recall_state"
   ]
 }

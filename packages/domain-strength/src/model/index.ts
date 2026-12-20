@@ -9,7 +9,14 @@ export {
   validateExerciseName,
 } from './exercise-name.ts';
 export { previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
-export { validateSet, type SetFormValues, type SetProblem, type ValidSet } from './set.ts';
+export {
+  validateEffort,
+  validateSet,
+  type EffortProblem,
+  type SetFormValues,
+  type SetProblem,
+  type ValidSet,
+} from './set.ts';
 export {
   ACTIVITY_COUNT_MAX,
   ACTIVITY_KIND_MAX,
@@ -28,6 +35,7 @@ export {
   newDraft,
   parseDraft,
   restoreSet,
+  setEffort,
   setWarmup,
 } from './draft.ts';
 export {

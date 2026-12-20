@@ -1,0 +1,97 @@
+// The periodic recall sheet (Task 222, PF-052, F-121; owner decision G9 2026-12-20): a short look back at last week
+// (Monday to Sunday, D-334) shown when the app opens, no more often than monthly (Question 116), and dismissed through
+// C-ID-16. The dismissal date is server-side, owner-only state; there is no device-store field and no trainer path.
+// It is composed in the app layer from the food and strength week views and loads only when the sheet is due (D-481).
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { formatCivilDate, t } from '@reps/i18n';
+import { pendingKey, runWithPending } from '@reps/backend';
+import { addDays, civilDateAt, type CivilDate } from '@reps/shared/time';
+import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../domains/food/index.ts';
+import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../domains/strength/index.ts';
+import { BottomSheet, Button, useToast } from '../ui-kit/index.ts';
+import { deviceZone } from './context-strength.ts';
+import { PATHS } from './routes.ts';
+import { useRouter } from './router.tsx';
+import { FoodPart, StrengthPart, type Load } from './routes/week-parts.tsx';
+import { useServices } from './services.tsx';
+import { mondayOf } from './week.ts';
+
+export interface RecallSheetProps {
+  /** Called once the sheet is done, whether or not the dismissal was stored. */
+  onDone: () => void;
+  food?: FoodWeekReads;
+  strength?: StrengthWeekReads;
+}
+
+export function RecallSheet({
+  onDone,
+  food = foodWeekReads,
+  strength = strengthWeekReads,
+}: RecallSheetProps): ReactElement | null {
+  const { account, now, data } = useServices();
+  const { navigate } = useRouter();
+  const toast = useToast();
+  const today = useMemo<CivilDate>(() => civilDateAt(now(), data.zone ?? deviceZone()), [now, data]);
+  const weekStart = useMemo(() => addDays(mondayOf(today), -7), [today]);
+  const [foodState, setFoodState] = useState<Load<WeekTotals>>({ status: 'loading' });
+  const [strengthState, setStrengthState] = useState<Load<WeekSummary | null>>({ status: 'loading' });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void food.getWeekTotals(weekStart).then((r) => {
+      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+    });
+    void strength.getWeekSummary(weekStart).then((r) => {
+      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+    });
+    return () => {
+      live = false;
+    };
+  }, [food, strength, weekStart]);
+
+  if (!account) return null;
+  const accountId = account.id;
+  const range = t('weekly.range', {
+    from: formatCivilDate(weekStart, 'dayMonth'),
+    to: formatCivilDate(addDays(weekStart, 6), 'short'),
+  });
+
+  // The dismissal is the one command of the sheet. A failed answer (no connection, unconfirmed) closes the sheet for
+  // this launch and says so; the sheet may then show again at the next launch (nothing is queued, ADR-010).
+  const dismiss = (then?: () => void): void => {
+    if (saving) return;
+    setSaving(true);
+    void runWithPending(pendingKey(accountId, 'identity_dismiss_recall'), { dismissedOn: today }, (operationId) =>
+      data.identity.dismissRecall({ dismissedOn: today }, { operationId, accountId }),
+    ).then((result) => {
+      if (!result.ok) toast.show({ text: t('recall.notSaved'), tone: 'info' });
+      onDone();
+      then?.();
+    });
+  };
+
+  return (
+    <BottomSheet
+      open
+      title={t('recall.title')}
+      onClose={() => dismiss()}
+      disabled={saving}
+      footer={
+        <>
+          <Button variant="primary" onPress={() => dismiss(() => navigate(PATHS.weekly))} busy={saving}>
+            {t('recall.open')}
+          </Button>
+          <Button variant="secondary" onPress={() => dismiss()} busy={saving}>
+            {t('recall.dismiss')}
+          </Button>
+        </>
+      }
+    >
+      <p>{t('recall.intro', { range })}</p>
+      <FoodPart state={foodState} />
+      <StrengthPart state={strengthState} />
+      <p>{t('recall.note')}</p>
+    </BottomSheet>
+  );
+}

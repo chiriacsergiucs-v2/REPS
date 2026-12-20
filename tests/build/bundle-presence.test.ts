@@ -20,6 +20,7 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-094': 'food__nutrients',
   'F-095': 'food-targets-title',
   'F-055': 'strength__estimate',
+  'F-054': 'strength__reassign',
   'F-096': 'strength__records',
   'F-097': 'strength__progress',
   'F-046': 'strength__superset',
@@ -57,6 +58,12 @@ describe('T-201 disabled features are absent from the bundle', () => {
     const js = scripts(await buildApp({ disable: ['F-055'] }));
     expect(js).not.toContain('strength__estimate');
     expect(js).toContain('/antrenamente');
+  });
+
+  test('T-201 a build with F-054 disabled carries no reassign screen while the exercise history stays', async () => {
+    const js = scripts(await buildApp({ disable: ['F-054'] }));
+    expect(js).not.toContain('strength__reassign');
+    expect(js).toContain('strength__estimate');
   });
 
   test('T-201 a build with F-096 disabled carries no records while the exercise history stays', async () => {

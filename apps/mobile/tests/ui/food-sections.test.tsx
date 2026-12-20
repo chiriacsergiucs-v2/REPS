@@ -281,6 +281,43 @@ describe('TargetsSection', () => {
     );
     expect(await screen.findByText(t('food.targets.saved'))).toBeTruthy();
   });
+  it('sends the start date picked in the native date picker as effectiveFrom (Task 745, Question 763)', async () => {
+    mockFood.saveNutrientTarget = jest.fn(async () => ok({}));
+    await openTargets();
+    await fillTarget('120');
+    await pickDate(t('food.goals.from'), '2026-12-24');
+    await fireEvent.press(screen.getByRole('button', { name: t('food.targets.add') }));
+    await waitFor(() =>
+      expect(mockFood.saveNutrientTarget).toHaveBeenCalledWith(
+        expect.objectContaining({ nutrient, amount: '120', effectiveFrom: '2026-12-24' }),
+        expect.objectContaining({ operationId: OP_ID }),
+      ),
+    );
+  });
+  it('keeps the previous start date when the picker is cancelled with Anulează (Task 745)', async () => {
+    mockFood.saveNutrientTarget = jest.fn(async () => ok({}));
+    await openTargets();
+    await fillTarget('120');
+    await pickDate(t('food.goals.from'), '2026-12-24');
+    const [field] = await screen.findAllByRole('button', { name: t('food.goals.from') });
+    if (!field) throw new Error('no start date field');
+    await fireEvent.press(field);
+    await fireEvent(
+      await screen.findByTestId('date-time-picker'),
+      'change',
+      { type: 'set' },
+      new Date(2026, 5, 1, 12),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: t('action.cancel') }));
+    expect(screen.queryByTestId('date-time-picker')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('food.targets.add') }));
+    await waitFor(() =>
+      expect(mockFood.saveNutrientTarget).toHaveBeenCalledWith(
+        expect.objectContaining({ effectiveFrom: '2026-12-24' }),
+        expect.anything(),
+      ),
+    );
+  });
   it('does not send while offline', async () => {
     mockOnline = false;
     mockFood.saveNutrientTarget = jest.fn();

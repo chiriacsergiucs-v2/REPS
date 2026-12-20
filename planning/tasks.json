@@ -30989,9 +30989,7 @@
           2,
           38
         ],
-        "tasks": [
-          539
-        ],
+        "tasks": [],
         "legal": [],
         "acceptance": [],
         "tests": []
@@ -31005,6 +31003,10 @@
         {
           "date": "2026-12-18",
           "note": "Done: sign-in by link on the phone confirmed in the staging auth logs."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Dropped the dependency on Task 539: it formed a two-way cycle found by the new planning cycle check (Task 811); owner chose to keep the forward edge."
         }
       ],
       "was": [
@@ -31026,15 +31028,19 @@
       "needs": {
         "questions": [],
         "tasks": [
-          686,
-          563
+          686
         ],
         "legal": [],
         "acceptance": [],
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Dropped the dependency on Task 563: it formed a two-way cycle found by the new planning cycle check (Task 811); owner chose to keep the forward edge."
+        }
+      ],
       "was": [
         "G-116"
       ],
@@ -31446,15 +31452,19 @@
           674,
           673,
           558,
-          675,
-          560
+          675
         ],
         "legal": [],
         "acceptance": [],
         "tests": []
       },
       "evidence": "DP-06 WS-22 Partially done (PR #105)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Dropped the dependency on Task 560: it formed a two-way cycle found by the new planning cycle check (Task 811); owner chose to keep the forward edge."
+        }
+      ],
       "was": [
         "G-140"
       ],

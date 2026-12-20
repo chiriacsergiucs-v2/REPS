@@ -21168,7 +21168,7 @@
       "title": "Add the food_plan_settings table and its command",
       "epic": 154,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -21191,7 +21191,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261230020100_food_plan_settings.sql (food_plan_settings, food_set_plan_settings; owner-only, ADR-025, ADR-010; hard_days_per_week integer 0 to 7 with typed out_of_range, never clamped; target_source manual, trainer or calculated per owner decision G2 2026-12-20, calculated reserved), api_surface and data_paths rows, contracts C-FO-56. No foreign key or read into a strength table; the plan tables PF-057 are not needed (the row is keyed by client only). Not run: pnpm test:sql (no Docker in the session); SQL tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-17",
@@ -21204,6 +21204,14 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the valid range of hard_days_per_week and the allowed target-source values are not recorded in the repo or an answered question (the research gives 2-5 only as a [VERIFY] figure). Needs an owner answer; no invented limit."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision G2: hard_days_per_week is an integer 0 to 7 in the database (typed error, never clamped), UI default range 2 to 5; target source values manual, trainer, calculated ('calculated' reserved, calculator PF-027 unbuilt). Built (pull request pending)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
         }
       ],
       "was": [

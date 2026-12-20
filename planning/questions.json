@@ -3373,6 +3373,24 @@
       "answer": "",
       "was": [],
       "sources": []
+    },
+    {
+      "number": 834,
+      "title": "Tasks 281 and 313 (library recipes read functions): the result of food_search_library and food_meal_ideas is capped at 50 rows, a number the build chose, not a product rule. What is the page size or limit the owner wants?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 835,
+      "title": "Task 224 (weekly check-in): the body is capped at 4000 characters in identity_set_weekly_checkin, a storage guard the build added, not a product rule. What is the maximum length the owner wants?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

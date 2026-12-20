@@ -16736,7 +16736,7 @@
       "title": "Check and fix tablet widths in the layout",
       "epic": 132,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           126
@@ -16760,11 +16760,15 @@
           "T-198"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 1 of 2 checks done (signed-out routes), blocked by the local stack. Widths taken from Question 126 (768 and 820 px; no separate tablet layout). Run on 2026-12-20 on the production build (pnpm build) with the T-194 route pass of e2e/layout.spec.ts at 768 and 820 px, light and dark: every route has an h1 and no horizontal scroll (signed out, every route path of e2e/support/routes.ts); no layout defect was found, so no CSS changed. The theme-background line of that pass reads the html element and fails in this sandbox at 390 px too, so it was left out of the run (unverified cause). Not checked: the signed-in routes at 768 and 820 px, the 24 and 44 px target checks (T-196, A-10) and contrast (T-197) at those widths, which need the local stack (scripts/with-local-stack.mjs, Docker) that was not run here. G-057 (two-pane layouts from 1024 px, Done in docs/gaps-archive.md) is not changed: the two-pane layouts start at 1024 px, so 768 and 820 px stay single column. No new tests (D-729): row in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-120 Watch, tablet and other device apps selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Task 214 partly done (batch B5): signed-out width check at 768 and 820 px clean, nothing to fix; the signed-in check and the target and contrast checks at those widths need the local stack and remain."
         }
       ],
       "was": [
@@ -18219,7 +18223,7 @@
       "title": "Show the Offline, Unconfirmed and Draft-kept states of a finish more clearly",
       "epic": 59,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           13
@@ -18239,7 +18243,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the pull request of batch B5 (branch task/b5-ready-2026-12-20). apps/web/src/domains/strength/ui/ActiveWorkoutScreen.tsx: the finish answers now show a distinct tag beside the message: Offline (D-317; nothing sent, nothing queued, the draft stays), Unconfirmed (the existing frozen-draft tag, Retry only, ADR-024) and Draft kept (a definitive refusal; the draft stays editable). New Romanian keys active.stateOffline and active.stateDraftKept and a clearer active.offlineFinish in packages/i18n/src/ro-strength.ts, all through t(). No new device-store field, no queue, no change to the server function or the draft restore (ADR-010, Question 13). No new tests (D-729): row in planning/test-gaps.md.",
       "history": [
         {
           "date": "2026-12-17",
@@ -18248,6 +18252,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G10): keep refusing an offline finish (D-317, ADR-010, Question 13); no queue. The task shrinks from queuing the finish command to a clearer display of the existing Offline, Unconfirmed and Draft-kept states; the old acceptance (stored and resent finish, T-244, T-081, T-021) and Question 62 are dropped from the needs; the quoted source text above is unchanged and describes the earlier scope. F-059 stays unselected. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Task 246 built (batch B5) on the shrunken scope of 2026-12-20: display only, no queue."
         }
       ],
       "was": [
@@ -40911,7 +40919,7 @@
       "title": "Decide and add the equipment tags of places and exercises",
       "epic": 52,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           18,
@@ -40929,11 +40937,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the pull request of batch B5 (branch task/b5-ready-2026-12-20). Migration 20261231050100_strength_equipment_tags.sql: strength_locations.equipment_tags (text[], owner-only through the existing owner policy), strength_set_location_equipment and strength_set_exercise_equipment (operation id, base revision, owner only, tags as a jsonb array of strings), strength_my_exercises now returns equipment_needed. No tag list is seeded or invented anywhere (Question 18). Tag rule: a tag is stored trimmed (the device trim set), NFC-normalized and lower-case (private.strength_name_key), de-duplicated in first-typed order; an empty tag or a non-string is Invalid<tags>. filterByEquipment (Task 293) compares exactly as stored, so tags written through these functions match. Adapter: backendEquipmentTags (locations, setLocationEquipment, setExerciseEquipment) and Exercise.equipmentNeeded in @reps/domain-strength; contracts.md C-ST-43, C-ST-44 and a revision line; api_surface.sql lists the two functions. No screen (Task 294 owns it). No new tests (D-729): rows in planning/test-gaps.md; SQL not run locally (needs the local stack).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created by owner decision 2026-12-20 (Task 294): equipment tag vocabulary and where places and exercises get tags; the owner defines the vocabulary later as free text. Task 294 (location picker) needs this task first and F-052 Equipment profiles by training location is selected in its own C5 pull request, so Task 294 stays blocked until both are merged. Facts from the repo: strength_equipment holds only bar, collars and plate pairs; no function writes strength_exercises.equipment_needed and strength_my_exercises does not return it (hand-created task, not a plan:apply export)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Task 768 built (batch B5). The tag vocabulary stays owner free text; rule: trim, NFC, lower-case, de-duplicated."
         }
       ],
       "was": [],

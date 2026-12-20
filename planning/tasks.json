@@ -13082,7 +13082,7 @@
       "title": "Add the personal foods table and save function",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -13114,7 +13114,7 @@
           "T-057"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: migration supabase/migrations/20261231030100_food_personal_foods.sql (table food_personal_foods, command food_save_personal_food, contract C-FO-60). Writes only through the command (select-only grant, no write policy); replay by operation id, changed payload is operation_conflict; stale_revision; basis per_100_g or per_100_ml required, energy kcal or kJ, negative or malformed values are typed invalid, never clamped; trainer read through private.can_read nutrition on current non-deleted rows (ADR-035); anon has no grant. api_surface and data_paths rows, contracts C-FO-60. Checked on a throwaway Postgres 16 with stubs of the helpers (save, replay path, duplicate code); not run: pnpm test:sql (no local Supabase stack), SQL tests deferred (D-729, planning/test-gaps.md). Open for the owner: the time zone for the civil date taken from created_at (ADR-035 decision 5) is not stated; the command takes it from the caller's entryZone (as food_entries does) and does not guess one.",
       "history": [
         {
           "date": "2026-12-17",
@@ -13131,6 +13131,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G5): trainer read of personal foods through private.can_read and the existing nutrition grant; entry_date for a row with no date is the created_at date; the trainer reads current non-deleted rows only. ADR-035 is Accepted (docs/adr, pending until built); the Question 67 conflict is resolved for this table only. The task is no longer blocked on the ADR; build it before Task 290. The time zone used to take the date from created_at is not stated: note for the build, do not guess. (hand edit; not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built: personal foods table and save function (pull request pending)."
         }
       ],
       "was": [
@@ -16146,7 +16150,8 @@
           52,
           53,
           63,
-          6
+          6,
+          787
         ],
         "tasks": [],
         "legal": [],
@@ -16181,6 +16186,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G4): meal slots are a reference table with renamable slots, not a fixed list in a check constraint; the entry gets a nullable meal_slot_id and eaten_at. Tasks 202 and 230 are one design (ADR-036, rewritten, Proposed). OPEN-302 is already answered by Question 6 (prompt until 04:00 local time the next day): eaten_at never changes the journal date by itself, only an explicit date correction does. Open: the initial slots and deleting a used slot (ADR-036 open questions). The task text 'meal_slot (text, check against a fixed list)' is superseded by ADR-036 once it is accepted. (hand edit; not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run 2026-12-20: ADR-036 is still Proposed (not accepted) and its open questions (initial slots, deleting a used slot, slot ownership) are unanswered; building would invent the slot list and widen the FoodEntry contract without an accepted ADR (stop conditions 1 and 4). Question 787 asked."
         }
       ],
       "was": [
@@ -17211,14 +17220,15 @@
       "title": "Add the client's weekly check-in table, owner-only (no trainer read)",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
           65,
           67,
           116,
-          58
+          58,
+          832
         ],
         "tasks": [],
         "legal": [],
@@ -17244,7 +17254,7 @@
           "T-014"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261231020100_identity_weekly_checkins.sql (table identity_weekly_checkins: account_id, week_start Monday, body, revision; owner-only select policy, no trainer policy, no can_read call, no write grant; identity_get_weekly_checkin(date) and identity_set_weekly_checkin(uuid, jsonb): operation id receipt, baseRevision guard answering stale_revision with the current row, typed invalid errors never clamped; outside the health-consent gate). No trainer path and no count, total or average built (owner decision G8 2026-12-20). api_surface and data_paths rows, contracts C-ID-17 and C-ID-18, test-gap row. The 4000-character body bound is a storage guard only, asked as Question 832. Not built: a client adapter or screen (not in the task). Not run: pnpm test:sql (no Docker in the session), CI, new tests (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17257,6 +17267,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G8): owner-only, the trainer read is dropped. Question 116's clause 'the trainer sees it only with consent' is superseded by Questions 67 and 58 (owner-only class, no trainer path). Re-scoped to the client-side part only: the title and acceptance are rewritten (the old acceptance 1 to 4 were about a consent-gated trainer read and T-015 and T-094 are dropped from the tests); the quoted source text above is unchanged and still describes the earlier scope. The relationship_id key of the source shape has no use without a trainer path; the table shape is for the build to state, not guessed here. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in the ready run (batch B2): the table shape stated by the build is (account_id, week_start, body, revision, updated_at), keyed per account and week; the relationship_id of the source shape is dropped (no trainer path). Question 832 asks whether a body length limit exists."
         }
       ],
       "was": [
@@ -17548,7 +17562,8 @@
       "status": "todo",
       "needs": {
         "questions": [
-          52
+          52,
+          787
         ],
         "tasks": [
           230
@@ -17571,6 +17586,10 @@
         {
           "date": "2026-12-19",
           "note": "F-124 Personalisation (colours, customisable meals) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run 2026-12-20: the day view carries no meal slot on entries until Task 202 is built, so acceptance 1 (a renamed meal shows its label on the day view) cannot hold; the data adapter for the Task 230 label layer does not exist, and decision G4 (ADR-036, Proposed) replaces that layer with a slot table, so the screen would be built on a model that is about to change. Question 787 asked."
         }
       ],
       "was": [
@@ -17593,7 +17612,8 @@
         "questions": [
           53,
           64,
-          7
+          7,
+          830
         ],
         "tasks": [],
         "legal": [],
@@ -17623,6 +17643,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G7): any edit, add or delete of a day's entries lapses the reviewed mark; the day revision is the maximum entry revision plus the entry count (ADR-037, Proposed). F-039 is still not selected into the approved scope: not decided by the owner, reported; the task is not built until a C5 change selects F-039. (hand edit; not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run (batch B2): F-039 is not selected into the approved scope and ADR-037 is Proposed, so building a trainer consent-gated read path would exceed the approved scope (CLAUDE.md Scope; operating-model 7.2 items 1 and 7). Question 830 asks for the scope change and the ADR decision. Status stays todo."
         }
       ],
       "was": [
@@ -19735,7 +19759,7 @@
       "title": "Add the library recipe tables, policies and read function",
       "epic": 162,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           51,
@@ -19760,7 +19784,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: migration supabase/migrations/20261231030300_food_library_recipes.sql: food_library_recipes, food_library_recipe_steps, food_library_recipe_ingredients (select-only grant to authenticated, read policy true, no write policy, no anon grant) and food_search_library(query) (contract C-FO-62) with a GIN full-text index on the title (T-199). No content, no import, no screen. food_recipes does not exist in the repo, so the shape is the minimum the library reads need (title, portions, energy per portion with unit, steps, ingredient lines); a later task may align it. The content source (PA-022) stays an owner item. Not run: pnpm test:sql (no local Supabase stack), SQL tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-17",
@@ -19769,6 +19793,10 @@
         {
           "date": "2026-12-20",
           "note": "F-128 In-app recipe library selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built: library recipe tables, policies and read function (pull request pending)."
         }
       ],
       "was": [
@@ -20113,7 +20141,7 @@
       "title": "Add the code column and extend the personal food save",
       "epic": 28,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           64
@@ -20132,8 +20160,13 @@
           "T-204"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: migration supabase/migrations/20261231030200_food_personal_code.sql: nullable code column on food_personal_foods, unique per client among live rows (partial index), private.gtin_problem (SQL form of validateCode from Task 289: not_digits, bad_length, bad_check_digit), food_save_personal_food extended with code and a typed duplicate; existing rows keep a null code. Contract C-FO-60 carries code. Another client may use the same code. Not run: pnpm test:sql (no local Supabase stack), SQL tests deferred (D-729, planning/test-gaps.md). The code formats are the ones of Task 289; the owner's confirmation of them is still open there.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Built: code column and personal food save (pull request pending)."
+        }
+      ],
       "was": [
         "PT-542"
       ],
@@ -20307,7 +20340,8 @@
       "needs": {
         "questions": [
           67,
-          58
+          58,
+          831
         ],
         "tasks": [
           274
@@ -20331,6 +20365,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G8): owner-only, the trainer read is dropped (Questions 67 and 58). Re-scoped to the client-side part only: the filtered trainer read function and the preview of what the trainer would see are removed from the acceptance; the quoted source text above is unchanged. Open doubt: with no trainer path the level has no reader to hide fields from, so the column has no effect until a trainer path is decided; the owner may prefer to drop the task. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the ready run (batch B2): the set of detail levels and the default are not in the records and are not invented; F-063 is not selected into the approved scope; with no trainer path the column has no reader. Question 831 asks for the levels and the scope, or to drop the task. Status stays todo."
         }
       ],
       "was": [
@@ -21149,7 +21187,7 @@
       "title": "Add the food_meal_ideas read function over library recipes",
       "epic": 149,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           51,
@@ -21173,7 +21211,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: migration supabase/migrations/20261231030400_food_meal_ideas.sql: food_meal_ideas(journal date, limit energy, unit) (contract C-FO-63). Remaining energy is computed in SQL from food_day_totals; returns library recipes of that unit with energy per portion at most the remaining; a day with entries in the other unit answers the typed unit_mismatch and nothing is converted (BR-003); security invoker, fixed search path, anon has no execute grant. The argument is the day's energy limit (the task says max kcal and also remaining from the day totals; read as limit minus the day total). Not run: pnpm test:sql (no local Supabase stack), SQL tests deferred (D-729, planning/test-gaps.md). The source of the ideas' content stays an owner item.",
       "history": [
         {
           "date": "2026-12-17",
@@ -21186,6 +21224,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: needs food_recipes (not in supabase/migrations) and food_library_recipes (Task 281, Epic 162 skipped, not in scope), so there is nothing to read."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built: food_meal_ideas read function (pull request pending)."
         }
       ],
       "was": [
@@ -21350,7 +21392,8 @@
         "questions": [
           69,
           52,
-          106
+          106,
+          820
         ],
         "tasks": [
           316
@@ -21368,6 +21411,10 @@
         {
           "date": "2026-12-19",
           "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the goal run ready-2026-12-20, batch B4: the scaling rule per day type has no recorded numbers (Question 106 is qualitative only), there is no Recipe type in packages/domain-food, and the plan command of Task 169 does not exist yet. Inventing the factors would break the hard rule. Question 820 added. Stays todo."
         }
       ],
       "was": [
@@ -21436,10 +21483,12 @@
       "status": "todo",
       "needs": {
         "questions": [
-          52
+          52,
+          819
         ],
         "tasks": [
-          316
+          316,
+          169
         ],
         "legal": [],
         "acceptance": [
@@ -21462,6 +21511,10 @@
         {
           "date": "2026-12-19",
           "note": "F-112 Selective meal-slot planning selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the goal run ready-2026-12-20, batch B4: acceptance needs the plan tables and food_save_plan of Task 169 (todo, itself waiting on Tasks 168 and 142); no food_meal_plans table exists in supabase/migrations. Question 819 added; Task 169 added to needs. Stays todo."
         }
       ],
       "was": [
@@ -22057,7 +22110,8 @@
       "needs": {
         "questions": [
           54,
-          89
+          89,
+          833
         ],
         "tasks": [
           330
@@ -22081,6 +22135,10 @@
         {
           "date": "2026-12-20",
           "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built (BLOCKED) in goal run ready-2026-12-20, batch B6: the photo limits (count, types, size, description length) and the metadata-removal method are still in no repo file or answered question; added Question 833."
         }
       ],
       "was": [
@@ -22183,6 +22241,10 @@
         {
           "date": "2026-12-20",
           "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Goal run ready-2026-12-20, batch B6: nothing built. Remaining part is acceptance (1) and (2): (1) needs a scan screen that opens the sheet (Task 253 ships the camera wrapper only, no screen); (2) needs the F-005 catalog lookup by name, which has no code in packages/domain-food (GTIN check only) and no task yet. Both are new screens or a catalog, not a remainder of the sheet. Status stays partly done."
         }
       ],
       "was": [

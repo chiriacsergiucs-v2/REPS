@@ -36,6 +36,10 @@
     "food_weekly_budgets",
     "food_plan_settings",
     "food_meal_labels",
+    "food_personal_foods",
+    "food_library_recipes",
+    "food_library_recipe_steps",
+    "food_library_recipe_ingredients",
     "food_water_day_totals",
     "food_water_entries",
     "identity_health_consents",
@@ -53,6 +57,7 @@
     "transfer_import_rows",
     "transfer_imported_activities",
     "identity_dashboard_layouts",
-    "identity_recall_state"
+    "identity_recall_state",
+    "identity_weekly_checkins"
   ]
 }

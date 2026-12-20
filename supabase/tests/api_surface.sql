@@ -86,6 +86,9 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_set_weekly_budget(uuid,jsonb)'),                   -- C-FO-53 (Task 211)
   ('public.food_week_progress(date)');                              -- C-FO-54 (Task 211)
+-- food plan settings (Task 316); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_set_plan_settings(uuid,jsonb)');                   -- C-FO-56 (Task 316)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)

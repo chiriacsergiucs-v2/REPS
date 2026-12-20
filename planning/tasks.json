@@ -17840,7 +17840,7 @@
           "T-035"
         ]
       },
-      "evidence": "Pull request #PR: migration 20261226030100_strength_sets_effort.sql adds strength_sets.effort smallint (null, check 1 to 10, existing rows null) and replaces private.strength_set_extras_invalid, strength_finish_session and strength_revise_session with the field carried (RPE 1 to 10 per Question 114; unrated = null, never 0; out of range or not whole = invalid sets invalid_set with the position, never clamped; an absent key keeps the stored value on a revise; the older payload still saves). SetInput gains optional effort; contracts.md section 2.5 and revision, data-model.md row. Not built (Out): reads do not return effort, no UI, no change of load. SQL not run locally (no Docker); CI S3 runs the pgTAP files. No new tests (D-729): row added to planning/test-gaps.md. Not run: SQL tests.",
+      "evidence": "Pull request #342: migration 20261226030100_strength_sets_effort.sql adds strength_sets.effort smallint (null, check 1 to 10, existing rows null) and replaces private.strength_set_extras_invalid, strength_finish_session and strength_revise_session with the field carried (RPE 1 to 10 per Question 114; unrated = null, never 0; out of range or not whole = invalid sets invalid_set with the position, never clamped; an absent key keeps the stored value on a revise; the older payload still saves). SetInput gains optional effort; contracts.md section 2.5 and revision, data-model.md row. Not built (Out): reads do not return effort, no UI, no change of load. SQL not run locally (no Docker); CI S3 runs the pgTAP files. No new tests (D-729): row added to planning/test-gaps.md. Not run: SQL tests.",
       "history": [
         {
           "date": "2026-12-20",
@@ -20009,7 +20009,7 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request #PR: packages/domain-strength/src/model/equipment-filter.ts adds filterByEquipment (C-ST-42): keeps the exercises whose equipmentNeeded tags are all in the place's equipment, in order; an exercise with no equipment data (absent, null or empty) is kept, never hidden. The file imports nothing; exported from model/index.ts. Open point: acceptance (2) carries [VERIFY owner choice] on what a missing tag does; built as the task's In text says (shown), the owner may overrule. Not built (Out): no tagging of exercises, no screen. No new tests (D-729): row added to planning/test-gaps.md. Not run: unit tests.",
+      "evidence": "Pull request #342: packages/domain-strength/src/model/equipment-filter.ts adds filterByEquipment (C-ST-42): keeps the exercises whose equipmentNeeded tags are all in the place's equipment, in order; an exercise with no equipment data (absent, null or empty) is kept, never hidden. The file imports nothing; exported from model/index.ts. Open point: acceptance (2) carries [VERIFY owner choice] on what a missing tag does; built as the task's In text says (shown), the owner may overrule. Not built (Out): no tagging of exercises, no screen. No new tests (D-729): row added to planning/test-gaps.md. Not run: unit tests.",
       "history": [
         {
           "date": "2026-12-20",

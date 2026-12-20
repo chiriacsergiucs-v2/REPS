@@ -12750,7 +12750,8 @@
       "needs": {
         "questions": [
           53,
-          111
+          111,
+          788
         ],
         "tasks": [
           131
@@ -12771,6 +12772,10 @@
         {
           "date": "2026-12-20",
           "note": "F-125 Insights and long-term trend analysis selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Not built (goal ready-2026-12-20, batch B7): acceptance 4 [VERIFY] says the device-side moving average beside the rule that device code never recomputes day totals is settled by the owner or an ADR cite before merge, and no ADR or answer settles it; Question 111 also gives no smoothing factor and no measure for best and worst day (an owner fact, operating-model §7.2 item 4). Raised as Question 788. The data adapter half already exists: packages/domain-food/src/data/series.ts getDailySeries calls food_daily_series (Task 131)."
         }
       ],
       "was": [
@@ -13960,7 +13965,7 @@
       "title": "Add the schedule tables and functions",
       "epic": 130,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -13989,11 +13994,15 @@
           "T-025"
         ]
       },
-      "evidence": "",
+      "evidence": "Pull request: this batch (task/b7-ready-2026-12-20). supabase/migrations/20261231060100_strength_schedule.sql adds strength_schedule_days (client_id, weekday 1-7, day_type hard|easy|rest check, planned_routine_id with no foreign key) and strength_schedule_overrides (client_id, override_date, action move|skip|retime|intensity, detail object|null), both owner-only select policies on client_id with the owning column first in each key (T-199), no can_read call so a trainer reads nothing; commands strength_save_schedule_day and strength_set_schedule_override (operation id, base revision, stale_revision with the current row, typed invalid, nothing clamped); read strength_get_week_schedule(p_week_start) answers two empty lists for a week with no rows. Cites ADR-034 decisions 4 and 10 and its revision 2026-12-20. Contracts C-ST-43..C-ST-45 in docs/flow-04/contracts.md; supabase/tests/api_surface.sql lists the three functions. The payload of an override action (move target, new time, intensity level) is named nowhere in the records, so detail is a free JSON object left to the screen task. Checks run locally: lint, format, typecheck, docs, ids, ci-matchers, agent files. NOT run: SQL tests (no Docker; none written, D-729, row in planning/test-gaps.md), CI at the time of writing.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Built in goal ready-2026-12-20 batch B7."
         }
       ],
       "was": [
@@ -14095,7 +14104,7 @@
       "title": "Raise the OPEN item for the carbohydrate timing rule and the FuelRule type",
       "epic": 131,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14114,11 +14123,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request: this batch (task/b7-ready-2026-12-20). The OPEN item is Question 101, answered 2026-12-17 (trainers write the rule; default 1-2 g/kg carbohydrate 2-3 hours before the session, advisory only; weekly cap trainer-set, no default; decisions.md is frozen, D-728). docs/adr/ADR-038-fuel-rule-type.md (Proposed, indexed in docs/adr/ADR-000-index.md) lists the rule fields and the decision that closes the item (acceptance 1), marks the cap unconfirmed with no default and \"up to 3 a week\" as a competitor description (acceptance 2), and raises three open questions for the owner (client with no trainer, range or single figure, source of body weight). No rule value is written anywhere. Docs checks run locally (see PR). No code.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-111 Carb-first fuel top-ups selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Built in goal ready-2026-12-20 batch B7; ADR-038 proposed for the owner to accept."
         }
       ],
       "was": [
@@ -14867,7 +14880,7 @@
       "title": "Raise the OPEN item for the prep ordering rule and the RecipeStep type",
       "epic": 158,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14886,11 +14899,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request: this batch (task/b7-ready-2026-12-20). The OPEN item is Question 103, answered 2026-12-17 (longest passive time first, shared ingredient prep done once, portioning last, cooling before storage; the user may reorder manually; decisions.md is frozen, D-728). docs/adr/ADR-039-recipe-step-type.md (Proposed, indexed in docs/adr/ADR-000-index.md) states each ordering question and what the step must carry (acceptance 1) and names the step table food_recipe_steps (acceptance 2); three open questions for the owner (what makes two steps the same prep, the set of step kinds, where a manual order of a library recipe lives). No ordering is coded. Docs checks run locally (see PR). No code.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Built in goal ready-2026-12-20 batch B7; ADR-039 proposed for the owner to accept."
         }
       ],
       "was": [

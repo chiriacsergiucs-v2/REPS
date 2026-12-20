@@ -67,6 +67,9 @@ export type CommandName =
   | 'strength_set_reminder_deleted'
   // strength reassign sets (Task 244, C-ST-34)
   | 'strength_reassign_sets'
+  // strength equipment tags (Task 768, C-ST-43, C-ST-44)
+  | 'strength_set_location_equipment'
+  | 'strength_set_exercise_equipment'
   // strength activity entries (Task 84, ADR-030)
   | 'strength_log_activity'
   | 'strength_revise_activity'

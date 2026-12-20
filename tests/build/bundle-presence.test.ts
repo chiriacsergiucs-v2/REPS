@@ -95,3 +95,12 @@ describe('T-201 disabled features are absent from the bundle', () => {
     expect(sizes.every((s) => s.bytes > 0)).toBe(true);
   });
 });
+
+describe('T-201 the activity code is absent from a build without F-018 (Task 88)', () => {
+  test('T-201 a production build without F-018 holds neither the activity route nor an activity. string', async () => {
+    const js = scripts(await buildApp({ disable: ['F-018'] }));
+    expect(js).not.toContain('/antrenamente/activitate');
+    expect(js).not.toContain('activity.');
+    expect(js).not.toContain('strength_log_activity');
+  });
+});

@@ -35,7 +35,7 @@ add('UI-161','Alegerea meselor din plan','SCR-085',H1('Mesele din plan')+P('Aleg
  +stack(btn1('Generează planul'),btn3('Alege toate mesele')))
 # UI-162 F-113
 add('UI-162','Revizuirea planului','SCR-086',H1('Revizuiește planul')+P('Schimbă o masă sau blochează-o ca să rămână la fel.')+stepper('Luni, 7 decembrie')
- +group([li('Mic dejun · Iaurt cu fulgi de ovăz','1 porție · 420 kcal',tag('Blocat','ok')+btn3('Schimbă')),li('Prânz · Pui cu orez','2 porții · 680 kcal',btn3('Blochează')+btn3('Schimbă')),li('Cină · Supă de legume','1 porție · 350 kcal',btn3('Blochează')+btn3('Schimbă'))])
+ +group([li('Mic dejun · Iaurt cu fulgi de ovăz','1 porție · 420 kcal exemplu',tag('Blocat','ok')+btn3('Schimbă')),li('Prânz · Pui cu orez','2 porții · 680 kcal exemplu',btn3('Blochează')+btn3('Schimbă')),li('Cină · Supă de legume','1 porție · 350 kcal exemplu',btn3('Blochează')+btn3('Schimbă'))])
  +sec('Porții',f'<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:16px">Pui cu orez</span><span style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;{glass()}">−</span><b>2</b><span style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;{glass()}">{ICO["plus"]}</span></span></div>',mt=12)
  +stack(btn1('Salvează planul')))
 # UI-163 F-114

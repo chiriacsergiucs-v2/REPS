@@ -36,7 +36,7 @@ GR=lambda t:f'<p style="margin:0 0 8px;font-size:14px;line-height:20px;color:{MU
 # UI-174 SCR-098 trends (F-125)
 save('UI-174','Tendințe pe termen lung','SCR-098',
  H1('Tendințe')+GR('Evoluția din jurnalul tău de mâncare pe perioade lungi.')+chips(['30 de zile','90 de zile','1 an'],1)
- +sec('Energie zilnică medie',line([2150,2200,2080,2240,2190,2120,2060,2110,2050,2000])+f'<div style="display:flex;justify-content:space-between;margin-top:8px">{BIGNUM("2 050 kcal")}<span>{tag("−5% față de perioada anterioară","info")}</span></div>'+GR('Valori de exemplu.'),mt=8)
+ +sec('Energie zilnică medie',line([2150,2200,2080,2240,2190,2120,2060,2110,2050,2000])+f'<div style="display:flex;justify-content:space-between;margin-top:8px">{BIGNUM("2 050 kcal")}<span>{tag("−5% față de perioada anterioară · exemplu","info")}</span></div>'+GR('Valori de exemplu.'),mt=8)
  +sec('Proteine pe săptămână',bars([118,124,110,131,127,135,129,138],BRAND)+GR('Medie pe săptămână, în grame (exemplu).'),mt=12)
  +sec('Zile înregistrate','<div style="display:flex;align-items:center;gap:16px">'+ring(78,'Zile înregistrate 78%',88,BRAND)+'<div><div style="font-size:16px;line-height:24px">70 din 90 de zile</div>'+GR('Tendințele se bazează doar pe zilele înregistrate.')+'</div></div>',mt=12),'m',back='Mâncare')
 
@@ -53,7 +53,7 @@ save('UI-176','Mod bucătărie','SCR-100',
  f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:14px;font-weight:600;color:{MUT}">Pasul 3 din 6</span>{tag("Ecranul rămâne aprins","info")}</div>'
  +f'<div style="height:6px;border-radius:3px;background:{BD};margin-bottom:20px"><div style="width:50%;height:6px;border-radius:3px;background:{BRAND}"></div></div>'
  +H1('Omletă cu legume')
- +f'<section style="border-radius:26px;padding:24px 16px;margin-top:16px;{glass()}"><p style="margin:0;font-size:24px;line-height:34px;font-weight:600">Toarnă ouăle bătute în tigaie și lasă 2 minute la foc mic.</p></section>'
+ +f'<section style="border-radius:26px;padding:24px 16px;margin-top:16px;{glass()}"><p style="margin:0;font-size:24px;line-height:34px;font-weight:600">Toarnă ouăle bătute în tigaie și lasă 2 minute la foc mic. <span style="font-size:14px;color:#ffffffa0">exemplu</span></p></section>'
  +sec('Ingrediente la acest pas',chk('3 ouă',True)+chk('Legume tăiate cubulețe',False),mt=12)
  +f'<div style="display:flex;gap:8px;margin-top:16px"><button style="flex:1;min-height:56px;border-radius:999px;border:1px solid {BD};background:#ffffff1f;color:{INK};font:inherit;font-size:16px;font-weight:700">Înapoi</button><button style="flex:2;min-height:56px;border:0;border-radius:999px;background:{BRAND};color:#000;font:inherit;font-size:16px;font-weight:700">Pasul următor</button></div>','m',back='Ieși din modul bucătărie')
 
@@ -100,8 +100,8 @@ save('UI-181','Colaborare cu specialist','SCR-105',
  +stack(btn2('Invită un specialist'),btnd('Retrage tot accesul')),'c',back='Conexiuni')
 
 # UI-182 SCR-106 specialist plan export (F-133)
-save('UI-182','Export plan pentru specialist','SCR-106',
- H1('Export plan')+GR('Trimite planul tău unui specialist conectat.')
+save('UI-182','Exportă planul pentru specialist','SCR-106',
+ H1('Exportă planul')+GR('Trimite planul tău unui specialist conectat.')
  +sec('Destinatar',group([li('Specialistul tău'+ex(),'Conectat · vede jurnalul de mâncare')]),mt=8)
  +sec('Ce incluzi',chk('Planul de mese săptămânal',True)+chk('Mesajele din conversație',False,'Doar cele alese de tine')+chk('Lista de cumpărături',True),mt=12)
  +banner('Exportul se trimite doar specialistului conectat la care ai dat acordul.','warn')

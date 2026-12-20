@@ -60,18 +60,18 @@ add('UI-151','SCR-075','Adaugă o masă',H1('Adaugă o masă')+chips(['Mic dejun
  +sec('Masa de ieri',group([li('Orez cu pui','350 g · exemplu',btn3('Adaugă')),li('Salată de roșii','200 g · exemplu',btn3('Adaugă'))]).replace('border-top:1px solid','border-top:0px solid',1),mt=4)
  +sec('Alte moduri',group([row('Scanează un cod de bare','',first=True),row('Introdu manual valorile')])),back='Mâncare')
 # UI-152 SCR-076 Entry time and meal group
-add('UI-152','SCR-076','Ora și grupul mesei',H1('Ora și grupul mesei')+P('Orz perlat cu legume, 250 g')
+add('UI-152','SCR-076','Ora și grupul mesei',H1('Ora și grupul mesei')+P('Orz perlat cu legume, 250 g exemplu')
  +sec('Grup',chips(['Mic dejun','Prânz','Cină','Gustare'],'Cină'),mt=8)+sec('Ora intrării',field('Data','7 decembrie 2026')+field('Ora','19:30'))
  +acts('Salvează','Anulează'),back='Jurnal')
 # UI-153 SCR-077 Food rating
 add('UI-153','SCR-077','Evaluare aliment',H1('Evaluare aliment')+P('Notează alimentele pentru tine. Nota o vezi doar tu.')
- +sec('Iaurt grecesc, natur','<div style="display:flex;align-items:center;justify-content:space-between">'+stars(4)+f'<span style="font-size:14px;color:{MUT}">4 din 5</span></div>'+'<div style="margin-top:12px">'+field('Notă',ph='Opțional')+'</div>',mt=8)
+ +sec('Iaurt grecesc, natur','<div style="display:flex;align-items:center;justify-content:space-between">'+stars(4)+f'<span style="font-size:14px;color:{MUT}">4 din 5 · exemplu</span></div>'+'<div style="margin-top:12px">'+field('Notă',ph='Opțional')+'</div>',mt=8)
  +sec('Evaluările tale',group([li('Orez cu pui','',stars(5,18)),li('Pizza congelată','',stars(2,18))]).replace('border-top:1px solid','border-top:0px solid',1))
  +acts('Salvează evaluarea'),back='Mâncare')
 # UI-154 SCR-078 Verified foods filter
 add('UI-154','SCR-078','Alimente verificate',H1('Alimente verificate')+f'<div style="min-height:48px;display:flex;align-items:center;padding:8px 16px;margin:12px 0;border-radius:14px;background:#ffffff1f;border:1px solid {BD}">iaurt</div>'
  +sec('Filtru',f'<div style="display:flex;align-items:center;justify-content:space-between;min-height:48px"><span><div style="font-size:16px">Doar alimente verificate</div><div style="font-size:14px;line-height:20px;color:{MUT}">Ascunde rezultatele neverificate.</div></div>{sw(True)}</div>',mt=0)
- +sec('Rezultate',group([li('Iaurt grecesc, natur','150 g',tag('Verificat','ok')),li('Iaurt cu fructe','150 g',tag('Verificat','ok')),li('Iaurt de casă','100 g',tag('Verificat','ok'))]).replace('border-top:1px solid','border-top:0px solid',1)),back='Căutare')
+ +sec('Rezultate',group([li('Iaurt grecesc, natur','150 g · exemplu',tag('Verificat','ok')),li('Iaurt cu fructe','150 g',tag('Verificat','ok')),li('Iaurt de casă','100 g',tag('Verificat','ok'))]).replace('border-top:1px solid','border-top:0px solid',1)),back='Căutare')
 # UI-155 SCR-079 Meal targets
 def tgt(n,a,b,p): return f'<div style="margin-bottom:16px">{lbl(n,f"{a} din {b} kcal")}{bar1(p)}</div>'
 add('UI-155','SCR-079','Ținte pe mese',H1('Ținte pe mese')+P(f'Ținte pe masă, alese de tine. Valorile sunt exemplu.')

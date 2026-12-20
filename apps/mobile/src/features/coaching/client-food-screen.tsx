@@ -38,6 +38,8 @@ export function ClientFoodDayScreen() {
   const shared = conn.status === 'ready' && conn.value.grants.nutrition.state === 'shared';
   const key = `${clientId ?? ''}|${date}|${attempt}`;
   const load = answer?.key === key ? answer : null;
+  // A revoke forgets the rows, so a later re-share with the same key shows loading, never the old rows (BR-024, Task 798).
+  if (!shared && answer !== null) setAnswer(null);
 
   useEffect(() => {
     if (clientId === null || !shared || !online) return;

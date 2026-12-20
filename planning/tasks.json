@@ -21384,7 +21384,8 @@
         "questions": [
           69,
           52,
-          106
+          106,
+          820
         ],
         "tasks": [
           316
@@ -21402,6 +21403,10 @@
         {
           "date": "2026-12-19",
           "note": "F-110 Training-aware weekly meal plan selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the goal run ready-2026-12-20, batch B4: the scaling rule per day type has no recorded numbers (Question 106 is qualitative only), there is no Recipe type in packages/domain-food, and the plan command of Task 169 does not exist yet. Inventing the factors would break the hard rule. Question 820 added. Stays todo."
         }
       ],
       "was": [
@@ -21470,10 +21475,12 @@
       "status": "todo",
       "needs": {
         "questions": [
-          52
+          52,
+          819
         ],
         "tasks": [
-          316
+          316,
+          169
         ],
         "legal": [],
         "acceptance": [
@@ -21496,6 +21503,10 @@
         {
           "date": "2026-12-19",
           "note": "F-112 Selective meal-slot planning selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built in the goal run ready-2026-12-20, batch B4: acceptance needs the plan tables and food_save_plan of Task 169 (todo, itself waiting on Tasks 168 and 142); no food_meal_plans table exists in supabase/migrations. Question 819 added; Task 169 added to needs. Stays todo."
         }
       ],
       "was": [

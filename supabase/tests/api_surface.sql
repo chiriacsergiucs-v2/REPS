@@ -93,6 +93,10 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)
   ('public.identity_set_dashboard_layout(uuid,text,jsonb,integer)'); -- C-ID-14 (Task 756)
+-- recall state (Task 222, F-121); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_get_recall_state()'),                           -- C-ID-15 (Task 222)
+  ('public.identity_dismiss_recall(uuid,jsonb)');                   -- C-ID-16 (Task 222)
 -- food daily series and routine suggestions (Tasks 131, 195); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_daily_series(date,date)'),                          -- C-FO-35 (Task 131)

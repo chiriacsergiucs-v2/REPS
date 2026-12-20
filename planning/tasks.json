@@ -17068,7 +17068,7 @@
       "title": "Add the periodic recall sheet",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62,
@@ -17089,7 +17089,7 @@
           "T-196"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261230030100_identity_recall_state.sql (identity_recall_state, identity_get_recall_state, identity_dismiss_recall; owner-only server-side state set by a command with an operation id, as ADR-033 layouts; stores dismissedOn plus one month per Question 116; no device-store field, no ADR-010 change; 'on trainer request' dropped, owner decision G9 2026-12-20), api_surface and data_paths rows, contracts C-ID-15 and C-ID-16, identityData.getRecallState and dismissRecall, model recallDue, the sheet (apps/web/src/app/RecallGate.tsx, RecallSheet.tsx, mounted in App.tsx behind F-121, F-017 and F-018, loaded on demand; shows last week's food and strength parts shared with SCR-063 through routes/week-parts.tsx), keys recall.* in ro-weekly.ts, find-it identity fake extended. Summary content is only what Task 221 shows (energy total and entry count per unit; session, set and rep counts). Not run: pnpm test:sql (no Docker in the session), new tests (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17098,6 +17098,14 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the recall sheet must appear no more than monthly and be dismissable, so the dismissal date must survive a reload; that is a device-store field (PA-015 option c needs a device-store schema change and an ADR-010 amendment, stop condition), and 'on trainer request' has no defined source. Needs the owner's ADR decision."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision G9: the dismissal date is server-side, owner-only state set by a command with an operation id (like the ADR-033 dashboard layouts); 'on trainer request' is dropped; monthly sheet only; no ADR-010 change. Built (pull request pending)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built: periodic recall sheet with server-side dismissal state (pull request #356)"
         }
       ],
       "was": [
@@ -17958,7 +17966,7 @@
       "title": "Add the effort model, draft field and trainer read",
       "epic": 50,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           62
@@ -17979,8 +17987,13 @@
           "T-080"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built in PR #348: packages/domain-strength model validateEffort (set.ts, whole 1 to 10, empty = null, typed problems, never clamped), setEffort and the optional device-only effort on the draft set (draft.ts: parseDraft reads it, a malformed value is unreadable; finishPayload sends it only when rated), SetField gains effort; toSession reads effort (data/server.ts). Trainer read: migration 20261227010000 returns effort in strength_list_client_sessions and strength_get_client_session (invoker functions; the unchanged policy strength_sessions_granted and private.can_read decide the rows under the workouts grant; no write path, BR-046). Draft field: code is in place (optional device-only effort key in the draft record, store workoutDrafts, DB_VERSION unchanged) but it is NOT recorded in ADR-010, contracts.md or data-model.md: it awaits the Question 62 ruling. PARTIAL: model, server validation, finish payload and trainer read built; the draft-field decision and its ADR-010 revision and contract entry are left. Not built (Out): no effort control or Romanian keys (Task 243), no trainer screen display, owner reads unchanged. Not run: SQL tests (no Docker), CI. No new tests (D-729): rows in planning/test-gaps.md.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #348 (model, server validation, trainer read, draft code). Owner decision 2026-12-20: the ADR-010 revision 2026-12-27 and the C-ST-43 contract text are removed from PR #348 and the data-model note reverted; the draft effort field waits for a Question 62 ruling. Status set to partly done (not done); this is a hand edit, not a plan:apply export."
+        }
+      ],
       "was": [
         "PT-440"
       ],

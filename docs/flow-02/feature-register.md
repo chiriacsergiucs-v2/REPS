@@ -132,6 +132,18 @@ the owner selects V1 scope later (APF line 14).
 | F-122 | Home-screen widget | composition | v1-standalone | — | 0 | F-098 | low |
 | F-123 | Web app access | composition | v1-standalone | — | 0 | F-001, F-017 | low |
 | F-124 | Personalisation (colours, customisable meals) | composition | v1-standalone | — | 0 | F-001, F-017 | low |
+| F-125 | Insights and long-term trend analysis | food | v1-standalone | — | 0 | F-017 | low |
+| F-126 | Health and fitness app and device sync | import | v1-standalone | — | 0 | F-017, F-018 | low |
+| F-127 | Kitchen Mode (step-by-step cooking view) | food | v1-standalone | — | 0 | F-115 | low |
+| F-128 | In-app recipe library | food | v1-standalone | — | 0 | F-115 | low |
+| F-129 | Goal-based custom meal plans | food | v1-standalone | — | 0 | F-109, F-093 | low |
+| F-130 | Grocery app syncing and delivery | food | v1-standalone | — | 0 | F-118 | low |
+| F-131 | Recipe and grocery list sharing | food | v1-standalone | — | 0 | F-115, F-118 | low |
+| F-132 | Nutritionist or specialist collaboration | coaching | v1-standalone | — | 0 | F-002, F-003, F-017 | low |
+| F-133 | Specialist plan export | coaching | v1-standalone | — | 0 | F-132, F-109, F-136 | low |
+| F-134 | Priority customer support | composition | v1-standalone | — | 0 | F-001, F-017 | low |
+| F-135 | Report a missing or wrong catalog product from a failed scan | food | v1-standalone | — | 0 | F-015, F-006 | low |
+| F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | — | 0 | F-002, F-003, F-090 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -142,28 +154,28 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 8 |
-| v1-standalone | 41 |
+| v1-standalone | 53 |
 | v1-prereq | 16 |
 | conditional | 39 |
 | deferred | 15 |
 | blocked | 5 |
-| **Total** | **124** |
+| **Total** | **136** |
 
 ### By domain
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 50 | 1 | 27 | 4 | 12 | 1 | 5 |
+| food | 57 | 1 | 34 | 4 | 12 | 1 | 5 |
 | strength | 22 | 2 | 7 | 4 | 9 | 0 | 0 |
-| coaching | 14 | 0 | 0 | 4 | 10 | 0 | 0 |
+| coaching | 17 | 0 | 3 | 4 | 10 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
 | discovery | 6 | 0 | 0 | 0 | 1 | 5 | 0 |
 | commerce | 9 | 0 | 0 | 0 | 0 | 9 | 0 |
-| import | 6 | 0 | 0 | 2 | 4 | 0 | 0 |
+| import | 7 | 0 | 1 | 2 | 4 | 0 | 0 |
 | platform | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| composition | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
-| **Total** | **124** | **8** | **41** | **16** | **39** | **15** | **5** |
+| composition | 7 | 0 | 7 | 0 | 0 | 0 | 0 |
+| **Total** | **136** | **8** | **53** | **16** | **39** | **15** | **5** |
 
 ### By source
 
@@ -171,7 +183,7 @@ the owner selects V1 scope later (APF line 14).
 | --- | --- |
 | baseline | 75 |
 | derived | 15 |
-| owner | 34 |
+| owner | 46 |
 
 ### Top 10 by weighted score
 
@@ -483,6 +495,30 @@ which depend on decisions still open:
 > Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-123, *Web app access* (composition; v1-standalone; not rated, coverage 0; Epic 187, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
 
 > Revision 2026-12-19 (owner decision, change class C5, composition): added the owner-added feature F-124, *Personalisation (colours, customisable meals)* (composition; v1-standalone; not rated, coverage 0; Epic 188, ADR-034). The owner answered "Add to scope" in the epic scope pass. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-125, *Insights and long-term trend analysis* (food; v1-standalone; not rated, coverage 0; Epic 117; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, import): added the owner-added feature F-126, *Health and fitness app and device sync* (import; v1-standalone; not rated, coverage 0; Epic 129; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-127, *Kitchen Mode (step-by-step cooking view)* (food; v1-standalone; not rated, coverage 0; Epic 161; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-128, *In-app recipe library* (food; v1-standalone; not rated, coverage 0; Epic 162; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-129, *Goal-based custom meal plans* (food; v1-standalone; not rated, coverage 0; Epic 163; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-130, *Grocery app syncing and delivery* (food; v1-standalone; not rated, coverage 0; Epic 165; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-131, *Recipe and grocery list sharing* (food; v1-standalone; not rated, coverage 0; Epic 166; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, coaching): added the owner-added feature F-132, *Nutritionist or specialist collaboration* (coaching; v1-standalone; not rated, coverage 0; Epic 169; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, coaching): added the owner-added feature F-133, *Specialist plan export* (coaching; v1-standalone; not rated, coverage 0; Epic 172; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, composition): added the owner-added feature F-134, *Priority customer support* (composition; v1-standalone; not rated, coverage 0; Epic 182; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, food): added the owner-added feature F-135, *Report a missing or wrong catalog product from a failed scan* (food; v1-standalone; not rated, coverage 0; Epic 190; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
+
+> Revision 2026-12-20 (owner decision, change class C5, coaching): added the owner-added feature F-136, *Realtime trainer-client chat with photos and video* (coaching; v1-standalone; not rated, coverage 0; Epic 197; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

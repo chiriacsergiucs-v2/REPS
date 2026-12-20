@@ -11062,5 +11062,958 @@
     "classificationReason": "Owner approved adding Epic 188 to scope on 2026-12-19 (C5, epic scope pass); ADR-034 fixes its domain placement.",
     "openDecisions": [],
     "confidence": "low"
+  },
+  {
+    "id": "F-125",
+    "name": "Insights and long-term trend analysis",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person sees patterns and long-term trends in what they eat over time (lines 1346, 1377, 1479).",
+    "outcome": "The person sees patterns and long-term trends in what they eat over time (lines 1346, 1377, 1479).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Insights and long-term trend analysis (SCR-098)"
+    ],
+    "flowOutline": [
+      "Open Insights",
+      "Pick a period",
+      "See patterns and trends in what was eaten"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Reads the person's own food journal over time and writes nothing new; its placement in food and its additive reads or views fall under ADR-034 decision 10 and Question 74 (answered). No ADR fixes this epic's placement (ADR-034 leaves it undecided); food is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 117 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-126",
+    "name": "Health and fitness app and device sync",
+    "domain": "import",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app imports steps, calories burned and activity from a phone health app or a wearable such as Apple Health, Fitbit, Garmin or Health Connect, so activity arrives without typing (chapter lines 198, 371, 575, 1201, 1344). Eat and Track shows the imported active calories subtracted inside the daily calorie view (line 575). The catalogue notes that the sources disagree on which providers exist (l…",
+    "outcome": "The app imports steps, calories burned and activity from a phone health app or a wearable such as Apple Health, Fitbit, Garmin or Health Connect, so activity arrives without typing (chapter lines 198, 371, 575, 1201, 1344). Eat and Track shows the imported active calories subtracted inside the daily calorie view (line 575). The catalogue notes that the sources disagree on which providers exist (l…",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Health and fitness app and device sync (SCR-099)"
+    ],
+    "flowOutline": [
+      "Open Activity sync",
+      "Choose a health app or wearable",
+      "Import steps, calories burned and activity"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Imports steps, calories burned and activity from a phone health app or wearable; every provider call is behind a server function and the client never contacts a provider (ADR-034 decision 9, Question 77). Placement in the import domain (transfer in code) is proposed here: no ADR fixes it. It needs the native shell, which is undecided (Question 83), and the sources disagree on which providers exist"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-017",
+      "F-018"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 129 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Question 83 (open): native shell; this feature cannot be delivered on android and ios, or via a health plugin, until the owner answers it",
+      "The provider list is not decided: the sources disagree on which providers exist"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-127",
+    "name": "Kitchen Mode (step-by-step cooking view)",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A cooking view shows one step at a time in large type with the screen kept on and timers (lines 981, 837, 1053).",
+    "outcome": "A cooking view shows one step at a time in large type with the screen kept on and timers (lines 981, 837, 1053).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Kitchen Mode (step-by-step cooking view) (SCR-100)"
+    ],
+    "flowOutline": [
+      "Open a recipe",
+      "Start Kitchen Mode",
+      "Move through the steps one at a time"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Shows one recipe step at a time in large type with the screen kept on and timers; reads recipes owned by food (ADR-034 decision 2) and owns no table. No ADR fixes this epic's placement; food is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-115"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "L"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 161 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [],
+    "confidence": "low"
+  },
+  {
+    "id": "F-128",
+    "name": "In-app recipe library",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app provides a library of ready recipes, with counts such as 2K+, 1,500+ or 2,900+ in different sources, and filters and a cooking mode in one (lines 1199, 1210, 1338).",
+    "outcome": "The app provides a library of ready recipes, with counts such as 2K+, 1,500+ or 2,900+ in different sources, and filters and a cooking mode in one (lines 1199, 1210, 1338).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "In-app recipe library (SCR-101)"
+    ],
+    "flowOutline": [
+      "Open the recipe library",
+      "Filter the recipes",
+      "Open one recipe"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Browses and filters the reviewed library of ready recipes, a food-owned catalogue table readable by every signed-in user with no client write policy (ADR-034 decisions 2 and 6); showing and logging one recipe is F-115. The size of the library differs between sources (2K+, 1,500+, 2,900+) and no figure is adopted here"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-115"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 162 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Question 76 (open): server-side code runtime and secrets, which the server-side bulk import of the library needs",
+      "The source and licence of the library content are not recorded here; Question 69 is answered but the library content itself is not supplied"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-129",
+    "name": "Goal-based custom meal plans",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The app builds a meal plan for the person's goal, and some versions log the planned meals automatically (lines 1209, 1260, 1340, 1399).",
+    "outcome": "The app builds a meal plan for the person's goal, and some versions log the planned meals automatically (lines 1209, 1260, 1340, 1399).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Goal-based custom meal plans (SCR-102)"
+    ],
+    "flowOutline": [
+      "Open Goal-based plan",
+      "Confirm the goal",
+      "Review and save the generated plan"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Builds a meal plan for the person's calorie and macro goal; a plan is the shared food Plan entity with source generator (ADR-034 decision 2). Whether planned meals are logged automatically is not decided: some versions of the source do it, others do not. No ADR fixes this epic's placement; food is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-109",
+      "F-093"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 163 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Whether planned meals are logged automatically is not decided"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-130",
+    "name": "Grocery app syncing and delivery",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The shopping list can be synced to a grocery app for delivery, in the United States only (line 1213).",
+    "outcome": "The shopping list can be synced to a grocery app for delivery, in the United States only (line 1213).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Grocery app syncing and delivery (SCR-103)"
+    ],
+    "flowOutline": [
+      "Open Grocery list",
+      "Choose a grocery app",
+      "Send the list for delivery"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Syncs the shopping list to a grocery app for delivery; the source offers it in the United States only. The client never contacts the provider: a server function does (ADR-034 decision 9, Questions 56 and 77 answered). No ADR fixes this epic's placement; food is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-118"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 165 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Question 76 (open): server-side code runtime and secrets, which the provider call needs",
+      "The grocery provider and the markets where this is offered are not decided; the source says United States only"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-131",
+    "name": "Recipe and grocery list sharing",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person shares a recipe or a shopping list with someone else (line 1214).",
+    "outcome": "The person shares a recipe or a shopping list with someone else (line 1214).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Recipe and grocery list sharing (SCR-104)"
+    ],
+    "flowOutline": [
+      "Open a recipe or the grocery list",
+      "Choose share",
+      "Send it to someone"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Shares a recipe or a shopping list with someone else. The epic does not say who the recipient is or how the share passes the consent predicate (ADR-009); that is not invented here. No ADR fixes this epic's placement; food is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-115",
+      "F-118"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 166 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "The recipient (a trainer, a friend, any person) and the authorization rule for a share are not decided; Question 58 covers new relationship kinds in general and Question 79 (open) covers consent categories beyond workouts and nutrition"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-132",
+    "name": "Nutritionist or specialist collaboration",
+    "domain": "coaching",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person picks a nutritionist or specialist inside the app, messages them, and receives meal plans, daily activities and video workouts; the specialist sees the person's food journal and progress and sends feedback (chapter lines 180, 213, 377, 379, 381). The client side is free, and the specialist side has its own paid plans (lines 180, 381).",
+    "outcome": "The person picks a nutritionist or specialist inside the app, messages them, and receives meal plans, daily activities and video workouts; the specialist sees the person's food journal and progress and sends feedback (chapter lines 180, 213, 377, 379, 381). The client side is free, and the specialist side has its own paid plans (lines 180, 381).",
+    "actors": [
+      "client",
+      "trainer"
+    ],
+    "entryPoints": [
+      "Nutritionist or specialist collaboration (SCR-105)"
+    ],
+    "flowOutline": [
+      "Open Specialists",
+      "Pick a specialist and send a request",
+      "Receive plans and feedback after the specialist accepts"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "The person picks a nutritionist or specialist, messages them and receives meal plans, daily activities and video workouts; the specialist reads the food journal only through the consent predicate (ADR-009, ADR-034 decision 3) and the client side is free. A specialist is a new kind of relationship, which Question 79 (open) leaves undecided. No ADR fixes this epic's placement; coaching is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-002",
+      "F-003",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 169 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Question 79 (open): consent categories and relationship kinds beyond workouts and nutrition; a specialist is not a trainer",
+      "The specialist side has its own paid plans in the source (lines 180, 381); no paid tier is defined in the repo (F-081 Payments is deferred)"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-133",
+    "name": "Specialist plan export",
+    "domain": "coaching",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A specialist exports meal plans as PDF or Word, or sends them by email, and delivers plans, daily activities and video workouts to clients through the in-app chat (chapter lines 214, 382). The source is a report and a third-party overview; the catalogue marks the date limit as unconfirmed.",
+    "outcome": "A specialist exports meal plans as PDF or Word, or sends them by email, and delivers plans, daily activities and video workouts to clients through the in-app chat (chapter lines 214, 382). The source is a report and a third-party overview; the catalogue marks the date limit as unconfirmed.",
+    "actors": [
+      "trainer"
+    ],
+    "entryPoints": [
+      "Specialist plan export (SCR-106)"
+    ],
+    "flowOutline": [
+      "Open a client plan",
+      "Choose export or send",
+      "Download PDF or Word, send by email or through chat"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "A specialist exports meal plans as PDF or Word, sends them by email, or delivers plans through the in-app chat (F-136). The source is a report and a third-party overview and the catalogue marks the date limit as unconfirmed. Plans are the food Plan entity with source trainer (ADR-034 decision 3). No ADR fixes this epic's placement; coaching is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-132",
+      "F-109",
+      "F-136"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 172 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "The date limit for the export is unconfirmed in the source",
+      "Which export formats and which email path are in scope is not decided; mail is a provider, reached only by a server function (ADR-034 decision 9)"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-134",
+    "name": "Priority customer support",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "Paying members get faster help when they have a problem. MyFitnessPal lists priority customer support for Premium and Premium+ (lines 1217, 1276).",
+    "outcome": "Paying members get faster help when they have a problem. MyFitnessPal lists priority customer support for Premium and Premium+ (lines 1217, 1276).",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Priority customer support (SCR-107)"
+    ],
+    "flowOutline": [
+      "Open Support",
+      "See the support channel",
+      "Send a request"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Paying members get faster help. The repo defines no paying tier (F-081 Payments is deferred) and no support channel (Question 127 skipped, Task 285), so this row records the epic and invents neither; a provider origin is reached only by a server function (ADR-034 decision 9, Questions 56 and 77 answered). No ADR fixes this epic's placement; composition is the proposed domain (it composes a settings screen and owns no table, as ADR-033 says of composition); platform cannot depend on consent, which the closure rule needs"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 182 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "No paying tier or membership is defined, so who counts as a paying member is not decided",
+      "Question 127 (support channel and address) was skipped by the owner on 2026-12-19 and is still open"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-135",
+    "name": "Report a missing or wrong catalog product from a failed scan",
+    "domain": "food",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "When a barcode scan finds nothing, returns the wrong food or cannot read the code, the person still saves what they ate: they search another catalog entry by name or type the label values. They can also send a report with photos of the package so that a reviewer can correct the catalog record. Users of a competitor complain that most scans fail, so the way out of a failed scan matters as much as…",
+    "outcome": "When a barcode scan finds nothing, returns the wrong food or cannot read the code, the person still saves what they ate: they search another catalog entry by name or type the label values. They can also send a report with photos of the package so that a reviewer can correct the catalog record. Users of a competitor complain that most scans fail, so the way out of a failed scan matters as much as…",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [
+      "Report a missing or wrong catalog product from a failed scan (SCR-108)"
+    ],
+    "flowOutline": [
+      "Scan finds nothing or the wrong food",
+      "Search another entry or type the label values and save",
+      "Optionally send a report with photos"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "After a failed scan the person still saves what they ate by searching another entry or typing label values, and can send a report with package photos so a reviewer corrects the catalogue record. The report reads the food catalogue (ADR-034 decision 6); package photos are private media (Question 75 answered) and the reviewer is not defined. No ADR fixes this epic's placement; food is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-015",
+      "F-006"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 190 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Who reviews a report and how the catalogue record is corrected is not decided",
+      "Whether package photos are stored on the server or stay on the device is not decided for this report: Question 75 (answered) keeps weekly-summary images on the device and creates no bucket"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-136",
+    "name": "Realtime trainer-client chat with photos and video",
+    "domain": "coaching",
+    "sources": [
+      "OWNER:2026-12-20"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video. It includes the former Epic 70 (F-070 Exercise-linked video for coach feedback): a private clip linked to one exercise, shared explicitly with an accepted trainer [B:498].",
+    "outcome": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video. It includes the former Epic 70 (F-070 Exercise-linked video for coach feedback): a private clip linked to one exercise, shared explicitly with an accepted trainer [B:498].",
+    "actors": [
+      "client",
+      "trainer"
+    ],
+    "entryPoints": [
+      "Realtime trainer-client chat with photos and video (SCR-109)"
+    ],
+    "flowOutline": [
+      "Open Conversation for a coaching connection",
+      "Send text, a photo or a video",
+      "The other person reads it while the consent holds"
+    ],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video, allowed for the whole pair, not per consent category (Question 181, owner 2026-12-17). It extends F-071 Scheduled coaching message (Question 179), which is not in scope, so F-071 is not a dependency; it also includes the former F-070 Exercise-linked video (Epic 70), which is not selected as its own row. A WebSocket (Supabase Realtime) behind the one network door needs an ADR-016 / EN-5 amendment and a QG-08 review first (Question 180, answered). No ADR fixes this epic's placement; coaching is the proposed domain"
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-002",
+      "F-003",
+      "F-090"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "H"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-20 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-20 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-20 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 197 to scope on 2026-12-20 (C5; the owner selected the 14 epics skipped on 2026-12-19); no ADR fixes its domain placement (ADR-034 leaves Epics 117, 129, 161 to 163, 165, 166, 169, 172, 182, 190 and 197 undecided), so the domain is proposed.",
+    "openDecisions": [
+      "Question 181 (open): after a connection ends, retention and deletion, moderation and reporting, size and length limits; the owner skipped it on 2026-12-19",
+      "Question 182 (open, risk): legal basis, retention period and controller duties for stored conversations with photos and video; owner or counsel must supply them; the owner skipped it on 2026-12-19"
+    ],
+    "confidence": "low"
   }
 ]

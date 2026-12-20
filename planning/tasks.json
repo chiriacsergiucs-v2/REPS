@@ -11380,6 +11380,9 @@
         "acceptance": [
           {
             "text": "(1) a person saves, changes and disables a preference only through the function; (2) another account reads nothing; (3) a retry with the same operation id returns the first result; (4) an invalid time or weekday value is refused as a typed value; (5) a stored opt-in is not treated as proof of eligibility and journals work without it."
+          },
+          {
+            "text": "(6) The saved preference kinds include the trainer's coaching digest (email channel, Question 57), so Task 300 can read it (owner decision 2026-12-20, G3)."
           }
         ],
         "tests": [
@@ -11409,6 +11412,10 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G3): the notification preferences include the coaching-digest kind (email channel, Question 57), which Task 300 needs; acceptance 6 added. Task 108 stays blocked: its features F-009 and F-040 are not selected into the approved scope and the owner has not decided that, reported. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -13262,6 +13269,10 @@
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G11): this is the recipe-tables task that Tasks 279 and 324 follow. Open doubt: acceptance 5 lets a trainer read recipes through the nutrition predicate, but Question 67 says a new data kind is owner-only and ADR-035 (Accepted 2026-12-20) covers only personal foods; no ADR gives a trainer a read of recipes, so build it owner-only or ask the owner (ADR-025 rule 1). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -13897,7 +13908,7 @@
       "title": "Decide the schedule types and the coaching boundary",
       "epic": 130,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -13915,11 +13926,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Closed by citation of ADR-034 (Accepted 2026-12-19, docs/adr/ADR-034-planning-domains-and-shared-entities.md) and its revision 2026-12-20. Decision 4: the training schedule lives in strength (day type hard, easy, rest; in-week moves and overrides). Decision 5: the food to strength read edge is the link to meals. Revision 2026-12-20 (owner G13a): the schedule is owner-only; coaching edits are a later entry with their own ADR. Acceptance 1: the table names and columns are not fixed by the ADR (ADR-034 states no table) and are set by Task 156, which cites decision 10; acceptance 2 and 3 by decisions 4, 5 and the revision; acceptance 4 by the owner.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G13a): the schedule is owner-only per ADR-034; coaching edits are a later entry with their own ADR. Closed by citing ADR-034 (decisions 4, 5, 10 and revision 2026-12-20); status changed from todo to done. No new ADR is written. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -14472,7 +14487,7 @@
       "title": "Decide where the client plan lives",
       "epic": 150,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14489,11 +14504,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Closed by citation of ADR-034 decision 2 (docs/adr/ADR-034-planning-domains-and-shared-entities.md): one shared Plan entity in food with a source of self, generator or trainer, and meal slots, Recipe, the meal plan, the plan entry and the plan author as food tables (acceptance 1); revision 2026-12-20 (owner G13b) confirms it and states that a plan draft is saved online-first as a row of the Plan entity, not device-durable (acceptance 2); acceptance 3 by the owner confirmation of 2026-12-20. Question 52's older wording in the needs is stale.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-109 User-built weekly meal plan with drafts selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G13b): ADR-034 decision 2 is confirmed and this decision task is closed by citation; status changed from todo to done. Question 52's wording in the needs is stale (the plan lives in food, not in coaching). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -15407,7 +15426,7 @@
       "title": "Decide the plan entity, the file format and the new edge",
       "epic": 172,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -15426,7 +15445,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Decision recorded in ADR-034 revision 2026-12-20 (docs/adr/ADR-034-planning-domains-and-shared-entities.md): format = browser print-to-PDF plus CSV, composed in src/app, no new edge, no new dependency. Acceptance 2 and 3 met; acceptance 1 partly (Plan entity named by ADR-034 decision 2; no assignment type); acceptance 4 by the owner decision of 2026-12-20.",
       "history": [
         {
           "date": "",
@@ -15445,6 +15464,10 @@
         {
           "date": "2026-12-20",
           "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G13c): the specialist plan export is the browser's print-to-PDF plus CSV (Question 16 base); the export is composed in src/app, no new domain edge and no new dependency; no built PDF or Word file, no email delivery in the first slice. Recorded as a revision in ADR-034. Status partly done: the format and edge decisions are recorded; the plan type is the Plan entity of ADR-034 decision 2 (trainer plan = row with source trainer), and an assignment type (a plan sent to a client) is not stated anywhere: left for the owner before Task 189 onward. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -15512,6 +15535,10 @@
         {
           "date": "2026-12-20",
           "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G13c, Task 188): the specialist plan export is print-to-PDF plus CSV composed in src/app with no new edge and no new dependency. Open doubt: this task adds coaching plan tables, but ADR-034 decision 3 says coaching owns no plan table (a trainer plan is a food row with source trainer); reconcile with the owner before building (hand edit of planning/tasks.json, not a plan:apply export)."
         }
       ],
       "was": [
@@ -16747,7 +16774,7 @@
       "title": "Add a device-side queue entry type for watch set payloads",
       "epic": 132,
       "milestone": "v1",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [
           61,
@@ -16770,7 +16797,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "Dropped by owner decision 2026-12-20 (G10, goal unblock-v1): no watch set payload shape is defined in the repo and there is no watch companion (Question 61); the queue it would feed is offline finishing, refused by D-317, ADR-010 and Question 13. Reopens only with a native shell and a watch feature (Question 83) or an approved F-059.",
       "history": [
         {
           "date": "2026-12-17",
@@ -16783,6 +16810,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: no native shell or watch companion exists (Question 61), no watch set payload shape is defined in the repo, and queuing a finish payload is offline finishing, kept unbuilt by Question 13; also a device-store schema change (Question 62). Reopens with the native shell (Question 83)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G10): status changed from todo to dropped. No watch payload shape and no watch companion exist (Question 61), and queuing a finish is offline finishing, kept unbuilt (Question 13). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -17165,7 +17196,7 @@
     },
     {
       "number": 224,
-      "title": "Add the trainer-facing weekly check-in table and consent-gated read",
+      "title": "Add the client's weekly check-in table, owner-only (no trainer read)",
       "epic": 145,
       "milestone": "v1",
       "status": "todo",
@@ -17174,13 +17205,20 @@
           53,
           65,
           67,
-          116
+          116,
+          58
         ],
         "tasks": [],
         "legal": [],
         "acceptance": [
           {
-            "text": "(1) A trainer without a grant gets no body (T-010, T-013). (2) Revocation is effective on the next read (T-094). (3) No count, total or average is shown to a trainer unless computed at request time from rows that pass the predicate (BR-025, T-015). (4) The trainer cannot write the client's records (BR-046, T-014)."
+            "text": "(1) Only the owner reads and writes the rows, through the function with an operation id and a revision (T-017, T-018, T-020, T-203, T-204)."
+          },
+          {
+            "text": "(2) A trainer reads nothing of the table, with or without a grant (T-010, T-013, T-014)."
+          },
+          {
+            "text": "(3) No trainer path, no trainer-facing count, total or average is built."
           }
         ],
         "tests": [
@@ -17191,9 +17229,7 @@
           "T-020",
           "T-203",
           "T-204",
-          "T-014",
-          "T-015",
-          "T-094"
+          "T-014"
         ]
       },
       "evidence": "",
@@ -17205,6 +17241,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: Question 67 (PA-010, PA-020) makes new data kinds owner-only with no trainer path, which conflicts with a consent-gated trainer read; the source says not built unless F-025 is selected. Needs the owner's ruling."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G8): owner-only, the trainer read is dropped. Question 116's clause 'the trainer sees it only with consent' is superseded by Questions 67 and 58 (owner-only class, no trainer path). Re-scoped to the client-side part only: the title and acceptance are rewritten (the old acceptance 1 to 4 were about a consent-gated trainer read and T-015 and T-094 are dropped from the tests); the quoted source text above is unchanged and still describes the earlier scope. The relationship_id key of the source shape has no use without a trainer path; the table shape is for the build to state, not guessed here. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -18164,35 +18204,38 @@
     },
     {
       "number": 246,
-      "title": "Queue the finish command in the pending store with a visible state",
+      "title": "Show the Offline, Unconfirmed and Draft-kept states of a finish more clearly",
       "epic": 59,
       "milestone": "v1",
       "status": "todo",
       "needs": {
         "questions": [
-          62,
           13
         ],
         "tasks": [],
         "legal": [],
         "acceptance": [
           {
-            "text": "(1) A finish with no connection is stored and resent once on return (T-244, T-021). (2) A reload keeps it queued (T-244). (3) A different account on the device does not send it (T-081). (4) A trainer reads the session only after sync and under the current grant (T-010, QG-13)."
+            "text": "(1) A finish with no connection is refused and nothing is queued (D-317, ADR-010, Question 13)."
+          },
+          {
+            "text": "(2) The Offline, Unconfirmed (retry only, ADR-024) and Draft-kept states of a finish each show a distinct, visible state with Romanian text through t()."
+          },
+          {
+            "text": "(3) No new device-store field, no queue and no change to the server function; the workout draft restores as today (T-080)."
           }
         ],
-        "tests": [
-          "T-244",
-          "T-082",
-          "T-081",
-          "T-021",
-          "T-010"
-        ]
+        "tests": []
       },
       "evidence": "",
       "history": [
         {
           "date": "2026-12-17",
           "note": "Batch 7: BLOCKED, not built. Conflict with ADR-010 (docs/adr-done/ADR-010-offline-and-sync.md, 'Not built: offline finishing (F-059)'; D-317: a Finish with no connection is refused and nothing is queued) and Question 13 (answered 2026-12-15): 'Keep D-317 for V1 and the pilot: a Finish with no connection is refused and nothing is queued ... F-059 stays conditional and unselected'; CLAUDE.md hard rule 'offline finishing is not built'. The task asks for exactly that queue (it reverses ADR-010, task text: PA-015 option (b)); Question 62 answered option (c) not (b). Reopens only if pilot-gym evidence reopens F-059."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G10): keep refusing an offline finish (D-317, ADR-010, Question 13); no queue. The task shrinks from queuing the finish command to a clearer display of the existing Offline, Unconfirmed and Draft-kept states; the old acceptance (stored and resent finish, T-244, T-081, T-021) and Question 62 are dropped from the needs; the quoted source text above is unchanged and describes the earlier scope. F-059 stays unselected. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -19585,7 +19628,9 @@
         "questions": [
           64
         ],
-        "tasks": [],
+        "tasks": [
+          142
+        ],
         "legal": [],
         "acceptance": [
           {
@@ -19610,6 +19655,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the prerequisite food_recipes table and food_save_recipe do not exist in supabase/migrations and no ready in-scope task creates them. Build the recipe tables first."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G11): the recipe tables come first. They are Task 142 (food_recipes and food_recipe_ingredients, grams, PT-203), which already exists in this store, so no duplicate task is added; Task 142 is added to the needs and this task follows it. Task 142 needs Task 139, which ADR-035 (Accepted 2026-12-20) unblocks. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -20196,7 +20245,8 @@
         "questions": [],
         "tasks": [
           292,
-          293
+          293,
+          768
         ],
         "legal": [],
         "acceptance": [
@@ -20230,7 +20280,7 @@
     },
     {
       "number": 295,
-      "title": "Add the detail level and the filtered trainer read",
+      "title": "Add the detail level column on imported activities, owner-only (no trainer read)",
       "epic": 63,
       "milestone": "v1",
       "status": "todo",
@@ -20245,13 +20295,24 @@
         "legal": [],
         "acceptance": [
           {
-            "text": "(1) a level that hides the start time returns no start time to the trainer; (2) a trainer without consent reads nothing (T-010, T-013); (3) the owner's preview returns what the trainer would see; (4) a default level is defined and existing rows get it."
+            "text": "(1) A default level is defined and existing rows get it (T-203, T-204)."
+          },
+          {
+            "text": "(2) The owner reads and sets the level of own activities only."
+          },
+          {
+            "text": "(3) A trainer reads nothing of the activities (T-010, T-013); no filtered trainer read function is built."
           }
         ],
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G8): owner-only, the trainer read is dropped (Questions 67 and 58). Re-scoped to the client-side part only: the filtered trainer read function and the preview of what the trainer would see are removed from the acceptance; the quoted source text above is unchanged. Open doubt: with no trainer path the level has no reader to hide fields from, so the column has no effect until a trainer path is decided; the owner may prefer to drop the task. (hand edit of planning/tasks.json, not a plan:apply export)"
+        }
+      ],
       "was": [
         "PT-547"
       ],
@@ -20424,11 +20485,16 @@
           57,
           67
         ],
-        "tasks": [],
+        "tasks": [
+          108
+        ],
         "legal": [],
         "acceptance": [
           {
             "text": "(1) only clients whose consent allows the read are listed; (2) a revoked client disappears from the list; (3) the output holds counts or a flag, never content; (4) the owning columns are indexed (T-199)."
+          },
+          {
+            "text": "(5) A new item is a client-authored row in a currently granted category created since the trainer last opened that client, tracked by a per-(trainer, client) last_seen_at marker; the output holds counts only and no journal text (QG-05)."
           }
         ],
         "tests": [
@@ -20444,6 +20510,10 @@
         {
           "date": "2026-12-17",
           "note": "BLOCKED, not built: the task adds a digest preference column 'on the notification preferences', but no notification preferences table exists in supabase/migrations (Task 108 'Add the notification preferences table and save command' is todo and is not in this task's needs). 'New items' for a client is also not defined (no last-seen marker exists). Building either would invent a table shape and a domain rule. Needs Task 108 first, and an owner answer on what counts as a new item. Run: goal run v1, batch 5."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G3): a 'new item' is a client-authored row in a currently granted category since the trainer last opened that client; the marker is a per-(trainer, client) last_seen_at; counts only, no journal text (QG-05). Task 108 is added to the needs: its preference kinds include the coaching digest (email channel, Question 57). Still BLOCKED: Task 108 is blocked because its features F-009 and F-040 are not selected into the approved scope; the owner did not decide that, so Task 300 is not built until Task 108 is. Acceptance 5 added for the definition. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -21574,7 +21644,9 @@
           52,
           104
         ],
-        "tasks": [],
+        "tasks": [
+          142
+        ],
         "legal": [],
         "acceptance": [
           {
@@ -21604,6 +21676,10 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the prerequisite food_recipes table does not exist in supabase/migrations and food_library_recipes (Epic 162) is out of scope."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G11): the recipe tables come first: Task 142 (food_recipes and food_recipe_ingredients, grams) is added to the needs; Question 104 fixes the cost to 3 bands. The source also wants cook_minutes and cost_level on food_library_recipes, which belongs to the library of Epic 162 (not built; the library table is open): the owner has not said whether to wait for it or cut the task to the user's own recipes. Reported, not decided; build the food_recipes part only after Task 142. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -22193,7 +22269,10 @@
         "questions": [
           52
         ],
-        "tasks": [],
+        "tasks": [
+          339,
+          767
+        ],
         "legal": [],
         "acceptance": [
           {
@@ -22218,6 +22297,10 @@
         {
           "date": "2026-12-17",
           "note": "BLOCKED, not built: the function returns 'a plan version' next to a performed session, but no plan or plan-version table exists in supabase/migrations or docs/flow-04 (PF-079 plan tables, PM-03, are not built; Question 52 only says coaching owns trainer plans in separate tables). Inventing the plan entity is not allowed. Needs the plan tables task first. Run: goal run v1, batch 5."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G12): a trainer plan is a routine with author different from owner, so this function compares a routine (not a separate plan table) with a performed session; it follows Tasks 767 and 339 (added to the needs). Open: F-024 (Epic 24) is not in docs/flow-10/selection.json; the owner did not decide its scope, reported. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -22283,7 +22366,9 @@
           53,
           129
         ],
-        "tasks": [],
+        "tasks": [
+          767
+        ],
         "legal": [],
         "acceptance": [
           {
@@ -22305,6 +22390,10 @@
         {
           "date": "2026-12-17",
           "note": "BLOCKED, left todo: no routine table or entity exists in supabase/migrations, docs/flow-04/data-model.md or packages/domain-strength (grep 'routine' finds only the domains.md word 'later Routine'). Questions 128 and 129 say the strength domain owns the routine and that authorship follows its creator, but give no shape (table, authorship column, what a 'structural change' is). Building the function would invent the routine entity. Needs the routine entity task (PF-037, PM-03) first."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (G12): one routine entity in strength; a trainer plan is a routine with author different from owner; the routine entity (Task 767, after the ADR of Task 766) comes first, then this task, then Task 337. Task 767 is added to the needs. Open: F-058 is not in docs/flow-10/selection.json; the owner did not decide its scope, reported. (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [
@@ -40051,7 +40140,8 @@
         "legal": [],
         "acceptance": [
           "Given a real iPhone and Android phone, when a workout with sets is started and the app is killed and reopened, then the draft and its sets are recovered from the device store, and finishing offline keeps the draft.",
-          "Given a real iPhone and Android phone, when a food entry is saved, then the day total shown equals the web's for the same input, in ro-RO notation."
+          "Given a real iPhone and Android phone, when a food entry is saved, then the day total shown equals the web's for the same input, in ro-RO notation.",
+          "Given a mobile build with the rest timer alert scheduled and fired, when the network traffic of the app is captured, then no request is made to a Firebase or Google messaging host and no push token is requested, with firebase_messaging_auto_init_enabled=false in the build (Question 771, owner decision 2026-12-20)."
         ],
         "tests": []
       },
@@ -40060,6 +40150,10 @@
         {
           "date": "2026-12-17",
           "note": "Created by Task 708: nothing of it ran on a device or simulator. Milestone v1 is a default to confirm."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision 2026-12-20 (Question 771 answered through plan:apply): local notifications only, FCM auto-init off, verified by a network capture in this task; acceptance added (hand edit of the acceptance list). (hand edit of planning/tasks.json, not a plan:apply export)"
         }
       ],
       "was": [],
@@ -40725,6 +40819,105 @@
         {
           "date": "2026-12-20",
           "note": "Created with D-735 (owner, 2026-12-20): the start budget was raised by 50 % to 197,057 gzip bytes \"for now\", and this task is mandatory before the production release; Task 65 needs it."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 766,
+      "title": "Decide the routine entity in strength: authorship, trainer plans and personal copies (ADR draft)",
+      "epic": 58,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          49,
+          53,
+          129
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the owner decision of 2026-12-20, when the ADR is written, then it names one routine entity in the strength domain, owned by its creator, with an author field, and a source_routine_id for a personal copy (Question 129).",
+          "Given the ADR, when it describes a trainer plan, then a trainer plan is a routine whose author is not its owner, and the ADR states how coaching reaches it (through strength's index.ts, no coaching plan table) and whether that needs a new domain edge (Question 49).",
+          "Given an athlete edits a trainer's routine, when the ADR is read, then the edit becomes a personal copy and the trainer's routine is unchanged (Question 129).",
+          "Given the ADR is Proposed, when the owner accepts or rejects it, then Task 767 starts only after acceptance."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created by owner decision 2026-12-20 (G12, goal unblock-v1): one routine entity in strength; a trainer plan is a routine with author different from owner; a personal copy keeps source_routine_id (Question 129). No routine or plan entity exists in supabase/migrations, so the ADR comes first, then Task 767, then Task 339, then Task 337. Open: F-058 and F-024 (Epics 58 and 24) and F-010 Personal routines are not in docs/flow-10/selection.json; the owner did not decide their scope, reported and not selected here (hand-created task, not a plan:apply export)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 767,
+      "title": "Add the routine table and the save function in strength",
+      "epic": 58,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          49,
+          53,
+          129
+        ],
+        "tasks": [
+          766
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given a client, when they save a routine, then it is stored with its creator as author and owner, through one function with an operation id and a revision, and no client role writes the table directly (T-017, T-018, T-020).",
+          "Given a routine whose author is not its owner, when the owner changes it, then the change is stored as a personal copy with source_routine_id and the original is unchanged (Question 129).",
+          "Given a trainer, when they read a client's routines, then only the rows the ADR of Task 766 allows are returned, and a trainer without the grant reads nothing (T-010, T-013).",
+          "Given the migration, when it is applied to existing data, then it is forward-only and old rows still work (T-203, T-204, QG-10)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created by owner decision 2026-12-20 (G12): the routine entity table of Task 766's ADR. Needs the accepted ADR first; the shape (columns, the trainer read) is fixed by that ADR, not here (hand-created task, not a plan:apply export)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 768,
+      "title": "Decide and add the equipment tags of places and exercises",
+      "epic": 52,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          18,
+          65
+        ],
+        "tasks": [
+          292
+        ],
+        "legal": [],
+        "acceptance": [
+          "Given the owner defines the equipment vocabulary later as free text, when this task is built, then no tag list is seeded or invented in code or migrations (Question 18: the library starts empty).",
+          "Given a place, when the owner saves its equipment, then the tags are stored for that place and read back for the owner only.",
+          "Given an exercise the owner owns, when the owner sets what equipment it needs, then strength_exercises.equipment_needed is written by a function with an operation id and returned by the exercise read (it is written by nothing today).",
+          "Given a tag typed in different letter case or with spaces around it, when it is compared, then the rule (trim, case) is stated in the task evidence and matches filterByEquipment (Task 293)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created by owner decision 2026-12-20 (Task 294): equipment tag vocabulary and where places and exercises get tags; the owner defines the vocabulary later as free text. Task 294 (location picker) needs this task first and F-052 Equipment profiles by training location is selected in its own C5 pull request, so Task 294 stays blocked until both are merged. Facts from the repo: strength_equipment holds only bar, collars and plate pairs; no function writes strength_exercises.equipment_needed and strength_my_exercises does not return it (hand-created task, not a plan:apply export)."
         }
       ],
       "was": [],

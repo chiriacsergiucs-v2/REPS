@@ -41476,7 +41476,7 @@
       "title": "Page the strength session reads instead of reading the whole history",
       "epic": 18,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41486,7 +41486,7 @@
         ],
         "tests": []
       },
-      "evidence": "Partly: strength_list_sessions(date, date, integer) added (verified as authenticated: limit, own rows, anon denied); export reads 1, WorkoutStartCard 1 unless unread notes, WorkoutsScreen pages 20+1. Still full: ExerciseHistory, Reassign, Estimated1RM widget, ClientSession, ClientPage, ClientLastSession (trainer function, no limit). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Partly: strength_list_sessions(date, date, integer) added (verified as authenticated: limit, own rows, anon denied); export reads 1, WorkoutStartCard 1 unless unread notes, WorkoutsScreen pages 20+1. Still full: ExerciseHistory, Reassign, Estimated1RM widget, ClientSession, ClientPage, ClientLastSession (trainer function, no limit). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41495,6 +41495,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status partly done."
         }
       ],
       "was": [],
@@ -41505,7 +41509,7 @@
       "title": "Stop silent truncation of unfiltered backend reads at 1000 rows",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41515,7 +41519,7 @@
         ],
         "tests": []
       },
-      "evidence": "Partly: query() returns Truncated at 1000 rows and takes an order; coaching and consent filter with equals; getFasts ordered newest first. Domains report a cut read as unconfirmed; a dedicated \"read was cut\" message is not built. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Partly: query() returns Truncated at 1000 rows and takes an order; coaching and consent filter with equals; getFasts ordered newest first. Domains report a cut read as unconfirmed; a dedicated \"read was cut\" message is not built. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41524,6 +41528,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status partly done."
         }
       ],
       "was": [],
@@ -41534,7 +41542,7 @@
       "title": "Time out stalled backend table reads",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41544,7 +41552,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41553,6 +41561,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41563,7 +41575,7 @@
       "title": "Lock invitation fields while an accept or create is unconfirmed",
       "epic": 20,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41573,7 +41585,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41582,6 +41594,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41592,7 +41608,7 @@
       "title": "One focus-aware load hook in the mobile app",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41602,7 +41618,7 @@
         ],
         "tests": []
       },
-      "evidence": "Partly: coaching and dashboard widgets use the focus-aware features/useLoad.ts and ui.tsx useLoad is deleted; strength/use-keyed-load.ts stays a second hook (five strength screens and its test). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Partly: coaching and dashboard widgets use the focus-aware features/useLoad.ts and ui.tsx useLoad is deleted; strength/use-keyed-load.ts stays a second hook (five strength screens and its test). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41611,6 +41627,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status partly done."
         }
       ],
       "was": [],
@@ -41621,7 +41641,7 @@
       "title": "One device-zone and date-text helper for web and mobile",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41631,7 +41651,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41640,6 +41660,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41650,7 +41674,7 @@
       "title": "Import i18n sections through the package exports on web",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41660,7 +41684,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41669,6 +41693,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41679,7 +41707,7 @@
       "title": "One command-error message mapping per domain on web",
       "epic": 17,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41689,7 +41717,7 @@
         ],
         "tests": []
       },
-      "evidence": "Strength now shows state.unconfirmed for an unconfirmed command (was error.generic); RoutineScreen, SuggestionsCard and SavedMealScreen map consent_required to consent.required. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Strength now shows state.unconfirmed for an unconfirmed command (was error.generic); RoutineScreen, SuggestionsCard and SavedMealScreen map consent_required to consent.required. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41698,6 +41726,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41708,7 +41740,7 @@
       "title": "Share readError, canonicalDecimal, decimal math and CSV cell helpers across domain packages",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [
           836
@@ -41720,7 +41752,7 @@
         ],
         "tests": []
       },
-      "evidence": "Partly: one canonicalDecimal in @reps/shared/decimal and one CSV cell helper; the three exact-decimal copies are not equivalent and stay; readError waits on Question 836. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Partly: one canonicalDecimal in @reps/shared/decimal and one CSV cell helper; the three exact-decimal copies are not equivalent and stay; readError waits on Question 836. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41729,6 +41761,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status partly done."
         }
       ],
       "was": [],
@@ -41739,7 +41775,7 @@
       "title": "One dashboard state machine for web and mobile",
       "epic": 198,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41749,7 +41785,7 @@
         ],
         "tests": []
       },
-      "evidence": "Partly: the false bundle comment is fixed; one platform-neutral dashboard state machine is not built (needs a react peer dependency or a non-React controller). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Partly: the false bundle comment is fixed; one platform-neutral dashboard state machine is not built (needs a react peer dependency or a non-React controller). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41758,6 +41794,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status partly done."
         }
       ],
       "was": [],
@@ -41768,7 +41808,7 @@
       "title": "Stop the web active workout reloading the draft when connectivity flips",
       "epic": 19,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41778,7 +41818,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41787,6 +41827,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41797,7 +41841,7 @@
       "title": "Ignore stale set prefill answers on mobile",
       "epic": 18,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41807,7 +41851,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41816,6 +41860,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41826,7 +41874,7 @@
       "title": "Use the food model for suggestion portion energy",
       "epic": 31,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41836,7 +41884,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41845,6 +41893,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41855,7 +41907,7 @@
       "title": "Fix error handling in web transfer, coaching and consent screens",
       "epic": 20,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41865,7 +41917,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41874,6 +41926,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41884,7 +41940,7 @@
       "title": "Save the import draft only when it changes",
       "epic": 23,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41894,7 +41950,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41903,6 +41959,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41913,7 +41973,7 @@
       "title": "Apply an app update in a tab opened on first install",
       "epic": 187,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41923,7 +41983,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41932,6 +41992,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41942,7 +42006,7 @@
       "title": "Hide old client food rows after a re-share on mobile",
       "epic": 90,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41952,7 +42016,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41961,6 +42025,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41996,7 +42064,7 @@
       "title": "Write routine item macros that the command validates",
       "epic": 10,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42006,7 +42074,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42015,6 +42083,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42025,7 +42097,7 @@
       "title": "Return invalid instead of a raw cast error in food commands",
       "epic": 4,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42035,7 +42107,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42044,6 +42116,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42054,7 +42130,7 @@
       "title": "Reject NaN and Infinity in food entry numbers",
       "epic": 14,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42064,7 +42140,7 @@
         ],
         "tests": []
       },
-      "evidence": "NaN and Infinity refused; text such as \"sixty\" still raises 22P02 because SQL tests T-243 and T-130 expect it. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "NaN and Infinity refused; text such as \"sixty\" still raises 22P02 because SQL tests T-243 and T-130 expect it. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42073,6 +42149,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42083,7 +42163,7 @@
       "title": "Answer already_open when two devices start a fast at once",
       "epic": 92,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42093,7 +42173,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42102,6 +42182,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42112,7 +42196,7 @@
       "title": "Use the set primary key in the import duplicate check",
       "epic": 23,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42122,7 +42206,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42131,6 +42215,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42141,7 +42229,7 @@
       "title": "Let the demo seed run twice",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42151,7 +42239,7 @@
         ],
         "tests": []
       },
-      "evidence": "Verified on the local cluster (3 runs); not with pnpm demo:seed and Docker. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Verified on the local cluster (3 runs); not with pnpm demo:seed and Docker. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42160,6 +42248,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42229,7 +42321,7 @@
       "title": "Run script checks from a checkout path with spaces or symlinks",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42239,7 +42331,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42248,6 +42340,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42258,7 +42354,7 @@
       "title": "Run SQL tests when a domain model file reached through a package alias changes",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42268,7 +42364,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42277,6 +42373,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42287,7 +42387,7 @@
       "title": "Detect column-level and write grants to anonymous in staging checks",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42297,7 +42397,7 @@
         ],
         "tests": []
       },
-      "evidence": "SQL not run on a real Postgres. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "SQL not run on a real Postgres. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42306,6 +42406,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42316,7 +42420,7 @@
       "title": "Detect task dependency cycles in the planning check",
       "epic": 194,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42326,7 +42430,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42335,6 +42439,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42345,7 +42453,7 @@
       "title": "Retire the one-shot planning migrate script",
       "epic": 194,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42355,7 +42463,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42364,6 +42472,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42374,7 +42486,7 @@
       "title": "Remove the stale docs-only matcher and dead feature-check branch",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42384,7 +42496,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42393,6 +42505,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42403,7 +42519,7 @@
       "title": "Make the reference check fail on an empty id family and share one family table",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42413,7 +42529,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42422,6 +42538,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42432,7 +42552,7 @@
       "title": "Compare e2e page backgrounds with the design tokens",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42442,7 +42562,7 @@
         ],
         "tests": []
       },
-      "evidence": "e2e paused (G-124); not run. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "e2e paused (G-124); not run. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42451,6 +42571,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42461,7 +42585,7 @@
       "title": "Use the shared e2e sign-in helpers in every spec",
       "epic": 192,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42471,7 +42595,7 @@
         ],
         "tests": []
       },
-      "evidence": "e2e paused (G-124); not run. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "e2e paused (G-124); not run. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42480,6 +42604,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42490,7 +42618,7 @@
       "title": "One placeholder fill helper in @reps/i18n",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42500,7 +42628,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42509,6 +42637,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42519,7 +42651,7 @@
       "title": "Readable error text in the native kit on light themes",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42529,7 +42661,7 @@
         ],
         "tests": []
       },
-      "evidence": "One ui-native test assertion changed (danger button expects ink); errors keep a colour cue through an accent rule (ErrorCaption) and the danger button a 2 px accent border. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "One ui-native test assertion changed (danger button expects ink); errors keep a colour cue through an accent rule (ErrorCaption) and the danger button a 2 px accent border. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42538,6 +42670,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42573,7 +42709,7 @@
       "title": "Use the kit ChoiceGroup and one coaching-consent format helper on mobile",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42583,7 +42719,7 @@
         ],
         "tests": []
       },
-      "evidence": "The transfer wizard uses the kit ChoiceGroup with layout stack (full-width rows, as before). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "The transfer wizard uses the kit ChoiceGroup with layout stack (full-width rows, as before). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #395 on 2026-12-20; verify green on the head (CI run 50653557616, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42592,6 +42728,10 @@
         {
           "date": "2026-12-20",
           "note": "Built by the Should-fix batch run (owner chose all, batched)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #395 merged (squash); status done."
         }
       ],
       "was": [],

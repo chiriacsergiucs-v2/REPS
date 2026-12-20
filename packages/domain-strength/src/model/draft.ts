@@ -39,36 +39,33 @@ export function addSet(
   return { ...draft, sets: [...draft.sets, next] };
 }
 
+/** The draft with one set replaced by `change` of it; every other set is kept as it is. */
+function updateSet(draft: WorkoutDraft, setId: Uuid, change: (set: DraftSet) => DraftSet): WorkoutDraft {
+  return { ...draft, sets: draft.sets.map((s) => (s.id === setId ? change(s) : s)) };
+}
+
 export function editSet(draft: WorkoutDraft, setId: Uuid, values: ValidSet): WorkoutDraft {
-  return { ...draft, sets: draft.sets.map((s) => (s.id === setId ? { ...s, ...values } : s)) };
+  return updateSet(draft, setId, (s) => ({ ...s, ...values }));
 }
 
 /** Task 239: marks or unmarks a set as a warm-up; the key is removed when unmarked (a draft stays as an older one reads). */
 export function setWarmup(draft: WorkoutDraft, setId: Uuid, isWarmup: boolean): WorkoutDraft {
-  return {
-    ...draft,
-    sets: draft.sets.map((s) => {
-      if (s.id !== setId) return s;
-      const next: DraftSet = { ...s };
-      if (isWarmup) next.isWarmup = true;
-      else delete next.isWarmup;
-      return next;
-    }),
-  };
+  return updateSet(draft, setId, (s) => {
+    const next: DraftSet = { ...s };
+    if (isWarmup) next.isWarmup = true;
+    else delete next.isWarmup;
+    return next;
+  });
 }
 
 /** Task 242: sets or clears the perceived effort of a set (RPE 1 to 10, validated by `validateEffort`); the key is removed when cleared. */
 export function setEffort(draft: WorkoutDraft, setId: Uuid, effort: number | null): WorkoutDraft {
-  return {
-    ...draft,
-    sets: draft.sets.map((s) => {
-      if (s.id !== setId) return s;
-      const next: DraftSet = { ...s };
-      if (effort === null) delete next.effort;
-      else next.effort = effort;
-      return next;
-    }),
-  };
+  return updateSet(draft, setId, (s) => {
+    const next: DraftSet = { ...s };
+    if (effort === null) delete next.effort;
+    else next.effort = effort;
+    return next;
+  });
 }
 
 export function deleteSet(draft: WorkoutDraft, setId: Uuid): WorkoutDraft {

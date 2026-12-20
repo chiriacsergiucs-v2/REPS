@@ -154,6 +154,10 @@
   `coaching_schedule_message`, `coaching_edit_scheduled_message`, `coaching_set_week_tag`, `coaching_clear_week_tag` and
   `transfer_undo_import`. The once-only dispatch of scheduled messages is `private.coaching_dispatch_due_messages`, not an
   API contract. No existing contract changes. TypeScript types and adapters are not part of this change.
+- **Revision 2026-12-20 (Task 806; change class C2, owner answers to Questions 848 and 849):** the dispatch of scheduled
+  messages is at-least-once with a 15-minute lease: `private.coaching_dispatch_due_messages` sets `claimedAt`, not
+  `sentAt`, and the new `private.coaching_confirm_message_sent` sets `sentAt` after delivery; neither is an API contract.
+  C-CH-15 `editScheduledMessage` answers `already_sent` once a message is claimed. No other contract changes.
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated

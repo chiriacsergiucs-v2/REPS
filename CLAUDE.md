@@ -152,7 +152,7 @@ D-730, amends D-716).
 
 ## Git and merge
 
-One short-lived branch and one pull request per package; squash merge; `verify` green on the head sha; never force-push
+One short-lived branch and one pull request per package or per batch of tasks (`goals/run.md`: several tasks, even unrelated, may share one pull request; each task is its own commit); squash merge; `verify` green on the head sha; never force-push
 `main` (`docs/flow-07/operating-model.md` §4, D-707, D-708, D-712).
 
 ## Evidence

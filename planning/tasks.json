@@ -17105,7 +17105,7 @@
         },
         {
           "date": "2026-12-20",
-          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+          "note": "Built: periodic recall sheet with server-side dismissal state (pull request #356)"
         }
       ],
       "was": [

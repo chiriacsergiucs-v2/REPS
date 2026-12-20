@@ -1,7 +1,7 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { formatCivilDate, formatDecimal, LOCALE, t } from '@reps/i18n';
+import { formatCivilDate, formatDecimal, LOCALE, t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -151,13 +151,29 @@ export function setProblemText(problem: SetProblem): string {
       : t('form.number');
 }
 
+/**
+ * The strength message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent
+ * required), or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot
+ * disagree; unconfirmed says so, as in food, instead of the generic error.
+ */
+export function baseCommandMessage(error: { kind: string }): MessageKey | null {
+  switch (error.kind) {
+    case 'offline':
+      return 'error.offlineWrite';
+    case 'unconfirmed':
+      return 'state.unconfirmed';
+    case 'unauthenticated':
+      return 'auth.expired';
+    case 'consent_required':
+      return 'consent.required';
+    default:
+      return null;
+  }
+}
+
 /** The message of a command error that has no field of its own. */
 export function commandText(error: CommandError<StrengthError>): string {
-  if (error.kind === 'offline') return t('error.offlineWrite');
-  if (error.kind === 'unconfirmed') return t('error.generic');
-  if (error.kind === 'unauthenticated') return t('auth.expired');
-  if (error.kind === 'consent_required') return t('consent.required');
-  return t('error.generic');
+  return t(baseCommandMessage(error) ?? 'error.generic');
 }
 
 /** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */

@@ -7,18 +7,14 @@ import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { Button, EmptyState, MenuButton, TextField } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast, type FastError } from '@reps/domain-food/model';
-import type { FoodContext } from './shared.ts';
+import { baseCommandMessage, type FoodContext } from './shared.ts';
 
 const HISTORY = 5;
 
 function fastMessage(error: CommandError<FastError>): MessageKey {
+  const base = baseCommandMessage(error);
+  if (base) return base;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'stale_revision':
       return 'conflict.title';
     case 'already_open':
@@ -27,8 +23,6 @@ function fastMessage(error: CommandError<FastError>): MessageKey {
       return 'food.fasting.endBeforeStart';
     case 'not_open':
       return 'food.fasting.notOpen';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }

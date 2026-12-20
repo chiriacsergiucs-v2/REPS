@@ -32,7 +32,7 @@ import {
   type ActivityFormValues,
   type ActivityProblem,
 } from '@reps/domain-strength/model';
-import { inputText, type StrengthContext } from './shared.tsx';
+import { baseCommandMessage, inputText, type StrengthContext } from './shared.tsx';
 
 type Values = {
   date: string;
@@ -118,16 +118,7 @@ const isField = (field: string): field is ActivityField =>
 
 /** The message of a command error that has no field of its own (main table keys only). */
 function commandMessage(error: CommandError<ActivityError>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return 'error.generic';
-  }
+  return baseCommandMessage(error) ?? 'error.generic';
 }
 
 export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: ActivityServer }): ReactElement {

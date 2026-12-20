@@ -15,7 +15,7 @@ import type { FoodDay } from '@reps/domain-food/data';
 import type { FoodSavedMeals } from '@reps/domain-food';
 import { Button, Checkbox, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
-import { energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
+import { baseCommandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 
 export interface SavedMealScreenProps extends FoodContext {
   savedMeals: FoodSavedMeals;
@@ -31,13 +31,9 @@ export const SaveMealLink: ComponentType<FoodContext & { date: CivilDate }> = ({
 );
 
 function failMessage(error: CommandError<{ kind: string }>, fallback: MessageKey): MessageKey {
+  const base = baseCommandMessage(error);
+  if (base) return base;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'not_found':
       return 'food.detail.missing';
     case 'invalid':

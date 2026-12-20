@@ -143,8 +143,11 @@ export function portionMessage(raw: string, code: string, basis: Basis | null): 
   return readDecimal(raw) === null ? 'form.number' : 'food.form.portionPositive';
 }
 
-/** The message a failed command shows next to its control (screens.md › States; QG-15). */
-export function commandMessage(error: CommandError<FoodError>): MessageKey {
+/**
+ * The food message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent required),
+ * or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot disagree.
+ */
+export function baseCommandMessage(error: { kind: string }): MessageKey | null {
   switch (error.kind) {
     case 'offline':
       return 'error.offlineWrite';
@@ -152,14 +155,24 @@ export function commandMessage(error: CommandError<FoodError>): MessageKey {
       return 'food.form.unconfirmed';
     case 'unauthenticated':
       return 'auth.expired';
+    case 'consent_required':
+      return 'consent.required';
+    default:
+      return null;
+  }
+}
+
+/** The message a failed command shows next to its control (screens.md › States; QG-15). */
+export function commandMessage(error: CommandError<FoodError>): MessageKey {
+  const base = baseCommandMessage(error);
+  if (base) return base;
+  switch (error.kind) {
     case 'not_found':
       return 'food.detail.missing';
     case 'stale_revision':
       return 'conflict.title';
     case 'invalid':
       return invalidMessage(error.field, error.code);
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }

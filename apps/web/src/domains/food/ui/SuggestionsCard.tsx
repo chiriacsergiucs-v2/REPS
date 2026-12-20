@@ -17,7 +17,7 @@ import {
 } from '@reps/domain-food/model';
 import type { FoodSuggestions, RoutineSources } from '@reps/domain-food';
 import { Button, LoadingState } from '../../../ui-kit/index.ts';
-import { energyText, type FoodContext } from './shared.ts';
+import { baseCommandMessage, energyText, type FoodContext } from './shared.ts';
 
 export interface SuggestionsCardProps extends FoodContext {
   date: CivilDate;
@@ -28,18 +28,7 @@ export interface SuggestionsCardProps extends FoodContext {
   suggestions: FoodSuggestions;
 }
 
-function failMessage(error: CommandError<{ kind: string }>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    default:
-      return 'error.generic';
-  }
-}
+const failMessage = (error: CommandError<{ kind: string }>): MessageKey => baseCommandMessage(error) ?? 'error.generic';
 
 type Load = { kind: 'loading' } | { kind: 'ready'; sources: RoutineSources } | { kind: 'error' };
 

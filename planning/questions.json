@@ -3301,6 +3301,15 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 787,
+      "title": "Task 332 (F-135 catalog issue report): what are the photo rules: maximum photos per report, accepted photo types, maximum size per photo, maximum description length, and the method to remove location metadata before upload (no library may be added without licence and telemetry check)? Not in the repo (Question 54 and Question 89 settle private storage and the signed-URL origin only).",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

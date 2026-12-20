@@ -22049,7 +22049,8 @@
       "needs": {
         "questions": [
           54,
-          89
+          89,
+          787
         ],
         "tasks": [
           330
@@ -22073,6 +22074,10 @@
         {
           "date": "2026-12-20",
           "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Not built (BLOCKED) in goal run ready-2026-12-20, batch B6: the photo limits (count, types, size, description length) and the metadata-removal method are still in no repo file or answered question; added Question 787."
         }
       ],
       "was": [
@@ -22175,6 +22180,10 @@
         {
           "date": "2026-12-20",
           "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Goal run ready-2026-12-20, batch B6: nothing built. Remaining part is acceptance (1) and (2): (1) needs a scan screen that opens the sheet (Task 253 ships the camera wrapper only, no screen); (2) needs the F-005 catalog lookup by name, which has no code in packages/domain-food (GTIN check only) and no task yet. Both are new screens or a catalog, not a remainder of the sheet. Status stays partly done."
         }
       ],
       "was": [

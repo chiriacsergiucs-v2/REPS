@@ -20,7 +20,8 @@ import { AppText, Button, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/features.ts';
-import { Card, LoadingLine, NoteField, RetryLine, Row, Section, useLoad } from '../ui.tsx';
+import { Card, LoadingLine, NoteField, RetryLine, Row, Section } from '../ui.tsx';
+import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText, formatDateTime } from './text.ts';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };

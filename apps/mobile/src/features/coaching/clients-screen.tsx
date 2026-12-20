@@ -9,7 +9,8 @@ import { useCallback } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { clientHref } from '../routes.ts';
-import { LoadingLine, RetryLine, useAccountGuard, useLoad, useReloadOnFocus } from '../ui.tsx';
+import { LoadingLine, RetryLine, useAccountGuard } from '../ui.tsx';
+import { useLoad } from '../useLoad.ts';
 import { clientLabel, sharedText } from './format.ts';
 
 export function ClientsScreen() {
@@ -19,7 +20,6 @@ export function ClientsScreen() {
   const online = useOnline();
   const read = useCallback(() => consentData.listMyConnections(), []);
   const [connections, reload] = useLoad(read);
-  useReloadOnFocus(reload);
   if ('redirect' in guard) return guard.redirect;
 
   const clients = connections.status === 'ready' ? connections.value.filter((c) => c.myPosition === 'trainer') : [];

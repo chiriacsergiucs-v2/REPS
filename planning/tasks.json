@@ -13956,7 +13956,7 @@
       "title": "Add the schedule tables and functions",
       "epic": 130,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -13985,11 +13985,15 @@
           "T-025"
         ]
       },
-      "evidence": "",
+      "evidence": "Pull request: this batch (task/b7-ready-2026-12-20). supabase/migrations/20261231060100_strength_schedule.sql adds strength_schedule_days (client_id, weekday 1-7, day_type hard|easy|rest check, planned_routine_id with no foreign key) and strength_schedule_overrides (client_id, override_date, action move|skip|retime|intensity, detail object|null), both owner-only select policies on client_id with the owning column first in each key (T-199), no can_read call so a trainer reads nothing; commands strength_save_schedule_day and strength_set_schedule_override (operation id, base revision, stale_revision with the current row, typed invalid, nothing clamped); read strength_get_week_schedule(p_week_start) answers two empty lists for a week with no rows. Cites ADR-034 decisions 4 and 10 and its revision 2026-12-20. Contracts C-ST-43..C-ST-45 in docs/flow-04/contracts.md; supabase/tests/api_surface.sql lists the three functions. The payload of an override action (move target, new time, intensity level) is named nowhere in the records, so detail is a free JSON object left to the screen task. Checks run locally: lint, format, typecheck, docs, ids, ci-matchers, agent files. NOT run: SQL tests (no Docker; none written, D-729, row in planning/test-gaps.md), CI at the time of writing.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Built in goal ready-2026-12-20 batch B7."
         }
       ],
       "was": [

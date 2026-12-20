@@ -7,3 +7,4 @@ export {
   type ConsentStatus,
   type HealthConsent,
 } from './consent.ts';
+export { recallDue, type RecallState } from './recall.ts';

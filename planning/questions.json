@@ -1381,8 +1381,9 @@
       "number": 70,
       "title": "Rule for new domains and domain edges",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) Decide one set of new domains and their edges in a single ADR before the first is built (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-01"
       ],
@@ -1421,8 +1422,9 @@
       "number": 72,
       "title": "Shared reference data: where it lives and who may read it",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(a) A food-owned table readable by every signed-in user, no client write policy, loaded by a server-side bulk import (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-03"
       ],
@@ -1441,8 +1443,9 @@
       "number": 73,
       "title": "Shared entity set for plans, recipes and meal slots",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) One shared Plan entity with a source (self, generator, trainer), placed in one domain; where meal_slot and the plan author live is fixed in the same decision (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-04"
       ],
@@ -1461,8 +1464,9 @@
       "number": 74,
       "title": "Contract-type policy for additive tables",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) One ADR per area covers its additive tables; later entries cite it (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-05"
       ],
@@ -1481,8 +1485,9 @@
       "number": 75,
       "title": "Files and private media storage",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(b) Device-only images that never reach the server (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-06"
       ],
@@ -1521,8 +1526,9 @@
       "number": 77,
       "title": "Outside origins and the single network door",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(a) The client never contacts a provider; only a server function does, so EN-5 stays as it is (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-08"
       ],
@@ -1661,8 +1667,9 @@
       "number": 84,
       "title": "Offline behaviour and the device store",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "(c) Allow a few device-only settings and caches, each a device-store schema change under ADR-010 (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "ED-15"
       ],
@@ -2183,8 +2190,9 @@
       "number": 115,
       "title": "When does a week start, and what carries over in the flexible weekly calorie budget?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): a week starts on Monday (D-334). Still open: what carries over in the flexible weekly budget.",
+      "status": "answered",
+      "answer": "A week starts on Monday (D-334). In the flexible weekly budget only the remaining budget carries within the week; it resets on Monday, nothing rolls into the next week (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "PO-039"
       ],
@@ -2233,8 +2241,9 @@
       "number": 118,
       "title": "What does a food rating mean (taste or health), and which scale does it use?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): a food rating means taste. Still open: the scale.",
+      "status": "answered",
+      "answer": "A food rating means taste (owner, 2026-12-17). The scale is 1 to 5 stars (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "PO-042"
       ],
@@ -2366,8 +2375,9 @@
       "number": 126,
       "title": "Which devices, tablet widths and phones does the plan target, and may a device be bought for the decoder check?",
       "kind": "decision",
-      "status": "open",
-      "answer": "Partial (owner, 2026-12-17): phones 360-430 px; tablets responsive at 768 and 820 px, no separate tablet layout. Still open: whether a device may be bought for the decoder check.",
+      "status": "answered",
+      "answer": "Phones 360-430 px; tablets responsive at 768 and 820 px, no separate tablet layout (owner, 2026-12-17). No device is bought for the decoder check; use testers (owner, 2026-12-19).",
+      "answeredOn": "2026-12-19",
       "was": [
         "PO-052"
       ],
@@ -3217,8 +3227,9 @@
       "number": 771,
       "title": "Native rest timer, background and locked-phone alert (Question 762 follow-up, Tasks 746 and 708): expo-notifications 58.1.12, the version Expo SDK 58 names, links the Firebase Cloud Messaging SDK (firebase-messaging 25.0.1 with firebase-datatransport, firebase-installations, transport-backend-cct and Play services cloud messaging) into every Android build and adds the Android permissions RECEIVE_BOOT_COMPLETED, POST_NOTIFICATIONS, WAKE_LOCK, ACCESS_NETWORK_STATE and com.google.android.c2dm.permission.RECEIVE, even when only local notifications are scheduled and no Firebase project is configured. Whether that SDK sends anything in that state cannot be shown from the repo (the no-telemetry condition of Question 762). May the app ship expo-notifications for local notifications only (never a push token), or should the background alert wait for another approach?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-20 (goal unblock-v1, decision G15a): yes, ship expo-notifications for local notifications only. Never call a push-token API; set the Firebase Messaging auto-init off (firebase_messaging_auto_init_enabled=false in the Android manifest through the Expo config). The no-telemetry condition is verified by a network capture of a build while a rest timer alert is scheduled and fires, recorded in Task 747.",
+      "answeredOn": "2026-12-20",
       "was": [],
       "sources": []
     },
@@ -3236,28 +3247,31 @@
       "number": 781,
       "title": "F-015 Barcode scan and catalog match depends on F-005 Food catalog lookup by GTIN and name (and on F-014 and F-013). F-014 and F-013 are selected; F-005 is classified blocked and is not selected, so adding F-015 to docs/flow-10/selection.json makes `node scripts/build-scope.mjs` fail (closure not releasable; F-005 added as an unapproved prerequisite). Question 24 (2026-12-15) chose Open Food Facts as the provider, but no feature record, selection or task builds the server-side import and the GTIN and name lookup. Which way do you want it: (a) select F-005 too, reclassify it from blocked on the strength of Question 24, and accept it as an added prerequisite, which adds the catalog import to the scope; (b) keep F-005 out and select F-015 as manual-fallback-only (a change of what F-015 means, so a C3 requirement change); (c) leave F-015 unselected until the catalog is built?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-19: option (a), select F-005 too: reclassify F-005 from blocked on the strength of Question 24 (Open Food Facts) and accept it as an added prerequisite of F-015. This brings the catalog import and the GTIN and name lookup into scope. Applied by the scope change PR that follows.",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 782,
       "title": "Task 253 camera and decoder wrapper: which decoder? (a) the browser-native BarcodeDetector only, no dependency, and a typed unsupported value where the browser lacks it; (b) barcode-detector 3.2.6 (MIT) over zxing-wasm 3.1.9 (MIT), with the .wasm file served from the app origin so no new origin is added, after the QG-08 licence and telemetry check; (c) another library. The proposal PF-003 names (b) but the pilot device check (ADR-002, OPEN-322) that chooses the decoder is not recorded as done. The wrapper is built behind a decoder port with no library until you answer.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-19: native, then library. Keep the browser BarcodeDetector where it exists and add barcode-detector 3.2.6 (MIT) over zxing-wasm 3.1.9 (MIT) behind the CodeDecoder port, with the .wasm file served from the app origin (no new origin), after the QG-08 licence and telemetry check and exact pins (ADR-004). Not built yet: it waits on Question 781 (F-015 not in scope).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 783,
       "title": "Task 253: what is the Romanian wording of the camera permission explanation and of the denied, unavailable and unsupported messages? Task 253 ships proposed texts in packages/i18n/src/ro-camera.ts (the camera.* keys) and returns typed values and takes its text through t() keys; the Romanian strings are product copy and the repository holds none for the camera.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner 2026-12-19: keep the proposed Romanian texts of packages/i18n/src/ro-camera.ts and ro-scan-fallback.ts.",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 784,
@@ -3273,10 +3287,11 @@
       "number": 785,
       "title": "Task 245 acceptance (1) and (2) need the preview and the sessions flagged for trainer notes BEFORE anything is stored. strength_reassign_sets (Task 244) stores at once and returns sessionsWithNotes only after the change; it has no dry-run. Which way: (a) a forward migration adding a read-only preview function (or a dry_run flag) that returns the same counts and sessionsWithNotes without writing - the preview is then exact and decided in the database (F-003); (b) compute the preview in the client from the selected sets and a notes read - duplicates the rule in the client and may drift; (c) accept the post-change result as the preview. Recommended: (a). It is a new SQL function, so it also needs the C2 or C3 check of change-management and, if the owner reads QG-24 strictly, an ADR (PA-005).",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-19, chosen in the session question picker: keep the client preview (option b). The reassign preview stays built in the client from the chosen sets plus the client's own trainer-note counts (merged in PR #304); no database preview function and no new migration.",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-19"
     },
     {
       "number": 786,

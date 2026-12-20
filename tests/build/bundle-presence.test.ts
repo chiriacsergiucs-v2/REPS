@@ -5,6 +5,7 @@ import {
   AWAITING_SELECTION,
   ELIGIBLE_FEATURES,
   ENABLED_FEATURES,
+  NOT_BUILT_FEATURES,
   type FeatureId,
 } from '../../apps/web/src/app/features.ts';
 import { buildApp, scripts } from './build.ts';
@@ -28,7 +29,9 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
 
 describe('T-201 disabled features are absent from the bundle', () => {
   test('T-201 this build enables exactly the FLOW 10 selection, and every disabled feature leaves no marker', async () => {
-    expect([...ENABLED_FEATURES, ...AWAITING_SELECTION].sort()).toEqual([...ELIGIBLE_FEATURES].sort());
+    expect([...ENABLED_FEATURES, ...AWAITING_SELECTION, ...NOT_BUILT_FEATURES].sort()).toEqual(
+      [...ELIGIBLE_FEATURES].sort(),
+    );
     const js = scripts(await buildApp());
     for (const [id, marker] of Object.entries(MARKERS)) {
       expect(js.includes(marker), `${id} enabled: ${marker} present`).toBe(ENABLED_FEATURES.includes(id as FeatureId));

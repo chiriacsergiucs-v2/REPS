@@ -47,6 +47,8 @@ if (badClients.length || !clients.includes('web')) {
   process.exit(1);
 }
 const clientAdditions = (selection.additions ?? []).filter((a) => a.clients);
+const caveats = selection.caveats ?? [];
+const lowConfidence = selection.selected.filter((id) => byId[id]?.confidence === 'low').sort();
 
 const inScope = new Set(r.closure);
 // A package is in scope when it serves a selected feature or no feature (cross-cutting); others are kept, marked out.
@@ -187,7 +189,22 @@ ${blockRows}
 ${manifest.acceptance.criteriaCount} acceptance criteria across ${r.closure.length} features (per-feature list in the
 JSON) and ${manifest.acceptance.testCount} tests (${tests[0]}…${tests[tests.length - 1]}), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.
-`;
+${(() => {
+  const noAc = Object.entries(manifest.acceptance.criteria)
+    .filter(([, list]) => list.length === 0)
+    .map(([id]) => id);
+  return noAc.length
+    ? `
+## Caveats
+
+- ${noAc.length} of ${manifest.selected.length} selected features list no acceptance criteria yet (${noAc.join(', ')}). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.${
+        lowConfidence.length
+          ? `\n- ${lowConfidence.length} selected features carry confidence low in the feature register (${lowConfidence.join(', ')}): treat their scope text as provisional.`
+          : ''
+      }${caveats.map((c) => `\n- ${c.features.join(', ')}: ${c.text}`).join('')}
+`
+    : '';
+})()}`;
 
 const outs = [
   ['docs/flow-10/scope-manifest.json', json],

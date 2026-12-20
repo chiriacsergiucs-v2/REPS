@@ -152,8 +152,18 @@ D-730, amends D-716).
 
 ## Git and merge
 
-One short-lived branch and one pull request per package; squash merge; `verify` green on the head sha; never force-push
+One short-lived branch and one pull request per package or per batch of tasks (`goals/run.md`: several tasks, even unrelated, may share one pull request; each task is its own commit); squash merge; `verify` green on the head sha; never force-push
 `main` (`docs/flow-07/operating-model.md` §4, D-707, D-708, D-712).
+
+## PR & Merge Workflow
+
+- Never report a PR merged until `gh pr view <n> --json state,mergedAt` returns state=MERGED (where `gh pr` is refused, `gh api repos/<owner>/<repo>/pulls/<n> --jq '.state,.merged_at'`). Quote the output.
+- Merge multiple PRs in parallel. One conflicting or red PR never blocks the others. Act on CI-green events when they arrive; no fixed sleeps.
+
+## Working Style
+
+- Research first, ask last: check docs, repo, gh output and environment config before any question. Ask only when the answer depends on owner preference, with a recommendation.
+- When a report or analysis is requested, deliver it before other work.
 
 ## Evidence
 

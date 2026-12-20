@@ -18,6 +18,8 @@ export type CommandName =
   | 'identity_withdraw_health_consent'
   // dashboard layout (F-098, C-ID-14, Task 758)
   | 'identity_set_dashboard_layout'
+  // recall sheet dismissal (Task 222, C-ID-16)
+  | 'identity_dismiss_recall'
   // admin app settings (Task 694)
   | 'admin_set_app_setting'
   // food (WP-031..WP-035)
@@ -35,6 +37,8 @@ export type CommandName =
   // food routine item editor (Task 197, C-FO-52) and settings (Task 303, C-FO-40; adapter Task 305)
   | 'food_save_routine_item'
   | 'food_set_settings'
+  // food weekly budget (Task 211, C-FO-53; adapter Task 212)
+  | 'food_set_weekly_budget'
   // food water and fasting (WP-093, WP-094)
   | 'food_save_water'
   | 'food_set_water_deleted'

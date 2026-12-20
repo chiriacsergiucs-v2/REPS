@@ -23,4 +23,6 @@ v1 tasks, skippable one by one. When the owner says `run answer-questions`, foll
 
 The frozen goal files and their state files were deleted on 2026-12-18 (owner request). Their hashes are in `planning/frozen.json` › `retired`; the text and every goal step stay in `planning/` records and in git history. Live goal files: `goals/run.md`, `goals/answer-questions.md` and the run file `goals/ready-2026-12-18.md`.
 
+`goals/unblock-v1-2026-12-20.md` (owner request 2026-12-20) is a third live goal: it asks the owner each blocker of the blocked v1 tasks, least complex first, and builds what each answer frees. When the owner says `run goal unblock-v1`, follow it.
+
 Goal reports in `goals/reports/` stay as history.

@@ -106,6 +106,7 @@
 | SCR-056 | Goals and targets | `/mancare/obiective` | food | F-093, F-095 | page |
 | SCR-058 | Privacy notice | `/confidentialitate` | app (legal) | F-001 | page |
 | SCR-059 | About | `/despre` | app (legal) | F-001 | page |
+| SCR-060 | Exercise history | `/antrenamente/exercitiu/:id` | strength | F-055, F-096, F-097 | page |
 | SCR-061 | Admin | `/admin` | app | F-001 | page |
 | SCR-062 | Activity | `/antrenamente/activitate` | strength | F-018 | page |
 | SCR-063 | Weekly summary | `/saptamana` | app | F-017, F-018 | page |
@@ -116,6 +117,46 @@
 | SCR-068 | Routine items | `/mancare/rutine` | food | F-017 | page |
 | SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098 | page |
 | SCR-070 | Reassign sets | `/antrenamente/exercitiu/:id/muta-seturi` | strength | F-054 | page |
+| SCR-071 | Scan product | `/mancare/scaneaza` | food | F-005, F-015 | page |
+| SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-099 | page |
+| SCR-073 | Nutri-Score | `/mancare/nutri-score` | food | F-100 | page |
+| SCR-074 | Compare foods | `/mancare/compara` | food | F-101 | page |
+| SCR-075 | Add a meal | `/mancare/adauga-masa` | food | F-102 | page |
+| SCR-076 | Entry time and meal group | `/mancare/intrare/:id/grup` | food | F-103 | page |
+| SCR-077 | Food rating | `/mancare/evaluare` | food | F-104 | page |
+| SCR-078 | Verified foods filter | `/mancare/cauta/verificate` | food | F-105 | page |
+| SCR-079 | Meal targets | `/mancare/tinte-masa` | food | F-106 | page |
+| SCR-080 | Weekly budget | `/mancare/buget-saptamanal` | food | F-107 | page |
+| SCR-081 | Training schedule | `/antrenamente/program` | strength | F-108 | page |
+| SCR-082 | Weekly meal plan | `/mancare/plan` | food | F-109 | page |
+| SCR-083 | Training-aware plan | `/mancare/plan/automat` | food | F-110 | page |
+| SCR-084 | Fuel top-ups | `/mancare/realimentare` | food | F-111 | page |
+| SCR-085 | Meal-slot selection | `/mancare/plan/sloturi` | food | F-112 | page |
+| SCR-086 | Plan review and swap | `/mancare/plan/revizuire` | food | F-113 | page |
+| SCR-087 | Prep session | `/mancare/plan/pregatire` | food | F-114 | page |
+| SCR-088 | Recipe | `/mancare/reteta/:id` | food | F-115 | page |
+| SCR-089 | Budget and time options | `/mancare/plan/optiuni` | food | F-116 | page |
+| SCR-090 | Meal ideas | `/mancare/idei` | food | F-117 | page |
+| SCR-091 | Grocery list | `/mancare/cumparaturi` | food | F-118 | page |
+| SCR-092 | Recipe link | `/mancare/reteta/:id/link` | food | F-119 | page |
+| SCR-093 | Tablet layout check | `/setari/tableta` | composition | F-120 | page |
+| SCR-094 | Weekly summary and recall | `/rezumat-saptamanal` | composition | F-121 | page |
+| SCR-095 | Home-screen widget | `/setari/widget` | composition | F-122 | page |
+| SCR-096 | Web app on a computer | `/setari/calculator` | composition | F-123 | page |
+| SCR-097 | Personalisation | `/setari/personalizare` | composition | F-124 | page |
+| SCR-098 | Insights and long-term trend analysis | `/mancare/tendinte` | food | F-125 | page |
+| SCR-099 | Health and fitness app and device sync | `/setari/sincronizare-activitate` | import | F-126 | page |
+| SCR-100 | Kitchen Mode (step-by-step cooking view) | `/mancare/reteta/:id/gatit` | food | F-127 | page |
+| SCR-101 | In-app recipe library | `/mancare/retete` | food | F-128 | page |
+| SCR-102 | Goal-based custom meal plans | `/mancare/plan/obiectiv` | food | F-129 | page |
+| SCR-103 | Grocery app syncing and delivery | `/mancare/cumparaturi/livrare` | food | F-130 | page |
+| SCR-104 | Recipe and grocery list sharing | `/mancare/partajare` | food | F-131 | page |
+| SCR-105 | Nutritionist or specialist collaboration | `/specialist` | coaching | F-132 | page |
+| SCR-106 | Specialist plan export | `/specialist/export` | coaching | F-133 | page |
+| SCR-107 | Priority customer support | `/setari/suport` | composition | F-134 | page |
+| SCR-108 | Report a missing or wrong catalog product from a failed scan | `/mancare/scanare/raportare` | food | F-135 | page |
+| SCR-109 | Realtime trainer-client chat with photos and video | `/conversatie` | coaching | F-136 | page |
+| SCR-110 | Training places and equipment | `/antrenamente/locuri` | strength | F-052 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.
@@ -2715,7 +2756,6 @@ responses, stored events or external tools are **not UI-visible** and are proven
 | AC-F001-02 | SCR-010 |
 | AC-F001-04 | SCR-001, SCR-032 |
 | AC-F001-05 | SCR-057 |
-| SCR-060 | Exercise history | `/antrenamente/exercitiu/:id` | strength | F-055, F-096, F-097 | page |
 | AC-F001-07 | SCR-002 |
 | AC-F002-01 | SCR-032, SCR-033 |
 | AC-F002-02 | SCR-033 |

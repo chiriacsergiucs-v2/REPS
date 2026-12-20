@@ -34,3 +34,23 @@ export function validateSet(values: SetFormValues): Result<ValidSet, SetProblem[
   if (problems.length > 0 || loadValue === null || reps === null || values.unit === null) return err(problems);
   return ok({ loadValue, loadUnit: values.unit, reps });
 }
+
+/** Codes: `not_a_number`, `not_integer`, `out_of_range`. */
+export type EffortProblem = Invalid<'effort'>;
+
+/**
+ * Task 242: perceived effort, RPE, a whole number from 1 to 10 (Question 114). Empty text is no rating (`null`,
+ * never 0). A value outside 1 to 10 or not whole is a typed problem, never clamped or rounded (QG-15). The server repeats
+ * the same checks (strength_finish_session, migration 20261226030100, T-035).
+ */
+export function validateEffort(text: string): Result<number | null, EffortProblem> {
+  const trimmed = text.trim();
+  if (trimmed === '') return ok(null);
+  const parsed = parseDecimalRo(trimmed);
+  if (!parsed.ok) return err({ kind: 'invalid', field: 'effort', code: 'not_a_number' });
+  if (parsed.value.includes('.')) return err({ kind: 'invalid', field: 'effort', code: 'not_integer' });
+  const n = Number(parsed.value);
+  if (!Number.isSafeInteger(n) || n < 1 || n > 10)
+    return err({ kind: 'invalid', field: 'effort', code: 'out_of_range' });
+  return ok(n);
+}

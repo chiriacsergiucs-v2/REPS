@@ -82,10 +82,24 @@ insert into tap.exposed_function values
 -- food routine item editor (Task 197); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_routine_item(uuid,jsonb)');                    -- C-FO-52 (Task 197)
+-- food weekly budget (Task 211); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_set_weekly_budget(uuid,jsonb)'),                   -- C-FO-53 (Task 211)
+  ('public.food_week_progress(date)');                              -- C-FO-54 (Task 211)
+-- food plan settings (Task 316); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_set_plan_settings(uuid,jsonb)');                   -- C-FO-56 (Task 316)
+-- food meal labels (Task 230); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)
 -- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)
   ('public.identity_set_dashboard_layout(uuid,text,jsonb,integer)'); -- C-ID-14 (Task 756)
+-- recall state (Task 222, F-121); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_get_recall_state()'),                           -- C-ID-15 (Task 222)
+  ('public.identity_dismiss_recall(uuid,jsonb)');                   -- C-ID-16 (Task 222)
 -- food daily series and routine suggestions (Tasks 131, 195); one statement of their own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_daily_series(date,date)'),                          -- C-FO-35 (Task 131)

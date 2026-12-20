@@ -20,9 +20,13 @@ import { gzipSync } from 'node:zlib';
  * on the head of PR #94 (`index-*.js` 351.44 kB, gzip 109.67 kB as Vite prints it; 108,572 gzip bytes as this script
  * measures the same build with Node's zlib). Ceiling = 108,572 × 1.10, rounded down: 119,429 bytes (120.64 kB in Vite's
  * figure). Raising it needs a new decision record.
+ * D-734 (owner decision 2026-12-19) amends D-481: the ceiling rises by a further 10 % to 131,371 bytes (119,429 × 1.10,
+ * rounded down).
+ * D-735 (owner decision 2026-12-20, "for now") raises it by 50 % to 197,057 bytes (131,371 × 1.50, rounded up), which is
+ * what the constants below compute (baseline × 1.10 × 1.10 × 1.50); Task 765 must restore a budget before production.
  */
 export const START_GZIP_BASELINE = 108_572;
-export const START_GZIP_BUDGET = Math.floor(START_GZIP_BASELINE * 1.1);
+export const START_GZIP_BUDGET = Math.ceil(Math.floor(Math.floor(START_GZIP_BASELINE * 1.1) * 1.1) * 1.5);
 
 /** `index-C0HgP8Gn.js` → `index.js`: the content hash changes with every build, the chunk name does not. */
 export function sizeKey(file) {
@@ -125,7 +129,7 @@ export function formatComparison(comparison, hasPrevious) {
       ? 'Compared with the size report of the last `main` build that kept one. The comparison is a report.'
       : 'No size report of a previous `main` build was found: sizes only. The comparison is a report.',
     '',
-    `The start JavaScript has a hard gzip budget of ${START_GZIP_BUDGET} bytes (QG-18, D-481), checked by its own step.`,
+    `The start JavaScript has a hard gzip budget of ${START_GZIP_BUDGET} bytes (QG-18, D-481, D-734, D-735), checked by its own step.`,
     '',
     '`(start)` marks a file index.html loads at start; every other chunk loads on demand (a route, the backend SDK).',
     '',

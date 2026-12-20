@@ -16,6 +16,8 @@ export type SetInput = {
   loadValue: Decimal;
   loadUnit: LoadUnit;
   reps: number;
+  /** Perceived effort, RPE: a whole number from 1 to 10 (Question 114); absent = no rating, never 0 (Task 241). */
+  effort?: number;
 };
 /**
  * A set as the owner reads it. `groupId` and `isWarmup` come with the owner reads of Task 237 (migration 20261224010000);
@@ -51,7 +53,7 @@ export type WorkoutDraft = {
   sets: DraftSet[];
   restTimerRun: RestTimerRun | null;
 };
-export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'exerciseId' | 'sets' | 'sessionDate' | 'name';
+export type SetField = 'loadValue' | 'loadUnit' | 'reps' | 'effort' | 'exerciseId' | 'sets' | 'sessionDate' | 'name';
 /** D-426: the session id is confirmed under another operation id. */
 export type AlreadyConfirmed = { kind: 'already_confirmed'; sessionId: Uuid; revision: number };
 export type StrengthError =

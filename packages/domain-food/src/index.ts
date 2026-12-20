@@ -87,6 +87,23 @@ export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadE
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export {
+  foodBudget,
+  type BudgetField,
+  type BudgetInput,
+  type BudgetReadError,
+  type FoodBudgetData,
+  type SavedBudget,
+} from './data/budget.ts';
+export {
+  remainingBudget,
+  weekStartOf,
+  type BudgetError,
+  type BudgetRemaining,
+  type WeekBudget,
+  type WeekProgress,
+  type WeekSubtotal,
+} from './model/index.ts';
 export { foodSettings, type FoodSettings, type FoodSettingsData, type FoodSettingsError } from './data/settings.ts';
 export {
   foodRoutineItems,

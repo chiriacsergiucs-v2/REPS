@@ -67,7 +67,7 @@ describe('bundle size report (T-201)', () => {
     const md = formatComparison(c, true);
     expect(md).toContain('| `index.js` | 1000 | 1100 | +100 (+10.0 %) | 400 | 420 | +20 (+5.0 %) |');
     expect(md).toContain('| `old.js` | 50 | — | — | 30 | — | — |');
-    expect(md).toContain('hard gzip budget of 119429 bytes (QG-18, D-481)');
+    expect(md).toContain('hard gzip budget of 197057 bytes (QG-18, D-481, D-734, D-735)');
   });
 
   test('P: a smaller chunk shows a negative change', () => {
@@ -143,9 +143,9 @@ describe('bundle size report (T-201)', () => {
     expect(md).toContain('| **at start** | — | 600 | — | — | 250 | — |');
   });
 
-  test('P: the start budget is the PR #94 baseline plus 10 %, rounded down (D-481, G-137)', () => {
+  test('P: the start budget is the PR #94 baseline plus 10 %, plus 10 % again, plus 50 % (D-481, D-734, D-735)', () => {
     expect(START_GZIP_BASELINE).toBe(108_572);
-    expect(START_GZIP_BUDGET).toBe(119_429);
+    expect(START_GZIP_BUDGET).toBe(197_057);
   });
 
   test('P/N: the start JavaScript passes at the budget and fails one byte above it; CSS and route chunks do not count', () => {

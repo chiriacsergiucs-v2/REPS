@@ -56,8 +56,12 @@ later features that only follow it do not count.
 | ADR-031 | `docs/adr/` | pending, partly built; remaining: Task 694 |
 | ADR-032 | `docs/adr/` | in progress (PR #202, Task 702) |
 | ADR-033 | `docs/adr/` | pending (Accepted 2026-12-18, Question 764; not built; Epic 198) |
+| ADR-034 | `docs/adr/` | pending (Accepted 2026-12-19, Questions 70, 72, 73, 74, 75, 77, 84; not built; epic scope pass) |
+| ADR-035 | `docs/adr/` | pending (Accepted 2026-12-20, decision G5; not built; Tasks 139, then 290) |
+| ADR-036 | `docs/adr/` | pending (Proposed 2026-12-20, rewritten for decision G4; not built; Tasks 202, 230) |
+| ADR-037 | `docs/adr/` | pending (Proposed 2026-12-20, decision G7 applied; not built; Task 232; F-039 not selected) |
 
-Totals on 2026-12-18: 33 ADRs; 22 done, 10 pending, 1 in progress. A new ADR takes the number after ADR-033.
+Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. A new ADR takes the number after ADR-037.
 
 ## Register
 
@@ -94,6 +98,10 @@ Totals on 2026-12-18: 33 ADRs; 22 done, 10 pending, 1 in progress. A new ADR tak
 | [ADR-031](ADR-031-admin-role-and-app-settings.md) | Admin role and app settings | Accepted (owner, 2026-12-15) | 75% | Admin table and `private.is_admin()`; `app_settings` (default surface, default mode, glass allowed) written only by an idempotent admin command; user appearance choice stays on the device; admin reads no journal data | 007, 009, 010, 012, 014, 016, 021, 025 |
 | [ADR-032](ADR-032-multi-client-workspace-and-native-clients.md) | Multi-client workspace and native clients | Accepted (owner, 2026-12-16, Question 169) | n/a (owner decision) | pnpm workspace with `apps/*` and `packages/*`; one Expo Router mobile app beside the web app; shared model, data, i18n and tokens, separate UI; phases 0 to 2 only; supersedes the native-shell, single-package, path and base-path parts of 002, 004, 022 and 018 | 002, 004, 005, 014, 018, 022 |
 | [ADR-033](ADR-033-home-dashboard-widgets-and-layout-storage.md) | Customizable home dashboard | Accepted (owner, 2026-12-18, Question 764) | n/a (owner decision) | Widget registry in the apps; platform-neutral layout model in `@reps/shared/dashboard`; ordered list with preset sizes; per-account layout in `identity_dashboard_layouts` written only by an idempotent command; same-device cache; scope change request C5 with C4 inside | 009, 010, 012, 014, 016, 022, 025, 031, 032 |
+| [ADR-034](ADR-034-planning-domains-and-shared-entities.md) | Planning, recipes and schedule placement | Accepted (owner, 2026-12-19, Questions 70, 72, 73, 74, 75, 77, 84) | n/a (owner decision) | No new domain; Plan entity, recipes, meal slots and catalogue in food; training schedule in strength; one planned edge food → strength; device items in identity and platform; additive tables of the area cite this ADR | 009, 010, 022 |
+| [ADR-035](ADR-035-personal-food-trainer-read.md) | Personal foods: trainer read | Accepted (owner, 2026-12-20, G5) | n/a (owner decision) | Trainer with a nutrition grant reads a client's current non-deleted personal foods through `private.can_read`; `entry_date` is the `created_at` date; amends ADR-025 rule 1 for this table only | 009, 025 |
+| [ADR-036](ADR-036-food-entry-meal-slot-and-time.md) | FoodEntry meal slot and entry time | Proposed (owner direction G4, 2026-12-20; not yet accepted) | n/a | Meal slots as a renamable reference table; nullable `meal_slot_id` and `eaten_at` on `food_entries`; `food_revise_entry` takes both; initial slots open; OPEN-302 answered by Question 6 | 009, 012, 013, 026, 034 |
+| [ADR-037](ADR-037-food-day-review.md) | Day review | Proposed (owner direction G7, 2026-12-20; not yet accepted) | n/a | `food_day_reviews` with `revision_seen`; any edit, add or delete lapses the mark; revision = max revision + count; F-039 not selected | 009, 025 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

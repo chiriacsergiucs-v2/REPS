@@ -1,4 +1,4 @@
-// Romanian keys of the chart component (Task 217, PF-051) and the weekly summary screen (Task 221, PF-052; SCR-063).
+// Romanian keys of the chart component (Task 217, PF-051) and the weekly summary screen (Task 221, PF-052; SCR-063) and the recall sheet (Task 222).
 // Kept in its own table so domain work does not collide; merged into `ro`. All texts are proposed here, for the copy
 // review. Plural texts hold the one, few and other forms separated by ` | `, as in `ro-transfer.ts` (RV3-012).
 export const roWeekly = {
@@ -24,4 +24,15 @@ export const roWeekly = {
   'weekly.strength.empty': 'Niciun antrenament în această săptămână.',
   'weekly.empty': 'Nu ai date în această săptămână.',
   'weekly.loadFailed': 'Săptămâna nu s-a putut încărca.',
+  'weekly.picture.save': 'Salvează ca imagine',
+  'weekly.picture.shared': 'Imaginea este gata.',
+  'weekly.picture.downloaded': 'Imaginea a fost descărcată.',
+  'weekly.picture.failed': 'Imaginea nu s-a putut crea.',
+  'weekly.picture.file': 'saptamana-ta',
+  'recall.title': 'Privire înapoi',
+  'recall.intro': 'Săptămâna trecută, {range}. Doar datele tale; le vezi doar tu.',
+  'recall.open': 'Vezi săptămâna',
+  'recall.dismiss': 'Închide',
+  'recall.note': 'Nu îți mai arătăm această privire timp de o lună.',
+  'recall.notSaved': 'Alegerea nu s-a putut salva. Privirea poate reapărea la următoarea deschidere.',
 } as const satisfies Record<string, string>;

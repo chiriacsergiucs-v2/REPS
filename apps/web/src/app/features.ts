@@ -1,5 +1,5 @@
 // Feature registry (ADR-015): the feature ids enabled in this build. The list is the owner's FLOW 10 scope approval
-// (docs/flow-10/scope-manifest.json `selected`, 2026-12-09; F-091 and F-092 added 2026-12-14 and F-093, F-094, F-095, F-055, F-096 and F-097 added 2026-12-15, F-098 and F-054 added 2026-12-18, change class C5). The build turns each id into a compile-time constant
+// (docs/flow-10/scope-manifest.json `selected`, 2026-12-09; F-091 and F-092 added 2026-12-14 and F-093, F-094, F-095, F-055, F-096 and F-097 added 2026-12-15, F-098 and F-054 added 2026-12-18, F-005 and F-015 added 2026-12-19, F-099 to F-124 added 2026-12-19 and F-125 to F-136 and F-052 added 2026-12-20, change class C5). The build turns each id into a compile-time constant
 // (`__FEATURE_F_nnn__`, vite.config.ts), so code behind a disabled feature is removed from the bundle (T-201).
 // This file is read by vite.config.ts at build time: it imports nothing.
 export const ELIGIBLE_FEATURES = [
@@ -7,11 +7,13 @@ export const ELIGIBLE_FEATURES = [
   'F-002',
   'F-003',
   'F-004',
+  'F-005',
   'F-006',
   'F-007',
   'F-008',
   'F-013',
   'F-014',
+  'F-015',
   'F-017',
   'F-018',
   'F-019',
@@ -26,6 +28,7 @@ export const ELIGIBLE_FEATURES = [
   'F-048',
   'F-049',
   'F-051',
+  'F-052',
   'F-054',
   'F-055',
   'F-056',
@@ -42,6 +45,44 @@ export const ELIGIBLE_FEATURES = [
   'F-096',
   'F-097',
   'F-098',
+  'F-099',
+  'F-100',
+  'F-101',
+  'F-102',
+  'F-103',
+  'F-104',
+  'F-105',
+  'F-106',
+  'F-107',
+  'F-108',
+  'F-109',
+  'F-110',
+  'F-111',
+  'F-112',
+  'F-113',
+  'F-114',
+  'F-115',
+  'F-116',
+  'F-117',
+  'F-118',
+  'F-119',
+  'F-120',
+  'F-121',
+  'F-122',
+  'F-123',
+  'F-124',
+  'F-125',
+  'F-126',
+  'F-127',
+  'F-128',
+  'F-129',
+  'F-130',
+  'F-131',
+  'F-132',
+  'F-133',
+  'F-134',
+  'F-135',
+  'F-136',
 ] as const;
 
 /**
@@ -60,9 +101,17 @@ export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTE
  */
 export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
 
-/** Enabled in this build: every selected feature (FLOW 10 approved all 27 eligible features; F-091 to F-095 were added by C5 changes). */
+/**
+ * Selected into the scope but with no code behind them yet: none. The owner moved every selected feature into the
+ * enabled set on 2026-12-20 (F-099 to F-136, D-735), which #337 had taken out; the start-chunk cost is paid by the
+ * budget of D-735 until Task 765 decides what stays in the start chunk. A feature with no code behind it is enabled
+ * without effect. An unbuilt feature added later is listed here until its code exists.
+ */
+export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = [];
+
+/** Enabled in this build: every selected feature that is built and not awaiting selection (the 27 of FLOW 10 plus the C5 additions that have code). */
 export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filter(
-  (id) => !AWAITING_SELECTION.includes(id),
+  (id) => !AWAITING_SELECTION.includes(id) && !NOT_BUILT_FEATURES.includes(id),
 );
 
 export function isEnabled(id: FeatureId, enabled: ReadonlyArray<FeatureId> = ENABLED_FEATURES): boolean {

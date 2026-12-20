@@ -52,3 +52,22 @@ food planning, recipes, the training schedule and device-side items.
 - Food grows: catalogue, personal foods, recipes, plans, meal slots and the library all sit in one domain. If the
   domain becomes too large, splitting it is a new ADR and a change to the domain table (owner only).
 - Strength gains one inbound edge. EN-1, EN-2 and EN-7 keep passing until the first change that uses it.
+
+## Revision 2026-12-20 (owner decisions G13a, G13b, G13c; goal unblock-v1)
+
+ADR-034 is Accepted and not yet built, so it takes a dated revision (D-703, `docs/flow-07/change-management.md`). Status and the decisions 1 to
+10 above are unchanged; the revision states three points the tasks needed.
+
+- **The schedule is owner-only (G13a, Task 155).** The training schedule of decision 4 is read and written by its owner
+  only. A coaching edit of a client's schedule (a trainer moves a session) is a later entry with its own ADR and its own
+  authorization decision. Task 155 is closed by citation of decisions 4, 5 and 10 and this revision; the table names are
+  set by Task 156.
+- **The client plan draft is online-first (G13b, Task 168).** Decision 2 is confirmed: one shared Plan entity in `food`,
+  with a source of self, generator or trainer. A plan draft is saved as a row of that entity through an online-first
+  command; it is not device-durable (ADR-010 keeps only the workout draft on the device). Task 168 is closed by citation.
+- **The specialist plan export (G13c, Task 188).** The export is the browser's print-to-PDF and a CSV file (Question 16
+  base format), composed in `src/app` from food's `index.ts` read; no new domain edge, no new dependency and no built
+  PDF or Word file; email delivery stays out of the first slice. Epic 172 is selected (F-133, 2026-12-20), so the
+  skipped-epics line above no longer lists it as undecided. Not stated: an assignment type (a plan sent to a client) and
+  whether Task 189's coaching plan tables are still wanted, since decision 3 says coaching owns no plan table. Both are
+  open for the owner.

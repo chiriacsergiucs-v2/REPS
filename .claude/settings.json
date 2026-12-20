@@ -24,7 +24,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Caveman mode: caveman (on by default in this repository, D-719). Follow .claude/skills/caveman/SKILL.md for every reply until the user says \"stop caveman\" or \"normal mode\".'"
+            "command": "echo 'MANDATORY: caveman mode is ON in this repository (D-719). Before your first reply, load .claude/skills/caveman/SKILL.md (Skill tool, skill caveman) and write every reply in it, including status updates and the very first message, until the user says \"stop caveman\" or \"normal mode\". Long prose is a defect.'"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'Reminder: caveman mode on. Terse reply, answer first, no ceremony (.claude/skills/caveman/SKILL.md).'"
           }
         ]
       }

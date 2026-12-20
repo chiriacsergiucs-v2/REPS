@@ -59,7 +59,7 @@ creates it.
 - `scripts/` docs, id, ledger and CI checks; `docs/` APF, baseline and stage artifacts; `goals/` retired goal files,
   frozen (`goals/README.md`)
 - `.claude/skills/` the seven skills and the owner skills beside them (D-733); `.claude/settings.json` permissions for the Commands table
-  and the caveman SessionStart hook (D-719)
+  and the caveman SessionStart and UserPromptSubmit hooks (D-719)
 
 ## Commands
 
@@ -190,7 +190,7 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `goal-improver` — measure and improve those skills with a dry run on a fixed benchmark (`.claude/skills/goal-improver/`)
 - Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
   and tests in Precedence (D-717)
-- `caveman` — terse reply voice, on by default through the SessionStart hook, 70% cut; code, commits and docs stay plain
+- `caveman` — terse reply voice, on by default through the SessionStart and UserPromptSubmit hooks, 70% cut; load the skill before the first reply and use it in every reply, status updates included; code, commits and docs stay plain
   (D-719)
 - Vendored third-party agents (curated subset): `.claude/agents/`, listed with source and licence in
   `.claude/vendored-agents.json`; same rank as vendored skills (D-717)

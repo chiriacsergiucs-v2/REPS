@@ -25,7 +25,7 @@ function FoodToday() {
     () =>
       accountId
         ? foodData.getFoodDay({ date: today, accountId })
-        : Promise.resolve({ ok: false as const, error: null }),
+        : Promise.resolve({ ok: false as const, error: { kind: 'unauthenticated' } as const }),
     [accountId, today],
   );
   const [day, reload] = useLoad(read);

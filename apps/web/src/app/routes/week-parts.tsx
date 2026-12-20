@@ -11,7 +11,8 @@ export { pluralText };
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
 export const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
-export type Load<T> = { status: 'loading' } | { status: 'failed'; error: unknown } | { status: 'ready'; value: T };
+export type Load<T> =
+  { status: 'loading' } | { status: 'failed'; error: { readonly kind: string } } | { status: 'ready'; value: T };
 
 function Section({ heading, children }: { heading: string; children: ReactNode }): ReactElement {
   const id = useId();

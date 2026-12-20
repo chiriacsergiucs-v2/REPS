@@ -68,7 +68,8 @@ function failMessage(error: CommandError<RoutineItemError>): MessageKey {
   }
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; items: RoutineItem[] } | { kind: 'error'; error: unknown };
+type Load =
+  { kind: 'loading' } | { kind: 'ready'; items: RoutineItem[] } | { kind: 'error'; error: { readonly kind: string } };
 
 export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const { routineItems, suggestions, accountId, today, online } = props;

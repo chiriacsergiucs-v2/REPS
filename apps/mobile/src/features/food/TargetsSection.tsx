@@ -47,7 +47,11 @@ const dayText = (weekday: NutrientTarget['weekday']): string =>
 export function TargetsSection({ accountId }: { accountId: AccountId }) {
   const theme = useTheme();
   const { today, online } = useJournalContext();
-  const [stored, setStored] = useState<{ key: string; targets: NutrientTarget[] | null; error?: unknown } | null>(null);
+  const [stored, setStored] = useState<{
+    key: string;
+    targets: NutrientTarget[] | null;
+    error?: { readonly kind: string };
+  } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<MessageKey | null>(null);

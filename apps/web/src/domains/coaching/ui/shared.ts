@@ -6,10 +6,13 @@ import type { CommandError } from '@reps/backend';
 import type { Result } from '@reps/shared/result';
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching/model';
 
-export type Load<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: unknown };
+export type Load<T> =
+  { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: { readonly kind: string } };
 
 /** `read` must be stable (useCallback in the caller): a new function is a new read. */
-export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T>, () => void] {
+export function useLoad<T, E extends { readonly kind: string }>(
+  read: () => Promise<Result<T, E>>,
+): [Load<T>, () => void] {
   const [state, setState] = useState<Load<T>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {

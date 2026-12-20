@@ -20,7 +20,8 @@ export interface ClientsListProps {
   thisWeek: CivilDate;
 }
 
-type Load = { status: 'loading' } | { status: 'failed'; error: unknown } | { status: 'ready'; tags: WeekTag[] };
+type Load =
+  { status: 'loading' } | { status: 'failed'; error: { readonly kind: string } } | { status: 'ready'; tags: WeekTag[] };
 
 const label = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
 

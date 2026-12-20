@@ -19,7 +19,10 @@ import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 
-type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error'; error: unknown };
+type Rows =
+  | { status: 'loading' }
+  | { status: 'ready'; value: WorkoutSession[] }
+  | { status: 'error'; error: { readonly kind: string } };
 
 export function ClientScreen() {
   const guard = useAccountGuard();

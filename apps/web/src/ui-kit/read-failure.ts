@@ -3,10 +3,10 @@
 import { t } from '@reps/i18n';
 
 /**
- * `error` is the failed read's value as the screen holds it; anything but a `truncated` kind shows `otherwise`, the
+ * `error` is the failed read's error as the screen holds it (required, so a screen cannot forget to pass it; `undefined`
+ * only where the read has no error value); anything but a `truncated` kind shows `otherwise`, the
  * screen's own failure text, or the generic error.
  */
-export function readFailureText(error?: unknown, otherwise?: string): string {
-  const truncated = typeof error === 'object' && error !== null && (error as { kind?: unknown }).kind === 'truncated';
-  return truncated ? t('state.truncated') : (otherwise ?? t('error.generic'));
+export function readFailureText(error: { readonly kind: string } | undefined, otherwise?: string): string {
+  return error?.kind === 'truncated' ? t('state.truncated') : (otherwise ?? t('error.generic'));
 }

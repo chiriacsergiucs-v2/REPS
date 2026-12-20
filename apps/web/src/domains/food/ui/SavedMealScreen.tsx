@@ -43,7 +43,8 @@ function failMessage(error: CommandError<{ kind: string }>, fallback: MessageKey
   }
 }
 
-type Meals = { kind: 'loading' } | { kind: 'ready'; meals: SavedMeal[] } | { kind: 'error'; error: unknown };
+type Meals =
+  { kind: 'loading' } | { kind: 'ready'; meals: SavedMeal[] } | { kind: 'error'; error: { readonly kind: string } };
 
 export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
   const { data, savedMeals, accountId, zone, online } = props;

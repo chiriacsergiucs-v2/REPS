@@ -20,7 +20,7 @@ type Read =
   | { status: 'loading' }
   | { status: 'ready'; session: WorkoutSession; previous: ComparisonSets }
   | { status: 'denied' }
-  | { status: 'error'; error: unknown };
+  | { status: 'error'; error: { readonly kind: string } };
 
 export function ClientSessionScreen() {
   const guard = useAccountGuard();

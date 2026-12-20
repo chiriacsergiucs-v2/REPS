@@ -80,7 +80,8 @@ function Pinned({
       key={relationshipId}
       read={async () => {
         const found = await data.consent.getConnection({ relationshipId: relationshipId as Uuid });
-        return found.ok && found.value.myPosition === 'trainer' ? ok(found.value) : err('read');
+        if (!found.ok) return err(found.error);
+        return found.value.myPosition === 'trainer' ? ok(found.value) : err({ kind: 'denied' } as const);
       }}
     >
       {children}

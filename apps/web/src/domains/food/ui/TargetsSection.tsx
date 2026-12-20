@@ -36,7 +36,7 @@ const mlFormat = new Intl.NumberFormat(LOCALE);
 export function TargetsSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
   const [targets, setTargets] = useState<NutrientTarget[] | null>(null);
-  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<string | null>(null);

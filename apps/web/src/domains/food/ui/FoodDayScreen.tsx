@@ -138,7 +138,10 @@ function EntryRow(props: {
 const dayCacheKey = (date: CivilDate): string => `food-day:${date}`;
 
 type Load =
-  { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error'; error: unknown } | { kind: 'offline' };
+  | { kind: 'loading' }
+  | { kind: 'ready'; day: FoodDay }
+  | { kind: 'error'; error: { readonly kind: string } }
+  | { kind: 'offline' };
 
 export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const { data, accountId, nav, date, today, online } = props;

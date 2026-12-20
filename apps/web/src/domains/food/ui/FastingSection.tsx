@@ -99,7 +99,7 @@ export function FastingSection(props: FoodContext): ReactElement {
   const { data, accountId, zone, online, now: clock } = props;
   const nowInstant = clock;
   const [fasts, setFasts] = useState<Fast[] | null>(null);
-  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState<Instant>(nowInstant);
   const [message, setMessage] = useState<string | null>(null);

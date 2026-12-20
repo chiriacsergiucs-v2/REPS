@@ -34,7 +34,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const { data, accountId, date, zone, online } = props;
   const toast = useToast();
   const [day, setDay] = useState<WaterDay | null>(null);
-  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<string | null>(null);

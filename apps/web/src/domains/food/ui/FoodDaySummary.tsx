@@ -15,7 +15,10 @@ export interface FoodDaySummaryProps extends FoodContext {
 }
 
 type Load =
-  { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error'; error: unknown } | { kind: 'offline' };
+  | { kind: 'loading' }
+  | { kind: 'ready'; day: FoodDay }
+  | { kind: 'error'; error: { readonly kind: string } }
+  | { kind: 'offline' };
 
 export function FoodDaySummary(props: FoodDaySummaryProps): ReactElement {
   const { data, accountId, nav, today } = props;

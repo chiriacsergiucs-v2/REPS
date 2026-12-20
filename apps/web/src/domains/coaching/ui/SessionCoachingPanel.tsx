@@ -529,7 +529,7 @@ function TrainerComments({ data, sessionId, clientAuthor }: Common & { clientAut
   );
 }
 
-function Retry({ onRetry, error }: { onRetry(): void; error: unknown }): ReactElement {
+function Retry({ onRetry, error }: { onRetry(): void; error: { readonly kind: string } }): ReactElement {
   return (
     <p className="coaching__status">
       <span>{readFailureText(error)}</span>{' '}

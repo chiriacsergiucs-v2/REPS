@@ -9,7 +9,7 @@ export type TrainerConnection =
   | { status: 'loading' }
   | { status: 'ready'; value: Connection }
   | { status: 'missing' }
-  | { status: 'error'; error: unknown };
+  | { status: 'error'; error: { readonly kind: string } };
 
 export function useTrainerConnection(relationshipId: Uuid): [TrainerConnection, () => void] {
   const [state, setState] = useState<TrainerConnection>({ status: 'loading' });

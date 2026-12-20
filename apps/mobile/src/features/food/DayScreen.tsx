@@ -70,7 +70,10 @@ function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate
 }
 
 type Load =
-  { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error'; error: unknown } | { kind: 'offline' };
+  | { kind: 'loading' }
+  | { kind: 'ready'; day: FoodDay }
+  | { kind: 'error'; error: { readonly kind: string } }
+  | { kind: 'offline' };
 /** The last loaded day per date stays visible offline (F-017 E2, G-028); in memory for the run only. */
 const loadedDays = new Map<string, FoodDay>();
 

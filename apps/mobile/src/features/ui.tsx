@@ -135,7 +135,7 @@ export function LoadingLine() {
 }
 
 /** `error` is the failed read's value: a cut read shows its own message (Task 783), any other the generic error. */
-export function RetryLine({ onRetry, error }: { onRetry: () => void; error?: unknown }) {
+export function RetryLine({ onRetry, error }: { onRetry: () => void; error?: { readonly kind: string } }) {
   return (
     <View style={{ gap: 8 }}>
       <StatusBanner tone="error" message={readFailureText(error)} />

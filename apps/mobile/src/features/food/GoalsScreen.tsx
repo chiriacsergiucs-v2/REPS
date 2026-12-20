@@ -54,7 +54,7 @@ function goalMessage(error: CommandError<{ kind: string }>): MessageKey {
 export function GoalsScreen() {
   const { accountId, online, today } = useJournalContext();
   const [goals, setGoals] = useState<FoodGoal[] | null>(null);
-  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<Draft>({
     energy: '',

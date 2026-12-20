@@ -22,7 +22,7 @@ type Conn =
   | { status: 'loading' }
   | { status: 'ready'; value: Connection }
   | { status: 'missing' }
-  | { status: 'error'; error: unknown };
+  | { status: 'error'; error: { readonly kind: string } };
 
 /** The pair as the trainer of it, refetched on focus; any other answer is "not found" (D-424). */
 export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
@@ -113,7 +113,10 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
 /** Task 782: the session list reads a page of 20 and one more, which tells whether "more" shows (as SCR-020). */
 const PAGE = 20;
 
-type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error'; error: unknown };
+type Rows =
+  | { status: 'loading' }
+  | { status: 'ready'; value: WorkoutSession[] }
+  | { status: 'error'; error: { readonly kind: string } };
 
 function Workouts({ connection, online, today }: { connection: Connection; online: boolean; today: CivilDate }) {
   const { data } = useServices();

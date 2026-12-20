@@ -111,7 +111,9 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
   const theme = useTheme();
   const { zone, online, now: clock } = useJournalContext();
   // The result is stored with the account it belongs to (no other account's fasts).
-  const [stored, setStored] = useState<{ key: string; fasts: Fast[] | null; error?: unknown } | null>(null);
+  const [stored, setStored] = useState<{ key: string; fasts: Fast[] | null; error?: { readonly kind: string } } | null>(
+    null,
+  );
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState<Instant>(clock);
   const [message, setMessage] = useState<MessageKey | null>(null);

@@ -12,7 +12,7 @@ import { energyText, type FoodContext } from './shared.ts';
 export function GoalSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
   const [goals, setGoals] = useState<FoodGoal[] | null>(null);
-  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 

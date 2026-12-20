@@ -264,7 +264,7 @@ export function RecentTrainerNotes(): ReactElement | null {
     <Loaded
       read={async () => {
         const unread = await data.coaching.listUnreadNotes();
-        if (!unread.ok) return err('read');
+        if (!unread.ok) return err(unread.error);
         const rows = await Promise.all(
           unread.value.slice(0, NOTE_SESSIONS).map(async ({ sessionId }) => {
             const notes = await data.coaching.listSessionNotes({ sessionId });

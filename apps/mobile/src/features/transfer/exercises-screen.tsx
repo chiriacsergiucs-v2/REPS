@@ -25,7 +25,7 @@ export function ExercisesScreen() {
 function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 3);
-  const [exercises, setExercises] = useState<Exercise[] | 'loading' | { error: unknown }>('loading');
+  const [exercises, setExercises] = useState<Exercise[] | 'loading' | { error: { readonly kind: string } }>('loading');
   const [picking, setPicking] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {

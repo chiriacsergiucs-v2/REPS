@@ -18,7 +18,11 @@ export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   useEffect(() => {
     const draft = draftOf(state);
     // The draft carries the whole file text: write it only when one of its pieces changed, not on every wizard change.
-    if (!draft || sameDraft(saved.current, draft)) return;
+    if (!draft) {
+      saved.current = null; // the draft was removed (sent, cancelled): the next draft is always written
+      return;
+    }
+    if (sameDraft(saved.current, draft)) return;
     saved.current = draft;
     void data.saveImportDraft(draft);
   }, [state, data]);

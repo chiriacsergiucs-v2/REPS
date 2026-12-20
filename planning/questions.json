@@ -3303,6 +3303,15 @@
       "sources": []
     },
     {
+      "number": 787,
+      "title": "Do you accept ADR-036 (meal slots as a reference table; slot and entry time on food entries) and answer its open questions: the initial slots a new owner starts with (none are seeded now), whether a slot that entries use can be deleted and what those entries show, and whether the slot set is one per owner? Tasks 202 and 231 wait for it; Task 231 also needs the screen to follow the slot table of decision G4, not the label layer of Task 230.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
       "number": 833,
       "title": "Task 332 (F-135 catalog issue report): what are the photo rules: maximum photos per report, accepted photo types, maximum size per photo, maximum description length, and the method to remove location metadata before upload (no library may be added without licence and telemetry check)? Not in the repo (Question 54 and Question 89 settle private storage and the signed-URL origin only).",
       "kind": "decision",

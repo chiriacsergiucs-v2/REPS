@@ -3312,6 +3312,51 @@
       "sources": []
     },
     {
+      "number": 830,
+      "title": "Task 232 (Day review): F-039 is not selected into the approved scope and ADR-037 is Proposed. Do you want F-039 selected (scope change C5) and ADR-037 accepted, so the day review table, command and consent-gated trainer read can be built? Until then the task is not built (CLAUDE.md Scope).",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 831,
+      "title": "Task 295 (Detail level on imported activities): which detail levels exist, and which is the default? The records name only the example of hiding the exact start time; the set of levels is a product fact and is not invented. F-063 (per-activity detail visibility) is also not selected into the approved scope, and with no trainer path (Questions 67 and 58) the column has no reader to hide fields from. Select F-063 and name the levels, or drop Task 295?",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 832,
+      "title": "Task 224 (Weekly check-in): is there a product limit on the length of the check-in text? The table refuses a body over 4000 characters as a storage guard only (typed invalid, never cut); the records give no limit.",
+      "kind": "decision",
+      "status": "open",
+      "answer": "",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 819,
+      "title": "Task 319 needs the plan tables of Task 169 (food_meal_plans, food_save_plan), which do not exist in supabase/migrations: build Task 169 (and its needs 168, 142) first, or may Task 319 create the plan tables itself?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 820,
+      "title": "Task 317: what is the numeric portion-scaling rule per day type (hard, easy, rest) and the shape of a recipe in the generator input? Question 106 records only \"higher carbohydrate on training days, protein spread over 3 or more meals\", with no factors, and the repo has no Recipe type or plan command (Task 169) to save a draft through.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
       "number": 833,
       "title": "Task 332 (F-135 catalog issue report): what are the photo rules: maximum photos per report, accepted photo types, maximum size per photo, maximum description length, and the method to remove location metadata before upload (no library may be added without licence and telemetry check)? Not in the repo (Question 54 and Question 89 settle private storage and the signed-URL origin only).",
       "kind": "decision",

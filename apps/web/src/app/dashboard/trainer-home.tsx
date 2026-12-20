@@ -5,7 +5,7 @@
 import type { ReactElement } from 'react';
 import { MyClientsWidget } from '../../domains/consent/index.ts';
 import { t } from '@reps/i18n';
-import { tWidgets, type WidgetsKey } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets, type WidgetsKey } from '@reps/i18n/widgets';
 import type { WidgetRegistry, WidgetSpec } from '@reps/shared/dashboard';
 import { clientPath } from '../ClientPage.tsx';
 import { href } from '../router.tsx';

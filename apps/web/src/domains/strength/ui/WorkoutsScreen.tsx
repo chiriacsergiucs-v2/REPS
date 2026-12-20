@@ -2,7 +2,7 @@
 // the history of confirmed sessions, newest first. A second start while a draft exists opens SCR-029 (D-315).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
+import { tActivity } from '@reps/i18n/activity';
 import { civilDateAt } from '@reps/shared/time';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';

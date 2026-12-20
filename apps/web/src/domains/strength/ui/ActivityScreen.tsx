@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { newOperationId, pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
-import { tActivity } from '../../../../../../packages/i18n/src/ro-activity.ts';
+import { tActivity } from '@reps/i18n/activity';
 import type { Decimal } from '@reps/shared/decimal';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {

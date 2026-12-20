@@ -8,7 +8,7 @@ import { formatCivilDate, t } from '@reps/i18n';
 import { newOperationId, type CommandError } from '@reps/backend';
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
-import { tReassign } from '../../../../../../packages/i18n/src/ro-reassign.ts';
+import { tReassign } from '@reps/i18n/reassign';
 import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
   previewReassign,

@@ -2,7 +2,7 @@
 // (reconcile, then check) and wording a save's answer. Loaded on demand by useDashboard so it stays out of the start
 // bundle (D-481); first paint shows the default layout, which needs none of this.
 import { t } from '@reps/i18n';
-import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets } from '@reps/i18n/widgets';
 import {
   reconcileLayout,
   validateLayout,

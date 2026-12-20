@@ -4,7 +4,7 @@
 // toast region and keeps focus on the moved widget's toolbar (AC-F098-03). CMP-215 AddWidgetSheet lists the types not
 // yet present; at 24 widgets it adds nothing (AC-F098-13).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets } from '@reps/i18n/widgets';
 import {
   addWidget,
   configureWidget,

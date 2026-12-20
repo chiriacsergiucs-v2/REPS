@@ -5,7 +5,7 @@
 // retry (AC-F098-06). Part of the coaching route chunk, so the start bundle does not carry it (D-481).
 import type { ReactElement, ReactNode } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
-import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets } from '@reps/i18n/widgets';
 import { err, ok } from '@reps/shared/result';
 import type { PinnedCategory } from '@reps/shared/dashboard';
 import type { Uuid } from '@reps/shared/ids';

@@ -42529,7 +42529,7 @@
         ],
         "tests": []
       },
-      "evidence": "One ui-native test assertion changed (danger button expects ink). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "One ui-native test assertion changed (danger button expects ink); errors keep a colour cue through an accent rule (ErrorCaption) and the danger button a 2 px accent border. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
@@ -42583,7 +42583,7 @@
         ],
         "tests": []
       },
-      "evidence": "Visible change: the transfer wizard options show as kit pills. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "The transfer wizard uses the kit ChoiceGroup with layout stack (full-width rows, as before). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",

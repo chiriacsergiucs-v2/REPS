@@ -33,7 +33,14 @@ const COLUMNS = 'relationshipId:relationship_id,weekStart:week_start,tag,setAt:s
 export const coachingWeekTags: CoachingWeekTags = {
   async listWeekTags(weekStart) {
     const rows = await query<WeekTag>('coaching_week_tags', COLUMNS, { week_start: weekStart });
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     return ok(rows.value.filter((row) => row.weekStart === weekStart));
   },
   setWeekTag: (input, opts) =>

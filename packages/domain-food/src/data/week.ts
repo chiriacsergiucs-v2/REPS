@@ -28,7 +28,14 @@ function canonical(value: string): Decimal {
 export const foodWeekReads: FoodWeekReads = {
   async getWeekTotals(weekStart) {
     const rows = await query<Row>('food_week_totals', COLUMNS, { week_start: weekStart });
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     const lines = rows.value
       .filter((row) => row.weekStart === weekStart)
       .map((row) => ({

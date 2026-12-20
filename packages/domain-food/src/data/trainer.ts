@@ -49,7 +49,14 @@ export const foodTrainerReads: FoodTrainerReads = {
   },
   async getClientGoals({ clientId }) {
     const rows = await query<Parameters<typeof toGoalFromRow>[0]>('food_goals', GOAL_COLUMNS, { client_id: clientId });
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     return ok(rows.value.map(toGoalFromRow));
   },
 };

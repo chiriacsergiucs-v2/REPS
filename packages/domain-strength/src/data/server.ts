@@ -150,7 +150,7 @@ export function toSession(raw: RawSession): WorkoutSession {
 export function readError(outcome: { kind: string }): ReadError {
   return outcome.kind === 'offline'
     ? { kind: 'offline' }
-    : outcome.kind === 'unconfirmed'
+    : outcome.kind === 'unconfirmed' || outcome.kind === 'truncated'
       ? { kind: 'unconfirmed' }
       : { kind: 'unauthenticated' };
 }

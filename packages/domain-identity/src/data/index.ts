@@ -160,7 +160,9 @@ export const identityData: IdentityData = {
     const rows = await query<ProfileRow>('identity_profiles', 'id, email, display_name, created_at');
     if (!rows.ok) {
       const e = rows.error;
-      return err(e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e);
+      return err(
+        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
+      );
     }
     const row = rows.value[0];
     if (!row) return err({ kind: 'unauthenticated' });
@@ -182,7 +184,9 @@ export const identityData: IdentityData = {
     const rows = await query<ConsentRow>('identity_health_consents', 'id, text_version, given_at, withdrawn_at');
     if (!rows.ok) {
       const e = rows.error;
-      return err(e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e);
+      return err(
+        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
+      );
     }
     return ok(
       rows.value.map((row) => ({
@@ -214,7 +218,9 @@ export const identityData: IdentityData = {
     const rows = await query<SettingRow>('identity_app_settings', 'key, value, revision');
     if (!rows.ok) {
       const e = rows.error;
-      return err(e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e);
+      return err(
+        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
+      );
     }
     return ok(toAppSettings(rows.value));
   },

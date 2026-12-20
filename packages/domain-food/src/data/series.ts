@@ -85,7 +85,14 @@ export const foodSeriesReads: FoodSeriesReads = {
       {},
       { column: 'journal_date', from, to },
     );
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     const byDate = new Map<CivilDate, DayNutrientLine[]>();
     for (const row of rows.value) {
       if (row.journalDate < from || row.journalDate > to) continue;

@@ -22050,7 +22050,7 @@
         "questions": [
           54,
           89,
-          787
+          833
         ],
         "tasks": [
           330
@@ -22077,7 +22077,7 @@
         },
         {
           "date": "2026-12-20",
-          "note": "Not built (BLOCKED) in goal run ready-2026-12-20, batch B6: the photo limits (count, types, size, description length) and the metadata-removal method are still in no repo file or answered question; added Question 787."
+          "note": "Not built (BLOCKED) in goal run ready-2026-12-20, batch B6: the photo limits (count, types, size, description length) and the metadata-removal method are still in no repo file or answered question; added Question 833."
         }
       ],
       "was": [

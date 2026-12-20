@@ -33,7 +33,12 @@ export const roStrength = {
   'active.finished': 'Antrenament salvat',
   'active.finishNeedsSet': 'Salvează cel puțin un set ca să poți încheia. Poți renunța la antrenament.',
   'active.loadNotNegative': 'Greutatea nu poate fi negativă.',
-  'active.offlineFinish': 'Fără conexiune — antrenamentul rămâne pe acest dispozitiv.',
+  'active.offlineFinish':
+    'Fără conexiune — nu s-a trimis nimic. Antrenamentul rămâne pe acest dispozitiv; încearcă din nou când ai conexiune.',
+  /** Task 246: the tag of a finish refused for lack of a connection (D-317). */
+  'active.stateOffline': 'Fără conexiune',
+  /** Task 246: the tag of a finish the server refused; the draft is kept and editable. */
+  'active.stateDraftKept': 'Antrenament păstrat pe dispozitiv',
   'active.plates': 'Discuri',
   'active.prefillFrom': 'din {date}',
   'active.rejected': 'Serverul nu a acceptat antrenamentul. Verifică seturile și încearcă din nou.',

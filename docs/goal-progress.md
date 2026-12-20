@@ -158,3 +158,27 @@ Code review of PRs #317-#326 found 8 issues; one PR per task, merged on green `v
 - A4 went the other way than the review proposed: the resolver test needs the food to strength edge, so the edge stays and ADR-034 decision 5 was amended.
 - Local `docs:check` (WS-T-18) and `test:unit` (WS-T-18, G-127) fail on a shallow clone, also on untouched `main`; CI is green.
 - Not done: ADR-034 depends-on not extended (the ADR does not cite ADR-031 or ADR-033).
+
+## Goal run: ready v1 tasks (2026-12-20, goals/run.md)
+
+19 tasks in 5 batches run in parallel; 1 batch built, 4 stopped on owner decisions. One PR per batch, merged on green `verify`.
+
+| Tasks | PR | Status |
+| ----- | -- | ------ |
+| 241 effort on sets, 293 equipment filter | #342 | merged (independent review found false history notes, fixed before merge) |
+| ADR drafts 035, 036, 037 for Tasks 139, 202, 232 | #343 | merged as Proposed (owner decides) |
+
+Not built, with the blocker:
+
+- 139, 290: wait for ADR-035 (trainer read of personal foods; owner chose "trainer read + new ADR").
+- 202, 232: wait for ADR-036 (FoodEntry meal slot and eaten_at; slot list KA-069 undecided) and ADR-037 (day review; F-039 not selected).
+- 230: label length bound not recorded.
+- 279, 324: no `food_recipes` or `food_library_recipes` tables.
+- 316: hard-days range and target-source values not recorded; plan tables missing.
+- 222: device-store field needs an ADR-010 amendment. 224: conflicts with Question 67. 300: depends on Task 108 (not in its `needs`; `plan:apply` cannot edit `needs`, left as is) and "new items" is undefined.
+- 215, 246: conflict with ADR-010 and Question 13 (offline finish not built).
+- 295: Questions 58 and 67 say owner-only, no trainer path. 337, 339: no plan or routine entity.
+- 214: signed-out routes show no overflow at 390, 768, 820, 1280 px; signed-in routes need the local stack (no Docker here).
+- Set aside before the run: 225 (device), 228 (owner design choice), 253, 694, 758 (partly done, remainder blocked), 155, 168 (Decide tasks), and the tasks of skipped epics.
+
+Open for the owner: answer the open questions inside ADR-035 to ADR-037; the other blockers above.

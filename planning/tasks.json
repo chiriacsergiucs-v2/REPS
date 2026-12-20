@@ -17068,7 +17068,7 @@
       "title": "Add the periodic recall sheet",
       "epic": 145,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           62,
@@ -17089,7 +17089,7 @@
           "T-196"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261230030100_identity_recall_state.sql (identity_recall_state, identity_get_recall_state, identity_dismiss_recall; owner-only server-side state set by a command with an operation id, as ADR-033 layouts; stores dismissedOn plus one month per Question 116; no device-store field, no ADR-010 change; 'on trainer request' dropped, owner decision G9 2026-12-20), api_surface and data_paths rows, contracts C-ID-15 and C-ID-16, identityData.getRecallState and dismissRecall, model recallDue, the sheet (apps/web/src/app/RecallGate.tsx, RecallSheet.tsx, mounted in App.tsx behind F-121, F-017 and F-018, loaded on demand; shows last week's food and strength parts shared with SCR-063 through routes/week-parts.tsx), keys recall.* in ro-weekly.ts, find-it identity fake extended. Summary content is only what Task 221 shows (energy total and entry count per unit; session, set and rep counts). Not run: pnpm test:sql (no Docker in the session), new tests (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17098,6 +17098,14 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: the recall sheet must appear no more than monthly and be dismissable, so the dismissal date must survive a reload; that is a device-store field (PA-015 option c needs a device-store schema change and an ADR-010 amendment, stop condition), and 'on trainer request' has no defined source. Needs the owner's ADR decision."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision G9: the dismissal date is server-side, owner-only state set by a command with an operation id (like the ADR-033 dashboard layouts); 'on trainer request' is dropped; monthly sheet only; no ADR-010 change. Built (pull request pending)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built: periodic recall sheet with server-side dismissal state (pull request #356)"
         }
       ],
       "was": [

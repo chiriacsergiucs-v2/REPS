@@ -18,7 +18,7 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { DashboardLayout, LayoutError, Surface } from '@reps/shared/dashboard';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import type { Instant } from '@reps/shared/time';
+import type { CivilDate, Instant } from '@reps/shared/time';
 import type { DashboardLayoutRecord } from './layout-types.ts';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
@@ -30,6 +30,7 @@ import type {
   Session,
   SignInError,
 } from '../model/types.ts';
+import type { RecallState } from '../model/recall.ts';
 import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
 
 export type { DashboardLayoutRecord } from './layout-types.ts';
@@ -85,6 +86,16 @@ export interface IdentityData {
     input: { surface: Surface; layout: DashboardLayout; baseRevision: number | null },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<DashboardLayoutRecord, CommandError<LayoutRefusal | StaleRevision<DashboardLayoutRecord>>>>;
+  /** C-ID-15 (Task 222). The recall sheet's dismissal state of the account, or null when it was never dismissed. */
+  getRecallState(): Promise<Result<RecallState | null, Unauthenticated | Transport>>;
+  /**
+   * C-ID-16 (Task 222). Dismisses the recall sheet on the account's civil date `dismissedOn`; the server stores that
+   * date plus one month. Idempotent by operation id.
+   */
+  dismissRecall(
+    input: { dismissedOn: CivilDate },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<Result<RecallState, CommandError<Invalid<'dismissedOn'>>>>;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
@@ -240,6 +251,23 @@ export const identityData: IdentityData = {
     }
     const record = toLayoutRecord(saved.value);
     return record.ok ? record : err(record.error);
+  },
+  async getRecallState() {
+    const outcome = await callFunction('identity_get_recall_state', {});
+    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
+    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    const body = outcome.body as { ok?: boolean; value?: { recallDismissedUntil?: string; revision?: number } | null };
+    if (body.ok !== true) return err({ kind: 'unauthenticated' });
+    const value = body.value;
+    if (value === null || value === undefined) return ok(null);
+    return ok({ recallDismissedUntil: value.recallDismissedUntil as CivilDate, revision: value.revision ?? 1 });
+  },
+  dismissRecall({ dismissedOn }, opts) {
+    return runCommand<RecallState, Invalid<'dismissedOn'>>(
+      'identity_dismiss_recall',
+      { p_input: { dismissedOn } },
+      opts,
+    );
   },
   watchSession(notify) {
     return onSessionChange((session) => notify(session ? toSession(session) : null));

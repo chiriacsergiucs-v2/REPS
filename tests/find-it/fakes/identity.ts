@@ -6,12 +6,13 @@ import type {
   HealthConsent,
   IdentityData,
   Profile,
+  RecallState,
   Session,
 } from '../../../apps/web/src/domains/identity/index.ts';
 import type { Surface } from '@reps/shared/dashboard';
 import { err, ok } from '@reps/shared/result';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import type { Instant } from '@reps/shared/time';
+import { addDays, type CivilDate, type Instant } from '@reps/shared/time';
 
 export const GOOD_CODE = '246810';
 
@@ -28,6 +29,10 @@ export interface FakeIdentity extends IdentityData {
   layouts: Partial<Record<Surface, DashboardLayoutRecord>>;
   /** Each save sent, with its base revision. */
   layoutSaves: { surface: Surface; baseRevision: number | null }[];
+  /** The recall sheet's dismissal state (C-ID-15, C-ID-16); dismissed far ahead by default so other screens are not covered by the sheet. */
+  recall: RecallState | null;
+  /** The `dismissedOn` of each dismissal sent. */
+  recallDismissals: CivilDate[];
 }
 
 export interface FakeIdentityOptions {
@@ -69,6 +74,8 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
         : [consentRecord(options.consent === 'withdrawn' ? ('2026-12-05T09:00:00.000Z' as Instant) : null)],
     layouts: {},
     layoutSaves: [],
+    recall: { recallDismissedUntil: '2099-01-01' as CivilDate, revision: 1 },
+    recallDismissals: [],
     expire() {
       fake.session = null;
       for (const notify of listeners) notify(null);
@@ -109,6 +116,21 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
       };
       fake.layouts[surface] = record;
       return ok(record);
+    },
+    async getRecallState() {
+      fake.calls.push('getRecallState');
+      if (options.offline) return err({ kind: 'offline' });
+      return ok(fake.recall);
+    },
+    async dismissRecall({ dismissedOn }) {
+      fake.calls.push('dismissRecall');
+      fake.recallDismissals.push(dismissedOn);
+      if (options.offline) return err({ kind: 'offline' });
+      fake.recall = {
+        recallDismissedUntil: addDays(dismissedOn, 30),
+        revision: (fake.recall?.revision ?? 0) + 1,
+      };
+      return ok(fake.recall);
     },
     async requestSignInCode() {
       fake.calls.push('requestSignInCode');

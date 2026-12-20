@@ -11,6 +11,9 @@
 
 begin;
 
+-- Strength sessions first, as private.delete_account does: strength_sets -> strength_exercises has no cascade, so one
+-- cascade from auth.users would fail on a second run (20261217000500_privacy_retention.sql).
+delete from public.strength_sessions where client_id in (:athlete, :trainer);
 delete from auth.users where id in (:athlete, :trainer);
 
 -- Accounts. GoTrue signs a user in with a password only when the auth row has an email identity, a confirmed email and

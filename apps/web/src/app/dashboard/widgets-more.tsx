@@ -141,7 +141,8 @@ export function Estimated1RM({ exerciseId }: { exerciseId: string | undefined })
     <Loaded
       key={id}
       read={async () => {
-        const [sessions, exercises] = await Promise.all([ctx.data.listSessions(null, null), ctx.data.listExercises()]);
+        // Task 782: only the sessions that hold the exercise, with its sets; the best estimate needs no other set.
+        const [sessions, exercises] = await Promise.all([ctx.data.listExerciseSessions(id), ctx.data.listExercises()]);
         if (!sessions.ok) return err(sessions.error);
         if (!exercises.ok) return err(exercises.error);
         return ok({ sessions: sessions.value, exercises: exercises.value });

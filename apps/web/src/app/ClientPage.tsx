@@ -4,7 +4,7 @@
 // server-confirmed grants (C-CO-12). Session rows show the date and the exercise names, never a count (BR-025, D-353).
 // Offline, no client data is shown from cache (ADR-011); a revocation seen on refetch removes the rows (BR-024).
 // 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { PreparationNotePanel } from '../domains/coaching/index.ts';
 import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
@@ -110,6 +110,9 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   );
 }
 
+/** Task 782: the session list reads a page of 20 and one more, which tells whether "more" shows (as SCR-020). */
+const PAGE = 20;
+
 type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error'; error: unknown };
 
 function Workouts({ connection, online, today }: { connection: Connection; online: boolean; today: CivilDate }) {
@@ -124,12 +127,14 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   }
   const [rows, setRows] = useState<Rows>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [shown, setShown] = useState(PAGE);
+  const readSize = useRef(PAGE + 1);
   const clientId: AccountId = connection.clientId;
 
   useEffect(() => {
     if (!shared || !online) return;
     let live = true;
-    void data.strengthTrainer.listClientSessions(clientId).then((found) => {
+    void data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current }).then((found) => {
       if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     });
     return () => {
@@ -140,6 +145,13 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   const retry = () => {
     setRows({ status: 'loading' });
     setAttempt((n) => n + 1);
+  };
+
+  const showMore = async () => {
+    readSize.current = shown + PAGE + 1;
+    const found = await data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current });
+    setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
+    setShown((n) => n + PAGE);
   };
 
   return (
@@ -163,17 +175,24 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
       ) : rows.value.length === 0 ? (
         <EmptyState text={t('client.noSessions')} />
       ) : (
-        <ul className="list">
-          {rows.value.map((s) => (
-            <li key={s.id}>
-              <ListRow
-                to={href(`${clientPath(connection.relationshipId)}/sesiune/${s.id}`)}
-                title={dayText(s.sessionDate, today)}
-                meta={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="list">
+            {rows.value.slice(0, shown).map((s) => (
+              <li key={s.id}>
+                <ListRow
+                  to={href(`${clientPath(connection.relationshipId)}/sesiune/${s.id}`)}
+                  title={dayText(s.sessionDate, today)}
+                  meta={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                />
+              </li>
+            ))}
+          </ul>
+          {rows.value.length > shown ? (
+            <Button variant="secondary" onPress={() => void showMore()}>
+              {t('workouts.loadMore')}
+            </Button>
+          ) : null}
+        </>
       )}
     </section>
   );

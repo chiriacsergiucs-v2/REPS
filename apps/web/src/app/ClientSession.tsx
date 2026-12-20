@@ -43,19 +43,20 @@ export function ClientSession({
   useEffect(() => {
     if (!clientId || !online) return;
     let live = true;
-    void Promise.all([
-      data.strengthTrainer.getClientSession(sessionId),
-      data.strengthTrainer.listClientSessions(clientId),
-    ]).then(([one, all]) => {
+    void (async () => {
+      const one = await data.strengthTrainer.getClientSession(sessionId);
       if (!live) return;
       if (!one.ok) {
         setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error: one.error });
         return;
       }
-      // The comparison list is best effort: without it no "Data trecută" line shows.
+      // Task 782: only sessions up to this one's date can be earlier, so later sessions are not read. The comparison
+      // list is best effort: without it no "Data trecută" line shows.
+      const all = await data.strengthTrainer.listClientSessions(clientId, { to: one.value.sessionDate });
+      if (!live) return;
       const readable = all.ok ? all.value : [];
       setRead({ status: 'ready', session: one.value, previous: selectComparisonSets(one.value, readable) });
-    });
+    })();
     return () => {
       live = false;
     };

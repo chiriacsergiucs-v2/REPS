@@ -28,6 +28,7 @@ insert into tap.exposed_function values
   ('public.strength_resume_set(uuid)'),                             -- C-ST-11 (WP-042)
   ('public.strength_list_sessions(date,date)'),                     -- C-ST-12 (WP-042)
   ('public.strength_list_sessions(date,date,integer)'),             -- C-ST-12 bounded (Task 782)
+  ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
   ('public.strength_revise_session(uuid,uuid,integer,jsonb)'),      -- C-ST-09 (WP-042)
   ('public.strength_set_session_deleted(uuid,uuid,integer,boolean)'), -- C-ST-10 (WP-042)
@@ -126,6 +127,7 @@ insert into tap.exposed_function values
 -- Trainer reads and coaching (WP-059, WP-036, WP-055, WP-056, WP-057).
 insert into tap.exposed_function values
   ('public.strength_list_client_sessions(uuid,date,date)'),         -- C-ST-12 trainer (WP-059)
+  ('public.strength_list_client_sessions(uuid,date,date,integer)'), -- C-ST-12 trainer bounded (Task 782)
   ('public.strength_get_client_session(uuid)'),                     -- C-ST-13 trainer (WP-059)
   ('public.food_get_client_day(uuid,date)'),                        -- C-FO-08 (WP-036)
   ('public.coaching_publish_note(uuid,uuid,integer,text)'),         -- C-CH-01 (WP-055)

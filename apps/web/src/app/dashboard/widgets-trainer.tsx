@@ -97,13 +97,16 @@ export function PinnedClient({ relationshipId }: { relationshipId: string | unde
   );
 }
 
-/** F-090: the date and the exercise names of the client's newest session (`listClientSessions`), no counts (BR-025). */
+/**
+ * F-090: the date and the exercise names of the client's newest session (`listClientSessions` with limit 1, Task 782), no
+ * counts (BR-025).
+ */
 export function ClientLastSession({ relationshipId }: { relationshipId: string | undefined }): ReactElement | null {
   const { data, now } = useServices();
   return (
     <Pinned relationshipId={relationshipId}>
       {(c) => (
-        <Loaded read={() => data.strengthTrainer.listClientSessions(c.clientId)}>
+        <Loaded read={() => data.strengthTrainer.listClientSessions(c.clientId, { limit: 1 })}>
           {(sessions) => {
             const newest = [...sessions].sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))[0];
             return newest ? (

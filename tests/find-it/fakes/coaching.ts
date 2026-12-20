@@ -84,15 +84,15 @@ export function fakeTrainerReads(options: {
     readable: options.readable ?? (() => true),
     nutritionReadable: options.nutritionReadable ?? (() => true),
     strength: {
-      async listClientSessions(clientId) {
+      async listClientSessions(clientId, options) {
         fake.calls.push({ name: 'listClientSessions', args: { clientId } });
         if (!fake.readable()) return ok([]);
-        return ok(
-          fake.sessions
-            .filter((s) => s.clientId === clientId && s.deletedAt === null)
-            .sort((a, b) => (a.sessionDate < b.sessionDate ? 1 : -1))
-            .map((s) => structuredClone(s)),
-        );
+        const to = options?.to;
+        const found = fake.sessions
+          .filter((s) => s.clientId === clientId && s.deletedAt === null && (to === undefined || s.sessionDate <= to))
+          .sort((a, b) => (a.sessionDate < b.sessionDate ? 1 : -1))
+          .map((s) => structuredClone(s));
+        return ok(options?.limit === undefined ? found : found.slice(0, options.limit));
       },
       async getClientSession(sessionId) {
         fake.calls.push({ name: 'getClientSession', args: { sessionId } });

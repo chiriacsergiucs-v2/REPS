@@ -45,7 +45,8 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
 
   useEffect(() => {
     let live = true;
-    void Promise.all([data.listSessions(null, null), data.listExercises()]).then(([sessions, exercises]) => {
+    // Task 782: only the sessions that hold this exercise, with its sets (the only sets the screen offers to move).
+    void Promise.all([data.listExerciseSessions(exerciseId), data.listExercises()]).then(([sessions, exercises]) => {
       if (!live) return;
       if (sessions.ok && exercises.ok) return setLoaded({ sessions: sessions.value, exercises: exercises.value });
       const refused = [sessions, exercises].some((r) => !r.ok && r.error.kind === 'unauthenticated');
@@ -55,7 +56,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
     return () => {
       live = false;
     };
-  }, [data, sessionEnded, attempt]);
+  }, [data, exerciseId, sessionEnded, attempt]);
 
   // The sessions of a preview that carry trainer notes (named before the confirm). Without the notes feature there are
   // none to name; a failed read blocks the confirm rather than hiding a possible note (QG-15).

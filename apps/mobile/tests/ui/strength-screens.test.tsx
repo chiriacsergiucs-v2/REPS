@@ -91,6 +91,7 @@ beforeEach(() => {
   mockOnline = true;
   mockStrength.loadDraft = jest.fn(async () => ok(null));
   mockStrength.listSessions = jest.fn(async () => ok([workout()]));
+  mockStrength.listExerciseSessions = jest.fn(async () => ok([workout()]));
   mockStrength.calendarDays = jest.fn(async () => ok([{ date: '2026-12-10', sessionCount: 1 }]));
 });
 
@@ -220,12 +221,12 @@ describe('ExerciseHistoryScreen', () => {
     expect(screen.getByText(t('exerciseHistory.sets'))).toBeTruthy();
   });
   it('says there are no sets for an exercise never logged', async () => {
-    mockStrength.listSessions = jest.fn(async () => ok([workout({ sets: [set({ exerciseId: 'other' })] })]));
+    mockStrength.listExerciseSessions = jest.fn(async () => ok([workout({ sets: [set({ exerciseId: 'other' })] })]));
     await open(<ExerciseHistoryScreen exerciseId={EX} />);
     expect(await screen.findByText(t('exerciseHistory.empty'))).toBeTruthy();
   });
   it('shows an error with a retry when the history cannot be read', async () => {
-    mockStrength.listSessions = jest
+    mockStrength.listExerciseSessions = jest
       .fn()
       .mockResolvedValueOnce(err({ kind: 'offline' }))
       .mockResolvedValue(ok([workout()]));
@@ -234,7 +235,7 @@ describe('ExerciseHistoryScreen', () => {
     expect(await screen.findByText('Genuflexiuni')).toBeTruthy();
   });
   it('leaves out a deleted session', async () => {
-    mockStrength.listSessions = jest.fn(async () => ok([workout({ deletedAt: '2026-12-11T00:00:00.000Z' })]));
+    mockStrength.listExerciseSessions = jest.fn(async () => ok([workout({ deletedAt: '2026-12-11T00:00:00.000Z' })]));
     await open(<ExerciseHistoryScreen exerciseId={EX} />);
     expect(await screen.findByText(t('exerciseHistory.empty'))).toBeTruthy();
   });

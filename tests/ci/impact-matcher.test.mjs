@@ -4,6 +4,12 @@ import { classify, needsMobile, needsSql, sqlClosure } from '../../scripts/ci/im
 describe('T-218 impact matcher', () => {
   test.each([
     ['M\tdocs/research/dashboard/workspace-specification.md', 'docs'],
+    // The run progress log and the goal files are prose only: no code reaches them.
+    ['M\tdocs/goal-progress.md', 'docs'],
+    ['A\tgoals/test-catchup-2026-12-20.md\nM\tgoals/README.md', 'docs'],
+    ['M\tdocs/goal-progress.md\nM\tplanning/test-gaps.md', 'dashboard'],
+    ['M\tdocs/goal-progress.md\nM\tscripts/ci/impact-matcher.mjs', 'full'],
+    ['M\tgoals/sub/x.md', 'full'],
     ['M\tscripts/check-workspace-traceability.mjs', 'docs-tooling'],
     ['M\ttests/ci/workspace-traceability.test.mjs', 'docs-tooling'],
     ['M\tdocs/research/dashboard/app/src/App.tsx', 'dashboard'],

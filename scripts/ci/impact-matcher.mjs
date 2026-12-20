@@ -111,6 +111,8 @@ export function classify(input, event, release = false, mainSafe = false) {
       /^docs\/flow-(?:01|08)\/.+\.md$/.test(path) ||
       /^docs\/(?:backlog|gaps|gaps-archive)\.md$/.test(path) ||
       /^goals\/reports\/.+\.md$/.test(path) ||
+      /^goals\/[^/]+\.md$/.test(path) ||
+      path === 'docs/goal-progress.md' ||
       path === 'README.md'
     ) {
       // Only explicitly recognized documentation paths qualify.

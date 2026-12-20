@@ -80,6 +80,8 @@ export const strengthRoutes = {
 export const PRIVACY_HREF = PRIVACY_PATH satisfies Href;
 export const ABOUT_HREF = ABOUT_PATH satisfies Href;
 export const CLIENTS_HREF = '/clients' as const satisfies Href;
+/** SCR-069 Trainer home (RT-45, F-098, Task 759). */
+export const TRAINER_HOME_HREF = '/clients/panou' as const satisfies Href;
 export const IMPORT_HREF = '/import' as const satisfies Href;
 export const EXPORT_HREF = '/export' as const satisfies Href;
 

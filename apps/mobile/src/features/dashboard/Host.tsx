@@ -1,0 +1,243 @@
+// The Expo app's dashboard host (F-098, ADR-033, Task 759; spec SCR-010 and SCR-069, WCAG 2.2 SC 2.5.7): the widgets of one
+// surface in list order on the same 2-column rules as the web (S half width, M and L full width, L double height), and an
+// edit mode with buttons only: move up and down, size, remove, add, reset, done and cancel. Each change goes through the
+// shared model (C-PL-06), is announced to a screen reader and is saved by C-ID-14 with the base revision. Types the app
+// knows but has no native view for stay in the layout, are not drawn and cannot be added here, so saving from the phone
+// never loses a widget added on the web (AC-F098-07).
+import { identityData } from '@reps/domain-identity';
+import { t } from '@reps/i18n';
+import { tWidgets } from '@reps/i18n/widgets';
+import {
+  addWidget,
+  MAX_WIDGETS,
+  moveWidget,
+  removeWidget,
+  resizeWidget,
+  type DashboardLayout,
+  type EditError,
+  type WidgetPlacement,
+  type WidgetRegistry,
+  type WidgetSize,
+} from '@reps/shared/dashboard';
+import type { ConnectionGrants } from '@reps/shared/dashboard';
+import type { AccountId } from '@reps/shared/ids';
+import type { Result } from '@reps/shared/result';
+import { AppText, BottomSheet, Button, OfflineBanner, Surface, useTheme } from '@reps/ui-native';
+import { useState, type ReactNode } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import { newOperationId } from '../../platform/commands.ts';
+import { useOnline } from '../../platform/network.ts';
+import { useDashboard, type DashboardInput } from './useDashboard.ts';
+
+export type NativeViews = Readonly<
+  Record<string, { title: () => string; render: (placement: WidgetPlacement) => ReactNode }>
+>;
+
+const SIZE_KEY = {
+  S: 'dashboard.size.small',
+  M: 'dashboard.size.medium',
+  L: 'dashboard.size.large',
+} as const satisfies Record<WidgetSize, string>;
+
+export type HostProps = {
+  surface: DashboardInput['surface'];
+  accountId: AccountId;
+  /** Every type of the surface this build knows (the layout is validated against it), whether or not it has a view here. */
+  registry: WidgetRegistry;
+  /** The types this app can draw; only these can be added. */
+  views: NativeViews;
+  enabled: ReadonlySet<string>;
+  titleOf: (type: string) => string;
+  connections?: () => Promise<readonly ConnectionGrants[] | null>;
+  /** Shown when the list holds no widget (SCR-069 Empty). */
+  empty?: string;
+};
+
+const newWidgetId = (type: string, singleton: boolean) =>
+  singleton ? type : `${type}-${String(newOperationId()).slice(0, 8)}`;
+
+export function DashboardHost({
+  surface,
+  accountId,
+  registry,
+  views,
+  enabled,
+  titleOf,
+  connections,
+  empty,
+}: HostProps) {
+  const theme = useTheme();
+  const online = useOnline();
+  const [adding, setAdding] = useState(false);
+  const dashboard = useDashboard({
+    surface,
+    accountId,
+    identity: identityData,
+    registry,
+    known: registry,
+    enabled,
+    titleOf,
+    ...(connections ? { connections } : {}),
+  });
+  const { layout } = dashboard;
+  const visible = layout.widgets.filter((w) => views[w.type]);
+  const say = (text: string) => AccessibilityInfo.announceForAccessibility(text);
+  const apply = (next: Result<DashboardLayout, EditError>, announce: string, focusId: string | null) => {
+    if (!next.ok) return;
+    dashboard.change(next.value, focusId);
+    say(announce);
+  };
+  const indexOf = (id: string) => layout.widgets.findIndex((w) => w.id === id);
+
+  const move = (placement: WidgetPlacement, direction: -1 | 1) => {
+    const at = visible.findIndex((w) => w.id === placement.id);
+    const neighbour = visible[at + direction];
+    if (!neighbour) return;
+    const to = indexOf(neighbour.id);
+    apply(
+      moveWidget(layout, placement.id, to),
+      tWidgets('dashboard.moved', {
+        widget: titleOf(placement.type),
+        position: String(at + direction + 1),
+        total: String(visible.length),
+      }),
+      placement.id,
+    );
+  };
+
+  const present = new Set(layout.widgets.map((w) => w.type));
+  const available = registry.filter((spec) => views[spec.type] && (!spec.singleton || !present.has(spec.type)));
+  const full = layout.widgets.length >= MAX_WIDGETS;
+  const add = (type: string) => {
+    const spec = registry.find((s) => s.type === type);
+    if (!spec) return;
+    setAdding(false);
+    const next = addWidget(layout, registry, type, newWidgetId(type, spec.singleton));
+    if (!next.ok) {
+      if (next.error.kind === 'too_many_widgets') say(tWidgets('dashboard.tooMany'));
+      return;
+    }
+    dashboard.change(next.value, null);
+    say(tWidgets('dashboard.added', { widget: titleOf(type) }));
+  };
+
+  return (
+    <View style={{ gap: theme.spacing.space4 }}>
+      {online ? null : <OfflineBanner message={t('banner.offline')} />}
+      {dashboard.editing ? null : (
+        <Button label={t('dashboard.edit')} variant="secondary" disabled={!online} onPress={dashboard.edit} />
+      )}
+      {!online && !dashboard.editing ? <AppText color="muted">{t('dashboard.offline')}</AppText> : null}
+      {dashboard.message ? (
+        <AppText accessibilityLiveRegion="polite" accessibilityRole="alert">
+          {dashboard.message}
+        </AppText>
+      ) : null}
+      {visible.length === 0 && empty ? <AppText>{empty}</AppText> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+        {visible.map((placement, index) => {
+          const view = views[placement.type];
+          const spec = registry.find((s) => s.type === placement.type);
+          if (!view) return null;
+          const title = view.title();
+          const name = (action: string) => tWidgets('dashboard.action', { action, widget: title });
+          return (
+            <View
+              key={placement.id}
+              accessibilityRole="summary"
+              accessibilityLabel={title}
+              style={{
+                width: placement.size === 'S' ? '48.5%' : '100%',
+                minHeight: placement.size === 'L' ? 240 : undefined,
+              }}
+            >
+              <Surface style={{ padding: theme.spacing.space4, gap: theme.spacing.space2, flexGrow: 1 }}>
+                <AppText accessibilityRole="header" variant="body" color="muted">
+                  {title}
+                </AppText>
+                {view.render(placement)}
+                {dashboard.editing ? (
+                  <View accessibilityRole="toolbar" style={{ gap: theme.spacing.space2 }}>
+                    {index > 0 ? (
+                      <Button
+                        label={name(tWidgets('dashboard.moveUp'))}
+                        variant="secondary"
+                        onPress={() => move(placement, -1)}
+                      />
+                    ) : null}
+                    {index < visible.length - 1 ? (
+                      <Button
+                        label={name(tWidgets('dashboard.moveDown'))}
+                        variant="secondary"
+                        onPress={() => move(placement, 1)}
+                      />
+                    ) : null}
+                    {spec && spec.sizes.length > 1
+                      ? spec.sizes
+                          .filter((size) => size !== placement.size)
+                          .map((size) => (
+                            <Button
+                              key={size}
+                              label={name(`${tWidgets('dashboard.size')}: ${tWidgets(SIZE_KEY[size])}`)}
+                              variant="secondary"
+                              onPress={() =>
+                                apply(
+                                  resizeWidget(layout, registry, placement.id, size),
+                                  tWidgets('dashboard.resized', { widget: title, size: tWidgets(SIZE_KEY[size]) }),
+                                  placement.id,
+                                )
+                              }
+                            />
+                          ))
+                      : null}
+                    {spec?.removable ? (
+                      <Button
+                        label={name(tWidgets('dashboard.remove'))}
+                        variant="danger"
+                        onPress={() =>
+                          apply(
+                            removeWidget(layout, registry, placement.id),
+                            tWidgets('dashboard.removed', { widget: title }),
+                            null,
+                          )
+                        }
+                      />
+                    ) : null}
+                  </View>
+                ) : null}
+              </Surface>
+            </View>
+          );
+        })}
+      </View>
+      {dashboard.editing ? (
+        <View style={{ gap: theme.spacing.space2 }}>
+          <Button label={tWidgets('dashboard.add')} variant="secondary" onPress={() => setAdding(true)} />
+          <Button label={tWidgets('dashboard.reset')} variant="secondary" onPress={dashboard.reset} />
+          <Button
+            label={tWidgets('dashboard.done')}
+            disabled={dashboard.saving}
+            onPress={() => void dashboard.done()}
+          />
+          <Button label={tWidgets('dashboard.cancel')} variant="secondary" onPress={dashboard.cancel} />
+          <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
+            {full ? (
+              <AppText>{tWidgets('dashboard.tooMany')}</AppText>
+            ) : (
+              <View style={{ gap: theme.spacing.space2 }}>
+                {available.map((spec) => (
+                  <Button
+                    key={spec.type}
+                    label={titleOf(spec.type)}
+                    variant="secondary"
+                    onPress={() => add(spec.type)}
+                  />
+                ))}
+              </View>
+            )}
+          </BottomSheet>
+        </View>
+      ) : null}
+    </View>
+  );
+}

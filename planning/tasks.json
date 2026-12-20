@@ -8084,7 +8084,8 @@
           46
         ],
         "tasks": [
-          61
+          61,
+          765
         ],
         "legal": [
           35
@@ -8118,6 +8119,10 @@
             "date": "",
             "notes": "backlog: Not started; open gaps: G-104, G-124; blocked by OA-01, OA-02, OA-03, OA-04, OA-07, OA-08, OA-09, OA-15, OA-17 (scope-manifest › Blockers; no owner answer recorded)"
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Needs Task 765 (start-chunk analysis), mandatory before the production release (D-735)."
         }
       ],
       "was": [
@@ -10862,6 +10867,10 @@
         {
           "date": "2026-12-15",
           "note": "Reason: Owner answer Question 92 (2026-12-15): specialist position not now, ask later; moved to v1."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -10919,6 +10928,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -10976,6 +10989,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -11035,6 +11052,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -11091,6 +11112,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -11146,6 +11171,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -11200,6 +11229,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -11262,6 +11295,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-132 Nutritionist or specialist collaboration selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -12681,6 +12718,10 @@
         {
           "date": "2026-12-17",
           "note": "Done: read function built (ADR-025, Question 53); tests deferred D-729."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-125 Insights and long-term trend analysis selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -12719,7 +12760,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-125 Insights and long-term trend analysis selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-102"
       ],
@@ -12761,7 +12807,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-125 Insights and long-term trend analysis selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-103"
       ],
@@ -15114,7 +15165,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-127 Kitchen Mode (step-by-step cooking view) selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-243"
       ],
@@ -15156,7 +15212,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-127 Kitchen Mode (step-by-step cooking view) selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-244"
       ],
@@ -15189,7 +15250,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-131 Recipe and grocery list sharing selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-245"
       ],
@@ -15237,7 +15303,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-131 Recipe and grocery list sharing selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-246"
       ],
@@ -15279,7 +15350,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-131 Recipe and grocery list sharing selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-247"
       ],
@@ -15365,6 +15441,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -15428,6 +15508,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -15478,6 +15562,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -15533,6 +15621,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -15590,6 +15682,10 @@
             "date": "",
             "notes": "OWNER scope decision: the capability is not named in the register / selection (feature not selected)."
           }
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-133 Specialist plan export selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -19280,6 +19376,10 @@
         {
           "date": "2026-12-17",
           "note": "Done: migration, function, contract row and gate extended. Legal 36 (health data basis) and 30 (controller, Art. 9) open: warned, not a constraint. The preferences table has a read policy only; its write command is a later task."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-126 Health and fitness app and device sync selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -19315,7 +19415,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-126 Health and fitness app and device sync selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-527"
       ],
@@ -19352,7 +19457,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-126 Health and fitness app and device sync selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-528"
       ],
@@ -19387,7 +19497,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-126 Health and fitness app and device sync selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-529"
       ],
@@ -19423,7 +19538,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-126 Health and fitness app and device sync selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-530"
       ],
@@ -19555,6 +19675,10 @@
         {
           "date": "2026-12-17",
           "note": "Blocked: the prerequisite `food_recipes` table (and `food_save_recipe`) does not exist in supabase/migrations on main; no merged task creates it (PF-004 custom foods and recipes). Not built and not invented; build after the task that adds `food_recipes`."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-128 In-app recipe library selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -19595,7 +19719,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-128 In-app recipe library selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-534"
       ],
@@ -19633,7 +19762,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-128 In-app recipe library selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-535"
       ],
@@ -19722,7 +19856,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-134 Priority customer support selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-537"
       ],
@@ -21282,7 +21421,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-129 Goal-based custom meal plans selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-618"
       ],
@@ -21322,7 +21466,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-129 Goal-based custom meal plans selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-619"
       ],
@@ -21363,7 +21512,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-129 Goal-based custom meal plans selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-620"
       ],
@@ -21551,6 +21705,10 @@
         {
           "date": "2026-12-17",
           "note": "Built in the goal run v1, batch 3 (branch claude/v1-batch-3)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-130 Grocery app syncing and delivery selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -21595,7 +21753,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-130 Grocery app syncing and delivery selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-625"
       ],
@@ -21636,7 +21799,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-130 Grocery app syncing and delivery selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-626"
       ],
@@ -21685,6 +21853,10 @@
         {
           "date": "2026-12-17",
           "note": "Done: tables, bucket and policies added with the storage guard. Question 89 answered by the owner 2026-12-17 (new runtime origin, listed; ADR-021 Files clause accepted). Columns kept to the minimum the task names (no barcode, no status). Open risk: the bucket and policies are untested on CI because storage-api is excluded."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -21730,6 +21902,10 @@
         {
           "date": "2026-12-17",
           "note": "Built in the goal run v1, batch claude/v1-r2-c."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -21771,6 +21947,10 @@
         {
           "date": "2026-12-17",
           "note": "Not built (BLOCKED) in the goal run v1, batch claude/v1-r2-b: the task needs the photo rules (maximum photo count, accepted photo types and size, maximum description length) and the metadata-removal method; none of these is in the repository or in an answered question (Question 54 and Question 89 settle private storage and the signed-URL origin only; ADR-021 says only 'stripped location metadata'). Needs an owner answer with the limits and accepted types before the model can be written without inventing them."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -21807,7 +21987,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-630"
       ],
@@ -21864,6 +22049,10 @@
         {
           "date": "2026-12-19",
           "note": "F-005 and F-015 selected into the approved scope (Question 780, Question 781; C5). Open: the F-005 catalog import and lookup has no task yet for the server side beyond Epic 5, and no screen mounts the scan or the sheet."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
         }
       ],
       "was": [
@@ -21908,7 +22097,12 @@
         ]
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-135 Report a missing or wrong catalog product from a failed scan selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [
         "PT-632"
       ],
@@ -39346,7 +39540,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -39370,7 +39569,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -39395,7 +39599,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -39417,7 +39626,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -39439,7 +39653,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -39466,7 +39685,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -39495,7 +39719,12 @@
         "tests": []
       },
       "evidence": "",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "F-136 Realtime trainer-client chat with photos and video selected into the approved scope (owner, request of 2026-12-20, C5)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -40435,6 +40664,33 @@
         {
           "date": "2026-12-18",
           "note": "Owner: put the fix in PR #289 rather than a separate PR."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 765,
+      "title": "Analyse the start chunk and decide what to remove from it and what to keep before production",
+      "epic": 192,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a production build with every selected feature enabled, when the start JavaScript is measured, then the gzip cost of each feature's code and of the feature list is reported per feature.",
+          "Given that report, when the owner reviews it, then the set kept in the start chunk and the set moved to lazy chunks is chosen and recorded.",
+          "Given that choice, when the start budget is set, then the owner accepts the restored budget in a decision record and S4 checks it (QG-18)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created with D-735 (owner, 2026-12-20): the start budget was raised by 50 % to 197,057 gzip bytes \"for now\", and this task is mandatory before the production release; Task 65 needs it."
         }
       ],
       "was": [],

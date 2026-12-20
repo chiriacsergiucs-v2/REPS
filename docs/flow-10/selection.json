@@ -69,7 +69,19 @@
     "F-121",
     "F-122",
     "F-123",
-    "F-124"
+    "F-124",
+    "F-125",
+    "F-126",
+    "F-127",
+    "F-128",
+    "F-129",
+    "F-130",
+    "F-131",
+    "F-132",
+    "F-133",
+    "F-134",
+    "F-135",
+    "F-136"
   ],
   "additions": [
     {
@@ -435,6 +447,28 @@
       "changeClass": "C5",
       "adr": "ADR-034",
       "note": "Covered by Epic 188 in planning/ (no work package). Domain placement per ADR-034."
+    },
+    {
+      "features": [
+        "F-125",
+        "F-126",
+        "F-127",
+        "F-128",
+        "F-129",
+        "F-130",
+        "F-131",
+        "F-132",
+        "F-133",
+        "F-134",
+        "F-135",
+        "F-136"
+      ],
+      "approvedBy": "Owner (repository owner, via the coordinator session)",
+      "approvedOn": "2026-12-20",
+      "approvalText": "Request of 2026-12-20: select the 14 v1 epics skipped on 2026-12-19 (Epics 117, 129, 161, 162, 163, 165, 166, 169, 172, 182, 190, 197 get rows; 192 and 196 do not fit a feature row)",
+      "changeClass": "C5",
+      "adr": null,
+      "note": "Covered by Epics 117, 129, 161, 162, 163, 165, 166, 169, 172, 182, 190 and 197 in planning/ (no work package). No ADR fixes their domain placement; the domains are proposed in the feature rows and open owner questions are recorded there."
     }
   ],
   "clients": [

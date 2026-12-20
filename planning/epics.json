@@ -4264,14 +4264,15 @@
       "number": 117,
       "title": "Insights and long-term trend analysis",
       "summary": "The person sees patterns and long-term trends in what they eat over time (lines 1346, 1377, 1479).",
-      "feature": null,
+      "feature": "F-125",
       "questions": [
         53,
         74
       ],
       "history": [],
       "was": [
-        "PF-024"
+        "PF-024",
+        "F-125"
       ],
       "sources": [
         {
@@ -4952,7 +4953,7 @@
       "number": 129,
       "title": "Health and fitness app and device sync",
       "summary": "The app imports steps, calories burned and activity from a phone health app or a wearable such as Apple Health, Fitbit, Garmin or Health Connect, so activity arrives without typing (chapter lines 198, 371, 575, 1201, 1344). Eat and Track shows the imported active calories subtracted inside the daily calorie view (line 575). The catalogue notes that the sources disagree on which providers exist (l…",
-      "feature": null,
+      "feature": "F-126",
       "questions": [
         53,
         56,
@@ -4965,7 +4966,8 @@
       ],
       "history": [],
       "was": [
-        "PF-036"
+        "PF-036",
+        "F-126"
       ],
       "sources": [
         {
@@ -6677,14 +6679,15 @@
       "number": 161,
       "title": "Kitchen Mode (step-by-step cooking view)",
       "summary": "A cooking view shows one step at a time in large type with the screen kept on and timers (lines 981, 837, 1053).",
-      "feature": null,
+      "feature": "F-127",
       "questions": [
         52,
         73
       ],
       "history": [],
       "was": [
-        "PF-068"
+        "PF-068",
+        "F-127"
       ],
       "sources": [
         {
@@ -6721,7 +6724,7 @@
       "number": 162,
       "title": "In-app recipe library",
       "summary": "The app provides a library of ready recipes, with counts such as 2K+, 1,500+ or 2,900+ in different sources, and filters and a cooking mode in one (lines 1199, 1210, 1338).",
-      "feature": null,
+      "feature": "F-128",
       "questions": [
         51,
         52,
@@ -6735,7 +6738,8 @@
       ],
       "history": [],
       "was": [
-        "PF-069"
+        "PF-069",
+        "F-128"
       ],
       "sources": [
         {
@@ -6772,7 +6776,7 @@
       "number": 163,
       "title": "Goal-based custom meal plans",
       "summary": "The app builds a meal plan for the person's goal, and some versions log the planned meals automatically (lines 1209, 1260, 1340, 1399).",
-      "feature": null,
+      "feature": "F-129",
       "questions": [
         51,
         52,
@@ -6784,7 +6788,8 @@
       ],
       "history": [],
       "was": [
-        "PF-070"
+        "PF-070",
+        "F-129"
       ],
       "sources": [
         {
@@ -6878,7 +6883,7 @@
       "number": 165,
       "title": "Grocery app syncing and delivery",
       "summary": "The shopping list can be synced to a grocery app for delivery, in the United States only (line 1213).",
-      "feature": null,
+      "feature": "F-130",
       "questions": [
         53,
         55,
@@ -6889,7 +6894,8 @@
       ],
       "history": [],
       "was": [
-        "PF-072"
+        "PF-072",
+        "F-130"
       ],
       "sources": [
         {
@@ -6926,7 +6932,7 @@
       "number": 166,
       "title": "Recipe and grocery list sharing",
       "summary": "The person shares a recipe or a shopping list with someone else (line 1214).",
-      "feature": null,
+      "feature": "F-131",
       "questions": [
         49,
         52,
@@ -6937,7 +6943,8 @@
       ],
       "history": [],
       "was": [
-        "PF-073"
+        "PF-073",
+        "F-131"
       ],
       "sources": [
         {
@@ -7066,7 +7073,7 @@
       "number": 169,
       "title": "Nutritionist or specialist collaboration",
       "summary": "The person picks a nutritionist or specialist inside the app, messages them, and receives meal plans, daily activities and video workouts; the specialist sees the person's food journal and progress and sends feedback (chapter lines 180, 213, 377, 379, 381). The client side is free, and the specialist side has its own paid plans (lines 180, 381).",
-      "feature": null,
+      "feature": "F-132",
       "questions": [
         52,
         53,
@@ -7103,7 +7110,8 @@
         }
       ],
       "was": [
-        "PF-076"
+        "PF-076",
+        "F-132"
       ],
       "sources": [
         {
@@ -7270,7 +7278,7 @@
       "number": 172,
       "title": "Specialist plan export",
       "summary": "A specialist exports meal plans as PDF or Word, or sends them by email, and delivers plans, daily activities and video workouts to clients through the in-app chat (chapter lines 214, 382). The source is a report and a third-party overview; the catalogue marks the date limit as unconfirmed.",
-      "feature": null,
+      "feature": "F-133",
       "questions": [
         49,
         52,
@@ -7303,7 +7311,8 @@
         }
       ],
       "was": [
-        "PF-079"
+        "PF-079",
+        "F-133"
       ],
       "sources": [
         {
@@ -7845,14 +7854,15 @@
       "number": 182,
       "title": "Priority customer support",
       "summary": "Paying members get faster help when they have a problem. MyFitnessPal lists priority customer support for Premium and Premium+ (lines 1217, 1276).",
-      "feature": null,
+      "feature": "F-134",
       "questions": [
         56,
         77
       ],
       "history": [],
       "was": [
-        "PF-089"
+        "PF-089",
+        "F-134"
       ],
       "sources": [
         {
@@ -8261,7 +8271,7 @@
       "number": 190,
       "title": "Report a missing or wrong catalog product from a failed scan",
       "summary": "When a barcode scan finds nothing, returns the wrong food or cannot read the code, the person still saves what they ate: they search another catalog entry by name or type the label values. They can also send a report with photos of the package so that a reviewer can correct the catalog record. Users of a competitor complain that most scans fail, so the way out of a failed scan matters as much as…",
-      "feature": null,
+      "feature": "F-135",
       "questions": [
         51,
         53,
@@ -8272,7 +8282,8 @@
       ],
       "history": [],
       "was": [
-        "PF-097"
+        "PF-097",
+        "F-135"
       ],
       "sources": [
         {
@@ -8423,7 +8434,7 @@
       "number": 197,
       "title": "Realtime trainer-client chat with photos and video",
       "summary": "A consent-gated realtime conversation between a trainer and a client for one coaching connection: text, photos and video. It includes the former Epic 70 (F-070 Exercise-linked video for coach feedback): a private clip linked to one exercise, shared explicitly with an accepted trainer [B:498].",
-      "feature": null,
+      "feature": "F-136",
       "questions": [
         179,
         180,
@@ -8431,7 +8442,8 @@
       ],
       "history": [],
       "was": [
-        "F-070"
+        "F-070",
+        "F-136"
       ],
       "sources": []
     },

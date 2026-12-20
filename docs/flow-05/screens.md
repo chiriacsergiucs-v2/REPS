@@ -144,6 +144,18 @@
 | SCR-095 | Home-screen widget | `/setari/widget` | composition | F-122 | page |
 | SCR-096 | Web app on a computer | `/setari/calculator` | composition | F-123 | page |
 | SCR-097 | Personalisation | `/setari/personalizare` | composition | F-124 | page |
+| SCR-098 | Insights and long-term trend analysis | `/mancare/tendinte` | food | F-125 | page |
+| SCR-099 | Health and fitness app and device sync | `/setari/sincronizare-activitate` | import | F-126 | page |
+| SCR-100 | Kitchen Mode (step-by-step cooking view) | `/mancare/reteta/:id/gatit` | food | F-127 | page |
+| SCR-101 | In-app recipe library | `/mancare/retete` | food | F-128 | page |
+| SCR-102 | Goal-based custom meal plans | `/mancare/plan/obiectiv` | food | F-129 | page |
+| SCR-103 | Grocery app syncing and delivery | `/mancare/cumparaturi/livrare` | food | F-130 | page |
+| SCR-104 | Recipe and grocery list sharing | `/mancare/partajare` | food | F-131 | page |
+| SCR-105 | Nutritionist or specialist collaboration | `/specialist` | coaching | F-132 | page |
+| SCR-106 | Specialist plan export | `/specialist/export` | coaching | F-133 | page |
+| SCR-107 | Priority customer support | `/setari/suport` | platform | F-134 | page |
+| SCR-108 | Report a missing or wrong catalog product from a failed scan | `/mancare/scanare/raportare` | food | F-135 | page |
+| SCR-109 | Realtime trainer-client chat with photos and video | `/conversatie` | coaching | F-136 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.

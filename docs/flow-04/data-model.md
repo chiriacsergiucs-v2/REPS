@@ -370,6 +370,7 @@ completed session per finish operation id (BR-019, [B:402]); a new session never
 | excluded_from_comparison | boolean | no | True for imported sets whose load components are unknown (BR-035, F-023 E3); excluded from prefill (BR-016) |
 | group_id | uuid | yes | Superset group within one session (Task 235, migration `20261222040100`); null = not grouped; never changes values or order |
 | is_warmup | boolean | no | Default false (Task 238, migration `20261222040200`); existing rows read as not warm-up |
+| effort | smallint | yes | Perceived effort, RPE 1 to 10 (Question 114; Task 241, migration `20261226030100`, check `strength_sets_effort_range`); null = no rating, never 0; set by the two save commands, not read back yet |
 
 Invariants: positions unique and contiguous per session; load stored as recorded, no convention field (D-311); display
 conversion never rewrites the value (BR-015). **Warm-up flag:** the additive migration `20261222040200` (Task 238)

@@ -17815,7 +17815,7 @@
       "title": "Add the effort column to sets and widen the set input",
       "epic": 50,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -17840,8 +17840,13 @@
           "T-035"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Pull request #PR: migration 20261226030100_strength_sets_effort.sql adds strength_sets.effort smallint (null, check 1 to 10, existing rows null) and replaces private.strength_set_extras_invalid, strength_finish_session and strength_revise_session with the field carried (RPE 1 to 10 per Question 114; unrated = null, never 0; out of range or not whole = invalid sets invalid_set with the position, never clamped; an absent key keeps the stored value on a revise; the older payload still saves). SetInput gains optional effort; contracts.md section 2.5 and revision, data-model.md row. Not built (Out): reads do not return effort, no UI, no change of load. SQL not run locally (no Docker); CI S3 runs the pgTAP files. No new tests (D-729): row added to planning/test-gaps.md. Not run: SQL tests.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+        }
+      ],
       "was": [
         "PT-439"
       ],

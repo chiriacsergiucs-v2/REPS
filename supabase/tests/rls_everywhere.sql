@@ -2,7 +2,7 @@
 -- Generic over the catalog: a table added later is checked without editing this file.
 begin;
 \ir _helpers.psql
-select plan(8);
+select plan(10);
 
 -- Owning domain from the table-name prefix (D-402, data-model.md §5) and the allowed edges (domains.md › Allowed
 -- dependencies). An edge to the own domain is always allowed.
@@ -118,6 +118,26 @@ select is_empty(
   $$ select role || ' ' || op || ' ' || rel || ' -> ' || coalesce(sqlstate, 'accepted')
      from tap.direct_write where sqlstate is distinct from '42501' $$,
   'T-018 direct insert, update, delete and truncate by anon and authenticated are refused on every table');
+
+-- Task 96 (C-TR-10): the transfer -> food edge. The foreign-key check above passes with the edge in the allow-list
+-- (a transfer table referencing a food table is the case it covers); the same check must fail without it. The probe
+-- is a transfer-prefixed table with a foreign key to a food table, created inside this rolled-back transaction.
+create table public.transfer_tap_probe (entry_id uuid references public.food_entries (id));
+create function tap.edge_violations() returns setof text language sql as $$
+  select c.conrelid::regclass || ' -> ' || c.confrelid::regclass
+  from pg_constraint c
+  join pg_class s on s.oid = c.conrelid join pg_namespace sn on sn.oid = s.relnamespace
+  join pg_class d on d.oid = c.confrelid join pg_namespace dn on dn.oid = d.relnamespace
+  where c.contype = 'f' and sn.nspname = 'public' and dn.nspname = 'public'
+    and tap.domain_of(s.relname) is distinct from tap.domain_of(d.relname)
+    and not exists (select 1 from tap.allowed_edge e
+                    where e.from_domain = tap.domain_of(s.relname) and e.to_domain = tap.domain_of(d.relname))
+$$;
+select is_empty($$ select * from tap.edge_violations() $$,
+  'T-017 a transfer-to-food reference passes with the (transfer, food) edge');
+delete from tap.allowed_edge where from_domain = 'transfer' and to_domain = 'food';
+select results_eq($$ select * from tap.edge_violations() $$, $$ values ('transfer_tap_probe -> food_entries') $$,
+  'T-017 a transfer-to-food reference fails without the (transfer, food) edge');
 
 select * from finish();
 rollback;

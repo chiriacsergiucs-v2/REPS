@@ -17467,7 +17467,7 @@
         },
         {
           "date": "2026-12-20",
-          "note": "Status changed from todo to done (plan:apply from the dashboard export)"
+          "note": "Built: meal labels table and save command (pull request #350)"
         }
       ],
       "was": [

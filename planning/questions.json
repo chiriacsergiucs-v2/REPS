@@ -3357,6 +3357,15 @@
       "sources": []
     },
     {
+      "number": 833,
+      "title": "Task 332 (F-135 catalog issue report): what are the photo rules: maximum photos per report, accepted photo types, maximum size per photo, maximum description length, and the method to remove location metadata before upload (no library may be added without licence and telemetry check)? Not in the repo (Question 54 and Question 89 settle private storage and the signed-URL origin only).",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
       "number": 788,
       "title": "Task 132 trend model: (a) may device code compute a moving average and the best and worst day over the day totals that food_daily_series returns, beside the rule that device code never recomputes day totals (docs/flow-04/domains.md, Derived values) because the average is a new derived value over database totals, not a recomputed total (recommended); or (b) must the database compute them in a new function? Also: for Task 132, which measure do best and worst day rank (the day with the highest and lowest total of the chosen energy unit or macro, or the day closest to and furthest from the daily target), and what smoothing factor does the exponential moving average of Question 111 use? Question 111 gives the ranges (7, 30, 90 days), the exponential kind and the 5-of-7 rule, but no factor and no best/worst measure.",
       "kind": "decision",

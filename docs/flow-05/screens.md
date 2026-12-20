@@ -156,6 +156,7 @@
 | SCR-107 | Priority customer support | `/setari/suport` | composition | F-134 | page |
 | SCR-108 | Report a missing or wrong catalog product from a failed scan | `/mancare/scanare/raportare` | food | F-135 | page |
 | SCR-109 | Realtime trainer-client chat with photos and video | `/conversatie` | coaching | F-136 | page |
+| SCR-110 | Training places and equipment | `/antrenamente/locuri` | strength | F-052 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.

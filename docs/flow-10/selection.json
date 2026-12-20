@@ -28,6 +28,7 @@
     "F-045",
     "F-048",
     "F-051",
+    "F-052",
     "F-054",
     "F-055",
     "F-056",
@@ -469,6 +470,17 @@
       "changeClass": "C5",
       "adr": null,
       "note": "Covered by Epics 117, 129, 161, 162, 163, 165, 166, 169, 172, 182, 190 and 197 in planning/ (no work package). No ADR fixes their domain placement; the domains are proposed in the feature rows and open owner questions are recorded there."
+    },
+    {
+      "features": [
+        "F-052"
+      ],
+      "approvedBy": "Owner (repository owner, via the coordinator session)",
+      "approvedOn": "2026-12-20",
+      "approvalText": "Answer of 2026-12-20 (goal unblock-v1): select F-052 into scope and add a tag-data task first (Task 294)",
+      "changeClass": "C5",
+      "adr": null,
+      "note": "Covered by Epic 52 in planning/ (Tasks 292, 293, 294 and the tag-data Task 768). No ADR fixes the equipment tag vocabulary: the owner defines it later as free text."
     }
   ],
   "clients": [

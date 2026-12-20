@@ -4829,7 +4829,8 @@
     "domain": "strength",
     "sources": [
       "B:769",
-      "B:346-348"
+      "B:346-348",
+      "OWNER:2026-12-20"
     ],
     "source": "baseline",
     "phase": null,
@@ -4868,7 +4869,8 @@
       "LocationProfile"
     ],
     "dependsOn": [
-      "F-007"
+      "F-007",
+      "F-018"
     ],
     "externalDeps": [],
     "failures": [
@@ -4905,8 +4907,8 @@
     },
     "weightedScore": 63.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:348) and the candidate carries a material risk or an unresolved dependency. Needs exercise-to-equipment mappings.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-20 (C5): selected in the goal unblock-v1 session for Task 294. The equipment tag vocabulary is defined by the owner later as free text; Task 768 holds the tag data.",
     "openDecisions": [],
     "confidence": "low"
   },

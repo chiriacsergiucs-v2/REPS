@@ -42267,7 +42267,7 @@
       "title": "Do not mark a scheduled message sent before it is delivered",
       "epic": 71,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           848,
@@ -42280,7 +42280,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migration 20261231090200: claim sets claimed_at, not sent_at; a claim older than 15 minutes is claimable again; private.coaching_confirm_message_sent sets sent_at; edit refused once claimed. All 92 migrations apply on a local Postgres 16; checked by hand there: claim 1, second claim within the lease 0, at 14:59 0, at 15:00 1, confirm true then false, unknown id false, no claim after confirm, API roles cannot run the confirm. SQL test coaching_scheduled_messages.sql updated to the new semantics (pgTAP not run locally; CI S3).",
+      "evidence": "Migration 20261231090200: claim sets claimed_at, not sent_at; a claim older than 15 minutes is claimable again; private.coaching_confirm_message_sent sets sent_at; edit refused once claimed. All 92 migrations apply on a local Postgres 16; checked by hand there: claim 1, second claim within the lease 0, at 14:59 0, at 15:00 1, confirm true then false, unknown id false, no claim after confirm, API roles cannot run the confirm. SQL test coaching_scheduled_messages.sql updated to the new semantics Merged in PR #397 on 2026-12-20; verify green on the head (CI run 50676085952, S3 sql passed, pgTAP ran the updated test). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42293,6 +42293,10 @@
         {
           "date": "2026-12-20",
           "note": "Questions 848 and 849 answered by the owner (15-minute lease, at-least-once); built."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "PR #397 merged (squash); status done."
         }
       ],
       "was": [],

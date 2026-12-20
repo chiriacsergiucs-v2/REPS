@@ -43,7 +43,7 @@ export function TextField({ label, value, onChangeText, placeholder, errorText, 
         }}
       />
       {errorText ? (
-        <AppText variant="caption" color="accent">
+        <AppText variant="caption" color="ink">
           {errorText}
         </AppText>
       ) : null}

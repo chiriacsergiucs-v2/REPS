@@ -57,7 +57,7 @@ export function ChoiceGroup<V extends string>({
         })}
       </View>
       {errorText ? (
-        <AppText variant="caption" color="accent">
+        <AppText variant="caption" color="ink">
           {errorText}
         </AppText>
       ) : null}

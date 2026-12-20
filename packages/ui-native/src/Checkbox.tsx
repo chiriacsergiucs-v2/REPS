@@ -46,7 +46,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
         </View>
       </Pressable>
       {errorText ? (
-        <AppText variant="caption" color="accent">
+        <AppText variant="caption" color="ink">
           {errorText}
         </AppText>
       ) : null}

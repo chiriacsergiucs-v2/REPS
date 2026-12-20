@@ -6,7 +6,10 @@ export type ButtonProps = {
   /** Already translated label. */
   label: string;
   onPress: () => void;
-  /** `danger` is a card surface with an accent hairline and accent text, for an action that takes something away. */
+  /**
+   * `danger` is a card surface with an accent hairline and ink text (accent is not for body text, Task 818), for an
+   * action that takes something away.
+   */
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
 };
@@ -35,7 +38,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}
     >
-      <AppText color={primary ? 'brandInk' : variant === 'danger' ? 'accent' : 'ink'}>{label}</AppText>
+      <AppText color={primary ? 'brandInk' : 'ink'}>{label}</AppText>
     </Pressable>
   );
 }

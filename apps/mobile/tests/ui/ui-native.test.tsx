@@ -76,9 +76,9 @@ describe('Button', () => {
     expect(onPress).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Salvează' })).toBeDisabled();
   });
-  it('the danger button uses the accent text', async () => {
+  it('the danger button uses the ink text (the accent stays on its hairline, Task 818)', async () => {
     await themed(<Button label="Șterge" onPress={() => {}} variant="danger" />);
-    expect(screen.getByText('Șterge').props.style).toMatchObject({ color: '#fa114f' });
+    expect(screen.getByText('Șterge').props.style).toMatchObject({ color: '#ffffff' });
   });
   it('the primary button uses the brand ink text', async () => {
     await themed(<Button label="Continuă" onPress={() => {}} />);

@@ -15,7 +15,14 @@ One row per tested edit. Source: `benchmark/README.md` dry run. `modelled` and `
 
 ## 2026-12-20 insights intake (PR #391 session)
 
-Source: `/insights` report, 1 session, 9 messages. No dry run: the benchmark fixture has one task and no `gh` stub, so stacked PRs and stale-head events cannot run in it (see the note above). No saving is claimed; all three are `estimate`.
+Source: `/insights` report, 1 session, 9 messages. Dry run (regression check only): the benchmark fixture has one task and no `gh` stub, so stacked PRs and stale-head events cannot run in it. A = `origin/main` skills, B = the three edits, one pair, A then B, fresh subagents, no push.
+
+| Variant | Tokens | Tool calls | Duration | Planned pushes | Fix rounds | `verify.sh` | Rubric |
+| ------- | ------ | ---------- | -------- | -------------- | ---------- | ----------- | ------ |
+| A       | 92,190 | 8          | 29.0 s   | 1              | 0          | PASS        | 6 of 6 |
+| B       | 91,347 | 7          | 26.0 s   | 1              | 0          | PASS        | 6 of 6 |
+
+Delta: tokens -0.9% (no saving, under 10%); time -10.3% (inside noise, one pair; no swapped repeat run, because no saving is claimed). Result: no regression on the single-task flow. The three edits are not exercised by this fixture, so their saving stays `estimate`. Both variants did the review as a self-read (a subagent has no subagent tool).
 
 | Date       | Edit                                                                                       | Skill       | Tag               | A tokens | B tokens | Verdict                                                                |
 | ---------- | ------------------------------------------------------------------------------------------ | ----------- | ----------------- | -------- | -------- | ---------------------------------------------------------------------- |

@@ -1,8 +1,6 @@
-// The Expo app's copy of `apps/web/src/app/dashboard/dashboard-sync.ts` (F-098, Task 759): reading a stored layout with
-// reconcile and wording a save's answer, over the same shared model.
-// The dashboard host's model work that first paint does not need (F-098, ADR-033, Task 758): reading a stored record
-// (reconcile, then check) and wording a save's answer. Loaded on demand by useDashboard so it stays out of the start
-// bundle (D-481); first paint shows the default layout, which needs none of this.
+// The Expo app's copy of `apps/web/src/app/dashboard/dashboard-sync.ts` (F-098, Task 759): reading a stored record
+// (reconcile, then check) and wording a save's answer, over the same shared model. Unlike the web, useDashboard imports it
+// statically: the Expo app has no start-bundle split, so nothing here is loaded on demand.
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {

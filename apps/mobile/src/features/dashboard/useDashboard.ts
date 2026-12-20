@@ -1,5 +1,6 @@
 // The Expo app's dashboard host state: the same as the web's `apps/web/src/app/dashboard/useDashboard.ts` (F-098, ADR-033,
-// Task 759), over the same model, commands and same-device store; only the imports differ. The web file's comment follows.
+// Task 759), over the same model, commands and same-device store; only the imports differ (sync.ts is imported
+// statically, not loaded on demand). The web file's comment follows.
 // The dashboard host's state (F-098, ADR-033, Task 758; screens.md SCR-010 › Dashboard layout). It shows the device copy
 // at once and the server copy when it arrives; the server wins (ADR-033 decision 6). Every change goes through the shared
 // model (C-PL-06) and is saved by C-ID-14 with the base revision; a stale base loads the saved version with the conflict

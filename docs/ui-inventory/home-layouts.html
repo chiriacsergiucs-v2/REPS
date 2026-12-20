@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ro" data-mode="dark" data-surface="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reps — 15 layouturi pentru ecranul Acasă</title>
+<meta name="claude:search" content="Fifteen phone-sized mock-ups of alternative home screens for a Romanian nutrition and strength journal app. Each frame shows a different layout (rings, bento grid, timeline, carousel, checklist, editable dashboard). Toggle dark or light and glass or solid themes. Design comparison board, like a wireframe gallery.">
+<style>
+/* Tokens: copy of packages/tokens/src/web.css (design-system artifact wins on any difference). */
+:root{--surface-100:#050507;--surface-200:#ffffff14;--card-border:#ffffff2e;--ink:#fff;--muted:#ffffffa0;--fresh:#1eeaef;--glass-edge:inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.35);--glass-blur:blur(22px) saturate(180%);color-scheme:dark;--brand:#92e82a;--brand-ink:#000;--accent:#fa114f;--font-sans:-apple-system,system-ui,'Segoe UI',sans-serif;--space-1:4px;--space-2:8px;--space-4:16px;--space-6:24px;--radius-md:14px;--radius-lg:26px;--radius-pill:999px}
+:root[data-mode=dark][data-surface=solid]{--surface-100:#000;--surface-200:#1c1c1e;--card-border:#2c2c2e;--muted:#8e8e93;--glass-edge:none;--glass-blur:none}
+:root[data-mode=light][data-surface=glass]{--surface-100:#eef0f5;--surface-200:#ffffff9e;--card-border:#ffffffd9;--ink:#0b0b0f;--muted:#5f5f68;--fresh:#12c5cf;--glass-edge:inset 0 1px 0 #fff,0 8px 24px rgba(60,60,90,.14);color-scheme:light}
+:root[data-mode=light][data-surface=solid]{--surface-100:#f2f2f7;--surface-200:#fff;--card-border:#e5e5ea;--ink:#0b0b0f;--muted:#6b6b73;--fresh:#12c5cf;--glass-edge:none;--glass-blur:none;color-scheme:light}
+
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-sans);background:#16161a;color:#e9e9ee;padding:24px 16px 64px}
+header.top{max-width:1280px;margin:0 auto 24px}
+h1{font-size:28px;font-weight:800}
+.lede{color:#a5a5b0;max-width:70ch;margin-top:8px;line-height:1.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.bar button{font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid #444;background:#222;color:#eee;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--brand);color:#000;border-color:var(--brand)}
+.grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:40px 24px;justify-items:center}
+figure{width:390px;max-width:100%}
+figcaption{margin-bottom:10px;font-size:13px;line-height:1.45;color:#b8b8c2}
+figcaption b{display:block;color:#fff;font-size:16px;margin-bottom:2px}
+figcaption i{color:#8a8a96;font-style:normal}
+
+/* phone frame */
+.phone{position:relative;width:390px;height:780px;max-width:100%;overflow:hidden;border-radius:40px;border:1px solid #333;background:var(--surface-100);color:var(--ink);font-family:var(--font-sans);display:flex;flex-direction:column}
+.phone::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 40% at 15% 0%,#fa114f55,transparent 70%),radial-gradient(60% 40% at 100% 30%,#1eeaef33,transparent 70%),radial-gradient(70% 40% at 30% 100%,#92e82a33,transparent 70%);pointer-events:none}
+[data-surface=solid] .phone::before{display:none}
+[data-mode=light] .phone::before{opacity:.55}
+.scr{position:relative;flex:1;overflow:hidden;padding:56px 16px 0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface-200);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:var(--space-4);box-shadow:var(--glass-edge);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);position:relative}
+.cap{font-size:11px;line-height:14px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--muted)}
+.disp{font-size:34px;line-height:36px;font-weight:800}
+.ttl{font-size:30px;line-height:34px;font-weight:800}
+.bd{font-size:16px;line-height:24px}
+.num{font-weight:800;font-variant-numeric:tabular-nums}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--radius-pill);background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:16px;border:0}
+.btn.sec{background:var(--surface-200);color:var(--ink);border:1px solid var(--card-border)}
+.row{display:flex;align-items:center;gap:12px}
+.sp{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface-200);border:1px solid var(--card-border)}
+.pill.on{background:var(--ink);color:var(--surface-100)}
+.head{display:flex;justify-content:space-between;align-items:flex-end}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--brand));flex:none}
+.ring{--p:.6;--c:var(--accent);--s:120px;--w:12px;width:var(--s);height:var(--s);border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*360deg),color-mix(in srgb,var(--c) 22%,transparent) 0);display:grid;place-items:center;flex:none;position:relative}
+.ring::after{content:'';position:absolute;inset:var(--w);border-radius:50%;background:var(--surface-100)}
+.ring>*{position:relative;z-index:1;text-align:center}
+.bars{display:flex;align-items:flex-end;gap:6px;height:64px}
+.bars i{flex:1;background:var(--brand);border-radius:6px 6px 3px 3px;opacity:.85}
+.bars i.t{background:var(--accent);opacity:1}
+.track{height:8px;border-radius:99px;background:var(--surface-200);overflow:hidden;border:1px solid var(--card-border)}
+.track b{display:block;height:100%;border-radius:99px;background:var(--c,var(--brand))}
+.sep{height:1px;background:var(--card-border)}
+.ico{width:24px;height:24px;border-radius:7px;background:currentColor;opacity:.9;flex:none;-webkit-mask-size:contain;mask-size:contain}
+.big{font-size:64px;line-height:64px;font-weight:800;letter-spacing:-.02em}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--card-border);flex:none;display:grid;place-items:center;font-size:14px;font-weight:800}
+.chk.ok{background:var(--brand);border-color:var(--brand);color:#000}
+.grip{color:var(--muted);letter-spacing:2px;font-size:16px;cursor:grab}
+.dash{border-style:dashed}
+
+/* navigation */
+.nav{position:relative;z-index:2;display:flex;justify-content:space-around;padding:8px 8px 22px;background:var(--surface-200);border-top:1px solid var(--card-border);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:48px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;position:relative;padding-top:6px}
+.nav a.cur{color:var(--ink)}
+.nav a.cur::before{content:'';position:absolute;top:0;width:28px;height:3px;border-radius:3px;background:var(--brand)}
+.nav .ico{width:22px;height:22px}
+.nav.float{margin:0 16px 20px;padding:6px 8px;border-radius:var(--radius-pill);border:1px solid var(--card-border);box-shadow:var(--glass-edge)}
+.nav.float a.cur::before{display:none}
+.nav.float a.cur{background:var(--ink);color:var(--surface-100);border-radius:var(--radius-pill);padding:6px 14px}
+.nav.fabbed{padding-bottom:22px}
+.fab{position:absolute;left:50%;transform:translateX(-50%);top:-28px;width:56px;height:56px;border-radius:50%;background:var(--brand);color:#000;display:grid;place-items:center;font-size:28px;font-weight:700;box-shadow:0 6px 18px #0006}
+.topseg{display:flex;padding:4px;border-radius:var(--radius-pill);background:var(--surface-200);border:1px solid var(--card-border)}
+.topseg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:9px 0;border-radius:99px;color:var(--muted)}
+.topseg span.cur{background:var(--ink);color:var(--surface-100)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Reps — 15 layouturi pentru ecranul Acasă</h1>
+  <p class="lede">Machete la 390 px, cu tokenii design-system-ului (Fitness Glass/Solid, întunecat/luminos). Conținut doar din funcțiile din domeniu: F-017 Food journal day view and daily totals, F-018 Strength set logging with resume last set, F-098 Customizable home dashboard. Datele sunt fictive. Textul din machete e provizoriu: orice layout ales trece prin <code>t()</code> cu chei tipizate și revizuirea textelor.</p>
+  <div class="bar" role="group" aria-label="Temă">
+    <button data-m="dark" aria-pressed="true">Întunecat</button><button data-m="light" aria-pressed="false">Luminos</button>
+    <button data-s="glass" aria-pressed="true">Sticlă</button><button data-s="solid" aria-pressed="false">Solid</button>
+  </div>
+</header>
+<main class="grid" id="g"></main>
+<script>
+const NAV=(cur,cls='')=>`<nav class="nav ${cls}">${[['Jurnal','jurnal'],['Mâncare','mancare'],['Antrenamente','antr'],['Conexiuni','conex']].map(([l,k])=>`<a class="${k===cur?'cur':''}"><span class="ico"></span>${l}</a>`).join('')}</nav>`;
+const HEAD=(t='Bună, Andrei',sub='Sâmbătă, 20 decembrie')=>`<div class="head"><div><div class="cap">${sub}</div><div class="ttl">${t}</div></div><div class="avatar"></div></div>`;
+const WEEK=`<div class="bars">${[55,70,40,85,62,30,48].map((h,i)=>`<i class="${i==6?'t':''}" style="height:${h}%"></i>`).join('')}</div><div class="row sp cap" style="margin-top:6px">${'LMMJVSD'.split('').map(d=>`<span>${d}</span>`).join('')}</div>`;
+const ring=(p,c,s,w,inner)=>`<div class="ring" style="--p:${p};--c:${c};--s:${s}px;--w:${w}px"><div>${inner||''}</div></div>`;
+const macro=(n,v,m,c)=>`<div class="col" style="gap:4px"><div class="row sp"><span class="bd" style="font-size:14px">${n}</span><span class="num" style="font-size:14px">${v}<span class="muted"> / ${m} g</span></span></div><div class="track" style="--c:${c}"><b style="width:${v/m*100}%"></b></div></div>`;
+const MACROS=macro('Proteine',98,150,'var(--accent)')+macro('Carbohidrați',140,230,'var(--fresh)')+macro('Grăsimi',42,70,'var(--brand)');
+const START=`<div class="btn">Începe antrenamentul</div>`;
+const L=[
+ // 1
+ {n:'Inel central',d:'Un inel mare de energie în centru, macrourile dedesubt, antrenamentul ca a doua acțiune.',t:'Clar și „Fitness”; bun pentru cine privește mai ales caloriile. Antrenamentul coboară sub pliu.',
+  b:()=>HEAD()+`<div class="card col" style="align-items:center;padding:24px">${ring(.65,'var(--accent)',200,18,'<div class="num" style="font-size:44px;line-height:46px">1.420</div><div class="cap">din 2.200 kcal</div>')}<div class="cap">Au rămas 780 kcal</div></div><div class="card col">${MACROS}</div><div class="card row sp"><div><div class="cap">Azi</div><div class="bd" style="font-weight:700">Push · piept și umeri</div></div><div class="btn" style="min-height:40px">Începe</div></div>`,nav:NAV('jurnal')},
+ // 2
+ {n:'Antrenamentul primul',d:'Un card-erou cu „Continuă ultima serie” sau „Începe”, apoi mâncarea.',t:'Prioritizează acțiunea cea mai frecventă la sală; mâncarea devine secundară.',
+  b:()=>HEAD('Gata de Push?')+`<div class="card col" style="padding:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,transparent),var(--surface-200))"><div class="cap">Antrenamentul de azi</div><div class="disp">Push<br>piept și umeri</div><div class="bd muted">Ultima serie: împins la bancă, 60 kg × 8</div>${START}</div><div class="card"><div class="row sp"><div class="bd" style="font-weight:700">Mâncare azi</div><div class="num">1.420 <span class="muted">/ 2.200 kcal</span></div></div><div class="track" style="--c:var(--accent);margin-top:8px"><b style="width:65%"></b></div></div><div class="card"><div class="cap">Energia pe 7 zile</div>${WEEK}</div>`,nav:NAV('antr')},
+ // 3
+ {n:'Cronologia zilei',d:'Zi ca o axă: mic dejun, antrenament, prânz, cină. Ce urmează e evidențiat.',t:'Reflectă jurnalul real, dar un ecran lung pentru zile încărcate.',
+  b:()=>HEAD('Ziua ta')+`<div class="card col" style="gap:0">${[['08:10','Mic dejun','Ovăz cu banane · 340 kcal',1],['11:30','Gustare','Iaurt grecesc · 120 kcal',1],['13:40','Prânz','Piept de pui cu orez · 620 kcal',1],['18:00','Antrenament','Push · piept și umeri',0],['20:30','Cină','Adaugă masa',0]].map(([h,a,b,ok],i)=>`<div class="row" style="padding:12px 0;${i?'border-top:1px solid var(--card-border)':''}"><span class="cap" style="width:42px">${h}</span><span class="chk ${ok?'ok':''}">${ok?'✓':''}</span><div style="flex:1"><div class="bd" style="font-weight:700">${a}</div><div class="muted" style="font-size:14px">${b}</div></div></div>`).join('')}</div><div class="row"><div class="btn" style="flex:1">+ Adaugă</div><div class="btn sec" style="flex:1">Antrenament</div></div>`,nav:NAV('jurnal')},
+ // 4
+ {n:'Bento 2×2',d:'Patru plăci egale: energie, antrenament, săptămână, repetă o intrare.',t:'Corespunde grilei F-098 (dimensiuni M și L); densitate mare, mai puțină ierarhie.',
+  b:()=>HEAD()+`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="card col" style="align-items:center;gap:6px">${ring(.65,'var(--accent)',104,10,'<div class="num" style="font-size:20px">1.420</div>')}<div class="cap">kcal azi</div></div><div class="card col" style="justify-content:space-between"><div class="cap">Antrenament</div><div class="bd" style="font-weight:700">Push</div><div class="btn" style="min-height:40px;padding:0 12px;font-size:14px">Începe</div></div><div class="card" style="grid-column:span 2"><div class="cap">Energia pe 7 zile</div>${WEEK}</div><div class="card col"><div class="cap">Proteine</div><div class="num" style="font-size:28px">98 g</div><div class="muted" style="font-size:13px">din 150 g</div></div><div class="card col"><div class="cap">Repetă</div><div class="bd" style="font-weight:700;font-size:15px">Ovăz cu banane</div><div class="muted" style="font-size:13px">340 kcal</div></div></div>`,nav:NAV('jurnal')},
+ // 5
+ {n:'Trei inele',d:'Energie, proteine, antrenament — trei inele concentrice-aliniate în rând, apoi lista de acțiuni.',t:'Gamificare ușoară; trebuie definit ce înseamnă „inel de antrenament” [VERIFY cu proprietarul].',
+  b:()=>HEAD()+`<div class="card row sp" style="padding:20px 12px">${[['Energie',.65,'var(--accent)','1.420'],['Proteine',.65,'var(--fresh)','98 g'],['Antrenament',0,'var(--brand)','0/1']].map(([n,p,c,v])=>`<div class="col" style="align-items:center;gap:8px">${ring(p||.02,c,96,10,`<div class="num" style="font-size:15px">${v}</div>`)}<div class="cap">${n}</div></div>`).join('')}</div><div class="card row sp"><div><div class="bd" style="font-weight:700">Push · piept și umeri</div><div class="muted" style="font-size:14px">Nu ai început încă</div></div><div class="btn" style="min-height:40px">Începe</div></div><div class="card row sp"><div><div class="bd" style="font-weight:700">Ovăz cu banane</div><div class="muted" style="font-size:14px">Repetă · 340 kcal</div></div><div class="btn sec" style="min-height:40px">Repetă</div></div>`,nav:NAV('jurnal')},
+ // 6
+ {n:'O singură acțiune fixă',d:'Conținut scurt; o acțiune principală contextuală fixată jos, deasupra navigării.',t:'Foarte clar pentru începători; mai puțin flexibil pentru cine vrea tot dintr-o privire.',
+  b:()=>HEAD()+`<div class="card col"><div class="row sp"><div class="cap">Azi</div><span class="pill">780 kcal rămase</span></div><div class="disp num">1.420</div><div class="track" style="--c:var(--accent)"><b style="width:65%"></b></div></div><div class="card col">${MACROS}</div><div class="card"><div class="cap">Energia pe 7 zile</div>${WEEK}</div><div style="flex:1"></div><div class="btn" style="margin-bottom:8px">Începe antrenamentul Push</div>`,nav:NAV('jurnal')},
+ // 7
+ {n:'Banda săptămânii',d:'Selector de zile sus (cu puncte pentru zile logate), detaliul zilei dedesubt.',t:'Aduce istoricul în față; implică navigarea între zile pe ecranul principal.',
+  b:()=>HEAD('Săptămâna')+`<div class="row sp">${['L','M','M','J','V','S','D'].map((d,i)=>`<div class="col" style="align-items:center;gap:4px"><span class="cap">${d}</span><span class="${i==5?'pill on':'pill'}" style="min-width:40px;justify-content:center;height:40px;padding:0">${14+i}</span><span style="width:6px;height:6px;border-radius:50%;background:${i<5?'var(--brand)':'transparent'}"></span></div>`).join('')}</div><div class="card col"><div class="cap">Sâmbătă, 20 decembrie</div><div class="row sp"><div class="num disp">1.420</div><div class="muted">din 2.200 kcal</div></div>${MACROS}</div><div class="card row sp"><div><div class="cap">Antrenament</div><div class="bd" style="font-weight:700">Push</div></div><div class="btn" style="min-height:40px">Începe</div></div>`,nav:NAV('jurnal')},
+ // 8
+ {n:'Macrouri compacte',d:'O singură bară segmentată pentru macrouri și mese listate sub ea.',t:'Cel mai dens pentru nutriție; antrenamentul rămâne un rând.',
+  b:()=>HEAD()+`<div class="card col"><div class="row sp"><div class="num ttl">1.420 <span class="muted bd">/ 2.200 kcal</span></div></div><div style="display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px"><i style="flex:30;background:var(--accent)"></i><i style="flex:40;background:var(--fresh)"></i><i style="flex:20;background:var(--brand)"></i><i style="flex:34;background:var(--surface-200)"></i></div><div class="row sp cap"><span style="color:var(--accent)">● P 98 g</span><span style="color:var(--fresh)">● C 140 g</span><span style="color:var(--brand)">● G 42 g</span></div></div><div class="card col" style="gap:0">${[['Mic dejun','Ovăz cu banane','340'],['Gustare','Iaurt grecesc','120'],['Prânz','Piept de pui cu orez','620'],['Cină','—','']].map(([a,b,k],i)=>`<div class="row sp" style="padding:12px 0;${i?'border-top:1px solid var(--card-border)':''}"><div><div class="cap">${a}</div><div class="bd">${b}</div></div><span class="num">${k||'+'}</span></div>`).join('')}</div><div class="card row sp"><span class="bd" style="font-weight:700">Push</span><span class="btn" style="min-height:36px;font-size:14px">Începe</span></div>`,nav:NAV('mancare')},
+ // 9
+ {n:'Carusel orizontal',d:'Carduri late care glisează lateral: Energie, Antrenament, Săptămână.',t:'Păstrează ecranul scurt; conținut ascuns după glisare, descoperire mai slabă.',
+  b:()=>HEAD()+`<div style="display:flex;gap:12px;margin:0 -16px;padding:0 16px;overflow:hidden"><div class="card col" style="min-width:300px;height:300px;align-items:center;justify-content:center">${ring(.65,'var(--accent)',170,16,'<div class="num" style="font-size:36px">1.420</div><div class="cap">kcal</div>')}</div><div class="card col" style="min-width:300px;height:300px;justify-content:flex-end;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 35%,transparent),var(--surface-200))"><div class="cap">Antrenament</div><div class="disp">Push</div>${START}</div></div><div class="row" style="justify-content:center;gap:6px"><i class="pill on" style="width:22px;min-height:8px;padding:0"></i><i class="pill" style="width:8px;min-height:8px;padding:0"></i><i class="pill" style="width:8px;min-height:8px;padding:0"></i></div><div class="card col">${MACROS}</div><div class="card row sp"><div class="bd">Repetă · Ovăz cu banane</div><span class="btn sec" style="min-height:36px;font-size:14px">+</span></div>`,nav:NAV('jurnal')},
+ // 10
+ {n:'Cifra mare',d:'Un singur număr uriaș (kcal rămase), tipografie înaintea graficelor.',t:'Foarte curat și memorabil; mai puține detalii vizibile.',
+  b:()=>HEAD('')+`<div class="col" style="gap:4px;padding:16px 4px"><div class="cap">Rămase azi</div><div class="big num">780</div><div class="bd muted">kcal · 1.420 consumate din 2.200</div></div><div class="card col">${MACROS}</div><div class="row"><div class="btn" style="flex:1">+ Mâncare</div><div class="btn sec" style="flex:1">Antrenament</div></div><div class="card"><div class="cap">Ultimele 7 zile</div>${WEEK}</div>`,nav:NAV('jurnal')},
+ // 11
+ {n:'Segmente Azi / Săptămână',d:'Selector în pagină: Azi, Săptămână, Obiective; același ecran, vizualizări diferite.',t:'Reduce derularea; ascunde conținutul din celelalte segmente.',
+  b:()=>HEAD('Acasă','')+`<div class="topseg"><span class="cur">Azi</span><span>Săptămână</span><span>Ținte</span></div><div class="card row sp" style="padding:20px">${ring(.65,'var(--accent)',130,14,'<div class="num" style="font-size:26px">1.420</div><div class="cap">kcal</div>')}<div class="col" style="flex:1;gap:12px">${macro('P',98,150,'var(--accent)')}${macro('C',140,230,'var(--fresh)')}${macro('G',42,70,'var(--brand)')}</div></div><div class="card row sp"><div><div class="cap">Antrenament</div><div class="bd" style="font-weight:700">Push · piept și umeri</div></div><div class="btn" style="min-height:40px">Începe</div></div>`,nav:NAV('jurnal')},
+ // 12
+ {n:'„Ce faci acum?”',d:'Ecran de decizie: trei butoane mari — Mănânc, Mă antrenez, Mă uit pe săptămână.',t:'Foarte ușor de folosit cu o mână; datele de rezumat sunt minime.',
+  b:()=>HEAD('Ce faci acum?')+`<div class="card col" style="flex:1;justify-content:flex-end;padding:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 40%,transparent),var(--surface-200))"><div class="cap">Mâncare</div><div class="disp">Notează o masă</div><div class="muted">780 kcal rămase azi</div></div><div class="card col" style="flex:1;justify-content:flex-end;padding:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 38%,transparent),var(--surface-200))"><div class="cap">Antrenament</div><div class="disp">Începe Push</div><div class="muted">Ultima serie: 60 kg × 8</div></div><div class="card row sp"><span class="bd" style="font-weight:700">Săptămâna ta</span><span class="muted">→</span></div>`,nav:NAV('jurnal')},
+ // 13
+ {n:'Ecran împărțit',d:'Jumătate sus mâncare, jumătate jos antrenament, fiecare cu acțiunea proprie.',t:'Echilibru egal între cele două domenii; fiecare are spațiu limitat.',
+  b:()=>`<div class="col" style="flex:1;gap:12px;padding-bottom:12px"><div class="card col" style="flex:1;justify-content:space-between">${HEAD('Mâncare','Azi')}<div class="row sp"><div><div class="num disp">1.420</div><div class="muted">din 2.200 kcal</div></div>${ring(.65,'var(--accent)',84,9)}</div><div class="btn">+ Adaugă o masă</div></div><div class="card col" style="flex:1;justify-content:space-between"><div class="cap">Antrenament</div><div><div class="ttl">Push</div><div class="muted">Ultima: împins la bancă, 60 kg × 8</div></div><div class="btn">Începe</div></div></div>`,nav:NAV('jurnal')},
+ // 14
+ {n:'Listă de verificare',d:'Obiectivele zilei ca bife: mese notate, ținta de proteine, antrenament.',t:'Motivant pentru obiceiuri; cere definirea clară a obiectivelor [VERIFY cu proprietarul].',
+  b:()=>HEAD()+`<div class="card col" style="gap:0"><div class="row sp" style="padding-bottom:12px"><div class="cap">Azi · 3 din 5</div><div class="track" style="width:120px;--c:var(--brand)"><b style="width:60%"></b></div></div>${[['Notează micul dejun',1],['Notează prânzul',1],['Atinge 150 g proteine · 98 g',0],['Antrenamentul Push',0],['Notează cina',0]].map(([a,ok],i)=>`<div class="row" style="padding:13px 0;border-top:1px solid var(--card-border)"><span class="chk ${ok?'ok':''}">${ok?'✓':''}</span><span class="bd" style="${ok?'text-decoration:line-through;opacity:.6':''}">${a}</span></div>`).join('')}</div><div class="card"><div class="cap">Energia pe 7 zile</div>${WEEK}</div>`,nav:NAV('jurnal')},
+ // 15
+ {n:'Tablou personalizabil',d:'Layoutul implicit F-098 în modul de editare: widgeturi cu mâner, mutare, dimensiune M/L, adăugare.',t:'Cel mai flexibil și deja ales ca direcție (ADR-033); cere edit-mode accesibil și valori implicite bune.',
+  b:()=>`<div class="head"><div class="ttl">Acasă</div><span class="pill on">Gata</span></div><div class="card dash col"><div class="row sp"><span class="grip">⋮⋮</span><span class="bd" style="font-weight:700">Mâncare azi</span><span class="pill">L</span><span class="pill">✕</span></div><div class="row sp"><div class="num disp">1.420</div>${ring(.65,'var(--accent)',72,8)}</div></div><div class="card dash col"><div class="row sp"><span class="grip">⋮⋮</span><span class="bd" style="font-weight:700">Începe antrenamentul</span><span class="pill">M</span><span class="muted" style="font-size:12px">fix</span></div></div><div class="card dash col"><div class="row sp"><span class="grip">⋮⋮</span><span class="bd" style="font-weight:700">Energia pe 7 zile</span><span class="pill">M</span><span class="pill">✕</span></div>${WEEK}</div><div class="btn sec dash" style="border-style:dashed">+ Adaugă un widget</div>`,nav:NAV('jurnal')}
+];
+const g=document.getElementById('g');
+L.forEach((l,i)=>{const f=document.createElement('figure');f.innerHTML=`<figcaption><b>${i+1}. ${l.n}</b>${l.d}<br><i>${l.t}</i></figcaption><div class="phone"><div class="scr">${l.b()}</div>${l.nav}</div>`;g.appendChild(f)});
+const r=document.documentElement;
+document.querySelectorAll('[data-m],[data-s]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.m?'mode':'surface';r.dataset[k]=b.dataset.m||b.dataset.s;document.querySelectorAll(b.dataset.m?'[data-m]':'[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ import {
 import { About } from './legal/About.tsx';
 import { PrivacyNotice } from './legal/PrivacyNotice.tsx';
 import { NotFound } from './NotFound.tsx';
+import { RecallGate } from './RecallGate.tsx';
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 import { lazyRoute } from './lazy-route.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
@@ -350,6 +351,7 @@ export function App({ services = defaultServices }: { services?: AppServices }):
           <AppShell>
             <AppearanceSync />
             <Outlet />
+            {__FEATURE_F_121__ && __FEATURE_F_017__ && __FEATURE_F_018__ ? <RecallGate /> : null}
           </AppShell>
         </RouterProvider>
       </HealthConsentProvider>

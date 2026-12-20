@@ -15,6 +15,7 @@ import { CLIENTS_HREF, clientHref, TRAINER_HOME_HREF } from '../routes.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
+import { useRefocus } from '../use-refocus.ts';
 import { acceptedNote, dismissAccepted } from './held.ts';
 
 const nameOf = (name: string | null, email: string) => name ?? email;
@@ -22,6 +23,8 @@ const nameOf = (name: string | null, email: string) => name ?? email;
 function ConnectedBanner({ onOpen }: { onOpen: (relationshipId: string) => void }) {
   const theme = useTheme();
   const [note, setNote] = useState(acceptedNote);
+  // The tab is already mounted when an invitation is accepted on a pushed screen: read the note again (Task 779).
+  useRefocus(() => setNote(acceptedNote()));
   if (!note) return null;
   const shared = CATEGORIES.filter((c) => note[c] === 'shared');
   return (

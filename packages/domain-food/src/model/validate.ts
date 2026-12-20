@@ -37,7 +37,15 @@ export type LabelEntryDraft = {
   copiedFrom: Uuid | null;
   /** The optional nutrient fields (F-094); absent or empty = not entered. */
   nutrients?: NutrientDraft | undefined;
+  /**
+   * Protein, fat and carbohydrate per basis of a saved entry (for example one logged from a saved meal). The form has
+   * no field for them; they are carried unchanged so an edit or a copy does not erase them (Task 772).
+   */
+  macros?: MacroValues | undefined;
 };
+
+/** The three macro values an entry may carry per basis; an absent key is not entered. */
+export type MacroValues = Partial<Record<'proteinPerBasis' | 'fatPerBasis' | 'carbohydratePerBasis', Decimal>>;
 
 export type EnergyOnlyDraft = {
   route: 'energy_only';
@@ -141,6 +149,7 @@ export function validateFoodEntryInput(
     portionPreparationState: portionStateOf(draft),
     portionQuantity: portion,
     portionMeasure: draft.portionMeasure ?? BASIS_MEASURE[draft.basis],
+    ...draft.macros,
     ...nutrientValues(draft.nutrients),
     ...(draft.route === 'copy' && draft.copiedFrom ? { copiedFrom: draft.copiedFrom } : {}),
   };

@@ -3391,6 +3391,114 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 836,
+      "title": "Task 769 (strength cleanup): a SQL error on a read is mapped differently by domain. consent turns sql_error into invalid with the SQLSTATE (packages/domain-consent/src/data/index.ts readError); food and strength turn it into unauthenticated (packages/domain-food/src/data/index.ts and packages/domain-strength/src/data/server.ts readError). Which rule does the owner want for every domain? Added 2026-12-20 by the full-project read: the consent data comment says nothing about the SQLSTATE reaches the screen beyond its kind, but the code returns invalid with code: sqlstate; outside consent, denied and sql_error on every callFunction or query read map to unauthenticated, so a server fault looks like signed out.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 837,
+      "title": "Ledger M2 (Task 771): catalog-issue photos stay in storage after account deletion (bucket food-catalog-issue-photos). Is erasure of these files required, and should a legal item record it? Legal warning, not a constraint.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 838,
+      "title": "Ledger S26: what limits apply to catalog-issue reports: maximum file size, allowed image types, number of photos per report, description length?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 839,
+      "title": "Ledger A6-5 and A7-5: what is the maximum number of rows a single CSV import (transfer_import_batch) and activity import (transfer_import_activities) may carry?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 840,
+      "title": "Ledger A7-12: what upper limits apply to free text, tag arrays, meal-label arrays, saved-meal lines and energy values across food, strength and coaching tables?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 841,
+      "title": "Ledger A7-8: should warm-up sets count in the strength week summary set and rep totals?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 842,
+      "title": "Ledger A7-13: should the food export (BR-037) include fibre, sugars, salt, saturated fat, cholesterol and sodium, or only energy and the three macros?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 843,
+      "title": "Ledger A1-8: when a nutrient has a target but no entry carries it, should progress show \"0 din <target>\" or \"not entered\" (BR-008 says empty is unknown, never 0)?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 844,
+      "title": "Ledger A3-12: are the strength dialogs (create exercise, rename, reminder, rest timer, plates, deletes) exempt from BR-019 operation-id reuse on retry?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 845,
+      "title": "Ledger A2-17: the mobile app locks userInterfaceStyle to dark while the app offers Sistem, Luminos and Întunecat; should it follow the phone (automatic)?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 846,
+      "title": "Ledger A4-19: the web invitation label is sent untrimmed; should the client trim it, or does consent_create_invitation trim on the server?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 847,
+      "title": "Ledger A10-9: the dashboard widget config id check accepts any UUID version and variant while parseUuid is strict; which rule is intended?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

@@ -1,7 +1,7 @@
 // The goal form shared by SCR-056 (the client's own goal) and SCR-045 (a trainer's goal for the client): energy above
 // zero in kcal or kJ, optional protein, carbohydrate and fat in grams, a start date (F-093; D-482, D-485). Nothing is
 // suggested, computed or prefilled; the amounts are the person's own.
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
@@ -66,12 +66,15 @@ export function GoalForm({
   });
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
     setDraft((d) => ({ ...d, ...next }));
   };
   const submit = async () => {
+    if (inFlight.current) return; // a double tap never sends a second command (Task 774)
     setSaved(false);
     if (!online) {
       setMessage(t('error.offlineWrite'));
@@ -82,7 +85,11 @@ export function GoalForm({
       setMessage(t('food.goals.invalid'));
       return;
     }
+    inFlight.current = true;
+    setBusy(true);
     const failed = await onSave(checked.value);
+    inFlight.current = false;
+    setBusy(false);
     if (failed) setMessage(t(goalMessage(failed, consentKey)));
     else {
       setMessage(null);
@@ -136,7 +143,7 @@ export function GoalForm({
         </p>
       ) : null}
       {saved ? <p role="status">{savedText}</p> : null}
-      <Button variant="primary" onPress={() => void submit()}>
+      <Button variant="primary" busy={busy} onPress={() => void submit()}>
         {submitLabel}
       </Button>
     </form>

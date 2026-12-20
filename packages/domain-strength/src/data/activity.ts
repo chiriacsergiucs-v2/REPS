@@ -10,7 +10,7 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import type { ActivityEntry, ActivityError, ActivityInput } from '../model/types.ts';
-import { canonical, type CommandOptions, type ReadError } from './server.ts';
+import { canonical, readError, type CommandOptions, type ReadError } from './server.ts';
 
 export interface ActivityServer {
   /** C-ST-30: a new entry; a retry with the same operation id returns the first result. */
@@ -49,14 +49,6 @@ async function convert(
   return answer.ok ? ok(toActivity(answer.value)) : answer;
 }
 
-function readError(kind: string): ReadError {
-  return kind === 'offline'
-    ? { kind: 'offline' }
-    : kind === 'unconfirmed'
-      ? { kind: 'unconfirmed' }
-      : { kind: 'unauthenticated' };
-}
-
 export const backendActivityServer: ActivityServer = {
   logActivity: (input, opts) => convert(runCommand<RawActivity, ActivityError>(LOG, { p_entry: wire(input) }, opts)),
   reviseActivity: ({ activityId, baseRevision, entry }, opts) =>
@@ -78,8 +70,6 @@ export const backendActivityServer: ActivityServer = {
   async listActivities(from, to) {
     // A read-only invoker function: row-level security returns the owner's rows only (ADR-009).
     const outcome = await callFunction('strength_list_activities', { p_from: from, p_to: to });
-    return outcome.kind === 'answer'
-      ? ok((outcome.body as RawActivity[]).map(toActivity))
-      : err(readError(outcome.kind));
+    return outcome.kind === 'answer' ? ok((outcome.body as RawActivity[]).map(toActivity)) : err(readError(outcome));
   },
 };

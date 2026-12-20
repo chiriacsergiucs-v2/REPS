@@ -4,7 +4,7 @@
 import type { CivilDate } from '@reps/shared/time';
 import { NUTRIENT_KEYS, perBasisField, type NutrientDraft } from './nutrients.ts';
 import type { FoodEntry } from './types.ts';
-import { BASIS_MEASURE, type LabelEntryDraft } from './validate.ts';
+import { BASIS_MEASURE, type LabelEntryDraft, type MacroValues } from './validate.ts';
 
 /** Decimal text as the form shows it: ro-RO comma (ADR-014); the form accepts both separators. */
 const asTyped = (value: string | null): string => (value === null ? '' : value.replace('.', ','));
@@ -24,6 +24,15 @@ function nutrientsOf(entry: FoodEntry): NutrientDraft {
     if (value !== null) draft[key] = asTyped(value);
   }
   return draft;
+}
+
+/** The macro values the entry carries, unchanged; the form does not show them (Task 772). */
+function macrosOf(entry: FoodEntry): MacroValues {
+  const macros: MacroValues = {};
+  if (entry.proteinPerBasis !== null) macros.proteinPerBasis = entry.proteinPerBasis;
+  if (entry.fatPerBasis !== null) macros.fatPerBasis = entry.fatPerBasis;
+  if (entry.carbohydratePerBasis !== null) macros.carbohydratePerBasis = entry.carbohydratePerBasis;
+  return macros;
 }
 
 /**
@@ -47,6 +56,7 @@ export function prefillCopy(source: FoodEntry, today: CivilDate): CopyDraft {
       entryZone: source.entryZone,
       copiedFrom: source.id,
       nutrients: nutrientsOf(source),
+      macros: macrosOf(source),
     },
     copiedFromDate: source.journalDate,
     markers: ['portionQuantity', 'preparationState'],
@@ -70,5 +80,6 @@ export function draftFromEntry(entry: FoodEntry): LabelEntryDraft {
     entryZone: entry.entryZone,
     copiedFrom: entry.copiedFrom,
     nutrients: nutrientsOf(entry),
+    macros: macrosOf(entry),
   };
 }

@@ -29,7 +29,7 @@ export function ClientSessionScreen() {
   const sessionId = (params.sessionId ?? '') as Uuid;
   const router = useRouter();
   const online = useOnline();
-  const [conn] = useTrainerConnection(relationshipId);
+  const [conn, reloadConnection] = useTrainerConnection(relationshipId);
   const [read, setRead] = useState<Read>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [cleared, setCleared] = useState(false);
@@ -65,6 +65,15 @@ export function ClientSessionScreen() {
     return (
       <Screen>
         <StatusBanner tone="error" message={t('error.denied')} />
+        {back}
+      </Screen>
+    );
+  }
+  if (conn.status === 'error') {
+    // A failed connection read offers Retry and Back, as the client screens do (Task 780).
+    return (
+      <Screen>
+        <RetryLine onRetry={reloadConnection} />
         {back}
       </Screen>
     );

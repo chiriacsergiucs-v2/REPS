@@ -1,7 +1,7 @@
 // Water section of SCR-011 (F-091; screens.md › SCR-011; D-477): the day's water total in millilitres, two quick-add
 // amounts and a typed amount, delete with Undo. Owner-only; no goal, no target, no advice. The save is confirmed
 // before the total changes, as for food entries (F-004).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { Button, EmptyState, MenuButton, TextField, useToast } from '../../../ui-kit/index.ts';
@@ -44,6 +44,8 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const [attempt, setAttempt] = useState(0);
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -62,17 +64,22 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   }, [data, accountId, date, attempt]);
 
   const save = async (ml: number) => {
+    if (inFlight.current) return; // a double tap never sends a second command (Task 774)
     setMessage(null);
     if (!online) {
       setMessage(t('error.offlineWrite'));
       return;
     }
     const input = { journalDate: date, amountMl: ml, entryZone: zone };
+    inFlight.current = true;
+    setBusy(true);
     const saved = await runWithPending(
       pendingKey(accountId, 'food_save_water', date, String(ml)),
       input,
       (operationId) => data.saveWaterEntry(input, { operationId, accountId }),
     );
+    inFlight.current = false;
+    setBusy(false);
     if (!saved.ok) {
       setMessage(t(waterMessage(saved.error)));
       return;
@@ -135,14 +142,14 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
       ) : null}
       <div className="food__row">
         {WATER_QUICK_ML.map((ml) => (
-          <Button key={ml} variant="secondary" onPress={() => void save(ml)}>
+          <Button key={ml} variant="secondary" busy={busy} onPress={() => void save(ml)}>
             {t('food.water.quick', { ml: String(ml) })}
           </Button>
         ))}
       </div>
       <div className="food__row">
         <TextField label={t('food.water.amount')} inputMode="numeric" value={amount} onChange={setAmount} />
-        <Button variant="secondary" onPress={submitTyped}>
+        <Button variant="secondary" busy={busy} onPress={submitTyped}>
           {t('food.water.add')}
         </Button>
       </div>

@@ -77,7 +77,8 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
 
   useEffect(() => {
     if (initial?.preview && attempt === 0) return;
-    if (initial?.error && attempt === 0) return;
+    // An already_connected answer carries no trainer name: read the preview for it (Task 776).
+    if (initial?.error && initial.error.kind !== 'already_connected' && attempt === 0) return;
     let live = true;
     void data.previewInvitation(secret).then((result) => {
       if (!live) return;

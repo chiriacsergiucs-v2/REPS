@@ -10,6 +10,7 @@ import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native'
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
+import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
 import { setsText, shortDate } from './shared.ts';
 
@@ -53,6 +54,20 @@ export function WorkoutsScreen() {
     // Runs once per screen: a launch retry, not a retry on every connectivity change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);
+
+  // The tab stays mounted under the active workout: back from it (finished, discarded or started), read the draft and
+  // the sessions again, without the launch retry above (Task 778).
+  const [refocus, setRefocus] = useState(0);
+  useRefocus(() => setRefocus((n) => n + 1));
+  useEffect(() => {
+    if (refocus === 0 || accountId === null) return;
+    let live = true;
+    void strengthData.loadDraft(accountId).then((r) => live && setDraft(r.ok ? r.value : 'unreadable'));
+    void strengthData.listSessions(null, null).then((r) => live && setSessions(r.ok ? r.value : 'failed'));
+    return () => {
+      live = false;
+    };
+  }, [refocus, accountId]);
 
   if (accountId === null) return null;
 

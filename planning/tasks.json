@@ -41029,6 +41029,1364 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 769,
+      "title": "Clean up the strength data and draft code without changing behavior",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [
+          836
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the two copies of readError in packages/domain-strength/src/data, when the cleanup is done, then one function maps a refused read and both read paths use it, and characterization tests pin the mapping (offline, unconfirmed, unauthenticated, a SQL error) before the merge.",
+          "Given editSet, setWarmup and setEffort in the workout draft model, when the cleanup is done, then they share one set updater and the draft tests pass unchanged.",
+          "Given the cleanup is a refactor, when it is reviewed, then no existing test file changed and the non-test code is not larger (new characterization tests are counted apart)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created by the owner request to run the cleanup-sweep skill for real on packages/domain-strength (findings 1 and 3 of its audit). Findings 2 (one elapsed-time rule), 4 (pass-through Result wrapping in loadDraft and startDraft) and 5 (nested ternary in resumeSet) were left for later. The cross-domain read-error rule is Question 836."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 770,
+      "title": "Make food_search_library and food_meal_ideas callable by a signed-in user",
+      "epic": 162,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a signed-in user, when food_search_library or food_meal_ideas is called, then it answers a typed result instead of failing with permission denied on private.err, private.ok or private.library_recipe_json (supabase/migrations/20261231030300_food_library_recipes.sql:72-84, 20261231030400_food_meal_ideas.sql:16-51), through a new forward-only migration."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). New migration 20261231070100_food_library_reads_as_caller.sql. All 85 migrations applied to a local PostgreSQL 16 with Supabase stubs; as authenticated, food_search_library and food_meal_ideas return ok results and typed invalid answers (before: permission denied for function ok, reproduced). pnpm test:sql not run (no Supabase stack).",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M1 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 771,
+      "title": "Remove catalog-issue photo files when an account is deleted",
+      "epic": 190,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [
+          837
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an account with uploaded catalog-issue photos in bucket food-catalog-issue-photos, when the account is deleted, then the files under its folder are removed too, not only the rows (supabase/migrations/20261222060200_food_catalog_issues.sql:12-66)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). docs/runbooks/account-deletion.md steps 3.1, 3.3 and a step 4 check remove the account folder of food-catalog-issue-photos through Storage. Operator procedure; not rehearsed (no staging, OA-01). Question 837 asks the owner to acknowledge the legal item.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M2 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 772,
+      "title": "Keep protein, fat and carbohydrate when a food entry is edited or copied",
+      "epic": 94,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an entry with protein, fat and carbohydrate values (for example logged from a saved meal), when its portion is edited or the entry is copied, then the three values are kept (packages/domain-food/src/model/prefill-copy.ts:20-27; food_revise_entry sets them null when the keys are absent)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). LabelEntryDraft carries proteinPerBasis, fatPerBasis and carbohydratePerBasis from the entry into edit and copy (validate.ts, prefill-copy.ts). vitest related: 105 files, 1397 tests passed. Limitation: a changed basis keeps the carried macro values.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M3 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 773,
+      "title": "Send the edited payload after a sign-in interrupted a food save",
+      "epic": 14,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a food entry save refused as unauthenticated, when the user signs in again, edits the form and saves, then the new values are sent, not the held old payload (apps/web/src/domains/food/ui/use-save.ts:82)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). use-save.ts holds the intent on screen at each save. vitest related: 90 files, 1224 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M4 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 774,
+      "title": "Write one water entry, target or goal per press",
+      "epic": 91,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the water quick-add, target or goal form, when the button is pressed twice before the first answer, then one command is sent (apps/web/src/domains/food/ui/WaterSection.tsx:64, TargetsSection.tsx:72, GoalForm.tsx:74)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). WaterSection, TargetsSection and GoalForm ignore a press while one is in flight and show busy. vitest related: 91 files, 1228 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M5 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 775,
+      "title": "Show Not found instead of a blank app for a malformed link",
+      "epic": 187,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a web link with a malformed percent escape such as /mancare/%, when it opens, then the Not found screen shows and the app stays mounted (apps/web/src/app/routes.ts:99)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). routes.ts decodes segments in a try; /mancare/% matched no route in a throwaway vitest check (not committed). vitest feature-routes-off passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M6 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 776,
+      "title": "Name the trainer on the already-connected invitation screen",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an invitation code for a trainer the athlete is already connected to, when the invitation screen opens from the code path, then it names the trainer and offers the sharing link instead of \"Ai deja o conexiune cu .\" (apps/web/src/domains/consent/ui/InvitationScreen.tsx:64,79,150)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). InvitationScreen reads the preview for an already_connected answer. Host re-check: consent_preview_invitation answers an alreadyConnected flag, never that error, so the path is unreachable today (Must fix downgraded to Nice). vitest related: 1224 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M7 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 777,
+      "title": "Refresh the mobile food day when the tab is focused again",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the mobile food day screen, when the user returns to it after adding, editing or deleting an entry or changing goals, then the list, totals and progress are read again (apps/mobile/src/features/food/DayScreen.tsx:91-113)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). New apps/mobile/src/features/use-refocus.ts; DayScreen reads again on refocus. Mobile jest tests/ui: 36 suites, 494 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M8 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 778,
+      "title": "Refresh the mobile workouts tab after a workout ends",
+      "epic": 19,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the mobile workouts tab, when the user finishes or discards a workout or starts one and comes back, then the draft state and session list are read again (apps/mobile/src/features/strength/WorkoutsScreen.tsx:27-55)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). WorkoutsScreen reads draft and sessions again on refocus, without the launch retry. Mobile jest tests/ui: 494 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M9 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 779,
+      "title": "Show the connected banner on mobile after accepting an invitation",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the mobile connections tab already mounted, when the athlete accepts an invitation and returns to it, then the connected banner shows (apps/mobile/src/features/consent/ConnectionsScreen.tsx:24)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). ConnectionsScreen reads the accepted note again on refocus. Mobile jest tests/ui: 494 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M10 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 780,
+      "title": "Offer retry when the trainer session screen cannot read the connection",
+      "epic": 22,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the mobile trainer session screen, when reading the connection fails, then an error with Retry and Back shows instead of endless loading (apps/mobile/src/features/coaching/session-screen.tsx:71)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). session-screen.tsx shows RetryLine and Back for a failed connection read. Mobile jest tests/ui: 494 tests passed.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M11 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 781,
+      "title": "Fail the secret scan when a folder it should scan is missing",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "in progress",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given pnpm scan:secrets with a named path or the default apps/web/dist, when that path does not exist, then the scan fails instead of passing with 0 matches (scripts/scan-secrets.mjs:34)."
+        ],
+        "tests": []
+      },
+      "evidence": "PR #393 (open). scan-secrets.mjs exits 2 naming a missing path; checked by hand: a missing path exits 2, existing paths exit 0.",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from M12 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built in PR #393 (owner chose to build every Must fix of the issue ledger). New tests deferred by D-729; rows in planning/test-gaps.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 782,
+      "title": "Page the strength session reads instead of reading the whole history",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a user with a long history, when the journal card, workouts list, exercise history, reassign, trainer widgets or export open, then they read a bounded page or count, not every session with every set (strength_list_sessions(null,null) callers listed in the ledger)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S1 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 783,
+      "title": "Stop silent truncation of unfiltered backend reads at 1000 rows",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a table read through query() with more rows than max_rows, when it is read, then it is filtered on the server (equals) and ordered and paged, or a typed error says it was cut (packages/backend/src/backend.ts:488-509; getFasts; coaching and consent adapters)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S2 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 784,
+      "title": "Time out stalled backend table reads",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a table read that never answers, when 30 seconds pass, then query() answers unconfirmed as callFunction does (packages/backend/src/backend.ts:501, D-451)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S3 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 785,
+      "title": "Lock invitation fields while an accept or create is unconfirmed",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an unconfirmed accept or create invitation (web and mobile), when the user changes the share choices or label, then the held id is not resent with a new payload."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S4 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 786,
+      "title": "One focus-aware load hook in the mobile app",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the mobile features, when a screen loads data, then it uses one hook that reloads on focus (features/useLoad.ts, ui.tsx useLoad, strength/use-keyed-load.ts; dashboard widgets)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S5 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 787,
+      "title": "One device-zone and date-text helper for web and mobile",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given deviceZone (7 copies) and pluralText or shortDate (4 copies), when the cleanup is done, then each lives once in @reps/shared or @reps/i18n."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S6 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 788,
+      "title": "Import i18n sections through the package exports on web",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given web files importing packages/i18n/src/ro-*.ts by relative path, when fixed, then they import @reps/i18n/activity, /widgets and a new /reassign export."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S7 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 789,
+      "title": "One command-error message mapping per domain on web",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the ten copies of the command-error to message mapping in web food and strength, when fixed, then one base mapper is used and unconfirmed shows the same text everywhere."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S8 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 790,
+      "title": "Share readError, canonicalDecimal, decimal math and CSV cell helpers across domain packages",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          836
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the copies listed in the ledger (readError x4, canonicalDecimal x6, scaled decimal math x3, CSV cell x2), when fixed, then each exists once."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S9 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 791,
+      "title": "One dashboard state machine for web and mobile",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given apps/mobile/src/features/dashboard/useDashboard.ts and sync.ts twin of the web dashboard, when fixed, then one platform-neutral module is used by both and the false bundle comment is gone."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S10 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 792,
+      "title": "Stop the web active workout reloading the draft when connectivity flips",
+      "epic": 19,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an active workout on web, when the connection goes off and on, then the draft is not reloaded and the resumed banner does not reappear (apps/web/src/domains/strength/ui/ActiveWorkoutScreen.tsx:165)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S11 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 793,
+      "title": "Ignore stale set prefill answers on mobile",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given two quick Add set presses on different exercises, when the first prefill answers last, then the form keeps the second exercise values (apps/mobile/src/features/strength/ActiveWorkoutScreen.tsx:232-247)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S12 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 794,
+      "title": "Use the food model for suggestion portion energy",
+      "epic": 31,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given SuggestionsCard, when it shows portion energy, then it uses computePortionEnergy (apps/web/src/domains/food/ui/SuggestionsCard.tsx:48)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S13 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 795,
+      "title": "Fix error handling in web transfer, coaching and consent screens",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the cases in ledger S14 (download URL revoked too early, unhandled file read rejection, silent failed deletes, cue read error shown as empty, offline refetch hiding loaded data), when fixed, then each shows a message or keeps the loaded data."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S14 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 796,
+      "title": "Save the import draft only when it changes",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the CSV import wizard, when the user types, then the whole file is not rewritten to IndexedDB on every keystroke (apps/web/src/domains/transfer/ui/DraftKeeper.tsx:17)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S15 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 797,
+      "title": "Apply an app update in a tab opened on first install",
+      "epic": 187,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a tab opened on first install, when an update is applied, then the page reloads (apps/web/src/app/pwa/update.ts:32-35)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S16 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 798,
+      "title": "Hide old client food rows after a re-share on mobile",
+      "epic": 90,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given nutrition revoked and shared again while the trainer screen is open, when it refocuses, then old rows do not show before the new read (apps/mobile/src/features/coaching/client-food-screen.tsx:39, BR-024)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S17 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 799,
+      "title": "Use the configured controller name on the mobile health-consent step",
+      "epic": 1,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a build with the controller name set, when the health-consent step shows, then it names that controller as the privacy notice does (apps/mobile/src/features/identity/ConsentStepScreen.tsx:17,57; placeholder pending Task 707)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S18 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 800,
+      "title": "Write routine item macros that the command validates",
+      "epic": 10,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a routine item saved with protein, fat or carbohydrate, when read back, then the values are kept (supabase/migrations/20261224020100_food_save_routine_item.sql:24,47-61), through a new migration."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S19 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 801,
+      "title": "Return invalid instead of a raw cast error in food commands",
+      "epic": 4,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a malformed id, revision or flag in food_save_saved_meal, food_save_routine_item or the personal food commands, when called, then the answer is typed invalid, not SQLSTATE 22P02."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S20 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 802,
+      "title": "Reject NaN and Infinity in food entry numbers",
+      "epic": 14,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given labelEnergyValue, portionQuantity or a macro of NaN or Infinity, when saved, then the answer is invalid (supabase/migrations/20261216000100_food_goals_nutrients_targets.sql:40-53,68-70)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S21 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 803,
+      "title": "Answer already_open when two devices start a fast at once",
+      "epic": 92,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given two concurrent food_start_fast or reopen calls, when the second hits the one-open index, then it answers already_open, not a raw 23505."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S22 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 804,
+      "title": "Use the set primary key in the import duplicate check",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given transfer_import_batch, when it checks set ids, then it compares uuids so the index is used (supabase/migrations/20261214120000_strength_name_trim.sql:209)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S23 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 805,
+      "title": "Let the demo seed run twice",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the demo seed already applied, when pnpm demo:seed runs again, then it succeeds (supabase/demo/seed.sql:130)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S24 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 806,
+      "title": "Do not mark a scheduled message sent before it is delivered",
+      "epic": 71,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given coaching_dispatch_due_messages, when delivery fails after the claim, then the message can be claimed again (supabase/migrations/20261222050100_coaching_scheduled_messages.sql:126-146); before Task 298 wires it."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S25 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 807,
+      "title": "Limit catalog-issue photo size, type and report size",
+      "epic": 190,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          838
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given the catalog-issue bucket and command, when a file or report exceeds the owner limits, then it is refused."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S26 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 808,
+      "title": "Run script checks from a checkout path with spaces or symlinks",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a checkout path with a space, # or %, when scan:secrets, check:ids and the other guarded scripts run, then they check instead of exiting 0 silently (scripts/scan-secrets.mjs:73 and 7 others)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S27 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 809,
+      "title": "Run SQL tests when a domain model file reached through a package alias changes",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a pull request touching only packages/domain-*/src/model, when the impact matcher decides, then S3 runs if integration tests load that code (scripts/ci/impact-matcher.mjs:133-161)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S28 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 810,
+      "title": "Detect column-level and write grants to anonymous in staging checks",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given a column-level select or any insert, update or delete grant to anon, when staging checks run, then it is reported (scripts/staging-checks.mjs:71-80)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S29 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 811,
+      "title": "Detect task dependency cycles in the planning check",
+      "epic": 194,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given Task A needs B and B needs A, when pnpm plan:check runs, then it fails (scripts/planning/check-planning.mjs:57-67)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S30 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 812,
+      "title": "Retire the one-shot planning migrate script",
+      "epic": 194,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given scripts/planning/migrate.mjs, when run with --out ./planning, then it cannot overwrite the store (delete or resolve paths)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S31 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 813,
+      "title": "Remove the stale docs-only matcher and dead feature-check branch",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given scripts/ci/docs-only-matcher.sh and the not-produced branch of scripts/check-features.mjs, when removed, then CI behaviour is unchanged."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S32 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 814,
+      "title": "Make the reference check fail on an empty id family and share one family table",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given check-refs, check-ids, check-ledgers and check-docs, when an id family has no definitions, then check-refs fails, and the families table exists once."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S33 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 815,
+      "title": "Compare e2e page backgrounds with the design tokens",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given e2e/smoke.spec.ts:30 and layout.spec.ts:29, when e2e resumes (G-124), then the expected background comes from the theme token."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S34 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 816,
+      "title": "Use the shared e2e sign-in helpers in every spec",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given six e2e specs with their own codeFor, signIn and choose, when fixed, then they import e2e/support/stack.ts."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S35 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 817,
+      "title": "One placeholder fill helper in @reps/i18n",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given t, tActivity, tReassign and tWidgets, when fixed, then they share one fill helper and Params type."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S36 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 818,
+      "title": "Readable error text in the native kit on light themes",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given an error under a field on a light theme, when shown, then it meets 4.5:1 contrast (packages/ui-native Checkbox.tsx:49, ChoiceGroup.tsx:60, TextField.tsx:46, Button.tsx:38)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S37 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 819,
+      "title": "Cover month helpers, strength daily series and consent and coaching adapters with tests",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given parseCivilMonth, addMonths, formatMonth, getDailySeries and the consent and coaching data adapters, when the test catch-up runs, then each has a test (rows in planning/test-gaps.md)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S38 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 820,
+      "title": "Use the kit ChoiceGroup and one coaching-consent format helper on mobile",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Given apps/mobile/src/features/ui.tsx ChoiceGroup and the coaching and consent format copies, when fixed, then the kit and one helper are used."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Created from S39 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

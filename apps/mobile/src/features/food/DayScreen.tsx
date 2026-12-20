@@ -21,6 +21,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { useRefocus } from '../use-refocus.ts';
 import { foodRoutes } from '../routes.ts';
 import { MacroTotals, NutrientTotals, TargetProgress } from './DaySections.tsx';
 import { FastingSection } from './FastingSection.tsx';
@@ -81,6 +82,8 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
   const [goals, setGoals] = useState<FoodGoal[]>([]);
   const [attempt, setAttempt] = useState(0);
+  // Back from an entry, goals or another tab: read the day again (Task 777).
+  useRefocus(() => setAttempt((n) => n + 1));
   const [writeError, setWriteError] = useState<string | null>(null);
   const [undo, setUndo] = useState<FoodEntry | null>(null);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);

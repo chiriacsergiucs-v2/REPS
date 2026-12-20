@@ -88,6 +88,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         'apps/mobile/app.config.ts',
         'apps/mobile/eas.json',
       ];
+  // A path that is not there is a failure, not an empty scan: a moved or unwritten build output would otherwise pass
+  // with 0 matches (Task 781). Run the build first for the default apps/web/dist.
+  const missing = dirs.filter((d) => !existsSync(d));
+  if (missing.length) {
+    console.error(`scan-secrets: path not found: ${missing.join(', ')}`);
+    process.exit(2);
+  }
   const hits = scan(dirs);
   for (const hit of hits) console.error(`T-177 secret pattern "${hit.pattern}" at ${hit.file}:${hit.line}`);
   console.log(`scan-secrets: self-test pass; ${dirs.join(', ')}: ${hits.length} match(es)`);

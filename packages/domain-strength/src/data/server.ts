@@ -146,7 +146,8 @@ export function toSession(raw: RawSession): WorkoutSession {
   };
 }
 
-function readError(outcome: { kind: string }): ReadError {
+/** A refused read as a ReadError; shared with the activity adapter so the two strength read paths map alike. */
+export function readError(outcome: { kind: string }): ReadError {
   return outcome.kind === 'offline'
     ? { kind: 'offline' }
     : outcome.kind === 'unconfirmed'

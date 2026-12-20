@@ -33,6 +33,21 @@ Copy the id; from here on, work with the id only.
 
 ## 3. Delete
 
+### 3.1 Note the account's stored photos
+
+Catalog-issue photos (F-135) are files in the private bucket `food-catalog-issue-photos`, under the folder named by the
+account id. The database deletion removes their rows (`food_catalog_issue_photos`), not the files (Task 771). Before
+the deletion, list them:
+
+```sql
+select name from storage.objects
+ where bucket_id = 'food-catalog-issue-photos' and name like '<account id>/%';
+```
+
+Keep the count for step 4. If it is 0, skip step 3.3.
+
+### 3.2 Delete the data
+
 ```sql
 select private.delete_account('<account id>');
 ```
@@ -48,6 +63,12 @@ rest timers, equipment and reminders; imports; its relationships with their gran
 invitations it issued; its own receipts; its pilot roster and pairing rows (allowed even when the pilot frame is
 frozen).
 
+### 3.3 Delete the stored photos
+
+In the provider's Storage page of the same project (the operator's own sign-in), open the bucket
+`food-catalog-issue-photos`, select the folder named by the account id and delete it. Delete through Storage, not with a
+SQL `delete` on `storage.objects`: removing the row there does not remove the file.
+
 ## 4. Verify
 
 ```sql
@@ -58,6 +79,9 @@ select count(*) from auth.users where id = '<account id>';                  -- 0
 select count(*) from public.platform_operations where strpos(result::text, '<account id>') > 0;  -- 0
 -- The full copy now finds nothing to export.
 select private.export_account('<account id>');                              -- {"ok": false, "error": {"kind": "not_found"}}
+-- No stored photo is left (step 3.1 listed them).
+select count(*) from storage.objects
+ where bucket_id = 'food-catalog-issue-photos' and name like '<account id>/%';  -- 0
 ```
 
 Record the outcome (date, `ok`, the receipt count) in the request log, then answer the requester.

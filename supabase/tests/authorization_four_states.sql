@@ -154,9 +154,11 @@ select is(tap.get(:t, '7e580000-0000-4000-8000-0000000000c5'), 'null', 'T-086 th
 select is(tap.food(:t, '7e000000-0000-4000-8000-0000000000c5'), '[]', 'T-086 no food entry is readable');
 select is(tap.names(:t, '7e000000-0000-4000-8000-0000000000c5'), 0::bigint, 'T-086 no exercise name is readable');
 
--- The reads are invoker functions: row-level security decides every row (ADR-009).
-select is((select count(*) from pg_proc where proname in ('strength_list_client_sessions', 'strength_get_client_session',
-  'food_get_client_day') and not prosecdef), 3::bigint, 'T-010 ADR-009 the trainer reads run with the caller''s rights');
+-- The reads are invoker functions: row-level security decides every row (ADR-009). Four functions: the session list
+-- has a three- and a four-argument (p_limit, Task 782) overload; every one runs with the caller's rights.
+select is((select jsonb_build_array(count(*), count(*) filter (where not prosecdef)) from pg_proc
+  where proname in ('strength_list_client_sessions', 'strength_get_client_session', 'food_get_client_day')),
+  '[4, 4]'::jsonb, 'T-010 ADR-009 the trainer reads run with the caller''s rights');
 select is(tap.as_role('anon', null, format('select public.strength_get_client_session(%L::uuid)', tap.s('c2', 8)))
           ->> 'sqlstate', '42501', 'T-010 the anonymous role reaches no trainer read');
 

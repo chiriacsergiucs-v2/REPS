@@ -53,3 +53,11 @@ describe('T-201 start chunks and route chunks', () => {
     expect(result.gzip, `start gzip ${result.gzip} of ${START_GZIP_BUDGET}`).toBeLessThanOrEqual(START_GZIP_BUDGET);
   });
 });
+
+describe('T-201 the activity adapter stays out of the start chunk (Task 88, D-481)', () => {
+  test('T-201 the start chunks do not contain the activity adapter while the build does', async () => {
+    const built = await buildApp();
+    expect(startScripts(built)).not.toContain('strength_log_activity');
+    expect(scripts(built)).toContain('strength_log_activity');
+  });
+});

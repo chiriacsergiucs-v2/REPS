@@ -182,3 +182,50 @@ Not built, with the blocker:
 - Set aside before the run: 225 (device), 228 (owner design choice), 253, 694, 758 (partly done, remainder blocked), 155, 168 (Decide tasks), and the tasks of skipped epics.
 
 Open for the owner: answer the open questions inside ADR-035 to ADR-037; the other blockers above.
+
+## Unblock v1 (2026-12-20)
+
+The owner answered the blockers of the run above through the picker (goal unblock-v1). Pull requests of this step: #348
+(Task 242 fix), #351 (ADR-035 to ADR-037), #353 (planning), #354 (F-052 scope). #349 only adds a history note to Task 294.
+None is merged by the worker; the coordinator merges. Planning edits that `plan:apply` cannot express are by hand with a
+history note "owner decision 2026-12-20"; only Question 771 went through `plan:apply`.
+
+| Id | Subject | Owner answer | Where recorded |
+| -- | ------- | ------------ | -------------- |
+| G1 | Task 230 label length | 1 to 40 characters after trim, typed refusal | Task 230 note (#351); ADR-036 |
+| G2 | Task 316 hard days, target source | integer 0 to 7 in the database (typed error, never clamped), UI default 2 to 5; sources manual, trainer, calculated | Task 316 branch (other worker); not in these PRs |
+| G3 | Task 300 digest | new item = client-authored row in a granted category since the trainer last opened the client; per-(trainer, client) last_seen_at; counts only; Task 108 added to needs, with the digest kind | Tasks 300 and 108 (#353) |
+| G4 | Task 202 meal slots | reference table, renamable slots; OPEN-302 answered by Question 6 | ADR-036 rewritten, Tasks 202 and 230 (#351) |
+| G5 | ADR-035 personal foods | `created_at` date; current non-deleted rows only; Accepted | ADR-035, index, Task 139 (#351) |
+| G6 | not in the request | skipped: no G6 was given to this worker | none |
+| G7 | ADR-037 day review | any edit, add or delete lapses the mark; revision = max revision + count; Proposed | ADR-037, Task 232 (#351) |
+| G8 | Tasks 224, 295 | owner-only, trainer read dropped; Question 116 clause superseded by Questions 67 and 58 | Tasks 224 and 295 re-scoped (#353) |
+| G9 | Task 222 recall sheet | server-side owner-only state, drop "on trainer request", monthly only | not done here: Task 222 is built by another worker |
+| G10 | Tasks 215, 246 | keep refusing offline finish; 246 shrinks to clearer state display; 215 closes | 246 re-scoped, 215 dropped (#353) |
+| G11 | Tasks 279, 324 | recipe tables first | Task 142 already is the recipe-tables task: added to the needs of 279 and 324; no duplicate task (#353) |
+| G12 | Tasks 337, 339 | one routine entity in strength; trainer plan = routine with author different from owner | new Task 766 (ADR draft), 767 (entity); 339 and 337 reordered (#353) |
+| G13a | Task 155 | owner-only schedule, coaching edits later | closed by citation of ADR-034 plus revision 2026-12-20 (#353) |
+| G13b | Task 168 | confirm ADR-034 decision 2 | closed by citation (#353) |
+| G13c | Task 188 | print-to-PDF and CSV, composed in `src/app`, no new edge or dependency | ADR-034 revision, Task 188 partly done (#353) |
+| G15a | Question 771 | local notifications only, FCM auto-init off, verify by network capture | answered by `plan:apply`; acceptance on Task 747 (#353) |
+| PR #348 | Task 242 | remove the ADR-010 revision and C-ST-43, keep code and migration | Task 242 partly done; draft field waits for the Question 62 ruling (#348) |
+| Task 294 | location picker | select F-052, add a tag-data task first | F-052 selected (#354); Task 768 (#353) |
+
+Partial answers, recorded here only (not with `plan:apply`, which would mark them answered and unblock tasks):
+
+- Question 181 (chat after a connection ends): read-only history for both sides, no new messages; the other rules stay open.
+- Question 33 (staging and production): Supabase EU region Frankfurt; the projects are not created.
+- Question 38 (email): Resend; the account and the domain are not set up.
+
+Still open:
+
+- Questions 182 (legal basis, retention: counsel), 45, 127, 170: not decided.
+- F-039 Mark a food journal day as reviewed: not selected; Task 232 is not built until the owner selects it.
+- Task 108 (notification preferences): blocked, F-009 and F-040 are not selected; Task 300 waits for it.
+- F-010 Personal routines, F-058 Keep workout changes separate from the routine and F-024 Planned vs performed are not in `docs/flow-10/selection.json`; Tasks 766, 767, 339 and 337 sit under them.
+- Task 275 FIT source: not decided.
+- Task 324: the library table (`food_library_recipes`, Epic 162) is not built; build own recipes only, or wait.
+- Task 142 acceptance 5 lets a trainer read recipes; no ADR allows it (ADR-035 covers personal foods only).
+- Task 189 adds coaching plan tables, but ADR-034 decision 3 says coaching owns no plan table.
+- Task 295 has no reader for its detail level once the trainer read is dropped.
+- ADR-036 open: the initial meal slots and deleting a used slot. ADR-037: the revision sum can repeat (edit plus delete).

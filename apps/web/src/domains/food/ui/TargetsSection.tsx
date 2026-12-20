@@ -1,7 +1,7 @@
 // Targets section of SCR-056 (F-095; screens.md › SCR-056; D-484): list and add nutrient and water targets. Absolute
 // units only; the unit follows the nutrient; an optional weekday. Owner-only. The save is confirmed before the list
 // changes. No recommendation and no reference value.
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
@@ -46,6 +46,8 @@ export function TargetsSection(props: FoodContext): ReactElement {
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [saved, setSaved] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -70,6 +72,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
   };
 
   const submit = async () => {
+    if (inFlight.current) return; // a double tap never sends a second command (Task 774)
     setSaved(false);
     if (!online) {
       setMessage(t('error.offlineWrite'));
@@ -81,11 +84,15 @@ export function TargetsSection(props: FoodContext): ReactElement {
       return;
     }
     const input = checked.value;
+    inFlight.current = true;
+    setBusy(true);
     const done = await runWithPending(
       pendingKey(accountId, 'food_save_target', input.nutrient, input.effectiveFrom, input.amount),
       input,
       (operationId) => data.saveNutrientTarget(input, { operationId, accountId }),
     );
+    inFlight.current = false;
+    setBusy(false);
     if (!done.ok) {
       setMessage(t(targetMessage(done.error)));
       return;
@@ -161,7 +168,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
           </p>
         ) : null}
         {saved ? <p role="status">{t('food.targets.saved')}</p> : null}
-        <Button variant="primary" onPress={() => void submit()}>
+        <Button variant="primary" busy={busy} onPress={() => void submit()}>
           {t('food.targets.add')}
         </Button>
       </form>

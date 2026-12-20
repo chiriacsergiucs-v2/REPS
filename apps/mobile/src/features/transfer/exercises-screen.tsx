@@ -96,6 +96,7 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
                   {pluralText(t('import.exRows', { n: String(count) }), count)}
                 </AppText>
                 <ChoiceGroup<Choice>
+                  layout="stack"
                   legend={label}
                   value={choiceOf(label)}
                   options={options}

@@ -95,6 +95,7 @@ function RowDialog({
           {...show(errors.date)}
         />
         <ChoiceGroup<LoadUnit>
+          layout="stack"
           legend={t('import.field.unit')}
           value={unit}
           options={[
@@ -268,6 +269,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       {preview ? (
         <>
           <ChoiceGroup<RowStatus | 'all'>
+            layout="stack"
             legend={t('import.filter')}
             value={filter}
             options={[

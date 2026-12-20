@@ -82,6 +82,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
         <>
           <AppText>{file.name}</AppText>
           <ChoiceGroup<Delimiter>
+            layout="stack"
             legend={t('import.delimiter')}
             value={format.delimiter}
             options={[
@@ -92,6 +93,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
             onChange={(delimiter) => updateWizard((s) => ({ format: { ...s.format, delimiter }, fixes: {} }))}
           />
           <ChoiceGroup<DateOrder>
+            layout="stack"
             legend={t('import.dateOrder')}
             value={format.dateOrder}
             options={[
@@ -102,6 +104,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
             onChange={(dateOrder) => updateWizard((s) => ({ format: { ...s.format, dateOrder }, fixes: {} }))}
           />
           <ChoiceGroup<DecimalMark>
+            layout="stack"
             legend={t('import.decimal')}
             value={format.decimalMark}
             options={[

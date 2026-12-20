@@ -51,6 +51,7 @@ function ColumnSelect({
   return (
     <View style={{ gap: 4 }}>
       <ChoiceGroup<string>
+        layout="stack"
         legend={label}
         value={value === null ? NONE : String(value)}
         options={[
@@ -122,6 +123,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
       {select('exercise', 'import.field.exercise')}
       {select('load', 'import.field.load')}
       <ChoiceGroup<'column' | 'fixed'>
+        layout="stack"
         legend={t('import.field.unit')}
         value={m.unitSource}
         options={[
@@ -133,6 +135,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
       {m.unitSource === 'column' ? select('unitColumn', 'import.field.unit') : null}
       {m.unitSource === 'fixed' ? (
         <ChoiceGroup<LoadUnit>
+          layout="stack"
           legend={t('import.unitFixed')}
           value={m.unitFixed}
           options={[
@@ -143,6 +146,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
         />
       ) : null}
       <ChoiceGroup<'total' | 'perSide'>
+        layout="stack"
         legend={t('import.loadReading')}
         value={state.loadReading.kind}
         options={[

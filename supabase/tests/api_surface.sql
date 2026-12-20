@@ -40,6 +40,8 @@ insert into tap.exposed_function values
   ('public.strength_list_activities(date,date)'),                   -- C-ST-33 (Task 84)
   ('public.strength_reassign_sets(uuid[],uuid,uuid)'),              -- C-ST-34 (Task 244)
   ('public.strength_create_location(uuid,text)'),                   -- C-ST-35 (Task 292)
+  ('public.strength_set_location_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-46 (Task 768)
+  ('public.strength_set_exercise_equipment(uuid,uuid,integer,jsonb)'), -- C-ST-47 (Task 768)
   ('public.transfer_export_workouts()');                            -- C-TR-07 (WP-061)
 
 -- transfer import (WP-063, WP-064); one statement of its own so domain lists do not collide.

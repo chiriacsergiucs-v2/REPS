@@ -14871,7 +14871,7 @@
       "title": "Raise the OPEN item for the prep ordering rule and the RecipeStep type",
       "epic": 158,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -14890,11 +14890,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Pull request: this batch (task/b7-ready-2026-12-20). The OPEN item is Question 103, answered 2026-12-17 (longest passive time first, shared ingredient prep done once, portioning last, cooling before storage; the user may reorder manually; decisions.md is frozen, D-728). docs/adr/ADR-039-recipe-step-type.md (Proposed, indexed in docs/adr/ADR-000-index.md) states each ordering question and what the step must carry (acceptance 1) and names the step table food_recipe_steps (acceptance 2); three open questions for the owner (what makes two steps the same prep, the set of step kinds, where a manual order of a library recipe lives). No ordering is coded. Docs checks run locally (see PR). No code.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-114 Batch-prep plan (Prep Session) selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Built in goal ready-2026-12-20 batch B7; ADR-039 proposed for the owner to accept."
         }
       ],
       "was": [

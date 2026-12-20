@@ -60,8 +60,10 @@ later features that only follow it do not count.
 | ADR-035 | `docs/adr/` | pending (Accepted 2026-12-20, decision G5; not built; Tasks 139, then 290) |
 | ADR-036 | `docs/adr/` | pending (Proposed 2026-12-20, rewritten for decision G4; not built; Tasks 202, 230) |
 | ADR-037 | `docs/adr/` | pending (Proposed 2026-12-20, decision G7 applied; not built; Task 232; F-039 not selected) |
+| ADR-038 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 159, then 160) |
+| ADR-039 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 176, then 177) |
 
-Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. A new ADR takes the number after ADR-037.
+Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). A new ADR takes the number after ADR-039.
 
 ## Register
 
@@ -102,6 +104,8 @@ Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to AD
 | [ADR-035](ADR-035-personal-food-trainer-read.md) | Personal foods: trainer read | Accepted (owner, 2026-12-20, G5) | n/a (owner decision) | Trainer with a nutrition grant reads a client's current non-deleted personal foods through `private.can_read`; `entry_date` is the `created_at` date; amends ADR-025 rule 1 for this table only | 009, 025 |
 | [ADR-036](ADR-036-food-entry-meal-slot-and-time.md) | FoodEntry meal slot and entry time | Proposed (owner direction G4, 2026-12-20; not yet accepted) | n/a | Meal slots as a renamable reference table; nullable `meal_slot_id` and `eaten_at` on `food_entries`; `food_revise_entry` takes both; initial slots open; OPEN-302 answered by Question 6 | 009, 012, 013, 026, 034 |
 | [ADR-037](ADR-037-food-day-review.md) | Day review | Proposed (owner direction G7, 2026-12-20; not yet accepted) | n/a | `food_day_reviews` with `revision_seen`; any edit, add or delete lapses the mark; revision = max revision + count; F-039 not selected | 009, 025 |
+| [ADR-038](ADR-038-fuel-rule-type.md) | Carbohydrate timing rule: the FuelRule type | Proposed (Task 159, 2026-12-31; not yet accepted) | n/a | `FuelRule` and its table in food, trainer-written, advisory; weekly cap nullable with no default; Question 101 answered | 009, 025, 034 |
+| [ADR-039](ADR-039-recipe-step-type.md) | Prep ordering rule: the RecipeStep type | Proposed (Task 176, 2026-12-31; not yet accepted) | n/a | `RecipeStep` in table `food_recipe_steps`; ordering by Question 103 in the prep model, manual position wins | 025, 034 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

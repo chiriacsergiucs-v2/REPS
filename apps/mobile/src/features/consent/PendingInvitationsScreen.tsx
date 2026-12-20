@@ -84,7 +84,7 @@ export function PendingInvitationsScreen() {
       {notice ? <StatusBanner message={t('pending.gone')} /> : null}
       {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {list.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
-      {list.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
+      {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && rows.length === 0 ? <AppText color="muted">{t('pending.empty')}</AppText> : null}
       {rows.map((row) => (
         <View key={row.id} style={{ gap: theme.spacing.space2 }}>

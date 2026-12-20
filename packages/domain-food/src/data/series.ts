@@ -3,7 +3,7 @@
 // decimal text, a macro no entry carries is null, never 0), and the nutrient rows of the range from the owner-only view
 // `food_day_nutrients`. The device recomputes nothing (Task 218 AC 2). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the screens take it as a prop. An inverted range is a typed error from the function.
-import { callFunction, query, readError } from '@reps/backend';
+import { callFunction, query, readError, type Truncated } from '@reps/backend';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -20,7 +20,10 @@ export interface FoodSeriesReads {
   /** Days with entries between two civil dates, inclusive, oldest first; a day with none has no element. */
   getDailySeries(from: CivilDate, to: CivilDate): Promise<Result<SeriesDay[], SeriesReadError>>;
   /** The nutrient rows of the same range, one `DayNutrients` per date that has rows. */
-  getNutrientSeries(from: CivilDate, to: CivilDate): Promise<Result<DayNutrients[], Unauthenticated | Transport>>;
+  getNutrientSeries(
+    from: CivilDate,
+    to: CivilDate,
+  ): Promise<Result<DayNutrients[], Unauthenticated | Transport | Truncated>>;
 }
 
 type RawDay = {

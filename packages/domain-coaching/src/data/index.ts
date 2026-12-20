@@ -4,7 +4,7 @@
 // a trainer only while the session is readable (BR-030); the cue for the pair's trainer only (BR-031). These reads pass
 // the door's equality filter (G-026) for the asked session or pair, and keep the same filter on the device as a guard. Screens receive this
 // interface; the find-it harness passes an in-memory implementation (ui-tests.md §2).
-import { callFunction, query, readError } from '@reps/backend';
+import { callFunction, query, readError, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type RunOptions } from '@reps/backend';
 import type { Denied, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -12,7 +12,7 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { Instant } from '@reps/shared/time';
 import type { CoachingError, PreparationNote, SessionComment, SessionNote, UnreadNoteCount } from '../model/types.ts';
 
-export type ReadError = Unauthenticated | Transport;
+export type ReadError = Unauthenticated | Transport | Truncated;
 export type CommandOpts = Pick<RunOptions, 'operationId' | 'accountId'>;
 type Answer<T> = Promise<Result<T, CommandError<CoachingError>>>;
 

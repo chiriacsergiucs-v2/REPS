@@ -30,7 +30,7 @@ export function ClientsScreen() {
         {t('conn.myClients')}
       </AppText>
       {connections.status === 'loading' ? <LoadingLine /> : null}
-      {connections.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {connections.status === 'error' ? <RetryLine onRetry={reload} error={connections.error} /> : null}
       {connections.status === 'ready' && clients.length === 0 ? <AppText>{t('conn.noClients')}</AppText> : null}
       <View style={{ gap: theme.spacing.space2 }}>
         {clients.map((c) => (

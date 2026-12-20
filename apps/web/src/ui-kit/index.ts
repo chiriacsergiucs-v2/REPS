@@ -23,6 +23,7 @@ export { NumberField, type NumberFieldProps } from './NumberField.tsx';
 export { ProgressRing, type ProgressRingProps, type RingTone } from './ProgressRing.tsx';
 export { SaveStatus, type SaveState } from './SaveStatus.tsx';
 export { DeniedState, EmptyState, LoadingState, StatusTag, type StatusTagProps } from './States.tsx';
+export { readFailureText } from './read-failure.ts';
 export { StatTile, type StatTileProps, type Trend } from './StatTile.tsx';
 export { TextField, type TextFieldProps } from './TextField.tsx';
 export { ToastProvider, ToastRegion, useToast, type Toast } from './Toast.tsx';

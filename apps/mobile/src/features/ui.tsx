@@ -9,6 +9,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { useSession } from '../session/session.tsx';
+import { readFailureText } from './read-failure.ts';
 
 /** The signed-in account of the session (Task 707), or a redirect to the sign-in route when there is none. */
 export function useAccountGuard(): { accountId: AccountId } | { redirect: ReactNode } {
@@ -133,10 +134,11 @@ export function LoadingLine() {
   return <AppText color="muted">{t('state.loading')}</AppText>;
 }
 
-export function RetryLine({ onRetry }: { onRetry: () => void }) {
+/** `error` is the failed read's value: a cut read shows its own message (Task 783), any other the generic error. */
+export function RetryLine({ onRetry, error }: { onRetry: () => void; error?: unknown }) {
   return (
     <View style={{ gap: 8 }}>
-      <StatusBanner tone="error" message={t('error.generic')} />
+      <StatusBanner tone="error" message={readFailureText(error)} />
       <Button label={t('action.retry')} variant="secondary" onPress={onRetry} />
     </View>
   );

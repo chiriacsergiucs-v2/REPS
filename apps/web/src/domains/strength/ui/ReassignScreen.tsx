@@ -30,7 +30,7 @@ type Stage =
 
 export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exerciseId: Uuid }): ReactElement {
   const { data, nav, now, zone, sessionEnded, online, accountId, sessionNoteCounts } = ctx;
-  const [loaded, setLoaded] = useState<Loaded | 'loading' | 'failed'>('loading');
+  const [loaded, setLoaded] = useState<Loaded | 'loading' | 'failed' | 'truncated'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<ReadonlySet<Uuid>>(new Set());
   const [targetId, setTargetId] = useState<Uuid | null>(null);
@@ -50,7 +50,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
       if (sessions.ok && exercises.ok) return setLoaded({ sessions: sessions.value, exercises: exercises.value });
       const refused = [sessions, exercises].some((r) => !r.ok && r.error.kind === 'unauthenticated');
       if (refused) sessionEnded();
-      else setLoaded('failed');
+      else setLoaded([sessions, exercises].some((r) => !r.ok && r.error.kind === 'truncated') ? 'truncated' : 'failed');
     });
     return () => {
       live = false;
@@ -90,11 +90,11 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
   );
 
   if (loaded === 'loading') return <LoadingState rows={3} />;
-  if (loaded === 'failed') {
+  if (loaded === 'failed' || loaded === 'truncated') {
     return (
       <section className="strength strength__reassign">
         {title}
-        <p role="alert">{t('error.generic')}</p>
+        <p role="alert">{t(loaded === 'truncated' ? 'state.truncated' : 'error.generic')}</p>
         <Button
           variant="secondary"
           onPress={() => {

@@ -11,7 +11,7 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
-import { Button, DeniedState, LoadingState } from '../ui-kit/index.ts';
+import { Button, DeniedState, LoadingState, readFailureText } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -21,7 +21,7 @@ type Read =
   | { status: 'loading' }
   | { status: 'ready'; session: WorkoutSession; previous: ComparisonSets }
   | { status: 'denied' }
-  | { status: 'error' };
+  | { status: 'error'; error: unknown };
 
 export function ClientSession({
   relationshipId,
@@ -49,7 +49,7 @@ export function ClientSession({
     ]).then(([one, all]) => {
       if (!live) return;
       if (!one.ok) {
-        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error' });
+        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error: one.error });
         return;
       }
       // The comparison list is best effort: without it no "Data trecută" line shows.
@@ -90,7 +90,7 @@ export function ClientSession({
   if (read.status === 'error') {
     return (
       <div className="screen">
-        <p role="alert">{t('error.generic')}</p>
+        <p role="alert">{readFailureText(read.error)}</p>
         <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
           {t('action.retry')}
         </Button>

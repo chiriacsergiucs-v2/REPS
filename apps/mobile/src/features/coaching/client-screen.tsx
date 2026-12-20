@@ -19,7 +19,7 @@ import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 
-type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error' };
+type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error'; error: unknown };
 
 export function ClientScreen() {
   const guard = useAccountGuard();
@@ -47,7 +47,7 @@ export function ClientScreen() {
   if (conn.status === 'error') {
     return (
       <Screen>
-        <RetryLine onRetry={reload} />
+        <RetryLine onRetry={reload} error={conn.error} />
       </Screen>
     );
   }
@@ -105,7 +105,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
     if (!shared || !online) return;
     let live = true;
     void strengthTrainerReads.listClientSessions(clientId).then((found) => {
-      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error' });
+      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;
@@ -124,6 +124,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
         <LoadingLine />
       ) : rows.status === 'error' ? (
         <RetryLine
+          error={rows.error}
           onRetry={() => {
             setRows({ status: 'loading' });
             setAttempt((n) => n + 1);

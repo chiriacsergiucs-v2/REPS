@@ -23,7 +23,7 @@ export interface MyClientsWidgetProps {
 export function MyClientsWidget({ data, hrefs }: MyClientsWidgetProps): ReactElement {
   const [connections, reload] = useLoad(useCallback(() => data.listMyConnections(), [data]));
   if (connections.status === 'loading') return <LoadingState rows={2} />;
-  if (connections.status === 'error') return <RetryBlock onRetry={reload} />;
+  if (connections.status === 'error') return <RetryBlock onRetry={reload} error={connections.error} />;
   const clients = connections.value.filter((c) => c.myPosition === 'trainer');
   if (clients.length === 0) {
     return (

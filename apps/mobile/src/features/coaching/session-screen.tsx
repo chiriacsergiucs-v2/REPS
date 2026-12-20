@@ -20,7 +20,7 @@ type Read =
   | { status: 'loading' }
   | { status: 'ready'; session: WorkoutSession; previous: ComparisonSets }
   | { status: 'denied' }
-  | { status: 'error' };
+  | { status: 'error'; error: unknown };
 
 export function ClientSessionScreen() {
   const guard = useAccountGuard();
@@ -47,7 +47,7 @@ export function ClientSessionScreen() {
     ]).then(([one, all]) => {
       if (!live) return;
       if (!one.ok) {
-        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error' });
+        setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error: one.error });
         return;
       }
       // The comparison list is best effort: without it no "Data trecută" line shows.
@@ -73,7 +73,7 @@ export function ClientSessionScreen() {
     // A failed connection read offers Retry and Back, as the client screens do (Task 780).
     return (
       <Screen>
-        <RetryLine onRetry={reloadConnection} />
+        <RetryLine onRetry={reloadConnection} error={conn.error} />
         {back}
       </Screen>
     );
@@ -109,7 +109,7 @@ export function ClientSessionScreen() {
   if (read.status === 'error') {
     return (
       <Screen>
-        <RetryLine onRetry={reload} />
+        <RetryLine onRetry={reload} error={read.error} />
         {back}
       </Screen>
     );

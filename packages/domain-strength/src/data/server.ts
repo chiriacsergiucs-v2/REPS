@@ -2,7 +2,7 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, readError, type RpcOutcome } from '@reps/backend';
+import { callFunction, query, readError, type RpcOutcome, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
@@ -25,7 +25,7 @@ import type {
 } from '../model/types.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
-export type ReadError = Unauthenticated | Transport;
+export type ReadError = Unauthenticated | Transport | Truncated;
 export type StrengthCommandResult<T> = Promise<Result<T, CommandError<StrengthError>>>;
 export type FinishAnswer = { sessionId: Uuid; revision: number; confirmedAt: Instant; setCount: number };
 export type ReassignAnswer = {

@@ -6,6 +6,7 @@ import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
 import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@reps/domain-strength';
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
@@ -87,7 +88,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       {days.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
       {days.status === 'error' ? (
         <>
-          <StatusBanner tone="error" message={t('calendar.offlineNotLoaded')} />
+          <StatusBanner tone="error" message={readFailureText(days.error, t('calendar.offlineNotLoaded'))} />
           <Button variant="secondary" label={t('action.retry')} onPress={reloadDays} />
         </>
       ) : null}

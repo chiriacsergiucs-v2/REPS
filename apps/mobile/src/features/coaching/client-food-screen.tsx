@@ -75,7 +75,7 @@ export function ClientFoodDayScreen() {
     return (
       <Screen>
         {back}
-        <RetryLine onRetry={reloadConn} />
+        <RetryLine onRetry={reloadConn} error={conn.error} />
       </Screen>
     );
   }

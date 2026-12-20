@@ -1,0 +1,12 @@
+// The text of a failed read's Error state (Task 783): a read cut at the server's row limit says the list is too long
+// instead of the generic error, so a partial list is never shown as the whole one (QG-15).
+import { t } from '@reps/i18n';
+
+/**
+ * `error` is the failed read's value as the screen holds it; anything but a `truncated` kind shows `otherwise`, the
+ * screen's own failure text, or the generic error.
+ */
+export function readFailureText(error?: unknown, otherwise?: string): string {
+  const truncated = typeof error === 'object' && error !== null && (error as { kind?: unknown }).kind === 'truncated';
+  return truncated ? t('state.truncated') : (otherwise ?? t('error.generic'));
+}

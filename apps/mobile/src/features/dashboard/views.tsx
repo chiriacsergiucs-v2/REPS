@@ -32,7 +32,7 @@ function FoodToday() {
   return (
     <View style={{ gap: 8 }}>
       {day.status === 'loading' ? <LoadingLine /> : null}
-      {day.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {day.status === 'error' ? <RetryLine onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
       <Button label={t('journal.seeDay')} variant="secondary" onPress={() => foodRoutes.day(today)} />
@@ -49,7 +49,7 @@ function MyClients() {
   const read = useCallback(() => consentData.listMyConnections(), []);
   const [connections, reload] = useLoad(read);
   if (connections.status === 'loading') return <LoadingLine />;
-  if (connections.status === 'error') return <RetryLine onRetry={reload} />;
+  if (connections.status === 'error') return <RetryLine onRetry={reload} error={connections.error} />;
   const clients = connections.value.filter((c) => c.myPosition === 'trainer');
   if (clients.length === 0) {
     return (
@@ -78,7 +78,7 @@ function PendingInvitations() {
   const read = useCallback(() => consentData.listPendingInvitations(), []);
   const [pending, reload] = useLoad(read);
   if (pending.status === 'loading') return <LoadingLine />;
-  if (pending.status === 'error') return <RetryLine onRetry={reload} />;
+  if (pending.status === 'error') return <RetryLine onRetry={reload} error={pending.error} />;
   if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
   return (
     <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />

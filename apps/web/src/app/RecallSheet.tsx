@@ -40,10 +40,10 @@ export function RecallSheet({
   useEffect(() => {
     let live = true;
     void food.getWeekTotals(weekStart).then((r) => {
-      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+      if (live) setFoodState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed', error: r.error });
     });
     void strength.getWeekSummary(weekStart).then((r) => {
-      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed' });
+      if (live) setStrengthState(r.ok ? { status: 'ready', value: r.value } : { status: 'failed', error: r.error });
     });
     return () => {
       live = false;

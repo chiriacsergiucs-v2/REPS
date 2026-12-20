@@ -189,7 +189,7 @@ function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps,
   return (
     <Section title={t('session.notes')}>
       {notes.status === 'loading' ? <LoadingLine /> : null}
-      {notes.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {notes.status === 'error' ? <RetryLine onRetry={reload} error={notes.error} /> : null}
       {notes.status === 'ready' && notes.value.length === 0 ? <AppText>{t('session.noNotes')}</AppText> : null}
       {notes.status === 'ready'
         ? notes.value.map((n) => <NoteCard key={n.id} note={n} withAuthor onShown={record} />)
@@ -267,7 +267,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
   return (
     <Section title={t('session.comments')}>
       {comments.status === 'loading' ? <LoadingLine /> : null}
-      {comments.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {comments.status === 'error' ? <RetryLine onRetry={reload} error={comments.error} /> : null}
       {live.map((c) => (
         <Card key={c.id}>
           <AppText variant="caption" color="muted">
@@ -393,7 +393,7 @@ function TrainerNotes({
   return (
     <Section title={t('note.mine')}>
       {notes.status === 'loading' ? <LoadingLine /> : null}
-      {notes.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {notes.status === 'error' ? <RetryLine onRetry={reload} error={notes.error} /> : null}
       {mine.map((n) => (
         <NoteCard
           key={n.id}
@@ -439,7 +439,7 @@ function TrainerComments({ sessionId, clientAuthor }: Extract<SessionCoachingPro
   return (
     <Section title={t('note.clientComments')}>
       {comments.status === 'loading' ? <LoadingLine /> : null}
-      {comments.status === 'error' ? <RetryLine onRetry={reload} /> : null}
+      {comments.status === 'error' ? <RetryLine onRetry={reload} error={comments.error} /> : null}
       {comments.status === 'ready' && live.length === 0 ? <AppText>{t('note.noComments')}</AppText> : null}
       {live.map((c) => (
         <Card key={c.id}>

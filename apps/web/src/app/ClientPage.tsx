@@ -11,7 +11,7 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
-import { Button, DeniedState, EmptyState, ListRow, LoadingState } from '../ui-kit/index.ts';
+import { Button, DeniedState, EmptyState, ListRow, LoadingState, readFailureText } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
@@ -19,7 +19,10 @@ import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-sh
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
 type Conn =
-  { status: 'loading' } | { status: 'ready'; value: Connection } | { status: 'missing' } | { status: 'error' };
+  | { status: 'loading' }
+  | { status: 'ready'; value: Connection }
+  | { status: 'missing' }
+  | { status: 'error'; error: unknown };
 
 /** The pair as the trainer of it, refetched on focus; any other answer is "not found" (D-424). */
 export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
@@ -34,7 +37,7 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
         setState(
           found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
         );
-      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error' });
+      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;
@@ -62,7 +65,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   if (conn.status === 'error') {
     return (
       <div className="screen">
-        <p role="alert">{t('error.generic')}</p>
+        <p role="alert">{readFailureText(conn.error)}</p>
         <Button variant="secondary" onPress={reload}>
           {t('action.retry')}
         </Button>
@@ -107,7 +110,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   );
 }
 
-type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error' };
+type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error'; error: unknown };
 
 function Workouts({ connection, online, today }: { connection: Connection; online: boolean; today: CivilDate }) {
   const { data } = useServices();
@@ -127,7 +130,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
     if (!shared || !online) return;
     let live = true;
     void data.strengthTrainer.listClientSessions(clientId).then((found) => {
-      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error' });
+      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;
@@ -152,7 +155,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
         <LoadingState rows={2} />
       ) : rows.status === 'error' ? (
         <p>
-          <span>{t('error.generic')}</span>{' '}
+          <span>{readFailureText(rows.error)}</span>{' '}
           <Button variant="text" onPress={retry}>
             {t('action.retry')}
           </Button>

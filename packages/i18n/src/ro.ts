@@ -43,6 +43,7 @@ const roBase = {
   'state.loading': 'Se încarcă…',
   'state.saving': 'Se salvează…',
   'state.unconfirmed': 'Neconfirmat încă',
+  'state.truncated': 'Lista este prea lungă pentru a fi afișată integral. Restrânge perioada.',
   'state.savedOnDevice': 'Salvat pe acest dispozitiv',
   'error.generic': 'Ceva nu a funcționat. Încearcă din nou.',
   'error.denied': 'Nu mai ai acces la aceste date.',

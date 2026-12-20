@@ -25,7 +25,7 @@ export function ExercisesScreen() {
 function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 3);
-  const [exercises, setExercises] = useState<Exercise[] | 'loading' | 'failed'>('loading');
+  const [exercises, setExercises] = useState<Exercise[] | 'loading' | { error: unknown }>('loading');
   const [picking, setPicking] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -33,7 +33,7 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   }, [ready, ctx.nav]);
   useEffect(() => {
     let live = true;
-    void ctx.data.listExercises().then((r) => live && setExercises(r.ok ? r.value : 'failed'));
+    void ctx.data.listExercises().then((r) => live && setExercises(r.ok ? r.value : { error: r.error }));
     return () => {
       live = false;
     };
@@ -69,7 +69,9 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   return (
     <WizardPage step={3} heading={t('import.exTitle')}>
       {exercises === 'loading' ? <LoadingLine /> : null}
-      {exercises === 'failed' ? <RetryLine onRetry={() => setAttempt((n) => n + 1)} /> : null}
+      {exercises !== 'loading' && !Array.isArray(exercises) ? (
+        <RetryLine error={exercises.error} onRetry={() => setAttempt((n) => n + 1)} />
+      ) : null}
       {labels.length === 0 ? <AppText>{t('import.exNone')}</AppText> : null}
       {Array.isArray(exercises)
         ? labels.map(({ label, rows: count }) => {

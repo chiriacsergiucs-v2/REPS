@@ -52,7 +52,7 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
         <section className="consent__section" aria-labelledby="conn-trainers">
           <h2 id="conn-trainers">{t('conn.myTrainers')}</h2>
           {connections.status === 'loading' ? <LoadingState rows={2} /> : null}
-          {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} /> : null}
+          {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
           {connections.status === 'ready' && trainers.length === 0 ? <EmptyState text={t('conn.noTrainers')} /> : null}
           {trainers.length > 0 ? (
             <ul className="consent__list">
@@ -97,7 +97,7 @@ export function ConnectionsScreen({ data, hrefs, ClientsSlot }: ConnectionsScree
               {clients.length > 0 && ClientsSlot ? <ClientsSlot clients={clients} /> : null}
             </>
           ) : null}
-          {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} /> : null}
+          {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}
           <a className="btn btn--secondary consent__link-button" href={hrefs.invite}>
             <span className="btn__label">{t('conn.invite')}</span>
           </a>

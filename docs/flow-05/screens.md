@@ -35,6 +35,9 @@
   state, even where a screen below writes "Partial — n/a": a timeout shows `k:state.unconfirmed` and
   `k:action.retry`, the retry sends the same operation id with the same payload (BR-019), the input stays read-only
   until a definitive answer, and leaving asks first (SCR-012 pattern). Reads that time out show the Error state.
+- **Cut reads (Task 783).** A read that reaches the server's row limit is not shown as a partial list: its Error state
+  shows `k:state.truncated` "Lista este prea lungă pentru a fi afișată integral. Restrânge perioada." (The list is too
+  long to show in full. Narrow the period.) [P] in place of the generic error, with `k:action.retry`.
 - **Save-status vocabulary** (shared, `CMP-023`): `k:state.saving` "Se salvează…" (Saving…) [P];
   `k:state.unconfirmed` "Neconfirmat încă" (Not yet confirmed) [P]; `k:state.savedOnDevice` "Salvat pe acest dispozitiv"
   (Saved on this device) [P]; `k:action.retry` "Încearcă din nou" (Try again) [P].
@@ -3770,6 +3773,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `state.loading` | Se încarcă… | Loading… | proposed copy |
 | `state.savedOnDevice` | Salvat pe acest dispozitiv | Saved on this device | proposed copy |
 | `state.saving` | Se salvează… | Saving… | proposed copy |
+| `state.truncated` | Lista este prea lungă pentru a fi afișată integral. Restrânge perioada. | The list is too long to show in full. Narrow the period. | proposed copy |
 | `state.unconfirmed` | Neconfirmat încă | Not yet confirmed | proposed copy |
 | `strength.reassign.confirm` | Confirmă mutarea | Confirm the move | proposed copy |
 | `strength.reassign.link` | Mută seturi la alt exercițiu | Move sets to another exercise | proposed copy |
@@ -3809,7 +3813,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 742 keys; 664 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 743 keys; 665 proposed copy, 68 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

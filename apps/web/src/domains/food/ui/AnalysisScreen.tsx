@@ -27,7 +27,7 @@ export interface AnalysisScreenProps {
 }
 
 type View =
-  | { phase: 'idle'; problem?: 'invalid' | 'missing' | 'failed' }
+  | { phase: 'idle'; problem?: 'invalid' | 'missing' | 'failed' | 'truncated' }
   | { phase: 'loading' }
   | { phase: 'empty'; from: CivilDate; to: CivilDate }
   | { phase: 'table'; from: CivilDate; to: CivilDate; totals: NutrientTotal[] };
@@ -44,7 +44,7 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
     if (a.value > b.value) return setView({ phase: 'idle', problem: 'invalid' });
     setView({ phase: 'loading' });
     const rows = await load(a.value, b.value);
-    if (!rows.ok) return setView({ phase: 'idle', problem: 'failed' });
+    if (!rows.ok) return setView({ phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' });
     const analysed = analyseNutrients(rows.value, a.value, b.value);
     if (!analysed.ok) return setView({ phase: 'idle', problem: 'invalid' });
     const any = analysed.value.some((n) => n.entriesWithValue > 0 || n.incompleteCount > 0);
@@ -62,6 +62,7 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
             invalid: 'food.report.rangeInvalid',
             missing: 'food.report.rangeMissing',
             failed: 'food.report.loadFailed',
+            truncated: 'state.truncated',
           } as const
         )[view.problem]
       : null;

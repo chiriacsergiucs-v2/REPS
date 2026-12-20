@@ -142,7 +142,8 @@ export function Estimated1RM({ exerciseId }: { exerciseId: string | undefined })
       key={id}
       read={async () => {
         const [sessions, exercises] = await Promise.all([ctx.data.listSessions(null, null), ctx.data.listExercises()]);
-        if (!sessions.ok || !exercises.ok) return err('read');
+        if (!sessions.ok) return err(sessions.error);
+        if (!exercises.ok) return err(exercises.error);
         return ok({ sessions: sessions.value, exercises: exercises.value });
       }}
     >
@@ -228,7 +229,8 @@ export function ExerciseReminders(): ReactElement | null {
     <Loaded
       read={async () => {
         const [reminders, exercises] = await Promise.all([ctx.data.reminders(), ctx.data.listExercises()]);
-        if (!reminders.ok || !exercises.ok) return err('read');
+        if (!reminders.ok) return err(reminders.error);
+        if (!exercises.ok) return err(exercises.error);
         return ok({ reminders: reminders.value, exercises: exercises.value });
       }}
     >

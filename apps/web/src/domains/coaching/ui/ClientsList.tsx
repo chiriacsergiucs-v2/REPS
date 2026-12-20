@@ -10,7 +10,7 @@ import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import type { Connection } from '../../consent/index.ts';
-import { Button, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
 
 export interface ClientsListProps {
   clients: ReadonlyArray<Connection>;
@@ -20,7 +20,7 @@ export interface ClientsListProps {
   thisWeek: CivilDate;
 }
 
-type Load = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; tags: WeekTag[] };
+type Load = { status: 'loading' } | { status: 'failed'; error: unknown } | { status: 'ready'; tags: WeekTag[] };
 
 const label = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
 
@@ -98,7 +98,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
   useEffect(() => {
     let live = true;
     void tags.listWeekTags(weekStart).then((r) => {
-      if (live) setLoad(r.ok ? { status: 'ready', tags: r.value } : { status: 'failed' });
+      if (live) setLoad(r.ok ? { status: 'ready', tags: r.value } : { status: 'failed', error: r.error });
     });
     return () => {
       live = false;
@@ -135,7 +135,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
       {load.status === 'loading' ? <LoadingState rows={2} /> : null}
       {load.status === 'failed' ? (
         <div role="alert">
-          <p>{t('coaching.tags.loadFailed')}</p>
+          <p>{readFailureText(load.error, t('coaching.tags.loadFailed'))}</p>
           <Button variant="secondary" onPress={reload}>
             {t('action.retry')}
           </Button>

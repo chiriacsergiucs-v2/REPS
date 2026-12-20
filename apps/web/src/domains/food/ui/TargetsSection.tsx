@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, ChoiceGroup, EmptyState, NumberField, TextField } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, EmptyState, NumberField, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import {
   formatAmount,
   TARGET_NUTRIENTS,
@@ -36,7 +36,7 @@ const mlFormat = new Intl.NumberFormat(LOCALE);
 export function TargetsSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
   const [targets, setTargets] = useState<NutrientTarget[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<string | null>(null);
@@ -51,8 +51,8 @@ export function TargetsSection(props: FoodContext): ReactElement {
       if (!live) return;
       if (result.ok) {
         setTargets(result.value);
-        setFailed(false);
-      } else setFailed(true);
+        setFailed(null);
+      } else setFailed({ error: result.error });
     });
     return () => {
       live = false;
@@ -101,7 +101,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
       <h2 id="food-targets-title" className="food__section-title">
         {t('food.targets.title')}
       </h2>
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
       {targets && targets.length === 0 ? <EmptyState text={t('food.targets.empty')} /> : null}
       {targets && targets.length > 0 ? (
         <ul className="food__list">

@@ -8,6 +8,7 @@ import { fastDuration, foodData, type Fast, type FastError } from '@reps/domain-
 import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
+import { readFailureText } from '../read-failure.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
@@ -110,19 +111,22 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
   const theme = useTheme();
   const { zone, online, now: clock } = useJournalContext();
   // The result is stored with the account it belongs to (no other account's fasts).
-  const [stored, setStored] = useState<{ key: string; fasts: Fast[] | null } | null>(null);
+  const [stored, setStored] = useState<{ key: string; fasts: Fast[] | null; error?: unknown } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState<Instant>(clock);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [editing, setEditing] = useState<Fast | null>(null);
   const fasts = stored?.key === accountId ? stored.fasts : null;
-  const failed = stored?.key === accountId && stored.fasts === null;
+  const failed = stored?.key === accountId && stored.fasts === null ? stored : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     let live = true;
     void foodData.getFasts().then((result) => {
-      if (live) setStored({ key: accountId, fasts: result.ok ? result.value : null });
+      if (live)
+        setStored(
+          result.ok ? { key: accountId, fasts: result.value } : { key: accountId, fasts: null, error: result.error },
+        );
     });
     return () => {
       live = false;
@@ -187,7 +191,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
         {t('food.fasting.title')}
       </AppText>
       {message && editing === null ? <StatusBanner tone="error" message={t(message)} /> : null}
-      {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
       {fasts && open ? (
         <>
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>

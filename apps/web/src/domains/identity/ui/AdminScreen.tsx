@@ -14,7 +14,7 @@ import {
 import { newOperationId } from '@reps/backend';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { Button, ChoiceGroup } from '../../../ui-kit/index.ts';
+import { Button, ChoiceGroup, readFailureText } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
 import type { AppSettingKey, AppSettings } from '@reps/domain-identity/model';
 
@@ -27,7 +27,7 @@ type Status = 'saved' | 'stale' | 'denied' | 'failed' | null;
 
 export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactElement {
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
   const [status, setStatus] = useState<Status>(null);
   // Bumped by Retry and after each answered write, so the settings are read again.
   const [reads, setReads] = useState(0);
@@ -42,10 +42,10 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
       if (!live) return;
       if (read.ok) {
         setSettings(read.value);
-        setFailed(false);
+        setFailed(null);
         saveDefaults(read.value.defaults);
         applyAppearance();
-      } else setFailed(true);
+      } else setFailed({ error: read.error });
     });
     return () => {
       live = false;
@@ -70,7 +70,7 @@ export function AdminScreen({ identity, accountId }: AdminScreenProps): ReactEle
         <h1 tabIndex={-1} className="screen__title">
           {t('admin.title')}
         </h1>
-        <p role="alert">{t('error.generic')}</p>
+        <p role="alert">{readFailureText(failed.error)}</p>
         <Button variant="secondary" onPress={() => setReads((n) => n + 1)}>
           {t('action.retry')}
         </Button>

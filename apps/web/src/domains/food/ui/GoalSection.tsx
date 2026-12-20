@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { EmptyState } from '../../../ui-kit/index.ts';
+import { EmptyState, readFailureText } from '../../../ui-kit/index.ts';
 import { resolveGoal, type FoodGoal, type GoalInput } from '@reps/domain-food/model';
 import { GoalForm } from './GoalForm.tsx';
 import { energyText, type FoodContext } from './shared.ts';
@@ -12,7 +12,7 @@ import { energyText, type FoodContext } from './shared.ts';
 export function GoalSection(props: FoodContext): ReactElement {
   const { data, accountId, today, online } = props;
   const [goals, setGoals] = useState<FoodGoal[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -22,8 +22,8 @@ export function GoalSection(props: FoodContext): ReactElement {
       if (!live) return;
       if (result.ok) {
         setGoals(result.value);
-        setFailed(false);
-      } else setFailed(true);
+        setFailed(null);
+      } else setFailed({ error: result.error });
     });
     return () => {
       live = false;
@@ -48,7 +48,7 @@ export function GoalSection(props: FoodContext): ReactElement {
       <h2 id="food-goals-title" className="food__section-title">
         {t('food.goals.title')}
       </h2>
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
       {goals && !own && !trainer ? <EmptyState text={t('food.goals.none')} /> : null}
       {own ? (
         <p className="food__totals">

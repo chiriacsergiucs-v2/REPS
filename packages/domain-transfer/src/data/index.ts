@@ -6,7 +6,7 @@
 // exercise list and the session list are strength's own reads (transfer → strength is a V1 edge). The export is a
 // read that records one event; it takes no parameter, so only the caller's own rows come back (AC-F060-03). The
 // find-it harness passes an in-memory `TransferData`.
-import { callFunction, readError } from '@reps/backend';
+import { callFunction, readError, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import {
   importDraftStore,
@@ -36,7 +36,7 @@ import {
 } from '../model/index.ts';
 
 export type { FoodExportError };
-export type ReadError = Unauthenticated | Transport;
+export type ReadError = Unauthenticated | Transport | Truncated;
 
 export interface TransferData {
   /** C-ST-01 with an empty text: every own exercise (SCR-052). */

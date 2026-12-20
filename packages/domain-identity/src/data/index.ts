@@ -12,6 +12,7 @@ import {
   verifyEmailCode,
   type AuthRefusal,
   type BackendSession,
+  type Truncated,
   readError,
 } from '@reps/backend';
 import { runCommand, type CommandError } from '@reps/backend';
@@ -58,14 +59,14 @@ export interface IdentityData {
   /** C-ID-04. Ends the session on this device; the account's draft stays on the device (F-001 E2). */
   signOut(): Promise<void>;
   /** C-ID-05. */
-  getMyProfile(): Promise<Result<Profile, Unauthenticated | Transport>>;
+  getMyProfile(): Promise<Result<Profile, Unauthenticated | Transport | Truncated>>;
   /** C-ID-06. */
   updateDisplayName(
     input: { displayName: string | null },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<Profile, CommandError<Invalid<'displayName'>>>>;
   /** C-ID-09. Every health consent record of the account (own rows only, row-level security). */
-  getHealthConsents(): Promise<Result<HealthConsent[], Unauthenticated | Transport>>;
+  getHealthConsents(): Promise<Result<HealthConsent[], Unauthenticated | Transport | Truncated>>;
   /** C-ID-07. Gives consent to the text version shown (`HEALTH_CONSENT_VERSION`); answers the current record. */
   giveHealthConsent(opts: {
     operationId: OperationId;
@@ -79,7 +80,7 @@ export interface IdentityData {
   /** C-ID-10 (Task 694). The caller's own admin status; it only shows or hides the entry, the database decides. */
   isAdmin(): Promise<Result<boolean, Unauthenticated | Transport>>;
   /** C-ID-11. The app settings every signed-in account reads (defaults, and the glass limit). */
-  getAppSettings(): Promise<Result<AppSettings, Unauthenticated | Transport>>;
+  getAppSettings(): Promise<Result<AppSettings, Unauthenticated | Transport | Truncated>>;
   /** C-ID-12. Admin only; a non-admin gets `denied` and nothing is stored. Idempotent by operation id. */
   setAppSetting(
     input: { key: AppSettingKey; value: string; baseRevision: number },

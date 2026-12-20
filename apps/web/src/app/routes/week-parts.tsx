@@ -4,14 +4,14 @@ import { useId, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, pluralText, t } from '@reps/i18n';
 import { formatDayTotals, type WeekTotals } from '../../domains/food/index.ts';
 import type { WeekSummary } from '../../domains/strength/index.ts';
-import { EmptyState, LoadingState } from '../../ui-kit/index.ts';
+import { EmptyState, LoadingState, readFailureText } from '../../ui-kit/index.ts';
 
 export { pluralText };
 /** The week's lines as the day formatter reads them: one line per unit, kcal first, each total rounded once. */
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
 export const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
-export type Load<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; value: T };
+export type Load<T> = { status: 'loading' } | { status: 'failed'; error: unknown } | { status: 'ready'; value: T };
 
 function Section({ heading, children }: { heading: string; children: ReactNode }): ReactElement {
   const id = useId();
@@ -29,7 +29,7 @@ export function FoodPart({ state }: { state: Load<WeekTotals> }): ReactElement {
   if (state.status === 'failed') {
     return (
       <Section heading={heading}>
-        <p role="alert">{t('weekly.loadFailed')}</p>
+        <p role="alert">{readFailureText(state.error, t('weekly.loadFailed'))}</p>
       </Section>
     );
   }
@@ -60,7 +60,7 @@ export function StrengthPart({ state }: { state: Load<WeekSummary | null> }): Re
   if (state.status === 'failed') {
     return (
       <Section heading={heading}>
-        <p role="alert">{t('weekly.loadFailed')}</p>
+        <p role="alert">{readFailureText(state.error, t('weekly.loadFailed'))}</p>
       </Section>
     );
   }

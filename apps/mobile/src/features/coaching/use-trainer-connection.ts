@@ -6,7 +6,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useReloadOnFocus } from '../ui.tsx';
 
 export type TrainerConnection =
-  { status: 'loading' } | { status: 'ready'; value: Connection } | { status: 'missing' } | { status: 'error' };
+  | { status: 'loading' }
+  | { status: 'ready'; value: Connection }
+  | { status: 'missing' }
+  | { status: 'error'; error: unknown };
 
 export function useTrainerConnection(relationshipId: Uuid): [TrainerConnection, () => void] {
   const [state, setState] = useState<TrainerConnection>({ status: 'loading' });
@@ -19,7 +22,7 @@ export function useTrainerConnection(relationshipId: Uuid): [TrainerConnection, 
         setState(
           found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
         );
-      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error' });
+      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;

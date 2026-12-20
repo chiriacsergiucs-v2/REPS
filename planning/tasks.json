@@ -12750,7 +12750,8 @@
       "needs": {
         "questions": [
           53,
-          111
+          111,
+          788
         ],
         "tasks": [
           131
@@ -12771,6 +12772,10 @@
         {
           "date": "2026-12-20",
           "note": "F-125 Insights and long-term trend analysis selected into the approved scope (owner, request of 2026-12-20, C5)."
+        },
+        {
+          "date": "2026-12-31",
+          "note": "Not built (goal ready-2026-12-20, batch B7): acceptance 4 [VERIFY] says the device-side moving average beside the rule that device code never recomputes day totals is settled by the owner or an ADR cite before merge, and no ADR or answer settles it; Question 111 also gives no smoothing factor and no measure for best and worst day (an owner fact, operating-model §7.2 item 4). Raised as Question 788. The data adapter half already exists: packages/domain-food/src/data/series.ts getDailySeries calls food_daily_series (Task 131)."
         }
       ],
       "was": [

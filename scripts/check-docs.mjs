@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { isProposal } from './lib/id-families.mjs';
 
 const errors = [];
 const read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : (errors.push(`missing file: ${p}`), ''));
@@ -82,7 +83,7 @@ const walkDocs = (d) =>
     const p = join(d, n);
     return statSync(p).isDirectory() ? walkDocs(p) : /\.(md|json)$/.test(p) ? [p] : [];
   });
-for (const file of walkDocs('docs').filter((f) => !f.startsWith('docs/flow-09/review-pass-')))
+for (const file of walkDocs('docs').filter((f) => !isProposal(f)))
   for (const hit of placeholders(readFileSync(file, 'utf8'))) errors.push(`${file}:${hit} unrendered placeholder`);
 
 if (errors.length) {

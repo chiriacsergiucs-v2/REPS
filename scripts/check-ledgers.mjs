@@ -6,6 +6,7 @@
 // first: injected defects must fail.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { isProposal } from './lib/id-families.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 const BACKLOG_HEAD = ['ID', 'Item', 'Status', 'Evidence'];
@@ -19,7 +20,7 @@ const NONE = new Set(['', '—', '-']);
 // and the review passes are skipped, as in check-refs.mjs: their sources are checked.
 const FOREIGN_FILES = new Set(['docs/flow-01/engineering-reference.md', 'docs/flow-01/delivery-trace.md']);
 const FOREIGN_LINE = /\bFB\b|Furniture Builder|\bDT\b|\bER §|docs\/adr\/GAPS\.md/;
-const SKIPPED = (p) => p.startsWith('docs/flow-09/review-pass-') || p === 'docs/flow-09/integrated-baseline-draft.md';
+const SKIPPED = isProposal;
 
 /** Rows of the first table whose header equals `head`; errors for a missing or different header. */
 function table(text, head, file, errors) {

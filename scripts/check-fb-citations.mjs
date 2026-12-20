@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { isMain } from './lib/is-main.mjs';
 
 const BASELINE = 'docs/flow-09/fb-citations-baseline.json';
 const NAME = 'Furniture Builder';
@@ -151,4 +152,4 @@ function main() {
 const header = () =>
   'G-005: Furniture Builder mentions that had no citation form when the check was added. Fix one and run --write; a new uncited mention fails the check.';
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

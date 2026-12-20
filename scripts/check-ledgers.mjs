@@ -6,6 +6,7 @@
 // first: injected defects must fail.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { isMain } from './lib/is-main.mjs';
 
 const BACKLOG_HEAD = ['ID', 'Item', 'Status', 'Evidence'];
 const GAP_HEAD = ['ID', 'Item', 'Blocker', 'Unblocked by', 'Cost', 'Status', 'Evidence'];
@@ -139,7 +140,7 @@ export function selfTest(real) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const real = load();
   const { errors, summary } = analyze(real);
   const all = [...selfTest(real).map((p) => `self-test: ${p}`), ...errors];

@@ -5,6 +5,7 @@
 // copy register in docs/flow-05/screens.md; without it the register must already equal the regenerated one.
 // A negative self-test runs first: corrupted in-memory copies of the real files must fail the named check.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { isMain } from './lib/is-main.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const FILES = {
@@ -260,4 +261,4 @@ function main() {
   process.exit(fails.length ? 1 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

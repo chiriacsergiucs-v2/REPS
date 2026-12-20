@@ -4,13 +4,13 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { MAPPING_PATH, planTaskIds, validateMapping } from '../docs/research/dashboard/workspace/model/mapping.mjs';
 import {
   MILESTONE_EVIDENCE_PATH,
   planMilestoneGates,
   validateMilestoneEvidence,
 } from '../docs/research/dashboard/workspace/model/milestone-evidence.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 // Pin the owner-preserved records from main 3d4ea9df; update only through reviewed change control.
 // This is an integrity guard, not a signature or proof of human authorization. Ledger evidence remains separate.
@@ -464,4 +464,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

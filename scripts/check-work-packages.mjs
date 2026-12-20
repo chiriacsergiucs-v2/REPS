@@ -10,6 +10,7 @@
 // 2026-12-18; docs/flow-07/change-management.md section 5). The totals of the frozen files count only what the frozen
 // packages cover.
 import { readFileSync, readdirSync } from 'node:fs';
+import { isMain } from './lib/is-main.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 const KEYS = [
@@ -255,7 +256,7 @@ export function selfTest(real) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const real = load();
   const all = [...selfTest(real).map((p) => `self-test: ${p}`), ...analyze(real).errors];
   if (all.length) {

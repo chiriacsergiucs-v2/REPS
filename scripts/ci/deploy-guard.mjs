@@ -7,7 +7,7 @@
 //   workflow_dispatch (rollback, input `sha`): the sha must be a full 40-hex commit, an ancestor of (or equal to) `main`,
 //     with a recorded successful `verify` check run; otherwise exit 1 with the reason (fail closed).
 import { appendFileSync, readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -92,7 +92,7 @@ async function main() {
   process.exit(1);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   main().catch((error) => {
     console.error(`::error::deploy guard: ${error.message}`);
     process.exit(1);

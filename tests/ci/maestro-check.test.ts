@@ -10,10 +10,10 @@ import { checkFlow, readFlow, routePaths } from '../../scripts/maestro-check.mjs
 let root = '';
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'reps-maestro-'));
-  mkdirSync(join(root, 'scripts'));
+  mkdirSync(join(root, 'scripts/lib'), { recursive: true });
   mkdirSync(join(root, 'packages/i18n'), { recursive: true });
   mkdirSync(join(root, 'apps/mobile'), { recursive: true });
-  for (const script of ['maestro-check.mjs', 'scan-secrets.mjs'])
+  for (const script of ['maestro-check.mjs', 'scan-secrets.mjs', 'lib/is-main.mjs'])
     cpSync(`scripts/${script}`, join(root, 'scripts', script));
   cpSync('packages/i18n/src', join(root, 'packages/i18n/src'), { recursive: true });
   cpSync('packages/shared', join(root, 'packages/shared'), { recursive: true });

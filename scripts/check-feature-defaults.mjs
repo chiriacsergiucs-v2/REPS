@@ -6,6 +6,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { definitions, isScanned } from './check-ids.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 export const REF = /^(?:D-\d{3}|OPEN-\d{3}|ADR-\d{3})$/;
 const CITED = /\b(?:D-\d{3}|OPEN-\d{3}|ADR-\d{3})\b/g;
@@ -46,7 +47,7 @@ function load() {
   return { features: JSON.parse(readFileSync('docs/flow-02/features.json', 'utf8')), defined: definitions(files) };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const { features, defined } = load();
   const errors = checkDefaults(features, defined);
   if (errors.length) {

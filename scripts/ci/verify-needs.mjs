@@ -2,7 +2,7 @@
 // The `verify` aggregate (WP-012; QG-01, D-608): the only required check. Reads `toJSON(needs)` from $NEEDS.
 // Every required stage must succeed. Only the tested impact matcher (T-218) can exempt isolated runtime stages.
 // S0 and S1 never skip. A missing stage fails, so removing a job cannot pass silently.
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 export const STAGES = {
   changes: 'S0',
@@ -62,7 +62,7 @@ export function evaluate(needs, event = 'push', release = false) {
   return { docsOnly, failed, lines };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   let needs;
   try {
     needs = JSON.parse(process.env.NEEDS ?? '');

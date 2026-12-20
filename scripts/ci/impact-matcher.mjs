@@ -2,7 +2,7 @@
 // Conservative PR and verified main-push stage selection. A policy change, unknown path or ambiguous diff runs everything.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 const FULL = 'full';
 const DOC = 'docs';
@@ -209,7 +209,7 @@ export function needsMobile(input, event, release = false, mainSafe = false) {
 // Usage: impact-matcher.mjs [--sql|--mobile] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
 // whether S3 must run, with --mobile whether S4 mobile must run (true or false), instead of the impact; any error
 // prints true.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const flag = ['--sql', '--mobile'].includes(process.argv[2]) ? process.argv[2] : undefined;
   const [event, release, mainSafe] = process.argv.slice(flag ? 3 : 2);
   const input = readFileSync(0, 'utf8');

@@ -2,7 +2,7 @@
 // `pnpm docs:check` (QG-11): runs every documentation check, in parallel, and reports every failure in one pass
 // instead of stopping at the first (D-724). A stale generated file is fixed with `pnpm docs:generate`.
 import { spawn } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 
 export const CHECKS = [
   ['scripts/check-docs.mjs'],
@@ -38,7 +38,7 @@ export async function runAll(checks = CHECKS, print = (s) => process.stdout.writ
   return results.filter((r) => r.code !== 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const failed = await runAll();
   if (failed.length) {
     console.error(

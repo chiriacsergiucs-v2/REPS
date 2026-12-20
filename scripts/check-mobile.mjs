@@ -14,9 +14,9 @@
 // A negative self-test runs first on synthetic fixtures, so a broken checker cannot pass silently. Exit 0 = pass.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import { PATTERNS } from './scan-secrets.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 const SIGNING_FILE = /\.(?:jks|keystore|p8|p12|pfx|mobileprovision|pem|key|cer)$|(?:^|\/)credentials\.json$/i;
 const SECRET_KEY = /secret|password|passwd|private[-_]?key|api[-_]?key(?!id)|access[-_]?token|auth[-_]?token|signing/i;
@@ -299,4 +299,4 @@ function run() {
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run();
+if (isMain(import.meta.url)) run();

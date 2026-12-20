@@ -11,10 +11,10 @@
 // fails. A negative self-test runs first on synthetic fixtures, so a broken checker cannot pass silently. Exit 0 = pass.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import { ro } from '../packages/i18n/src/ro.ts';
 import { PATTERNS } from './scan-secrets.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 const ROOT = 'apps/mobile';
 const COMMANDS = new Set([
@@ -175,4 +175,4 @@ function run() {
   );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) run();
+if (isMain(import.meta.url)) run();

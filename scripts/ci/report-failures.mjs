@@ -5,7 +5,7 @@
 // unless the reports cannot be read; the pass/fail decision is scripts/ci/verify-needs.mjs.
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 const T_ID = /\bT-\d{3}\b/g;
 
@@ -49,7 +49,7 @@ function reportFiles(dir) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const dir = process.argv[2] ?? 'reports';
   let needs = {};
   try {

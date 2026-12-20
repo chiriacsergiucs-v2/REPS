@@ -5,7 +5,7 @@
 // commit belongs to exactly one merged, non-release pull request into `main`. Anything else, including any error or a
 // missing or pending run, is `false` and the push runs every stage. The decision is fail-closed by construction.
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -63,7 +63,7 @@ export function fromEnvironment(env = process.env) {
 
 // Usage (CI): EVENT, GITHUB_REF, PUSH_FORCED, PUSH_BEFORE, GITHUB_REPOSITORY, GITHUB_SHA and GH_TOKEN set; prints true
 // or false. Any error prints false.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   let result = false;
   try {
     result = decideMainSafe(fromEnvironment());

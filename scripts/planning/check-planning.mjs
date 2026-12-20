@@ -3,9 +3,9 @@
 // `pnpm docs:check`; run alone with `pnpm plan:check`. It reads the frozen sources independently of the migration's
 // parsers, so a record lost or duplicated by the migration, or a later edit that drops one, fails the build.
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { definedIds, read, readJson } from './lib.mjs';
+import { isMain } from '../lib/is-main.mjs';
 
 /** Reads the store under `root`. */
 export function loadStore(root) {
@@ -159,7 +159,7 @@ export function checkPlanning(root, store = loadStore(root)) {
   return { errors, summary };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const { errors, summary } = checkPlanning(process.argv[2] ?? '.');
   if (errors.length) {
     console.error(`plan:check failed (${errors.length}):\n- ${errors.slice(0, 50).join('\n- ')}`);

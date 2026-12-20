@@ -7,7 +7,7 @@
 // (HIDDEN_EPICS) are internal, so both are left out. tests/docs/presentation.test.mjs checks both.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 
 const TEMPLATE = 'scripts/presentation/page.template.html';
 const DRAWINGS = 'docs/ui-inventory/drawings';
@@ -113,7 +113,7 @@ export function buildPresentation(root = '.') {
     .replace('<!--@@TEMPLATES@@-->', () => templates);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const out = process.argv[2];
   if (!out) {
     console.error('Usage: node scripts/build-presentation.mjs <out.html>');

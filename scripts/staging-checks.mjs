@@ -13,7 +13,7 @@
 //                             recorded reason while no production project exists (D-715)
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 
 /** The environment settings each step needs (environments-and-operations.md §2). */
 export const SETTINGS = {
@@ -192,4 +192,4 @@ async function main() {
   process.exit(2);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main();
+if (isMain(import.meta.url)) await main();

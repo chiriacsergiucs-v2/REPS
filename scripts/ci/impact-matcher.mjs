@@ -113,6 +113,16 @@ export function classify(input, event, release = false, mainSafe = false) {
       /^goals\/reports\/.+\.md$/.test(path) ||
       /^goals\/[^/]+\.md$/.test(path) ||
       path === 'docs/goal-progress.md' ||
+      /^docs\/(?:adr|adr-done|apf|baseline|migration|runbooks)\/.+\.md$/.test(path) ||
+      /^docs\/(?:flow-0[1-5]|flow-0[7-9]|flow-1[0-2])\/.+\.(?:md|html|png|json|csv)$/.test(path) ||
+      /^docs\/ui-inventory\/.+\.(?:html|md|json)$/.test(path) ||
+      /^docs\/research\/(?!dashboard\/).+\.(?:md|png)$/.test(path) ||
+      /^\.claude\/(?:skills|agents)\/.+/.test(path) ||
+      /^\.claude\/vendored-[\w-]+\.(?:json|md)$/.test(path) ||
+      /^goals\/.+\.(?:md|json)$/.test(path) ||
+      path === 'CLAUDE.md' ||
+      path === 'AGENTS.md' ||
+      path === '.github/pull_request_template.md' ||
       path === 'README.md'
     ) {
       // Only explicitly recognized documentation paths qualify.
@@ -126,6 +136,8 @@ export function classify(input, event, release = false, mainSafe = false) {
 // S3 runs pgTAP from supabase/ and the integration tests of tests/integration on the local stack (D-722). A path
 // outside these patterns, or one the integration tests import (directly or through vitest.config.ts), needs S3.
 const SQL_FREE = [
+  /^planning\//,
+  /^apps\/mobile\//,
   /^(?!supabase\/)(?:[^/]+\/)*[^/]+\.md$/,
   /^goals\//,
   /^\.claude\//,

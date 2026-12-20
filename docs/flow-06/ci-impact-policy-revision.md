@@ -43,3 +43,7 @@ product build and UI tests. They are prose that no build, test or script reads (
 join the explicitly recognized documentation paths. A pull request that also changes `planning/test-gaps.md` now
 classifies as `dashboard`, as before for planning files; any other unknown path still gives `full`. Its T-218 cases
 are in `tests/ci/impact-matcher.test.mjs`.
+
+## Correction — more documentation and agent-config paths skip S2-S4 (2026-12-20)
+
+No S2, S4 or mobile step reads the paths below, so they classify as `docs`: `docs/{adr,adr-done,apf,baseline,migration,runbooks}/**/*.md`, `docs/flow-01..05` and `flow-07..12` (md, html, png, json, csv), `docs/ui-inventory/**` (html, md, json), `docs/research/**` outside `dashboard/` (md, png), `.claude/skills/**`, `.claude/agents/**`, `.claude/vendored-*.json|md`, `goals/**` (md, json), `CLAUDE.md`, `AGENTS.md` and `.github/pull_request_template.md`. Still `full`: `docs/flow-06` (CI and quality policy), `.claude/settings.json`, `.claude/scripts/**`, workflows, root config and unknown paths. S3 also skips `planning/**` and `apps/mobile/**`: neither is in the S3 import closure. A path the closure reaches still needs S3. `docs/runbooks/mobile-build.md` still triggers the mobile job through `needsMobile`.

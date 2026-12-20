@@ -188,3 +188,24 @@ describe('T-218 mobile matcher', () => {
     expect(needsMobile(Array(300).fill('M\tREADME.md').join('\n'), 'pull_request')).toBe(true);
   });
 });
+
+// Task 704: domain packages (packages/domain-<d>/src/{model,data}) are product source; src/model is S3-free.
+describe('T-218 domain package paths', () => {
+  test('classify answers product for a domain model file and full with a package.json beside it', () => {
+    expect(classify('M\tpackages/domain-food/src/model/totals.ts', 'pull_request')).toBe('product');
+    expect(
+      classify('M\tpackages/domain-food/src/model/totals.ts\nM\tpackages/domain-food/package.json', 'pull_request'),
+    ).toBe('full');
+  });
+
+  test('needs S3 is false for a domain model file and true for data and for the integration closure', () => {
+    // The real closure: it holds the identity consent model, which the integration tests import.
+    const closure = sqlClosure();
+    expect(closure.has('packages/domain-identity/src/model/consent.ts')).toBe(true);
+    expect(needsSql('M\tpackages/domain-food/src/model/totals.ts', 'pull_request', false, false, closure)).toBe(false);
+    expect(needsSql('M\tpackages/domain-food/src/data/index.ts', 'pull_request', false, false, closure)).toBe(true);
+    expect(needsSql('M\tpackages/domain-identity/src/model/consent.ts', 'pull_request', false, false, closure)).toBe(
+      true,
+    );
+  });
+});

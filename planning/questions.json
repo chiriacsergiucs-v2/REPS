@@ -3499,6 +3499,24 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 848,
+      "title": "Task 806 (scheduled coaching messages): how long must a claimed but unconfirmed message wait before it can be claimed and sent again (the lease duration)?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 849,
+      "title": "Task 806 (scheduled coaching messages): is an occasional duplicate delivery acceptable (at-least-once), or must a message never be sent twice (at-most-once)?",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

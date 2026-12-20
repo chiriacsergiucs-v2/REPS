@@ -4,7 +4,7 @@
 // so the start bundle does not carry it (D-481). Texts: `ro-widgets.ts`.
 import { useState, type ReactElement } from 'react';
 import { formatCivilDate, formatDecimal, t } from '@reps/i18n';
-import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets } from '@reps/i18n/widgets';
 import { err, ok } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays } from '@reps/shared/time';

@@ -9,16 +9,15 @@ import { t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import type { CivilDate } from '@reps/shared/time';
 import {
-  multiplyDecimals,
+  computePortionEnergy,
   offeredSuggestions,
   suggestionsFor,
   type RoutineItem,
   type Suggestion,
 } from '@reps/domain-food/model';
-import type { Decimal } from '@reps/shared/decimal';
 import type { FoodSuggestions, RoutineSources } from '@reps/domain-food';
 import { Button, LoadingState } from '../../../ui-kit/index.ts';
-import { energyText, type FoodContext } from './shared.ts';
+import { baseCommandMessage, energyText, type FoodContext } from './shared.ts';
 
 export interface SuggestionsCardProps extends FoodContext {
   date: CivilDate;
@@ -29,27 +28,15 @@ export interface SuggestionsCardProps extends FoodContext {
   suggestions: FoodSuggestions;
 }
 
-function failMessage(error: CommandError<{ kind: string }>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    default:
-      return 'error.generic';
-  }
-}
+const failMessage = (error: CommandError<{ kind: string }>): MessageKey => baseCommandMessage(error) ?? 'error.generic';
 
 type Load = { kind: 'loading' } | { kind: 'ready'; sources: RoutineSources } | { kind: 'error' };
 
-/** The energy of the portion the item would log (BR-001: the label value x the portion x the basis factor). */
-const portionEnergy = (item: RoutineItem): Decimal =>
-  multiplyDecimals(
-    multiplyDecimals(item.labelEnergyValue, item.portionQuantity),
-    (item.basis === 'per_serving' ? '1' : '0.01') as Decimal,
-  );
+/** C-FO-09 through the model: the energy text of the portion the item would log, or nothing when the item is invalid. */
+const portionEnergyText = (item: RoutineItem): string | null => {
+  const energy = computePortionEnergy(item);
+  return energy.ok ? energyText(energy.value, item.energyUnit) : null;
+};
 
 export function SuggestionsCard(props: SuggestionsCardProps): ReactElement | null {
   const { suggestions, accountId, date, zone, online, nav, reloadKey, onChanged } = props;
@@ -118,7 +105,8 @@ export function SuggestionsCard(props: SuggestionsCardProps): ReactElement | nul
         <ul className="food__list">
           {due.map(({ item }) => {
             const name = item.foodName ?? t('food.entry.unnamed');
-            const summary = `${name} · ${energyText(portionEnergy(item), item.energyUnit)}`;
+            const energy = portionEnergyText(item);
+            const summary = energy === null ? name : `${name} · ${energy}`;
             return (
               <li key={item.id} className="food__entry">
                 <span className="food__entry-text">{summary}</span>

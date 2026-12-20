@@ -6,10 +6,10 @@ import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer';
 import type { Exercise } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Card, ChoiceGroup, LoadingLine, RetryLine } from '../ui.tsx';
+import { Card, LoadingLine, RetryLine } from '../ui.tsx';
 import { pluralText, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
@@ -96,6 +96,7 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
                   {pluralText(t('import.exRows', { n: String(count) }), count)}
                 </AppText>
                 <ChoiceGroup<Choice>
+                  layout="stack"
                   legend={label}
                   value={choiceOf(label)}
                   options={options}

@@ -30989,9 +30989,7 @@
           2,
           38
         ],
-        "tasks": [
-          539
-        ],
+        "tasks": [],
         "legal": [],
         "acceptance": [],
         "tests": []
@@ -31005,6 +31003,10 @@
         {
           "date": "2026-12-18",
           "note": "Done: sign-in by link on the phone confirmed in the staging auth logs."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Dropped the dependency on Task 539: it formed a two-way cycle found by the new planning cycle check (Task 811); owner chose to keep the forward edge."
         }
       ],
       "was": [
@@ -31026,15 +31028,19 @@
       "needs": {
         "questions": [],
         "tasks": [
-          686,
-          563
+          686
         ],
         "legal": [],
         "acceptance": [],
         "tests": []
       },
       "evidence": "—",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Dropped the dependency on Task 563: it formed a two-way cycle found by the new planning cycle check (Task 811); owner chose to keep the forward edge."
+        }
+      ],
       "was": [
         "G-116"
       ],
@@ -31446,15 +31452,19 @@
           674,
           673,
           558,
-          675,
-          560
+          675
         ],
         "legal": [],
         "acceptance": [],
         "tests": []
       },
       "evidence": "DP-06 WS-22 Partially done (PR #105)",
-      "history": [],
+      "history": [
+        {
+          "date": "2026-12-20",
+          "note": "Dropped the dependency on Task 560: it formed a two-way cycle found by the new planning cycle check (Task 811); owner chose to keep the forward edge."
+        }
+      ],
       "was": [
         "G-140"
       ],
@@ -41466,7 +41476,7 @@
       "title": "Page the strength session reads instead of reading the whole history",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41476,11 +41486,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Partly: strength_list_sessions(date, date, integer) added (verified as authenticated: limit, own rows, anon denied); export reads 1, WorkoutStartCard 1 unless unread notes, WorkoutsScreen pages 20+1. Still full: ExerciseHistory, Reassign, Estimated1RM widget, ClientSession, ClientPage, ClientLastSession (trainer function, no limit). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S1 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41491,7 +41505,7 @@
       "title": "Stop silent truncation of unfiltered backend reads at 1000 rows",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41501,11 +41515,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Partly: query() returns Truncated at 1000 rows and takes an order; coaching and consent filter with equals; getFasts ordered newest first. Domains report a cut read as unconfirmed; a dedicated \"read was cut\" message is not built. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S2 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41516,7 +41534,7 @@
       "title": "Time out stalled backend table reads",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41526,11 +41544,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S3 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41541,7 +41563,7 @@
       "title": "Lock invitation fields while an accept or create is unconfirmed",
       "epic": 20,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41551,11 +41573,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S4 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41566,7 +41592,7 @@
       "title": "One focus-aware load hook in the mobile app",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41576,11 +41602,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Partly: coaching and dashboard widgets use the focus-aware features/useLoad.ts and ui.tsx useLoad is deleted; strength/use-keyed-load.ts stays a second hook (five strength screens and its test). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S5 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41591,7 +41621,7 @@
       "title": "One device-zone and date-text helper for web and mobile",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41601,11 +41631,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S6 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41616,7 +41650,7 @@
       "title": "Import i18n sections through the package exports on web",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41626,11 +41660,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S7 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41641,7 +41679,7 @@
       "title": "One command-error message mapping per domain on web",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41651,11 +41689,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Strength now shows state.unconfirmed for an unconfirmed command (was error.generic); RoutineScreen, SuggestionsCard and SavedMealScreen map consent_required to consent.required. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S8 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41666,7 +41708,7 @@
       "title": "Share readError, canonicalDecimal, decimal math and CSV cell helpers across domain packages",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [
           836
@@ -41678,11 +41720,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Partly: one canonicalDecimal in @reps/shared/decimal and one CSV cell helper; the three exact-decimal copies are not equivalent and stay; readError waits on Question 836. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S9 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41693,7 +41739,7 @@
       "title": "One dashboard state machine for web and mobile",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41703,11 +41749,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Partly: the false bundle comment is fixed; one platform-neutral dashboard state machine is not built (needs a react peer dependency or a non-React controller). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S10 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41718,7 +41768,7 @@
       "title": "Stop the web active workout reloading the draft when connectivity flips",
       "epic": 19,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41728,11 +41778,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S11 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41743,7 +41797,7 @@
       "title": "Ignore stale set prefill answers on mobile",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41753,11 +41807,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S12 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41768,7 +41826,7 @@
       "title": "Use the food model for suggestion portion energy",
       "epic": 31,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41778,11 +41836,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S13 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41793,7 +41855,7 @@
       "title": "Fix error handling in web transfer, coaching and consent screens",
       "epic": 20,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41803,11 +41865,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S14 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41818,7 +41884,7 @@
       "title": "Save the import draft only when it changes",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41828,11 +41894,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S15 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41843,7 +41913,7 @@
       "title": "Apply an app update in a tab opened on first install",
       "epic": 187,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41853,11 +41923,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S16 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41868,7 +41942,7 @@
       "title": "Hide old client food rows after a re-share on mobile",
       "epic": 90,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41878,11 +41952,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S17 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41918,7 +41996,7 @@
       "title": "Write routine item macros that the command validates",
       "epic": 10,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41928,11 +42006,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S19 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41943,7 +42025,7 @@
       "title": "Return invalid instead of a raw cast error in food commands",
       "epic": 4,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41953,11 +42035,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S20 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41968,7 +42054,7 @@
       "title": "Reject NaN and Infinity in food entry numbers",
       "epic": 14,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41978,11 +42064,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "NaN and Infinity refused; text such as \"sixty\" still raises 22P02 because SQL tests T-243 and T-130 expect it. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S21 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -41993,7 +42083,7 @@
       "title": "Answer already_open when two devices start a fast at once",
       "epic": 92,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42003,11 +42093,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S22 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42018,7 +42112,7 @@
       "title": "Use the set primary key in the import duplicate check",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42028,11 +42122,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S23 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42043,7 +42141,7 @@
       "title": "Let the demo seed run twice",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42053,11 +42151,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Verified on the local cluster (3 runs); not with pnpm demo:seed and Docker. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S24 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42070,7 +42172,10 @@
       "milestone": "mvp",
       "status": "todo",
       "needs": {
-        "questions": [],
+        "questions": [
+          848,
+          849
+        ],
         "tasks": [],
         "legal": [],
         "acceptance": [
@@ -42083,6 +42188,10 @@
         {
           "date": "2026-12-20",
           "note": "Created from S25 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Skipped in the Should-fix batch: a reclaim needs a lease duration and a delivery guarantee from the owner (Questions 848, 849)."
         }
       ],
       "was": [],
@@ -42120,7 +42229,7 @@
       "title": "Run script checks from a checkout path with spaces or symlinks",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42130,11 +42239,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S27 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42145,7 +42258,7 @@
       "title": "Run SQL tests when a domain model file reached through a package alias changes",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42155,11 +42268,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S28 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42170,7 +42287,7 @@
       "title": "Detect column-level and write grants to anonymous in staging checks",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42180,11 +42297,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "SQL not run on a real Postgres. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S29 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42195,7 +42316,7 @@
       "title": "Detect task dependency cycles in the planning check",
       "epic": 194,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42205,11 +42326,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S30 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42220,7 +42345,7 @@
       "title": "Retire the one-shot planning migrate script",
       "epic": 194,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42230,11 +42355,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S31 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42245,7 +42374,7 @@
       "title": "Remove the stale docs-only matcher and dead feature-check branch",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42255,11 +42384,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S32 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42270,7 +42403,7 @@
       "title": "Make the reference check fail on an empty id family and share one family table",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42280,11 +42413,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S33 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42295,7 +42432,7 @@
       "title": "Compare e2e page backgrounds with the design tokens",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42305,11 +42442,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "e2e paused (G-124); not run. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S34 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42320,7 +42461,7 @@
       "title": "Use the shared e2e sign-in helpers in every spec",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42330,11 +42471,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "e2e paused (G-124); not run. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S35 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42345,7 +42490,7 @@
       "title": "One placeholder fill helper in @reps/i18n",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42355,11 +42500,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S36 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42370,7 +42519,7 @@
       "title": "Readable error text in the native kit on light themes",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42380,11 +42529,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "One ui-native test assertion changed (danger button expects ink); errors keep a colour cue through an accent rule (ErrorCaption) and the danger button a 2 px accent border. Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S37 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],
@@ -42420,7 +42573,7 @@
       "title": "Use the kit ChoiceGroup and one coaching-consent format helper on mobile",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "in progress",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42430,11 +42583,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "The transfer wizard uses the kit ChoiceGroup with layout stack (full-width rows, as before). Built in the Should-fix batch PR (2026-12-20). Full vitest 221 files 2667 tests passed; mobile jest 52 suites 627 tests passed; lint, format, typecheck, docs:check, check:ids, test:ci-matchers, agent-file check exit 0; all 91 migrations apply on a local PostgreSQL 16 with Supabase stubs. New tests deferred by D-729 (rows in planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created from S39 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built by the Should-fix batch run (owner chose all, batched)."
         }
       ],
       "was": [],

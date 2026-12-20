@@ -4,7 +4,7 @@
 // `food_day_nutrients`. The device recomputes nothing (Task 218 AC 2). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the screens take it as a prop. An inverted range is a typed error from the function.
 import { callFunction, query } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
@@ -35,12 +35,6 @@ type NutrientRow = {
   entriesWithValue: number;
   entriesWithout: number;
 };
-
-function canonical(value: string): Decimal {
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
-}
 
 export const foodSeriesReads: FoodSeriesReads = {
   async getDailySeries(from, to) {
@@ -85,7 +79,14 @@ export const foodSeriesReads: FoodSeriesReads = {
       {},
       { column: 'journal_date', from, to },
     );
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     const byDate = new Map<CivilDate, DayNutrientLine[]>();
     for (const row of rows.value) {
       if (row.journalDate < from || row.journalDate > to) continue;

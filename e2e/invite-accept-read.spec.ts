@@ -5,37 +5,10 @@
 // the trainer refreshes, the trainer's own view shows workouts as not shared and still no row (T-095, AC-F021-01).
 // Needs a build made with the stack's public settings and REPS_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5);
 // without a stack it is skipped. T-010 covers the database's empty list and denied direct read after revocation.
-import { expect, test, type Page } from '@playwright/test';
-import { giveConsent } from './support/stack.ts';
-
-const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
+import { expect, test } from '@playwright/test';
+import { giveConsent, MAILPIT, signInHere } from './support/stack.ts';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
-
-async function codeFor(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 75; attempt += 1) {
-    const found = (await (
-      await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
-    ).json()) as { messages: { ID: string }[] };
-    const id = found.messages[0]?.ID;
-    if (id) {
-      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string };
-      const code = /\b(\d{6,10})\b/.exec(message.Text)?.[1];
-      if (code) return code;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error('no code email arrived in the mail catcher');
-}
-
-async function signInHere(page: Page, email: string): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
-  await page.getByLabel('Adresa de e-mail').fill(email);
-  await page.getByRole('button', { name: 'Trimite codul' }).click();
-  await expect(page.getByText(`Am trimis un e-mail la ${email}.`, { exact: false })).toBeVisible();
-  await page.getByLabel('Codul primit pe e-mail').fill(await codeFor(email));
-  await page.getByRole('button', { name: 'Intră în cont' }).click();
-}
 
 test('T-083 T-241 T-095 invite, accept with workouts, the trainer reads them; a revocation removes them, at 390 px', async ({
   browser,

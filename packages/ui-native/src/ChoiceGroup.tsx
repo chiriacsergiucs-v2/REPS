@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
 
 export type ChoiceGroupProps<V extends string> = {
@@ -13,9 +14,11 @@ export type ChoiceGroupProps<V extends string> = {
   /** Already translated error text; shown under the options when set. */
   errorText?: string;
   disabled?: boolean;
+  /** `pills` (default) wrap in a row; `stack` draws one full-width row per option, for long labels. */
+  layout?: 'pills' | 'stack';
 };
 
-/** A labelled single choice drawn as pills (radio semantics for screen readers). */
+/** A labelled single choice drawn as pills or stacked rows (radio semantics for screen readers). */
 export function ChoiceGroup<V extends string>({
   legend,
   value,
@@ -23,14 +26,20 @@ export function ChoiceGroup<V extends string>({
   onChange,
   errorText,
   disabled = false,
+  layout = 'pills',
 }: ChoiceGroupProps<V>) {
+  const stack = layout === 'stack';
   const theme = useTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
       <AppText variant="caption" color="muted">
         {legend}
       </AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
+      <View
+        style={
+          stack ? { gap: theme.spacing.space1 } : { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }
+        }
+      >
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -44,23 +53,19 @@ export function ChoiceGroup<V extends string>({
               style={{
                 paddingVertical: theme.spacing.space2,
                 paddingHorizontal: theme.spacing.space4,
-                borderRadius: theme.radius.pill,
+                borderRadius: stack ? theme.radius.md : theme.radius.pill,
                 borderWidth: 1,
                 borderColor: selected ? theme.colors.brand : theme.colors.cardBorder,
-                backgroundColor: selected ? theme.colors.brand : theme.colors.surface200,
+                backgroundColor: selected && !stack ? theme.colors.brand : theme.colors.surface200,
                 opacity: disabled ? 0.4 : 1,
               }}
             >
-              <AppText color={selected ? 'brandInk' : 'ink'}>{option.label}</AppText>
+              <AppText color={selected ? (stack ? 'brand' : 'brandInk') : 'ink'}>{option.label}</AppText>
             </Pressable>
           );
         })}
       </View>
-      {errorText ? (
-        <AppText variant="caption" color="accent">
-          {errorText}
-        </AppText>
-      ) : null}
+      {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );
 }

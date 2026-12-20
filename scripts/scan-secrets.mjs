@@ -5,6 +5,7 @@
 // Usage: node scripts/scan-secrets.mjs [dir ...] (default: apps/web/src packages apps/web/dist and the mobile app's app/, src/, app.json, app.config.ts and eas.json). Exit 0 = no match.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { isMain } from './lib/is-main.mjs';
 
 // "service_role" inside a base64 JWT payload, with each of the three base64 alignments.
 const SERVICE_ROLE_B64 = ['c2VydmljZV9yb2xl', 'NlcnZpY2Vfcm9sZ', 'zZXJ2aWNlX3JvbG'];
@@ -70,7 +71,7 @@ export function selfTest() {
   return { missed, falsePositives };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const { missed, falsePositives } = selfTest();
   if (missed.length || falsePositives.length) {
     console.error('scan-secrets: self-test FAILED', { missed, falsePositives });

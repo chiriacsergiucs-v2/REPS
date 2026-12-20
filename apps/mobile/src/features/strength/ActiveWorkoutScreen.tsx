@@ -149,6 +149,7 @@ export function ActiveWorkoutScreen() {
   const [current, setCurrent] = useState<{ id: Uuid; name: string } | null>(null);
   const [form, setForm] = useState<FormValues>(EMPTY);
   const [prefillHint, setPrefillHint] = useState<string | null>(null);
+  const chooseSeq = useRef(0); // only the latest choice's prefill answer fills the form (Task 793)
   const [problems, setProblems] = useState<SetProblem[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -233,7 +234,9 @@ export function ActiveWorkoutScreen() {
     setPanel(null);
     setCurrent({ id: exercise.id, name: exercise.name });
     setProblems([]);
+    const seq = ++chooseSeq.current;
     const prefill = await strengthData.resumePrefill(exercise.id, active);
+    if (chooseSeq.current !== seq) return;
     if (!prefill) {
       setForm(EMPTY);
       return setPrefillHint(null);

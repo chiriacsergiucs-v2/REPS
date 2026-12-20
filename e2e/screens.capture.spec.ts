@@ -5,8 +5,8 @@
 // `REPS_SCREENS_DIR=docs/flow-08/screens node scripts/with-local-stack.mjs pnpm exec playwright test e2e/screens.capture.spec.ts`.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { choose, codeFor, MAILPIT } from './support/stack.ts';
 
-const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
 const DIR = process.env.REPS_SCREENS_DIR ?? '';
 
 test.skip(!DIR || !MAILPIT, 'capture only: set REPS_SCREENS_DIR and run through scripts/with-local-stack.mjs');
@@ -16,22 +16,6 @@ test.use({ locale: 'ro-RO', timezoneId: 'Europe/Bucharest' });
 const WIDTHS = [390, 1280] as const;
 type Shot = { slug: string; caption: string; files: string[] };
 const shots: Shot[] = [];
-
-async function codeFor(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const found = (await (
-      await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
-    ).json()) as { messages: { ID: string }[] };
-    const id = found.messages[0]?.ID;
-    if (id) {
-      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string };
-      const code = /\b(\d{6,10})\b/.exec(message.Text)?.[1];
-      if (code) return code;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error('no code email arrived in the mail catcher');
-}
 
 /** Captures the current screen at each width, phone first; the page ends at 390 px. */
 async function capture(page: Page, slug: string, caption: string): Promise<void> {
@@ -44,10 +28,6 @@ async function capture(page: Page, slug: string, caption: string): Promise<void>
     files.unshift(file);
   }
   shots.push({ slug, caption, files });
-}
-
-async function choose(page: Page, group: string, option: string): Promise<void> {
-  await page.getByRole('radiogroup', { name: group }).getByText(option, { exact: true }).click();
 }
 
 test('first screens for the dashboard', async ({ page }) => {

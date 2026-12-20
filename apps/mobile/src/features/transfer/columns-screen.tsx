@@ -3,11 +3,10 @@
 // unit for every row (BR-039). "Continuă" is disabled until the required fields are mapped and says which are missing.
 import type { LoadUnit } from '@reps/domain-transfer';
 import { t, type MessageKey } from '@reps/i18n';
-import { AppText } from '@reps/ui-native';
+import { AppText, ChoiceGroup } from '@reps/ui-native';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { TextField } from '@reps/ui-native';
-import { ChoiceGroup } from '../ui.tsx';
 import { columnName, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
   headerOf,
@@ -52,6 +51,7 @@ function ColumnSelect({
   return (
     <View style={{ gap: 4 }}>
       <ChoiceGroup<string>
+        layout="stack"
         legend={label}
         value={value === null ? NONE : String(value)}
         options={[
@@ -123,6 +123,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
       {select('exercise', 'import.field.exercise')}
       {select('load', 'import.field.load')}
       <ChoiceGroup<'column' | 'fixed'>
+        layout="stack"
         legend={t('import.field.unit')}
         value={m.unitSource}
         options={[
@@ -134,6 +135,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
       {m.unitSource === 'column' ? select('unitColumn', 'import.field.unit') : null}
       {m.unitSource === 'fixed' ? (
         <ChoiceGroup<LoadUnit>
+          layout="stack"
           legend={t('import.unitFixed')}
           value={m.unitFixed}
           options={[
@@ -144,6 +146,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
         />
       ) : null}
       <ChoiceGroup<'total' | 'perSide'>
+        layout="stack"
         legend={t('import.loadReading')}
         value={state.loadReading.kind}
         options={[

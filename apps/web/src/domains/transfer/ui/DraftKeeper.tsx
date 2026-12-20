@@ -3,7 +3,7 @@
 // stored draft after a reload or after leaving, and `SentImportNotice` points to the SCR-054 result of an import that
 // was resent at launch and answered. The draft holds journal data: it is removed when the import is sent, on
 // "Anulează importul" and at sign-out, and it is never logged (QG-05).
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button } from '../../../ui-kit/index.ts';
 import type { ImportDraft } from '@reps/domain-transfer/model';
@@ -14,11 +14,33 @@ import { useSentImport, useWizard } from './wizard-hooks.ts';
 export function WizardDraftKeeper({ ctx }: { ctx: TransferContext }): null {
   const state = useWizard(ctx.accountId);
   const { data } = ctx;
+  const saved = useRef<ImportDraft | null>(null);
   useEffect(() => {
     const draft = draftOf(state);
-    if (draft) void data.saveImportDraft(draft);
+    // The draft carries the whole file text: write it only when one of its pieces changed, not on every wizard change.
+    if (!draft) {
+      saved.current = null; // the draft was removed (sent, cancelled): the next draft is always written
+      return;
+    }
+    if (sameDraft(saved.current, draft)) return;
+    saved.current = draft;
+    void data.saveImportDraft(draft);
   }, [state, data]);
   return null;
+}
+
+/** The wizard store replaces a piece when it changes, so the same references mean the same draft. */
+function sameDraft(a: ImportDraft | null, b: ImportDraft): boolean {
+  return (
+    a !== null &&
+    a.accountId === b.accountId &&
+    a.file === b.file &&
+    a.format === b.format &&
+    a.mapping === b.mapping &&
+    a.links === b.links &&
+    a.fixes === b.fixes &&
+    a.loadReading === b.loadReading
+  );
 }
 
 /** SCR-050: "Reia importul" / "Renunță" for the stored draft; shown only while the wizard holds no file. */

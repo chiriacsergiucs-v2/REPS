@@ -4,44 +4,11 @@
 // settings, as e2e/sign-in.spec.ts; without a stack the journey is skipped, with the reason in the report.
 // REPS_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
 import { expect, test, type Page } from '@playwright/test';
+import { choose, MAILPIT, signIn } from './support/stack.ts';
 
-const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
 const SHOTS = process.env.REPS_SHOT_DIR ?? '';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
-
-async function codeFor(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const found = (await (
-      await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
-    ).json()) as { messages: { ID: string }[] };
-    const id = found.messages[0]?.ID;
-    if (id) {
-      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string };
-      const code = /\b(\d{6,10})\b/.exec(message.Text)?.[1];
-      if (code) return code;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error('no code email arrived in the mail catcher');
-}
-
-async function signIn(page: Page, email: string): Promise<void> {
-  await page.goto('');
-  await page.getByLabel('Adresa de e-mail').fill(email);
-  await page.getByRole('button', { name: 'Trimite codul' }).click();
-  await page.getByLabel('Codul primit pe e-mail').fill(await codeFor(email));
-  await page.getByRole('button', { name: 'Intră în cont' }).click();
-  // SCR-057: a new account gives consent before the first journal use (WP-065).
-  await expect(page.getByRole('heading', { level: 1, name: 'Acord pentru datele de sănătate' })).toBeVisible();
-  await page.getByRole('button', { name: 'Sunt de acord' }).click();
-  await expect(page).toHaveURL(/\/REPS\/jurnal$/);
-}
-
-/** CMP-016 draws its own control over the native radio: press the visible option text. */
-async function choose(page: Page, group: string, option: string): Promise<void> {
-  await page.getByRole('radiogroup', { name: group }).getByText(option, { exact: true }).click();
-}
 
 async function shot(page: Page, name: string): Promise<void> {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/food-${name}.png`, fullPage: true, animations: 'disabled' });

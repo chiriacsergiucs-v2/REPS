@@ -1,6 +1,7 @@
 // Romanian text of the additional client-home widgets (F-098, Task 763; proposed here, for the copy review). Kept out of the
 // merged `ro` table and loaded with the widgets' own chunk, so the start bundle stays within its budget (QG-18, D-481).
 // Typed keys as `t()` (QG-07).
+import { fill, type Params } from './index.ts';
 export const roWidgets = {
   'dashboard.conflict': 'Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată.',
   'dashboard.tooMany': 'Poți avea cel mult 24 de widgeturi.',
@@ -77,13 +78,7 @@ export const roWidgets = {
 
 export type WidgetsKey = keyof typeof roWidgets;
 
-type Params<K extends WidgetsKey> = (typeof roWidgets)[K] extends `${string}{${string}}${string}`
-  ? [params: Record<string, string>]
-  : [];
-
 /** The text of a widgets key; `{name}` placeholders are filled from `params` (never parsed as markup). */
-export function tWidgets<K extends WidgetsKey>(key: K, ...args: Params<K>): string {
-  const text: string = roWidgets[key];
-  const params = args[0];
-  return params ? text.replace(/\{(\w+)\}/g, (whole, name: string) => params[name] ?? whole) : text;
+export function tWidgets<K extends WidgetsKey>(key: K, ...args: Params<typeof roWidgets, K>): string {
+  return fill(roWidgets[key], args[0]);
 }

@@ -120,6 +120,7 @@ function toConnection(row: ConnectionRow): Connection {
 /** A read refused by the database is a value; nothing about the SQLSTATE reaches the screen beyond its kind. */
 function readError(e: { kind: string; sqlstate?: string }): ReadError {
   if (e.kind === 'sql_error') return { kind: 'invalid', field: 'unknown', code: e.sqlstate ?? '' };
+  if (e.kind === 'truncated') return { kind: 'unconfirmed' };
   return e as ReadError;
 }
 
@@ -210,6 +211,7 @@ export const consentData: ConsentData = {
     const rows = await query<GrantRowFull>(
       'consent_grant_versions',
       'id, relationship_id, category, version, state, changed_at',
+      { relationship_id: relationshipId },
     );
     if (!rows.ok) return err(readError(rows.error));
     return ok(

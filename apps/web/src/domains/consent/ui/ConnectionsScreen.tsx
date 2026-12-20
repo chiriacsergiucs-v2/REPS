@@ -3,7 +3,7 @@
 // are what the database lets this account read (C-CO-07, C-CO-06); the device only splits them by position.
 import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { tWidgets } from '../../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets } from '@reps/i18n/widgets';
 import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';

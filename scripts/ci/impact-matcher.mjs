@@ -2,7 +2,7 @@
 // Conservative PR and verified main-push stage selection. A policy change, unknown path or ambiguous diff runs everything.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../lib/is-main.mjs';
 
 const FULL = 'full';
 const DOC = 'docs';
@@ -149,9 +149,36 @@ const SQL_FREE = [
   /^docs\/(?!.*\.(?:sql|psql)$)/,
 ];
 
-// Repository files the S3 integration run loads: tests/integration, vitest.config.ts and their relative imports.
-// An import that does not resolve throws, so the caller fails closed.
+// The workspace packages by name: `@reps/<p>[/<sub>]` resolves through the package's `exports` map (ADR-032).
+function workspacePackages(root) {
+  const byName = new Map();
+  for (const dir of readdirSync(join(root, 'packages'))) {
+    const manifest = join(root, 'packages', dir, 'package.json');
+    if (!existsSync(manifest)) continue;
+    const { name, exports } = JSON.parse(readFileSync(manifest, 'utf8'));
+    if (name) byName.set(name, { dir: `packages/${dir}`, exports: exports ?? {} });
+  }
+  return byName;
+}
+
+// The repository path a `@reps/*` specifier loads, or undefined when no `exports` entry matches.
+function resolveWorkspace(spec, packages) {
+  const [, name, sub] = /^(@reps\/[^/]+)(?:\/(.+))?$/.exec(spec) ?? [];
+  const pkg = name && packages.get(name);
+  if (!pkg) return undefined;
+  const key = sub ? `./${sub}` : '.';
+  let target = typeof pkg.exports === 'string' ? (key === '.' ? pkg.exports : undefined) : pkg.exports[key];
+  if (target === undefined && sub && typeof pkg.exports === 'object') {
+    const wildcard = pkg.exports['./*'];
+    if (typeof wildcard === 'string') target = wildcard.replace('*', sub);
+  }
+  return typeof target === 'string' ? normalize(join(pkg.dir, target)) : undefined;
+}
+
+// Repository files the S3 integration run loads: tests/integration, vitest.config.ts and their relative and `@reps/*`
+// workspace imports (Task 809). An import that does not resolve throws, so the caller fails closed.
 export function sqlClosure(root = '.') {
+  const packages = workspacePackages(root);
   const queue = [
     'vitest.config.ts',
     ...readdirSync(join(root, 'tests/integration')).map((f) => `tests/integration/${f}`),
@@ -162,8 +189,9 @@ export function sqlClosure(root = '.') {
     if (seen.has(file)) continue;
     seen.add(file);
     const text = readFileSync(join(root, file), 'utf8');
-    for (const [, spec] of text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
-      const base = normalize(join(dirname(file), spec));
+    for (const [, spec] of text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"]((?:\.{1,2}|@reps)\/[^'"]+)['"]/g)) {
+      const base = spec.startsWith('@reps/') ? resolveWorkspace(spec, packages) : normalize(join(dirname(file), spec));
+      if (base === undefined) throw new Error(`sqlClosure: cannot resolve ${spec} from ${file}`);
       const hit = [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, `${base}/index.ts`].find(
         (c) => existsSync(join(root, c)) && statSync(join(root, c)).isFile(),
       );
@@ -209,7 +237,7 @@ export function needsMobile(input, event, release = false, mainSafe = false) {
 // Usage: impact-matcher.mjs [--sql|--mobile] EVENT RELEASE MAIN_SAFE < `git diff --name-status -M`. With --sql it prints
 // whether S3 must run, with --mobile whether S4 mobile must run (true or false), instead of the impact; any error
 // prints true.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const flag = ['--sql', '--mobile'].includes(process.argv[2]) ? process.argv[2] : undefined;
   const [event, release, mainSafe] = process.argv.slice(flag ? 3 : 2);
   const input = readFileSync(0, 'utf8');

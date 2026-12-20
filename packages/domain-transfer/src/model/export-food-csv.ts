@@ -15,6 +15,7 @@
 import type { Decimal } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import type { EnergyUnit, FoodEntry } from '@reps/domain-food';
+import { cell, textCell } from './csv-cell.ts';
 
 /** One `totals` row of C-TR-10: a `food_day_totals` row as read. */
 export type FoodExportTotal = {
@@ -48,15 +49,6 @@ export type FoodExportHeaders = Record<FoodExportColumn, string>;
 
 /** UTF-8 byte-order mark, written first (PT-022). */
 const BOM = '﻿';
-
-function cell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-}
-
-/** A text cell: a leading `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never reads it as a formula. */
-function textCell(value: string): string {
-  return cell(/^[=+\-@]/.test(value) ? `'${value}` : value);
-}
 
 const opt = (value: string | null): string => cell(value ?? '');
 

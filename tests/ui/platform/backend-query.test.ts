@@ -6,7 +6,7 @@ import { webEnvironment, webSessionStore } from '../../../apps/web/src/platform/
 
 const calls: { from: string[]; select: string[]; eq: [string, string][] } = { from: [], select: [], eq: [] };
 
-/** A thenable query builder, as the SDK's: `select` and `eq` chain, awaiting it answers. */
+/** A thenable query builder, as the SDK's: `select`, `eq` and `abortSignal` chain, awaiting it answers. */
 function builder() {
   const b = {
     select(columns: string) {
@@ -15,6 +15,9 @@ function builder() {
     },
     eq(column: string, value: string) {
       calls.eq.push([column, value]);
+      return b;
+    },
+    abortSignal() {
       return b;
     },
     then(resolve: (v: { data: unknown[]; error: null; status: number }) => void) {

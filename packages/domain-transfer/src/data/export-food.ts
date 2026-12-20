@@ -2,7 +2,7 @@
 // Loaded on demand by `transferData.exportFood` so the start bundle does not carry it (QG-18, D-481). A read with no
 // operation id and no client id (contracts.md §3): only the caller's own rows come back.
 import { callFunction } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
@@ -11,13 +11,6 @@ import type { FoodExport } from '../model/index.ts';
 
 /** C-TR-10 refuses a range that is missing a bound or ends before it starts, as a typed value. */
 export type FoodExportError = Unauthenticated | Transport | Invalid<'from' | 'to'>;
-
-/** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals (D-408). */
-function canonical(value: string): Decimal {
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
-}
 
 export async function readFoodExport(from: CivilDate, to: CivilDate): Promise<Result<FoodExport, FoodExportError>> {
   const outcome = await callFunction('transfer_export_food', { p_from: from, p_to: to });

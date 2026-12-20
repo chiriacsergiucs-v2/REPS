@@ -12,8 +12,8 @@
 // The comparison is written as Markdown to stdout and, in CI, to $GITHUB_STEP_SUMMARY.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { isMain } from '../lib/is-main.mjs';
 
 /**
  * D-481 (owner decision 2026-12-14, G-137): the start chunk's gzip size may grow at most 10 % over the baseline measured
@@ -152,7 +152,7 @@ export function formatComparison(comparison, hasPrevious) {
   return lines.join('\n');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const [command, first, second] = process.argv.slice(2);
   if (command === 'report' && first && second) {
     if (!existsSync(first)) {

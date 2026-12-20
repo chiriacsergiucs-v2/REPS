@@ -13,25 +13,20 @@ import {
   type GoalError,
   type GoalInput,
 } from '@reps/domain-food/model';
-import { UNIT_KEY } from './shared.ts';
+import { baseCommandMessage, UNIT_KEY } from './shared.ts';
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 /** The message a failed goal command shows (QG-15). */
 export function goalMessage(error: CommandError<GoalError>, consentKey: MessageKey = 'consent.required'): MessageKey {
+  if (error.kind === 'consent_required') return consentKey;
+  const base = baseCommandMessage(error);
+  if (base) return base;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'denied':
       return 'error.denied';
     case 'invalid':
       return 'food.goals.invalid';
-    case 'consent_required':
-      return consentKey;
     default:
       return 'error.generic';
   }

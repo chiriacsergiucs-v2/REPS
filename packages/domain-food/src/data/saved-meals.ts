@@ -2,7 +2,7 @@
 // `runCommand` (C-PL-01). The caller holds the operation id and passes the same one on a retry, so the server answers
 // the first result and writes once (ADR-010); this file never makes a new id. Kept apart from `FoodData` so the day
 // screens and their fakes are unchanged. Imports only the backend door and the kernel, no other domain (EN-3).
-import { query, runCommand, type CommandError, type CommandName } from '@reps/backend';
+import { query, runCommand, type CommandError, type Truncated, type CommandName } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate, IanaZone } from '@reps/shared/time';
@@ -76,8 +76,8 @@ const LINE_COLUMNS =
 type MealRow = { id: Uuid; clientId: AccountId; name: string; revision: number; createdAt: string };
 type StoredLineRow = LineRow & { mealId: Uuid; position: number };
 
-const readError = (e: ReadError | { kind: 'sql_error'; sqlstate: string }): ReadError =>
-  e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e;
+const readError = (e: ReadError | Truncated | { kind: 'sql_error'; sqlstate: string }): ReadError =>
+  e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e;
 
 export const foodSavedMeals: FoodSavedMeals = {
   async listSavedMeals({ accountId }) {

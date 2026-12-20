@@ -11,10 +11,10 @@ let root = '';
 // The checker reads `apps/mobile` and `docs/runbooks/mobile-build.md` from the working directory; a copy has its own.
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'reps-mobile-'));
-  mkdirSync(join(root, 'scripts'));
+  mkdirSync(join(root, 'scripts/lib'), { recursive: true });
   mkdirSync(join(root, 'docs/runbooks'), { recursive: true });
   mkdirSync(join(root, 'apps/mobile'), { recursive: true });
-  for (const script of ['check-mobile.mjs', 'scan-secrets.mjs'])
+  for (const script of ['check-mobile.mjs', 'scan-secrets.mjs', 'lib/is-main.mjs'])
     cpSync(`scripts/${script}`, join(root, 'scripts', script));
   cpSync('docs/runbooks/mobile-build.md', join(root, 'docs/runbooks/mobile-build.md'));
   for (const file of ['app.json', 'app.config.ts', 'eas.json', 'package.json'])

@@ -2,6 +2,7 @@
 // it is stored; an instant is an ISO 8601 UTC time from the server clock. Date arithmetic uses ISO strings; no date
 // library in V1. Functions never read the clock: "now" is passed in (components.md › Separation).
 import type { Brand } from './ids.ts';
+import { logUnexpected } from './logger.ts';
 import { err, ok, type Result } from './result.ts';
 
 /** 'YYYY-MM-DD', no zone (D-307). */
@@ -40,6 +41,20 @@ export function isIanaZone(raw: string): raw is IanaZone {
   } catch {
     return false;
   }
+}
+
+let deviceZoneName: IanaZone | null | undefined;
+/**
+ * The device's IANA zone (D-306, D-334), read once per app run. When the runtime names no valid zone the miss is logged
+ * once by code and `fallback` is returned: UTC unless the caller names another (ConsentSection: the pilot zone, D-490).
+ */
+export function deviceZone(fallback: IanaZone = 'UTC' as IanaZone): IanaZone {
+  if (deviceZoneName === undefined) {
+    const name: unknown = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    deviceZoneName = typeof name === 'string' && isIanaZone(name) ? name : null;
+    if (deviceZoneName === null) logUnexpected({ source: 'shared.time', code: 'device_zone_unavailable' });
+  }
+  return deviceZoneName ?? fallback;
 }
 
 type Wall = { date: CivilDate; time: string; offsetMinutes: number };

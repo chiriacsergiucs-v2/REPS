@@ -3,9 +3,9 @@
 // transfer/ui/shared.tsx). Every visible string goes through t() (QG-07). "Anulează importul" and "Înapoi" are not rendered
 // while the import is sending or unconfirmed, because the import may already be committed (RV3-006).
 import { transferData, type TransferData } from '@reps/domain-transfer';
-import { LOCALE, t, type MessageKey } from '@reps/i18n';
+import { t, type MessageKey } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { isIanaZone, type IanaZone, type Instant } from '@reps/shared/time';
+import { deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, useTheme } from '@reps/ui-native';
 import { useRouter, type Href } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
@@ -37,11 +37,6 @@ export interface TransferContext {
   nav: TransferNav;
 }
 
-function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return (isIanaZone(zone) ? zone : 'UTC') as IanaZone;
-}
-
 /** The transfer context of the signed-in account, or the redirect to sign-in (Task 707). */
 export function useTransferContext(): { ctx: TransferContext } | { redirect: ReactNode } {
   const guard = useAccountGuard();
@@ -70,13 +65,7 @@ export function useTransferContext(): { ctx: TransferContext } | { redirect: Rea
   return ctx ? { ctx } : { redirect: 'redirect' in guard ? guard.redirect : null };
 }
 
-const plurals = new Intl.PluralRules(LOCALE);
-/** A register text with ` | `-separated one, few and other forms (RV3-012). */
-export function pluralText(text: string, count: number): string {
-  const [one = '', few = '', other = ''] = text.split(' | ');
-  const category = plurals.select(count);
-  return category === 'one' ? one : category === 'few' ? few : other;
-}
+export { pluralText } from '@reps/i18n';
 
 const STEP_NAMES: ReadonlyArray<MessageKey> = [
   'import.stepName.1',

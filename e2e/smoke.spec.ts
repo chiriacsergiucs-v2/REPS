@@ -3,6 +3,7 @@
 // deep links and an installable manifest.
 import { expect, test, type ConsoleMessage } from '@playwright/test';
 import { startStaticHost } from './support/static-host.ts';
+import { pageBackground, TRANSPARENT } from './support/theme.ts';
 
 const WIDTHS = [390, 1280] as const;
 const THEMES = ['light', 'dark'] as const;
@@ -26,8 +27,9 @@ for (const width of WIDTHS) {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
-      const background = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-      expect(background).toBe(theme === 'light' ? 'rgb(246, 247, 245)' : 'rgb(18, 21, 20)');
+      const background = await pageBackground(page);
+      expect(background.token).not.toBe(TRANSPARENT);
+      expect(background.actual).toBe(background.token);
       await page.keyboard.press('Tab');
       const focus = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;

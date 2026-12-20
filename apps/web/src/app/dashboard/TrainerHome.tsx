@@ -5,7 +5,7 @@
 import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Button } from '../../ui-kit/index.ts';
-import { tWidgets } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets } from '@reps/i18n/widgets';
 import { ScreenTitle } from '../ScreenTitle.tsx';
 import { useServices } from '../services.tsx';
 import { TRAINER_SPECS } from './specs-trainer.ts';

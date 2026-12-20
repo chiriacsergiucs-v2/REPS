@@ -19,7 +19,14 @@ const COLUMNS = 'weekStart:week_start,sessionCount:session_count,setCount:set_co
 export const strengthWeekReads: StrengthWeekReads = {
   async getWeekSummary(weekStart) {
     const rows = await query<WeekSummary>('strength_week_summary', COLUMNS, { week_start: weekStart });
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     const row = rows.value.find((r) => r.weekStart === weekStart);
     return ok(
       row

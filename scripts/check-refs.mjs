@@ -3,54 +3,23 @@
 // A definition is an ID at the start of a table row (`| ID |`), of a list item (`- ID:`), or in a heading.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { FAMILIES, defRe, isScanned } from './lib/id-families.mjs';
 
 const walk = (d) =>
   readdirSync(d).flatMap((n) => {
     const p = join(d, n);
     return statSync(p).isDirectory() ? walk(p) : p.endsWith('.md') || p.endsWith('.json') ? [p] : [];
   });
-// Review passes propose new IDs by design (FLOW 09); the integrated documents are checked instead.
-const files = walk('docs').filter(
-  (f) =>
-    !f.startsWith('docs/baseline/') &&
-    !f.startsWith('docs/apf/Reps-V1-APF') &&
-    !f.startsWith('docs/flow-09/review-pass-') &&
-    f !== 'docs/flow-09/integrated-baseline-draft.md',
-);
+// The scanned files, the families and the definition positions are shared (scripts/lib/id-families.mjs, Task 814).
+const files = walk('docs').filter(isScanned);
 const text = Object.fromEntries(files.map((f) => [f, readFileSync(f, 'utf8')]));
 
-// Families checked: prefix → regex. Families with no definitions yet are skipped (stage not produced).
-const FAMILIES = {
-  AC: /AC-F\d{3}-\d{2}/g,
-  BR: /BR-\d{3}/g,
-  TV: /TV-\d{3}/g,
-  OPEN: /OPEN-\d{3}/g,
-  SCR: /SCR-\d{3}/g,
-  UIAC: /UIAC-SCR\d{3}-\d{2}/g,
-  CMP: /CMP-\d{3}/g,
-  T: /\bT-\d{3}\b/g,
-  TH: /TH-\d{3}/g,
-  QG: /QG-\d{2}/g,
-  RISK: /RISK-\d{3}/g,
-  WP: /WP-\d{3}/g,
-  D: /\bD-\d{3}\b/g,
-  KA: /KA-\d{3}/g,
-  LEG: /LEG-\d{2}/g,
-  GAP: /GAP-\d{3}/g,
-  OD: /\bOD-\d\b/g,
-};
 const defined = {};
-const defRe = (re) =>
-  new RegExp(
-    `(?:^\\|\\s*\\**|^\\s*[-*]\\s+\\**|\\*\\*(?=[A-Z]+-[A-Z0-9-]+ [A-Z][a-zA-Z]+\\*\\*)|^(?=[A-Z]+-[A-Z0-9-]+ is not assigned)|^#+\\s+.*?)(${re.source})`,
-    'gm',
-  );
 for (const [fam, re] of Object.entries(FAMILIES)) {
   defined[fam] = new Set();
   for (const t of Object.values(text)) for (const m of t.matchAll(defRe(re))) defined[fam].add(m[1]);
 }
 // ADRs are defined by their files, in docs/adr (pending, in progress) and docs/adr-done (merged); D-731.
-FAMILIES.ADR = /\bADR-0\d{2}\b/g;
 defined.ADR = new Set(
   ['docs/adr', 'docs/adr-done']
     .flatMap((d) => readdirSync(d))
@@ -60,7 +29,6 @@ defined.ADR = new Set(
 // Features are defined in features.json.
 const fj = 'docs/flow-02/features.json';
 defined.F = new Set(existsSync(fj) ? JSON.parse(readFileSync(fj, 'utf8')).map((f) => f.id) : []);
-FAMILIES.F = /\bF-\d{3}\b/g;
 
 const allow = new Set(
   Object.keys(JSON.parse(readFileSync('scripts/refs-allow.json', 'utf8'))).filter((k) => !k.startsWith('_')),
@@ -77,8 +45,18 @@ for (const [file, t] of Object.entries(text))
     if (a < 1 || b > baselineLines || b < a)
       errors.push(`${file}: citation ${m[0]} outside the baseline (1-${baselineLines})`);
   }
-for (const [fam, re] of Object.entries(FAMILIES)) {
-  if (defined[fam].size === 0) continue;
+// G ids are checked by check-ledgers.mjs, which knows the Furniture Builder gap ids cited in the reference documents.
+const CHECKED = {
+  ...Object.fromEntries(Object.entries(FAMILIES).filter(([fam]) => fam !== 'G')),
+  ADR: /\bADR-0\d{2}\b/g,
+  F: /\bF-\d{3}\b/g,
+};
+for (const [fam, re] of Object.entries(CHECKED)) {
+  // Every stage is produced, so a family with no definition means a parser or format change lost them (Task 814).
+  if (defined[fam].size === 0) {
+    errors.push(`no ${fam} definition found: every ${fam} reference would go unchecked`);
+    continue;
+  }
   for (const [file, t] of Object.entries(text)) {
     if (fam === 'ADR' && FOREIGN_ADR.has(file)) continue;
     const missing = new Set(

@@ -6,7 +6,10 @@ export type ButtonProps = {
   /** Already translated label. */
   label: string;
   onPress: () => void;
-  /** `danger` is a card surface with an accent hairline and accent text, for an action that takes something away. */
+  /**
+   * `danger` is a card surface with an accent hairline and ink text (accent is not for body text, Task 818), for an
+   * action that takes something away.
+   */
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
 };
@@ -29,13 +32,14 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         paddingVertical: theme.spacing.space4,
         paddingHorizontal: theme.spacing.space6,
         borderRadius: theme.radius.pill,
-        borderWidth: primary ? 0 : 1,
+        // A danger action keeps a colour cue with a thicker accent border, its label in ink (Task 818).
+        borderWidth: primary ? 0 : variant === 'danger' ? 2 : 1,
         borderColor: variant === 'danger' ? theme.colors.accent : theme.colors.cardBorder,
         backgroundColor: primary ? theme.colors.brand : theme.colors.surface200,
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}
     >
-      <AppText color={primary ? 'brandInk' : variant === 'danger' ? 'accent' : 'ink'}>{label}</AppText>
+      <AppText color={primary ? 'brandInk' : 'ink'}>{label}</AppText>
     </Pressable>
   );
 }

@@ -84,7 +84,8 @@ Every list may be empty. `pick` names the tasks you want implemented next; `plan
 
 ## Migration
 
-`scripts/planning/migrate.mjs` built these files once, on 2026-12-15, from the frozen sources listed in `frozen.json`.
+A one-shot migration script built these files once, on 2026-12-15, from the frozen sources listed in `frozen.json`;
+it was deleted after that run (Task 812) because the store is canonical, and stays in the git history.
 Merges were made only where a source already said two records are the same thing:
 
 - a proposal whose register status is "in register" with exactly one register feature joins that feature's epic;

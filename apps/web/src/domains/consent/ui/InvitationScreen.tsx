@@ -102,6 +102,14 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
     };
   }, [alreadyConnected, trainerEmail, props]);
 
+  // A share changed after an unconfirmed accept is a new intended action: it gets a new operation id, so a retry never
+  // resends the held id with a different payload (operation_conflict) while the first answer may have landed.
+  const changeShare = (set: (v: boolean) => void, v: boolean) => {
+    if (busy) return;
+    set(v);
+    setOperationId(null);
+  };
+
   const accept = async () => {
     if (busy || view.kind !== 'preview') return;
     setAcceptError(null);
@@ -194,13 +202,13 @@ export function InvitationScreen(props: InvitationScreenProps): ReactElement {
         <Checkbox
           label={t('inv.shareWorkouts')}
           checked={workouts}
-          onChange={setWorkouts}
+          onChange={(v) => changeShare(setWorkouts, v)}
           hint={t('inv.scope', { trainer: name })}
         />
         <Checkbox
           label={t('inv.shareFood')}
           checked={nutrition}
-          onChange={setNutrition}
+          onChange={(v) => changeShare(setNutrition, v)}
           hint={t('inv.scope', { trainer: name })}
         />
       </fieldset>

@@ -13,22 +13,16 @@ import {
   type TargetDraft,
   type TargetError,
 } from '@reps/domain-food/model';
-import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { baseCommandMessage, AMOUNT_UNIT_KEY, NUTRIENT_LABEL, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 
 function targetMessage(error: CommandError<TargetError>): MessageKey {
+  const base = baseCommandMessage(error);
+  if (base) return base;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'invalid':
       return 'food.targets.invalid';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }

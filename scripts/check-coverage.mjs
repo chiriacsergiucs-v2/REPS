@@ -7,6 +7,7 @@
 // planning task through that task's `needs.tests` in `planning/tasks.json`. A negative self-test runs first: corrupted in-memory
 // copies of the real data must fail.
 import { readFileSync } from 'node:fs';
+import { isMain } from './lib/is-main.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 
@@ -159,7 +160,7 @@ export function selfTest(real) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const real = load();
   const problems = selfTest(real);
   const { errors, summary } = analyze(real);

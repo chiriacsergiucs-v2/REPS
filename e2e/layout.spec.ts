@@ -20,13 +20,13 @@ import {
 } from './support/a11y.ts';
 import { ROUTE_PATHS } from './support/routes.ts';
 import { choose, freshEmail, giveConsent, signIn, signInHere } from './support/stack.ts';
+import { pageBackground, TRANSPARENT } from './support/theme.ts';
 
 /** T-04 output; CI uploads it as the `theme-screens` artifact (.github/workflows/ci.yml, S5). */
 const SHOT_DIR = process.env.REPS_THEME_SHOTS_DIR ?? 'reports/theme-screens';
 
 const WIDTHS = [390, 1280] as const;
 const THEMES = ['light', 'dark'] as const;
-const BACKGROUND = { light: 'rgb(246, 247, 245)', dark: 'rgb(18, 21, 20)' } as const;
 
 async function visitAll(page: Page, signedIn: boolean): Promise<string[]> {
   const problems: string[] = [];
@@ -40,8 +40,9 @@ async function visitAll(page: Page, signedIn: boolean): Promise<string[]> {
         const where = `${path} ${width} px ${theme}`;
         const over = await overflow(page);
         if (over > 0) problems.push(`${where}: ${over} px horizontal overflow`);
-        const background = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-        if (background !== BACKGROUND[theme]) problems.push(`${where}: background ${background}`);
+        const background = await pageBackground(page);
+        if (background.token === TRANSPARENT || background.actual !== background.token)
+          problems.push(`${where}: background ${background.actual}, --surface-100 ${background.token}`);
         if (signedIn) for (const small of await smallTargets(page)) problems.push(`${where}: target ${small}`);
       }
     }

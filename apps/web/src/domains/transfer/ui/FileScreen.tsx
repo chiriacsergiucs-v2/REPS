@@ -69,21 +69,27 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
     const chosen = event.target.files?.[0];
     if (!chosen) return;
     setReading(true);
-    const bytes = await readFileBytes(chosen);
-    const text = decodeCsvText(bytes);
-    if (!text.ok) {
+    try {
+      const bytes = await readFileBytes(chosen);
+      const text = decodeCsvText(bytes);
+      if (!text.ok) {
+        updateWizard({ file: null, unreadable: true, fixes: {}, links: {}, mapping: EMPTY_MAPPING });
+      } else {
+        const fingerprint = await sha256Hex(bytes);
+        updateWizard({
+          file: { name: chosen.name, text: text.value, fingerprint },
+          unreadable: false,
+          fixes: {},
+          links: {},
+          mapping: EMPTY_MAPPING,
+        });
+      }
+    } catch {
+      // The browser could not read the file (removed, no permission): the same answer as a file that does not decode.
       updateWizard({ file: null, unreadable: true, fixes: {}, links: {}, mapping: EMPTY_MAPPING });
-    } else {
-      const fingerprint = await sha256Hex(bytes);
-      updateWizard({
-        file: { name: chosen.name, text: text.value, fingerprint },
-        unreadable: false,
-        fixes: {},
-        links: {},
-        mapping: EMPTY_MAPPING,
-      });
+    } finally {
+      setReading(false);
     }
-    setReading(false);
   };
 
   const table = file && format.delimiter ? parseCsvText(file.text, format.delimiter) : null;

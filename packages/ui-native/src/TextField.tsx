@@ -1,5 +1,6 @@
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { AppText } from './AppText.tsx';
+import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
 
 export type TextFieldProps = Pick<
@@ -42,11 +43,7 @@ export function TextField({ label, value, onChangeText, placeholder, errorText, 
           backgroundColor: theme.colors.surface200,
         }}
       />
-      {errorText ? (
-        <AppText variant="caption" color="accent">
-          {errorText}
-        </AppText>
-      ) : null}
+      {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );
 }

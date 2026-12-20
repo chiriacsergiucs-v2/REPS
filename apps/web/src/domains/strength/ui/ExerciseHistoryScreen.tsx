@@ -7,7 +7,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
-import { tReassign } from '../../../../../../packages/i18n/src/ro-reassign.ts';
+import { tReassign } from '@reps/i18n/reassign';
 import { Button, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
   EPLEY_MODEL,

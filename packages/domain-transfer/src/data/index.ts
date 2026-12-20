@@ -18,7 +18,7 @@ import {
 import type { Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import type { FoodExportError } from './export-food.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '@reps/domain-strength';
@@ -60,8 +60,12 @@ export interface TransferData {
   discardSentImport(accountId: AccountId): Promise<Result<null, StorageUnavailable>>;
   /** G-133 (D-472): at launch, drops the import draft and result of every account but the signed-in one (`null`: none). */
   purgeImportRecordsExcept(keep: AccountId | null): Promise<Result<null, StorageUnavailable>>;
-  /** C-ST-12: live sessions between two civil dates (null = open); SCR-055 reads it to show the empty state. */
-  listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
+  /** C-ST-12: live sessions between two civil dates (null = open), newest `limit` when given; SCR-055 reads one to show the empty state. */
+  listSessions(
+    from: CivilDate | null,
+    to: CivilDate | null,
+    limit?: number,
+  ): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-TR-07: the caller's own rows; no client id is sent (AC-F060-03). One call is one export event. */
   exportWorkouts(): Promise<Result<ExportRow[], ReadError>>;
   /** C-TR-10: the caller's own live food entries between two civil dates and the day totals as read; no client id. */
@@ -69,13 +73,6 @@ export interface TransferData {
 }
 
 const IMPORT: CommandName = 'transfer_import_batch';
-
-/** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals (D-408). */
-function canonical(value: string): Decimal {
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
-}
 
 export const transferData: TransferData = {
   listExercises: () => backendServer.listExercises(),
@@ -99,7 +96,7 @@ export const transferData: TransferData = {
   saveSentImport: (sent) => importResultStore.put(sent),
   discardSentImport: (accountId) => importResultStore.remove(accountId),
   purgeImportRecordsExcept: (keep) => purgeImportRecordsExcept(keep),
-  listSessions: (from, to) => backendServer.listSessions(from, to),
+  listSessions: (from, to, limit) => backendServer.listSessions(from, to, limit),
   async exportWorkouts() {
     // C-TR-07 takes no parameter and no operation id: it is a read that records one event (contracts.md §3).
     const outcome = await callFunction('transfer_export_workouts', {});

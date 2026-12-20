@@ -162,7 +162,10 @@ export function ActiveWorkoutScreen({
     return () => {
       live = false;
     };
-  }, [data, accountId, nav, features]);
+    // Loads once per screen: nav and features change identity on every connectivity flip, and a rerun mid-workout
+    // would show the resumed notice again and could replace a newer in-memory draft with the older device copy.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, accountId]);
 
   const run = draft !== null && typeof draft === 'object' ? draft.restTimerRun : null;
   useEffect(() => {

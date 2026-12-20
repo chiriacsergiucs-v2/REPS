@@ -6,37 +6,11 @@
 // public settings and REPS_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5); without a stack it is skipped.
 // REPS_SHOTS, when set, is a directory for the screenshots of each step.
 import { expect, test, type Page } from '@playwright/test';
-import { giveConsent } from './support/stack.ts';
+import { giveConsent, MAILPIT, signInHere } from './support/stack.ts';
 
-const MAILPIT = process.env.REPS_MAILPIT_URL ?? '';
 const SHOTS = process.env.REPS_SHOTS ?? '';
 
 test.skip(!MAILPIT, 'needs the local stack: run through scripts/with-local-stack.mjs (CI S5)');
-
-async function codeFor(email: string): Promise<string> {
-  for (let attempt = 0; attempt < 75; attempt += 1) {
-    const found = (await (
-      await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
-    ).json()) as { messages: { ID: string }[] };
-    const id = found.messages[0]?.ID;
-    if (id) {
-      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string };
-      const code = /\b(\d{6,10})\b/.exec(message.Text)?.[1];
-      if (code) return code;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error('no code email arrived in the mail catcher');
-}
-
-async function signInHere(page: Page, email: string): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: 'Intră în cont sau creează unul' })).toBeVisible();
-  await page.getByLabel('Adresa de e-mail').fill(email);
-  await page.getByRole('button', { name: 'Trimite codul' }).click();
-  await expect(page.getByText(`Am trimis un e-mail la ${email}.`, { exact: false })).toBeVisible();
-  await page.getByLabel('Codul primit pe e-mail').fill(await codeFor(email));
-  await page.getByRole('button', { name: 'Intră în cont' }).click();
-}
 
 async function shot(page: Page, name: string): Promise<void> {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/coaching-${name}.png`, fullPage: true });

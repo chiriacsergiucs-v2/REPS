@@ -1,8 +1,8 @@
 // coaching data (C-CH-01..C-CH-11). Commands go through the command layer (C-PL-01: operation id, pending record, typed
 // errors); reads go through the backend door under row-level security, so the database decides what each account
 // reads (ADR-009): a note's client always, its author only while the session is readable (D-349, D-415); comments for
-// a trainer only while the session is readable (BR-030); the cue for the pair's trainer only (BR-031). These reads do not
-// pass the door's equality filter (added for food in G-026), so a read keeps the asked session or pair on the device. Screens receive this
+// a trainer only while the session is readable (BR-030); the cue for the pair's trainer only (BR-031). These reads pass
+// the door's equality filter (G-026) for the asked session or pair, and keep the same filter on the device as a guard. Screens receive this
 // interface; the find-it harness passes an in-memory implementation (ui-tests.md §2).
 import { callFunction, query } from '@reps/backend';
 import { runCommand, type CommandError, type RunOptions } from '@reps/backend';
@@ -95,7 +95,11 @@ const COMMENT_COLUMNS =
 const PREP_COLUMNS = 'relationshipId:relationship_id, body, updatedAt:updated_at, revision';
 
 const readError = (e: { kind: string }): ReadError =>
-  e.kind === 'offline' || e.kind === 'unconfirmed' ? { kind: e.kind } : { kind: 'unauthenticated' };
+  e.kind === 'offline' || e.kind === 'unconfirmed'
+    ? { kind: e.kind }
+    : e.kind === 'truncated'
+      ? { kind: 'unconfirmed' }
+      : { kind: 'unauthenticated' };
 const byTime =
   <T>(at: (x: T) => string) =>
   (a: T, b: T) =>
@@ -103,7 +107,7 @@ const byTime =
 
 export const coachingData: CoachingData = {
   async listSessionNotes({ sessionId }) {
-    const rows = await query<NoteRow>('coaching_session_notes_view', NOTE_COLUMNS);
+    const rows = await query<NoteRow>('coaching_session_notes_view', NOTE_COLUMNS, { session_id: sessionId });
     if (!rows.ok) return err(readError(rows.error));
     return ok(
       rows.value
@@ -139,7 +143,7 @@ export const coachingData: CoachingData = {
     return body?.ok === true ? ok(undefined) : err({ kind: 'denied' });
   },
   async listSessionComments({ sessionId }) {
-    const rows = await query<SessionComment>('coaching_session_comments', COMMENT_COLUMNS);
+    const rows = await query<SessionComment>('coaching_session_comments', COMMENT_COLUMNS, { session_id: sessionId });
     if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.filter((c) => c.sessionId === sessionId).sort(byTime((c) => c.createdAt)));
   },
@@ -165,7 +169,9 @@ export const coachingData: CoachingData = {
     );
   },
   async getPreparationNote({ relationshipId }) {
-    const rows = await query<Omit<PreparationNote, 'hidden'>>('coaching_preparation_notes', PREP_COLUMNS);
+    const rows = await query<Omit<PreparationNote, 'hidden'>>('coaching_preparation_notes', PREP_COLUMNS, {
+      relationship_id: relationshipId,
+    });
     if (!rows.ok) return err(readError(rows.error));
     const found = rows.value.find((r) => r.relationshipId === relationshipId);
     return ok(found ? { ...found, hidden: false } : null);

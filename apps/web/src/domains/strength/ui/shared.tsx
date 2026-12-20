@@ -1,11 +1,11 @@
 // What every strength screen gets from the shell, and the text helpers they share. Every visible string goes through
 // t() (QG-07, ADR-014); decimals are formatted exactly in ro-RO (D-408), never through a float.
 import { useEffect, useState, type ComponentType, type ReactElement } from 'react';
-import { formatCivilDate, formatDecimal, LOCALE, t } from '@reps/i18n';
+import { formatDecimal, pluralText, shortDate, t, type MessageKey } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import type { CivilDate, CivilMonth, IanaZone, Instant } from '@reps/shared/time';
+import type { CivilMonth, IanaZone, Instant } from '@reps/shared/time';
 import type { StrengthData } from '@reps/domain-strength/data';
 import type {
   DraftSet,
@@ -123,20 +123,9 @@ export function setSummary(set: { loadValue: Decimal; loadUnit: LoadUnit; reps: 
   return t('set.summary', { load: formatDecimal(set.loadValue), unit: set.loadUnit, reps: String(set.reps) });
 }
 
-const plurals = new Intl.PluralRules(LOCALE);
-/** A register text with ` | `-separated one, few and other forms. */
-export function pluralText(text: string, count: number): string {
-  const [one = '', few = '', other = ''] = text.split(' | ');
-  const category = plurals.select(count);
-  return category === 'one' ? one : category === 'few' ? few : other;
-}
+export { pluralText, shortDate };
 
 export const setsText = (count: number): string => pluralText(t('workouts.sets', { n: String(count) }), count);
-
-/** "7 dec." without the year when the date is in the current year (screens.md SCR-020). */
-export function shortDate(date: CivilDate, today: CivilDate): string {
-  return formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
-}
 
 /** The message of a set field problem (F-018 E1..E3). */
 export function setProblemText(problem: SetProblem): string {
@@ -151,13 +140,29 @@ export function setProblemText(problem: SetProblem): string {
       : t('form.number');
 }
 
+/**
+ * The strength message of the command errors every write shares (offline, unconfirmed, unauthenticated, consent
+ * required), or null for a kind the screen maps itself. Each screen's mapper asks this first, so the copies cannot
+ * disagree; unconfirmed says so, as in food, instead of the generic error.
+ */
+export function baseCommandMessage(error: { kind: string }): MessageKey | null {
+  switch (error.kind) {
+    case 'offline':
+      return 'error.offlineWrite';
+    case 'unconfirmed':
+      return 'state.unconfirmed';
+    case 'unauthenticated':
+      return 'auth.expired';
+    case 'consent_required':
+      return 'consent.required';
+    default:
+      return null;
+  }
+}
+
 /** The message of a command error that has no field of its own. */
 export function commandText(error: CommandError<StrengthError>): string {
-  if (error.kind === 'offline') return t('error.offlineWrite');
-  if (error.kind === 'unconfirmed') return t('error.generic');
-  if (error.kind === 'unauthenticated') return t('auth.expired');
-  if (error.kind === 'consent_required') return t('consent.required');
-  return t('error.generic');
+  return t(baseCommandMessage(error) ?? 'error.generic');
 }
 
 /** A stored decimal as editable text: comma decimal mark, no grouping, so it parses back exactly (D-352). */

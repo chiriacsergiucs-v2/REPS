@@ -69,6 +69,9 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
     else setErrors({ form: t('error.generic') });
   };
 
+  // While an answer is unconfirmed the held operation id stays for the retry, so the fields it sent stay as sent.
+  const locked = operationId !== null;
+
   const reissueWithheld = async () => {
     if (!withheld || busy) return;
     setBusy(true);
@@ -111,6 +114,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
               label={t('invite.displayName')}
               value={name}
               onChange={setName}
+              readOnly={locked}
               autoComplete="name"
               {...(errors.name ? { error: errors.name } : {})}
             />
@@ -119,6 +123,7 @@ export function InviteScreen(props: InviteScreenProps): ReactElement {
             label={t('invite.label')}
             value={label}
             onChange={setLabel}
+            readOnly={locked}
             hint={t('invite.labelHint')}
             autoComplete="off"
             {...(errors.label ? { error: errors.label } : {})}

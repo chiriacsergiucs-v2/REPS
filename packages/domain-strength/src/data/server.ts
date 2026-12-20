@@ -4,7 +4,7 @@
 // implementation of `StrengthServer` (ui-tests.md §2).
 import { callFunction, query, type RpcOutcome } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -54,8 +54,15 @@ export interface StrengthServer {
   finishSession(payload: Record<string, unknown>, opts: CommandOptions): StrengthCommandResult<FinishAnswer>;
   /** C-ST-11 part (b). */
   resumeSet(exerciseId: Uuid): Promise<Result<ResumeSource | null, ReadError>>;
-  /** C-ST-12: live sessions between two civil dates (null = open), newest first. */
-  listSessions(from: CivilDate | null, to: CivilDate | null): Promise<Result<WorkoutSession[], ReadError>>;
+  /**
+   * C-ST-12: live sessions between two civil dates (null = open), newest first. `limit` keeps only the newest that many
+   * (Task 782); left out, every session in the span is read.
+   */
+  listSessions(
+    from: CivilDate | null,
+    to: CivilDate | null,
+    limit?: number,
+  ): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-ST-13. */
   getSession(id: Uuid): Promise<Result<WorkoutSession, NotFound | ReadError>>;
   /** C-ST-09: the full ordered set list. */
@@ -117,13 +124,6 @@ const SET_EXERCISE_EQUIPMENT: CommandName = 'strength_set_exercise_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
 const SET_REMINDER_DELETED: CommandName = 'strength_set_reminder_deleted';
 
-/** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals (D-408). */
-export function canonical(value: string): Decimal {
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
-}
-
 type RawSet = Omit<PerformedSet, 'loadValue' | 'groupId' | 'effort'> & {
   loadValue: string;
   groupId?: Uuid | null;
@@ -150,7 +150,7 @@ export function toSession(raw: RawSession): WorkoutSession {
 export function readError(outcome: { kind: string }): ReadError {
   return outcome.kind === 'offline'
     ? { kind: 'offline' }
-    : outcome.kind === 'unconfirmed'
+    : outcome.kind === 'unconfirmed' || outcome.kind === 'truncated'
       ? { kind: 'unconfirmed' }
       : { kind: 'unauthenticated' };
 }
@@ -200,8 +200,9 @@ export const backendServer: StrengthServer = {
         ? ok(null)
         : found;
   },
-  async listSessions(from, to) {
-    const found = await read<RawSession[]>('strength_list_sessions', { p_from: from, p_to: to });
+  async listSessions(from, to, limit) {
+    const args = limit === undefined ? { p_from: from, p_to: to } : { p_from: from, p_to: to, p_limit: limit };
+    const found = await read<RawSession[]>('strength_list_sessions', args);
     return found.ok ? ok(found.value.map(toSession)) : found;
   },
   async getSession(id) {

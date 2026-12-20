@@ -3,9 +3,9 @@
 // `pnpm docs:check`; run alone with `pnpm plan:check`. It reads the frozen sources independently of the migration's
 // parsers, so a record lost or duplicated by the migration, or a later edit that drops one, fails the build.
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { definedIds, read, readJson } from './lib.mjs';
+import { isMain } from '../lib/is-main.mjs';
 
 /** Reads the store under `root`. */
 export function loadStore(root) {
@@ -65,6 +65,21 @@ export function checkPlanning(root, store = loadStore(root)) {
     for (const n of t.needs.legal) if (!legalNo.has(n)) fail(`${at}: names legal item ${n}, which does not exist`);
     for (const n of t.alsoEpics ?? []) if (!epicNo.has(n)) fail(`${at}: also serves epic ${n}, which does not exist`);
   }
+  // A needs.tasks cycle would keep every task on it out of the ready list for good (Task 811; three-colour DFS as in
+  // check-work-packages.mjs).
+  const byNumber = new Map(tasks.map((t) => [t.number, t]));
+  const colour = new Map();
+  const visit = (n, path) => {
+    if (colour.get(n) === 1) {
+      fail(`needs.tasks cycle: ${[...path.slice(path.indexOf(n)), n].map((x) => `Task ${x}`).join(' → ')}`);
+      return;
+    }
+    if (colour.get(n) === 2 || !byNumber.has(n)) return;
+    colour.set(n, 1);
+    for (const dep of byNumber.get(n).needs.tasks) visit(dep, [...path, n]);
+    colour.set(n, 2);
+  };
+  for (const t of tasks) visit(t.number, []);
   for (const e of epics)
     for (const n of e.questions) if (!qNo.has(n)) fail(`Epic ${e.number}: question ${n} does not exist`);
   for (const q of questions) {
@@ -159,7 +174,7 @@ export function checkPlanning(root, store = loadStore(root)) {
   return { errors, summary };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const { errors, summary } = checkPlanning(process.argv[2] ?? '.');
   if (errors.length) {
     console.error(`plan:check failed (${errors.length}):\n- ${errors.slice(0, 50).join('\n- ')}`);

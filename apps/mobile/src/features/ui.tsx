@@ -1,13 +1,13 @@
 // The small building blocks the feature screens share (Task 709): a section, a choice group, a multiline field, a note card,
-// a load hook with a retry and the signed-in guard. They sit here, not in @reps/ui-native, so this change touches no shared
-// file; a later task may move them into the kit. Every visible string is passed in already translated (QG-07).
+// the loading and retry lines and the signed-in guard; the load hook is `useLoad.ts` (Task 786). They sit here, not in
+// @reps/ui-native, so this change touches no shared file; a later task may move them into the kit. Every visible string is
+// passed in already translated (QG-07).
 import { AppText, Button, StatusBanner, Surface, useTheme } from '@reps/ui-native';
 import { Redirect, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import type { Result } from '@reps/shared/result';
 import { useSession } from '../session/session.tsx';
 
 /** The signed-in account of the session (Task 707), or a redirect to the sign-in route when there is none. */
@@ -38,50 +38,6 @@ export function Card({ children }: { children: ReactNode }) {
 export function Row({ children }: { children: ReactNode }) {
   const theme = useTheme();
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>{children}</View>;
-}
-
-/** One-of-many choice: a radio group (no option preselected unless `value` says so, BR-038). */
-export function ChoiceGroup<V extends string>({
-  legend,
-  value,
-  options,
-  onChange,
-}: {
-  legend: string;
-  value: V | null;
-  options: ReadonlyArray<{ value: V; label: string }>;
-  onChange: (value: V) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
-      <AppText variant="caption" color="muted">
-        {legend}
-      </AppText>
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.value)}
-            style={{
-              padding: theme.spacing.space2,
-              paddingHorizontal: theme.spacing.space4,
-              borderRadius: theme.radius.md,
-              borderWidth: 1,
-              borderColor: selected ? theme.colors.brand : theme.colors.cardBorder,
-              backgroundColor: theme.colors.surface200,
-            }}
-          >
-            <AppText color={selected ? 'brand' : 'ink'}>{option.label}</AppText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
 }
 
 /** A yes/no choice with a label (a checkbox). */
@@ -171,25 +127,6 @@ export function NoteField({
       ) : null}
     </View>
   );
-}
-
-export type Load<T> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error' };
-
-/** A server read held in the screen's own state, reloaded on demand; `read` must be stable (useCallback). */
-export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T>, () => void] {
-  const [state, setState] = useState<Load<T>>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let live = true;
-    void read().then((result) => {
-      if (live) setState(result.ok ? { status: 'ready', value: result.value } : { status: 'error' });
-    });
-    return () => {
-      live = false;
-    };
-  }, [read, attempt]);
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return [state, reload];
 }
 
 export function LoadingLine() {

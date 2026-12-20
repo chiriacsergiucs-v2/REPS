@@ -2,9 +2,9 @@
 // record, typed errors); reads go through the backend door under row-level security (the owner's rows only, BR-047;
 // the database decides, ADR-009). Screens receive this interface; the find-it harness passes an in-memory
 // implementation of the same interface (ui-tests.md §2).
-import { callFunction, query } from '@reps/backend';
+import { callFunction, query, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
 import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -164,10 +164,7 @@ const TOTAL_COLUMNS =
 
 /** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals. */
 export function canonical(value: string | null): Decimal | null {
-  if (value === null) return null;
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
+  return value === null ? null : canonicalDecimal(value);
 }
 
 export type EntryRow = Omit<FoodEntry, 'labelEnergyValue' | 'energyValue'> & {
@@ -257,8 +254,8 @@ export function toEntry(row: EntryRow): FoodEntry {
   };
 }
 
-function readError(e: ReadError | { kind: 'sql_error'; sqlstate: string }): ReadError {
-  return e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e;
+function readError(e: ReadError | Truncated | { kind: 'sql_error'; sqlstate: string }): ReadError {
+  return e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e;
 }
 
 type WaterRow = WaterEntry & { recordedAt: string };
@@ -398,7 +395,10 @@ export const foodData: FoodData = {
     );
   },
   async getFasts() {
-    const rows = await query<Fast>('food_fasts', FAST_COLUMNS);
+    const rows = await query<Fast>('food_fasts', FAST_COLUMNS, {}, undefined, {
+      column: 'started_at',
+      ascending: false,
+    });
     if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.map(toFast).sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
   },

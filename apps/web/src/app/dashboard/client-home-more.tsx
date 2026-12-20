@@ -3,7 +3,7 @@
 // not grow (D-481). A disabled feature has no entry, so its code stays out of the build (T-201).
 import type { ReactNode } from 'react';
 import type { WidgetPlacement, WidgetRegistry, WidgetSpec } from '@reps/shared/dashboard';
-import { tWidgets, type WidgetsKey } from '../../../../../packages/i18n/src/ro-widgets.ts';
+import { tWidgets, type WidgetsKey } from '@reps/i18n/widgets';
 import type { WidgetView, WidgetViews } from './DashboardGrid.tsx';
 import {
   ESTIMATED_1RM,

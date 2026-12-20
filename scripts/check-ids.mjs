@@ -8,41 +8,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { FAMILIES, defRe, isScanned } from './lib/id-families.mjs';
+import { isMain } from './lib/is-main.mjs';
 
-export const FAMILIES = {
-  AC: /AC-F\d{3}-\d{2}/g,
-  BR: /BR-\d{3}/g,
-  TV: /TV-\d{3}/g,
-  OPEN: /OPEN-\d{3}/g,
-  SCR: /SCR-\d{3}/g,
-  UIAC: /UIAC-SCR\d{3}-\d{2}/g,
-  CMP: /CMP-\d{3}/g,
-  T: /\bT-\d{3}\b/g,
-  TH: /TH-\d{3}/g,
-  QG: /QG-\d{2}/g,
-  RISK: /RISK-\d{3}/g,
-  WP: /WP-\d{3}/g,
-  D: /\bD-\d{3}\b/g,
-  KA: /KA-\d{3}/g,
-  LEG: /LEG-\d{2}/g,
-  GAP: /GAP-\d{3}/g,
-  G: /\bG-\d{3}\b/g,
-  OD: /\bOD-\d\b/g,
-};
-// Same definition positions as check-refs.mjs.
-const defRe = (re) =>
-  new RegExp(
-    `(?:^\\|\\s*\\**|^\\s*[-*]\\s+\\**|\\*\\*(?=[A-Z]+-[A-Z0-9-]+ [A-Z][a-zA-Z]+\\*\\*)|^(?=[A-Z]+-[A-Z0-9-]+ is not assigned)|^#+\\s+.*?)(${re.source})`,
-    'gm',
-  );
-// Files that propose or embed ids rather than define them (as in check-refs.mjs).
-export const isScanned = (p) =>
-  p.startsWith('docs/') &&
-  (p.endsWith('.md') || p.endsWith('.json')) &&
-  !p.startsWith('docs/baseline/') &&
-  !p.startsWith('docs/apf/Reps-V1-APF') &&
-  !p.startsWith('docs/flow-09/review-pass-') &&
-  p !== 'docs/flow-09/integrated-baseline-draft.md';
+// The families, definition positions and scanned files are shared with check-refs.mjs (Task 814).
+export { FAMILIES, isScanned };
 
 /** @param {Record<string,string>} files path → text. Returns Map id → Set of "path: definition line". */
 export function definitions(files) {
@@ -154,4 +124,4 @@ function main() {
   );
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (isMain(import.meta.url)) main();

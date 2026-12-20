@@ -15,7 +15,8 @@ import { DayTotalsLines } from '../food/DayScreen.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { clientHref, foodRoutes, strengthRoutes } from '../routes.ts';
 import { clientLabel, sharedText } from '../coaching/format.ts';
-import { LoadingLine, RetryLine, useLoad } from '../ui.tsx';
+import { LoadingLine, RetryLine } from '../ui.tsx';
+import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
 
 function FoodToday() {

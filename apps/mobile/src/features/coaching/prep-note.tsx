@@ -9,7 +9,8 @@ import { AppText, Button, StatusBanner } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 import { newOperationId } from '../../platform/features.ts';
-import { Card, LoadingLine, NoteField, Row, Section, useLoad } from '../ui.tsx';
+import { Card, LoadingLine, NoteField, Row, Section } from '../ui.tsx';
+import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
 
 type Editor = {

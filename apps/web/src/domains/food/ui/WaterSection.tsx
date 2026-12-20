@@ -13,24 +13,18 @@ import {
   type WaterEntry,
   type WaterError,
 } from '@reps/domain-food/model';
-import type { FoodContext } from './shared.ts';
+import { baseCommandMessage, type FoodContext } from './shared.ts';
 
 const mlFormat = new Intl.NumberFormat(LOCALE);
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
+  const base = baseCommandMessage(error);
+  if (base) return base;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'stale_revision':
       return 'conflict.title';
     case 'invalid':
       return error.field === 'amountMl' ? 'food.water.invalid' : 'error.generic';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }

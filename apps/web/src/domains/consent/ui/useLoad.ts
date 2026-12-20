@@ -13,7 +13,14 @@ export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T, E>, (
     let live = true;
     void read().then((result) => {
       if (!live) return;
-      setState(result.ok ? { status: 'ready', value: result.value } : { status: 'error', error: result.error });
+      // A refetch that fails after a read succeeded (offline focus refetch) keeps the screen it already shows.
+      setState((prev) =>
+        result.ok
+          ? { status: 'ready', value: result.value }
+          : prev.status === 'ready'
+            ? prev
+            : { status: 'error', error: result.error },
+      );
     });
     return () => {
       live = false;

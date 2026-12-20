@@ -11,7 +11,7 @@ import { readDecimal, type Basis, type EnergyUnit, type RoutineItem, type Weekda
 import type { FoodRoutineItems, FoodSuggestions, RoutineItemError } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
 import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
-import { BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import { baseCommandMessage, BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 
 export interface RoutineScreenProps extends FoodContext {
   routineItems: FoodRoutineItems;
@@ -50,13 +50,9 @@ const fromItem = (item: RoutineItem): Form => ({
 });
 
 function failMessage(error: CommandError<RoutineItemError>): MessageKey {
+  const base = baseCommandMessage(error);
+  if (base) return base;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'stale_revision':
       return 'conflict.title';
     default:

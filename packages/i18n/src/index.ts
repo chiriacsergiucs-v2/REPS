@@ -8,15 +8,23 @@ export type Key = keyof typeof ro;
 /** A copy key (components.md common types). */
 export type MessageKey = Key;
 
-type Params<K extends Key> = (typeof ro)[K] extends `${string}{${string}}${string}`
-  ? [params: Record<string, string>]
-  : [];
+/**
+ * The parameter list of a key of a text table: one params record when the key's text has a `{name}` placeholder, none
+ * otherwise. Shared by `t` and the section functions (`tActivity`, `tReassign`, `tWidgets`).
+ */
+export type Params<
+  T extends Readonly<Record<string, string>>,
+  K extends keyof T,
+> = T[K] extends `${string}{${string}}${string}` ? [params: Record<string, string>] : [];
+
+/** Fills `{name}` placeholders from `params`; a name without a value stays as written (the text is never parsed as markup). */
+export function fill(text: string, params?: Readonly<Record<string, string>>): string {
+  return params ? text.replace(/\{(\w+)\}/g, (whole, name: string) => params[name] ?? whole) : text;
+}
 
 /** Romanian text for a key; `{name}` placeholders are filled from `params` (the text is never parsed as markup). */
-export function t<K extends Key>(key: K, ...args: Params<K>): string {
-  const text: string = ro[key];
-  const params = args[0];
-  return params ? text.replace(/\{(\w+)\}/g, (whole, name: string) => params[name] ?? whole) : text;
+export function t<K extends Key>(key: K, ...args: Params<typeof ro, K>): string {
+  return fill(ro[key], args[0]);
 }
 
 /** A canonical decimal in ro-RO notation ("37.5" → "37,5"); the string is formatted exactly, never through a float. */
@@ -57,6 +65,17 @@ export function plural(count: number, forms: PluralForms): string {
   const category = plurals.select(count);
   return category === 'one' || category === 'few' ? forms[category] : forms.other;
 }
+
+/** A register text with ` | `-separated one, few and other forms (RV3-012), e.g. t('food.entries', { n }). */
+export function pluralText(text: string, count: number): string {
+  const [one = '', few = '', other = ''] = text.split(' | ');
+  const category = plurals.select(count);
+  return category === 'one' ? one : category === 'few' ? few : other;
+}
+
+/** "7 dec." without the year when the date is in the current year, else "7 dec. 2025" (SCR-020, G-029). */
+export const shortDate = (date: CivilDate, today: CivilDate): string =>
+  formatCivilDate(date, date.slice(0, 4) === today.slice(0, 4) ? 'dayMonth' : 'short');
 
 /** A calendar month as Romanian text, e.g. "decembrie 2026". */
 export function formatMonth(month: CivilMonth): string {

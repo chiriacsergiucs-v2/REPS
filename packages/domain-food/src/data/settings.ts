@@ -31,7 +31,14 @@ export const foodSettings: FoodSettingsData = {
     const rows = await query<Row>('food_settings', 'clientId:client_id,netCarbsMode:net_carbs_mode,revision', {
       client_id: accountId,
     });
-    if (!rows.ok) return err(rows.error.kind === 'sql_error' ? { kind: 'unauthenticated' } : rows.error);
+    if (!rows.ok)
+      return err(
+        rows.error.kind === 'sql_error'
+          ? { kind: 'unauthenticated' }
+          : rows.error.kind === 'truncated'
+            ? { kind: 'unconfirmed' }
+            : rows.error,
+      );
     const row = rows.value.find((r) => r.clientId === accountId);
     return ok(
       row ? { netCarbsMode: row.netCarbsMode, revision: Number(row.revision) } : { netCarbsMode: false, revision: 0 },

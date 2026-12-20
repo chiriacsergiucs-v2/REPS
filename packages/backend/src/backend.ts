@@ -480,17 +480,28 @@ export async function callFunction(name: string, args: Record<string, unknown>):
 }
 
 /**
+ * The most rows one read returns: the API's `max_rows` (supabase/config.toml [api]). A read that comes back with this
+ * many rows may have been cut by the server, so `query` answers `Truncated` instead of a silently partial list.
+ */
+export const MAX_ROWS = 1000;
+
+/** A read reached `MAX_ROWS`: the server may have left rows out, so the list is not returned as complete. */
+export type Truncated = { kind: 'truncated' };
+
+/**
  * A read of rows the database lets this session see (row-level security decides, ADR-009). `equals` narrows the
  * request to rows whose column equals the value (`column=eq.value`, G-026); it only asks for less, never for more
  * than row-level security admits. `between` narrows a column to an inclusive range (`column=gte.from&column=lte.to`),
- * for a read over a span of civil dates; it too only asks for less.
+ * for a read over a span of civil dates; it too only asks for less. `order` sorts on the server. The read runs under
+ * the D-451 timeout (`Unconfirmed` when no answer comes), and a read that reaches `MAX_ROWS` answers `Truncated`.
  */
 export async function query<Row>(
   table: string,
   columns: string,
   equals: Readonly<Record<string, string>> = {},
   between?: Readonly<{ column: string; from: string; to: string }>,
-): Promise<Result<Row[], Unauthenticated | Transport | { kind: 'sql_error'; sqlstate: string }>> {
+  order?: Readonly<{ column: string; ascending: boolean }>,
+): Promise<Result<Row[], Unauthenticated | Transport | Truncated | { kind: 'sql_error'; sqlstate: string }>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
   if (!api) return err<Offline>({ kind: 'offline' });
@@ -498,8 +509,14 @@ export async function query<Row>(
     let request = api.from(table).select(columns);
     for (const [column, value] of Object.entries(equals)) request = request.eq(column, value);
     if (between) request = request.gte(between.column, between.from).lte(between.column, between.to);
-    const { data, error, status } = await request;
-    if (!error) return ok((data ?? []) as Row[]);
+    const sorted = order ? request.order(order.column, { ascending: order.ascending }) : request;
+    const answered = await withTimeout((signal) => sorted.abortSignal(signal));
+    if (answered.timedOut) return err({ kind: 'unconfirmed' });
+    const { data, error, status } = answered.value;
+    if (!error) {
+      const rows = (data ?? []) as Row[];
+      return rows.length >= MAX_ROWS ? err<Truncated>({ kind: 'truncated' }) : ok(rows);
+    }
     if (status === 401) return err({ kind: 'unauthenticated' });
     if (status === 0 || !error.code) return err({ kind: 'unconfirmed' });
     return err({ kind: 'sql_error', sqlstate: error.code });

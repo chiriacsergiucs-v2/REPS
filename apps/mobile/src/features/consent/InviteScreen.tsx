@@ -127,6 +127,11 @@ export function InviteScreen() {
   // The link to share: only when this build has the web address and an invitation with its token was just issued.
   const link = webRoot !== null && issuedToken !== null ? invitationLink(webRoot, '/invitatie', issuedToken) : null;
 
+  // While a create is held its operation id goes out again on Retry, so the label it sent stays as it was (a changed
+  // payload under the same id is refused, Task 785); an unconfirmed name save keeps the name the same way.
+  const unconfirmed = errors.form === t('state.unconfirmed');
+  const labelLocked = busy || operationId !== null || unconfirmed;
+  const nameLocked = busy || unconfirmed;
   return (
     <Screen scroll>
       <AppText variant="title">{t('invite.title')}</AppText>
@@ -162,6 +167,7 @@ export function InviteScreen() {
               label={t('invite.displayName')}
               value={name}
               onChangeText={setName}
+              editable={!nameLocked}
               autoComplete="name"
               {...(errors.name ? { errorText: errors.name } : {})}
             />
@@ -170,6 +176,7 @@ export function InviteScreen() {
             label={t('invite.label')}
             value={label}
             onChangeText={setLabel}
+            editable={!labelLocked}
             autoComplete="off"
             {...(errors.label ? { errorText: errors.label } : {})}
           />

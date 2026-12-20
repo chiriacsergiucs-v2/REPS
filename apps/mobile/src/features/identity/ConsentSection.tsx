@@ -4,7 +4,7 @@
 import { formatCivilDate, t } from '@reps/i18n';
 import { consentStatus } from '@reps/domain-identity';
 import type { OperationId } from '@reps/shared/ids';
-import { civilDateAt, isIanaZone, type IanaZone, type Instant } from '@reps/shared/time';
+import { civilDateAt, deviceZone, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ConfirmDialog, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -15,8 +15,7 @@ import { useAccount, useSession } from '../../session/session.tsx';
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
 function dateText(instant: Instant): string {
-  const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const zone = isIanaZone(device) ? device : ('Europe/Bucharest' as IanaZone);
+  const zone = deviceZone('Europe/Bucharest' as IanaZone);
   return formatCivilDate(civilDateAt(instant, zone), 'long');
 }
 

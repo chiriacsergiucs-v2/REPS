@@ -14,16 +14,11 @@ import {
   transferUndo,
   type TransferContext,
 } from '../domains/transfer/index.ts';
-import { isIanaZone, type IanaZone } from '@reps/shared/time';
+import { deviceZone } from '@reps/shared/time';
 import { NotFound } from './NotFound.tsx';
 import { RouteGuard } from './RouteGuard.tsx';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-
-function deviceZone(): IanaZone {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return isIanaZone(zone) ? zone : ('UTC' as IanaZone);
-}
 
 const BASE = __FEATURE_F_023__ ? '/cont/import' : '';
 

@@ -43,6 +43,8 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
   const [editor, setEditor] = useState<Editor | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [discard, setDiscard] = useState(false);
+  // A delete or an undo the server did not take says why (commandText), instead of only reading again.
+  const [failure, setFailure] = useState<string | null>(null);
 
   const fromRead = loaded.status === 'ready' ? loaded.value : null;
   const note = answer && (!fromRead || answer.revision >= fromRead.revision) ? answer : fromRead;
@@ -104,8 +106,10 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
   const remove = () => {
     setConfirm(false);
     if (!pinned) return;
+    setFailure(null);
     void setHidden(pinned, true).then((result) => {
       if (!result.ok) {
+        setFailure(commandText(result.error));
         reload();
         return;
       }
@@ -118,8 +122,13 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
           label: t('action.undoDelete'),
           onPress: () =>
             void setHidden(hiddenNote, false).then((back) => {
-              if (back.ok) setAnswer(back.value);
-              else reload();
+              if (back.ok) {
+                setAnswer(back.value);
+                setFailure(null);
+              } else {
+                setFailure(commandText(back.error));
+                reload();
+              }
             }),
         },
       });
@@ -132,7 +141,20 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
     <aside className="coaching__prep" aria-labelledby="prep-heading">
       <h2 id="prep-heading">{t('prep.heading')}</h2>
       {loaded.status === 'loading' && !answer ? <LoadingState rows={1} /> : null}
-      {pinned ? (
+      {failure ? (
+        <p className="field__error" role="alert">
+          {failure}
+        </p>
+      ) : null}
+      {loaded.status === 'error' && !answer ? (
+        // A cue that could not be read is not an empty cue: no pin action (it would save over revision 0), only retry.
+        <p className="coaching__status">
+          <span>{t('error.generic')}</span>{' '}
+          <Button variant="text" onPress={reload}>
+            {t('action.retry')}
+          </Button>
+        </p>
+      ) : pinned ? (
         <>
           <p className="coaching__body">{pinned.body}</p>
           <p className="coaching__hint">{t('reminder.private')}</p>

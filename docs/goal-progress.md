@@ -10,6 +10,7 @@ Log of goal-run tasks (task, pull request, status). Run file: `goals/ready-2026-
 | goal-runner skill update | #292 | merged |
 | F-054 scope change (C5) | #301 | merged |
 | 245 (SCR-070 reassign screen, UI-146 drawing) | #304 | merged |
+| G1-G6 (goals/draw-screens-2026-12-20.md: UI-147..UI-186 drawn, UI-010, UI-036, UI-139 redrawn; dark glass and dark solid only) | this pull request | merged with it |
 
 ## Handoff (2026-12-18)
 

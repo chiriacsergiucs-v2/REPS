@@ -1415,6 +1415,566 @@
    "w": 390,
    "x": 3760,
    "y": 26300
+  },
+  "UI-147.dc.html": {
+   "h": 844,
+   "title": "UI-147 · Scanează produs",
+   "w": 390,
+   "x": 0,
+   "y": 28000
+  },
+  "UI-147-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-147 · Scanează produs · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 33000
+  },
+  "UI-148.dc.html": {
+   "h": 844,
+   "title": "UI-148 · Alimente și rețete proprii",
+   "w": 390,
+   "x": 470,
+   "y": 28000
+  },
+  "UI-148-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-148 · Alimente și rețete proprii · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 33000
+  },
+  "UI-149.dc.html": {
+   "h": 844,
+   "title": "UI-149 · Nutri-Score",
+   "w": 390,
+   "x": 940,
+   "y": 28000
+  },
+  "UI-149-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-149 · Nutri-Score · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 33000
+  },
+  "UI-150.dc.html": {
+   "h": 844,
+   "title": "UI-150 · Compară alimente",
+   "w": 390,
+   "x": 1410,
+   "y": 28000
+  },
+  "UI-150-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-150 · Compară alimente · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 33000
+  },
+  "UI-151.dc.html": {
+   "h": 844,
+   "title": "UI-151 · Adaugă o masă",
+   "w": 390,
+   "x": 1880,
+   "y": 28000
+  },
+  "UI-151-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-151 · Adaugă o masă · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 33000
+  },
+  "UI-152.dc.html": {
+   "h": 844,
+   "title": "UI-152 · Ora și grupul mesei",
+   "w": 390,
+   "x": 2350,
+   "y": 28000
+  },
+  "UI-152-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-152 · Ora și grupul mesei · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 33000
+  },
+  "UI-153.dc.html": {
+   "h": 844,
+   "title": "UI-153 · Evaluare aliment",
+   "w": 390,
+   "x": 2820,
+   "y": 28000
+  },
+  "UI-153-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-153 · Evaluare aliment · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 33000
+  },
+  "UI-154.dc.html": {
+   "h": 844,
+   "title": "UI-154 · Alimente verificate",
+   "w": 390,
+   "x": 3290,
+   "y": 28000
+  },
+  "UI-154-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-154 · Alimente verificate · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 33000
+  },
+  "UI-155.dc.html": {
+   "h": 844,
+   "title": "UI-155 · Ținte pe mese",
+   "w": 390,
+   "x": 3760,
+   "y": 28000
+  },
+  "UI-155-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-155 · Ținte pe mese · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 33000
+  },
+  "UI-156.dc.html": {
+   "h": 844,
+   "title": "UI-156 · Buget săptămânal",
+   "w": 390,
+   "x": 0,
+   "y": 29000
+  },
+  "UI-156-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-156 · Buget săptămânal · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 34000
+  },
+  "UI-157.dc.html": {
+   "h": 844,
+   "title": "UI-157 · Program de antrenament",
+   "w": 390,
+   "x": 470,
+   "y": 29000
+  },
+  "UI-157-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-157 · Program de antrenament · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 34000
+  },
+  "UI-158.dc.html": {
+   "h": 844,
+   "title": "UI-158 · Plan alimentar săptămânal",
+   "w": 390,
+   "x": 940,
+   "y": 29000
+  },
+  "UI-158-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-158 · Plan alimentar săptămânal · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 34000
+  },
+  "UI-159.dc.html": {
+   "h": 844,
+   "title": "UI-159 · Plan după antrenament",
+   "w": 390,
+   "x": 1410,
+   "y": 29000
+  },
+  "UI-159-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-159 · Plan după antrenament · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 34000
+  },
+  "UI-160.dc.html": {
+   "h": 844,
+   "title": "UI-160 · Completări de energie",
+   "w": 390,
+   "x": 1880,
+   "y": 29000
+  },
+  "UI-160-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-160 · Completări de energie · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 34000
+  },
+  "UI-161.dc.html": {
+   "h": 844,
+   "title": "UI-161 · Alegerea meselor din plan",
+   "w": 390,
+   "x": 2350,
+   "y": 29000
+  },
+  "UI-161-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-161 · Alegerea meselor din plan · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 34000
+  },
+  "UI-162.dc.html": {
+   "h": 844,
+   "title": "UI-162 · Revizuirea planului",
+   "w": 390,
+   "x": 2820,
+   "y": 29000
+  },
+  "UI-162-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-162 · Revizuirea planului · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 34000
+  },
+  "UI-163.dc.html": {
+   "h": 844,
+   "title": "UI-163 · Sesiune de pregătire",
+   "w": 390,
+   "x": 3290,
+   "y": 29000
+  },
+  "UI-163-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-163 · Sesiune de pregătire · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 34000
+  },
+  "UI-164.dc.html": {
+   "h": 844,
+   "title": "UI-164 · Rețetă",
+   "w": 390,
+   "x": 3760,
+   "y": 29000
+  },
+  "UI-164-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-164 · Rețetă · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 34000
+  },
+  "UI-165.dc.html": {
+   "h": 844,
+   "title": "UI-165 · Opțiuni de buget și timp",
+   "w": 390,
+   "x": 0,
+   "y": 30000
+  },
+  "UI-165-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-165 · Opțiuni de buget și timp · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 35000
+  },
+  "UI-166.dc.html": {
+   "h": 844,
+   "title": "UI-166 · Idei de mese",
+   "w": 390,
+   "x": 470,
+   "y": 30000
+  },
+  "UI-166-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-166 · Idei de mese · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 35000
+  },
+  "UI-167.dc.html": {
+   "h": 844,
+   "title": "UI-167 · Listă de cumpărături",
+   "w": 390,
+   "x": 940,
+   "y": 30000
+  },
+  "UI-167-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-167 · Listă de cumpărături · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 35000
+  },
+  "UI-168.dc.html": {
+   "h": 844,
+   "title": "UI-168 · Linkul rețetei",
+   "w": 390,
+   "x": 1410,
+   "y": 30000
+  },
+  "UI-168-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-168 · Linkul rețetei · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 35000
+  },
+  "UI-169.dc.html": {
+   "h": 844,
+   "title": "UI-169 · Verificare pe tabletă",
+   "w": 390,
+   "x": 1880,
+   "y": 30000
+  },
+  "UI-169-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-169 · Verificare pe tabletă · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 35000
+  },
+  "UI-170.dc.html": {
+   "h": 844,
+   "title": "UI-170 · Rezumat săptămânal",
+   "w": 390,
+   "x": 2350,
+   "y": 30000
+  },
+  "UI-170-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-170 · Rezumat săptămânal · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 35000
+  },
+  "UI-171.dc.html": {
+   "h": 844,
+   "title": "UI-171 · Widget pe ecranul principal",
+   "w": 390,
+   "x": 2820,
+   "y": 30000
+  },
+  "UI-171-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-171 · Widget pe ecranul principal · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 35000
+  },
+  "UI-172.dc.html": {
+   "h": 844,
+   "title": "UI-172 · Aplicația pe calculator",
+   "w": 390,
+   "x": 3290,
+   "y": 30000
+  },
+  "UI-172-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-172 · Aplicația pe calculator · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 35000
+  },
+  "UI-173.dc.html": {
+   "h": 844,
+   "title": "UI-173 · Personalizare",
+   "w": 390,
+   "x": 3760,
+   "y": 30000
+  },
+  "UI-173-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-173 · Personalizare · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 35000
+  },
+  "UI-174.dc.html": {
+   "h": 844,
+   "title": "UI-174 · Tendințe pe termen lung",
+   "w": 390,
+   "x": 0,
+   "y": 31000
+  },
+  "UI-174-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-174 · Tendințe pe termen lung · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 36000
+  },
+  "UI-175.dc.html": {
+   "h": 844,
+   "title": "UI-175 · Sincronizare activitate",
+   "w": 390,
+   "x": 470,
+   "y": 31000
+  },
+  "UI-175-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-175 · Sincronizare activitate · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 36000
+  },
+  "UI-176.dc.html": {
+   "h": 844,
+   "title": "UI-176 · Mod bucătărie",
+   "w": 390,
+   "x": 940,
+   "y": 31000
+  },
+  "UI-176-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-176 · Mod bucătărie · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 36000
+  },
+  "UI-177.dc.html": {
+   "h": 844,
+   "title": "UI-177 · Biblioteca de rețete",
+   "w": 390,
+   "x": 1410,
+   "y": 31000
+  },
+  "UI-177-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-177 · Biblioteca de rețete · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 36000
+  },
+  "UI-178.dc.html": {
+   "h": 844,
+   "title": "UI-178 · Plan pe obiectiv",
+   "w": 390,
+   "x": 1880,
+   "y": 31000
+  },
+  "UI-178-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-178 · Plan pe obiectiv · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 36000
+  },
+  "UI-179.dc.html": {
+   "h": 844,
+   "title": "UI-179 · Cumpărături și livrare",
+   "w": 390,
+   "x": 2350,
+   "y": 31000
+  },
+  "UI-179-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-179 · Cumpărături și livrare · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 36000
+  },
+  "UI-180.dc.html": {
+   "h": 844,
+   "title": "UI-180 · Partajare rețete și liste",
+   "w": 390,
+   "x": 2820,
+   "y": 31000
+  },
+  "UI-180-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-180 · Partajare rețete și liste · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 36000
+  },
+  "UI-181.dc.html": {
+   "h": 844,
+   "title": "UI-181 · Colaborare cu specialist",
+   "w": 390,
+   "x": 3290,
+   "y": 31000
+  },
+  "UI-181-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-181 · Colaborare cu specialist · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 36000
+  },
+  "UI-182.dc.html": {
+   "h": 844,
+   "title": "UI-182 · Export plan pentru specialist",
+   "w": 390,
+   "x": 3760,
+   "y": 31000
+  },
+  "UI-182-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-182 · Export plan pentru specialist · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 36000
+  },
+  "UI-183.dc.html": {
+   "h": 844,
+   "title": "UI-183 · Suport prioritar",
+   "w": 390,
+   "x": 0,
+   "y": 32000
+  },
+  "UI-183-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-183 · Suport prioritar · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 37000
+  },
+  "UI-184.dc.html": {
+   "h": 844,
+   "title": "UI-184 · Raportare produs din scanare",
+   "w": 390,
+   "x": 470,
+   "y": 32000
+  },
+  "UI-184-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-184 · Raportare produs din scanare · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 37000
+  },
+  "UI-185.dc.html": {
+   "h": 844,
+   "title": "UI-185 · Conversație cu antrenorul",
+   "w": 390,
+   "x": 940,
+   "y": 32000
+  },
+  "UI-185-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-185 · Conversație cu antrenorul · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 37000
+  },
+  "UI-186.dc.html": {
+   "h": 844,
+   "title": "UI-186 · Locuri de antrenament",
+   "w": 390,
+   "x": 1410,
+   "y": 32000
+  },
+  "UI-186-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-186 · Locuri de antrenament · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 37000
   }
  },
  "createdOnFiles": {
@@ -1679,7 +2239,87 @@
   "UI-146.dc.html",
   "UI-146-dark-solid.dc.html",
   "UI-146-light-glass.dc.html",
-  "UI-146-light-solid.dc.html"
+  "UI-146-light-solid.dc.html",
+  "UI-147.dc.html",
+  "UI-147-dark-solid.dc.html",
+  "UI-148.dc.html",
+  "UI-148-dark-solid.dc.html",
+  "UI-149.dc.html",
+  "UI-149-dark-solid.dc.html",
+  "UI-150.dc.html",
+  "UI-150-dark-solid.dc.html",
+  "UI-151.dc.html",
+  "UI-151-dark-solid.dc.html",
+  "UI-152.dc.html",
+  "UI-152-dark-solid.dc.html",
+  "UI-153.dc.html",
+  "UI-153-dark-solid.dc.html",
+  "UI-154.dc.html",
+  "UI-154-dark-solid.dc.html",
+  "UI-155.dc.html",
+  "UI-155-dark-solid.dc.html",
+  "UI-156.dc.html",
+  "UI-156-dark-solid.dc.html",
+  "UI-157.dc.html",
+  "UI-157-dark-solid.dc.html",
+  "UI-158.dc.html",
+  "UI-158-dark-solid.dc.html",
+  "UI-159.dc.html",
+  "UI-159-dark-solid.dc.html",
+  "UI-160.dc.html",
+  "UI-160-dark-solid.dc.html",
+  "UI-161.dc.html",
+  "UI-161-dark-solid.dc.html",
+  "UI-162.dc.html",
+  "UI-162-dark-solid.dc.html",
+  "UI-163.dc.html",
+  "UI-163-dark-solid.dc.html",
+  "UI-164.dc.html",
+  "UI-164-dark-solid.dc.html",
+  "UI-165.dc.html",
+  "UI-165-dark-solid.dc.html",
+  "UI-166.dc.html",
+  "UI-166-dark-solid.dc.html",
+  "UI-167.dc.html",
+  "UI-167-dark-solid.dc.html",
+  "UI-168.dc.html",
+  "UI-168-dark-solid.dc.html",
+  "UI-169.dc.html",
+  "UI-169-dark-solid.dc.html",
+  "UI-170.dc.html",
+  "UI-170-dark-solid.dc.html",
+  "UI-171.dc.html",
+  "UI-171-dark-solid.dc.html",
+  "UI-172.dc.html",
+  "UI-172-dark-solid.dc.html",
+  "UI-173.dc.html",
+  "UI-173-dark-solid.dc.html",
+  "UI-174.dc.html",
+  "UI-174-dark-solid.dc.html",
+  "UI-175.dc.html",
+  "UI-175-dark-solid.dc.html",
+  "UI-176.dc.html",
+  "UI-176-dark-solid.dc.html",
+  "UI-177.dc.html",
+  "UI-177-dark-solid.dc.html",
+  "UI-178.dc.html",
+  "UI-178-dark-solid.dc.html",
+  "UI-179.dc.html",
+  "UI-179-dark-solid.dc.html",
+  "UI-180.dc.html",
+  "UI-180-dark-solid.dc.html",
+  "UI-181.dc.html",
+  "UI-181-dark-solid.dc.html",
+  "UI-182.dc.html",
+  "UI-182-dark-solid.dc.html",
+  "UI-183.dc.html",
+  "UI-183-dark-solid.dc.html",
+  "UI-184.dc.html",
+  "UI-184-dark-solid.dc.html",
+  "UI-185.dc.html",
+  "UI-185-dark-solid.dc.html",
+  "UI-186.dc.html",
+  "UI-186-dark-solid.dc.html"
  ],
  "pages": [],
  "title": "Reps UI inventory and drawings"

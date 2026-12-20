@@ -89,6 +89,9 @@ insert into tap.exposed_function values
 -- food plan settings (Task 316); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_plan_settings(uuid,jsonb)');                   -- C-FO-56 (Task 316)
+-- food meal labels (Task 230); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)
 -- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)

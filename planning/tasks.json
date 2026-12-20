@@ -17430,7 +17430,7 @@
       "title": "Add the meal labels table and save command",
       "epic": 188,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53,
@@ -17455,7 +17455,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Built in this run: migration supabase/migrations/20261230010100_food_meal_labels.sql (food_meal_labels, food_save_meal_labels; owner-only, ADR-025, ADR-010; label 1 to 40 characters after trim per owner decision G1 2026-12-20, typed too_long beyond it; set-level revision, stale_revision; replay by operation id), api_surface and data_paths rows, contracts C-FO-55. This is the label layer; the meal-slot reference table (Task 202, decision G4) is separate. Not run: pnpm test:sql (no Docker in the session); SQL tests deferred (D-729, planning/test-gaps.md).",
       "history": [
         {
           "date": "2026-12-17",
@@ -17468,6 +17468,14 @@
         {
           "date": "2026-12-19",
           "note": "Not built in the goal run: acceptance 3 refuses a label longer than the owner's bound and no bound is recorded in the repo or in an answered question. Needs a question and an owner answer."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Owner decision G1: the label bound is 1 to 40 characters after trim, refused with a typed value beyond it. Built (pull request pending)."
+        },
+        {
+          "date": "2026-12-20",
+          "note": "Built: meal labels table and save command (pull request #350)"
         }
       ],
       "was": [

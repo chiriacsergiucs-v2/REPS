@@ -4,7 +4,7 @@
 // implementation of the same interface (ui-tests.md §2).
 import { callFunction, query, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
 import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -164,10 +164,7 @@ const TOTAL_COLUMNS =
 
 /** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals. */
 export function canonical(value: string | null): Decimal | null {
-  if (value === null) return null;
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
+  return value === null ? null : canonicalDecimal(value);
 }
 
 export type EntryRow = Omit<FoodEntry, 'labelEnergyValue' | 'energyValue'> & {

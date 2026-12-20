@@ -4,7 +4,7 @@
 // implementation of `StrengthServer` (ui-tests.md §2).
 import { callFunction, query, type RpcOutcome } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -123,13 +123,6 @@ const SET_LOCATION_EQUIPMENT: CommandName = 'strength_set_location_equipment';
 const SET_EXERCISE_EQUIPMENT: CommandName = 'strength_set_exercise_equipment';
 const SAVE_REMINDER: CommandName = 'strength_save_reminder';
 const SET_REMINDER_DELETED: CommandName = 'strength_set_reminder_deleted';
-
-/** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals (D-408). */
-export function canonical(value: string): Decimal {
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
-}
 
 type RawSet = Omit<PerformedSet, 'loadValue' | 'groupId' | 'effort'> & {
   loadValue: string;

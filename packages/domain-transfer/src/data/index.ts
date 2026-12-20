@@ -18,7 +18,7 @@ import {
 import type { Transport, Unauthenticated } from '@reps/shared/errors';
 import type { AccountId, OperationId } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { Decimal } from '@reps/shared/decimal';
+import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
 import type { FoodExportError } from './export-food.ts';
 import { backendServer, type Exercise, type WorkoutSession } from '@reps/domain-strength';
@@ -73,13 +73,6 @@ export interface TransferData {
 }
 
 const IMPORT: CommandName = 'transfer_import_batch';
-
-/** "90.00" → "90": numeric text keeps its scale; the app holds canonical decimals (D-408). */
-function canonical(value: string): Decimal {
-  if (!value.includes('.')) return value as Decimal;
-  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
-  return (trimmed === '-0' ? '0' : trimmed) as Decimal;
-}
 
 export const transferData: TransferData = {
   listExercises: () => backendServer.listExercises(),

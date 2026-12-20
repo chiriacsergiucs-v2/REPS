@@ -10,7 +10,8 @@ import { err, ok, type Result } from '@reps/shared/result';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import type { ActivityEntry, ActivityError, ActivityInput } from '../model/types.ts';
-import { canonical, readError, type CommandOptions, type ReadError } from './server.ts';
+import { canonicalDecimal as canonical } from '@reps/shared/decimal';
+import { readError, type CommandOptions, type ReadError } from './server.ts';
 
 export interface ActivityServer {
   /** C-ST-30: a new entry; a retry with the same operation id returns the first result. */

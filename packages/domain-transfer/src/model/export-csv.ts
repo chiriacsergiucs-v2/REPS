@@ -7,6 +7,7 @@
 // are passed in, so the caller writes them in the UI language (QG-07).
 import type { CivilDate } from '@reps/shared/time';
 import type { ExportRow } from './types.ts';
+import { cell, textCell } from './csv-cell.ts';
 
 export const EXPORT_FORMAT = { status: 'decided', decision: 'D-476', variant: 'comma' } as const;
 
@@ -20,15 +21,6 @@ export const EXPORT_COLUMNS: ReadonlyArray<keyof ExportRow> = [
   'unit',
   'reps',
 ];
-
-function cell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-}
-
-/** A text cell: a leading `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet never reads it as a formula. */
-function textCell(value: string): string {
-  return cell(/^[=+\-@]/.test(value) ? `'${value}` : value);
-}
 
 export function formatExportCsv(
   rows: ReadonlyArray<ExportRow>,

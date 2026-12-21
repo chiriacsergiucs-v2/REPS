@@ -160,6 +160,11 @@
 | SCR-108 | Report a missing or wrong catalog product from a failed scan | `/mancare/scanare/raportare` | food | F-135 | page |
 | SCR-109 | Realtime trainer-client chat with photos and video | `/conversatie` | coaching | F-136 | page |
 | SCR-110 | Training places and equipment | `/antrenamente/locuri` | strength | F-052 | page |
+| SCR-111 | Notification delivery settings | `/setari/notificari` | platform | F-009 | page |
+| SCR-112 | Meal reminders | `/setari/mementouri` | food | F-040 | page |
+| SCR-113 | Daily coaching activity digest | `/setari/rezumat-antrenor` | coaching | F-072 | page |
+| SCR-114 | Share a day or meal as an image | `/partajare` | composition | F-137 | page |
+| SCR-115 | Membership | `/setari/abonament` | composition | F-138 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.

@@ -1082,18 +1082,6 @@
       ]
     },
     {
-      "number": 40,
-      "title": "Remind clients about an unlogged meal",
-      "summary": "An opt-in neutral reminder when a chosen meal has no entry by a cutoff [B:236].",
-      "feature": "F-040",
-      "questions": [],
-      "history": [],
-      "was": [
-        "F-040"
-      ],
-      "sources": []
-    },
-    {
       "number": 41,
       "title": "Start a personal recipe from a web page",
       "summary": "A private draft with matched ingredients reviewed before saving [B:170].",
@@ -7152,7 +7140,7 @@
       "number": 170,
       "title": "Share a day or meal as an image",
       "summary": "The person shares a day, or a meal, as an image to show it to others (chapter lines 183, 387). The catalogue marks the meal variant and the tier as unconfirmed.",
-      "feature": null,
+      "feature": "F-137",
       "questions": [
         49,
         53,
@@ -7164,6 +7152,7 @@
       ],
       "history": [],
       "was": [
+        "F-137",
         "PF-077"
       ],
       "sources": [
@@ -7953,7 +7942,7 @@
       "number": 184,
       "title": "Cross-platform Premium entitlement",
       "summary": "One paid subscription works on the phone and on the web: a purchase in one store unlocks that phone system and the web, and a web purchase works everywhere (chapter lines 1484, 1546). The rules come from the vendor's own blog only, so the catalogue marks them unconfirmed.",
-      "feature": null,
+      "feature": "F-138",
       "questions": [
         49,
         53,
@@ -7966,6 +7955,7 @@
       ],
       "history": [],
       "was": [
+        "F-138",
         "PF-091"
       ],
       "sources": [
@@ -8007,7 +7997,7 @@
       "number": 185,
       "title": "Reminders",
       "summary": "The person receives reminders to log their food, and can set their own custom notifications, with meal and water reminders (chapter lines 177, 391). The catalogue says custom notifications are paid and does not itemise meal against water.",
-      "feature": null,
+      "feature": "F-040",
       "questions": [
         53,
         55,
@@ -8043,6 +8033,7 @@
         }
       ],
       "was": [
+        "F-040",
         "PF-092"
       ],
       "sources": [

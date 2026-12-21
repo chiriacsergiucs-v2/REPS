@@ -11314,7 +11314,7 @@
     {
       "number": 107,
       "title": "Decide the delivery path and write the ADR",
-      "epic": 185,
+      "epic": 9,
       "milestone": "mvp",
       "status": "todo",
       "needs": {
@@ -11351,6 +11351,10 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
           }
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -11538,7 +11542,7 @@
     {
       "number": 111,
       "title": "Add the scheduled job and the sending function",
-      "epic": 185,
+      "epic": 9,
       "milestone": "mvp",
       "status": "todo",
       "needs": {
@@ -11584,6 +11588,10 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also OA-06 email-provider account."
           }
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -11651,7 +11659,7 @@
     {
       "number": 113,
       "title": "Add opt-in web push for installed apps",
-      "epic": 185,
+      "epic": 9,
       "milestone": "mvp",
       "status": "todo",
       "needs": {
@@ -11694,6 +11702,10 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also push credential owner item."
           }
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [

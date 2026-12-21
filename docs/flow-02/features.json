@@ -792,7 +792,8 @@
       "B:236",
       "B:504",
       "B:510",
-      "B:710-712"
+      "B:710-712",
+      "OWNER:2026-12-21"
     ],
     "source": "derived",
     "phase": null,
@@ -876,8 +877,8 @@
     },
     "weightedScore": null,
     "scoreCoverage": 0,
-    "classification": "conditional",
-    "classificationReason": "Needed only by open candidates; device permission and preference states are open pilot checks [B:849].",
+    "classification": "foundational",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected with the settings and configuration tasks (Tasks 107 to 113) as an enabling capability (like F-013), so it needs no closure through consent; device permission and preference states stay open pilot checks [B:849].",
     "openDecisions": [
       "B:849",
       "B:806"
@@ -3743,7 +3744,8 @@
     "domain": "food",
     "sources": [
       "B:753",
-      "B:234-236"
+      "B:234-236",
+      "OWNER:2026-12-21"
     ],
     "source": "baseline",
     "phase": null,
@@ -3826,8 +3828,8 @@
     },
     "weightedScore": 55.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:236) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-009 Notification delivery (push and email).",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected with the reminders settings (Tasks 108 to 110); depends on F-009 Notification delivery (push and email).",
     "openDecisions": [
       "B:849"
     ],
@@ -6599,7 +6601,8 @@
     "domain": "coaching",
     "sources": [
       "B:779",
-      "B:502-504"
+      "B:502-504",
+      "OWNER:2026-12-21"
     ],
     "source": "baseline",
     "phase": null,
@@ -6680,8 +6683,8 @@
     },
     "weightedScore": 50,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:504) and the candidate carries a material risk or an unresolved dependency. Needs email delivery and derived-summary checks [B:833]. Depends on conditional F-009 Notification delivery (push and email).",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected for the coaching digest preference (Task 300); needs email delivery and derived-summary checks [B:833].",
     "openDecisions": [
       "B:833"
     ],
@@ -12015,6 +12018,153 @@
     "openDecisions": [
       "Question 181 (open): after a connection ends, retention and deletion, moderation and reporting, size and length limits; the owner skipped it on 2026-12-19",
       "Question 182 (open, risk): legal basis, retention period and controller duties for stored conversations with photos and video; owner or counsel must supply them; the owner skipped it on 2026-12-19"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-137",
+    "name": "Share a day or meal as an image",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-21"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "The person shares a day, or a meal, as an image to show it to others (Epic 170). The catalogue marks the meal variant and the tier as unconfirmed.",
+    "outcome": "The person shares a day, or a meal, as an image to show it to others (Epic 170). The catalogue marks the meal variant and the tier as unconfirmed.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 170 in planning/ (Task 471 and its siblings). No ADR fixes the domain placement of Epic 170; composition is the proposed domain. A per-person story setting excludes chosen fields from the image."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-017"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-21 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-21 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 170 to scope on 2026-12-21 (C5, request to add the settings and configuration epics); no ADR fixes its domain placement, so the domain is proposed.",
+    "openDecisions": [
+      "Questions 49, 53, 54, 65, 70, 74 and 75 (see Epic 170 in planning/); the domain is proposed"
+    ],
+    "confidence": "low"
+  },
+  {
+    "id": "F-138",
+    "name": "Cross-platform Premium entitlement",
+    "domain": "composition",
+    "sources": [
+      "OWNER:2026-12-21"
+    ],
+    "source": "owner",
+    "phase": null,
+    "baselineStatus": "Owner-added",
+    "problem": "One paid subscription works on the phone and on the web: a purchase in one store unlocks that phone system and the web, and a web purchase works everywhere (Epic 184). The rules come from the vendor's own blog only and are unconfirmed.",
+    "outcome": "One paid subscription works on the phone and on the web: a purchase in one store unlocks that phone system and the web, and a web purchase works everywhere (Epic 184). The rules come from the vendor's own blog only and are unconfirmed.",
+    "actors": [
+      "client"
+    ],
+    "entryPoints": [],
+    "flowOutline": [],
+    "requiredInput": [],
+    "defaults": [],
+    "setup": {
+      "accounts": 1,
+      "decisions": 0,
+      "mandatoryFields": 0,
+      "optionalFields": 0,
+      "permissions": [],
+      "steps": 1
+    },
+    "businessRules": [
+      "Covered by Epic 184 in planning/ (Tasks 489, 490 and 495). No ADR fixes the domain placement of Epic 184; composition is the proposed domain. The provider and store rules are not invented here; they stay open questions on the tasks."
+    ],
+    "data": [],
+    "dependsOn": [
+      "F-001",
+      "F-003",
+      "F-013"
+    ],
+    "externalDeps": [],
+    "failures": [],
+    "acceptanceOutline": [],
+    "complexity": {
+      "implementation": "M",
+      "testing": "M",
+      "operational": "M"
+    },
+    "uxBenefit": "Not assessed: owner-added 2026-12-21 (C5).",
+    "scores": {
+      "value": null,
+      "setup": null,
+      "standalone": null,
+      "independence": null,
+      "feasibility": null,
+      "reliability": null,
+      "opsBurden": null,
+      "extensibility": null
+    },
+    "scoreRationale": {
+      "value": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "setup": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "standalone": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "independence": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "feasibility": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "reliability": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "opsBurden": "Not rated: owner-added 2026-12-21 (C5); no rating has been made.",
+      "extensibility": "Not rated: owner-added 2026-12-21 (C5); no rating has been made."
+    },
+    "weightedScore": null,
+    "scoreCoverage": 0,
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved adding Epic 184 to scope on 2026-12-21 (C5, request to add the settings and configuration epics); no ADR fixes its domain placement, so the domain is proposed.",
+    "openDecisions": [
+      "Questions 49, 53, 56, 61, 70, 74, 77 and 83 (see Epic 184 in planning/); the domain is proposed; provider and store rules unconfirmed"
     ],
     "confidence": "low"
   }

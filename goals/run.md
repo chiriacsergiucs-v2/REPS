@@ -59,7 +59,7 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
    `supabase/tests/data_paths.json`, `packages/i18n/src/ro*`, `docs/goal-progress.md`, `pnpm-lock.yaml`) are edited
    only by the host, serially: a worker writes its planning export, test-gap rows, contracts line and i18n keys as
    fragments under `.batch-out/<batch>/`. Progress: `done <batch> <item>` prints `<batch>: X/Y done`;
-   `pnpm batch:progress` lists every batch and item. `release <batch>` ends the batch.
+   `pnpm batch:progress` lists every batch and item. A claim lasts until `release <batch>` (no expiry); an allocated timestamp stays taken after release. `check` (`pnpm batch:check <batch> origin/main`) diffs against the merge base, fails on a hot file, on a path outside the claims and on a migration whose timestamp was not allocated to the batch; the host skips it for its own hot-file edits.
 4. **Estimate four plans** (D-730): Sequential, Batched, Parallel and Mixed, in tokens, each marked "estimate", with
    the basis of §7.3.1 (context read per task; a batch reads shared context once; a parallel agent pays its own brief
    and context again).

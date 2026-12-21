@@ -22,3 +22,4 @@ export {
 } from './data/index.ts';
 export { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from './data/series.ts';
 export { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from './data/week.ts';
+export { backendScheduleServer, type ScheduleReadError, type ScheduleServer } from './data/schedule.ts';

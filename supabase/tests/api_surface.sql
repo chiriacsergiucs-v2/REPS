@@ -103,6 +103,10 @@ insert into tap.exposed_function values
   ('public.food_save_personal_food(uuid,jsonb)'),                  -- C-FO-60 (Tasks 139, 290)
   ('public.food_search_library(text)'),                            -- C-FO-62 (Task 281)
   ('public.food_meal_ideas(date,numeric,text)');                   -- C-FO-63 (Task 313)
+-- servings and recipes (Tasks 193, 142); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_save_serving(uuid,jsonb)'),                       -- C-FO-64 (Task 193)
+  ('public.food_save_recipe(uuid,jsonb)');                         -- C-FO-65 (Task 142)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)

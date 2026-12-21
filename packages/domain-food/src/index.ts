@@ -140,3 +140,34 @@ export {
   type SuggestionState,
   type SuggestionStatus,
 } from './model/index.ts';
+// Personal food model (Task 140, C-FO-60): the check of the form, the typed refusals with their message key ids and the
+// portion energy.
+export {
+  PERSONAL_FOOD_MEASURE,
+  personalFoodPortion,
+  validatePersonalFood,
+  type PersonalFoodBasis,
+  type PersonalFoodCode,
+  type PersonalFoodDraft,
+  type PersonalFoodField,
+  type PersonalFoodMessageKey,
+  type PersonalFoodPortion,
+  type PersonalFoodProblem,
+  type PersonalFoodValues,
+} from './model/index.ts';
+// Meal ideas (Task 314, C-FO-63): the typed idea and result, the message key ids and the read over `food_meal_ideas`.
+export {
+  MEAL_IDEAS_EMPTY_KEY,
+  mealIdeasMessageKey,
+  mealIdeasResult,
+  type MealIdea,
+  type MealIdeaIngredient,
+  type MealIdeasError,
+  type MealIdeasFound,
+  type MealIdeasMessageKey,
+  type MealIdeasNone,
+  type MealIdeasRequest,
+  type MealIdeasResult,
+  type UnitMismatch,
+} from './model/index.ts';
+export { mealIdeasReads, toMealIdea, type MealIdeasReads } from './data/ideas.ts';

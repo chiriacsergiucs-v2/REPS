@@ -1975,6 +1975,146 @@
    "w": 390,
    "x": 1410,
    "y": 37000
+  },
+  "UI-004-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · dark glass",
+   "w": 1280,
+   "x": 4500,
+   "y": 0
+  },
+  "UI-005-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · dark glass",
+   "w": 1280,
+   "x": 5940,
+   "y": 0
+  },
+  "UI-009-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · dark glass",
+   "w": 1280,
+   "x": 7380,
+   "y": 0
+  },
+  "UI-026-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · dark glass",
+   "w": 1280,
+   "x": 8820,
+   "y": 0
+  },
+  "UI-029-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · dark glass",
+   "w": 1280,
+   "x": 10260,
+   "y": 0
+  },
+  "UI-004-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · dark solid",
+   "w": 1280,
+   "x": 4500,
+   "y": 900
+  },
+  "UI-005-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · dark solid",
+   "w": 1280,
+   "x": 5940,
+   "y": 900
+  },
+  "UI-009-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · dark solid",
+   "w": 1280,
+   "x": 7380,
+   "y": 900
+  },
+  "UI-026-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · dark solid",
+   "w": 1280,
+   "x": 8820,
+   "y": 900
+  },
+  "UI-029-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · dark solid",
+   "w": 1280,
+   "x": 10260,
+   "y": 900
+  },
+  "UI-004-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · light glass",
+   "w": 1280,
+   "x": 4500,
+   "y": 1800
+  },
+  "UI-005-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · light glass",
+   "w": 1280,
+   "x": 5940,
+   "y": 1800
+  },
+  "UI-009-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · light glass",
+   "w": 1280,
+   "x": 7380,
+   "y": 1800
+  },
+  "UI-026-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · light glass",
+   "w": 1280,
+   "x": 8820,
+   "y": 1800
+  },
+  "UI-029-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · light glass",
+   "w": 1280,
+   "x": 10260,
+   "y": 1800
+  },
+  "UI-004-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · light solid",
+   "w": 1280,
+   "x": 4500,
+   "y": 2700
+  },
+  "UI-005-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · light solid",
+   "w": 1280,
+   "x": 5940,
+   "y": 2700
+  },
+  "UI-009-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · light solid",
+   "w": 1280,
+   "x": 7380,
+   "y": 2700
+  },
+  "UI-026-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · light solid",
+   "w": 1280,
+   "x": 8820,
+   "y": 2700
+  },
+  "UI-029-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · light solid",
+   "w": 1280,
+   "x": 10260,
+   "y": 2700
   }
  },
  "createdOnFiles": {
@@ -1991,7 +2131,9 @@
   "t2",
   "th0",
   "th1",
-  "th2"
+  "th2",
+  "d1",
+  "d2"
  ],
  "notes": {
   "s1": {
@@ -2035,6 +2177,20 @@
    "text": "All 41 screens · light solid",
    "x": 0,
    "y": 20210
+  },
+  "d1": {
+   "kind": "title1",
+   "maxW": 7200,
+   "text": "Desktop (1280 × 800) · UI-004, UI-005, UI-009, UI-026, UI-029 · 4 themes",
+   "x": 4500,
+   "y": -220
+  },
+  "d2": {
+   "size": "s",
+   "text": "Layout only is new: sidebar replaces the floating pill; content column 960 px; trainer screens are two-pane (client list + client). Content copied from the phone drawings of the same ids.",
+   "w": 900,
+   "x": 4500,
+   "y": -150
   }
  },
  "order": [
@@ -2319,7 +2475,27 @@
   "UI-185.dc.html",
   "UI-185-dark-solid.dc.html",
   "UI-186.dc.html",
-  "UI-186-dark-solid.dc.html"
+  "UI-186-dark-solid.dc.html",
+  "UI-004-desktop-dark-glass.dc.html",
+  "UI-005-desktop-dark-glass.dc.html",
+  "UI-009-desktop-dark-glass.dc.html",
+  "UI-026-desktop-dark-glass.dc.html",
+  "UI-029-desktop-dark-glass.dc.html",
+  "UI-004-desktop-dark-solid.dc.html",
+  "UI-005-desktop-dark-solid.dc.html",
+  "UI-009-desktop-dark-solid.dc.html",
+  "UI-026-desktop-dark-solid.dc.html",
+  "UI-029-desktop-dark-solid.dc.html",
+  "UI-004-desktop-light-glass.dc.html",
+  "UI-005-desktop-light-glass.dc.html",
+  "UI-009-desktop-light-glass.dc.html",
+  "UI-026-desktop-light-glass.dc.html",
+  "UI-029-desktop-light-glass.dc.html",
+  "UI-004-desktop-light-solid.dc.html",
+  "UI-005-desktop-light-solid.dc.html",
+  "UI-009-desktop-light-solid.dc.html",
+  "UI-026-desktop-light-solid.dc.html",
+  "UI-029-desktop-light-solid.dc.html"
  ],
  "pages": [],
  "title": "Reps UI inventory and drawings"

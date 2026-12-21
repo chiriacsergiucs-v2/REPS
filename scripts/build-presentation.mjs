@@ -78,8 +78,10 @@ function boards(root) {
     const id = /^UI-\d{3}$/.test(parts[0]) ? parts[0] : null;
     // The base file of a screen has no theme in its title: it is the dark glass drawing.
     const theme = /^(?:dark|light) (?:glass|solid)$/.test(parts.at(-1)) ? parts.pop() : 'dark glass';
-    if (!id || parts.length !== 2) throw new Error(`Unexpected artboard title: ${b.title}`);
-    const state = parts[1];
+    // A desktop drawing adds a third part, "desktop", after the screen name.
+    if (!id || parts.length < 2 || parts.length > 3 || (parts.length === 3 && parts[2] !== 'desktop'))
+      throw new Error(`Unexpected artboard title: ${b.title}`);
+    const state = parts.slice(1).join(' · ');
     const html = readFileSync(`${root}/${DRAWINGS}/${file}`, 'utf8');
     const body = /<x-dc>([\s\S]*?)<\/x-dc>/.exec(html)?.[1];
     if (!body) throw new Error(`No <x-dc> body in ${file}`);

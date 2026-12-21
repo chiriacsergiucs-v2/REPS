@@ -112,10 +112,10 @@ export interface IdentityData {
     input: { dismissedOn: CivilDate },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<RecallState, CommandError<Invalid<'dismissedOn'>>>>;
-  /** C-ID-17 (Task 109). The account's own notification preferences (none until one is saved); owner only, row-level security. */
+  /** C-ID-19 (Task 109). The account's own notification preferences (none until one is saved); owner only, row-level security. */
   getNotificationPreferences(): Promise<Result<NotificationPreference[], Unauthenticated | Transport>>;
   /**
-   * C-ID-18 (Task 109). Saves one preference (and switches it on or off: `enabled`) on `baseRevision` (0 when none is
+   * C-ID-20 (Task 109). Saves one preference (and switches it on or off: `enabled`) on `baseRevision` (0 when none is
    * stored); a stale base answers the current row, or null, and stores nothing. Idempotent by operation id.
    */
   saveNotificationPreference(

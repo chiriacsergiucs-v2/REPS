@@ -1,4 +1,4 @@
-// The notification preference rows the server answers (Task 109; C-ID-17, C-ID-18). A row that does not parse is dropped
+// The notification preference rows the server answers (Task 109; C-ID-19, C-ID-20). A row that does not parse is dropped
 // rather than shown wrong: the preference only chooses when a person is reminded, it gates nothing (ADR-040 point 5).
 import {
   NOTIFICATION_CHANNELS,

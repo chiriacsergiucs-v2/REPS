@@ -1,5 +1,5 @@
 // SCR-112 Meal reminders (Task 110, PT-035; F-040 on F-009; ADR-040): the person sets, changes and switches off the meal
-// reminder (time of day, weekdays, channel). Each save is one idempotent command on the revision read (C-ID-18); the
+// reminder (time of day, weekdays, channel). Each save is one idempotent command on the revision read (C-ID-20); the
 // database refuses a bad value as a typed field problem and this screen shows it, nothing is clamped (QG-15). A saved
 // preference is only an opt-in: nothing is sent from here, and the app works the same without one (ADR-040 point 5).
 import { useEffect, useRef, useState, type ReactElement } from 'react';

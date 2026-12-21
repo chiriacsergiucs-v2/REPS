@@ -11316,7 +11316,7 @@
       "title": "Decide the delivery path and write the ADR",
       "epic": 9,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           55,
@@ -11336,7 +11336,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "ADR-040 docs/adr/ADR-040-notification-delivery-path.md (Proposed, pending owner acceptance); runtime = one Edge Function, trigger = pg_cron job reading due preferences in SQL, secrets in Edge Function project secrets + Vault, no journal content in messages, push dropped (Question 57), pg_cron/pg_net availability stated as OPEN item 1 (Question 96), provider account Question 38 open and not needed by 107. History note: built with Question 38 open by owner ruling 2026-12-21. Goal settings-2026-12-21 wave 1; pnpm lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and related vitest (150 files, 1805 tests) pass locally; SQL never applied locally, CI S3 runs it. Task 111 (sender) still needs Question 38, the pg_cron and pg_net availability check and acceptance of ADR-040.",
       "history": [
         {
           "date": "",
@@ -11355,6 +11355,10 @@
         {
           "date": "2026-12-21",
           "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal settings-2026-12-21 (owner request 2026-12-21); proceed without Question 38 per owner answer."
         }
       ],
       "was": [
@@ -11372,7 +11376,7 @@
       "title": "Add the notification preferences table and save command",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -11399,7 +11403,7 @@
           "T-203"
         ]
       },
-      "evidence": "",
+      "evidence": "migration supabase/migrations/20261231092000_identity_notification_preferences.sql (table identity_notification_preferences, owner-only select RLS, no client write grant; identity_get_notification_preferences(); identity_save_notification_preference(uuid,jsonb): op-id idempotent, base-revision, typed invalid per field localTime/timeZone/weekdays/channel/enabled/kind/baseRevision, no clamping; kinds meal_reminder and coaching_digest (digest email only; acceptance 6)); CommandName identity_save_notification_preference. Not run: SQL tests (no Docker in this worktree), migration not applied; reviewed by reading only. History note: built with Question 38 open by owner ruling; cites ADR-040 (Proposed). Acceptance 5 (opt-in is not eligibility): stated in the migration header; no code treats a row as eligibility. Goal settings-2026-12-21 wave 1; pnpm lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and related vitest (150 files, 1805 tests) pass locally; SQL never applied locally, CI S3 runs it. Owner question: is `in_app` an acceptable stored channel next to `email` (taken from Question 57 options a and c)?",
       "history": [
         {
           "date": "",
@@ -11420,6 +11424,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G3): the notification preferences include the coaching-digest kind (email channel, Question 57), which Task 300 needs; acceptance 6 added. Task 108 stays blocked: its features F-009 and F-040 are not selected into the approved scope and the owner has not decided that, reported. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal settings-2026-12-21 (owner request 2026-12-21); proceed without Question 38 per owner answer."
         }
       ],
       "was": [
@@ -11437,7 +11445,7 @@
       "title": "Add the preferences model and adapter",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -11455,7 +11463,7 @@
           "T-243"
         ]
       },
-      "evidence": "",
+      "evidence": "packages/domain-identity/src/model/notification.ts (types, validatePreference typed Invalid with field, preferenceProblemKey), data/notification.ts (parser), IdentityData.getNotificationPreferences and saveNotificationPreference (C-ID-17, C-ID-18) in data/index.ts; message keys in packages/i18n/src/ro-reminders.ts; model imports no React or backend SDK; time of day stored as HH:MM with IANA zone name (ADR-013, the [VERIFY] in acceptance 5 is met by the zone column; owner may still confirm). Existing fake tests/find-it/fakes/identity.ts extended so typecheck passes. pnpm typecheck and lint pass. Goal settings-2026-12-21 wave 1; pnpm lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and related vitest (150 files, 1805 tests) pass locally; SQL never applied locally, CI S3 runs it.",
       "history": [
         {
           "date": "",
@@ -11472,6 +11480,10 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
           }
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal settings-2026-12-21 (owner request 2026-12-21); proceed without Question 38 per owner answer."
         }
       ],
       "was": [
@@ -11489,7 +11501,7 @@
       "title": "Add the reminders settings screen",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -11510,7 +11522,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "SCR-112 ReminderSettingsScreen (apps/web/src/domains/identity/ui/ReminderSettingsScreen.tsx) at /setari/mementouri, route RT-71 behind F-009 and F-040; SCR-111 NotificationSettingsScreen at /setari/notificari, RT-70 behind F-009; apps/web/src/app/routes-settings.ts, screens-settings.tsx (own lazy chunk), App.tsx wiring and an \"Notificări\" row on SCR-002 behind F-009. Screen says the app works without reminders; set, change, switch off; typed field errors; stale shows current. Route ids RT-70 and RT-71 chosen to avoid collisions with parallel batches; docs/flow-05/navigation.md has 46 routes and scripts/check-flow05.mjs asserts 46, so the host must add rows RT-70 (/setari/notificari, SCR-111, S, client, F-009, identity) and RT-71 (/setari/mementouri, SCR-112, S, client, F-009 and F-040, identity) and raise the count in check-flow05 if wanted. Screens.md has no SCR-111/SCR-112 sections (only table rows), so layout and copy are proposed (ro-reminders.ts) for copy review. Goal settings-2026-12-21 wave 1; pnpm lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and related vitest (150 files, 1805 tests) pass locally; SQL never applied locally, CI S3 runs it. Owner review: the SCR-111 and SCR-112 layout and Romanian copy are proposals (docs/flow-05/screens.md has index rows only).",
       "history": [
         {
           "date": "",
@@ -11527,6 +11539,10 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
           }
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal settings-2026-12-21 (owner request 2026-12-21); proceed without Question 38 per owner answer."
         }
       ],
       "was": [
@@ -20571,7 +20587,7 @@
       "title": "Add the digest preference and the server-side list builder",
       "epic": 72,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           57,
@@ -20597,7 +20613,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "migration supabase/migrations/20261231092100_coaching_digest.sql: table coaching_client_seen (trainer, client, last_seen_at; owner-trainer select RLS, no write grant), coaching_mark_client_seen(uuid,jsonb), coaching_digest_list(), private.coaching_digest_for(uuid) for the later sender, indexes coaching_client_seen_client, food_entries_client_recorded, strength_sessions_client_confirmed. Output holds clientId and two counts only. can_read re-run on every call. The preference itself is the coaching_digest kind of Task 108. Not run: SQL tests, migration not applied (no Docker). Assumption to confirm (owner question): before a trainer ever opens a client, \"since\" = the relationship's accepted_at. Goal settings-2026-12-21 wave 1; pnpm lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and related vitest (150 files, 1805 tests) pass locally; SQL never applied locally, CI S3 runs it. Owner question: before a trainer first opens a client, the baseline of \"new items\" is the relationship accepted_at; should it be the later of that and the grant time?",
       "history": [
         {
           "date": "2026-12-17",
@@ -20606,6 +20622,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G3): a 'new item' is a client-authored row in a currently granted category since the trainer last opened that client; the marker is a per-(trainer, client) last_seen_at; counts only, no journal text (QG-05). Task 108 is added to the needs: its preference kinds include the coaching digest (email channel, Question 57). Still BLOCKED: Task 108 is blocked because its features F-009 and F-040 are not selected into the approved scope; the owner did not decide that, so Task 300 is not built until Task 108 is. Acceptance 5 added for the definition. (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal settings-2026-12-21 (owner request 2026-12-21); proceed without Question 38 per owner answer."
         }
       ],
       "was": [

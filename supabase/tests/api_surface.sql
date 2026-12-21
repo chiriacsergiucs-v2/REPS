@@ -263,5 +263,14 @@ select is_empty(
        and a ~* '^p_(actor|user|account|caller|author)(_id)?$' $$,
   'T-186 no public function takes the actor as a parameter');
 
+-- notification preferences (Task 108, F-009); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_get_notification_preferences()'),                  -- C-ID-19 (Task 108)
+  ('public.identity_save_notification_preference(uuid,jsonb)');        -- C-ID-20 (Task 108)
+-- coaching digest (Task 300, F-072); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.coaching_digest_list()'),                                   -- C-CH-19 (Task 300)
+  ('public.coaching_mark_client_seen(uuid,jsonb)');                    -- C-CH-20 (Task 300)
+
 select * from finish();
 rollback;

@@ -34,7 +34,7 @@ export interface FakeIdentity extends IdentityData {
   recall: RecallState | null;
   /** The `dismissedOn` of each dismissal sent. */
   recallDismissals: CivilDate[];
-  /** The stored notification preferences (C-ID-17, C-ID-18), one per kind. */
+  /** The stored notification preferences (C-ID-19, C-ID-20), one per kind. */
   preferences: NotificationPreference[];
 }
 

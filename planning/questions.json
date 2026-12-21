@@ -2982,8 +2982,9 @@
       "number": 168,
       "title": "Task 115 was built as the read-only measurement model and a typed read port with no backend binding and no caller, because the owner decided on 2026-12-15 (PA-010, PA-020 option b) that the pilot operator stays outside the app, the read function is private and service-role only, and the gaps view has no client grant. Should PA-010 be reopened for PF-099 so a client reaches the operator read (it needs an operator-checked public function, an authorization change with its own ADR, and the operator screen of Task 116), or should the port stay unused or be removed?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Keep the Task 115 read port unused. PA-010 is not reopened: the pilot operator stays outside the app, the read function stays private and service-role only, and the gaps view has no client grant (decision of 2026-12-15 confirmed by the owner on 2026-12-21).",
+      "answeredOn": "2026-12-21",
       "was": [],
       "sources": []
     },

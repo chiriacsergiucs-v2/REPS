@@ -1,6 +1,6 @@
 # ADR-037: Day review: table, command and consent-gated trainer read
 
-- Status: Proposed (owner decision G7, 2026-12-20, fixes the lapse rule and the revision; the ADR itself is not yet accepted). Nothing is built.
+- Status: Accepted (owner decision 2026-12-21, Question 830; decision G7, 2026-12-20, fixed the lapse rule and the revision). Nothing is built.
 - Date: 2026-12-20 · Stage: decision record; change class C4 (a new table and type, a new trainer read path)
 - Evidence: `planning/tasks.json` Task 232; `planning/questions.json` Question 7 (was OPEN-303); `planning/epics.json`
   Epic 39 (F-039); ADR-009, ADR-025.
@@ -22,9 +22,8 @@ Question 7 (OPEN-303) is answered: "A complete/partial toggle (D-308); the athle
   a client status and not a stored aggregate".
 - BR-046: "Trainers never edit or delete a client's records." Task 232 AC 4: "The trainer cannot set the mark".
 - Task 232, Out: "No trigger; no cached aggregate; no UI."
-- Task 232 and Epic 39 say the feature is F-039, conditional; the research marks PF-115 "not selected". **F-039 is
-  still not selected into the approved scope** (the owner did not decide it on 2026-12-20, G7): this ADR can be decided,
-  but Task 232 is not built until a C5 change selects F-039. It stays open.
+- Task 232 and Epic 39 say the feature is F-039, conditional; the research marks PF-115 "not selected". **F-039 was
+  selected into the approved scope** by the owner on 2026-12-21 (Question 830, scope change C5), so Task 232 can be built.
 
 ## Alternatives
 
@@ -53,11 +52,9 @@ Option A. Points 4 and 6 are the owner's decision of 2026-12-20 (G7); the rest i
 ## Open questions
 
 Answered by the owner on 2026-12-20 (G7) and moved into the decision: the revision rule (point 6) and whether an add or
-delete clears the mark (point 4). Still open:
+delete clears the mark (point 4). Answered on 2026-12-21 (Question 830): F-039 is selected (scope change C5). Still open:
 
-1. **F-039 scope.** Whether the mark depends on F-039 being selected for the release (scope change C5) is not decided
-   here and is not decided by the owner yet. Report: F-039 stays unselected.
-2. Question 7 says "the athlete states completeness" as a "complete/partial toggle", while the mark lapses on any change.
+1. Question 7 says "the athlete states completeness" as a "complete/partial toggle", while the mark lapses on any change.
    The owner's rule makes the mark a lapsing one; whether the toggle wording of Question 7 should be read the same way is
    not stated. Treated as consistent until the owner says otherwise.
 

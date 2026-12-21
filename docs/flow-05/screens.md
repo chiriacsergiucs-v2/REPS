@@ -75,7 +75,7 @@
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
 | SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098 | page |
-| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-091, F-092, F-093, F-094, F-095 | page |
+| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-039, F-091, F-092, F-093, F-094, F-095 | page |
 | SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
 | SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
 | SCR-014 | Food entry | `/mancare/intrare/:id` | food | F-006, F-017, F-032, F-033 | page |
@@ -99,7 +99,7 @@
 | SCR-042 | Client page | `/conexiuni/client/:relatieId` | app (F-090; consent header, strength list, coaching slot) | F-020, F-021, F-068, F-090 | page |
 | SCR-043 | Preparation note | dialog | coaching | F-068 | dialog |
 | SCR-044 | Client session (trainer) | `/conexiuni/client/:relatieId/sesiune/:sesiuneId` | app (F-090; strength read view, coaching slot) | F-021, F-022, F-048, F-056, F-069, F-090 | page |
-| SCR-045 | Client food day (trainer) | `/conexiuni/client/:relatieId/mancare/:data` | food | F-003, F-017, F-021, F-090, F-093 | page |
+| SCR-045 | Client food day (trainer) | `/conexiuni/client/:relatieId/mancare/:data` | food | F-003, F-017, F-021, F-039, F-090, F-093 | page |
 | SCR-050 | Import 1/5 file and format | `/cont/import` | transfer | F-023 | page |
 | SCR-051 | Import 2/5 columns | `/cont/import/coloane` | transfer | F-023 | page |
 | SCR-052 | Import 3/5 exercises | `/cont/import/exercitii` | transfer | F-023 | page |

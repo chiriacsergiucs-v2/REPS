@@ -3656,7 +3656,8 @@
     "domain": "food",
     "sources": [
       "B:752",
-      "B:240-242"
+      "B:240-242",
+      "OWNER:2026-12-21"
     ],
     "source": "baseline",
     "phase": null,
@@ -3731,8 +3732,8 @@
     },
     "weightedScore": 72,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:242) and the candidate carries a material risk or an unresolved dependency. Coverage rules are open [B:848].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected with Question 830 (Task 232 Day review) and ADR-037 accepted; coverage rules stay an open decision [B:848].",
     "openDecisions": [
       "B:848"
     ],

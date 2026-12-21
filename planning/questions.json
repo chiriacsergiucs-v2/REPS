@@ -845,8 +845,9 @@
       "number": 42,
       "title": "Confirm the GitHub plan and visibility of the repository, which decide Pages, environment and branch protection and Actions minutes",
       "kind": "action",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "GitHub Free plan; repository is public, under a personal account. Owner answer 2026-12-21.",
+      "answeredOn": "2026-12-21",
       "was": [
         "OA-10"
       ],
@@ -3534,8 +3535,9 @@
       "number": 850,
       "title": "Sweep 2026-12-21: should trainer session notes have a maximum length like comments and preparation notes (TEXT_MAX_LENGTH, OPEN-401)? Recommended: yes, the same limit.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Yes: trainer session notes get the same maximum length as comments and preparation notes (TEXT_MAX_LENGTH, OPEN-401). Owner answer 2026-12-21.",
+      "answeredOn": "2026-12-21",
       "was": [],
       "sources": []
     },

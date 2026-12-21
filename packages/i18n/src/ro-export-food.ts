@@ -23,6 +23,12 @@ export const roExportFood = {
   'exportFood.col.proteinPerBasis': 'proteine',
   'exportFood.col.fatPerBasis': 'grasimi',
   'exportFood.col.carbohydratePerBasis': 'carbohidrati',
+  'exportFood.col.fibrePerBasis': 'fibre',
+  'exportFood.col.sugarsPerBasis': 'zaharuri',
+  'exportFood.col.saltPerBasis': 'sare',
+  'exportFood.col.saturatedFatPerBasis': 'grasimi_saturate',
+  'exportFood.col.cholesterolPerBasis': 'colesterol',
+  'exportFood.col.sodiumPerBasis': 'sodiu',
   'exportFood.col.dayTotal': 'total_zi',
   'exportFood.col.dayEntryCount': 'intrari_zi',
 } as const satisfies Record<string, string>;

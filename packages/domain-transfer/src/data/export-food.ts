@@ -33,6 +33,12 @@ export async function readFoodExport(from: CivilDate, to: CivilDate): Promise<Re
     proteinPerBasis: dec(e.proteinPerBasis),
     fatPerBasis: dec(e.fatPerBasis),
     carbohydratePerBasis: dec(e.carbohydratePerBasis),
+    fibrePerBasis: dec(e.fibrePerBasis ?? null),
+    sugarsPerBasis: dec(e.sugarsPerBasis ?? null),
+    saltPerBasis: dec(e.saltPerBasis ?? null),
+    saturatedFatPerBasis: dec(e.saturatedFatPerBasis ?? null),
+    cholesterolPerBasis: dec(e.cholesterolPerBasis ?? null),
+    sodiumPerBasis: dec(e.sodiumPerBasis ?? null),
   });
   return ok({
     entries: entries.map(canonicalEntry),

@@ -9,8 +9,8 @@
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import { addDecimals, compareDecimals, multiplyDecimals } from './energy.ts';
-import type { Basis, FoodEntry } from './types.ts';
+import { addDecimals, compareDecimals, FACTOR, multiplyDecimals } from './energy.ts';
+import type { FoodEntry } from './types.ts';
 
 /** The result is `unknown` when carbohydrate or fibre is not known; `known` carries the exact unrounded value. */
 export type NetCarbs = { kind: 'known'; grams: Decimal } | { kind: 'unknown' };
@@ -25,11 +25,6 @@ export type NetCarbsError = {
 };
 
 const ZERO = '0' as Decimal;
-const FACTOR: Record<Basis, Decimal> = {
-  per_100_g: '0.01' as Decimal,
-  per_100_ml: '0.01' as Decimal,
-  per_serving: '1' as Decimal,
-};
 
 const negate = (value: Decimal): Decimal => (value === ZERO ? ZERO : (`-${value}` as Decimal));
 

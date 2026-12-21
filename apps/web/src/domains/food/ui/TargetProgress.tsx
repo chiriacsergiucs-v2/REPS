@@ -39,12 +39,12 @@ export function TargetProgress(props: FoodContext & { date: CivilDate; reloadKey
   const lines = TARGET_NUTRIENTS.flatMap((nutrient) => {
     const target = resolveTarget({ targets, nutrient, date });
     if (!target) return [];
-    const logged =
-      nutrient === 'water'
-        ? mlFormat.format(waterMl)
-        : formatAmount(nutrients?.lines.find((line) => line.nutrient === nutrient)?.total ?? ('0' as never));
+    const line = nutrients?.lines.find((l) => l.nutrient === nutrient);
+    // BR-008: a nutrient no entry carries is unknown, never 0 (water is its own log and has a real zero).
+    const entered = nutrient === 'water' || (line?.entriesWithValue ?? 0) > 0;
+    const logged = nutrient === 'water' ? mlFormat.format(waterMl) : formatAmount(line?.total ?? ('0' as never));
     return [
-      t('food.progress.target', {
+      t(entered ? 'food.progress.target' : 'food.progress.targetNone', {
         nutrient: t(NUTRIENT_LABEL[nutrient]),
         logged,
         target: nutrient === 'water' ? mlFormat.format(Number(target.amount)) : formatAmount(target.amount),

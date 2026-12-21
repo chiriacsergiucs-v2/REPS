@@ -11,6 +11,7 @@
 // packages cover.
 import { readFileSync, readdirSync } from 'node:fs';
 import { isMain } from './lib/is-main.mjs';
+import { ELIGIBLE } from './scope/resolver.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 const KEYS = [
@@ -34,7 +35,6 @@ const KEYS = [
   'size',
   'blockedBy',
 ];
-const ELIGIBLE = ['foundational', 'v1-standalone', 'v1-prereq'];
 
 export function load() {
   return {
@@ -98,7 +98,7 @@ export function analyze(d) {
   for (const id of ids) visit(id, []);
 
   // Features and acceptance ids.
-  const eligible = d.features.filter((f) => ELIGIBLE.includes(f.classification)).map((f) => f.id);
+  const eligible = d.features.filter((f) => ELIGIBLE.has(f.classification)).map((f) => f.id);
   const wpCovered = new Set(wps.flatMap((w) => w.featureIds));
   const known = new Set(d.features.map((f) => f.id));
   const planTasks = (d.planning?.tasks ?? []).filter((t) => t.status !== 'dropped');
@@ -210,7 +210,7 @@ export function analyze(d) {
 
 /** An eligible feature that only a planning epic covers, or undefined. */
 function planOnlyFeature(real) {
-  const eligible = new Set(real.features.filter((f) => ELIGIBLE.includes(f.classification)).map((f) => f.id));
+  const eligible = new Set(real.features.filter((f) => ELIGIBLE.has(f.classification)).map((f) => f.id));
   return real.planning.epics.find(
     (e) => e.feature && eligible.has(e.feature) && !real.wps.some((w) => w.featureIds.includes(e.feature)),
   );

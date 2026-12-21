@@ -1,10 +1,9 @@
 // The food and strength routes of the mobile app (ADR-032, Task 708): the one place that names them. The route files are
 // `app/(app)/(tabs)/{food,strength}.tsx` (the two tabs of Task 707's signed-in shell) and `app/(app)/food/*` and
 // `app/(app)/strength/active.tsx` (pushed over the tabs). Expo Router registers them by path, and the `(app)` group is
-// shown only to a signed-in account. The screens navigate through the functions below; `journalLinks` names the two
-// entries with the shell's own `nav.food` and `nav.workouts` labels:
-//  - the Food entry: `foodRoutes.day()` or `journalLinks.food` (the day of today, with its add and goals buttons);
-//  - the Workouts entry: `strengthRoutes.workouts()` or `journalLinks.workouts`.
+// shown only to a signed-in account. The screens navigate through the functions below:
+//  - the Food entry: `foodRoutes.day()` (the day of today, with its add and goals buttons);
+//  - the Workouts entry: `strengthRoutes.workouts()`.
 // When a screen meets `unauthenticated` it sends the person to `SIGN_IN_ROUTE`.
 // Task 709 adds the coaching and transfer routes, also under `app/(app)/`: `app/(app)/clients/*` (a trainer's client list,
 // a client's journal and a client's session) and `app/(app)/import/*` and `app/(app)/export.tsx` (the CSV import wizard and
@@ -14,7 +13,6 @@
 // `strength/session/[sessionId].tsx` and `strength/exercise/[exerciseId].tsx`. The mount point of Task 743 is the athlete's
 // session screen: `SessionScreen`'s `coaching` slot (`features/strength/SessionScreen.tsx`), filled from its route file
 // `app/(app)/strength/session/[sessionId].tsx` with `SessionCoaching` in client mode (`features/coaching`).
-import type { MessageKey } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { router, type Href } from 'expo-router';
 import { ABOUT_PATH, PRIVACY_PATH } from './registry.ts';
@@ -35,12 +33,6 @@ export const ROUTE_PATHS = {
 
 /** Where a screen sends a person whose session ended (Task 707's sign-in route). */
 export const SIGN_IN_ROUTE = '/sign-in';
-
-/** The links the shell shows for these features: a path and the typed key of its label. */
-export const journalLinks: ReadonlyArray<{ id: 'food' | 'workouts'; href: string; labelKey: MessageKey }> = [
-  { id: 'food', href: ROUTE_PATHS.foodDay, labelKey: 'nav.food' },
-  { id: 'workouts', href: ROUTE_PATHS.workouts, labelKey: 'nav.workouts' },
-];
 
 export const foodRoutes = {
   day: (date?: CivilDate) => router.navigate({ pathname: ROUTE_PATHS.foodDay, params: date ? { date } : {} }),

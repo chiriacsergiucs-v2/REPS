@@ -30,7 +30,7 @@ import { civilDateAt } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
-import { newCommandId, newId } from '../../platform/journal.ts';
+import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -57,7 +57,9 @@ function ExercisePicker(props: {
   const create = async () => {
     if (accountId === null) return;
     if (!online) return setMessage(t('picker.offlineCreate'));
-    const done = await strengthData.createExercise(typed, { operationId: newCommandId(), accountId });
+    const done = await runWithPending(pendingKey(accountId, 'strength_create_exercise'), typed, (operationId) =>
+      strengthData.createExercise(typed, { operationId, accountId }),
+    );
     if (!done.ok) return setMessage(commandText(done.error));
     onCreated(done.value.exercise);
   };
@@ -103,9 +105,9 @@ function RestTimerPanel(props: {
       if (!valid.ok) return setError(t('timer.durationInvalid'));
       duration = valid.value;
     }
-    const done = await strengthData.setRestTimer(
-      { exerciseId: exercise.id, baseRevision: timer?.revision ?? 0, enabled, durationSeconds: duration },
-      { operationId: newCommandId(), accountId },
+    const timerInput = { exerciseId: exercise.id, baseRevision: timer?.revision ?? 0, enabled, durationSeconds: duration };
+    const done = await runWithPending(pendingKey(accountId, 'strength_rest_timer', exercise.id), timerInput, (operationId) =>
+      strengthData.setRestTimer(timerInput, { operationId, accountId }),
     );
     if (!done.ok) return setError(commandText(done.error));
     onChanged(done.value);

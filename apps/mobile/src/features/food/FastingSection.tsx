@@ -9,7 +9,7 @@ import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -121,6 +121,19 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
   const fasts = stored?.key === accountId ? stored.fasts : null;
   const failed = stored?.key === accountId && stored.fasts === null ? stored : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  // The instant of a start or end held until the answer is definitive: after an unconfirmed answer the retry sends the
+  // same payload under the held operation id (a new clock() would change it and the first write may have landed).
+  const heldInstant = useRef(new Map<string, Instant>());
+  const instantFor = (key: string): Instant => {
+    const held = heldInstant.current.get(key);
+    if (held !== undefined) return held;
+    const fresh = clock();
+    heldInstant.current.set(key, fresh);
+    return fresh;
+  };
+  const settle = (key: string, error?: { readonly kind: string }) => {
+    if (error?.kind !== 'unconfirmed') heldInstant.current.delete(key);
+  };
 
   useEffect(() => {
     let live = true;
@@ -153,10 +166,12 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
 
   const start = async () => {
     if (!guard()) return;
-    const input = { startedAt: clock() };
+    const held = `start:${accountId}`;
+    const input = { startedAt: instantFor(held) };
     const started = await runWithPending(pendingKey(accountId, 'food_start_fast', 'new'), input, (operationId) =>
       foodData.startFast(input, { operationId, accountId }),
     );
+    settle(held, started.ok ? undefined : started.error);
     if (!started.ok) setMessage(fastMessage(started.error));
     reload();
     setNow(clock());
@@ -164,10 +179,12 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
 
   const end = async (fast: Fast) => {
     if (!guard()) return;
-    const input = { fastId: fast.id, endedAt: clock() };
+    const held = `end:${fast.id}`;
+    const input = { fastId: fast.id, endedAt: instantFor(held) };
     const ended = await runWithPending(pendingKey(accountId, 'food_end_fast', fast.id), input, (operationId) =>
       foodData.endFast(input, { operationId, accountId }),
     );
+    settle(held, ended.ok ? undefined : ended.error);
     if (!ended.ok) setMessage(fastMessage(ended.error));
     reload();
   };

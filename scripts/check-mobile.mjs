@@ -261,6 +261,11 @@ function run() {
       process.exit(1);
     }
     const files = walk(dir).filter((f) => /\.(?:[cm]?js|css|html|json|map|webmanifest)$/.test(f));
+    if (files.length === 0) {
+      // A directory with no bundle files (a wrong path such as apps/web/dist/assets) checked nothing: never a pass.
+      console.error(`check-mobile: no web bundle files (.js, .css, .html) under ${dir}`);
+      process.exit(1);
+    }
     const errors = checkWebDist(Object.fromEntries(files.map((f) => [f, readFileSync(f, 'utf8')])));
     if (errors.length) {
       console.error(errors.join('\n'));

@@ -27,8 +27,6 @@ export type DashboardInput = {
   enabled: ReadonlySet<string>;
   /** A widget's title for messages, whether or not its feature is in this build. */
   titleOf: (type: string) => string;
-  /** False while the registry is still being completed (Task 763): the stored layout is not read yet, so no widget is dropped by mistake. */
-  ready?: boolean;
   /** Trainer home: the account's connections, read before a stored layout is shown (AC-F098-12); null when unreadable. */
   connections?: () => Promise<readonly ConnectionGrants[] | null>;
 };
@@ -39,10 +37,8 @@ export type Dashboard = {
   saving: boolean;
   /** A status line: the dropped widgets, the conflict, or why a save did not go through. */
   message: string | null;
-  /** The widget whose toolbar takes focus after the last change (a new object per change). */
-  focus: { widgetId: string } | null;
   edit(): void;
-  change(next: DashboardLayout, focusId: string | null): void;
+  change(next: DashboardLayout): void;
   reset(): void;
   cancel(): void;
   done(): Promise<void>;
@@ -55,7 +51,7 @@ const PLATFORM: DashboardPlatform = {
 };
 
 export function useDashboard(input: DashboardInput): Dashboard {
-  const { surface, accountId, identity, registry, known, enabled, titleOf, ready = true, connections } = input;
+  const { surface, accountId, identity, registry, known, enabled, titleOf, connections } = input;
   const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
   const [controller] = useState(() => createDashboardController(PLATFORM, { accountId, fallback }));
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
@@ -75,16 +71,15 @@ export function useDashboard(input: DashboardInput): Dashboard {
   );
 
   // Read on mount and again when what is read or how it is shown changes; a read in flight is dropped on change.
-  useEffect(() => (ready ? controller.load(context) : undefined), [controller, context, ready]);
+  useEffect(() => controller.load(context), [controller, context]);
 
   return {
     layout: state.draft ?? state.shown,
     editing: state.draft !== null,
     saving: state.saving,
     message: state.message,
-    focus: state.focus,
     edit: () => controller.edit(),
-    change: (next, focusId) => controller.change(next, focusId),
+    change: (next) => controller.change(next, null),
     reset: () => controller.reset(fallback),
     cancel: () => controller.cancel(),
     done: () => controller.done(context),

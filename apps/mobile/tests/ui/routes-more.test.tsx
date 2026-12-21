@@ -74,7 +74,6 @@ import {
   clientHref,
   clientSessionHref,
   foodRoutes,
-  journalLinks,
   strengthRoutes,
 } from '../../src/features/routes.ts';
 
@@ -222,12 +221,6 @@ describe('foodRoutes', () => {
 });
 
 describe('route constants and hrefs', () => {
-  it('name the shell links with the typed labels of the two tabs', () => {
-    expect(journalLinks).toEqual([
-      { id: 'food', href: '/food', labelKey: 'nav.food' },
-      { id: 'workouts', href: '/strength', labelKey: 'nav.workouts' },
-    ]);
-  });
   it('keep the paths of the strength screens', () => {
     expect(ROUTE_PATHS.activeWorkout).toBe('/strength/active');
     expect(ROUTE_PATHS.calendar).toBe('/strength/calendar');

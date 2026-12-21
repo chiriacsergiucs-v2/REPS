@@ -40,8 +40,15 @@ function better(a: Combo, b: Combo): boolean {
   return false;
 }
 
-/** Every reachable per-side sum (thousandths) with its preferred combination. */
-export function reachableSums(types: ReadonlyArray<{ mass: bigint; pairs: number }>): Map<bigint, Combo> {
+/**
+ * Every reachable per-side sum (thousandths) with its preferred combination. With `limit`, a sum above it is kept only
+ * as the first overshoot of a partial sum: adding plates past it can never be the nearest sum above the target, so the
+ * map stays bounded by the target instead of by the whole plate set (A9-10).
+ */
+export function reachableSums(
+  types: ReadonlyArray<{ mass: bigint; pairs: number }>,
+  limit?: bigint,
+): Map<bigint, Combo> {
   let sums = new Map<bigint, Combo>([[0n, { counts: [], plates: 0 }]]);
   types.forEach((type, index) => {
     const next = new Map<bigint, Combo>();
@@ -53,6 +60,7 @@ export function reachableSums(types: ReadonlyArray<{ mass: bigint; pairs: number
         const candidate = { counts, plates: combo.plates + k };
         const current = next.get(total);
         if (!current || better(candidate, current)) next.set(total, candidate);
+        if (limit !== undefined && total > limit) break;
       }
     }
     sums = next;
@@ -87,7 +95,7 @@ export function computePlateBreakdown(input: PlateInput): Result<PlateResult, Pl
   const twiceSide = target - bar - collars;
   if (twiceSide < 0n) return ok({ kind: 'below_bar' });
   if (twiceSide === 0n) return ok({ kind: 'bar_only' });
-  const sums = reachableSums(types);
+  const sums = reachableSums(types, twiceSide / 2n + 1n);
   const total = (side: bigint) => fromUnits(bar + collars + 2n * side, SCALE);
   const exact = twiceSide % 2n === 0n ? sums.get(twiceSide / 2n) : undefined;
   if (exact) {

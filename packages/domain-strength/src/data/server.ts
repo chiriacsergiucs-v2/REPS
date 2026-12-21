@@ -281,7 +281,7 @@ export const backendServer: StrengthServer = {
 
 /**
  * Equipment tags of places and exercises (Task 768, C-ST-46, C-ST-47). Owner only; no tag list is seeded (Question 18).
- * Tags are stored trimmed, NFC-normalized and lower-case by the function, so `filterByEquipment` compares them exactly.
+ * Tags are stored trimmed, NFC-normalized and lower-case by the function, so they compare exactly.
  */
 export type EquipmentTagServer = {
   locations(): Promise<Result<StrengthLocation[], ReadError>>;

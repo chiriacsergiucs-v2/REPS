@@ -31,8 +31,8 @@ export const roActivity = {
   'activity.notFound': 'Activitatea nu mai există.',
   'activity.dateInvalid': 'Alege o dată validă.',
   'activity.kindRequired': 'Scrie tipul activității.',
-  'activity.kindTooLong': 'Tipul poate avea cel mult 200 de caractere.',
-  'activity.noteTooLong': 'Nota poate avea cel mult 2.000 de caractere.',
+  'activity.kindTooLong': 'Tipul poate avea cel mult {max} de caractere.',
+  'activity.noteTooLong': 'Nota poate avea cel mult {max} de caractere.',
   'activity.measuresRequired': 'Completează durata, distanța sau pașii.',
   'activity.notNegative': 'Valoarea nu poate fi negativă.',
   'activity.wholeNumber': 'Scrie un număr întreg.',
@@ -40,6 +40,11 @@ export const roActivity = {
 } as const satisfies Record<string, string>;
 
 export type ActivityKey = keyof typeof roActivity;
+
+/** The text of an activity key chosen at run time (a problem key); params fill `{name}` placeholders, extras are ignored. */
+export function tActivityText(key: ActivityKey, params?: Readonly<Record<string, string>>): string {
+  return fill(roActivity[key], params);
+}
 
 /** The text of an activity key; `{name}` placeholders are filled from `params` (never parsed as markup). */
 export function tActivity<K extends ActivityKey>(key: K, ...args: Params<typeof roActivity, K>): string {

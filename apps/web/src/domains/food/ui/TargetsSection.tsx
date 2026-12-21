@@ -125,6 +125,7 @@ export function TargetsSection(props: FoodContext): ReactElement {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          void submit();
         }}
       >
         <ChoiceGroup

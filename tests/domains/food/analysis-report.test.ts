@@ -1,8 +1,8 @@
-// Tasks 152 and 134 (PF-019 nutrient analysis, PF-053 nutrition report): analyseNutrients, analyseDay and
+// Tasks 152 and 134 (PF-019 nutrient analysis, PF-053 nutrition report): analyseNutrients and
 // composeNutritionReport over the owner's day rows. Unknown stays null, never 0 (AC-F094-02, BR-012); totals are summed
 // exactly and unrounded (T-055); kcal and kJ stay apart (T-064); an inverted range is a typed error (QG-15).
 import { describe, expect, test } from 'vitest';
-import { analyseDay, analyseNutrients, composeNutritionReport, type NutrientTotal } from '@reps/domain-food/model';
+import { analyseNutrients, composeNutritionReport, type NutrientTotal } from '@reps/domain-food/model';
 import type { DayMacros, DayNutrients, DayTotals } from '@reps/domain-food/model';
 import type { Decimal } from '@reps/shared/decimal';
 import type { CivilDate } from '@reps/shared/time';
@@ -103,18 +103,6 @@ describe('Task 152 analyseNutrients', () => {
   test('a one-day range is valid and an empty day list gives six unknown totals', () => {
     const result = analyseNutrients([], day('2026-12-08'), day('2026-12-08'));
     expect(result.ok && result.value.every((t) => t.total === null)).toBe(true);
-  });
-
-  test('analyseDay totals one day and ignores the lines of no known nutrient', () => {
-    const totals = analyseDay(nutrientDay('2026-12-08', [fibre('2.5', 1, 1), sodium('300', 1)]));
-    expect(byNutrient(totals, 'fibre')).toEqual({
-      nutrient: 'fibre',
-      total: '2.5',
-      entriesWithValue: 1,
-      incompleteCount: 1,
-    });
-    expect(byNutrient(totals, 'sodium')?.total).toBe('300');
-    expect(byNutrient(totals, 'salt')?.total).toBeNull();
   });
 });
 

@@ -4,6 +4,7 @@
 // parsers, so a record lost or duplicated by the migration, or a later edit that drops one, fails the build.
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { MILESTONES, TASK_STATUS } from './apply.mjs';
 import { definedIds, read, readJson } from './lib.mjs';
 import { isMain } from '../lib/is-main.mjs';
 
@@ -27,7 +28,7 @@ export function checkPlanning(root, store = loadStore(root)) {
   const fail = (m) => errors.push(m);
 
   // 1. Shape: exactly the four milestones, unique numbers, valid references.
-  const MS = ['mvp', 'pilot', 'v1', 'v2'];
+  const MS = MILESTONES;
   if (
     !isDeepStrictEqual(
       milestones.map((m) => m.id),
@@ -35,7 +36,6 @@ export function checkPlanning(root, store = loadStore(root)) {
     )
   )
     fail(`milestones must be exactly ${MS.join(', ')} in order`);
-  const TASK_STATUS = ['todo', 'in progress', 'partly done', 'done', 'dropped'];
   const Q_STATUS = ['open', 'answered'];
   const Q_KIND = ['decision', 'action', 'risk'];
   const L_STATUS = ['open', 'recorded', 'needs review', 'fixed'];

@@ -8,7 +8,7 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import { addDays, civilDateAt, type CivilDate } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../domains/strength/index.ts';
-import { BottomSheet, Button, useToast } from '../ui-kit/index.ts';
+import { afterDialogClosed, BottomSheet, Button, useToast } from '../ui-kit/index.ts';
 import { deviceZone } from './context-strength.ts';
 import { PATHS } from './routes.ts';
 import { useRouter } from './router.tsx';
@@ -66,8 +66,10 @@ export function RecallSheet({
       data.identity.dismissRecall({ dismissedOn: today }, { operationId, accountId }),
     ).then((result) => {
       if (!result.ok) toast.show({ text: t('recall.notSaved'), tone: 'info' });
-      onDone();
+      // `then` runs first: its navigation is queued with `afterDialogClosed`, so the dialog's own history entry is
+      // removed before the new entry is pushed (A5-6); onDone unmounts the dialog.
       then?.();
+      onDone();
     });
   };
 
@@ -79,7 +81,7 @@ export function RecallSheet({
       disabled={saving}
       footer={
         <>
-          <Button variant="primary" onPress={() => dismiss(() => navigate(PATHS.weekly))} busy={saving}>
+          <Button variant="primary" onPress={() => dismiss(() => afterDialogClosed(() => navigate(PATHS.weekly)))} busy={saving}>
             {t('recall.open')}
           </Button>
           <Button variant="secondary" onPress={() => dismiss()} busy={saving}>

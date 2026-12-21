@@ -32,7 +32,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
   const [list, reload] = useLoad(useCallback(() => data.listPendingInvitations(), [data]));
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [ask, setAsk] = useState<Ask | null>(null);
-  const [issued, setIssued] = useState<{ label: string; token: string; code: string } | null>(null);
+  const [issued, setIssued] = useState<{ token: string; code: string } | null>(null);
   const [failed, setFailed] = useState(false);
 
   const run = async ({ kind, row }: Ask) => {
@@ -44,7 +44,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
       kind === 'reissue' ? await data.reissueInvitation(input, opts) : await data.cancelInvitation(input, opts);
     if (result.ok) {
       if (kind === 'reissue' && result.value && 'token' in result.value) {
-        setIssued({ label: row.label, token: result.value.token, code: result.value.code });
+        setIssued({ token: result.value.token, code: result.value.code });
       }
       reload();
       return;

@@ -136,10 +136,22 @@ const ENTRIES: readonly Entry[] = [
 /** The trainer-home registry of this build: the types whose feature is enabled, in catalogue order. */
 export const TRAINER_HOME_REGISTRY: WidgetRegistry = ENTRIES.map((e) => e.spec);
 
+/** Every trainer-home type's title, whether or not its feature is in this build (A5-8). */
+const TITLES: Readonly<Record<string, () => string>> = {
+  [MY_CLIENTS.type]: () => t('conn.myClients'),
+  [PENDING_INVITATIONS.type]: pinnedTitle('trainerWidgets.pending.title'),
+  [WEEKLY_TAGS.type]: pinnedTitle('trainerWidgets.tags.title'),
+  [PINNED_CLIENT.type]: pinnedTitle('trainerWidgets.pinned.title'),
+  [CLIENT_LAST_SESSION.type]: pinnedTitle('trainerWidgets.session.title'),
+  [CLIENT_FOOD_TODAY.type]: pinnedTitle('trainerWidgets.food.title'),
+  [CLIENT_PREP_NOTE.type]: pinnedTitle('trainerWidgets.prep.title'),
+  [CLIENT_GOAL.type]: pinnedTitle('trainerWidgets.goal.title'),
+};
+
 /** Each trainer-home type's title, also for a widget whose feature is not in this build (the dropped message). */
 export function trainerHomeTitle(type: string): string {
   // A type this build does not know has no title here; its id is never shown (QG-07).
-  return ENTRIES.find((e) => e.spec.type === type)?.title() ?? t('dashboard.unknownWidget');
+  return TITLES[type]?.() ?? t('dashboard.unknownWidget');
 }
 
 export const TRAINER_HOME_VIEWS: WidgetViews = Object.fromEntries(

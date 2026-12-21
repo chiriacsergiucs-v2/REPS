@@ -29,7 +29,6 @@ jest.mock('../../src/platform/commands.ts', () => ({
 }));
 jest.mock('../../src/platform/features.ts', () => ({
   newOperationId: () => '22222222-2222-4222-8222-222222222222',
-  newUuid: () => '99999999-9999-4999-8999-999999999999',
 }));
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 const mockTransfer: Record<string, jest.Mock> = {};

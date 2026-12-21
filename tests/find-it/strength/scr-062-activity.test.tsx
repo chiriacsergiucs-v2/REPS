@@ -78,7 +78,7 @@ function fakeActivity(seed: ActivityEntry[] = []) {
       return ok(
         [...rows.values()].filter(
           (r) =>
-            r.deletedAt === null && (from === null || r.activityDate >= from) && (to === null || r.activityDate <= to),
+            r.deletedAt === null && r.activityDate >= from && r.activityDate <= to,
         ),
       );
     },

@@ -163,6 +163,7 @@ export const roFood = {
   'food.repeat.savedMany': 'Intrarea a fost adăugată în {n} zile.',
   'food.progress.goal': 'Obiectiv: {logged} din {goal}',
   'food.progress.target': '{nutrient}: {logged} din {target} {unit}',
+  'food.progress.targetNone': '{nutrient}: nu este introdus · țintă {target} {unit}',
   'food.goals.link': 'Obiective și ținte',
   'food.goals.trainerLabel': 'Obiectiv stabilit de antrenor:',
   'food.goals.title': 'Obiective',

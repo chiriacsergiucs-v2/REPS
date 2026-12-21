@@ -21,7 +21,8 @@ import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
-import { newOperationId, newUuid } from '../../platform/features.ts';
+import { newOperationId } from '../../platform/features.ts';
+import { newId } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { Card, LoadingLine, RetryLine, Row } from '../ui.tsx';
 import {
@@ -237,7 +238,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
           mapping,
           fileFingerprint: state.file.fingerprint,
           zone: ctx.zone,
-          newId: newUuid,
+          newId,
         }),
       },
     });

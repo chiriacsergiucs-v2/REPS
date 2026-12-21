@@ -11,6 +11,20 @@ export { pluralText };
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
 export const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
+/** One food line of the week, as screen and picture both say it (A5-9: one wording, one edit). */
+export const foodLineText = (line: ReturnType<typeof weekLines>[number]): string =>
+  t('weekly.food.line', {
+    total: t('weekly.food.total', { value: line.displayTotal, unit: t(`food.unit.${line.unit}`) }),
+    entries: pluralText(t('weekly.food.entries', { count: count(line.entryCount) }), line.entryCount),
+  });
+
+/** The three strength lines of the week (sessions, sets, repetitions). */
+export const strengthLineTexts = (week: WeekSummary): [string, string, string] => [
+  pluralText(t('weekly.strength.sessions', { count: count(week.sessionCount) }), week.sessionCount),
+  pluralText(t('weekly.strength.sets', { count: count(week.setCount) }), week.setCount),
+  pluralText(t('weekly.strength.reps', { count: count(week.repCount) }), week.repCount),
+];
+
 export type Load<T> =
   { status: 'loading' } | { status: 'failed'; error: { readonly kind: string } } | { status: 'ready'; value: T };
 
@@ -42,12 +56,7 @@ export function FoodPart({ state }: { state: Load<WeekTotals> }): ReactElement {
       ) : (
         <ul>
           {lines.map((line) => (
-            <li key={line.unit}>
-              {t('weekly.food.line', {
-                total: t('weekly.food.total', { value: line.displayTotal, unit: t(`food.unit.${line.unit}`) }),
-                entries: pluralText(t('weekly.food.entries', { count: count(line.entryCount) }), line.entryCount),
-              })}
-            </li>
+            <li key={line.unit}>{foodLineText(line)}</li>
           ))}
         </ul>
       )}
@@ -72,9 +81,9 @@ export function StrengthPart({ state }: { state: Load<WeekSummary | null> }): Re
         <EmptyState text={t('weekly.strength.empty')} />
       ) : (
         <ul>
-          <li>{pluralText(t('weekly.strength.sessions', { count: count(week.sessionCount) }), week.sessionCount)}</li>
-          <li>{pluralText(t('weekly.strength.sets', { count: count(week.setCount) }), week.setCount)}</li>
-          <li>{pluralText(t('weekly.strength.reps', { count: count(week.repCount) }), week.repCount)}</li>
+          {strengthLineTexts(week).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
         </ul>
       )}
     </Section>

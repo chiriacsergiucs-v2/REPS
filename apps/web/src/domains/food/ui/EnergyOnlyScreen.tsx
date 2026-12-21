@@ -7,7 +7,6 @@ import {
   Button,
   Checkbox,
   ChoiceGroup,
-  ConfirmDialog,
   NumberField,
   SaveStatus,
   TextField,
@@ -24,7 +23,6 @@ import {
   validateFoodEntryInput,
 } from '@reps/domain-food/model';
 import {
-  afterDialogClosed,
   dateOr,
   decimalText,
   elapsedSince,
@@ -33,6 +31,7 @@ import {
   type FoodContext,
 } from './shared.ts';
 import { pendingKey } from '@reps/backend';
+import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
 
 export interface EnergyOnlyScreenProps extends FoodContext {
@@ -65,7 +64,6 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
   const [showAll, setShowAll] = useState(false);
   const [touchedValue, setTouchedValue] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [leave, setLeave] = useState<'discard' | 'unconfirmed' | null>(null);
   const [notice, setNotice] = useState<MessageKey | null>(null);
   const fieldRefs = useRef<Partial<Record<FoodField, HTMLDivElement | null>>>({});
   const title = entry ? 'food.form.title.edit' : 'food.energy.title';
@@ -131,14 +129,16 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
     setShowAll(true);
     if (!first) return;
     setNotice(problems[first] ?? null);
-    fieldRefs.current[first]?.querySelector<HTMLElement>('input')?.focus();
+    focusField(fieldRefs.current[first]);
   };
 
-  const back = () => {
-    if (cycle.state.kind === 'unconfirmed') setLeave('unconfirmed');
-    else if (dirty) setLeave('discard');
-    else nav.back(nav.day(dateOr(draft.journalDate, today)));
-  };
+  const { back, dialogs } = useFormLeave({
+    nav,
+    journalDate: draft.journalDate,
+    today,
+    unconfirmed: cycle.state.kind === 'unconfirmed',
+    dirty,
+  });
 
   const valueError = problems.labelEnergyValue && (showAll || touchedValue) ? t(problems.labelEnergyValue) : undefined;
   const blockedReason = first ? t(problems[first] ?? 'error.generic') : locked ? t('state.unconfirmed') : undefined;
@@ -227,30 +227,7 @@ export function EnergyOnlyScreen(props: EnergyOnlyScreenProps): ReactElement {
           </a>
         )}
       </form>
-      <ConfirmDialog
-        open={leave === 'discard'}
-        title={t('food.form.discard.title')}
-        confirmLabel={t('food.form.discard')}
-        cancelLabel={t('food.form.keepEditing')}
-        tone="danger"
-        onConfirm={() => {
-          setLeave(null);
-          afterDialogClosed(() => nav.back(nav.day(dateOr(draft.journalDate, today))));
-        }}
-        onCancel={() => setLeave(null)}
-      />
-      <ConfirmDialog
-        open={leave === 'unconfirmed'}
-        title={t('food.form.leaveUnconfirmed')}
-        confirmLabel={t('food.form.checkDay')}
-        cancelLabel={t('food.form.stay')}
-        tone="neutral"
-        onConfirm={() => {
-          setLeave(null);
-          afterDialogClosed(() => nav.go(nav.day(dateOr(draft.journalDate, today)), { replace: true }));
-        }}
-        onCancel={() => setLeave(null)}
-      />
+      {dialogs}
     </div>
   );
 }

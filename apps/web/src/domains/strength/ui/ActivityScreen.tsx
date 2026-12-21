@@ -5,9 +5,9 @@
 // conflict panel (BR-020), a delete has Undo (D-342). No calorie estimate and no activity kind list: both are open
 // (ADR-030, Question 53). The copy is in its own table (ro-activity.ts) loaded with this chunk (QG-18, D-481).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
-import { newOperationId, pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
-import { tActivity } from '@reps/i18n/activity';
+import { tActivity, tActivityText } from '@reps/i18n/activity';
 import type { Decimal } from '@reps/shared/decimal';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import {
@@ -25,6 +25,7 @@ import {
 import type { ActivityServer } from '@reps/domain-strength/data';
 import {
   activityProblemKey,
+  activityProblemMax,
   validateActivity,
   type ActivityEntry,
   type ActivityError,
@@ -33,6 +34,12 @@ import {
   type ActivityProblem,
 } from '@reps/domain-strength/model';
 import { baseCommandMessage, inputText, type StrengthContext } from './shared.tsx';
+
+/** The text of a problem; a too-long problem names its limit (A10-8). */
+function problemText(problem: ActivityProblem): string {
+  const max = activityProblemMax(problem);
+  return tActivityText(activityProblemKey(problem), max === null ? undefined : { max: formatDecimal(String(max) as Decimal) });
+}
 
 type Values = {
   date: string;
@@ -222,9 +229,11 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const remove = async (entry: ActivityEntry) => {
     setConfirm(null);
     setMessage(null);
-    const done = await server.setActivityDeleted(
-      { activityId: entry.id, baseRevision: entry.revision, deleted: true },
-      { operationId: newOperationId(), accountId },
+    const done = await runWithPending(pendingKey(accountId, 'delete', entry.id), { rev: entry.revision }, (operationId) =>
+      server.setActivityDeleted(
+        { activityId: entry.id, baseRevision: entry.revision, deleted: true },
+        { operationId, accountId },
+      ),
     );
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') ctx.sessionEnded();
@@ -239,11 +248,12 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       action: {
         label: t('action.undoDelete'),
         onPress: () =>
-          void server
-            .setActivityDeleted(
+          void runWithPending(pendingKey(accountId, 'undo', done.value.id), { rev: done.value.revision }, (operationId) =>
+            server.setActivityDeleted(
               { activityId: done.value.id, baseRevision: done.value.revision, deleted: false },
-              { operationId: newOperationId(), accountId },
-            )
+              { operationId, accountId },
+            ),
+          )
             .then((back) => {
               if (back.ok) void load(date);
               else setMessage(t(commandMessage(back.error)));
@@ -255,7 +265,7 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });
   const problemOf = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
-    return found ? tActivity(activityProblemKey(found)) : undefined;
+    return found ? problemText(found) : undefined;
   };
   const measuresProblem = problemOf('measures');
   const locked = saveState.kind === 'saving' || saveState.kind === 'unconfirmed';

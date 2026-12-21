@@ -4,6 +4,7 @@
 // unambiguously (no confirmed choice, text month names, thousands separators, a unit in the load cell, an unknown
 // unit, reps that are not a whole number ≥ 1, a negative load) makes the row "needs confirmation"; nothing is guessed,
 // rounded or clamped (ADR-012). Pure: no I/O, no clock.
+import { normalizeExerciseName } from '@reps/domain-strength';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import type { Decimal } from '@reps/shared/decimal';
 import { reconstructBarbellTotal } from './barbell.ts';
@@ -61,8 +62,8 @@ export function parseUnitCell(raw: string): LoadUnit | null {
 /** The label as kept: NFC and trimmed (BR-040 keeps the original text; this only removes edge spaces). */
 export const cleanLabel = (raw: string): string => raw.normalize('NFC').trim();
 
-/** The exercise name key of D-416 / C-ST-26: lower(NFC(trim(name))); parity with strength in tests/transfer. */
-export const exerciseNameKey = (name: string): string => cleanLabel(name).toLowerCase();
+/** The exercise name key of D-416 / C-ST-26: lower(NFC(trim(name))); the one copy lives in the strength domain (A9-12). */
+export const exerciseNameKey = normalizeExerciseName;
 
 const cellAt = (cells: ReadonlyArray<string>, index: number | undefined): string =>
   index === undefined ? '' : (cells[index] ?? '');

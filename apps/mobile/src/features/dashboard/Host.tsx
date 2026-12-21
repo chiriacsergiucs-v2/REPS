@@ -82,9 +82,9 @@ export function DashboardHost({
   const { layout } = dashboard;
   const visible = layout.widgets.filter((w) => views[w.type]);
   const say = (text: string) => AccessibilityInfo.announceForAccessibility(text);
-  const apply = (next: Result<DashboardLayout, EditError>, announce: string, focusId: string | null) => {
+  const apply = (next: Result<DashboardLayout, EditError>, announce: string) => {
     if (!next.ok) return;
-    dashboard.change(next.value, focusId);
+    dashboard.change(next.value);
     say(announce);
   };
   const indexOf = (id: string) => layout.widgets.findIndex((w) => w.id === id);
@@ -101,7 +101,6 @@ export function DashboardHost({
         position: String(at + direction + 1),
         total: String(visible.length),
       }),
-      placement.id,
     );
   };
 
@@ -114,10 +113,10 @@ export function DashboardHost({
     setAdding(false);
     const next = addWidget(layout, registry, type, newWidgetId(type, spec.singleton));
     if (!next.ok) {
-      if (next.error.kind === 'too_many_widgets') say(tWidgets('dashboard.tooMany'));
+      if (next.error.kind === 'too_many_widgets') say(tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) }));
       return;
     }
-    dashboard.change(next.value, null);
+    dashboard.change(next.value);
     say(tWidgets('dashboard.added', { widget: titleOf(type) }));
   };
 
@@ -184,7 +183,6 @@ export function DashboardHost({
                                 apply(
                                   resizeWidget(layout, registry, placement.id, size),
                                   tWidgets('dashboard.resized', { widget: title, size: tWidgets(SIZE_KEY[size]) }),
-                                  placement.id,
                                 )
                               }
                             />
@@ -198,7 +196,6 @@ export function DashboardHost({
                           apply(
                             removeWidget(layout, registry, placement.id),
                             tWidgets('dashboard.removed', { widget: title }),
-                            null,
                           )
                         }
                       />
@@ -222,7 +219,7 @@ export function DashboardHost({
           <Button label={tWidgets('dashboard.cancel')} variant="secondary" onPress={dashboard.cancel} />
           <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
             {full ? (
-              <AppText>{tWidgets('dashboard.tooMany')}</AppText>
+              <AppText>{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</AppText>
             ) : (
               <View style={{ gap: theme.spacing.space2 }}>
                 {available.map((spec) => (

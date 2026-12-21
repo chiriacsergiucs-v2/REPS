@@ -177,7 +177,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
     setAdding(false);
     setChoosing(null);
     if (!next.ok) {
-      if (next.error.kind === 'too_many_widgets') toast.show({ text: tWidgets('dashboard.tooMany'), tone: 'info' });
+      if (next.error.kind === 'too_many_widgets') toast.show({ text: tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) }), tone: 'info' });
       return;
     }
     dashboard.change(next.value, id);
@@ -200,7 +200,7 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
       </Button>
       <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
         {full ? (
-          <p role="status">{tWidgets('dashboard.tooMany')}</p>
+          <p role="status">{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</p>
         ) : (
           <ul className="dashboard__available">
             {available.map((spec) => (

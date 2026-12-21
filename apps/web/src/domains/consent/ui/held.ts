@@ -37,12 +37,12 @@ export function holdSecret(secret: InvitationSecret): void {
   }
 }
 
-/** The tab's held secret; memory is used only where the tab has no session storage. */
+/** The tab's held secret; memory answers where the tab has no session storage or the write to it failed (A4-11). */
 export function heldSecret(): InvitationSecret | null {
   const storage = session();
   if (!storage) return memory;
   try {
-    return parseSecret(storage.getItem(SECRET_KEY));
+    return parseSecret(storage.getItem(SECRET_KEY)) ?? memory;
   } catch {
     return memory;
   }

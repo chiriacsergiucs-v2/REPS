@@ -61,6 +61,13 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
     else setPicking(label);
   };
 
+  // Without the exercise list no label can be linked: every label would go on unlinked (A4-14).
+  const blockedReason = !Array.isArray(exercises)
+    ? t(exercises === 'loading' ? 'state.loading' : exercises === 'truncated' ? 'state.truncated' : 'error.generic')
+    : labels.length === 0
+      ? t('import.exNone')
+      : undefined;
+
   return (
     <WizardPage step={3} heading={t('import.exTitle')}>
       {exercises === 'loading' ? <LoadingState rows={2} /> : null}
@@ -136,7 +143,7 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
         state={state}
         back={ctx.nav.columns}
         onContinue={() => ctx.nav.go(ctx.nav.preview)}
-        {...(labels.length === 0 ? { blockedReason: t('import.exNone') } : {})}
+        {...(blockedReason !== undefined ? { blockedReason } : {})}
       />
     </WizardPage>
   );

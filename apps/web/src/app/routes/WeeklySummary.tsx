@@ -17,9 +17,7 @@ import { deviceZone } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 import { mondayOf } from '../week.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
-import { count, FoodPart, pluralText, StrengthPart, weekLines, type Load } from './week-parts.tsx';
-
-export { mondayOf };
+import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, type Load } from './week-parts.tsx';
 
 export interface WeeklySummaryProps {
   food?: FoodWeekReads;
@@ -67,22 +65,10 @@ export function WeeklySummary({
   const pictureLines = (): string[] => {
     const lines: string[] = [];
     if (foodState.status === 'ready') {
-      for (const line of weekLines(foodState.value)) {
-        lines.push(
-          t('weekly.food.line', {
-            total: t('weekly.food.total', { value: line.displayTotal, unit: t(`food.unit.${line.unit}`) }),
-            entries: pluralText(t('weekly.food.entries', { count: count(line.entryCount) }), line.entryCount),
-          }),
-        );
-      }
+      for (const line of weekLines(foodState.value)) lines.push(foodLineText(line));
     }
     if (strengthState.status === 'ready' && strengthState.value !== null && strengthState.value.sessionCount > 0) {
-      const week = strengthState.value;
-      lines.push(
-        pluralText(t('weekly.strength.sessions', { count: count(week.sessionCount) }), week.sessionCount),
-        pluralText(t('weekly.strength.sets', { count: count(week.setCount) }), week.setCount),
-        pluralText(t('weekly.strength.reps', { count: count(week.repCount) }), week.repCount),
-      );
+      lines.push(...strengthLineTexts(strengthState.value));
     }
     return lines;
   };

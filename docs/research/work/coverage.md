@@ -329,7 +329,7 @@ Hits (path:line), 57 lines in all (26 of them in the unified file itself), group
 | `docs/research/work/baseline.md:9`, `:10`, `:40`, `:97`, `:129`, `:155` | Baseline inventory naming the sources; the script default list | No, historical record (the "before" counts); the script default only matters if it is rerun |
 | `docs/research/work/context.md:155`, `:166`, `:167`, `:207`, `:251`, `:298`, `:301`, `:329` | S01 context notes with cites into the sources | No, historical notes |
 | `docs/research/work/analysis.md:105` | One mention in the analysis table | No, historical notes |
-| `docs/research/work/parts/ranking-and-review.md:4` | Scratch copy of the chapter 10 part, same sentence as line 1585 of the unified file | No, scratch file |
+| `docs/research/work/parts/ranking-and-review.md:4` | Scratch copy of the chapter 10 part, same sentence as line 1585 of the unified file | Removed as a duplicate |
 
 Not found: `scripts/`, `.github/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `package.json`, `docs/flow-*`, `docs/baseline`, `docs/backlog.md`, `docs/gaps.md`. So nothing the CI runs depends on the two files.
 

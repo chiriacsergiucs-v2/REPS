@@ -42751,7 +42751,7 @@
         ],
         "tests": []
       },
-      "evidence": "tests/shared/month.test.ts and tests/domains/strength/series.test.ts added (6 tests passed) with the consent and coaching adapter tests of Task 869; the food series ad... PR #401; lint, typecheck ok.",
+      "evidence": "tests/shared/month.test.ts and tests/domains/strength/series.test.ts added (6 tests passed) with the consent and coaching adapter tests of Task 869; the food series ad... PR #401.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42809,7 +42809,7 @@
         ],
         "tests": []
       },
-      "evidence": "Guard shipped in PR #401; tests deferred (test-gaps row). PR #401; lint, typecheck ok.",
+      "evidence": "Guard shipped in PR #401; tests deferred (test-gaps row). PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42836,7 +42836,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42861,7 +42861,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42886,7 +42886,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42911,7 +42911,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42936,7 +42936,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42961,7 +42961,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42986,7 +42986,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43013,7 +43013,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43038,7 +43038,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43063,7 +43063,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43088,7 +43088,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43115,7 +43115,7 @@
         ],
         "tests": []
       },
-      "evidence": "Strength dialogs, session screen, activity delete and the mobile rest timer and create-exercise reuse one operation id per intent (Q844). PR #401; lint, typecheck ok.",
+      "evidence": "Strength dialogs, session screen, activity delete and the mobile rest timer and create-exercise reuse one operation id per intent (Q844). PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43140,7 +43140,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43165,7 +43165,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43219,7 +43219,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43244,7 +43244,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43269,7 +43269,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43294,7 +43294,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43319,7 +43319,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43344,7 +43344,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43369,7 +43369,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43394,7 +43394,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43421,7 +43421,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43446,7 +43446,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43471,7 +43471,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43496,7 +43496,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43521,7 +43521,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43548,7 +43548,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migration 20261231091600: 5,000-row cap with typed too_many (Q839). The client does not chunk: a larger file is refused by the server. PR #401; lint, typecheck ok.",
+      "evidence": "Migration 20261231091600: 5,000-row cap with typed too_many (Q839). The client does not chunk: a larger file is refused by the server. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43573,7 +43573,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43598,7 +43598,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43623,7 +43623,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43648,7 +43648,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43673,7 +43673,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43698,7 +43698,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43725,7 +43725,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migrations 20261231091700 (floor CHECKs) and 20261231091800 (typed too_long/too_large/too_many in 15 commands) plus the 100-line saved meal cap (Q840). PR #401; lint, typecheck ok.",
+      "evidence": "Migrations 20261231091700 (floor CHECKs) and 20261231091800 (typed too_long/too_large/too_many in 15 commands) plus the 100-line saved meal cap (Q840). PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43752,7 +43752,7 @@
         ],
         "tests": []
       },
-      "evidence": "Food export CSV carries fibre, sugars, salt, saturated fat, cholesterol and sodium (Q842); SQL read already returned them. PR #401; lint, typecheck ok.",
+      "evidence": "Food export CSV carries fibre, sugars, salt, saturated fat, cholesterol and sodium (Q842); SQL read already returned them. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43777,7 +43777,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43802,7 +43802,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43827,7 +43827,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43852,7 +43852,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43877,7 +43877,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43902,7 +43902,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43927,7 +43927,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43952,7 +43952,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44035,7 +44035,7 @@
         ],
         "tests": []
       },
-      "evidence": "tests/domains/consent/adapter.test.ts and tests/domains/coaching/adapter.test.ts added; 9 tests passed. PR #401; lint, typecheck ok.",
+      "evidence": "tests/domains/consent/adapter.test.ts and tests/domains/coaching/adapter.test.ts added; 9 tests passed. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44060,7 +44060,7 @@
         ],
         "tests": []
       },
-      "evidence": "buildGroceryPayload, filterByEquipment, analyseDay and their tests removed (owner chose delete). PR #401; lint, typecheck ok.",
+      "evidence": "buildGroceryPayload, filterByEquipment, analyseDay and their tests removed (owner chose delete). PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44085,7 +44085,7 @@
         ],
         "tests": []
       },
-      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
+      "evidence": "Built in the ledger batch. PR #401.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44112,7 +44112,7 @@
         ],
         "tests": []
       },
-      "evidence": "Dashboard config ids use parseUuid (Q847). PR #401; lint, typecheck ok.",
+      "evidence": "Dashboard config ids use parseUuid (Q847). PR #401.",
       "history": [
         {
           "date": "2026-12-21",

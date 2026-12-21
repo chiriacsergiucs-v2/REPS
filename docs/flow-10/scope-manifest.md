@@ -22,7 +22,7 @@ web, android, ios. The 83 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `8a2e45fb6c7b398d` |
+| features | `docs/flow-02/features.json` | `2c4ac22c5daca911` |
 | specs | `docs/flow-03/functional-specs.md` | `f82ad19742c273fd` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `06451cae69340c48` |
@@ -43,7 +43,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-006 | Food journal entry model | food | foundational | 3 |
 | F-007 | Exercise library | strength | foundational | 3 |
 | F-008 | Workout session and set model | strength | foundational | 4 |
-| F-009 | Notification delivery (push and email) | platform | v1-standalone | 0 |
+| F-009 | Notification delivery (push and email) | platform | foundational | 0 |
 | F-013 | Pilot measurement event log | measurement | foundational | 4 |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 7 |
 | F-015 | Barcode scan and catalog match | food | v1-standalone | 0 |
@@ -117,7 +117,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-135 | Report a missing or wrong catalog product from a failed scan | food | v1-standalone | 0 |
 | F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | 0 |
 | F-137 | Share a day or meal as an image | composition | v1-standalone | 0 |
-| F-138 | Cross-platform Premium entitlement | platform | v1-standalone | 0 |
+| F-138 | Cross-platform Premium entitlement | composition | v1-standalone | 0 |
 
 ## Revised plan
 

@@ -16,7 +16,7 @@ the owner selects V1 scope later (APF line 14).
 | F-006 | Food journal entry model | food | foundational | — | 0 | F-001, F-004, F-003, F-013 | high |
 | F-007 | Exercise library | strength | foundational | — | 0 | F-001 | low |
 | F-008 | Workout session and set model | strength | foundational | — | 0 | F-001, F-004, F-007, F-003, F-013 | high |
-| F-009 | Notification delivery (push and email) | platform | v1-standalone | — | 0 | F-001 | medium |
+| F-009 | Notification delivery (push and email) | platform | foundational | — | 0 | F-001 | medium |
 | F-010 | Personal routines | strength | conditional | — | 0 | F-008 | low |
 | F-011 | Trainer-authored plans and assignments | coaching | conditional | — | 0 | F-002, F-008 | low |
 | F-012 | Reusable personal foods | food | conditional | — | 0 | F-006 | medium |
@@ -145,7 +145,7 @@ the owner selects V1 scope later (APF line 14).
 | F-135 | Report a missing or wrong catalog product from a failed scan | food | v1-standalone | — | 0 | F-015, F-006 | low |
 | F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | — | 0 | F-002, F-003, F-090 | low |
 | F-137 | Share a day or meal as an image | composition | v1-standalone | — | 0 | F-001, F-017 | low |
-| F-138 | Cross-platform Premium entitlement | platform | v1-standalone | — | 0 | F-001, F-003 | low |
+| F-138 | Cross-platform Premium entitlement | composition | v1-standalone | — | 0 | F-001, F-003, F-013 | low |
 
 "—" in the score column: not scored (coverage below 0.6). Enabling capabilities are not ranked, so their coverage is 0.
 
@@ -155,8 +155,8 @@ the owner selects V1 scope later (APF line 14).
 
 | Classification | Count |
 | --- | --- |
-| foundational | 8 |
-| v1-standalone | 59 |
+| foundational | 9 |
+| v1-standalone | 58 |
 | v1-prereq | 16 |
 | conditional | 35 |
 | deferred | 15 |
@@ -174,9 +174,9 @@ the owner selects V1 scope later (APF line 14).
 | discovery | 6 | 0 | 0 | 0 | 1 | 5 | 0 |
 | commerce | 9 | 0 | 0 | 0 | 0 | 9 | 0 |
 | import | 7 | 0 | 1 | 2 | 4 | 0 | 0 |
-| platform | 4 | 2 | 2 | 0 | 0 | 0 | 0 |
+| platform | 3 | 3 | 0 | 0 | 0 | 0 | 0 |
 | measurement | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
-| composition | 8 | 0 | 8 | 0 | 0 | 0 | 0 |
+| composition | 9 | 0 | 9 | 0 | 0 | 0 | 0 |
 | **Total** | **138** | **8** | **54** | **16** | **38** | **15** | **5** |
 
 ### By source
@@ -524,7 +524,7 @@ which depend on decisions still open:
 
 > Revision 2026-12-20 (owner decision, change class C5, coaching): added the owner-added feature F-136, *Realtime trainer-client chat with photos and video* (coaching; v1-standalone; not rated, coverage 0; Epic 197; no ADR fixes its placement, the domain is proposed). The owner selected the 14 epics skipped on 2026-12-19 in the request of 2026-12-20. The top-10 table above is not recomputed.
 
-> Revision 2026-12-21 (owner decision, change class C5, platform, food, coaching, composition): moved F-009, *Notification delivery (push and email)*, F-040, *Remind clients about an unlogged meal*, and F-072, *Daily coaching activity digest*, from conditional to v1-standalone (scores unchanged), and added the owner-added features F-137, *Share a day or meal as an image* (composition; Epic 170), and F-138, *Cross-platform Premium entitlement* (platform; Epic 184), both v1-standalone, not rated, coverage 0; no ADR fixes their placement, the domains are proposed. The owner asked on 2026-12-21 to add the settings and configuration tasks to the approved scope. The top-10 table above is not recomputed.
+> Revision 2026-12-21 (owner decision, change class C5, platform, food, coaching, composition): moved F-009, *Notification delivery (push and email)*, from conditional to foundational (an enabling capability), and F-040, *Remind clients about an unlogged meal*, and F-072, *Daily coaching activity digest*, from conditional to v1-standalone (scores unchanged), and added the owner-added features F-137, *Share a day or meal as an image* (composition; Epic 170), and F-138, *Cross-platform Premium entitlement* (composition; Epic 184), both v1-standalone, not rated, coverage 0; no ADR fixes their placement, the domains are proposed. The owner asked on 2026-12-21 to add the settings and configuration tasks to the approved scope. The top-10 table above is not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

@@ -877,8 +877,8 @@
     },
     "weightedScore": null,
     "scoreCoverage": 0,
-    "classification": "v1-standalone",
-    "classificationReason": "Owner approved on 2026-12-21 (C5): selected with the settings and configuration tasks (Tasks 108 to 110). Device permission and preference states stay open pilot checks [B:849].",
+    "classification": "foundational",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected with the settings and configuration tasks (Tasks 107 to 113) as an enabling capability (like F-013), so it needs no closure through consent; device permission and preference states stay open pilot checks [B:849].",
     "openDecisions": [
       "B:849",
       "B:806"
@@ -12097,7 +12097,7 @@
   {
     "id": "F-138",
     "name": "Cross-platform Premium entitlement",
-    "domain": "platform",
+    "domain": "composition",
     "sources": [
       "OWNER:2026-12-21"
     ],
@@ -12122,12 +12122,13 @@
       "steps": 1
     },
     "businessRules": [
-      "Covered by Epic 184 in planning/ (Tasks 489, 490 and 495). No ADR fixes the domain placement of Epic 184; platform is the proposed domain. The provider and store rules are not invented here; they stay open questions on the tasks."
+      "Covered by Epic 184 in planning/ (Tasks 489, 490 and 495). No ADR fixes the domain placement of Epic 184; composition is the proposed domain. The provider and store rules are not invented here; they stay open questions on the tasks."
     ],
     "data": [],
     "dependsOn": [
       "F-001",
-      "F-003"
+      "F-003",
+      "F-013"
     ],
     "externalDeps": [],
     "failures": [],

@@ -164,7 +164,7 @@
 | SCR-112 | Meal reminders | `/setari/mementouri` | food | F-040 | page |
 | SCR-113 | Daily coaching activity digest | `/setari/rezumat-antrenor` | coaching | F-072 | page |
 | SCR-114 | Share a day or meal as an image | `/partajare` | composition | F-137 | page |
-| SCR-115 | Membership | `/setari/abonament` | platform | F-138 | page |
+| SCR-115 | Membership | `/setari/abonament` | composition | F-138 | page |
 
 F-003 (authorization), F-004 (persistence) and F-013 (events) have no screen of their own; their visible effects are
 the denied, unconfirmed and conflict states of the screens above. F-013 emits no UI.

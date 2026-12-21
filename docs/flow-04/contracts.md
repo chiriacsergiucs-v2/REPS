@@ -167,6 +167,12 @@
   sessions, authorized as before by row-level security through `private.can_read` (BR-023, D-424); the last-session
   widget reads 1, the client page a page of 20 and one more. §3 lists both. Impact: SQL tests deferred (D-729,
   `planning/test-gaps.md`).
+- **Revision 2026-12-21 (Task 782 remainder; change class C2, additive read; owner decision 2026-12-21: build the server
+  comparison read):** `strength_client_previous_sessions(p_session_id uuid)` (migration `20261231090500`), an invoker
+  read: for each exercise of the session, the previous readable confirmed session (D-350) holding a set of it not
+  excluded from comparison (D-346), carrying only those sets, in the shape of `strength_list_client_sessions`. It is the
+  input of C-CH-12 `selectComparisonSets` on the trainer's session view (SCR-044), which no longer reads the client's
+  history. Authorized by row-level security (BR-023, D-424). §3 lists it. Impact: SQL tests deferred (D-729).
 - Scope: every use case of the 26 eligible features and F-090 (added in FLOW 09) (`docs/flow-03/functional-specs.md`). Eligibility is not approval
   [APF:14]; a contract is built only for a selected feature (ADR-015).
 - Shape (ADR-006, ADR-012): a **command** writes through one SQL function in `public`, carries a device-generated
@@ -676,7 +682,7 @@ Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): 
 `coaching_clear_week_tag`, `transfer_import_batch`, `transfer_import_activities` (C-TR-13, Task 274), `transfer_undo_import`, `transfer_export_workouts` (no parameter).
 
 Queries: `consent_preview_invitation` (function, records an event), `strength_list_sessions` (C-ST-12, own),
-`strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_exercise_sessions` (C-ST-12, own, one exercise, Task 782), `strength_list_client_sessions` (C-ST-12, trainer; with `p_limit`, Task 782), `strength_get_client_session`
+`strength_get_session` (C-ST-13, own), `strength_list_activities` (C-ST-33, own), `food_daily_series` (C-FO-35, own, Task 131), `transfer_export_food` (C-TR-10, own, Task 96), `strength_list_exercise_sessions` (C-ST-12, own, one exercise, Task 782), `strength_list_client_sessions` (C-ST-12, trainer; with `p_limit`, Task 782), `strength_client_previous_sessions` (C-CH-12 input, trainer, Task 782), `strength_get_client_session`
 (C-ST-13, trainer), `food_get_client_day` (C-FO-08, trainer), `coaching_unread_note_counts` (C-CH-13, client, G-001), `strength_resume_set`, `transfer_import_candidates`
 (returns `jsonb` in the C-TR-04 shape),
 `platform_min_client_version` (functions); views `consent_current_grants`, `consent_counterpart_profiles`,

@@ -20,6 +20,12 @@ export interface StrengthTrainerReads {
     clientId: AccountId,
     options?: { to?: CivilDate; limit?: number },
   ): Promise<Result<WorkoutSession[], ReadError>>;
+  /**
+   * For each exercise of the session, the previous readable session that holds a comparable set of it, carrying only
+   * those sets (`strength_client_previous_sessions`, Task 782): the input of selectComparisonSets without the whole
+   * history. [] when the session is not readable (D-424).
+   */
+  listPreviousSessions(sessionId: Uuid): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-ST-13 for a trainer: `not_found` when absent, deleted or not readable now (indistinguishable, D-424). */
   getClientSession(sessionId: Uuid): Promise<Result<WorkoutSession, NotFound | ReadError>>;
 }
@@ -38,6 +44,10 @@ export const strengthTrainerReads: StrengthTrainerReads = {
     // Without a limit the three-argument read is called, as before.
     const args = options?.limit === undefined ? span : { ...span, p_limit: options.limit };
     const found = await read<Raw[]>('strength_list_client_sessions', args);
+    return found.ok ? ok(found.value.map(toSession)) : found;
+  },
+  async listPreviousSessions(sessionId) {
+    const found = await read<Raw[]>('strength_client_previous_sessions', { p_session_id: sessionId });
     return found.ok ? ok(found.value.map(toSession)) : found;
   },
   async getClientSession(sessionId) {

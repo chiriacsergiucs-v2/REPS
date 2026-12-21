@@ -60,3 +60,24 @@ export { formatCountdown, restCountdown, validateDuration } from './rest-countdo
 export { computePlateBreakdown, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';
 export { toUnits } from './decimal-math.ts';
+export {
+  DAY_TYPES,
+  OVERRIDE_ACTIONS,
+  validateScheduleDay,
+  validateScheduleOverride,
+  weekDates,
+  weekdayOfDate,
+  weekStartOfDate,
+  weekView,
+  type DayType,
+  type OverrideAction,
+  type ScheduleDay,
+  type ScheduleDayInput,
+  type ScheduleError,
+  type ScheduleField,
+  type ScheduleOverride,
+  type ScheduleOverrideInput,
+  type ScheduleWeekday,
+  type WeekSchedule,
+  type WeekViewDay,
+} from './schedule.ts';

@@ -14028,7 +14028,7 @@
       "title": "Add the schedule model and adapter",
       "epic": 130,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14045,11 +14045,15 @@
           "T-124"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: packages/domain-strength/src/model/schedule.ts (day types, override actions, weekdayOfDate, weekStartOfDate, weekDates, weekView, validateScheduleDay, validateScheduleOverride) and data/schedule.ts (ScheduleServer over strength_save_schedule_day, strength_set_schedule_override and strength_get_week_schedule; the caller's operation id is passed through so a retry is one operation); the two command names added to @reps/backend. Civil dates and Monday-first weeks, no zone; an override on a date whose weekday has no rule is a typed invalid on date with code no_session (a rest day is allowed, since a session may be moved onto it) (reading of acceptance 2; the server accepts any date); nothing clamped; the strength domain imports no food code. Checked: pnpm typecheck, eslint, a throwaway vitest (not committed). Pull request: wave 2 of goals/ready-2026-12-21.md (docs/goal-progress.md). Test gap row 157.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21, wave 2 (hand edit of planning/tasks.json, not a plan:apply export)."
         }
       ],
       "was": [
@@ -40393,7 +40397,7 @@
       "title": "Owner skills beside the seven: add maker, goal-builder and goal-runner, remove the skill cap in the agent-file check (D-733)",
       "epic": 192,
       "milestone": "v1",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -40406,11 +40410,15 @@
         ],
         "tests": []
       },
-      "evidence": "Pull request open, not merged; checks listed in the pull request.",
+      "evidence": "Verified on 2026-12-21 on the current tree: .claude/skills/maker, goal-builder and goal-runner exist with name and description front matter; node .claude/scripts/check-agent-files.mjs exits 0 (\"self-test passed (9 injected defects caught)\", the injected defects include \"owner skill without description\"); pnpm docs:check exits 0 with D-733 in docs/flow-07/operating-model.md section 9. The earlier pull request is merged (the skills are on main).",
       "history": [
         {
           "date": "2026-12-18",
           "note": "Created from the owner instruction \"1 + remove cap entirely\" (add the three skills, remove the cap)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Closed in goal run ready-2026-12-21, wave 2: both acceptance commands exit 0 (hand edit)."
         }
       ],
       "was": [],
@@ -40937,7 +40945,7 @@
       "title": "Analyse the start chunk and decide what to remove from it and what to keep before production",
       "epic": 192,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -40949,11 +40957,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 1 of 3 acceptance items, blocked by the owner (what stays eager and the restored budget). Measured: docs/start-chunk-analysis-2026-12-21.md. Start JavaScript 122,789 gzip bytes (124,679 with the style sheet) against the D-735 budget of 197,057 and the D-734 budget of 131,371; react, react-dom and the scheduler about 54 %, the Romanian text tables 13 %, the app shell and feature list 7.9 %. Per-group gzip is an estimate from the source map (share of raw bytes times chunk gzip).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created with D-735 (owner, 2026-12-20): the start budget was raised by 50 % to 197,057 gzip bytes \"for now\", and this task is mandatory before the production release; Task 65 needs it."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Analysis delivered in goal run ready-2026-12-21, wave 2; acceptance 2 and 3 are the owner's (choose the set, restore the budget in a decision record). Task 65 still needs them."
         }
       ],
       "was": [],
@@ -40964,7 +40976,7 @@
       "title": "Decide the routine entity in strength: authorship, trainer plans and personal copies (ADR draft)",
       "epic": 58,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49,
@@ -40981,11 +40993,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 3 of 4 acceptance items, blocked by the owner accepting the ADR (acceptance 4). Written: docs/adr/ADR-042-strength-routine-entity.md (Proposed): one strength routine with ownerId, authorId and sourceRoutineId; a trainer plan is a routine whose author is not its owner; coaching reaches it through strength's index.ts with no coaching plan table and no new domain edge (coaching to strength is already allowed in domains.md and tests/architecture/rules.ts:22); an athlete's edit of a trainer's routine creates a personal copy and leaves the trainer's routine unchanged. ADR index rows added. Three open questions on the ADR (scope of F-058, F-024 and F-010; a plan when the pair ends; a revoked grant).",
       "history": [
         {
           "date": "2026-12-20",
           "note": "Created by owner decision 2026-12-20 (G12, goal unblock-v1): one routine entity in strength; a trainer plan is a routine with author different from owner; a personal copy keeps source_routine_id (Question 129). No routine or plan entity exists in supabase/migrations, so the ADR comes first, then Task 767, then Task 339, then Task 337. Open: F-058 and F-024 (Epics 58 and 24) and F-010 Personal routines are not in docs/flow-10/selection.json; the owner did not decide their scope, reported and not selected here (hand-created task, not a plan:apply export)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "ADR-042 written as Proposed in goal run ready-2026-12-21, wave 2 (hand edit). Task 767 starts only after the owner accepts it."
         }
       ],
       "was": [],

@@ -28,6 +28,7 @@ import {
   SuggestionsCard,
   foodBudget,
   foodPersonalFoods,
+  foodServings,
   mealIdeasReads,
   foodRoutineItems,
   foodSavedMeals,
@@ -196,11 +197,17 @@ function RoutineRoute(): ReactElement | null {
   return <RoutineScreen {...ctx} routineItems={foodRoutineItems} suggestions={foodSuggestions} itemId={itemId} />;
 }
 
-/** RT-49 SCR-072 (Task 141): the client's own foods read and write through their adapter. */
+/** RT-49 SCR-072 (Task 141): the client's own foods read and write through their adapter; the serving controls follow F-030 (Task 194). */
 function PersonalFoodsRoute(): ReactElement | null {
   const ctx = useFoodContext();
   if (!ctx) return null;
-  return <PersonalFoodsScreen {...ctx} personalFoods={foodPersonalFoods} />;
+  return (
+    <PersonalFoodsScreen
+      {...ctx}
+      personalFoods={foodPersonalFoods}
+      {...(__FEATURE_F_030__ ? { servings: foodServings } : {})}
+    />
+  );
 }
 
 /** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */

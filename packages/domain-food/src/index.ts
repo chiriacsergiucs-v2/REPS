@@ -96,6 +96,13 @@ export {
   type PersonalFoodInput,
 } from './data/personal-foods.ts';
 export {
+  foodServings,
+  type FoodServings,
+  type Serving,
+  type ServingError,
+  type ServingInput,
+} from './data/servings.ts';
+export {
   foodBudget,
   type BudgetField,
   type BudgetInput,
@@ -162,6 +169,18 @@ export {
   type PersonalFoodPortion,
   type PersonalFoodProblem,
   type PersonalFoodValues,
+} from './model/index.ts';
+// Serving model (Task 194, C-FO-64): the check of the form, the typed refusals with their message key ids and the energy
+// of one serving.
+export {
+  servingPortion,
+  validateServing,
+  type ServingCode,
+  type ServingDraft,
+  type ServingField,
+  type ServingMessageKey,
+  type ServingProblem,
+  type ServingValues,
 } from './model/index.ts';
 // Meal ideas (Task 314, C-FO-63): the typed idea and result, the message key ids and the read over `food_meal_ideas`.
 export {

@@ -26,6 +26,7 @@ const MARKERS: Partial<Record<FeatureId, string>> = {
   'F-049': 'strength__warmup',
   'F-054': 'strength__reassign',
   'F-020': '/conexiuni',
+  'F-030': 'food-serving-title',
 };
 
 describe('T-201 disabled features are absent from the bundle', () => {
@@ -80,10 +81,23 @@ describe('T-201 disabled features are absent from the bundle', () => {
   });
 
   test('T-201 a build with every navigation feature disabled carries none of their paths', async () => {
-    // F-014, F-032 and F-033 mount food routes under /mancare too (navigation.md §3 RT-08, RT-09, RT-11; WP-031..035); F-093 and F-095 mount RT-32 `/mancare/obiective`; F-099 and F-117 mount RT-49 `/mancare/alimente-proprii` and RT-50 `/mancare/idei`; F-108 mounts RT-72 `/antrenamente/program` (Tasks 141, 315, 158).
+    // F-014, F-032 and F-033 mount food routes under /mancare too (navigation.md §3 RT-08, RT-09, RT-11; WP-031..035); F-093 and F-095 mount RT-32 `/mancare/obiective`; F-030 adds the serving controls to RT-49; F-099 and F-117 mount RT-49 `/mancare/alimente-proprii` and RT-50 `/mancare/idei`; F-108 mounts RT-72 `/antrenamente/program` (Tasks 141, 315, 158).
     const js = scripts(
       await buildApp({
-        disable: ['F-014', 'F-017', 'F-018', 'F-020', 'F-032', 'F-033', 'F-093', 'F-095', 'F-099', 'F-108', 'F-117'],
+        disable: [
+          'F-014',
+          'F-017',
+          'F-018',
+          'F-020',
+          'F-032',
+          'F-033',
+          'F-093',
+          'F-095',
+          'F-030',
+          'F-099',
+          'F-108',
+          'F-117',
+        ],
       }),
     );
     for (const marker of Object.values(MARKERS)) expect(js).not.toContain(marker);

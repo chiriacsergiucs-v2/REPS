@@ -155,6 +155,16 @@ export {
   type PersonalFoodValues,
 } from './personal-food.ts';
 export {
+  servingPortion,
+  validateServing,
+  type ServingCode,
+  type ServingDraft,
+  type ServingField,
+  type ServingMessageKey,
+  type ServingProblem,
+  type ServingValues,
+} from './serving.ts';
+export {
   MEAL_IDEAS_EMPTY_KEY,
   mealIdeasMessageKey,
   mealIdeasResult,

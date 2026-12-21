@@ -196,7 +196,7 @@ const deviceStorage = {
   },
 };
 
-/** True when this build has a backend (VITE_BACKEND_URL and the publishable key); otherwise nothing is ever sent. */
+/** True when this build has a backend (a url and a publishable key were handed to configureBackend); otherwise nothing is ever sent. */
 export function backendConfigured(): boolean {
   return deps.settings.url !== '' && deps.settings.publishableKey !== '';
 }

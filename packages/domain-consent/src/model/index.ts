@@ -7,4 +7,4 @@ export {
   normalizeCode,
   readInvitationSecret,
 } from './invitation.ts';
-export { sharedCategories } from './sharing.ts';
+export { connectionLabel, sharedCategories } from './sharing.ts';

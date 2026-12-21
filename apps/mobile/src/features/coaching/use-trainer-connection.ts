@@ -5,7 +5,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { useCallback, useEffect, useState } from 'react';
 import { useReloadOnFocus } from '../ui.tsx';
 
-export type TrainerConnection =
+type TrainerConnection =
   | { status: 'loading' }
   | { status: 'ready'; value: Connection }
   | { status: 'missing' }

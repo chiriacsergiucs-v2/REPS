@@ -1,7 +1,7 @@
 // Shared by the trainer views composed in src/app (SCR-042, SCR-044, SCR-045; WP-059, WP-036, WP-055..WP-057): the
 // coaching feature switches and the text helpers they share. Their `data/` implementations are `AppData` entries
 // (`coaching`, `strengthTrainer`, `foodTrainer`; G-054).
-import type { Connection } from '../domains/consent/index.ts';
+import { connectionLabel } from '../domains/consent/index.ts';
 import type { PerformedSet } from '../domains/strength/index.ts';
 import { formatDecimal, shortDate, t } from '@reps/i18n';
 
@@ -17,10 +17,8 @@ export const coachingSwitches = (): CoachingSwitches => ({
   prep: __FEATURE_F_068__ && coachingParts.prep,
 });
 
-export { deviceZone } from '@reps/shared/time';
-
 /** The trainer's private label for the client (D-318), else her name, else her account email. */
-export const clientLabel = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
+export const clientLabel = connectionLabel;
 
 /** "7 dec." without the year when the date is in the current year (as SCR-020). */
 export const dayText = shortDate;

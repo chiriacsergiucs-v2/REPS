@@ -2,9 +2,8 @@
 // dismissal state (C-ID-15) once per account after the health consent is given, and mounts the sheet, loaded on
 // demand, only when the sheet is due on the account's civil date (`recallDue`). A failed read shows nothing.
 import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
-import { civilDateAt } from '@reps/shared/time';
+import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { recallDue } from '../domains/identity/index.ts';
-import { deviceZone } from './context-strength.ts';
 import { useHealthConsent } from './HealthConsent.tsx';
 import { useServices } from './services.tsx';
 

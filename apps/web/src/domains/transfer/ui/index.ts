@@ -2,7 +2,7 @@
 // and passes a `TransferContext`.
 export { ColumnsScreen } from './ColumnsScreen.tsx';
 export { ExercisesScreen } from './ExercisesScreen.tsx';
-export { ExportScreen, exportHeaders, type SaveFile } from './ExportScreen.tsx';
+export { ExportScreen, type SaveFile } from './ExportScreen.tsx';
 export { FileScreen } from './FileScreen.tsx';
 export { PreviewScreen } from './PreviewScreen.tsx';
 export { ResultScreen } from './ResultScreen.tsx';

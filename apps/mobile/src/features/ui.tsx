@@ -1,6 +1,6 @@
-// The small building blocks the feature screens share (Task 709): a section, a choice group, a multiline field, a note card,
-// the loading and retry lines and the signed-in guard; the load hook is `useLoad.ts` (Task 786). They sit here, not in
-// @reps/ui-native, so this change touches no shared file; a later task may move them into the kit. Every visible string is
+// The small building blocks the feature screens share (Task 709): a section, a multiline field, a note card, the loading
+// and retry lines and the signed-in guard; the choice group, checkbox, card and loading state are in @reps/ui-native, and
+// the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
 import { AppText, Button, StatusBanner, Surface, useTheme } from '@reps/ui-native';
 import { Redirect, useFocusEffect } from 'expo-router';

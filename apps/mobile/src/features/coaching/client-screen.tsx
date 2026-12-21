@@ -5,7 +5,7 @@
 // Offline, no client data is shown (ADR-011). A revocation seen on refocus removes the rows (BR-024). The client's food day
 // (SCR-045) is its own screen (client-food-screen.tsx, Task 741); this page says whether the food journal is shared and links to it.
 import type { Connection } from '@reps/domain-consent';
-import { strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
+import { sessionExerciseNames, strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
@@ -153,7 +153,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
             <ListRow
               key={s.id}
               title={dayText(s.sessionDate, today)}
-              subtitle={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+              subtitle={sessionExerciseNames(s.sets)}
               onPress={() => router.push(clientSessionHref(connection.relationshipId, s.id))}
             />
           ))}

@@ -36,8 +36,6 @@ function failMessage(error: CommandError<{ kind: string }>, fallback: MessageKey
   switch (error.kind) {
     case 'not_found':
       return 'food.detail.missing';
-    case 'invalid':
-      return fallback;
     default:
       return fallback;
   }

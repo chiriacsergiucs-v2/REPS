@@ -18,7 +18,6 @@ import { backendServer, type StrengthServer } from './server.ts';
 
 export type { CommandOptions, FinishAnswer, ReadError, ReassignAnswer, RevisedSet, StrengthServer } from './server.ts';
 export { backendEquipmentTags, backendServer, type EquipmentTagServer } from './server.ts';
-export { canonicalDecimal as canonical } from '@reps/shared/decimal';
 export type { ActivityServer } from './activity.ts';
 
 let activityServer: Promise<ActivityServer> | null = null;

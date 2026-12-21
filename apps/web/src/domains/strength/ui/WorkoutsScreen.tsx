@@ -5,7 +5,7 @@ import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { civilDateAt } from '@reps/shared/time';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
-import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
+import { sessionExerciseNames, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 
@@ -177,7 +177,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
               <ListRow
                 to={nav.href(nav.session(s.id))}
                 title={shortDate(s.sessionDate, today)}
-                meta={[[...new Set(s.sets.map((x) => x.exerciseName))].join(', '), setsText(s.sets.length)].join(' · ')}
+                meta={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
                 trailing={unread.has(s.id) ? <StatusTag tone="info" text={t('note.new')} /> : undefined}
               />
             </li>

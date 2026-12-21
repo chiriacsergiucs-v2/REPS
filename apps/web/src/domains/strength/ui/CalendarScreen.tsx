@@ -6,7 +6,13 @@ import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import type { CivilDate, CivilMonth } from '@reps/shared/time';
 import { civilDateAt } from '@reps/shared/time';
 import { DateStepper, EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
-import { lastDayOf, monthGrid, type CalendarDay, type WorkoutSession } from '@reps/domain-strength/model';
+import {
+  lastDayOf,
+  monthGrid,
+  sessionExerciseNames,
+  type CalendarDay,
+  type WorkoutSession,
+} from '@reps/domain-strength/model';
 import { pluralText, setsText, type StrengthContext } from './shared.tsx';
 
 /** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's name (UIAC-SCR023-04). */
@@ -133,7 +139,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
                 <li key={s.id}>
                   <ListRow
                     to={nav.href(nav.session(s.id))}
-                    title={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                    title={sessionExerciseNames(s.sets)}
                     meta={setsText(s.sets.length)}
                   />
                 </li>

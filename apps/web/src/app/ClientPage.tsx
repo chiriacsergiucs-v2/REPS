@@ -7,14 +7,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { PreparationNotePanel } from '../domains/coaching/index.ts';
 import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
-import type { WorkoutSession } from '../domains/strength/index.ts';
+import { sessionExerciseNames, type WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { civilDateAt, type CivilDate } from '@reps/shared/time';
+import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { Button, DeniedState, EmptyState, ListRow, LoadingState, readFailureText } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
+import { clientLabel, coachingSwitches, dayText } from './trainer-shared.ts';
 
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
@@ -185,7 +185,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
                 <ListRow
                   to={href(`${clientPath(connection.relationshipId)}/sesiune/${s.id}`)}
                   title={dayText(s.sessionDate, today)}
-                  meta={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                  meta={sessionExerciseNames(s.sets)}
                 />
               </li>
             ))}

@@ -76,7 +76,7 @@ const STEP_NAMES: ReadonlyArray<MessageKey> = [
 ];
 
 /** "Pasul n din 5" and the name of the current step. */
-export function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }) {
+function StepIndicator({ step }: { step: 1 | 2 | 3 | 4 | 5 }) {
   const stepText = t('import.step', { n: String(step) });
   const stepName = t(STEP_NAMES[step - 1] ?? 'import.stepName.1');
   return (
@@ -170,7 +170,7 @@ export function WizardActions({
   );
 }
 
-export const columnLabel = (index: number): string => t('import.columnN', { n: String(index + 1) });
+const columnLabel = (index: number): string => t('import.columnN', { n: String(index + 1) });
 /** A column as the mapping shows it: with the header's name when row 1 is a header (G-074), else its number. */
 export const columnName = (index: number, header: ReadonlyArray<string> | null): string => {
   const name = header?.[index]?.trim();

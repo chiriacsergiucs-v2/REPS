@@ -1,15 +1,21 @@
 // The parts of the weekly summary shared by SCR-063 and the recall sheet (Task 222): the food and strength sections of
 // one week, drawn from the two domains' week views. Not a route; no data is read here.
 import { useId, type ReactElement, type ReactNode } from 'react';
-import { LOCALE, pluralText, t } from '@reps/i18n';
+import { formatCivilDate, LOCALE, pluralText, t } from '@reps/i18n';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import { formatDayTotals, type WeekTotals } from '../../domains/food/index.ts';
 import type { WeekSummary } from '../../domains/strength/index.ts';
 import { EmptyState, LoadingState, readFailureText } from '../../ui-kit/index.ts';
 
-export { pluralText };
 /** The week's lines as the day formatter reads them: one line per unit, kcal first, each total rounded once. */
 export const weekLines = (week: WeekTotals) => formatDayTotals({ journalDate: week.weekStart, lines: week.lines });
-export const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
+/** "2 dec. – 8 dec. 2026": the week that starts on `weekStart`, as the heading of the weekly views. */
+export const weekRangeText = (weekStart: CivilDate): string =>
+  t('weekly.range', {
+    from: formatCivilDate(weekStart, 'dayMonth'),
+    to: formatCivilDate(addDays(weekStart, 6), 'short'),
+  });
+const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
 /** One food line of the week, as screen and picture both say it (A5-9: one wording, one edit). */
 export const foodLineText = (line: ReturnType<typeof weekLines>[number]): string =>

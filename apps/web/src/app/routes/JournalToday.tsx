@@ -7,8 +7,7 @@
 // (navigation.md › Draft at launch), told from an in-app visit by the router's launch flag.
 import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { LOCALE, t } from '@reps/i18n';
-import { civilDateAt, type CivilDate } from '@reps/shared/time';
-import { deviceZone } from '../context-strength.ts';
+import { civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { ClientHome } from '../dashboard/ClientHome.tsx';
 import { useRouter } from '../router.tsx';
 import { useServices } from '../services.tsx';

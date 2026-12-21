@@ -15,6 +15,7 @@ export type {
 } from './model/index.ts';
 export {
   CATEGORIES,
+  connectionLabel,
   formatCode,
   invitationLink,
   normalizeCode,

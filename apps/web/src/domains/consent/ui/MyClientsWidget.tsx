@@ -5,7 +5,7 @@
 import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { ConsentData } from '@reps/domain-consent/data';
-import { sharedCategories } from '@reps/domain-consent/model';
+import { connectionLabel, sharedCategories } from '@reps/domain-consent/model';
 import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
 import { RetryBlock } from './parts.tsx';
 import { sharingSummaryText } from './SharingSummary.tsx';
@@ -41,7 +41,7 @@ export function MyClientsWidget({ data, hrefs }: MyClientsWidgetProps): ReactEle
         <li key={c.relationshipId}>
           <ListRow
             {...(hrefs.client ? { to: hrefs.client(c.relationshipId) } : {})}
-            title={c.clientLabel ?? c.clientName ?? c.clientEmail}
+            title={connectionLabel(c)}
             meta={[c.clientEmail, sharingSummaryText('trainer', sharedCategories(c.grants))].join(' · ')}
           />
         </li>

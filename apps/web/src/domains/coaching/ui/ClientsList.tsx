@@ -9,7 +9,7 @@ import { pendingKey, runWithPending } from '@reps/backend';
 import type { CoachingWeekTags, WeekTag } from '@reps/domain-coaching';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import type { Connection } from '../../consent/index.ts';
+import { connectionLabel, type Connection } from '../../consent/index.ts';
 import { Button, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
 
 export interface ClientsListProps {
@@ -23,7 +23,7 @@ export interface ClientsListProps {
 type Load =
   { status: 'loading' } | { status: 'failed'; error: { readonly kind: string } } | { status: 'ready'; tags: WeekTag[] };
 
-const label = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
+const label = (c: Connection): string => connectionLabel(c);
 
 function ClientRow({
   client,

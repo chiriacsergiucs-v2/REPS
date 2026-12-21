@@ -14,8 +14,10 @@ Input: a scope (`full-project`, a folder list) for map; a ledger path plus row i
 - **Evidence only.** Every row cites symbol and file (line numbers drift between a read and a fix, so the symbol is the key). Not found by grep: write `not found`, never infer.
 - **One read per file.** Map the scope first (files per folder), cut it into areas of at most about 100 files, one reader per area, no file read by two areas. Tests are read only to check a coverage claim.
 - **Grep before agent.** A dead-code, duplicate or caller claim is proven by one grep over `apps/`, `packages/`, `tests/`, `scripts/`, `e2e/`, with the command and count in the row. A Haiku helper may run those greps from a list of claims and return the command and hit count for each; the reader and the host judge the result.
+- **Duplicates need a diff.** A duplicate claim shows the matching lines or a `diff` of the copies in the row. Copies that differ (another fallback, another implementation) are listed as differences, not as one duplicate; a dedupe that would change behaviour is routed `build`.
 - **Host re-check.** The host re-reads every Must row, and every row routed `auto`, at the cited symbol before it counts. A row that fails the re-check goes to `Dropped or downgraded` with the reason.
 - **Owner facts are questions.** A domain, legal or provider fact, a limit, or a choice between behaviours becomes a question with a recommended answer (`planning/questions.json`), never a guess.
+- **Replace, never add beside.** Before a fix adds a helper, hook, component or constant, grep for one that already does the job. A fix that adds a twin must move or delete every old caller in the same change, and the pull request body lists what it removed. A comment or evidence line that says `one hook`, `covers X` or `shows Y` carries the grep or the test id that proves it.
 - **Never** edit an applied migration, widen the architecture kernel, weaken a check, or touch auth, RLS or secrets in `auto` mode.
 
 ## Map mode
@@ -23,7 +25,7 @@ Input: a scope (`full-project`, a folder list) for map; a ledger path plus row i
 1. **Map.** Count files per folder, list areas, state what is excluded and why. A Haiku helper (`model: haiku`, read-only) does this: file lists, counts, the split into areas and the area file lists. It judges nothing.
 2. **Read.** One reader per area (`code-reviewer`, read-only, on the session model: finding bugs and boundary breaks is judgment, not Haiku work). Brief: the area's files, the categories (`bug`, `risk`, `scale`, `boundary`, `lean`, `missing-test`, `question`), and the output row: tier, category, file and symbol, case, smallest fix, route. Tell it what the area files may not hide: `Not checked` and `Counts`.
 3. **Route** each row:
-   - `auto`: the fix is local, behaviour-neutral and proven by grep or by an existing test. Dead exports with zero callers, an exported constant instead of a copy inside the same domain, a stale comment, an unused import, a duplicated literal.
+   - `auto`: the fix is local, behaviour-neutral and proven by grep or by an existing test; it changes no hook, effect, dependency list or text, and moves no code across packages (a new shared home is `build`). Dead exports with zero callers, an exported constant instead of a copy inside the same domain, a stale comment, an unused import, a duplicated literal.
    - `build`: one planning task through the `build` skill (a bug, a missing check, any SQL change).
    - `arch`: needs an ADR or a contract change (`architecture-validation`).
    - `owner`: a question.

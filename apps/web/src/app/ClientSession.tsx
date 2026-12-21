@@ -10,12 +10,12 @@ import { selectComparisonSets, SessionCoachingPanel, type ComparisonSets } from 
 import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { civilDateAt } from '@reps/shared/time';
+import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { Button, DeniedState, LoadingState, readFailureText } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-import { clientLabel, coachingSwitches, dayText, deviceZone, setText } from './trainer-shared.ts';
+import { clientLabel, coachingSwitches, dayText, setText } from './trainer-shared.ts';
 
 type Read =
   | { status: 'loading' }

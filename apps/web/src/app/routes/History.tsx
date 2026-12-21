@@ -8,13 +8,12 @@
 // repository and the task excludes a body series.
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
-import { addDays, civilDateAt, type CivilDate } from '@reps/shared/time';
+import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { foodSeriesReads, type FoodSeriesReads, type SeriesDay } from '../../domains/food/index.ts';
 import { strengthSeriesReads, type StrengthDay, type StrengthSeriesReads } from '../../domains/strength/index.ts';
 import { Button, EmptyState, LineChart, LoadingState, type ChartPoint } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
-import { deviceZone } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 
 export const HISTORY_RANGES = [7, 30, 90] as const;

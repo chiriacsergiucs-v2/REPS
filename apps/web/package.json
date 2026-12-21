@@ -22,7 +22,6 @@
     "@ritm/domain-consent": "workspace:*",
     "@ritm/domain-food": "workspace:*",
     "@ritm/domain-identity": "workspace:*",
-    "@ritm/domain-measurement": "workspace:*",
     "@ritm/domain-strength": "workspace:*",
     "@ritm/domain-transfer": "workspace:*",
     "@ritm/i18n": "workspace:*",

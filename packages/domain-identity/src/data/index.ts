@@ -33,6 +33,8 @@ import type {
   SignInError,
 } from '../model/types.ts';
 import type { RecallState } from '../model/recall.ts';
+import type { NotificationDraft, NotificationPreference, PreferenceField } from '../model/notification.ts';
+import { toPreference } from './notification.ts';
 import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
 
 export type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
@@ -110,6 +112,21 @@ export interface IdentityData {
     input: { dismissedOn: CivilDate },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<RecallState, CommandError<Invalid<'dismissedOn'>>>>;
+  /** C-ID-17 (Task 109). The account's own notification preferences (none until one is saved); owner only, row-level security. */
+  getNotificationPreferences(): Promise<Result<NotificationPreference[], Unauthenticated | Transport>>;
+  /**
+   * C-ID-18 (Task 109). Saves one preference (and switches it on or off: `enabled`) on `baseRevision` (0 when none is
+   * stored); a stale base answers the current row, or null, and stores nothing. Idempotent by operation id.
+   */
+  saveNotificationPreference(
+    input: { draft: NotificationDraft; baseRevision: number },
+    opts: { operationId: OperationId; accountId: AccountId },
+  ): Promise<
+    Result<
+      NotificationPreference,
+      CommandError<Invalid<PreferenceField> | StaleRevision<NotificationPreference | null>>
+    >
+  >;
   /** Calls `notify(null)` when the session ends without a sign-out from this app (expiry, revocation). */
   watchSession(notify: (session: Session | null) => void): () => void;
 }
@@ -270,6 +287,28 @@ export const identityData: IdentityData = {
       { p_input: { dismissedOn } },
       opts,
     );
+  },
+  async getNotificationPreferences() {
+    const outcome = await callFunction('identity_get_notification_preferences', {});
+    if (outcome.kind !== 'answer') return err(readError(outcome));
+    const body = outcome.body as { ok?: boolean; value?: unknown };
+    if (body.ok !== true) return err({ kind: 'unauthenticated' });
+    const rows = Array.isArray(body.value) ? (body.value as unknown[]) : [];
+    return ok(rows.flatMap((row) => toPreference(row) ?? []));
+  },
+  async saveNotificationPreference({ draft, baseRevision }, opts) {
+    const saved = await runCommand<unknown, Invalid<PreferenceField> | StaleRevision<unknown>>(
+      'identity_save_notification_preference',
+      { p_input: { ...draft, baseRevision } },
+      opts,
+    );
+    if (saved.ok) {
+      const row = toPreference(saved.value);
+      return row ? ok(row) : err({ kind: 'invalid', field: 'kind', code: 'invalid' });
+    }
+    const refusal = saved.error;
+    if (refusal.kind === 'stale_revision') return err({ ...refusal, current: toPreference(refusal.current) });
+    return err(refusal);
   },
   watchSession(notify) {
     return onSessionChange((session) => notify(session ? toSession(session) : null));

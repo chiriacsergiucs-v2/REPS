@@ -6,8 +6,16 @@ export type {
   AppSettings,
   ConsentStatus,
   HealthConsent,
+  NotificationChannel,
+  NotificationDraft,
+  NotificationKind,
+  NotificationPreference,
+  PreferenceField,
+  PreferenceMessageKey,
+  PreferenceProblem,
   Profile,
   RecallState,
+  Weekday,
   Session,
   SignInError,
 } from './model/index.ts';
@@ -15,9 +23,14 @@ export {
   consentStatus,
   HEALTH_CONSENT_VERSION,
   latestConsent,
+  NOTIFICATION_CHANNELS,
+  NOTIFICATION_KINDS,
+  preferenceProblemKey,
   recallDue,
   validateCode,
   validateEmail,
+  validatePreference,
+  WEEKDAYS,
 } from './model/index.ts';
 export { identityData, type DashboardLayoutRecord, type IdentityData, type LayoutRefusal } from './data/index.ts';
 export {

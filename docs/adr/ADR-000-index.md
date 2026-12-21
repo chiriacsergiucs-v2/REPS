@@ -62,8 +62,9 @@ later features that only follow it do not count.
 | ADR-037 | `docs/adr/` | pending (Proposed 2026-12-20, decision G7 applied; not built; Task 232; F-039 not selected) |
 | ADR-038 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 159, then 160) |
 | ADR-039 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 176, then 177) |
+| ADR-040 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 107, then 108 to 111 and 300) |
 
-Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). A new ADR takes the number after ADR-039.
+Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). A new ADR takes the number after ADR-040.
 
 ## Register
 
@@ -106,6 +107,7 @@ Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to AD
 | [ADR-037](ADR-037-food-day-review.md) | Day review | Proposed (owner direction G7, 2026-12-20; not yet accepted) | n/a | `food_day_reviews` with `revision_seen`; any edit, add or delete lapses the mark; revision = max revision + count; F-039 not selected | 009, 025 |
 | [ADR-038](ADR-038-fuel-rule-type.md) | Carbohydrate timing rule: the FuelRule type | Proposed (Task 159, 2026-12-31; not yet accepted) | n/a | `FuelRule` and its table in food, trainer-written, advisory; weekly cap nullable with no default; Question 101 answered | 009, 025, 034 |
 | [ADR-039](ADR-039-recipe-step-type.md) | Prep ordering rule: the RecipeStep type | Proposed (Task 176, 2026-12-31; not yet accepted) | n/a | `RecipeStep` in table `food_recipe_steps`; ordering by Question 103 in the prep model, manual position wins | 025, 034 |
+| [ADR-040](ADR-040-notification-delivery-path.md) | Notification delivery path | Proposed (Task 107, 2026-12-21; not yet accepted) | n/a | `pg_cron` job reads due preferences in SQL and calls one Edge Function that sends email through the ADR-008 sender; in-app prompts second; no web push; secrets in the backend secret store; no journal content; `pg_cron` availability OPEN | 002, 006, 008, 009, 013, 015, 021, 025 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

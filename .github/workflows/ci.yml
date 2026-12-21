@@ -3,7 +3,8 @@ name: CI
 # (QG-01, D-608). Least privilege, SHA-pinned actions, no pull_request_target, no secrets (QG-08, QG-14).
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+    # Drafts run the same checks. Marking one ready changes neither its diff nor release labels.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
   push:
     branches: [main]

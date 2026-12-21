@@ -5,7 +5,7 @@
 import type { CommonCommandError, Denied, Invalid } from '@reps/shared/errors';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
-import type { CivilDate } from '@reps/shared/time';
+import type { CivilDate, Instant } from '@reps/shared/time';
 
 export type LoadUnit = 'kg' | 'lb';
 export type Delimiter = 'comma' | 'semicolon' | 'tab';
@@ -109,3 +109,42 @@ export type BarbellConvention = { bar: Decimal; perSide: Decimal; collars: Decim
  * typed by the client (no default, BR-038), in the unit of each row. No interpretation chosen = loads as recorded (D-346).
  */
 export type LoadInterpretation = { kind: 'total' } | { kind: 'perSide'; bar: Decimal; collars: Decimal };
+
+// Task 275-277 (F-126; additive to §2.7, C-TR-13): the activity records read from a FIT file, the import command's
+// answer and the source preference.
+/** The part of a decoded FIT file the model reads (what the platform decoder returns; lengths in metres, energy in kcal). */
+export type FitDecoded = {
+  file_ids?: ReadonlyArray<{ manufacturer?: unknown }>;
+  sessions?: ReadonlyArray<{
+    start_time?: unknown;
+    sport?: unknown;
+    total_timer_time?: unknown;
+    total_elapsed_time?: unknown;
+    total_distance?: unknown;
+    total_calories?: unknown;
+  }>;
+};
+/** One activity read from a file: the shape of one C-TR-13 item plus the sport name, which the command does not take. */
+export type FitActivity = {
+  source: string;
+  sourceRef: string;
+  startedAt: Instant;
+  sport: string | null;
+  durationSeconds: number | null;
+  distanceM: Decimal | null;
+  energyKcal: Decimal | null;
+};
+/** Why a FIT file gave no records (QG-15): never partial data, never a clamped value. */
+export type FitError =
+  | { kind: 'fit_unreadable' }
+  | { kind: 'fit_no_activity' }
+  | { kind: 'fit_invalid_value'; field: 'startedAt' | 'durationSeconds' | 'distanceM' | 'energyKcal' };
+/** An activity as stored (C-TR-13 table, read back): the command's item plus its id. */
+export type StoredActivity = Omit<FitActivity, 'sport'> & { id: Uuid };
+export type ActivityImportSummary = { batchId: Uuid; importedCount: number; duplicateCount: number };
+export type ActivityImportError =
+  | Invalid<'activities' | 'source' | 'sourceRef' | 'startedAt' | 'durationSeconds' | 'distanceM' | 'energyKcal'>
+  | CommonCommandError;
+/** One preferred source per activity kind (`transfer_activity_source_preferences`). */
+export type ActivitySourcePreference = { activityKind: string; preferredSource: string };
+export type ActivityPreferenceError = Invalid<'activityKind' | 'preferredSource'> | CommonCommandError;

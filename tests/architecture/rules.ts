@@ -62,7 +62,9 @@ export const BACKEND_SDK = /^@supabase\//;
 /** Packages each area may import (UI areas: react; tooling-free kernel and model: none). */
 const PACKAGES: Record<string, RegExp> = {
   package: /^$/,
-  platform: /^$/,
+  // The one external of the web platform: the FIT decoder of Task 275 (PT-527 names `fit-file-parser` 6.2.12; F-126).
+  // Needs the ADR-022 revision (stop condition 7.2 item 1) before merge: see the Task 275 report.
+  platform: /^fit-file-parser$/,
   'ui-kit': /^react(?:-dom)?$/,
   app: /^react(?:-dom)?$/,
   main: /^react(?:-dom)?$/,

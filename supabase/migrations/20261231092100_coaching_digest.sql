@@ -29,11 +29,6 @@ grant select on public.coaching_client_seen to authenticated;
 create policy coaching_client_seen_trainer on public.coaching_client_seen
   for select to authenticated using (trainer_id = (select auth.uid()));
 
--- The "since" scans of the digest (T-199): a client's rows by creation instant.
-create index food_entries_client_recorded on public.food_entries (client_id, recorded_at) where deleted_at is null;
-create index strength_sessions_client_confirmed on public.strength_sessions (client_id, confirmed_at)
-  where deleted_at is null;
-
 -- The list for one trainer. `p_trainer` is the trainer the list is for: an API caller can only ask about itself (the
 -- predicate answers false for any other actor, ADR-009 / D-460); the sender of a later task runs without an API subject
 -- and passes each trainer whose `coaching_digest` preference is on. Not granted to any client role.

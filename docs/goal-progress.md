@@ -296,7 +296,7 @@ Set aside: 99, 184 (owner decision first); 188 (owner accepts the ADR-034 revisi
 
 | Wave | Pull request | Tasks | Result |
 | ---- | ------------ | ----- | ------ |
-| W1 | #415 | 140, 193, 142 (owner-only, trainer read to Task 888), 314, new Task 887 (42501 fix of Tasks 281 and 313) | built |
+| W1 | #415 | 140, 193, 142 (owner-only, trainer read to Task 888), 314, new Task 887 (42501 fix of Tasks 281 and 313) | merged on green `verify` |
 | W2 | pending | 157 (schedule model and adapter), 751 (closed, both commands exit 0), 765 (start-chunk report; the choice and the budget are the owner's), 766 (ADR-042, Proposed) | built |
 
 - Not run: `pnpm test:sql` (no Docker daemon). The new migrations were applied in order and exercised on a throwaway Postgres 16 with stubs of the `auth` schema and the API roles; CI S3 runs the real SQL tests. Tests are deferred (D-729), rows in `planning/test-gaps.md`.

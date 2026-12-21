@@ -179,7 +179,10 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.transfer_set_activity_source_preference(uuid,text,text)'),
   ('public.transfer_list_imported_activities()'),
-  ('public.transfer_list_activity_source_preferences()');                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
+  ('public.transfer_list_activity_source_preferences()');
+-- story settings (Task 471, F-137); one statement of its own.
+insert into tap.exposed_function values
+  ('public.discovery_save_story_settings(uuid,text[],integer)'); -- C-DI-01 (Task 471)                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

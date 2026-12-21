@@ -27932,7 +27932,7 @@
       "title": "Add story settings table and save command",
       "epic": 170,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           49,
@@ -27955,7 +27955,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092200; cites ADR-033.",
       "history": [],
       "was": [
         "PT-1009"

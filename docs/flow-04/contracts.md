@@ -2,6 +2,7 @@
 
 - Stage: RUN FLOW 04, second pass (04b), 2026-12-08. Data model: `data-model.md`; domains: `domains.md`; decisions:
   `adr/`, reconciled in `reconciliation.md`.
+- **Revision 2026-12-21 (Task 471; change class C4, cites ADR-033 as the per-account settings table pattern, owner answer 2026-12-21):** §2.8 adds C-DI-01 `saveStorySettings`. Additive. Impact: SQL tests deferred (D-729, planning/test-gaps.md).
 - **Revision 2026-12-21 (Tasks 275, 276, 277; change class C4, cites ADR-030):** §2.7 adds C-TR-15 `setActivitySourcePreference`, C-TR-16 `listImportedActivities` and C-TR-17 `listActivitySourcePreferences`, and the model types FitActivity, FitError, StoredActivity and ActivitySourcePreference; C-TR-13 now has its parser (Task 275) and screens (Task 276). Additive. Impact: SQL, unit and find-it tests deferred (D-729, planning/test-gaps.md).
 - **Revision 2026-12-09 (FLOW 09, corrections-A):** contracts for F-090 (C-CO-12, C-CH-12, RV1-001); names
   reconciled with FLOW 05 (`getConnection` C-CO-12, `setDraftSessionDate` C-ST-25, `normalizeExerciseName` C-ST-26,
@@ -672,10 +673,16 @@ export type TransferError = Invalid<'file' | 'format' | 'mapping' | 'rows'> | De
 | C-TR-16 | `listImportedActivities` | query | client | `()` → `StoredActivity[]` (`{ id, source, sourceRef, startedAt, durationSeconds, distanceM, energyKcal }`, newest first) | `Unauthenticated`, `Transport`, `Truncated` | Owner only (invoker function, RLS) | — | `transfer_list_imported_activities` (Task 276) | — |
 | C-TR-17 | `listActivitySourcePreferences` | query | client | `()` → `{ activityKind; preferredSource }[]` | `Unauthenticated`, `Transport` | Owner only (invoker function, RLS) | — | `transfer_list_activity_source_preferences` (Task 277) | — |
 
+### 2.8 discovery (F-137; proposed placement, no ADR fixes it)
+
+| ID | Name | Kind | Actor | Input → Output | Errors | Authorization | Idempotency | Implementation | ACs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-DI-01 | `saveStorySettings` | command | signed-in | `{ excludedFields: string[]; baseRevision: number \| null }` → `Result<StorySettings, Invalid<'excludedFields' \| 'baseRevision'> \| StaleRevision<StorySettings> \| CommonCommandError>`, `StorySettings = { excludedFields: string[]; revision: number; updatedAt: Instant }` | `invalid` with codes `required`, `too_many` (over 50), `invalid_field` (not `^[a-z][a-z0-9_]{0,63}$`, or null), `duplicate`; `baseRevision` `no_row`; `stale_revision` with the current settings; `operation_conflict` | Own row only (RLS select policy `discovery_story_settings_owner`, no write grant); `security definer`, `auth.uid()` required; no trainer read | `operationId` + `baseRevision` (null creates the first row; null while a row exists, or a base that differs, answers `stale_revision` with the current settings) | function `discovery_save_story_settings` over table `discovery_story_settings` (migration `20261231092200_discovery_story_settings.sql`, Task 471); no client adapter yet (PT-1009 Out: no screen); outside the health-consent gate | AC of PT-1009 (1)-(4) |
+
 ## 3. SQL surface (name index)
 
 Commands (`security definer`, `jsonb` Result; granted to `authenticated` only): `identity_update_display_name`,
-`identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065), `identity_dismiss_recall` (Task 222), `identity_set_weekly_checkin` (Task 224), `identity_save_notification_preference` (Task 108), `transfer_set_activity_source_preference` (Task 277),
+`identity_give_health_consent`, `identity_withdraw_health_consent` (WP-065), `identity_dismiss_recall` (Task 222), `identity_set_weekly_checkin` (Task 224), `identity_save_notification_preference` (Task 108), `discovery_save_story_settings` (Task 471), `transfer_set_activity_source_preference` (Task 277),
 `consent_create_invitation`, `consent_reissue_invitation`, `consent_cancel_invitation`, `consent_accept_invitation`,
 `consent_change_grant`, `food_save_entry`, `food_revise_entry`, `food_set_entry_deleted`, `food_replace_energy_only`,
 `food_set_settings` (Task 303), `food_set_weekly_budget`, `food_week_progress` (Task 211), `food_set_plan_settings` (Task 316), `food_report_catalog_issue` (Task 331), `food_save_routine_item` (Task 197),

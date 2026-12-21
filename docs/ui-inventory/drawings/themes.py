@@ -15,12 +15,14 @@ def transform(html,theme):
     html=html.replace(BG_DG,t['bg'])
     html=html.replace(EDGE_DG,'@@EDGE@@')
     if not t['blur']: html=html.replace(BL,'')
-    for old,new in [('#1c1c1ecc',t['sheet']),('#ffffffa0',t['muted']),('#ffffff2e',t['bd']),('#ffffff14',t['card']),('#ffffff1f',t['field']),('#ffffff0d',t['card'])]:
-        html=html.replace(old,new)
     if t['light']:
+        # Ink first: white text becomes near-black BEFORE the surface colours are written, or a light-solid card (#ffffff)
+        # would be turned into ink as well (it was: cards drew near-black with dark text).
         for old,new in [('color:#a6ee4b','color:#33700a'),('color:#92e82a','color:#3a7a0a'),('#ffb3c2','#b3261e'),('#f2b85b','#7a4a00'),('#ff8a80','#b3261e'),('#1eeaef','#12858c')]:
             html=html.replace(old,new)
         html=hexre('#ffffff').sub('#0b0b0f',html); html=hexre('#fff').sub('#0b0b0f',html)
+    for old,new in [('#1c1c1ecc',t['sheet']),('#ffffffa0',t['muted']),('#ffffff2e',t['bd']),('#ffffff14',t['card']),('#ffffff1f',t['field']),('#ffffff0d',t['card'])]:
+        html=html.replace(old,new)
     html=html.replace('@@EDGE@@',t['edge'])
     html=re.sub(r'<title>(.*?)</title>',lambda m:f'<title>{m.group(1)} · {theme}</title>',html,1)
     return html

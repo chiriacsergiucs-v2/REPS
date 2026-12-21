@@ -2,7 +2,7 @@
 
 Sources: `docs/flow-05/screens.md` (screen index), `docs/flow-05/components.md` (components), `docs/flow-02/feature-register.md` (feature names), `docs/flow-10/scope-manifest.json` (scope).
 Design: the "Ritm" design-system artifact (owner decision): Fitness Glass, dark/light × glass/solid. Where it differs from `docs/flow-05/design-system.md` and `src/ui-kit/tokens.css`, the artifact wins and the repo files need a same-PR correction (precedence).
-Drawings: design canvas https://claude.ai/artifact/Wmi4CqvBEPiVDLMuk3Wh1p (UI-001 to UI-041 drawn, each in 4 themes: dark glass, dark solid, light glass, light solid; 166 artboards. Solid and light variants are generated from the dark glass drawings by `drawings/themes.py`, unverified for contrast by a person.)
+Drawings: design canvas https://claude.ai/artifact/Wmi4CqvBEPiVDLMuk3Wh1p (UI-001 to UI-041 drawn, each in 4 themes: dark glass, dark solid, light glass, light solid; 166 phone artboards (390 × 844). Desktop (1280 × 800): UI-004, UI-005, UI-009, UI-026, UI-029 in the same 4 themes, 20 artboards, built by `drawings/desktop.py`; no other screen has a desktop drawing. Solid and light variants are generated from the dark glass drawings by `drawings/themes.py`, unverified for contrast by a person.)
 Role is derived from route and owner domain, not stated in the register: [VERIFY].
 Scope: `selected` in the manifest (35 features) equals `ELIGIBLE_FEATURES` in `src/app/features.ts`. A screen is in scope if all its features are selected, partial if some; a component follows the screens that use it.
 

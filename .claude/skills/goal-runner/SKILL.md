@@ -7,7 +7,7 @@ description: 'Run a goal to verified completion: read the goal file, split into 
 
 Runs a goal from a goal file to a verified, reviewed pull request per task. Goal creation belongs to the `goal-builder` skill; this skill only picks, runs and finishes goals. The project's own instructions, skills, agents and landing rules win over this file; read them fresh every run, never from memory.
 
-Input: nothing (list the goals), a goal id or path, `resume <goal>`, or a request. Optional flag, exact phrase: `goal runner auto merge`.
+Input: nothing (print the help, Part 1), a goal id or path, `resume <goal>`, `help`, a shortcut, or a request. Merge is on by default: the parent merges each green pull request. Opt out with the exact phrase `goal runner no merge` (stop at green ready pull requests). `goal runner auto merge` is still accepted and means the default.
 
 ## Rules
 
@@ -48,10 +48,39 @@ The goal file is the ledger, committed on the work branch. Path: the project's g
 2. **Find goals.** Read every goal file at the project's goal path (else `goals/`) and any goals index the project keeps. For each goal take its id, title, Description (first line), and its task counts by status. A goal is **unfinished** when any task is not `merged` or `skipped`, or when the project's own done check for it does not hold on the default branch. Goals with every task finished are never listed. A goal an open pull request or a branch worked on in the last 2 hours claims is **claimed**: list it, never start it.
 3. **Choose.**
    - A goal id or path in the input, or a request that clearly matches one goal's title, Description or asks: take that goal and say which. Two plausible matches: ask with the picker.
-   - No input: print every unfinished goal as a short table (id, title, one-line description, open/total tasks, state: not started | in progress | claimed). Then ask with the picker: up to 3 options, in progress first, then lowest id, plus `New goal (describe it)`. The user may type any other id.
+   - No input, or `help`: print the help below, verbatim and nothing else, then ask with the picker what to run: the three shortcuts, `List unfinished goals`, `New goal (describe it)`. The user may type any other input.
+   - `list`: print every unfinished goal as a short table (id, title, one-line description, open/total tasks, state: not started | in progress | claimed), then ask with the picker: up to 3 options, in progress first, then lowest id, plus `New goal (describe it)`.
    - A request that matches no goal, or `New goal`: call `goal-builder` with the request. Print the new goal's Description and ask: Run it (Recommended), Edit the description, Cancel.
    - A chosen goal missing Flows, Commands, Agents or Checks (made elsewhere): call `goal-builder` with `complete <file>` first.
 4. **Nothing unfinished and no request:** say so, stop.
+
+## Help
+
+Printed when the goal runner is called with no input or with `help`. Print this block as it is; the shortcuts line is
+project-specific, so list the live goal files the project's goal index names (for Reps `goals/README.md`).
+
+```text
+GOAL RUNNER — ways to run
+  (no input) / help        this help
+  list                     unfinished goals, then pick one
+  <goal id or path>        run that goal
+  resume <goal>            continue a goal; the ledger is checked against git and live state
+  <a request>              match a goal, else build one with goal-builder and run it
+Merge
+  default                  parent merges each pull request when CI is green and the local review is clean
+  goal runner no merge     stop at green ready pull requests and list them
+  goal runner auto merge   same as the default; also overrides a project rule that forbids agent merges for this run
+Shortcuts (Reps, goals/README.md)
+  run goal-runner-all      ready, then design, then ask, one by one
+  run goal-runner-ready    build every ready task and feature
+  run goal-runner-design   draw or redraw the boards that are new or changed
+  run goal-runner-ask      ask the owner what blocks tasks, with a recommended option and the reason
+  run goals                goals/run.md (ready tasks of the current target)
+  run answer-questions     goals/answer-questions.md
+Configuration (project rules, read fresh each run)
+  workers up to 3, one pull request per batch, push once per batch, local checks and one independent review before the push
+  tests, branch, merge and progress-log rules come from the project (Reps: CLAUDE.md, goals/run.md)
+```
 
 ## Part 2 — Agents
 
@@ -80,7 +109,7 @@ Agents come from the goal's Tasks table, written by goal-builder through the pro
 1. The pull request was opened ready at the single push, with the evidence block and the debt list in its body. A refused `gh pr create` falls back to `gh api repos/<owner>/<repo>/pulls`.
 2. Check the default branch first: if another session already landed the same change, stop with `Already applied`.
 3. Watch CI with the bounded waits above. If CI is red only for the project's documented lack-of-minutes signature, paste the local evidence block and wait for the developer's own message authorising that one pull request; never store or reuse such a token.
-4. **Merge.** Only with the flag `goal runner auto merge`, and only the parent agent, per pull request, in `needs` order, as soon as CI is green and the local review had no blocking finding: land each pull request when it is ready, do not wait for the rest of the batch or the wave. For several pull requests, a merge loop (`.claude/scripts/merge-prs.sh <owner/repo> <pr>...`, or the project's equivalent) does the sweep deterministically: take the pull requests in merge order, but treat each one independently: if behind merge the base into it (one push), wait until `verify` is green on the current head (poll every 30 s, bounded), merge with the head sha pinned. A pull request that is conflicting (re-read `mergeable_state` after a short wait, it is often stale), red or timed out is skipped and queued for its own fix, never a reason to stop the loop: every other green pull request still merges, and the loop makes passes until no pull request is open or all remaining ones are blocked. `needs` order only holds back a pull request whose prerequisite is still open. A loop that exits on the first problem leaves the rest in limbo, which is a failure of the run. Liveness: start the loop with output to a log and check at every sweep that the process is alive and the log advanced; if it exited, read why and restart or merge by hand at once. A merge loop is only a helper for the sweep; the wake source is `subscribe_pr_activity` (see Event-driven). The flag is the developer's per-run authorisation and overrides a project rule that forbids agent merges for this run; log that as a Ruling and recommend the project record it. Never `--admin`, never batch-merge without green CI, never merge a task whose checks or review are open. Without the flag, stop at green ready pull requests, list them with their URLs as the next action for the developer, and say so; they are not done.
+4. **Merge.** On by default unless the input has `goal runner no merge`, and only the parent agent, per pull request, in `needs` order, as soon as CI is green and the local review had no blocking finding: land each pull request when it is ready, do not wait for the rest of the batch or the wave. For several pull requests, a merge loop (`.claude/scripts/merge-prs.sh <owner/repo> <pr>...`, or the project's equivalent) does the sweep deterministically: take the pull requests in merge order, but treat each one independently: if behind merge the base into it (one push), wait until `verify` is green on the current head (poll every 30 s, bounded), merge with the head sha pinned. A pull request that is conflicting (re-read `mergeable_state` after a short wait, it is often stale), red or timed out is skipped and queued for its own fix, never a reason to stop the loop: every other green pull request still merges, and the loop makes passes until no pull request is open or all remaining ones are blocked. `needs` order only holds back a pull request whose prerequisite is still open. A loop that exits on the first problem leaves the rest in limbo, which is a failure of the run. Liveness: start the loop with output to a log and check at every sweep that the process is alive and the log advanced; if it exited, read why and restart or merge by hand at once. A merge loop is only a helper for the sweep; the wake source is `subscribe_pr_activity` (see Event-driven). The default is the developer's standing authorisation (owner request 2026-12-21). A project rule that forbids agent merges still wins over the default: then stop at green ready pull requests and say why; an explicit `goal runner auto merge` in the input overrides such a rule for this run, logged as a Ruling with a recommendation that the project record it. Never `--admin`, never batch-merge without green CI, never merge a task whose checks or review are open. With `goal runner no merge` (or a project rule that forbids merges), stop at green ready pull requests, list them with their URLs as the next action for the developer, and say so; they are not done.
 5. After each merge, sweep again, then record the task ID, pull request and status in the project's progress file, else the ledger Log, in the next task's pull request or one progress pull request per wave, never by editing the base branch after the merge and never as its own push per task.
 6. **Report**: outcome first, then every pull request as a full URL, debt, tasks not done and why. Then update the progress file, list the remaining unfinished goals, and ask whether to continue in this session or start a fresh one with a handoff note. Never start another large goal without asking.
 
@@ -98,4 +127,4 @@ Agents come from the goal's Tasks table, written by goal-builder through the pro
 
 ## Done when
 
-Every task is `merged` (with the merge flag), or `ready` with a green pull request listed for the developer (without it), or logged debt; no pull request of the run is open and actionable except those waiting on the developer; every pull request shows its evidence block; the local review ran once per task on green checks; the report lists full pull request URLs and the push count of each.
+Every task is `merged` (default), or `ready` with a green pull request listed for the developer (`goal runner no merge` or a project rule), or logged debt; no pull request of the run is open and actionable except those waiting on the developer; every pull request shows its evidence block; the local review ran once per task on green checks; the report lists full pull request URLs and the push count of each.

@@ -60,6 +60,7 @@
     "identity_recall_state",
     "identity_weekly_checkins",
     "identity_notification_preferences",
-    "coaching_client_seen"
+    "coaching_client_seen",
+    "discovery_story_settings"
   ]
 }

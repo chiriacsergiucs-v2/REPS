@@ -202,6 +202,13 @@ Fields: `trainer_id uuid`, `client_id uuid` (PK pair), `last_seen_at timestamptz
 behind "new items since the trainer last opened the client"; the digest list re-runs `private.can_read` on every call
 and holds counts only, never journal content (QG-05); the trainer reads only their own rows.
 
+### Entity: StorySettings (`discovery_story_settings`) — owner: client (F-137; Task 471, cites ADR-033)
+
+Fields: `client_id uuid` (PK; FK to `identity_profiles`, cascade), `excluded_fields text[]` (at most 50 tokens, form
+`^[a-z][a-z0-9_]{0,63}$`, no duplicates; the allowed names are an open question), `revision`, `updated_at`.
+Invariants: owner-only select; no client write grant; the only write is C-DI-01 with an operation receipt and a base
+revision (a stale base is a conflict, never a silent overwrite).
+
 ### Entity: OperationReceipt (`platform_operations`) — owner: identity/platform (F-004)
 
 | Field | Type | Null | Notes |

@@ -17,7 +17,7 @@ type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 3);
-  const [exercises, setExercises] = useState<Exercise[] | 'loading' | 'failed'>('loading');
+  const [exercises, setExercises] = useState<Exercise[] | 'loading' | 'failed' | 'truncated'>('loading');
   const [picking, setPicking] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -25,7 +25,9 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
   }, [ready, ctx.nav]);
   useEffect(() => {
     let live = true;
-    void ctx.data.listExercises().then((r) => live && setExercises(r.ok ? r.value : 'failed'));
+    void ctx.data
+      .listExercises()
+      .then((r) => live && setExercises(r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed'));
     return () => {
       live = false;
     };
@@ -62,9 +64,9 @@ export function ExercisesScreen({ ctx }: { ctx: TransferContext }): ReactElement
   return (
     <WizardPage step={3} heading={t('import.exTitle')}>
       {exercises === 'loading' ? <LoadingState rows={2} /> : null}
-      {exercises === 'failed' ? (
+      {exercises === 'failed' || exercises === 'truncated' ? (
         <div role="alert">
-          <p>{t('error.generic')}</p>
+          <p>{t(exercises === 'truncated' ? 'state.truncated' : 'error.generic')}</p>
           <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
             {t('action.retry')}
           </Button>

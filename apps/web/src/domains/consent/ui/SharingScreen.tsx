@@ -61,7 +61,11 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
     const notFound = connection.error.kind === 'not_found';
     return (
       <div className="screen consent">
-        {notFound ? <Title>{t('notFound.title')}</Title> : <RetryBlock onRetry={reloadConnection} />}
+        {notFound ? (
+          <Title>{t('notFound.title')}</Title>
+        ) : (
+          <RetryBlock onRetry={reloadConnection} error={connection.error} />
+        )}
       </div>
     );
   }
@@ -143,7 +147,7 @@ export function SharingScreen({ data, accountId, relationshipId }: SharingScreen
       <section aria-labelledby="sharing-history">
         <h2 id="sharing-history">{t('sharing.history')}</h2>
         {history.status === 'loading' ? <LoadingState rows={2} /> : null}
-        {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} /> : null}
+        {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
         {history.status === 'ready' && history.value.length === 0 ? <p>{t('sharing.noHistory')}</p> : null}
         {history.status === 'ready' && history.value.length > 0 ? (
           <ul className="consent__history">

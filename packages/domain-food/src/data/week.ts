@@ -2,7 +2,7 @@
 // the entries' energy and their count. Owner-only (BR-025): the view filters on the caller, so a trainer reads nothing.
 // kcal and kJ stay separate lines, never converted or combined (BR-003). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the weekly screen passes it as a prop.
-import { query } from '@reps/backend';
+import { query, readError } from '@reps/backend';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
@@ -22,14 +22,7 @@ const COLUMNS = 'weekStart:week_start,unit:energy_unit,totalUnrounded:total_unro
 export const foodWeekReads: FoodWeekReads = {
   async getWeekTotals(weekStart) {
     const rows = await query<Row>('food_week_totals', COLUMNS, { week_start: weekStart });
-    if (!rows.ok)
-      return err(
-        rows.error.kind === 'sql_error'
-          ? { kind: 'unauthenticated' }
-          : rows.error.kind === 'truncated'
-            ? { kind: 'unconfirmed' }
-            : rows.error,
-      );
+    if (!rows.ok) return err(readError(rows.error));
     const lines = rows.value
       .filter((row) => row.weekStart === weekStart)
       .map((row) => ({

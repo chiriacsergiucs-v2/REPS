@@ -68,7 +68,7 @@ describe('C-FO-32 getDayMacros', () => {
     });
   });
 
-  test('unauthenticated stays typed, and a database error is read as unauthenticated', async () => {
+  test('unauthenticated stays typed, and a database error is read as unconfirmed (Task 790)', async () => {
     query.mockResolvedValueOnce({ ok: false, error: { kind: 'unauthenticated' } });
     expect(await foodData.getDayMacros({ date: DAY, accountId: ME })).toEqual({
       ok: false,
@@ -77,7 +77,7 @@ describe('C-FO-32 getDayMacros', () => {
     query.mockResolvedValueOnce({ ok: false, error: { kind: 'sql_error', sqlstate: '42501' } });
     expect(await foodData.getDayMacros({ date: DAY, accountId: ME })).toEqual({
       ok: false,
-      error: { kind: 'unauthenticated' },
+      error: { kind: 'unconfirmed' },
     });
   });
 });

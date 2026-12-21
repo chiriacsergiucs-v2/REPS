@@ -10,7 +10,15 @@ import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
 import { readDecimal, type Basis, type EnergyUnit, type RoutineItem, type Weekday } from '@reps/domain-food/model';
 import type { FoodRoutineItems, FoodSuggestions, RoutineItemError } from '@reps/domain-food';
 import type { Uuid } from '@reps/shared/ids';
-import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
+import {
+  Button,
+  Checkbox,
+  ChoiceGroup,
+  EmptyState,
+  LoadingState,
+  readFailureText,
+  TextField,
+} from '../../../ui-kit/index.ts';
 import { baseCommandMessage, BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
 
 export interface RoutineScreenProps extends FoodContext {
@@ -60,7 +68,8 @@ function failMessage(error: CommandError<RoutineItemError>): MessageKey {
   }
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; items: RoutineItem[] } | { kind: 'error' };
+type Load =
+  { kind: 'loading' } | { kind: 'ready'; items: RoutineItem[] } | { kind: 'error'; error: { readonly kind: string } };
 
 export function RoutineScreen(props: RoutineScreenProps): ReactElement {
   const { routineItems, suggestions, accountId, today, online } = props;
@@ -83,7 +92,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     let live = true;
     void suggestions.getRoutineSources({ date: today, accountId }).then((result) => {
       if (!live) return;
-      if (!result.ok) return setLoad({ kind: 'error' });
+      if (!result.ok) return setLoad({ kind: 'error', error: result.error });
       setLoad({ kind: 'ready', items: result.value.items });
       const wanted =
         props.itemId && !opened.current ? result.value.items.find((i) => i.id === props.itemId) : undefined;
@@ -158,7 +167,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
           {load.kind === 'loading' ? <LoadingState rows={2} /> : null}
           {load.kind === 'error' ? (
             <div>
-              <p role="alert">{t('error.generic')}</p>
+              <p role="alert">{readFailureText(load.error)}</p>
               <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
                 {t('action.retry')}
               </Button>

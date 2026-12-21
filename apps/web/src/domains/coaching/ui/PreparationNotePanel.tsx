@@ -13,6 +13,7 @@ import {
   ConfirmDialog,
   Dialog,
   LoadingState,
+  readFailureText,
   TextField,
   useToast,
 } from '../../../ui-kit/index.ts';
@@ -149,7 +150,7 @@ export function PreparationNotePanel({ data, accountId, relationshipId }: Prepar
       {loaded.status === 'error' && !answer ? (
         // A cue that could not be read is not an empty cue: no pin action (it would save over revision 0), only retry.
         <p className="coaching__status">
-          <span>{t('error.generic')}</span>{' '}
+          <span>{readFailureText(loaded.error)}</span>{' '}
           <Button variant="text" onPress={reload}>
             {t('action.retry')}
           </Button>

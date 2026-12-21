@@ -2,7 +2,7 @@
 // `runCommand` (C-PL-01: operation id, pending record, typed errors); reads go through the backend door under
 // row-level security (the owner's rows only; the database decides, ADR-009). The find-it harness passes an in-memory
 // implementation of `StrengthServer` (ui-tests.md §2).
-import { callFunction, query, type RpcOutcome } from '@reps/backend';
+import { callFunction, query, readError, type RpcOutcome, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decimal';
 import type { NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
@@ -25,7 +25,7 @@ import type {
 } from '../model/types.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
-export type ReadError = Unauthenticated | Transport;
+export type ReadError = Unauthenticated | Transport | Truncated;
 export type StrengthCommandResult<T> = Promise<Result<T, CommandError<StrengthError>>>;
 export type FinishAnswer = { sessionId: Uuid; revision: number; confirmedAt: Instant; setCount: number };
 export type ReassignAnswer = {
@@ -63,6 +63,12 @@ export interface StrengthServer {
     to: CivilDate | null,
     limit?: number,
   ): Promise<Result<WorkoutSession[], ReadError>>;
+  /**
+   * C-ST-12 for one exercise (Task 782, `strength_list_exercise_sessions`): the live sessions that hold a set of the
+   * exercise, newest first, each with only that exercise's sets. `limit` keeps only the newest that many; left out, every
+   * such session is read. For the exercise history, its records and estimate, and the reassign list.
+   */
+  listExerciseSessions(exerciseId: Uuid, limit?: number): Promise<Result<WorkoutSession[], ReadError>>;
   /** C-ST-13. */
   getSession(id: Uuid): Promise<Result<WorkoutSession, NotFound | ReadError>>;
   /** C-ST-09: the full ordered set list. */
@@ -146,15 +152,6 @@ export function toSession(raw: RawSession): WorkoutSession {
   };
 }
 
-/** A refused read as a ReadError; shared with the activity adapter so the two strength read paths map alike. */
-export function readError(outcome: { kind: string }): ReadError {
-  return outcome.kind === 'offline'
-    ? { kind: 'offline' }
-    : outcome.kind === 'unconfirmed' || outcome.kind === 'truncated'
-      ? { kind: 'unconfirmed' }
-      : { kind: 'unauthenticated' };
-}
-
 /** A read-only SQL function (invoker rights, RLS applies). */
 async function read<T>(fn: string, args: Record<string, unknown>): Promise<Result<T, ReadError>> {
   const outcome: RpcOutcome = await callFunction(fn, args);
@@ -203,6 +200,13 @@ export const backendServer: StrengthServer = {
   async listSessions(from, to, limit) {
     const args = limit === undefined ? { p_from: from, p_to: to } : { p_from: from, p_to: to, p_limit: limit };
     const found = await read<RawSession[]>('strength_list_sessions', args);
+    return found.ok ? ok(found.value.map(toSession)) : found;
+  },
+  async listExerciseSessions(exerciseId, limit) {
+    const found = await read<RawSession[]>('strength_list_exercise_sessions', {
+      p_exercise_id: exerciseId,
+      p_limit: limit ?? null,
+    });
     return found.ok ? ok(found.value.map(toSession)) : found;
   },
   async getSession(id) {

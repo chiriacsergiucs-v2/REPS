@@ -19,7 +19,9 @@ import { clientLabel, todayHere } from './format.ts';
 import { TrainerGoalForm } from './TrainerGoalForm.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 
-type Answer = { key: string } & ({ kind: 'ready'; entries: FoodEntry[] } | { kind: 'error' });
+type Answer = { key: string } & (
+  { kind: 'ready'; entries: FoodEntry[] } | { kind: 'error'; error: { readonly kind: string } }
+);
 
 export function ClientFoodDayScreen() {
   const guard = useAccountGuard();
@@ -47,7 +49,11 @@ export function ClientFoodDayScreen() {
     const asked = `${clientId}|${date}|${attempt}`;
     void foodTrainerReads.getClientFoodDay({ clientId, date }).then((found) => {
       if (live)
-        setAnswer(found.ok ? { key: asked, kind: 'ready', entries: found.value } : { key: asked, kind: 'error' });
+        setAnswer(
+          found.ok
+            ? { key: asked, kind: 'ready', entries: found.value }
+            : { key: asked, kind: 'error', error: found.error },
+        );
     });
     return () => {
       live = false;
@@ -75,7 +81,7 @@ export function ClientFoodDayScreen() {
     return (
       <Screen>
         {back}
-        <RetryLine onRetry={reloadConn} />
+        <RetryLine onRetry={reloadConn} error={conn.error} />
       </Screen>
     );
   }
@@ -102,7 +108,7 @@ export function ClientFoodDayScreen() {
       ) : load === null ? (
         <LoadingLine />
       ) : load.kind === 'error' ? (
-        <RetryLine onRetry={reload} />
+        <RetryLine onRetry={reload} error={load.error} />
       ) : load.entries.length === 0 ? (
         <AppText color="muted">{t('food.day.empty')}</AppText>
       ) : (

@@ -1,7 +1,8 @@
 // The native exercise history (F-055 Estimated one-rep max, F-096 Personal records, F-097 Exercise progress; web: SCR-060):
 // the athlete's own confirmed sets of one exercise, newest session first, each with its estimated one-rep max labelled with
 // the model and its version; the records of the exercise (heaviest load, best volume of a session, best estimate) and the
-// progress, one point per session at the heaviest set. Everything is computed on read from `listSessions` by the domain's own
+// progress, one point per session at the heaviest set. Everything is computed on read from `listExerciseSessions` (Task 782:
+// only the sessions that hold the exercise, with its sets, not the whole history) by the domain's own
 // `estimateForSet`, `exerciseRecords` and `exerciseProgress`; nothing is stored, the raw set is shown unchanged and a record
 // or estimate that does not exist is not shown, never as zero. Owner-only: a trainer never reaches this screen (BR-025,
 // D-500). The progress is a list of its points, not a drawn graph: a chart needs a vector-drawing package the app does not
@@ -28,8 +29,8 @@ import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native'
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
+import { useLoad } from '../useLoad.ts';
 import { setSummary, shortDate } from './shared.ts';
-import { useKeyedLoad } from './use-keyed-load.ts';
 
 type Row = { session: WorkoutSession; set: PerformedSet };
 
@@ -114,9 +115,10 @@ function ProgressSection({ points, today }: { points: ReadonlyArray<ProgressPoin
 
 export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
   const { accountId, today } = useJournalContext();
-  const [sessions, reload] = useKeyedLoad(accountId === null ? null : `${accountId}|history`, () =>
-    strengthData.listSessions(null, null),
-  );
+  const [sessions, reload] = useLoad(() => strengthData.listExerciseSessions(exerciseId), {
+    key: accountId === null ? null : `${accountId}|history|${exerciseId}`,
+    onUnauthenticated: strengthRoutes.signIn,
+  });
   if (accountId === null) return null;
 
   if (sessions.status !== 'ready') {

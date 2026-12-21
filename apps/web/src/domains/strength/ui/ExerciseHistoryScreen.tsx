@@ -1,6 +1,7 @@
 // SCR-060 Exercise history (F-055; ADR-029, D-495..D-500; screens.md): the client's own confirmed sets of one exercise,
 // newest session first, each with its estimated one-rep max labelled with the model and its version. Everything is
-// computed on read from `listSessions` (C-ST-12); nothing is stored, the raw set is shown unchanged and a set without an
+// computed on read from `listExerciseSessions` (C-ST-12 for one exercise, Task 782: the sessions that hold the exercise,
+// with only its sets, so the whole history is not read); nothing is stored, the raw set is shown unchanged and a set without an
 // estimate shows none, never a zero (AC-F055-02). Owner-only: a trainer never reaches this screen (BR-025, D-500).
 // Personal records (F-096, WP-100) and the progress graph (F-097, WP-101) join this screen through optional slots.
 import { useEffect, useState, type ReactElement } from 'react';
@@ -78,7 +79,7 @@ export function ExerciseHistoryScreen({
 
   useEffect(() => {
     let live = true;
-    void data.listSessions(null, null).then((r) => {
+    void data.listExerciseSessions(exerciseId).then((r) => {
       if (!live) return;
       if (r.ok) setSessions(r.value);
       else if (r.error.kind === 'unauthenticated') sessionEnded();
@@ -87,7 +88,7 @@ export function ExerciseHistoryScreen({
     return () => {
       live = false;
     };
-  }, [data, sessionEnded, attempt]);
+  }, [data, exerciseId, sessionEnded, attempt]);
 
   if (sessions === 'loading') return <LoadingState rows={3} />;
   if (sessions === 'failed') {

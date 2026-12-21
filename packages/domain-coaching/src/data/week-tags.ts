@@ -2,7 +2,7 @@
 // `coaching_week_tags` under its row-level policy (accepted relationship and a current workouts or nutrition grant,
 // decided in the database, ADR-009); the two commands are C-CH-16 and C-CH-17. Kept apart from `CoachingData` so the
 // existing screens and their fakes are unchanged; the client list takes it as a prop.
-import { query, runCommand, type CommandError, type RunOptions } from '@reps/backend';
+import { query, runCommand, type CommandError, type RunOptions, type Truncated, readError } from '@reps/backend';
 import type { Denied, Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -10,7 +10,7 @@ import type { CivilDate, Instant } from '@reps/shared/time';
 
 export type WeekTag = { relationshipId: Uuid; weekStart: CivilDate; tag: string; setAt: Instant };
 export type WeekTagError = Denied | Invalid<'weekStart' | 'tag'>;
-export type WeekTagReadError = Unauthenticated | Transport;
+export type WeekTagReadError = Unauthenticated | Transport | Truncated;
 type Opts = Pick<RunOptions, 'operationId' | 'accountId'>;
 
 export interface CoachingWeekTags {
@@ -33,14 +33,7 @@ const COLUMNS = 'relationshipId:relationship_id,weekStart:week_start,tag,setAt:s
 export const coachingWeekTags: CoachingWeekTags = {
   async listWeekTags(weekStart) {
     const rows = await query<WeekTag>('coaching_week_tags', COLUMNS, { week_start: weekStart });
-    if (!rows.ok)
-      return err(
-        rows.error.kind === 'sql_error'
-          ? { kind: 'unauthenticated' }
-          : rows.error.kind === 'truncated'
-            ? { kind: 'unconfirmed' }
-            : rows.error,
-      );
+    if (!rows.ok) return err(readError(rows.error));
     return ok(rows.value.filter((row) => row.weekStart === weekStart));
   },
   setWeekTag: (input, opts) =>

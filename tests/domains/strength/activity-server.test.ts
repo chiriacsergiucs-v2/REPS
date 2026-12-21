@@ -211,7 +211,7 @@ describe('Task 87 C-ST-33 listActivities', () => {
     ['offline', { kind: 'offline' }, { kind: 'offline' }],
     ['unconfirmed', { kind: 'unconfirmed' }, { kind: 'unconfirmed' }],
     ['unauthenticated', { kind: 'unauthenticated' }, { kind: 'unauthenticated' }],
-    ['a refusal', { kind: 'sql_error', sqlstate: '42501' }, { kind: 'unauthenticated' }],
+    ['a database error', { kind: 'sql_error', sqlstate: '42501' }, { kind: 'unconfirmed' }],
   ])('%s is a typed read error', async (_name, outcome, expected) => {
     door.callFunction.mockResolvedValue(outcome);
     expect(await backendActivityServer.listActivities(null, null)).toEqual({ ok: false, error: expected });

@@ -19,8 +19,7 @@ export type BackendSession = { accountId: AccountId; email: string; expiresAt: I
 export type AuthRefusal = { kind: 'code_invalid_or_expired' } | { kind: 'rate_limited' } | { kind: 'refused' };
 
 /** The answer to one SQL function call. */
-export type RpcOutcome =
-  { kind: 'answer'; body: unknown } | { kind: 'sql_error'; sqlstate: string } | Unauthenticated | Transport;
+export type RpcOutcome = { kind: 'answer'; body: unknown } | SqlError | Unauthenticated | Transport;
 
 /**
  * What the client gives the door (ADR-032, Task 704): the package reads no browser global, storage or build variable itself.
@@ -501,7 +500,7 @@ export async function query<Row>(
   equals: Readonly<Record<string, string>> = {},
   between?: Readonly<{ column: string; from: string; to: string }>,
   order?: Readonly<{ column: string; ascending: boolean }>,
-): Promise<Result<Row[], Unauthenticated | Transport | Truncated | { kind: 'sql_error'; sqlstate: string }>> {
+): Promise<Result<Row[], ReadFault>> {
   if (!backendConfigured() || offline()) return err<Offline>({ kind: 'offline' });
   const api = await sdkOrNull();
   if (!api) return err<Offline>({ kind: 'offline' });
@@ -524,6 +523,12 @@ export async function query<Row>(
     return err({ kind: 'unconfirmed' });
   }
 }
+
+/** The database refused or failed a request; the SQLSTATE stays inside the data layer. */
+export type SqlError = { kind: 'sql_error'; sqlstate: string };
+
+/** Every way a read through `query` or `callFunction` can fail before an answer arrives. */
+export type ReadFault = Unauthenticated | Transport | Truncated | SqlError;
 
 /** Tests only: drops the SDK instance so the next call builds a new one (a relaunch). */
 export function resetBackendForTests(): void {

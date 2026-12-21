@@ -16,6 +16,7 @@ import {
   ConfirmDialog,
   EmptyState,
   LoadingState,
+  readFailureText,
   StatusTag,
   TextField,
   useLeaveGuard,
@@ -195,7 +196,7 @@ function ClientNotes({ data, sessionId, hasConnection }: Common & { hasConnectio
     <section className="coaching__section" aria-labelledby="coaching-notes">
       <h2 id="coaching-notes">{t('session.notes')}</h2>
       {notes.status === 'loading' ? <LoadingState rows={1} /> : null}
-      {notes.status === 'error' ? <Retry onRetry={reload} /> : null}
+      {notes.status === 'error' ? <Retry onRetry={reload} error={notes.error} /> : null}
       {notes.status === 'ready' && notes.value.length === 0 ? <EmptyState text={t('session.noNotes')} /> : null}
       {notes.status === 'ready'
         ? notes.value.map((n) => <NoteArticle key={n.id} note={n} withAuthor onShown={record} />)
@@ -311,7 +312,7 @@ function ClientComments({ data, accountId, sessionId, audience }: Common & { aud
     <section className="coaching__section" aria-labelledby="coaching-comments">
       <h2 id="coaching-comments">{t('session.comments')}</h2>
       {comments.status === 'loading' ? <LoadingState rows={1} /> : null}
-      {comments.status === 'error' ? <Retry onRetry={reload} /> : null}
+      {comments.status === 'error' ? <Retry onRetry={reload} error={comments.error} /> : null}
       {failure ? (
         <p className="field__error" role="alert">
           {failure}
@@ -447,7 +448,7 @@ function TrainerNotes({
     <section className="coaching__section" aria-labelledby="coaching-mine">
       <h2 id="coaching-mine">{t('note.mine')}</h2>
       {notes.status === 'loading' ? <LoadingState rows={1} /> : null}
-      {notes.status === 'error' ? <Retry onRetry={reload} /> : null}
+      {notes.status === 'error' ? <Retry onRetry={reload} error={notes.error} /> : null}
       {mine.map((n) => (
         <NoteArticle
           key={n.id}
@@ -513,7 +514,7 @@ function TrainerComments({ data, sessionId, clientAuthor }: Common & { clientAut
     <section className="coaching__section" aria-labelledby="coaching-client-comments">
       <h2 id="coaching-client-comments">{t('note.clientComments')}</h2>
       {comments.status === 'loading' ? <LoadingState rows={1} /> : null}
-      {comments.status === 'error' ? <Retry onRetry={reload} /> : null}
+      {comments.status === 'error' ? <Retry onRetry={reload} error={comments.error} /> : null}
       {comments.status === 'ready' && live.length === 0 ? <EmptyState text={t('note.noComments')} /> : null}
       {live.map((c) => (
         <article key={c.id} className="coaching__item">
@@ -528,10 +529,10 @@ function TrainerComments({ data, sessionId, clientAuthor }: Common & { clientAut
   );
 }
 
-function Retry({ onRetry }: { onRetry(): void }): ReactElement {
+function Retry({ onRetry, error }: { onRetry(): void; error: { readonly kind: string } }): ReactElement {
   return (
     <p className="coaching__status">
-      <span>{t('error.generic')}</span>{' '}
+      <span>{readFailureText(error)}</span>{' '}
       <Button variant="text" onPress={onRetry}>
         {t('action.retry')}
       </Button>

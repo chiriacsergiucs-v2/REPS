@@ -2,7 +2,7 @@
 // (C-FO-36) and skip (C-FO-37), one command each through `runCommand` (C-PL-01). Reads are the owner-only tables
 // (row-level security decides, ADR-009; C-FO-45). The caller passes the same operation id on a retry. Kept apart from
 // `FoodData` so the day screens and their fakes are unchanged. Imports only the backend door and the kernel (EN-3).
-import { query, runCommand, type CommandError, type Truncated, type CommandName } from '@reps/backend';
+import { query, readError, runCommand, type CommandError, type CommandName } from '@reps/backend';
 import type { Decimal } from '@reps/shared/decimal';
 import type { Invalid, NotFound } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
@@ -48,9 +48,6 @@ type ItemRow = Omit<RoutineItem, 'labelEnergyValue' | 'portionQuantity'> & {
   portionQuantity: string;
   revision: number;
 };
-
-const readError = (e: ReadError | Truncated | { kind: 'sql_error'; sqlstate: string }): ReadError =>
-  e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e;
 
 export const foodSuggestions: FoodSuggestions = {
   async getRoutineSources({ date, accountId }) {

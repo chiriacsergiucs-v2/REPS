@@ -34,7 +34,7 @@ export interface NutritionReportScreenProps {
 }
 
 type View =
-  | { phase: 'idle'; problem?: 'invalid' | 'missing' | 'failed' }
+  | { phase: 'idle'; problem?: 'invalid' | 'missing' | 'failed' | 'truncated' }
   | { phase: 'loading' }
   | { phase: 'empty'; from: CivilDate; to: CivilDate }
   | { phase: 'report'; report: NutritionReport };
@@ -58,7 +58,7 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
     if (a.value > b.value) return setView({ phase: 'idle', problem: 'invalid' });
     setView({ phase: 'loading' });
     const rows = await load(a.value, b.value);
-    if (!rows.ok) return setView({ phase: 'idle', problem: 'failed' });
+    if (!rows.ok) return setView({ phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' });
     const composed = composeNutritionReport({ from: a.value, to: b.value, ...rows.value });
     if (!composed.ok) return setView({ phase: 'idle', problem: 'invalid' });
     setView(
@@ -75,6 +75,7 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
             invalid: 'food.report.rangeInvalid',
             missing: 'food.report.rangeMissing',
             failed: 'food.report.loadFailed',
+            truncated: 'state.truncated',
           } as const
         )[view.problem]
       : null;

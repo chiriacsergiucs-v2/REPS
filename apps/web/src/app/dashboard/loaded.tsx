@@ -3,16 +3,17 @@
 import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
-import { Button, LoadingState } from '../../ui-kit/index.ts';
+import { Button, LoadingState, readFailureText } from '../../ui-kit/index.ts';
 
-type Load<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T };
+type Load<T> =
+  { status: 'loading' } | { status: 'error'; error: { readonly kind: string } } | { status: 'ready'; value: T };
 
 /** One read of a widget: loading, then the value or an error with "Încearcă din nou" (the others stay usable). */
 export function Loaded<T>({
   read,
   children,
 }: {
-  read: () => Promise<Result<T, unknown>>;
+  read: () => Promise<Result<T, { readonly kind: string }>>;
   children: (value: T, reload: () => void) => ReactNode;
 }): ReactElement {
   const [state, setState] = useState<Load<T>>({ status: 'loading' });
@@ -20,7 +21,8 @@ export function Loaded<T>({
   useEffect(() => {
     let live = true;
     void read().then((result) => {
-      if (live) setState(result.ok ? { status: 'ready', value: result.value } : { status: 'error' });
+      if (live)
+        setState(result.ok ? { status: 'ready', value: result.value } : { status: 'error', error: result.error });
     });
     return () => {
       live = false;
@@ -33,7 +35,7 @@ export function Loaded<T>({
   if (state.status === 'error') {
     return (
       <div>
-        <p role="alert">{t('error.generic')}</p>
+        <p role="alert">{readFailureText(state.error)}</p>
         <Button variant="secondary" onPress={reload}>
           {t('action.retry')}
         </Button>

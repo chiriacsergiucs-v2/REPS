@@ -186,7 +186,7 @@ describe('Task 212 foodBudget adapter', () => {
     ['offline', { kind: 'offline' }, { kind: 'offline' }],
     ['unconfirmed', { kind: 'unconfirmed' }, { kind: 'unconfirmed' }],
     ['unauthenticated', { kind: 'unauthenticated' }, { kind: 'unauthenticated' }],
-    ['a refusal', { kind: 'sql_error', sqlstate: '42501' }, { kind: 'unauthenticated' }],
+    ['a database error', { kind: 'sql_error', sqlstate: '42501' }, { kind: 'unconfirmed' }],
     [
       'an invalid week start',
       { kind: 'answer', body: { ok: false, error: { kind: 'invalid', code: 'not_monday' } } },

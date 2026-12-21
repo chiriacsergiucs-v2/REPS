@@ -12,14 +12,16 @@ import {
   verifyEmailCode,
   type AuthRefusal,
   type BackendSession,
+  type Truncated,
+  readError,
 } from '@reps/backend';
 import { runCommand, type CommandError } from '@reps/backend';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { Denied, Invalid, NotFound, StaleRevision, Transport, Unauthenticated } from '@reps/shared/errors';
-import type { DashboardLayout, LayoutError, Surface } from '@reps/shared/dashboard';
+import type { DashboardLayout, Surface } from '@reps/shared/dashboard';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { CivilDate, Instant } from '@reps/shared/time';
-import type { DashboardLayoutRecord } from './layout-types.ts';
+import type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
 import { HEALTH_CONSENT_VERSION, type HealthConsent } from '../model/consent.ts';
 import type {
   AppDefaults,
@@ -33,7 +35,19 @@ import type {
 import type { RecallState } from '../model/recall.ts';
 import { FALLBACK_DEFAULTS, MODES, SURFACES } from '@reps/shared/appearance';
 
-export type { DashboardLayoutRecord } from './layout-types.ts';
+export type { DashboardLayoutRecord, LayoutRefusal } from './layout-types.ts';
+export {
+  createDashboardController,
+  type CachedLayouts,
+  type DashboardContext,
+  type DashboardController,
+  type DashboardLayoutData,
+  type DashboardLayoutStore,
+  type DashboardPlatform,
+  type DashboardReadContext,
+  type DashboardSnapshot,
+  type DashboardSync,
+} from './dashboard-controller.ts';
 
 export interface IdentityData {
   /** C-ID-01. `returnTo` stays in the app's URL (`next`); it is not sent, since the code is typed in the app. */
@@ -45,14 +59,14 @@ export interface IdentityData {
   /** C-ID-04. Ends the session on this device; the account's draft stays on the device (F-001 E2). */
   signOut(): Promise<void>;
   /** C-ID-05. */
-  getMyProfile(): Promise<Result<Profile, Unauthenticated | Transport>>;
+  getMyProfile(): Promise<Result<Profile, Unauthenticated | Transport | Truncated>>;
   /** C-ID-06. */
   updateDisplayName(
     input: { displayName: string | null },
     opts: { operationId: OperationId; accountId: AccountId },
   ): Promise<Result<Profile, CommandError<Invalid<'displayName'>>>>;
   /** C-ID-09. Every health consent record of the account (own rows only, row-level security). */
-  getHealthConsents(): Promise<Result<HealthConsent[], Unauthenticated | Transport>>;
+  getHealthConsents(): Promise<Result<HealthConsent[], Unauthenticated | Transport | Truncated>>;
   /** C-ID-07. Gives consent to the text version shown (`HEALTH_CONSENT_VERSION`); answers the current record. */
   giveHealthConsent(opts: {
     operationId: OperationId;
@@ -66,7 +80,7 @@ export interface IdentityData {
   /** C-ID-10 (Task 694). The caller's own admin status; it only shows or hides the entry, the database decides. */
   isAdmin(): Promise<Result<boolean, Unauthenticated | Transport>>;
   /** C-ID-11. The app settings every signed-in account reads (defaults, and the glass limit). */
-  getAppSettings(): Promise<Result<AppSettings, Unauthenticated | Transport>>;
+  getAppSettings(): Promise<Result<AppSettings, Unauthenticated | Transport | Truncated>>;
   /** C-ID-12. Admin only; a non-admin gets `denied` and nothing is stored. Idempotent by operation id. */
   setAppSetting(
     input: { key: AppSettingKey; value: string; baseRevision: number },
@@ -102,12 +116,6 @@ export interface IdentityData {
 
 /** The layout record parser loads on demand: it brings the shared model's shape rules, which first paint does not need (D-481). */
 const loadRecord = () => import('./layout-record.ts');
-
-/**
- * A refused layout (BR-050): `field` is `layout` with `code` one of the `LayoutError` kinds and its detail, or
- * `baseRevision` (`no_row`) and `surface`.
- */
-export type LayoutRefusal = Invalid<'layout' | 'baseRevision' | 'surface'> & Partial<Omit<LayoutError, 'kind'>>;
 
 const toSession = (s: BackendSession): Session => ({ accountId: s.accountId, email: s.email, expiresAt: s.expiresAt });
 
@@ -159,10 +167,7 @@ export const identityData: IdentityData = {
   async getMyProfile() {
     const rows = await query<ProfileRow>('identity_profiles', 'id, email, display_name, created_at');
     if (!rows.ok) {
-      const e = rows.error;
-      return err(
-        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
-      );
+      return err(readError(rows.error));
     }
     const row = rows.value[0];
     if (!row) return err({ kind: 'unauthenticated' });
@@ -183,10 +188,7 @@ export const identityData: IdentityData = {
   async getHealthConsents() {
     const rows = await query<ConsentRow>('identity_health_consents', 'id, text_version, given_at, withdrawn_at');
     if (!rows.ok) {
-      const e = rows.error;
-      return err(
-        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
-      );
+      return err(readError(rows.error));
     }
     return ok(
       rows.value.map((row) => ({
@@ -209,18 +211,14 @@ export const identityData: IdentityData = {
   },
   async isAdmin() {
     const outcome = await callFunction('identity_is_admin', {});
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok?: boolean; value?: { isAdmin?: boolean } };
     return body.ok === true ? ok(body.value?.isAdmin === true) : err({ kind: 'unauthenticated' });
   },
   async getAppSettings() {
     const rows = await query<SettingRow>('identity_app_settings', 'key, value, revision');
     if (!rows.ok) {
-      const e = rows.error;
-      return err(
-        e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e,
-      );
+      return err(readError(rows.error));
     }
     return ok(toAppSettings(rows.value));
   },
@@ -233,8 +231,7 @@ export const identityData: IdentityData = {
   },
   async getDashboardLayout({ surface }) {
     const outcome = await callFunction('identity_get_dashboard_layout', { p_surface: surface });
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok?: boolean; value?: unknown };
     if (body.ok !== true) return err({ kind: 'unauthenticated' });
     if (body.value === null || body.value === undefined) return ok(null);
@@ -260,8 +257,7 @@ export const identityData: IdentityData = {
   },
   async getRecallState() {
     const outcome = await callFunction('identity_get_recall_state', {});
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as { ok?: boolean; value?: { recallDismissedUntil?: string; revision?: number } | null };
     if (body.ok !== true) return err({ kind: 'unauthenticated' });
     const value = body.value;

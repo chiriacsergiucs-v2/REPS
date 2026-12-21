@@ -75,7 +75,7 @@ export function PendingInvitationsScreen(props: PendingInvitationsScreenProps): 
       ) : null}
       {failed ? <p role="alert">{t('error.generic')}</p> : null}
       {list.status === 'loading' ? <LoadingState rows={3} /> : null}
-      {list.status === 'error' ? <RetryBlock onRetry={reload} /> : null}
+      {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && rows.length === 0 ? <EmptyState text={t('pending.empty')} /> : null}
       {rows.length > 0 ? (
         <ul className="consent__list consent__pending">

@@ -28,9 +28,9 @@ import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
+import { useLoad } from '../useLoad.ts';
 import { NoteField } from '../ui.tsx';
 import { inputText } from './shared.ts';
-import { useKeyedLoad } from './use-keyed-load.ts';
 
 type Values = {
   date: CivilDate;
@@ -148,10 +148,13 @@ export function ActivityScreen() {
   const { accountId, online, today } = useJournalContext();
   const server = useActivityServer();
   const [date, setDate] = useState<CivilDate>(today);
-  const [entries, reload] = useKeyedLoad(
-    accountId === null || server === null ? null : `${accountId}|activity|${date}`,
+  const [entries, reload] = useLoad(
     () =>
       server ? server.listActivities(date, date) : Promise.resolve({ ok: true as const, value: [] as ActivityEntry[] }),
+    {
+      key: accountId === null || server === null ? null : `${accountId}|activity|${date}`,
+      onUnauthenticated: strengthRoutes.signIn,
+    },
   );
   const [form, setForm] = useState<Form | null>(null);
   const [saveState, setSaveState] = useState<Save>({ kind: 'idle' });

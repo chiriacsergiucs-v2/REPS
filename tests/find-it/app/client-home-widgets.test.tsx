@@ -209,7 +209,7 @@ describe('F-033 Add energy', () => {
 describe('F-055 Estimated 1RM', () => {
   test('with no exercise chosen it asks for one and makes no read', async () => {
     const w = world();
-    const read = readOf(w.strength, 'listSessions');
+    const read = readOf(w.strength, 'listExerciseSessions');
     mount(<Estimated1RM exerciseId={undefined} />, w);
     expect(screen.getByText(tWidgets('widgets.oneRm.unset'))).toBeTruthy();
     expect(read.calls()).toBe(0);
@@ -218,7 +218,7 @@ describe('F-055 Estimated 1RM', () => {
   const pick = (w: World) => <Estimated1RM exerciseId={chosen(w).id} />;
   test('loading is a status', () => {
     const w = world();
-    readOf(w.strength, 'listSessions').spy(never);
+    readOf(w.strength, 'listExerciseSessions').spy(never);
     mount(pick(w), w);
     expect(screen.getByRole('status')).toBeTruthy();
   });
@@ -229,7 +229,7 @@ describe('F-055 Estimated 1RM', () => {
   });
   test('an error shows "Încearcă din nou", which reads again and recovers', async () => {
     const w = world();
-    const read = readOf(w.strength, 'listSessions');
+    const read = readOf(w.strength, 'listExerciseSessions');
     const failing = read.spy(async () => err({ kind: 'offline' }));
     mount(pick(w), w);
     expect((await screen.findByRole('alert')).textContent).toBe(t('error.generic'));

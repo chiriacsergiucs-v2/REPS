@@ -13,7 +13,7 @@ import type { Uuid } from '@reps/shared/ids';
 import { savedMealLineFromEntry, savedMealTotals, type FoodEntry, type SavedMeal } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { FoodSavedMeals } from '@reps/domain-food';
-import { Button, Checkbox, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
+import { Button, Checkbox, EmptyState, LoadingState, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { DayTotalsLines } from './FoodDayScreen.tsx';
 import { baseCommandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 
@@ -43,7 +43,8 @@ function failMessage(error: CommandError<{ kind: string }>, fallback: MessageKey
   }
 }
 
-type Meals = { kind: 'loading' } | { kind: 'ready'; meals: SavedMeal[] } | { kind: 'error' };
+type Meals =
+  { kind: 'loading' } | { kind: 'ready'; meals: SavedMeal[] } | { kind: 'error'; error: { readonly kind: string } };
 
 export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
   const { data, savedMeals, accountId, zone, online } = props;
@@ -62,7 +63,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
   useEffect(() => {
     let live = true;
     void savedMeals.listSavedMeals({ accountId }).then((result) => {
-      if (live) setMeals(result.ok ? { kind: 'ready', meals: result.value } : { kind: 'error' });
+      if (live) setMeals(result.ok ? { kind: 'ready', meals: result.value } : { kind: 'error', error: result.error });
     });
     return () => {
       live = false;
@@ -113,7 +114,7 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
         {meals.kind === 'loading' ? <LoadingState rows={2} /> : null}
         {meals.kind === 'error' ? (
           <div>
-            <p role="alert">{t('error.generic')}</p>
+            <p role="alert">{readFailureText(meals.error)}</p>
             <Button variant="secondary" onPress={() => setAttempt((n) => n + 1)}>
               {t('action.retry')}
             </Button>

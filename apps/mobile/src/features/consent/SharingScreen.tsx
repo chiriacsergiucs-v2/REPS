@@ -69,7 +69,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         {connection.error.kind === 'not_found' ? (
           <AppText variant="title">{t('notFound.title')}</AppText>
         ) : (
-          <RetryBlock onRetry={reloadConnection} />
+          <RetryBlock onRetry={reloadConnection} error={connection.error} />
         )}
         {back}
       </Screen>
@@ -156,7 +156,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
       </AppText>
       <AppText accessibilityRole="header">{t('sharing.history')}</AppText>
       {history.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
-      {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} /> : null}
+      {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
       {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
       {history.status === 'ready'
         ? history.value.map((v) => (

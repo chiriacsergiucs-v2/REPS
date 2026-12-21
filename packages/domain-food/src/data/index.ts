@@ -2,7 +2,7 @@
 // record, typed errors); reads go through the backend door under row-level security (the owner's rows only, BR-047;
 // the database decides, ADR-009). Screens receive this interface; the find-it harness passes an in-memory
 // implementation of the same interface (ui-tests.md §2).
-import { callFunction, query, type Truncated } from '@reps/backend';
+import { callFunction, query, readError, type Truncated } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
 import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
@@ -19,7 +19,7 @@ import type { DayMacroLine, DayMacros, MacroKey } from '../model/totals.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 type FoodCommandResult<T, E extends { kind: string } = FoodError> = Promise<Result<T, CommandError<E>>>;
-export type ReadError = Unauthenticated | Transport;
+export type ReadError = Unauthenticated | Transport | Truncated;
 export type FoodDay = { entries: FoodEntry[]; totals: DayTotals };
 /** C-FO-34 errors: the food errors and the date list's own (`required`, `too_many` above 7, `duplicate`; BR-049). */
 export type RepeatError = FoodError | Invalid<'dates'>;
@@ -254,10 +254,6 @@ export function toEntry(row: EntryRow): FoodEntry {
   };
 }
 
-function readError(e: ReadError | Truncated | { kind: 'sql_error'; sqlstate: string }): ReadError {
-  return e.kind === 'sql_error' ? { kind: 'unauthenticated' } : e.kind === 'truncated' ? { kind: 'unconfirmed' } : e;
-}
-
 type WaterRow = WaterEntry & { recordedAt: string };
 type WaterTotalRow = { journalDate: CivilDate; totalMl: number };
 type TotalRow = { journalDate: CivilDate; unit: EnergyUnit; totalUnrounded: string; entryCount: number };
@@ -410,8 +406,7 @@ export const foodData: FoodData = {
   async getGoals() {
     const outcome = await callFunction('food_get_goals', {});
     if (outcome.kind === 'answer') return ok((outcome.body as FoodGoal[]).map(toGoal));
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    return err({ kind: 'unauthenticated' });
+    return err(readError(outcome));
   },
   async getDayNutrients({ date, accountId }) {
     void accountId;

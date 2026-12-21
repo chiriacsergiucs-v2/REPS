@@ -17,6 +17,7 @@ import {
 } from '@reps/domain-food';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { readFailureText } from '../read-failure.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -68,7 +69,11 @@ function GoalLines({ goals, date, totals }: { goals: FoodGoal[]; date: CivilDate
   );
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error' } | { kind: 'offline' };
+type Load =
+  | { kind: 'loading' }
+  | { kind: 'ready'; day: FoodDay }
+  | { kind: 'error'; error: { readonly kind: string } }
+  | { kind: 'offline' };
 /** The last loaded day per date stays visible offline (F-017 E2, G-028); in memory for the run only. */
 const loadedDays = new Map<string, FoodDay>();
 
@@ -107,7 +112,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
             ? prev
             : { key, load: cached ? { kind: 'ready', day: cached } : { kind: 'offline' } },
         );
-      } else setStored({ key, load: { kind: 'error' } });
+      } else setStored({ key, load: { kind: 'error', error: day.error } });
     });
     void foodData.getGoals().then((result) => live && result.ok && setGoals(result.value));
     return () => {
@@ -184,7 +189,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {load.kind === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
       {load.kind === 'error' ? (
         <>
-          <StatusBanner tone="error" message={t('error.generic')} />
+          <StatusBanner tone="error" message={readFailureText(load.error)} />
           <Button variant="secondary" label={t('action.retry')} onPress={reload} />
         </>
       ) : null}

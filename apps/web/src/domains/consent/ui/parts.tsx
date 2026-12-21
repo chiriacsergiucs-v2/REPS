@@ -2,7 +2,7 @@
 // and the retry block of a failed read.
 import { useEffect, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { Button } from '../../../ui-kit/index.ts';
+import { Button, readFailureText } from '../../../ui-kit/index.ts';
 
 export function Title({ children }: { children: string }): ReactElement {
   useEffect(() => {
@@ -15,10 +15,19 @@ export function Title({ children }: { children: string }): ReactElement {
   );
 }
 
-export function RetryBlock({ onRetry, text }: { onRetry: () => void; text?: string }): ReactElement {
+/** `error` is the failed read's value: a cut read shows its own message (Task 783); `text` overrides both. */
+export function RetryBlock({
+  onRetry,
+  text,
+  error,
+}: {
+  onRetry: () => void;
+  text?: string;
+  error?: { kind: string };
+}): ReactElement {
   return (
     <div className="consent__error">
-      <p role="alert">{text ?? t('error.generic')}</p>
+      <p role="alert">{text ?? readFailureText(error)}</p>
       <Button variant="secondary" onPress={onRetry}>
         {t('action.retry')}
       </Button>

@@ -14,6 +14,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import { readFailureText } from '../read-failure.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
@@ -46,19 +47,28 @@ const dayText = (weekday: NutrientTarget['weekday']): string =>
 export function TargetsSection({ accountId }: { accountId: AccountId }) {
   const theme = useTheme();
   const { today, online } = useJournalContext();
-  const [stored, setStored] = useState<{ key: string; targets: NutrientTarget[] | null } | null>(null);
+  const [stored, setStored] = useState<{
+    key: string;
+    targets: NutrientTarget[] | null;
+    error?: { readonly kind: string };
+  } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<TargetDraft>({ nutrient: null, amount: '', weekday: '', effectiveFrom: today });
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [saved, setSaved] = useState(false);
   const targets = stored?.key === accountId ? stored.targets : null;
-  const failed = stored?.key === accountId && stored.targets === null;
+  const failed = stored?.key === accountId && stored.targets === null ? stored : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     let live = true;
     void foodData.getNutrientTargets({ accountId }).then((result) => {
-      if (live) setStored({ key: accountId, targets: result.ok ? result.value : null });
+      if (live)
+        setStored(
+          result.ok
+            ? { key: accountId, targets: result.value }
+            : { key: accountId, targets: null, error: result.error },
+        );
     });
     return () => {
       live = false;
@@ -93,7 +103,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
       <AppText accessibilityRole="header" color="muted">
         {t('food.targets.title')}
       </AppText>
-      {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
       {targets && targets.length === 0 ? <AppText color="muted">{t('food.targets.empty')}</AppText> : null}
       {targets?.map((target) => (
         <AppText key={target.id}>

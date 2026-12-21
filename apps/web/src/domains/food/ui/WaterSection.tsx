@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, EmptyState, MenuButton, TextField, useToast } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, MenuButton, readFailureText, TextField, useToast } from '../../../ui-kit/index.ts';
 import type { CivilDate } from '@reps/shared/time';
 import {
   validateWaterAmount,
@@ -34,7 +34,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
   const { data, accountId, date, zone, online } = props;
   const toast = useToast();
   const [day, setDay] = useState<WaterDay | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -49,8 +49,8 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
       if (!live) return;
       if (result.ok) {
         setDay(result.value);
-        setFailed(false);
-      } else setFailed(true);
+        setFailed(null);
+      } else setFailed({ error: result.error });
     });
     return () => {
       live = false;
@@ -152,7 +152,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
           {message}
         </p>
       ) : null}
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
       {day && day.entries.length === 0 ? <EmptyState text={t('food.water.empty')} /> : null}
       {day && day.entries.length > 0 ? (
         <ul className="food__list">

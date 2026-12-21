@@ -66,7 +66,7 @@ export function ConnectionsScreen() {
       <ConnectedBanner onOpen={(id) => router.push(`/sharing/${id}`)} />
       <AppText accessibilityRole="header">{t('conn.myTrainers')}</AppText>
       {connections.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
-      {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} /> : null}
+      {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
       {connections.status === 'ready' && trainers.length === 0 ? (
         <AppText color="muted">{t('conn.noTrainers')}</AppText>
       ) : null}
@@ -98,7 +98,7 @@ export function ConnectionsScreen() {
           </View>
         </>
       ) : null}
-      {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} /> : null}
+      {pending.status === 'error' ? <RetryBlock onRetry={reloadPending} error={pending.error} /> : null}
       <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
       {pendingCount > 0 ? (
         <ListRow title={t('conn.pending', { n: String(pendingCount) })} onPress={() => router.push('/pending')} />

@@ -20,3 +20,14 @@ export {
   validateEmail,
 } from './model/index.ts';
 export { identityData, type DashboardLayoutRecord, type IdentityData, type LayoutRefusal } from './data/index.ts';
+export {
+  createDashboardController,
+  type DashboardContext,
+  type DashboardController,
+  type DashboardLayoutData,
+  type DashboardLayoutStore,
+  type DashboardPlatform,
+  type DashboardReadContext,
+  type DashboardSnapshot,
+  type DashboardSync,
+} from './data/index.ts';

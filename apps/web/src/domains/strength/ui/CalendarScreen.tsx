@@ -26,14 +26,16 @@ function dayName(date: CivilDate): string {
 
 export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }): ReactElement {
   const { data, nav, now, zone } = ctx;
-  const [days, setDays] = useState<CalendarDay[] | 'loading' | 'failed'>('loading');
+  const [days, setDays] = useState<CalendarDay[] | 'loading' | 'failed' | 'truncated'>('loading');
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
   const today = civilDateAt(now(), zone);
 
   useEffect(() => {
     let live = true;
-    void data.calendarDays().then((r) => live && setDays(r.ok ? r.value : 'failed'));
+    void data
+      .calendarDays()
+      .then((r) => live && setDays(r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed'));
     return () => {
       live = false;
     };
@@ -70,6 +72,7 @@ export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: Ci
       <DateStepper mode="month" value={month} onChange={go} />
       {days === 'loading' ? <LoadingState rows={5} /> : null}
       {days === 'failed' ? <p role="alert">{t('calendar.offlineNotLoaded')}</p> : null}
+      {days === 'truncated' ? <p role="alert">{t('state.truncated')}</p> : null}
       {Array.isArray(days) ? (
         <table className="strength__calendar">
           <thead>

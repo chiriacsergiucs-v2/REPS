@@ -4,14 +4,14 @@
 // server-confirmed grants (C-CO-12). Session rows show the date and the exercise names, never a count (BR-025, D-353).
 // Offline, no client data is shown from cache (ADR-011); a revocation seen on refetch removes the rows (BR-024).
 // 390 px stacked; 1280 px the note and CMP-170 on the left (320 px), the sessions and food on the right (G-057).
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { PreparationNotePanel } from '../domains/coaching/index.ts';
 import { SharingSummary, sharedCategories, type Connection } from '../domains/consent/index.ts';
 import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { civilDateAt, type CivilDate } from '@reps/shared/time';
-import { Button, DeniedState, EmptyState, ListRow, LoadingState } from '../ui-kit/index.ts';
+import { Button, DeniedState, EmptyState, ListRow, LoadingState, readFailureText } from '../ui-kit/index.ts';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-shared.ts';
@@ -19,7 +19,10 @@ import { clientLabel, coachingSwitches, dayText, deviceZone } from './trainer-sh
 export const clientPath = (relationshipId: string): string => `/conexiuni/client/${encodeURIComponent(relationshipId)}`;
 
 type Conn =
-  { status: 'loading' } | { status: 'ready'; value: Connection } | { status: 'missing' } | { status: 'error' };
+  | { status: 'loading' }
+  | { status: 'ready'; value: Connection }
+  | { status: 'missing' }
+  | { status: 'error'; error: { readonly kind: string } };
 
 /** The pair as the trainer of it, refetched on focus; any other answer is "not found" (D-424). */
 export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
@@ -34,7 +37,7 @@ export function useTrainerConnection(relationshipId: Uuid): [Conn, () => void] {
         setState(
           found.value.myPosition === 'trainer' ? { status: 'ready', value: found.value } : { status: 'missing' },
         );
-      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error' });
+      else setState(found.error.kind === 'not_found' ? { status: 'missing' } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;
@@ -62,7 +65,7 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   if (conn.status === 'error') {
     return (
       <div className="screen">
-        <p role="alert">{t('error.generic')}</p>
+        <p role="alert">{readFailureText(conn.error)}</p>
         <Button variant="secondary" onPress={reload}>
           {t('action.retry')}
         </Button>
@@ -107,7 +110,13 @@ export function ClientPage({ relationshipId }: { relationshipId: Uuid }): ReactE
   );
 }
 
-type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error' };
+/** Task 782: the session list reads a page of 20 and one more, which tells whether "more" shows (as SCR-020). */
+const PAGE = 20;
+
+type Rows =
+  | { status: 'loading' }
+  | { status: 'ready'; value: WorkoutSession[] }
+  | { status: 'error'; error: { readonly kind: string } };
 
 function Workouts({ connection, online, today }: { connection: Connection; online: boolean; today: CivilDate }) {
   const { data } = useServices();
@@ -121,13 +130,15 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   }
   const [rows, setRows] = useState<Rows>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [shown, setShown] = useState(PAGE);
+  const readSize = useRef(PAGE + 1);
   const clientId: AccountId = connection.clientId;
 
   useEffect(() => {
     if (!shared || !online) return;
     let live = true;
-    void data.strengthTrainer.listClientSessions(clientId).then((found) => {
-      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error' });
+    void data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current }).then((found) => {
+      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;
@@ -137,6 +148,13 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
   const retry = () => {
     setRows({ status: 'loading' });
     setAttempt((n) => n + 1);
+  };
+
+  const showMore = async () => {
+    readSize.current = shown + PAGE + 1;
+    const found = await data.strengthTrainer.listClientSessions(clientId, { limit: readSize.current });
+    setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
+    setShown((n) => n + PAGE);
   };
 
   return (
@@ -152,7 +170,7 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
         <LoadingState rows={2} />
       ) : rows.status === 'error' ? (
         <p>
-          <span>{t('error.generic')}</span>{' '}
+          <span>{readFailureText(rows.error)}</span>{' '}
           <Button variant="text" onPress={retry}>
             {t('action.retry')}
           </Button>
@@ -160,17 +178,24 @@ function Workouts({ connection, online, today }: { connection: Connection; onlin
       ) : rows.value.length === 0 ? (
         <EmptyState text={t('client.noSessions')} />
       ) : (
-        <ul className="list">
-          {rows.value.map((s) => (
-            <li key={s.id}>
-              <ListRow
-                to={href(`${clientPath(connection.relationshipId)}/sesiune/${s.id}`)}
-                title={dayText(s.sessionDate, today)}
-                meta={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="list">
+            {rows.value.slice(0, shown).map((s) => (
+              <li key={s.id}>
+                <ListRow
+                  to={href(`${clientPath(connection.relationshipId)}/sesiune/${s.id}`)}
+                  title={dayText(s.sessionDate, today)}
+                  meta={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                />
+              </li>
+            ))}
+          </ul>
+          {rows.value.length > shown ? (
+            <Button variant="secondary" onPress={() => void showMore()}>
+              {t('workouts.loadMore')}
+            </Button>
+          ) : null}
+        </>
       )}
     </section>
   );

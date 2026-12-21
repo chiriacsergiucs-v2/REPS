@@ -1,17 +1,17 @@
-// The dashboard host's state (F-098, ADR-033, Task 758; screens.md SCR-010 › Dashboard layout). It shows the device copy
-// at once and the server copy when it arrives; the server wins (ADR-033 decision 6). Every change goes through the shared
-// model (C-PL-06) and is saved by C-ID-14 with the base revision; a stale base loads the saved version with the conflict
-// message (AC-F098-08). Reconcile drops what this build or account can no longer show and the user is told
-// (AC-F098-05). One operation id per "Gata", reused on retry until a definitive answer (BR-019).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// The dashboard host's state (F-098, ADR-033, Task 758; screens.md SCR-010 › Dashboard layout): a thin React reading of
+// the one dashboard controller of `@reps/domain-identity` (Task 791), which holds the state and the save flow and is
+// shared with the Expo app. This file hands in the web's same-device store, operation ids and the on-demand reading code.
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { layoutStore } from '@reps/device';
 import { defaultLayout } from '@reps/shared/dashboard-core';
 import type { ConnectionGrants, DashboardLayout, Surface, WidgetRegistry } from '@reps/shared/dashboard';
 import type { AccountId, OperationId } from '@reps/shared/ids';
-import type { DashboardLayoutRecord, IdentityData } from '../../domains/identity/index.ts';
-
-/** The device record: the last known layout of each surface of one account (it holds no journal content). */
-type CachedLayouts = { accountId: AccountId; layouts: Partial<Record<Surface, DashboardLayoutRecord>> };
+import {
+  createDashboardController,
+  type DashboardContext,
+  type DashboardPlatform,
+  type IdentityData,
+} from '../../domains/identity/index.ts';
 
 export type DashboardInput = {
   surface: Surface;
@@ -45,132 +45,46 @@ export type Dashboard = {
   done(): Promise<void>;
 };
 
-/** Reading a stored record is not needed for first paint (the default layout is), so it loads on demand (D-481). */
-const loadSync = () => import('./dashboard-sync.ts');
+const PLATFORM: DashboardPlatform = {
+  layoutStore,
+  newOperationId: () => crypto.randomUUID() as OperationId,
+  /** Reading a stored record is not needed for first paint (the default layout is), so it loads on demand (D-481). */
+  loadSync: () => import('./dashboard-sync.ts'),
+};
 
 export function useDashboard(input: DashboardInput): Dashboard {
   const { surface, accountId, identity, registry, known, enabled, titleOf, ready = true, connections } = input;
   const fallback = useMemo(() => defaultLayout(surface, registry), [surface, registry]);
-  const [shown, setShown] = useState<DashboardLayout>(fallback);
-  const [draft, setDraft] = useState<DashboardLayout | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [focus, setFocus] = useState<{ widgetId: string } | null>(null);
-  const revision = useRef<number | null>(null);
-  const operation = useRef<OperationId | null>(null);
-  const cache = useRef<CachedLayouts>({ accountId, layouts: {} });
-
-  /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
-  const apply = useCallback(
-    async (record: DashboardLayoutRecord) => {
-      const { readRecord } = await loadSync();
-      const grants = connections ? await connections() : [];
-      // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
-      // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
-      // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
-      if (grants === null) return;
-      revision.current = record.revision;
-      const read = readRecord(record, {
-        registry,
-        known,
-        enabled,
-        fallback,
-        titleOf,
-        connections: grants,
-      });
-      setShown(read.layout);
-      setMessage(read.message);
-    },
-    [known, enabled, registry, fallback, titleOf, connections],
+  const [controller] = useState(() => createDashboardController(PLATFORM, { accountId, fallback }));
+  const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const context = useMemo<DashboardContext>(
+    () => ({
+      surface,
+      accountId,
+      identity,
+      registry,
+      known,
+      enabled,
+      titleOf,
+      fallback,
+      ...(connections ? { connections } : {}),
+    }),
+    [surface, accountId, identity, registry, known, enabled, titleOf, fallback, connections],
   );
 
-  const remember = useCallback(
-    (record: DashboardLayoutRecord) => {
-      cache.current = { accountId, layouts: { ...cache.current.layouts, [surface]: record } };
-      void layoutStore.put<CachedLayouts>(cache.current);
-    },
-    [accountId, surface],
-  );
-
-  useEffect(() => {
-    if (!ready) return;
-    let live = true;
-    void (async () => {
-      const local = await layoutStore.get<CachedLayouts>(accountId);
-      if (!live) return;
-      const cached = local.ok ? local.value : null;
-      if (cached) cache.current = cached;
-      const copy = cached?.layouts[surface];
-      if (copy) await apply(copy);
-      const server = await identity.getDashboardLayout({ surface });
-      if (!live || !server.ok) return;
-      if (server.value) {
-        await apply(server.value);
-        remember(server.value);
-      }
-    })().catch(() => {
-      // The reading code did not load (a chunk not yet cached, offline): the default layout stays, nothing is lost.
-    });
-    return () => {
-      live = false;
-    };
-  }, [accountId, surface, identity, apply, remember, ready]);
-
-  const done = useCallback(async () => {
-    if (!draft) return;
-    const operationId = operation.current ?? (crypto.randomUUID() as OperationId);
-    operation.current = operationId;
-    setSaving(true);
-    const saved = await identity.setDashboardLayout(
-      { surface, layout: draft, baseRevision: revision.current },
-      { operationId, accountId },
-    );
-    setSaving(false);
-    if (saved.ok) {
-      operation.current = null;
-      await apply(saved.value);
-      remember(saved.value);
-      setDraft(null);
-      return;
-    }
-    const error = saved.error;
-    if (error.kind === 'stale_revision') {
-      operation.current = null;
-      await apply(error.current);
-      remember(error.current);
-      setDraft(null);
-      setMessage((await loadSync()).saveMessage(error));
-      return;
-    }
-    // A transport failure keeps the edit and the operation id for the retry; any other answer is definitive.
-    if (error.kind !== 'offline' && error.kind !== 'unconfirmed') operation.current = null;
-    setMessage((await loadSync()).saveMessage(error));
-  }, [draft, identity, surface, accountId, apply, remember]);
+  // Read on mount and again when what is read or how it is shown changes; a read in flight is dropped on change.
+  useEffect(() => (ready ? controller.load(context) : undefined), [controller, context, ready]);
 
   return {
-    layout: draft ?? shown,
-    editing: draft !== null,
-    saving,
-    message,
-    edit: () => {
-      setMessage(null);
-      setDraft(shown);
-    },
-    focus,
-    change: (next, focusId) => {
-      // A changed draft is a new save: an operation id kept after a transport failure belongs to the earlier draft.
-      operation.current = null;
-      setDraft(next);
-      setFocus(focusId ? { widgetId: focusId } : null);
-    },
-    reset: () => {
-      operation.current = null;
-      setDraft(fallback);
-    },
-    cancel: () => {
-      operation.current = null;
-      setDraft(null);
-    },
-    done,
+    layout: state.draft ?? state.shown,
+    editing: state.draft !== null,
+    saving: state.saving,
+    message: state.message,
+    focus: state.focus,
+    edit: () => controller.edit(),
+    change: (next, focusId) => controller.change(next, focusId),
+    reset: () => controller.reset(fallback),
+    cancel: () => controller.cancel(),
+    done: () => controller.done(context),
   };
 }

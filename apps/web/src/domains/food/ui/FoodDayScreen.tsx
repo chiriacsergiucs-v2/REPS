@@ -14,6 +14,7 @@ import {
   ListRow,
   LoadingState,
   MenuButton,
+  readFailureText,
   StatusTag,
   TextField,
   useToast,
@@ -136,7 +137,11 @@ function EntryRow(props: {
 
 const dayCacheKey = (date: CivilDate): string => `food-day:${date}`;
 
-type Load = { kind: 'loading' } | { kind: 'ready'; day: FoodDay } | { kind: 'error' } | { kind: 'offline' };
+type Load =
+  | { kind: 'loading' }
+  | { kind: 'ready'; day: FoodDay }
+  | { kind: 'error'; error: { readonly kind: string } }
+  | { kind: 'offline' };
 
 export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const { data, accountId, nav, date, today, online } = props;
@@ -167,7 +172,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
         setLoad((prev) =>
           prev.kind === 'ready' ? prev : cached ? { kind: 'ready', day: cached } : { kind: 'offline' },
         );
-      } else setLoad({ kind: 'error' });
+      } else setLoad({ kind: 'error', error: day.error });
     });
     return () => {
       live = false;
@@ -256,7 +261,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
       {load.kind === 'loading' ? <LoadingState rows={3} /> : null}
       {load.kind === 'error' ? (
         <div>
-          <p role="alert">{t('error.generic')}</p>
+          <p role="alert">{readFailureText(load.error)}</p>
           <Button variant="secondary" onPress={reload}>
             {t('action.retry')}
           </Button>

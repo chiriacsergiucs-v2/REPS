@@ -141,8 +141,10 @@ export function Estimated1RM({ exerciseId }: { exerciseId: string | undefined })
     <Loaded
       key={id}
       read={async () => {
-        const [sessions, exercises] = await Promise.all([ctx.data.listSessions(null, null), ctx.data.listExercises()]);
-        if (!sessions.ok || !exercises.ok) return err('read');
+        // Task 782: only the sessions that hold the exercise, with its sets; the best estimate needs no other set.
+        const [sessions, exercises] = await Promise.all([ctx.data.listExerciseSessions(id), ctx.data.listExercises()]);
+        if (!sessions.ok) return err(sessions.error);
+        if (!exercises.ok) return err(exercises.error);
         return ok({ sessions: sessions.value, exercises: exercises.value });
       }}
     >
@@ -228,7 +230,8 @@ export function ExerciseReminders(): ReactElement | null {
     <Loaded
       read={async () => {
         const [reminders, exercises] = await Promise.all([ctx.data.reminders(), ctx.data.listExercises()]);
-        if (!reminders.ok || !exercises.ok) return err('read');
+        if (!reminders.ok) return err(reminders.error);
+        if (!exercises.ok) return err(exercises.error);
         return ok({ reminders: reminders.value, exercises: exercises.value });
       }}
     >
@@ -261,7 +264,7 @@ export function RecentTrainerNotes(): ReactElement | null {
     <Loaded
       read={async () => {
         const unread = await data.coaching.listUnreadNotes();
-        if (!unread.ok) return err('read');
+        if (!unread.ok) return err(unread.error);
         const rows = await Promise.all(
           unread.value.slice(0, NOTE_SESSIONS).map(async ({ sessionId }) => {
             const notes = await data.coaching.listSessionNotes({ sessionId });

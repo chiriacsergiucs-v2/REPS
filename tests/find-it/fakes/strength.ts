@@ -149,6 +149,15 @@ export function fakeStrength(accountId: AccountId = '0b6a1e1c-6d1f-4b8e-9a51-3f3
           .map(plain),
       );
     },
+    async listExerciseSessions(exerciseId, limit) {
+      // As strength_list_exercise_sessions: the sessions that hold the exercise, with only its sets, newest first.
+      const found = live()
+        .filter((s) => s.sets.some((x) => x.exerciseId === exerciseId))
+        .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))
+        .map(plain)
+        .map((s) => ({ ...s, sets: s.sets.filter((x) => x.exerciseId === exerciseId) }));
+      return ok(limit === undefined ? found : found.slice(0, limit));
+    },
     async getSession(sessionId) {
       const found = sessions.get(sessionId);
       return found && found.deletedAt === null ? ok(plain(found)) : err({ kind: 'not_found' });

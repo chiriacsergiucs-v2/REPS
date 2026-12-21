@@ -3396,10 +3396,11 @@
       "number": 836,
       "title": "Task 769 (strength cleanup): a SQL error on a read is mapped differently by domain. consent turns sql_error into invalid with the SQLSTATE (packages/domain-consent/src/data/index.ts readError); food and strength turn it into unauthenticated (packages/domain-food/src/data/index.ts and packages/domain-strength/src/data/server.ts readError). Which rule does the owner want for every domain? Added 2026-12-20 by the full-project read: the consent data comment says nothing about the SQLSTATE reaches the screen beyond its kind, but the code returns invalid with code: sqlstate; outside consent, denied and sql_error on every callFunction or query read map to unauthenticated, so a server fault looks like signed out.",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-20, chosen in the session question picker: every domain maps a read sql_error to unconfirmed; no SQLSTATE reaches screen state and a server fault never shows as signed out. One shared readError is used in every domain (Task 790).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-20"
     },
     {
       "number": 837,

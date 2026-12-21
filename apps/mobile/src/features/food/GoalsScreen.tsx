@@ -11,6 +11,7 @@ import {
   type GoalInput,
 } from '@reps/domain-food';
 import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { readFailureText } from '../read-failure.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -53,7 +54,7 @@ function goalMessage(error: CommandError<{ kind: string }>): MessageKey {
 export function GoalsScreen() {
   const { accountId, online, today } = useJournalContext();
   const [goals, setGoals] = useState<FoodGoal[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<Draft>({
     energy: '',
@@ -73,8 +74,8 @@ export function GoalsScreen() {
       if (!live) return;
       if (result.ok) {
         setGoals(result.value);
-        setFailed(false);
-      } else setFailed(true);
+        setFailed(null);
+      } else setFailed({ error: result.error });
     });
     return () => {
       live = false;
@@ -111,7 +112,7 @@ export function GoalsScreen() {
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title">{t('food.goals.title')}</AppText>
-      {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
+      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
       {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}
       {own ? (
         <AppText>{t('food.goals.current', { energy: energyText(own.energy.value, own.energy.unit) })}</AppText>

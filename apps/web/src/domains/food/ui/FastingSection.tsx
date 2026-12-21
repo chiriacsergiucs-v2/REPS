@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { LOCALE, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
-import { Button, EmptyState, MenuButton, TextField } from '../../../ui-kit/index.ts';
+import { Button, EmptyState, MenuButton, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { fastDuration, type Fast, type FastError } from '@reps/domain-food/model';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
@@ -99,7 +99,7 @@ export function FastingSection(props: FoodContext): ReactElement {
   const { data, accountId, zone, online, now: clock } = props;
   const nowInstant = clock;
   const [fasts, setFasts] = useState<Fast[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState<Instant>(nowInstant);
   const [message, setMessage] = useState<string | null>(null);
@@ -113,8 +113,8 @@ export function FastingSection(props: FoodContext): ReactElement {
       if (!live) return;
       if (result.ok) {
         setFasts(result.value);
-        setFailed(false);
-      } else setFailed(true);
+        setFailed(null);
+      } else setFailed({ error: result.error });
     });
     return () => {
       live = false;
@@ -190,7 +190,7 @@ export function FastingSection(props: FoodContext): ReactElement {
           {message}
         </p>
       ) : null}
-      {failed ? <p role="alert">{t('error.generic')}</p> : null}
+      {failed ? <p role="alert">{readFailureText(failed.error)}</p> : null}
       {fasts && open ? (
         <div className="food__row">
           <div>

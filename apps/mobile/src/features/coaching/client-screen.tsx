@@ -10,7 +10,7 @@ import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { clientFoodHref, clientSessionHref } from '../routes.ts';
@@ -19,7 +19,10 @@ import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 
-type Rows = { status: 'loading' } | { status: 'ready'; value: WorkoutSession[] } | { status: 'error' };
+type Rows =
+  | { status: 'loading' }
+  | { status: 'ready'; value: WorkoutSession[] }
+  | { status: 'error'; error: { readonly kind: string } };
 
 export function ClientScreen() {
   const guard = useAccountGuard();
@@ -47,7 +50,7 @@ export function ClientScreen() {
   if (conn.status === 'error') {
     return (
       <Screen>
-        <RetryLine onRetry={reload} />
+        <RetryLine onRetry={reload} error={conn.error} />
       </Screen>
     );
   }
@@ -84,6 +87,9 @@ export function ClientScreen() {
   );
 }
 
+/** Task 782: the session list reads a page of 20 and one more, which tells whether "more" shows (as the workouts list). */
+const PAGE = 20;
+
 function Workouts({ connection, online }: { connection: Connection; online: boolean }) {
   const router = useRouter();
   const theme = useTheme();
@@ -98,19 +104,28 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
     if (!shared) setRows({ status: 'loading' }); // old rows never show again on a re-share, before the refetch answers
   }
   const [attempt, setAttempt] = useState(0);
+  const [shown, setShown] = useState(PAGE);
+  const readSize = useRef(PAGE + 1);
   const clientId = connection.clientId;
   const today = todayHere();
 
   useEffect(() => {
     if (!shared || !online) return;
     let live = true;
-    void strengthTrainerReads.listClientSessions(clientId).then((found) => {
-      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error' });
+    void strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current }).then((found) => {
+      if (live) setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     });
     return () => {
       live = false;
     };
   }, [clientId, shared, online, attempt, connection]);
+
+  const showMore = async () => {
+    readSize.current = shown + PAGE + 1;
+    const found = await strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current });
+    setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
+    setShown((n) => n + PAGE);
+  };
 
   return (
     <Section title={t('client.workouts')}>
@@ -124,6 +139,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
         <LoadingLine />
       ) : rows.status === 'error' ? (
         <RetryLine
+          error={rows.error}
           onRetry={() => {
             setRows({ status: 'loading' });
             setAttempt((n) => n + 1);
@@ -133,7 +149,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
         <AppText>{t('client.noSessions')}</AppText>
       ) : (
         <View style={{ gap: theme.spacing.space2 }}>
-          {rows.value.map((s) => (
+          {rows.value.slice(0, shown).map((s) => (
             <ListRow
               key={s.id}
               title={dayText(s.sessionDate, today)}
@@ -141,6 +157,9 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
               onPress={() => router.push(clientSessionHref(connection.relationshipId, s.id))}
             />
           ))}
+          {rows.value.length > shown ? (
+            <Button variant="secondary" label={t('workouts.loadMore')} onPress={() => void showMore()} />
+          ) : null}
         </View>
       )}
     </Section>

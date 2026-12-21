@@ -2,3 +2,4 @@
 // The tests that replace the door mock `@reps/backend/backend`; the commands are `@reps/backend/commands`.
 export * from './backend.ts';
 export * from './commands/index.ts';
+export * from './read-error.ts';

@@ -3,7 +3,7 @@
 // decimal text, a macro no entry carries is null, never 0), and the nutrient rows of the range from the owner-only view
 // `food_day_nutrients`. The device recomputes nothing (Task 218 AC 2). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the screens take it as a prop. An inverted range is a typed error from the function.
-import { callFunction, query } from '@reps/backend';
+import { callFunction, query, readError, type Truncated } from '@reps/backend';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
@@ -20,7 +20,10 @@ export interface FoodSeriesReads {
   /** Days with entries between two civil dates, inclusive, oldest first; a day with none has no element. */
   getDailySeries(from: CivilDate, to: CivilDate): Promise<Result<SeriesDay[], SeriesReadError>>;
   /** The nutrient rows of the same range, one `DayNutrients` per date that has rows. */
-  getNutrientSeries(from: CivilDate, to: CivilDate): Promise<Result<DayNutrients[], Unauthenticated | Transport>>;
+  getNutrientSeries(
+    from: CivilDate,
+    to: CivilDate,
+  ): Promise<Result<DayNutrients[], Unauthenticated | Transport | Truncated>>;
 }
 
 type RawDay = {
@@ -39,8 +42,7 @@ type NutrientRow = {
 export const foodSeriesReads: FoodSeriesReads = {
   async getDailySeries(from, to) {
     const outcome = await callFunction('food_daily_series', { p_from: from, p_to: to });
-    if (outcome.kind === 'offline' || outcome.kind === 'unconfirmed') return err({ kind: outcome.kind });
-    if (outcome.kind !== 'answer') return err({ kind: 'unauthenticated' });
+    if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as
       { ok: true; value: { days: RawDay[] } } | { ok: false; error: { kind: string; field?: string } };
     if (!body.ok) {
@@ -79,14 +81,7 @@ export const foodSeriesReads: FoodSeriesReads = {
       {},
       { column: 'journal_date', from, to },
     );
-    if (!rows.ok)
-      return err(
-        rows.error.kind === 'sql_error'
-          ? { kind: 'unauthenticated' }
-          : rows.error.kind === 'truncated'
-            ? { kind: 'unconfirmed' }
-            : rows.error,
-      );
+    if (!rows.ok) return err(readError(rows.error));
     const byDate = new Map<CivilDate, DayNutrientLine[]>();
     for (const row of rows.value) {
       if (row.journalDate < from || row.journalDate > to) continue;

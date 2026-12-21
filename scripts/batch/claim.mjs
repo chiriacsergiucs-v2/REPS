@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Conflict guard for parallel goal batches (goals/ledger-rest-2026-12-21.md, G0).
 // Claims live in the git common dir, so every worktree of one checkout shares them.
-//   claim <batch> <path...>        take files or folders; exit 1 on overlap with a live batch or a hot file
+//   claim <batch> <path...>        take files (a folder only with --folder); exit 1 on overlap with a live batch or a hot file
 //   items <batch> <item...>        register the batch's items for progress
 //   done <batch> <item>            mark an item done and print the progress line
 //   progress [batch]               print "<batch>: X/Y done" and one line per item
 //   next-migration <batch>         hand out a unique migration timestamp above all others
+//   next-contract-id <batch> <family>  hand out the next free contract id of a family (ID, CH, FO, ST, TR ...), above docs/flow-04/contracts.md and every id already handed out
 //   check <batch> [base]           exit 1 when the diff against base leaves the claims or touches a hot file
 //   release <batch>                end the batch (frees its claims; allocated timestamps stay taken)
 // A batch holds its claims until `release`; there is no expiry. Run from anywhere in the checkout: paths are repo-root relative.
@@ -37,6 +38,7 @@ const dir = () => {
 };
 const file = (batch) => join(dir(), `${batch}.json`);
 const allocLog = () => join(dir(), '.allocated.json');
+const contractLog = () => join(dir(), '.contract-ids.txt');
 const allocated = () => (existsSync(allocLog()) ? JSON.parse(readFileSync(allocLog(), 'utf8')) : []);
 const writeAtomic = (f, text) => {
   const tmp = `${f}.${process.pid}.tmp`;
@@ -135,7 +137,8 @@ export function main(argv) {
     for (const s of list) for (const l of progressLines(s)) out(l);
     return;
   }
-  if (!cmd || !batch) fail('usage: claim.mjs <claim|items|done|progress|next-migration|check|release> <batch> ...');
+  if (!cmd || !batch)
+    fail('usage: claim.mjs <claim|items|done|progress|next-migration|next-contract-id|check|release> <batch> ...');
   if (!/^[A-Za-z0-9_-]+$/.test(batch)) fail(`bad batch name ${batch}: use letters, digits, - and _`);
   try {
     return run(cmd, batch, rest);
@@ -150,8 +153,11 @@ function run(cmd, batch, rest) {
     if (!rest.length) fail('claim: no paths');
     return withLock(() => {
       const s = load(batch);
-      const mine = rest.map(norm);
+      const folderOk = rest.includes('--folder');
+      const mine = rest.filter((r) => r !== '--folder').map(norm);
       for (const p of mine) {
+        if (!folderOk && existsSync(p) && statSync(p).isDirectory())
+          fail(`claim: ${p} is a folder; claim the files you edit, or pass --folder to take the whole folder`);
         if (isHot(p))
           fail(`claim: ${p} is a hot file; only the host edits it (write a fragment to .batch-out/${batch}/)`);
         for (const o of all().filter((x) => x.batch !== batch)) {
@@ -197,6 +203,21 @@ function run(cmd, batch, rest) {
       out(next);
     });
   }
+  if (cmd === 'next-contract-id') {
+    const family = (rest[0] ?? '').toUpperCase();
+    if (!/^[A-Z]{2}$/.test(family)) fail('next-contract-id: give a family such as ID, CH, FO, ST or TR');
+    return withLock(() => {
+      const docs = ['docs/flow-04/contracts.md']
+        .filter((f) => existsSync(f))
+        .map((f) => readFileSync(f, 'utf8'))
+        .concat(existsSync(contractLog()) ? [readFileSync(contractLog(), 'utf8')] : []);
+      const re = new RegExp(`C-${family}-(\\d+)`, 'g');
+      const top = Math.max(0, ...docs.flatMap((d) => [...d.matchAll(re)].map((m) => Number(m[1]))));
+      const next = `C-${family}-${String(top + 1).padStart(2, '0')}`;
+      writeAtomic(contractLog(), `${existsSync(contractLog()) ? readFileSync(contractLog(), 'utf8') : ''}${next}\n`);
+      out(next);
+    });
+  }
   if (cmd === 'check') {
     if (!existsSync(file(batch))) fail(`check: unknown batch ${batch}`);
     const s = load(batch);
@@ -206,8 +227,17 @@ function run(cmd, batch, rest) {
       ...gitZ('ls-files', '--others', '--exclude-standard', '-z', '--full-name'),
     ]);
     const bad = [];
+    const added = new Set([
+      ...gitZ('diff', '--no-renames', '--diff-filter=A', '--name-only', '-z', base),
+      ...gitZ('ls-files', '--others', '--exclude-standard', '-z', '--full-name'),
+    ]);
     for (const p of changed) {
       if (p.startsWith('.batch-out/')) continue;
+      // a NEW per-batch key file (packages/i18n/src/ro-<batch>.ts) is not hot: only the merged tables are
+      if (added.has(p) && HOT_RE.some((r) => r.test(p)) && !HOT.some((h) => p.startsWith(h))) {
+        if (!s.files.some((f) => covers(f, p))) bad.push(`${p}: outside claims`);
+        continue;
+      }
       if (isHot(p)) bad.push(`${p}: hot file`);
       else if (p.startsWith(`${MIGRATIONS}/`)) {
         if (!s.migrations.some((m) => p.startsWith(`${MIGRATIONS}/${m}_`)))

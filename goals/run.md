@@ -57,14 +57,24 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
    takes migration timestamps from `next-migration <batch>`, and passes `check <batch> origin/main` before its
    commit is cherry-picked. Hot files (`planning/`, `docs/flow-04/contracts.md`, `supabase/tests/api_surface.sql`,
    `supabase/tests/data_paths.json`, `packages/i18n/src/ro*`, `docs/goal-progress.md`, `pnpm-lock.yaml`) are edited
-   only by the host, serially: a worker writes its planning export, test-gap rows, contracts line and i18n keys as
-   fragments under `.batch-out/<batch>/`. Progress: `done <batch> <item>` prints `<batch>: X/Y done`;
+   only by the host, serially: a worker writes its planning export, test-gap rows and contracts line as
+   fragments under `.batch-out/<batch>/`. i18n keys go in a **new file per batch** (`packages/i18n/src/ro-<batch>.ts`, exported in
+   `packages/i18n/package.json`), which `check` does not treat as hot; the merged `ro*` tables stay host-only. Contract ids
+   come from `node scripts/batch/claim.mjs next-contract-id <batch> <family>` (ID, CH, FO, ST, TR), never picked by hand
+   (`docs:check` does not catch a duplicate). Claim the files you edit, not folders (`claim` refuses a folder without
+   `--folder`). New SQL: `supabase/tests/api_surface.sql` inserts go before the check that reads them (after the last
+   existing `insert into tap.exposed_function`), and a new index on a shared table (`food_entries`, `strength_sessions`)
+   needs a T-199 plan check first, since it can change the plans `supabase/tests/query_plans.sql` asserts. Progress: `done <batch> <item>` prints `<batch>: X/Y done`;
    `pnpm batch:progress` lists every batch and item. A claim lasts until `release <batch>` (no expiry); an allocated timestamp stays taken after release. `check` (`pnpm batch:check <batch> origin/main`) diffs against the merge base, fails on a hot file, on a path outside the claims and on a migration whose timestamp was not allocated to the batch; the host skips it for its own hot-file edits.
 4. **Estimate four plans** (D-730): Sequential, Batched, Parallel and Mixed, in tokens, each marked "estimate", with
    the basis of §7.3.1 (context read per task; a batch reads shared context once; a parallel agent pays its own brief
    and context again).
 5. **Report in the chat before starting**: one line per plan with its estimate, the plan of this run (batches of at
    most five, run in parallel) and its cost against Sequential. Then start at once.
+   **Local checks beyond the fast set.** When a batch changes `planning/`, `docs/flow-02/features.json`, `docs/flow-04/` or
+   `docs/flow-10/`, also run `pnpm test:unit` before the push: the planning.json size bound, the scope closure and the
+   domain-edge tests fail only there (three red CI runs in the run of 2026-12-21). The host keeps task evidence and
+   history notes short for the same reason (`tests/research/plan-dashboard-data.test.ts` bound, 1.5 MB).
 6. **Run maker for each task**, then **run the batches in parallel** (one agent per batch, in its own worktree), each
    batch with the `build` skill: plan, architecture check where the batch touches `supabase/`,
    `src/platform` or a contract, implement, no new tests, gap rows, `pnpm docs:generate` once, the fast Local checks
@@ -72,6 +82,9 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
    its cause, merge when green.
 7. **Update the planning store** in the same pull request: each task's status (`done` with evidence: pull request and
    CI run; `partly done` with what is left as a new task), a history note, and the run plan.
+   **Branch and events.** After a pull request merges, never reuse its branch name: start `claude/<topic>-<timestamp>`
+   from the new `main`. Before acting on a CI event, compare its `head_sha` to the pull request's current head
+   (`gh api repos/<owner>/<repo>/pulls/<n> --jq .head.sha`); an event for an older head is history, not a failure.
 8. **After each merge**, read the ready list again: a task unblocked by the merge joins the next batch.
 9. **End report**: per task, pushed, merged, deployed and live-verified stated separately; the sequential and the
    selected estimate again, and the tokens actually used when the session reports them, else "actual: unverified".

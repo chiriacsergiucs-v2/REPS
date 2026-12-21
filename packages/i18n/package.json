@@ -9,6 +9,7 @@
     "./activity": "./src/ro-activity.ts",
     "./export-food": "./src/ro-export-food.ts",
     "./reassign": "./src/ro-reassign.ts",
+    "./reminders": "./src/ro-reminders.ts",
     "./widgets": "./src/ro-widgets.ts"
   },
   "dependencies": {

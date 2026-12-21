@@ -3550,7 +3550,7 @@
     },
     {
       "number": 852,
-      "title": "Sweep 2026-12-21: accept ADR-040 (a source-only @reps/app-core package for helpers web and mobile both need)? Recommended: accept; it removes the copies that keep drifting.",
+      "title": "Sweep 2026-12-21: accept ADR-041 (a source-only @reps/app-core package for helpers web and mobile both need)? Recommended: accept; it removes the copies that keep drifting.",
       "kind": "decision",
       "status": "open",
       "answer": null,

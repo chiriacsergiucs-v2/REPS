@@ -5,6 +5,7 @@ import type {
   DashboardLayoutRecord,
   HealthConsent,
   IdentityData,
+  NotificationPreference,
   Profile,
   RecallState,
   Session,
@@ -33,6 +34,8 @@ export interface FakeIdentity extends IdentityData {
   recall: RecallState | null;
   /** The `dismissedOn` of each dismissal sent. */
   recallDismissals: CivilDate[];
+  /** The stored notification preferences (C-ID-19, C-ID-20), one per kind. */
+  preferences: NotificationPreference[];
 }
 
 export interface FakeIdentityOptions {
@@ -76,6 +79,7 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
     layoutSaves: [],
     recall: { recallDismissedUntil: '2099-01-01' as CivilDate, revision: 1 },
     recallDismissals: [],
+    preferences: [],
     expire() {
       fake.session = null;
       for (const notify of listeners) notify(null);
@@ -121,6 +125,22 @@ export function fakeIdentity(options: FakeIdentityOptions = {}): FakeIdentity {
       fake.calls.push('getRecallState');
       if (options.offline) return err({ kind: 'offline' });
       return ok(fake.recall);
+    },
+    async getNotificationPreferences() {
+      fake.calls.push('getNotificationPreferences');
+      if (options.offline) return err({ kind: 'offline' });
+      return ok([...fake.preferences]);
+    },
+    async saveNotificationPreference({ draft, baseRevision }) {
+      fake.calls.push('saveNotificationPreference');
+      if (options.offline) return err({ kind: 'offline' });
+      const current = fake.preferences.find((p) => p.kind === draft.kind) ?? null;
+      if ((current?.revision ?? 0) !== baseRevision) {
+        return err({ kind: 'stale_revision', currentRevision: current?.revision ?? 0, current });
+      }
+      const saved: NotificationPreference = { ...draft, revision: baseRevision + 1 };
+      fake.preferences = [...fake.preferences.filter((p) => p.kind !== draft.kind), saved];
+      return ok(saved);
     },
     async dismissRecall({ dismissedOn }) {
       fake.calls.push('dismissRecall');

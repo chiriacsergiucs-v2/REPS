@@ -166,7 +166,20 @@ insert into tap.exposed_function values
   ('public.workspace_record_repository_attempt(smallint,uuid,text,text,text)'),        -- WS-20 repository sync (DP-05)
   ('public.workspace_request_wp(smallint,uuid,jsonb)'),                                -- WS-24 work-package request
   ('public.workspace_settle_wp_request(smallint,uuid,text,text)'),                     -- WS-24 work-package request
-  ('public.workspace_list_wp_requests(smallint)');                                     -- WS-24 work-package request
+  ('public.workspace_list_wp_requests(smallint)');
+-- notification preferences (Task 108, F-009); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.identity_get_notification_preferences()'),                  -- C-ID-19 (Task 108)
+  ('public.identity_save_notification_preference(uuid,jsonb)');        -- C-ID-20 (Task 108)
+-- coaching digest (Task 300, F-072); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.coaching_digest_list()'),                                   -- C-CH-19 (Task 300)
+  ('public.coaching_mark_client_seen(uuid,jsonb)');
+-- activity source preference and imported activities (Task 277, F-126); one statement of its own.
+insert into tap.exposed_function values
+  ('public.transfer_set_activity_source_preference(uuid,text,text)'),
+  ('public.transfer_list_imported_activities()'),
+  ('public.transfer_list_activity_source_preferences()');                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

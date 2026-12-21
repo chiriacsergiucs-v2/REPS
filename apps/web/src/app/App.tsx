@@ -29,6 +29,7 @@ import { COACHING_ROUTES } from './routes-coaching.ts';
 import { FOOD_ROUTES } from './routes-food.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
+import { SETTINGS_PATHS, SETTINGS_ROUTES } from './routes-settings.ts';
 import type { RouteDef } from './route-def.ts';
 import { href, RouterProvider, useRouter } from './router.tsx';
 import { defaultServices, ServicesProvider, useServices, type AppServices } from './services.tsx';
@@ -54,13 +55,14 @@ const CoachingRoute = lazyRoute(() => import('./screens-coaching.tsx').then((m) 
 const TransferRoute = lazyRoute(() => import('./screens-transfer.tsx').then((m) => m.TransferRoute));
 const WeeklyRoute = lazyRoute(() => import('./routes/WeeklySummary.tsx').then((m) => m.WeeklySummary));
 const HistoryRoute = lazyRoute(() => import('./routes/History.tsx').then((m) => m.History));
+const SettingsRoute = lazyRoute(() => import('./screens-settings.tsx').then((m) => m.SettingsRoute));
 const AdminRoute = lazyRoute(() => import('./screens-admin.tsx').then((m) => m.AdminRoute));
 
 /** Loads every route chunk now (tests render routes synchronously after it). */
 export function preloadRouteChunks(): Promise<unknown> {
   return Promise.all(
-    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, AdminRoute, WeeklyRoute, HistoryRoute].map((route) =>
-      route.preload(),
+    [FoodRoute, StrengthRoute, CoachingRoute, TransferRoute, SettingsRoute, AdminRoute, WeeklyRoute, HistoryRoute].map(
+      (route) => route.preload(),
     ),
   );
 }
@@ -73,6 +75,7 @@ function domainScreen(id: string, params: Record<string, string>): ReactElement 
   if (owns(STRENGTH_ROUTES, id)) return <StrengthRoute routeId={id} params={params} />;
   if (owns(COACHING_ROUTES, id)) return <CoachingRoute routeId={id} params={params} />;
   if (owns(TRANSFER_ROUTES, id)) return <TransferRoute routeId={id} />;
+  if (owns(SETTINGS_ROUTES, id)) return <SettingsRoute routeId={id} />;
   return <NotFound />;
 }
 
@@ -127,6 +130,10 @@ function SignInRoute(): ReactElement {
 const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_023__ ? [{ to: href('/cont/import'), labelKey: 'account.import' } as const] : []),
   ...(__FEATURE_F_060__ ? [{ to: href('/cont/export'), labelKey: 'account.export' } as const] : []),
+  ...(__FEATURE_F_009__
+    ? [{ to: href(SETTINGS_PATHS.notifications), labelKey: 'account.notifications' } as const]
+    : []),
+  ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
   { to: href(PATHS.about), labelKey: 'legal.aboutLink' },
 ];

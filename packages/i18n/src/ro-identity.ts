@@ -23,6 +23,7 @@ export const roIdentity = {
   'consent.withdrawnBanner':
     'Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele.',
   'consent.giveAgain': 'Dă din nou acordul',
+  'account.notifications': 'Notificări',
   'account.consent.title': 'Date de sănătate',
   'account.consent.given': 'Acord dat pe {date}.',
   'account.consent.withdrawn': 'Acord retras pe {date}.',

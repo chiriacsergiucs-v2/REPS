@@ -1,4 +1,4 @@
-# ADR-040: A legal home for helpers that web and mobile both need
+# ADR-041: A legal home for helpers that web and mobile both need
 
 - Status: Proposed (owner decision required; nothing is built, `tests/architecture/rules.ts` and `docs/flow-04/domains.md` are unchanged)
 - Date: 2026-12-21 · Stage: decision record; change class C4 (a package edge; EN-7 says the matrix and `domains.md` change together)

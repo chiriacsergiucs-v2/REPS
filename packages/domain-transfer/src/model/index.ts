@@ -58,3 +58,12 @@ export {
   type LoadDraft,
   type WizardState,
 } from './wizard.ts';
+export { fitActivitiesFrom } from './fit.ts';
+export {
+  ACTIVITY_KIND_ALL,
+  activitySources,
+  newActivities,
+  orderActivities,
+  previewActivities,
+  type ActivityPreviewRow,
+} from './activities.ts';

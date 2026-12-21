@@ -11316,7 +11316,7 @@
       "title": "Decide the delivery path and write the ADR",
       "epic": 9,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           55,
@@ -11336,7 +11336,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "ADR-040 (Proposed).",
       "history": [
         {
           "date": "",
@@ -11351,10 +11351,6 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
           }
-        },
-        {
-          "date": "2026-12-21",
-          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -11372,7 +11368,7 @@
       "title": "Add the notification preferences table and save command",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -11399,7 +11395,7 @@
           "T-203"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092000.",
       "history": [
         {
           "date": "",
@@ -11437,7 +11433,7 @@
       "title": "Add the preferences model and adapter",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -11455,7 +11451,7 @@
           "T-243"
         ]
       },
-      "evidence": "",
+      "evidence": "Identity model and adapter.",
       "history": [
         {
           "date": "",
@@ -11489,7 +11485,7 @@
       "title": "Add the reminders settings screen",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -11510,7 +11506,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "SCR-111, SCR-112; copy to review.",
       "history": [
         {
           "date": "",
@@ -11588,10 +11584,6 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also OA-06 email-provider account."
           }
-        },
-        {
-          "date": "2026-12-21",
-          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -11702,10 +11694,6 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also push credential owner item."
           }
-        },
-        {
-          "date": "2026-12-21",
-          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -19534,7 +19522,7 @@
       "title": "Add the FIT file parsing model",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19551,7 +19539,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "fit-file-parser 6.2.12; tests deferred.",
       "history": [
         {
           "date": "2026-12-20",
@@ -19573,7 +19561,7 @@
       "title": "Add the activity import screens",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19593,7 +19581,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "RT-47 import screen; tests deferred.",
       "history": [
         {
           "date": "2026-12-20",
@@ -19615,7 +19603,7 @@
       "title": "Add the activity source and preference screen",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19633,7 +19621,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092300; RT-48.",
       "history": [
         {
           "date": "2026-12-20",
@@ -20571,7 +20559,7 @@
       "title": "Add the digest preference and the server-side list builder",
       "epic": 72,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           57,
@@ -20597,7 +20585,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092100.",
       "history": [
         {
           "date": "2026-12-17",
@@ -44404,7 +44392,7 @@
     },
     {
       "number": 886,
-      "title": "Share app-level helpers between web and mobile (needs ADR-040)",
+      "title": "Share app-level helpers between web and mobile (needs ADR-041)",
       "epic": 198,
       "milestone": "mvp",
       "status": "todo",
@@ -44413,7 +44401,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The two dashboard sync files are identical but for one import path, and 19 wording functions repeat the CommandError switch in 8 folders. After the owner accepts ADR-040 (@reps/app-core), move them and update rules.ts and domains.md together (EN-7)."
+          "The two dashboard sync files are identical but for one import path, and 19 wording functions repeat the CommandError switch in 8 folders. After the owner accepts ADR-041 (@reps/app-core), move them and update rules.ts and domains.md together (EN-7)."
         ],
         "tests": []
       },

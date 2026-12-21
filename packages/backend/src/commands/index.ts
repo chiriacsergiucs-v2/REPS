@@ -20,6 +20,8 @@ export type CommandName =
   | 'identity_set_dashboard_layout'
   // recall sheet dismissal (Task 222, C-ID-16)
   | 'identity_dismiss_recall'
+  // notification preferences (Task 108, C-ID-20)
+  | 'identity_save_notification_preference'
   // admin app settings (Task 694)
   | 'admin_set_app_setting'
   // food (WP-031..WP-035)
@@ -76,6 +78,9 @@ export type CommandName =
   | 'strength_set_activity_deleted'
   // transfer (WP-064)
   | 'transfer_import_batch'
+  // transfer activity import and source preference (Tasks 274, 277; F-126, C-TR-13)
+  | 'transfer_import_activities'
+  | 'transfer_set_activity_source_preference'
   // transfer undo (Task 198, C-TR-12)
   | 'transfer_undo_import'
   // coaching (WP-055, WP-056, WP-057)

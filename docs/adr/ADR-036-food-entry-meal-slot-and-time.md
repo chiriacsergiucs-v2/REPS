@@ -1,7 +1,7 @@
 # ADR-036: Meal slots as a reference table; widen FoodEntry with slot and entry time; extend `food_revise_entry`
 
-- Status: Proposed (owner decision G4, 2026-12-20, fixes the slot model; the ADR itself is not yet accepted). Nothing is
-  built.
+- Status: Accepted (owner decision 2026-12-21, Question 787; the slot model was fixed by decision G4, 2026-12-20). Nothing
+  is built.
 - Date: 2026-12-20 · Stage: decision record; change class C4 (FoodEntry contract type, a new reference table, migration on
   an existing table)
 - Evidence: `planning/tasks.json` Tasks 202 and 230; `planning/questions.json` Questions 63, 52, 53, 6; `planning/epics.json`
@@ -54,9 +54,9 @@ confirm when accepting the ADR:
    label is 1 to 40 characters after trimming (owner decision G1, 2026-12-20, Task 230); longer or empty is refused with
    a typed value, never cut. The owner reads and writes own rows only through one save command with an operation id and
    a base revision (ADR-025 rule 2; Task 230 AC 1, 2 and 4). No client role writes the table directly.
-2. **No slot list in code and no check constraint.** The initial slots a new owner starts with are not decided: Epic 106
-   names "breakfast, lunch, dinner and snacks" only in its summary wording, and no record fixes them, so this is an open
-   question (below). Nothing is seeded until the owner answers.
+2. **No slot list in code and no check constraint.** The initial slots a new owner starts with were decided by the owner on
+   2026-12-21 (Question 787): a new owner is seeded on first use with four slots, Mic dejun, Prânz, Cină and Gustări. The
+   list lives in the save command's seeding step, not in a check constraint.
 3. `food_entries` gains nullable `meal_slot_id` (a foreign key to the owner's own slot) and nullable `eaten_at`
    (timestamptz). A slot of another owner or an unknown id is refused with a typed invalid value. Renaming a slot changes
    its label only; the entries keep the id.
@@ -72,12 +72,11 @@ confirm when accepting the ADR:
 
 ## Open questions
 
-1. **The initial slots.** Which slots, if any, a new owner starts with is not decided (point 2). The owner renames and
-   adds slots; whether the owner can delete a slot that entries use, and what those entries show, is also not decided.
-2. **Slot ownership.** The owner's words are "reference table, renamable slots". This ADR reads it as one set per owner,
-   because Task 230 writes through an owner-only function. A set shared by all owners would not be renamable per person.
-   Confirm.
-3. **Time zone of `eaten_at`.** Stored as an instant (ADR-013); the display zone is the entry zone. No further rule is
+Answered by the owner on 2026-12-21 (Question 787) and moved into the decision: the initial slots (point 2); deleting a
+slot that entries use is allowed, the entries keep `eaten_at`, show no slot, and day totals do not change; the slot set is
+one per owner (Task 230 writes through an owner-only function). Still open:
+
+1. **Time zone of `eaten_at`.** Stored as an instant (ADR-013); the display zone is the entry zone. No further rule is
    needed unless the owner asks for one.
 
 Answered and removed from the first draft: the slot list (decision G4), the scope against Question 63 (this ADR is the
@@ -92,9 +91,9 @@ widening ADR for slot and time), and the day attribution of a time (Question 6, 
 
 ## Risks
 
-- Inventing initial slots; none are seeded until the owner answers.
+- Seeding slots other than the four the owner named (Question 787).
 - A time change double-counting a day; AC 5 is tested.
-- A deleted or renamed slot leaving entries without a visible slot; open question 1.
+- A deleted slot leaving entries without a visible slot: decided, they show no slot and totals stay (Question 787).
 
 ## Reversibility
 

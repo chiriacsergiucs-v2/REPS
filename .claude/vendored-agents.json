@@ -1,5 +1,5 @@
 {
-  "decision": "D-717 (docs/flow-07/operating-model.md §9), applied to subagents; owner instruction 2026-12-14: add everything-claude-code agents (curated subset), then \"list all suitable\" from the follow-up candidate list; follow-up: a11y-architect added (owner instruction 2026-12-14); follow-up: ten VoltAgent agents added (owner instruction 2026-12-21)",
+  "decision": "D-717 (docs/flow-07/operating-model.md §9), applied to subagents; owner instruction 2026-12-14: add everything-claude-code agents (curated subset), then \"list all suitable\" from the follow-up candidate list; follow-up: a11y-architect added (owner instruction 2026-12-14); follow-up: ten VoltAgent agents added (owner instruction 2026-12-21); follow-up: engineering-i18n-engineer added from agency-agents (owner instruction 2026-12-21)",
   "note": "Third-party agents, copied unchanged. They rank below code and tests in the precedence of operating-model.md §1.1: an owner decision, the APF, an ADR, a QG or a stage artifact always wins. Where an agent states a rule this repository already owns (for example tdd-guide's 80% coverage target), the repository's quality gate applies. Update by re-copying from the source at a new sha and changing 'sha' here.",
   "sources": [
     {
@@ -86,6 +86,16 @@
       "agents": ["ux-microcopy-reviewer"],
       "omitted": {
         "all others": "do not fit this stack"
+      }
+    },
+    {
+      "source": "https://github.com/msitarzewski/agency-agents",
+      "path": "engineering",
+      "sha": "dca2ec4",
+      "licence": "MIT (LICENSE-agency-agents in .claude/agents/)",
+      "agents": ["engineering-i18n-engineer"],
+      "omitted": {
+        "all others": "off-stack or overlap vendored agents and skills; files carry no tools or model front matter, so each would inherit every tool"
       }
     }
   ]

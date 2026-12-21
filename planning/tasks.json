@@ -13205,7 +13205,7 @@
       "title": "Add the personal foods adapter and screen",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -13231,11 +13231,15 @@
           "T-029"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: packages/domain-food/src/data/personal-foods.ts (listPersonalFoods over food_personal_foods under row-level security; savePersonalFood over food_save_personal_food, one operation id held across a retry), screen apps/web/src/domains/food/ui/PersonalFoodsScreen.tsx at /mancare/alimente-proprii (RT-49, SCR-072) behind F-099 at compile time and in a RouteGuard, Romanian text in packages/i18n/src/ro-food-personal.ts (proposed wording), model message keys per field, Save blocked until the basis is chosen. Not checked in a browser or bundle (tests deferred, D-729). No entry link: the drawing UI-148 shows none. Left out of the drawing: Retete tab, edit, preparation time. Test gap row 141. Pull request: goals/ready-2026-12-21b.md.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21b (hand edit of planning/tasks.json, not a plan:apply export)."
         }
       ],
       "was": [
@@ -14071,7 +14075,7 @@
       "title": "Add the week screen and the override sheet",
       "epic": 130,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14094,11 +14098,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 4 of 5 acceptance items, blocked by a missing removal command (acceptance 2). Built: apps/web/src/domains/strength/ui/ScheduleScreen.tsx at /antrenamente/program (RT-72, SCR-081) behind F-018 and F-108: week of 7 days Monday first, hard, easy or rest per day over saveScheduleDay with baseRevision of the weekday row, override sheet (move, skip, retime, intensity) over setScheduleOverride with detail null, typed message for every ScheduleError, week reloaded after each save, one operation id per pending save, live regions. Removal of an override is not buildable: migration 20261231060100 and C-ST-43..45 have only a set that upserts. Override detail (target date, new time) is defined by no source (UI-157 and SCR-081), so none is invented; owner decision needed. The screen takes backendScheduleServer directly (services.tsx has no schedule slot). Test gap row 158. Pull request: goals/ready-2026-12-21b.md.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-108 Training schedule inputs and in-week overrides selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21b (hand edit of planning/tasks.json, not a plan:apply export)."
         }
       ],
       "was": [
@@ -17641,7 +17649,7 @@
       "title": "Add the day review table, command and consent-gated read",
       "epic": 39,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           53,
@@ -17668,7 +17676,7 @@
           "T-094"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked by an owner decision for acceptance 1 on one path. Built: migration 20261231092800_food_day_reviews.sql: table food_day_reviews (client_id, journal_date, reviewed_at, revision_seen) with a select policy for the owner or private.can_read nutrition, no write grant; command food_set_day_reviewed (C-FO-66, owner = session account, operation id) storing the day revision (maximum entry revision plus count of non-deleted entries); read food_get_day_review (C-FO-67, runs as the caller) returning the mark only while the current revision equals revision_seen. Checked on a throwaway Postgres 16 with stubs: set, replay, owner read, trainer read with grant, stranger null, edit, add and delete each lapse the mark, re-mark, revoked trainer null, trainer cannot write (42501), bad inputs typed, account delete cascade. SQL tests not run in the stack (no Docker). Rulings: an empty day may be marked; no removal built. DayReview type and C-FO-66, C-FO-67 added to contracts.md. Test gap row 232. Pull request: goals/ready-2026-12-21b.md. Open: replacing an energy-only entry (food_replace_energy_only, and the goals-target replace at 20261216000100:246) inserts the new entry at revision 1 and soft-deletes the old one, so when the replaced entry was at revision 1 the day revision (maximum plus count) is unchanged and the mark survives that edit, against ADR-037 point 4; the owner's formula is kept as decided and the change (formula, or the replace functions carrying the revision forward) needs an owner decision. Other edits, adds and deletes lapse the mark (checked).",
       "history": [
         {
           "date": "2026-12-17",
@@ -17681,6 +17689,14 @@
         {
           "date": "2026-12-20",
           "note": "Not built in the ready run (batch B2): F-039 is not selected into the approved scope and ADR-037 is Proposed, so building a trainer consent-gated read path would exceed the approved scope (CLAUDE.md Scope; operating-model 7.2 items 1 and 7). Question 830 asks for the scope change and the ADR decision. Status stays todo."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21b (hand edit of planning/tasks.json, not a plan:apply export)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Energy-only replace does not lapse the mark (found in database review); left for an owner decision, formula not changed."
         }
       ],
       "was": [
@@ -21324,7 +21340,7 @@
       "title": "Add the meal ideas list to the day view",
       "epic": 149,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -21347,11 +21363,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: apps/web/src/domains/food/ui/MealIdeasScreen.tsx at /mancare/idei (RT-50, SCR-090) behind F-117 and F-017, link in the day view through an optional IdeasSlot passed only when F-117 is on; limit and unit from the day goal, sent to mealIdeasReads.getMealIdeas (the database computes the remaining energy); no goal shows a Romanian no-goal message and sends nothing; empty list shows MEAL_IDEAS_EMPTY_KEY through t(). Text in ro-food-ideas.ts (proposed wording). Not checked in a browser, accessibility scan or bundle (D-729). Left out of the drawing: Adauga and Filtreaza on an idea. Test gap row 315. Pull request: goals/ready-2026-12-21b.md.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-117 Meal ideas fitting the calorie limit selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21b (hand edit of planning/tasks.json, not a plan:apply export)."
         }
       ],
       "was": [

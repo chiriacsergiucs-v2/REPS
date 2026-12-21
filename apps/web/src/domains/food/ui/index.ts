@@ -24,3 +24,5 @@ export { RoutineScreen, type RoutineScreenProps } from './RoutineScreen.tsx';
 export { SavedMealScreen, SaveMealLink, type SavedMealScreenProps } from './SavedMealScreen.tsx';
 export { SuggestionsCard, type SuggestionsCardProps } from './SuggestionsCard.tsx';
 export { ScanFallbackSheet, type ScanFallbackReason, type ScanFallbackSheetProps } from './ScanFallbackSheet.tsx';
+export { MealIdeasLink, MealIdeasScreen, type MealIdeasScreenProps } from './MealIdeasScreen.tsx';
+export { PersonalFoodsScreen, type PersonalFoodsScreenProps } from './PersonalFoodsScreen.tsx';

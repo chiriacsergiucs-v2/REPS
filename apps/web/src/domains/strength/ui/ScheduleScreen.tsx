@@ -1,0 +1,280 @@
+// SCR-081 Training schedule (Task 158, PF-037 F-108; UI-157, C-ST-43..C-ST-45): the week as seven days, Monday first, each
+// with its type (hard, easy or rest) and an override sheet for one date. Owner-only: there is no trainer path (ADR-034
+// revision 2026-12-20). Saves are one command each with the operation id held across an unconfirmed answer (BR-019); a
+// stale revision reloads the week and says so (BR-020). The sheet sets an override with no detail: no source defines the
+// detail payload (C-ST-44), so none is invented. There is no command that removes an override, so the screen has no remove.
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { pendingKey, runWithPending, type CommandError } from '@reps/backend';
+import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
+import { civilDateAt, addDays, type CivilDate } from '@reps/shared/time';
+import type { ScheduleServer } from '@reps/domain-strength';
+import {
+  DAY_TYPES,
+  OVERRIDE_ACTIONS,
+  validateScheduleOverride,
+  weekStartOfDate,
+  weekView,
+  type DayType,
+  type OverrideAction,
+  type ScheduleDay,
+  type ScheduleError,
+  type ScheduleOverride,
+  type WeekSchedule,
+  type WeekViewDay,
+} from '@reps/domain-strength/model';
+import { BottomSheet, Button, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
+import { baseCommandMessage, Problem, type StrengthContext } from './shared.tsx';
+
+type Sheet = { date: CivilDate; action: OverrideAction | null };
+
+/** The typed message of a schedule error (every kind of C-ST-43, C-ST-44 and the common ones). */
+export function scheduleErrorKey(error: ScheduleError | CommandError<ScheduleError>): MessageKey {
+  switch (error.kind) {
+    case 'invalid':
+      if (error.code === 'no_session') return 'schedule.error.noSession';
+      switch (error.field) {
+        case 'weekday':
+          return 'schedule.error.weekday';
+        case 'dayType':
+          return 'schedule.error.dayType';
+        case 'date':
+          return 'schedule.error.date';
+        case 'action':
+          return 'schedule.error.action';
+        case 'detail':
+          return 'schedule.error.detail';
+        default:
+          return 'error.generic';
+      }
+    case 'stale_revision':
+      return 'schedule.error.stale';
+    case 'operation_conflict':
+      return 'schedule.error.conflict';
+    default:
+      return baseCommandMessage(error) ?? 'error.generic';
+  }
+}
+
+const weekdayKey = (weekday: number) => `schedule.weekday.${weekday}` as MessageKey;
+
+export function ScheduleScreen({ ctx, server }: { ctx: StrengthContext; server: ScheduleServer }): ReactElement {
+  const { accountId, now, zone } = ctx;
+  const today = civilDateAt(now(), zone);
+  const [weekStart, setWeekStart] = useState<CivilDate>(weekStartOfDate(today));
+  // The read is kept with the week it answers for, so a week change shows "loading" until its own answer arrives.
+  const [read, setRead] = useState<{ week: CivilDate; result: WeekSchedule | 'failed' } | null>(null);
+  const schedule: WeekSchedule | 'loading' | 'failed' = read && read.week === weekStart ? read.result : 'loading';
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [sheetProblem, setSheetProblem] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>('');
+
+  const load = useCallback(
+    async (week: CivilDate) => {
+      const answer = await server.readWeekSchedule(week);
+      if (!answer.ok && answer.error.kind === 'unauthenticated') ctx.sessionEnded();
+      setRead({ week, result: answer.ok ? answer.value : 'failed' });
+    },
+    [server, ctx],
+  );
+
+  useEffect(() => {
+    let live = true;
+    void server.readWeekSchedule(weekStart).then((answer) => {
+      if (!live) return;
+      if (!answer.ok && answer.error.kind === 'unauthenticated') ctx.sessionEnded();
+      setRead({ week: weekStart, result: answer.ok ? answer.value : 'failed' });
+    });
+    return () => {
+      live = false;
+    };
+    // ctx is rebuilt by the shell; only the week and the server decide a reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [server, weekStart]);
+
+  /** The text of a failed save; a stale answer, an unauthenticated one and the rest each end in a typed message. */
+  const failed = async (error: CommandError<ScheduleError>): Promise<string> => {
+    if (error.kind === 'unauthenticated') ctx.sessionEnded();
+    if (error.kind === 'stale_revision') await load(weekStart);
+    return t(scheduleErrorKey(error));
+  };
+
+  const saveDay = async (view: WeekViewDay, dayType: DayType) => {
+    if (saving) return;
+    setProblem(null);
+    setStatus('');
+    setSaving(true);
+    const baseRevision = view.day?.revision ?? 0;
+    const day = {
+      weekday: view.weekday,
+      dayType,
+      ...(view.day?.plannedRoutineId ? { plannedRoutineId: view.day.plannedRoutineId } : {}),
+    };
+    const done = await runWithPending<ScheduleDay, ScheduleError>(
+      pendingKey(accountId, 'schedule-day', String(view.weekday)),
+      { day, baseRevision },
+      (operationId) => server.saveScheduleDay({ day, baseRevision }, { operationId, accountId }),
+    );
+    setSaving(false);
+    if (!done.ok) {
+      setProblem(await failed(done.error));
+      return;
+    }
+    await load(weekStart);
+    setStatus(t('schedule.saved'));
+  };
+
+  const saveOverride = async (current: Sheet, week: WeekSchedule) => {
+    if (saving) return;
+    setSheetProblem(null);
+    const checked = validateScheduleOverride({ date: current.date, action: current.action }, week.days);
+    if (!checked.ok) {
+      setSheetProblem(t(scheduleErrorKey(checked.error)));
+      return;
+    }
+    const override = checked.value;
+    const baseRevision =
+      week.overrides.find((o) => o.date === override.date && o.action === override.action)?.revision ?? 0;
+    setSaving(true);
+    const done = await runWithPending<ScheduleOverride, ScheduleError>(
+      pendingKey(accountId, 'schedule-override', `${override.date}|${override.action}`),
+      { override, baseRevision },
+      (operationId) => server.setScheduleOverride({ override, baseRevision }, { operationId, accountId }),
+    );
+    setSaving(false);
+    if (!done.ok) {
+      setSheetProblem(await failed(done.error));
+      return;
+    }
+    setSheet(null);
+    await load(weekStart);
+    setStatus(t('schedule.saved'));
+  };
+
+  const openSheet = (date: CivilDate) => {
+    setSheetProblem(null);
+    setSheet({ date, action: null });
+  };
+
+  const view = schedule !== 'loading' && schedule !== 'failed' ? weekView(schedule) : null;
+  const sheetDay = sheet && view ? view.find((d) => d.date === sheet.date) : undefined;
+  const weekEnd = addDays(weekStart, 6);
+
+  return (
+    <section className="strength">
+      <h1 tabIndex={-1} className="screen__title">
+        {t('schedule.title')}
+      </h1>
+      <p>{t('schedule.intro')}</p>
+      <div className="strength__links">
+        <Button variant="secondary" onPress={() => setWeekStart(addDays(weekStart, -7))}>
+          {t('schedule.weekPrev')}
+        </Button>
+        <Button variant="secondary" onPress={() => setWeekStart(weekStartOfDate(today))}>
+          {t('schedule.weekNow')}
+        </Button>
+        <Button variant="secondary" onPress={() => setWeekStart(addDays(weekStart, 7))}>
+          {t('schedule.weekNext')}
+        </Button>
+      </div>
+      <h2>
+        {t('schedule.week', {
+          start: formatCivilDate(weekStart, 'dayMonth'),
+          end: formatCivilDate(weekEnd, 'dayMonth'),
+        })}
+      </h2>
+      <Problem text={problem} />
+      <div className="save-status" role="status" aria-live="polite">
+        {saving ? <span aria-busy="true">{t('state.saving')}</span> : status}
+      </div>
+      {schedule === 'loading' ? <LoadingState rows={3} /> : null}
+      {schedule === 'failed' ? (
+        <p role="alert">
+          {t('schedule.loadFailed')}{' '}
+          <Button variant="text" onPress={() => void load(weekStart)}>
+            {t('action.retry')}
+          </Button>
+        </p>
+      ) : null}
+      {view ? (
+        <ul className="strength__list">
+          {view.map((entry) => {
+            const dayName = t(weekdayKey(entry.weekday));
+            const dateText = formatCivilDate(entry.date, 'dayMonth');
+            return (
+              <li key={entry.date} className="strength__card">
+                <h3>
+                  {dayName} <span className="row__meta">{dateText}</span>
+                </h3>
+                <ChoiceGroup<DayType>
+                  legend={t('schedule.dayType.legend', { day: dayName })}
+                  value={entry.day?.dayType ?? null}
+                  options={DAY_TYPES.map((type) => ({ value: type, label: t(`schedule.dayType.${type}`) }))}
+                  onChange={(type) => void saveDay(entry, type)}
+                />
+                {entry.overrides.map((o) => (
+                  <p key={o.action}>
+                    {t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}
+                  </p>
+                ))}
+                <Button variant="text" onPress={() => openSheet(entry.date)}>
+                  {t('schedule.changeDay', { day: dayName, date: dateText })}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <BottomSheet
+        open={sheet !== null && sheetDay !== undefined}
+        title={
+          sheetDay
+            ? t('schedule.sheet.title', {
+                day: t(weekdayKey(sheetDay.weekday)),
+                date: formatCivilDate(sheetDay.date, 'dayMonth'),
+              })
+            : t('schedule.title')
+        }
+        onClose={() => setSheet(null)}
+        disabled={saving}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              busy={saving}
+              onPress={() =>
+                schedule !== 'loading' && schedule !== 'failed' && sheet && void saveOverride(sheet, schedule)
+              }
+            >
+              {t('schedule.sheet.save')}
+            </Button>
+            <Button variant="secondary" onPress={() => setSheet(null)}>
+              {t('action.cancel')}
+            </Button>
+          </>
+        }
+      >
+        <p>{t('schedule.sheet.note')}</p>
+        {sheetDay && sheetDay.overrides.length > 0 ? (
+          <>
+            <h3>{t('schedule.sheet.current')}</h3>
+            <ul>
+              {sheetDay.overrides.map((o) => (
+                <li key={o.action}>{t(`schedule.action.${o.action}`)}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <ChoiceGroup<OverrideAction>
+          legend={t('schedule.sheet.legend')}
+          appearance="radios"
+          value={sheet?.action ?? null}
+          options={OVERRIDE_ACTIONS.map((action) => ({ value: action, label: t(`schedule.action.${action}`) }))}
+          onChange={(action) => sheet && setSheet({ ...sheet, action })}
+        />
+        <Problem text={sheetProblem} />
+      </BottomSheet>
+    </section>
+  );
+}

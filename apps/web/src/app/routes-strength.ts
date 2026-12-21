@@ -25,4 +25,8 @@ export const STRENGTH_ROUTES: ReadonlyArray<RouteDef> = [
         { id: 'RT-16', pattern: '/antrenamente/calendar/:luna', auth: 'signedIn' },
       ] as const)
     : []),
+  // SCR-081 Training schedule (Task 158, F-108): its own feature, on top of the strength one.
+  ...(__FEATURE_F_018__ && __FEATURE_F_108__
+    ? ([{ id: 'RT-72', pattern: '/antrenamente/program', auth: 'signedIn' }] as const)
+    : []),
 ];

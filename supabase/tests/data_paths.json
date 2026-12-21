@@ -43,6 +43,7 @@
     "food_personal_servings",
     "food_recipes",
     "food_recipe_ingredients",
+    "food_day_reviews",
     "food_water_day_totals",
     "food_water_entries",
     "identity_health_consents",

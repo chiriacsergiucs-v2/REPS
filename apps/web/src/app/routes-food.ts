@@ -17,6 +17,10 @@ export const FOOD_PATHS = {
   analysis: '/mancare/analiza',
   /** SCR-068 routine items for the suggestions card (Task 197, PF-114). */
   routines: '/mancare/rutine',
+  /** SCR-072 personal foods (Task 141, PF-004). */
+  personalFoods: '/mancare/alimente-proprii',
+  /** SCR-090 meal ideas (Task 315, PF-056). */
+  ideas: '/mancare/idei',
 } as const;
 
 export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
@@ -35,6 +39,11 @@ export const FOOD_ROUTES: ReadonlyArray<RouteDef> = [
   // SCR-068: F-031 Scheduled food suggestions is registered but not selected, so its constant is false in every build.
   ...(__FEATURE_F_031__ && __FEATURE_F_017__
     ? ([{ id: 'RT-44', pattern: FOOD_PATHS.routines, auth: 'signedIn' }] as const)
+    : []),
+  // SCR-072 and SCR-090 are behind their own features (F-099, F-117); the ideas read the day goal, so also F-093 or F-095 (the goals route, RT-32).
+  ...(__FEATURE_F_099__ ? ([{ id: 'RT-49', pattern: FOOD_PATHS.personalFoods, auth: 'signedIn' }] as const) : []),
+  ...(__FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__)
+    ? ([{ id: 'RT-50', pattern: FOOD_PATHS.ideas, auth: 'signedIn' }] as const)
     : []),
   ...(__FEATURE_F_014__
     ? ([

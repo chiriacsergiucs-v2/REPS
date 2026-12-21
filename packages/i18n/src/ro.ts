@@ -8,6 +8,8 @@ import { roScanFallback } from './ro-scan-fallback.ts';
 import { roCamera } from './ro-camera.ts';
 import { roFoodReport } from './ro-food-report.ts';
 import { roFood } from './ro-food.ts';
+import { roFoodIdeas } from './ro-food-ideas.ts';
+import { roFoodPersonal } from './ro-food-personal.ts';
 import { roHistory } from './ro-history.ts';
 import { roImportUndo } from './ro-import-undo.ts';
 import { roIdentity } from './ro-identity.ts';
@@ -17,6 +19,7 @@ import { roLegal } from './ro-legal.ts';
 import { roMobile } from './ro-mobile.ts';
 import { roSecurity } from './ro-security.ts';
 import { roStrength } from './ro-strength.ts';
+import { roStrengthSchedule } from './ro-strength-schedule.ts';
 import { roTransfer } from './ro-transfer.ts';
 import { roWeekly } from './ro-weekly.ts';
 
@@ -111,5 +114,8 @@ export const ro = {
   ...roCamera,
   ...roFoodMore,
   ...roScanFallback,
+  ...roFoodPersonal,
+  ...roFoodIdeas,
+  ...roStrengthSchedule,
   ...roHistory,
 } as const;

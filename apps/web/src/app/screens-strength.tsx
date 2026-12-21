@@ -15,6 +15,8 @@ import {
   ProgressGraph,
   ReassignScreen,
   RecordsSection,
+  ScheduleScreen,
+  backendScheduleServer,
   SessionScreen,
   supersetParts,
   warmupParts,
@@ -151,6 +153,13 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
     return (
       <RouteGuard auth="signedIn" features={['F-018', 'F-054']}>
         <Screen render={(ctx) => <ReassignScreen ctx={ctx} exerciseId={id.value} />} />
+      </RouteGuard>
+    );
+  }
+  if (__FEATURE_F_018__ && __FEATURE_F_108__ && routeId === 'RT-72') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-018', 'F-108']}>
+        <Screen render={(ctx) => <ScheduleScreen ctx={ctx} server={backendScheduleServer} />} />
       </RouteGuard>
     );
   }

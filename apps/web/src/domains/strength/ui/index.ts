@@ -3,6 +3,7 @@ export { ActivityScreen } from './ActivityScreen.tsx';
 export { ActiveWorkoutScreen } from './ActiveWorkoutScreen.tsx';
 export { CalendarScreen } from './CalendarScreen.tsx';
 export { ExerciseHistoryScreen, type ProgressSlot, type RecordsSlot } from './ExerciseHistoryScreen.tsx';
+export { ScheduleScreen } from './ScheduleScreen.tsx';
 export { ReassignScreen } from './ReassignScreen.tsx';
 export { ProgressGraph } from './ProgressGraph.tsx';
 export { RecordsSection } from './RecordsSection.tsx';

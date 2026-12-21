@@ -44153,7 +44153,7 @@
       "title": "Fix the typed_bounds migration: NaN order and repeated guards (sweep 2026-12-21)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44163,8 +44163,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Migration 20261231092400_food_validate_nan_order.sql restates private.food_validate once: a NaN labelEnergyValue now falls through to required_non_negative instead of too_large; each guard appears once. 20261231091800 is not edited (QG-10), so its repeated guards and header comments stay. Other 15 functions there have no behaviour defect and are not restated. Not run against a database (SQL tests need the local stack); gap row 874 in test-gaps.md. Not merged, deployed or live-verified.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Built: forward-only migration for the NaN order; duplicates in the applied file left as is."
+        }
+      ],
       "was": [],
       "sources": []
     },

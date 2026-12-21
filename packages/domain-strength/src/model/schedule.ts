@@ -107,13 +107,13 @@ export function validateScheduleDay(raw: {
 
 /**
  * C-ST-44 input check against the week rules. The date must be a civil date and the action one of the four. A date whose
- * weekday has no rule, or is a rest day, has no training session, so an override on it is refused as `no_session` on the
- * field `date`: nothing is invented to hold it. (Reading of Task 157 acceptance 2 "an override with a missing session";
+ * weekday has no rule has no schedule to change, so an override on it is refused as `no_session` on the field `date`:
+ * nothing is invented to hold it. A rest day is allowed (a session may be moved onto it). (Reading of Task 157 acceptance 2 "an override with a missing session";
  * the server accepts any date, this model is the stricter check before the call.)
  */
 export function validateScheduleOverride(
   raw: { date: string | null; action: string | null; detail?: Record<string, unknown> | null },
-  days: ReadonlyArray<Pick<ScheduleDay, 'weekday' | 'dayType'>>,
+  days: ReadonlyArray<Pick<ScheduleDay, 'weekday'>>,
 ): Result<ScheduleOverrideInput, Invalid<ScheduleField>> {
   if (raw.date === null || raw.date === '') return err(invalid('date', 'required'));
   const parsed = parseCivilDate(raw.date);
@@ -125,6 +125,6 @@ export function validateScheduleOverride(
   if (detail !== null && (typeof detail !== 'object' || Array.isArray(detail)))
     return err(invalid('detail', 'invalid'));
   const rule = days.find((d) => d.weekday === weekdayOfDate(parsed.value));
-  if (!rule || rule.dayType === 'rest') return err(invalid('date', 'no_session'));
+  if (!rule) return err(invalid('date', 'no_session'));
   return ok({ date: parsed.value, action, ...(detail === null ? {} : { detail }) });
 }

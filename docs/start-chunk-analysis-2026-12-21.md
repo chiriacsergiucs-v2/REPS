@@ -56,9 +56,9 @@ Largest on-demand chunks, gzip as Vite prints them: `fit-file` 62.22 kB, `dist` 
 
 ## Facts for the owner's choice
 
-1. React and its scheduler are 53 % of the start chunk and cannot be made lazy.
+1. React, react-dom and the scheduler are about 54 % of the start chunk (66,804 of 122,590 gzip bytes, estimated) and cannot be made lazy.
 2. The largest movable item is the Romanian text tables, 13 % (16,248 bytes estimated), loaded whole at start. Whether text can be split per route is a design question for the owner (QG-07, ADR-014); not decided here.
-3. The domain packages and web domain folders together are about 23 kB; some of it is reached only from lazy screens but is pulled in by the shell. Which of it must stay eager is a code reading task per import, not measured here.
+3. The domain packages and web domain folders together are about 19 kB (domain packages 11.4 kB, web domain folders 7.4 kB, estimated); some of it is reached only from lazy screens but is pulled in by the shell. Which of it must stay eager is a code reading task per import, not measured here.
 4. Any budget the owner restores can be set in `scripts/ci/bundle-size.mjs` (`START_GZIP_BASELINE` and the multipliers) with a decision record (QG-18, T-201).
 
 ## Open for the owner (acceptance 2 and 3)

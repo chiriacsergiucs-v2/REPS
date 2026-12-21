@@ -28,18 +28,18 @@ is not written down, and Question 53 says a new table over a new row shape needs
 - Authorization is decided in the database (ADR-009, QG-13). A trainer reads a client's records only for an accepted pair
   and a valid grant.
 - BR-046: a trainer never edits or deletes a client's own records. A routine a trainer authored is the trainer's record.
-- ADR-034 decision 3: coaching owns no plan table that duplicates a food or strength entity; the trainer's plan is a row of
-  the owning domain with a source.
+- ADR-034 decision 3 (food plans): a trainer plan is a food row with source `trainer` and coaching owns no plan table. It
+  says nothing about strength; this ADR proposes the same shape for routines by analogy.
 - ADR-022: a domain is reached only through its `index.ts`; `coaching → strength` is allowed in `domains.md` (Allowed
   column of coaching) and already in the V1 TypeScript matrix (`tests/architecture/rules.ts:22`).
-- `strength` imports no other domain (ADR-034 decision 5).
+- `strength` imports no other domain in the TypeScript matrix (`tests/architecture/rules.ts`, ADR-034 decision 5).
 
 ## Alternatives
 
 | Option | Benefits | Costs |
 | --- | --- | --- |
 | A. One `strength` routine entity with `owner_id` and `author_id`; a trainer plan is a routine whose author is not its owner; an edit by the owner of a routine they did not author creates a personal copy with `source_routine_id` | Matches Questions 128 and 129 and G12; no second table; the athlete's session logic stays in one domain; no new domain edge | The trainer's authoring path (write for a client) is a new command in strength with a consent check |
-| B. Routines in strength, trainer plans as a separate coaching table that references them | Trainer ownership explicit | Contradicts G12 (one entity) and ADR-034 decision 3; a second table to keep consistent |
+| B. Routines in strength, trainer plans as a separate coaching table that references them | Trainer ownership explicit | Contradicts G12 (one entity) and departs from the shape of ADR-034 decision 3 (food); a second table to keep consistent |
 | C. Routines and plans only in coaching | One owner for all trainer content | Contradicts Question 128 (strength owns the routine); the athlete's own routines would live in coaching |
 
 ## Decision (proposed)
@@ -87,7 +87,7 @@ Raised on Task 766 for the owner (an answer does not need to precede the ADR bei
 
 - A trainer plan edited in place by the athlete would let the athlete rewrite the trainer's record; decision 5 and an SQL
   test for Task 767 name this vector.
-- A second plan table appearing later in coaching; ADR-034 decision 3 and this ADR forbid it.
+- A second plan table appearing later in coaching; this ADR forbids it, as ADR-034 decision 3 does for food plans.
 
 ## Reversibility
 

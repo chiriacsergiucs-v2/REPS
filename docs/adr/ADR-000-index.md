@@ -66,7 +66,7 @@ later features that only follow it do not count.
 | ADR-041 | `docs/adr/` | pending (Proposed 2026-12-21; not built; owner decision required) |
 | ADR-042 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 766, then 767, 339 and 337) |
 
-Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). A new ADR takes the number after ADR-041.
+Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). A new ADR takes the number after ADR-042.
 
 ## Register
 

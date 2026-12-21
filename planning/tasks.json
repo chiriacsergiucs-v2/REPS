@@ -14045,7 +14045,7 @@
           "T-124"
         ]
       },
-      "evidence": "Built: packages/domain-strength/src/model/schedule.ts (day types, override actions, weekdayOfDate, weekStartOfDate, weekDates, weekView, validateScheduleDay, validateScheduleOverride) and data/schedule.ts (ScheduleServer over strength_save_schedule_day, strength_set_schedule_override and strength_get_week_schedule; the caller's operation id is passed through so a retry is one operation); the two command names added to @reps/backend. Civil dates and Monday-first weeks, no zone; an override on a date with no training session (no rule, or a rest day) is a typed invalid on date with code no_session (reading of acceptance 2; the server accepts any date); nothing clamped; the strength domain imports no food code. Checked: pnpm typecheck, eslint, a throwaway vitest (not committed). Pull request: wave 2 of goals/ready-2026-12-21.md (docs/goal-progress.md). Test gap row 157.",
+      "evidence": "Built: packages/domain-strength/src/model/schedule.ts (day types, override actions, weekdayOfDate, weekStartOfDate, weekDates, weekView, validateScheduleDay, validateScheduleOverride) and data/schedule.ts (ScheduleServer over strength_save_schedule_day, strength_set_schedule_override and strength_get_week_schedule; the caller's operation id is passed through so a retry is one operation); the two command names added to @reps/backend. Civil dates and Monday-first weeks, no zone; an override on a date whose weekday has no rule is a typed invalid on date with code no_session (a rest day is allowed, since a session may be moved onto it) (reading of acceptance 2; the server accepts any date); nothing clamped; the strength domain imports no food code. Checked: pnpm typecheck, eslint, a throwaway vitest (not committed). Pull request: wave 2 of goals/ready-2026-12-21.md (docs/goal-progress.md). Test gap row 157.",
       "history": [
         {
           "date": "2026-12-19",
@@ -40957,7 +40957,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: 1 of 3 acceptance items, blocked by the owner (what stays eager and the restored budget). Measured: docs/start-chunk-analysis-2026-12-21.md. Start JavaScript 122,789 gzip bytes (124,679 with the style sheet) against the D-735 budget of 197,057 and the D-734 budget of 131,371; react-dom and react 53 %, the Romanian text tables 13 %, the app shell and feature list 7.9 %. Per-group gzip is an estimate from the source map (share of raw bytes times chunk gzip).",
+      "evidence": "PARTIAL: 1 of 3 acceptance items, blocked by the owner (what stays eager and the restored budget). Measured: docs/start-chunk-analysis-2026-12-21.md. Start JavaScript 122,789 gzip bytes (124,679 with the style sheet) against the D-735 budget of 197,057 and the D-734 budget of 131,371; react, react-dom and the scheduler about 54 %, the Romanian text tables 13 %, the app shell and feature list 7.9 %. Per-group gzip is an estimate from the source map (share of raw bytes times chunk gzip).",
       "history": [
         {
           "date": "2026-12-20",

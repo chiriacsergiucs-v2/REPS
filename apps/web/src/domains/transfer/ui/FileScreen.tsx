@@ -2,7 +2,7 @@
 // and decoded on this device (C-TR-01); delimiter, date order and decimal mark are three separate choices with none
 // preselected; "Continuă" stays aria-disabled until all three are chosen (UIAC-SCR050-01). Cells are rendered as text
 // only, never as markup or formulas (T-117). The raw table scrolls inside its own labelled region (UIAC-SCR050-03).
-import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useId, useMemo, useState, type ChangeEvent, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { Checkbox, ChoiceGroup, LoadingState } from '../../../ui-kit/index.ts';
 import {
@@ -92,7 +92,13 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
     }
   };
 
-  const table = file && format.delimiter ? parseCsvText(file.text, format.delimiter) : null;
+  // Parsed once per file and delimiter, not on every render (A4-15).
+  const text = file?.text;
+  const delimiter = format.delimiter;
+  const table = useMemo(
+    () => (text !== undefined && delimiter ? parseCsvText(text, delimiter) : null),
+    [text, delimiter],
+  );
   const unreadable = state.unreadable || (table !== null && !table.ok);
   const headerRow = format.headerRow === true;
   const header = headerRow && table?.ok ? (table.value.rows[0] ?? null) : null;

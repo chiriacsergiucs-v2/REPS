@@ -5,6 +5,7 @@ import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import {
   reconcileLayout,
+  MAX_WIDGETS,
   validateLayout,
   type DashboardLayout,
   type ConnectionGrants,
@@ -49,6 +50,7 @@ export function readRecord(
 export function saveMessage(error: { kind: string; code?: string }): string {
   if (error.kind === 'stale_revision') return tWidgets('dashboard.conflict');
   if (error.kind === 'offline') return t('dashboard.offline');
-  if (error.kind === 'invalid' && error.code === 'too_many_widgets') return tWidgets('dashboard.tooMany');
+  if (error.kind === 'invalid' && error.code === 'too_many_widgets')
+    return tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) });
   return t('error.generic');
 }

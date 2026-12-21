@@ -3,7 +3,6 @@
 // shown in place and never thrown (QG-15). No default bar mass, plate set or rest duration is offered (D-328, D-331).
 import { useState, type ReactElement } from 'react';
 import { formatDecimal, t } from '@reps/i18n';
-import { newOperationId } from '@reps/backend';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import { Button, Checkbox, ChoiceGroup, Dialog, NumberField, TextField, useToast } from '../../../ui-kit/index.ts';
 import {
@@ -20,10 +19,9 @@ import {
   type Reminder,
   type RestTimer,
 } from '@reps/domain-strength/model';
-import { commandText, inputText, Problem, type StrengthContext } from './shared.tsx';
+import { commandText, inputText, Problem, sendOnce, type StrengthContext } from './shared.tsx';
 
 const unitOptions = LOAD_UNITS.map((u) => ({ value: u, label: u }));
-const opts = (ctx: StrengthContext) => ({ operationId: newOperationId(), accountId: ctx.accountId });
 
 /** SCR-024: search the client's exercises or create one by name (C-ST-02; online only, F-007 E2). */
 export function ExercisePicker(props: {
@@ -45,7 +43,9 @@ export function ExercisePicker(props: {
   const create = async () => {
     if (!typed.ok) return;
     setBusy(true);
-    const created = await ctx.data.createExercise(typed.value, opts(ctx));
+    const created = await sendOnce(ctx.accountId, 'createExercise', typed.value, (o) =>
+      ctx.data.createExercise(typed.value, o),
+    );
     setBusy(false);
     if (!created.ok) return setError(commandText(created.error));
     onCreated(created.value.exercise);
@@ -101,9 +101,12 @@ export function RenameDialog(props: {
     const typed = validateExerciseName(text);
     if (!typed.ok) return setError(t('exercise.nameRequired'));
     setBusy(true);
-    const done = await ctx.data.renameExercise(
-      { exerciseId: exercise.id, baseRevision: exercise.revision, name: typed.value },
-      opts(ctx),
+    const done = await sendOnce(
+      ctx.accountId,
+      'renameExercise',
+      { id: exercise.id, rev: exercise.revision, name: typed.value },
+      (o) =>
+        ctx.data.renameExercise({ exerciseId: exercise.id, baseRevision: exercise.revision, name: typed.value }, o),
     );
     setBusy(false);
     if (done.ok) return onRenamed(done.value);
@@ -151,9 +154,11 @@ export function ReminderDialog(props: {
 
   const save = async () => {
     if (text.trim() === '') return; // UIAC-SCR027-02: nothing is sent
-    const done = await ctx.data.saveReminder(
-      { exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text },
-      opts(ctx),
+    const done = await sendOnce(
+      ctx.accountId,
+      'saveReminder',
+      { id: exercise.id, rev: reminder?.revision ?? 0, body: text },
+      (o) => ctx.data.saveReminder({ exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text }, o),
     );
     if (!done.ok) return setError(commandText(done.error));
     onChanged(done.value);
@@ -161,9 +166,8 @@ export function ReminderDialog(props: {
   };
   const remove = async () => {
     if (!live) return;
-    const done = await ctx.data.setReminderDeleted(
-      { exerciseId: exercise.id, baseRevision: live.revision, deleted: true },
-      opts(ctx),
+    const done = await sendOnce(ctx.accountId, 'deleteReminder', { id: exercise.id, rev: live.revision }, (o) =>
+      ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: live.revision, deleted: true }, o),
     );
     if (!done.ok) return setError(commandText(done.error));
     onChanged(done.value);
@@ -175,9 +179,9 @@ export function ReminderDialog(props: {
       action: {
         label: t('action.undoDelete'),
         onPress: () =>
-          void ctx.data
-            .setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, opts(ctx))
-            .then((back) => back.ok && onChanged(back.value)),
+          void sendOnce(ctx.accountId, 'restoreReminder', { id: exercise.id, rev: removed.revision }, (o) =>
+            ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, o),
+          ).then((back) => back.ok && onChanged(back.value)),
       },
     });
   };
@@ -229,9 +233,15 @@ export function RestTimerDialog(props: {
       if (!valid.ok) return setError(t('timer.durationInvalid'));
       duration = valid.value;
     }
-    const done = await ctx.data.setRestTimer(
-      { exerciseId: exercise.id, baseRevision: timer?.revision ?? 0, enabled, durationSeconds: duration },
-      opts(ctx),
+    const done = await sendOnce(
+      ctx.accountId,
+      'setRestTimer',
+      { id: exercise.id, rev: timer?.revision ?? 0, enabled, duration },
+      (o) =>
+        ctx.data.setRestTimer(
+          { exerciseId: exercise.id, baseRevision: timer?.revision ?? 0, enabled, durationSeconds: duration },
+          o,
+        ),
     );
     if (!done.ok) return setError(commandText(done.error));
     onChanged(done.value);
@@ -319,7 +329,9 @@ export function PlatesDialog(props: {
     }
     setMessage(null);
     setResult(computed.value);
-    const saved = await ctx.data.saveEquipment({ baseRevision: equipment?.revision ?? 0, equipment: typed }, opts(ctx));
+    const saved = await sendOnce(ctx.accountId, 'saveEquipment', { rev: equipment?.revision ?? 0, typed }, (o) =>
+      ctx.data.saveEquipment({ baseRevision: equipment?.revision ?? 0, equipment: typed }, o),
+    );
     if (saved.ok) onSaved(saved.value);
     else setNotSaved(true);
   };

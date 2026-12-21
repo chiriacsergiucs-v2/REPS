@@ -81,6 +81,7 @@ export const roTransfer = {
   'import.exLinked': 'Legat de: {name}',
 
   'import.previewTitle': 'Previzualizare',
+  'import.showMore': 'Arată mai multe rânduri ({shown} din {total})',
   'import.counts': 'Gata: {ready} · De confirmat: {confirm} · Duplicate: {dup} · Posibile duplicate: {possible}',
   'import.status.ready': 'Gata',
   'import.status.confirm': 'De confirmat',

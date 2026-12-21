@@ -94,7 +94,7 @@ export {
   type NoShareReason,
 } from './breakdown.ts';
 export { addRepeatDate, REPEAT_MAX_DATES, type RepeatDateProblem } from './repeat.ts';
-export { analyseDay, analyseNutrients, type AnalysisError, type NutrientTotal } from './analysis.ts';
+export { analyseNutrients, type AnalysisError, type NutrientTotal } from './analysis.ts';
 export {
   composeNutritionReport,
   type NutritionReport,
@@ -103,14 +103,6 @@ export {
   type ReportError,
   type ReportInput,
 } from './report.ts';
-export {
-  buildGroceryPayload,
-  type GroceryConfirmation,
-  type GroceryItem,
-  type GroceryPayload,
-  type GroceryPayloadError,
-  type GroceryPayloadItem,
-} from './grocery-sync.ts';
 export {
   savedMealLineFromEntry,
   savedMealTotals,

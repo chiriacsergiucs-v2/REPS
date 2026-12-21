@@ -225,11 +225,23 @@ function NoteArticle({
       onShown(note.id);
       return;
     }
+    // A note that scrolled into view while the tab was hidden is recorded when the tab becomes visible (A4-13): the
+    // observer fires once for it, and `onShown` ignores a hidden tab.
+    let intersecting = false;
     const observer = new IntersectionObserver((seen) => {
-      if (seen.some((e) => e.isIntersecting)) onShown(note.id);
+      const last = seen[seen.length - 1];
+      if (last) intersecting = last.isIntersecting;
+      if (intersecting) onShown(note.id);
     });
+    const onVisible = () => {
+      if (intersecting && document.visibilityState === 'visible') onShown(note.id);
+    };
+    document.addEventListener('visibilitychange', onVisible);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      observer.disconnect();
+    };
   }, [note.id, onShown]);
   const time = formatDateTime(note.firstPublishedAt); // the first publication time, also after an edit (UIAC-SCR022-02)
   return (

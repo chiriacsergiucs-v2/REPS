@@ -179,11 +179,20 @@ function NoteCard({
 function ClientNotes({ sessionId, hasConnection }: Extract<SessionCoachingProps, { mode: 'client' }>) {
   const read = useCallback(() => coachingData.listSessionNotes({ sessionId }), [sessionId]);
   const [notes, reload] = useLoad(read);
+  // `shown` holds a note only once the server answered (C-CH-04); a failed or offline call is retried the next time the
+  // note is displayed. `sending` stops two calls for one note at the same time.
   const shown = useRef(new Set<string>());
+  const sending = useRef(new Set<string>());
   const record = useCallback((noteId: Uuid) => {
-    if (shown.current.has(noteId) || AppState.currentState !== 'active') return;
-    shown.current.add(noteId);
-    void coachingData.recordNoteDisplayed({ noteId });
+    if (shown.current.has(noteId) || sending.current.has(noteId) || AppState.currentState !== 'active') return;
+    sending.current.add(noteId);
+    void coachingData
+      .recordNoteDisplayed({ noteId })
+      .then((result) => {
+        // A refusal is definitive (the note is not readable): do not ask again.
+        if (result.ok || result.error.kind === 'denied') shown.current.add(noteId);
+      })
+      .finally(() => sending.current.delete(noteId));
   }, []);
   if (notes.status === 'ready' && notes.value.length === 0 && !hasConnection) return null; // RV3-032
   return (

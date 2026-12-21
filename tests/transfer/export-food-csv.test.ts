@@ -68,7 +68,7 @@ describe('formatFoodExportCsv', () => {
     expect(out.text.endsWith('\r\n')).toBe(true);
     expect(out.text).toBe(
       `${BOM}${FOOD_EXPORT_COLUMNS.join(',')}\r\n` +
-        `${ID1},2026-12-08,Iaurt,60,per_100_g,150,g,90,kcal,3.5,2,5,90.5,1\r\n`,
+        `${ID1},2026-12-08,Iaurt,60,per_100_g,150,g,90,kcal,3.5,2,5,,,,,,,90.5,1\r\n`,
     );
   });
 
@@ -81,7 +81,7 @@ describe('formatFoodExportCsv', () => {
       headers,
       TODAY,
     );
-    expect(lines(out.text)[1]?.endsWith(',5,,')).toBe(true);
+    expect(lines(out.text)[1]?.endsWith(',5,,,,,,,,')).toBe(true);
   });
 
   test('each entry takes the total of its own date and unit', () => {
@@ -105,7 +105,7 @@ describe('formatFoodExportCsv', () => {
     );
     const rows = lines(out.text);
     expect(rows[1]?.endsWith(',90,1')).toBe(true);
-    expect(rows[2]?.endsWith(',kJ,3.5,2,5,400,3')).toBe(true);
+    expect(rows[2]?.endsWith(',kJ,3.5,2,5,,,,,,,400,3')).toBe(true);
   });
 
   test('T-160 a name starting = + - or @ gets a leading apostrophe; a header is protected the same way', () => {
@@ -148,7 +148,7 @@ describe('formatFoodExportCsv', () => {
       headers,
       TODAY,
     );
-    expect(lines(out.text)[1]).toBe(`${ID1},2026-12-08,,60,per_100_g,,,90,kcal,,0,,,`);
+    expect(lines(out.text)[1]).toBe(`${ID1},2026-12-08,,60,per_100_g,,,90,kcal,,0,,,,,,,,,`);
   });
 
   test('no entries gives the header row only', () => {
@@ -175,7 +175,7 @@ describe('formatFoodExportCsv', () => {
     expect(parsed.value.rows).toHaveLength(3);
     expect(parsed.value.rows[0]).toEqual([...FOOD_EXPORT_COLUMNS]);
     expect(parsed.value.rows[1]?.[2]).toBe('Iaurt');
-    expect(parsed.value.rows[1]?.[12]).toBe('90');
+    expect(parsed.value.rows[1]?.[18]).toBe('90');
     expect(parsed.value.rows[2]?.[0]).toBe(ID2);
     expect(parsed.value.rows[2]?.[2]).toBe('Ovăz, "bio"\n=1+1');
     expect(parsed.value.rows[2]?.[9]).toBe('');

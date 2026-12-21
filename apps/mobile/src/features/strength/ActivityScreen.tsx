@@ -8,9 +8,10 @@
 // (DateField, Question 763) did not replace it.
 // The activity adapter is loaded on first use, as on the web. Each day's list is kept with the account it answers for.
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
-import { tActivity } from '@reps/i18n/activity';
+import { tActivity, tActivityText } from '@reps/i18n/activity';
 import {
   activityProblemKey,
+  activityProblemMax,
   loadActivityServer,
   validateActivity,
   type ActivityEntry,
@@ -31,6 +32,15 @@ import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { NoteField } from '../ui.tsx';
 import { inputText } from './shared.ts';
+
+/** The text of a problem; a too-long problem names its limit (A10-8). */
+function problemMessage(problem: ActivityProblem): string {
+  const max = activityProblemMax(problem);
+  return tActivityText(
+    activityProblemKey(problem),
+    max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
+  );
+}
 
 type Values = {
   date: CivilDate;
@@ -272,7 +282,7 @@ export function ActivityScreen() {
   const set = (patch: Partial<Values>) => form && setForm({ ...form, values: { ...form.values, ...patch } });
   const problemText = (...fields: ActivityField[]): string | undefined => {
     const found = form?.problems.find((p) => fields.includes(p.field));
-    return found ? tActivity(activityProblemKey(found)) : undefined;
+    return found ? problemMessage(found) : undefined;
   };
   const problemOf = (...fields: ActivityField[]): { errorText: string } | Record<string, never> => {
     const text = problemText(...fields);
@@ -365,9 +375,7 @@ export function ActivityScreen() {
             onChangeText={(steps) => set({ steps })}
             {...problemOf('steps')}
           />
-          {measuresProblem ? (
-            <StatusBanner tone="error" message={tActivity(activityProblemKey(measuresProblem))} />
-          ) : null}
+          {measuresProblem ? <StatusBanner tone="error" message={problemMessage(measuresProblem)} /> : null}
           <NoteField
             label={tActivity('activity.field.note')}
             value={form.values.note}

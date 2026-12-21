@@ -100,7 +100,8 @@ const isPending = (value: unknown): value is PendingCommand =>
   isRecord(value) &&
   typeof value.accountId === 'string' &&
   typeof value.operationId === 'string' &&
-  typeof value.name === 'string';
+  typeof value.name === 'string' &&
+  typeof value.createdAt === 'string';
 
 /** C-PL-04: commands waiting for a definitive answer, keyed by account and operation id, listed per account. */
 const pendingCommands: PendingCommandStore = {

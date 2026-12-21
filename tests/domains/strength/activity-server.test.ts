@@ -202,8 +202,11 @@ describe('Task 87 C-ST-30..C-ST-32 writes', () => {
 describe('Task 87 C-ST-33 listActivities', () => {
   test('passes p_from and p_to only and maps the rows with canonical distances', async () => {
     door.callFunction.mockResolvedValue({ kind: 'answer', body: [raw(), raw({ distanceM: null })] });
-    const result = await backendActivityServer.listActivities('2026-12-01' as CivilDate, null);
-    expect(door.callFunction).toHaveBeenCalledWith('strength_list_activities', { p_from: '2026-12-01', p_to: null });
+    const result = await backendActivityServer.listActivities('2026-12-01' as CivilDate, '2026-12-31' as CivilDate);
+    expect(door.callFunction).toHaveBeenCalledWith('strength_list_activities', {
+      p_from: '2026-12-01',
+      p_to: '2026-12-31',
+    });
     expect(result.ok && result.value.map((e) => e.distanceM)).toEqual(['5000.5', null]);
   });
 
@@ -214,6 +217,9 @@ describe('Task 87 C-ST-33 listActivities', () => {
     ['a database error', { kind: 'sql_error', sqlstate: '42501' }, { kind: 'unconfirmed' }],
   ])('%s is a typed read error', async (_name, outcome, expected) => {
     door.callFunction.mockResolvedValue(outcome);
-    expect(await backendActivityServer.listActivities(null, null)).toEqual({ ok: false, error: expected });
+    expect(await backendActivityServer.listActivities('2026-12-01' as CivilDate, '2026-12-31' as CivilDate)).toEqual({
+      ok: false,
+      error: expected,
+    });
   });
 });

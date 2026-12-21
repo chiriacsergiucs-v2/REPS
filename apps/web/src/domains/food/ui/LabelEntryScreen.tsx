@@ -9,7 +9,6 @@ import {
   Button,
   Checkbox,
   ChoiceGroup,
-  ConfirmDialog,
   ConflictPanel,
   LoadingState,
   NumberField,
@@ -38,9 +37,7 @@ import {
   validateFoodEntryInput,
 } from '@reps/domain-food/model';
 import {
-  afterDialogClosed,
   BASIS_KEY,
-  dateOr,
   elapsedSince,
   energyText,
   MEASURE_KEY,
@@ -54,6 +51,7 @@ import {
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '@reps/backend';
+import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
 
 export type LabelEntryMode =
@@ -155,7 +153,6 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   const [touched, setTouched] = useState<ReadonlySet<FoodField>>(new Set());
   const [showAll, setShowAll] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [leave, setLeave] = useState<'discard' | 'unconfirmed' | null>(null);
   const [blockedNotice, setBlockedNotice] = useState<MessageKey | null>(null);
   const fieldRefs = useRef<Partial<Record<FoodField, HTMLDivElement | null>>>({});
 
@@ -267,18 +264,16 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     setShowAll(true);
     if (!firstProblem) return;
     setBlockedNotice(problems[firstProblem] ?? null);
-    const wrapper = fieldRefs.current[firstProblem];
-    const target =
-      wrapper?.querySelector<HTMLElement>('input[tabindex="0"]') ?? wrapper?.querySelector<HTMLElement>('input');
-    target?.focus();
+    focusField(fieldRefs.current[firstProblem]);
   };
 
-  const back = () => {
-    const parent = nav.day(dateOr(draft.journalDate, today));
-    if (cycle.state.kind === 'unconfirmed') setLeave('unconfirmed');
-    else if (dirty) setLeave('discard');
-    else nav.back(parent);
-  };
+  const { back, dialogs } = useFormLeave({
+    nav,
+    journalDate: draft.journalDate,
+    today,
+    unconfirmed: cycle.state.kind === 'unconfirmed',
+    dirty,
+  });
 
   const measure = draft.portionMeasure ?? (draft.basis ? BASIS_MEASURE[draft.basis] : null);
   const copiedMarker =
@@ -480,30 +475,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
           </Button>
         </form>
       ) : null}
-      <ConfirmDialog
-        open={leave === 'discard'}
-        title={t('food.form.discard.title')}
-        confirmLabel={t('food.form.discard')}
-        cancelLabel={t('food.form.keepEditing')}
-        tone="danger"
-        onConfirm={() => {
-          setLeave(null);
-          afterDialogClosed(() => nav.back(nav.day(dateOr(draft.journalDate, today))));
-        }}
-        onCancel={() => setLeave(null)}
-      />
-      <ConfirmDialog
-        open={leave === 'unconfirmed'}
-        title={t('food.form.leaveUnconfirmed')}
-        confirmLabel={t('food.form.checkDay')}
-        cancelLabel={t('food.form.stay')}
-        tone="neutral"
-        onConfirm={() => {
-          setLeave(null);
-          afterDialogClosed(() => nav.go(nav.day(dateOr(draft.journalDate, today)), { replace: true }));
-        }}
-        onCancel={() => setLeave(null)}
-      />
+      {dialogs}
     </div>
   );
 }

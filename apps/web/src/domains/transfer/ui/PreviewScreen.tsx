@@ -8,6 +8,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -181,6 +182,9 @@ function OriginalCells({ row }: { row: PreviewRow }): ReactElement {
   );
 }
 
+/** Rows shown at a time in the preview. */
+const PREVIEW_PAGE = 100;
+
 export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement | null {
   const state = useWizard(ctx.accountId);
   // From `--bp-sm` the table, below it the cards; the DOM swaps because the two need different semantics.
@@ -200,12 +204,14 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState<RowStatus | 'all'>('all');
   const [open, setOpen] = useState<number | null>(null);
+  const [limit, setLimit] = useState(PREVIEW_PAGE);
   const [rejected, setRejected] = useState<false | 'rejected' | 'consent'>(false);
   useEffect(() => {
     if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
   }, [ready, ctx.nav]);
 
-  const rows = rowsOf(state);
+  // Interpreted and built once per wizard state and read, not on every render (A4-15).
+  const rows = useMemo(() => rowsOf(state), [state]);
   const fingerprints = rows?.map((r) => r.fingerprint) ?? [];
   const dates = [...new Set((rows ?? []).flatMap((r) => (r.date ? [r.date] : [])))];
   const key = JSON.stringify([fingerprints, dates]);
@@ -221,10 +227,13 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     // `key` stands for the fingerprints and dates it is built from.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ctx.online, ctx.data, attempt]);
+  const loaded = candidates?.key === key ? candidates.value : null;
+  const preview = useMemo(
+    () => (rows && loaded && loaded !== 'failed' ? buildImportPreview(rows, loaded, state.links) : null),
+    [rows, loaded, state.links],
+  );
   if (!ready || !rows) return null;
 
-  const loaded = candidates?.key === key ? candidates.value : null;
-  const preview = loaded && loaded !== 'failed' ? buildImportPreview(rows, loaded, state.links) : null;
   const counts = preview ? countStatuses(preview) : null;
   const n = counts?.ready ?? 0;
   const busy = state.phase !== 'editing';
@@ -305,7 +314,8 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
     </>
   );
 
-  const shown = preview ? preview.filter((r) => filter === 'all' || r.status === filter) : [];
+  const matching = preview ? preview.filter((r) => filter === 'all' || r.status === filter) : [];
+  const shown = matching.slice(0, limit); // a long file is shown a page at a time
   const dialogRow = open === null ? null : (preview?.find((r) => r.rowNumber === open) ?? null);
   const blocked = !ctx.online ? t('import.needsOnline') : n === 0 ? t('import.nothingReady') : undefined;
 
@@ -341,7 +351,10 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
               { value: 'all', label: t('import.filter.all') },
               ...ROW_STATUSES.map((s) => ({ value: s, label: t(STATUS_TEXT[s]) })),
             ]}
-            onChange={setFilter}
+            onChange={(next) => {
+              setFilter(next);
+              setLimit(PREVIEW_PAGE);
+            }}
           />
           {wide ? (
             <div
@@ -398,6 +411,11 @@ export function PreviewScreen({ ctx }: { ctx: TransferContext }): ReactElement |
               ))}
             </ul>
           )}
+          {matching.length > shown.length ? (
+            <Button variant="secondary" onPress={() => setLimit((n) => n + PREVIEW_PAGE)}>
+              {t('import.showMore', { shown: String(shown.length), total: String(matching.length) })}
+            </Button>
+          ) : null}
         </>
       ) : null}
       <div role="status">

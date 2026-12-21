@@ -114,7 +114,10 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
   const read = load.status === 'ready' ? load.tags : [];
   const byClient = new Map(read.map((row) => [row.relationshipId as string, row]));
   const distinct = [...new Set(read.map((row) => row.tag))].sort((a, b) => a.localeCompare(b));
-  const shown = filter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === filter);
+  // A filter whose last tag was cleared no longer names an option: it counts as "all" instead of an empty list.
+  const activeFilter = distinct.includes(filter) ? filter : '';
+  const shown =
+    activeFilter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === activeFilter);
 
   return (
     <section className="clients" aria-labelledby="clients-tags">
@@ -146,7 +149,7 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
         <>
           <label className="clients__filter">
             <span>{t('coaching.tags.filter')}</span>
-            <select value={filter} onChange={(event) => setFilter(event.target.value)}>
+            <select value={activeFilter} onChange={(event) => setFilter(event.target.value)}>
               <option value="">{t('coaching.tags.all')}</option>
               {distinct.map((tag) => (
                 <option key={tag} value={tag}>

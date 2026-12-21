@@ -1,7 +1,7 @@
 // SCR-001 Sign in (screens.md; F-001, ADR-007): one step for sign-up and sign-in, email then the emailed code. The
 // container owns the local state; the session itself is held by the backend SDK (never in component state). The
 // typed address is kept in tab session storage so a reload on the code step keeps it (SCR-001 Partial).
-import { useEffect, useId, useState, type ReactElement } from 'react';
+import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import type { IdentityData } from '@reps/domain-identity/data';
 import { type Session, type SignInError, validateCode, validateEmail } from '@reps/domain-identity/model';
@@ -57,6 +57,8 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
   const [email, setEmail] = useState(keptEmail);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  // Set at once on a press, so two presses before the next render send one request (the resend button too, A4-16).
+  const inFlight = useRef(false);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [fieldErrorKey, setFieldErrorKey] = useState<MessageKey | null>(null);
 
@@ -65,6 +67,7 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
   }, []);
 
   const send = async (then: () => void) => {
+    if (inFlight.current) return;
     const checked = validateEmail(email);
     if (!checked.ok) {
       setFieldErrorKey('auth.email.invalid');
@@ -73,8 +76,10 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
     }
     setFieldErrorKey(null);
     setErrorKey(null);
+    inFlight.current = true;
     setBusy(true);
     const sent = await identity.requestSignInCode({ email: checked.value });
+    inFlight.current = false;
     setBusy(false);
     if (!sent.ok) {
       setErrorKey(messageFor(sent.error));
@@ -86,6 +91,7 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
   };
 
   const verify = async () => {
+    if (inFlight.current) return;
     const checked = validateCode(code);
     if (!checked.ok) {
       setFieldErrorKey('auth.code.invalid');
@@ -94,8 +100,10 @@ export function SignInScreen(props: SignInScreenProps): ReactElement {
     }
     setFieldErrorKey(null);
     setErrorKey(null);
+    inFlight.current = true;
     setBusy(true);
     const verified = await identity.verifySignInCode({ email, code: checked.value });
+    inFlight.current = false;
     setBusy(false);
     if (!verified.ok) {
       setErrorKey(messageFor(verified.error));

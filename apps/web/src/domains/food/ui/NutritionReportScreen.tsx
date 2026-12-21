@@ -3,7 +3,7 @@
 // owner's days; the report itself is composed by the model `composeNutritionReport` (unknown stays unknown, never 0;
 // kcal and kJ stay apart). No PDF or Word library, no email, no share link: the file leaves the app only through the
 // browser's print action (Out of the task). Legal item 31 (OPEN-314, export rights) is a warning only. Texts through t().
-import { useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
 import {
   composeNutritionReport,
@@ -17,9 +17,10 @@ import {
   type NutritionReport,
 } from '@reps/domain-food/model';
 import type { Result } from '@reps/shared/result';
-import { addDays, parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import { Button, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
+import { rangeText, useRangeLoad } from './use-range-load.ts';
 import './food.css';
 
 export type ReportRows = { totals: DayTotals[]; macros: DayMacros[]; nutrients: DayNutrients[] };
@@ -33,12 +34,6 @@ export interface NutritionReportScreenProps {
   print?: () => void;
 }
 
-type View =
-  | { phase: 'idle'; problem?: 'invalid' | 'missing' | 'failed' | 'truncated' }
-  | { phase: 'loading' }
-  | { phase: 'empty'; from: CivilDate; to: CivilDate }
-  | { phase: 'report'; report: NutritionReport };
-
 const MACRO_COL = {
   carbohydrate: 'food.report.col.carbohydrate',
   protein: 'food.report.col.protein',
@@ -47,40 +42,16 @@ const MACRO_COL = {
 const MACRO_ORDER: ReadonlyArray<MacroKey> = ['carbohydrate', 'protein', 'fat'];
 
 export function NutritionReportScreen({ today, load, print }: NutritionReportScreenProps): ReactElement {
-  const [from, setFrom] = useState<string>(addDays(today, -6));
-  const [to, setTo] = useState<string>(today);
-  const [view, setView] = useState<View>({ phase: 'idle' });
-
-  const show = async (): Promise<void> => {
-    const a = parseCivilDate(from);
-    const b = parseCivilDate(to);
-    if (!a.ok || !b.ok) return setView({ phase: 'idle', problem: 'missing' });
-    if (a.value > b.value) return setView({ phase: 'idle', problem: 'invalid' });
-    setView({ phase: 'loading' });
-    const rows = await load(a.value, b.value);
-    if (!rows.ok) return setView({ phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' });
-    const composed = composeNutritionReport({ from: a.value, to: b.value, ...rows.value });
-    if (!composed.ok) return setView({ phase: 'idle', problem: 'invalid' });
-    setView(
-      composed.value.kind === 'empty'
-        ? { phase: 'empty', from: a.value, to: b.value }
-        : { phase: 'report', report: composed.value },
-    );
-  };
-
-  const problemKey =
-    view.phase === 'idle' && view.problem
-      ? (
-          {
-            invalid: 'food.report.rangeInvalid',
-            missing: 'food.report.rangeMissing',
-            failed: 'food.report.loadFailed',
-            truncated: 'state.truncated',
-          } as const
-        )[view.problem]
-      : null;
-  const rangeText = (a: CivilDate, b: CivilDate): string =>
-    t('food.report.range', { from: formatCivilDate(a, 'short'), to: formatCivilDate(b, 'short') });
+  const { from, setFrom, to, setTo, view, show, problemKey } = useRangeLoad<ReportRows, NutritionReport>({
+    initialFrom: addDays(today, -6),
+    initialTo: today,
+    load,
+    compose: (rows, a, b) => {
+      const composed = composeNutritionReport({ from: a, to: b, ...rows });
+      if (!composed.ok) return { kind: 'invalid' };
+      return composed.value.kind === 'empty' ? { kind: 'empty' } : { kind: 'ready', value: composed.value };
+    },
+  });
 
   return (
     <section className="report">
@@ -103,20 +74,12 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
           <EmptyState text={t('food.report.empty')} />
         </>
       ) : null}
-      {view.phase === 'report' ? <ReportPreview report={view.report} rangeText={rangeText} print={print} /> : null}
+      {view.phase === 'ready' ? <ReportPreview report={view.value} print={print} /> : null}
     </section>
   );
 }
 
-function ReportPreview({
-  report,
-  rangeText,
-  print,
-}: {
-  report: NutritionReport;
-  rangeText: (a: CivilDate, b: CivilDate) => string;
-  print: (() => void) | undefined;
-}): ReactElement {
+function ReportPreview({ report, print }: { report: NutritionReport; print: (() => void) | undefined }): ReactElement {
   return (
     <article aria-label={t('food.report.title')}>
       <h2 className="report__print-only">{t('food.report.title')}</h2>

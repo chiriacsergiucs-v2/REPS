@@ -6,6 +6,7 @@
 // A negative self-test runs first: corrupted in-memory copies of the real files must fail the named check.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from './lib/is-main.mjs';
+import { ELIGIBLE } from './scope/resolver.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const FILES = {
@@ -16,7 +17,6 @@ const FILES = {
   specs: 'docs/flow-03/functional-specs.md',
   features: 'docs/flow-02/features.json',
 };
-const ELIGIBLE = ['v1-standalone', 'v1-prereq', 'foundational'];
 
 export function load() {
   return Object.fromEntries(Object.entries(FILES).map(([key, path]) => [key, read(path)]));
@@ -27,7 +27,7 @@ export function validate(files) {
   const { screens: S, navigation: N, components: C, uiTests: U, specs: FS } = files;
   const parsed = JSON.parse(files.features);
   const list = Array.isArray(parsed) ? parsed : parsed.features;
-  const eligible = new Set(list.filter((f) => ELIGIBLE.includes(f.eligibility ?? f.classification)).map((f) => f.id));
+  const eligible = new Set(list.filter((f) => ELIGIBLE.has(f.eligibility ?? f.classification)).map((f) => f.id));
   const rows = [];
   const ok = (name, condition, detail = '') => rows.push([condition ? 'PASS' : 'FAIL', name, detail]);
 

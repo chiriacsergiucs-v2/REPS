@@ -14,7 +14,7 @@ const CITED = /\b(?:D-\d{3}|OPEN-\d{3}|ADR-\d{3})\b/g;
 /** @param {object[]} features @param {Map<string, unknown>|Set<string>} defined ids that exist. Returns error strings. */
 export function checkDefaults(features, defined) {
   const errors = [];
-  const has = (id) => (defined instanceof Map ? defined.has(id) : defined.has(id));
+  const has = (id) => defined.has(id); // a Map and a Set both answer `has`
   for (const f of features) {
     const refs = f.defaultRef;
     if (refs !== undefined && (!Array.isArray(refs) || !refs.length)) {

@@ -6,7 +6,7 @@
 import { selectComparisonSets, type ComparisonSets } from '@reps/domain-coaching';
 import { strengthTrainerReads, type WorkoutSession } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
-import type { Uuid } from '@reps/shared/ids';
+import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -25,8 +25,12 @@ type Read =
 export function ClientSessionScreen() {
   const guard = useAccountGuard();
   const params = useLocalSearchParams<{ relationshipId: string; sessionId: string }>();
-  const relationshipId = (params.relationshipId ?? '') as Uuid;
-  const sessionId = (params.sessionId ?? '') as Uuid;
+  // A deep link with a malformed id is the denied state, not an endless Retry (as the sibling routes parse first).
+  const parsedRelationship = parseUuid(params.relationshipId ?? '');
+  const parsedSession = parseUuid(params.sessionId ?? '');
+  const idsValid = parsedRelationship.ok && parsedSession.ok;
+  const relationshipId = (parsedRelationship.ok ? parsedRelationship.value : '') as Uuid;
+  const sessionId = (parsedSession.ok ? parsedSession.value : '') as Uuid;
   const router = useRouter();
   const online = useOnline();
   const [conn, reloadConnection] = useTrainerConnection(relationshipId);
@@ -39,7 +43,7 @@ export function ClientSessionScreen() {
   const onDenied = useCallback(() => setCleared(true), []);
 
   useEffect(() => {
-    if (!clientId || !online) return;
+    if (!idsValid || !clientId || !online) return;
     let live = true;
     void (async () => {
       const one = await strengthTrainerReads.getClientSession(sessionId);
@@ -58,11 +62,11 @@ export function ClientSessionScreen() {
     return () => {
       live = false;
     };
-  }, [clientId, sessionId, online, attempt]);
+  }, [idsValid, clientId, sessionId, online, attempt]);
 
   if ('redirect' in guard) return guard.redirect;
   const back = <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />;
-  if (conn.status === 'missing') {
+  if (!idsValid || conn.status === 'missing') {
     return (
       <Screen>
         <StatusBanner tone="error" message={t('error.denied')} />

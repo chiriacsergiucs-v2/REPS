@@ -22,3 +22,5 @@ apps/mobile/expo-env.d.ts
 *.p8
 *.p12
 *.mobileprovision
+# Parallel batch workers write hot-file fragments here; the host applies them (scripts/batch/claim.mjs).
+.batch-out/

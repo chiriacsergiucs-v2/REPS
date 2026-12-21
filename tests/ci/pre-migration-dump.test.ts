@@ -127,4 +127,20 @@ describe('Task 64 pre-migration-dump.sh dump', () => {
     expect(r.stderr).toContain('pg_dump 17 cannot dump a server of major version 18');
     expect(readdirSync(dir)).toEqual([]);
   });
+
+  test('A8-14 the password never reaches an argument: it travels in a private PGPASSFILE', () => {
+    const dir = freshOut();
+    const log = join(root, `argv${n}.log`);
+    tool('psql', `echo "$*" >> ${log}\ncase "$*" in *server_version_num*) echo 170002;; *) echo 12;; esac`);
+    tool(
+      'pg_dump',
+      `if [ "$1" = "--version" ]; then echo "pg_dump (PostgreSQL) 17.2"; exit 0; fi\necho "$*" >> ${log}\ncat "$PGPASSFILE" >> ${log}.pass\nfor a in "$@"; do case "$a" in --file=*) f=${'${a#--file=}'};; esac; done\necho archive > "$f"`,
+    );
+    const r = run(['local-rehearsal', SHA, dir], {
+      REPS_DUMP_DB_URL: 'postgres://dump-user:s3cr%3At@source.example.test:6543/db',
+    });
+    expect(r.status).toBe(0);
+    expect(readFileSync(log, 'utf8')).not.toContain('s3cr');
+    expect(readFileSync(`${log}.pass`, 'utf8').trim()).toBe('source.example.test:6543:db:dump-user:s3cr\\:t');
+  });
 });

@@ -113,8 +113,20 @@ export const MORE_VIEWS: WidgetViews = Object.fromEntries(
 );
 export const MORE_ENABLED: ReadonlySet<string> = new Set(ENTRIES.map((e) => e.spec.feature));
 
+/** Every additional type's title, whether or not its feature is in this build (A5-8). */
+const MORE_TITLES: Readonly<Record<string, WidgetsKey>> = {
+  [NUTRIENTS_VS_TARGETS.type]: 'widgets.nutrients.title',
+  [WEEK_CALORIES.type]: 'widgets.week.title',
+  [REPEAT_RECENT.type]: 'widgets.repeat.title',
+  [QUICK_ENERGY.type]: 'widgets.energy.title',
+  [ESTIMATED_1RM.type]: 'widgets.oneRm.title',
+  [PLATE_SHORTCUT.type]: 'widgets.plates.title',
+  [EXERCISE_REMINDERS.type]: 'widgets.reminders.title',
+  [RECENT_NOTES.type]: 'widgets.notes.title',
+};
+
 /** A title for any additional type, enabled or not. */
 export function moreTitle(type: string): string | null {
-  const entry = ENTRIES.find((e) => e.spec.type === type);
-  return entry ? tWidgets(entry.title) : null;
+  const key = MORE_TITLES[type];
+  return key ? tWidgets(key) : null;
 }

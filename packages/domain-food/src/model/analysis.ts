@@ -48,9 +48,3 @@ export function analyseNutrients(
   }
   return ok(totals);
 }
-
-/** The totals of one day: the range from the day to itself. */
-export function analyseDay(day: DayNutrients): NutrientTotal[] {
-  const result = analyseNutrients([day], day.journalDate, day.journalDate);
-  return result.ok ? result.value : [];
-}

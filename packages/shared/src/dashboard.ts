@@ -2,6 +2,7 @@
 // platform-neutral: no React, no I/O, no clock, no randomness. The registry (each app's widget definitions) is passed in
 // as data, so this module imports no domain and no app. The server (C-ID-14, Task 756) applies the same rules.
 import type { Invalid, NotFound } from './errors.ts';
+import { parseUuid } from './ids.ts';
 import { err, ok, type Result } from './result.ts';
 
 // The types and the two functions first paint needs live in dashboard-core.ts, so a start bundle can take them without
@@ -48,7 +49,6 @@ export type LayoutError =
 /** The edit operations name a widget or a position that must exist; neither is clamped. */
 export type EditError = LayoutError | NotFound | Invalid<'toIndex' | 'widgetId'>;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const WIDGET_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const SIZES: readonly WidgetSize[] = ['S', 'M', 'L'];
 
@@ -75,7 +75,7 @@ function configError(widget: WidgetPlacement, spec: WidgetSpec): LayoutError | n
   const keys = spec.configKeys ?? [];
   for (const key of keys) {
     const value = widget.config[key];
-    if (typeof value !== 'string' || !UUID.test(value)) return { kind: 'config_invalid', widgetId: widget.id, key };
+    if (typeof value !== 'string' || !parseUuid(value).ok) return { kind: 'config_invalid', widgetId: widget.id, key };
   }
   for (const key of Object.keys(widget.config)) {
     if (!keys.includes(key)) return { kind: 'config_invalid', widgetId: widget.id, key };

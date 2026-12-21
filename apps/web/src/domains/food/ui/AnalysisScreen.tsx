@@ -4,8 +4,8 @@
 // a value is shown next to it. There is NO comparison column: the reference source is the owner's answer to Question 99
 // (EFSA values by age and sex) but no figure is entered in the repository, so none is shown. The screen sends nothing;
 // the app passes `load`. No trainer view, no chart. Texts through t().
-import { useState, type ReactElement } from 'react';
-import { formatCivilDate, t } from '@reps/i18n';
+import type { ReactElement } from 'react';
+import { t } from '@reps/i18n';
 import {
   analyseNutrients,
   formatAmount,
@@ -14,9 +14,10 @@ import {
   type NutrientTotal,
 } from '@reps/domain-food/model';
 import type { Result } from '@reps/shared/result';
-import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import type { CivilDate } from '@reps/shared/time';
 import { Button, EmptyState, LoadingState, TextField } from '../../../ui-kit/index.ts';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
+import { rangeText, useRangeLoad } from './use-range-load.ts';
 import './food.css';
 
 export interface AnalysisScreenProps {
@@ -26,48 +27,18 @@ export interface AnalysisScreenProps {
   load: (from: CivilDate, to: CivilDate) => Promise<Result<DayNutrients[], { kind: string }>>;
 }
 
-type View =
-  | { phase: 'idle'; problem?: 'invalid' | 'missing' | 'failed' | 'truncated' }
-  | { phase: 'loading' }
-  | { phase: 'empty'; from: CivilDate; to: CivilDate }
-  | { phase: 'table'; from: CivilDate; to: CivilDate; totals: NutrientTotal[] };
-
 export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactElement {
-  const [from, setFrom] = useState<string>(today);
-  const [to, setTo] = useState<string>(today);
-  const [view, setView] = useState<View>({ phase: 'idle' });
-
-  const show = async (): Promise<void> => {
-    const a = parseCivilDate(from);
-    const b = parseCivilDate(to);
-    if (!a.ok || !b.ok) return setView({ phase: 'idle', problem: 'missing' });
-    if (a.value > b.value) return setView({ phase: 'idle', problem: 'invalid' });
-    setView({ phase: 'loading' });
-    const rows = await load(a.value, b.value);
-    if (!rows.ok) return setView({ phase: 'idle', problem: rows.error.kind === 'truncated' ? 'truncated' : 'failed' });
-    const analysed = analyseNutrients(rows.value, a.value, b.value);
-    if (!analysed.ok) return setView({ phase: 'idle', problem: 'invalid' });
-    const any = analysed.value.some((n) => n.entriesWithValue > 0 || n.incompleteCount > 0);
-    setView(
-      any
-        ? { phase: 'table', from: a.value, to: b.value, totals: analysed.value }
-        : { phase: 'empty', from: a.value, to: b.value },
-    );
-  };
-
-  const problemKey =
-    view.phase === 'idle' && view.problem
-      ? (
-          {
-            invalid: 'food.report.rangeInvalid',
-            missing: 'food.report.rangeMissing',
-            failed: 'food.report.loadFailed',
-            truncated: 'state.truncated',
-          } as const
-        )[view.problem]
-      : null;
-  const rangeText = (a: CivilDate, b: CivilDate): string =>
-    t('food.report.range', { from: formatCivilDate(a, 'short'), to: formatCivilDate(b, 'short') });
+  const { from, setFrom, to, setTo, view, show, problemKey } = useRangeLoad<DayNutrients[], NutrientTotal[]>({
+    initialFrom: today,
+    initialTo: today,
+    load,
+    compose: (rows, a, b) => {
+      const analysed = analyseNutrients(rows, a, b);
+      if (!analysed.ok) return { kind: 'invalid' };
+      const any = analysed.value.some((n) => n.entriesWithValue > 0 || n.incompleteCount > 0);
+      return any ? { kind: 'ready', value: analysed.value } : { kind: 'empty' };
+    },
+  });
 
   return (
     <section className="screen food">
@@ -87,7 +58,7 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
           <EmptyState text={t('food.analysis.empty')} />
         </>
       ) : null}
-      {view.phase === 'table' ? (
+      {view.phase === 'ready' ? (
         <article aria-label={t('food.analysis.title')}>
           <p>{rangeText(view.from, view.to)}</p>
           <table className="report__table">
@@ -100,7 +71,7 @@ export function AnalysisScreen({ today, load }: AnalysisScreenProps): ReactEleme
               </tr>
             </thead>
             <tbody>
-              {view.totals.map((n) => (
+              {view.value.map((n) => (
                 <tr key={n.nutrient}>
                   <th scope="row">{t(NUTRIENT_LABEL[n.nutrient])}</th>
                   <td>

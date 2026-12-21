@@ -26,8 +26,11 @@ export interface ActivityServer {
     input: { activityId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
   ): Promise<Result<ActivityEntry, CommandError<ActivityError>>>;
-  /** C-ST-33: the owner's live entries between two civil dates (null = open end), newest first. */
-  listActivities(from: CivilDate | null, to: CivilDate | null): Promise<Result<ActivityEntry[], ReadError>>;
+  /**
+   * C-ST-33: the owner's live entries between two civil dates, newest first. Both ends are required (A7-11): the
+   * function answers every set of its entries as one value, so a caller always asks for a range, never the history.
+   */
+  listActivities(from: CivilDate, to: CivilDate): Promise<Result<ActivityEntry[], ReadError>>;
 }
 
 const LOG: CommandName = 'strength_log_activity';

@@ -6,7 +6,7 @@
 import type { Decimal } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { addDecimals } from './energy.ts';
+import { addDecimals, UNIT_ORDER } from './energy.ts';
 import type { EnergyUnit, FoodEntry, FoodField, LabelEntryInput } from './types.ts';
 
 /** A line holds the label values and the portion as an entry does (the date, zone and route belong to the log). */
@@ -37,8 +37,6 @@ export type SavedMealInvalid = Invalid<FoodField | 'name' | 'lines' | 'baseRevis
 export type SavedMealError = SavedMealInvalid | NotFound | StaleRevision<SavedMeal> | CommonCommandError;
 
 export type SavedMealTotal = { unit: EnergyUnit; totalUnrounded: Decimal; lineCount: number };
-
-const UNIT_ORDER: Record<EnergyUnit, number> = { kcal: 0, kJ: 1 };
 
 /** One total per unit that the meal has lines in, kcal first; `[]` for a meal with no lines. Never converts kcal to kJ. */
 export function savedMealTotals(

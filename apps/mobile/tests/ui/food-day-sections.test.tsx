@@ -163,12 +163,12 @@ describe('TargetProgress', () => {
     expect(await screen.findByText(/Fibre.*12.*30/)).toBeTruthy();
     expect(screen.getByText(/Apă.*750.*2/)).toBeTruthy();
   });
-  it('treats a nutrient with no logged value as zero against its target', async () => {
+  it('says "not entered" for a nutrient with no logged value, never zero against its target', async () => {
     mockFood.getNutrientTargets = jest.fn(async () => ok([target('fibre', '30', 'g')]));
     mockFood.getDayNutrients = jest.fn(async () => ok({ journalDate: DAY, lines: [] }));
     mockFood.getWaterDay = jest.fn(async () => ok({ entries: [], totalMl: 0 }));
     await renderInSession(<TargetProgress {...baseProps} />, identity());
-    expect(await screen.findByText(/Fibre: 0 din 30/)).toBeTruthy();
+    expect(await screen.findByText(/Fibre: nu este introdus · țintă 30/)).toBeTruthy();
   });
   it('renders nothing when no target applies to the day', async () => {
     mockFood.getNutrientTargets = jest.fn(async () =>

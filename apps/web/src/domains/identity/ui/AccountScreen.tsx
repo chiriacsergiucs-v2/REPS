@@ -2,7 +2,7 @@
 // sign-out. The email line comes from getMyProfile (C-ID-05) and falls back to the session's address. Sign-out is the
 // shell's: it ends the session on this device and drops the account and every screen holding server data (no journal
 // data stays in memory, ADR-011); the device draft is kept (F-001 E2).
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
 import { Button, ConfirmDialog } from '../../../ui-kit/index.ts';
 import type { IdentityData } from '@reps/domain-identity/data';
@@ -35,6 +35,7 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
   const [email, setEmail] = useState<string | null>(sessionEmail || null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const signingOut = useRef(false);
 
   useEffect(() => {
     document.title = `${t('account.title')} · ${t('shell.wordmark')}`;
@@ -87,9 +88,20 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
         links={rows}
         onSignOut={() =>
           void (async () => {
-            // The draft is kept either way (F-001 E2); the warning only says so.
-            if (draftOnDevice && (await draftOnDevice())) setWarn(true);
-            else await onSignOut();
+            if (signingOut.current) return; // a double press signs out once
+            signingOut.current = true;
+            try {
+              // The draft is kept either way (F-001 E2); the warning only says so. A failed read of the device
+              // draft never stands in the way of signing out (A4-17).
+              const draft = draftOnDevice ? await draftOnDevice().catch(() => false) : false;
+              if (draft) {
+                setWarn(true);
+                signingOut.current = false;
+              } else await onSignOut();
+            } catch (error) {
+              signingOut.current = false;
+              throw error;
+            }
           })()
         }
       />
@@ -104,7 +116,11 @@ export function AccountScreen(props: AccountScreenProps): ReactElement {
         tone="neutral"
         onConfirm={() => {
           setWarn(false);
-          void onSignOut();
+          if (signingOut.current) return;
+          signingOut.current = true;
+          void onSignOut().catch(() => {
+            signingOut.current = false;
+          });
         }}
         onCancel={() => setWarn(false)}
       />

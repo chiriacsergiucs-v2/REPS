@@ -108,6 +108,9 @@ function sameData(a: unknown, b: unknown): boolean {
   return keys.every((key) => Object.hasOwn(right, key) && sameData(left[key], right[key]));
 }
 
+/** One write queue for every controller in this bundle (see `remember`). */
+let writes: Promise<void> = Promise.resolve();
+
 export function createDashboardController(
   platform: DashboardPlatform,
   initial: { accountId: AccountId; fallback: DashboardLayout },
@@ -148,9 +151,24 @@ export function createDashboardController(
     set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
   };
 
+  /**
+   * Keeps a surface's record in the device copy. The stored copy is read again right before the write, because another
+   * surface's controller (Journal, Trainer home) may have saved its own record since this one was loaded: merging into
+   * this controller's own snapshot would write that record away. Writes of every controller run one after another.
+   */
   const remember = (context: DashboardContext, record: DashboardLayoutRecord) => {
     cache = { accountId: context.accountId, layouts: { ...cache.layouts, [context.surface]: record } };
-    void layoutStore.put<CachedLayouts>(cache);
+    writes = writes
+      .then(async () => {
+        const stored = await layoutStore.get<CachedLayouts>(context.accountId);
+        const others =
+          stored.ok && stored.value && stored.value.accountId === context.accountId ? stored.value.layouts : {};
+        cache = { accountId: context.accountId, layouts: { ...others, [context.surface]: record } };
+        await layoutStore.put<CachedLayouts>(cache);
+      })
+      .catch(() => {
+        // The device copy is a cache: a failed write leaves the server record as the source.
+      });
   };
 
   return {
@@ -212,6 +230,11 @@ export function createDashboardController(
       set({ saving: false });
       if (saved.ok) {
         operation = null;
+        // The layout the person just built is shown and its revision is the base of the next save, even when the
+        // connections cannot be read again for the check in `apply` (A5-7): otherwise the old layout shows and the
+        // next save answers stale_revision.
+        revision = saved.value.revision;
+        set({ shown: draft, message: null });
         await apply(context, saved.value);
         remember(context, saved.value);
         set({ draft: null });

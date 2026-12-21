@@ -4,7 +4,7 @@
 import { fill, type Params } from './index.ts';
 export const roWidgets = {
   'dashboard.conflict': 'Aranjamentul a fost schimbat pe alt dispozitiv. Am încărcat varianta salvată.',
-  'dashboard.tooMany': 'Poți avea cel mult 24 de widgeturi.',
+  'dashboard.tooMany': 'Poți avea cel mult {max} de widgeturi.',
   'dashboard.dropped': 'Am scos widgeturi care nu mai sunt disponibile: {widgets}.',
   'dashboard.droppedOne': 'Am scos un widget care nu mai e disponibil: {widgets}.',
   'trainerHome.pinnedGone': 'Am scos un widget: un client nu mai partajează aceste date.',

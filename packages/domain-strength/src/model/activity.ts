@@ -106,6 +106,12 @@ export function validateActivity(values: ActivityFormValues): Result<ActivityInp
   });
 }
 
+/** The limit a too-long problem names in its text (kind or note), else null; the text takes it as `{max}` (A10-8). */
+export function activityProblemMax(problem: ActivityProblem): number | null {
+  if (problem.code !== 'too_long') return null;
+  return problem.field === 'kind' ? ACTIVITY_KIND_MAX : problem.field === 'note' ? ACTIVITY_NOTE_MAX : null;
+}
+
 /** The message key of a problem from validateActivity or from the server's Invalid answer (C-ST-30, C-ST-31). */
 export function activityProblemKey(problem: ActivityProblem): ActivityMessageKey {
   switch (problem.field) {

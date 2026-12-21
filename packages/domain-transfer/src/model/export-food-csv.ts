@@ -1,5 +1,5 @@
 // Food export file (Task 97, PT-022; Epic 142 Data export, PF-049). A pure builder over the answer of C-TR-10
-// `exportFood` (`transfer_export_food`, Task 96): one row per entry with the day total of its journal date and energy
+// `exportFood` (`transfer_export_food`, Task 96): one row per entry, with every stored nutrient (A7-13), and the day total of its journal date and energy
 // unit as the read returned it (`food_day_totals`), never recomputed (D-409, RV2-026); an entry whose day total is
 // absent from the read gets an empty cell, never 0.
 //
@@ -41,6 +41,12 @@ export const FOOD_EXPORT_COLUMNS = [
   'proteinPerBasis',
   'fatPerBasis',
   'carbohydratePerBasis',
+  'fibrePerBasis',
+  'sugarsPerBasis',
+  'saltPerBasis',
+  'saturatedFatPerBasis',
+  'cholesterolPerBasis',
+  'sodiumPerBasis',
   'dayTotal',
   'dayEntryCount',
 ] as const;
@@ -74,6 +80,12 @@ export function formatFoodExportCsv(
       proteinPerBasis: opt(entry.proteinPerBasis),
       fatPerBasis: opt(entry.fatPerBasis),
       carbohydratePerBasis: opt(entry.carbohydratePerBasis),
+      fibrePerBasis: opt(entry.fibrePerBasis),
+      sugarsPerBasis: opt(entry.sugarsPerBasis),
+      saltPerBasis: opt(entry.saltPerBasis),
+      saturatedFatPerBasis: opt(entry.saturatedFatPerBasis),
+      cholesterolPerBasis: opt(entry.cholesterolPerBasis),
+      sodiumPerBasis: opt(entry.sodiumPerBasis),
       dayTotal: total ? cell(total.totalUnrounded) : '',
       dayEntryCount: total ? cell(String(total.entryCount)) : '',
     };

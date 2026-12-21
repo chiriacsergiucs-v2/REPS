@@ -166,7 +166,7 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     expect(await screen.findByText(t('coaching.tags.current', { tag: 'Deload' }))).toBeTruthy();
   });
 
-  test('T-216 a filter with no matching client says so', async () => {
+  test('T-216 a filter whose last tag is cleared falls back to all clients', async () => {
     atWidth(width);
     const fake = fakeTags([tagRow(ana.relationshipId, 'Deload')]);
     render(list(fake.tags));
@@ -175,7 +175,9 @@ describe.each(WIDTHS)('Task 342 ClientsList at %i px', (width) => {
     // Ana is the only one with the tag; Bogdan's row is gone and no empty text shows.
     expect(screen.queryByText(t('coaching.tags.emptyFilter'))).toBeNull();
     await userEvent.click(within(row('Ana')).getByRole('button', { name: t('coaching.tags.clear') }));
-    expect(await screen.findByText(t('coaching.tags.emptyFilter'))).toBeTruthy();
+    // A4-12: the filter's last tag is gone, so it falls back to "all" and every client shows again.
+    await waitFor(() => expect(row('Bogdan')).toBeTruthy());
+    expect(screen.queryByText(t('coaching.tags.emptyFilter'))).toBeNull();
   });
 
   test('T-216 an empty tag shows its field error and sends nothing', async () => {

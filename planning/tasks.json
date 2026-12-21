@@ -41481,7 +41481,7 @@
       "title": "Page the strength session reads instead of reading the whole history",
       "epic": 18,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41491,7 +41491,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migrations 20261231090300 (strength_list_exercise_sessions(p_exercise_id, p_limit): own live sessions with only that exercise sets) and 20261231090400 (strength_list_client_sessions 4-argument overload with p_limit). Exercise history, Estimated 1RM widget and Reassign read one exercise (no limit: records and moves need every set of it); ClientLastSession reads 1; ClientPage and the mobile client screen page 20+1; ClientSession and the mobile session screen read only up to the session date. Checked by hand on a local PostgreSQL 16 (owner scope, limit, negative limit refused, trainer consent and revoke, anon denied). Reviewed by database-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed. Remainder (owner decision 2026-12-21): migration 20261231090500 strength_client_previous_sessions(p_session_id) returns, per exercise of the session, the previous readable session with a comparable set, carrying only those sets; the web and mobile trainer session views use it, so no screen reads the client history. Checked by hand on a local PostgreSQL 16 (95 migrations apply): previous per exercise, excluded-only, deleted and other-client sessions skipped, owner reads too, revoke answers [], anon has no execute right, invoker. The authorization_four_states T-010 count follows the four-argument overload (PR #399).",
+      "evidence": "Migrations 20261231090300 (strength_list_exercise_sessions(p_exercise_id, p_limit): own live sessions with only that exercise sets) and 20261231090400 (strength_list_client_sessions 4-argument overload with p_limit). Exercise history, Estimated 1RM widget and Reassign read one exercise (no limit: records and moves need every set of it); ClientLastSession reads 1; ClientPage and the mobile client screen page 20+1; ClientSession and the mobile session screen read only up to the session date. Checked by hand on a local PostgreSQL 16 (owner scope, limit, negative limit refused, trainer consent and revoke, anon denied). Reviewed by database-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed. Remainder (owner decision 2026-12-21): migration 20261231090500 strength_client_previous_sessions(p_session_id) returns, per exercise of the session, the previous readable session with a comparable set, carrying only those sets; the web and mobile trainer session views use it, so no screen reads the client history. Checked by hand on a local PostgreSQL 16 (95 migrations apply): previous per exercise, excluded-only, deleted and other-client sessions skipped, owner reads too, revoke answers [], anon has no execute right, invoker. The authorization_four_states T-010 count follows the four-argument overload (PR #399). Remainder merged in PR #400 on 2026-12-21T01:04:25Z; verify green on the head (CI run 50702625487, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41512,6 +41512,10 @@
         {
           "date": "2026-12-21",
           "note": "PR #399 merged (squash); remainder built: server comparison read (owner decision 2026-12-21)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "PR #400 merged (squash); status done."
         }
       ],
       "was": [],
@@ -42737,7 +42741,7 @@
       "title": "Cover month helpers, strength daily series and consent and coaching adapters with tests",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42747,7 +42751,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "tests/shared/month.test.ts and tests/domains/strength/series.test.ts added (6 tests passed) with the consent and coaching adapter tests of Task 869; the food series ad... PR #401.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42785,6 +42789,1334 @@
         {
           "date": "2026-12-20",
           "note": "PR #395 merged (squash); status done."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 821,
+      "title": "Hold the fast instant until the answer is definitive on mobile (ledger A1-7)",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Payload includes clock(), new operation id each press; after unconfirmed End, retry gets not_open error though fast ended (Start: already_open). Fix: Hold instant in ref until definitive answer. (apps/mobile/src/features/food/FastingSection.tsx:150,:161; ledger A1-7)."
+        ],
+        "tests": []
+      },
+      "evidence": "Guard shipped in PR #401; tests deferred (test-gaps row). PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A1-7 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 822,
+      "title": "Show \"not entered\" instead of \"0 din target\" when no entry carries the nutrient (ledger A1-8)",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          843
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Target with no entry carrying nutrient shows \"0 din <target>\"; BR-008 says empty is unknown, never 0. Web same (TargetProgress.tsx:45). Fix: Owner: show \"not entered\" when entriesWithValue === 0? (apps/mobile/src/features/food/DaySections.tsx:188; ledger A1-8)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A1-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 823,
+      "title": "Lock the invitation inputs while an answer is unconfirmed on mobile (ledger A2-11)",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "After an unconfirmed Accept the toggles stay editable. The person flips \"workouts\", then taps Retry. The held operation id (line 289) goes out with a different `share` payload. The server answers operation_conflict (pending-store.ts:5-6), so the person sees a generic error. InviteScreen.tsx:80 does… Fix: Lock the inputs while the answer is unconfirmed, or use `runWithPending`, which fingerprints the payload. (apps/mobile/src/features/consent/InvitationScreen.tsx:373; ledger A2-11)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 824,
+      "title": "Mark a coaching note displayed only after the record call succeeds on mobile (ledger A2-12)",
+      "epic": 22,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`recordNoteDisplayed` is fired as `void` and its result is ignored. `shown` already holds the id, so an offline or failed call is never retried. The trainer never gets the C-CH-04 \"displayed\" record for that note. Fix: Add the id to `shown` only after `result.ok`. (apps/mobile/src/features/coaching/session-coaching.tsx:185; ledger A2-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 825,
+      "title": "Parse the session deep-link ids and show denied on mobile (ledger A2-13)",
+      "epic": 90,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`sessionId` and `relationshipId` are cast to Uuid without `parseUuid`. A deep link `/clients/<id>/session/abc` goes to `getClientSession`, whose answer maps to 'error'. The person gets an endless Retry, not the denied screen. The sibling routes (app/(app)/strength/session/[sessionId].tsx:11) parse… Fix: Parse with `parseUuid` and show the denied state when it fails. (apps/mobile/src/features/coaching/session-screen.tsx:189; ledger A2-13)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 826,
+      "title": "Re-read the stored dashboard layouts before merging a new one on mobile (ledger A2-14)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`remember` writes `{...cache.current.layouts, [surface]: record}` from the hook's own snapshot, loaded at mount. The Journal and Trainer-home hooks each hold their own snapshot. If trainer_home saved a layout in between, Journal's next `remember` rewrites the record without it. The next offline… Fix: Re-read the stored record before merging, or key the stored record per surface. (apps/mobile/src/features/dashboard/useDashboard.ts:89; ledger A2-14)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 827,
+      "title": "Skip a pending record without createdAt in the mobile device store (ledger A2-15)",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`isPending` (line 380) does not check `createdAt`. A record with accountId, operationId and name but no createdAt passes. `a.createdAt.localeCompare` then throws and `list` rejects. The header comment says unreadable records are skipped and kept. Fix: Add `typeof value.createdAt === 'string'` to `isPending`. (apps/mobile/src/platform/device-store.ts:418; ledger A2-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 828,
+      "title": "Remove the duplicate newUuid and the dead dashboard focus and journalLinks on mobile (ledger A2-16)",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`newUuid` duplicates `newId` (journal.ts:19), and `CommandError` and `newOperationId` are re-exported from both doors. Dead code: `journalLinks` (routes.ts:40, referenced only by routes-more.test.tsx), and `focus` in useDashboard.ts:59,164 plus the `ready` input (line 32, no caller passes it).… Fix: Keep one of newUuid/newId. Delete `journalLinks`, `focus` and `ready` (and the `focusId` arguments), or wire `focus` into the toolbar. (apps/mobile/src/platform/features.ts:12; ledger A2-16)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-16 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 829,
+      "title": "Decide the mobile userInterfaceStyle lock against the Sistem setting (ledger A2-17)",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          845
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`userInterfaceStyle: \"dark\"` is set, but the app offers Sistem, Luminos and Întunecat (appearance.tsx). I found no decision for the lock in the repo. If the lock also forces the OS colour scheme dark, \"Sistem\" can never go light and the native pickers and alerts stay dark. I did not verify that… Fix: Decide in the planning store. Use \"automatic\" if system mode is meant to follow the phone. (apps/mobile/app.json:9; ledger A2-17)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A2-17 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 830,
+      "title": "Submit the targets and goal forms on Enter (ledger A3-9)",
+      "epic": 94,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The form's onSubmit only calls preventDefault, so pressing Enter in the amount field does nothing. BudgetSection.tsx:113 submits on Enter. Same in GoalForm.tsx:96. Same rule applied differently in sibling sections of the same screen. Fix: Call `void submit()` in onSubmit, as BudgetSection does (apps/web/src/domains/food/ui/TargetsSection.tsx:125; ledger A3-9)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 831,
+      "title": "Refuse a negative label energy in the routine screen with a field error (ledger A3-10)",
+      "epic": 14,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`readDecimal(\"-5\")` is non-null, so a negative label energy passes the client check. It goes to the server, and `failMessage` (line 52) has no `invalid` case. The user sees the generic error and no field error. EnergyOnlyScreen and LabelEntryScreen show `form.notNegative` through `valueMessage`. Fix: Check the sign client-side and set `next.energy = valueMessage(form.energy)` (apps/web/src/domains/food/ui/RoutineScreen.tsx:107; ledger A3-10)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-10 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 832,
+      "title": "Clear the saved-meal day total when the log-to date changes (ledger A3-11)",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "After logging a meal to Monday, `dayAfterLog` (Monday's total) stays on screen. If the user changes the \"log to\" date to Tuesday, Monday's total still shows next to the Tuesday date, with no date label, until the next log. Fix: Clear `dayAfterLog` in the date field's onChange, or show the date with the total (apps/web/src/domains/food/ui/SavedMealScreen.tsx:98; ledger A3-11)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 833,
+      "title": "Decide whether the strength dialogs are exempt from operation-id reuse (ledger A3-12)",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          844
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`opts()` makes a fresh operation id on every call. ExercisePicker create, RenameDialog, ReminderDialog, RestTimerDialog and PlatesDialog (also SessionScreen.tsx:89 and ActivityScreen.tsx:234 for deletes) skip `runWithPending`. A lost answer followed by a second tap therefore resends with a new id,… Fix: Owner to confirm that dialogs are exempt from BR-019. If not, wrap them in runWithPending with a pendingKey. (apps/web/src/domains/strength/ui/dialogs.tsx:26; ledger A3-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "Strength dialogs, session screen, activity delete and the mobile rest timer and create-exercise reuse one operation id per intent (Q844). PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 834,
+      "title": "One range-load helper for the food analysis and nutrition report screens (ledger A3-13)",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The range-picker logic is duplicated with NutritionReportScreen.tsx:54: the from/to state, the parse, the invalid/missing/failed problemKey table, `rangeText`, and the loading/empty views. Fix: Extract a small `useRangeLoad` hook or helper in food/ui and use it in both screens (apps/web/src/domains/food/ui/AnalysisScreen.tsx:40; ledger A3-13)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 835,
+      "title": "One leave-form hook and dialogs for the energy-only and label-entry screens (ledger A3-14)",
+      "epic": 14,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "EnergyOnlyScreen and LabelEntryScreen (lines 266-306 and 483-506) repeat the same blocked-focus handler, `back()`, and the two leave ConfirmDialogs, plus the save-then-toast navigation (EnergyOnlyScreen.tsx:77, LabelEntryScreen.tsx:197). About 70 lines. Fix: Extract a `useFormLeave` hook and a `LeaveDialogs` component (apps/web/src/domains/food/ui/EnergyOnlyScreen.tsx:130; ledger A3-14)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 836,
+      "title": "One pluralText and shortDate for the food and strength web screens (ledger A3-15)",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`entriesText` and `shortDate` are copies of strength shared.tsx:128 (`pluralText`) and strength shared.tsx:137 (`shortDate`, identical body). Both are plain presentation helpers in different domain folders. Fix: Move `pluralText` and `shortDate` to ui-kit or @reps/i18n and import them in both domains (apps/web/src/domains/food/ui/shared.ts:114; ledger A3-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "Done by Task 787 (PR #395, merged 2026-12-20): pluralText and shortDate live once in @reps/i18n; apps/web/src/domains/food/ui/shared.ts:3,113 imports them. Not rebuilt.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A3-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Done by Task 787 (PR #395, merged 2026-12-20): pluralText and shortDate live once in @reps/i18n; apps/web/src/domains/food/ui/shared.ts:3,113 imports them. Not rebuilt."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 837,
+      "title": "Fall back to memory when the held invitation secret cannot be stored (ledger A4-11)",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "holdSecret fails to write session storage; heldSecret reads null and never falls back to memory; secret lost on sign-in redirect. Fix: If getItem returns null, return memory. (apps/web/src/domains/consent/ui/held.ts:41; ledger A4-11)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 838,
+      "title": "Reset the clients list filter when its tag is no longer present (ledger A4-12)",
+      "epic": 90,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Filter \"A\" kept after last tag \"A\" cleared: empty list, select shows no option. Fix: Reset filter when not in distinct. (apps/web/src/domains/coaching/ui/ClientsList.tsx:191; ledger A4-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 839,
+      "title": "Send the note-displayed record when a hidden tab becomes visible (ledger A4-13)",
+      "epic": 22,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Background tab: observer fires once while hidden; recordNoteDisplayed (F-013) never sent until reload. Fix: Wait for visibilitychange or re-observe. (apps/web/src/domains/coaching/ui/SessionCoachingPanel.tsx:223; ledger A4-13)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 840,
+      "title": "Block the import Continue until the exercises list has loaded (ledger A4-14)",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Continue enabled while exercises loading/failed: preview with every label unlinked. Fix: blockedReason while exercises not an array. (apps/web/src/domains/transfer/ui/ExercisesScreen.tsx:136; ledger A4-14)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 841,
+      "title": "Parse the import CSV once and cap the preview rows (ledger A4-15)",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "parseCsvText on every render; PreviewScreen.tsx:209-227 rebuilds preview each render and renders all rows (:364, :381). Fix: useMemo; cap/page rows. (apps/web/src/domains/transfer/ui/FileScreen.tsx:89; ledger A4-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 842,
+      "title": "Guard the sign-in send and verify against double press (ledger A4-16)",
+      "epic": 1,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Resend not blocked while busy; SignInScreen.tsx:67 send has no guard; double press hits rate limit. Fix: if (busy) return in send and verify. (apps/web/src/domains/identity/ui/SignInForm.tsx:219; ledger A4-16)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-16 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 843,
+      "title": "Let the person sign out when reading the on-device draft fails (ledger A4-17)",
+      "epic": 1,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "draftOnDevice() rejects: unhandled, onSignOut never reached, cannot sign out; double press signs out twice. Fix: try/catch calling onSignOut; busy guard. (apps/web/src/domains/identity/ui/AccountScreen.tsx:290; ledger A4-17)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-17 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 844,
+      "title": "Drop the unused label from the issued-invitation state (ledger A4-18)",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "issued.label stored (line 47), never read. Fix: Drop label from issued state. (apps/web/src/domains/consent/ui/PendingInvitationsScreen.tsx:35; ledger A4-18)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-18 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 845,
+      "title": "Trim the invitation label before it is sent (ledger A4-19)",
+      "epic": 20,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          846
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Untrimmed label sent; validation trims (line 41); whether consent_create_invitation trims not checked. Fix: Send label.trim() or confirm SQL trims. (apps/web/src/domains/consent/ui/InviteScreen.tsx:56; ledger A4-19)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A4-19 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 846,
+      "title": "Navigate from the recall sheet after the dialog has closed (ledger A5-6)",
+      "epic": 187,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "\"Deschide\" runs `dismiss(() => navigate(PATHS.weekly))`. `navigate` pushes the weekly entry before the Dialog unmounts. The Dialog cleanup (ui-kit/Dialog.tsx:62) then sees a state without `repsDialog` and skips its `history.back()`. The dialog's own history entry stays below the weekly entry.… Fix: Run the navigation through `afterDialogClosed(...)`, called before `onDone()`. (apps/web/src/app/RecallSheet.tsx:82; ledger A5-6)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A5-6 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 847,
+      "title": "Show the saved dashboard layout even when the connections read fails (ledger A5-7)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`apply()` returns early, before setting `revision` or the layout, when `connections()` is null. After a successful trainer-home save, if that read fails, `setDraft(null)` shows the old `shown` layout. The saved layout is not displayed and `revision.current` stays stale, so the next save gets… Fix: In `done()` on success, set `revision.current` and `setShown` from `saved.value` before the connections check. Alternatively, skip the… (apps/web/src/app/dashboard/useDashboard.ts:67-71 (used by done() at :131); ledger A5-7)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A5-7 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 848,
+      "title": "Title a stored widget of a disabled feature by name in the dropped message (ledger A5-8)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The comments say the title lookups work \"also for a widget whose feature is not in this build\". Both look titles up only in the feature-filtered `ENTRIES`. A stored widget of a disabled feature (for example `client_goal` with F-093 off) goes into the \"dropped\" message as \"unknown widget\"… Fix: Keep a type-to-title table that is not feature-gated. `clientHomeTitle`'s `TITLES` is the model. (apps/web/src/app/dashboard/trainer-home.tsx:140 and client-home-more.tsx:117; ledger A5-8)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A5-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 849,
+      "title": "Share the weekly-summary line formatters and drop the dead mondayOf re-export (ledger A5-9)",
+      "epic": 187,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`pictureLines()` rebuilds the same food and strength line text as `FoodPart` and `StrengthPart` (week-parts.tsx:50-52, 79-81), so a wording change needs two edits. `export { mondayOf }` at :22 has no importer in apps/, tests/ or apps/mobile. Fix: Export the line formatters from week-parts.tsx and use them in both places. Delete the dead re-export. (apps/web/src/app/routes/WeeklySummary.tsx:67-88 and :22; ledger A5-9)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A5-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 850,
+      "title": "Cap the rows of transfer_import_batch (ledger A6-5)",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          839
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`transfer_import_batch` has no cap on rows, sessions or sets. It rebuilds the jsonb accumulators `v_kind`, `v_final`, `v_carried` and `v_lineage` with `||` on every iteration, and `v_seen` and `v_set_ids` are text arrays searched with `= any` per element. That is O(n^2): a CSV of tens of thousands… Fix: New migration: reject `jsonb_array_length(p_batch->'rows') > N` with a typed `invalid` (N from the owner, so `[VERIFY]`), or build the maps… (supabase/migrations/20261211000500_transfer_import.sql:99-106,142,153,232-242 (carried…; ledger A6-5)."
+        ],
+        "tests": []
+      },
+      "evidence": "Migration 20261231091600: 5,000-row cap with typed too_many (Q839). The client does not chunk: a larger file is refused by the server. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A6-5 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 851,
+      "title": "Index the consent, coaching-note and invitation lookup columns (ledger A6-6)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Several lookup or foreign-key columns have no usable index. consent_relationships has no index on trainer_id, and its partial unique index requires `state = 'accepted'`, which the read policy `uid in (client_id, trainer_id)` does not state. coaching_session_notes has none on trainer_id,… Fix: New migration: `create index` on consent_relationships (trainer_id), coaching_session_notes (trainer_id), (relationship_id),… (supabase/migrations/20261210000300_consent_invitations.sql:28,…; ledger A6-6)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A6-6 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 852,
+      "title": "Match account-delete receipts once instead of once per session id (ledger A6-7)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`private.delete_account` seq-scans every platform_operations row and runs `strpos(o.result::text, id)` once per (receipt, session id). For an athlete with 2,000 sessions and about a million receipts that is roughly 2x10^9 string searches in one operator transaction. Fix: New migration: collect the account's ids into one text array and match each receipt once, for example `o.result::text ~ any (...)`.… (supabase/migrations/20261217000500_privacy_retention.sql:28-35; ledger A6-7)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A6-7 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 853,
+      "title": "Purge old repository snapshots, keeping the pointer and the last few (ledger A6-8)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`repository_snapshot` keeps one row per main sha, each holding a projection of up to 5000 items. Rows are immutable (trigger) and the executor has no delete grant, so the table only grows. A busy main branch adds megabytes per push, with nothing to purge old shas that the pointer no longer needs. Fix: New migration: an operator purge function that keeps the pointer's sha and the last N snapshots. It needs a trigger bypass, because the… (supabase/migrations/20261215090000_workspace_repository_sync.sql:30-38; ledger A6-8)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A6-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 854,
+      "title": "Validate each saved-meal line once in food_save_saved_meal (ledger A7-9)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`food_save_saved_meal` runs `private.food_validate` twice for every line (validate loop, then insert loop). Fix: Keep the validate results in a jsonb array in the first loop and reuse them in the second. (supabase/migrations/20261222010100_food_saved_meals.sql:114,143; ledger A7-9)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 855,
+      "title": "Index food_suggestion_states.entry_id and coaching_week_tags.set_by (ledger A7-10)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The foreign keys `food_suggestion_states.entry_id` and `coaching_week_tags.set_by` have no index. Deleting a profile cascades `food_entries`, and each delete triggers the ON DELETE SET NULL scan of `food_suggestion_states` by `entry_id`, which is a sequential scan. Fix: New migration with `create index ... (entry_id) where entry_id is not null` and `create index ... (set_by)`. (supabase/migrations/20261222020200_food_routine_items.sql:48 and…; ledger A7-10)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-10 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 856,
+      "title": "Bound strength_list_activities(null, null) (the sessions part is Task 782) (ledger A7-11)",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`strength_list_sessions(null, null)` and `strength_list_activities(null, null)` return the whole history, every set included, as one jsonb. A multi-year account grows the payload without limit, and the lists only grow. Fix: Make the client always send a range, or add a server-side maximum window or paging to the replacement function. (supabase/migrations/20261224010000_strength_reads_group_warmup.sql:23-40 and…; ledger A7-11)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 857,
+      "title": "Set upper bounds on the user-supplied sizes and texts in SQL (ledger A7-12)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          840
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "No upper bound on several user-supplied values. Examples: `detail` jsonb with no size limit; tag arrays and meal-label arrays with no count limit (`v_texts := v_texts || ...` is O(n^2)); a saved meal with an unlimited number of lines; free-text names, bodies and tags; `energyKcal` of 1e100000. Some… Fix: Ask the owner for limits, then add CHECK constraints and validator branches in new migrations. A storage-guard cap such as… (supabase/migrations/20261231060100_strength_schedule.sql:40; ledger A7-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "Migrations 20261231091700 (floor CHECKs) and 20261231091800 (typed too_long/too_large/too_many in 15 commands) plus the 100-line saved meal cap (Q840). PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 858,
+      "title": "Decide and build the food nutrients carried by the export (ledger A7-13)",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          842
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The export calls `private.food_entry_json`, which carries only protein, fat and carbohydrate. `food_entries` also stores fibre, sugars, salt, saturated fat, cholesterol and sodium (see the insert list in 20261220000240_food_repeat_energy_only.sql:60-64), so an export omits those values. I did not… Fix: Check BR-037. If the full row is meant, add the columns to a new export-specific JSON builder. (supabase/migrations/20261220000211_transfer_export_food.sql:24; ledger A7-13)."
+        ],
+        "tests": []
+      },
+      "evidence": "Food export CSV carries fibre, sugars, salt, saturated fat, cholesterol and sodium (Q842); SQL read already returned them. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 859,
+      "title": "Wrap auth.uid() in a select in the dashboard layouts policy (ledger A7-14)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The policy uses `account_id = auth.uid()` without the `(select auth.uid())` wrapper used by every sibling policy, so the function is evaluated per row. The table holds at most two rows per account, so the cost is trivial; this is a convention break. Fix: New migration: `alter policy identity_dashboard_layouts_owner ... using (account_id = (select auth.uid()))`. (supabase/migrations/20261224030100_identity_dashboard_layouts.sql:41; ledger A7-14)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 860,
+      "title": "Reject an oversized dashboard layout before measuring its bytes (ledger A7-15)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`private.json_compact_bytes` recurses over the whole payload before the 8,192-byte cap is applied. A layout with a very deeply nested extra key can hit the stack-depth error and return a raw error instead of the typed `layout_too_large`. Fix: Reject early with `octet_length(p_layout::text) > 4 * 8192` before computing the byte size. Alternatively, reject unknown top-level keys. (supabase/migrations/20261224030100_identity_dashboard_layouts.sql:45-64,118; ledger A7-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A7-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 861,
+      "title": "Remove the identical branches in check-feature-defaults (ledger A8-11)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`defined instanceof Map ? defined.has(id) : defined.has(id)` has two identical branches. Fix: Use `defined.has(id)`. (/home/user/REPS/scripts/check-feature-defaults.mjs:16; ledger A8-11)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A8-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 862,
+      "title": "Import MILESTONES, TASK_STATUS and ELIGIBLE instead of copying them in the scripts (ledger A8-12)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The milestone ids and task statuses are written out twice, and the eligible classes three times. Adding a status means editing both places or the check and the applier disagree. Fix: `check-planning` should import `MILESTONES` and `TASK_STATUS` from apply.mjs. The other scripts should import `ELIGIBLE` from resolver.mjs. (/home/user/REPS/scripts/planning/apply.mjs:11-12 vs…; ledger A8-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A8-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 863,
+      "title": "Fail check-mobile when --web-dist holds no bundle files (ledger A8-13)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`--web-dist <dir>` with an existing directory that holds no .js, .css or .html files (a wrong path, for example `apps/web/dist/assets`) prints \"0 web bundle files, no build tool\" and exits 0. Fix: Fail when `files.length === 0`. (/home/user/REPS/scripts/check-mobile.mjs:263-271; ledger A8-13)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A8-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 864,
+      "title": "Keep the database password out of the argv of pre-migration-dump (ledger A8-14)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The header says the connection string is \"never an argument\", but it is passed as argv to `psql` and `pg_dump`. On a shared operator machine, `ps` shows the production DB password to other local users while the dump runs. Fix: Use a libpq service file or `PGPASSFILE` with host, db and user split from the URL, so no password is in argv. (/home/user/REPS/scripts/ops/pre-migration-dump.sh:31,37,45; ledger A8-14)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A8-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 865,
+      "title": "One basis factor and unit order in the food model (ledger A9-9)",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The basis factor (per_100_g and per_100_ml = 0.01, per_serving = 1, BR-001) is defined in two files. The kcal-before-kJ `UNIT_ORDER` is also defined twice. Fix: Export `FACTOR` and `UNIT_ORDER` from energy.ts and import them. (packages/domain-food/src/model/energy.ts:66,98 vs net-carbs.ts:28 and saved-meal.ts:41; ledger A9-9)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A9-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 866,
+      "title": "Cap reachableSums in the plate calculator (ledger A9-10)",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`reachableSums` has no cap. The server accepts `pairs` up to 999999 per plate type (migration 20261210000250_strength_equipment.sql:64) and any number of types. A typo of 100000 pairs on two types is 10^10 loop steps on the UI thread when the plate calculator runs. Fix: Stop adding plates once the per-side sum passes `twiceSide/2` (one overshoot is kept for the \"above\" answer). (packages/domain-strength/src/model/plates.ts:44-61; ledger A9-10)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A9-10 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 867,
+      "title": "Order and bound the fasts read (ledger A9-11)",
+      "epic": 92,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`getFasts` reads every fast with no filter or range, and the list only grows. After 1000 rows the cap applies to an unordered read, and the newest-first sort runs on the device after that. Case: a person with over 1000 fasts may not see the newest. Fix: Order by `started_at` descending with a limit on the read, or narrow it by date. (packages/domain-food/src/data/index.ts:400-403; ledger A9-11)."
+        ],
+        "tests": []
+      },
+      "evidence": "Done by Task 783 (PR #399, merged 2026-12-21): getFasts reads ordered by started_at descending (packages/domain-food/src/data/index.ts:394-398) and a read cut at 1000 rows answers a typed truncated error. Not rebuilt.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A9-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Done by Task 783 (PR #399, merged 2026-12-21): getFasts reads ordered by started_at descending (packages/domain-food/src/data/index.ts:394-398) and a read cut at 1000 rows answers a typed truncated error. Not rebuilt."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 868,
+      "title": "Import normalizeExerciseName instead of copying it in the transfer model (ledger A9-12)",
+      "epic": 23,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`exerciseNameKey` repeats `normalizeExerciseName`. A test pins the parity (tests/transfer/import-model.test.ts), but transfer already imports `@reps/domain-strength` (preview.ts:3, data/index.ts:24), so the copy is not needed. Fix: Import `normalizeExerciseName` from `@reps/domain-strength` and delete the local copy. (packages/domain-transfer/src/model/interpret.ts:62-65 vs…; ledger A9-12)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A9-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Not done: a model file may import only the kernel files listed in tests/architecture/rules.ts (EN-4, ADR-022), so the import model cannot take normalizeExerciseName from the strength package or from a new shared file. Needs an ADR to widen the kernel, or the local copy stays; the parity test in tests/transfer keeps both equal."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 869,
+      "title": "Test the consent and coaching data adapters (ledger A9-13)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "No test fakes the backend for the consent or coaching adapters. Untested logic: the `sql_error` mapping, the `previewInvitation` shape fallback, and the grant-history sort with its version tiebreak. The \"sort by time\" helper in coaching is also untested. Fix: Add one adapter test per file with a mocked `query` and `callFunction`. (packages/domain-consent/src/data/index.ts:121-124,148-162,209-227; ledger A9-13)."
+        ],
+        "tests": []
+      },
+      "evidence": "tests/domains/consent/adapter.test.ts and tests/domains/coaching/adapter.test.ts added; 9 tests passed. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A9-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 870,
+      "title": "Delete or assign the three unused exports (ledger A9-14)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`buildGroceryPayload`, `filterByEquipment` and `analyseDay` are called nowhere in apps or packages (grep over apps/ and packages/ finds only their definitions). Tests are their only users. No comment or ADR names a later user for them. Three other exports are not listed: `volumeLoad`, `comparePlan`… Fix: Delete the three, or add a planning task that names the screen that will use each. (packages/domain-food/src/model/grocery-sync.ts:18; ledger A9-14)."
+        ],
+        "tests": []
+      },
+      "evidence": "buildGroceryPayload, filterByEquipment, analyseDay and their tests removed (owner chose delete). PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A9-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 871,
+      "title": "Take the widget and text limits in messages from the model constants (ledger A10-8)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "`'dashboard.tooMany'` says \"cel mult 24 de widgeturi\" in literal text, while the limit is `MAX_WIDGETS = 24`. If the limit changes (Question 767), the message still says 24. The same applies to `ro-activity.ts` (\"200 de caractere\", \"2.000 de caractere\") against the model limits. Fix: Make the text take `{max}` and pass the constant. (packages/i18n/src/ro-widgets.ts:6 and packages/shared/src/dashboard.ts:33; ledger A10-8)."
+        ],
+        "tests": []
+      },
+      "evidence": "Built in the ledger batch. PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A10-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 872,
+      "title": "Align the dashboard UUID check with parseUuid (ledger A10-9)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [
+          847
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The dashboard module has its own UUID regex, which accepts any hex version and variant. `parseUuid` requires version 1-8 and variant 89ab. A widget config id such as `00000000-0000-0000-0000-000000000000` passes `validateLayout` but fails `parseUuid`. The two modules answer \"is this a UUID\"… Fix: Use `parseUuid` in `configError`, if the server check (C-ID-14) is also strict. Otherwise state in a comment that the leniency is… (packages/shared/src/dashboard.ts:51 and packages/shared/src/ids.ts:10; ledger A10-9)."
+        ],
+        "tests": []
+      },
+      "evidence": "Dashboard config ids use parseUuid (Q847). PR #401.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from A10-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],

@@ -7,6 +7,8 @@ const SECRET_KEY = 'reps.invitation';
 const ACCEPTED_KEY = 'reps.invitation.accepted';
 
 let memory: InvitationSecret | null = null;
+/** True when the last write to session storage failed: only then does memory answer next to a working storage. */
+let writeFailed = false;
 
 function session(): Storage | null {
   try {
@@ -30,19 +32,21 @@ function parseSecret(raw: string | null): InvitationSecret | null {
 
 export function holdSecret(secret: InvitationSecret): void {
   memory = secret;
+  writeFailed = false;
   try {
     session()?.setItem(SECRET_KEY, JSON.stringify(secret));
   } catch {
     // Storage unavailable: the secret lives in memory for this page only.
+    writeFailed = true;
   }
 }
 
-/** The tab's held secret; memory is used only where the tab has no session storage. */
+/** The tab's held secret; memory answers where the tab has no session storage or the write to it failed (A4-11). */
 export function heldSecret(): InvitationSecret | null {
   const storage = session();
   if (!storage) return memory;
   try {
-    return parseSecret(storage.getItem(SECRET_KEY));
+    return parseSecret(storage.getItem(SECRET_KEY)) ?? (writeFailed ? memory : null);
   } catch {
     return memory;
   }
@@ -51,6 +55,7 @@ export function heldSecret(): InvitationSecret | null {
 /** Accept, decline or sign-out. */
 export function clearHeldInvitation(): void {
   memory = null;
+  writeFailed = false;
   try {
     session()?.removeItem(SECRET_KEY);
     session()?.removeItem(ACCEPTED_KEY);

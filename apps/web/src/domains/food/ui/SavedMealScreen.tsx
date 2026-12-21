@@ -101,7 +101,15 @@ export function SavedMealScreen(props: SavedMealScreenProps): ReactElement {
         {t('food.savedMeal.title')}
       </h1>
       <section aria-label={t('food.savedMeal.title')}>
-        <TextField type="date" label={t('food.savedMeal.logTo')} value={logDate} onChange={setLogDate} />
+        <TextField
+          type="date"
+          label={t('food.savedMeal.logTo')}
+          value={logDate}
+          onChange={(next) => {
+            setLogDate(next);
+            setDayAfterLog(null); // the total shown belongs to the day it was logged to
+          }}
+        />
         {status ? (
           <p
             role={status.tone === 'error' ? 'alert' : 'status'}

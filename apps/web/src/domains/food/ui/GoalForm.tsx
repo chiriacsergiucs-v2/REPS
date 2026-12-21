@@ -97,6 +97,7 @@ export function GoalForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        void submit();
       }}
     >
       <div className="food__row">

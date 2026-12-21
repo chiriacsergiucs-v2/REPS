@@ -5,7 +5,6 @@
 // right pane (G-057).
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { formatCivilDate, t } from '@reps/i18n';
-import { newOperationId } from '@reps/backend';
 import type { Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import {
@@ -31,6 +30,7 @@ import {
   commandText,
   inputText,
   Problem,
+  sendOnce,
   setSummary,
   type StrengthContext,
   type SupersetParts,
@@ -86,8 +86,6 @@ export function SessionScreen({
     };
   }, [data, sessionId]);
 
-  const opts = () => ({ operationId: newOperationId(), accountId });
-
   if (session === 'loading') return <LoadingState rows={3} />;
   if (session === 'missing' || session === 'failed') {
     return (
@@ -104,9 +102,11 @@ export function SessionScreen({
   const current = session;
 
   const revise = async (edit: Edit, base: WorkoutSession) => {
-    const done = await data.reviseSession(
-      { sessionId: base.id, baseRevision: base.revision, sessionDate: edit.sessionDate, sets: edit.sets },
-      opts(),
+    const done = await sendOnce(accountId, 'reviseSession', { id: base.id, rev: base.revision, edit }, (o) =>
+      data.reviseSession(
+        { sessionId: base.id, baseRevision: base.revision, sessionDate: edit.sessionDate, sets: edit.sets },
+        o,
+      ),
     );
     if (done.ok) {
       setSession(done.value);
@@ -150,9 +150,8 @@ export function SessionScreen({
 
   const deleteSession = async () => {
     setConfirmDelete(false);
-    const done = await data.setSessionDeleted(
-      { sessionId: current.id, baseRevision: current.revision, deleted: true },
-      opts(),
+    const done = await sendOnce(accountId, 'deleteSession', { id: current.id, rev: current.revision }, (o) =>
+      data.setSessionDeleted({ sessionId: current.id, baseRevision: current.revision, deleted: true }, o),
     );
     if (!done.ok)
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
@@ -163,14 +162,14 @@ export function SessionScreen({
       action: {
         label: t('action.undoDelete'),
         onPress: () =>
-          void data
-            .setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, opts())
-            .then((back) => {
-              if (back.ok) {
-                setDeleted(null);
-                setSession(back.value);
-              }
-            }),
+          void sendOnce(accountId, 'restoreSession', { id: done.value.id, rev: done.value.revision }, (o) =>
+            data.setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, o),
+          ).then((back) => {
+            if (back.ok) {
+              setDeleted(null);
+              setSession(back.value);
+            }
+          }),
       },
     });
   };

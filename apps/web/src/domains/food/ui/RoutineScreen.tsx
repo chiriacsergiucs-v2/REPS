@@ -19,7 +19,15 @@ import {
   readFailureText,
   TextField,
 } from '../../../ui-kit/index.ts';
-import { baseCommandMessage, BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, type FoodContext } from './shared.ts';
+import {
+  baseCommandMessage,
+  BASIS_KEY,
+  decimalText,
+  UNIT_KEY,
+  valueMessage,
+  WEEKDAY_KEY,
+  type FoodContext,
+} from './shared.ts';
 
 export interface RoutineScreenProps extends FoodContext {
   routineItems: FoodRoutineItems;
@@ -111,7 +119,7 @@ export function RoutineScreen(props: RoutineScreenProps): ReactElement {
     const next: typeof errors = {};
     const energy = readDecimal(form.energy);
     const portion = readDecimal(form.portion);
-    if (energy === null) next.energy = 'form.number';
+    if (energy === null || Number(energy) < 0) next.energy = valueMessage(form.energy); // BR-001: not negative
     if (form.unit === null) next.unit = 'food.form.unitRequired';
     if (form.basis === null) next.basis = 'food.form.basisRequired';
     if (portion === null || Number(portion) <= 0) next.portion = 'food.form.portionPositive';

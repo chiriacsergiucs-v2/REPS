@@ -63,7 +63,7 @@ export function roundHalfAwayFromZero(value: Decimal): bigint {
 }
 
 /** The label quantity factor 1/Q (BR-001): per 100 g or 100 mL → 0.01; per serving → 1. */
-const FACTOR: Record<Basis, Decimal> = {
+export const FACTOR: Record<Basis, Decimal> = {
   per_100_g: '0.01' as Decimal,
   per_100_ml: '0.01' as Decimal,
   per_serving: '1' as Decimal,
@@ -95,7 +95,7 @@ export function formatEnergy(value: Decimal): string {
   return integerFormat.format(roundHalfAwayFromZero(value));
 }
 
-const UNIT_ORDER: Record<EnergyUnit, number> = { kcal: 0, kJ: 1 };
+export const UNIT_ORDER: Record<EnergyUnit, number> = { kcal: 0, kJ: 1 };
 
 /** C-FO-11: one line per unit, kcal first, each total rounded once (BR-006, BR-012); `[]` for a day with no entries. */
 export function formatDayTotals(totals: DayTotals): DayTotalLine[] {

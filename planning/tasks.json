@@ -41491,7 +41491,7 @@
         ],
         "tests": []
       },
-      "evidence": "Migrations 20261231090300 (strength_list_exercise_sessions(p_exercise_id, p_limit): own live sessions with only that exercise sets) and 20261231090400 (strength_list_client_sessions 4-argument overload with p_limit). Exercise history, Estimated 1RM widget and Reassign read one exercise (no limit: records and moves need every set of it); ClientLastSession reads 1; ClientPage and the mobile client screen page 20+1; ClientSession and the mobile session screen read only up to the session date. Checked by hand on a local PostgreSQL 16 (owner scope, limit, negative limit refused, trainer consent and revoke, anon denied). Reviewed by database-reviewer: no blocking finding. Still full: the trainer view of the newest session reads the whole history for the per-exercise previous-session comparison (a server comparison read is not built). Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Migrations 20261231090300 (strength_list_exercise_sessions(p_exercise_id, p_limit): own live sessions with only that exercise sets) and 20261231090400 (strength_list_client_sessions 4-argument overload with p_limit). Exercise history, Estimated 1RM widget and Reassign read one exercise (no limit: records and moves need every set of it); ClientLastSession reads 1; ClientPage and the mobile client screen page 20+1; ClientSession and the mobile session screen read only up to the session date. Checked by hand on a local PostgreSQL 16 (owner scope, limit, negative limit refused, trainer consent and revoke, anon denied). Reviewed by database-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed. Remainder (owner decision 2026-12-21): migration 20261231090500 strength_client_previous_sessions(p_session_id) returns, per exercise of the session, the previous readable session with a comparable set, carrying only those sets; the web and mobile trainer session views use it, so no screen reads the client history. Checked by hand on a local PostgreSQL 16 (95 migrations apply): previous per exercise, excluded-only, deleted and other-client sessions skipped, owner reads too, revoke answers [], anon has no execute right, invoker. The authorization_four_states T-010 count follows the four-argument overload (PR #399).",
       "history": [
         {
           "date": "2026-12-20",
@@ -41508,6 +41508,10 @@
         {
           "date": "2026-12-20",
           "note": "Remainder built (owner chose to finish the partly done tasks; Q836 unconfirmed, React-free controller, own truncated message, full server-side paging)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "PR #399 merged (squash); remainder built: server comparison read (owner decision 2026-12-21)."
         }
       ],
       "was": [],
@@ -41518,7 +41522,7 @@
       "title": "Stop silent truncation of unfiltered backend reads at 1000 rows",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41528,7 +41532,7 @@
         ],
         "tests": []
       },
-      "evidence": "A read cut at the 1000-row limit answers { kind: truncated }; readFailureText (web ui-kit, mobile features) shows state.truncated \"Lista este prea lungă pentru a fi afișată integral. Restrânge perioada.\" on every query-backed read failure display; its error parameter is typed and required, so a screen cannot omit it (review follow-up; two dashboard widgets now pass the real error instead of a string). One-row reads (session, profile, consents) keep the generic text: they cannot be cut. docs/flow-05/screens.md rule and copy register updated. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "A read cut at the 1000-row limit answers { kind: truncated }; readFailureText (web ui-kit, mobile features) shows state.truncated \"Lista este prea lungă pentru a fi afișată integral. Restrânge perioada.\" on every query-backed read failure display; its error parameter is typed and required, so a screen cannot omit it (review follow-up; two dashboard widgets now pass the real error instead of a string). One-row reads (session, profile, consents) keep the generic text: they cannot be cut. docs/flow-05/screens.md rule and copy register updated. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41545,6 +41549,10 @@
         {
           "date": "2026-12-20",
           "note": "Remainder built (owner chose to finish the partly done tasks; Q836 unconfirmed, React-free controller, own truncated message, full server-side paging)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "PR #399 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41621,7 +41629,7 @@
       "title": "One focus-aware load hook in the mobile app",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41631,7 +41639,7 @@
         ],
         "tests": []
       },
-      "evidence": "strength/use-keyed-load.ts deleted; features/useLoad.ts has a keyed form (null key reads nothing, a late answer for an old key is dropped, onUnauthenticated) and the unkeyed form is unchanged; the four strength screens (five call sites) use it; its test moved to tests/platform/use-load.test.tsx with the 8 assertions unchanged. Reviewed by react-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "strength/use-keyed-load.ts deleted; features/useLoad.ts has a keyed form (null key reads nothing, a late answer for an old key is dropped, onUnauthenticated) and the unkeyed form is unchanged; the four strength screens (five call sites) use it; its test moved to tests/platform/use-load.test.tsx with the 8 assertions unchanged. Reviewed by react-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41648,6 +41656,10 @@
         {
           "date": "2026-12-20",
           "note": "Remainder built (owner chose to finish the partly done tasks; Q836 unconfirmed, React-free controller, own truncated message, full server-side paging)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "PR #399 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41757,7 +41769,7 @@
       "title": "Share readError, canonicalDecimal, decimal math and CSV cell helpers across domain packages",
       "epic": 196,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [
           836
@@ -41769,7 +41781,7 @@
         ],
         "tests": []
       },
-      "evidence": "Question 836 answered (owner 2026-12-20): one readError in @reps/backend (read-error.ts) maps a read sql_error to unconfirmed in every domain (consent, food, strength, coaching, identity, transfer); body ok:false answers keep their mapping. Five existing test assertions that pinned sql_error to unauthenticated now expect unconfirmed. The three exact-decimal copies stay (not equivalent), as recorded before. Reviewed by silent-failure-hunter: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "Question 836 answered (owner 2026-12-20): one readError in @reps/backend (read-error.ts) maps a read sql_error to unconfirmed in every domain (consent, food, strength, coaching, identity, transfer); body ok:false answers keep their mapping. Five existing test assertions that pinned sql_error to unauthenticated now expect unconfirmed. The three exact-decimal copies stay (not equivalent), as recorded before. Reviewed by silent-failure-hunter: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41786,6 +41798,10 @@
         {
           "date": "2026-12-20",
           "note": "Remainder built (owner chose to finish the partly done tasks; Q836 unconfirmed, React-free controller, own truncated message, full server-side paging)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "PR #399 merged (squash); status done."
         }
       ],
       "was": [],
@@ -41796,7 +41812,7 @@
       "title": "One dashboard state machine for web and mobile",
       "epic": 198,
       "milestone": "mvp",
-      "status": "in progress",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -41806,7 +41822,7 @@
         ],
         "tests": []
       },
-      "evidence": "createDashboardController in @reps/domain-identity (data/dashboard-controller.ts, React-free; platform passes layoutStore, newOperationId and loadSync); web and mobile useDashboard are thin useSyncExternalStore hooks (176 to 90 and 179 to 92 lines); the web keeps the on-demand sync import (D-481). An unchanged read no longer re-renders. architecture-validation: no ADR needed. The two sync files (visible text) stay per app. Reviewed by react-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md).",
+      "evidence": "createDashboardController in @reps/domain-identity (data/dashboard-controller.ts, React-free; platform passes layoutStore, newOperationId and loadSync); web and mobile useDashboard are thin useSyncExternalStore hooks (176 to 90 and 179 to 92 lines); the web keeps the on-demand sync import (D-481). An unchanged read no longer re-renders. architecture-validation: no ADR needed. The two sync files (visible text) stay per app. Reviewed by react-reviewer: no blocking finding. Checks on the combined branch: lint, format:check, typecheck, docs:check, check:ids, test:ci-matchers and the agent-file check exit 0; unit 1200, UI 1436 and mobile jest 627 tests passed. New tests deferred by D-729 (rows in planning/test-gaps.md). Merged in PR #399 on 2026-12-21; verify green on the head (CI run 50690808980, S3 sql passed). Not deployed.",
       "history": [
         {
           "date": "2026-12-20",
@@ -41823,6 +41839,10 @@
         {
           "date": "2026-12-20",
           "note": "Remainder built (owner chose to finish the partly done tasks; Q836 unconfirmed, React-free controller, own truncated message, full server-side paging)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "PR #399 merged (squash); status done."
         }
       ],
       "was": [],

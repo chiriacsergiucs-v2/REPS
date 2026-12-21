@@ -122,6 +122,7 @@ beforeEach(() => {
   mockConsent.getConnection = jest.fn(async () => ok(connection()));
   mockReads.getClientSession = jest.fn(async () => ok(workout()));
   mockReads.listClientSessions = jest.fn(async () => ok([workout()]));
+  mockReads.listPreviousSessions = jest.fn(async () => ok([]));
   mockFoodReads.getClientFoodDay = jest.fn(async () => ok([foodEntry()]));
 });
 
@@ -135,9 +136,7 @@ describe('ClientSessionScreen', () => {
   });
   it('shows the previous session of the same exercise as a comparison line', async () => {
     mockReads.getClientSession = jest.fn(async () => ok(workout({ id: 'w2', sessionDate: '2026-12-12', revision: 1 })));
-    mockReads.listClientSessions = jest.fn(async () =>
-      ok([workout(), workout({ id: 'w2', sessionDate: '2026-12-12' })]),
-    );
+    mockReads.listPreviousSessions = jest.fn(async () => ok([workout()]));
     mockParams = { relationshipId: String(REL), sessionId: 'w2' };
     await open(<ClientSessionScreen />);
     expect(

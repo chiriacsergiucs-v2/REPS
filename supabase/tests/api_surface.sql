@@ -128,6 +128,7 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.strength_list_client_sessions(uuid,date,date)'),         -- C-ST-12 trainer (WP-059)
   ('public.strength_list_client_sessions(uuid,date,date,integer)'), -- C-ST-12 trainer bounded (Task 782)
+  ('public.strength_client_previous_sessions(uuid)'),               -- C-CH-12 input, trainer (Task 782)
   ('public.strength_get_client_session(uuid)'),                     -- C-ST-13 trainer (WP-059)
   ('public.food_get_client_day(uuid,date)'),                        -- C-FO-08 (WP-036)
   ('public.coaching_publish_note(uuid,uuid,integer,text)'),         -- C-CH-01 (WP-055)

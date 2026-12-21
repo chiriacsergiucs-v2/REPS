@@ -94,6 +94,24 @@ export function fakeTrainerReads(options: {
           .map((s) => structuredClone(s));
         return ok(options?.limit === undefined ? found : found.slice(0, options.limit));
       },
+      async listPreviousSessions(sessionId) {
+        // The server trims to the previous comparable session per exercise; the earlier sessions of the same client give
+        // selectComparisonSets the same answer, which is what the screens show.
+        fake.calls.push({ name: 'listPreviousSessions', args: { sessionId } });
+        const viewed = fake.readable() ? fake.sessions.find((s) => s.id === sessionId && s.deletedAt === null) : null;
+        if (!viewed) return ok([]);
+        return ok(
+          fake.sessions
+            .filter((s) => s.clientId === viewed.clientId && s.id !== viewed.id && s.deletedAt === null)
+            .filter(
+              (s) =>
+                s.sessionDate < viewed.sessionDate ||
+                (s.sessionDate === viewed.sessionDate && s.confirmedAt < viewed.confirmedAt),
+            )
+            .sort((a, b) => (a.sessionDate < b.sessionDate ? 1 : -1))
+            .map((s) => structuredClone(s)),
+        );
+      },
       async getClientSession(sessionId) {
         fake.calls.push({ name: 'getClientSession', args: { sessionId } });
         const found = fake.readable() ? fake.sessions.find((s) => s.id === sessionId && s.deletedAt === null) : null;

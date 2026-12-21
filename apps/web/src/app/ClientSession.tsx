@@ -50,9 +50,9 @@ export function ClientSession({
         setRead(one.error.kind === 'not_found' ? { status: 'denied' } : { status: 'error', error: one.error });
         return;
       }
-      // Task 782: only sessions up to this one's date can be earlier, so later sessions are not read. The comparison
-      // list is best effort: without it no "Data trecută" line shows.
-      const all = await data.strengthTrainer.listClientSessions(clientId, { to: one.value.sessionDate });
+      // Task 782: the server returns, per exercise, only the previous comparable session and its sets, never the whole
+      // history. The comparison list is best effort: without it no "Data trecută" line shows.
+      const all = await data.strengthTrainer.listPreviousSessions(sessionId);
       if (!live) return;
       const readable = all.ok ? all.value : [];
       setRead({ status: 'ready', session: one.value, previous: selectComparisonSets(one.value, readable) });

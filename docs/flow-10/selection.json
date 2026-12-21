@@ -13,6 +13,7 @@
     "F-006",
     "F-007",
     "F-008",
+    "F-009",
     "F-013",
     "F-014",
     "F-015",
@@ -25,6 +26,7 @@
     "F-023",
     "F-032",
     "F-033",
+    "F-040",
     "F-045",
     "F-048",
     "F-051",
@@ -36,6 +38,7 @@
     "F-067",
     "F-068",
     "F-069",
+    "F-072",
     "F-090",
     "F-091",
     "F-092",
@@ -82,7 +85,9 @@
     "F-133",
     "F-134",
     "F-135",
-    "F-136"
+    "F-136",
+    "F-137",
+    "F-138"
   ],
   "additions": [
     {
@@ -481,6 +486,21 @@
       "changeClass": "C5",
       "adr": null,
       "note": "Covered by Epic 52 in planning/ (Tasks 292, 293, 294 and the tag-data Task 768). No ADR fixes the equipment tag vocabulary: the owner defines it later as free text."
+    },
+    {
+      "features": [
+        "F-009",
+        "F-040",
+        "F-072",
+        "F-137",
+        "F-138"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-21",
+      "approvalText": "Request of 2026-12-21: \"Add them all into approved scope, then create a goal runner goal to cover them all\" (the app settings and configuration tasks: Tasks 108 to 110, 228, 277, 285, 300, 471, 495)",
+      "changeClass": "C5",
+      "adr": null,
+      "note": "Covered by Epics 185, 72, 170 and 184 in planning/ (no work package). F-137 and F-138 are new rows; their domains are proposed, no ADR fixes them. Tasks 228 (F-124), 277 (F-126) and 285 (F-134) were already in scope."
     }
   ],
   "clients": [

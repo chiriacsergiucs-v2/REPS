@@ -7,12 +7,12 @@ when it is stale. The JSON twin is `docs/flow-10/scope-manifest.json`.
 
 - Approved by: Owner (repository owner, in the Claude Code session), 2026-12-09.
 - Owner's words: "Select all eligible features and start FLOW 10".
-- Selected: 78 features. Closure: 78. Prerequisites added by the closure:
+- Selected: 83 features. Closure: 83. Prerequisites added by the closure:
   none. Cycles: none. Ineligible items: none.
 
 ## Clients
 
-web, android, ios. The 78 selected features are delivered on every listed client.
+web, android, ios. The 83 selected features are delivered on every listed client.
 
 - android, ios: added by C5 on 2026-12-16 (ADR-032).
 
@@ -22,7 +22,7 @@ web, android, ios. The 78 selected features are delivered on every listed client
 | --- | --- | --- |
 | apf | `docs/apf/Reps-V1-APF.md` | `63961b0ac54fbd25` |
 | baseline | `docs/baseline/Reps-baseline.md` | `b4086b373340bfbf` |
-| features | `docs/flow-02/features.json` | `468fcd043ef6ff14` |
+| features | `docs/flow-02/features.json` | `8a2e45fb6c7b398d` |
 | specs | `docs/flow-03/functional-specs.md` | `f82ad19742c273fd` |
 | decisions | `docs/flow-03/decisions.md` | `25a8fe0dbc96bc73` |
 | tests | `docs/flow-06/test-matrix.md` | `06451cae69340c48` |
@@ -43,6 +43,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-006 | Food journal entry model | food | foundational | 3 |
 | F-007 | Exercise library | strength | foundational | 3 |
 | F-008 | Workout session and set model | strength | foundational | 4 |
+| F-009 | Notification delivery (push and email) | platform | v1-standalone | 0 |
 | F-013 | Pilot measurement event log | measurement | foundational | 4 |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 7 |
 | F-015 | Barcode scan and catalog match | food | v1-standalone | 0 |
@@ -55,6 +56,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-023 | Sheets CSV import | import | v1-prereq | 9 |
 | F-032 | Copy a previous diary entry | food | v1-prereq | 4 |
 | F-033 | Direct energy entry | food | v1-prereq | 4 |
+| F-040 | Remind clients about an unlogged meal | food | v1-standalone | 0 |
 | F-045 | Completed workout calendar | strength | v1-prereq | 4 |
 | F-048 | Set-triggered rest timer | strength | v1-prereq | 5 |
 | F-051 | Plate breakdown for a target load | strength | v1-standalone | 5 |
@@ -66,6 +68,7 @@ A change to any frozen source after this point goes through impact analysis
 | F-067 | Pending coaching invitations | consent | v1-prereq | 4 |
 | F-068 | Pinned trainer preparation note | coaching | v1-prereq | 5 |
 | F-069 | Client comments on workout sessions | coaching | v1-prereq | 5 |
+| F-072 | Daily coaching activity digest | coaching | v1-standalone | 0 |
 | F-090 | Trainer reads an authorized client journal | coaching | v1-prereq | 7 |
 | F-091 | Water tracking | food | v1-standalone | 5 |
 | F-092 | Intermittent fasting timer | food | v1-standalone | 5 |
@@ -113,6 +116,8 @@ A change to any frozen source after this point goes through impact analysis
 | F-134 | Priority customer support | composition | v1-standalone | 0 |
 | F-135 | Report a missing or wrong catalog product from a failed scan | food | v1-standalone | 0 |
 | F-136 | Realtime trainer-client chat with photos and video | coaching | v1-standalone | 0 |
+| F-137 | Share a day or meal as an image | composition | v1-standalone | 0 |
+| F-138 | Cross-platform Premium entitlement | platform | v1-standalone | 0 |
 
 ## Revised plan
 
@@ -155,12 +160,12 @@ WP-001 → WP-002 → WP-003 → WP-004 → WP-005 → WP-011 → WP-013 → WP-
 
 ## Acceptance baseline
 
-201 acceptance criteria across 78 features (per-feature list in the
+201 acceptance criteria across 83 features (per-feature list in the
 JSON) and 311 tests (T-001…T-312), frozen with the sources above.
 A release is accepted when every listed AC holds and every listed test passes on the release commit.
 
 ## Caveats
 
-- 42 of 78 selected features list no acceptance criteria yet (F-005, F-015, F-052, F-054, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
-- 41 selected features carry confidence low in the feature register (F-007, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136): treat their scope text as provisional.
+- 47 of 83 selected features list no acceptance criteria yet (F-005, F-009, F-015, F-040, F-052, F-054, F-072, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138). A feature with no AC cannot fail the release check: the count above does not cover it until its criteria are written.
+- 43 selected features carry confidence low in the feature register (F-007, F-052, F-098, F-099, F-100, F-101, F-102, F-103, F-104, F-105, F-106, F-107, F-108, F-109, F-110, F-111, F-112, F-113, F-114, F-115, F-116, F-117, F-118, F-119, F-120, F-121, F-122, F-123, F-124, F-125, F-126, F-127, F-128, F-129, F-130, F-131, F-132, F-133, F-134, F-135, F-136, F-137, F-138): treat their scope text as provisional.
 - F-120, F-122: Need the native shell (Question 83, open) for the tablet layout check and the home-screen widget; until the owner answers Question 83 they cannot be delivered on android and ios, so the client statement above holds for them only after that answer (ADR-034).

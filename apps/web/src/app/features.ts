@@ -1,5 +1,5 @@
 // Feature registry (ADR-015): the feature ids enabled in this build. The list is the owner's FLOW 10 scope approval
-// (docs/flow-10/scope-manifest.json `selected`, 2026-12-09; F-091 and F-092 added 2026-12-14 and F-093, F-094, F-095, F-055, F-096 and F-097 added 2026-12-15, F-098 and F-054 added 2026-12-18, F-005 and F-015 added 2026-12-19, F-099 to F-124 added 2026-12-19 and F-125 to F-136 and F-052 added 2026-12-20, change class C5). The build turns each id into a compile-time constant
+// (docs/flow-10/scope-manifest.json `selected`, 2026-12-09; F-091 and F-092 added 2026-12-14 and F-093, F-094, F-095, F-055, F-096 and F-097 added 2026-12-15, F-098 and F-054 added 2026-12-18, F-005 and F-015 added 2026-12-19, F-099 to F-124 added 2026-12-19 and F-125 to F-136 and F-052 added 2026-12-20 and F-009, F-040, F-072, F-137 and F-138 added 2026-12-21, change class C5). The build turns each id into a compile-time constant
 // (`__FEATURE_F_nnn__`, vite.config.ts), so code behind a disabled feature is removed from the bundle (T-201).
 // This file is read by vite.config.ts at build time: it imports nothing.
 export const ELIGIBLE_FEATURES = [
@@ -11,6 +11,7 @@ export const ELIGIBLE_FEATURES = [
   'F-006',
   'F-007',
   'F-008',
+  'F-009',
   'F-013',
   'F-014',
   'F-015',
@@ -23,6 +24,7 @@ export const ELIGIBLE_FEATURES = [
   'F-023',
   'F-032',
   'F-033',
+  'F-040',
   'F-045',
   'F-046',
   'F-048',
@@ -36,6 +38,7 @@ export const ELIGIBLE_FEATURES = [
   'F-067',
   'F-068',
   'F-069',
+  'F-072',
   'F-090',
   'F-091',
   'F-092',
@@ -83,6 +86,8 @@ export const ELIGIBLE_FEATURES = [
   'F-134',
   'F-135',
   'F-136',
+  'F-137',
+  'F-138',
 ] as const;
 
 /**

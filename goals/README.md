@@ -25,4 +25,6 @@ The frozen goal files and their state files were deleted on 2026-12-18 (owner re
 
 `goals/unblock-v1-2026-12-20.md` (owner request 2026-12-20) is a third live goal: it asks the owner each blocker of the blocked v1 tasks, least complex first, and builds what each answer frees. When the owner says `run goal unblock-v1`, follow it.
 
+`goals/settings-2026-12-21.md` (owner request 2026-12-21) is a fourth live goal: it builds the app settings and configuration tasks moved into the approved scope that day (reminders, accent colour, activity source, support line, coaching digest preference, story settings, membership line, appearance). When the owner says `run goal settings`, follow it.
+
 Goal reports in `goals/reports/` stay as history.

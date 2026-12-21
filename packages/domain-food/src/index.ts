@@ -140,3 +140,18 @@ export {
   type SuggestionState,
   type SuggestionStatus,
 } from './model/index.ts';
+// Personal food model (Task 140, C-FO-60): the check of the form, the typed refusals with their message key ids and the
+// portion energy.
+export {
+  PERSONAL_FOOD_MEASURE,
+  personalFoodPortion,
+  validatePersonalFood,
+  type PersonalFoodBasis,
+  type PersonalFoodCode,
+  type PersonalFoodDraft,
+  type PersonalFoodField,
+  type PersonalFoodMessageKey,
+  type PersonalFoodPortion,
+  type PersonalFoodProblem,
+  type PersonalFoodValues,
+} from './model/index.ts';

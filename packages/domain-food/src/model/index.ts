@@ -141,3 +141,16 @@ export {
   type WeekProgress,
   type WeekSubtotal,
 } from './budget.ts';
+export {
+  PERSONAL_FOOD_MEASURE,
+  personalFoodPortion,
+  validatePersonalFood,
+  type PersonalFoodBasis,
+  type PersonalFoodCode,
+  type PersonalFoodDraft,
+  type PersonalFoodField,
+  type PersonalFoodMessageKey,
+  type PersonalFoodPortion,
+  type PersonalFoodProblem,
+  type PersonalFoodValues,
+} from './personal-food.ts';

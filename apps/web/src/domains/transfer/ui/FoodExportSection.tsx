@@ -3,7 +3,7 @@
 // shows the empty-history message and writes no file. Same save hand-off and online rule as the workout export.
 import { useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
-import { tFood } from '../../../../../../packages/i18n/src/ro-export-food.ts';
+import { tFood } from '@reps/i18n/export-food';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
 import { Button, TextField } from '../../../ui-kit/index.ts';
 import { FOOD_EXPORT_COLUMNS, formatFoodExportCsv, type FoodExportHeaders } from '@reps/domain-transfer/model';

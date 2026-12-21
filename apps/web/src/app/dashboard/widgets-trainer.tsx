@@ -9,14 +9,15 @@ import { tWidgets } from '@reps/i18n/widgets';
 import { err, ok } from '@reps/shared/result';
 import type { PinnedCategory } from '@reps/shared/dashboard';
 import type { Uuid } from '@reps/shared/ids';
-import { civilDateAt } from '@reps/shared/time';
+import { civilDateAt, deviceZone } from '@reps/shared/time';
 import { ClientsList, coachingWeekTags } from '../../domains/coaching/index.ts';
 import type { Connection } from '../../domains/consent/index.ts';
+import { sessionExerciseNames } from '../../domains/strength/index.ts';
 import { Button, EmptyState, ListRow } from '../../ui-kit/index.ts';
 import { clientPath } from '../ClientPage.tsx';
 import { href } from '../router.tsx';
 import { useServices } from '../services.tsx';
-import { clientLabel, dayText, deviceZone } from '../trainer-shared.ts';
+import { clientLabel, dayText } from '../trainer-shared.ts';
 import { mondayOf } from '../week.ts';
 import { Loaded } from './loaded.tsx';
 
@@ -114,7 +115,7 @@ export function ClientLastSession({ relationshipId }: { relationshipId: string |
               <ListRow
                 to={href(`${clientPath(c.relationshipId)}/sesiune/${newest.id}`)}
                 title={dayText(newest.sessionDate, civilDateAt(now(), deviceZone()))}
-                meta={[...new Set(newest.sets.map((s) => s.exerciseName))].join(', ')}
+                meta={sessionExerciseNames(newest.sets)}
               />
             ) : (
               <EmptyState text={tWidgets('trainerWidgets.session.none')} />

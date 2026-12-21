@@ -10,6 +10,11 @@ export function cleanExerciseName(name: string): string {
   return name.normalize('NFC').trim();
 }
 
+/** The exercise names of a session's sets, each once in the order first met: "Genuflexiuni, Împins". */
+export function sessionExerciseNames(sets: readonly { exerciseName: string }[]): string {
+  return [...new Set(sets.map((s) => s.exerciseName))].join(', ');
+}
+
 export function normalizeExerciseName(name: string): string {
   return cleanExerciseName(name).toLowerCase();
 }

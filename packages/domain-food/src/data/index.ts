@@ -2,10 +2,10 @@
 // record, typed errors); reads go through the backend door under row-level security (the owner's rows only, BR-047;
 // the database decides, ADR-009). Screens receive this interface; the find-it harness passes an in-memory
 // implementation of the same interface (ui-tests.md §2).
-import { callFunction, query, readError, type Truncated } from '@reps/backend';
+import { callFunction, query, readError, type ReadError as BackendReadError } from '@reps/backend';
 import { runCommand, type CommandError, type CommandName } from '@reps/backend';
 import { canonicalDecimal, type Decimal } from '@reps/shared/decimal';
-import type { Invalid, NotFound, Transport, Unauthenticated } from '@reps/shared/errors';
+import type { Invalid, NotFound } from '@reps/shared/errors';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate, Instant } from '@reps/shared/time';
@@ -19,7 +19,7 @@ import type { DayMacroLine, DayMacros, MacroKey } from '../model/totals.ts';
 
 export type CommandOptions = { operationId: OperationId; accountId: AccountId };
 type FoodCommandResult<T, E extends { kind: string } = FoodError> = Promise<Result<T, CommandError<E>>>;
-export type ReadError = Unauthenticated | Transport | Truncated;
+export type ReadError = BackendReadError;
 export type FoodDay = { entries: FoodEntry[]; totals: DayTotals };
 /** C-FO-34 errors: the food errors and the date list's own (`required`, `too_many` above 7, `duplicate`; BR-049). */
 export type RepeatError = FoodError | Invalid<'dates'>;
@@ -117,7 +117,7 @@ const FAST_COLUMNS = 'id,clientId:client_id,startedAt:started_at,endedAt:ended_a
 
 /** PostgREST and the commands send timestamptz as "…+00:00"; the app holds UTC ISO instants (ADR-013). */
 const instant = (value: string): Instant => new Date(value).toISOString() as Instant;
-export function toFast(row: Fast): Fast {
+function toFast(row: Fast): Fast {
   return {
     ...row,
     startedAt: instant(row.startedAt),
@@ -212,7 +212,7 @@ export function toGoal(goal: FoodGoal): FoodGoal {
 }
 const TARGET_COLUMNS =
   'id,clientId:client_id,nutrient,amount:amount::text,unit,weekday,effectiveFrom:effective_from,revision';
-export const toTarget = (target: NutrientTarget): NutrientTarget => ({
+const toTarget = (target: NutrientTarget): NutrientTarget => ({
   ...target,
   amount: canonical(target.amount) as Decimal,
 });

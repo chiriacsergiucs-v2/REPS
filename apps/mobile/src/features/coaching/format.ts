@@ -1,12 +1,12 @@
 // Text helpers of the trainer views (the native counterpart of apps/web/src/app/trainer-shared.ts; never imported from it).
-import type { Connection } from '@reps/domain-consent';
+import { connectionLabel, type Connection } from '@reps/domain-consent';
 import { sharingSummary } from '../consent/format.ts';
 import type { PerformedSet } from '@reps/domain-strength';
 import { formatDecimal, shortDate, t } from '@reps/i18n';
 import { civilDateAt, deviceZone, type CivilDate, type Instant } from '@reps/shared/time';
 
 /** The trainer's private label for the client (D-318), else the client's name, else the account email. */
-export const clientLabel = (c: Connection): string => c.clientLabel ?? c.clientName ?? c.clientEmail;
+export const clientLabel = connectionLabel;
 
 /** What the client shares now: "Partajează cu tine: …", or "Nimic partajat" (the consent screens' helper, D-322). */
 export const sharedText = (connection: Connection): string => sharingSummary(connection, 'trainer');

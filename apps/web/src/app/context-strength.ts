@@ -7,7 +7,6 @@ import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
 
 /** The device's zone (D-334); tests fix it through `AppData.zone`. */
-export { deviceZone };
 
 /** The workouts path; empty in a build without F-018 (T-201). */
 export const STRENGTH_BASE = __FEATURE_F_018__ ? '/antrenamente' : '';

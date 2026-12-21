@@ -42755,7 +42755,7 @@
       "history": [
         {
           "date": "2026-12-20",
-          "note": "Created from S38 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42780,7 +42780,7 @@
       "history": [
         {
           "date": "2026-12-20",
-          "note": "Created from S39 of the issue ledger of the full-project cleanup-sweep read, 2026-12-20 (owner chose to record every Must and Should finding). Host re-read the cited lines for Must findings; nothing was run."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         },
         {
           "date": "2026-12-20",
@@ -42805,7 +42805,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "Payload includes clock(), new operation id each press; after unconfirmed End, retry gets not_open error though fast ended (Start: already_open). Fix: Hold instant in ref until definitive answer. (apps/mobile/src/features/food/FastingSection.tsx:150,:161; ledger A1-7)."
+          "Payload includes clock(), new operation id each press; after unconfirmed End, retry gets not_open error though fast ended (Start: already_open). Fix: Hold instant in ref until definitive answer...."
         ],
         "tests": []
       },
@@ -42813,7 +42813,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A1-7 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42832,7 +42832,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "Target with no entry carrying nutrient shows \"0 din <target>\"; BR-008 says empty is unknown, never 0. Web same (TargetProgress.tsx:45). Fix: Owner: show \"not entered\" when entriesWithValue === 0? (apps/mobile/src/features/food/DaySections.tsx:188; ledger A1-8)."
+          "Target with no entry carrying nutrient shows \"0 din <target>\"; BR-008 says empty is unknown, never 0. Web same (TargetProgress.tsx:45). Fix: Owner: show \"not entered\" when entriesWithValue === 0?..."
         ],
         "tests": []
       },
@@ -42840,7 +42840,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A1-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42857,7 +42857,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "After an unconfirmed Accept the toggles stay editable. The person flips \"workouts\", then taps Retry. The held operation id (line 289) goes out with a different `share` payload. The server answers operation_conflict (pending-store.ts:5-6), so the person sees a generic error. InviteScreen.tsx:80 does… Fix: Lock the inputs while the answer is unconfirmed, or use `runWithPending`, which fingerprints the payload. (apps/mobile/src/features/consent/InvitationScreen.tsx:373; ledger A2-11)."
+          "After an unconfirmed Accept the toggles stay editable. The person flips \"workouts\", then taps Retry. The held operation id (line 289) goes out with a different `share` payload. The server answers operation_conflict..."
         ],
         "tests": []
       },
@@ -42865,7 +42865,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42882,7 +42882,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`recordNoteDisplayed` is fired as `void` and its result is ignored. `shown` already holds the id, so an offline or failed call is never retried. The trainer never gets the C-CH-04 \"displayed\" record for that note. Fix: Add the id to `shown` only after `result.ok`. (apps/mobile/src/features/coaching/session-coaching.tsx:185; ledger A2-12)."
+          "`recordNoteDisplayed` is fired as `void` and its result is ignored. `shown` already holds the id, so an offline or failed call is never retried. The trainer never gets the C-CH-04 \"displayed\" record for that note. Fix: Add the..."
         ],
         "tests": []
       },
@@ -42890,7 +42890,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42907,7 +42907,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`sessionId` and `relationshipId` are cast to Uuid without `parseUuid`. A deep link `/clients/<id>/session/abc` goes to `getClientSession`, whose answer maps to 'error'. The person gets an endless Retry, not the denied screen. The sibling routes (app/(app)/strength/session/[sessionId].tsx:11) parse… Fix: Parse with `parseUuid` and show the denied state when it fails. (apps/mobile/src/features/coaching/session-screen.tsx:189; ledger A2-13)."
+          "`sessionId` and `relationshipId` are cast to Uuid without `parseUuid`. A deep link `/clients/<id>/session/abc` goes to `getClientSession`, whose answer maps to 'error'. The person gets an endless Retry, not the denied screen...."
         ],
         "tests": []
       },
@@ -42915,7 +42915,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42932,7 +42932,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`remember` writes `{...cache.current.layouts, [surface]: record}` from the hook's own snapshot, loaded at mount. The Journal and Trainer-home hooks each hold their own snapshot. If trainer_home saved a layout in between, Journal's next `remember` rewrites the record without it. The next offline… Fix: Re-read the stored record before merging, or key the stored record per surface. (apps/mobile/src/features/dashboard/useDashboard.ts:89; ledger A2-14)."
+          "`remember` writes `{...cache.current.layouts, [surface]: record}` from the hook's own snapshot, loaded at mount. The Journal and Trainer-home hooks each hold their own snapshot. If trainer_home saved a layout in between,..."
         ],
         "tests": []
       },
@@ -42940,7 +42940,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42957,7 +42957,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`isPending` (line 380) does not check `createdAt`. A record with accountId, operationId and name but no createdAt passes. `a.createdAt.localeCompare` then throws and `list` rejects. The header comment says unreadable records are skipped and kept. Fix: Add `typeof value.createdAt === 'string'` to `isPending`. (apps/mobile/src/platform/device-store.ts:418; ledger A2-15)."
+          "`isPending` (line 380) does not check `createdAt`. A record with accountId, operationId and name but no createdAt passes. `a.createdAt.localeCompare` then throws and `list` rejects. The header comment says unreadable records..."
         ],
         "tests": []
       },
@@ -42965,7 +42965,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -42982,7 +42982,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`newUuid` duplicates `newId` (journal.ts:19), and `CommandError` and `newOperationId` are re-exported from both doors. Dead code: `journalLinks` (routes.ts:40, referenced only by routes-more.test.tsx), and `focus` in useDashboard.ts:59,164 plus the `ready` input (line 32, no caller passes it).… Fix: Keep one of newUuid/newId. Delete `journalLinks`, `focus` and `ready` (and the `focusId` arguments), or wire `focus` into the toolbar. (apps/mobile/src/platform/features.ts:12; ledger A2-16)."
+          "`newUuid` duplicates `newId` (journal.ts:19), and `CommandError` and `newOperationId` are re-exported from both doors. Dead code: `journalLinks` (routes.ts:40, referenced only by routes-more.test.tsx), and `focus` in..."
         ],
         "tests": []
       },
@@ -42990,7 +42990,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-16 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43009,7 +43009,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`userInterfaceStyle: \"dark\"` is set, but the app offers Sistem, Luminos and Întunecat (appearance.tsx). I found no decision for the lock in the repo. If the lock also forces the OS colour scheme dark, \"Sistem\" can never go light and the native pickers and alerts stay dark. I did not verify that… Fix: Decide in the planning store. Use \"automatic\" if system mode is meant to follow the phone. (apps/mobile/app.json:9; ledger A2-17)."
+          "`userInterfaceStyle: \"dark\"` is set, but the app offers Sistem, Luminos and Întunecat (appearance.tsx). I found no decision for the lock in the repo. If the lock also forces the OS colour scheme dark, \"Sistem\" can never go..."
         ],
         "tests": []
       },
@@ -43017,7 +43017,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A2-17 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43034,7 +43034,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The form's onSubmit only calls preventDefault, so pressing Enter in the amount field does nothing. BudgetSection.tsx:113 submits on Enter. Same in GoalForm.tsx:96. Same rule applied differently in sibling sections of the same screen. Fix: Call `void submit()` in onSubmit, as BudgetSection does (apps/web/src/domains/food/ui/TargetsSection.tsx:125; ledger A3-9)."
+          "The form's onSubmit only calls preventDefault, so pressing Enter in the amount field does nothing. BudgetSection.tsx:113 submits on Enter. Same in GoalForm.tsx:96. Same rule applied differently in sibling sections of the same..."
         ],
         "tests": []
       },
@@ -43042,7 +43042,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43059,7 +43059,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`readDecimal(\"-5\")` is non-null, so a negative label energy passes the client check. It goes to the server, and `failMessage` (line 52) has no `invalid` case. The user sees the generic error and no field error. EnergyOnlyScreen and LabelEntryScreen show `form.notNegative` through `valueMessage`. Fix: Check the sign client-side and set `next.energy = valueMessage(form.energy)` (apps/web/src/domains/food/ui/RoutineScreen.tsx:107; ledger A3-10)."
+          "`readDecimal(\"-5\")` is non-null, so a negative label energy passes the client check. It goes to the server, and `failMessage` (line 52) has no `invalid` case. The user sees the generic error and no field error...."
         ],
         "tests": []
       },
@@ -43067,7 +43067,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-10 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43084,7 +43084,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "After logging a meal to Monday, `dayAfterLog` (Monday's total) stays on screen. If the user changes the \"log to\" date to Tuesday, Monday's total still shows next to the Tuesday date, with no date label, until the next log. Fix: Clear `dayAfterLog` in the date field's onChange, or show the date with the total (apps/web/src/domains/food/ui/SavedMealScreen.tsx:98; ledger A3-11)."
+          "After logging a meal to Monday, `dayAfterLog` (Monday's total) stays on screen. If the user changes the \"log to\" date to Tuesday, Monday's total still shows next to the Tuesday date, with no date label, until the next log...."
         ],
         "tests": []
       },
@@ -43092,7 +43092,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43111,7 +43111,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`opts()` makes a fresh operation id on every call. ExercisePicker create, RenameDialog, ReminderDialog, RestTimerDialog and PlatesDialog (also SessionScreen.tsx:89 and ActivityScreen.tsx:234 for deletes) skip `runWithPending`. A lost answer followed by a second tap therefore resends with a new id,… Fix: Owner to confirm that dialogs are exempt from BR-019. If not, wrap them in runWithPending with a pendingKey. (apps/web/src/domains/strength/ui/dialogs.tsx:26; ledger A3-12)."
+          "`opts()` makes a fresh operation id on every call. ExercisePicker create, RenameDialog, ReminderDialog, RestTimerDialog and PlatesDialog (also SessionScreen.tsx:89 and ActivityScreen.tsx:234 for deletes) skip `runWithPending`...."
         ],
         "tests": []
       },
@@ -43119,7 +43119,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43136,7 +43136,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The range-picker logic is duplicated with NutritionReportScreen.tsx:54: the from/to state, the parse, the invalid/missing/failed problemKey table, `rangeText`, and the loading/empty views. Fix: Extract a small `useRangeLoad` hook or helper in food/ui and use it in both screens (apps/web/src/domains/food/ui/AnalysisScreen.tsx:40; ledger A3-13)."
+          "The range-picker logic is duplicated with NutritionReportScreen.tsx:54: the from/to state, the parse, the invalid/missing/failed problemKey table, `rangeText`, and the loading/empty views. Fix: Extract a small `useRangeLoad`..."
         ],
         "tests": []
       },
@@ -43144,7 +43144,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43161,7 +43161,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "EnergyOnlyScreen and LabelEntryScreen (lines 266-306 and 483-506) repeat the same blocked-focus handler, `back()`, and the two leave ConfirmDialogs, plus the save-then-toast navigation (EnergyOnlyScreen.tsx:77, LabelEntryScreen.tsx:197). About 70 lines. Fix: Extract a `useFormLeave` hook and a `LeaveDialogs` component (apps/web/src/domains/food/ui/EnergyOnlyScreen.tsx:130; ledger A3-14)."
+          "EnergyOnlyScreen and LabelEntryScreen (lines 266-306 and 483-506) repeat the same blocked-focus handler, `back()`, and the two leave ConfirmDialogs, plus the save-then-toast navigation (EnergyOnlyScreen.tsx:77,..."
         ],
         "tests": []
       },
@@ -43169,7 +43169,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43186,7 +43186,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`entriesText` and `shortDate` are copies of strength shared.tsx:128 (`pluralText`) and strength shared.tsx:137 (`shortDate`, identical body). Both are plain presentation helpers in different domain folders. Fix: Move `pluralText` and `shortDate` to ui-kit or @reps/i18n and import them in both domains (apps/web/src/domains/food/ui/shared.ts:114; ledger A3-15)."
+          "`entriesText` and `shortDate` are copies of strength shared.tsx:128 (`pluralText`) and strength shared.tsx:137 (`shortDate`, identical body). Both are plain presentation helpers in different domain folders. Fix: Move..."
         ],
         "tests": []
       },
@@ -43194,11 +43194,11 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A3-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         },
         {
           "date": "2026-12-21",
-          "note": "Done by Task 787 (PR #395, merged 2026-12-20): pluralText and shortDate live once in @reps/i18n; apps/web/src/domains/food/ui/shared.ts:3,113 imports them. Not rebuilt."
+          "note": "Done by Task 787 (PR #395, merged 2026-12-20): pluralText and shortDate live once in @reps/i18n; apps/web/src/domains/food/ui/shared.ts:3,113 imports them...."
         }
       ],
       "was": [],
@@ -43215,7 +43215,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "holdSecret fails to write session storage; heldSecret reads null and never falls back to memory; secret lost on sign-in redirect. Fix: If getItem returns null, return memory. (apps/web/src/domains/consent/ui/held.ts:41; ledger A4-11)."
+          "holdSecret fails to write session storage; heldSecret reads null and never falls back to memory; secret lost on sign-in redirect. Fix: If getItem returns null, return memory. (apps/web/src/domains/consent/ui/held.ts:41; ledger..."
         ],
         "tests": []
       },
@@ -43223,7 +43223,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43248,7 +43248,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43273,7 +43273,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43298,7 +43298,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43323,7 +43323,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43348,7 +43348,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-16 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43373,7 +43373,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-17 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43398,7 +43398,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-18 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43425,7 +43425,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A4-19 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43442,7 +43442,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "\"Deschide\" runs `dismiss(() => navigate(PATHS.weekly))`. `navigate` pushes the weekly entry before the Dialog unmounts. The Dialog cleanup (ui-kit/Dialog.tsx:62) then sees a state without `repsDialog` and skips its `history.back()`. The dialog's own history entry stays below the weekly entry.… Fix: Run the navigation through `afterDialogClosed(...)`, called before `onDone()`. (apps/web/src/app/RecallSheet.tsx:82; ledger A5-6)."
+          "\"Deschide\" runs `dismiss(() => navigate(PATHS.weekly))`. `navigate` pushes the weekly entry before the Dialog unmounts. The Dialog cleanup (ui-kit/Dialog.tsx:62) then sees a state without `repsDialog` and skips its..."
         ],
         "tests": []
       },
@@ -43450,7 +43450,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A5-6 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43467,7 +43467,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`apply()` returns early, before setting `revision` or the layout, when `connections()` is null. After a successful trainer-home save, if that read fails, `setDraft(null)` shows the old `shown` layout. The saved layout is not displayed and `revision.current` stays stale, so the next save gets… Fix: In `done()` on success, set `revision.current` and `setShown` from `saved.value` before the connections check. Alternatively, skip the… (apps/web/src/app/dashboard/useDashboard.ts:67-71 (used by done() at :131); ledger A5-7)."
+          "`apply()` returns early, before setting `revision` or the layout, when `connections()` is null. After a successful trainer-home save, if that read fails, `setDraft(null)` shows the old `shown` layout. The saved layout is not..."
         ],
         "tests": []
       },
@@ -43475,7 +43475,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A5-7 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43492,7 +43492,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The comments say the title lookups work \"also for a widget whose feature is not in this build\". Both look titles up only in the feature-filtered `ENTRIES`. A stored widget of a disabled feature (for example `client_goal` with F-093 off) goes into the \"dropped\" message as \"unknown widget\"… Fix: Keep a type-to-title table that is not feature-gated. `clientHomeTitle`'s `TITLES` is the model. (apps/web/src/app/dashboard/trainer-home.tsx:140 and client-home-more.tsx:117; ledger A5-8)."
+          "The comments say the title lookups work \"also for a widget whose feature is not in this build\". Both look titles up only in the feature-filtered `ENTRIES`. A stored widget of a disabled feature (for example `client_goal` with..."
         ],
         "tests": []
       },
@@ -43500,7 +43500,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A5-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43517,7 +43517,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`pictureLines()` rebuilds the same food and strength line text as `FoodPart` and `StrengthPart` (week-parts.tsx:50-52, 79-81), so a wording change needs two edits. `export { mondayOf }` at :22 has no importer in apps/, tests/ or apps/mobile. Fix: Export the line formatters from week-parts.tsx and use them in both places. Delete the dead re-export. (apps/web/src/app/routes/WeeklySummary.tsx:67-88 and :22; ledger A5-9)."
+          "`pictureLines()` rebuilds the same food and strength line text as `FoodPart` and `StrengthPart` (week-parts.tsx:50-52, 79-81), so a wording change needs two edits. `export { mondayOf }` at :22 has no importer in apps/, tests/..."
         ],
         "tests": []
       },
@@ -43525,7 +43525,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A5-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43544,7 +43544,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`transfer_import_batch` has no cap on rows, sessions or sets. It rebuilds the jsonb accumulators `v_kind`, `v_final`, `v_carried` and `v_lineage` with `||` on every iteration, and `v_seen` and `v_set_ids` are text arrays searched with `= any` per element. That is O(n^2): a CSV of tens of thousands… Fix: New migration: reject `jsonb_array_length(p_batch->'rows') > N` with a typed `invalid` (N from the owner, so `[VERIFY]`), or build the maps… (supabase/migrations/20261211000500_transfer_import.sql:99-106,142,153,232-242 (carried…; ledger A6-5)."
+          "`transfer_import_batch` has no cap on rows, sessions or sets. It rebuilds the jsonb accumulators `v_kind`, `v_final`, `v_carried` and `v_lineage` with `||` on every iteration, and `v_seen` and `v_set_ids` are text arrays..."
         ],
         "tests": []
       },
@@ -43552,7 +43552,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A6-5 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43569,7 +43569,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "Several lookup or foreign-key columns have no usable index. consent_relationships has no index on trainer_id, and its partial unique index requires `state = 'accepted'`, which the read policy `uid in (client_id, trainer_id)` does not state. coaching_session_notes has none on trainer_id,… Fix: New migration: `create index` on consent_relationships (trainer_id), coaching_session_notes (trainer_id), (relationship_id),… (supabase/migrations/20261210000300_consent_invitations.sql:28,…; ledger A6-6)."
+          "Several lookup or foreign-key columns have no usable index. consent_relationships has no index on trainer_id, and its partial unique index requires `state = 'accepted'`, which the read policy `uid in (client_id, trainer_id)`..."
         ],
         "tests": []
       },
@@ -43577,7 +43577,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A6-6 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43594,7 +43594,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`private.delete_account` seq-scans every platform_operations row and runs `strpos(o.result::text, id)` once per (receipt, session id). For an athlete with 2,000 sessions and about a million receipts that is roughly 2x10^9 string searches in one operator transaction. Fix: New migration: collect the account's ids into one text array and match each receipt once, for example `o.result::text ~ any (...)`.… (supabase/migrations/20261217000500_privacy_retention.sql:28-35; ledger A6-7)."
+          "`private.delete_account` seq-scans every platform_operations row and runs `strpos(o.result::text, id)` once per (receipt, session id). For an athlete with 2,000 sessions and about a million receipts that is roughly 2x10^9..."
         ],
         "tests": []
       },
@@ -43602,7 +43602,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A6-7 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43619,7 +43619,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`repository_snapshot` keeps one row per main sha, each holding a projection of up to 5000 items. Rows are immutable (trigger) and the executor has no delete grant, so the table only grows. A busy main branch adds megabytes per push, with nothing to purge old shas that the pointer no longer needs. Fix: New migration: an operator purge function that keeps the pointer's sha and the last N snapshots. It needs a trigger bypass, because the… (supabase/migrations/20261215090000_workspace_repository_sync.sql:30-38; ledger A6-8)."
+          "`repository_snapshot` keeps one row per main sha, each holding a projection of up to 5000 items. Rows are immutable (trigger) and the executor has no delete grant, so the table only grows. A busy main branch adds megabytes per..."
         ],
         "tests": []
       },
@@ -43627,7 +43627,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A6-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43644,7 +43644,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`food_save_saved_meal` runs `private.food_validate` twice for every line (validate loop, then insert loop). Fix: Keep the validate results in a jsonb array in the first loop and reuse them in the second. (supabase/migrations/20261222010100_food_saved_meals.sql:114,143; ledger A7-9)."
+          "`food_save_saved_meal` runs `private.food_validate` twice for every line (validate loop, then insert loop). Fix: Keep the validate results in a jsonb array in the first loop and reuse them in the second...."
         ],
         "tests": []
       },
@@ -43652,7 +43652,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43669,7 +43669,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The foreign keys `food_suggestion_states.entry_id` and `coaching_week_tags.set_by` have no index. Deleting a profile cascades `food_entries`, and each delete triggers the ON DELETE SET NULL scan of `food_suggestion_states` by `entry_id`, which is a sequential scan. Fix: New migration with `create index ... (entry_id) where entry_id is not null` and `create index ... (set_by)`. (supabase/migrations/20261222020200_food_routine_items.sql:48 and…; ledger A7-10)."
+          "The foreign keys `food_suggestion_states.entry_id` and `coaching_week_tags.set_by` have no index. Deleting a profile cascades `food_entries`, and each delete triggers the ON DELETE SET NULL scan of `food_suggestion_states` by..."
         ],
         "tests": []
       },
@@ -43677,7 +43677,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-10 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43694,7 +43694,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`strength_list_sessions(null, null)` and `strength_list_activities(null, null)` return the whole history, every set included, as one jsonb. A multi-year account grows the payload without limit, and the lists only grow. Fix: Make the client always send a range, or add a server-side maximum window or paging to the replacement function. (supabase/migrations/20261224010000_strength_reads_group_warmup.sql:23-40 and…; ledger A7-11)."
+          "`strength_list_sessions(null, null)` and `strength_list_activities(null, null)` return the whole history, every set included, as one jsonb. A multi-year account grows the payload without limit, and the lists only grow. Fix:..."
         ],
         "tests": []
       },
@@ -43702,7 +43702,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43721,7 +43721,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "No upper bound on several user-supplied values. Examples: `detail` jsonb with no size limit; tag arrays and meal-label arrays with no count limit (`v_texts := v_texts || ...` is O(n^2)); a saved meal with an unlimited number of lines; free-text names, bodies and tags; `energyKcal` of 1e100000. Some… Fix: Ask the owner for limits, then add CHECK constraints and validator branches in new migrations. A storage-guard cap such as… (supabase/migrations/20261231060100_strength_schedule.sql:40; ledger A7-12)."
+          "No upper bound on several user-supplied values. Examples: `detail` jsonb with no size limit; tag arrays and meal-label arrays with no count limit (`v_texts := v_texts || ...` is O(n^2)); a saved meal with an unlimited number..."
         ],
         "tests": []
       },
@@ -43729,7 +43729,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43748,7 +43748,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The export calls `private.food_entry_json`, which carries only protein, fat and carbohydrate. `food_entries` also stores fibre, sugars, salt, saturated fat, cholesterol and sodium (see the insert list in 20261220000240_food_repeat_energy_only.sql:60-64), so an export omits those values. I did not… Fix: Check BR-037. If the full row is meant, add the columns to a new export-specific JSON builder. (supabase/migrations/20261220000211_transfer_export_food.sql:24; ledger A7-13)."
+          "The export calls `private.food_entry_json`, which carries only protein, fat and carbohydrate. `food_entries` also stores fibre, sugars, salt, saturated fat, cholesterol and sodium (see the insert list in..."
         ],
         "tests": []
       },
@@ -43756,7 +43756,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43773,7 +43773,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The policy uses `account_id = auth.uid()` without the `(select auth.uid())` wrapper used by every sibling policy, so the function is evaluated per row. The table holds at most two rows per account, so the cost is trivial; this is a convention break. Fix: New migration: `alter policy identity_dashboard_layouts_owner ... using (account_id = (select auth.uid()))`. (supabase/migrations/20261224030100_identity_dashboard_layouts.sql:41; ledger A7-14)."
+          "The policy uses `account_id = auth.uid()` without the `(select auth.uid())` wrapper used by every sibling policy, so the function is evaluated per row. The table holds at most two rows per account, so the cost is trivial; this..."
         ],
         "tests": []
       },
@@ -43781,7 +43781,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43798,7 +43798,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`private.json_compact_bytes` recurses over the whole payload before the 8,192-byte cap is applied. A layout with a very deeply nested extra key can hit the stack-depth error and return a raw error instead of the typed `layout_too_large`. Fix: Reject early with `octet_length(p_layout::text) > 4 * 8192` before computing the byte size. Alternatively, reject unknown top-level keys. (supabase/migrations/20261224030100_identity_dashboard_layouts.sql:45-64,118; ledger A7-15)."
+          "`private.json_compact_bytes` recurses over the whole payload before the 8,192-byte cap is applied. A layout with a very deeply nested extra key can hit the stack-depth error and return a raw error instead of the typed..."
         ],
         "tests": []
       },
@@ -43806,7 +43806,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A7-15 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43831,7 +43831,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A8-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43848,7 +43848,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The milestone ids and task statuses are written out twice, and the eligible classes three times. Adding a status means editing both places or the check and the applier disagree. Fix: `check-planning` should import `MILESTONES` and `TASK_STATUS` from apply.mjs. The other scripts should import `ELIGIBLE` from resolver.mjs. (/home/user/REPS/scripts/planning/apply.mjs:11-12 vs…; ledger A8-12)."
+          "The milestone ids and task statuses are written out twice, and the eligible classes three times. Adding a status means editing both places or the check and the applier disagree. Fix: `check-planning` should import `MILESTONES`..."
         ],
         "tests": []
       },
@@ -43856,7 +43856,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A8-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43873,7 +43873,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`--web-dist <dir>` with an existing directory that holds no .js, .css or .html files (a wrong path, for example `apps/web/dist/assets`) prints \"0 web bundle files, no build tool\" and exits 0. Fix: Fail when `files.length === 0`. (/home/user/REPS/scripts/check-mobile.mjs:263-271; ledger A8-13)."
+          "`--web-dist <dir>` with an existing directory that holds no .js, .css or .html files (a wrong path, for example `apps/web/dist/assets`) prints \"0 web bundle files, no build tool\" and exits 0. Fix: Fail when `files.length ===..."
         ],
         "tests": []
       },
@@ -43881,7 +43881,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A8-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43898,7 +43898,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The header says the connection string is \"never an argument\", but it is passed as argv to `psql` and `pg_dump`. On a shared operator machine, `ps` shows the production DB password to other local users while the dump runs. Fix: Use a libpq service file or `PGPASSFILE` with host, db and user split from the URL, so no password is in argv. (/home/user/REPS/scripts/ops/pre-migration-dump.sh:31,37,45; ledger A8-14)."
+          "The header says the connection string is \"never an argument\", but it is passed as argv to `psql` and `pg_dump`. On a shared operator machine, `ps` shows the production DB password to other local users while the dump runs. Fix:..."
         ],
         "tests": []
       },
@@ -43906,7 +43906,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A8-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43923,7 +43923,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The basis factor (per_100_g and per_100_ml = 0.01, per_serving = 1, BR-001) is defined in two files. The kcal-before-kJ `UNIT_ORDER` is also defined twice. Fix: Export `FACTOR` and `UNIT_ORDER` from energy.ts and import them. (packages/domain-food/src/model/energy.ts:66,98 vs net-carbs.ts:28 and saved-meal.ts:41; ledger A9-9)."
+          "The basis factor (per_100_g and per_100_ml = 0.01, per_serving = 1, BR-001) is defined in two files. The kcal-before-kJ `UNIT_ORDER` is also defined twice. Fix: Export `FACTOR` and `UNIT_ORDER` from energy.ts and import them...."
         ],
         "tests": []
       },
@@ -43931,7 +43931,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A9-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43948,7 +43948,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`reachableSums` has no cap. The server accepts `pairs` up to 999999 per plate type (migration 20261210000250_strength_equipment.sql:64) and any number of types. A typo of 100000 pairs on two types is 10^10 loop steps on the UI thread when the plate calculator runs. Fix: Stop adding plates once the per-side sum passes `twiceSide/2` (one overshoot is kept for the \"above\" answer). (packages/domain-strength/src/model/plates.ts:44-61; ledger A9-10)."
+          "`reachableSums` has no cap. The server accepts `pairs` up to 999999 per plate type (migration 20261210000250_strength_equipment.sql:64) and any number of types. A typo of 100000 pairs on two types is 10^10 loop steps on the UI..."
         ],
         "tests": []
       },
@@ -43956,7 +43956,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A9-10 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -43973,7 +43973,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`getFasts` reads every fast with no filter or range, and the list only grows. After 1000 rows the cap applies to an unordered read, and the newest-first sort runs on the device after that. Case: a person with over 1000 fasts may not see the newest. Fix: Order by `started_at` descending with a limit on the read, or narrow it by date. (packages/domain-food/src/data/index.ts:400-403; ledger A9-11)."
+          "`getFasts` reads every fast with no filter or range, and the list only grows. After 1000 rows the cap applies to an unordered read, and the newest-first sort runs on the device after that. Case: a person with over 1000 fasts..."
         ],
         "tests": []
       },
@@ -43981,11 +43981,11 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A9-11 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         },
         {
           "date": "2026-12-21",
-          "note": "Done by Task 783 (PR #399, merged 2026-12-21): getFasts reads ordered by started_at descending (packages/domain-food/src/data/index.ts:394-398) and a read cut at 1000 rows answers a typed truncated error. Not rebuilt."
+          "note": "Done by Task 783 (PR #399, merged 2026-12-21): getFasts reads ordered by started_at descending (packages/domain-food/src/data/index.ts:394-398) and a read..."
         }
       ],
       "was": [],
@@ -44031,7 +44031,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "No test fakes the backend for the consent or coaching adapters. Untested logic: the `sql_error` mapping, the `previewInvitation` shape fallback, and the grant-history sort with its version tiebreak. The \"sort by time\" helper in coaching is also untested. Fix: Add one adapter test per file with a mocked `query` and `callFunction`. (packages/domain-consent/src/data/index.ts:121-124,148-162,209-227; ledger A9-13)."
+          "No test fakes the backend for the consent or coaching adapters. Untested logic: the `sql_error` mapping, the `previewInvitation` shape fallback, and the grant-history sort with its version tiebreak. The \"sort by time\" helper..."
         ],
         "tests": []
       },
@@ -44039,7 +44039,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A9-13 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -44056,7 +44056,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`buildGroceryPayload`, `filterByEquipment` and `analyseDay` are called nowhere in apps or packages (grep over apps/ and packages/ finds only their definitions). Tests are their only users. No comment or ADR names a later user for them. Three other exports are not listed: `volumeLoad`, `comparePlan`… Fix: Delete the three, or add a planning task that names the screen that will use each. (packages/domain-food/src/model/grocery-sync.ts:18; ledger A9-14)."
+          "`buildGroceryPayload`, `filterByEquipment` and `analyseDay` are called nowhere in apps or packages (grep over apps/ and packages/ finds only their definitions). Tests are their only users. No comment or ADR names a later user..."
         ],
         "tests": []
       },
@@ -44064,7 +44064,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A9-14 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -44081,7 +44081,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "`'dashboard.tooMany'` says \"cel mult 24 de widgeturi\" in literal text, while the limit is `MAX_WIDGETS = 24`. If the limit changes (Question 767), the message still says 24. The same applies to `ro-activity.ts` (\"200 de caractere\", \"2.000 de caractere\") against the model limits. Fix: Make the text take `{max}` and pass the constant. (packages/i18n/src/ro-widgets.ts:6 and packages/shared/src/dashboard.ts:33; ledger A10-8)."
+          "`'dashboard.tooMany'` says \"cel mult 24 de widgeturi\" in literal text, while the limit is `MAX_WIDGETS = 24`. If the limit changes (Question 767), the message still says 24. The same applies to `ro-activity.ts` (\"200 de..."
         ],
         "tests": []
       },
@@ -44089,7 +44089,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A10-8 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -44108,7 +44108,7 @@
         "tasks": [],
         "legal": [],
         "acceptance": [
-          "The dashboard module has its own UUID regex, which accepts any hex version and variant. `parseUuid` requires version 1-8 and variant 89ab. A widget config id such as `00000000-0000-0000-0000-000000000000` passes `validateLayout` but fails `parseUuid`. The two modules answer \"is this a UUID\"… Fix: Use `parseUuid` in `configError`, if the server check (C-ID-14) is also strict. Otherwise state in a comment that the leniency is… (packages/shared/src/dashboard.ts:51 and packages/shared/src/ids.ts:10; ledger A10-9)."
+          "The dashboard module has its own UUID regex, which accepts any hex version and variant. `parseUuid` requires version 1-8 and variant 89ab. A widget config id such as `00000000-0000-0000-0000-000000000000` passes..."
         ],
         "tests": []
       },
@@ -44116,7 +44116,7 @@
       "history": [
         {
           "date": "2026-12-21",
-          "note": "Created from A10-9 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+          "note": "Created from the 2026-12-20 issue ledger; goals/ledger-rest-2026-12-21.md."
         }
       ],
       "was": [],
@@ -44145,6 +44145,268 @@
           "note": "Created on the owner's request after finding that all drawn artboards were phone size (390 x 844)."
         }
       ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 874,
+      "title": "Fix the typed_bounds migration: NaN order and repeated guards (sweep 2026-12-21)",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "20261231091800_typed_bounds.sql checks labelEnergyValue > 100000 before the NaN and sign checks, so NaN answers too_large instead of required_non_negative; 26 guard lines are pasted twice or three times and 14 header comments name the file itself. A new forward-only migration restates the functions once (QG-10) with a SQL..."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 875,
+      "title": "Cap transfer_import_batch newExercises; decide negative p_limit on strength list reads",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          850
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "newExercises is uncapped while rows and activities are capped at 5,000 (20261231091600): add a typed too_many. A negative p_limit raises a raw SQLSTATE 2201W in 20261231090100, 090300 and 090400 (QG-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 876,
+      "title": "Make the claim.mjs lock release idempotent",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "withLock registers an exit handler on every call and free() removes .lock unconditionally, so a finished process can delete another batch's lock; free only while this process owns it, register once (scripts/batch/claim.mjs)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 877,
+      "title": "Mobile: clear the loaded food days on sign-out; show failed water and target reads as failed",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "loadedDays (apps/mobile food DayScreen) is never cleared on sign-out (D-452; the web clears readCache); TargetProgress shows a failed water read as 0 ml and a failed targets read as nothing, in web and mobile (QG-15)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 878,
+      "title": "Mobile: export ErrorCaption and use it in NoteField and DateField",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Task 818 moved kit error text to ink with an accent rule, but ErrorCaption is not exported, so NoteField, NoteCard and DateField still use accent text (apps/mobile ui.tsx, session-coaching.tsx, DateField.tsx)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 879,
+      "title": "Tests: focus refetch, truncated state and the context-strength reads",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "No test emits a focus event for useRefocus, useReloadOnFocus or useLoad; the state.truncated branch has no test, though planning/test-gaps.md Task 783 claims one; apps/web context-strength unreadNotes and sessionNoteCounts have none. Add them and correct the test-gaps wording."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 880,
+      "title": "Web strength: bounded reads and a Retry on a failed page",
+      "epic": 18,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "sessionNoteCounts reads one session at a time; WorkoutStartCard reads every session with its sets when a trainer note is unread; WorkoutsScreen replaces the loaded history with a bare error when load-more fails and has no Retry; the dashboard Repeat widgets ignore reload."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 881,
+      "title": "Backend: sign out without waiting on the network; load the strength calendar per month",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "endSession awaits the revocation request with no timeout (SCR-002); calendarDays reads every workout date and answers truncated at 1,000 rows, the screens load once and ignore month changes."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 882,
+      "title": "One load hook and one refocus hook per app",
+      "epic": 196,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Replace, do not add beside: useReloadOnFocus (Task 709) and useRefocus (Task 777) both exist; 13 mobile screens keep their own loader though useLoad calls itself the one hook; coaching and consent web ui each hold an identical useLoad. Move the callers, delete the twins."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 883,
+      "title": "Derive the per-basis nutrient field lists from NUTRIENT_KEYS",
+      "epic": 17,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Six non-test files list the per-basis nutrient fields (data/index.ts, saved-meals.ts, saved-meal.ts, export-food.ts, export-food-csv.ts); a new nutrient needs about six edits. Derive the food copies from model/nutrients.ts; the transfer CSV model keeps its explicit column order (EN-4)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 884,
+      "title": "Move the scaled-decimal maths into packages/shared/src/decimal.ts",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Two full copies of toScaled, fromScaled, add, multiply and compare (food model/energy.ts, strength model/decimal-math.ts) plus ad hoc BigInt in food budget.ts and breakdown.ts; decimal.ts is already a kernel file, so no ADR is needed."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 885,
+      "title": "Small clean-ups from the 2026-12-21 sweep",
+      "epic": 192,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "getDailySeries maps every invalid answer to inverted; food.repeat.limit repeats the literal 7 (REPEAT_MAX_DATES); four i18n keys are never referenced; the food series header says null, never 0; strength list/active-day reads, the InvitationScreen effect deps, useZone, useDraftStart and Load<T> copies; test-gaps rows for..."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 886,
+      "title": "Share app-level helpers between web and mobile (needs ADR-041)",
+      "epic": 198,
+      "milestone": "mvp",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The two dashboard sync files are identical but for one import path, and 19 wording functions repeat the CommandError switch in 8 folders. After the owner accepts ADR-041 (@reps/app-core), move them and update rules.ts and domains.md together (EN-7)."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [],
       "was": [],
       "sources": []
     }

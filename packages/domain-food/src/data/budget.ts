@@ -74,7 +74,7 @@ export const foodBudget: FoodBudgetData = {
       {
         p_input: {
           weekStart: input.weekStart,
-          // The server reads a JSON number; the exact text is kept as typed (no clamping, QG-15).
+          // The server reads a JSON number; the typed text is converted once and never clamped (QG-15).
           energyKcal: Number(input.energyKcal),
           ...(input.effectiveFrom ? { effectiveFrom: input.effectiveFrom } : {}),
         },

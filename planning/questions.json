@@ -3529,6 +3529,33 @@
       "was": [],
       "sources": [],
       "answeredOn": "2026-12-20"
+    },
+    {
+      "number": 850,
+      "title": "Sweep 2026-12-21: should trainer session notes have a maximum length like comments and preparation notes (TEXT_MAX_LENGTH, OPEN-401)? Recommended: yes, the same limit.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 851,
+      "title": "Sweep 2026-12-21: should the food part of the day summary (SCR-010) show the last loaded day offline like SCR-011 does? Recommended: yes, one read cache for both.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 852,
+      "title": "Sweep 2026-12-21: accept ADR-041 (a source-only @reps/app-core package for helpers web and mobile both need)? Recommended: accept; it removes the copies that keep drifting.",
+      "kind": "decision",
+      "status": "open",
+      "answer": null,
+      "was": [],
+      "sources": []
     }
   ]
 }

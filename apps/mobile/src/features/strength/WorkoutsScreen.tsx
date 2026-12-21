@@ -5,7 +5,7 @@
 // start while a draft exists asks to continue or discard it (D-315).
 import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
-import { strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
+import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
@@ -174,9 +174,7 @@ export function WorkoutsScreen() {
                 key={s.id}
                 title={shortDate(s.sessionDate, today)}
                 onPress={() => strengthRoutes.session(s.id)}
-                subtitle={[[...new Set(s.sets.map((x) => x.exerciseName))].join(', '), setsText(s.sets.length)].join(
-                  ' · ',
-                )}
+                subtitle={[sessionExerciseNames(s.sets), setsText(s.sets.length)].join(' · ')}
               />
             ))
         : null}

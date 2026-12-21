@@ -16,7 +16,7 @@ import type { Connection } from '../domains/consent/index.ts';
 import { ClientFoodDayScreen, TrainerGoalForm } from '../domains/food/index.ts';
 import { t } from '@reps/i18n';
 import { parseUuid, type OperationId, type Uuid } from '@reps/shared/ids';
-import { civilDateAt, parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { civilDateAt, parseCivilDate, type CivilDate, deviceZone } from '@reps/shared/time';
 import { DeniedState, LoadingState, useToast } from '../ui-kit/index.ts';
 import { mondayOf } from './week.ts';
 import { ClientPage, clientPath, useTrainerConnection } from './ClientPage.tsx';
@@ -28,7 +28,7 @@ import { PATHS } from './routes.ts';
 import { TRAINER_HOME_PATH } from './routes-coaching.ts';
 import { href, useRouter } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
-import { clientLabel, coachingSwitches, deviceZone } from './trainer-shared.ts';
+import { clientLabel, coachingSwitches } from './trainer-shared.ts';
 
 /** `<origin><base>` of this app, for the invitation link (D-410). */
 const appRoot = (): string => `${window.location.origin}${href('/').replace(/\/$/, '')}`;

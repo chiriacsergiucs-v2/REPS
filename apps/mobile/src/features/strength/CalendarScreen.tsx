@@ -3,7 +3,7 @@
 // (AC-F045-04); the counts come from the owner-only view `strength_calendar_days` (D-409). A date with exactly one session
 // opens it; otherwise the date's sessions are listed (UI-D10). Each result is kept with the account it answers for.
 import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
-import { lastDayOf, monthGrid, strengthData, type CalendarDay } from '@reps/domain-strength';
+import { lastDayOf, monthGrid, sessionExerciseNames, strengthData, type CalendarDay } from '@reps/domain-strength';
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
 import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
@@ -150,7 +150,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
             ? sessions.value.map((s) => (
                 <ListRow
                   key={s.id}
-                  title={[...new Set(s.sets.map((x) => x.exerciseName))].join(', ')}
+                  title={sessionExerciseNames(s.sets)}
                   subtitle={setsText(s.sets.length)}
                   onPress={() => strengthRoutes.session(s.id)}
                 />

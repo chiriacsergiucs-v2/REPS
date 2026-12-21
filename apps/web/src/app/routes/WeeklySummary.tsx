@@ -6,18 +6,25 @@
 // counts. Averages and macros against the target, adherence days, the weight trend and a training volume need data
 // the views do not give; they are recorded on the task, not drawn here.
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { formatCivilDate, t } from '@reps/i18n';
-import { addDays, civilDateAt, type CivilDate } from '@reps/shared/time';
+import { t } from '@reps/i18n';
+import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../../domains/strength/index.ts';
 import { Button, EmptyState } from '../../ui-kit/index.ts';
 import { BackButton } from '../BackButton.tsx';
 import { ScreenTitle } from '../ScreenTitle.tsx';
-import { deviceZone } from '../context-strength.ts';
 import { useServices } from '../services.tsx';
 import { mondayOf } from '../week.ts';
 import { saveSummaryPicture } from './summary-picture.ts';
-import { FoodPart, foodLineText, StrengthPart, strengthLineTexts, weekLines, type Load } from './week-parts.tsx';
+import {
+  FoodPart,
+  foodLineText,
+  StrengthPart,
+  strengthLineTexts,
+  weekLines,
+  weekRangeText,
+  type Load,
+} from './week-parts.tsx';
 
 export interface WeeklySummaryProps {
   food?: FoodWeekReads;
@@ -58,10 +65,7 @@ export function WeeklySummary({
     strengthState.status === 'ready' &&
     weekLines(foodState.value).length === 0 &&
     (strengthState.value === null || strengthState.value.sessionCount === 0);
-  const range = t('weekly.range', {
-    from: formatCivilDate(weekStart, 'dayMonth'),
-    to: formatCivilDate(addDays(weekStart, 6), 'short'),
-  });
+  const range = weekRangeText(weekStart);
   const pictureLines = (): string[] => {
     const lines: string[] = [];
     if (foodState.status === 'ready') {

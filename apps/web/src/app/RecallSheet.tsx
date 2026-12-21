@@ -3,16 +3,15 @@
 // C-ID-16. The dismissal date is server-side, owner-only state; there is no device-store field and no trainer path.
 // It is composed in the app layer from the food and strength week views and loads only when the sheet is due (D-481).
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { formatCivilDate, t } from '@reps/i18n';
+import { t } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
-import { addDays, civilDateAt, type CivilDate } from '@reps/shared/time';
+import { addDays, civilDateAt, type CivilDate, deviceZone } from '@reps/shared/time';
 import { foodWeekReads, type FoodWeekReads, type WeekTotals } from '../domains/food/index.ts';
 import { strengthWeekReads, type StrengthWeekReads, type WeekSummary } from '../domains/strength/index.ts';
 import { afterDialogClosed, BottomSheet, Button, useToast } from '../ui-kit/index.ts';
-import { deviceZone } from './context-strength.ts';
 import { PATHS } from './routes.ts';
 import { useRouter } from './router.tsx';
-import { FoodPart, StrengthPart, type Load } from './routes/week-parts.tsx';
+import { FoodPart, StrengthPart, weekRangeText, type Load } from './routes/week-parts.tsx';
 import { useServices } from './services.tsx';
 import { mondayOf } from './week.ts';
 
@@ -52,10 +51,7 @@ export function RecallSheet({
 
   if (!account) return null;
   const accountId = account.id;
-  const range = t('weekly.range', {
-    from: formatCivilDate(weekStart, 'dayMonth'),
-    to: formatCivilDate(addDays(weekStart, 6), 'short'),
-  });
+  const range = weekRangeText(weekStart);
 
   // The dismissal is the one command of the sheet. A failed answer (no connection, unconfirmed) closes the sheet for
   // this launch and says so; the sheet may then show again at the next launch (nothing is queued, ADR-010).

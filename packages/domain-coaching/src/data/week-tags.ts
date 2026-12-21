@@ -2,15 +2,22 @@
 // `coaching_week_tags` under its row-level policy (accepted relationship and a current workouts or nutrition grant,
 // decided in the database, ADR-009); the two commands are C-CH-16 and C-CH-17. Kept apart from `CoachingData` so the
 // existing screens and their fakes are unchanged; the client list takes it as a prop.
-import { query, runCommand, type CommandError, type RunOptions, type Truncated, readError } from '@reps/backend';
-import type { Denied, Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
+import {
+  query,
+  runCommand,
+  type CommandError,
+  type RunOptions,
+  type ReadError as BackendReadError,
+  readError,
+} from '@reps/backend';
+import type { Denied, Invalid } from '@reps/shared/errors';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate, Instant } from '@reps/shared/time';
 
 export type WeekTag = { relationshipId: Uuid; weekStart: CivilDate; tag: string; setAt: Instant };
 export type WeekTagError = Denied | Invalid<'weekStart' | 'tag'>;
-export type WeekTagReadError = Unauthenticated | Transport | Truncated;
+export type WeekTagReadError = BackendReadError;
 type Opts = Pick<RunOptions, 'operationId' | 'accountId'>;
 
 export interface CoachingWeekTags {

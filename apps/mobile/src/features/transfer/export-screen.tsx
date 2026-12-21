@@ -13,7 +13,7 @@ import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
 import { useTransferContext, type TransferContext } from './shared.tsx';
 
-export const exportHeaders = (): ExportHeaders => ({
+const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
   workoutDate: t('export.col.workoutDate'),
   exercise: t('export.col.exercise'),

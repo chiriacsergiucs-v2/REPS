@@ -13,7 +13,7 @@ import type { SaveFile, TransferContext } from './shared.tsx';
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).
 const FoodExportSection = lazy(() => import('./FoodExportSection.tsx'));
 
-export const exportHeaders = (): ExportHeaders => ({
+const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
   workoutDate: t('export.col.workoutDate'),
   exercise: t('export.col.exercise'),
@@ -25,7 +25,7 @@ export const exportHeaders = (): ExportHeaders => ({
 
 export type { SaveFile };
 
-export const browserSave: SaveFile = ({ fileName, text }) => {
+const browserSave: SaveFile = ({ fileName, text }) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
   const anchor = document.createElement('a');
   anchor.href = url;

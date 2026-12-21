@@ -6,6 +6,7 @@ export {
   findSameName,
   normalizeExerciseName,
   searchExerciseList,
+  sessionExerciseNames,
   validateExerciseName,
 } from './exercise-name.ts';
 export { previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
@@ -58,4 +59,4 @@ export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './loa
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
 export { computePlateBreakdown, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';
-export { compare as compareDecimal, toUnits } from './decimal-math.ts';
+export { toUnits } from './decimal-math.ts';

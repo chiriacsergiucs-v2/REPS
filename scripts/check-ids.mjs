@@ -12,7 +12,7 @@ import { FAMILIES, defRe, isScanned } from './lib/id-families.mjs';
 import { isMain } from './lib/is-main.mjs';
 
 // The families, definition positions and scanned files are shared with check-refs.mjs (Task 814).
-export { FAMILIES, isScanned };
+export { isScanned };
 
 /** @param {Record<string,string>} files path → text. Returns Map id → Set of "path: definition line". */
 export function definitions(files) {

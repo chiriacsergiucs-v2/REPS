@@ -11336,7 +11336,7 @@
         ],
         "tests": []
       },
-      "evidence": "ADR-040 (Proposed); Task 111 needs Question 38.",
+      "evidence": "ADR-040 (Proposed).",
       "history": [
         {
           "date": "",
@@ -11395,7 +11395,7 @@
           "T-203"
         ]
       },
-      "evidence": "Migration 20261231092000; SQL tests deferred (D-729).",
+      "evidence": "Migration 20261231092000.",
       "history": [
         {
           "date": "",
@@ -11451,7 +11451,7 @@
           "T-243"
         ]
       },
-      "evidence": "domain-identity notification model and adapter; tests deferred (D-729).",
+      "evidence": "Identity model and adapter.",
       "history": [
         {
           "date": "",
@@ -11506,7 +11506,7 @@
           "T-216"
         ]
       },
-      "evidence": "SCR-111, SCR-112; tests deferred (D-729); copy needs review.",
+      "evidence": "SCR-111, SCR-112; copy to review.",
       "history": [
         {
           "date": "",
@@ -19539,7 +19539,7 @@
           "T-181"
         ]
       },
-      "evidence": "fit-file-parser 6.2.12 (MIT) in apps/web; domain-transfer model/fit.ts; tests deferred (D-729).",
+      "evidence": "fit-file-parser 6.2.12; tests deferred.",
       "history": [
         {
           "date": "2026-12-20",
@@ -19581,7 +19581,7 @@
           "T-201"
         ]
       },
-      "evidence": "ActivityFileScreen at /cont/activitati/import (RT-47); tests deferred (D-729).",
+      "evidence": "RT-47 import screen; tests deferred.",
       "history": [
         {
           "date": "2026-12-20",
@@ -19621,7 +19621,7 @@
           "T-201"
         ]
       },
-      "evidence": "Migration 20261231092300; ActivitySourceScreen (RT-48); tests deferred (D-729); kinds open.",
+      "evidence": "Migration 20261231092300; RT-48.",
       "history": [
         {
           "date": "2026-12-20",
@@ -20585,7 +20585,7 @@
           "T-204"
         ]
       },
-      "evidence": "Migration 20261231092100; tests deferred (D-729).",
+      "evidence": "Migration 20261231092100.",
       "history": [
         {
           "date": "2026-12-17",

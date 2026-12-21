@@ -16,13 +16,15 @@
 -- references the unique pair added to `food_personal_foods` in 20261231092600, so another client's food is refused by
 -- the database. The foreign keys stay inside the food domain (EN-8). Nothing is converted or clamped (ADR-012).
 --
+-- Digits: a number text is limited to 20 digits before and after the point, so a cast never overflows into a raw error
+-- (QG-15); the name is limited to 2000 characters as in 20261231091800. No value cap on grams is recorded by the owner.
 -- Ruling: a recipe with no ingredient is refused (`ingredients` `required`), as a saved meal with no line is; no cap on
 -- the number of ingredients is recorded by the owner, so none is invented.
 
 create table public.food_recipes (
   id                   uuid primary key default gen_random_uuid(),
   client_id            uuid not null references public.identity_profiles (id) on delete cascade,
-  name                 text not null check (char_length(btrim(name)) >= 1),
+  name                 text not null check (char_length(btrim(name)) between 1 and 2000),
   batch_weight_grams   numeric not null check (batch_weight_grams > 0),                         -- AC 3
   created_at           timestamptz not null default now(),
   updated_at           timestamptz,
@@ -83,7 +85,10 @@ begin
   if v_name = '' then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
   end if;
-  if coalesce(p_recipe->>'batchWeightGrams', '') !~ '^[0-9]+(\.[0-9]+)?$'
+  if char_length(v_name) > 2000 then                                                            -- typed_bounds convention
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}'));
+  end if;
+  if coalesce(p_recipe->>'batchWeightGrams', '') !~ '^[0-9]{1,20}(\.[0-9]{1,20})?$'
      or (p_recipe->>'batchWeightGrams')::numeric <= 0 then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"batchWeightGrams","code":"positive"}'));
   end if;
@@ -101,7 +106,7 @@ begin
       return private.op_finish(p_operation_id, private.err('invalid',
         jsonb_build_object('field', 'foodId', 'code', 'invalid', 'line', v_pos)));
     end if;
-    if coalesce(v_line->>'grams', '') !~ '^[0-9]+(\.[0-9]+)?$' or (v_line->>'grams')::numeric <= 0 then
+    if coalesce(v_line->>'grams', '') !~ '^[0-9]{1,20}(\.[0-9]{1,20})?$' or (v_line->>'grams')::numeric <= 0 then
       return private.op_finish(p_operation_id, private.err('invalid',
         jsonb_build_object('field', 'grams', 'code', 'positive', 'line', v_pos)));
     end if;

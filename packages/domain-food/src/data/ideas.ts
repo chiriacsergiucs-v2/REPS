@@ -42,7 +42,10 @@ type Body =
         otherUnitRecipes: number;
       };
     }
-  | { ok: false; error: { kind: string; field?: string; energyUnit?: EnergyUnit; otherUnit?: EnergyUnit } };
+  | {
+      ok: false;
+      error: { kind: string; field?: string; code?: string; energyUnit?: EnergyUnit; otherUnit?: EnergyUnit };
+    };
 
 const INVALID_FIELDS = ['journalDate', 'energyUnit', 'limitEnergy'] as const;
 
@@ -76,9 +79,9 @@ export const mealIdeasReads: MealIdeasReads = {
       if (kind === 'unit_mismatch' && energyUnit && otherUnit) return err({ kind, energyUnit, otherUnit });
       if (kind === 'invalid') {
         const known = INVALID_FIELDS.find((f) => f === field);
-        if (known) return err({ kind: 'invalid', field: known, code: 'required' });
+        if (known) return err({ kind: 'invalid', field: known, code: body.error.code ?? 'required' });
       }
-      return err({ kind: 'unauthenticated' });
+      return err({ kind: kind === 'unauthenticated' ? 'unauthenticated' : 'unconfirmed' });
     }
     const v = body.value;
     return ok(

@@ -28,7 +28,7 @@ export type PersonalFoodField =
   | 'carbohydratePerBasis'
   | 'portionQuantity';
 
-/** Why a field is refused. Every pair has a message key id (`personalFoodMessageKey`). */
+/** Why a field is refused. Every pair has a message key id (`messageKey` of the problem). */
 export type PersonalFoodCode = 'required' | 'required_non_negative' | 'non_negative' | 'positive';
 
 /** A refusal: the field and the code, plus the id of the message the screen shows (QG-07, QG-15). */
@@ -113,9 +113,6 @@ export function validatePersonalFood(draft: PersonalFoodDraft): Result<PersonalF
   return ok({ name, basis: draft.basis, energyUnit: draft.energyUnit, energyValue: energy, ...macros });
 }
 
-/** The values a portion needs: the food's basis and energy per 100 g or 100 mL. */
-export type PersonalFoodEnergy = Pick<PersonalFoodValues, 'basis' | 'energyUnit' | 'energyValue'>;
-
 /** The energy of a portion, unrounded, in the food's own unit (BR-003: never converted). */
 export type PersonalFoodPortion = { energyUnit: EnergyUnit; energyValue: Decimal };
 
@@ -125,7 +122,7 @@ export type PersonalFoodPortion = { energyUnit: EnergyUnit; energyValue: Decimal
  * negative value or a zero portion is a typed refusal. The unit stays the food's own; kJ and kcal are never combined.
  */
 export function personalFoodPortion(
-  food: Omit<PersonalFoodEnergy, 'basis'> & { basis: PersonalFoodBasis | null },
+  food: Pick<PersonalFoodValues, 'energyUnit' | 'energyValue'> & { basis: PersonalFoodBasis | null },
   portionQuantity: Decimal | null,
 ): Result<PersonalFoodPortion, PersonalFoodProblem> {
   const energy = computePortionEnergy({

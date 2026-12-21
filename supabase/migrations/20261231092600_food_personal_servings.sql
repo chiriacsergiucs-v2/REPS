@@ -19,7 +19,7 @@ create table public.food_personal_servings (
   id                   uuid primary key default gen_random_uuid(),
   food_id              uuid not null,
   client_id            uuid not null references public.identity_profiles (id) on delete cascade,
-  name                 text not null check (char_length(btrim(name)) >= 1),
+  name                 text not null check (char_length(btrim(name)) between 1 and 2000),
   grams                numeric not null check (grams > 0),                                      -- AC 2
   preparation_state    text not null default 'not_stated' check (preparation_state in ('as_sold', 'prepared', 'not_stated')),
   created_at           timestamptz not null default now(),
@@ -58,7 +58,10 @@ begin
   if v_name = '' then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
   end if;
-  if coalesce(p_serving->>'grams', '') !~ '^[0-9]+(\.[0-9]+)?$' or (p_serving->>'grams')::numeric <= 0 then
+  if char_length(v_name) > 2000 then                                                            -- typed_bounds convention
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}'));
+  end if;
+  if coalesce(p_serving->>'grams', '') !~ '^[0-9]{1,20}(\.[0-9]{1,20})?$' or (p_serving->>'grams')::numeric <= 0 then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"grams","code":"positive"}'));
   end if;
   v_state := coalesce(p_serving->>'preparationState', 'not_stated');

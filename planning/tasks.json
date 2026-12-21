@@ -44517,6 +44517,34 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 889,
+      "title": "Cover Reusable personal foods by the built personal food tasks (F-012 selected with F-030)",
+      "epic": 12,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          139,
+          141
+        ],
+        "legal": [],
+        "acceptance": [
+          "F-012 Reusable personal foods is delivered by the personal food table and save function (Task 139) and the personal foods screen (Task 141); no work of its own remains."
+        ],
+        "tests": []
+      },
+      "evidence": "Recorded because the scope check requires a selected feature to have a package or an epic with tasks: Task 139 (table food_personal_foods and food_save_personal_food, C-FO-60) and Task 141 (personal foods adapter and screen SCR-072) deliver what F-012 names. Nothing new built for F-012.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created in goal run ready-2026-12-21c when the owner selected F-030 and its prerequisite F-012 (scope change C5)."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

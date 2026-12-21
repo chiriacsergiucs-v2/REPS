@@ -121,7 +121,7 @@
 | SCR-069 | Trainer home | `/conexiuni/panou` | app (F-098; composes consent, coaching, strength, food) | F-067, F-068, F-090, F-093, F-098 | page |
 | SCR-070 | Reassign sets | `/antrenamente/exercitiu/:id/muta-seturi` | strength | F-054 | page |
 | SCR-071 | Scan product | `/mancare/scaneaza` | food | F-005, F-015 | page |
-| SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-099 | page |
+| SCR-072 | Custom foods and recipes | `/mancare/alimente-proprii` | food | F-012, F-030, F-099 | page |
 | SCR-073 | Nutri-Score | `/mancare/nutri-score` | food | F-100 | page |
 | SCR-074 | Compare foods | `/mancare/compara` | food | F-101 | page |
 | SCR-075 | Add a meal | `/mancare/adauga-masa` | food | F-102 | page |

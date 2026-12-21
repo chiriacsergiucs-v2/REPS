@@ -47,6 +47,8 @@ const routes: [string, string, () => Promise<unknown>][] = [
   ['legal', '#/legal', heading],
   ['legal item', '#/legal/1', heading],
   ['export', '#/export', heading],
+  ['feature map', '#/harta', heading],
+  ['feature map with a selected feature', '#/harta?etapa=mvp&f=193&gata=1', heading],
   ['old id opens its record', '#/WP-044', heading],
   ['competitors, apps tab', '#/competitori', heading],
   ['competitors, features tab', '#/competitori?tab=features', heading],

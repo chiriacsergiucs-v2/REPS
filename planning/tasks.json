@@ -44897,6 +44897,33 @@
       ],
       "was": [],
       "sources": []
+    },
+    {
+      "number": 902,
+      "title": "Plan dashboard: feature map (Done, Ready now, Unlocked next, Later) with build and design requests",
+      "epic": 193,
+      "milestone": "mvp",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The map shows every epic of the chosen milestone exactly once.",
+          "The Ready now tasks equal the pnpm plan:ready list.",
+          "Selecting a box marks what it needs and unlocks; the request lists exactly the picked tasks."
+        ],
+        "tests": []
+      },
+      "evidence": "Branch claude/busy-lamport-50mnrc; local checks and a browser check on 2026-12-21",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Owner asked for a clickable map of what is implemented and what each choice unlocks."
+        }
+      ],
+      "was": [],
+      "sources": []
     }
   ]
 }

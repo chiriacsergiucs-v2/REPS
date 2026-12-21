@@ -20,6 +20,8 @@ export type EditsCtx = {
   setTask: (task: number, patch: { milestone?: string; status?: TaskStatus }) => void;
   setMilestone: (id: string, patch: { name?: string; description?: string }) => void;
   togglePick: (task: number) => void;
+  /** Picks or unpicks several tasks at once. */
+  setPicks: (tasks: number[], on: boolean) => void;
   clear: () => void;
   /** The export as it would be downloaded now (exportedAt is stamped again on download). */
   current: PlanningExport;
@@ -48,6 +50,10 @@ export function EditsProvider({ planning, children }: { planning: Planning; chil
           ...edits,
           pick: edits.pick.includes(task) ? edits.pick.filter((n) => n !== task) : [...edits.pick, task],
         }),
+      setPicks: (tasks, on) => {
+        const rest = edits.pick.filter((n) => !tasks.includes(n));
+        update({ ...edits, pick: on ? [...rest, ...tasks] : rest });
+      },
       clear: () => update(EMPTY_EDITS),
       current,
       count: changeCount(current),

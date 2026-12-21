@@ -33,6 +33,7 @@ by `.github/workflows/pages.yml` (the original route `/REPS/dashboard/` is the p
 | `#/intrebare/<n>` | One question and the tasks and epics that need it |
 | `#/legal`, `#/legal/<n>` | Legal items, the last legal check findings and how to run the check |
 | `#/export` | The local changes and the export file |
+| `#/harta` | The feature map: one box per epic in Done, Ready now, Unlocked next and Later (the first two lists follow `pnpm plan:ready`), what a box needs and unlocks, its screens, and a build or design request from the picked tasks |
 | `#/competitori`, `#/CAT-…`, `#/RAW-…`, `#/linie/<n>`, `#/capitol/<n>` | The competitor research |
 
 An old id (`#/WP-044`, `#/PF-001`, `#/OD-1`) opens the record it became (`was` in the store). Records are named in

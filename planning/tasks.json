@@ -13157,7 +13157,7 @@
       "title": "Add the personal food model",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63
@@ -13179,11 +13179,15 @@
           "T-056"
         ]
       },
-      "evidence": "",
+      "evidence": "Built: packages/domain-food/src/model/personal-food.ts (validatePersonalFood, personalFoodPortion, message key ids), exported from the model and package index. Portion energy reuses computePortionEnergy (exact decimals); a missing basis or unit, a negative value and a zero portion are typed refusals; a macro not entered is absent, never 0; kJ and kcal never combined. Checked: pnpm typecheck, eslint, a throwaway vitest (not committed). Pull request: wave 1 of goals/ready-2026-12-21.md (docs/goal-progress.md). Test gap row 140.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-099 Custom foods and recipes creation selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21, wave 1 (hand edit of planning/tasks.json, not a plan:apply export)."
         }
       ],
       "was": [
@@ -13249,7 +13253,7 @@
       "title": "Add the recipe tables and save function",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           52,
@@ -13277,7 +13281,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: 5 of 6 acceptance items, blocked by an ADR for the trainer read (acceptance 5, Task 888). Built: migration 20261231092700_food_recipes.sql (food_recipes, food_recipe_ingredients, food_save_recipe, C-FO-65). Recipe and lines in one transaction; ingredient food is a personal food of the same client (composite foreign key); batch weight greater than 0; same operation id returns the first result; stale_revision on revise; foreign keys inside the food domain (EN-8). Owner-only: Question 67 and ADR-025 rule 1 (no ADR gives a trainer a recipe read). Checked on a throwaway Postgres 16 with stubs. Pull request: wave 1 of goals/ready-2026-12-21.md. Test gap row 142.",
       "history": [
         {
           "date": "2026-12-19",
@@ -13286,6 +13290,10 @@
         {
           "date": "2026-12-20",
           "note": "Owner decision 2026-12-20 (G11): this is the recipe-tables task that Tasks 279 and 324 follow. Open doubt: acceptance 5 lets a trainer read recipes through the nutrition predicate, but Question 67 says a new data kind is owner-only and ADR-035 (Accepted 2026-12-20) covers only personal foods; no ADR gives a trainer a read of recipes, so build it owner-only or ask the owner (ADR-025 rule 1). (hand edit of planning/tasks.json, not a plan:apply export)"
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built owner-only in goal run ready-2026-12-21, wave 1 (hand edit); trainer read (acceptance 5) left to Task 888. An empty ingredient list is refused (ruling, no cap invented)."
         }
       ],
       "was": [
@@ -15755,7 +15763,7 @@
       "title": "Add the servings table and save function",
       "epic": 30,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           64,
@@ -15784,8 +15792,13 @@
           "T-057"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "Built: migration 20261231092600_food_personal_servings.sql (food_personal_servings, food_save_serving, C-FO-64). Owner-only, select grant only, writes only through the command; composite foreign key (food id, client id) to food_personal_foods so a serving belongs to the same client's food; grams greater than 0 else invalid positive; same operation id saves once; no edit or delete command (not in the task). Checked on a throwaway Postgres 16 with stubs of the auth schema and roles: save, replay, refusals, another client refused, direct insert 42501, account delete cascades. Pull request: wave 1 of goals/ready-2026-12-21.md. Test gap row 193.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21, wave 1 (hand edit). Adds a unique (id, client_id) on food_personal_foods for the composite key."
+        }
+      ],
       "was": [
         "PT-254"
       ],
@@ -21267,7 +21280,7 @@
       "title": "Write the meal ideas model and data adapter",
       "epic": 149,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -21281,11 +21294,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built: packages/domain-food/src/model/ideas.ts and data/ideas.ts (MealIdea, MealIdeasResult kind ideas or none, mealIdeasMessageKey, mealIdeasReads.getMealIdeas over food_meal_ideas, C-FO-63). Acceptance 1 read against the shipped contract: the adapter sends the day, the limit and the unit and the database computes the remaining energy from the day totals (the device recomputes nothing); an empty list is the typed value none, not an error; a refused or failed call is a typed error with a message key id (invalid, unit_mismatch, unauthenticated, offline, unconfirmed). Depends on Task 887 (the function answered 42501 before). Checked: pnpm typecheck, eslint. Pull request: wave 1 of goals/ready-2026-12-21.md. Test gap row 314.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-117 Meal ideas fitting the calorie limit selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Built in goal run ready-2026-12-21, wave 1 (hand edit)."
         }
       ],
       "was": [
@@ -44412,6 +44429,56 @@
       },
       "evidence": "",
       "history": [],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 887,
+      "title": "Fix food_search_library and food_meal_ideas for API roles (answered 42501)",
+      "epic": 149,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "A signed-in call of both functions answers ok with the C-FO-62 and C-FO-63 shapes; no private function gains an API grant."
+        ],
+        "tests": []
+      },
+      "evidence": "Built: migration 20261231092500_food_library_reads_inline.sql replaces both functions with the same signature and result, building the values inline instead of calling private.ok, private.err and private.library_recipe_json (API roles cannot execute private functions, D-436; has_function_privilege(authenticated, private.ok) is false). Checked on a throwaway Postgres 16 with stubs: search, empty query, meal ideas, missing date. Pull request: wave 1 of goals/ready-2026-12-21.md. Test gap row 281, 313.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Found by the test catch-up run of 2026-12-20 (docs/goal-progress.md); built in goal run ready-2026-12-21, wave 1."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 888,
+      "title": "Decide the trainer read of recipes and servings (ADR)",
+      "epic": 99,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "An ADR states whether a trainer reads a client's recipes and servings through the nutrition predicate, how revocation works and how the database decides (QG-13); until the owner accepts it both tables stay owner-only (Question 67, ADR-025 rule 1). Task 142 acceptance 5 follows the ADR."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created in goal run ready-2026-12-21 from Task 142 acceptance 5, which conflicts with Question 67."
+        }
+      ],
       "was": [],
       "sources": []
     }

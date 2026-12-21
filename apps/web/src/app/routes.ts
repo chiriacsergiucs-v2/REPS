@@ -6,6 +6,7 @@ import type { IconName } from '../ui-kit/index.ts';
 import type { RouteDef } from './route-def.ts';
 import { COACHING_ROUTES } from './routes-coaching.ts';
 import { FOOD_ROUTES } from './routes-food.ts';
+import { SETTINGS_ROUTES } from './routes-settings.ts';
 import { STRENGTH_ROUTES } from './routes-strength.ts';
 import { TRANSFER_ROUTES } from './routes-transfer.ts';
 
@@ -84,6 +85,7 @@ export const ROUTES: ReadonlyArray<RouteDef> = [
   ...STRENGTH_ROUTES,
   ...COACHING_ROUTES,
   ...TRANSFER_ROUTES,
+  ...SETTINGS_ROUTES,
 ];
 
 export type { RouteDef };

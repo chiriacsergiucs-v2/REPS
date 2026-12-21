@@ -88,7 +88,9 @@
     "F-136",
     "F-137",
     "F-138",
-    "F-039"
+    "F-039",
+    "F-030",
+    "F-012"
   ],
   "additions": [
     {
@@ -513,6 +515,18 @@
       "changeClass": "C5",
       "adr": "ADR-037",
       "note": "Covered by Epic 39 in planning/ (Task 232). ADR-037 fixes the table, command and consent-gated trainer read."
+    },
+    {
+      "features": [
+        "F-030",
+        "F-012"
+      ],
+      "approvedBy": "Owner (repository owner, in the Claude Code session)",
+      "approvedOn": "2026-12-21",
+      "approvalText": "Answer of 2026-12-21 in the Claude Code session: select F-030 Save a measured household serving for one food and its prerequisite F-012 Reusable personal foods into the approved scope (scope change C5) so Task 194 can be built",
+      "changeClass": "C5",
+      "adr": null,
+      "note": "Covered by Epic 30 in planning/ (Task 194). The serving table and save function exist (Task 193, C-FO-64); no ADR fixes the screen. F-012 is added as the prerequisite (v1-prereq); its table and screen exist under F-099."
     }
   ],
   "clients": [

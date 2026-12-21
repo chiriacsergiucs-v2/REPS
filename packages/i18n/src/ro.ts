@@ -10,6 +10,7 @@ import { roFoodReport } from './ro-food-report.ts';
 import { roFood } from './ro-food.ts';
 import { roFoodIdeas } from './ro-food-ideas.ts';
 import { roFoodPersonal } from './ro-food-personal.ts';
+import { roFoodServing } from './ro-food-serving.ts';
 import { roHistory } from './ro-history.ts';
 import { roImportUndo } from './ro-import-undo.ts';
 import { roIdentity } from './ro-identity.ts';
@@ -115,6 +116,7 @@ export const ro = {
   ...roFoodMore,
   ...roScanFallback,
   ...roFoodPersonal,
+  ...roFoodServing,
   ...roFoodIdeas,
   ...roStrengthSchedule,
   ...roHistory,

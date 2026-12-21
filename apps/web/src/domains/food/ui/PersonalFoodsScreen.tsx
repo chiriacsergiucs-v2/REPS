@@ -16,7 +16,14 @@ import {
   type PersonalFoodField,
   type PersonalFoodValues,
 } from '@reps/domain-food/model';
-import type { FoodPersonalFoods, PersonalFood, PersonalFoodError, PersonalFoodInput } from '@reps/domain-food';
+import type {
+  FoodPersonalFoods,
+  FoodServings,
+  PersonalFood,
+  PersonalFoodError,
+  PersonalFoodInput,
+  Serving,
+} from '@reps/domain-food';
 import {
   Button,
   ChoiceGroup,
@@ -26,10 +33,13 @@ import {
   readFailureText,
   TextField,
 } from '../../../ui-kit/index.ts';
+import { ServingControls } from './ServingControls.tsx';
 import { BASIS_KEY, baseCommandMessage, energyText, UNIT_KEY, type FoodContext } from './shared.ts';
 
 export interface PersonalFoodsScreenProps extends FoodContext {
   personalFoods: FoodPersonalFoods;
+  /** The serving controls of each food (F-030, Task 194); absent while F-030 is off. */
+  servings?: FoodServings;
 }
 
 const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
@@ -60,7 +70,9 @@ type Foods =
   { kind: 'loading' } | { kind: 'ready'; foods: PersonalFood[] } | { kind: 'error'; error: { readonly kind: string } };
 
 export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactElement {
-  const { personalFoods, accountId, zone, online } = props;
+  const { personalFoods, servings, accountId, zone, online } = props;
+  const [servingRows, setServingRows] = useState<Serving[]>([]);
+  const [servingAttempt, setServingAttempt] = useState(0);
   const [foods, setFoods] = useState<Foods>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_DRAFT);
@@ -84,6 +96,17 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
       live = false;
     };
   }, [personalFoods, accountId, attempt]);
+
+  useEffect(() => {
+    if (!__FEATURE_F_030__ || !servings) return;
+    let live = true;
+    void servings.listServings({ accountId }).then((result) => {
+      if (live && result.ok) setServingRows(result.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [servings, accountId, servingAttempt]);
 
   const update = (next: Partial<PersonalFoodDraft>): void => {
     if (unconfirmed) return; // the values stay as sent until the answer is known
@@ -169,6 +192,16 @@ export function PersonalFoodsScreen(props: PersonalFoodsScreenProps): ReactEleme
                     basis: t(BASIS_KEY[food.basis]),
                   })}
                 </span>
+                {__FEATURE_F_030__ && servings ? (
+                  <ServingControls
+                    food={food}
+                    servings={servings}
+                    list={servingRows.filter((row) => row.foodId === food.id)}
+                    accountId={accountId}
+                    online={online}
+                    onSaved={() => setServingAttempt((n) => n + 1)}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

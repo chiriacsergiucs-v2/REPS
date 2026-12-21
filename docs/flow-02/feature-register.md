@@ -19,7 +19,7 @@ the owner selects V1 scope later (APF line 14).
 | F-009 | Notification delivery (push and email) | platform | foundational | — | 0 | F-001 | medium |
 | F-010 | Personal routines | strength | conditional | — | 0 | F-008 | low |
 | F-011 | Trainer-authored plans and assignments | coaching | conditional | — | 0 | F-002, F-008 | low |
-| F-012 | Reusable personal foods | food | conditional | — | 0 | F-006 | medium |
+| F-012 | Reusable personal foods | food | v1-prereq | — | 0 | F-006 | medium |
 | F-013 | Pilot measurement event log | measurement | foundational | — | 0 | F-001 | medium |
 | F-014 | Manual label entry and portion calculation | food | v1-standalone | 79.5 | 1 | F-001, F-006, F-004 | high |
 | F-015 | Barcode scan and catalog match | food | v1-standalone | 62.5 | 1 | F-005, F-014, F-013 | medium |
@@ -37,7 +37,7 @@ the owner selects V1 scope later (APF line 14).
 | F-027 | Correct a mismatched barcode result | food | blocked | 60 | 1 | F-015 | medium |
 | F-028 | Manual code for a personal food | food | conditional | 65.5 | 1 | F-012 | medium |
 | F-029 | Save favorite foods for a new portion | food | blocked | 66 | 1 | F-005, F-014 | medium |
-| F-030 | Save a measured household serving for one food | food | conditional | 63 | 1 | F-012 | medium |
+| F-030 | Save a measured household serving for one food | food | v1-standalone | 63 | 1 | F-012 | medium |
 | F-031 | Scheduled food suggestions | food | conditional | 61.5 | 1 | F-017 | medium |
 | F-032 | Copy a previous diary entry | food | v1-prereq | 72 | 1 | F-017 | medium |
 | F-033 | Direct energy entry | food | v1-prereq | 70.5 | 1 | F-017 | medium |
@@ -156,9 +156,9 @@ the owner selects V1 scope later (APF line 14).
 | Classification | Count |
 | --- | --- |
 | foundational | 9 |
-| v1-standalone | 59 |
-| v1-prereq | 16 |
-| conditional | 34 |
+| v1-standalone | 60 |
+| v1-prereq | 17 |
+| conditional | 32 |
 | deferred | 15 |
 | blocked | 5 |
 | **Total** | **138** |
@@ -167,7 +167,7 @@ the owner selects V1 scope later (APF line 14).
 
 | Domain | Count | foundational | v1-standalone | v1-prereq | conditional | deferred | blocked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| food | 57 | 1 | 36 | 4 | 10 | 1 | 5 |
+| food | 57 | 1 | 37 | 5 | 8 | 1 | 5 |
 | strength | 22 | 2 | 8 | 4 | 8 | 0 | 0 |
 | coaching | 17 | 0 | 4 | 4 | 9 | 0 | 0 |
 | consent | 7 | 2 | 1 | 2 | 2 | 0 | 0 |
@@ -527,6 +527,8 @@ which depend on decisions still open:
 > Revision 2026-12-21 (owner decision, change class C5, platform, food, coaching, composition): moved F-009, *Notification delivery (push and email)*, from conditional to foundational (an enabling capability), and F-040, *Remind clients about an unlogged meal*, and F-072, *Daily coaching activity digest*, from conditional to v1-standalone (scores unchanged), and added the owner-added features F-137, *Share a day or meal as an image* (composition; Epic 170), and F-138, *Cross-platform Premium entitlement* (composition; Epic 184), both v1-standalone, not rated, coverage 0; no ADR fixes their placement, the domains are proposed. The owner asked on 2026-12-21 to add the settings and configuration tasks to the approved scope. The top-10 table above is not recomputed.
 
 > Revision 2026-12-21 (owner decision, change class C5, food): moved F-039, *Mark a food journal day as reviewed*, from conditional to v1-standalone (score unchanged; Question 830, ADR-037 accepted). The top-10 table and the domain total row above are not recomputed.
+
+> Revision 2026-12-21 (owner decision, change class C5, food): moved F-030, *Save a measured household serving for one food*, from conditional to v1-standalone (score unchanged; owner answer in the Claude Code session, Task 194), together with its prerequisite F-012, *Reusable personal foods*, from conditional to v1-prereq (not rated, coverage 0; its table and screen are built under F-099). The top-10 table and the domain total row above are not recomputed.
 
 > Revision 2026-12-18 (owner instruction, change class C5 with C4): added the owner-added feature F-098, *Customizable home dashboard* (composition: `src/app` composes it, `docs/flow-04/domains.md`; v1-standalone; not rated, coverage 0; ADR-033, Question 764; covered by Epic 198 in planning/, Question 765). The top-10 table above is not recomputed.
 

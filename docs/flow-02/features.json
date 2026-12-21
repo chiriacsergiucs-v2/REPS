@@ -1075,7 +1075,8 @@
     "domain": "food",
     "sources": [
       "B:98",
-      "B:144-146"
+      "B:144-146",
+      "OWNER:2026-12-21"
     ],
     "source": "derived",
     "phase": null,
@@ -1151,8 +1152,8 @@
     },
     "weightedScore": null,
     "scoreCoverage": 0,
-    "classification": "conditional",
-    "classificationReason": "Needed only by open candidates [B:98], [B:146]; the MVP flow saves single entries [B:81].",
+    "classification": "v1-prereq",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected with F-030, which depends on it; the personal foods table and screen are built under F-099 (Tasks 139, 141).",
     "openDecisions": [],
     "confidence": "medium"
   },
@@ -2823,7 +2824,8 @@
     "domain": "food",
     "sources": [
       "B:743",
-      "B:144-152"
+      "B:144-152",
+      "OWNER:2026-12-21"
     ],
     "source": "baseline",
     "phase": null,
@@ -2898,8 +2900,8 @@
     },
     "weightedScore": 63,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:146) and the candidate carries a material risk or an unresolved dependency. Depends on conditional F-012 Reusable personal foods.",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-21 (C5): selected in the Claude Code session after Tasks 193 and 141 built the serving table and the personal foods screen; F-012 stays conditional.",
     "openDecisions": [
       "B:861"
     ],

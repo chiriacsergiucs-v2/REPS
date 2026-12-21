@@ -1,1 +1,2502 @@
-{"v": 3, "attachments": {}, "boards": {"Main.dc.html": {"h": 844, "title": "UI-001 · email · dark glass", "w": 390, "x": 0, "y": 0}, "UI-001-code.dc.html": {"h": 844, "title": "UI-001 · code error · light glass", "w": 390, "x": 470, "y": 0}, "UI-001-dark-solid.dc.html": {"h": 844, "title": "UI-001 · email · dark solid", "w": 390, "x": 0, "y": 6300}, "UI-001-light-glass.dc.html": {"h": 844, "title": "UI-001 · email · light glass", "w": 390, "x": 0, "y": 13300}, "UI-001-light-solid.dc.html": {"h": 844, "title": "UI-001 · email · light solid", "w": 390, "x": 0, "y": 20300}, "UI-001-solid.dc.html": {"h": 844, "title": "UI-001 · expired · light solid", "w": 390, "x": 940, "y": 0}, "UI-002-dark-solid.dc.html": {"h": 844, "title": "UI-002 · Account · dark solid", "w": 390, "x": 470, "y": 6300}, "UI-002-light-glass.dc.html": {"h": 844, "title": "UI-002 · Account · light glass", "w": 390, "x": 470, "y": 13300}, "UI-002-light-solid.dc.html": {"h": 844, "title": "UI-002 · Account · light solid", "w": 390, "x": 470, "y": 20300}, "UI-002.dc.html": {"h": 844, "title": "UI-002 · Account · dark glass", "w": 390, "x": 1410, "y": 0}, "UI-003-dark-solid.dc.html": {"h": 844, "title": "UI-003 · Not found · dark solid", "w": 390, "x": 940, "y": 6300}, "UI-003-light-glass.dc.html": {"h": 844, "title": "UI-003 · Not found · light glass", "w": 390, "x": 940, "y": 13300}, "UI-003-light-solid.dc.html": {"h": 844, "title": "UI-003 · Not found · light solid", "w": 390, "x": 940, "y": 20300}, "UI-003.dc.html": {"h": 844, "title": "UI-003 · Not found · dark glass", "w": 390, "x": 1880, "y": 0}, "UI-004-dark-solid.dc.html": {"h": 844, "title": "UI-004 · Journal today · dark solid", "w": 390, "x": 1410, "y": 6300}, "UI-004-light-glass.dc.html": {"h": 844, "title": "UI-004 · Journal today · light glass", "w": 390, "x": 1410, "y": 13300}, "UI-004-light-solid.dc.html": {"h": 844, "title": "UI-004 · Journal today · light solid", "w": 390, "x": 1410, "y": 20300}, "UI-004.dc.html": {"h": 844, "title": "UI-004 · Journal today · dark glass", "w": 390, "x": 2350, "y": 0}, "UI-005-dark-solid.dc.html": {"h": 844, "title": "UI-005 · Food day · dark solid", "w": 390, "x": 1880, "y": 6300}, "UI-005-light-glass.dc.html": {"h": 844, "title": "UI-005 · Food day · light glass", "w": 390, "x": 1880, "y": 13300}, "UI-005-light-solid.dc.html": {"h": 844, "title": "UI-005 · Food day · light solid", "w": 390, "x": 1880, "y": 20300}, "UI-005.dc.html": {"h": 844, "title": "UI-005 · Food day", "w": 390, "x": 0, "y": 1060}, "UI-006-dark-solid.dc.html": {"h": 844, "title": "UI-006 · Label entry · dark solid", "w": 390, "x": 2350, "y": 6300}, "UI-006-light-glass.dc.html": {"h": 844, "title": "UI-006 · Label entry · light glass", "w": 390, "x": 2350, "y": 13300}, "UI-006-light-solid.dc.html": {"h": 844, "title": "UI-006 · Label entry · light solid", "w": 390, "x": 2350, "y": 20300}, "UI-006.dc.html": {"h": 844, "title": "UI-006 · Label entry", "w": 390, "x": 470, "y": 1060}, "UI-007-dark-solid.dc.html": {"h": 844, "title": "UI-007 · Energy only · dark solid", "w": 390, "x": 2820, "y": 6300}, "UI-007-light-glass.dc.html": {"h": 844, "title": "UI-007 · Energy only · light glass", "w": 390, "x": 2820, "y": 13300}, "UI-007-light-solid.dc.html": {"h": 844, "title": "UI-007 · Energy only · light solid", "w": 390, "x": 2820, "y": 20300}, "UI-007.dc.html": {"h": 844, "title": "UI-007 · Energy only", "w": 390, "x": 940, "y": 1060}, "UI-008-dark-solid.dc.html": {"h": 844, "title": "UI-008 · Food entry · dark solid", "w": 390, "x": 3290, "y": 6300}, "UI-008-light-glass.dc.html": {"h": 844, "title": "UI-008 · Food entry · light glass", "w": 390, "x": 3290, "y": 13300}, "UI-008-light-solid.dc.html": {"h": 844, "title": "UI-008 · Food entry · light solid", "w": 390, "x": 3290, "y": 20300}, "UI-008.dc.html": {"h": 844, "title": "UI-008 · Food entry", "w": 390, "x": 1410, "y": 1060}, "UI-009-dark-solid.dc.html": {"h": 844, "title": "UI-009 · Workouts · dark solid", "w": 390, "x": 0, "y": 7300}, "UI-009-light-glass.dc.html": {"h": 844, "title": "UI-009 · Workouts · light glass", "w": 390, "x": 0, "y": 14300}, "UI-009-light-solid.dc.html": {"h": 844, "title": "UI-009 · Workouts · light solid", "w": 390, "x": 0, "y": 21300}, "UI-009.dc.html": {"h": 844, "title": "UI-009 · Workouts", "w": 390, "x": 1880, "y": 1060}, "UI-010-dark-solid.dc.html": {"h": 844, "title": "UI-010 · Active workout · dark solid", "w": 390, "x": 470, "y": 7300}, "UI-010-light-glass.dc.html": {"h": 844, "title": "UI-010 · Active workout · light glass", "w": 390, "x": 470, "y": 14300}, "UI-010-light-solid.dc.html": {"h": 844, "title": "UI-010 · Active workout · light solid", "w": 390, "x": 470, "y": 21300}, "UI-010.dc.html": {"h": 844, "title": "UI-010 · Active workout", "w": 390, "x": 2350, "y": 1060}, "UI-011-dark-solid.dc.html": {"h": 844, "title": "UI-011 · Session · dark solid", "w": 390, "x": 940, "y": 7300}, "UI-011-light-glass.dc.html": {"h": 844, "title": "UI-011 · Session · light glass", "w": 390, "x": 940, "y": 14300}, "UI-011-light-solid.dc.html": {"h": 844, "title": "UI-011 · Session · light solid", "w": 390, "x": 940, "y": 21300}, "UI-011.dc.html": {"h": 844, "title": "UI-011 · Session", "w": 390, "x": 2820, "y": 1060}, "UI-012-dark-solid.dc.html": {"h": 844, "title": "UI-012 · Calendar · dark solid", "w": 390, "x": 1410, "y": 7300}, "UI-012-light-glass.dc.html": {"h": 844, "title": "UI-012 · Calendar · light glass", "w": 390, "x": 1410, "y": 14300}, "UI-012-light-solid.dc.html": {"h": 844, "title": "UI-012 · Calendar · light solid", "w": 390, "x": 1410, "y": 21300}, "UI-012.dc.html": {"h": 844, "title": "UI-012 · Calendar", "w": 390, "x": 3290, "y": 1060}, "UI-013-dark-solid.dc.html": {"h": 844, "title": "UI-013 · Choose an exercise · dark solid", "w": 390, "x": 1880, "y": 7300}, "UI-013-light-glass.dc.html": {"h": 844, "title": "UI-013 · Choose an exercise · light glass", "w": 390, "x": 1880, "y": 14300}, "UI-013-light-solid.dc.html": {"h": 844, "title": "UI-013 · Choose an exercise · light solid", "w": 390, "x": 1880, "y": 21300}, "UI-013.dc.html": {"h": 844, "title": "UI-013 · Choose an exercise", "w": 390, "x": 0, "y": 2024}, "UI-014-dark-solid.dc.html": {"h": 844, "title": "UI-014 · Plates per side · dark solid", "w": 390, "x": 2350, "y": 7300}, "UI-014-light-glass.dc.html": {"h": 844, "title": "UI-014 · Plates per side · light glass", "w": 390, "x": 2350, "y": 14300}, "UI-014-light-solid.dc.html": {"h": 844, "title": "UI-014 · Plates per side · light solid", "w": 390, "x": 2350, "y": 21300}, "UI-014.dc.html": {"h": 844, "title": "UI-014 · Plates per side", "w": 390, "x": 470, "y": 2024}, "UI-015-dark-solid.dc.html": {"h": 844, "title": "UI-015 · Rest timer · dark solid", "w": 390, "x": 2820, "y": 7300}, "UI-015-light-glass.dc.html": {"h": 844, "title": "UI-015 · Rest timer · light glass", "w": 390, "x": 2820, "y": 14300}, "UI-015-light-solid.dc.html": {"h": 844, "title": "UI-015 · Rest timer · light solid", "w": 390, "x": 2820, "y": 21300}, "UI-015.dc.html": {"h": 844, "title": "UI-015 · Rest timer", "w": 390, "x": 940, "y": 2024}, "UI-016-dark-solid.dc.html": {"h": 844, "title": "UI-016 · Personal reminder · dark solid", "w": 390, "x": 3290, "y": 7300}, "UI-016-light-glass.dc.html": {"h": 844, "title": "UI-016 · Personal reminder · light glass", "w": 390, "x": 3290, "y": 14300}, "UI-016-light-solid.dc.html": {"h": 844, "title": "UI-016 · Personal reminder · light solid", "w": 390, "x": 3290, "y": 21300}, "UI-016.dc.html": {"h": 844, "title": "UI-016 · Personal reminder", "w": 390, "x": 1410, "y": 2024}, "UI-017-dark-solid.dc.html": {"h": 844, "title": "UI-017 · Rename exercise · dark solid", "w": 390, "x": 0, "y": 8300}, "UI-017-light-glass.dc.html": {"h": 844, "title": "UI-017 · Rename exercise · light glass", "w": 390, "x": 0, "y": 15300}, "UI-017-light-solid.dc.html": {"h": 844, "title": "UI-017 · Rename exercise · light solid", "w": 390, "x": 0, "y": 22300}, "UI-017.dc.html": {"h": 844, "title": "UI-017 · Rename exercise", "w": 390, "x": 1880, "y": 2024}, "UI-018-dark-solid.dc.html": {"h": 844, "title": "UI-018 · Continue or discard · dark solid", "w": 390, "x": 470, "y": 8300}, "UI-018-light-glass.dc.html": {"h": 844, "title": "UI-018 · Continue or discard · light glass", "w": 390, "x": 470, "y": 15300}, "UI-018-light-solid.dc.html": {"h": 844, "title": "UI-018 · Continue or discard · light solid", "w": 390, "x": 470, "y": 22300}, "UI-018.dc.html": {"h": 844, "title": "UI-018 · Continue or discard", "w": 390, "x": 2350, "y": 2024}, "UI-019-dark-solid.dc.html": {"h": 844, "title": "UI-019 · Connections · dark solid", "w": 390, "x": 940, "y": 8300}, "UI-019-light-glass.dc.html": {"h": 844, "title": "UI-019 · Connections · light glass", "w": 390, "x": 940, "y": 15300}, "UI-019-light-solid.dc.html": {"h": 844, "title": "UI-019 · Connections · light solid", "w": 390, "x": 940, "y": 22300}, "UI-019.dc.html": {"h": 844, "title": "UI-019 · Connections", "w": 390, "x": 2820, "y": 2024}, "UI-020-dark-solid.dc.html": {"h": 844, "title": "UI-020 · Invitation code · dark solid", "w": 390, "x": 1410, "y": 8300}, "UI-020-light-glass.dc.html": {"h": 844, "title": "UI-020 · Invitation code · light glass", "w": 390, "x": 1410, "y": 15300}, "UI-020-light-solid.dc.html": {"h": 844, "title": "UI-020 · Invitation code · light solid", "w": 390, "x": 1410, "y": 22300}, "UI-020.dc.html": {"h": 844, "title": "UI-020 · Invitation code", "w": 390, "x": 3290, "y": 2024}, "UI-021-dark-solid.dc.html": {"h": 844, "title": "UI-021 · Invitation · dark solid", "w": 390, "x": 1880, "y": 8300}, "UI-021-light-glass.dc.html": {"h": 844, "title": "UI-021 · Invitation · light glass", "w": 390, "x": 1880, "y": 15300}, "UI-021-light-solid.dc.html": {"h": 844, "title": "UI-021 · Invitation · light solid", "w": 390, "x": 1880, "y": 22300}, "UI-021.dc.html": {"h": 844, "title": "UI-021 · Invitation", "w": 390, "x": 0, "y": 2988}, "UI-022-dark-solid.dc.html": {"h": 844, "title": "UI-022 · Sharing with a trainer · dark solid", "w": 390, "x": 2350, "y": 8300}, "UI-022-light-glass.dc.html": {"h": 844, "title": "UI-022 · Sharing with a trainer · light glass", "w": 390, "x": 2350, "y": 15300}, "UI-022-light-solid.dc.html": {"h": 844, "title": "UI-022 · Sharing with a trainer · light solid", "w": 390, "x": 2350, "y": 22300}, "UI-022.dc.html": {"h": 844, "title": "UI-022 · Sharing with a trainer", "w": 390, "x": 470, "y": 2988}, "UI-023-dark-solid.dc.html": {"h": 844, "title": "UI-023 · Confirm sharing change · dark solid", "w": 390, "x": 2820, "y": 8300}, "UI-023-light-glass.dc.html": {"h": 844, "title": "UI-023 · Confirm sharing change · light glass", "w": 390, "x": 2820, "y": 15300}, "UI-023-light-solid.dc.html": {"h": 844, "title": "UI-023 · Confirm sharing change · light solid", "w": 390, "x": 2820, "y": 22300}, "UI-023.dc.html": {"h": 844, "title": "UI-023 · Confirm sharing change", "w": 390, "x": 940, "y": 2988}, "UI-024-dark-solid.dc.html": {"h": 844, "title": "UI-024 · Invite a client · dark solid", "w": 390, "x": 3290, "y": 8300}, "UI-024-light-glass.dc.html": {"h": 844, "title": "UI-024 · Invite a client · light glass", "w": 390, "x": 3290, "y": 15300}, "UI-024-light-solid.dc.html": {"h": 844, "title": "UI-024 · Invite a client · light solid", "w": 390, "x": 3290, "y": 22300}, "UI-024.dc.html": {"h": 844, "title": "UI-024 · Invite a client", "w": 390, "x": 1410, "y": 2988}, "UI-025-dark-solid.dc.html": {"h": 844, "title": "UI-025 · Pending invitations · dark solid", "w": 390, "x": 0, "y": 9300}, "UI-025-light-glass.dc.html": {"h": 844, "title": "UI-025 · Pending invitations · light glass", "w": 390, "x": 0, "y": 16300}, "UI-025-light-solid.dc.html": {"h": 844, "title": "UI-025 · Pending invitations · light solid", "w": 390, "x": 0, "y": 23300}, "UI-025.dc.html": {"h": 844, "title": "UI-025 · Pending invitations", "w": 390, "x": 1880, "y": 2988}, "UI-026-dark-solid.dc.html": {"h": 844, "title": "UI-026 · Client page · dark solid", "w": 390, "x": 470, "y": 9300}, "UI-026-light-glass.dc.html": {"h": 844, "title": "UI-026 · Client page · light glass", "w": 390, "x": 470, "y": 16300}, "UI-026-light-solid.dc.html": {"h": 844, "title": "UI-026 · Client page · light solid", "w": 390, "x": 470, "y": 23300}, "UI-026.dc.html": {"h": 844, "title": "UI-026 · Client page", "w": 390, "x": 2350, "y": 2988}, "UI-027-dark-solid.dc.html": {"h": 844, "title": "UI-027 · Preparation note · dark solid", "w": 390, "x": 940, "y": 9300}, "UI-027-light-glass.dc.html": {"h": 844, "title": "UI-027 · Preparation note · light glass", "w": 390, "x": 940, "y": 16300}, "UI-027-light-solid.dc.html": {"h": 844, "title": "UI-027 · Preparation note · light solid", "w": 390, "x": 940, "y": 23300}, "UI-027.dc.html": {"h": 844, "title": "UI-027 · Preparation note", "w": 390, "x": 2820, "y": 2988}, "UI-028-dark-solid.dc.html": {"h": 844, "title": "UI-028 · Client session (trainer) · dark solid", "w": 390, "x": 1410, "y": 9300}, "UI-028-light-glass.dc.html": {"h": 844, "title": "UI-028 · Client session (trainer) · light glass", "w": 390, "x": 1410, "y": 16300}, "UI-028-light-solid.dc.html": {"h": 844, "title": "UI-028 · Client session (trainer) · light solid", "w": 390, "x": 1410, "y": 23300}, "UI-028.dc.html": {"h": 844, "title": "UI-028 · Client session (trainer)", "w": 390, "x": 3290, "y": 2988}, "UI-029-dark-solid.dc.html": {"h": 844, "title": "UI-029 · Client food day (trainer) · dark solid", "w": 390, "x": 1880, "y": 9300}, "UI-029-light-glass.dc.html": {"h": 844, "title": "UI-029 · Client food day (trainer) · light glass", "w": 390, "x": 1880, "y": 16300}, "UI-029-light-solid.dc.html": {"h": 844, "title": "UI-029 · Client food day (trainer) · light solid", "w": 390, "x": 1880, "y": 23300}, "UI-029.dc.html": {"h": 844, "title": "UI-029 · Client food day (trainer)", "w": 390, "x": 0, "y": 3952}, "UI-030-dark-solid.dc.html": {"h": 844, "title": "UI-030 · Import 1/5 file and format · dark solid", "w": 390, "x": 2350, "y": 9300}, "UI-030-light-glass.dc.html": {"h": 844, "title": "UI-030 · Import 1/5 file and format · light glass", "w": 390, "x": 2350, "y": 16300}, "UI-030-light-solid.dc.html": {"h": 844, "title": "UI-030 · Import 1/5 file and format · light solid", "w": 390, "x": 2350, "y": 23300}, "UI-030.dc.html": {"h": 844, "title": "UI-030 · Import 1/5 file and format", "w": 390, "x": 470, "y": 3952}, "UI-031-dark-solid.dc.html": {"h": 844, "title": "UI-031 · Import 2/5 columns · dark solid", "w": 390, "x": 2820, "y": 9300}, "UI-031-light-glass.dc.html": {"h": 844, "title": "UI-031 · Import 2/5 columns · light glass", "w": 390, "x": 2820, "y": 16300}, "UI-031-light-solid.dc.html": {"h": 844, "title": "UI-031 · Import 2/5 columns · light solid", "w": 390, "x": 2820, "y": 23300}, "UI-031.dc.html": {"h": 844, "title": "UI-031 · Import 2/5 columns", "w": 390, "x": 940, "y": 3952}, "UI-032-dark-solid.dc.html": {"h": 844, "title": "UI-032 · Import 3/5 exercises · dark solid", "w": 390, "x": 3290, "y": 9300}, "UI-032-light-glass.dc.html": {"h": 844, "title": "UI-032 · Import 3/5 exercises · light glass", "w": 390, "x": 3290, "y": 16300}, "UI-032-light-solid.dc.html": {"h": 844, "title": "UI-032 · Import 3/5 exercises · light solid", "w": 390, "x": 3290, "y": 23300}, "UI-032.dc.html": {"h": 844, "title": "UI-032 · Import 3/5 exercises", "w": 390, "x": 1410, "y": 3952}, "UI-033-dark-solid.dc.html": {"h": 844, "title": "UI-033 · Import 4/5 preview · dark solid", "w": 390, "x": 0, "y": 10300}, "UI-033-light-glass.dc.html": {"h": 844, "title": "UI-033 · Import 4/5 preview · light glass", "w": 390, "x": 0, "y": 17300}, "UI-033-light-solid.dc.html": {"h": 844, "title": "UI-033 · Import 4/5 preview · light solid", "w": 390, "x": 0, "y": 24300}, "UI-033.dc.html": {"h": 844, "title": "UI-033 · Import 4/5 preview", "w": 390, "x": 1880, "y": 3952}, "UI-034-dark-solid.dc.html": {"h": 844, "title": "UI-034 · Import 5/5 result · dark solid", "w": 390, "x": 470, "y": 10300}, "UI-034-light-glass.dc.html": {"h": 844, "title": "UI-034 · Import 5/5 result · light glass", "w": 390, "x": 470, "y": 17300}, "UI-034-light-solid.dc.html": {"h": 844, "title": "UI-034 · Import 5/5 result · light solid", "w": 390, "x": 470, "y": 24300}, "UI-034.dc.html": {"h": 844, "title": "UI-034 · Import 5/5 result", "w": 390, "x": 2350, "y": 3952}, "UI-035-dark-solid.dc.html": {"h": 844, "title": "UI-035 · Export workouts · dark solid", "w": 390, "x": 940, "y": 10300}, "UI-035-light-glass.dc.html": {"h": 844, "title": "UI-035 · Export workouts · light glass", "w": 390, "x": 940, "y": 17300}, "UI-035-light-solid.dc.html": {"h": 844, "title": "UI-035 · Export workouts · light solid", "w": 390, "x": 940, "y": 24300}, "UI-035.dc.html": {"h": 844, "title": "UI-035 · Export workouts", "w": 390, "x": 2820, "y": 3952}, "UI-036-dark-solid.dc.html": {"h": 844, "title": "UI-036 · Goals and targets · dark solid", "w": 390, "x": 1410, "y": 10300}, "UI-036-light-glass.dc.html": {"h": 844, "title": "UI-036 · Goals and targets · light glass", "w": 390, "x": 1410, "y": 17300}, "UI-036-light-solid.dc.html": {"h": 844, "title": "UI-036 · Goals and targets · light solid", "w": 390, "x": 1410, "y": 24300}, "UI-036.dc.html": {"h": 844, "title": "UI-036 · Goals and targets", "w": 390, "x": 3290, "y": 3952}, "UI-037-dark-solid.dc.html": {"h": 844, "title": "UI-037 · Health consent · dark solid", "w": 390, "x": 1880, "y": 10300}, "UI-037-light-glass.dc.html": {"h": 844, "title": "UI-037 · Health consent · light glass", "w": 390, "x": 1880, "y": 17300}, "UI-037-light-solid.dc.html": {"h": 844, "title": "UI-037 · Health consent · light solid", "w": 390, "x": 1880, "y": 24300}, "UI-037.dc.html": {"h": 844, "title": "UI-037 · Health consent", "w": 390, "x": 0, "y": 4916}, "UI-038-dark-solid.dc.html": {"h": 844, "title": "UI-038 · Privacy notice · dark solid", "w": 390, "x": 2350, "y": 10300}, "UI-038-light-glass.dc.html": {"h": 844, "title": "UI-038 · Privacy notice · light glass", "w": 390, "x": 2350, "y": 17300}, "UI-038-light-solid.dc.html": {"h": 844, "title": "UI-038 · Privacy notice · light solid", "w": 390, "x": 2350, "y": 24300}, "UI-038.dc.html": {"h": 844, "title": "UI-038 · Privacy notice", "w": 390, "x": 470, "y": 4916}, "UI-039-dark-solid.dc.html": {"h": 844, "title": "UI-039 · About · dark solid", "w": 390, "x": 2820, "y": 10300}, "UI-039-light-glass.dc.html": {"h": 844, "title": "UI-039 · About · light glass", "w": 390, "x": 2820, "y": 17300}, "UI-039-light-solid.dc.html": {"h": 844, "title": "UI-039 · About · light solid", "w": 390, "x": 2820, "y": 24300}, "UI-039.dc.html": {"h": 844, "title": "UI-039 · About", "w": 390, "x": 940, "y": 4916}, "UI-040-dark-solid.dc.html": {"h": 844, "title": "UI-040 · Exercise history · dark solid", "w": 390, "x": 3290, "y": 10300}, "UI-040-light-glass.dc.html": {"h": 844, "title": "UI-040 · Exercise history · light glass", "w": 390, "x": 3290, "y": 17300}, "UI-040-light-solid.dc.html": {"h": 844, "title": "UI-040 · Exercise history · light solid", "w": 390, "x": 3290, "y": 24300}, "UI-040.dc.html": {"h": 844, "title": "UI-040 · Exercise history", "w": 390, "x": 1410, "y": 4916}, "UI-041-dark-solid.dc.html": {"h": 844, "title": "UI-041 · Admin · dark solid", "w": 390, "x": 0, "y": 11300}, "UI-041-light-glass.dc.html": {"h": 844, "title": "UI-041 · Admin · light glass", "w": 390, "x": 0, "y": 18300}, "UI-041-light-solid.dc.html": {"h": 844, "title": "UI-041 · Admin · light solid", "w": 390, "x": 0, "y": 25300}, "UI-041.dc.html": {"h": 844, "title": "UI-041 · Admin", "w": 390, "x": 1880, "y": 4916}, "UI-138.dc.html": {"h": 844, "title": "UI-138 · Activity", "w": 390, "x": 0, "y": 5916}, "UI-139.dc.html": {"h": 844, "title": "UI-139 · Weekly summary", "w": 390, "x": 470, "y": 5916}, "UI-140.dc.html": {"h": 844, "title": "UI-140 · Nutrition report", "w": 390, "x": 940, "y": 5916}, "UI-141.dc.html": {"h": 844, "title": "UI-141 · History", "w": 390, "x": 1410, "y": 5916}, "UI-142.dc.html": {"h": 844, "title": "UI-142 · Saved meals", "w": 390, "x": 1880, "y": 5916}, "UI-143.dc.html": {"h": 844, "title": "UI-143 · Nutrient analysis", "w": 390, "x": 2350, "y": 5916}, "UI-144.dc.html": {"h": 844, "title": "UI-144 · Routine items", "w": 390, "x": 2820, "y": 5916}, "UI-145.dc.html": {"h": 844, "title": "UI-145 · Scan fallback sheet", "w": 390, "x": 3290, "y": 5916}, "UI-138-dark-solid.dc.html": {"h": 844, "title": "UI-138 · Activity · dark solid", "w": 390, "x": 0, "y": 12300}, "UI-139-dark-solid.dc.html": {"h": 844, "title": "UI-139 · Weekly summary · dark solid", "w": 390, "x": 470, "y": 12300}, "UI-140-dark-solid.dc.html": {"h": 844, "title": "UI-140 · Nutrition report · dark solid", "w": 390, "x": 940, "y": 12300}, "UI-141-dark-solid.dc.html": {"h": 844, "title": "UI-141 · History · dark solid", "w": 390, "x": 1410, "y": 12300}, "UI-142-dark-solid.dc.html": {"h": 844, "title": "UI-142 · Saved meals · dark solid", "w": 390, "x": 1880, "y": 12300}, "UI-143-dark-solid.dc.html": {"h": 844, "title": "UI-143 · Nutrient analysis · dark solid", "w": 390, "x": 2350, "y": 12300}, "UI-144-dark-solid.dc.html": {"h": 844, "title": "UI-144 · Routine items · dark solid", "w": 390, "x": 2820, "y": 12300}, "UI-145-dark-solid.dc.html": {"h": 844, "title": "UI-145 · Scan fallback sheet · dark solid", "w": 390, "x": 3290, "y": 12300}, "UI-138-light-glass.dc.html": {"h": 844, "title": "UI-138 · Activity · light glass", "w": 390, "x": 0, "y": 19300}, "UI-139-light-glass.dc.html": {"h": 844, "title": "UI-139 · Weekly summary · light glass", "w": 390, "x": 470, "y": 19300}, "UI-140-light-glass.dc.html": {"h": 844, "title": "UI-140 · Nutrition report · light glass", "w": 390, "x": 940, "y": 19300}, "UI-141-light-glass.dc.html": {"h": 844, "title": "UI-141 · History · light glass", "w": 390, "x": 1410, "y": 19300}, "UI-142-light-glass.dc.html": {"h": 844, "title": "UI-142 · Saved meals · light glass", "w": 390, "x": 1880, "y": 19300}, "UI-143-light-glass.dc.html": {"h": 844, "title": "UI-143 · Nutrient analysis · light glass", "w": 390, "x": 2350, "y": 19300}, "UI-144-light-glass.dc.html": {"h": 844, "title": "UI-144 · Routine items · light glass", "w": 390, "x": 2820, "y": 19300}, "UI-145-light-glass.dc.html": {"h": 844, "title": "UI-145 · Scan fallback sheet · light glass", "w": 390, "x": 3290, "y": 19300}, "UI-138-light-solid.dc.html": {"h": 844, "title": "UI-138 · Activity · light solid", "w": 390, "x": 0, "y": 26300}, "UI-139-light-solid.dc.html": {"h": 844, "title": "UI-139 · Weekly summary · light solid", "w": 390, "x": 470, "y": 26300}, "UI-140-light-solid.dc.html": {"h": 844, "title": "UI-140 · Nutrition report · light solid", "w": 390, "x": 940, "y": 26300}, "UI-141-light-solid.dc.html": {"h": 844, "title": "UI-141 · History · light solid", "w": 390, "x": 1410, "y": 26300}, "UI-142-light-solid.dc.html": {"h": 844, "title": "UI-142 · Saved meals · light solid", "w": 390, "x": 1880, "y": 26300}, "UI-143-light-solid.dc.html": {"h": 844, "title": "UI-143 · Nutrient analysis · light solid", "w": 390, "x": 2350, "y": 26300}, "UI-144-light-solid.dc.html": {"h": 844, "title": "UI-144 · Routine items · light solid", "w": 390, "x": 2820, "y": 26300}, "UI-145-light-solid.dc.html": {"h": 844, "title": "UI-145 · Scan fallback sheet · light solid", "w": 390, "x": 3290, "y": 26300}, "UI-146.dc.html": {"h": 844, "title": "UI-146 · Reassign sets", "w": 390, "x": 3760, "y": 5916}, "UI-146-dark-solid.dc.html": {"h": 844, "title": "UI-146 · Reassign sets · dark solid", "w": 390, "x": 3760, "y": 12300}, "UI-146-light-glass.dc.html": {"h": 844, "title": "UI-146 · Reassign sets · light glass", "w": 390, "x": 3760, "y": 19300}, "UI-146-light-solid.dc.html": {"h": 844, "title": "UI-146 · Reassign sets · light solid", "w": 390, "x": 3760, "y": 26300}, "UI-147.dc.html": {"h": 844, "title": "UI-147 · Scanează produs", "w": 390, "x": 0, "y": 28000}, "UI-147-dark-solid.dc.html": {"h": 844, "title": "UI-147 · Scanează produs · dark solid", "w": 390, "x": 0, "y": 33000}, "UI-148.dc.html": {"h": 844, "title": "UI-148 · Alimente și rețete proprii", "w": 390, "x": 470, "y": 28000}, "UI-148-dark-solid.dc.html": {"h": 844, "title": "UI-148 · Alimente și rețete proprii · dark solid", "w": 390, "x": 470, "y": 33000}, "UI-149.dc.html": {"h": 844, "title": "UI-149 · Nutri-Score", "w": 390, "x": 940, "y": 28000}, "UI-149-dark-solid.dc.html": {"h": 844, "title": "UI-149 · Nutri-Score · dark solid", "w": 390, "x": 940, "y": 33000}, "UI-150.dc.html": {"h": 844, "title": "UI-150 · Compară alimente", "w": 390, "x": 1410, "y": 28000}, "UI-150-dark-solid.dc.html": {"h": 844, "title": "UI-150 · Compară alimente · dark solid", "w": 390, "x": 1410, "y": 33000}, "UI-151.dc.html": {"h": 844, "title": "UI-151 · Adaugă o masă", "w": 390, "x": 1880, "y": 28000}, "UI-151-dark-solid.dc.html": {"h": 844, "title": "UI-151 · Adaugă o masă · dark solid", "w": 390, "x": 1880, "y": 33000}, "UI-152.dc.html": {"h": 844, "title": "UI-152 · Ora și grupul mesei", "w": 390, "x": 2350, "y": 28000}, "UI-152-dark-solid.dc.html": {"h": 844, "title": "UI-152 · Ora și grupul mesei · dark solid", "w": 390, "x": 2350, "y": 33000}, "UI-153.dc.html": {"h": 844, "title": "UI-153 · Evaluare aliment", "w": 390, "x": 2820, "y": 28000}, "UI-153-dark-solid.dc.html": {"h": 844, "title": "UI-153 · Evaluare aliment · dark solid", "w": 390, "x": 2820, "y": 33000}, "UI-154.dc.html": {"h": 844, "title": "UI-154 · Alimente verificate", "w": 390, "x": 3290, "y": 28000}, "UI-154-dark-solid.dc.html": {"h": 844, "title": "UI-154 · Alimente verificate · dark solid", "w": 390, "x": 3290, "y": 33000}, "UI-155.dc.html": {"h": 844, "title": "UI-155 · Ținte pe mese", "w": 390, "x": 3760, "y": 28000}, "UI-155-dark-solid.dc.html": {"h": 844, "title": "UI-155 · Ținte pe mese · dark solid", "w": 390, "x": 3760, "y": 33000}, "UI-156.dc.html": {"h": 844, "title": "UI-156 · Buget săptămânal", "w": 390, "x": 0, "y": 29000}, "UI-156-dark-solid.dc.html": {"h": 844, "title": "UI-156 · Buget săptămânal · dark solid", "w": 390, "x": 0, "y": 34000}, "UI-157.dc.html": {"h": 844, "title": "UI-157 · Program de antrenament", "w": 390, "x": 470, "y": 29000}, "UI-157-dark-solid.dc.html": {"h": 844, "title": "UI-157 · Program de antrenament · dark solid", "w": 390, "x": 470, "y": 34000}, "UI-158.dc.html": {"h": 844, "title": "UI-158 · Plan alimentar săptămânal", "w": 390, "x": 940, "y": 29000}, "UI-158-dark-solid.dc.html": {"h": 844, "title": "UI-158 · Plan alimentar săptămânal · dark solid", "w": 390, "x": 940, "y": 34000}, "UI-159.dc.html": {"h": 844, "title": "UI-159 · Plan după antrenament", "w": 390, "x": 1410, "y": 29000}, "UI-159-dark-solid.dc.html": {"h": 844, "title": "UI-159 · Plan după antrenament · dark solid", "w": 390, "x": 1410, "y": 34000}, "UI-160.dc.html": {"h": 844, "title": "UI-160 · Completări de energie", "w": 390, "x": 1880, "y": 29000}, "UI-160-dark-solid.dc.html": {"h": 844, "title": "UI-160 · Completări de energie · dark solid", "w": 390, "x": 1880, "y": 34000}, "UI-161.dc.html": {"h": 844, "title": "UI-161 · Alegerea meselor din plan", "w": 390, "x": 2350, "y": 29000}, "UI-161-dark-solid.dc.html": {"h": 844, "title": "UI-161 · Alegerea meselor din plan · dark solid", "w": 390, "x": 2350, "y": 34000}, "UI-162.dc.html": {"h": 844, "title": "UI-162 · Revizuirea planului", "w": 390, "x": 2820, "y": 29000}, "UI-162-dark-solid.dc.html": {"h": 844, "title": "UI-162 · Revizuirea planului · dark solid", "w": 390, "x": 2820, "y": 34000}, "UI-163.dc.html": {"h": 844, "title": "UI-163 · Sesiune de pregătire", "w": 390, "x": 3290, "y": 29000}, "UI-163-dark-solid.dc.html": {"h": 844, "title": "UI-163 · Sesiune de pregătire · dark solid", "w": 390, "x": 3290, "y": 34000}, "UI-164.dc.html": {"h": 844, "title": "UI-164 · Rețetă", "w": 390, "x": 3760, "y": 29000}, "UI-164-dark-solid.dc.html": {"h": 844, "title": "UI-164 · Rețetă · dark solid", "w": 390, "x": 3760, "y": 34000}, "UI-165.dc.html": {"h": 844, "title": "UI-165 · Opțiuni de buget și timp", "w": 390, "x": 0, "y": 30000}, "UI-165-dark-solid.dc.html": {"h": 844, "title": "UI-165 · Opțiuni de buget și timp · dark solid", "w": 390, "x": 0, "y": 35000}, "UI-166.dc.html": {"h": 844, "title": "UI-166 · Idei de mese", "w": 390, "x": 470, "y": 30000}, "UI-166-dark-solid.dc.html": {"h": 844, "title": "UI-166 · Idei de mese · dark solid", "w": 390, "x": 470, "y": 35000}, "UI-167.dc.html": {"h": 844, "title": "UI-167 · Listă de cumpărături", "w": 390, "x": 940, "y": 30000}, "UI-167-dark-solid.dc.html": {"h": 844, "title": "UI-167 · Listă de cumpărături · dark solid", "w": 390, "x": 940, "y": 35000}, "UI-168.dc.html": {"h": 844, "title": "UI-168 · Linkul rețetei", "w": 390, "x": 1410, "y": 30000}, "UI-168-dark-solid.dc.html": {"h": 844, "title": "UI-168 · Linkul rețetei · dark solid", "w": 390, "x": 1410, "y": 35000}, "UI-169.dc.html": {"h": 844, "title": "UI-169 · Verificare pe tabletă", "w": 390, "x": 1880, "y": 30000}, "UI-169-dark-solid.dc.html": {"h": 844, "title": "UI-169 · Verificare pe tabletă · dark solid", "w": 390, "x": 1880, "y": 35000}, "UI-170.dc.html": {"h": 844, "title": "UI-170 · Rezumat săptămânal", "w": 390, "x": 2350, "y": 30000}, "UI-170-dark-solid.dc.html": {"h": 844, "title": "UI-170 · Rezumat săptămânal · dark solid", "w": 390, "x": 2350, "y": 35000}, "UI-171.dc.html": {"h": 844, "title": "UI-171 · Widget pe ecranul principal", "w": 390, "x": 2820, "y": 30000}, "UI-171-dark-solid.dc.html": {"h": 844, "title": "UI-171 · Widget pe ecranul principal · dark solid", "w": 390, "x": 2820, "y": 35000}, "UI-172.dc.html": {"h": 844, "title": "UI-172 · Aplicația pe calculator", "w": 390, "x": 3290, "y": 30000}, "UI-172-dark-solid.dc.html": {"h": 844, "title": "UI-172 · Aplicația pe calculator · dark solid", "w": 390, "x": 3290, "y": 35000}, "UI-173.dc.html": {"h": 844, "title": "UI-173 · Personalizare", "w": 390, "x": 3760, "y": 30000}, "UI-173-dark-solid.dc.html": {"h": 844, "title": "UI-173 · Personalizare · dark solid", "w": 390, "x": 3760, "y": 35000}, "UI-174.dc.html": {"h": 844, "title": "UI-174 · Tendințe pe termen lung", "w": 390, "x": 0, "y": 31000}, "UI-174-dark-solid.dc.html": {"h": 844, "title": "UI-174 · Tendințe pe termen lung · dark solid", "w": 390, "x": 0, "y": 36000}, "UI-175.dc.html": {"h": 844, "title": "UI-175 · Sincronizare activitate", "w": 390, "x": 470, "y": 31000}, "UI-175-dark-solid.dc.html": {"h": 844, "title": "UI-175 · Sincronizare activitate · dark solid", "w": 390, "x": 470, "y": 36000}, "UI-176.dc.html": {"h": 844, "title": "UI-176 · Mod bucătărie", "w": 390, "x": 940, "y": 31000}, "UI-176-dark-solid.dc.html": {"h": 844, "title": "UI-176 · Mod bucătărie · dark solid", "w": 390, "x": 940, "y": 36000}, "UI-177.dc.html": {"h": 844, "title": "UI-177 · Biblioteca de rețete", "w": 390, "x": 1410, "y": 31000}, "UI-177-dark-solid.dc.html": {"h": 844, "title": "UI-177 · Biblioteca de rețete · dark solid", "w": 390, "x": 1410, "y": 36000}, "UI-178.dc.html": {"h": 844, "title": "UI-178 · Plan pe obiectiv", "w": 390, "x": 1880, "y": 31000}, "UI-178-dark-solid.dc.html": {"h": 844, "title": "UI-178 · Plan pe obiectiv · dark solid", "w": 390, "x": 1880, "y": 36000}, "UI-179.dc.html": {"h": 844, "title": "UI-179 · Cumpărături și livrare", "w": 390, "x": 2350, "y": 31000}, "UI-179-dark-solid.dc.html": {"h": 844, "title": "UI-179 · Cumpărături și livrare · dark solid", "w": 390, "x": 2350, "y": 36000}, "UI-180.dc.html": {"h": 844, "title": "UI-180 · Partajare rețete și liste", "w": 390, "x": 2820, "y": 31000}, "UI-180-dark-solid.dc.html": {"h": 844, "title": "UI-180 · Partajare rețete și liste · dark solid", "w": 390, "x": 2820, "y": 36000}, "UI-181.dc.html": {"h": 844, "title": "UI-181 · Colaborare cu specialist", "w": 390, "x": 3290, "y": 31000}, "UI-181-dark-solid.dc.html": {"h": 844, "title": "UI-181 · Colaborare cu specialist · dark solid", "w": 390, "x": 3290, "y": 36000}, "UI-182.dc.html": {"h": 844, "title": "UI-182 · Exportă planul pentru specialist", "w": 390, "x": 3760, "y": 31000}, "UI-182-dark-solid.dc.html": {"h": 844, "title": "UI-182 · Exportă planul pentru specialist · dark solid", "w": 390, "x": 3760, "y": 36000}, "UI-183.dc.html": {"h": 844, "title": "UI-183 · Suport prioritar", "w": 390, "x": 0, "y": 32000}, "UI-183-dark-solid.dc.html": {"h": 844, "title": "UI-183 · Suport prioritar · dark solid", "w": 390, "x": 0, "y": 37000}, "UI-184.dc.html": {"h": 844, "title": "UI-184 · Raportare produs din scanare", "w": 390, "x": 470, "y": 32000}, "UI-184-dark-solid.dc.html": {"h": 844, "title": "UI-184 · Raportare produs din scanare · dark solid", "w": 390, "x": 470, "y": 37000}, "UI-185.dc.html": {"h": 844, "title": "UI-185 · Conversație cu antrenorul", "w": 390, "x": 940, "y": 32000}, "UI-185-dark-solid.dc.html": {"h": 844, "title": "UI-185 · Conversație cu antrenorul · dark solid", "w": 390, "x": 940, "y": 37000}, "UI-186.dc.html": {"h": 844, "title": "UI-186 · Locuri de antrenament", "w": 390, "x": 1410, "y": 32000}, "UI-186-dark-solid.dc.html": {"h": 844, "title": "UI-186 · Locuri de antrenament · dark solid", "w": 390, "x": 1410, "y": 37000}, "UI-004-desktop-dark-glass.dc.html": {"h": 800, "w": 1280, "x": 4500, "y": 0, "title": "UI-004 · Journal · desktop · dark glass"}, "UI-005-desktop-dark-glass.dc.html": {"h": 800, "w": 1280, "x": 5940, "y": 0, "title": "UI-005 · Food day · desktop · dark glass"}, "UI-009-desktop-dark-glass.dc.html": {"h": 800, "w": 1280, "x": 7380, "y": 0, "title": "UI-009 · Workouts · desktop · dark glass"}, "UI-026-desktop-dark-glass.dc.html": {"h": 800, "w": 1280, "x": 8820, "y": 0, "title": "UI-026 · Client page (trainer) · desktop · dark glass"}, "UI-029-desktop-dark-glass.dc.html": {"h": 800, "w": 1280, "x": 10260, "y": 0, "title": "UI-029 · Client food day (trainer) · desktop · dark glass"}, "UI-004-desktop-dark-solid.dc.html": {"h": 800, "w": 1280, "x": 4500, "y": 900, "title": "UI-004 · Journal · desktop · dark solid"}, "UI-005-desktop-dark-solid.dc.html": {"h": 800, "w": 1280, "x": 5940, "y": 900, "title": "UI-005 · Food day · desktop · dark solid"}, "UI-009-desktop-dark-solid.dc.html": {"h": 800, "w": 1280, "x": 7380, "y": 900, "title": "UI-009 · Workouts · desktop · dark solid"}, "UI-026-desktop-dark-solid.dc.html": {"h": 800, "w": 1280, "x": 8820, "y": 900, "title": "UI-026 · Client page (trainer) · desktop · dark solid"}, "UI-029-desktop-dark-solid.dc.html": {"h": 800, "w": 1280, "x": 10260, "y": 900, "title": "UI-029 · Client food day (trainer) · desktop · dark solid"}, "UI-004-desktop-light-glass.dc.html": {"h": 800, "w": 1280, "x": 4500, "y": 1800, "title": "UI-004 · Journal · desktop · light glass"}, "UI-005-desktop-light-glass.dc.html": {"h": 800, "w": 1280, "x": 5940, "y": 1800, "title": "UI-005 · Food day · desktop · light glass"}, "UI-009-desktop-light-glass.dc.html": {"h": 800, "w": 1280, "x": 7380, "y": 1800, "title": "UI-009 · Workouts · desktop · light glass"}, "UI-026-desktop-light-glass.dc.html": {"h": 800, "w": 1280, "x": 8820, "y": 1800, "title": "UI-026 · Client page (trainer) · desktop · light glass"}, "UI-029-desktop-light-glass.dc.html": {"h": 800, "w": 1280, "x": 10260, "y": 1800, "title": "UI-029 · Client food day (trainer) · desktop · light glass"}, "UI-004-desktop-light-solid.dc.html": {"h": 800, "w": 1280, "x": 4500, "y": 2700, "title": "UI-004 · Journal · desktop · light solid"}, "UI-005-desktop-light-solid.dc.html": {"h": 800, "w": 1280, "x": 5940, "y": 2700, "title": "UI-005 · Food day · desktop · light solid"}, "UI-009-desktop-light-solid.dc.html": {"h": 800, "w": 1280, "x": 7380, "y": 2700, "title": "UI-009 · Workouts · desktop · light solid"}, "UI-026-desktop-light-solid.dc.html": {"h": 800, "w": 1280, "x": 8820, "y": 2700, "title": "UI-026 · Client page (trainer) · desktop · light solid"}, "UI-029-desktop-light-solid.dc.html": {"h": 800, "w": 1280, "x": 10260, "y": 2700, "title": "UI-029 · Client food day (trainer) · desktop · light solid"}}, "createdOnFiles": {"at": "2026-12-15T21:30:00Z", "v": 1}, "designSystems": [], "launch": {"view": "canvas"}, "noteOrder": ["t1", "s1", "t2", "th0", "th1", "th2", "d1", "d2"], "notes": {"s1": {"size": "s", "text": "Source: docs/flow-05/screens.md › SCR-001. Design: Reps system (Fitness Glass; dark/light × glass/solid). Copy from the screen register, Romanian.", "w": 700, "x": 0, "y": -150}, "t1": {"kind": "title1", "maxW": 2750, "text": "UI-001 · SCR-001 Sign in · F-001 · identity", "x": 0, "y": -220}, "t2": {"kind": "title1", "maxW": 3700, "text": "UI-005 to UI-041 · all remaining screens · dark glass", "x": 0, "y": 940}, "th0": {"kind": "title1", "maxW": 3700, "text": "All 41 screens · dark solid", "x": 0, "y": 6210}, "th1": {"kind": "title1", "maxW": 3700, "text": "All 41 screens · light glass", "x": 0, "y": 13210}, "th2": {"kind": "title1", "maxW": 3700, "text": "All 41 screens · light solid", "x": 0, "y": 20210}, "d1": {"kind": "title1", "maxW": 7200, "text": "Desktop (1280 × 800) · UI-004, UI-005, UI-009, UI-026, UI-029 · 4 themes", "x": 4500, "y": -220}, "d2": {"size": "s", "text": "Layout only is new: sidebar replaces the floating pill; content column 960 px; trainer screens are two-pane (client list + client). Content copied from the phone drawings of the same ids.", "w": 900, "x": 4500, "y": -150}}, "order": ["Main.dc.html", "UI-001-code.dc.html", "UI-001-solid.dc.html", "UI-002.dc.html", "UI-003.dc.html", "UI-004.dc.html", "UI-005.dc.html", "UI-006.dc.html", "UI-007.dc.html", "UI-008.dc.html", "UI-009.dc.html", "UI-010.dc.html", "UI-011.dc.html", "UI-012.dc.html", "UI-013.dc.html", "UI-014.dc.html", "UI-015.dc.html", "UI-016.dc.html", "UI-017.dc.html", "UI-018.dc.html", "UI-019.dc.html", "UI-020.dc.html", "UI-021.dc.html", "UI-022.dc.html", "UI-023.dc.html", "UI-024.dc.html", "UI-025.dc.html", "UI-026.dc.html", "UI-027.dc.html", "UI-028.dc.html", "UI-029.dc.html", "UI-030.dc.html", "UI-031.dc.html", "UI-032.dc.html", "UI-033.dc.html", "UI-034.dc.html", "UI-035.dc.html", "UI-036.dc.html", "UI-037.dc.html", "UI-038.dc.html", "UI-039.dc.html", "UI-040.dc.html", "UI-041.dc.html", "UI-001-dark-solid.dc.html", "UI-002-dark-solid.dc.html", "UI-003-dark-solid.dc.html", "UI-004-dark-solid.dc.html", "UI-005-dark-solid.dc.html", "UI-006-dark-solid.dc.html", "UI-007-dark-solid.dc.html", "UI-008-dark-solid.dc.html", "UI-009-dark-solid.dc.html", "UI-010-dark-solid.dc.html", "UI-011-dark-solid.dc.html", "UI-012-dark-solid.dc.html", "UI-013-dark-solid.dc.html", "UI-014-dark-solid.dc.html", "UI-015-dark-solid.dc.html", "UI-016-dark-solid.dc.html", "UI-017-dark-solid.dc.html", "UI-018-dark-solid.dc.html", "UI-019-dark-solid.dc.html", "UI-020-dark-solid.dc.html", "UI-021-dark-solid.dc.html", "UI-022-dark-solid.dc.html", "UI-023-dark-solid.dc.html", "UI-024-dark-solid.dc.html", "UI-025-dark-solid.dc.html", "UI-026-dark-solid.dc.html", "UI-027-dark-solid.dc.html", "UI-028-dark-solid.dc.html", "UI-029-dark-solid.dc.html", "UI-030-dark-solid.dc.html", "UI-031-dark-solid.dc.html", "UI-032-dark-solid.dc.html", "UI-033-dark-solid.dc.html", "UI-034-dark-solid.dc.html", "UI-035-dark-solid.dc.html", "UI-036-dark-solid.dc.html", "UI-037-dark-solid.dc.html", "UI-038-dark-solid.dc.html", "UI-039-dark-solid.dc.html", "UI-040-dark-solid.dc.html", "UI-041-dark-solid.dc.html", "UI-001-light-glass.dc.html", "UI-002-light-glass.dc.html", "UI-003-light-glass.dc.html", "UI-004-light-glass.dc.html", "UI-005-light-glass.dc.html", "UI-006-light-glass.dc.html", "UI-007-light-glass.dc.html", "UI-008-light-glass.dc.html", "UI-009-light-glass.dc.html", "UI-010-light-glass.dc.html", "UI-011-light-glass.dc.html", "UI-012-light-glass.dc.html", "UI-013-light-glass.dc.html", "UI-014-light-glass.dc.html", "UI-015-light-glass.dc.html", "UI-016-light-glass.dc.html", "UI-017-light-glass.dc.html", "UI-018-light-glass.dc.html", "UI-019-light-glass.dc.html", "UI-020-light-glass.dc.html", "UI-021-light-glass.dc.html", "UI-022-light-glass.dc.html", "UI-023-light-glass.dc.html", "UI-024-light-glass.dc.html", "UI-025-light-glass.dc.html", "UI-026-light-glass.dc.html", "UI-027-light-glass.dc.html", "UI-028-light-glass.dc.html", "UI-029-light-glass.dc.html", "UI-030-light-glass.dc.html", "UI-031-light-glass.dc.html", "UI-032-light-glass.dc.html", "UI-033-light-glass.dc.html", "UI-034-light-glass.dc.html", "UI-035-light-glass.dc.html", "UI-036-light-glass.dc.html", "UI-037-light-glass.dc.html", "UI-038-light-glass.dc.html", "UI-039-light-glass.dc.html", "UI-040-light-glass.dc.html", "UI-041-light-glass.dc.html", "UI-001-light-solid.dc.html", "UI-002-light-solid.dc.html", "UI-003-light-solid.dc.html", "UI-004-light-solid.dc.html", "UI-005-light-solid.dc.html", "UI-006-light-solid.dc.html", "UI-007-light-solid.dc.html", "UI-008-light-solid.dc.html", "UI-009-light-solid.dc.html", "UI-010-light-solid.dc.html", "UI-011-light-solid.dc.html", "UI-012-light-solid.dc.html", "UI-013-light-solid.dc.html", "UI-014-light-solid.dc.html", "UI-015-light-solid.dc.html", "UI-016-light-solid.dc.html", "UI-017-light-solid.dc.html", "UI-018-light-solid.dc.html", "UI-019-light-solid.dc.html", "UI-020-light-solid.dc.html", "UI-021-light-solid.dc.html", "UI-022-light-solid.dc.html", "UI-023-light-solid.dc.html", "UI-024-light-solid.dc.html", "UI-025-light-solid.dc.html", "UI-026-light-solid.dc.html", "UI-027-light-solid.dc.html", "UI-028-light-solid.dc.html", "UI-029-light-solid.dc.html", "UI-030-light-solid.dc.html", "UI-031-light-solid.dc.html", "UI-032-light-solid.dc.html", "UI-033-light-solid.dc.html", "UI-034-light-solid.dc.html", "UI-035-light-solid.dc.html", "UI-036-light-solid.dc.html", "UI-037-light-solid.dc.html", "UI-038-light-solid.dc.html", "UI-039-light-solid.dc.html", "UI-040-light-solid.dc.html", "UI-041-light-solid.dc.html", "UI-138.dc.html", "UI-139.dc.html", "UI-140.dc.html", "UI-141.dc.html", "UI-142.dc.html", "UI-143.dc.html", "UI-144.dc.html", "UI-145.dc.html", "UI-138-dark-solid.dc.html", "UI-139-dark-solid.dc.html", "UI-140-dark-solid.dc.html", "UI-141-dark-solid.dc.html", "UI-142-dark-solid.dc.html", "UI-143-dark-solid.dc.html", "UI-144-dark-solid.dc.html", "UI-145-dark-solid.dc.html", "UI-138-light-glass.dc.html", "UI-139-light-glass.dc.html", "UI-140-light-glass.dc.html", "UI-141-light-glass.dc.html", "UI-142-light-glass.dc.html", "UI-143-light-glass.dc.html", "UI-144-light-glass.dc.html", "UI-145-light-glass.dc.html", "UI-138-light-solid.dc.html", "UI-139-light-solid.dc.html", "UI-140-light-solid.dc.html", "UI-141-light-solid.dc.html", "UI-142-light-solid.dc.html", "UI-143-light-solid.dc.html", "UI-144-light-solid.dc.html", "UI-145-light-solid.dc.html", "UI-146.dc.html", "UI-146-dark-solid.dc.html", "UI-146-light-glass.dc.html", "UI-146-light-solid.dc.html", "UI-147.dc.html", "UI-147-dark-solid.dc.html", "UI-148.dc.html", "UI-148-dark-solid.dc.html", "UI-149.dc.html", "UI-149-dark-solid.dc.html", "UI-150.dc.html", "UI-150-dark-solid.dc.html", "UI-151.dc.html", "UI-151-dark-solid.dc.html", "UI-152.dc.html", "UI-152-dark-solid.dc.html", "UI-153.dc.html", "UI-153-dark-solid.dc.html", "UI-154.dc.html", "UI-154-dark-solid.dc.html", "UI-155.dc.html", "UI-155-dark-solid.dc.html", "UI-156.dc.html", "UI-156-dark-solid.dc.html", "UI-157.dc.html", "UI-157-dark-solid.dc.html", "UI-158.dc.html", "UI-158-dark-solid.dc.html", "UI-159.dc.html", "UI-159-dark-solid.dc.html", "UI-160.dc.html", "UI-160-dark-solid.dc.html", "UI-161.dc.html", "UI-161-dark-solid.dc.html", "UI-162.dc.html", "UI-162-dark-solid.dc.html", "UI-163.dc.html", "UI-163-dark-solid.dc.html", "UI-164.dc.html", "UI-164-dark-solid.dc.html", "UI-165.dc.html", "UI-165-dark-solid.dc.html", "UI-166.dc.html", "UI-166-dark-solid.dc.html", "UI-167.dc.html", "UI-167-dark-solid.dc.html", "UI-168.dc.html", "UI-168-dark-solid.dc.html", "UI-169.dc.html", "UI-169-dark-solid.dc.html", "UI-170.dc.html", "UI-170-dark-solid.dc.html", "UI-171.dc.html", "UI-171-dark-solid.dc.html", "UI-172.dc.html", "UI-172-dark-solid.dc.html", "UI-173.dc.html", "UI-173-dark-solid.dc.html", "UI-174.dc.html", "UI-174-dark-solid.dc.html", "UI-175.dc.html", "UI-175-dark-solid.dc.html", "UI-176.dc.html", "UI-176-dark-solid.dc.html", "UI-177.dc.html", "UI-177-dark-solid.dc.html", "UI-178.dc.html", "UI-178-dark-solid.dc.html", "UI-179.dc.html", "UI-179-dark-solid.dc.html", "UI-180.dc.html", "UI-180-dark-solid.dc.html", "UI-181.dc.html", "UI-181-dark-solid.dc.html", "UI-182.dc.html", "UI-182-dark-solid.dc.html", "UI-183.dc.html", "UI-183-dark-solid.dc.html", "UI-184.dc.html", "UI-184-dark-solid.dc.html", "UI-185.dc.html", "UI-185-dark-solid.dc.html", "UI-186.dc.html", "UI-186-dark-solid.dc.html", "UI-004-desktop-dark-glass.dc.html", "UI-005-desktop-dark-glass.dc.html", "UI-009-desktop-dark-glass.dc.html", "UI-026-desktop-dark-glass.dc.html", "UI-029-desktop-dark-glass.dc.html", "UI-004-desktop-dark-solid.dc.html", "UI-005-desktop-dark-solid.dc.html", "UI-009-desktop-dark-solid.dc.html", "UI-026-desktop-dark-solid.dc.html", "UI-029-desktop-dark-solid.dc.html", "UI-004-desktop-light-glass.dc.html", "UI-005-desktop-light-glass.dc.html", "UI-009-desktop-light-glass.dc.html", "UI-026-desktop-light-glass.dc.html", "UI-029-desktop-light-glass.dc.html", "UI-004-desktop-light-solid.dc.html", "UI-005-desktop-light-solid.dc.html", "UI-009-desktop-light-solid.dc.html", "UI-026-desktop-light-solid.dc.html", "UI-029-desktop-light-solid.dc.html"], "pages": [], "title": "Reps UI inventory and drawings"}
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Main.dc.html": {
+   "h": 844,
+   "title": "UI-001 · email · dark glass",
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "UI-001-code.dc.html": {
+   "h": 844,
+   "title": "UI-001 · code error · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "UI-001-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-001 · email · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 6300
+  },
+  "UI-001-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-001 · email · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 13300
+  },
+  "UI-001-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-001 · email · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 20300
+  },
+  "UI-001-solid.dc.html": {
+   "h": 844,
+   "title": "UI-001 · expired · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "UI-002-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-002 · Account · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 6300
+  },
+  "UI-002-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-002 · Account · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 13300
+  },
+  "UI-002-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-002 · Account · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 20300
+  },
+  "UI-002.dc.html": {
+   "h": 844,
+   "title": "UI-002 · Account · dark glass",
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "UI-003-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-003 · Not found · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 6300
+  },
+  "UI-003-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-003 · Not found · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 13300
+  },
+  "UI-003-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-003 · Not found · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 20300
+  },
+  "UI-003.dc.html": {
+   "h": 844,
+   "title": "UI-003 · Not found · dark glass",
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "UI-004-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-004 · Journal today · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 6300
+  },
+  "UI-004-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-004 · Journal today · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 13300
+  },
+  "UI-004-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-004 · Journal today · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 20300
+  },
+  "UI-004.dc.html": {
+   "h": 844,
+   "title": "UI-004 · Journal today · dark glass",
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "UI-005-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-005 · Food day · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 6300
+  },
+  "UI-005-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-005 · Food day · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 13300
+  },
+  "UI-005-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-005 · Food day · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 20300
+  },
+  "UI-005.dc.html": {
+   "h": 844,
+   "title": "UI-005 · Food day",
+   "w": 390,
+   "x": 0,
+   "y": 1060
+  },
+  "UI-006-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-006 · Label entry · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 6300
+  },
+  "UI-006-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-006 · Label entry · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 13300
+  },
+  "UI-006-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-006 · Label entry · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 20300
+  },
+  "UI-006.dc.html": {
+   "h": 844,
+   "title": "UI-006 · Label entry",
+   "w": 390,
+   "x": 470,
+   "y": 1060
+  },
+  "UI-007-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-007 · Energy only · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 6300
+  },
+  "UI-007-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-007 · Energy only · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 13300
+  },
+  "UI-007-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-007 · Energy only · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 20300
+  },
+  "UI-007.dc.html": {
+   "h": 844,
+   "title": "UI-007 · Energy only",
+   "w": 390,
+   "x": 940,
+   "y": 1060
+  },
+  "UI-008-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-008 · Food entry · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 6300
+  },
+  "UI-008-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-008 · Food entry · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 13300
+  },
+  "UI-008-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-008 · Food entry · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 20300
+  },
+  "UI-008.dc.html": {
+   "h": 844,
+   "title": "UI-008 · Food entry",
+   "w": 390,
+   "x": 1410,
+   "y": 1060
+  },
+  "UI-009-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-009 · Workouts · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 7300
+  },
+  "UI-009-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-009 · Workouts · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 14300
+  },
+  "UI-009-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-009 · Workouts · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 21300
+  },
+  "UI-009.dc.html": {
+   "h": 844,
+   "title": "UI-009 · Workouts",
+   "w": 390,
+   "x": 1880,
+   "y": 1060
+  },
+  "UI-010-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-010 · Active workout · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 7300
+  },
+  "UI-010-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-010 · Active workout · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 14300
+  },
+  "UI-010-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-010 · Active workout · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 21300
+  },
+  "UI-010.dc.html": {
+   "h": 844,
+   "title": "UI-010 · Active workout",
+   "w": 390,
+   "x": 2350,
+   "y": 1060
+  },
+  "UI-011-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-011 · Session · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 7300
+  },
+  "UI-011-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-011 · Session · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 14300
+  },
+  "UI-011-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-011 · Session · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 21300
+  },
+  "UI-011.dc.html": {
+   "h": 844,
+   "title": "UI-011 · Session",
+   "w": 390,
+   "x": 2820,
+   "y": 1060
+  },
+  "UI-012-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-012 · Calendar · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 7300
+  },
+  "UI-012-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-012 · Calendar · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 14300
+  },
+  "UI-012-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-012 · Calendar · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 21300
+  },
+  "UI-012.dc.html": {
+   "h": 844,
+   "title": "UI-012 · Calendar",
+   "w": 390,
+   "x": 3290,
+   "y": 1060
+  },
+  "UI-013-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-013 · Choose an exercise · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 7300
+  },
+  "UI-013-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-013 · Choose an exercise · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 14300
+  },
+  "UI-013-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-013 · Choose an exercise · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 21300
+  },
+  "UI-013.dc.html": {
+   "h": 844,
+   "title": "UI-013 · Choose an exercise",
+   "w": 390,
+   "x": 0,
+   "y": 2024
+  },
+  "UI-014-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-014 · Plates per side · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 7300
+  },
+  "UI-014-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-014 · Plates per side · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 14300
+  },
+  "UI-014-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-014 · Plates per side · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 21300
+  },
+  "UI-014.dc.html": {
+   "h": 844,
+   "title": "UI-014 · Plates per side",
+   "w": 390,
+   "x": 470,
+   "y": 2024
+  },
+  "UI-015-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-015 · Rest timer · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 7300
+  },
+  "UI-015-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-015 · Rest timer · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 14300
+  },
+  "UI-015-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-015 · Rest timer · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 21300
+  },
+  "UI-015.dc.html": {
+   "h": 844,
+   "title": "UI-015 · Rest timer",
+   "w": 390,
+   "x": 940,
+   "y": 2024
+  },
+  "UI-016-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-016 · Personal reminder · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 7300
+  },
+  "UI-016-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-016 · Personal reminder · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 14300
+  },
+  "UI-016-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-016 · Personal reminder · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 21300
+  },
+  "UI-016.dc.html": {
+   "h": 844,
+   "title": "UI-016 · Personal reminder",
+   "w": 390,
+   "x": 1410,
+   "y": 2024
+  },
+  "UI-017-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-017 · Rename exercise · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 8300
+  },
+  "UI-017-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-017 · Rename exercise · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 15300
+  },
+  "UI-017-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-017 · Rename exercise · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 22300
+  },
+  "UI-017.dc.html": {
+   "h": 844,
+   "title": "UI-017 · Rename exercise",
+   "w": 390,
+   "x": 1880,
+   "y": 2024
+  },
+  "UI-018-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-018 · Continue or discard · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 8300
+  },
+  "UI-018-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-018 · Continue or discard · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 15300
+  },
+  "UI-018-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-018 · Continue or discard · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 22300
+  },
+  "UI-018.dc.html": {
+   "h": 844,
+   "title": "UI-018 · Continue or discard",
+   "w": 390,
+   "x": 2350,
+   "y": 2024
+  },
+  "UI-019-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-019 · Connections · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 8300
+  },
+  "UI-019-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-019 · Connections · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 15300
+  },
+  "UI-019-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-019 · Connections · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 22300
+  },
+  "UI-019.dc.html": {
+   "h": 844,
+   "title": "UI-019 · Connections",
+   "w": 390,
+   "x": 2820,
+   "y": 2024
+  },
+  "UI-020-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-020 · Invitation code · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 8300
+  },
+  "UI-020-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-020 · Invitation code · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 15300
+  },
+  "UI-020-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-020 · Invitation code · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 22300
+  },
+  "UI-020.dc.html": {
+   "h": 844,
+   "title": "UI-020 · Invitation code",
+   "w": 390,
+   "x": 3290,
+   "y": 2024
+  },
+  "UI-021-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-021 · Invitation · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 8300
+  },
+  "UI-021-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-021 · Invitation · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 15300
+  },
+  "UI-021-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-021 · Invitation · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 22300
+  },
+  "UI-021.dc.html": {
+   "h": 844,
+   "title": "UI-021 · Invitation",
+   "w": 390,
+   "x": 0,
+   "y": 2988
+  },
+  "UI-022-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-022 · Sharing with a trainer · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 8300
+  },
+  "UI-022-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-022 · Sharing with a trainer · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 15300
+  },
+  "UI-022-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-022 · Sharing with a trainer · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 22300
+  },
+  "UI-022.dc.html": {
+   "h": 844,
+   "title": "UI-022 · Sharing with a trainer",
+   "w": 390,
+   "x": 470,
+   "y": 2988
+  },
+  "UI-023-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-023 · Confirm sharing change · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 8300
+  },
+  "UI-023-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-023 · Confirm sharing change · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 15300
+  },
+  "UI-023-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-023 · Confirm sharing change · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 22300
+  },
+  "UI-023.dc.html": {
+   "h": 844,
+   "title": "UI-023 · Confirm sharing change",
+   "w": 390,
+   "x": 940,
+   "y": 2988
+  },
+  "UI-024-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-024 · Invite a client · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 8300
+  },
+  "UI-024-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-024 · Invite a client · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 15300
+  },
+  "UI-024-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-024 · Invite a client · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 22300
+  },
+  "UI-024.dc.html": {
+   "h": 844,
+   "title": "UI-024 · Invite a client",
+   "w": 390,
+   "x": 1410,
+   "y": 2988
+  },
+  "UI-025-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-025 · Pending invitations · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 9300
+  },
+  "UI-025-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-025 · Pending invitations · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 16300
+  },
+  "UI-025-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-025 · Pending invitations · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 23300
+  },
+  "UI-025.dc.html": {
+   "h": 844,
+   "title": "UI-025 · Pending invitations",
+   "w": 390,
+   "x": 1880,
+   "y": 2988
+  },
+  "UI-026-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-026 · Client page · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 9300
+  },
+  "UI-026-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-026 · Client page · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 16300
+  },
+  "UI-026-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-026 · Client page · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 23300
+  },
+  "UI-026.dc.html": {
+   "h": 844,
+   "title": "UI-026 · Client page",
+   "w": 390,
+   "x": 2350,
+   "y": 2988
+  },
+  "UI-027-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-027 · Preparation note · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 9300
+  },
+  "UI-027-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-027 · Preparation note · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 16300
+  },
+  "UI-027-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-027 · Preparation note · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 23300
+  },
+  "UI-027.dc.html": {
+   "h": 844,
+   "title": "UI-027 · Preparation note",
+   "w": 390,
+   "x": 2820,
+   "y": 2988
+  },
+  "UI-028-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-028 · Client session (trainer) · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 9300
+  },
+  "UI-028-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-028 · Client session (trainer) · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 16300
+  },
+  "UI-028-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-028 · Client session (trainer) · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 23300
+  },
+  "UI-028.dc.html": {
+   "h": 844,
+   "title": "UI-028 · Client session (trainer)",
+   "w": 390,
+   "x": 3290,
+   "y": 2988
+  },
+  "UI-029-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-029 · Client food day (trainer) · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 9300
+  },
+  "UI-029-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-029 · Client food day (trainer) · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 16300
+  },
+  "UI-029-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-029 · Client food day (trainer) · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 23300
+  },
+  "UI-029.dc.html": {
+   "h": 844,
+   "title": "UI-029 · Client food day (trainer)",
+   "w": 390,
+   "x": 0,
+   "y": 3952
+  },
+  "UI-030-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-030 · Import 1/5 file and format · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 9300
+  },
+  "UI-030-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-030 · Import 1/5 file and format · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 16300
+  },
+  "UI-030-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-030 · Import 1/5 file and format · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 23300
+  },
+  "UI-030.dc.html": {
+   "h": 844,
+   "title": "UI-030 · Import 1/5 file and format",
+   "w": 390,
+   "x": 470,
+   "y": 3952
+  },
+  "UI-031-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-031 · Import 2/5 columns · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 9300
+  },
+  "UI-031-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-031 · Import 2/5 columns · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 16300
+  },
+  "UI-031-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-031 · Import 2/5 columns · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 23300
+  },
+  "UI-031.dc.html": {
+   "h": 844,
+   "title": "UI-031 · Import 2/5 columns",
+   "w": 390,
+   "x": 940,
+   "y": 3952
+  },
+  "UI-032-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-032 · Import 3/5 exercises · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 9300
+  },
+  "UI-032-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-032 · Import 3/5 exercises · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 16300
+  },
+  "UI-032-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-032 · Import 3/5 exercises · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 23300
+  },
+  "UI-032.dc.html": {
+   "h": 844,
+   "title": "UI-032 · Import 3/5 exercises",
+   "w": 390,
+   "x": 1410,
+   "y": 3952
+  },
+  "UI-033-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-033 · Import 4/5 preview · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 10300
+  },
+  "UI-033-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-033 · Import 4/5 preview · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 17300
+  },
+  "UI-033-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-033 · Import 4/5 preview · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 24300
+  },
+  "UI-033.dc.html": {
+   "h": 844,
+   "title": "UI-033 · Import 4/5 preview",
+   "w": 390,
+   "x": 1880,
+   "y": 3952
+  },
+  "UI-034-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-034 · Import 5/5 result · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 10300
+  },
+  "UI-034-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-034 · Import 5/5 result · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 17300
+  },
+  "UI-034-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-034 · Import 5/5 result · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 24300
+  },
+  "UI-034.dc.html": {
+   "h": 844,
+   "title": "UI-034 · Import 5/5 result",
+   "w": 390,
+   "x": 2350,
+   "y": 3952
+  },
+  "UI-035-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-035 · Export workouts · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 10300
+  },
+  "UI-035-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-035 · Export workouts · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 17300
+  },
+  "UI-035-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-035 · Export workouts · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 24300
+  },
+  "UI-035.dc.html": {
+   "h": 844,
+   "title": "UI-035 · Export workouts",
+   "w": 390,
+   "x": 2820,
+   "y": 3952
+  },
+  "UI-036-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-036 · Goals and targets · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 10300
+  },
+  "UI-036-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-036 · Goals and targets · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 17300
+  },
+  "UI-036-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-036 · Goals and targets · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 24300
+  },
+  "UI-036.dc.html": {
+   "h": 844,
+   "title": "UI-036 · Goals and targets",
+   "w": 390,
+   "x": 3290,
+   "y": 3952
+  },
+  "UI-037-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-037 · Health consent · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 10300
+  },
+  "UI-037-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-037 · Health consent · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 17300
+  },
+  "UI-037-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-037 · Health consent · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 24300
+  },
+  "UI-037.dc.html": {
+   "h": 844,
+   "title": "UI-037 · Health consent",
+   "w": 390,
+   "x": 0,
+   "y": 4916
+  },
+  "UI-038-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-038 · Privacy notice · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 10300
+  },
+  "UI-038-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-038 · Privacy notice · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 17300
+  },
+  "UI-038-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-038 · Privacy notice · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 24300
+  },
+  "UI-038.dc.html": {
+   "h": 844,
+   "title": "UI-038 · Privacy notice",
+   "w": 390,
+   "x": 470,
+   "y": 4916
+  },
+  "UI-039-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-039 · About · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 10300
+  },
+  "UI-039-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-039 · About · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 17300
+  },
+  "UI-039-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-039 · About · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 24300
+  },
+  "UI-039.dc.html": {
+   "h": 844,
+   "title": "UI-039 · About",
+   "w": 390,
+   "x": 940,
+   "y": 4916
+  },
+  "UI-040-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-040 · Exercise history · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 10300
+  },
+  "UI-040-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-040 · Exercise history · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 17300
+  },
+  "UI-040-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-040 · Exercise history · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 24300
+  },
+  "UI-040.dc.html": {
+   "h": 844,
+   "title": "UI-040 · Exercise history",
+   "w": 390,
+   "x": 1410,
+   "y": 4916
+  },
+  "UI-041-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-041 · Admin · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 11300
+  },
+  "UI-041-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-041 · Admin · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 18300
+  },
+  "UI-041-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-041 · Admin · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 25300
+  },
+  "UI-041.dc.html": {
+   "h": 844,
+   "title": "UI-041 · Admin",
+   "w": 390,
+   "x": 1880,
+   "y": 4916
+  },
+  "UI-138.dc.html": {
+   "h": 844,
+   "title": "UI-138 · Activity",
+   "w": 390,
+   "x": 0,
+   "y": 5916
+  },
+  "UI-139.dc.html": {
+   "h": 844,
+   "title": "UI-139 · Weekly summary",
+   "w": 390,
+   "x": 470,
+   "y": 5916
+  },
+  "UI-140.dc.html": {
+   "h": 844,
+   "title": "UI-140 · Nutrition report",
+   "w": 390,
+   "x": 940,
+   "y": 5916
+  },
+  "UI-141.dc.html": {
+   "h": 844,
+   "title": "UI-141 · History",
+   "w": 390,
+   "x": 1410,
+   "y": 5916
+  },
+  "UI-142.dc.html": {
+   "h": 844,
+   "title": "UI-142 · Saved meals",
+   "w": 390,
+   "x": 1880,
+   "y": 5916
+  },
+  "UI-143.dc.html": {
+   "h": 844,
+   "title": "UI-143 · Nutrient analysis",
+   "w": 390,
+   "x": 2350,
+   "y": 5916
+  },
+  "UI-144.dc.html": {
+   "h": 844,
+   "title": "UI-144 · Routine items",
+   "w": 390,
+   "x": 2820,
+   "y": 5916
+  },
+  "UI-145.dc.html": {
+   "h": 844,
+   "title": "UI-145 · Scan fallback sheet",
+   "w": 390,
+   "x": 3290,
+   "y": 5916
+  },
+  "UI-138-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-138 · Activity · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 12300
+  },
+  "UI-139-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-139 · Weekly summary · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 12300
+  },
+  "UI-140-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-140 · Nutrition report · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 12300
+  },
+  "UI-141-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-141 · History · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 12300
+  },
+  "UI-142-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-142 · Saved meals · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 12300
+  },
+  "UI-143-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-143 · Nutrient analysis · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 12300
+  },
+  "UI-144-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-144 · Routine items · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 12300
+  },
+  "UI-145-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-145 · Scan fallback sheet · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 12300
+  },
+  "UI-138-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-138 · Activity · light glass",
+   "w": 390,
+   "x": 0,
+   "y": 19300
+  },
+  "UI-139-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-139 · Weekly summary · light glass",
+   "w": 390,
+   "x": 470,
+   "y": 19300
+  },
+  "UI-140-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-140 · Nutrition report · light glass",
+   "w": 390,
+   "x": 940,
+   "y": 19300
+  },
+  "UI-141-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-141 · History · light glass",
+   "w": 390,
+   "x": 1410,
+   "y": 19300
+  },
+  "UI-142-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-142 · Saved meals · light glass",
+   "w": 390,
+   "x": 1880,
+   "y": 19300
+  },
+  "UI-143-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-143 · Nutrient analysis · light glass",
+   "w": 390,
+   "x": 2350,
+   "y": 19300
+  },
+  "UI-144-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-144 · Routine items · light glass",
+   "w": 390,
+   "x": 2820,
+   "y": 19300
+  },
+  "UI-145-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-145 · Scan fallback sheet · light glass",
+   "w": 390,
+   "x": 3290,
+   "y": 19300
+  },
+  "UI-138-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-138 · Activity · light solid",
+   "w": 390,
+   "x": 0,
+   "y": 26300
+  },
+  "UI-139-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-139 · Weekly summary · light solid",
+   "w": 390,
+   "x": 470,
+   "y": 26300
+  },
+  "UI-140-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-140 · Nutrition report · light solid",
+   "w": 390,
+   "x": 940,
+   "y": 26300
+  },
+  "UI-141-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-141 · History · light solid",
+   "w": 390,
+   "x": 1410,
+   "y": 26300
+  },
+  "UI-142-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-142 · Saved meals · light solid",
+   "w": 390,
+   "x": 1880,
+   "y": 26300
+  },
+  "UI-143-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-143 · Nutrient analysis · light solid",
+   "w": 390,
+   "x": 2350,
+   "y": 26300
+  },
+  "UI-144-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-144 · Routine items · light solid",
+   "w": 390,
+   "x": 2820,
+   "y": 26300
+  },
+  "UI-145-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-145 · Scan fallback sheet · light solid",
+   "w": 390,
+   "x": 3290,
+   "y": 26300
+  },
+  "UI-146.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets",
+   "w": 390,
+   "x": 3760,
+   "y": 5916
+  },
+  "UI-146-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 12300
+  },
+  "UI-146-light-glass.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets · light glass",
+   "w": 390,
+   "x": 3760,
+   "y": 19300
+  },
+  "UI-146-light-solid.dc.html": {
+   "h": 844,
+   "title": "UI-146 · Reassign sets · light solid",
+   "w": 390,
+   "x": 3760,
+   "y": 26300
+  },
+  "UI-147.dc.html": {
+   "h": 844,
+   "title": "UI-147 · Scanează produs",
+   "w": 390,
+   "x": 0,
+   "y": 28000
+  },
+  "UI-147-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-147 · Scanează produs · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 33000
+  },
+  "UI-148.dc.html": {
+   "h": 844,
+   "title": "UI-148 · Alimente și rețete proprii",
+   "w": 390,
+   "x": 470,
+   "y": 28000
+  },
+  "UI-148-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-148 · Alimente și rețete proprii · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 33000
+  },
+  "UI-149.dc.html": {
+   "h": 844,
+   "title": "UI-149 · Nutri-Score",
+   "w": 390,
+   "x": 940,
+   "y": 28000
+  },
+  "UI-149-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-149 · Nutri-Score · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 33000
+  },
+  "UI-150.dc.html": {
+   "h": 844,
+   "title": "UI-150 · Compară alimente",
+   "w": 390,
+   "x": 1410,
+   "y": 28000
+  },
+  "UI-150-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-150 · Compară alimente · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 33000
+  },
+  "UI-151.dc.html": {
+   "h": 844,
+   "title": "UI-151 · Adaugă o masă",
+   "w": 390,
+   "x": 1880,
+   "y": 28000
+  },
+  "UI-151-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-151 · Adaugă o masă · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 33000
+  },
+  "UI-152.dc.html": {
+   "h": 844,
+   "title": "UI-152 · Ora și grupul mesei",
+   "w": 390,
+   "x": 2350,
+   "y": 28000
+  },
+  "UI-152-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-152 · Ora și grupul mesei · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 33000
+  },
+  "UI-153.dc.html": {
+   "h": 844,
+   "title": "UI-153 · Evaluare aliment",
+   "w": 390,
+   "x": 2820,
+   "y": 28000
+  },
+  "UI-153-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-153 · Evaluare aliment · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 33000
+  },
+  "UI-154.dc.html": {
+   "h": 844,
+   "title": "UI-154 · Alimente verificate",
+   "w": 390,
+   "x": 3290,
+   "y": 28000
+  },
+  "UI-154-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-154 · Alimente verificate · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 33000
+  },
+  "UI-155.dc.html": {
+   "h": 844,
+   "title": "UI-155 · Ținte pe mese",
+   "w": 390,
+   "x": 3760,
+   "y": 28000
+  },
+  "UI-155-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-155 · Ținte pe mese · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 33000
+  },
+  "UI-156.dc.html": {
+   "h": 844,
+   "title": "UI-156 · Buget săptămânal",
+   "w": 390,
+   "x": 0,
+   "y": 29000
+  },
+  "UI-156-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-156 · Buget săptămânal · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 34000
+  },
+  "UI-157.dc.html": {
+   "h": 844,
+   "title": "UI-157 · Program de antrenament",
+   "w": 390,
+   "x": 470,
+   "y": 29000
+  },
+  "UI-157-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-157 · Program de antrenament · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 34000
+  },
+  "UI-158.dc.html": {
+   "h": 844,
+   "title": "UI-158 · Plan alimentar săptămânal",
+   "w": 390,
+   "x": 940,
+   "y": 29000
+  },
+  "UI-158-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-158 · Plan alimentar săptămânal · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 34000
+  },
+  "UI-159.dc.html": {
+   "h": 844,
+   "title": "UI-159 · Plan după antrenament",
+   "w": 390,
+   "x": 1410,
+   "y": 29000
+  },
+  "UI-159-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-159 · Plan după antrenament · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 34000
+  },
+  "UI-160.dc.html": {
+   "h": 844,
+   "title": "UI-160 · Completări de energie",
+   "w": 390,
+   "x": 1880,
+   "y": 29000
+  },
+  "UI-160-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-160 · Completări de energie · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 34000
+  },
+  "UI-161.dc.html": {
+   "h": 844,
+   "title": "UI-161 · Alegerea meselor din plan",
+   "w": 390,
+   "x": 2350,
+   "y": 29000
+  },
+  "UI-161-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-161 · Alegerea meselor din plan · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 34000
+  },
+  "UI-162.dc.html": {
+   "h": 844,
+   "title": "UI-162 · Revizuirea planului",
+   "w": 390,
+   "x": 2820,
+   "y": 29000
+  },
+  "UI-162-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-162 · Revizuirea planului · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 34000
+  },
+  "UI-163.dc.html": {
+   "h": 844,
+   "title": "UI-163 · Sesiune de pregătire",
+   "w": 390,
+   "x": 3290,
+   "y": 29000
+  },
+  "UI-163-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-163 · Sesiune de pregătire · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 34000
+  },
+  "UI-164.dc.html": {
+   "h": 844,
+   "title": "UI-164 · Rețetă",
+   "w": 390,
+   "x": 3760,
+   "y": 29000
+  },
+  "UI-164-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-164 · Rețetă · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 34000
+  },
+  "UI-165.dc.html": {
+   "h": 844,
+   "title": "UI-165 · Opțiuni de buget și timp",
+   "w": 390,
+   "x": 0,
+   "y": 30000
+  },
+  "UI-165-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-165 · Opțiuni de buget și timp · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 35000
+  },
+  "UI-166.dc.html": {
+   "h": 844,
+   "title": "UI-166 · Idei de mese",
+   "w": 390,
+   "x": 470,
+   "y": 30000
+  },
+  "UI-166-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-166 · Idei de mese · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 35000
+  },
+  "UI-167.dc.html": {
+   "h": 844,
+   "title": "UI-167 · Listă de cumpărături",
+   "w": 390,
+   "x": 940,
+   "y": 30000
+  },
+  "UI-167-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-167 · Listă de cumpărături · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 35000
+  },
+  "UI-168.dc.html": {
+   "h": 844,
+   "title": "UI-168 · Linkul rețetei",
+   "w": 390,
+   "x": 1410,
+   "y": 30000
+  },
+  "UI-168-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-168 · Linkul rețetei · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 35000
+  },
+  "UI-169.dc.html": {
+   "h": 844,
+   "title": "UI-169 · Verificare pe tabletă",
+   "w": 390,
+   "x": 1880,
+   "y": 30000
+  },
+  "UI-169-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-169 · Verificare pe tabletă · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 35000
+  },
+  "UI-170.dc.html": {
+   "h": 844,
+   "title": "UI-170 · Rezumat săptămânal",
+   "w": 390,
+   "x": 2350,
+   "y": 30000
+  },
+  "UI-170-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-170 · Rezumat săptămânal · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 35000
+  },
+  "UI-171.dc.html": {
+   "h": 844,
+   "title": "UI-171 · Widget pe ecranul principal",
+   "w": 390,
+   "x": 2820,
+   "y": 30000
+  },
+  "UI-171-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-171 · Widget pe ecranul principal · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 35000
+  },
+  "UI-172.dc.html": {
+   "h": 844,
+   "title": "UI-172 · Aplicația pe calculator",
+   "w": 390,
+   "x": 3290,
+   "y": 30000
+  },
+  "UI-172-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-172 · Aplicația pe calculator · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 35000
+  },
+  "UI-173.dc.html": {
+   "h": 844,
+   "title": "UI-173 · Personalizare",
+   "w": 390,
+   "x": 3760,
+   "y": 30000
+  },
+  "UI-173-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-173 · Personalizare · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 35000
+  },
+  "UI-174.dc.html": {
+   "h": 844,
+   "title": "UI-174 · Tendințe pe termen lung",
+   "w": 390,
+   "x": 0,
+   "y": 31000
+  },
+  "UI-174-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-174 · Tendințe pe termen lung · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 36000
+  },
+  "UI-175.dc.html": {
+   "h": 844,
+   "title": "UI-175 · Sincronizare activitate",
+   "w": 390,
+   "x": 470,
+   "y": 31000
+  },
+  "UI-175-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-175 · Sincronizare activitate · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 36000
+  },
+  "UI-176.dc.html": {
+   "h": 844,
+   "title": "UI-176 · Mod bucătărie",
+   "w": 390,
+   "x": 940,
+   "y": 31000
+  },
+  "UI-176-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-176 · Mod bucătărie · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 36000
+  },
+  "UI-177.dc.html": {
+   "h": 844,
+   "title": "UI-177 · Biblioteca de rețete",
+   "w": 390,
+   "x": 1410,
+   "y": 31000
+  },
+  "UI-177-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-177 · Biblioteca de rețete · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 36000
+  },
+  "UI-178.dc.html": {
+   "h": 844,
+   "title": "UI-178 · Plan pe obiectiv",
+   "w": 390,
+   "x": 1880,
+   "y": 31000
+  },
+  "UI-178-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-178 · Plan pe obiectiv · dark solid",
+   "w": 390,
+   "x": 1880,
+   "y": 36000
+  },
+  "UI-179.dc.html": {
+   "h": 844,
+   "title": "UI-179 · Cumpărături și livrare",
+   "w": 390,
+   "x": 2350,
+   "y": 31000
+  },
+  "UI-179-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-179 · Cumpărături și livrare · dark solid",
+   "w": 390,
+   "x": 2350,
+   "y": 36000
+  },
+  "UI-180.dc.html": {
+   "h": 844,
+   "title": "UI-180 · Partajare rețete și liste",
+   "w": 390,
+   "x": 2820,
+   "y": 31000
+  },
+  "UI-180-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-180 · Partajare rețete și liste · dark solid",
+   "w": 390,
+   "x": 2820,
+   "y": 36000
+  },
+  "UI-181.dc.html": {
+   "h": 844,
+   "title": "UI-181 · Colaborare cu specialist",
+   "w": 390,
+   "x": 3290,
+   "y": 31000
+  },
+  "UI-181-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-181 · Colaborare cu specialist · dark solid",
+   "w": 390,
+   "x": 3290,
+   "y": 36000
+  },
+  "UI-182.dc.html": {
+   "h": 844,
+   "title": "UI-182 · Exportă planul pentru specialist",
+   "w": 390,
+   "x": 3760,
+   "y": 31000
+  },
+  "UI-182-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-182 · Exportă planul pentru specialist · dark solid",
+   "w": 390,
+   "x": 3760,
+   "y": 36000
+  },
+  "UI-183.dc.html": {
+   "h": 844,
+   "title": "UI-183 · Suport prioritar",
+   "w": 390,
+   "x": 0,
+   "y": 32000
+  },
+  "UI-183-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-183 · Suport prioritar · dark solid",
+   "w": 390,
+   "x": 0,
+   "y": 37000
+  },
+  "UI-184.dc.html": {
+   "h": 844,
+   "title": "UI-184 · Raportare produs din scanare",
+   "w": 390,
+   "x": 470,
+   "y": 32000
+  },
+  "UI-184-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-184 · Raportare produs din scanare · dark solid",
+   "w": 390,
+   "x": 470,
+   "y": 37000
+  },
+  "UI-185.dc.html": {
+   "h": 844,
+   "title": "UI-185 · Conversație cu antrenorul",
+   "w": 390,
+   "x": 940,
+   "y": 32000
+  },
+  "UI-185-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-185 · Conversație cu antrenorul · dark solid",
+   "w": 390,
+   "x": 940,
+   "y": 37000
+  },
+  "UI-186.dc.html": {
+   "h": 844,
+   "title": "UI-186 · Locuri de antrenament",
+   "w": 390,
+   "x": 1410,
+   "y": 32000
+  },
+  "UI-186-dark-solid.dc.html": {
+   "h": 844,
+   "title": "UI-186 · Locuri de antrenament · dark solid",
+   "w": 390,
+   "x": 1410,
+   "y": 37000
+  },
+  "UI-004-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · dark glass",
+   "w": 1280,
+   "x": 4500,
+   "y": 0
+  },
+  "UI-005-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · dark glass",
+   "w": 1280,
+   "x": 5940,
+   "y": 0
+  },
+  "UI-009-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · dark glass",
+   "w": 1280,
+   "x": 7380,
+   "y": 0
+  },
+  "UI-026-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · dark glass",
+   "w": 1280,
+   "x": 8820,
+   "y": 0
+  },
+  "UI-029-desktop-dark-glass.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · dark glass",
+   "w": 1280,
+   "x": 10260,
+   "y": 0
+  },
+  "UI-004-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · dark solid",
+   "w": 1280,
+   "x": 4500,
+   "y": 900
+  },
+  "UI-005-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · dark solid",
+   "w": 1280,
+   "x": 5940,
+   "y": 900
+  },
+  "UI-009-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · dark solid",
+   "w": 1280,
+   "x": 7380,
+   "y": 900
+  },
+  "UI-026-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · dark solid",
+   "w": 1280,
+   "x": 8820,
+   "y": 900
+  },
+  "UI-029-desktop-dark-solid.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · dark solid",
+   "w": 1280,
+   "x": 10260,
+   "y": 900
+  },
+  "UI-004-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · light glass",
+   "w": 1280,
+   "x": 4500,
+   "y": 1800
+  },
+  "UI-005-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · light glass",
+   "w": 1280,
+   "x": 5940,
+   "y": 1800
+  },
+  "UI-009-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · light glass",
+   "w": 1280,
+   "x": 7380,
+   "y": 1800
+  },
+  "UI-026-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · light glass",
+   "w": 1280,
+   "x": 8820,
+   "y": 1800
+  },
+  "UI-029-desktop-light-glass.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · light glass",
+   "w": 1280,
+   "x": 10260,
+   "y": 1800
+  },
+  "UI-004-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-004 · Journal · desktop · light solid",
+   "w": 1280,
+   "x": 4500,
+   "y": 2700
+  },
+  "UI-005-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-005 · Food day · desktop · light solid",
+   "w": 1280,
+   "x": 5940,
+   "y": 2700
+  },
+  "UI-009-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-009 · Workouts · desktop · light solid",
+   "w": 1280,
+   "x": 7380,
+   "y": 2700
+  },
+  "UI-026-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-026 · Client page (trainer) · desktop · light solid",
+   "w": 1280,
+   "x": 8820,
+   "y": 2700
+  },
+  "UI-029-desktop-light-solid.dc.html": {
+   "h": 800,
+   "title": "UI-029 · Client food day (trainer) · desktop · light solid",
+   "w": 1280,
+   "x": 10260,
+   "y": 2700
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-15T21:30:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "t1",
+  "s1",
+  "t2",
+  "th0",
+  "th1",
+  "th2",
+  "d1",
+  "d2"
+ ],
+ "notes": {
+  "s1": {
+   "size": "s",
+   "text": "Source: docs/flow-05/screens.md › SCR-001. Design: Reps system (Fitness Glass; dark/light × glass/solid). Copy from the screen register, Romanian.",
+   "w": 700,
+   "x": 0,
+   "y": -150
+  },
+  "t1": {
+   "kind": "title1",
+   "maxW": 2750,
+   "text": "UI-001 · SCR-001 Sign in · F-001 · identity",
+   "x": 0,
+   "y": -220
+  },
+  "t2": {
+   "kind": "title1",
+   "maxW": 3700,
+   "text": "UI-005 to UI-041 · all remaining screens · dark glass",
+   "x": 0,
+   "y": 940
+  },
+  "th0": {
+   "kind": "title1",
+   "maxW": 3700,
+   "text": "All 41 screens · dark solid",
+   "x": 0,
+   "y": 6210
+  },
+  "th1": {
+   "kind": "title1",
+   "maxW": 3700,
+   "text": "All 41 screens · light glass",
+   "x": 0,
+   "y": 13210
+  },
+  "th2": {
+   "kind": "title1",
+   "maxW": 3700,
+   "text": "All 41 screens · light solid",
+   "x": 0,
+   "y": 20210
+  },
+  "d1": {
+   "kind": "title1",
+   "maxW": 7200,
+   "text": "Desktop (1280 × 800) · UI-004, UI-005, UI-009, UI-026, UI-029 · 4 themes",
+   "x": 4500,
+   "y": -220
+  },
+  "d2": {
+   "size": "s",
+   "text": "Layout only is new: sidebar replaces the floating pill; content column 960 px; trainer screens are two-pane (client list + client). Content copied from the phone drawings of the same ids.",
+   "w": 900,
+   "x": 4500,
+   "y": -150
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "UI-001-code.dc.html",
+  "UI-001-solid.dc.html",
+  "UI-002.dc.html",
+  "UI-003.dc.html",
+  "UI-004.dc.html",
+  "UI-005.dc.html",
+  "UI-006.dc.html",
+  "UI-007.dc.html",
+  "UI-008.dc.html",
+  "UI-009.dc.html",
+  "UI-010.dc.html",
+  "UI-011.dc.html",
+  "UI-012.dc.html",
+  "UI-013.dc.html",
+  "UI-014.dc.html",
+  "UI-015.dc.html",
+  "UI-016.dc.html",
+  "UI-017.dc.html",
+  "UI-018.dc.html",
+  "UI-019.dc.html",
+  "UI-020.dc.html",
+  "UI-021.dc.html",
+  "UI-022.dc.html",
+  "UI-023.dc.html",
+  "UI-024.dc.html",
+  "UI-025.dc.html",
+  "UI-026.dc.html",
+  "UI-027.dc.html",
+  "UI-028.dc.html",
+  "UI-029.dc.html",
+  "UI-030.dc.html",
+  "UI-031.dc.html",
+  "UI-032.dc.html",
+  "UI-033.dc.html",
+  "UI-034.dc.html",
+  "UI-035.dc.html",
+  "UI-036.dc.html",
+  "UI-037.dc.html",
+  "UI-038.dc.html",
+  "UI-039.dc.html",
+  "UI-040.dc.html",
+  "UI-041.dc.html",
+  "UI-001-dark-solid.dc.html",
+  "UI-002-dark-solid.dc.html",
+  "UI-003-dark-solid.dc.html",
+  "UI-004-dark-solid.dc.html",
+  "UI-005-dark-solid.dc.html",
+  "UI-006-dark-solid.dc.html",
+  "UI-007-dark-solid.dc.html",
+  "UI-008-dark-solid.dc.html",
+  "UI-009-dark-solid.dc.html",
+  "UI-010-dark-solid.dc.html",
+  "UI-011-dark-solid.dc.html",
+  "UI-012-dark-solid.dc.html",
+  "UI-013-dark-solid.dc.html",
+  "UI-014-dark-solid.dc.html",
+  "UI-015-dark-solid.dc.html",
+  "UI-016-dark-solid.dc.html",
+  "UI-017-dark-solid.dc.html",
+  "UI-018-dark-solid.dc.html",
+  "UI-019-dark-solid.dc.html",
+  "UI-020-dark-solid.dc.html",
+  "UI-021-dark-solid.dc.html",
+  "UI-022-dark-solid.dc.html",
+  "UI-023-dark-solid.dc.html",
+  "UI-024-dark-solid.dc.html",
+  "UI-025-dark-solid.dc.html",
+  "UI-026-dark-solid.dc.html",
+  "UI-027-dark-solid.dc.html",
+  "UI-028-dark-solid.dc.html",
+  "UI-029-dark-solid.dc.html",
+  "UI-030-dark-solid.dc.html",
+  "UI-031-dark-solid.dc.html",
+  "UI-032-dark-solid.dc.html",
+  "UI-033-dark-solid.dc.html",
+  "UI-034-dark-solid.dc.html",
+  "UI-035-dark-solid.dc.html",
+  "UI-036-dark-solid.dc.html",
+  "UI-037-dark-solid.dc.html",
+  "UI-038-dark-solid.dc.html",
+  "UI-039-dark-solid.dc.html",
+  "UI-040-dark-solid.dc.html",
+  "UI-041-dark-solid.dc.html",
+  "UI-001-light-glass.dc.html",
+  "UI-002-light-glass.dc.html",
+  "UI-003-light-glass.dc.html",
+  "UI-004-light-glass.dc.html",
+  "UI-005-light-glass.dc.html",
+  "UI-006-light-glass.dc.html",
+  "UI-007-light-glass.dc.html",
+  "UI-008-light-glass.dc.html",
+  "UI-009-light-glass.dc.html",
+  "UI-010-light-glass.dc.html",
+  "UI-011-light-glass.dc.html",
+  "UI-012-light-glass.dc.html",
+  "UI-013-light-glass.dc.html",
+  "UI-014-light-glass.dc.html",
+  "UI-015-light-glass.dc.html",
+  "UI-016-light-glass.dc.html",
+  "UI-017-light-glass.dc.html",
+  "UI-018-light-glass.dc.html",
+  "UI-019-light-glass.dc.html",
+  "UI-020-light-glass.dc.html",
+  "UI-021-light-glass.dc.html",
+  "UI-022-light-glass.dc.html",
+  "UI-023-light-glass.dc.html",
+  "UI-024-light-glass.dc.html",
+  "UI-025-light-glass.dc.html",
+  "UI-026-light-glass.dc.html",
+  "UI-027-light-glass.dc.html",
+  "UI-028-light-glass.dc.html",
+  "UI-029-light-glass.dc.html",
+  "UI-030-light-glass.dc.html",
+  "UI-031-light-glass.dc.html",
+  "UI-032-light-glass.dc.html",
+  "UI-033-light-glass.dc.html",
+  "UI-034-light-glass.dc.html",
+  "UI-035-light-glass.dc.html",
+  "UI-036-light-glass.dc.html",
+  "UI-037-light-glass.dc.html",
+  "UI-038-light-glass.dc.html",
+  "UI-039-light-glass.dc.html",
+  "UI-040-light-glass.dc.html",
+  "UI-041-light-glass.dc.html",
+  "UI-001-light-solid.dc.html",
+  "UI-002-light-solid.dc.html",
+  "UI-003-light-solid.dc.html",
+  "UI-004-light-solid.dc.html",
+  "UI-005-light-solid.dc.html",
+  "UI-006-light-solid.dc.html",
+  "UI-007-light-solid.dc.html",
+  "UI-008-light-solid.dc.html",
+  "UI-009-light-solid.dc.html",
+  "UI-010-light-solid.dc.html",
+  "UI-011-light-solid.dc.html",
+  "UI-012-light-solid.dc.html",
+  "UI-013-light-solid.dc.html",
+  "UI-014-light-solid.dc.html",
+  "UI-015-light-solid.dc.html",
+  "UI-016-light-solid.dc.html",
+  "UI-017-light-solid.dc.html",
+  "UI-018-light-solid.dc.html",
+  "UI-019-light-solid.dc.html",
+  "UI-020-light-solid.dc.html",
+  "UI-021-light-solid.dc.html",
+  "UI-022-light-solid.dc.html",
+  "UI-023-light-solid.dc.html",
+  "UI-024-light-solid.dc.html",
+  "UI-025-light-solid.dc.html",
+  "UI-026-light-solid.dc.html",
+  "UI-027-light-solid.dc.html",
+  "UI-028-light-solid.dc.html",
+  "UI-029-light-solid.dc.html",
+  "UI-030-light-solid.dc.html",
+  "UI-031-light-solid.dc.html",
+  "UI-032-light-solid.dc.html",
+  "UI-033-light-solid.dc.html",
+  "UI-034-light-solid.dc.html",
+  "UI-035-light-solid.dc.html",
+  "UI-036-light-solid.dc.html",
+  "UI-037-light-solid.dc.html",
+  "UI-038-light-solid.dc.html",
+  "UI-039-light-solid.dc.html",
+  "UI-040-light-solid.dc.html",
+  "UI-041-light-solid.dc.html",
+  "UI-138.dc.html",
+  "UI-139.dc.html",
+  "UI-140.dc.html",
+  "UI-141.dc.html",
+  "UI-142.dc.html",
+  "UI-143.dc.html",
+  "UI-144.dc.html",
+  "UI-145.dc.html",
+  "UI-138-dark-solid.dc.html",
+  "UI-139-dark-solid.dc.html",
+  "UI-140-dark-solid.dc.html",
+  "UI-141-dark-solid.dc.html",
+  "UI-142-dark-solid.dc.html",
+  "UI-143-dark-solid.dc.html",
+  "UI-144-dark-solid.dc.html",
+  "UI-145-dark-solid.dc.html",
+  "UI-138-light-glass.dc.html",
+  "UI-139-light-glass.dc.html",
+  "UI-140-light-glass.dc.html",
+  "UI-141-light-glass.dc.html",
+  "UI-142-light-glass.dc.html",
+  "UI-143-light-glass.dc.html",
+  "UI-144-light-glass.dc.html",
+  "UI-145-light-glass.dc.html",
+  "UI-138-light-solid.dc.html",
+  "UI-139-light-solid.dc.html",
+  "UI-140-light-solid.dc.html",
+  "UI-141-light-solid.dc.html",
+  "UI-142-light-solid.dc.html",
+  "UI-143-light-solid.dc.html",
+  "UI-144-light-solid.dc.html",
+  "UI-145-light-solid.dc.html",
+  "UI-146.dc.html",
+  "UI-146-dark-solid.dc.html",
+  "UI-146-light-glass.dc.html",
+  "UI-146-light-solid.dc.html",
+  "UI-147.dc.html",
+  "UI-147-dark-solid.dc.html",
+  "UI-148.dc.html",
+  "UI-148-dark-solid.dc.html",
+  "UI-149.dc.html",
+  "UI-149-dark-solid.dc.html",
+  "UI-150.dc.html",
+  "UI-150-dark-solid.dc.html",
+  "UI-151.dc.html",
+  "UI-151-dark-solid.dc.html",
+  "UI-152.dc.html",
+  "UI-152-dark-solid.dc.html",
+  "UI-153.dc.html",
+  "UI-153-dark-solid.dc.html",
+  "UI-154.dc.html",
+  "UI-154-dark-solid.dc.html",
+  "UI-155.dc.html",
+  "UI-155-dark-solid.dc.html",
+  "UI-156.dc.html",
+  "UI-156-dark-solid.dc.html",
+  "UI-157.dc.html",
+  "UI-157-dark-solid.dc.html",
+  "UI-158.dc.html",
+  "UI-158-dark-solid.dc.html",
+  "UI-159.dc.html",
+  "UI-159-dark-solid.dc.html",
+  "UI-160.dc.html",
+  "UI-160-dark-solid.dc.html",
+  "UI-161.dc.html",
+  "UI-161-dark-solid.dc.html",
+  "UI-162.dc.html",
+  "UI-162-dark-solid.dc.html",
+  "UI-163.dc.html",
+  "UI-163-dark-solid.dc.html",
+  "UI-164.dc.html",
+  "UI-164-dark-solid.dc.html",
+  "UI-165.dc.html",
+  "UI-165-dark-solid.dc.html",
+  "UI-166.dc.html",
+  "UI-166-dark-solid.dc.html",
+  "UI-167.dc.html",
+  "UI-167-dark-solid.dc.html",
+  "UI-168.dc.html",
+  "UI-168-dark-solid.dc.html",
+  "UI-169.dc.html",
+  "UI-169-dark-solid.dc.html",
+  "UI-170.dc.html",
+  "UI-170-dark-solid.dc.html",
+  "UI-171.dc.html",
+  "UI-171-dark-solid.dc.html",
+  "UI-172.dc.html",
+  "UI-172-dark-solid.dc.html",
+  "UI-173.dc.html",
+  "UI-173-dark-solid.dc.html",
+  "UI-174.dc.html",
+  "UI-174-dark-solid.dc.html",
+  "UI-175.dc.html",
+  "UI-175-dark-solid.dc.html",
+  "UI-176.dc.html",
+  "UI-176-dark-solid.dc.html",
+  "UI-177.dc.html",
+  "UI-177-dark-solid.dc.html",
+  "UI-178.dc.html",
+  "UI-178-dark-solid.dc.html",
+  "UI-179.dc.html",
+  "UI-179-dark-solid.dc.html",
+  "UI-180.dc.html",
+  "UI-180-dark-solid.dc.html",
+  "UI-181.dc.html",
+  "UI-181-dark-solid.dc.html",
+  "UI-182.dc.html",
+  "UI-182-dark-solid.dc.html",
+  "UI-183.dc.html",
+  "UI-183-dark-solid.dc.html",
+  "UI-184.dc.html",
+  "UI-184-dark-solid.dc.html",
+  "UI-185.dc.html",
+  "UI-185-dark-solid.dc.html",
+  "UI-186.dc.html",
+  "UI-186-dark-solid.dc.html",
+  "UI-004-desktop-dark-glass.dc.html",
+  "UI-005-desktop-dark-glass.dc.html",
+  "UI-009-desktop-dark-glass.dc.html",
+  "UI-026-desktop-dark-glass.dc.html",
+  "UI-029-desktop-dark-glass.dc.html",
+  "UI-004-desktop-dark-solid.dc.html",
+  "UI-005-desktop-dark-solid.dc.html",
+  "UI-009-desktop-dark-solid.dc.html",
+  "UI-026-desktop-dark-solid.dc.html",
+  "UI-029-desktop-dark-solid.dc.html",
+  "UI-004-desktop-light-glass.dc.html",
+  "UI-005-desktop-light-glass.dc.html",
+  "UI-009-desktop-light-glass.dc.html",
+  "UI-026-desktop-light-glass.dc.html",
+  "UI-029-desktop-light-glass.dc.html",
+  "UI-004-desktop-light-solid.dc.html",
+  "UI-005-desktop-light-solid.dc.html",
+  "UI-009-desktop-light-solid.dc.html",
+  "UI-026-desktop-light-solid.dc.html",
+  "UI-029-desktop-light-solid.dc.html"
+ ],
+ "pages": [],
+ "title": "Reps UI inventory and drawings"
+}

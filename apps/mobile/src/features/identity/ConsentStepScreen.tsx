@@ -1,20 +1,28 @@
 // SCR-057 Health consent (F-001; WP-065, ADR-028, D-487, D-494): "Sunt de acord" gives consent to the text version shown
 // (C-ID-07) and only a confirmed answer leaves the step (online-first, ADR-010); "Nu acum" leaves without giving it. The
-// server refuses journal writes without consent whatever this screen shows (F-003). The controller line is the approved
-// placeholder wording (D-491, D-502): the native release settings for the firm's name are an open question (Task 707).
+// server refuses journal writes without consent whatever this screen shows (F-003). The controller line names the firm
+// from the build (platform/controller.ts, EXPO_PUBLIC_CONTROLLER_NAME), like the privacy notice; until the owner sets a
+// name it is the approved placeholder wording (D-491, D-502) (Task 799).
 import { t, type MessageKey } from '@reps/i18n';
 import { AppText, Button, Screen } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import type { OperationId } from '@reps/shared/ids';
+import { CONTROLLER_PLACEHOLDER } from '@reps/shared/controller';
 import { newOperationId } from '../../platform/commands.ts';
+import { controller } from '../../platform/controller.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
 
 const TEXT: ReadonlyArray<MessageKey> = ['consent.intro', 'consent.purpose', 'consent.retention', 'consent.withdraw'];
 
-/** The name shown until the release settings carry the firm's (D-491); the same placeholder as the web's. */
-const CONTROLLER_PLACEHOLDER_NAME = 'REPS';
+/** The controller line: the firm's name from the build, else the approved placeholder wording; the web's twin. */
+function controllerLine(): string {
+  if (controller.ok && !controller.value.placeholders.includes('name')) {
+    return t('consent.controllerNamed', { name: controller.value.name });
+  }
+  return t('consent.controller', { name: CONTROLLER_PLACEHOLDER.name });
+}
 
 export function ConsentStepScreen() {
   const router = useRouter();
@@ -54,7 +62,7 @@ export function ConsentStepScreen() {
       {TEXT.map((key) => (
         <AppText key={key}>{t(key)}</AppText>
       ))}
-      <AppText>{t('consent.controller', { name: CONTROLLER_PLACEHOLDER_NAME })}</AppText>
+      <AppText>{controllerLine()}</AppText>
       {error ? <AppText accessibilityRole="alert">{t(error)}</AppText> : null}
       <Button label={busy ? t('state.loading') : t('consent.agree')} disabled={busy} onPress={() => void agree()} />
       <Button label={t('consent.notNow')} variant="secondary" onPress={leave} />

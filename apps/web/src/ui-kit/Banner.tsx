@@ -4,6 +4,7 @@
 // colour, never meaning of its own (WCAG 1.4.1).
 import type { ReactElement } from 'react';
 import { Button } from './Button.tsx';
+import { Icon, type IconName } from './Icon.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
 
 export interface BannerProps {
@@ -16,6 +17,9 @@ export interface BannerProps {
   disabled?: boolean;
 }
 
+/** One shape per tone, so the tone never rests on colour alone (WCAG 1.4.1). */
+const TONE_ICON: Record<BannerProps['tone'], IconName> = { info: 'info', warn: 'alert', ok: 'check', error: 'close' };
+
 export function Banner({ tone, text, action, dismiss, state = READY, disabled = false }: BannerProps): ReactElement {
   return (
     <div
@@ -26,6 +30,9 @@ export function Banner({ tone, text, action, dismiss, state = READY, disabled = 
     >
       {state.kind === 'ready' ? (
         <>
+          <span className="banner__icon">
+            <Icon name={TONE_ICON[tone]} />
+          </span>
           <p className="banner__text">{text}</p>
           <div className="banner__actions" inert={disabled || undefined}>
             {action ? (

@@ -3564,6 +3564,51 @@
       "answer": null,
       "was": [],
       "sources": []
+    },
+    {
+      "number": 853,
+      "title": "Design critique 2026-12-21: rebuild the web component and layout CSS from the design-system artifact as one epic, ahead of the F-099 to F-138 screens?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Yes, one epic, but after the F-099 to F-138 screens (owner, 2026-12-21). Task 890 holds it. Note: those screens are mostly not built (NOT_BUILT_FEATURES), so the rebuild waits on them; the owner may reorder.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 854,
+      "title": "Design critique 2026-12-21: how should the feature registry reflect the 37 drawn routes of F-099 to F-138 that have no code?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "List the features with no code in NOT_BUILT_FEATURES (owner, 2026-12-21). Done for 17 features whose epic tasks are all todo and that no code names.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 855,
+      "title": "Design critique 2026-12-21: may focus, ok, warn and error tokens be added to the design-system artifact and the repo copy regenerated?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Yes, edit the artifact (owner, 2026-12-21). Added to artifact project/tokens.json and packages/tokens (focus, ok, warn, error in four themes).",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 856,
+      "title": "Design critique 2026-12-21: which client is primary for design decisions, web or native?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Native first, web follows (owner, 2026-12-21). Parity gaps are tasks 896 to 901 on the native side.",
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 857,
+      "title": "Design critique 2026-12-21: unpause CI stage S5 (Playwright e2e) for the design checks (G-124)?",
+      "kind": "decision",
+      "status": "answered",
+      "answer": "Keep paused (owner, 2026-12-21). The goal runs the signed-out specs locally instead.",
+      "was": [],
+      "sources": []
     }
   ]
 }

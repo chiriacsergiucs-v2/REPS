@@ -189,15 +189,19 @@ button.chip {
   font-variant-numeric: tabular-nums;
 }
 .week__mark {
-  width: 6px;
-  height: 6px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
   border-radius: var(--radius-pill);
 }
+/* Two shapes, not two colours (WCAG 1.4.1): logged is a hollow ring, goal reached is a filled dot. */
 .week__day--logged .week__mark {
-  background: var(--fresh);
+  border: 2px solid var(--ink);
+  background: transparent;
 }
 .week__day--goal .week__mark {
-  background: var(--brand);
+  border: 2px solid var(--ink);
+  background: var(--ink);
 }
 
 .sheet {
@@ -226,19 +230,48 @@ button.chip {
   background: var(--surface-200);
 }
 .banner__text {
+  flex: 1;
   margin: 0;
 }
 .banner__actions {
   display: flex;
   gap: var(--space-1);
 }
+.banner__icon {
+  display: inline-flex;
+  flex: none;
+}
 .banner--ok {
-  border-color: var(--brand);
+  border-color: var(--ok);
+}
+.banner--ok .banner__icon {
+  color: var(--ok);
 }
 .banner--info {
-  border-color: var(--fresh);
+  border-color: var(--muted);
 }
-.banner--warn,
+.banner--info .banner__icon {
+  color: var(--ink);
+}
+.banner--warn {
+  border-color: var(--warn);
+}
+.banner--warn .banner__icon {
+  color: var(--warn);
+}
 .banner--error {
-  border-color: var(--accent);
+  border-color: var(--error);
+}
+.banner--error .banner__icon {
+  color: var(--error);
+}
+
+/* Glass surfaces (design-system artifact: glass-blur and glass-edge). Only where the appearance resolved to glass;
+   solid and reduced-transparency devices keep flat surfaces. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  [data-surface='glass'] :is(.card, .banner, .dialog) {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge);
+  }
 }

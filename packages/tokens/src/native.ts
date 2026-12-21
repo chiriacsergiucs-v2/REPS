@@ -7,7 +7,19 @@ export const THEME_IDS = ['dark-glass', 'dark-solid', 'light-glass', 'light-soli
 export type ThemeId = (typeof THEME_IDS)[number];
 export type ThemeScheme = 'dark' | 'light';
 export type ColorName =
-  'surface100' | 'surface200' | 'cardBorder' | 'ink' | 'muted' | 'brand' | 'brandInk' | 'accent' | 'fresh';
+  | 'surface100'
+  | 'surface200'
+  | 'cardBorder'
+  | 'ink'
+  | 'muted'
+  | 'brand'
+  | 'brandInk'
+  | 'accent'
+  | 'fresh'
+  | 'focus'
+  | 'ok'
+  | 'warn'
+  | 'error';
 export type SpacingName = 'space1' | 'space2' | 'space4' | 'space6';
 export type RadiusName = 'md' | 'lg' | 'pill';
 export type TextStyleName = 'display' | 'title' | 'body' | 'caption';
@@ -67,6 +79,10 @@ const raw = {
       brandInk: '#000000',
       accent: '#fa114f',
       fresh: '#1eeaef',
+      focus: '#92e82a',
+      ok: '#92e82a',
+      warn: '#ffb340',
+      error: '#ff6b87',
     },
   },
   'dark-solid': {
@@ -84,6 +100,10 @@ const raw = {
       brandInk: '#000000',
       accent: '#fa114f',
       fresh: '#1eeaef',
+      focus: '#92e82a',
+      ok: '#92e82a',
+      warn: '#ffb340',
+      error: '#ff6b87',
     },
   },
   'light-glass': {
@@ -104,6 +124,10 @@ const raw = {
       brandInk: '#000000',
       accent: '#fa114f',
       fresh: '#12c5cf',
+      focus: '#2f6b00',
+      ok: '#2f6b00',
+      warn: '#8a5a00',
+      error: '#c4002f',
     },
   },
   'light-solid': {
@@ -121,6 +145,10 @@ const raw = {
       brandInk: '#000000',
       accent: '#fa114f',
       fresh: '#12c5cf',
+      focus: '#2f6b00',
+      ok: '#2f6b00',
+      warn: '#8a5a00',
+      error: '#c4002f',
     },
   },
 } as const;

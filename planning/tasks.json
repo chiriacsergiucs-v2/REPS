@@ -38788,6 +38788,10 @@
         {
           "date": "2026-12-15",
           "note": "Partly done in pull request #175; the remaining screens, macro rings and the motion spec are Task 696."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Design critique of 2026-12-21: the evidence above cites styles.css, which Task 697 deleted; the look it describes is not on main. Replaced by Tasks 890 to 893."
         }
       ],
       "was": [],
@@ -38798,7 +38802,7 @@
       "title": "Fitness look on the remaining screens: macro rings, workout and coaching cards, motion spec",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "dropped",
       "needs": {
         "questions": [],
         "tasks": [
@@ -38816,6 +38820,10 @@
         {
           "date": "2026-12-15",
           "note": "Created from Task 695: the rest of the Fitness restyle."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Owner answer to Question 853 (design critique, 2026-12-21): the web look is rebuilt as Task 890; this task is replaced by it."
         }
       ],
       "was": [],
@@ -38874,6 +38882,10 @@
         {
           "date": "2026-12-15",
           "note": "Dropped by the owner after #176 removed the repo styling."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Design critique of 2026-12-21: the glass is picked up again as Task 891 (partly done) and Task 890."
         }
       ],
       "was": [],
@@ -39487,6 +39499,10 @@
         {
           "date": "2026-12-17",
           "note": "Built in pull request #223 (goal run, Epic 196). The tokens-native test was adjusted for the new file; no new test (D-729)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Design critique of 2026-12-21: the evidence above says a browser render was not verified. A browser render on 2026-12-21 showed the web has no component or layout CSS (Task 890); the tokens, themes and type reach the page, nothing else."
         }
       ],
       "was": [],
@@ -44546,6 +44562,337 @@
         {
           "date": "2026-12-21",
           "note": "Created in goal run ready-2026-12-21c when the owner selected F-030 and its prerequisite F-012 (scope change C5)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 890,
+      "title": "Rebuild the web component and layout CSS from the design-system artifact (shell, nav, button, field, row, list, dialog, states and each domain's classes), after the F-099 to F-138 screens",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          853
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Every class name used in apps/web/src has a CSS rule, in four themes.",
+          "Buttons, fields and nav items are at least 44 px high; the sign-in screen at 390 px looks like drawing UI-001.",
+          "Glass nav, sheets and top bar; safe-area offsets on fixed bars."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Owner answer to Question 853: after the F-099 to F-138 screens. Replaces Task 696. Evidence of the gap: 207 of 244 class names have no rule; a browser check of /autentificare at 390 px showed a default button with min-height 0 (docs/goal-progress.md, Design critique section)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 891,
+      "title": "Glass on every web surface: nav, sheets and top bar (cards, banners, chips and dialogs done)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          890
+        ],
+        "legal": [],
+        "acceptance": [
+          "The glass blur and specular edge apply to the nav, sheets and top bar in the glass surface only; solid and reduced transparency stay flat."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #419: backdrop-filter and glass-edge on .card, .banner, .chip, .dialog and the chosen week day under [data-surface='glass'] (apps/web/src/ui-kit/kit.css). Not verified: CI, a browser render of a signed-in screen. Remaining: nav, sheets, top bar (need Task 890's rules).",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 892,
+      "title": "Safe areas on fixed web bars (body padding done; nav, top bar and sheets remain)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "partly done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          890
+        ],
+        "legal": [],
+        "acceptance": [
+          "The bottom nav and sheets clear the home indicator and the notch on an installed iPhone."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #419: body padding with env(safe-area-inset-*) in apps/web/src/ui-kit/tokens.css. Not verified: a device or emulated render. Remaining: fixed nav, top bar, sheets (Task 890).",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 893,
+      "title": "Contrast and non-colour cues on the web kit: focus ring, banner tones, week dots, semantic tokens",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [
+          855
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Focus ring and state borders are 3:1 or more in four themes.",
+          "Banner tones differ by an icon, not colour alone; week marks differ by shape."
+        ],
+        "tests": []
+      },
+      "evidence": "Pull request #419: tokens focus, ok, warn, error added to the artifact (project/tokens.json) and packages/tokens (pnpm tokens:check passes); --focus-ring uses --focus; banner icons per tone (Banner.tsx); hollow and filled week marks (kit.css). Contrast ratios computed in the session: focus and ok #2f6b00 5.7 to 6.5:1 on light, warn #8a5a00 5.2 to 5.9:1, error #c4002f 5.4 to 6.2:1. Not verified: CI, a browser render, the accessibility scan (T-191). Uncovered: planning/test-gaps.md row.",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 894,
+      "title": "Run the web design checks after the rebuild and close Tasks 758, 759 and 214",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          857
+        ],
+        "tasks": [
+          890
+        ],
+        "legal": [],
+        "acceptance": [
+          "Signed-out layout, accessibility and target-size specs pass on the rebuilt build; tablet widths 768 and 820 px checked."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 895,
+      "title": "Regenerate stale light drawings (UI-010, UI-036, UI-139) and add light themes for UI-147 to UI-186",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Light glass and light solid drawings exist for the listed screens, generated from the dark ones by drawings/themes.py; contrast marked unverified by a person."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 896,
+      "title": "Native screens: nutrition report, saved meals, nutrient analysis, personal foods, meal ideas and routine items (parity with web SCR-064, 066, 067, 072, 090, 068)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          856
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Each screen exists in apps/mobile with the web's states, text keys and feature constant."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 897,
+      "title": "Native screens: weekly summary and history (web SCR-063, SCR-065)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          856
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Both screens exist in apps/mobile."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 898,
+      "title": "Native screens: notification and reminder settings (web /setari/notificari, /setari/mementouri)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          856
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Both settings screens exist in apps/mobile."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 899,
+      "title": "Native screens: training schedule and reassign sets (web SCR-081, SCR-070)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          856
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "Both screens exist in apps/mobile."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 900,
+      "title": "Native screens: activity file import (source, file, preview)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          856
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The three activity import screens exist in apps/mobile."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 901,
+      "title": "Native admin screen (web SCR-061)",
+      "epic": 1,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [
+          856
+        ],
+        "tasks": [],
+        "legal": [],
+        "acceptance": [
+          "The admin dashboard screen exists in apps/mobile for admins."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-21",
+          "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
         }
       ],
       "was": [],

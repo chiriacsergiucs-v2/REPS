@@ -280,7 +280,7 @@ Owner asked for the D-729 catch-up; tests were written for the deferred rows of 
 - Rows left in `planning/test-gaps.md` (8): Task 699 seed (own transaction, needs the auth service), Task 722 invitation screen after sign-in, Task 237 first superset from the menu, Task 758 and 759 44 px targets (web and native), Task 214 tablet pass (needs the local stack), Tasks 281 and 313 (product defect below).
 - Product defects found, not fixed (each needs a task):
   - Tasks 281, 313: `food_search_library` and `food_meal_ideas` are security invoker but call `private.ok`, `private.err` and `private.library_recipe_json`, which API roles cannot execute; every signed-in call answers 42501. Needs security definer or a grant.
-  - The web kit `Button` has no CSS (`.btn` styling removed in #176): buttons render about 21 px high, so a 44 px target check fails (Task 758 toolbar, T-196, A-10).
+  - The web kit `Button` has no CSS (`.btn` styling removed in #176): buttons render about 21 px high, so a 44 px target check fails (Task 758 toolbar, T-196, A-10). Fix task: Task 890 (design critique of 2026-12-21).
   - `supersetParts.menuItems` filters on `groupOfExercise(...) !== mine`, so two ungrouped exercises never get "Grupează cu" (Task 237).
   - Task 722: `use-invitation-links.ts` calls `replace('/invitation')` after sign-in, but under the expo-router harness the navigation ends on the first app route; may be a harness artifact, unverified in the real app.
   - Recall sheet over `/jurnal`: axe `landmark-unique` (the sheet region names repeat the journal's).
@@ -303,3 +303,24 @@ Set aside: 99, 184 (owner decision first); 188 (owner accepts the ADR-034 revisi
 
 - Not run: `pnpm test:sql` (no Docker daemon). The new migrations were applied in order and exercised on a throwaway Postgres 16 with stubs of the `auth` schema and the API roles; CI S3 runs the real SQL tests. Tests are deferred (D-729), rows in `planning/test-gaps.md`.
 - Owner to confirm: Task 142 is owner-only until an ADR (Task 888); an empty ingredient list is refused; Task 314 follows the shipped C-FO-63 (the database computes the remaining energy), not the older wording of acceptance 1; no edit or delete command for servings (Task 193).
+
+## Design critique (goal `goals/design-critique-2026-12-21.md`, 2026-12-21)
+
+Request: "Use goal runner to create a goal for covering everything within the design critic", run with auto merge. One fixed branch, one pull request (#419). Plan: sequential by the main session (shared files `kit.css` and planning records; no parallel batch).
+
+Owner answers (Questions 853 to 857): web rebuild as one epic but after the F-099 to F-138 screens (Task 890); list unbuilt features in `NOT_BUILT_FEATURES` (done for 17); add focus, ok, warn and error tokens to the artifact (done in the artifact and `packages/tokens`); native first, web follows (Tasks 896 to 901); keep S5 paused.
+
+| Task | Result |
+| --- | --- |
+| D1 questions and planning tasks | 5 questions answered; Tasks 890 to 901 created; Tasks 696 dropped, 695, 698, 714 corrected by history note |
+| D2, D3 web CSS rebuild | not built, owner order (Task 890) |
+| D4 glass and safe areas | partly built: glass on card, banner, chip, dialog; body safe-area padding (Tasks 891, 892); nav, sheets and top bar wait for Task 890 |
+| D5 contrast and cues | built (Task 893) |
+| D6 native parity | `docs/ui-inventory/parity.md`; Tasks 896 to 901 |
+| D7 browser checks | baseline run recorded in `docs/ui-inventory/browser-check-2026-12-21.md`: 3 passed, 4 failed, signed-in specs not run; Tasks 758, 759, 214 stay open (Task 894) |
+| D8 drawings and token name | token copy renamed to the artifact's name "Ritm"; drawings not regenerated (Task 895) |
+| D9 ledger | inventory header corrected and `web code` column added; `NOT_BUILT_FEATURES` filled; test-gap rows added |
+
+- Not run: signed-in browser specs (no local stack), `pnpm test:sql`. Two tests in `tests/research/workspace-progress.test.mjs` fail on a shallow clone with and without this change (G-127 git revision reader).
+- Conflict to note: the owner order puts the web rebuild after screens that are now listed as not built, so Task 890 has no start date until those screens are scheduled.
+

@@ -5,7 +5,7 @@
 
 :root {
   --target: 44px;
-  --focus-ring: 2px solid var(--brand);
+  --focus-ring: 2px solid var(--focus);
 }
 
 /* Base: the page, the focus ring and reduced motion. Components style themselves from the tokens above. */
@@ -17,6 +17,12 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+/* viewport-fit=cover (index.html) puts the page under the notch and the home indicator: keep content inside the safe area. */
+body {
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+    env(safe-area-inset-left, 0);
 }
 
 body {

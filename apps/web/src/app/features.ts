@@ -110,12 +110,32 @@ export type FeatureId = (typeof ELIGIBLE_FEATURES)[number] | (typeof NOT_SELECTE
 export const AWAITING_SELECTION: ReadonlyArray<FeatureId> = ['F-046', 'F-049'];
 
 /**
- * Selected into the scope but with no code behind them yet: none. The owner moved every selected feature into the
- * enabled set on 2026-12-20 (F-099 to F-136, D-735), which #337 had taken out; the start-chunk cost is paid by the
- * budget of D-735 until Task 765 decides what stays in the start chunk. A feature with no code behind it is enabled
- * without effect. An unbuilt feature added later is listed here until its code exists.
+ * Selected into the scope but with no code behind them yet (owner answer of 2026-12-21, design critique: list them; this
+ * revises the D-735 choice of 2026-12-20 that emptied the list). Each has an epic whose tasks are all `todo` and no code,
+ * route or constant that names it (`planning/tasks.json`, checked 2026-12-21): F-100 to F-106, F-115, F-118, F-119, F-122,
+ * F-127, F-129, F-132, F-134, F-136 and F-138. Other selected features whose screens are drawn but not built (F-109, F-110, F-123, F-124, F-125, F-128, F-130, F-133, F-135) have at least one done task (a model, a migration or a part of the screen), so they stay out of this list. Listing a feature here keeps the registry true; its drawn screens in
+ * `docs/ui-inventory/inventory.md` stay drawn, not built. When a feature gets code, remove its id from this list in the
+ * same pull request.
  */
-export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = [];
+export const NOT_BUILT_FEATURES: ReadonlyArray<FeatureId> = [
+  'F-100',
+  'F-101',
+  'F-102',
+  'F-103',
+  'F-104',
+  'F-105',
+  'F-106',
+  'F-115',
+  'F-118',
+  'F-119',
+  'F-122',
+  'F-127',
+  'F-129',
+  'F-132',
+  'F-134',
+  'F-136',
+  'F-138',
+];
 
 /** Enabled in this build: every selected feature that is built and not awaiting selection (the 27 of FLOW 10 plus the C5 additions that have code). */
 export const ENABLED_FEATURES: ReadonlyArray<FeatureId> = ELIGIBLE_FEATURES.filter(

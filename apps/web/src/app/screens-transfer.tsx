@@ -6,6 +6,7 @@ import { useMemo, type ReactElement } from 'react';
 import {
   activityData,
   ActivityFileScreen,
+  ActivitySourceScreen,
   ColumnsScreen,
   ExercisesScreen,
   ExportScreen,
@@ -75,10 +76,10 @@ function useActivityContext(): ActivityContext | null {
   }, [account, online, navigate]);
 }
 
-function ActivityRoute({ routeId }: { routeId: 'RT-47' }): ReactElement | null {
+function ActivityRoute({ routeId }: { routeId: 'RT-47' | 'RT-48' }): ReactElement | null {
   const ctx = useActivityContext();
   if (!ctx) return null;
-  return routeId === 'RT-47' ? <ActivityFileScreen ctx={ctx} /> : null;
+  return routeId === 'RT-47' ? <ActivityFileScreen ctx={ctx} /> : <ActivitySourceScreen ctx={ctx} />;
 }
 
 function ExportRoute(): ReactElement | null {
@@ -122,7 +123,7 @@ export function transferScreen(routeId: string): ReactElement | null {
       </RouteGuard>
     );
   }
-  if (__FEATURE_F_126__ && routeId === 'RT-47') {
+  if (__FEATURE_F_126__ && (routeId === 'RT-47' || routeId === 'RT-48')) {
     return (
       <RouteGuard auth="signedIn" features={['F-126']}>
         <ActivityRoute routeId={routeId} />

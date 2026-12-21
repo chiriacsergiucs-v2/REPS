@@ -176,6 +176,8 @@ Feature gate = the feature ids that must be enabled in `src/app/features.ts` (AD
 | RT-46 | `/antrenamente/exercitiu/:id/muta-seturi` | SCR-070 | S | client | F-054 | strength | `:id` |
 | RT-70 | `/setari/notificari` | SCR-111 | S | any signed-in | F-009 | app (composes identity) | — |
 | RT-71 | `/setari/mementouri` | SCR-112 | S | client | F-009, F-040 | app (composes food, identity) | — |
+| RT-47 | `/cont/activitati/import` | SCR-099 | S | client | F-126 | transfer | — |
+| RT-48 | `/cont/activitati` | SCR-099 | S | client | F-126 | transfer | — |
 
 Dialog screens (no route, opened over a parent route; they push one history entry so the system Back closes them,
 section 6):

@@ -174,7 +174,12 @@ insert into tap.exposed_function values
 -- coaching digest (Task 300, F-072); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.coaching_digest_list()'),                                   -- C-CH-19 (Task 300)
-  ('public.coaching_mark_client_seen(uuid,jsonb)');                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
+  ('public.coaching_mark_client_seen(uuid,jsonb)');
+-- activity source preference and imported activities (Task 277, F-126); one statement of its own.
+insert into tap.exposed_function values
+  ('public.transfer_set_activity_source_preference(uuid,text,text)'),
+  ('public.transfer_list_imported_activities()'),
+  ('public.transfer_list_activity_source_preferences()');                    -- C-CH-20 (Task 300)                                     -- WS-24 work-package request
 
 create view tap.funcs as
   select p.oid, n.nspname, p.proname, p.prosecdef, p.proconfig, p.prosrc,

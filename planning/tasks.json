@@ -19522,7 +19522,7 @@
       "title": "Add the FIT file parsing model",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19539,7 +19539,7 @@
           "T-181"
         ]
       },
-      "evidence": "",
+      "evidence": "fit-file-parser 6.2.12 (MIT) in apps/web; domain-transfer model/fit.ts; tests deferred (D-729).",
       "history": [
         {
           "date": "2026-12-20",
@@ -19561,7 +19561,7 @@
       "title": "Add the activity import screens",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19581,7 +19581,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "ActivityFileScreen at /cont/activitati/import (RT-47); tests deferred (D-729).",
       "history": [
         {
           "date": "2026-12-20",
@@ -19603,7 +19603,7 @@
       "title": "Add the activity source and preference screen",
       "epic": 129,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -19621,7 +19621,7 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092300; ActivitySourceScreen (RT-48); tests deferred (D-729); kinds open.",
       "history": [
         {
           "date": "2026-12-20",

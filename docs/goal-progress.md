@@ -287,3 +287,16 @@ Owner asked for the D-729 catch-up; tests were written for the deferred rows of 
 - Task 64 pre-migration dump test uses stand-in `pg_dump`, `psql` and `pg_restore`; a real dump against a database stays a manual check.
 - Gap rows: the stray duplicate copies of covered rows were removed here.
 - Not run locally: `pnpm test:sql` (no Docker daemon); CI S3 sql ran every new SQL file. Full `pnpm test`: CI S1 and S2 per pull request.
+
+## Ready tasks without owner input (goal `goals/ready-2026-12-21.md`, 2026-12-21)
+
+Request: "all ready tasks with no user interaction needed", auto merge. 34 ready in v1 on 2026-12-21; 9 built in 2 waves (one branch, one pull request per wave, the environment fixes the branch), 25 set aside. Plan (D-730): sequential by the main session; parallel not chosen (one fixed branch, small tasks that share `packages/domain-food` and migrations). Actual tokens: unverified.
+
+Set aside: 99, 184 (owner decision first); 188 (owner accepts the ADR-034 revision); 132 (no smoothing factor, Question 788); 160 (Question 101 and acceptance 2 conflict); 200 (needs the routine entity, Tasks 766 and 767); 202, 231, 294 (unblock goal); 214 (local stack); 225 (facts outside the repository); 228, 694 (settings goal); 232 (F-039 not selected); 242 (Question 62); 247 (F-059 not selected); 253 (decoder dependency, CSP); 278 (stage S5 paused); 317 (scaling factors, Question 820); 328 (provider secret, legal item 42); 334 (no scan screen or catalog lookup); 699, 706, 716 (owner or device action); 758 (owner check); 873 (draw-screens goal).
+
+| Wave | Pull request | Tasks | Result |
+| ---- | ------------ | ----- | ------ |
+| W1 | pending | 140, 193, 142 (owner-only, trainer read to Task 888), 314, new Task 887 (42501 fix of Tasks 281 and 313) | built |
+
+- Not run: `pnpm test:sql` (no Docker daemon). The new migrations were applied in order and exercised on a throwaway Postgres 16 with stubs of the `auth` schema and the API roles; CI S3 runs the real SQL tests. Tests are deferred (D-729), rows in `planning/test-gaps.md`.
+- Owner to confirm: Task 142 is owner-only until an ADR (Task 888); an empty ingredient list is refused; Task 314 follows the shipped C-FO-63 (the database computes the remaining energy), not the older wording of acceptance 1; no edit or delete command for servings (Task 193).

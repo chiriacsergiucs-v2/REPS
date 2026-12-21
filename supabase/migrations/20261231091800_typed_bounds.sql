@@ -23,6 +23,12 @@ begin
   if (p_entry->>'labelEnergyValue')::numeric > 100000 then
     o_error := private.err('invalid', '{"field":"labelEnergyValue","code":"too_large"}'); return;
   end if;
+  if char_length(btrim(coalesce(p_entry->>'foodName', ''))) > 2000 then
+    o_error := private.err('invalid', '{"field":"foodName","code":"too_long"}'); return;
+  end if;
+  if (p_entry->>'labelEnergyValue')::numeric > 100000 then
+    o_error := private.err('invalid', '{"field":"labelEnergyValue","code":"too_large"}'); return;
+  end if;
   if coalesce(p_route, '') not in ('manual', 'energy_only', 'copy') then
     o_error := private.err('invalid', '{"field":"route","code":"required"}'); return;
   end if;
@@ -79,6 +85,9 @@ begin
   if o_energy > 100000 then
     o_error := private.err('invalid', '{"field":"energyValue","code":"too_large"}'); return;
   end if;
+  if o_energy > 100000 then
+    o_error := private.err('invalid', '{"field":"energyValue","code":"too_large"}'); return;
+  end if;
   if p_entry->>'journalDate' is null then                                                          -- BR-010
     o_error := private.err('invalid', '{"field":"journalDate","code":"required"}'); return;
   end if;
@@ -99,6 +108,7 @@ begin
   if v_name = '' then                                                        -- F-007 E1
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
   end if;
+  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   v_key := private.strength_name_key(v_name);
@@ -140,6 +150,7 @@ begin
   end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
+  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   v_key := private.strength_name_key(v_name);
   select id into v_other from public.strength_exercises
    where client_id = auth.uid() and name_key = v_key and id <> e.id;
@@ -166,6 +177,7 @@ begin
   if v_name = '' then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"required"}'));
   end if;
+  if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(v_name) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   v_key := private.strength_name_key(v_name);
@@ -201,6 +213,7 @@ begin
   end if;
   if char_length(v_body) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
   if char_length(v_body) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
+  if char_length(v_body) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
   if not exists (select 1 from public.strength_exercises where id = p_exercise_id and client_id = auth.uid()) then
     return private.op_finish(p_operation_id, private.err('not_found'));
   end if;
@@ -232,6 +245,7 @@ begin
   v_prior := private.op_begin(p_operation_id, 'strength_set_exercise_equipment', jsonb_build_object(
     'exercise_id', p_exercise_id, 'base_revision', p_base_revision, 'tags', p_tags));
   if v_prior is not null then return v_prior; end if;
+  if jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"tags","code":"too_many"}')); end if;
   if jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"tags","code":"too_many"}')); end if;
   if jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"tags","code":"too_many"}')); end if;
 
@@ -268,6 +282,7 @@ begin
   if v_prior is not null then return v_prior; end if;
   if jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"tags","code":"too_many"}')); end if;
   if jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"tags","code":"too_many"}')); end if;
+  if jsonb_typeof(p_tags) = 'array' and jsonb_array_length(p_tags) > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"tags","code":"too_many"}')); end if;
 
   if p_base_revision is null then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"baseRevision","code":"required"}'));
@@ -301,6 +316,7 @@ begin
   if v_prior is not null then return v_prior; end if;
   if char_length(btrim(coalesce(p_label, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"label","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_label, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"label","code":"too_long"}')); end if;
+  if char_length(btrim(coalesce(p_label, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"label","code":"too_long"}')); end if;
 
   v_label := nullif(btrim(normalize(coalesce(p_label, ''), NFC)), '');
   if v_label is null then
@@ -328,6 +344,7 @@ begin
   v_prior := private.op_begin(p_operation_id, 'coaching_edit_note', jsonb_build_object(
     'note_id', p_note_id, 'base_revision', p_base_revision, 'body', p_body));
   if v_prior is not null then return v_prior; end if;
+  if char_length(btrim(coalesce(p_body, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_body, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_body, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
 
@@ -368,6 +385,7 @@ begin
   v_prior := private.op_begin(p_operation_id, 'coaching_publish_note', jsonb_build_object(
     'session_id', p_session_id, 'reviewed_revision', p_reviewed_revision, 'body', p_body));
   if v_prior is not null then return v_prior; end if;                              -- AC-F022-05
+  if char_length(btrim(coalesce(p_body, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_body, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_body, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"body","code":"too_long"}')); end if;
 
@@ -422,6 +440,7 @@ begin
   if v_prior is not null then return v_prior; end if;
   if char_length(btrim(coalesce(p_display_name, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"displayName","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_display_name, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"displayName","code":"too_long"}')); end if;
+  if char_length(btrim(coalesce(p_display_name, ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"displayName","code":"too_long"}')); end if;
 
   -- D-423: null or blank clears it; stored NFC-normalized and trimmed (data-model.md §2 Text).
   v_name := nullif(btrim(normalize(coalesce(p_display_name, ''), NFC)), '');
@@ -444,6 +463,7 @@ begin
   if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
   v_prior := private.op_begin(p_operation_id, 'food_save_personal_food', coalesce(p_food, '{}'::jsonb));
   if v_prior is not null then return v_prior; end if;
+  if char_length(btrim(coalesce(p_food->>'name', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_food->>'name', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_food->>'name', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"name","code":"too_long"}')); end if;
 
@@ -536,6 +556,7 @@ begin
   if v_prior is not null then return v_prior; end if;
   if char_length(btrim(coalesce(p_item->>'foodName', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"foodName","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_item->>'foodName', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"foodName","code":"too_long"}')); end if;
+  if char_length(btrim(coalesce(p_item->>'foodName', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"foodName","code":"too_long"}')); end if;
 
   v_basis := p_item->>'basis';
   if v_basis is null or v_basis not in ('per_100_g', 'per_100_ml', 'per_serving') then
@@ -612,6 +633,7 @@ begin
   if v_prior is not null then return v_prior; end if;
   if char_length(btrim(coalesce(p_report->>'description', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"description","code":"too_long"}')); end if;
   if char_length(btrim(coalesce(p_report->>'description', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"description","code":"too_long"}')); end if;
+  if char_length(btrim(coalesce(p_report->>'description', ''))) > 2000 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"description","code":"too_long"}')); end if;
 
   if p_report is null or jsonb_typeof(p_report) is distinct from 'object' then
     return private.op_finish(p_operation_id, private.err('invalid', '{"field":"report","code":"required"}'));
@@ -654,4 +676,65 @@ begin
   return private.op_finish(p_operation_id, private.ok(jsonb_build_object(
     'reportId', v_report.id, 'description', v_report.description, 'photos', v_photos,
     'createdAt', v_report.created_at)));
+end $$;
+
+-- body of food_save_meal_labels, as in 20261230010100_food_meal_labels.sql
+create or replace function public.food_save_meal_labels(p_operation_id uuid, p_input jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_prior jsonb; v_label jsonb; v_text text; v_idx integer := 0; v_texts text[] := '{}'; v_base integer;
+  v_cur integer; v_next integer; v_result jsonb;
+begin
+  if auth.uid() is null then return private.err('unauthenticated'); end if;
+  if p_operation_id is null then return private.err('invalid', '{"field":"operationId","code":"required"}'); end if;
+  v_prior := private.op_begin(p_operation_id, 'food_save_meal_labels', coalesce(p_input, '{}'::jsonb));
+  if v_prior is not null then return v_prior; end if;
+  if jsonb_typeof(p_input->'labels') = 'array' and jsonb_array_length(p_input->'labels') > 50 then return private.op_finish(p_operation_id, private.err('invalid', '{"field":"labels","code":"too_many"}')); end if;
+
+  if jsonb_typeof(p_input->'labels') is distinct from 'array' or jsonb_array_length(p_input->'labels') = 0 then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"labels","code":"required"}'));
+  end if;
+  if jsonb_typeof(p_input->'baseRevision') is distinct from 'number'
+     or (p_input->>'baseRevision') !~ '^\d{1,9}$' then
+    return private.op_finish(p_operation_id, private.err('invalid', '{"field":"baseRevision","code":"required"}'));
+  end if;
+  v_base := (p_input->>'baseRevision')::integer;
+
+  for v_label in select value from jsonb_array_elements(p_input->'labels') loop
+    v_idx := v_idx + 1;
+    if jsonb_typeof(v_label) is distinct from 'string' then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'labels', 'code', 'required', 'index', v_idx)));
+    end if;
+    v_text := btrim(v_label #>> '{}');
+    if v_text = '' then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'labels', 'code', 'required', 'index', v_idx)));
+    end if;
+    if char_length(v_text) > 40 then
+      return private.op_finish(p_operation_id, private.err('invalid',
+        jsonb_build_object('field', 'labels', 'code', 'too_long', 'max', 40, 'index', v_idx)));
+    end if;
+    v_texts := v_texts || v_text;
+  end loop;
+
+  -- One save of a client's set at a time: held until this transaction ends, so two saves never both pass the check.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('food_save_meal_labels:' || auth.uid()::text, 0));
+  select coalesce(max(l.revision), 0) into v_cur from public.food_meal_labels l where l.client_id = auth.uid();
+  if v_cur <> v_base then
+    return private.op_finish(p_operation_id, private.err('stale_revision', jsonb_build_object(
+      'currentRevision', v_cur,
+      'current', (select coalesce(jsonb_agg(l.label order by l.position), '[]'::jsonb)
+                    from public.food_meal_labels l where l.client_id = auth.uid()))));
+  end if;
+
+  v_next := v_cur + 1;
+  delete from public.food_meal_labels where client_id = auth.uid();
+  insert into public.food_meal_labels (client_id, position, label, revision, last_operation_id)
+  select auth.uid(), t.ord::integer, t.label, v_next, p_operation_id
+    from unnest(v_texts) with ordinality as t(label, ord);
+
+  v_result := private.ok(jsonb_build_object('labels', to_jsonb(v_texts), 'revision', v_next));
+  return private.op_finish(p_operation_id, v_result);
 end $$;

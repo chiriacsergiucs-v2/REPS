@@ -81,7 +81,11 @@ export function RecallSheet({
       disabled={saving}
       footer={
         <>
-          <Button variant="primary" onPress={() => dismiss(() => afterDialogClosed(() => navigate(PATHS.weekly)))} busy={saving}>
+          <Button
+            variant="primary"
+            onPress={() => dismiss(() => afterDialogClosed(() => navigate(PATHS.weekly)))}
+            busy={saving}
+          >
             {t('recall.open')}
           </Button>
           <Button variant="secondary" onPress={() => dismiss()} busy={saving}>

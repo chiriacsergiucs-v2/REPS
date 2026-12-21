@@ -148,7 +148,7 @@ describe('formatFoodExportCsv', () => {
       headers,
       TODAY,
     );
-    expect(lines(out.text)[1]).toBe(`${ID1},2026-12-08,,60,per_100_g,,,90,kcal,,0,,,`);
+    expect(lines(out.text)[1]).toBe(`${ID1},2026-12-08,,60,per_100_g,,,90,kcal,,0,,,,,,,,,`);
   });
 
   test('no entries gives the header row only', () => {
@@ -175,7 +175,7 @@ describe('formatFoodExportCsv', () => {
     expect(parsed.value.rows).toHaveLength(3);
     expect(parsed.value.rows[0]).toEqual([...FOOD_EXPORT_COLUMNS]);
     expect(parsed.value.rows[1]?.[2]).toBe('Iaurt');
-    expect(parsed.value.rows[1]?.[12]).toBe('90');
+    expect(parsed.value.rows[1]?.[18]).toBe('90');
     expect(parsed.value.rows[2]?.[0]).toBe(ID2);
     expect(parsed.value.rows[2]?.[2]).toBe('Ovăz, "bio"\n=1+1');
     expect(parsed.value.rows[2]?.[9]).toBe('');

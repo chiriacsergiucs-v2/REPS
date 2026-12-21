@@ -76,10 +76,7 @@ function fakeActivity(seed: ActivityEntry[] = []) {
     async listActivities(from, to) {
       state.listCalls += 1;
       return ok(
-        [...rows.values()].filter(
-          (r) =>
-            r.deletedAt === null && r.activityDate >= from && r.activityDate <= to,
-        ),
+        [...rows.values()].filter((r) => r.deletedAt === null && r.activityDate >= from && r.activityDate <= to),
       );
     },
   };

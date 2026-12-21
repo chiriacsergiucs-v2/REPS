@@ -3424,19 +3424,21 @@
       "number": 839,
       "title": "Ledger A6-5 and A7-5: what is the maximum number of rows a single CSV import (transfer_import_batch) and activity import (transfer_import_activities) may carry?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: 5,000 rows per call for transfer_import_batch and transfer_import_activities (Task 850).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 840,
       "title": "Ledger A7-12: what upper limits apply to free text, tag arrays, meal-label arrays, saved-meal lines and energy values across food, strength and coaching tables?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: free text 2,000 characters, tag arrays 50 items, saved meal lines 100, energy 100,000 (Task 857).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 841,
@@ -3451,55 +3453,61 @@
       "number": 842,
       "title": "Ledger A7-13: should the food export (BR-037) include fibre, sugars, salt, saturated fat, cholesterol and sodium, or only energy and the three macros?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: the food export carries every stored nutrient (Task 858).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 843,
       "title": "Ledger A1-8: when a nutrient has a target but no entry carries it, should progress show \"0 din <target>\" or \"not entered\" (BR-008 says empty is unknown, never 0)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: a nutrient with no entered value shows 'not entered', not '0' (Task 822).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 844,
       "title": "Ledger A3-12: are the strength dialogs (create exercise, rename, reminder, rest timer, plates, deletes) exempt from BR-019 operation-id reuse on retry?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: no exemption; strength dialogs reuse one operation id per intent (BR-019, Task 833).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 845,
       "title": "Ledger A2-17: the mobile app locks userInterfaceStyle to dark while the app offers Sistem, Luminos and Întunecat; should it follow the phone (automatic)?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: mobile userInterfaceStyle is automatic (Task 829).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 846,
       "title": "Ledger A4-19: the web invitation label is sent untrimmed; should the client trim it, or does consent_create_invitation trim on the server?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Fact, not an owner choice: the invitation SQL already trims (20261214130210_invitation_expiry.sql:25, btrim(normalize(...))); no change needed (Task 845).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 847,
       "title": "Ledger A10-9: the dashboard widget config id check accepts any UUID version and variant while parseUuid is strict; which rule is intended?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: use parseUuid everywhere (Task 872).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 848,

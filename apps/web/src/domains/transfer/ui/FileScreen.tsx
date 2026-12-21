@@ -95,7 +95,10 @@ export function FileScreen({ ctx }: { ctx: TransferContext }): ReactElement {
   // Parsed once per file and delimiter, not on every render (A4-15).
   const text = file?.text;
   const delimiter = format.delimiter;
-  const table = useMemo(() => (text !== undefined && delimiter ? parseCsvText(text, delimiter) : null), [text, delimiter]);
+  const table = useMemo(
+    () => (text !== undefined && delimiter ? parseCsvText(text, delimiter) : null),
+    [text, delimiter],
+  );
   const unreadable = state.unreadable || (table !== null && !table.ok);
   const headerRow = format.headerRow === true;
   const header = headerRow && table?.ok ? (table.value.rows[0] ?? null) : null;

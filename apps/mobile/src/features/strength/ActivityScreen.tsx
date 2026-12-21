@@ -36,7 +36,10 @@ import { inputText } from './shared.ts';
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
   const max = activityProblemMax(problem);
-  return tActivityText(activityProblemKey(problem), max === null ? undefined : { max: formatDecimal(String(max) as Decimal) });
+  return tActivityText(
+    activityProblemKey(problem),
+    max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
+  );
 }
 
 type Values = {
@@ -372,9 +375,7 @@ export function ActivityScreen() {
             onChangeText={(steps) => set({ steps })}
             {...problemOf('steps')}
           />
-          {measuresProblem ? (
-            <StatusBanner tone="error" message={problemMessage(measuresProblem)} />
-          ) : null}
+          {measuresProblem ? <StatusBanner tone="error" message={problemMessage(measuresProblem)} /> : null}
           <NoteField
             label={tActivity('activity.field.note')}
             value={form.values.note}

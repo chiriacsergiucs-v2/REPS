@@ -177,7 +177,8 @@ export function EditControls({ ctx }: { ctx: EditContext }): ReactElement {
     setAdding(false);
     setChoosing(null);
     if (!next.ok) {
-      if (next.error.kind === 'too_many_widgets') toast.show({ text: tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) }), tone: 'info' });
+      if (next.error.kind === 'too_many_widgets')
+        toast.show({ text: tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) }), tone: 'info' });
       return;
     }
     dashboard.change(next.value, id);

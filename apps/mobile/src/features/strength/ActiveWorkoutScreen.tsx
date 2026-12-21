@@ -105,9 +105,16 @@ function RestTimerPanel(props: {
       if (!valid.ok) return setError(t('timer.durationInvalid'));
       duration = valid.value;
     }
-    const timerInput = { exerciseId: exercise.id, baseRevision: timer?.revision ?? 0, enabled, durationSeconds: duration };
-    const done = await runWithPending(pendingKey(accountId, 'strength_rest_timer', exercise.id), timerInput, (operationId) =>
-      strengthData.setRestTimer(timerInput, { operationId, accountId }),
+    const timerInput = {
+      exerciseId: exercise.id,
+      baseRevision: timer?.revision ?? 0,
+      enabled,
+      durationSeconds: duration,
+    };
+    const done = await runWithPending(
+      pendingKey(accountId, 'strength_rest_timer', exercise.id),
+      timerInput,
+      (operationId) => strengthData.setRestTimer(timerInput, { operationId, accountId }),
     );
     if (!done.ok) return setError(commandText(done.error));
     onChanged(done.value);

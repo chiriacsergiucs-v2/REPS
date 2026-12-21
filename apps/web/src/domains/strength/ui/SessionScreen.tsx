@@ -164,13 +164,12 @@ export function SessionScreen({
         onPress: () =>
           void sendOnce(accountId, 'restoreSession', { id: done.value.id, rev: done.value.revision }, (o) =>
             data.setSessionDeleted({ sessionId: done.value.id, baseRevision: done.value.revision, deleted: false }, o),
-          )
-            .then((back) => {
-              if (back.ok) {
-                setDeleted(null);
-                setSession(back.value);
-              }
-            }),
+          ).then((back) => {
+            if (back.ok) {
+              setDeleted(null);
+              setSession(back.value);
+            }
+          }),
       },
     });
   };

@@ -3,15 +3,7 @@
 // of a saved energy-only entry (C-FO-02 with its route unchanged).
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t, type MessageKey } from '@reps/i18n';
-import {
-  Button,
-  Checkbox,
-  ChoiceGroup,
-  NumberField,
-  SaveStatus,
-  TextField,
-  useToast,
-} from '../../../ui-kit/index.ts';
+import { Button, Checkbox, ChoiceGroup, NumberField, SaveStatus, TextField, useToast } from '../../../ui-kit/index.ts';
 import type { OperationId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import {
@@ -22,14 +14,7 @@ import {
   type FoodField,
   validateFoodEntryInput,
 } from '@reps/domain-food/model';
-import {
-  dateOr,
-  decimalText,
-  elapsedSince,
-  UNIT_KEY,
-  valueMessage,
-  type FoodContext,
-} from './shared.ts';
+import { dateOr, decimalText, elapsedSince, UNIT_KEY, valueMessage, type FoodContext } from './shared.ts';
 import { pendingKey } from '@reps/backend';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';

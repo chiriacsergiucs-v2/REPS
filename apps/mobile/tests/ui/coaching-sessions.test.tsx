@@ -81,7 +81,7 @@ const connection = (over: Partial<Connection> = {}): Connection =>
   }) as Connection;
 const open = (ui: React.ReactElement) => renderInSession(ui, fakeIdentity({ restoreSession: async () => ok(session) }));
 const workout = (over: Record<string, unknown> = {}) => ({
-  id: 'w1',
+  id: '55555555-5555-4555-8555-555555555551',
   clientId: '55555555-5555-4555-8555-555555555555',
   sessionDate: '2026-12-10',
   source: 'logged',
@@ -118,7 +118,10 @@ beforeEach(() => {
   for (const store of [mockConsent, mockCoaching, mockReads, mockFoodReads])
     for (const key of Object.keys(store)) store[key]?.mockImplementation(mockOffline);
   mockOnline = true;
-  mockParams = { relationshipId: '44444444-4444-4444-8444-444444444444', sessionId: 'w1' };
+  mockParams = {
+    relationshipId: '44444444-4444-4444-8444-444444444444',
+    sessionId: '55555555-5555-4555-8555-555555555551',
+  };
   mockConsent.getConnection = jest.fn(async () => ok(connection()));
   mockReads.getClientSession = jest.fn(async () => ok(workout()));
   mockReads.listClientSessions = jest.fn(async () => ok([workout()]));
@@ -132,12 +135,14 @@ describe('ClientSessionScreen', () => {
     expect(await screen.findByText('Genuflexiuni')).toBeTruthy();
     expect(screen.getByText(/100/)).toBeTruthy();
     expect(screen.getByText(/Maria/)).toBeTruthy();
-    expect(mockReads.getClientSession).toHaveBeenCalledWith('w1');
+    expect(mockReads.getClientSession).toHaveBeenCalledWith('55555555-5555-4555-8555-555555555551');
   });
   it('shows the previous session of the same exercise as a comparison line', async () => {
-    mockReads.getClientSession = jest.fn(async () => ok(workout({ id: 'w2', sessionDate: '2026-12-12', revision: 1 })));
+    mockReads.getClientSession = jest.fn(async () =>
+      ok(workout({ id: '55555555-5555-4555-8555-555555555552', sessionDate: '2026-12-12', revision: 1 })),
+    );
     mockReads.listPreviousSessions = jest.fn(async () => ok([workout()]));
-    mockParams = { relationshipId: String(REL), sessionId: 'w2' };
+    mockParams = { relationshipId: String(REL), sessionId: '55555555-5555-4555-8555-555555555552' };
     await open(<ClientSessionScreen />);
     expect(
       await screen.findByText(new RegExp(t('trainer.previousSession', { date: '10 dec.' }).slice(0, 12))),

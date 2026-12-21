@@ -79,13 +79,7 @@ export function NutritionReportScreen({ today, load, print }: NutritionReportScr
   );
 }
 
-function ReportPreview({
-  report,
-  print,
-}: {
-  report: NutritionReport;
-  print: (() => void) | undefined;
-}): ReactElement {
+function ReportPreview({ report, print }: { report: NutritionReport; print: (() => void) | undefined }): ReactElement {
   return (
     <article aria-label={t('food.report.title')}>
       <h2 className="report__print-only">{t('food.report.title')}</h2>

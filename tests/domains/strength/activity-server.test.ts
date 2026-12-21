@@ -217,8 +217,9 @@ describe('Task 87 C-ST-33 listActivities', () => {
     ['a database error', { kind: 'sql_error', sqlstate: '42501' }, { kind: 'unconfirmed' }],
   ])('%s is a typed read error', async (_name, outcome, expected) => {
     door.callFunction.mockResolvedValue(outcome);
-    expect(
-      await backendActivityServer.listActivities('2026-12-01' as CivilDate, '2026-12-31' as CivilDate),
-    ).toEqual({ ok: false, error: expected });
+    expect(await backendActivityServer.listActivities('2026-12-01' as CivilDate, '2026-12-31' as CivilDate)).toEqual({
+      ok: false,
+      error: expected,
+    });
   });
 });

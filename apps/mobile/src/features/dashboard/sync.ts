@@ -50,6 +50,7 @@ export function readRecord(
 export function saveMessage(error: { kind: string; code?: string }): string {
   if (error.kind === 'stale_revision') return tWidgets('dashboard.conflict');
   if (error.kind === 'offline') return t('dashboard.offline');
-  if (error.kind === 'invalid' && error.code === 'too_many_widgets') return tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) });
+  if (error.kind === 'invalid' && error.code === 'too_many_widgets')
+    return tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) });
   return t('error.generic');
 }

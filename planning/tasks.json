@@ -42741,7 +42741,7 @@
       "title": "Cover month helpers, strength daily series and consent and coaching adapters with tests",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42751,7 +42751,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "tests/shared/month.test.ts and tests/domains/strength/series.test.ts added (6 tests passed) with the consent and coaching adapter tests of Task 869; the food series ad... PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-20",
@@ -42799,7 +42799,7 @@
       "title": "Hold the fast instant until the answer is definitive on mobile (ledger A1-7)",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42809,7 +42809,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Guard shipped in PR #401; tests deferred (test-gaps row). PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42824,7 +42824,7 @@
       "title": "Show \"not entered\" instead of \"0 din target\" when no entry carries the nutrient (ledger A1-8)",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           843
@@ -42836,7 +42836,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42851,7 +42851,7 @@
       "title": "Lock the invitation inputs while an answer is unconfirmed on mobile (ledger A2-11)",
       "epic": 20,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42861,7 +42861,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42876,7 +42876,7 @@
       "title": "Mark a coaching note displayed only after the record call succeeds on mobile (ledger A2-12)",
       "epic": 22,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42886,7 +42886,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42901,7 +42901,7 @@
       "title": "Parse the session deep-link ids and show denied on mobile (ledger A2-13)",
       "epic": 90,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42911,7 +42911,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42926,7 +42926,7 @@
       "title": "Re-read the stored dashboard layouts before merging a new one on mobile (ledger A2-14)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42936,7 +42936,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42951,7 +42951,7 @@
       "title": "Skip a pending record without createdAt in the mobile device store (ledger A2-15)",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42961,7 +42961,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -42976,7 +42976,7 @@
       "title": "Remove the duplicate newUuid and the dead dashboard focus and journalLinks on mobile (ledger A2-16)",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42986,7 +42986,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43001,7 +43001,7 @@
       "title": "Decide the mobile userInterfaceStyle lock against the Sistem setting (ledger A2-17)",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           845
@@ -43013,7 +43013,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43028,7 +43028,7 @@
       "title": "Submit the targets and goal forms on Enter (ledger A3-9)",
       "epic": 94,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43038,7 +43038,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43053,7 +43053,7 @@
       "title": "Refuse a negative label energy in the routine screen with a field error (ledger A3-10)",
       "epic": 14,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43063,7 +43063,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43078,7 +43078,7 @@
       "title": "Clear the saved-meal day total when the log-to date changes (ledger A3-11)",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43088,7 +43088,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43103,7 +43103,7 @@
       "title": "Decide whether the strength dialogs are exempt from operation-id reuse (ledger A3-12)",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           844
@@ -43115,7 +43115,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Strength dialogs, session screen, activity delete and the mobile rest timer and create-exercise reuse one operation id per intent (Q844). PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43130,7 +43130,7 @@
       "title": "One range-load helper for the food analysis and nutrition report screens (ledger A3-13)",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43140,7 +43140,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43155,7 +43155,7 @@
       "title": "One leave-form hook and dialogs for the energy-only and label-entry screens (ledger A3-14)",
       "epic": 14,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43165,7 +43165,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43209,7 +43209,7 @@
       "title": "Fall back to memory when the held invitation secret cannot be stored (ledger A4-11)",
       "epic": 20,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43219,7 +43219,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43234,7 +43234,7 @@
       "title": "Reset the clients list filter when its tag is no longer present (ledger A4-12)",
       "epic": 90,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43244,7 +43244,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43259,7 +43259,7 @@
       "title": "Send the note-displayed record when a hidden tab becomes visible (ledger A4-13)",
       "epic": 22,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43269,7 +43269,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43284,7 +43284,7 @@
       "title": "Block the import Continue until the exercises list has loaded (ledger A4-14)",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43294,7 +43294,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43309,7 +43309,7 @@
       "title": "Parse the import CSV once and cap the preview rows (ledger A4-15)",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43319,7 +43319,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43334,7 +43334,7 @@
       "title": "Guard the sign-in send and verify against double press (ledger A4-16)",
       "epic": 1,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43344,7 +43344,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43359,7 +43359,7 @@
       "title": "Let the person sign out when reading the on-device draft fails (ledger A4-17)",
       "epic": 1,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43369,7 +43369,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43384,7 +43384,7 @@
       "title": "Drop the unused label from the issued-invitation state (ledger A4-18)",
       "epic": 20,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43394,7 +43394,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43409,7 +43409,7 @@
       "title": "Trim the invitation label before it is sent (ledger A4-19)",
       "epic": 20,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           846
@@ -43421,7 +43421,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43436,7 +43436,7 @@
       "title": "Navigate from the recall sheet after the dialog has closed (ledger A5-6)",
       "epic": 187,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43446,7 +43446,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43461,7 +43461,7 @@
       "title": "Show the saved dashboard layout even when the connections read fails (ledger A5-7)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43471,7 +43471,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43486,7 +43486,7 @@
       "title": "Title a stored widget of a disabled feature by name in the dropped message (ledger A5-8)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43496,7 +43496,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43511,7 +43511,7 @@
       "title": "Share the weekly-summary line formatters and drop the dead mondayOf re-export (ledger A5-9)",
       "epic": 187,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43521,7 +43521,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43536,7 +43536,7 @@
       "title": "Cap the rows of transfer_import_batch (ledger A6-5)",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           839
@@ -43548,7 +43548,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Migration 20261231091600: 5,000-row cap with typed too_many (Q839). The client does not chunk: a larger file is refused by the server. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43563,7 +43563,7 @@
       "title": "Index the consent, coaching-note and invitation lookup columns (ledger A6-6)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43573,7 +43573,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43588,7 +43588,7 @@
       "title": "Match account-delete receipts once instead of once per session id (ledger A6-7)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43598,7 +43598,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43613,7 +43613,7 @@
       "title": "Purge old repository snapshots, keeping the pointer and the last few (ledger A6-8)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43623,7 +43623,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43638,7 +43638,7 @@
       "title": "Validate each saved-meal line once in food_save_saved_meal (ledger A7-9)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43648,7 +43648,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43663,7 +43663,7 @@
       "title": "Index food_suggestion_states.entry_id and coaching_week_tags.set_by (ledger A7-10)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43673,7 +43673,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43688,7 +43688,7 @@
       "title": "Bound strength_list_activities(null, null) (the sessions part is Task 782) (ledger A7-11)",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43698,7 +43698,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43713,7 +43713,7 @@
       "title": "Set upper bounds on the user-supplied sizes and texts in SQL (ledger A7-12)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           840
@@ -43725,7 +43725,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Migrations 20261231091700 (floor CHECKs) and 20261231091800 (typed too_long/too_large/too_many in 15 commands) plus the 100-line saved meal cap (Q840). PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43740,7 +43740,7 @@
       "title": "Decide and build the food nutrients carried by the export (ledger A7-13)",
       "epic": 23,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           842
@@ -43752,7 +43752,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Food export CSV carries fibre, sugars, salt, saturated fat, cholesterol and sodium (Q842); SQL read already returned them. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43767,7 +43767,7 @@
       "title": "Wrap auth.uid() in a select in the dashboard layouts policy (ledger A7-14)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43777,7 +43777,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43792,7 +43792,7 @@
       "title": "Reject an oversized dashboard layout before measuring its bytes (ledger A7-15)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43802,7 +43802,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43817,7 +43817,7 @@
       "title": "Remove the identical branches in check-feature-defaults (ledger A8-11)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43827,7 +43827,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43842,7 +43842,7 @@
       "title": "Import MILESTONES, TASK_STATUS and ELIGIBLE instead of copying them in the scripts (ledger A8-12)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43852,7 +43852,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43867,7 +43867,7 @@
       "title": "Fail check-mobile when --web-dist holds no bundle files (ledger A8-13)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43877,7 +43877,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43892,7 +43892,7 @@
       "title": "Keep the database password out of the argv of pre-migration-dump (ledger A8-14)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43902,7 +43902,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43917,7 +43917,7 @@
       "title": "One basis factor and unit order in the food model (ledger A9-9)",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43927,7 +43927,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -43942,7 +43942,7 @@
       "title": "Cap reachableSums in the plate calculator (ledger A9-10)",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -43952,7 +43952,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44011,6 +44011,10 @@
         {
           "date": "2026-12-21",
           "note": "Created from A9-12 of the 2026-12-20 issue ledger (Nice to have); goals/ledger-rest-2026-12-21.md."
+        },
+        {
+          "date": "2026-12-21",
+          "note": "Not done: a model file may import only the kernel files listed in tests/architecture/rules.ts (EN-4, ADR-022), so the import model cannot take normalizeExerciseName from the strength package or from a new shared file. Needs an ADR to widen the kernel, or the local copy stays; the parity test in tests/transfer keeps both equal."
         }
       ],
       "was": [],
@@ -44021,7 +44025,7 @@
       "title": "Test the consent and coaching data adapters (ledger A9-13)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44031,7 +44035,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "tests/domains/consent/adapter.test.ts and tests/domains/coaching/adapter.test.ts added; 9 tests passed. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44046,7 +44050,7 @@
       "title": "Delete or assign the three unused exports (ledger A9-14)",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44056,7 +44060,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "buildGroceryPayload, filterByEquipment, analyseDay and their tests removed (owner chose delete). PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44071,7 +44075,7 @@
       "title": "Take the widget and text limits in messages from the model constants (ledger A10-8)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44081,7 +44085,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built in the ledger batch. PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44096,7 +44100,7 @@
       "title": "Align the dashboard UUID check with parseUuid (ledger A10-9)",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           847
@@ -44108,7 +44112,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Dashboard config ids use parseUuid (Q847). PR #401; lint, typecheck ok.",
       "history": [
         {
           "date": "2026-12-21",

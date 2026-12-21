@@ -161,7 +161,8 @@ export function createDashboardController(
     writes = writes
       .then(async () => {
         const stored = await layoutStore.get<CachedLayouts>(context.accountId);
-        const others = stored.ok && stored.value && stored.value.accountId === context.accountId ? stored.value.layouts : {};
+        const others =
+          stored.ok && stored.value && stored.value.accountId === context.accountId ? stored.value.layouts : {};
         cache = { accountId: context.accountId, layouts: { ...others, [context.surface]: record } };
         await layoutStore.put<CachedLayouts>(cache);
       })

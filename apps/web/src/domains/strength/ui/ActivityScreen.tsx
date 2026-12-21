@@ -38,7 +38,10 @@ import { baseCommandMessage, inputText, type StrengthContext } from './shared.ts
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemText(problem: ActivityProblem): string {
   const max = activityProblemMax(problem);
-  return tActivityText(activityProblemKey(problem), max === null ? undefined : { max: formatDecimal(String(max) as Decimal) });
+  return tActivityText(
+    activityProblemKey(problem),
+    max === null ? undefined : { max: formatDecimal(String(max) as Decimal) },
+  );
 }
 
 type Values = {
@@ -229,11 +232,14 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
   const remove = async (entry: ActivityEntry) => {
     setConfirm(null);
     setMessage(null);
-    const done = await runWithPending(pendingKey(accountId, 'delete', entry.id), { rev: entry.revision }, (operationId) =>
-      server.setActivityDeleted(
-        { activityId: entry.id, baseRevision: entry.revision, deleted: true },
-        { operationId, accountId },
-      ),
+    const done = await runWithPending(
+      pendingKey(accountId, 'delete', entry.id),
+      { rev: entry.revision },
+      (operationId) =>
+        server.setActivityDeleted(
+          { activityId: entry.id, baseRevision: entry.revision, deleted: true },
+          { operationId, accountId },
+        ),
     );
     if (!done.ok) {
       if (done.error.kind === 'unauthenticated') ctx.sessionEnded();
@@ -248,16 +254,18 @@ export function ActivityScreen({ ctx, server }: { ctx: StrengthContext; server: 
       action: {
         label: t('action.undoDelete'),
         onPress: () =>
-          void runWithPending(pendingKey(accountId, 'undo', done.value.id), { rev: done.value.revision }, (operationId) =>
-            server.setActivityDeleted(
-              { activityId: done.value.id, baseRevision: done.value.revision, deleted: false },
-              { operationId, accountId },
-            ),
-          )
-            .then((back) => {
-              if (back.ok) void load(date);
-              else setMessage(t(commandMessage(back.error)));
-            }),
+          void runWithPending(
+            pendingKey(accountId, 'undo', done.value.id),
+            { rev: done.value.revision },
+            (operationId) =>
+              server.setActivityDeleted(
+                { activityId: done.value.id, baseRevision: done.value.revision, deleted: false },
+                { operationId, accountId },
+              ),
+          ).then((back) => {
+            if (back.ok) void load(date);
+            else setMessage(t(commandMessage(back.error)));
+          }),
       },
     });
   };

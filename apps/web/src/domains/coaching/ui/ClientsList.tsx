@@ -116,7 +116,8 @@ export function ClientsList({ clients, tags, accountId, thisWeek }: ClientsListP
   const distinct = [...new Set(read.map((row) => row.tag))].sort((a, b) => a.localeCompare(b));
   // A filter whose last tag was cleared no longer names an option: it counts as "all" instead of an empty list.
   const activeFilter = distinct.includes(filter) ? filter : '';
-  const shown = activeFilter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === activeFilter);
+  const shown =
+    activeFilter === '' ? clients : clients.filter((c) => byClient.get(c.relationshipId)?.tag === activeFilter);
 
   return (
     <section className="clients" aria-labelledby="clients-tags">

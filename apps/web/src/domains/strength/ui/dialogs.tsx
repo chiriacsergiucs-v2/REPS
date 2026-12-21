@@ -43,7 +43,9 @@ export function ExercisePicker(props: {
   const create = async () => {
     if (!typed.ok) return;
     setBusy(true);
-    const created = await sendOnce(ctx.accountId, 'createExercise', typed.value, (o) => ctx.data.createExercise(typed.value, o));
+    const created = await sendOnce(ctx.accountId, 'createExercise', typed.value, (o) =>
+      ctx.data.createExercise(typed.value, o),
+    );
     setBusy(false);
     if (!created.ok) return setError(commandText(created.error));
     onCreated(created.value.exercise);
@@ -99,8 +101,12 @@ export function RenameDialog(props: {
     const typed = validateExerciseName(text);
     if (!typed.ok) return setError(t('exercise.nameRequired'));
     setBusy(true);
-    const done = await sendOnce(ctx.accountId, 'renameExercise', { id: exercise.id, rev: exercise.revision, name: typed.value }, (o) =>
-      ctx.data.renameExercise({ exerciseId: exercise.id, baseRevision: exercise.revision, name: typed.value }, o),
+    const done = await sendOnce(
+      ctx.accountId,
+      'renameExercise',
+      { id: exercise.id, rev: exercise.revision, name: typed.value },
+      (o) =>
+        ctx.data.renameExercise({ exerciseId: exercise.id, baseRevision: exercise.revision, name: typed.value }, o),
     );
     setBusy(false);
     if (done.ok) return onRenamed(done.value);
@@ -148,8 +154,11 @@ export function ReminderDialog(props: {
 
   const save = async () => {
     if (text.trim() === '') return; // UIAC-SCR027-02: nothing is sent
-    const done = await sendOnce(ctx.accountId, 'saveReminder', { id: exercise.id, rev: reminder?.revision ?? 0, body: text }, (o) =>
-      ctx.data.saveReminder({ exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text }, o),
+    const done = await sendOnce(
+      ctx.accountId,
+      'saveReminder',
+      { id: exercise.id, rev: reminder?.revision ?? 0, body: text },
+      (o) => ctx.data.saveReminder({ exerciseId: exercise.id, baseRevision: reminder?.revision ?? 0, body: text }, o),
     );
     if (!done.ok) return setError(commandText(done.error));
     onChanged(done.value);
@@ -172,8 +181,7 @@ export function ReminderDialog(props: {
         onPress: () =>
           void sendOnce(ctx.accountId, 'restoreReminder', { id: exercise.id, rev: removed.revision }, (o) =>
             ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, o),
-          )
-            .then((back) => back.ok && onChanged(back.value)),
+          ).then((back) => back.ok && onChanged(back.value)),
       },
     });
   };

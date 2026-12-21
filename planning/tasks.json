@@ -42088,7 +42088,7 @@
       "title": "Use the configured controller name on the mobile health-consent step",
       "epic": 1,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -42098,7 +42098,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Mobile consent step names the configured controller (ConsentStepScreen.tsx).",
       "history": [
         {
           "date": "2026-12-20",
@@ -42351,7 +42351,7 @@
       "title": "Limit catalog-issue photo size, type and report size",
       "epic": 190,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           838
@@ -42363,7 +42363,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Migration 20261231091900: bucket limited to 5 MB and JPEG/PNG/WebP; more than 4 photos refused with typed too_many (Q838).",
       "history": [
         {
           "date": "2026-12-20",

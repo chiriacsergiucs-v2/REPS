@@ -3415,10 +3415,11 @@
       "number": 838,
       "title": "Ledger S26: what limits apply to catalog-issue reports: maximum file size, allowed image types, number of photos per report, description length?",
       "kind": "decision",
-      "status": "open",
-      "answer": null,
+      "status": "answered",
+      "answer": "Owner decision 2026-12-21, session picker: 5 MB maximum file size, JPEG/PNG/WebP only, 4 photos per report; description stays at 2,000 chars (Task 807).",
       "was": [],
-      "sources": []
+      "sources": [],
+      "answeredOn": "2026-12-21"
     },
     {
       "number": 839,

@@ -52,6 +52,14 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
    that would touch the same file or migration timestamp are made one batch or ordered.
    Tasks that need an owner action outside the repository (an account, a device, a manual pass) form their own group
    and are reported, not built.
+   **Conflict guard** (`scripts/batch/claim.mjs`, `pnpm batch:claim`): each batch registers its items
+   (`items <batch> <item...>`), claims its files (`claim <batch> <path...>`, exit 1 on overlap with a live batch),
+   takes migration timestamps from `next-migration <batch>`, and passes `check <batch> origin/main` before its
+   commit is cherry-picked. Hot files (`planning/`, `docs/flow-04/contracts.md`, `supabase/tests/api_surface.sql`,
+   `supabase/tests/data_paths.json`, `packages/i18n/src/ro*`, `docs/goal-progress.md`, `pnpm-lock.yaml`) are edited
+   only by the host, serially: a worker writes its planning export, test-gap rows, contracts line and i18n keys as
+   fragments under `.batch-out/<batch>/`. Progress: `done <batch> <item>` prints `<batch>: X/Y done`;
+   `pnpm batch:progress` lists every batch and item. `release <batch>` ends the batch.
 4. **Estimate four plans** (D-730): Sequential, Batched, Parallel and Mixed, in tokens, each marked "estimate", with
    the basis of §7.3.1 (context read per task; a batch reads shared context once; a parallel agent pays its own brief
    and context again).

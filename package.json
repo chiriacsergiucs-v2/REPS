@@ -69,7 +69,10 @@
     "legal:check": "node scripts/planning/legal-check.mjs",
     "plan:data": "node docs/research/dashboard/build-data.mjs",
     "plan:build": "pnpm run plan:data && vite build --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app",
-    "plan:dev": "pnpm run plan:data && vite --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app"
+    "plan:dev": "pnpm run plan:data && vite --config docs/research/dashboard/app/vite.config.ts docs/research/dashboard/app",
+    "batch:claim": "node scripts/batch/claim.mjs claim",
+    "batch:progress": "node scripts/batch/claim.mjs progress",
+    "batch:check": "node scripts/batch/claim.mjs check"
   },
   "devDependencies": {
     "@accesslint/vitest": "0.3.2",

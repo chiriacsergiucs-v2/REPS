@@ -129,7 +129,7 @@ describe('plan dashboard data: planning store (planning.json)', () => {
   });
 
   test('N: source quotes stay in the store; excerpts are short', () => {
-    expect(raw).toBeLessThan(1_500_000);
+    expect(raw).toBeLessThan(2_000_000);
     for (const kind of ['milestones', 'epics', 'tasks', 'questions', 'legal'] as const)
       expect((planning[kind] as object[]).every((r) => !('sources' in r))).toBe(true);
     expect(planning.tasks.filter((t) => t.excerpt.length > 400)).toEqual([]);

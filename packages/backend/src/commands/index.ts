@@ -20,6 +20,8 @@ export type CommandName =
   | 'identity_set_dashboard_layout'
   // recall sheet dismissal (Task 222, C-ID-16)
   | 'identity_dismiss_recall'
+  // notification preferences (Task 108, C-ID-18)
+  | 'identity_save_notification_preference'
   // admin app settings (Task 694)
   | 'admin_set_app_setting'
   // food (WP-031..WP-035)

@@ -155,3 +155,19 @@ export {
   type PersonalFoodProblem,
   type PersonalFoodValues,
 } from './model/index.ts';
+// Meal ideas (Task 314, C-FO-63): the typed idea and result, the message key ids and the read over `food_meal_ideas`.
+export {
+  MEAL_IDEAS_EMPTY_KEY,
+  mealIdeasMessageKey,
+  mealIdeasResult,
+  type MealIdea,
+  type MealIdeaIngredient,
+  type MealIdeasError,
+  type MealIdeasFound,
+  type MealIdeasMessageKey,
+  type MealIdeasNone,
+  type MealIdeasRequest,
+  type MealIdeasResult,
+  type UnitMismatch,
+} from './model/index.ts';
+export { mealIdeasReads, toMealIdea, type MealIdeasReads } from './data/ideas.ts';

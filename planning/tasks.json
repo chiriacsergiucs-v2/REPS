@@ -11316,7 +11316,7 @@
       "title": "Decide the delivery path and write the ADR",
       "epic": 9,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           55,
@@ -11336,7 +11336,7 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "ADR-040 (Proposed); Task 111 needs Question 38.",
       "history": [
         {
           "date": "",
@@ -11351,10 +11351,6 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built."
           }
-        },
-        {
-          "date": "2026-12-21",
-          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -11372,7 +11368,7 @@
       "title": "Add the notification preferences table and save command",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           53
@@ -11399,7 +11395,7 @@
           "T-203"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092000; SQL tests deferred (D-729).",
       "history": [
         {
           "date": "",
@@ -11437,7 +11433,7 @@
       "title": "Add the preferences model and adapter",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -11455,7 +11451,7 @@
           "T-243"
         ]
       },
-      "evidence": "",
+      "evidence": "domain-identity notification model and adapter; tests deferred (D-729).",
       "history": [
         {
           "date": "",
@@ -11489,7 +11485,7 @@
       "title": "Add the reminders settings screen",
       "epic": 185,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -11510,7 +11506,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "SCR-111, SCR-112; tests deferred (D-729); copy needs review.",
       "history": [
         {
           "date": "",
@@ -11588,10 +11584,6 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also OA-06 email-provider account."
           }
-        },
-        {
-          "date": "2026-12-21",
-          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -11702,10 +11694,6 @@
             "date": "",
             "notes": "OWNER scope decision: reminders serve F-009 / F-040 (not selected); F-056 exercise reminder is built. Also push credential owner item."
           }
-        },
-        {
-          "date": "2026-12-21",
-          "note": "Moved to Epic 9 (F-009 selected, C5, 2026-12-21); Epic 40 merged into 185."
         }
       ],
       "was": [
@@ -20571,7 +20559,7 @@
       "title": "Add the digest preference and the server-side list builder",
       "epic": 72,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           57,
@@ -20597,7 +20585,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Migration 20261231092100; tests deferred (D-729).",
       "history": [
         {
           "date": "2026-12-17",

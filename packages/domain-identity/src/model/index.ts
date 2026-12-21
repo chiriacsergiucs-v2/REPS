@@ -8,3 +8,19 @@ export {
   type HealthConsent,
 } from './consent.ts';
 export { recallDue, type RecallState } from './recall.ts';
+export {
+  NOTIFICATION_CHANNELS,
+  NOTIFICATION_KINDS,
+  preferenceProblemKey,
+  validatePreference,
+  WEEKDAYS,
+  type NotificationChannel,
+  type NotificationDraft,
+  type NotificationKind,
+  type NotificationPreference,
+  type PreferenceField,
+  type PreferenceMessageKey,
+  type PreferenceProblem,
+  type RawPreference,
+  type Weekday,
+} from './notification.ts';

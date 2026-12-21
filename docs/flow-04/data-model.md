@@ -189,6 +189,19 @@ ids only (an exercise id, or a relationship id on the trainer home), never a nam
 relationship id can outlive its relationship until the next save after reconcile (legal item 50). The full copy of an
 access request includes the rows (`account_id`, §6.5).
 
+### Entity: NotificationPreference (`identity_notification_preferences`) — owner: identity (F-009, F-040, F-072; Tasks 108, 109, ADR-040)
+
+Fields: `account_id uuid`, `kind` (`meal_reminder` or `coaching_digest`) (PK pair), `local_time` (HH:MM), `time_zone`
+(IANA name, ADR-013), `weekdays smallint[]` (1 Monday to 7 Sunday), `channel` (`email` or `in_app`), `enabled boolean`,
+`revision`, `updated_at`. Invariants: the digest goes by email only (Question 57); a stored opt-in is not proof of
+eligibility, a sender re-checks it; owner-only read, writes only through `identity_save_notification_preference`.
+
+### Entity: ClientSeen (`coaching_client_seen`) — owner: coaching (F-072; Task 300)
+
+Fields: `trainer_id uuid`, `client_id uuid` (PK pair), `last_seen_at timestamptz`, `updated_at`. Invariants: the marker
+behind "new items since the trainer last opened the client"; the digest list re-runs `private.can_read` on every call
+and holds counts only, never journal content (QG-05); the trainer reads only their own rows.
+
 ### Entity: OperationReceipt (`platform_operations`) — owner: identity/platform (F-004)
 
 | Field | Type | Null | Notes |

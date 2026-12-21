@@ -88,6 +88,14 @@ export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
 export {
+  foodPersonalFoods,
+  toPersonalFood,
+  type FoodPersonalFoods,
+  type PersonalFood,
+  type PersonalFoodError,
+  type PersonalFoodInput,
+} from './data/personal-foods.ts';
+export {
   foodBudget,
   type BudgetField,
   type BudgetInput,

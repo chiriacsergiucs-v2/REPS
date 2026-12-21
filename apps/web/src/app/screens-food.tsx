@@ -16,14 +16,19 @@ import {
   GoalSection,
   GoalsScreen,
   LabelEntryScreen,
+  MealIdeasLink,
+  MealIdeasScreen,
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
+  PersonalFoodsScreen,
   RoutineScreen,
   SaveMealLink,
   SavedMealScreen,
   SuggestionsCard,
   foodBudget,
+  foodPersonalFoods,
+  mealIdeasReads,
   foodRoutineItems,
   foodSavedMeals,
   foodSeriesReads,
@@ -36,6 +41,7 @@ import {
 } from '../domains/food/index.ts';
 import { parseUuid, type Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
+import { FOOD_PATHS } from './routes-food.ts';
 import { useFoodContext } from './context-food.ts';
 import { NetCarbsSlot } from './net-carbs-slot.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -69,6 +75,13 @@ const BudgetSlot: ComponentType<Omit<ComponentProps<typeof BudgetSection>, 'budg
   ? (props) => <BudgetSection {...props} budget={foodBudget} />
   : undefined;
 
+/** The meal ideas entry of the day view (F-117, Task 315); undefined while F-117 or the goals route is off. */
+const IdeasSlot:
+  ComponentType<ComponentProps<typeof MealIdeasLink> extends infer P ? Omit<P & object, 'path'> : never> | undefined =
+  __FEATURE_F_117__ && (__FEATURE_F_093__ || __FEATURE_F_095__)
+    ? (props) => <MealIdeasLink {...props} path={(date) => `${FOOD_PATHS.ideas}?data=${date}`} />
+    : undefined;
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -86,6 +99,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       NutrientSlot={__FEATURE_F_094__ ? NutrientTotals : undefined}
       TargetSlot={__FEATURE_F_095__ ? TargetProgress : undefined}
       SaveMealSlot={__FEATURE_F_014__ ? SaveMealLink : undefined}
+      IdeasSlot={IdeasSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
     />
@@ -182,6 +196,22 @@ function RoutineRoute(): ReactElement | null {
   return <RoutineScreen {...ctx} routineItems={foodRoutineItems} suggestions={foodSuggestions} itemId={itemId} />;
 }
 
+/** RT-49 SCR-072 (Task 141): the client's own foods read and write through their adapter. */
+function PersonalFoodsRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  if (!ctx) return null;
+  return <PersonalFoodsScreen {...ctx} personalFoods={foodPersonalFoods} />;
+}
+
+/** RT-50 SCR-090 (Task 315): the ideas of the day opened on `?data=`; the screen sends nothing. */
+function IdeasRoute(): ReactElement | null {
+  const ctx = useFoodContext();
+  const { search } = useRouter();
+  if (!ctx) return null;
+  const date = dateParam(new URLSearchParams(search).get('data')) ?? ctx.today;
+  return <MealIdeasScreen {...ctx} mealIdeas={mealIdeasReads} date={date} />;
+}
+
 function EntryRoute({ id }: { id: string }): ReactElement | null {
   const ctx = useFoodContext();
   const entryId = uuidParam(id);
@@ -200,7 +230,8 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
 
 export function foodScreen(routeId: string, params: Record<string, string>): ReactElement | null {
   // With every food feature off the whole body, and with it FOOD_PATHS, folds away (T-201).
-  if (!(__FEATURE_F_014__ || __FEATURE_F_017__ || __FEATURE_F_032__ || __FEATURE_F_033__)) return null;
+  if (!(__FEATURE_F_014__ || __FEATURE_F_017__ || __FEATURE_F_032__ || __FEATURE_F_033__ || __FEATURE_F_099__))
+    return null;
   switch (routeId) {
     case 'RT-06':
       return (
@@ -254,6 +285,18 @@ export function foodScreen(routeId: string, params: Record<string, string>): Rea
       return __FEATURE_F_031__ ? (
         <RouteGuard auth="signedIn" features={['F-031']}>
           <RoutineRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-49':
+      return __FEATURE_F_099__ ? (
+        <RouteGuard auth="signedIn" features={['F-099']}>
+          <PersonalFoodsRoute />
+        </RouteGuard>
+      ) : null;
+    case 'RT-50':
+      return __FEATURE_F_117__ && __FEATURE_F_017__ && (__FEATURE_F_093__ || __FEATURE_F_095__) ? (
+        <RouteGuard auth="signedIn" features={['F-017', 'F-117']}>
+          <IdeasRoute />
         </RouteGuard>
       ) : null;
     case 'RT-10':

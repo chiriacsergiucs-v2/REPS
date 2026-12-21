@@ -21,6 +21,9 @@ export {
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
+  MealIdeasLink,
+  MealIdeasScreen,
+  PersonalFoodsScreen,
   RepeatEntryDialog,
   TargetProgress,
   TargetsSection,
@@ -41,6 +44,8 @@ export {
   type ScanFallbackSheetProps,
   type SuggestionsCardProps,
   type NutritionReportScreenProps,
+  type MealIdeasScreenProps,
+  type PersonalFoodsScreenProps,
   type ReportRows,
   type TrainerGoalFormProps,
 } from './ui/index.ts';

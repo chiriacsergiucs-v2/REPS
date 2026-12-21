@@ -1,0 +1,30 @@
+// Romanian keys of the personal foods screen (Task 141, PF-004; UI-148, SCR-072) `food.personal.*`. Own table so the food
+// tasks do not collide; merged into `ro`. All texts are PROPOSED here, for the copy review (the heading, "Aliment nou",
+// "Nume", "Energie" and "Salvează alimentul" follow the drawing UI-148; the rest is proposed). The eight message keys
+// at the end are the ids `validatePersonalFood` returns (model/personal-food.ts); no value or example food is coded.
+export const roFoodPersonal = {
+  'food.personal.title': 'Alimente proprii',
+  'food.personal.listLabel': 'Alimentele tale',
+  'food.personal.empty': 'Nu ai niciun aliment propriu încă',
+  'food.personal.formTitle': 'Aliment nou',
+  'food.personal.name': 'Nume',
+  'food.personal.basis': 'Cantitate de referință',
+  'food.personal.energyUnit': 'Unitate',
+  'food.personal.energyValue': 'Energie',
+  'food.personal.protein': 'Proteine (g, opțional)',
+  'food.personal.fat': 'Grăsimi (g, opțional)',
+  'food.personal.carbohydrate': 'Carbohidrați (g, opțional)',
+  'food.personal.save': 'Salvează alimentul',
+  'food.personal.saved': 'Alimentul a fost salvat.',
+  'food.personal.basisNeeded': 'Alege mai întâi cantitatea de referință.',
+  'food.personal.invalid': 'Verifică valorile introduse.',
+  'food.personal.rowMeta': '{energy} · {basis}',
+  'food.personal.name.required': 'Scrie numele alimentului.',
+  'food.personal.basis.required': 'Alege la 100 g sau la 100 ml.',
+  'food.personal.energyUnit.required': 'Alege unitatea de energie.',
+  'food.personal.energyValue.required_non_negative': 'Scrie energia ca număr, fără valori negative.',
+  'food.personal.proteinPerBasis.non_negative': 'Proteinele trebuie să fie un număr fără valori negative.',
+  'food.personal.fatPerBasis.non_negative': 'Grăsimile trebuie să fie un număr fără valori negative.',
+  'food.personal.carbohydratePerBasis.non_negative': 'Carbohidrații trebuie să fie un număr fără valori negative.',
+  'food.personal.portionQuantity.positive': 'Scrie o porție mai mare decât 0.',
+} as const satisfies Record<string, string>;

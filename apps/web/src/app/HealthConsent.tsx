@@ -32,7 +32,7 @@ const ConsentContext = createContext<ConsentApi>({ view: { status: 'unknown' }, 
 export const CONSENT_PATH = PATHS.consent;
 
 /**
- * The journal routes (D-494): the journal, food, workouts and the import, which writes workouts. Each path is written
+ * The journal routes (D-494): the journal, food, workouts, the import, which writes workouts, and the activity import and list (F-126). Each path is written
  * inside its feature constant's branch, so a build that disables the feature does not carry it (T-201).
  */
 const JOURNAL_ROOTS: ReadonlyArray<string> = [
@@ -41,6 +41,7 @@ const JOURNAL_ROOTS: ReadonlyArray<string> = [
   ...(__FEATURE_F_018__ ? ['/antrenamente'] : []),
   ...(__FEATURE_F_017__ && __FEATURE_F_018__ ? [PATHS.weekly, PATHS.history] : []),
   ...(__FEATURE_F_023__ ? ['/cont/import'] : []),
+  ...(__FEATURE_F_126__ ? ['/cont/activitati'] : []),
 ];
 
 export function isJournalPath(path: string): boolean {

@@ -4,6 +4,8 @@
 // a route id this domain does not own. Each case is inside its feature constant's branch (T-201).
 import { useMemo, type ReactElement } from 'react';
 import {
+  activityData,
+  ActivityFileScreen,
   ColumnsScreen,
   ExercisesScreen,
   ExportScreen,
@@ -12,6 +14,7 @@ import {
   PreviewScreen,
   ResultScreen,
   transferUndo,
+  type ActivityContext,
   type TransferContext,
 } from '../domains/transfer/index.ts';
 import { deviceZone } from '@reps/shared/time';
@@ -54,6 +57,30 @@ function Screen({ render }: { render: (ctx: TransferContext) => ReactElement | n
   return ctx ? render(ctx) : null;
 }
 
+/** F-126 (Tasks 276, 277): the activity screens, with their own context (the CSV wizard's is unchanged). */
+function useActivityContext(): ActivityContext | null {
+  const { account } = useServices();
+  const { navigate } = useRouter();
+  const online = useOnlineStatus();
+  return useMemo(() => {
+    if (!account) return null;
+    return {
+      data: activityData,
+      // Its own chunk: the FIT library loads only when a file is chosen (start bundle budget, QG-18).
+      decodeFit: async (bytes) => (await import('../platform/fit-file/index.ts')).decodeFitFile(bytes),
+      accountId: account.id,
+      online,
+      nav: { importFile: '/cont/activitati/import', list: '/cont/activitati', account: '/cont', href, go: navigate },
+    };
+  }, [account, online, navigate]);
+}
+
+function ActivityRoute({ routeId }: { routeId: 'RT-47' }): ReactElement | null {
+  const ctx = useActivityContext();
+  if (!ctx) return null;
+  return routeId === 'RT-47' ? <ActivityFileScreen ctx={ctx} /> : null;
+}
+
 function ExportRoute(): ReactElement | null {
   const { data } = useServices();
   return (
@@ -92,6 +119,13 @@ export function transferScreen(routeId: string): ReactElement | null {
     return (
       <RouteGuard auth="signedIn" features={['F-060']}>
         <ExportRoute />
+      </RouteGuard>
+    );
+  }
+  if (__FEATURE_F_126__ && routeId === 'RT-47') {
+    return (
+      <RouteGuard auth="signedIn" features={['F-126']}>
+        <ActivityRoute routeId={routeId} />
       </RouteGuard>
     );
   }

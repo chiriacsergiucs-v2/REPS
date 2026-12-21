@@ -9,3 +9,5 @@ export { ResultScreen } from './ResultScreen.tsx';
 export { pluralText, type TransferContext, type TransferNav } from './shared.tsx';
 export { clearImportSession, keepSentImport, resetWizard } from '@reps/domain-transfer';
 export { WizardDraftKeeper } from './DraftKeeper.tsx';
+export { ActivityFileScreen } from './ActivityFileScreen.tsx';
+export type { ActivityContext, ActivityNav } from './activity-context.ts';

@@ -7,7 +7,7 @@ description: Read the project in areas and write one findings ledger (Must, Shou
 
 Two modes. **Map**: read-only, writes a ledger. **Target**: applies rows of an existing ledger. The project's instructions win over this file; read CLAUDE.md fresh every run. Rule text lives in its source; cite ids, never restate them.
 
-Input: a scope (`full-project`, a folder list) for map; a ledger path plus row ids or an area for target.
+Input: a scope (`full-project`, a folder list, or `since <ref>`: the files changed since that ref) for map; a ledger path plus row ids or an area for target.
 
 ## Rules
 
@@ -22,7 +22,7 @@ Input: a scope (`full-project`, a folder list) for map; a ledger path plus row i
 
 ## Map mode
 
-1. **Map.** Count files per folder, list areas, state what is excluded and why. A Haiku helper (`model: haiku`, read-only) does this: file lists, counts, the split into areas and the area file lists. It judges nothing.
+1. **Map.** List only files that exist: `git ls-files <folders>` for a full read, or `git diff --name-only --diff-filter=d <ref> HEAD -- <folders>` for `since <ref>`; drop data and drawings (`grep -vE '\.(json|md|png|svg)$'`). Count files per folder (`awk -F/ '{k=($1=="packages"||$1=="apps")?$1"/"$2:$1; c[k]++} END{for(k in c)print c[k],k}'`), list areas, state what is excluded and why. A Haiku helper (`model: haiku`, read-only) does this: file lists, counts, the split into areas and the area file lists. It judges nothing.
 2. **Read.** One reader per area (`code-reviewer`, read-only, on the session model: finding bugs and boundary breaks is judgment, not Haiku work). Brief: the area's files, the categories (`bug`, `risk`, `scale`, `boundary`, `lean`, `missing-test`, `question`), and the output row: tier, category, file and symbol, case, smallest fix, route. Tell it what the area files may not hide: `Not checked` and `Counts`.
 3. **Route** each row:
    - `auto`: the fix is local, behaviour-neutral and proven by grep or by an existing test; it changes no hook, effect, dependency list or text, and moves no code across packages (a new shared home is `build`). Dead exports with zero callers, an exported constant instead of a copy inside the same domain, a stale comment, an unused import, a duplicated literal.
@@ -37,7 +37,7 @@ Input: a scope (`full-project`, a folder list) for map; a ledger path plus row i
 1. **Order.** Take rows by route. `auto` rows run first, in one batch per area, each its own small edit.
 2. **Apply `auto` rows.** Edit; delete a test only when it covers only deleted code (grep shows no other import). No new behaviour, no new text.
 3. **Verify once per batch**, from the project's Commands table: format check, lint, typecheck, then `vitest related` on the changed files. Red: fix the cause once; if it is not obvious, revert that row and route it `build`. Never weaken a check to pass.
-4. **Route the rest.** `build` rows become planning tasks (`pnpm plan:apply`), with acceptance from the row and evidence text kept short (the planning store has a size cap, see the test named in the repo before the first push). `owner` rows become questions with a recommendation. `arch` rows are listed for the developer, not built.
+4. **Route the rest.** `build` rows become planning tasks, with acceptance from the row. Check the margin first with `pnpm exec vitest run tests/research/plan-dashboard-data.test.ts` (the `planning.json` cap), and write compact rows: every key of an existing task (`sources: []`; `history` may be empty), acceptance of at most 300 characters, one-line evidence. Over the cap: shorten text of done tasks; never raise the cap. `owner` rows become questions with a recommendation. `arch` rows are listed for the developer, not built.
 5. **SQL rows** are new forward-only migrations; take the stamp from the project's migration allocator when it has one (`scripts/batch/claim.mjs next-migration`), and use the typed-answer pattern of the latest migration of that function.
 6. **Report** counts: applied, routed, dropped. Pushed, merged and verified are stated separately.
 

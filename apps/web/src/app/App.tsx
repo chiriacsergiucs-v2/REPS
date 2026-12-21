@@ -133,6 +133,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{ to: string; labelKey: MessageKey }> = [
   ...(__FEATURE_F_009__
     ? [{ to: href(SETTINGS_PATHS.notifications), labelKey: 'account.notifications' } as const]
     : []),
+  ...(__FEATURE_F_126__ ? [{ to: href('/cont/activitati'), labelKey: 'activitySource.accountLink' } as const] : []),
   { to: href(PATHS.privacy), labelKey: 'legal.privacyLink' },
   { to: href(PATHS.about), labelKey: 'legal.aboutLink' },
 ];

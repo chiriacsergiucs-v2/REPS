@@ -2,6 +2,7 @@
 // areas reach it only through this index (EN-3); the web app adds the screens in apps/web/src/domains/transfer/index.ts.
 export * from './model/index.ts';
 export { transferData, type ReadError, type TransferData } from './data/index.ts';
+export { activityData, type ActivityData } from './data/activities.ts';
 export {
   transferUndo,
   type TransferUndo,

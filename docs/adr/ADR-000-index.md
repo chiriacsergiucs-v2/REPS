@@ -64,6 +64,7 @@ later features that only follow it do not count.
 | ADR-039 | `docs/adr/` | pending (Proposed 2026-12-31; not built; Task 176, then 177) |
 | ADR-040 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 107, then 108 to 111 and 300) |
 | ADR-041 | `docs/adr/` | pending (Proposed 2026-12-21; not built; owner decision required) |
+| ADR-042 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 766, then 767, 339 and 337) |
 
 Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 stay Proposed. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). A new ADR takes the number after ADR-041.
 
@@ -110,6 +111,7 @@ Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to AD
 | [ADR-039](ADR-039-recipe-step-type.md) | Prep ordering rule: the RecipeStep type | Proposed (Task 176, 2026-12-31; not yet accepted) | n/a | `RecipeStep` in table `food_recipe_steps`; ordering by Question 103 in the prep model, manual position wins | 025, 034 |
 | [ADR-040](ADR-040-notification-delivery-path.md) | Notification delivery path | Proposed (Task 107, 2026-12-21; not yet accepted) | n/a | `pg_cron` job reads due preferences in SQL and calls one Edge Function that sends email through the ADR-008 sender; in-app prompts second; no web push; secrets in the backend secret store; no journal content; `pg_cron` availability OPEN | 002, 006, 008, 009, 013, 015, 021, 025 |
 | [ADR-041](ADR-041-app-shared-helper-home.md) | A legal home for helpers that web and mobile both need | Proposed (2026-12-21; owner decision required) | n/a | New source-only `@reps/app-core` for wording and host helpers that need `shared`, `i18n` and a backend or domain type; kernel and EN-4 unchanged |
+| [ADR-042](ADR-042-strength-routine-entity.md) | One routine entity in strength | Proposed (Task 766, 2026-12-21; not yet accepted) | n/a | One `strength` routine with owner, author and `source_routine_id`; a trainer plan is a routine whose author is not its owner; an athlete's edit makes a personal copy; no coaching plan table |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

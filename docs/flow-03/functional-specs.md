@@ -723,7 +723,7 @@
   2. Saving pins it at the top of the client page.
   3. Unpin asks for confirmation and hides it, with Undo (D-348).
 - **Alternatives:** A1 Edit the cue.
-- **Exceptions:** E1 Empty text: Save disabled. E2 A second pin: the existing cue is offered for editing (one per pair).
+- **Exceptions:** E1 Empty text: Save disabled. E2 A second pin: the existing cue is offered for editing (one per pair). E3 On the phone, a save over a cue changed elsewhere keeps the typed text, says so and lets the trainer save it over the current cue or take the current one (owner decision 2026-12-22).
 - **Validation:** BR-031.
 - **State transitions:** None → Pinned → Hidden (unpinned) → Pinned (Undo or a new pin).
 - **Postconditions:** Never visible to the client; not a publication (no F-013 publication event).

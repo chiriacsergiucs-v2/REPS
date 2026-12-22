@@ -40,6 +40,21 @@ export function dismissAccepted(): void {
   note = null;
 }
 
+/** True from a link that arrived signed out until the invitation screen has opened: where sign-in lands. */
+let landing = false;
+
+export function holdLanding(): void {
+  landing = true;
+}
+
+export function landingPending(): boolean {
+  return landing;
+}
+
+export function clearLanding(): void {
+  landing = false;
+}
+
 /** The secret and what was read with it, after Accept; the note stays for the banner. */
 export function clearHeldSecret(): void {
   secret = null;
@@ -51,4 +66,5 @@ export function clearHeldInvitation(): void {
   secret = null;
   found = null;
   note = null;
+  landing = false;
 }

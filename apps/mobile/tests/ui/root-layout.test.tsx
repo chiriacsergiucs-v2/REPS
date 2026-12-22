@@ -187,7 +187,7 @@ describe('Task 722 invitation links through the real layout', () => {
     expect(view.queryByText('home-page')).toBeNull();
   });
 
-  it('signed out: the link is held in memory and waits; after sign-in the person is in the app and the token is still held', async () => {
+  it('signed out: the link is held in memory and waits; sign-in opens the invitation screen', async () => {
     mockIdentity.restoreSession.mockResolvedValue({ ok: true, value: null });
     const view = await open('/');
     await view.findByText(t('nav.signIn'));
@@ -197,12 +197,9 @@ describe('Task 722 invitation links through the real layout', () => {
     expect(view.getByText(t('nav.signIn'))).toBeTruthy();
     await act(async () => fireEvent.press(view.getByText(t('nav.signIn'))));
     await act(async () => fireEvent.press(await view.findByText('sign-in-page')));
-    expect(await view.findByText('home-page')).toBeTruthy();
+    expect(await view.findByText(`invitation-screen:${JSON.stringify({ token: TOKEN })}`)).toBeTruthy();
+    expect(view.queryByText('home-page')).toBeNull();
     expect(heldSecret()).toEqual({ token: TOKEN });
-    // Not asserted (kept in planning/test-gaps.md, Task 722): that the invitation route then opens. In this harness the
-    // hook asks the router for "/invitation" once the account exists, but the navigation ends on the first app route
-    // instead of the invitation screen (the guard change and the replace race in expo-router). Whether the real app
-    // behaves the same is unverified; it is reported as a possible product defect.
   });
 
   it('a sign-out clears the held token', async () => {

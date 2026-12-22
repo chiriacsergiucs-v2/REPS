@@ -3,8 +3,10 @@
 // slot; nothing is converted between kcal and kJ (D-302, D-610) and no split of the daily goal is computed.
 import { addDecimals, type Decimal } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid } from '@reps/shared/errors';
+import { err, ok, type Result } from '@reps/shared/result';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
+import { validateGoalInput } from './goals.ts';
 import type { FoodEntry } from './types.ts';
 
 export type MealTarget = {
@@ -29,6 +31,24 @@ export type MealTargetInput = {
 export type MealTargetField = 'mealSlotId' | 'energyKcal' | 'proteinG' | 'fatG' | 'carbohydrateG' | 'effectiveFrom';
 export type MealTargetError = Invalid<MealTargetField> | CommonCommandError;
 
+/** The meal target form as typed (Task 210); the energy is kcal. */
+export type MealTargetDraft = {
+  mealSlotId: Uuid | null;
+  energy: string;
+  proteinG: string;
+  fatG: string;
+  carbohydrateG: string;
+  effectiveFrom: string;
+};
+
+/** A chosen slot, and the amounts and start date as the day goal's (`validateGoalInput`) in kcal (QG-15). */
+export function validateMealTargetInput(draft: MealTargetDraft): Result<MealTargetInput, null> {
+  const checked = validateGoalInput({ ...draft, unit: 'kcal' });
+  if (!checked.ok || draft.mealSlotId === null) return err(null);
+  const { energy, ...rest } = checked.value;
+  return ok({ ...rest, mealSlotId: draft.mealSlotId, energyKcal: energy.value });
+}
+
 /**
  * The slot's target on a date: the latest start not after it, and on the same start the one saved last. `targets` is in
  * saved order, newest first, within one start date (as `getMealTargets` answers).
@@ -48,24 +68,23 @@ export function resolveMealTarget(input: {
 
 /**
  * The slot's kcal total on one journal date against its target (BR-010). Null when the slot has no target on that date or
- * no live kcal entry of that date; a kJ entry is left out, never converted (as `goalProgress`).
+ * no live entry of that date. A kJ entry is left out, never converted (as `goalProgress`), and `hasKj` says so; `total` is
+ * null when the slot has only kJ entries.
  */
 export function mealTargetProgress(input: {
   targets: ReadonlyArray<MealTarget>;
   mealSlotId: Uuid;
   date: CivilDate;
   entries: ReadonlyArray<FoodEntry>;
-}): { unit: 'kcal'; total: Decimal; target: Decimal } | null {
+}): { unit: 'kcal'; total: Decimal | null; target: Decimal; hasKj: boolean } | null {
   const target = resolveMealTarget(input);
   if (target === null) return null;
-  const counted = input.entries.filter(
-    (entry) =>
-      entry.mealSlotId === input.mealSlotId &&
-      entry.journalDate === input.date &&
-      entry.deletedAt === null &&
-      entry.energyUnit === 'kcal',
+  const live = input.entries.filter(
+    (entry) => entry.mealSlotId === input.mealSlotId && entry.journalDate === input.date && entry.deletedAt === null,
   );
-  if (counted.length === 0) return null;
-  const total = counted.reduce((sum, entry) => addDecimals(sum, entry.energyValue), '0' as Decimal);
-  return { unit: 'kcal', total, target: target.energyKcal };
+  if (live.length === 0) return null;
+  const counted = live.filter((entry) => entry.energyUnit === 'kcal');
+  const total =
+    counted.length === 0 ? null : counted.reduce((sum, entry) => addDecimals(sum, entry.energyValue), '0' as Decimal);
+  return { unit: 'kcal', total, target: target.energyKcal, hasKj: counted.length < live.length };
 }

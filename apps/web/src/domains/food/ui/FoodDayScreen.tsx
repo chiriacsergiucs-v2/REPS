@@ -59,6 +59,17 @@ export interface FoodDayScreenProps extends FoodContext {
   NetCarbsSlot?: ComponentType<FoodContext & { date: CivilDate; entries: ReadonlyArray<FoodEntry> }> | undefined;
   /** The meal names and their rename form (Task 231), passed only when F-124 is enabled; entries show these labels. */
   MealsSlot?: ComponentType<FoodContext & { onSlots(slots: ReadonlyArray<MealSlot>): void }> | undefined;
+  /** Each meal against its target (F-106, Task 210), passed only when the feature is enabled. */
+  MealTargetSlot?:
+    | ComponentType<
+        FoodContext & {
+          date: CivilDate;
+          slots: ReadonlyArray<MealSlot>;
+          entries: ReadonlyArray<FoodEntry>;
+          reloadKey: number;
+        }
+      >
+    | undefined;
   /** Moving an entry to another meal by long press or its menu (F-103, Task 204). */
   MoveSlot?: ComponentType<MealMovePanelProps> | undefined;
   /** Adding from a meal group (F-038, Task 204): one add link per meal, carrying the meal and the date. */
@@ -271,6 +282,9 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
       ) : null}
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
+      {props.MealTargetSlot && load.kind === 'ready' && slots.length > 0 ? (
+        <props.MealTargetSlot {...props} slots={slots} entries={load.day.entries} reloadKey={attempt} />
+      ) : null}
       <AddFoodMenu {...props} items={props.addItems} />
       {props.addToMeal && slots.length > 0 ? (
         <ul className="food__menu-items">

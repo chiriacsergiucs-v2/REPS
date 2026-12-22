@@ -22,6 +22,8 @@ import {
   MealMovePanel,
   MealSlotPicker,
   MealSlotsSection,
+  MealTargetLines,
+  MealTargetsSection,
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
@@ -32,6 +34,7 @@ import {
   SuggestionsCard,
   foodBudget,
   foodMealSlots,
+  foodMealTargets,
   foodPersonalFoods,
   foodServings,
   mealIdeasReads,
@@ -92,6 +95,15 @@ const IdeasSlot:
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
   __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
 
+/** The per-meal targets of the goals screen and the day view (F-106, Task 210); undefined while F-106 is off. */
+const MealTargetsSlot:
+  ComponentType<Omit<ComponentProps<typeof MealTargetsSection>, 'mealTargets' | 'mealSlots'>> | undefined =
+  __FEATURE_F_106__
+    ? (props) => <MealTargetsSection {...props} mealTargets={foodMealTargets} mealSlots={foodMealSlots} />
+    : undefined;
+const MealTargetSlot: ComponentType<Omit<ComponentProps<typeof MealTargetLines>, 'mealTargets'>> | undefined =
+  __FEATURE_F_106__ ? (props) => <MealTargetLines {...props} mealTargets={foodMealTargets} /> : undefined;
+
 /** The meal picker of an entry (F-103, Task 231); undefined while F-103 is off. */
 const EntryMealSlot: ComponentType<Omit<ComponentProps<typeof MealSlotPicker>, 'mealSlots'>> | undefined =
   __FEATURE_F_103__ ? (props) => <MealSlotPicker {...props} mealSlots={foodMealSlots} /> : undefined;
@@ -124,6 +136,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
       MealsSlot={MealsSlot}
+      MealTargetSlot={MealTargetSlot}
       MoveSlot={__FEATURE_F_103__ ? MealMovePanel : undefined}
       addToMeal={__FEATURE_F_038__}
     />
@@ -167,6 +180,7 @@ function GoalsRoute(): ReactElement | null {
       GoalSlot={__FEATURE_F_093__ ? GoalSection : undefined}
       TargetsSlot={__FEATURE_F_095__ ? TargetsSection : undefined}
       BudgetSlot={BudgetSlot}
+      MealTargetsSlot={MealTargetsSlot}
     />
   );
 }

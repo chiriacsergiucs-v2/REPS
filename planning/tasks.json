@@ -16637,7 +16637,7 @@
       "title": "Add the per-meal target section and Romanian keys to the goals screen",
       "epic": 125,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16659,11 +16659,15 @@
           "T-201"
         ]
       },
-      "evidence": "",
+      "evidence": "Built 2026-12-22: per-meal targets on the goals screen and food day, web and native; F-106 enabled. Typecheck, lint, format, docs, id, plan, unit, UI, mobile jest and build pass locally. New tests deferred (planning/test-gaps.md). Not committed, merged or deployed.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-106 Meal-level calorie and macro targets selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Built without a new route (SCR-079 is not a page of its own). Not checked in a browser at phone and desktop width."
         }
       ],
       "was": [
@@ -45091,11 +45095,13 @@
       "title": "Carry meal and date from a meal group into food search and barcode logging (F-038)",
       "epic": 38,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
-          204
+          204,
+          251,
+          254
         ],
         "legal": [],
         "acceptance": [
@@ -45103,11 +45109,15 @@
         ],
         "tests": []
       },
-      "evidence": "Partial: Task 204 carries meal and date into the manual label path only. Search and barcode carry-in are not built.",
+      "evidence": "Partial: Task 204 carries meal and date into the manual label path. No food search or barcode add flow exists to carry them into (checked 2026-12-22): the catalog search screen is Task 251 and the barcode scan screen Task 254, both todo.",
       "history": [
         {
           "date": "2026-12-22",
           "note": "Created when the owner selected F-036 and F-038 (scope change C5)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Nothing built: waits for Tasks 251 and 254."
         }
       ],
       "was": [],

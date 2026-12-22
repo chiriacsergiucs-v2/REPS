@@ -42,9 +42,10 @@ set search_path = '' as $$
     'cholesterolPerBasis', trim_scale(e.cholesterol_per_basis)::text, 'sodiumPerBasis', trim_scale(e.sodium_per_basis)::text,
     'journalDate', e.journal_date,
     'entryZone', e.entry_zone, 'copiedFrom', e.copied_from, 'replacedBy', e.replaced_by,
-    'recordedAt', e.recorded_at, 'updatedAt', e.updated_at, 'deletedAt', e.deleted_at, 'revision', e.revision,
-    'mealSlotId', (select d.meal_slot_id from public.food_entry_details d where d.entry_id = e.id),
-    'eatenAt', (select d.eaten_at from public.food_entry_details d where d.entry_id = e.id));
+    'recordedAt', e.recorded_at, 'updatedAt', e.updated_at, 'deletedAt', e.deleted_at, 'revision', e.revision)
+  -- Present only when set, so an entry without them answers the value the previous client knows (QG-10).
+  || coalesce((select jsonb_strip_nulls(jsonb_build_object('mealSlotId', d.meal_slot_id, 'eatenAt', d.eaten_at))
+                 from public.food_entry_details d where d.entry_id = e.id), '{}'::jsonb);
 $$;
 
 -- food_revise_entry as in 20261216000100, with the slot and the time.

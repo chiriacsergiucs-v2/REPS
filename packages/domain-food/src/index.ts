@@ -233,6 +233,8 @@ export {
 export {
   mealTargetProgress,
   resolveMealTarget,
+  validateMealTargetInput,
+  type MealTargetDraft,
   type MealTarget,
   type MealTargetError,
   type MealTargetField,

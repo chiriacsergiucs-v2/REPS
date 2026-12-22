@@ -139,3 +139,5 @@ Max loops: 5.
   fixed: mobile entry form shows "missing" on a server error (`use-entry-source.ts:18`); an invitation link opened
   signed out does not reach the invitation screen after sign-in (`use-invitation-links.ts:22-27`); a failed Undo
   banner appears to stay after a successful retry (`DayScreen.tsx:136-146`, read in code, not run).
+- 2026-12-22: merged main (PR #438, Task 210 changed `mealTargetProgress`; three expectations updated to the new
+  `hasKj` shape). Rows now 50.

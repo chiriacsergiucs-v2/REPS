@@ -75,16 +75,21 @@ describe('mealTargetProgress', () => {
         entry('1000', { deletedAt: '2026-12-08T10:00:00.000Z' }),
         entry('375', { energyUnit: 'kJ' }),
       ]),
-    ).toEqual({ unit: 'kcal', total: '0.3', target: '500' });
+    ).toEqual({ unit: 'kcal', total: '0.3', target: '500', hasKj: true });
   });
 
-  test('a slot with no entry, or only kJ entries, shows no comparison', () => {
+  test('a slot with no entry shows no comparison; kJ entries alone give no total and say so (Task 210)', () => {
     expect(progress([])).toBeNull();
-    expect(progress([entry('375', { energyUnit: 'kJ' })])).toBeNull();
+    expect(progress([entry('375', { energyUnit: 'kJ' })])).toEqual({
+      unit: 'kcal',
+      total: null,
+      target: '500',
+      hasKj: true,
+    });
   });
 
   test('a total over the target is shown as it is', () => {
-    expect(progress([entry('900')])).toEqual({ unit: 'kcal', total: '900', target: '500' });
+    expect(progress([entry('900')])).toEqual({ unit: 'kcal', total: '900', target: '500', hasKj: false });
   });
 });
 

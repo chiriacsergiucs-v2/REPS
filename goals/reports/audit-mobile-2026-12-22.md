@@ -218,3 +218,12 @@ No simulator or device; no SQL tests; no web screens; design-system artifact not
 | findings | 7 | 19 | 12 | 22 | 26 | 16 | 13 | 115 |
 
 Merged duplicates (14 ids folded into 10 rows): T1-2, T2b-3; T3-2, T3-3, T2b-4; T3-5, T3-6, T4-1, T2b-6; T4-2, T2b-5; T4-10, T3-20, T2b-8; T4-11, T2b-7; T2c-18, T5-12; T3-22, T5-6; T4-14, T2c-22; T5-11, T2b-11. 115 - 14 = 101.
+
+## Owner decisions (2026-12-22)
+
+- Q1 (L-7): remove sign-in by link on mobile; the app signs in by code. L-7 becomes build.
+- Q2 (L-32, and the light-theme text row L-12): update the design-system artifact with darker control-border and text tokens, then regenerate the themes. Both become build.
+- Q3: stay portrait; the orientation row is dropped.
+- Q6: Back at the top on every screen, the active workout included.
+- Q4, Q5, Q7, Q9: the recommended answers apply (measure blur first; keep the 11pt caption; graphic goal progress later; no CSV row limit, virtualize). Q8: tab icons come from the artifact, labels only until then.
+

@@ -16101,7 +16101,7 @@
       "title": "Add the routine reference to sessions and the previous set read",
       "epic": 57,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -16132,8 +16132,13 @@
           "T-074"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Built: nullable strength_sessions.routine_id and strength_previous_set; no routine entity, writer or screen yet.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [
         "PT-261"
       ],
@@ -16191,7 +16196,7 @@
       "title": "Add meal slot and entry time columns and extend the revise command",
       "epic": 106,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -16220,7 +16225,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Built: meal slots; slot and time in the owner-only table food_entry_details (owner decision 2026-12-22, ADR-036 revision). No screen assigns a slot.",
       "history": [
         {
           "date": "2026-12-19",
@@ -16237,6 +16242,10 @@
         {
           "date": "2026-12-20",
           "note": "Not built in the ready run 2026-12-20: ADR-036 is still Proposed (not accepted) and its open questions (initial slots, deleting a used slot, slot ownership) are unanswered; building would invent the slot list and widen the FoodEntry contract without an accepted ADR (stop conditions 1 and 4). Question 787 asked."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
         }
       ],
       "was": [
@@ -17606,7 +17615,7 @@
       "title": "Add the meal rename screen and Romanian keys",
       "epic": 188,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           52,
@@ -17628,7 +17637,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: PR #427 (merged 2026-12-22), CI run 51027895708. Rename section and labels built; a day-view entry shows a label only once a screen can assign a slot (acceptance 1).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17637,6 +17646,10 @@
         {
           "date": "2026-12-20",
           "note": "Not built in the ready run 2026-12-20: the day view carries no meal slot on entries until Task 202 is built, so acceptance 1 (a renamed meal shows its label on the day view) cannot hold; the data adapter for the Task 230 label layer does not exist, and decision G4 (ADR-036, Proposed) replaces that layer with a slot table, so the screen would be built on a model that is about to change. Question 787 asked."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
         }
       ],
       "was": [
@@ -44252,7 +44265,7 @@
       "title": "Cap transfer_import_batch newExercises; decide negative p_limit on strength list reads",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           850
@@ -44264,8 +44277,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. newExercises capped; negative read limits answer a typed invalid value.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44274,7 +44292,7 @@
       "title": "Make the claim.mjs lock release idempotent",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44284,8 +44302,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Lock freed only by its owner.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44354,7 +44377,7 @@
       "title": "Web strength: bounded reads and a Retry on a failed page",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44364,8 +44387,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Bounded note reads, Retry on failed pages, Repeat widget reload.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44414,7 +44442,7 @@
       "title": "Derive the per-basis nutrient field lists from NUTRIENT_KEYS",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44424,8 +44452,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Per-basis fields derived from NUTRIENT_KEYS, food export included.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },

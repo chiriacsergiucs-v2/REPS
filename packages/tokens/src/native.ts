@@ -10,6 +10,7 @@ export type ColorName =
   | 'surface100'
   | 'surface200'
   | 'cardBorder'
+  | 'controlBorder'
   | 'ink'
   | 'muted'
   | 'brand'
@@ -73,6 +74,7 @@ const raw = {
       surface100: '#050507',
       surface200: '#ffffff14',
       cardBorder: '#ffffff2e',
+      controlBorder: '#76767d',
       ink: '#ffffff',
       muted: '#ffffffa0',
       brand: '#92e82a',
@@ -94,6 +96,7 @@ const raw = {
       surface100: '#000000',
       surface200: '#1c1c1e',
       cardBorder: '#2c2c2e',
+      controlBorder: '#76767d',
       ink: '#ffffff',
       muted: '#8e8e93',
       brand: '#92e82a',
@@ -118,6 +121,7 @@ const raw = {
       surface100: '#eef0f5',
       surface200: '#ffffff9e',
       cardBorder: '#ffffffd9',
+      controlBorder: '#7c7c85',
       ink: '#0b0b0f',
       muted: '#5f5f68',
       brand: '#92e82a',
@@ -139,6 +143,7 @@ const raw = {
       surface100: '#f2f2f7',
       surface200: '#ffffff',
       cardBorder: '#e5e5ea',
+      controlBorder: '#7c7c85',
       ink: '#0b0b0f',
       muted: '#6b6b73',
       brand: '#92e82a',

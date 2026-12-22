@@ -34,7 +34,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         borderRadius: theme.radius.pill,
         // A danger action keeps a colour cue with a thicker accent border, its label in ink (Task 818).
         borderWidth: primary ? 0 : variant === 'danger' ? 2 : 1,
-        borderColor: variant === 'danger' ? theme.colors.accent : theme.colors.cardBorder,
+        borderColor: variant === 'danger' ? theme.colors.accent : theme.colors.controlBorder,
         backgroundColor: primary ? theme.colors.brand : theme.colors.surface200,
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}

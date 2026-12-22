@@ -112,7 +112,7 @@ export function NoteField({
           padding: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.cardBorder,
+          borderColor: errorText ? theme.colors.accent : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
         }}
       />

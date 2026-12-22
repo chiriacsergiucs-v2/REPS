@@ -175,4 +175,12 @@ export {
   type MealIdeasResult,
   type UnitMismatch,
 } from './ideas.ts';
+export {
+  mealTargetProgress,
+  resolveMealTarget,
+  type MealTarget,
+  type MealTargetError,
+  type MealTargetField,
+  type MealTargetInput,
+} from './meal-targets.ts';
 export { dayStory, mealStory, STORY_FIELDS, type StoryContent, type StoryField, type StoryItem } from './story.ts';

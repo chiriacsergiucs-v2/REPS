@@ -121,6 +121,9 @@ insert into tap.exposed_function values
 -- meal targets (Task 208); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_set_meal_target(uuid,jsonb)');                     -- C-FO-69 (Task 208)
+-- trainer read of entry times (Task 905); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_client_entry_times(uuid,date)');                   -- C-FO-08 (Task 905)
 -- schedule override removal (Task 158); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.strength_remove_schedule_override(uuid,integer,jsonb)'); -- C-ST-49 (Task 158)

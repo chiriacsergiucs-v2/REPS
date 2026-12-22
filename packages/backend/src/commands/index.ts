@@ -36,6 +36,8 @@ export type CommandName =
   | 'food_log_saved_meal'
   // food meal slots (ADR-036, Tasks 202, 231)
   | 'food_save_meal_slots'
+  // food meal targets (Task 208, C-FO-69; adapter Task 209)
+  | 'food_set_meal_target'
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
   | 'food_save_serving'

@@ -144,7 +144,17 @@ export function WaterSection({
         <ListRow
           key={entry.id}
           title={t('food.water.row', { ml: mlText(entry.amountMl) })}
-          trailing={<Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />}
+          trailing={
+            <Button
+              variant="secondary"
+              label={t('action.delete')}
+              accessibilityLabel={t('a11y.itemAction', {
+                action: t('action.delete'),
+                item: t('food.water.row', { ml: mlText(entry.amountMl) }),
+              })}
+              onPress={() => confirmDelete(entry)}
+            />
+          }
         />
       ))}
     </View>

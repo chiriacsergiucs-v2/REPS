@@ -183,7 +183,7 @@ describe('SessionCoaching, client mode', () => {
   it('edits a comment with its revision', async () => {
     mockCoaching.editSessionComment = jest.fn(async () => ok(comment({ revision: 2 })));
     await open(client());
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.edit') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.edit')}: `) }));
     await fireEvent.changeText(await screen.findByLabelText(t('comment.label')), 'Mă simt foarte bine');
     await fireEvent.press(screen.getByRole('button', { name: t('comment.save') }));
     await waitFor(() =>
@@ -199,7 +199,7 @@ describe('SessionCoaching, client mode', () => {
       .mockResolvedValueOnce(ok(comment({ deletedAt: '2026-12-11T00:00:00.000Z', revision: 2 })))
       .mockResolvedValue(ok(comment({ revision: 3 })));
     await open(client());
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
     await waitFor(() =>
       expect(mockCoaching.setSessionCommentDeleted).toHaveBeenCalledWith(
         { commentId: 'c1', baseRevision: 1, deleted: true },

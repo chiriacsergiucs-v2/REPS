@@ -106,7 +106,7 @@ describe('ClientsScreen', () => {
       ]),
     );
     await open(<ClientsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Maria S.' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Maria S\./ }));
     expect(mockRouter.push).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Alt antrenor')).toBeNull();
   });
@@ -122,7 +122,7 @@ describe('ClientsScreen', () => {
       .mockResolvedValue(ok([connection()]));
     await open(<ClientsScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByRole('button', { name: 'Maria' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Maria(,|$)/ })).toBeTruthy();
   });
   it('sends a signed-out person to sign in', async () => {
     mockConsent.listMyConnections = jest.fn(async () => ok([]));

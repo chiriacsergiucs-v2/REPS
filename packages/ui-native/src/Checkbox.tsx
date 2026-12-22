@@ -1,4 +1,5 @@
 import { Pressable, View } from 'react-native';
+import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
@@ -16,15 +17,23 @@ export type CheckboxProps = {
 /** A labelled box the person ticks; the state is read out by screen readers, never colour alone. */
 export function Checkbox({ label, checked, onChange, errorText, disabled = false }: CheckboxProps) {
   const theme = useTheme();
+  useAnnounce(errorText, true);
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={label}
+        accessibilityHint={errorText}
         accessibilityState={{ checked, disabled }}
         disabled={disabled}
         onPress={() => onChange(!checked)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2, opacity: disabled ? 0.4 : 1 }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          minHeight: 44,
+          gap: theme.spacing.space2,
+          opacity: disabled ? 0.4 : 1,
+        }}
       >
         <View
           style={{
@@ -32,7 +41,7 @@ export function Checkbox({ label, checked, onChange, errorText, disabled = false
             height: 24,
             borderRadius: theme.radius.md,
             borderWidth: 1,
-            borderColor: errorText ? theme.colors.accent : checked ? theme.colors.brand : theme.colors.controlBorder,
+            borderColor: errorText ? theme.colors.accent : checked ? theme.colors.focus : theme.colors.controlBorder,
             backgroundColor: checked ? theme.colors.brand : theme.colors.surface200,
             alignItems: 'center',
             justifyContent: 'center',

@@ -18,7 +18,7 @@ import {
 import { formatCivilDate, formatDecimal, formatQuantity, t, type MessageKey } from '@reps/i18n';
 import { parseDecimalRo } from '@reps/shared/decimal';
 import { civilDateAt, parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useReduceMotion, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { newOperationId } from '../../platform/features.ts';
@@ -58,6 +58,7 @@ function RowDialog({
   onClose: () => void;
 }) {
   const theme = useTheme();
+  const reduceMotion = useReduceMotion();
   const [date, setDate] = useState<string>(row.date ?? '');
   const [unit, setUnit] = useState<LoadUnit | null>(row.unit);
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
@@ -78,11 +79,12 @@ function RowDialog({
   const show = (e: string | null) => (shown && e ? { errorText: e } : {});
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <Modal visible animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
       <ScrollView
         style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
         contentContainerStyle={{ padding: theme.spacing.space4, gap: theme.spacing.space4 }}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <AppText accessibilityRole="header" variant="title">
           {t('import.row', { n: String(row.rowNumber) })}
@@ -292,7 +294,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
                 {t('import.interpreted')}
               </AppText>
               <Interpretation row={row} />
-              <AppText color={row.status === 'ready' ? 'brand' : 'muted'}>{t(STATUS_TEXT[row.status])}</AppText>
+              <AppText color={row.status === 'ready' ? 'ok' : 'muted'}>{t(STATUS_TEXT[row.status])}</AppText>
               {busy ? null : row.status === 'needs_confirmation' ? (
                 <Button label={t('import.confirmRow')} variant="secondary" onPress={() => setOpen(row.rowNumber)} />
               ) : row.status === 'possible_duplicate' ? (

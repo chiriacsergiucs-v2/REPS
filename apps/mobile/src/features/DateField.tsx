@@ -11,9 +11,9 @@ import DateTimePicker, {
 } from '@react-native-community/datetimepicker';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import { parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, ErrorCaption, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, ErrorCaption, Surface, useAnnounce, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 
 export type DateFieldMode = 'date' | 'datetime' | 'time';
 
@@ -94,6 +94,7 @@ export function DateField({
   errorText,
 }: DateFieldProps) {
   const theme = useTheme();
+  useAnnounce(errorText, true);
   // The date shown in the iOS sheet while the person scrolls; null while the sheet is closed.
   const [draft, setDraft] = useState<Date | null>(null);
   const shown = dateFieldText(value, mode);
@@ -148,11 +149,13 @@ export function DateField({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityValue={{ text: shown ?? prompt }}
-        accessibilityHint={t('datePicker.hint')}
+        accessibilityHint={errorText ?? t('datePicker.hint')}
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={open}
         style={({ pressed }) => ({
+          minHeight: 44,
+          justifyContent: 'center',
           paddingVertical: theme.spacing.space2,
           paddingHorizontal: theme.spacing.space4,
           borderRadius: theme.radius.md,
@@ -175,22 +178,27 @@ export function DateField({
               backgroundColor: theme.colors.surface100,
             }}
           >
-            <View accessibilityViewIsModal>
-              <Surface style={{ gap: theme.spacing.space4, padding: theme.spacing.space4 }}>
-                <AppText accessibilityRole="header">{label}</AppText>
-                <DateTimePicker
-                  value={draft}
-                  mode={mode}
-                  display="inline"
-                  locale={LOCALE}
-                  themeVariant={theme.scheme}
-                  accentColor={theme.colors.brand}
-                  onChange={(_event: DateTimePickerEvent, picked?: Date) => {
-                    if (picked) setDraft(picked);
-                  }}
-                />
-                <Button label={t('datePicker.done')} onPress={done} />
-                <Button label={t('action.cancel')} variant="secondary" onPress={() => setDraft(null)} />
+            <View accessibilityViewIsModal onAccessibilityEscape={() => setDraft(null)} style={{ maxHeight: '100%' }}>
+              <Surface style={{ flexShrink: 1 }}>
+                <ScrollView
+                  style={{ flexGrow: 0 }}
+                  contentContainerStyle={{ gap: theme.spacing.space4, padding: theme.spacing.space4 }}
+                >
+                  <AppText accessibilityRole="header">{label}</AppText>
+                  <DateTimePicker
+                    value={draft}
+                    mode={mode}
+                    display="inline"
+                    locale={LOCALE}
+                    themeVariant={theme.scheme}
+                    accentColor={theme.colors.brand}
+                    onChange={(_event: DateTimePickerEvent, picked?: Date) => {
+                      if (picked) setDraft(picked);
+                    }}
+                  />
+                  <Button label={t('datePicker.done')} onPress={done} />
+                  <Button label={t('action.cancel')} variant="secondary" onPress={() => setDraft(null)} />
+                </ScrollView>
               </Surface>
             </View>
           </View>

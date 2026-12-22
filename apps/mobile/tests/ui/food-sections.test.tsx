@@ -142,7 +142,7 @@ describe('WaterSection', () => {
       .mockResolvedValueOnce(ok(water({ revision: 2 })))
       .mockResolvedValue(ok(water({ revision: 3 })));
     await openWater();
-    await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
     expect(mockFood.deleteWaterEntry).not.toHaveBeenCalled();
     alert.mock.calls[0]?.[2]?.find((b) => b.style === 'destructive')?.onPress?.();
     await waitFor(() =>

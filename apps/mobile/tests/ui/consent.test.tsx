@@ -93,7 +93,7 @@ describe('ConnectionsScreen', () => {
       ]),
     );
     await open(<ConnectionsScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Dan Antrenor' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Dan Antrenor, / }));
     expect(mockPush).toHaveBeenCalledWith(`/sharing/${REL}`);
     expect(await screen.findByText('Maria')).toBeTruthy();
   });
@@ -123,7 +123,7 @@ describe('ConnectionsScreen', () => {
     mockConsent.listMyConnections.mockResolvedValueOnce(err({ kind: 'offline' })).mockResolvedValue(ok([connection()]));
     await open(<ConnectionsScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: t('action.retry') }));
-    expect(await screen.findByRole('button', { name: 'Dan Antrenor' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Dan Antrenor, / })).toBeTruthy();
   });
 });
 
@@ -132,7 +132,11 @@ describe('SharingScreen', () => {
     mockConsent.changeGrant.mockResolvedValue(ok({}));
     await open(<SharingScreen relationshipId={REL} />);
     expect(await screen.findByText(t('sharing.title', { trainer: 'Dan Antrenor' }))).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t('sharing.share') }));
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
     await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
     await waitFor(() =>
       expect(mockConsent.changeGrant).toHaveBeenCalledWith(
@@ -146,7 +150,11 @@ describe('SharingScreen', () => {
       err({ kind: 'stale_revision', currentVersion: 3, currentState: 'shared' }),
     );
     await open(<SharingScreen relationshipId={REL} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('sharing.share') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
     await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
     expect(await screen.findByText(t('sharing.stale'))).toBeTruthy();
     expect(mockConsent.getConnection.mock.calls.length).toBeGreaterThan(1);
@@ -154,7 +162,11 @@ describe('SharingScreen', () => {
   it('does not send while offline and says so', async () => {
     mockOnline = false;
     await open(<SharingScreen relationshipId={REL} />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('sharing.share') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('sharing.share'), item: t('sharing.food') }),
+      }),
+    );
     await fireEvent.press(screen.getAllByRole('button', { name: t('sharing.share') }).at(-1) as never);
     expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
     expect(mockConsent.changeGrant).not.toHaveBeenCalled();

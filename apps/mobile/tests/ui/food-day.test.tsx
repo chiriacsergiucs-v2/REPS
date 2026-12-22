@@ -126,14 +126,15 @@ describe('FoodDayScreen', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('food.add.label') }));
     await fireEvent.press(screen.getByRole('button', { name: t('food.add.energyOnly') }));
     await fireEvent.press(screen.getByRole('button', { name: t('food.goals.link') }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Iaurt' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Iaurt, / }));
     expect(mockRouter.push).toHaveBeenCalledTimes(4);
   });
 
   describe('delete and undo', () => {
     const confirmDelete = async () => {
       const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-      await fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+      await fireEvent.press(await screen.findByRole('button', { name: t('a11y.itemOptions', { item: 'Iaurt' }) }));
+      await fireEvent.press(screen.getByRole('button', { name: t('action.delete') }));
       const buttons = alert.mock.calls[0]?.[2] ?? [];
       return buttons.find((b) => b.style === 'destructive');
     };
@@ -158,6 +159,7 @@ describe('FoodDayScreen', () => {
       await open();
       await screen.findByText('Iaurt');
       const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+      await fireEvent.press(screen.getByRole('button', { name: t('a11y.itemOptions', { item: 'Iaurt' }) }));
       await fireEvent.press(screen.getByRole('button', { name: t('action.delete') }));
       expect(await screen.findByText(t('error.offlineWrite'))).toBeTruthy();
       expect(alert).not.toHaveBeenCalled();

@@ -17,7 +17,7 @@ import {
 } from '@reps/domain-strength';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useAnnounce } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -262,6 +262,8 @@ export function PlatesPanel(props: {
         ].filter(Boolean);
     }
   };
+
+  useAnnounce(result ? resultLines(result).join(', ') : null);
 
   return (
     <View style={{ gap: 8 }}>

@@ -19,7 +19,7 @@ import {
   type MealSlot,
 } from '@reps/domain-food';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, Button, ListRow, MenuButton, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -227,15 +227,19 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
               subtitle={entry.route === 'energy_only' ? `${meta} · ${t('food.entry.energyOnly')}` : meta}
               onPress={() => foodRoutes.entry(entry.id)}
               onLongPress={startMove}
-              trailing={<Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />}
+              trailing={
+                <MenuButton
+                  label={t('a11y.itemOptions', { item: entryName(entry) })}
+                  closeLabel={t('action.close')}
+                  items={[
+                    ...(startMove
+                      ? [{ label: tSlot('food.entry.slot.moveName', { name: entryName(entry) }), onPress: startMove }]
+                      : []),
+                    { label: t('action.delete'), tone: 'danger', onPress: () => confirmDelete(entry) },
+                  ]}
+                />
+              }
             />
-            {startMove ? (
-              <Button
-                variant="secondary"
-                label={tSlot('food.entry.slot.moveName', { name: entryName(entry) })}
-                onPress={startMove}
-              />
-            ) : null}
             {moving === entry.id ? (
               <MealMovePanel
                 accountId={accountId}

@@ -6,6 +6,8 @@ export type ButtonProps = {
   /** Already translated label. */
   label: string;
   onPress: () => void;
+  /** Already translated name for screen readers, when the visible label does not say which item it acts on. */
+  accessibilityLabel?: string;
   /**
    * `danger` is a card surface with an accent hairline and ink text (accent is not for body text, Task 818), for an
    * action that takes something away.
@@ -15,13 +17,19 @@ export type ButtonProps = {
 };
 
 /** A pill button: primary is the brand fill with its ink text, secondary is a card surface with a hairline. */
-export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  accessibilityLabel = label,
+  variant = 'primary',
+  disabled = false,
+}: ButtonProps) {
   const theme = useTheme();
   const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

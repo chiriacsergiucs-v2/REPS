@@ -144,7 +144,6 @@ export function DashboardHost({
             <View
               key={placement.id}
               accessibilityRole="summary"
-              accessibilityLabel={title}
               style={{
                 width: placement.size === 'S' ? '48.5%' : '100%',
                 minHeight: placement.size === 'L' ? 240 : undefined,
@@ -217,7 +216,12 @@ export function DashboardHost({
             onPress={() => void dashboard.done()}
           />
           <Button label={tWidgets('dashboard.cancel')} variant="secondary" onPress={dashboard.cancel} />
-          <BottomSheet open={adding} title={tWidgets('dashboard.add')} onClose={() => setAdding(false)}>
+          <BottomSheet
+            open={adding}
+            title={tWidgets('dashboard.add')}
+            onClose={() => setAdding(false)}
+            footer={<Button label={t('action.close')} variant="secondary" onPress={() => setAdding(false)} />}
+          >
             {full ? (
               <AppText>{tWidgets('dashboard.tooMany', { max: String(MAX_WIDGETS) })}</AppText>
             ) : (

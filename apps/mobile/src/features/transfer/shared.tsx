@@ -104,6 +104,7 @@ export function WizardPage({
       style={{ flex: 1 }}
       contentContainerStyle={{ padding: theme.spacing.space4, gap: theme.spacing.space4 }}
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
     >
       <AppText accessibilityRole="header" variant="title">
         {t('import.title')}

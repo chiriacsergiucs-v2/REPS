@@ -100,7 +100,11 @@ const savedEquipment = {
   revision: 1,
 };
 const addSetOpen = async () => {
-  await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+  await fireEvent.press(
+    await screen.findByRole('button', {
+      name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+    }),
+  );
   await fireEvent.press(await screen.findByRole('button', { name: t('active.plates') }));
 };
 const fillPlates = async (target: string, over: { unit?: boolean } = {}) => {
@@ -143,7 +147,11 @@ describe('rest timer countdown', () => {
       ok([{ exerciseId: EX, enabled: true, durationSeconds: 90, revision: 1 }]),
     );
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     await fireEvent.changeText(await screen.findByLabelText(t('set.load')), '80');
     await fireEvent.press(screen.getAllByRole('radio', { name: 'kg' }).at(-1) as never);
     await fireEvent.changeText(screen.getByLabelText(t('set.reps')), '8');
@@ -204,7 +212,11 @@ describe('prefill hint', () => {
       from: { kind: 'previous_session', sessionDate: '2026-12-10' },
     }));
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     expect(await screen.findByDisplayValue('90')).toBeTruthy();
     expect(screen.getByDisplayValue('6')).toBeTruthy();
     expect(screen.getByPlaceholderText(/Data|10 dec/)).toBeTruthy();
@@ -275,6 +287,9 @@ describe('reminder removal', () => {
       .mockResolvedValueOnce(ok({ ...reminder, revision: 3, deletedAt: '2026-12-17T10:00:00.000Z' }))
       .mockResolvedValue(ok({ ...reminder, revision: 4 }));
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.reminder') }));
     await fireEvent.press(await screen.findByRole('button', { name: t('reminder.remove') }));
     await waitFor(() =>

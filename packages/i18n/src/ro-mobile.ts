@@ -13,4 +13,8 @@ export const roMobile = {
   'datePicker.pickDateTime': 'Alege data și ora',
   'datePicker.hint': 'Deschide calendarul',
   'datePicker.done': 'Gata',
+  // Screen-reader names that tell repeated buttons apart (audit L-35, L-46).
+  'a11y.itemAction': '{action}: {item}',
+  'a11y.itemOptions': 'Opțiuni pentru {item}',
+  'a11y.setItem': 'setul {n}, {summary}, {exercise}',
 } as const satisfies Record<string, string>;

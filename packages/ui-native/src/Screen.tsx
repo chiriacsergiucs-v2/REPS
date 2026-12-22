@@ -19,8 +19,9 @@ export function Screen({ children, scroll = false }: ScreenProps) {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: theme.colors.surface100 }}
-        contentContainerStyle={{ ...padding, gap: theme.spacing.space4 }}
+        contentContainerStyle={{ ...padding, flexGrow: 1, gap: theme.spacing.space4 }}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {children}
       </ScrollView>

@@ -1,6 +1,6 @@
 // The feature map: one box per epic in four columns (done, ready now, unlocked next, later). Selecting a box marks and
 // connects what it needs and unlocks; ticking builds one request from the picked tasks (the Export page's picks).
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useApp, useT } from '../ctx.tsx';
 import type { CopyKey } from '../copy.ts';
 import { useEdits } from '../edits.tsx';
@@ -8,6 +8,7 @@ import { COLUMNS, features, links, requestText, screensOf, waitsForAnswer, type 
 import { replaceParams, to } from '../router.ts';
 import { Panel } from '../components/ui.tsx';
 import { EpicLink, TaskLink } from '../components/planning.tsx';
+import { TreeView } from './Tree.tsx';
 
 const TITLES: Record<Column, CopyKey> = { done: 'mapDone', ready: 'mapReady', next: 'mapNext', later: 'mapLater' };
 type Mark = 'selected' | 'needs' | 'unlocks' | undefined;
@@ -204,12 +205,13 @@ function Request(): ReactElement | null {
 export function MapView({ params }: { params: URLSearchParams }): ReactElement {
   const t = useT();
   const { data, lang } = useApp();
-  const stage = params.get('etapa') ?? 'mvp';
+  const asList = params.get('vedere') === 'lista';
+  const stage = params.get('etapa') ?? 'all';
   const milestone = stage === 'all' ? '' : stage;
   const selected = Number(params.get('f')) || 0;
   const showDone = params.get('gata') === '1';
   const set = (patch: Record<string, string>) => replaceParams({ ...Object.fromEntries(params), ...patch });
-  const all = features(data.planning, data.p, milestone);
+  const all = useMemo(() => features(data.planning, data.p, milestone), [data, milestone]);
   const current = all.find((f) => f.epic.number === selected);
   const { needs, unlocks } = current ? links(data.p, selected) : { needs: [], unlocks: [] };
   const mark = (n: number): Mark =>
@@ -224,51 +226,80 @@ export function MapView({ params }: { params: URLSearchParams }): ReactElement {
           <a
             key={id}
             className="btn"
-            href={to('/harta', { etapa: id as string })}
+            href={to('/harta', { etapa: id as string, vedere: asList ? 'lista' : '' })}
             aria-current={stage === id ? 'true' : undefined}
           >
             {name}
           </a>
         ))}
       </p>
+      <p className="toolbar">
+        {(['', 'lista'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            className="pill"
+            aria-pressed={asList === (v === 'lista')}
+            onClick={() => set({ vedere: v })}
+          >
+            {t(v ? 'mapList' : 'mapTree')}
+          </button>
+        ))}
+        {asList ? null : (
+          <button
+            type="button"
+            className="pill"
+            aria-pressed={showDone}
+            onClick={() => set({ gata: showDone ? '' : '1' })}
+          >
+            {t('mapShowDone', { n: all.filter((f) => f.column === 'done').length })}
+          </button>
+        )}
+      </p>
       <div className="map-layout">
-        <div className="map">
-          {current ? (
-            <Lines key={`${lang}|${stage}|${showDone}`} selected={selected} needs={needs} unlocks={unlocks} />
-          ) : null}
-          {COLUMNS.map((column) => {
-            const boxes = all.filter((f) => f.column === column);
-            const hidden = column === 'done' && !showDone;
-            return (
-              <section key={column} aria-label={t(TITLES[column])}>
-                <h2>
-                  {t(TITLES[column])} <span className="muted">{boxes.length}</span>
-                </h2>
-                {column === 'done' ? (
-                  <p>
-                    <button
-                      type="button"
-                      className="pill"
-                      aria-pressed={showDone}
-                      onClick={() => set({ gata: showDone ? '' : '1' })}
-                    >
-                      {t('mapShowDone', { n: boxes.length })}
-                    </button>
-                  </p>
-                ) : null}
-                <ul className="map-col">
-                  {(hidden ? boxes.filter((f) => mark(f.epic.number)) : boxes).map((f) => (
-                    <Box
-                      key={f.epic.number}
-                      f={f}
-                      mark={mark(f.epic.number)}
-                      onSelect={() => set({ f: String(f.epic.number) })}
-                    />
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+        <div className="map-main">
+          {asList ? (
+            <div className="map">
+              {current ? (
+                <Lines key={`${lang}|${stage}|${showDone}`} selected={selected} needs={needs} unlocks={unlocks} />
+              ) : null}
+              {COLUMNS.map((column) => {
+                const boxes = all.filter((f) => f.column === column);
+                const hidden = column === 'done' && !showDone;
+                return (
+                  <section key={column} aria-label={t(TITLES[column])}>
+                    <h2>
+                      {t(TITLES[column])} <span className="muted">{boxes.length}</span>
+                    </h2>
+                    {column === 'done' ? (
+                      <p>
+                        <button
+                          type="button"
+                          className="pill"
+                          aria-pressed={showDone}
+                          onClick={() => set({ gata: showDone ? '' : '1' })}
+                        >
+                          {t('mapShowDone', { n: boxes.length })}
+                        </button>
+                      </p>
+                    ) : null}
+                    <ul className="map-col">
+                      {(hidden ? boxes.filter((f) => mark(f.epic.number)) : boxes).map((f) => (
+                        <Box
+                          key={f.epic.number}
+                          f={f}
+                          mark={mark(f.epic.number)}
+                          onSelect={() => set({ f: String(f.epic.number) })}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <TreeView all={all} selected={selected} showDone={showDone} onSelect={(n) => set({ f: String(n) })} />
+          )}
         </div>
         <div className="map-side">
           {current ? <Detail f={current} onClose={() => set({ f: '' })} /> : null}

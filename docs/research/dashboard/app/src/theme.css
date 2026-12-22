@@ -1248,3 +1248,109 @@ details.sec summary {
     max-height: 42vh;
   }
 }
+/* the feature tree */
+.map-main {
+  min-width: 0;
+}
+.tree {
+  overflow: auto;
+  max-height: 75vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: grab;
+}
+.tree-canvas {
+  position: relative;
+  transform-origin: 0 0;
+}
+.tree-canvas svg {
+  position: absolute;
+  inset: 0;
+}
+.tree-canvas path {
+  fill: none;
+  stroke: var(--arrow);
+  stroke-width: 2;
+}
+.tree-canvas path[data-mark='lit'] {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.tree-canvas path[data-mark='dim'] {
+  opacity: 0.2;
+}
+.tree-node {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--ground);
+  padding: 2px 8px;
+  overflow: hidden;
+}
+.tree-canvas .tree-node {
+  position: absolute;
+}
+.tree-node input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.tree-node button {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target);
+  display: grid;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tree-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+.tree-node[data-state='ready'] {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+.tree-node[data-state='next'] {
+  border-color: var(--mix);
+  background: var(--mix-bg);
+}
+.tree-node[data-state='done'] {
+  border-style: dashed;
+}
+.tree-node[data-mark='selected'],
+.tree-node[data-mark='unlocks'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.tree-node[data-mark='selected'] {
+  border-width: 4px;
+}
+.tree-node[data-mark='needs'] {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.tree-node[data-mark='other'] {
+  opacity: 0.35;
+}
+.tree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+.tree-grid .tree-node {
+  min-height: 64px;
+}

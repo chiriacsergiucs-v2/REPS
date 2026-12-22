@@ -108,6 +108,9 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
   const readSize = useRef(PAGE + 1);
   const clientId = connection.clientId;
   const today = todayHere();
+  // A "load more" answer is dropped when the list was read anew, revoked or left while it was in flight.
+  const generation = useRef(0);
+  const loadingMore = useRef(false);
 
   useEffect(() => {
     if (!shared || !online) return;
@@ -117,12 +120,18 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
     });
     return () => {
       live = false;
+      generation.current += 1;
     };
   }, [clientId, shared, online, attempt, connection]);
 
   const showMore = async () => {
+    if (loadingMore.current) return;
+    loadingMore.current = true;
+    const asked = generation.current;
     readSize.current = shown + PAGE + 1;
     const found = await strengthTrainerReads.listClientSessions(clientId, { limit: readSize.current });
+    loadingMore.current = false;
+    if (generation.current !== asked) return;
     setRows(found.ok ? { status: 'ready', value: found.value } : { status: 'error', error: found.error });
     setShown((n) => n + PAGE);
   };

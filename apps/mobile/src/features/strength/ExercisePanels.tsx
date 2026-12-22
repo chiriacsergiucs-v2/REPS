@@ -64,7 +64,6 @@ export function RenamePanel(props: {
 
   return (
     <View style={{ gap: 8 }}>
-      <AppText>{t('rename.title')}</AppText>
       <TextField
         label={t('rename.label')}
         value={text}
@@ -150,7 +149,6 @@ export function ReminderPanel(props: {
 
   return (
     <View style={{ gap: 8 }}>
-      <AppText>{t('reminder.title', { exercise: exercise.name })}</AppText>
       <AppText variant="caption" color="muted">
         {t('reminder.private')}
       </AppText>
@@ -267,7 +265,6 @@ export function PlatesPanel(props: {
 
   return (
     <View style={{ gap: 8 }}>
-      <AppText>{t('plates.title')}</AppText>
       <ChoiceGroup legend={t('set.unit')} value={unit} options={unitOptions} onChange={setUnit} />
       <TextField label={t('plates.bar')} value={bar} keyboardType="decimal-pad" onChangeText={setBar} />
       <ChoiceGroup

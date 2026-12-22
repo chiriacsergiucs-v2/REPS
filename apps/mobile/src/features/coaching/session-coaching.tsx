@@ -18,7 +18,7 @@ import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import type { Result } from '@reps/shared/result';
 import { AppText, Button, StatusBanner, ErrorCaption } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import { newOperationId, type CommandError } from '../../platform/features.ts';
 import { Card, LoadingLine, NoteField, RetryLine, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
@@ -403,6 +403,22 @@ function TrainerNotes({
   }, [onDenied, reload]);
   const [send, go, reset] = useSender(run, done, deniedNow);
 
+  const startEdit = (n: SessionNote) => {
+    reset();
+    setPublished(false);
+    setEditing(n);
+    setText(n.body);
+    reviewed.current = null;
+  };
+  // Editing another note replaces the composer's text: ask when it holds unsent words.
+  const edit = (n: SessionNote) => {
+    if (text.trim() === '' || text === editing?.body) return startEdit(n);
+    Alert.alert(t('form.discardText'), undefined, [
+      { text: t('note.keepEditing'), style: 'cancel' },
+      { text: t('note.discardAction'), style: 'destructive', onPress: () => startEdit(n) },
+    ]);
+  };
+
   const mine = notes.status === 'ready' ? notes.value.filter((n) => n.trainerId === accountId) : [];
   return (
     <Section title={t('note.mine')}>
@@ -413,15 +429,7 @@ function TrainerNotes({
           key={n.id}
           note={n}
           withAuthor={false}
-          action={{
-            label: t('note.editAction'),
-            onPress: () => {
-              reset();
-              setPublished(false);
-              setEditing(n);
-              setText(n.body);
-            },
-          }}
+          action={{ label: t('note.editAction'), onPress: () => edit(n) }}
         />
       ))}
       {denied ? <StatusBanner tone="error" message={t('note.deniedPublish')} /> : null}
@@ -438,6 +446,7 @@ function TrainerNotes({
             ? () => {
                 setEditing(null);
                 setText('');
+                reviewed.current = null; // D-326: the next note reviews the session anew
               }
             : undefined
         }

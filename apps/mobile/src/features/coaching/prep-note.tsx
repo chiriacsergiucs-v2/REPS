@@ -6,10 +6,10 @@ import { checkText, coachingData, TEXT_MAX_LENGTH, type PreparationNote } from '
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { AppText, Button, StatusBanner } from '@reps/ui-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { newOperationId } from '../../platform/features.ts';
-import { Card, LoadingLine, NoteField, Row, Section } from '../ui.tsx';
+import { Card, LoadingLine, NoteField, RetryLine, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
 
@@ -72,18 +72,40 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
       });
   };
 
-  const setHidden = (target: PreparationNote, hidden: boolean) =>
-    coachingData.setPreparationNoteHidden(
-      { relationshipId, baseRevision: target.revision, hidden },
-      { operationId: newOperationId(), accountId },
-    );
+  // Delete and Undo: one operation id per intended action (the direction from one revision), kept while the answer is
+  // unknown and dropped after a definitive one (BR-019); a second press while one is in flight is ignored.
+  const ops = useRef(new Map<string, OperationId>());
+  const hiding = useRef(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const setHidden = async (target: PreparationNote, hidden: boolean) => {
+    if (hiding.current) return;
+    hiding.current = true;
+    setFailure(null);
+    const key = `${hidden ? 'delete' : 'undo'}:${target.revision}`;
+    const operationId = ops.current.get(key) ?? newOperationId();
+    ops.current.set(key, operationId);
+    let result;
+    try {
+      result = await coachingData.setPreparationNoteHidden(
+        { relationshipId, baseRevision: target.revision, hidden },
+        { operationId, accountId },
+      );
+    } finally {
+      hiding.current = false;
+    }
+    if (result.ok) {
+      ops.current.delete(key);
+      setAnswer(result.value);
+      return;
+    }
+    const kind = result.error.kind;
+    if (kind !== 'unconfirmed' && kind !== 'offline') ops.current.delete(key);
+    setFailure(kind === 'unconfirmed' ? t('state.unconfirmed') : commandText(result.error));
+    reload();
+  };
 
   const remove = () => {
-    if (!pinned) return;
-    void setHidden(pinned, true).then((result) => {
-      if (result.ok) setAnswer(result.value);
-      else reload();
-    });
+    if (pinned) void setHidden(pinned, true);
   };
   const confirmRemove = () =>
     Alert.alert(t('prep.deleteConfirm'), undefined, [
@@ -91,11 +113,7 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
       { text: t('prep.delete'), style: 'destructive', onPress: remove },
     ]);
   const undo = () => {
-    if (!note || !note.hidden) return;
-    void setHidden(note, false).then((back) => {
-      if (back.ok) setAnswer(back.value);
-      else reload();
-    });
+    if (note && note.hidden) void setHidden(note, false);
   };
 
   const close = () => {
@@ -133,6 +151,9 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
               <Button label={t('action.cancel')} variant="secondary" onPress={close} />
             </Row>
           </>
+        ) : loaded.status === 'error' && !answer ? (
+          // A failed read is not "no note": offering to pin here could replace the cue the server holds.
+          <RetryLine onRetry={reload} error={loaded.error} />
         ) : pinned ? (
           <>
             <AppText>{pinned.body}</AppText>
@@ -155,6 +176,7 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
             <Button label={t('prep.pin')} variant="secondary" onPress={open} />
           </>
         ) : null}
+        {failure ? <StatusBanner tone="error" message={failure} /> : null}
       </Card>
     </Section>
   );

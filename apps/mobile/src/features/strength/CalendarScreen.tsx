@@ -111,8 +111,9 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
               {week.map((date, j) => {
                 if (!date) return <View key={j} style={{ flex: 1 }} />;
                 const n = counts.get(date) ?? 0;
-                const label =
+                const day =
                   n > 0 ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n) : dayName(date);
+                const label = date === today ? [day, t('date.today')].join(', ') : day;
                 return (
                   <Pressable
                     key={j}

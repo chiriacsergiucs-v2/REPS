@@ -52,6 +52,28 @@ describe('plan:check', () => {
     expect(errors.some((e) => e.includes('needs question 99999'))).toBe(true);
   });
 
+  it('fails on a needs.tasks cycle of two or three tasks and names it (Task 811)', () => {
+    const chain = (length) =>
+      errorsOf((s) => {
+        const ring = s.tasks.slice(0, length);
+        ring.forEach((t, i) => (t.needs.tasks = [ring[(i + 1) % length].number]));
+      }).filter((e) => e.startsWith('needs.tasks cycle: '));
+    const [a, b, c] = base.tasks.map((t) => `Task ${t.number}`);
+    expect(chain(2)).toEqual([`needs.tasks cycle: ${a} → ${b} → ${a}`]);
+    expect(chain(3)).toEqual([`needs.tasks cycle: ${a} → ${b} → ${c} → ${a}`]);
+  });
+
+  it('does not call a shared dependency a cycle (Task 811)', () => {
+    const errors = errorsOf((s) => {
+      const [a, b, c, d] = s.tasks;
+      a.needs.tasks = [b.number, c.number];
+      b.needs.tasks = [d.number];
+      c.needs.tasks = [d.number];
+      d.needs.tasks = [];
+    });
+    expect(errors.filter((e) => e.includes('cycle'))).toEqual([]);
+  });
+
   it('allows exactly four milestones', () => {
     const errors = errorsOf((s) => s.milestones.push({ ...s.milestones[0], id: 'v3', was: [] }));
     expect(errors.some((e) => e.includes('milestones must be exactly'))).toBe(true);

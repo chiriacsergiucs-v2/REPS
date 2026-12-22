@@ -1,5 +1,6 @@
 // Task 893 (WCAG 2.1 contrast): focus is 3:1 on both surfaces and ok, warn and error are 4.5:1 on the page surface, in
-// each of the four themes of tokens.json.
+// each of the four themes of tokens.json. Audit rows L-12..L-49: text (ink, muted, text on brand) is 4.5:1 and the
+// control border 3:1 on the page surface and on a card.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
@@ -49,5 +50,32 @@ describe('token contrast', () => {
     for (const name of ['ok', 'warn', 'error']) {
       expect(ratio(colour(name, theme), colour('surface-100', theme)), name).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  const surfaces = (theme: string): [string, Rgba][] => {
+    const page = colour('surface-100', theme);
+    return [
+      ['surface-100', page],
+      ['surface-200', over(colour('surface-200', theme), page)],
+    ];
+  };
+
+  test.each(themes)('%s: ink and muted text are 4.5:1 or more on surface-100 and surface-200', (theme) => {
+    for (const name of ['ink', 'muted']) {
+      for (const [surface, background] of surfaces(theme)) {
+        const text = over(colour(name, theme), background); // muted is translucent in dark glass
+        expect(ratio(text, background), `${name} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  test.each(themes)('%s: control-border is 3:1 or more against surface-100 and surface-200', (theme) => {
+    for (const [surface, background] of surfaces(theme)) {
+      expect(ratio(colour('control-border', theme), background), surface).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test.each(themes)('%s: brand-ink text on brand is 4.5:1 or more', (theme) => {
+    expect(ratio(colour('brand-ink', theme), colour('brand', theme))).toBeGreaterThanOrEqual(4.5);
   });
 });

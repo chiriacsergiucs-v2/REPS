@@ -162,7 +162,7 @@ Scope: `selected` in the manifest (86 features; corrected 2026-12-21 from a stal
 | UI-152 | Entry time and meal group (SCR-076) /mancare/intrare/:id/grup | page | [VERIFY] | F-103 Meal category reassignment and entry timestamps | food | screens.md › SCR-076 | drawn (dark glass, dark solid) | in scope | not built |
 | UI-153 | Food rating (SCR-077) /mancare/evaluare | page | [VERIFY] | F-104 Food ratings | food | screens.md › SCR-077 | drawn (dark glass, dark solid) | in scope | not built |
 | UI-154 | Verified foods filter (SCR-078) /mancare/cauta/verificate | page | [VERIFY] | F-105 Verified-foods filter | food | screens.md › SCR-078 | drawn (dark glass, dark solid) | in scope | not built |
-| UI-155 | Meal targets (SCR-079) /mancare/tinte-masa | page | [VERIFY] | F-106 Meal-level calorie and macro targets | food | screens.md › SCR-079 | drawn (dark glass, dark solid) | in scope | not built |
+| UI-155 | Meal targets (SCR-079) /mancare/tinte-masa | page | [VERIFY] | F-106 Meal-level calorie and macro targets | food | screens.md › SCR-079 | drawn (dark glass, dark solid) | in scope | built inside the goals screen |
 | UI-156 | Weekly budget (SCR-080) /mancare/buget-saptamanal | page | [VERIFY] | F-107 Flexible weekly calorie budget | food | screens.md › SCR-080 | drawn (dark glass, dark solid) | in scope | not built |
 | UI-157 | Training schedule (SCR-081) /antrenamente/program | page | [VERIFY] | F-108 Training schedule inputs and in-week overrides | strength | screens.md › SCR-081 | drawn (dark glass, dark solid) | in scope | built |
 | UI-158 | Weekly meal plan (SCR-082) /mancare/plan | page | [VERIFY] | F-109 User-built weekly meal plan with drafts | food | screens.md › SCR-082 | drawn (dark glass, dark solid) | in scope | not built |

@@ -2,16 +2,7 @@
 // and retry lines and the signed-in guard; the choice group, checkbox, card and loading state are in @reps/ui-native, and
 // the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
-import {
-  AppText,
-  Button,
-  CHECK_MARK,
-  ErrorCaption,
-  StatusBanner,
-  Surface,
-  useAnnounce,
-  useTheme,
-} from '@reps/ui-native';
+import { AppText, Button, CHECK_MARK, ErrorCaption, StatusBanner, Surface, useTheme } from '@reps/ui-native';
 import { Redirect } from 'expo-router';
 import { type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
@@ -76,7 +67,7 @@ export function Toggle({
         paddingHorizontal: theme.spacing.space4,
         borderRadius: theme.radius.md,
         borderWidth: 1,
-        borderColor: checked ? theme.colors.focus : theme.colors.cardBorder,
+        borderColor: checked ? theme.colors.focus : theme.colors.controlBorder,
         backgroundColor: theme.colors.surface200,
       }}
     >
@@ -105,7 +96,6 @@ export function NoteField({
   minLines?: number;
 }) {
   const theme = useTheme();
-  useAnnounce(errorText, true);
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <AppText variant="caption" color="muted">

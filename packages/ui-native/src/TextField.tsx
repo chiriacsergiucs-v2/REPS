@@ -1,5 +1,4 @@
 import { TextInput, View, type TextInputProps } from 'react-native';
-import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
@@ -20,7 +19,6 @@ export type TextFieldProps = Pick<
 /** A labelled text input on a card surface. */
 export function TextField({ label, value, onChangeText, placeholder, errorText, ...input }: TextFieldProps) {
   const theme = useTheme();
-  useAnnounce(errorText, true);
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <AppText variant="caption" color="muted">

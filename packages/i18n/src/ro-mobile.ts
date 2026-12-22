@@ -16,5 +16,6 @@ export const roMobile = {
   // Screen-reader names that tell repeated buttons apart (audit L-35, L-46).
   'a11y.itemAction': '{action}: {item}',
   'a11y.itemOptions': 'Opțiuni pentru {item}',
+  'a11y.ordinalItem': '{item}, numărul {n}',
   'a11y.setItem': 'setul {n}, {summary}, {exercise}',
 } as const satisfies Record<string, string>;

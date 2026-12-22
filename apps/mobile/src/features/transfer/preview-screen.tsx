@@ -50,15 +50,17 @@ function RowDialog({
   today,
   onConfirm,
   onClose,
+  reduceMotion,
 }: {
   row: PreviewRow;
   /** Where the date picker opens when the row has no readable date. */
   today: string;
   onConfirm: (fix: RowFix) => void;
   onClose: () => void;
+  /** Read by the step, so it is known before the dialog mounts and starts its animation. */
+  reduceMotion: boolean;
 }) {
   const theme = useTheme();
-  const reduceMotion = useReduceMotion();
   const [date, setDate] = useState<string>(row.date ?? '');
   const [unit, setUnit] = useState<LoadUnit | null>(row.unit);
   const [load, setLoad] = useState<string>(row.load ? row.load.replace('.', ',') : '');
@@ -161,6 +163,7 @@ export function PreviewScreen() {
 
 function PreviewStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
+  const reduceMotion = useReduceMotion();
   const ready = stepReady(state, 4);
   const [candidates, setCandidates] = useState<{ key: string; value: ImportCandidates | 'failed' } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -342,6 +345,7 @@ function PreviewStep({ ctx }: { ctx: TransferContext }) {
       {dialogRow ? (
         <RowDialog
           row={dialogRow}
+          reduceMotion={reduceMotion}
           today={civilDateAt(ctx.now(), ctx.zone)}
           onClose={() => setOpen(null)}
           onConfirm={(change) => {

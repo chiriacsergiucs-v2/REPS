@@ -11,7 +11,7 @@ import DateTimePicker, {
 } from '@react-native-community/datetimepicker';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import { parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, ErrorCaption, Surface, useAnnounce, useTheme } from '@reps/ui-native';
+import { AppText, Button, ErrorCaption, Surface, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 
@@ -94,7 +94,6 @@ export function DateField({
   errorText,
 }: DateFieldProps) {
   const theme = useTheme();
-  useAnnounce(errorText, true);
   // The date shown in the iOS sheet while the person scrolls; null while the sheet is closed.
   const [draft, setDraft] = useState<Date | null>(null);
   const shown = dateFieldText(value, mode);
@@ -160,7 +159,7 @@ export function DateField({
           paddingHorizontal: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.cardBorder,
+          borderColor: errorText ? theme.colors.accent : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
           opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
         })}
@@ -191,7 +190,7 @@ export function DateField({
                     display="inline"
                     locale={LOCALE}
                     themeVariant={theme.scheme}
-                    accentColor={theme.colors.brand}
+                    accentColor={theme.colors.focus}
                     onChange={(_event: DateTimePickerEvent, picked?: Date) => {
                       if (picked) setDraft(picked);
                     }}

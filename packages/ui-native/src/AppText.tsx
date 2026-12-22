@@ -11,8 +11,8 @@ export type AppTextProps = Omit<TextProps, 'children' | 'style'> & {
 };
 
 /**
- * Text in one of the type scale's styles and a token colour. A title is a heading; an alert or live-region text is also
- * announced on iOS.
+ * Text in one of the type scale's styles and a token colour. A title is a heading; an alert is announced on iOS when it
+ * appears, other live-region text when it changes.
  */
 export function AppText({
   children,
@@ -26,7 +26,8 @@ export function AppText({
   const { fontSize, lineHeight, fontWeight } = theme.text[variant];
   const role = accessibilityRole ?? (variant === 'title' ? 'header' : undefined);
   const live = accessibilityLiveRegion ?? (role === 'alert' ? 'polite' : undefined);
-  useAnnounce(live === 'polite' || live === 'assertive' ? children : null);
+  // An alert speaks as it appears; other live text (a month, a date, a state) only when it changes.
+  useAnnounce(live === 'polite' || live === 'assertive' ? children : null, { onMount: role === 'alert' });
   return (
     <Text
       {...rest}

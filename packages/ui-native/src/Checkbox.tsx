@@ -1,5 +1,4 @@
 import { Pressable, View } from 'react-native';
-import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { useTheme } from './theme.tsx';
@@ -17,7 +16,6 @@ export type CheckboxProps = {
 /** A labelled box the person ticks; the state is read out by screen readers, never colour alone. */
 export function Checkbox({ label, checked, onChange, errorText, disabled = false }: CheckboxProps) {
   const theme = useTheme();
-  useAnnounce(errorText, true);
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <Pressable

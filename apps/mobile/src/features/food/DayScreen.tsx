@@ -35,6 +35,7 @@ import { FastingSection } from './FastingSection.tsx';
 import { loadedDays } from './loaded-days.ts';
 import { MoreLinks } from './MoreLinks.tsx';
 import { WaterSection } from './WaterSection.tsx';
+import { uniqueNames } from '../unique-names.ts';
 import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
 
 /** The day's energy lines: nothing numeric for a day with no entries (AC-F017-05). */
@@ -166,6 +167,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   };
 
   const day = load.kind === 'ready' ? load.day : null;
+  const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
     <Screen scroll>
       <AppText variant="title">{t('food.day.title')}</AppText>
@@ -214,7 +216,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       ) : null}
       {load.kind === 'offline' ? <StatusBanner message={t('food.day.offlineNotLoaded')} /> : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
-      {day?.entries.map((entry) => {
+      {day?.entries.map((entry, index) => {
         const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
         const meta = [entryTime(entry), slotLabel, portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
           .filter(Boolean)
@@ -229,7 +231,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
               onLongPress={startMove}
               trailing={
                 <MenuButton
-                  label={t('a11y.itemOptions', { item: entryName(entry) })}
+                  label={t('a11y.itemOptions', { item: names[index] ?? '' })}
                   closeLabel={t('action.close')}
                   items={[
                     ...(startMove

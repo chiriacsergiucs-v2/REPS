@@ -12,6 +12,7 @@ import { pendingKey, runWithPending, type CommandError } from '../../platform/jo
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { mlText } from './shared.ts';
+import { uniqueNames } from '../unique-names.ts';
 import { useLoad } from '../useLoad.ts';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
@@ -51,6 +52,7 @@ export function WaterSection({
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [undo, setUndo] = useState<WaterEntry | null>(null);
   const day = load.status === 'ready' ? load.value : null;
+  const names = uniqueNames((day?.entries ?? []).map((e) => t('food.water.row', { ml: mlText(e.amountMl) })));
   const failed = load.status === 'error' ? load : null;
   const reload = useCallback(() => {
     refetch();
@@ -140,7 +142,7 @@ export function WaterSection({
         />
       ) : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.water.empty')}</AppText> : null}
-      {day?.entries.map((entry) => (
+      {day?.entries.map((entry, index) => (
         <ListRow
           key={entry.id}
           title={t('food.water.row', { ml: mlText(entry.amountMl) })}
@@ -150,7 +152,7 @@ export function WaterSection({
               label={t('action.delete')}
               accessibilityLabel={t('a11y.itemAction', {
                 action: t('action.delete'),
-                item: t('food.water.row', { ml: mlText(entry.amountMl) }),
+                item: names[index] ?? '',
               })}
               onPress={() => confirmDelete(entry)}
             />

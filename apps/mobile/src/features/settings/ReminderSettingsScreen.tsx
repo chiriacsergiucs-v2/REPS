@@ -203,7 +203,7 @@ export function ReminderSettingsScreen() {
         <Button variant="secondary" label={tReminders('reminders.switchOff')} disabled={busy} onPress={switchOff} />
       ) : null}
       {status !== null ? (
-        <AppText accessibilityLiveRegion="polite">
+        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
           {tReminders(
             status === 'failed'
               ? 'reminders.notSaved'

@@ -1,5 +1,4 @@
 import { Pressable, View } from 'react-native';
-import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
 import { CHECK_MARK } from './marks.ts';
@@ -32,7 +31,6 @@ export function ChoiceGroup<V extends string>({
 }: ChoiceGroupProps<V>) {
   const stack = layout === 'stack';
   const theme = useTheme();
-  useAnnounce(errorText, true);
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={legend} style={{ gap: theme.spacing.space1 }}>
       <AppText variant="caption" color="muted">
@@ -64,7 +62,7 @@ export function ChoiceGroup<V extends string>({
                 paddingHorizontal: theme.spacing.space4,
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,
                 borderWidth: 1,
-                borderColor: selected ? theme.colors.focus : theme.colors.cardBorder,
+                borderColor: selected ? theme.colors.focus : theme.colors.controlBorder,
                 backgroundColor: selected && !stack ? theme.colors.brand : theme.colors.surface200,
                 opacity: disabled ? 0.4 : 1,
               }}

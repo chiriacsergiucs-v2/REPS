@@ -4,11 +4,13 @@
 import { t } from '@reps/i18n';
 import { useTheme } from '@reps/ui-native';
 import { Tabs } from 'expo-router';
+import { consentScreenLayout } from '../../../src/features/identity/ConsentGate.tsx';
 
 export default function TabsLayout() {
   const theme = useTheme();
   return (
     <Tabs
+      screenLayout={consentScreenLayout}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.colors.brand,

@@ -27,6 +27,7 @@ import { foodRoutes } from '../routes.ts';
 import { MacroTotals, NutrientTotals, TargetProgress } from './DaySections.tsx';
 import { FastingSection } from './FastingSection.tsx';
 import { loadedDays } from './loaded-days.ts';
+import { MoreLinks } from './MoreLinks.tsx';
 import { WaterSection } from './WaterSection.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
 
@@ -178,6 +179,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
       <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
       <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
+      <MoreLinks date={shown} />
       {writeError ? <StatusBanner tone="error" message={writeError} /> : null}
       {undo ? (
         <ListRow

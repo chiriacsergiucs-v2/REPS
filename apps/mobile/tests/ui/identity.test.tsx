@@ -7,9 +7,14 @@ const mockReplace = jest.fn();
 const mockPush = jest.fn();
 let mockCanGoBack = true;
 let mockOnline = true;
-jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
-}));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
+    useLocalSearchParams: () => ({}),
+  };
+});
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
   newOperationId: () => '22222222-2222-4222-8222-222222222222',

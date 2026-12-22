@@ -77,6 +77,18 @@ The owner chose an owner-only side table over accepting a trainer read. Points 3
 grant), not on `food_entries`, because a trainer with a nutrition grant may select `food_entries` rows. The contract
 values `FoodEntry.mealSlotId` and `FoodEntry.eatenAt` are unchanged.
 
+## Revision 2026-12-22 (owner decision, Task 905)
+
+The owner approved on 2026-12-22 that the trainer sees the entry time, with the same precision as the client (F-036
+Optional time on a food entry). This changes point 6 for `eaten_at` only:
+
+- A trainer with an active nutrition grant reads `eatenAt` of a live entry through `food_get_client_day` (C-FO-08),
+  decided in the database by `private.can_read` on the entry's journal date (ADR-009, BR-023, BR-024). Without a grant,
+  or after revocation, the read returns nothing.
+- The meal (`meal_slot_id`) and the slot table stay owner-only. `food_entry_details` keeps its one owner policy and no
+  trainer policy, since a row policy would expose the meal; the definer function `food_client_entry_times` answers the
+  times alone, after the same `private.can_read` check (migration `20261231093700`).
+
 ## Open questions
 
 Answered by the owner on 2026-12-21 (Question 787) and moved into the decision: the initial slots (point 2); deleting a

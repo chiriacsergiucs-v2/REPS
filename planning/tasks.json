@@ -16593,7 +16593,7 @@
       "title": "Add the meal targets model and data adapter",
       "epic": 125,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           5
@@ -16611,11 +16611,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built 2026-12-22: meal target model (slot total and comparison, kcal only, no kJ conversion) and owner data adapter over migration 20261231093400, no screen by scope; typecheck, lint, format check, docs check, id check, related vitest, mobile jest, SQL tests (only the known strength_exercises 15) and build pass locally. New tests deferred (planning/test-gaps.md). Not merged, not deployed.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-106 Meal-level calorie and macro targets selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Built: model meal-targets and adapter in the food domain (contracts C-FO-70, C-FO-71)."
         }
       ],
       "was": [
@@ -45114,7 +45118,7 @@
       "title": "Give the trainer the entry time of a food entry under consent (F-036 same time precision)",
       "epic": 36,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -45126,11 +45130,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Built 2026-12-22: migration 20261231093700 (trainer reads the entry time under the nutrition grant, meal stays owner-only), time on the web and native client food day, ADR-036 revision; a throwaway SQL probe showed time read, no meal, nothing after revocation; typecheck, lint, format check, docs check, id check, related vitest, mobile jest, SQL tests (only the known strength_exercises 15) and build pass locally. New tests deferred (planning/test-gaps.md). Not merged, not deployed. Not verified on a device.",
       "history": [
         {
           "date": "2026-12-22",
           "note": "Owner decision 2026-12-22: the trainer sees the entry time (F-036 rule); the meal stays private."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Built; ADR-036 revised for the trainer read of the entry time."
         }
       ],
       "was": [],

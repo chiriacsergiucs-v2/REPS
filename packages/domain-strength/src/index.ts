@@ -7,6 +7,7 @@ export {
   createStrengthData,
   deviceDrafts,
   loadActivityServer,
+  readPreviousSet,
   strengthData,
   strengthTrainerReads,
   type ActivityServer,

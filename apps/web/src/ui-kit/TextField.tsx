@@ -8,7 +8,7 @@ export interface TextFieldProps {
   value: string;
   onChange: (v: string) => void;
   onBlur?: () => void;
-  type?: 'text' | 'email' | 'date' | 'datetime-local';
+  type?: 'text' | 'email' | 'date' | 'datetime-local' | 'time';
   multiline?: boolean;
   hint?: string;
   error?: string;

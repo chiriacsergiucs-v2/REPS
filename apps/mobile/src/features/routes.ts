@@ -44,7 +44,8 @@ export const SIGN_IN_ROUTE = '/sign-in';
 export const foodRoutes = {
   day: (date?: CivilDate) => router.navigate({ pathname: ROUTE_PATHS.foodDay, params: date ? { date } : {} }),
   setDay: (date: CivilDate) => router.setParams({ date }),
-  addLabel: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date } }),
+  addLabel: (date: CivilDate, meal?: string) =>
+    router.push({ pathname: ROUTE_PATHS.foodLabel, params: { date, ...(meal ? { meal } : {}) } }),
   addEnergy: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodEnergy, params: { date } }),
   goals: () => router.push(ROUTE_PATHS.foodGoals),
   report: () => router.push(ROUTE_PATHS.foodReport),

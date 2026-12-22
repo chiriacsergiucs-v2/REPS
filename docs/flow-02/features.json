@@ -3386,7 +3386,8 @@
     "domain": "food",
     "sources": [
       "B:749",
-      "B:210-212"
+      "B:210-212",
+      "OWNER:2026-12-22"
     ],
     "source": "baseline",
     "phase": null,
@@ -3462,8 +3463,8 @@
     },
     "weightedScore": 71.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:212) and the candidate carries a material risk or an unresolved dependency. Journal-day attribution is open [B:843].",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-22 (C5): selected for Task 204; journal-day attribution stays as ADR-036 fixes it (the time never changes the date).",
     "openDecisions": [
       "B:843"
     ],
@@ -3570,7 +3571,8 @@
     "domain": "food",
     "sources": [
       "B:751",
-      "B:228-230"
+      "B:228-230",
+      "OWNER:2026-12-22"
     ],
     "source": "baseline",
     "phase": null,
@@ -3645,8 +3647,8 @@
     },
     "weightedScore": 71.5,
     "scoreCoverage": 1,
-    "classification": "conditional",
-    "classificationReason": "Adoption remains open in the baseline (B:230) and the candidate carries a material risk or an unresolved dependency. Meal groups are undefined (KA-069).",
+    "classification": "v1-standalone",
+    "classificationReason": "Owner approved on 2026-12-22 (C5): selected for Task 204; the meal groups are the owner's meal slots (ADR-036).",
     "openDecisions": [
       "B:843"
     ],

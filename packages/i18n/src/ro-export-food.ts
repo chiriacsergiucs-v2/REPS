@@ -31,6 +31,8 @@ export const roExportFood = {
   'exportFood.col.sodiumPerBasis': 'sodiu',
   'exportFood.col.dayTotal': 'total_zi',
   'exportFood.col.dayEntryCount': 'intrari_zi',
+  'exportFood.col.eatenTime': 'ora',
+  'exportFood.col.mealLabel': 'nume_masa',
 } as const satisfies Record<string, string>;
 
 export type ExportFoodKey = keyof typeof roExportFood;

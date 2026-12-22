@@ -99,8 +99,11 @@ export {
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export { entryDetails, entryTime, type EntryDetails, type EntryDetailsDraft } from './model/index.ts';
+export { slotRevision, validateMealSlot, type MealSlotList } from './model/index.ts';
 export {
   foodMealSlots,
+  readOrSeedMealSlots,
   type FoodMealSlots,
   type MealSlot,
   type MealSlotError,

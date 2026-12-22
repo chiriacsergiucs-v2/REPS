@@ -2,7 +2,7 @@
 // its nutrients — "necunoscut" when not entered, never 0 (BR-008) — and the edit, copy, repeat, replace and delete
 // actions. Repeat (Task 80, BR-049) opens the repeat dialog; the screen says how many entries it added.
 // Delete keeps the screen in a deleted state with Undo until the client leaves (UI-D26, RV3-004, D-342).
-import { Fragment, useEffect, useState, type ReactElement } from 'react';
+import { Fragment, useEffect, useState, type ComponentType, type ReactElement } from 'react';
 import { formatCivilDate, t, type MessageKey } from '@reps/i18n';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { Button, ConfirmDialog, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
@@ -31,6 +31,8 @@ export interface FoodEntryScreenProps extends FoodContext {
   /** Repeat over several days (Task 80, BR-049): a copy to more than one date (BR-014), so it follows F-032. */
   canRepeat?: boolean;
   canReplace: boolean;
+  /** The meal picker of the entry (F-103, Task 231), passed only when the feature is enabled. */
+  MealSlot?: ComponentType<FoodContext & { entry: FoodEntry; onEntry(entry: FoodEntry): void }> | undefined;
 }
 
 /** CMP-107 NutrientList: null is "necunoscut" (BR-008). Values are grams per label basis as the client entered them. */
@@ -218,6 +220,9 @@ export function FoodEntryScreen(props: FoodEntryScreenProps): ReactElement {
         </div>
       ) : null}
       <FoodEntryDetails entry={entry} copiedFrom={copiedFrom} ctx={props} />
+      {props.MealSlot && !deleted ? (
+        <props.MealSlot {...props} entry={entry} onEntry={(next) => setLoad({ kind: 'ready', entry: next })} />
+      ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
       {message ? (
         <p role="alert" className="field__error">

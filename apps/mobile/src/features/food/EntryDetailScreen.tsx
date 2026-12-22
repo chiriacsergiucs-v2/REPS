@@ -14,6 +14,8 @@ import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
+import { FEATURE_F_103 } from '../feature-constants.ts';
+import { MealSlotPicker } from './MealSlotPicker.tsx';
 import {
   BASIS_KEY,
   commandMessage,
@@ -204,6 +206,15 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
             onPress={() => foodRoutes.entry(source.id)}
           />
         </>
+      ) : null}
+      {FEATURE_F_103 && !deleted ? (
+        <MealSlotPicker
+          key={entry.id}
+          accountId={accountId}
+          online={online}
+          entry={entry}
+          onEntry={(next) => setStored({ key: viewKey, load: { kind: 'ready', entry: next } })}
+        />
       ) : null}
       <NutrientList protein={entry.proteinPerBasis} fat={entry.fatPerBasis} carbs={entry.carbohydratePerBasis} />
       {message ? <StatusBanner tone="error" message={t(message)} /> : null}

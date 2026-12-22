@@ -18,6 +18,9 @@ import {
   LabelEntryScreen,
   MealIdeasLink,
   MealIdeasScreen,
+  EntryDetailsFields,
+  MealMovePanel,
+  MealSlotPicker,
   MealSlotsSection,
   NutrientFields,
   NutrientTotals,
@@ -89,6 +92,17 @@ const IdeasSlot:
 const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
   __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
 
+/** The meal picker of an entry (F-103, Task 231); undefined while F-103 is off. */
+const EntryMealSlot: ComponentType<Omit<ComponentProps<typeof MealSlotPicker>, 'mealSlots'>> | undefined =
+  __FEATURE_F_103__ ? (props) => <MealSlotPicker {...props} mealSlots={foodMealSlots} /> : undefined;
+
+/** The meal and time fields of the entry forms (Task 204); the meal follows F-103, the time F-036. */
+const DetailsSlot:
+  ComponentType<Omit<ComponentProps<typeof EntryDetailsFields>, 'mealSlots' | 'showTime'>> | undefined =
+  __FEATURE_F_103__
+    ? (props) => <EntryDetailsFields {...props} mealSlots={foodMealSlots} showTime={__FEATURE_F_036__} />
+    : undefined;
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -110,6 +124,8 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
       MealsSlot={MealsSlot}
+      MoveSlot={__FEATURE_F_103__ ? MealMovePanel : undefined}
+      addToMeal={__FEATURE_F_038__}
     />
   );
 }
@@ -131,7 +147,15 @@ function LabelRoute({ editId }: { editId?: string }): ReactElement | null {
     mode = id ? { kind: 'replace', sourceId: id, date: dateParam(query.get('data')) } : null;
   } else mode = { kind: 'new', date: dateParam(query.get('data')) };
   if (!mode) return <NotFound />;
-  return <LabelEntryScreen {...ctx} mode={mode} NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined} />;
+  return (
+    <LabelEntryScreen
+      {...ctx}
+      mode={mode}
+      NutrientsSlot={__FEATURE_F_094__ ? NutrientFields : undefined}
+      DetailsSlot={DetailsSlot}
+      mealSlotId={__FEATURE_F_038__ && mode.kind === 'new' ? uuidParam(query.get('masa')) : null}
+    />
+  );
 }
 
 function GoalsRoute(): ReactElement | null {
@@ -151,7 +175,8 @@ function EnergyRoute(): ReactElement | null {
   const ctx = useFoodContext();
   const { search } = useRouter();
   if (!ctx) return null;
-  return <EnergyOnlyScreen {...ctx} date={dateParam(new URLSearchParams(search).get('data'))} />;
+  const date = dateParam(new URLSearchParams(search).get('data'));
+  return <EnergyOnlyScreen {...ctx} date={date} DetailsSlot={DetailsSlot} />;
 }
 
 /** RT-40 SCR-064 (Task 135): the report reads the owner's days through the series reads; the screen sends nothing. */
@@ -238,6 +263,7 @@ function EntryRoute({ id }: { id: string }): ReactElement | null {
       canCopy={__FEATURE_F_032__}
       canRepeat={__FEATURE_F_032__}
       canReplace={__FEATURE_F_033__}
+      MealSlot={EntryMealSlot}
     />
   );
 }

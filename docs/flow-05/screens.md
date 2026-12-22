@@ -75,9 +75,9 @@
 | SCR-002 | Account | `/cont` | identity | F-001, F-023, F-060 | page |
 | SCR-003 | Page not found | `*` | app | — | page |
 | SCR-010 | Journal today | `/jurnal` | app (composes food, strength, consent) | F-017, F-018, F-019, F-020, F-098 | page |
-| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-039, F-091, F-092, F-093, F-094, F-095 | page |
-| SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033 | page |
-| SCR-013 | Energy only | `/mancare/energie` | food | F-033 | page |
+| SCR-011 | Food day | `/mancare/:data` | food | F-017, F-032, F-033, F-036, F-038, F-039, F-091, F-092, F-093, F-094, F-095 | page |
+| SCR-012 | Label entry | `/mancare/adauga`, `/mancare/intrare/:id/editeaza` | food | F-006, F-014, F-032, F-033, F-036, F-038 | page |
+| SCR-013 | Energy only | `/mancare/energie` | food | F-033, F-036 | page |
 | SCR-014 | Food entry | `/mancare/intrare/:id` | food | F-006, F-017, F-032, F-033 | page |
 | SCR-020 | Workouts | `/antrenamente` | strength | F-018, F-019, F-023 | page |
 | SCR-021 | Active workout | `/antrenamente/activ` | strength | F-004, F-007, F-008, F-018, F-019, F-048, F-051, F-056 | page |

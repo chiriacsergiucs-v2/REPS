@@ -42,3 +42,8 @@
     break-inside: avoid;
   }
 }
+
+/* A held press moves the entry (Task 204): iOS must not open its own link preview. */
+.food__entry .row__main {
+  -webkit-touch-callout: none;
+}

@@ -13,6 +13,7 @@ import {
   exerciseProgress,
   exerciseRecords,
   finishStatusParts,
+  previousSetParts,
   ProgressGraph,
   ReassignScreen,
   RecordsSection,
@@ -80,6 +81,8 @@ export function strengthScreen(routeId: string, params: Record<string, string>):
                   warmup={__FEATURE_F_049__ ? warmupParts : undefined}
                   // F-059 (Task 247): the confirmation state of a finish; not selected, so absent from the build.
                   finishStatus={__FEATURE_F_059__ ? finishStatusParts : undefined}
+                  // F-057 (Task 201): the labelled previous set; not selected, so absent from the build.
+                  previousSet={__FEATURE_F_057__ ? previousSetParts : undefined}
                 />
               )}
             />

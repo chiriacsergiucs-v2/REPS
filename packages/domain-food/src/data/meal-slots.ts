@@ -1,13 +1,15 @@
 // Meal slot adapter (ADR-036; Tasks 202, 231; F-124): the owner's slots through the backend door under row-level
 // security, and the one save command `food_save_meal_slots` (C-PL-01). The command also seeds a new owner with the
 // first slots; the names live in the database, never here. Imports only the backend door and the kernel (EN-3).
-import { query, readError, runCommand, type CommandError } from '@reps/backend';
+import { pendingKey, query, readError, runCommand, runWithPending, type CommandError } from '@reps/backend';
 import type { CommonCommandError, Invalid, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CommandOptions, ReadError } from './index.ts';
 
-export type MealSlot = { id: Uuid; label: string; position: number; revision: number };
+import type { MealSlot } from '../model/meal-slot.ts';
+
+export type { MealSlot };
 export type MealSlotSet = { slots: MealSlot[]; revision: number };
 /** A refused label names its 1-based `index`; nothing is cut (QG-15). */
 export type MealSlotError =
@@ -38,3 +40,18 @@ export const foodMealSlots: FoodMealSlots = {
     return runCommand<MealSlotSet, MealSlotError>('food_save_meal_slots', { p_input: input }, opts);
   },
 };
+
+/** The owner's slots, seeded by the save command on the first use; one held operation id for that seed (ADR-010). */
+export async function readOrSeedMealSlots(
+  mealSlots: FoodMealSlots,
+  accountId: AccountId,
+): Promise<Result<MealSlot[], ReadError | CommandError<MealSlotError>>> {
+  const listed = await mealSlots.listMealSlots({ accountId });
+  if (!listed.ok || listed.value.length > 0) return listed;
+  const seeded = await runWithPending(
+    pendingKey(accountId, 'food_save_meal_slots', accountId, 'seed'),
+    {},
+    (operationId) => mealSlots.saveMealSlots({}, { operationId, accountId }),
+  );
+  return seeded.ok ? ok(seeded.value.slots) : seeded;
+}

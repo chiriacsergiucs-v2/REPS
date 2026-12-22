@@ -4,6 +4,7 @@
 // once for display (BR-006). Offline: the loaded day stays (also on a revisit, G-028), writes show the offline message (F-017 E2, D-345).
 import { useCallback, useEffect, useId, useState, type ComponentType, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import { tSlot } from '@reps/i18n/w4food';
 import { pendingKey, runWithPending } from '@reps/backend';
 import { readCache } from '../../../platform/read-cache/index.ts';
 import {
@@ -20,9 +21,11 @@ import {
   useToast,
 } from '../../../ui-kit/index.ts';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { type DayTotals, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
+import { type DayTotals, entryTime, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
 import type { MealSlot } from '@reps/domain-food';
+import type { MealMovePanelProps } from './MealMovePanel.tsx';
+import { useLongPress } from './use-long-press.ts';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 
@@ -56,6 +59,10 @@ export interface FoodDayScreenProps extends FoodContext {
   NetCarbsSlot?: ComponentType<FoodContext & { date: CivilDate; entries: ReadonlyArray<FoodEntry> }> | undefined;
   /** The meal names and their rename form (Task 231), passed only when F-124 is enabled; entries show these labels. */
   MealsSlot?: ComponentType<FoodContext & { onSlots(slots: ReadonlyArray<MealSlot>): void }> | undefined;
+  /** Moving an entry to another meal by long press or its menu (F-103, Task 204). */
+  MoveSlot?: ComponentType<MealMovePanelProps> | undefined;
+  /** Adding from a meal group (F-038, Task 204): one add link per meal, carrying the meal and the date. */
+  addToMeal?: boolean;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -122,21 +129,28 @@ function EntryRow(props: {
   canCopy: boolean;
   slotLabel: string | undefined;
   onDelete(entry: FoodEntry): void;
+  onMove: (() => void) | undefined;
+  children?: ReactElement | null;
 }): ReactElement {
-  const { entry, ctx, canCopy, slotLabel, onDelete } = props;
+  const { entry, ctx, canCopy, slotLabel, onDelete, onMove } = props;
+  const longPress = useLongPress(onMove);
   const name = entryName(entry);
   const portion = portionText(entry);
-  const meta = [slotLabel, portion, energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ');
+  const meta = [entryTime(entry), slotLabel, portion, energyText(entry.energyValue, entry.energyUnit)]
+    .filter(Boolean)
+    .join(' · ');
   const items = [
     { label: t('action.edit'), onSelect: () => ctx.nav.go(ctx.nav.edit(entry.id)) },
     ...(canCopy ? [{ label: t('food.entry.copy'), onSelect: () => ctx.nav.go(ctx.nav.add({ copy: entry.id })) }] : []),
+    ...(onMove ? [{ label: tSlot('food.entry.slot.move'), onSelect: onMove }] : []),
     { label: t('action.delete'), tone: 'danger' as const, onSelect: () => onDelete(entry) },
   ];
   return (
     <li className="food__entry">
-      <ListRow to={ctx.nav.href(ctx.nav.entry(entry.id))} title={name} meta={meta} />
+      <ListRow to={ctx.nav.href(ctx.nav.entry(entry.id))} title={name} meta={meta} linkProps={longPress} />
       {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
       <MenuButton label={t('food.entry.menu', { name })} items={items} />
+      {props.children}
     </li>
   );
 }
@@ -157,6 +171,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const [confirm, setConfirm] = useState<FoodEntry | null>(null);
   const [writeError, setWriteError] = useState<string | null>(null);
   const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
+  const [moving, setMoving] = useState<FoodEntry['id'] | null>(null);
 
   useEffect(() => {
     document.title = `${t('food.day.title')} · ${t('shell.wordmark')}`;
@@ -257,6 +272,17 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
       {props.NutrientSlot && load.kind === 'ready' ? <props.NutrientSlot {...props} reloadKey={attempt} /> : null}
       {props.TargetSlot && load.kind === 'ready' ? <props.TargetSlot {...props} reloadKey={attempt} /> : null}
       <AddFoodMenu {...props} items={props.addItems} />
+      {props.addToMeal && slots.length > 0 ? (
+        <ul className="food__menu-items">
+          {slots.map((slot) => (
+            <li key={slot.id}>
+              <a className="link" href={nav.href(nav.add({ date, meal: slot.id }))}>
+                {tSlot('food.entry.slot.add', { slot: slot.label })}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {props.SaveMealSlot && load.kind === 'ready' && load.day.entries.length > 0 ? (
         <props.SaveMealSlot {...props} />
       ) : null}
@@ -292,7 +318,23 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
                 if (!online) setWriteError(t('error.offlineWrite'));
                 else setConfirm(e);
               }}
-            />
+              onMove={props.MoveSlot && slots.length > 0 ? () => setMoving(entry.id) : undefined}
+            >
+              {props.MoveSlot && moving === entry.id ? (
+                <props.MoveSlot
+                  {...props}
+                  entry={entry}
+                  slots={slots}
+                  onStale={reload}
+                  onClose={(moved) => {
+                    setMoving(null);
+                    if (!moved) return;
+                    toast.show({ tone: 'ok', text: tSlot('food.meals.slotSaved') });
+                    reload();
+                  }}
+                />
+              ) : null}
+            </EntryRow>
           ))}
         </ul>
       ) : null}

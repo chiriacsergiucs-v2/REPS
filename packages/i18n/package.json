@@ -16,7 +16,8 @@
     "./widgets": "./src/ro-widgets.ts",
     "./w2strength": "./src/ro-w2strength.ts",
     "./w4strength": "./src/ro-w4strength.ts",
-    "./w4food": "./src/ro-w4food.ts"
+    "./w4food": "./src/ro-w4food.ts",
+    "./w6food": "./src/ro-w6food.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

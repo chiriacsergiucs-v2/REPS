@@ -17,6 +17,8 @@ import { pendingKey, runWithPending, type CommandError } from '../../platform/jo
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
+import { FEATURE_F_106 } from '../feature-constants.ts';
+import { MealTargetsSection } from './MealTargetsSection.tsx';
 import { TargetsSection } from './TargetsSection.tsx';
 import { energyText, UNIT_KEY } from './shared.ts';
 
@@ -159,6 +161,7 @@ export function GoalsScreen() {
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
       <Button label={t('food.goals.save')} onPress={() => void submit()} />
+      {FEATURE_F_106 ? <MealTargetsSection key={accountId} accountId={accountId} /> : null}
       <TargetsSection accountId={accountId} />
     </Screen>
   );

@@ -28,6 +28,8 @@ export { EntryDetailsFields, type EntryDetailsFieldsProps } from './EntryDetails
 export { MealMovePanel, type MealMovePanelProps } from './MealMovePanel.tsx';
 export { MealSlotPicker, type MealSlotPickerProps } from './MealSlotPicker.tsx';
 export { MealSlotsSection, type MealSlotsSectionProps } from './MealSlotsSection.tsx';
+export { MealTargetLines, type MealTargetLinesProps } from './MealTargetLines.tsx';
+export { MealTargetsSection, type MealTargetsSectionProps } from './MealTargetsSection.tsx';
 export { MealIdeasLink, MealIdeasScreen, type MealIdeasScreenProps } from './MealIdeasScreen.tsx';
 export { PersonalFoodsScreen, type PersonalFoodsScreenProps } from './PersonalFoodsScreen.tsx';
 export { drawStoryPicture } from './story-picture.ts';

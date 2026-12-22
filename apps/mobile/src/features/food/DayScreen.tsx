@@ -27,7 +27,8 @@ import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { foodRoutes } from '../routes.ts';
-import { FEATURE_F_038, FEATURE_F_103, FEATURE_F_124 } from '../feature-constants.ts';
+import { FEATURE_F_038, FEATURE_F_103, FEATURE_F_106, FEATURE_F_124 } from '../feature-constants.ts';
+import { MealTargetLines } from './MealTargetsSection.tsx';
 import { MealMovePanel } from './MealMovePanel.tsx';
 import { MealSlotsSection } from './MealSlotsSection.tsx';
 import { MacroTotals, NutrientTotals, TargetProgress } from './DaySections.tsx';
@@ -186,6 +187,9 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       ) : null}
       <NutrientTotals date={shown} accountId={accountId} reloadKey={attempt} />
       <TargetProgress date={shown} accountId={accountId} reloadKey={attempt + waterKey} />
+      {FEATURE_F_106 && day && slots.length > 0 ? (
+        <MealTargetLines accountId={accountId} date={shown} slots={slots} entries={day.entries} reloadKey={attempt} />
+      ) : null}
       <Button label={t('food.add.label')} onPress={() => foodRoutes.addLabel(shown)} />
       <Button variant="secondary" label={t('food.add.energyOnly')} onPress={() => foodRoutes.addEnergy(shown)} />
       {FEATURE_F_038

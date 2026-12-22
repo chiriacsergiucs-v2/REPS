@@ -14,12 +14,12 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
-import { readFailureText } from '../read-failure.ts';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL, WEEKDAY_KEY } from './shared.ts';
 import { useLoad } from '../useLoad.ts';
 
@@ -83,7 +83,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
       <AppText accessibilityRole="header" color="muted">
         {t('food.targets.title')}
       </AppText>
-      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
+      {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {targets && targets.length === 0 ? <AppText color="muted">{t('food.targets.empty')}</AppText> : null}
       {targets?.map((target) => (
         <AppText key={target.id}>

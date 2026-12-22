@@ -7,6 +7,7 @@ import {
   type EnergyUnit,
   type FoodEntry,
   type FoodError,
+  type PortionMeasure,
   type PreparationState,
   type TargetNutrient,
   type TargetUnit,
@@ -15,8 +16,6 @@ import {
 import type { Decimal } from '@reps/shared/decimal';
 import { parseCivilDate, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import type { CommandError } from '../../platform/journal.ts';
-
-export type PortionMeasure = 'g' | 'mL' | 'serving';
 
 export const UNIT_KEY: Record<EnergyUnit, MessageKey> = { kcal: 'food.unit.kcal', kJ: 'food.unit.kJ' };
 export const BASIS_KEY: Record<Basis, MessageKey> = {
@@ -34,13 +33,6 @@ export const MEASURE_KEY: Record<PortionMeasure, MessageKey> = {
   mL: 'food.measure.ml',
   serving: 'food.measure.servings',
 };
-/** The measure a label basis is in (BR-001, BR-004). */
-export const BASIS_MEASURE: Record<Basis, PortionMeasure> = {
-  per_100_g: 'g',
-  per_100_ml: 'mL',
-  per_serving: 'serving',
-};
-
 /** "90 kcal": the unrounded E rounded once for display (BR-006). */
 export const energyText = (value: Decimal, unit: EnergyUnit): string => `${formatEnergy(value)} ${t(UNIT_KEY[unit])}`;
 

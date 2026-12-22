@@ -134,7 +134,15 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+    if (!done.ok) {
+      setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      // The form holds the old revision: close it and read the list again.
+      if (done.error.kind === 'stale_revision') {
+        setForm(null);
+        reload();
+      }
+      return;
+    }
     setForm(null);
     reload();
   };
@@ -171,7 +179,10 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                       <Button
                         variant="secondary"
                         label={t('food.suggestions.edit', { name })}
-                        onPress={() => setForm(fromItem(item))}
+                        onPress={() => {
+                          setErrors({});
+                          setForm(fromItem(item));
+                        }}
                       />
                     }
                   />

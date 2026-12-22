@@ -35,6 +35,7 @@ import {
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
@@ -42,6 +43,8 @@ import { useJournalContext } from '../journal-context.ts';
 import { DateField } from '../DateField.tsx';
 import { FEATURE_F_038, FEATURE_F_103 } from '../feature-constants.ts';
 import { EntryDetailsFields } from './EntryDetailsFields.tsx';
+import { emptyLabel, energyDraftOf, problemMessages } from './entry-form.ts';
+import { useEntrySource } from './use-entry-source.ts';
 import { foodRoutes } from '../routes.ts';
 import {
   AMOUNT_UNIT_KEY,
@@ -58,67 +61,11 @@ import { useSave } from './use-save.ts';
 
 /** The saved entry a form starts from: edited, copied or replaced. */
 export type EntrySource = { kind: 'edit' | 'copy' | 'replace'; id: Uuid };
-type SourceLoad =
-  { kind: 'none' } | { kind: 'loading' } | { kind: 'missing'; offline: boolean } | { kind: 'ready'; entry: FoodEntry };
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
 const PREPS: ReadonlyArray<PreparationState> = ['not_stated', 'as_sold', 'prepared'];
 const MEASURES: ReadonlyArray<PortionMeasure> = ['g', 'mL', 'serving'];
-
-const decimalOf = readDecimal;
-
-/** The message of the first failing rule of a field (screens.md SCR-012 Validation). */
-function problemMessages(draft: LabelEntryDraft | EnergyOnlyDraft): Partial<Record<FoodField, MessageKey>> {
-  const checked = validateFoodEntryInput(draft);
-  if (checked.ok) return {};
-  const out: Partial<Record<FoodField, MessageKey>> = {};
-  for (const problem of checked.error) {
-    if (out[problem.field]) continue;
-    out[problem.field] =
-      problem.field === 'labelEnergyValue'
-        ? decimalOf(draft.labelEnergyValue) === null
-          ? 'form.number'
-          : 'form.notNegative'
-        : problem.field === 'energyUnit'
-          ? 'food.form.unitRequired'
-          : problem.field === 'basis'
-            ? 'food.form.basisRequired'
-            : problem.field === 'preparationState'
-              ? 'food.form.needPrepared'
-              : problem.field === 'wholePortionConfirmed'
-                ? 'food.energy.confirmHint'
-                : problem.field === 'portionQuantity'
-                  ? problem.code === 'measure_mismatch'
-                    ? 'basis' in draft && draft.basis === 'per_100_ml'
-                      ? 'food.form.needMl'
-                      : 'basis' in draft && draft.basis === 'per_serving'
-                        ? 'food.form.needServings'
-                        : 'food.form.needGrams'
-                    : decimalOf('portionQuantity' in draft ? draft.portionQuantity : '') === null
-                      ? 'form.number'
-                      : 'food.form.portionPositive'
-                  : (NUTRIENT_KEYS as ReadonlyArray<string>).includes(problem.field)
-                    ? 'food.nutrient.invalid'
-                    : 'error.generic';
-  }
-  return out;
-}
-
-const emptyLabel = (journalDate: string, entryZone: string): LabelEntryDraft => ({
-  route: 'manual',
-  foodName: '',
-  labelEnergyValue: '',
-  energyUnit: null,
-  basis: null,
-  preparationState: 'not_stated',
-  weighedPrepared: false,
-  portionQuantity: '',
-  portionMeasure: null,
-  journalDate,
-  entryZone,
-  copiedFrom: null,
-});
 
 export function FoodEntryScreen({
   mode,
@@ -150,49 +97,56 @@ export function FoodEntryScreen({
     time: '',
   });
   const [timeError, setTimeError] = useState<string>();
-  const [loaded, setLoaded] = useState<SourceLoad>(source ? { kind: 'loading' } : { kind: 'none' });
   const [copiedFromDate, setCopiedFromDate] = useState<CivilDate | null>(null);
   const [sourceDeleted, setSourceDeleted] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [blocked, setBlocked] = useState<MessageKey | null>(null);
+  // A confirmed exit: the guard comes off in this render, then the effect below navigates.
+  const [leave, setLeave] = useState<(() => void) | null>(null);
   const cycle = useSave<FoodEntry>((saved) => {
     setDirty(false);
-    foodRoutes.day(saved.journalDate);
+    setLeave(() => () => foodRoutes.day(saved.journalDate));
   });
   const sourceId = source?.id ?? null;
   const sourceKind = source?.kind ?? null;
 
-  // The saved entry is read once; an energy-only entry being edited opens the energy form (F-033).
-  useEffect(() => {
-    if (sourceId === null || accountId === null) return;
-    let live = true;
-    void foodData.getFoodEntry({ entryId: sourceId, accountId }).then((found) => {
-      if (!live) return;
-      if (!found.ok) return setLoaded({ kind: 'missing', offline: found.error.kind === 'offline' });
-      const entry = found.value;
-      setLoaded({ kind: 'ready', entry });
-      if (sourceKind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
-      if (sourceKind === 'edit') {
-        if (entry.route === 'energy_only') setEnergy(energyDraftOf(entry));
-        else setLabel(draftFromEntry(entry));
-      } else if (sourceKind === 'copy') {
-        const copy = prefillCopy(entry, today);
-        // BR-014 exception: a deleted source keeps the copied values and clears the link.
-        const deleted = entry.deletedAt !== null;
-        setSourceDeleted(deleted);
-        setCopiedFromDate(copy.copiedFromDate);
-        setLabel({ ...copy.draft, entryZone: zone, copiedFrom: deleted ? null : copy.draft.copiedFrom });
-      } else if (sourceKind === 'replace' && date === null) {
-        setLabel((d) => ({ ...d, journalDate: entry.journalDate }));
-      }
-    });
-    return () => {
-      live = false;
-    };
-    // The source is read once per screen (the route does not change while mounted).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceId, sourceKind, accountId]);
+  // An energy-only entry being edited opens the energy form (F-033).
+  const [loaded, setLoaded] = useEntrySource(sourceId, accountId, (entry) => {
+    if (sourceKind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
+    if (sourceKind === 'edit') {
+      if (entry.route === 'energy_only') setEnergy(energyDraftOf(entry));
+      else setLabel(draftFromEntry(entry));
+    } else if (sourceKind === 'copy') {
+      const copy = prefillCopy(entry, today);
+      // BR-014 exception: a deleted source keeps the copied values and clears the link.
+      const deleted = entry.deletedAt !== null;
+      setSourceDeleted(deleted);
+      setCopiedFromDate(copy.copiedFromDate);
+      setLabel({ ...copy.draft, entryZone: zone, copiedFrom: deleted ? null : copy.draft.copiedFrom });
+    } else if (sourceKind === 'replace' && date === null) {
+      setLabel((d) => ({ ...d, journalDate: entry.journalDate }));
+    }
+  });
+
+  // Android back and the iOS swipe ask the same question as the Back button (usePreventRemove).
+  const guarded = leave === null && (dirty || cycle.state.kind === 'unconfirmed');
+  const askToLeave = () => {
+    if (cycle.state.kind === 'unconfirmed') {
+      const day = dateOr((mode === 'label' ? label : energy).journalDate, today);
+      return Alert.alert(t('food.form.leaveUnconfirmed'), undefined, [
+        { text: t('food.form.stay'), style: 'cancel' },
+        { text: t('food.form.checkDay'), onPress: () => setLeave(() => () => foodRoutes.day(day)) },
+      ]);
+    }
+    Alert.alert(t('food.form.discard.title'), undefined, [
+      { text: t('food.form.keepEditing'), style: 'cancel' },
+      { text: t('food.form.discard'), style: 'destructive', onPress: () => setLeave(() => foodRoutes.back) },
+    ]);
+  };
+  usePreventRemove(guarded, askToLeave);
+  // Declared after the guard, so the guard is already off when this navigates.
+  useEffect(() => leave?.(), [leave]);
 
   if (accountId === null) return null;
   const energyEdit = loaded.kind === 'ready' && sourceKind === 'edit' && loaded.entry.route === 'energy_only';
@@ -216,9 +170,9 @@ export function FoodEntryScreen({
   };
 
   const portion = computePortionEnergy({
-    labelEnergyValue: decimalOf(label.labelEnergyValue),
+    labelEnergyValue: readDecimal(label.labelEnergyValue),
     basis: label.basis,
-    portionQuantity: decimalOf(label.portionQuantity),
+    portionQuantity: readDecimal(label.portionQuantity),
   });
   const measure = label.portionMeasure ?? (label.basis ? BASIS_MEASURE[label.basis] : null);
   const measureOk =
@@ -278,23 +232,6 @@ export function FoodEntryScreen({
     }
   };
 
-  const back = () => {
-    const day = dateOr(draft.journalDate, today);
-    if (cycle.state.kind === 'unconfirmed') {
-      return Alert.alert(t('food.form.leaveUnconfirmed'), undefined, [
-        { text: t('food.form.stay'), style: 'cancel' },
-        { text: t('food.form.checkDay'), onPress: () => foodRoutes.day(day) },
-      ]);
-    }
-    if (dirty) {
-      return Alert.alert(t('food.form.discard.title'), undefined, [
-        { text: t('food.form.keepEditing'), style: 'cancel' },
-        { text: t('food.form.discard'), style: 'destructive', onPress: foodRoutes.back },
-      ]);
-    }
-    foodRoutes.back();
-  };
-
   const title: MessageKey =
     sourceKind === 'edit'
       ? 'food.form.title.edit'
@@ -307,7 +244,7 @@ export function FoodEntryScreen({
   const conflict = cycle.conflict;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={back} />
+      <Button variant="secondary" label={t('action.back')} onPress={guarded ? askToLeave : foodRoutes.back} />
       <AppText variant="title">{t(title)}</AppText>
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
@@ -321,7 +258,15 @@ export function FoodEntryScreen({
         <>
           <StatusBanner tone="error" message={t('conflict.title')} />
           <AppText>{[t('conflict.current'), energyText(conflict.energyValue, conflict.energyUnit)].join(': ')}</AppText>
-          <AppText>{[t('conflict.mine'), preview ?? ''].join(': ')}</AppText>
+          <AppText>
+            {[
+              t('conflict.mine'),
+              // An energy-only entry has no portion preview: the typed value is "mine".
+              isLabel
+                ? (preview ?? '')
+                : [energy.labelEnergyValue, energy.energyUnit ? t(UNIT_KEY[energy.energyUnit]) : ''].join(' '),
+            ].join(': ')}
+          </AppText>
           <Button label={t('conflict.reapply')} onPress={onSave} />
           <Button
             variant="secondary"
@@ -474,17 +419,4 @@ export function FoodEntryScreen({
       )}
     </Screen>
   );
-}
-
-/** The energy form's draft of a saved energy-only entry (its stored value, confirmed as the whole portion). */
-function energyDraftOf(entry: FoodEntry): EnergyOnlyDraft {
-  return {
-    route: 'energy_only',
-    foodName: entry.foodName ?? '',
-    labelEnergyValue: entry.labelEnergyValue.replace('.', ','),
-    energyUnit: entry.energyUnit,
-    wholePortionConfirmed: true,
-    journalDate: entry.journalDate,
-    entryZone: entry.entryZone,
-  };
 }

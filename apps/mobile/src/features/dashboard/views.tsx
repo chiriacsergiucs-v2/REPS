@@ -3,13 +3,15 @@
 // are drawn by the web (`Host.tsx`). Texts are the web's keys.
 import { consentData } from '@reps/domain-consent';
 import { foodData } from '@reps/domain-food';
-import { t } from '@reps/i18n';
+import { strengthData } from '@reps/domain-strength';
+import { t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
 import { AppText, Button, ListRow } from '@reps/ui-native';
+import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { DayTotalsLines } from '../food/DayScreen.tsx';
 import { useJournalContext } from '../journal-context.ts';
@@ -35,13 +37,47 @@ function FoodToday() {
       {day.status === 'error' ? <RetryLine onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
+      <Button label={t('journal.addFood')} onPress={() => foodRoutes.addLabel(today)} />
       <Button label={t('journal.seeDay')} variant="secondary" onPress={() => foodRoutes.day(today)} />
     </View>
   );
 }
 
+/** CMP-134: start or resume. An unconfirmed or unreadable draft is handled on the Workouts tab. */
 function WorkoutStart() {
-  return <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />;
+  const { accountId, now, zone } = useJournalContext();
+  const [draft, reload] = useLoad(() => strengthData.loadDraft(accountId as AccountId), { key: accountId });
+  const [message, setMessage] = useState<MessageKey | null>(null);
+  if (draft.status === 'loading') return <LoadingLine />;
+  if (draft.status === 'error') return <RetryLine onRetry={reload} error={draft.error} />;
+  if (draft.value) {
+    return draft.value.status === 'unconfirmed' ? (
+      <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
+    ) : (
+      <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
+    );
+  }
+  const start = async () => {
+    if (!accountId) return;
+    setMessage(null);
+    const started = await strengthData.startDraft({ accountId, now: now(), zone });
+    if (started.ok) return strengthRoutes.active();
+    // A draft started meanwhile: the Workouts tab offers continue or discard (BR-022).
+    if (started.error.kind === 'session_active') return strengthRoutes.workouts();
+    setMessage(
+      started.error.kind === 'unreadable'
+        ? 'workouts.draftUnreadable'
+        : started.error.kind === 'id_unavailable'
+          ? 'error.generic'
+          : 'active.storageUnavailable',
+    );
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <Button label={t('journal.startWorkout')} onPress={() => void start()} />
+      {message ? <AppText accessibilityRole="alert">{t(message)}</AppText> : null}
+    </View>
+  );
 }
 
 function MyClients() {

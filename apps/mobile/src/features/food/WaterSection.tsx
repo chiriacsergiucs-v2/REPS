@@ -86,8 +86,8 @@ export function WaterSection({
       input,
       (operationId) => foodData.deleteWaterEntry(input, { operationId, accountId }),
     );
-    setUndo(null);
-    if (!restored.ok) setMessage(waterMessage(restored.error));
+    if (restored.ok) setUndo(null);
+    else setMessage(waterMessage(restored.error));
     reload();
   };
 

@@ -5,30 +5,22 @@ import { LOCALE, formatCivilDate, pluralText, t } from '@reps/i18n';
 import { foodWeekReads, formatDayTotals } from '@reps/domain-food';
 import { strengthWeekReads, weekStartOfDate } from '@reps/domain-strength';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
-import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { AppText, Button, Screen } from '@reps/ui-native';
+import { useState } from 'react';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
+import { Part } from './Part.tsx';
 
 const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
-function Part({ heading, children }: { heading: string; children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header">{heading}</AppText>
-      {children}
-    </View>
-  );
-}
-
 const loading = () => <AppText color="muted">{t('state.loading')}</AppText>;
-const failed = (error: { kind: string }) => (
-  <AppText accessibilityRole="alert">{readFailureText(error, t('weekly.loadFailed'))}</AppText>
-);
+const failed = (error: unknown, onRetry: () => void) => {
+  const read = error as { kind: string };
+  return <RetryBlock text={readFailureText(read, t('weekly.loadFailed'))} onRetry={onRetry} />;
+};
 
 export function WeeklyScreen() {
   const { accountId, today } = useJournalContext();
@@ -36,8 +28,8 @@ export function WeeklyScreen() {
   const [weekStart, setWeekStart] = useState<CivilDate>(thisWeek);
   const key = accountId === null ? null : `${accountId}|week|${weekStart}`;
   const options = { key, onUnauthenticated: strengthRoutes.signIn };
-  const [food] = useLoad(() => foodWeekReads.getWeekTotals(weekStart), options);
-  const [strength] = useLoad(() => strengthWeekReads.getWeekSummary(weekStart), options);
+  const [food, reloadFood] = useLoad(() => foodWeekReads.getWeekTotals(weekStart), options);
+  const [strength, reloadStrength] = useLoad(() => strengthWeekReads.getWeekSummary(weekStart), options);
   if (accountId === null) return null;
 
   const lines =
@@ -51,6 +43,7 @@ export function WeeklyScreen() {
   const atThisWeek = weekStart >= thisWeek;
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('weekly.title')}
       </AppText>
@@ -79,7 +72,7 @@ export function WeeklyScreen() {
         <>
           <Part heading={t('weekly.food.heading')}>
             {food.status === 'loading' ? loading() : null}
-            {food.status === 'error' ? failed(food.error) : null}
+            {food.status === 'error' ? failed(food.error, reloadFood) : null}
             {food.status === 'ready' && lines.length === 0 ? (
               <AppText color="muted">{t('weekly.food.empty')}</AppText>
             ) : null}
@@ -94,7 +87,7 @@ export function WeeklyScreen() {
           </Part>
           <Part heading={t('weekly.strength.heading')}>
             {strength.status === 'loading' ? loading() : null}
-            {strength.status === 'error' ? failed(strength.error) : null}
+            {strength.status === 'error' ? failed(strength.error, reloadStrength) : null}
             {strength.status === 'ready' && (week === null || week.sessionCount === 0) ? (
               <AppText color="muted">{t('weekly.strength.empty')}</AppText>
             ) : null}
@@ -114,7 +107,6 @@ export function WeeklyScreen() {
           </Part>
         </>
       )}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
     </Screen>
   );
 }

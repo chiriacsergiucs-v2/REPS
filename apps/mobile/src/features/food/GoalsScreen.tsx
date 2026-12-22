@@ -11,11 +11,11 @@ import {
   type GoalInput,
 } from '@reps/domain-food';
 import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
-import { readFailureText } from '../read-failure.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
 import { TargetsSection } from './TargetsSection.tsx';
 import { energyText, UNIT_KEY } from './shared.ts';
@@ -112,7 +112,7 @@ export function GoalsScreen() {
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
       <AppText variant="title">{t('food.goals.title')}</AppText>
-      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
+      {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {goals && !own && !trainer ? <AppText color="muted">{t('food.goals.none')}</AppText> : null}
       {own ? (
         <AppText>{t('food.goals.current', { energy: energyText(own.energy.value, own.energy.unit) })}</AppText>

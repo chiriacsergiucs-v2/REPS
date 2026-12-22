@@ -15,7 +15,7 @@ jest.mock('expo-router', () => {
     replace: jest.fn(),
     canGoBack: jest.fn(() => true),
   };
-  return { router, useRouter: () => router };
+  return { router, useRouter: () => router, usePreventRemove: jest.fn() };
 });
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({

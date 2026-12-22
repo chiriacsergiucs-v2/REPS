@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
 import { commandMessage, entryName } from './shared.ts';
 import { MissingEntry } from './EntryDetailScreen.tsx';
@@ -49,7 +50,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
   // The command being sent: kept until a definitive answer so a retry resends the same dates (one id per intent).
   const sent = useRef<Sent | null>(null);
   const live = useRef(true);
-  const [load] = useLoad(() => foodData.getFoodEntry({ entryId, accountId: accountId as AccountId }), {
+  const [load, reload] = useLoad(() => foodData.getFoodEntry({ entryId, accountId: accountId as AccountId }), {
     key: accountId === null ? null : `${accountId}:${entryId}`,
   });
 
@@ -61,7 +62,15 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
   }, []);
 
   if (accountId === null) return null;
-  if (load.status === 'error') return <MissingEntry />;
+  if (load.status === 'error') {
+    if (load.error.kind === 'not_found') return <MissingEntry />;
+    return (
+      <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
+        <RetryBlock error={load.error} onRetry={reload} />
+      </Screen>
+    );
+  }
   const entry = load.status === 'ready' ? load.value : null;
   const locked = state !== 'idle';
   const full = dates.length >= REPEAT_MAX_DATES;

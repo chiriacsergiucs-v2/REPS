@@ -138,8 +138,8 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       input,
       (operationId) => foodData.undoDeleteFoodEntry(input, { operationId, accountId }),
     );
-    setUndo(null);
-    if (!restored.ok) setWriteError(t(commandMessage(restored.error)));
+    if (restored.ok) setUndo(null);
+    else setWriteError(t(commandMessage(restored.error)));
     reload();
   };
 
@@ -198,8 +198,6 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
             />
           ))
         : null}
-      <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
-      <MoreLinks date={shown} />
       {writeError ? <StatusBanner tone="error" message={writeError} /> : null}
       {undo ? (
         <ListRow
@@ -258,6 +256,8 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
           </Fragment>
         );
       })}
+      <Button variant="secondary" label={t('food.goals.link')} onPress={() => foodRoutes.goals()} />
+      <MoreLinks date={shown} />
       {FEATURE_F_124 ? (
         <MealSlotsSection
           key={accountId}

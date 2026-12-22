@@ -8,12 +8,12 @@ import { fastDuration, foodData, type Fast, type FastError } from '@reps/domain-
 import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
-import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 
 const HISTORY = 5;
@@ -72,8 +72,11 @@ function EditForm(props: {
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
   const [invalid, setInvalid] = useState(false);
   const submit = () => {
-    const startedAt = fromLocalInput(start, zone);
-    const endedAt = fast.endedAt === null ? null : fromLocalInput(end, zone);
+    // An untouched field keeps its stored instant: the minute text drops seconds and is ambiguous in the repeated hour.
+    const read = (value: string, stored: Instant): Instant | null =>
+      value === toLocalInput(stored, zone) ? stored : fromLocalInput(value, zone);
+    const startedAt = read(start, fast.startedAt);
+    const endedAt = fast.endedAt === null ? null : read(end, fast.endedAt);
     if (!startedAt || (fast.endedAt !== null && !endedAt)) return setInvalid(true);
     setInvalid(false);
     props.onSave(startedAt, endedAt);
@@ -181,7 +184,11 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
     );
     if (!revised.ok) {
       setMessage(fastMessage(revised.error));
-      if (revised.error.kind === 'stale_revision') reload();
+      // The form holds the old revision: close it, the message stays and the list is read again.
+      if (revised.error.kind === 'stale_revision') {
+        setEditing(null);
+        reload();
+      }
       return;
     }
     setEditing(null);
@@ -194,7 +201,7 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
         {t('food.fasting.title')}
       </AppText>
       {message && editing === null ? <StatusBanner tone="error" message={t(message)} /> : null}
-      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
+      {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {fasts && open ? (
         <>
           <AppText>{t('food.fasting.open', { time: whenText(open.startedAt, zone) })}</AppText>

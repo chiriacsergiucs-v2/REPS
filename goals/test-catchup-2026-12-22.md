@@ -61,8 +61,8 @@ Waves run in order; tasks inside a wave write disjoint test files. The parent al
 | S2 | SQL: strength, coaching, identity, consent, other (L38 sql, 60, 78 sql, 95, 118, 123, 125, 128, 131, 132, 141, 142, 148) | `supabase/tests/*.sql` except `food_*` | - | `supabase/tests/coaching_notes.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | merged #433 |
 | W1 | Web UI: food and app (L29, 30, 48-50, 110, 111, 113 ui, 138, 147, 149 if food, 151) | `tests/{ui,find-it}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — jsdom tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | merged #436 |
 | W2 | Web UI: strength, consent, coaching, rest (L32, 38 ui, 41, 42, 47, 51, 53, 68, 73, 100, 112, 127, 130, 131 ui, 134, 135, 143, 153 ui, 154) | `tests/{ui,find-it,research}/**` | W1 | unknown | C1, C2 | tdd-guide (sonnet) — jsdom tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | merged #436 |
-| M1 | Mobile jest (L33-36, 75, 76, 78 jest, 97, 122, 145, 146, 155) | `apps/mobile/tests/**` | - | unknown | C3 | expo-react-native-expert (sonnet) — jest-expo — .claude/agents; skill .claude/skills/test/SKILL.md | no | in review |
-| E1 | End-to-end (L66, 69-71, 101-103) | `e2e/**` | W2 | `e2e/layout.spec.ts` | C5 | tdd-guide (sonnet) — Playwright — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
+| M1 | Mobile jest (L33-36, 75, 76, 78 jest, 97, 122, 145, 146, 155) | `apps/mobile/tests/**` | - | unknown | C3 | expo-react-native-expert (sonnet) — jest-expo — .claude/agents; skill .claude/skills/test/SKILL.md | no | merged #439 |
+| E1 | End-to-end (L66, 69-71, 101-103) | `e2e/**` | W2 | `e2e/layout.spec.ts` | C5 | tdd-guide (sonnet) — Playwright — .claude/agents; skill .claude/skills/test/SKILL.md | no | in review |
 
 Waves: 1 = U1, U2; 2 = S1, S2; 3 = W1, W2; 4 = M1, E1. L69 also has a unit half (U1). L149 goes to whichever of W1
 or W2 owns its screen.
@@ -141,3 +141,9 @@ Max loops: 5.
   banner appears to stay after a successful retry (`DayScreen.tsx:136-146`, read in code, not run).
 - 2026-12-22: merged main (PR #438, Task 210 changed `mealTargetProgress`; three expectations updated to the new
   `hasKj` shape). Rows now 50.
+- 2026-12-22: wave 4 merged, PR #439. Wave 5 written; rows now 40. `pnpm test` 3360, mobile jest 1009, 10 new
+  end-to-end tests passed locally against the built app. Product defects found by wave 5, not fixed: unstyled targets
+  of about 20 px (navigation, "Personalizează", import inputs, recall dialog); activity preview overflows at 320 px.
+  `e2e/layout.spec.ts` was not run and may fail on the same targets.
+- 2026-12-22: wave 5 review fixed (recall dialog closed right after sign-in; tablet sweep waits for the loading line).
+  Row 833 put back: a failed reminder Undo shows no error (`dialogs.tsx:182-184`), a defect. Rows now 41.

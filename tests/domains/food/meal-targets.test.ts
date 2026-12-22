@@ -12,7 +12,7 @@ vi.mock('@reps/backend', async (importOriginal) => ({
 }));
 
 const { foodMealTargets } = await import('../../../packages/domain-food/src/data/meal-targets.ts');
-const { mealTargetProgress, resolveMealTarget } =
+const { mealTargetProgress, resolveMealTarget, validateMealTargetInput } =
   await import('../../../packages/domain-food/src/model/meal-targets.ts');
 
 type Target = Parameters<typeof resolveMealTarget>[0]['targets'][number];
@@ -39,6 +39,44 @@ const entry = (energyValue: string, over: Partial<Record<keyof Entry, unknown>> 
 const resolve = (targets: Target[]) => resolveMealTarget({ targets, mealSlotId: SLOT, date: DATE })?.id ?? null;
 const progress = (entries: Entry[], targets = [target('t', '2026-12-01')]) =>
   mealTargetProgress({ targets, mealSlotId: SLOT, date: DATE, entries });
+
+describe('validateMealTargetInput', () => {
+  const draft = (over: Partial<Parameters<typeof validateMealTargetInput>[0]> = {}) => ({
+    mealSlotId: SLOT,
+    energy: '600',
+    proteinG: '',
+    fatG: '',
+    carbohydrateG: '',
+    effectiveFrom: '2026-12-08',
+    ...over,
+  });
+
+  test('empty macros are omitted and a decimal comma is stored as a point', () => {
+    expect(validateMealTargetInput(draft())).toStrictEqual({
+      ok: true,
+      value: { mealSlotId: SLOT, energyKcal: '600', effectiveFrom: '2026-12-08' },
+    });
+    expect(validateMealTargetInput(draft({ proteinG: '32,5', fatG: '0' }))).toStrictEqual({
+      ok: true,
+      value: { mealSlotId: SLOT, energyKcal: '600', proteinG: '32.5', fatG: '0', effectiveFrom: '2026-12-08' },
+    });
+  });
+
+  test.each([
+    ['no slot', { mealSlotId: null }],
+    ['no energy', { energy: '' }],
+    ['zero energy', { energy: '0' }],
+    ['negative energy', { energy: '-1' }],
+    ['text energy', { energy: 'mult' }],
+    ['negative protein', { proteinG: '-1' }],
+    ['negative fat', { fatG: '-0,5' }],
+    ['negative carbohydrate', { carbohydrateG: '-2' }],
+    ['no start date', { effectiveFrom: '' }],
+    ['an impossible date', { effectiveFrom: '2026-02-30' }],
+  ] as const)('%s is refused', (_name, over) => {
+    expect(validateMealTargetInput(draft(over))).toEqual({ ok: false, error: null });
+  });
+});
 
 describe('resolveMealTarget', () => {
   test('the latest start not after the date applies, whatever the list order; the start day itself counts', () => {

@@ -1,17 +1,19 @@
 // "/" (ADR-032, Task 705). Signed out: the welcome screen, with the wordmark, the sign-in heading, the way in and, before an
-// account exists, the privacy notice (Legal 4, Task 721). Signed in: the journal tab; the route is outside the guards, so
-// "/" resolves in both states.
+// account exists, the privacy notice (Legal 4, Task 721). Signed in: the journal tab, or the invitation a
+// link brought while signed out, until that screen has opened; the route is outside the guards, so "/" resolves in both
+// states.
 import { t } from '@reps/i18n';
 import { AppText, Button, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { Redirect, useRouter } from 'expo-router';
 import { View } from 'react-native';
+import { landingPending } from '../src/features/consent/held.ts';
 import { PRIVACY_HREF } from '../src/features/routes.ts';
 import { useOnline } from '../src/platform/network.ts';
 import { useSession } from '../src/session/session.tsx';
 
 export default function Index() {
   const { account } = useSession();
-  return account ? <Redirect href="/journal" /> : <Welcome />;
+  return account ? <Redirect href={landingPending() ? '/invitation' : '/journal'} /> : <Welcome />;
 }
 
 function Welcome() {

@@ -13,7 +13,7 @@ import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
-import { clearHeldInvitation, clearHeldSecret, heldFound, heldSecret, noteAccepted } from './held.ts';
+import { clearHeldInvitation, clearHeldSecret, clearLanding, heldFound, heldSecret, noteAccepted } from './held.ts';
 import { LoadingLine } from '../ui.tsx';
 
 type View =
@@ -66,6 +66,9 @@ export function InvitationScreen() {
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const alreadyConnected =
     (view.kind === 'preview' && view.preview.alreadyConnected) || found?.error?.kind === 'already_connected';
+
+  // Arrived: from here "/" leads to the journal again, so an expired or used invitation is not opened a second time.
+  useEffect(clearLanding, []);
 
   useEffect(() => {
     // The code screen already read it (no second request) unless this is a retry.

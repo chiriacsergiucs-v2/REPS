@@ -1133,3 +1133,118 @@ details.sec summary {
   font-size: 13px;
   color: var(--text-2);
 }
+/* the feature map */
+.map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(190px, 1fr));
+  gap: 36px;
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.map-col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.map-box {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--ground);
+  padding: 4px 8px;
+}
+.map-box button {
+  flex: 1;
+  min-height: var(--target);
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.map-box input,
+.map-task input {
+  width: 20px;
+  height: 20px;
+  margin-top: 10px;
+}
+.map-box[data-mark='selected'] {
+  border: 2px solid var(--accent);
+  background: var(--accent-bg);
+}
+.map-box[data-mark='needs'] {
+  border-color: var(--mix);
+  background: var(--mix-bg);
+}
+.map-box[data-mark='unlocks'] {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+.map-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.map-lines path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.map-task {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.map-panel textarea {
+  width: 100%;
+  min-height: 90px;
+}
+.map-side {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  overflow: auto;
+}
+.map-side:empty {
+  display: none;
+}
+.map-side .panel {
+  background: var(--ground);
+}
+@media (min-width: 1000px) {
+  .map-layout:has(.map-side:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  .map-side {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+  }
+}
+@media (max-width: 999px) {
+  .map-layout:has(.map-side:not(:empty)) {
+    padding-bottom: 46vh;
+  }
+  .map-side {
+    position: fixed;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    z-index: 20;
+    max-height: 42vh;
+  }
+}

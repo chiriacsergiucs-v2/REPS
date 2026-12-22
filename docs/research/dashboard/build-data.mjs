@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readyTasks } from '../../../scripts/planning/ready.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 // Table cells: split on unescaped pipes; an escaped `\|` inside a cell is a literal pipe.
@@ -421,7 +422,26 @@ function buildPlanning(dir = 'planning') {
 const outDir = process.argv[2] ?? 'docs/research/dashboard/app/public/data';
 mkdirSync(outDir, { recursive: true });
 // REPS_PLANNING_DIR: another planning folder, for the data tests only.
+// The map's inputs: what `pnpm plan:ready` lists now (D-515), what it would list once those are done, and the screens of
+// the UI inventory with their features.
+function buildMap({ tasks, questions }) {
+  const ready = readyTasks({ tasks, questions }).map((t) => t.number);
+  const done = new Set(ready);
+  const after = tasks.map((t) => (done.has(t.number) ? { ...t, status: 'done' } : t));
+  const next = readyTasks({ tasks: after, questions }).map((t) => t.number);
+  const inventory = rows(read('docs/ui-inventory/inventory.md'), /^\| UI-\d+ \|/);
+  const screens = widths(inventory, 10, 'ui inventory').map((c) => ({
+    id: c[0],
+    name: c[1],
+    features: ids(c[4], 'F'),
+    design: c[7],
+    code: c[9],
+  }));
+  return { ready, next, screens };
+}
+
 const planning = buildPlanning(process.env.REPS_PLANNING_DIR || 'planning');
+planning.map = buildMap(planning);
 writeFileSync(join(outDir, 'planning.json'), JSON.stringify(planning));
 writeFileSync(join(outDir, 'plan.json'), JSON.stringify(plan));
 writeFileSync(join(outDir, 'research.json'), JSON.stringify(research));

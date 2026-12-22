@@ -137,6 +137,7 @@ export type LegalItem = {
   excerpt: string;
   sourceFiles: string[];
 };
+export type Screen = { id: string; name: string; features: string[]; design: string; code: string };
 export type Planning = {
   meta: { generatedAt: string; head: string };
   milestones: PlanningMilestone[];
@@ -146,6 +147,8 @@ export type Planning = {
   legal: LegalItem[];
   /** planning/legal-findings.json as `pnpm legal:check` wrote it, or null before its first run. */
   legalFindings: unknown;
+  /** Task numbers `pnpm plan:ready` lists (ready), those it would list once they are done (next), and the screens. */
+  map: { ready: number[]; next: number[]; screens: Screen[] };
 };
 
 /** Where an old id (planning `was`) or a planning record lives in the dashboard. */

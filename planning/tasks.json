@@ -14075,7 +14075,7 @@
       "title": "Add the week screen and the override sheet",
       "epic": 130,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14098,7 +14098,7 @@
           "T-201"
         ]
       },
-      "evidence": "PARTIAL: 4 of 5 acceptance items, blocked by a missing removal command (acceptance 2). Built: apps/web/src/domains/strength/ui/ScheduleScreen.tsx at /antrenamente/program (RT-72, SCR-081) behind F-018 and F-108: week of 7 days Monday first, hard, easy or rest per day over saveScheduleDay with baseRevision of the weekday row, override sheet (move, skip, retime, intensity) over setScheduleOverride with detail null, typed message for every ScheduleError, week reloaded after each save, one operation id per pending save, live regions. Removal of an override is not buildable: migration 20261231060100 and C-ST-43..45 have only a set that upserts. Override detail (target date, new time) is defined by no source (UI-157 and SCR-081), so none is invented; owner decision needed. The screen takes backendScheduleServer directly (services.tsx has no schedule slot). Test gap row 158. Pull request: goals/ready-2026-12-21b.md.",
+      "evidence": "PR #428. Override removal command and button.",
       "history": [
         {
           "date": "2026-12-19",
@@ -14107,6 +14107,10 @@
         {
           "date": "2026-12-21",
           "note": "Built in goal run ready-2026-12-21b (hand edit of planning/tasks.json, not a plan:apply export)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
         }
       ],
       "was": [
@@ -18365,7 +18369,7 @@
       "title": "Show the pending and confirmed finish state with Romanian keys",
       "epic": 59,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           13
@@ -18387,8 +18391,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. Built behind F-059, which is not selected, so no build shows it yet.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [
         "PT-445"
       ],
@@ -28031,7 +28040,7 @@
       "title": "Build the story image model and canvas rendering on the device",
       "epic": 170,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49
@@ -28049,8 +28058,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. Story model and canvas drawing built, not wired to a screen (Task 473); acceptance 1 test deferred (D-729); excluded-field set awaits the owner.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [
         "PT-1010"
       ],
@@ -44317,7 +44331,7 @@
       "title": "Mobile: clear the loaded food days on sign-out; show failed water and target reads as failed",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44327,8 +44341,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. Web and mobile.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44337,7 +44356,7 @@
       "title": "Mobile: export ErrorCaption and use it in NoteField and DateField",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44347,8 +44366,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. ErrorCaption used by NoteField and DateField.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44402,7 +44426,7 @@
       "title": "Backend: sign out without waiting on the network; load the strength calendar per month",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44412,8 +44436,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. Calendar loads per month. Sign-out still awaits the SDK: an early return could sign out the next user on a shared device and lose the revocation (review).",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44422,7 +44451,7 @@
       "title": "One load hook and one refocus hook per app",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44432,8 +44461,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. One hook per app; loaders whose behaviour the hook would drop keep their own.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44467,7 +44501,7 @@
       "title": "Move the scaled-decimal maths into packages/shared/src/decimal.ts",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44477,8 +44511,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. Decimal maths in packages/shared.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44487,7 +44526,7 @@
       "title": "Small clean-ups from the 2026-12-21 sweep",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44497,8 +44536,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. Done except the strength list and active-day reads, InvitationScreen effect deps, two Load copies and the cut-off test-gaps item; useZone and useDraftStart not found.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44552,7 +44596,7 @@
       "title": "Decide the trainer read of recipes and servings (ADR)",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44562,11 +44606,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #428. ADR-043 written as Proposed; recipes and servings stay owner-only until accepted.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created in goal run ready-2026-12-21 from Task 142 acceptance 5, which conflicts with Question 67."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
         }
       ],
       "was": [],

@@ -164,8 +164,8 @@ const ENTRY_COLUMNS = [
   'updatedAt:updated_at',
   'deletedAt:deleted_at',
   'revision',
-  'mealSlotId:meal_slot_id',
-  'eatenAt:eaten_at',
+  // Owner-only table (ADR-036 point 6): a trainer's read answers null here.
+  'details:food_entry_details(mealSlotId:meal_slot_id,eatenAt:eaten_at)',
 ].join(',');
 const TOTAL_COLUMNS =
   'journalDate:journal_date,unit:energy_unit,totalUnrounded:total_unrounded::text,entryCount:entry_count';
@@ -178,6 +178,7 @@ export function canonical(value: string | null): Decimal | null {
 export type EntryRow = Omit<FoodEntry, 'labelEnergyValue' | 'energyValue'> & {
   labelEnergyValue: string;
   energyValue: string;
+  details?: { mealSlotId: Uuid | null; eatenAt: string | null } | null;
 };
 
 export const GOAL_COLUMNS =
@@ -245,8 +246,12 @@ type MacroRow = {
 };
 
 export function toEntry(row: EntryRow): FoodEntry {
+  const { details, ...entry } = row;
+  const mealSlotId = details ? details.mealSlotId : row.mealSlotId;
+  const eatenAt = details ? details.eatenAt : row.eatenAt;
   return {
-    ...row,
+    ...entry,
+    ...(mealSlotId ? { mealSlotId } : {}),
     labelEnergyValue: canonical(row.labelEnergyValue) as Decimal,
     energyValue: canonical(row.energyValue) as Decimal,
     portionQuantity: canonical(row.portionQuantity),
@@ -254,7 +259,7 @@ export function toEntry(row: EntryRow): FoodEntry {
       FoodEntry,
       (typeof PER_BASIS_FIELDS)[number]
     >),
-    ...(row.eatenAt ? { eatenAt: instant(row.eatenAt) } : {}),
+    ...(eatenAt ? { eatenAt: instant(eatenAt) } : {}),
   };
 }
 

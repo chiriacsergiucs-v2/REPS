@@ -1,20 +1,34 @@
--- Meal slot and entry time on food entries (Task 202; ADR-036 points 3 to 6; F-103 Meal category reassignment and entry
--- timestamps). Forward-only and additive: two nullable columns, so existing rows stay valid (QG-10). The foreign key
--- pairs the slot with the entry's own client, so the database refuses another owner's slot. Deleting a slot clears
--- only `meal_slot_id` (Question 787): the entry keeps `eaten_at` and every day total is unchanged. The journal date and
--- zone stay the source of the day. `food_revise_entry` keeps its signature; the previous client sends neither key and
--- the stored values stay. No trainer function returns the new fields (`food_get_client_day` is unchanged).
+-- Meal slot and entry time of food entries (Task 202; ADR-036 points 3 to 6; F-103 Meal category reassignment and entry
+-- timestamps). Forward-only and additive (QG-10): existing rows stay valid with no detail row. The two values live in an
+-- owner-only table, not on food_entries, because a trainer with a nutrition grant may select food_entries rows and
+-- ADR-036 point 6 adds no trainer read of the new fields (owner decision 2026-12-22). The foreign keys pair the entry
+-- and the slot with the same client, so the database refuses another owner's slot. Deleting a slot clears only
+-- `meal_slot_id` (Question 787): `eaten_at` stays and every day total is unchanged. The journal date and zone stay the
+-- source of the day. `food_revise_entry` keeps its signature; the previous client sends neither key and the stored
+-- values stay.
 
-alter table public.food_entries
-  add column meal_slot_id uuid,
-  add column eaten_at     timestamptz;
-alter table public.food_entries
-  add constraint food_entries_meal_slot_own foreign key (meal_slot_id, client_id)
-    references public.food_meal_slots (id, client_id) on delete set null (meal_slot_id);
-create index food_entries_meal_slot on public.food_entries (meal_slot_id) where meal_slot_id is not null;
+alter table public.food_entries add constraint food_entries_id_client unique (id, client_id);
+
+create table public.food_entry_details (
+  entry_id     uuid primary key,
+  client_id    uuid not null references public.identity_profiles (id) on delete cascade,
+  meal_slot_id uuid,
+  eaten_at     timestamptz,
+  -- Unique on the referencing pair, so the API reads the detail of an entry as one object, not a list.
+  unique (entry_id, client_id),
+  foreign key (entry_id, client_id) references public.food_entries (id, client_id) on delete cascade,
+  foreign key (meal_slot_id, client_id) references public.food_meal_slots (id, client_id)
+    on delete set null (meal_slot_id)
+);
+create index food_entry_details_client on public.food_entry_details (client_id);
+create index food_entry_details_meal_slot on public.food_entry_details (meal_slot_id) where meal_slot_id is not null;
+alter table public.food_entry_details enable row level security;
+grant select on public.food_entry_details to authenticated;
+create policy food_entry_details_owner on public.food_entry_details
+  for select to authenticated using (client_id = (select auth.uid()));
 
 -- The FoodEntry value of the contracts, now with the slot and the time.
-create or replace function private.food_entry_json(e public.food_entries) returns jsonb language sql immutable
+create or replace function private.food_entry_json(e public.food_entries) returns jsonb language sql stable
 set search_path = '' as $$
   select jsonb_build_object(
     'id', e.id, 'clientId', e.client_id, 'route', e.route, 'foodName', e.food_name,
@@ -29,7 +43,8 @@ set search_path = '' as $$
     'journalDate', e.journal_date,
     'entryZone', e.entry_zone, 'copiedFrom', e.copied_from, 'replacedBy', e.replaced_by,
     'recordedAt', e.recorded_at, 'updatedAt', e.updated_at, 'deletedAt', e.deleted_at, 'revision', e.revision,
-    'mealSlotId', e.meal_slot_id, 'eatenAt', e.eaten_at);
+    'mealSlotId', (select d.meal_slot_id from public.food_entry_details d where d.entry_id = e.id),
+    'eatenAt', (select d.eaten_at from public.food_entry_details d where d.entry_id = e.id));
 $$;
 
 -- food_revise_entry as in 20261216000100, with the slot and the time.
@@ -62,7 +77,7 @@ begin
   v_basis := case when cur.route = 'energy_only' then 'whole_portion' else p_entry->>'basis' end;
 
   -- Slot and time (ADR-036): an absent key keeps the stored value (the previous client sends neither), null clears it.
-  v_slot := cur.meal_slot_id;
+  select d.meal_slot_id, d.eaten_at into v_slot, v_eaten from public.food_entry_details d where d.entry_id = cur.id;
   if p_entry ? 'mealSlotId' then
     v_slot := null;
     if p_entry->>'mealSlotId' is not null then
@@ -75,7 +90,6 @@ begin
       end if;
     end if;
   end if;
-  v_eaten := cur.eaten_at;
   if p_entry ? 'eatenAt' then
     v_eaten := null;
     if p_entry->>'eatenAt' is not null then
@@ -113,12 +127,15 @@ begin
     cholesterol_per_basis = (p_entry->>'cholesterolPerBasis')::numeric,
     sodium_per_basis = (p_entry->>'sodiumPerBasis')::numeric,
     journal_date = (p_entry->>'journalDate')::date,
-    meal_slot_id = v_slot,
-    eaten_at = v_eaten,
     updated_at = now(),
     revision = cur.revision + 1
   where id = cur.id
   returning * into cur;
+  if p_entry ? 'mealSlotId' or p_entry ? 'eatenAt' then
+    insert into public.food_entry_details (entry_id, client_id, meal_slot_id, eaten_at)
+    values (cur.id, cur.client_id, v_slot, v_eaten)
+    on conflict (entry_id) do update set meal_slot_id = excluded.meal_slot_id, eaten_at = excluded.eaten_at;
+  end if;
   v_result := private.ok(private.food_entry_json(cur));
   return private.op_finish(p_operation_id, v_result);
 end $$;

@@ -70,6 +70,13 @@ confirm when accepting the ADR:
 7. The FoodEntry contract rows (`docs/flow-04/contracts.md`) gain two optional fields, and the slot table gets its own
    contract rows.
 
+## Revision 2026-12-22 (owner decision, Task 202 review)
+
+The owner chose an owner-only side table over accepting a trainer read. Points 3, 4 and 7 change in storage only:
+`meal_slot_id` and `eaten_at` live in `food_entry_details` (one row per entry, owner-only row level security, no write
+grant), not on `food_entries`, because a trainer with a nutrition grant may select `food_entries` rows. The contract
+values `FoodEntry.mealSlotId` and `FoodEntry.eatenAt` are unchanged.
+
 ## Open questions
 
 Answered by the owner on 2026-12-21 (Question 787) and moved into the decision: the initial slots (point 2); deleting a

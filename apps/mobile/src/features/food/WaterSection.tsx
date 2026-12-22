@@ -7,28 +7,23 @@ import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { mlText } from './shared.ts';
 import { uniqueNames } from '../unique-names.ts';
 import { useLoad } from '../useLoad.ts';
+import { baseCommandMessage } from './forms.ts';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
+  const shared = baseCommandMessage(error);
+  if (shared) return shared;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'stale_revision':
       return 'conflict.title';
     case 'invalid':
       return error.field === 'amountMl' ? 'food.water.invalid' : 'error.generic';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }
@@ -86,8 +81,8 @@ export function WaterSection({
       input,
       (operationId) => foodData.deleteWaterEntry(input, { operationId, accountId }),
     );
-    setUndo(null);
-    if (!restored.ok) setMessage(waterMessage(restored.error));
+    if (restored.ok) setUndo(null);
+    else setMessage(waterMessage(restored.error));
     reload();
   };
 
@@ -100,6 +95,7 @@ export function WaterSection({
     );
     if (!deleted.ok) return setMessage(waterMessage(deleted.error));
     setUndo(deleted.value);
+    AccessibilityInfo.announceForAccessibility(t('food.water.deleted'));
     reload();
   };
 
@@ -148,7 +144,7 @@ export function WaterSection({
           title={t('food.water.row', { ml: mlText(entry.amountMl) })}
           trailing={
             <Button
-              variant="secondary"
+              variant="danger"
               label={t('action.delete')}
               accessibilityLabel={t('a11y.itemAction', {
                 action: t('action.delete'),

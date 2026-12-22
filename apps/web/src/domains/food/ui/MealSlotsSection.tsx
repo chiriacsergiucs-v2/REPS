@@ -62,7 +62,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   }, [mealSlots, accountId, attempt, onSlots]);
 
   // Offline the day view already says what it can show; nothing is added here.
-  if (load.kind === 'loading' || (load.kind === 'error' && load.error.kind === 'offline')) return null;
+  if (load.kind === 'loading' || (load.kind === 'error' && (!online || load.error.kind === 'offline'))) return null;
   if (load.kind === 'error') {
     const base = baseCommandMessage(load.error);
     return (

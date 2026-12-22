@@ -64,6 +64,7 @@ export function ConsentStepScreen() {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={notNow} />
       <AppText variant="title">{t('consent.title')}</AppText>
       {TEXT.map((key) => (
         <AppText key={key}>{t(key)}</AppText>

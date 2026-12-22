@@ -229,3 +229,13 @@ export {
   type StoryField,
   type StoryItem,
 } from './model/index.ts';
+// Meal targets (Task 209, C-FO-69 to C-FO-71): the target of a slot, the slot total comparison and the owner's adapter.
+export {
+  mealTargetProgress,
+  resolveMealTarget,
+  type MealTarget,
+  type MealTargetError,
+  type MealTargetField,
+  type MealTargetInput,
+} from './model/index.ts';
+export { foodMealTargets, type FoodMealTargets } from './data/meal-targets.ts';

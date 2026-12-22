@@ -8,13 +8,14 @@ import type { AccountId } from '@reps/shared/ids';
 import { err, ok } from '@reps/shared/result';
 import { AppText, Button, ChoiceGroup, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { newOperationId } from '../../platform/features.ts';
 import { useOnline } from '../../platform/network.ts';
-import { SIGN_IN_ROUTE } from '../routes.ts';
-import { LoadingLine, RetryLine, useAccountGuard } from '../ui.tsx';
+import { strengthRoutes } from '../routes.ts';
+import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { activityDetails, formatStart } from './activity-format.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 export function ActivitySourceScreen() {
   const guard = useAccountGuard();
@@ -33,8 +34,7 @@ async function readActivities() {
 function ActivityList({ accountId }: { accountId: AccountId }) {
   const router = useRouter();
   const online = useOnline();
-  const signIn = useCallback(() => router.replace(SIGN_IN_ROUTE), [router]);
-  const [load, reload] = useLoad(readActivities, { key: accountId, onUnauthenticated: signIn });
+  const [load, reload] = useLoad(readActivities, { key: accountId, onUnauthenticated: strengthRoutes.signIn });
   const [save, setSave] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
 
   const choose = async (source: string) => {
@@ -50,12 +50,13 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
 
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText accessibilityRole="header" variant="title">
         {t('activitySource.list.title')}
       </AppText>
       {load.status === 'loading' ? <LoadingLine /> : null}
-      {load.status === 'error' ? <RetryLine onRetry={reload} error={load.error} /> : null}
+      {load.status === 'error' ? <RetryBlock onRetry={reload} error={load.error} /> : null}
       {load.status === 'ready' ? (
         load.value.activities.length === 0 ? (
           <AppText color="muted">{t('activitySource.list.empty')}</AppText>
@@ -83,7 +84,6 @@ function ActivityList({ accountId }: { accountId: AccountId }) {
           </>
         )
       ) : null}
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
     </Screen>
   );
 }

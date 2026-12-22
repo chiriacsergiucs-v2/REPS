@@ -5,17 +5,24 @@
 // read and decoded on this device (C-TR-01); delimiter, date order and decimal mark are three separate choices with none
 // preselected; "Continuă" stays disabled until all three are chosen. Cells are shown as text only, never as markup or
 // formulas (T-117).
-import { parseCsvText, rawLines, type DateOrder, type DecimalMark, type Delimiter } from '@reps/domain-transfer';
+import {
+  parseCsvText,
+  rawLines,
+  type DateOrder,
+  type DecimalMark,
+  type Delimiter,
+  updateWizard,
+} from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
-import { AppText, Button, ChoiceGroup, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, Checkbox } from '@reps/ui-native';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { NoteField, Toggle } from '../ui.tsx';
+import { NoteField } from '../ui.tsx';
 import { ResumePanel, SentImportNotice, WizardDraftKeeper } from './draft.tsx';
 import { pickCsvFile } from '../../platform/files.ts';
 import { applyCsvBytes, markUnreadable } from './csv-file.ts';
 import { utf8Bytes } from './hash.ts';
 import { RawRowsTable, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
 
 const PREVIEW_ROWS = 10; // display only
@@ -28,6 +35,7 @@ export function FileScreen() {
 
 function FileStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
+  const router = useRouter();
   const [pasted, setPasted] = useState('');
   const [reading, setReading] = useState(false);
   const { file, format } = state;
@@ -58,7 +66,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
   const complete = file !== null && !unreadable && format.delimiter && format.dateOrder && format.decimalMark;
 
   return (
-    <WizardPage step={1}>
+    <WizardPage step={1} back={() => (router.canGoBack() ? router.back() : router.replace('/account'))}>
       <WizardDraftKeeper ctx={ctx} />
       <ResumePanel ctx={ctx} />
       <SentImportNotice ctx={ctx} />
@@ -113,7 +121,7 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
             ]}
             onChange={(decimalMark) => updateWizard((s) => ({ format: { ...s.format, decimalMark }, fixes: {} }))}
           />
-          <Toggle
+          <Checkbox
             label={t('import.hasHeader')}
             checked={headerRow}
             onChange={(checked) => updateWizard((s) => ({ format: { ...s.format, headerRow: checked }, fixes: {} }))}
@@ -124,7 +132,6 @@ function FileStep({ ctx }: { ctx: TransferContext }) {
           <WizardActions
             ctx={ctx}
             state={state}
-            back={null}
             onContinue={() => ctx.nav.go(ctx.nav.columns)}
             blockedReason={complete ? undefined : t('import.formatHint')}
           />

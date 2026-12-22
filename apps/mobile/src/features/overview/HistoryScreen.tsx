@@ -7,11 +7,15 @@ import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
+import { readFailureText } from '../read-failure.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad, type Load } from '../useLoad.ts';
+import { Part } from './Part.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 const RANGE_KEY = {
   7: 'charts.range.7',
@@ -20,16 +24,6 @@ const RANGE_KEY = {
 } as const satisfies Record<HistoryRange, MessageKey>;
 
 type Point = { label: string; value: string };
-
-function Part({ heading, children }: { heading: string; children: ReactNode }) {
-  const theme = useTheme();
-  return (
-    <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="header">{heading}</AppText>
-      {children}
-    </View>
-  );
-}
 
 function Series({ title, yLabel, points }: { title: string; yLabel: string; points: ReadonlyArray<Point> }) {
   const theme = useTheme();
@@ -49,12 +43,15 @@ function Series({ title, yLabel, points }: { title: string; yLabel: string; poin
   );
 }
 
-const loading = () => <AppText color="muted">{t('state.loading')}</AppText>;
-const failed = () => <AppText accessibilityRole="alert">{t('charts.loadFailed')}</AppText>;
+const loading = () => <LoadingLine />;
+const failed = (error: unknown, onRetry: () => void) => {
+  const read = error as { kind: string };
+  return <RetryBlock text={readFailureText(read, t('charts.loadFailed'))} onRetry={onRetry} />;
+};
 
-function FoodPart({ state, to }: { state: Load<SeriesDay[], unknown>; to: CivilDate }) {
+function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; to: CivilDate; onRetry: () => void }) {
   if (state.status === 'loading') return loading();
-  if (state.status === 'error') return failed();
+  if (state.status === 'error') return failed(state.error, onRetry);
   const days = state.value;
   const units = (['kcal', 'kJ'] as const).filter((unit) =>
     days.some((d) => d.totals.lines.some((l) => l.unit === unit)),
@@ -81,9 +78,9 @@ function FoodPart({ state, to }: { state: Load<SeriesDay[], unknown>; to: CivilD
   ));
 }
 
-function StrengthPart({ state }: { state: Load<StrengthDay[], unknown> }) {
+function StrengthPart({ state, onRetry }: { state: Load<StrengthDay[], unknown>; onRetry: () => void }) {
   if (state.status === 'loading') return loading();
-  if (state.status === 'error') return failed();
+  if (state.status === 'error') return failed(state.error, onRetry);
   if (state.value.length === 0) return <AppText color="muted">{t('charts.strength.empty')}</AppText>;
   return (
     <Series
@@ -103,11 +100,12 @@ export function HistoryScreen() {
   const from = addDays(today, -(range - 1));
   const key = accountId === null ? null : `${accountId}|history-series|${from}|${today}`;
   const options = { key, onUnauthenticated: strengthRoutes.signIn };
-  const [food] = useLoad(() => foodSeriesReads.getDailySeries(from, today), options);
-  const [strength] = useLoad(() => strengthSeriesReads.getDailySeries(from, today), options);
+  const [food, reloadFood] = useLoad(() => foodSeriesReads.getDailySeries(from, today), options);
+  const [strength, reloadStrength] = useLoad(() => strengthSeriesReads.getDailySeries(from, today), options);
   if (accountId === null) return null;
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title" accessibilityRole="header">
         {t('charts.title')}
       </AppText>
@@ -122,12 +120,11 @@ export function HistoryScreen() {
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </AppText>
       <Part heading={t('charts.food.heading')}>
-        <FoodPart state={food} to={today} />
+        <FoodPart state={food} to={today} onRetry={reloadFood} />
       </Part>
       <Part heading={t('charts.strength.heading')}>
-        <StrengthPart state={strength} />
+        <StrengthPart state={strength} onRetry={reloadStrength} />
       </Part>
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
     </Screen>
   );
 }

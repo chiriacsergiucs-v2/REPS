@@ -2,17 +2,24 @@
 // linked to an own exercise, to a new exercise, or left unlinked. An exact name match (C-TR-09, equal name keys only) is
 // offered but never selected for the client. New exercises are only noted here: they travel in the import command and are
 // created inside it, so cancelling creates nothing (UI-D12).
-import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer';
+import { distinctLabels, suggestExactMatches, rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup } from '@reps/ui-native';
-import { useCallback, useEffect, useState } from 'react';
+import { AppText, Button, ChoiceGroup, Card, useTheme } from '@reps/ui-native';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
-import { Card, LoadingLine, RetryLine } from '../ui.tsx';
-import { pluralText, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
-import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
+import { LoadingLine } from '../ui.tsx';
+import {
+  pluralText,
+  useStepRedirect,
+  useTransferContext,
+  WizardActions,
+  WizardPage,
+  type TransferContext,
+} from './shared.tsx';
 import { useWizard } from './wizard-hooks.ts';
 import { useLoad } from '../useLoad.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 
@@ -23,15 +30,14 @@ export function ExercisesScreen() {
 }
 
 function ExercisesStep({ ctx }: { ctx: TransferContext }) {
+  const theme = useTheme();
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 3);
   const [read, reload] = useLoad(useCallback(() => ctx.data.listExercises(), [ctx.data]));
   const exercises =
     read.status === 'ready' ? read.value : read.status === 'error' ? { error: read.error } : ('loading' as const);
   const [picking, setPicking] = useState<string | null>(null);
-  useEffect(() => {
-    if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
-  }, [ready, ctx.nav]);
+  useStepRedirect(ready, ctx.nav);
   const rows = rowsOf(state);
   if (!ready || !rows) return null;
 
@@ -61,10 +67,14 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   };
 
   return (
-    <WizardPage step={3} heading={t('import.exTitle')}>
+    <WizardPage
+      step={3}
+      heading={t('import.exTitle')}
+      back={state.phase === 'editing' ? () => ctx.nav.go(ctx.nav.columns) : undefined}
+    >
       {exercises === 'loading' ? <LoadingLine /> : null}
       {exercises !== 'loading' && !Array.isArray(exercises) ? (
-        <RetryLine error={exercises.error} onRetry={reload} />
+        <RetryBlock error={exercises.error} onRetry={reload} />
       ) : null}
       {labels.length === 0 ? <AppText>{t('import.exNone')}</AppText> : null}
       {Array.isArray(exercises)
@@ -104,7 +114,7 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
                   </AppText>
                 ) : null}
                 {picking === label ? (
-                  <View style={{ gap: 8 }}>
+                  <View style={{ gap: theme.spacing.space2 }}>
                     <AppText variant="caption" color="muted">
                       {t('import.exChoose')}
                     </AppText>
@@ -131,7 +141,6 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
       <WizardActions
         ctx={ctx}
         state={state}
-        back={ctx.nav.columns}
         onContinue={() => ctx.nav.go(ctx.nav.preview)}
         {...(labels.length === 0 ? { blockedReason: t('import.exNone') } : {})}
       />

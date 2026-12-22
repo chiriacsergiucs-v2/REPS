@@ -365,6 +365,10 @@ const MOBILE_COMMON_PATTERNS = [
     message: 'EN-3: another area reaches a domain only through @reps/domain-<x>, never /model or /data.',
   },
 ];
+const MOBILE_NO_DOOR = {
+  regex: '^@reps/(?:backend|device)(?:/|$)',
+  message: 'EN-5: @reps/backend and @reps/device are imported only from apps/mobile/src/platform.',
+};
 const MOBILE_BLOCKS = [
   {
     files: MOBILE_FILES,
@@ -383,17 +387,31 @@ const MOBILE_BLOCKS = [
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            {
-              regex: '^@reps/(?:backend|device)(?:/|$)',
-              message: 'EN-5: @reps/backend and @reps/device are imported only from apps/mobile/src/platform.',
-            },
-            ...MOBILE_COMMON_PATTERNS,
-          ],
+          patterns: [MOBILE_NO_DOOR, ...MOBILE_COMMON_PATTERNS],
         },
       ],
     },
   },
+  // EN-1 in the app's domain folders: the matrix of the domain packages, for packages and sibling folders alike.
+  ...SRC_DOMAINS.map((domain) => ({
+    files: [`apps/mobile/src/features/${domain}/**/*.{ts,tsx}`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            MOBILE_NO_DOOR,
+            ...MOBILE_COMMON_PATTERNS,
+            ...domainEdgePatterns(domain).slice(0, 1),
+            restrict(
+              SRC_DOMAINS.filter((d) => d !== domain && !DOMAIN_MATRIX[domain].includes(d)),
+              `EN-1: features/${domain} may import only its matrix edges (domains.md).`,
+            ),
+          ],
+        },
+      ],
+    },
+  })),
   {
     files: ['apps/mobile/src/platform/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': ['error', { patterns: MOBILE_COMMON_PATTERNS }] },

@@ -11,6 +11,7 @@ import { settingsBack } from './back.ts';
 export function NotificationSettingsScreen() {
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={settingsBack} />
       <AppText accessibilityRole="header" variant="title">
         {tReminders('notifications.title')}
       </AppText>
@@ -19,7 +20,6 @@ export function NotificationSettingsScreen() {
       {FEATURE_F_040 ? (
         <ListRow title={tReminders('notifications.mealLink')} onPress={() => router.push(REMINDERS_HREF)} />
       ) : null}
-      <Button variant="secondary" label={t('action.back')} onPress={settingsBack} />
     </Screen>
   );
 }

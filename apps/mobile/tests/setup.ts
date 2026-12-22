@@ -25,3 +25,18 @@ jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(async () => undefined),
   NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
 }));
+
+// The preset's Modal mock drops a hidden Modal without saying so; on iOS `onDismiss` then fires, and the kit's MenuButton
+// runs the chosen action from it. This mock does the same.
+jest.mock('react-native/Libraries/Modal/Modal', () => {
+  const React = jest.requireActual('react');
+  function Modal({ visible = true, ...props }: { visible?: boolean; onDismiss?: () => void; children?: unknown }) {
+    const shown = React.useRef(visible);
+    React.useEffect(() => {
+      if (shown.current && !visible) props.onDismiss?.();
+      shown.current = visible;
+    });
+    return visible ? React.createElement('Modal', { ...props, visible }) : null;
+  }
+  return { __esModule: true, default: Modal };
+});

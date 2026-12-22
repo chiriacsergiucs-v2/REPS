@@ -11,11 +11,12 @@ import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@reps/ui-n
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
-import { LoadingLine, RetryLine, Section, useAccountGuard } from '../ui.tsx';
+import { LoadingLine, Section, useAccountGuard } from '../ui.tsx';
 import { useRefocus } from '../use-refocus.ts';
 import { clientLabel, dayText, setText, todayHere } from './format.ts';
 import { SessionCoaching } from './session-coaching.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Read =
   | { status: 'loading' }
@@ -70,8 +71,8 @@ export function ClientSessionScreen() {
   if (!idsValid || conn.status === 'missing') {
     return (
       <Screen>
-        <StatusBanner tone="error" message={t('error.denied')} />
         {back}
+        <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
     );
   }
@@ -79,8 +80,8 @@ export function ClientSessionScreen() {
     // A failed connection read offers Retry and Back, as the client screens do (Task 780).
     return (
       <Screen>
-        <RetryLine onRetry={reloadConnection} error={conn.error} />
         {back}
+        <RetryBlock onRetry={reloadConnection} error={conn.error} />
       </Screen>
     );
   }
@@ -95,28 +96,28 @@ export function ClientSessionScreen() {
   if (!online) {
     return (
       <Screen>
+        {back}
         <OfflineBanner message={t('banner.offline')} />
         <AppText accessibilityRole="header" variant="title">
           {label}
         </AppText>
         <AppText>{t('client.offline')}</AppText>
-        {back}
       </Screen>
     );
   }
   if (read.status === 'denied') {
     return (
       <Screen>
-        <StatusBanner tone="error" message={t('error.denied')} />
         {back}
+        <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
     );
   }
   if (read.status === 'error') {
     return (
       <Screen>
-        <RetryLine onRetry={reload} error={read.error} />
         {back}
+        <RetryBlock onRetry={reload} error={read.error} />
       </Screen>
     );
   }

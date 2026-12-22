@@ -133,3 +133,5 @@ Max loops: 5.
   BR-024, row 798 kept); a first superset cannot be made from the exercise menu (row 237, F-046 not shipped); SCR-072
   skips a heading level with a listed food.
 - 2026-12-22: merged main (PR #434, mobile audit wave 1; its new gap rows join M1). Rows now 80.
+- 2026-12-22: wave 3 review fixed (web edit form, note-count batches, time zone). Merged main again (PRs #435, #437;
+  their new gap rows join the mobile wave). Rows now 113.

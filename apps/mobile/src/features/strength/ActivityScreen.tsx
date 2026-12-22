@@ -17,21 +17,21 @@ import {
   type ActivityEntry,
   type ActivityError,
   type ActivityField,
-  type ActivityFormValues,
   type ActivityProblem,
   type ActivityServer,
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { NoteField } from '../ui.tsx';
-import { inputText } from './shared.ts';
+import { NoteField, LoadingLine } from '../ui.tsx';
+import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
+import { ConflictPanel } from '../ConflictPanel.tsx';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
@@ -42,87 +42,10 @@ function problemMessage(problem: ActivityProblem): string {
   );
 }
 
-type Values = {
-  date: CivilDate;
-  kind: string;
-  minutes: string;
-  seconds: string;
-  distance: string;
-  steps: string;
-  note: string;
-};
-type Form = { editing: ActivityEntry | null; values: Values; problems: ActivityProblem[] };
+/** `baseRevision`: the revision chosen in the conflict panel, kept so a Retry sends the same save. */
+type Form = { editing: ActivityEntry | null; values: Values; problems: ActivityProblem[]; baseRevision?: number };
 type Save = { kind: 'idle' } | { kind: 'saving' } | { kind: 'unconfirmed' } | { kind: 'error'; messageKey: MessageKey };
 type Conflict = { current: ActivityEntry; mine: Values };
-
-const emptyValues = (date: CivilDate): Values => ({
-  date,
-  kind: '',
-  minutes: '',
-  seconds: '',
-  distance: '',
-  steps: '',
-  note: '',
-});
-
-const valuesOf = (entry: ActivityEntry): Values => ({
-  date: entry.activityDate,
-  kind: entry.kind,
-  minutes: entry.durationSeconds === null ? '' : String(Math.floor(entry.durationSeconds / 60)),
-  seconds: entry.durationSeconds === null ? '' : String(entry.durationSeconds % 60),
-  distance: entry.distanceM === null ? '' : inputText(entry.distanceM),
-  steps: entry.steps === null ? '' : String(entry.steps),
-  note: entry.note ?? '',
-});
-
-/**
- * The duration the form sends, in seconds, as text for `validateActivity`: minutes and seconds combined when both are whole
- * numbers; anything else is passed on as typed so the validator names the problem (never clamped, ADR-012).
- */
-function durationText(minutes: string, seconds: string): string {
-  const m = minutes.trim();
-  const s = seconds.trim();
-  if (m === '' && s === '') return '';
-  const whole = (text: string) => /^\d+$/.test(text);
-  if (m !== '' && !whole(m)) return m;
-  if (s !== '' && !whole(s)) return s;
-  return String((m === '' ? 0 : Number(m)) * 60 + (s === '' ? 0 : Number(s)));
-}
-
-const toFormValues = (v: Values): ActivityFormValues => ({
-  activityDate: v.date,
-  kind: v.kind,
-  durationSeconds: durationText(v.minutes, v.seconds),
-  distanceM: v.distance,
-  steps: v.steps,
-  note: v.note,
-});
-
-/** The measures of an entry as one line: duration, distance and steps, whichever are given. */
-function measuresText(entry: Pick<ActivityEntry, 'durationSeconds' | 'distanceM' | 'steps'>): string {
-  const parts: string[] = [];
-  if (entry.durationSeconds !== null) {
-    const m = Math.floor(entry.durationSeconds / 60);
-    const s = entry.durationSeconds % 60;
-    if (m > 0) parts.push(tActivity('activity.summary.minutes', { value: formatDecimal(String(m) as Decimal) }));
-    if (s > 0 || m === 0) parts.push(tActivity('activity.summary.seconds', { value: String(s) }));
-  }
-  if (entry.distanceM !== null)
-    parts.push(tActivity('activity.summary.distance', { value: formatDecimal(entry.distanceM) }));
-  if (entry.steps !== null)
-    parts.push(tActivity('activity.summary.steps', { value: formatDecimal(String(entry.steps) as Decimal) }));
-  return parts.join(' · ');
-}
-
-/** The typed values as one line, as typed and not validated, for the "mine" side of the conflict panel. */
-function typedText(v: Values): string {
-  const parts = [v.kind.trim()];
-  if (v.minutes.trim() !== '') parts.push(tActivity('activity.summary.minutes', { value: v.minutes.trim() }));
-  if (v.seconds.trim() !== '') parts.push(tActivity('activity.summary.seconds', { value: v.seconds.trim() }));
-  if (v.distance.trim() !== '') parts.push(tActivity('activity.summary.distance', { value: v.distance.trim() }));
-  if (v.steps.trim() !== '') parts.push(tActivity('activity.summary.steps', { value: v.steps.trim() }));
-  return parts.filter(Boolean).join(' · ');
-}
 
 const isField = (field: string): field is ActivityField =>
   ['activityDate', 'kind', 'durationSeconds', 'distanceM', 'steps', 'note', 'measures'].includes(field);
@@ -155,6 +78,7 @@ function useActivityServer(): ActivityServer | null {
 }
 
 export function ActivityScreen() {
+  const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
   const server = useActivityServer();
   const [date, setDate] = useState<CivilDate>(today);
@@ -190,14 +114,14 @@ export function ActivityScreen() {
     setSaveState({ kind: 'idle' });
   };
 
-  const submit = async (current: Form, baseRevision?: number) => {
+  const submit = async (current: Form) => {
     if (!server) return;
     const checked = validateActivity(toFormValues(current.values));
     if (!checked.ok) return setForm({ ...current, problems: checked.error });
     if (!online) return setSaveState({ kind: 'error', messageKey: 'error.offlineWrite' });
     const entry = checked.value;
     const target = current.editing;
-    const revision = baseRevision ?? target?.revision ?? 0;
+    const revision = current.baseRevision ?? target?.revision ?? 0;
     const key = pendingKey(accountId, 'strength_activity', target ? 'revise' : 'log', target?.id ?? 'new');
     setSaveState({ kind: 'saving' });
     const done = await runWithPending<ActivityEntry, ActivityError>(
@@ -294,9 +218,10 @@ export function ActivityScreen() {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{tActivity('activity.title')}</AppText>
       <AppText>{tActivity('activity.intro')}</AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <Button variant="secondary" label={t('date.prevDay')} onPress={() => setDate(addDays(date, -1))} />
         <AppText accessibilityLiveRegion="polite">
           {formatCivilDate(date, date === today ? 'dayMonth' : 'long')}
@@ -312,14 +237,14 @@ export function ActivityScreen() {
         />
       ) : null}
       {form ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: theme.spacing.space2 }}>
           <AppText accessibilityRole="header">
             {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
           </AppText>
           <AppText variant="caption" color="muted">
             {tActivity('activity.field.date')}
           </AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
             <Button
               variant="secondary"
               label={t('date.prevDay')}
@@ -388,37 +313,31 @@ export function ActivityScreen() {
             <StatusBanner tone="error" message={problemText('activityDate') ?? ''} />
           ) : null}
           {conflict ? (
-            <View style={{ gap: 8 }}>
-              <StatusBanner tone="error" message={t('conflict.title')} />
+            <ConflictPanel
+              onReapply={() => {
+                const next = { ...form, baseRevision: conflict.current.revision };
+                setForm(next);
+                setConflict(null);
+                void submit(next);
+              }}
+              onDrop={() => {
+                setConflict(null);
+                open(conflict.current);
+                reload();
+              }}
+            >
               <AppText>{t('conflict.current')}</AppText>
               <AppText>{[conflict.current.kind, measuresText(conflict.current)].filter(Boolean).join(' · ')}</AppText>
               <AppText>{t('conflict.mine')}</AppText>
               <AppText>{typedText(conflict.mine)}</AppText>
-              <Button
-                label={t('conflict.reapply')}
-                onPress={() => {
-                  const base = conflict.current.revision;
-                  setConflict(null);
-                  void submit(form, base);
-                }}
-              />
-              <Button
-                variant="secondary"
-                label={t('conflict.drop')}
-                onPress={() => {
-                  setConflict(null);
-                  open(conflict.current);
-                  reload();
-                }}
-              />
-            </View>
+            </ConflictPanel>
           ) : null}
           {saveState.kind === 'saving' ? <AppText color="muted">{t('state.saving')}</AppText> : null}
           {saveState.kind === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
           {saveState.kind === 'error' ? <StatusBanner tone="error" message={t(saveState.messageKey)} /> : null}
           <Button
             label={t(
-              form.editing ? 'action.saveChanges' : saveState.kind === 'unconfirmed' ? 'action.retry' : 'action.save',
+              saveState.kind === 'unconfirmed' ? 'action.retry' : form.editing ? 'action.saveChanges' : 'action.save',
             )}
             disabled={saveState.kind === 'saving'}
             onPress={() => void submit(form)}
@@ -427,7 +346,7 @@ export function ActivityScreen() {
         </View>
       ) : null}
       <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
-      {entries.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {entries.status === 'loading' ? <LoadingLine /> : null}
       {entries.status === 'error' ? (
         <>
           <StatusBanner tone="error" message={tActivity('activity.loadFailed')} />
@@ -442,15 +361,14 @@ export function ActivityScreen() {
               title={entry.kind}
               subtitle={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
               trailing={
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
                   <Button variant="secondary" label={t('action.edit')} onPress={() => open(entry)} />
-                  <Button variant="secondary" label={t('action.delete')} onPress={() => setConfirm(entry)} />
+                  <Button variant="danger" label={t('action.delete')} onPress={() => setConfirm(entry)} />
                 </View>
               }
             />
           ))
         : null}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <ConfirmDialog
         open={confirm !== null}
         title={tActivity('activity.deleteTitle')}

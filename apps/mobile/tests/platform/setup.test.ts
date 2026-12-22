@@ -113,27 +113,14 @@ describe('setupPlatform', () => {
     expect(linking.getInitialURL).toHaveBeenCalledTimes(1);
   });
 
-  it('forgets the initial URL when the real door takes a sign-in fragment, and leaves a plain link alone', async () => {
-    const first = load();
-    first.linking.getInitialURL.mockResolvedValue('reps://#access_token=a&refresh_token=r');
-    await first.setup.setupPlatform();
-    expect(first.linking.clearInitialURL).toHaveBeenCalledTimes(1);
-
-    const second = load();
-    second.linking.getInitialURL.mockResolvedValue('reps://journal?x=1');
-    await second.setup.setupPlatform();
-    expect(second.linking.clearInitialURL).not.toHaveBeenCalled();
-  });
-
-  it('gives the reps:// redirect, the cached connection state and the parsed launch location', async () => {
+  it('gives the door no launch address and no redirect, so no link signs anyone in, and the cached connection state', async () => {
     const { setup, linking, configureBackend } = load();
-    linking.getInitialURL.mockResolvedValue('reps://p/q?a=1#frag');
+    linking.getInitialURL.mockResolvedValue('reps://#access_token=a&refresh_token=r');
     await setup.setupPlatform();
     const environment = (configureBackend.mock.calls[0]?.[0] as { environment: Environment }).environment;
-    expect(environment.redirectUrl('/')).toBe('reps://');
-    expect(linking.createURL).toHaveBeenCalledWith('');
+    expect(environment.redirectUrl('/')).toBeNull();
     expect(environment.isOnline()).toBe(true);
-    expect(environment.launchLocation()).toEqual({ hash: '#frag', search: '?a=1', pathname: '/q' });
+    expect(environment.launchLocation()).toBeNull();
   });
 
   it('configures with no launch location when there is no initial URL, and when reading it fails', async () => {

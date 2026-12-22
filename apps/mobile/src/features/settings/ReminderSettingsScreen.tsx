@@ -17,13 +17,14 @@ import { LOCALE, t } from '@reps/i18n';
 import { tReminders, tRemindersText } from '@reps/i18n/reminders';
 import type { OperationId } from '@reps/shared/ids';
 import { deviceZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, TextField } from '@reps/ui-native';
+import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { newOperationId } from '../../platform/features.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
 import { readFailureText } from '../read-failure.ts';
 import { settingsBack } from './back.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type Status = 'saved' | 'switchedOff' | 'stale' | 'failed' | null;
 const KIND = 'meal_reminder' as const;
@@ -43,6 +44,7 @@ const weekdayName = (day: Weekday): string =>
   new Intl.DateTimeFormat(LOCALE, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, day)));
 
 export function ReminderSettingsScreen() {
+  const theme = useTheme();
   const { identity } = useSession();
   const accountId = useAccount().id;
   const [stored, setStored] = useState<NotificationPreference | null | undefined>(undefined);
@@ -126,19 +128,19 @@ export function ReminderSettingsScreen() {
   if (failed) {
     return (
       <Screen scroll>
+        {back}
         {title}
         <AppText accessibilityRole="alert">{readFailureText(failed.error)}</AppText>
         <Button variant="secondary" label={t('action.retry')} onPress={() => setReads((n) => n + 1)} />
-        {back}
       </Screen>
     );
   }
   if (stored === undefined) {
     return (
       <Screen scroll>
-        {title}
-        <AppText color="muted">{t('state.loading')}</AppText>
         {back}
+        {title}
+        <LoadingLine />
       </Screen>
     );
   }
@@ -158,6 +160,7 @@ export function ReminderSettingsScreen() {
     stored === null ? 'reminders.state.none' : stored.enabled ? 'reminders.state.on' : 'reminders.state.off';
   return (
     <Screen scroll>
+      {back}
       {title}
       <AppText>{tReminders('reminders.intro')}</AppText>
       <AppText>{tReminders('reminders.appWorks')}</AppText>
@@ -176,7 +179,7 @@ export function ReminderSettingsScreen() {
       <AppText variant="caption" color="muted">
         {tReminders('reminders.field.timeHint')}
       </AppText>
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: theme.spacing.space2 }}>
         <AppText variant="caption" color="muted">
           {tReminders('reminders.field.weekdays')}
         </AppText>
@@ -215,7 +218,6 @@ export function ReminderSettingsScreen() {
           )}
         </AppText>
       ) : null}
-      {back}
     </Screen>
   );
 }

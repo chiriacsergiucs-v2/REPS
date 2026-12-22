@@ -15,11 +15,12 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ListRow, TextField } from '@reps/ui-native';
-import { useRef, useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
-import { baseCommandMessage, type Note } from './forms.ts';
+import { useState } from 'react';
+import { pendingKey, type CommandError } from '../../platform/journal.ts';
+import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { decimalText, energyText } from './shared.ts';
+import { useHeldCommand } from './use-held-command.ts';
 
 const EMPTY: ServingDraft = { name: '', grams: '' };
 
@@ -38,8 +39,8 @@ function failMessage(error: CommandError<ServingError>): MessageKey {
 
 export function ServingControls(props: {
   food: PersonalFood;
-  /** The owner's servings of this food, oldest first. */
-  list: ReadonlyArray<Serving>;
+  /** The owner's servings of this food, oldest first; null until they are read. */
+  list: ReadonlyArray<Serving> | null;
   accountId: AccountId;
   online: boolean;
   onSaved: () => void;
@@ -47,50 +48,31 @@ export function ServingControls(props: {
   const { food, list, accountId, online, onSaved } = props;
   const [draft, setDraft] = useState<ServingDraft>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<ServingField, MessageKey>>>({});
-  const [message, setMessage] = useState<Note | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [unconfirmed, setUnconfirmed] = useState(false);
-  const inFlight = useRef(false);
-  const held = useRef<ServingInput | null>(null);
+  const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<ServingInput, ServingError>({
+    key: pendingKey(accountId, 'food_save_serving', food.id),
+    send: (input, operationId) => foodServings.saveServing(input, { operationId, accountId }),
+    failMessage,
+    savedKey: 'food.serving.saved',
+    onSaved: () => {
+      setDraft(EMPTY);
+      setErrors({});
+      onSaved();
+    },
+  });
 
-  const send = async (input: ServingInput): Promise<void> => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true);
-    setMessage(null);
-    const done = await runWithPending(pendingKey(accountId, 'food_save_serving', food.id), input, (operationId) =>
-      foodServings.saveServing(input, { operationId, accountId }),
-    );
-    inFlight.current = false;
-    setBusy(false);
-    if (!done.ok) {
-      if (done.error.kind === 'unconfirmed') {
-        setUnconfirmed(true);
-        return setMessage({ tone: 'error', text: t('food.form.unconfirmed') });
-      }
-      held.current = null;
-      setUnconfirmed(false);
-      return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
-    }
-    held.current = null;
-    setUnconfirmed(false);
-    setDraft(EMPTY);
-    setErrors({});
-    setMessage({ tone: 'ok', text: t('food.serving.saved') });
-    onSaved();
-  };
-
-  const submit = (): void => {
-    if (unconfirmed && held.current) return void send(held.current);
+  const checkedInput = (): ServingInput | null => {
     const checked = validateServing(draft);
     if (!checked.ok) {
       setErrors(Object.fromEntries(checked.error.map((p) => [p.field, p.messageKey])));
-      return setMessage({ tone: 'error', text: t('food.serving.invalid') });
+      setMessage({ tone: 'error', text: t('food.serving.invalid') });
+      return null;
     }
     setErrors({});
-    if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
-    held.current = { foodId: food.id, ...checked.value };
-    void send(held.current);
+    if (!online) {
+      setMessage({ tone: 'error', text: t('error.offlineWrite') });
+      return null;
+    }
+    return { foodId: food.id, ...checked.value };
   };
 
   const change = (next: Partial<ServingDraft>): void => {
@@ -111,12 +93,12 @@ export function ServingControls(props: {
         </AppText>
       ) : (
         <>
-          {list.length === 0 ? (
+          {list?.length === 0 ? (
             <AppText variant="caption" color="muted">
               {t('food.serving.empty')}
             </AppText>
           ) : null}
-          {list.map((serving) => {
+          {list?.map((serving) => {
             const portion = servingPortion(food, serving);
             return (
               <ListRow
@@ -149,7 +131,11 @@ export function ServingControls(props: {
             {...error('grams')}
           />
           <NoteLine note={message} />
-          <Button label={unconfirmed ? t('action.retry') : t('food.serving.save')} disabled={busy} onPress={submit} />
+          <Button
+            label={unconfirmed ? t('action.retry') : t('food.serving.save')}
+            disabled={busy}
+            onPress={() => submit(checkedInput)}
+          />
         </>
       )}
     </>

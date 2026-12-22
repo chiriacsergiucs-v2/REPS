@@ -1,8 +1,6 @@
 // Task 721: the native privacy notice (SCR-058), About (SCR-059), the account/welcome/sign-in
 // links to them. Texts are the web's keys, in Romanian.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppearanceProvider } from '../../src/platform/appearance.tsx';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 const mockBack = jest.fn();
@@ -35,7 +33,6 @@ import { PrivacyNoticeScreen } from '../../src/features/legal/PrivacyNoticeScree
 
 const signedOut = fakeIdentity({ restoreSession: async () => ok(null) });
 const signedIn = fakeIdentity({ restoreSession: async () => ok(session) });
-const inset = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -92,14 +89,8 @@ describe('About screen', () => {
 
 describe('links to the notice and About', () => {
   it('offers the privacy notice on the welcome and sign-in screens, before an account exists', async () => {
-    await render(
-      <SafeAreaProvider initialMetrics={inset}>
-        <AppearanceProvider>
-          <Welcome />
-        </AppearanceProvider>
-      </SafeAreaProvider>,
-    );
-    await fireEvent.press(screen.getByRole('button', { name: 'Informare privind confidențialitatea' }));
+    await renderInSession(<Welcome />, signedOut, { gate: false });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Informare privind confidențialitatea' }));
     expect(mockPush).toHaveBeenLastCalledWith('/privacy');
     screen.unmount();
     await renderInSession(<SignInScreen />, signedOut, { gate: false });

@@ -29,6 +29,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { commandText } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type Sheet = { date: CivilDate; action: OverrideAction | null };
 
@@ -133,6 +134,7 @@ export function ScheduleScreen() {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText accessibilityRole="header" variant="title">
         {t('schedule.title')}
       </AppText>
@@ -148,7 +150,7 @@ export function ScheduleScreen() {
       </AppText>
       {problem ? <ErrorCaption text={problem} /> : null}
       <AppText accessibilityLiveRegion="polite">{saving ? t('state.saving') : status}</AppText>
-      {schedule.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {schedule.status === 'loading' ? <LoadingLine /> : null}
       {schedule.status === 'error' ? (
         <>
           <AppText accessibilityRole="alert">{t('schedule.loadFailed')}</AppText>
@@ -174,7 +176,7 @@ export function ScheduleScreen() {
                   {t('schedule.override.on', { day: dayName, action: t(`schedule.action.${o.action}`) })}
                 </AppText>
                 <Button
-                  variant="secondary"
+                  variant="danger"
                   label={tScheduleRemove('schedule.override.remove', {
                     action: t(`schedule.action.${o.action}`),
                     day: dayName,
@@ -195,7 +197,6 @@ export function ScheduleScreen() {
           </Surface>
         );
       })}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <BottomSheet
         open={sheet !== null && sheetDay !== undefined}
         title={

@@ -17,6 +17,10 @@ import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { ACCOUNT_ID, OP_ID, err, fakeIdentity, ok, renderInSession, session } from './harness.tsx';
 
 let mockOnline = true;
+// The host reads the layout again when its screen comes back (L-76); there is no navigator here.
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
+}));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline, isOnline: () => mockOnline }));
 jest.mock('../../src/platform/commands.ts', () => ({
   newOperationId: () => '22222222-2222-4222-8222-222222222222',

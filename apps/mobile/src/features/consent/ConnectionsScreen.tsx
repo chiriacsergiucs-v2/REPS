@@ -3,10 +3,10 @@
 // this account read (C-CO-07, C-CO-06); the device only splits them by position, which is how the shell decides between
 // the athlete's and the trainer's view (there is no role flag). A trainer sees each client's status, "Partajează cu tine:
 // …" (the client's journal opens with Task 709). After an acceptance the banner of SCR-010 shows here.
-import { CATEGORIES, consentData, type Connection } from '@reps/domain-consent';
+import { CATEGORIES, connectionLabel, consentData, type Connection } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { AppText, Button, ListRow, Loading, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
+import { AppText, Button, ListRow, OfflineBanner, Screen, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -17,6 +17,7 @@ import { useLoad } from '../useLoad.ts';
 import { categoryList, sharingSummary } from './format.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { acceptedNote, dismissAccepted } from './held.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const nameOf = (name: string | null, email: string) => name ?? email;
 
@@ -65,7 +66,7 @@ export function ConnectionsScreen() {
       <AppText variant="title">{t('conn.title')}</AppText>
       <ConnectedBanner onOpen={(id) => router.push(`/sharing/${id}`)} />
       <AppText accessibilityRole="header">{t('conn.myTrainers')}</AppText>
-      {connections.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {connections.status === 'loading' ? <LoadingLine /> : null}
       {connections.status === 'error' ? <RetryBlock onRetry={reloadConnections} error={connections.error} /> : null}
       {connections.status === 'ready' && trainers.length === 0 ? (
         <AppText color="muted">{t('conn.noTrainers')}</AppText>
@@ -90,7 +91,7 @@ export function ConnectionsScreen() {
             {clients.map((c) => (
               <ListRow
                 key={c.relationshipId}
-                title={c.clientLabel ?? nameOf(c.clientName, c.clientEmail)}
+                title={connectionLabel(c)}
                 subtitle={[c.clientEmail, sharingSummary(c, 'trainer')].join(' · ')}
                 onPress={() => router.push(clientHref(c.relationshipId))}
               />

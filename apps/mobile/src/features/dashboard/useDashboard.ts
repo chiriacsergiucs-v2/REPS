@@ -15,6 +15,7 @@ import {
 import { layoutStore } from '../../platform/layouts.ts';
 import { newOperationId } from '../../platform/commands.ts';
 import * as sync from './sync.ts';
+import { useRefocus } from '../use-refocus.ts';
 
 export type DashboardInput = {
   surface: Surface;
@@ -72,6 +73,11 @@ export function useDashboard(input: DashboardInput): Dashboard {
 
   // Read on mount and again when what is read or how it is shown changes; a read in flight is dropped on change.
   useEffect(() => controller.load(context), [controller, context]);
+
+  // A layout saved elsewhere shows when the screen comes back; never while the person edits.
+  useRefocus(() => {
+    if (state.draft === null && !state.saving) controller.load(context);
+  });
 
   return {
     layout: state.draft ?? state.shown,

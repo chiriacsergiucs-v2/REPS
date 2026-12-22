@@ -324,3 +324,11 @@ Owner answers (Questions 853 to 857): web rebuild as one epic but after the F-09
 - Not run: signed-in browser specs (no local stack), `pnpm test:sql`. Two tests in `tests/research/workspace-progress.test.mjs` fail on a shallow clone with and without this change (G-127 git revision reader).
 - Conflict to note: the owner order puts the web rebuild after screens that are now listed as not built, so Task 890 has no start date until those screens are scheduled.
 
+
+## Goal audit-mobile (2026-12-22)
+
+| Wave | Result |
+| --- | --- |
+| 0 ledger | merged, PR #432: 101 rows |
+| 1 UI kit | merged, PR #434 |
+| 2 to 4 features, platform, review fixes | one pull request; ledger states in `goals/reports/audit-mobile-2026-12-22.md`; nothing checked on a device |

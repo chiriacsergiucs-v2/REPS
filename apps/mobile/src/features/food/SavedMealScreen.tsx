@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, Loading, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -24,6 +24,7 @@ import { DayTotalsLines } from './DayScreen.tsx';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { energyText, entriesText, entryName, portionText } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 function failMessage(error: CommandError<{ kind: string }>): MessageKey {
   return baseCommandMessage(error) ?? (error.kind === 'not_found' ? 'food.detail.missing' : 'error.generic');
@@ -48,6 +49,8 @@ function SavedMeals(props: Common) {
   const [status, setStatus] = useState<Note | null>(null);
   const [dayAfterLog, setDayAfterLog] = useState<FoodDay | null>(null);
   const inFlight = useRef(new Set<string>());
+  // Moves on each date change and log, so a day read that comes back late is dropped.
+  const dayRead = useRef(0);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const log = async (meal: SavedMeal): Promise<void> => {
@@ -56,6 +59,7 @@ function SavedMeals(props: Common) {
     if (!online) return setStatus({ tone: 'error', text: t('error.offlineWrite') });
     if (inFlight.current.has(meal.id)) return; // a double tap never sends a second command
     inFlight.current.add(meal.id);
+    const read = ++dayRead.current;
     setBusyId(meal.id);
     setStatus(null);
     const input = { mealId: meal.id, journalDate: parsed.value, entryZone: zone };
@@ -69,7 +73,7 @@ function SavedMeals(props: Common) {
     if (!done.ok) return setStatus({ tone: 'error', text: t(failMessage(done.error)) });
     setStatus({ tone: 'ok', text: t('food.savedMeal.logged', { name: meal.name }) });
     const day = await foodData.getFoodDay({ date: parsed.value, accountId });
-    setDayAfterLog(day.ok ? day.value : null);
+    if (read === dayRead.current) setDayAfterLog(day.ok ? day.value : null);
   };
 
   return (
@@ -83,13 +87,14 @@ function SavedMeals(props: Common) {
         value={logDate}
         initial={today}
         onChange={(next) => {
+          dayRead.current += 1;
           setLogDate(next);
           setDayAfterLog(null); // the total shown belongs to the day it was logged to
         }}
       />
       <NoteLine note={status} />
       {dayAfterLog ? <DayTotalsLines totals={dayAfterLog.totals} /> : null}
-      {meals.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {meals.status === 'loading' ? <LoadingLine /> : null}
       {meals.status === 'error' ? <RetryBlock error={meals.error} onRetry={reload} /> : null}
       {meals.status === 'ready' && meals.value.length === 0 ? (
         <AppText color="muted">{t('food.savedMeal.empty')}</AppText>
@@ -129,7 +134,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
   const parsed = parseCivilDate(date);
   const day = parsed.ok ? parsed.value : initialDate;
   const read = useCallback(() => foodData.getFoodDay({ date: day, accountId }), [day, accountId]);
-  const [load] = useLoad(read, { key: `${accountId}:${day}`, onUnauthenticated: strengthRoutes.signIn });
+  const [load, reloadDay] = useLoad(read, { key: `${accountId}:${day}`, onUnauthenticated: strengthRoutes.signIn });
   // As on the web, a day that did not load offers no entries.
   const entries = load.status === 'ready' ? load.value.entries : [];
   const saveable = entries.filter((entry) => savedMealLineFromEntry(entry) !== null);
@@ -171,10 +176,9 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
           setPicked(new Set());
         }}
       />
-      {load.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
-      {load.status !== 'loading' && saveable.length === 0 ? (
-        <AppText color="muted">{t('food.day.empty')}</AppText>
-      ) : null}
+      {load.status === 'loading' ? <LoadingLine /> : null}
+      {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reloadDay} /> : null}
+      {load.status === 'ready' && saveable.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
       {saveable.map((entry) => (
         <Checkbox
           key={entry.id}

@@ -4,7 +4,7 @@
 import { t } from '@reps/i18n';
 import { AppText, Button } from '@reps/ui-native';
 import { useEffect, useRef } from 'react';
-import { useTransferContext, WizardPage, type TransferContext } from './shared.tsx';
+import { useStepRedirect, useTransferContext, WizardPage, type TransferContext } from './shared.tsx';
 import { dropSentImport } from '@reps/domain-transfer';
 import { useSentImport, useWizard } from './wizard-hooks.ts';
 
@@ -34,13 +34,11 @@ function ResultStep({ ctx }: { ctx: TransferContext }) {
     },
     [ctx.data, ctx.accountId],
   );
-  useEffect(() => {
-    if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
-  }, [ready, ctx.nav]);
+  useStepRedirect(ready, ctx.nav);
   if (!result) return null;
 
   return (
-    <WizardPage step={5} heading={t('import.doneTitle')}>
+    <WizardPage step={5} heading={t('import.doneTitle')} back={() => ctx.nav.go(ctx.nav.home, { replace: true })}>
       <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
         {t('import.doneSummary', { sets: String(result.importedCount), sessions: String(result.sessionIds.length) })}
       </AppText>

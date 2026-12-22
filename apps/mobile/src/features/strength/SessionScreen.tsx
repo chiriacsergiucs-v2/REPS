@@ -17,7 +17,7 @@ import {
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -26,6 +26,8 @@ import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, setSummary } from './shared.ts';
+import { ConflictPanel } from '../ConflictPanel.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 type Edit = { sets: RevisedSet[]; sessionDate: CivilDate };
 const toRevised = (s: PerformedSet): RevisedSet => ({
@@ -43,6 +45,7 @@ const nameOf = (session: WorkoutSession, exerciseId: Uuid): string =>
 type Shown = { key: string; session: WorkoutSession; after: unknown };
 
 export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coaching?: ReactNode }) {
+  const theme = useTheme();
   const { accountId, online } = useJournalContext();
   const key = accountId === null ? null : `${accountId}|session|${sessionId}`;
   const [load, reload] = useLoad(() => strengthData.getSession(sessionId), {
@@ -90,10 +93,10 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
     };
     return (
       <Screen scroll>
+        {goBack}
         <AppText variant="title">{t('session.deleted')}</AppText>
         {message ? <StatusBanner tone="error" message={message} /> : null}
         <Button label={t('action.undoDelete')} disabled={busy} onPress={() => void undo()} />
-        {goBack}
       </Screen>
     );
   }
@@ -103,15 +106,15 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       const missing = load.error.kind === 'not_found';
       return (
         <Screen scroll>
+          {goBack}
           <AppText variant="title">{missing ? t('session.missing') : t('error.generic')}</AppText>
           {missing ? null : <Button variant="secondary" label={t('action.retry')} onPress={reload} />}
-          {goBack}
         </Screen>
       );
     }
     return (
       <Screen>
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <LoadingLine />
       </Screen>
     );
   }
@@ -183,13 +186,14 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
   const date = dateDraft ?? current.sessionDate;
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('session.title', { date: formatCivilDate(current.sessionDate) })}</AppText>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: theme.spacing.space2 }}>
         <AppText variant="caption" color="muted">
           {t('active.date')}
         </AppText>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2, alignItems: 'center' }}>
           <Button
             variant="secondary"
             label={t('date.prevDay')}
@@ -214,8 +218,17 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       </View>
 
       {conflict ? (
-        <View style={{ gap: 8 }}>
-          <StatusBanner tone="error" message={t('conflict.title')} />
+        <ConflictPanel
+          disabled={busy}
+          onReapply={() => {
+            show(conflict.current);
+            void revise(conflict.mine, conflict.current);
+          }}
+          onDrop={() => {
+            show(conflict.current);
+            setConflict(null);
+          }}
+        >
           <AppText>{t('conflict.current')}</AppText>
           {conflict.current.sets.map((s) => (
             <AppText key={s.id}>{[s.exerciseName, setSummary(s)].join(' · ')}</AppText>
@@ -224,28 +237,12 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
           {conflict.mine.sets.map((s) => (
             <AppText key={s.id}>{[nameOf(current, s.exerciseId), setSummary(s)].join(' · ')}</AppText>
           ))}
-          <Button
-            label={t('conflict.reapply')}
-            disabled={busy}
-            onPress={() => {
-              show(conflict.current);
-              void revise(conflict.mine, conflict.current);
-            }}
-          />
-          <Button
-            variant="secondary"
-            label={t('conflict.drop')}
-            onPress={() => {
-              show(conflict.current);
-              setConflict(null);
-            }}
-          />
-        </View>
+        </ConflictPanel>
       ) : null}
 
       {exercises.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
       {exercises.map(([exerciseId, name]) => (
-        <View key={exerciseId} style={{ gap: 8 }}>
+        <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
           <ListRow title={name} onPress={() => strengthRoutes.exerciseHistory(exerciseId)} />
           {current.sets
             .filter((s) => s.exerciseId === exerciseId)
@@ -254,7 +251,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                 key={s.id}
                 title={setSummary(s)}
                 trailing={
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
                     <Button
                       variant="secondary"
                       label={t('active.editSet')}
@@ -262,7 +259,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
                       onPress={() => setEditing({ set: s, values: toForm(s), problems: [] })}
                     />
                     <Button
-                      variant="secondary"
+                      variant="danger"
                       label={t('active.deleteSet')}
                       disabled={busy}
                       onPress={() => removeSet(s)}
@@ -275,7 +272,7 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       ))}
 
       {editing ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: theme.spacing.space2 }}>
           <AppText>{t('active.editSet')}</AppText>
           <SetFields
             values={editing.values}
@@ -293,7 +290,6 @@ export function SessionScreen({ sessionId, coaching }: { sessionId: Uuid; coachi
       {coaching}
 
       <Button variant="danger" label={t('session.delete')} disabled={busy} onPress={() => setConfirmDelete(true)} />
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <ConfirmDialog
         open={confirmDelete}
         title={t('session.delete')}

@@ -3,7 +3,6 @@
 // preview names the sessions that carry trainer notes (a count, never the text), read through the athlete's own note
 // read; a failed note read blocks the confirm (QG-15). Online only (ADR-010); a retry after a lost answer reuses the
 // operation id of the preview.
-import { coachingData } from '@reps/domain-coaching';
 import {
   exerciseSetRows,
   previewReassign,
@@ -17,36 +16,19 @@ import type { OperationId, Uuid } from '@reps/shared/ids';
 import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, Screen } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { newCommandId } from '../../platform/journal.ts';
+import { newOperationId } from '../../platform/features.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { commandText, pluralText, setSummary, shortDate } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type Notes = 'loading' | 'failed' | ReadonlyMap<string, number>;
 type Stage =
   | { name: 'pick' }
   | { name: 'preview'; preview: ReassignPreview; targetId: Uuid; operationId: OperationId }
   | { name: 'done'; answer: ReassignAnswer; targetId: Uuid };
-
-/** The number of the athlete's trainer notes on each session; null when a read failed. A few reads at a time. */
-async function noteCounts(sessionIds: ReadonlyArray<Uuid>): Promise<ReadonlyMap<string, number> | null> {
-  const counts = new Map<string, number>();
-  for (let i = 0; i < sessionIds.length; i += 6) {
-    const read = await Promise.all(
-      sessionIds.slice(i, i + 6).map(async (sessionId) => ({
-        sessionId,
-        found: await coachingData.listSessionNotes({ sessionId }),
-      })),
-    );
-    for (const { sessionId, found } of read) {
-      if (!found.ok) return null;
-      counts.set(sessionId, found.value.length);
-    }
-  }
-  return counts;
-}
 
 /** Only the sessions that hold this exercise, and the exercises; the first failed read is the error. */
 async function readExercise(exerciseId: Uuid) {
@@ -62,16 +44,23 @@ async function readExercise(exerciseId: Uuid) {
 function Layout({ children }: { children: ReactNode }) {
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText accessibilityRole="header" variant="title">
         {tReassign('strength.reassign.title')}
       </AppText>
       {children}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
     </Screen>
   );
 }
 
-export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
+export function ReassignScreen({
+  exerciseId,
+  sessionNoteCounts,
+}: {
+  exerciseId: Uuid;
+  /** The trainer notes per session, from coaching through the route (strength imports no coaching). */
+  sessionNoteCounts: (sessionIds: ReadonlyArray<Uuid>) => Promise<ReadonlyMap<string, number> | null>;
+}) {
   const { accountId, online, today } = useJournalContext();
   const [loaded, reload] = useLoad(() => readExercise(exerciseId), {
     key: accountId === null ? null : `${accountId}|reassign|${exerciseId}`,
@@ -90,7 +79,7 @@ export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
   useEffect(() => {
     if (previewKey === '') return;
     let live = true;
-    void noteCounts(previewKey.split(',') as Uuid[])
+    void sessionNoteCounts(previewKey.split(',') as Uuid[])
       .then((counts) => {
         if (live) setNotes(counts ?? 'failed');
       })
@@ -100,7 +89,7 @@ export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
     return () => {
       live = false;
     };
-  }, [previewKey, noteAttempt]);
+  }, [sessionNoteCounts, previewKey, noteAttempt]);
 
   if (accountId === null) return null;
 
@@ -145,7 +134,7 @@ export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
     return (
       <Layout>
         {loaded.status === 'loading' ? (
-          <AppText color="muted">{t('state.loading')}</AppText>
+          <LoadingLine />
         ) : (
           <>
             <AppText accessibilityRole="alert">{readFailureText(loaded.error)}</AppText>
@@ -213,7 +202,7 @@ export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
         ))}
         <AppText accessibilityRole="header">{tReassign('strength.reassign.notesTitle')}</AppText>
         {notes === 'loading' ? (
-          <AppText color="muted">{t('state.loading')}</AppText>
+          <LoadingLine />
         ) : notes === 'failed' ? (
           <>
             <AppText accessibilityRole="alert">{tReassign('strength.reassign.notesFailed')}</AppText>
@@ -293,7 +282,7 @@ export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
     if (preview.moving.length === 0) return setProblem(tReassign('strength.reassign.nothingToMove'));
     setProblem(null);
     setNotes('loading');
-    setStage({ name: 'preview', preview, targetId, operationId: newCommandId() });
+    setStage({ name: 'preview', preview, targetId, operationId: newOperationId() });
   };
 
   return (

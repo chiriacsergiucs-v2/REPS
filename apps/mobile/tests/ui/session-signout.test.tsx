@@ -10,6 +10,8 @@ const mockTransfer = {
   discardImportDraft: jest.fn(async () => undefined),
   discardSentImport: jest.fn(async () => undefined),
   saveSentImport: jest.fn(async () => undefined),
+  purgeImportRecordsExcept: jest.fn(async () => undefined),
+  readSentImport: jest.fn(async () => ({ ok: true, value: null })),
 };
 jest.mock('../../src/platform/features.ts', () => ({
   resendPendingCommands: (...args: unknown[]) => mockResend(...args),

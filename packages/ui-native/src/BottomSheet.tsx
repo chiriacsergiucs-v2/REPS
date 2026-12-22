@@ -15,6 +15,10 @@ export type BottomSheetProps = {
   footer?: ReactNode;
   state?: KitState;
   disabled?: boolean;
+  /** `false` while the sheet holds typed input not yet saved: a tap outside then keeps it open. */
+  closeOnBackdrop?: boolean;
+  /** iOS only: called once the sheet is gone, when another modal or an alert may be presented. */
+  onDismiss?: () => void;
 };
 
 /**
@@ -29,16 +33,24 @@ export function BottomSheet({
   footer,
   state = READY,
   disabled = false,
+  closeOnBackdrop = true,
+  onDismiss,
 }: BottomSheetProps) {
   const theme = useTheme();
   const reduceMotion = useReduceMotion();
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
-    <Modal visible={open} transparent animationType={reduceMotion ? 'fade' : 'slide'} onRequestClose={onClose}>
+    <Modal
+      visible={open}
+      transparent
+      animationType={reduceMotion ? 'fade' : 'slide'}
+      onRequestClose={onClose}
+      onDismiss={onDismiss}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable
           accessible={false}
-          onPress={onClose}
+          onPress={closeOnBackdrop ? onClose : undefined}
           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
         />
         {/* An opaque base under the glass surface keeps the page from showing through the sheet. */}

@@ -1,9 +1,10 @@
 // Text helpers of the trainer views (the native counterpart of apps/web/src/app/trainer-shared.ts; never imported from it).
 import { connectionLabel, type Connection } from '@reps/domain-consent';
 import { sharingSummary } from '../consent/format.ts';
+import { nowInstant } from '../journal-context.ts';
 import type { PerformedSet } from '@reps/domain-strength';
 import { formatDecimal, shortDate, t } from '@reps/i18n';
-import { civilDateAt, deviceZone, type CivilDate, type Instant } from '@reps/shared/time';
+import { civilDateAt, deviceZone, type CivilDate } from '@reps/shared/time';
 
 /** The trainer's private label for the client (D-318), else the client's name, else the account email. */
 export const clientLabel = connectionLabel;
@@ -19,4 +20,4 @@ export const setText = (s: Pick<PerformedSet, 'loadValue' | 'loadUnit' | 'reps'>
   t('set.summary', { load: formatDecimal(s.loadValue), unit: s.loadUnit, reps: String(s.reps) });
 
 /** Today's civil date in the device's zone. */
-export const todayHere = (): CivilDate => civilDateAt(new Date().toISOString() as Instant, deviceZone());
+export const todayHere = (): CivilDate => civilDateAt(nowInstant(), deviceZone());

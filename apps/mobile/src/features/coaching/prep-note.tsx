@@ -1,6 +1,7 @@
 // The pinned preparation note of a pair (F-068, BR-031; native counterpart of CMP-185 and SCR-043): the one trainer-only cue,
 // "Doar tu vezi asta." One operation id per intended save, kept across retries (BR-019). Delete asks first and can be undone
-// until the page is left (D-348). A stale save opens the current cue for editing instead of a second one (F-068 E2). The
+// until the page is left (D-348). A stale save keeps the typed text, says the cue changed elsewhere and lets the trainer
+// save it over the current revision or take the server's (owner decision 2026-12-22; one cue per pair, F-068 E2). The
 // database decides who reads and writes the cue (ADR-009).
 import { checkText, coachingData, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching';
 import { t } from '@reps/i18n';
@@ -13,6 +14,7 @@ import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { ConflictPanel } from '../ConflictPanel.tsx';
 
 type Editor = {
   text: string;
@@ -20,6 +22,8 @@ type Editor = {
   opId: OperationId;
   status: 'idle' | 'sending' | 'unconfirmed';
   message: string | null;
+  /** The server's cue after a stale save, until the trainer chooses. */
+  conflict: PreparationNote | null;
 };
 
 export function PreparationNote({ accountId, relationshipId }: { accountId: AccountId; relationshipId: Uuid }) {
@@ -40,13 +44,14 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
       opId: newOperationId(),
       status: 'idle',
       message: null,
+      conflict: null,
     });
 
   const save = () => {
     if (!editor || editor.status === 'sending') return;
     const check = checkText(editor.text, TEXT_MAX_LENGTH);
     if (check.kind !== 'ok') return;
-    const current = editor;
+    const current: Editor = { ...editor, conflict: null };
     setEditor({ ...current, status: 'sending', message: null });
     void coachingData
       .savePreparationNote(
@@ -66,7 +71,8 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
         } else if (e.kind === 'stale_revision') {
           const cur = e.current as PreparationNote;
           setAnswer(cur);
-          setEditor({ text: cur.body, base: cur.revision, opId: newOperationId(), status: 'idle', message: null });
+          // The typed text stays. Saving it over the current revision is a new payload, so it takes a new id.
+          setEditor({ ...current, base: cur.revision, opId: newOperationId(), status: 'idle', conflict: cur });
         } else {
           setEditor({ ...current, opId: newOperationId(), status: 'idle', message: commandText(e) });
         }
@@ -143,14 +149,21 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
             />
             {editor.status === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
             {editor.message ? <StatusBanner tone="error" message={editor.message} /> : null}
-            <Row>
-              <Button
-                label={editor.status === 'unconfirmed' ? t('action.retry') : t('action.save')}
-                onPress={save}
-                disabled={blocked !== undefined || editor.status === 'sending'}
-              />
-              <Button label={t('action.cancel')} variant="secondary" onPress={close} />
-            </Row>
+            {editor.conflict ? (
+              <ConflictPanel onReapply={save} onDrop={() => setEditor(null)} disabled={blocked !== undefined}>
+                <AppText color="muted">{t('conflict.current')}</AppText>
+                <AppText>{editor.conflict.hidden ? t('prep.deleted') : editor.conflict.body}</AppText>
+              </ConflictPanel>
+            ) : (
+              <Row>
+                <Button
+                  label={editor.status === 'unconfirmed' ? t('action.retry') : t('action.save')}
+                  onPress={save}
+                  disabled={blocked !== undefined || editor.status === 'sending'}
+                />
+                <Button label={t('action.cancel')} variant="secondary" onPress={close} />
+              </Row>
+            )}
           </>
         ) : loaded.status === 'error' && !answer ? (
           // A failed read is not "no note": offering to pin here could replace the cue the server holds.

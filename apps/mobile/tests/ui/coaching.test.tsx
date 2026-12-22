@@ -256,7 +256,7 @@ describe('PreparationNote', () => {
       mockCoaching.savePreparationNote.mock.calls[1]?.[1],
     );
   });
-  it('loads the newer note into the editor on a stale revision', async () => {
+  it('keeps the typed text on a stale revision and saves it over the newer note when chosen', async () => {
     mockCoaching.savePreparationNote = jest.fn(async () =>
       err({ kind: 'stale_revision', current: note({ body: 'Notă mai nouă', revision: 7 }) }),
     );
@@ -264,6 +264,14 @@ describe('PreparationNote', () => {
     await fireEvent.press(await screen.findByRole('button', { name: t('prep.pin') }));
     await fireEvent.changeText(await screen.findByLabelText(t('prep.text')), 'Altceva');
     await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));
-    expect(await screen.findByDisplayValue('Notă mai nouă')).toBeTruthy();
+    expect(await screen.findByText('Notă mai nouă')).toBeTruthy();
+    expect(screen.getByDisplayValue('Altceva')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('conflict.reapply') }));
+    await waitFor(() =>
+      expect(mockCoaching.savePreparationNote).toHaveBeenLastCalledWith(
+        { relationshipId: REL, baseRevision: 7, body: 'Altceva' },
+        { operationId: OP_ID, accountId: ACCOUNT_ID },
+      ),
+    );
   });
 });

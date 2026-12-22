@@ -11,7 +11,7 @@ import type { WorkoutSession } from '../domains/strength/index.ts';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt, deviceZone } from '@reps/shared/time';
-import { Button, DeniedState, LoadingState, readFailureText } from '../ui-kit/index.ts';
+import { Button, DeniedState, LoadingState, readFailureText, useRefocus } from '../ui-kit/index.ts';
 import { clientPath, useTrainerConnection } from './ClientPage.tsx';
 import { href } from './router.tsx';
 import { useOnlineStatus, useServices } from './services.tsx';
@@ -63,11 +63,7 @@ export function ClientSession({
   }, [clientId, sessionId, online, attempt, data]);
 
   // A revocation seen on focus clears the session (BR-024): refetch with the connection.
-  useEffect(() => {
-    const onFocus = () => setAttempt((n) => n + 1);
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
+  useRefocus(() => setAttempt((n) => n + 1));
 
   // F-022 E1: the session content is cleared; the panel keeps the composer text and announces the denial.
   const [cleared, setCleared] = useState(false);

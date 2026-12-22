@@ -4,6 +4,7 @@
 // the same rule activity-server.test.ts pins).
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Uuid } from '@reps/shared/ids';
+import type { CivilMonth } from '@reps/shared/time';
 
 const door = vi.hoisted(() => ({ callFunction: vi.fn(), query: vi.fn() }));
 vi.mock('@reps/backend', async (importOriginal) => ({
@@ -36,6 +37,6 @@ describe('Task 769 backendServer read errors', () => {
 
   test.each(refusals)('a table read refused with %j answers %j', async (outcome, expected) => {
     door.query.mockResolvedValue({ ok: false, error: outcome });
-    expect(await backendServer.calendarDays()).toEqual({ ok: false, error: expected });
+    expect(await backendServer.calendarDays('2026-12' as CivilMonth)).toEqual({ ok: false, error: expected });
   });
 });

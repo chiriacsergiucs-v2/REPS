@@ -6,10 +6,9 @@ import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { connectionLabel, sharedCategories } from '@reps/domain-consent/model';
-import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
+import { EmptyState, ListRow, LoadingState, useLoad } from '../../../ui-kit/index.ts';
 import { RetryBlock } from './parts.tsx';
 import { sharingSummaryText } from './SharingSummary.tsx';
-import { useLoad } from './useLoad.ts';
 
 export interface MyClientsWidgetProps {
   data: ConsentData;

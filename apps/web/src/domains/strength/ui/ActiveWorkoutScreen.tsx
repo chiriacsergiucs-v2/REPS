@@ -45,6 +45,7 @@ import {
 } from '@reps/domain-strength/model';
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
+import type { FinishStatusParts } from './finish-status.tsx';
 import {
   inputText,
   newId,
@@ -112,12 +113,15 @@ export function ActiveWorkoutScreen({
   ctx,
   superset,
   warmup,
+  finishStatus,
 }: {
   ctx: StrengthContext;
   /** F-046 parts, passed only by a build that enables it (T-201). */
   superset?: SupersetParts | undefined;
   /** F-049 parts, passed only by a build that enables it (T-201). */
   warmup?: WarmupParts | undefined;
+  /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
+  finishStatus?: FinishStatusParts | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, features } = ctx;
   const toast = useToast();
@@ -280,7 +284,10 @@ export function ActiveWorkoutScreen({
     setBusy(false);
     switch (outcome.kind) {
       case 'finished':
-        toast.show({ text: t('active.finished'), tone: 'ok' }, { afterNavigation: true });
+        toast.show(
+          { text: finishStatus?.confirmedText() ?? t('active.finished'), tone: 'ok' },
+          { afterNavigation: true },
+        );
         return nav.go(nav.session(outcome.sessionId), { replace: true });
       case 'already_confirmed':
         toast.show({ text: t('active.alreadySaved'), tone: 'info' }, { afterNavigation: true });
@@ -332,6 +339,10 @@ export function ActiveWorkoutScreen({
       {frozen ? <StatusTag tone="warn" text={t('workouts.unconfirmedCard')} /> : null}
       {finishState === 'offline' ? <StatusTag tone="info" text={t('active.stateOffline')} /> : null}
       {finishState === 'draft_kept' ? <StatusTag tone="error" text={t('active.stateDraftKept')} /> : null}
+      {finishStatus ? (
+        // Not yet confirmed while a finish is in flight or after any answer that leaves the draft here (D-317).
+        <finishStatus.Status state={busy || frozen || finishState !== null ? 'pending' : null} />
+      ) : null}
       {resumed ? <p role="status">{t('active.resumed')}</p> : null}
       {frozen ? <p role="status">{t('active.unconfirmedReadOnly')}</p> : null}
       <TextField

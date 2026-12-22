@@ -1,9 +1,11 @@
-// A server read held in the screen's own state (ADR-011: no global store); `reload` refetches. A screen refetches when
-// the window regains focus, so a confirmed change made elsewhere shows at the next look (SCR-030 State ownership).
+// The one load hook of the web app: a server read held in the screen's own state (ADR-011: no global store); `reload`
+// refetches, and so does the window regaining focus.
 import { useCallback, useEffect, useState } from 'react';
 import type { Result } from '@reps/shared/result';
+import { useRefocus } from './useRefocus.ts';
 
-export type Load<T, E> = { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: E };
+export type Load<T, E = { readonly kind: string }> =
+  { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: E };
 
 /** `read` must be stable (useCallback in the caller): a new function is a new read. */
 export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T, E>, () => void] {
@@ -26,11 +28,7 @@ export function useLoad<T, E>(read: () => Promise<Result<T, E>>): [Load<T, E>, (
       live = false;
     };
   }, [read, attempt]);
-  useEffect(() => {
-    const onFocus = () => setAttempt((n) => n + 1);
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  useRefocus(reload);
   return [state, reload];
 }

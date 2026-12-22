@@ -11,7 +11,8 @@ import { AppText, Button, OfflineBanner, Screen, StatusBanner } from '@reps/ui-n
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useOnline } from '../../platform/network.ts';
-import { LoadingLine, RetryLine, Section, useAccountGuard, useReloadOnFocus } from '../ui.tsx';
+import { LoadingLine, RetryLine, Section, useAccountGuard } from '../ui.tsx';
+import { useRefocus } from '../use-refocus.ts';
 import { clientLabel, dayText, setText, todayHere } from './format.ts';
 import { SessionCoaching } from './session-coaching.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
@@ -39,7 +40,7 @@ export function ClientSessionScreen() {
   const [cleared, setCleared] = useState(false);
   const clientId = conn.status === 'ready' ? conn.value.clientId : null;
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  useReloadOnFocus(reload); // a revocation seen on focus clears the session (BR-024)
+  useRefocus(reload); // a revocation seen on focus clears the session (BR-024)
   const onDenied = useCallback(() => setCleared(true), []);
 
   useEffect(() => {

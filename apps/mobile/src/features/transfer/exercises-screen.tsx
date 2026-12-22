@@ -3,16 +3,16 @@
 // offered but never selected for the client. New exercises are only noted here: they travel in the import command and are
 // created inside it, so cancelling creates nothing (UI-D12).
 import { distinctLabels, suggestExactMatches } from '@reps/domain-transfer';
-import type { Exercise } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup } from '@reps/ui-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Card, LoadingLine, RetryLine } from '../ui.tsx';
 import { pluralText, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import { rowsOf, stepReady, updateWizard } from '@reps/domain-transfer';
 import { useWizard } from './wizard-hooks.ts';
+import { useLoad } from '../useLoad.ts';
 
 type Choice = 'suggested' | 'choose' | 'new' | 'leave';
 
@@ -25,19 +25,13 @@ export function ExercisesScreen() {
 function ExercisesStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 3);
-  const [exercises, setExercises] = useState<Exercise[] | 'loading' | { error: { readonly kind: string } }>('loading');
+  const [read, reload] = useLoad(useCallback(() => ctx.data.listExercises(), [ctx.data]));
+  const exercises =
+    read.status === 'ready' ? read.value : read.status === 'error' ? { error: read.error } : ('loading' as const);
   const [picking, setPicking] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
   }, [ready, ctx.nav]);
-  useEffect(() => {
-    let live = true;
-    void ctx.data.listExercises().then((r) => live && setExercises(r.ok ? r.value : { error: r.error }));
-    return () => {
-      live = false;
-    };
-  }, [ctx.data, attempt]);
   const rows = rowsOf(state);
   if (!ready || !rows) return null;
 
@@ -70,7 +64,7 @@ function ExercisesStep({ ctx }: { ctx: TransferContext }) {
     <WizardPage step={3} heading={t('import.exTitle')}>
       {exercises === 'loading' ? <LoadingLine /> : null}
       {exercises !== 'loading' && !Array.isArray(exercises) ? (
-        <RetryLine error={exercises.error} onRetry={() => setAttempt((n) => n + 1)} />
+        <RetryLine error={exercises.error} onRetry={reload} />
       ) : null}
       {labels.length === 0 ? <AppText>{t('import.exNone')}</AppText> : null}
       {Array.isArray(exercises)

@@ -4,12 +4,11 @@
 import { useCallback, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
-import { EmptyState, ListRow, LoadingState } from '../../../ui-kit/index.ts';
+import { EmptyState, ListRow, LoadingState, useLoad } from '../../../ui-kit/index.ts';
 import type { ConsentData } from '@reps/domain-consent/data';
 import { type Connection, sharedCategories } from '@reps/domain-consent/model';
 import { RetryBlock, Title } from './parts.tsx';
 import { sharingSummaryText, type SharingPerspective } from './SharingSummary.tsx';
-import { useLoad } from './useLoad.ts';
 
 export interface ConnectionsScreenProps {
   data: ConsentData;

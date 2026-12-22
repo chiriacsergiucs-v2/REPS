@@ -30,12 +30,18 @@ export interface ScheduleServer {
     input: { override: ScheduleOverrideInput; baseRevision: number },
     opts: CommandOptions,
   ): Promise<Result<ScheduleOverride, CommandError<ScheduleError>>>;
+  /** Removes the change of a date and action; `not_found` when there is none. */
+  removeScheduleOverride(
+    input: { override: Pick<ScheduleOverrideInput, 'date' | 'action'>; baseRevision: number },
+    opts: CommandOptions,
+  ): Promise<Result<Pick<ScheduleOverride, 'date' | 'action'>, CommandError<ScheduleError>>>;
   /** C-ST-45: the days and the overrides of the week that starts on this Monday. */
   readWeekSchedule(weekStart: CivilDate): Promise<Result<WeekSchedule, ScheduleReadError>>;
 }
 
 const SAVE_DAY: CommandName = 'strength_save_schedule_day';
 const SET_OVERRIDE: CommandName = 'strength_set_schedule_override';
+const REMOVE_OVERRIDE: CommandName = 'strength_remove_schedule_override';
 
 type Body = { ok: true; value: WeekSchedule } | { ok: false; error: { kind: string; field?: string; code?: string } };
 
@@ -55,6 +61,13 @@ export const backendScheduleServer: ScheduleServer = {
       opts,
     );
     return answer.ok ? ok(answer.value.override) : answer;
+  },
+  async removeScheduleOverride({ override, baseRevision }, opts) {
+    return runCommand<Pick<ScheduleOverride, 'date' | 'action'>, ScheduleError>(
+      REMOVE_OVERRIDE,
+      { p_base_revision: baseRevision, p_override: { date: override.date, action: override.action } },
+      opts,
+    );
   },
   async readWeekSchedule(weekStart) {
     const outcome = await callFunction('strength_get_week_schedule', { p_week_start: weekStart });

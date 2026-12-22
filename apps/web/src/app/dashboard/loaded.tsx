@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { t } from '@reps/i18n';
 import type { Result } from '@reps/shared/result';
-import { Button, LoadingState, readFailureText } from '../../ui-kit/index.ts';
-
-type Load<T> =
-  { status: 'loading' } | { status: 'error'; error: { readonly kind: string } } | { status: 'ready'; value: T };
+import { Button, LoadingState, readFailureText, type Load } from '../../ui-kit/index.ts';
 
 /** One read of a widget: loading, then the value or an error with "Încearcă din nou" (the others stay usable). */
 export function Loaded<T>({

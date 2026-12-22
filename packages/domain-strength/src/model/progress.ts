@@ -3,9 +3,8 @@
 // not deleted sessions that are not excluded from comparison (D-346) and have a load above 0. Loads are compared in
 // kilograms by exact conversion; the stored value and unit are returned unchanged. A tie inside a session keeps the
 // earlier set. Pure, computed on read, never stored; the caller passes only the client's own sessions (D-500).
-import type { Decimal } from '@reps/shared/decimal';
+import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
-import { compare } from './decimal-math.ts';
 import { convertLoad } from './load.ts';
 import type { ProgressPoint, WorkoutSession } from './types.ts';
 
@@ -24,12 +23,15 @@ export function exerciseProgress(input: {
     let bestKg: Decimal | null = null;
     const sets = session.sets
       .filter(
-        (set) => set.exerciseId === input.exerciseId && !set.excludedFromComparison && compare(set.loadValue, ZERO) > 0,
+        (set) =>
+          set.exerciseId === input.exerciseId &&
+          !set.excludedFromComparison &&
+          compareDecimals(set.loadValue, ZERO) > 0,
       )
       .sort((a, b) => a.position - b.position);
     for (const set of sets) {
       const load = convertLoad(set.loadValue, set.loadUnit, 'kg');
-      if (bestKg === null || compare(load, bestKg) > 0) {
+      if (bestKg === null || compareDecimals(load, bestKg) > 0) {
         bestKg = load;
         best = {
           sessionId: session.id,

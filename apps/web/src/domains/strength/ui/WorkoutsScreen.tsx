@@ -7,6 +7,7 @@ import { civilDateAt } from '@reps/shared/time';
 import { Button, EmptyState, ListRow, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import { sessionExerciseNames, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
+import type { FinishStatusParts } from './finish-status.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
 
 const PAGE = 20;
@@ -29,7 +30,14 @@ function dismissImportOffer(accountId: string): void {
   }
 }
 
-export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement {
+export function WorkoutsScreen({
+  ctx,
+  finishStatus,
+}: {
+  ctx: StrengthContext;
+  /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
+  finishStatus?: FinishStatusParts | undefined;
+}): ReactElement {
   const { data, accountId, nav, now, zone, online } = ctx;
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
@@ -39,6 +47,8 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
   const readSize = useRef(PAGE + 1);
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Task 247: set once the launch retry below is acknowledged by the server.
+  const [confirmed, setConfirmed] = useState(false);
   const [offerShown, setOfferShown] = useState(() => !importOfferDismissed(accountId));
   const historyRef = useRef<HTMLHeadingElement>(null);
   const today = civilDateAt(now(), zone);
@@ -58,6 +68,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
         if (!live) return;
         if (outcome.kind === 'finished' || outcome.kind === 'already_confirmed') {
           setDraft(null);
+          setConfirmed(true);
           await loadSessions();
         } else if (outcome.kind === 'unauthenticated') {
           // SM-3 row 18 (D-486): the session has ended; the frozen draft stays and sign-in opens.
@@ -121,6 +132,9 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
       <h1 tabIndex={-1} className="screen__title">
         {t('workouts.title')}
       </h1>
+      {finishStatus ? (
+        <finishStatus.Status state={live?.status === 'unconfirmed' ? 'pending' : confirmed ? 'confirmed' : null} />
+      ) : null}
       {draft === 'loading' ? <LoadingState rows={1} /> : null}
       {draft === 'unreadable' ? <p role="alert">{t('workouts.draftUnreadable')}</p> : null}
       {live && live.status === 'unconfirmed' ? (

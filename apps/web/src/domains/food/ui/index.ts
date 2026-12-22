@@ -27,3 +27,4 @@ export { ScanFallbackSheet, type ScanFallbackReason, type ScanFallbackSheetProps
 export { MealSlotsSection, type MealSlotsSectionProps } from './MealSlotsSection.tsx';
 export { MealIdeasLink, MealIdeasScreen, type MealIdeasScreenProps } from './MealIdeasScreen.tsx';
 export { PersonalFoodsScreen, type PersonalFoodsScreenProps } from './PersonalFoodsScreen.tsx';
+export { drawStoryPicture } from './story-picture.ts';

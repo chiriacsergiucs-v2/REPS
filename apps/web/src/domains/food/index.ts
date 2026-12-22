@@ -18,6 +18,7 @@ export {
   GoalProgress,
   GoalSection,
   GoalsScreen,
+  drawStoryPicture,
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,

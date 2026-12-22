@@ -14075,7 +14075,7 @@
       "title": "Add the week screen and the override sheet",
       "epic": 130,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -14098,7 +14098,7 @@
           "T-201"
         ]
       },
-      "evidence": "PARTIAL: 4 of 5 acceptance items, blocked by a missing removal command (acceptance 2). Built: apps/web/src/domains/strength/ui/ScheduleScreen.tsx at /antrenamente/program (RT-72, SCR-081) behind F-018 and F-108: week of 7 days Monday first, hard, easy or rest per day over saveScheduleDay with baseRevision of the weekday row, override sheet (move, skip, retime, intensity) over setScheduleOverride with detail null, typed message for every ScheduleError, week reloaded after each save, one operation id per pending save, live regions. Removal of an override is not buildable: migration 20261231060100 and C-ST-43..45 have only a set that upserts. Override detail (target date, new time) is defined by no source (UI-157 and SCR-081), so none is invented; owner decision needed. The screen takes backendScheduleServer directly (services.tsx has no schedule slot). Test gap row 158. Pull request: goals/ready-2026-12-21b.md.",
+      "evidence": "PR #428. Override removal command and button.",
       "history": [
         {
           "date": "2026-12-19",
@@ -14107,6 +14107,10 @@
         {
           "date": "2026-12-21",
           "note": "Built in goal run ready-2026-12-21b (hand edit of planning/tasks.json, not a plan:apply export)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
         }
       ],
       "was": [
@@ -16101,7 +16105,7 @@
       "title": "Add the routine reference to sessions and the previous set read",
       "epic": 57,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           65,
@@ -16132,8 +16136,13 @@
           "T-074"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Built: nullable strength_sessions.routine_id and strength_previous_set; no routine entity, writer or screen yet.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [
         "PT-261"
       ],
@@ -16191,7 +16200,7 @@
       "title": "Add meal slot and entry time columns and extend the revise command",
       "epic": 106,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -16220,7 +16229,7 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Built: meal slots; slot and time in the owner-only table food_entry_details (owner decision 2026-12-22, ADR-036 revision). No screen assigns a slot.",
       "history": [
         {
           "date": "2026-12-19",
@@ -16237,6 +16246,10 @@
         {
           "date": "2026-12-20",
           "note": "Not built in the ready run 2026-12-20: ADR-036 is still Proposed (not accepted) and its open questions (initial slots, deleting a used slot, slot ownership) are unanswered; building would invent the slot list and widen the FoodEntry contract without an accepted ADR (stop conditions 1 and 4). Question 787 asked."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
         }
       ],
       "was": [
@@ -17606,7 +17619,7 @@
       "title": "Add the meal rename screen and Romanian keys",
       "epic": 188,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           52,
@@ -17628,7 +17641,7 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "PARTIAL: PR #427 (merged 2026-12-22), CI run 51027895708. Rename section and labels built; a day-view entry shows a label only once a screen can assign a slot (acceptance 1).",
       "history": [
         {
           "date": "2026-12-19",
@@ -17637,6 +17650,10 @@
         {
           "date": "2026-12-20",
           "note": "Not built in the ready run 2026-12-20: the day view carries no meal slot on entries until Task 202 is built, so acceptance 1 (a renamed meal shows its label on the day view) cannot hold; the data adapter for the Task 230 label layer does not exist, and decision G4 (ADR-036, Proposed) replaces that layer with a slot table, so the screen would be built on a model that is about to change. Question 787 asked."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
         }
       ],
       "was": [
@@ -18352,7 +18369,7 @@
       "title": "Show the pending and confirmed finish state with Romanian keys",
       "epic": 59,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           13
@@ -18374,8 +18391,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. Built behind F-059, which is not selected, so no build shows it yet.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [
         "PT-445"
       ],
@@ -28018,7 +28040,7 @@
       "title": "Build the story image model and canvas rendering on the device",
       "epic": 170,
       "milestone": "v2",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           49
@@ -28036,8 +28058,13 @@
           "T-216"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. Story model and canvas drawing built, not wired to a screen (Task 473); acceptance 1 test deferred (D-729); excluded-field set awaits the owner.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [
         "PT-1010"
       ],
@@ -44252,7 +44279,7 @@
       "title": "Cap transfer_import_batch newExercises; decide negative p_limit on strength list reads",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           850
@@ -44264,8 +44291,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. newExercises capped; negative read limits answer a typed invalid value.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44274,7 +44306,7 @@
       "title": "Make the claim.mjs lock release idempotent",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44284,8 +44316,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Lock freed only by its owner.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44294,7 +44331,7 @@
       "title": "Mobile: clear the loaded food days on sign-out; show failed water and target reads as failed",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44304,8 +44341,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. Web and mobile.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44314,7 +44356,7 @@
       "title": "Mobile: export ErrorCaption and use it in NoteField and DateField",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44324,8 +44366,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. ErrorCaption used by NoteField and DateField.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44354,7 +44401,7 @@
       "title": "Web strength: bounded reads and a Retry on a failed page",
       "epic": 18,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44364,8 +44411,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Bounded note reads, Retry on failed pages, Repeat widget reload.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44374,7 +44426,7 @@
       "title": "Backend: sign out without waiting on the network; load the strength calendar per month",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44384,8 +44436,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. Calendar loads per month. Sign-out still awaits the SDK: an early return could sign out the next user on a shared device and lose the revocation (review).",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44394,7 +44451,7 @@
       "title": "One load hook and one refocus hook per app",
       "epic": 196,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44404,8 +44461,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. One hook per app; loaders whose behaviour the hook would drop keep their own.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44414,7 +44476,7 @@
       "title": "Derive the per-basis nutrient field lists from NUTRIENT_KEYS",
       "epic": 17,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44424,8 +44486,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #427 (merged 2026-12-22), CI run 51027895708. Per-basis fields derived from NUTRIENT_KEYS, food export included.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44434,7 +44501,7 @@
       "title": "Move the scaled-decimal maths into packages/shared/src/decimal.ts",
       "epic": 198,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44444,8 +44511,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PR #428. Decimal maths in packages/shared.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44454,7 +44526,7 @@
       "title": "Small clean-ups from the 2026-12-21 sweep",
       "epic": 192,
       "milestone": "mvp",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44464,8 +44536,13 @@
         ],
         "tests": []
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: PR #428. Done except the strength list and active-day reads, InvitationScreen effect deps, two Load copies and the cut-off test-gaps item; useZone and useDraftStart not found.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        }
+      ],
       "was": [],
       "sources": []
     },
@@ -44519,7 +44596,7 @@
       "title": "Decide the trainer read of recipes and servings (ADR)",
       "epic": 99,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [],
@@ -44529,11 +44606,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PR #428. ADR-043 written as Proposed; recipes and servings stay owner-only until accepted.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created in goal run ready-2026-12-21 from Task 142 acceptance 5, which conflicts with Question 67."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
         }
       ],
       "was": [],

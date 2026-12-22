@@ -59,7 +59,7 @@ export { convertLoad, convertLoadForDisplay, KG_PER_LB, volumeLoad } from './loa
 export { formatCountdown, restCountdown, validateDuration } from './rest-countdown.ts';
 export { computePlateBreakdown, reachableSums, type PlateInput } from './plates.ts';
 export { lastDayOf, monthGrid, monthOf } from './calendar.ts';
-export { toUnits } from './decimal-math.ts';
+export { toUnits } from '@reps/shared/decimal';
 export {
   DAY_TYPES,
   OVERRIDE_ACTIONS,

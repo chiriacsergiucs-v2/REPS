@@ -2,6 +2,7 @@
 // owner-only reads that load and fail on their own, so the entry list stays usable when one fails. Amounts only: a nutrient
 // no entry carries is not shown and a missing value is never counted as 0 (BR-008); nothing is converted (D-302).
 import { formatPercent, t, type MessageKey } from '@reps/i18n';
+import { tW2Mobile } from '@reps/i18n/w2mobile';
 import {
   foodData,
   formatAmount,
@@ -19,9 +20,10 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, useTheme } from '@reps/ui-native';
+import { AppText, Button, StatusBanner, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { readFailureText } from '../read-failure.ts';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL } from './shared.ts';
 
 type Props = { date: CivilDate; accountId: AccountId; reloadKey: number };
@@ -156,8 +158,11 @@ export function TargetProgress({ date, accountId, reloadKey }: Props) {
     key: string;
     targets: NutrientTarget[];
     nutrients: DayNutrients | null;
-    waterMl: number;
+    waterMl: number | null;
+    /** A failed targets read; a failed nutrients or water read is said on its target's line (QG-15). */
+    error: { readonly kind: string } | undefined;
   } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const key = `${accountId}:${date}`;
   useEffect(() => {
     let live = true;
@@ -171,31 +176,35 @@ export function TargetProgress({ date, accountId, reloadKey }: Props) {
         key,
         targets: found.ok ? found.value : [],
         nutrients: day.ok ? day.value : null,
-        waterMl: water.ok ? water.value.totalMl : 0,
+        waterMl: water.ok ? water.value.totalMl : null,
+        error: found.ok ? undefined : found.error,
       });
     });
     return () => {
       live = false;
     };
-  }, [key, date, accountId, reloadKey]);
+  }, [key, date, accountId, reloadKey, attempt]);
   const view = stored?.key === key ? stored : null;
   const lines = TARGET_NUTRIENTS.flatMap((nutrient) => {
     const target = view ? resolveTarget({ targets: view.targets, nutrient, date }) : null;
     if (!view || !target) return [];
-    const line = view.nutrients?.lines.find((l) => l.nutrient === nutrient);
+    const values = {
+      nutrient: t(NUTRIENT_LABEL[nutrient]),
+      target: nutrient === 'water' ? mlText(Number(target.amount)) : formatAmount(target.amount),
+      unit: t(AMOUNT_UNIT_KEY[target.unit]),
+    };
+    if (nutrient === 'water') {
+      if (view.waterMl === null) return [tW2Mobile('food.progress.targetUnread', values)];
+      return [t('food.progress.target', { ...values, logged: mlText(view.waterMl) })];
+    }
+    if (view.nutrients === null) return [tW2Mobile('food.progress.targetUnread', values)];
+    const line = view.nutrients.lines.find((l) => l.nutrient === nutrient);
     // BR-008: a nutrient no entry carries is unknown, never 0 (water is its own log and has a real zero).
-    const entered = nutrient === 'water' || (line?.entriesWithValue ?? 0) > 0;
-    const logged = nutrient === 'water' ? mlText(view.waterMl) : formatAmount(line?.total ?? ('0' as never));
-    return [
-      t(entered ? 'food.progress.target' : 'food.progress.targetNone', {
-        nutrient: t(NUTRIENT_LABEL[nutrient]),
-        logged,
-        target: nutrient === 'water' ? mlText(Number(target.amount)) : formatAmount(target.amount),
-        unit: t(AMOUNT_UNIT_KEY[target.unit]),
-      }),
-    ];
+    const entered = (line?.entriesWithValue ?? 0) > 0;
+    const logged = formatAmount(line?.total ?? ('0' as never));
+    return [t(entered ? 'food.progress.target' : 'food.progress.targetNone', { ...values, logged })];
   });
-  if (lines.length === 0) return null;
+  if (lines.length === 0 && !view?.error) return null;
   return (
     <View style={{ gap: theme.spacing.space1 }}>
       <AppText accessibilityRole="header" color="muted">
@@ -204,6 +213,12 @@ export function TargetProgress({ date, accountId, reloadKey }: Props) {
       {lines.map((line) => (
         <AppText key={line}>{line}</AppText>
       ))}
+      {view?.error ? (
+        <>
+          <StatusBanner tone="error" message={readFailureText(view.error)} />
+          <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
+        </>
+      ) : null}
     </View>
   );
 }

@@ -22,7 +22,6 @@ export const roStrengthSchedule = {
   'schedule.dayType.easy': 'Antrenament ușor',
   'schedule.dayType.rest': 'Odihnă',
   'schedule.dayType.unset': 'Nesetat',
-  'schedule.change': 'Schimbă',
   'schedule.changeDay': 'Schimbă {day} {date}',
   'schedule.sheet.title': 'Schimbă ziua de {day}, {date}',
   'schedule.sheet.note': 'Schimbarea ține doar de săptămâna aceasta.',

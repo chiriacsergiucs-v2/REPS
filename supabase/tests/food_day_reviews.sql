@@ -4,7 +4,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(31);
+select plan(33);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'review-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -86,10 +86,10 @@ select ok(not tap.marked(:c3, :c3), 'an edit lapses the mark');
 -- ADR-037 risk, the sum-repeat vector: editing the highest-revision entry (maximum + 1) and deleting another (count - 1)
 -- leaves the number unchanged, so the mark survives. The owner's formula is kept as decided.
 select tap.mark(:c3, gen_random_uuid());
-select tap.call(:c3, format('select public.food_revise_entry(gen_random_uuid(), %L::uuid, 2, %L::jsonb)',
-  tap.eid(:c3, 'manual'), tap.entry('80')));
-select tap.call(:c3, format('select public.food_set_entry_deleted(gen_random_uuid(), %L::uuid, 1, true)',
-  tap.eid(:c3, 'energy_only')));
+select is(tap.call(:c3, format('select public.food_revise_entry(gen_random_uuid(), %L::uuid, 2, %L::jsonb)',
+  tap.eid(:c3, 'manual'), tap.entry('80'))) #>> '{ok}', 'true', 'precondition: the highest-revision entry is edited');
+select is(tap.call(:c3, format('select public.food_set_entry_deleted(gen_random_uuid(), %L::uuid, 1, true)',
+  tap.eid(:c3, 'energy_only'))) #>> '{ok}', 'true', 'precondition: the other entry is deleted');
 select ok(tap.marked(:c3, :c3), 'ADR-037 sum-repeat vector: edit plus delete keeps the number, the mark stays');
 
 -- Known gap (owner decision open on Task 232): replacing a revision-1 energy-only entry keeps the number.

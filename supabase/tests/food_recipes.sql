@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(30);
+select plan(32);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'recipe-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -96,6 +96,13 @@ select is(tap.call(:t, 'select count(*) from public.food_recipe_ingredients'), '
 select throws_ok(format($q$ insert into public.food_recipe_ingredients (recipe_id, client_id, food_id, position, grams)
     values (%L, %L, %L, 9, 1) $q$, (select r #>> '{value,id}' from r1), '7e000000-0000-4000-8000-0000000000c3',
     (select theirs from f)), '23503', null, 'the composite foreign key refuses another client''s food');
+
+select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
+  where i.indexrelid = 'public.food_recipes_client'::regclass and a.attname = 'client_id'),
+  'T-199 the recipes index leads with client_id');
+select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
+  where i.indexrelid = 'public.food_recipe_ingredients_client'::regclass and a.attname = 'client_id'),
+  'T-199 the recipe ingredients index leads with client_id');
 
 select * from finish();
 rollback;

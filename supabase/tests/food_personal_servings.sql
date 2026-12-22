@@ -3,7 +3,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(26);
+select plan(27);
 
 select tap.new_account_without_consent('7e000000-0000-4000-8000-0000000000d1', 'serving-noconsent@example.test');
 \set nc '''7e000000-0000-4000-8000-0000000000d1'''
@@ -72,6 +72,10 @@ select throws_ok(format($q$ insert into public.food_personal_servings (food_id, 
 select throws_ok(format($q$ insert into public.food_personal_servings (food_id, client_id, name, grams,
     created_operation_id) values (%L, %L, 'x', 0, gen_random_uuid()) $q$, (select mine from f),
     '7e000000-0000-4000-8000-0000000000c3'), '23514', null, 'the table refuses grams of 0');
+
+select ok(exists (select 1 from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = i.indkey[0]
+  where i.indexrelid = 'public.food_personal_servings_client'::regclass and a.attname = 'client_id'),
+  'T-199 the personal servings index leads with client_id');
 
 select * from finish();
 rollback;

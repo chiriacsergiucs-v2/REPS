@@ -14,17 +14,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  ChoiceGroup,
-  ErrorCaption,
-  ListRow,
-  Loading,
-  Screen,
-  TextField,
-} from '@reps/ui-native';
+import { AppText, Button, Checkbox, ChoiceGroup, ErrorCaption, ListRow, Screen, TextField } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -33,11 +23,10 @@ import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
-import { BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY } from './shared.ts';
+import { BASIS_KEY, decimalText, UNIT_KEY, WEEKDAY_KEY, UNITS, BASES } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const WEEKDAYS: ReadonlyArray<Weekday> = [1, 2, 3, 4, 5, 6, 7];
-const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 type Form = {
   itemId?: Uuid;
@@ -134,7 +123,15 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
     );
     inFlight.current = false;
     setBusy(false);
-    if (!done.ok) return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+    if (!done.ok) {
+      setMessage({ tone: 'error', text: t(failMessage(done.error)) });
+      // The form holds the old revision: close it and read the list again.
+      if (done.error.kind === 'stale_revision') {
+        setForm(null);
+        reload();
+      }
+      return;
+    }
     setForm(null);
     reload();
   };
@@ -153,7 +150,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
       <NoteLine note={message} />
       {form === null ? (
         <>
-          {load.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+          {load.status === 'loading' ? <LoadingLine /> : null}
           {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
           {load.status === 'ready' && load.value.items.length === 0 ? (
             <AppText color="muted">{t('food.routine.empty')}</AppText>
@@ -171,7 +168,10 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
                       <Button
                         variant="secondary"
                         label={t('food.suggestions.edit', { name })}
-                        onPress={() => setForm(fromItem(item))}
+                        onPress={() => {
+                          setErrors({});
+                          setForm(fromItem(item));
+                        }}
                       />
                     }
                   />
@@ -245,7 +245,7 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
             onChange={(active) => setForm({ ...form, active })}
           />
           <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
-          <Button variant="secondary" label={t('food.form.discard')} onPress={() => setForm(null)} />
+          <Button variant="danger" label={t('food.form.discard')} onPress={() => setForm(null)} />
         </>
       )}
     </Screen>

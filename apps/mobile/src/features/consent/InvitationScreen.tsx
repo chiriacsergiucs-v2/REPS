@@ -4,8 +4,9 @@
 // apps/web/src/domains/consent/ui/InvitationScreen.tsx; the secret comes from memory (held.ts), never from a route.
 import { consentData, type InvitationError, type InvitationPreview } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
+import { tAuditW4 } from '@reps/i18n/audit-w4';
 import type { OperationId } from '@reps/shared/ids';
-import { AppText, Button, Loading, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
+import { AppText, Button, Screen, StatusBanner, ToggleRow } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { newOperationId } from '../../platform/commands.ts';
@@ -13,6 +14,7 @@ import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { clearHeldInvitation, clearHeldSecret, heldFound, heldSecret, noteAccepted } from './held.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type View =
   | { kind: 'loading' }
@@ -87,9 +89,9 @@ export function InvitationScreen() {
     // Nothing to open: the secret is held only from the code screen.
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         <Button label={t('conn.haveCode')} onPress={() => router.replace('/invitation-code')} />
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
       </Screen>
     );
   }
@@ -137,7 +139,7 @@ export function InvitationScreen() {
   if (view.kind === 'loading' && !alreadyConnected) {
     return (
       <Screen>
-        <Loading label={t('state.loading')} />
+        <LoadingLine />
       </Screen>
     );
   }
@@ -145,9 +147,11 @@ export function InvitationScreen() {
     const name = view.kind === 'preview' ? trainerOf(view.preview) : '';
     return (
       <Screen>
-        <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
-        <AppText accessibilityRole="alert">{t('inv.alreadyConnected', { trainer: name })}</AppText>
         <Button label={t('action.back')} variant="secondary" onPress={leave} />
+        <AppText variant="title">{name ? t('inv.title', { trainer: name }) : t('conn.title')}</AppText>
+        <AppText accessibilityRole="alert">
+          {name ? t('inv.alreadyConnected', { trainer: name }) : tAuditW4('inv.alreadyConnectedNoName')}
+        </AppText>
       </Screen>
     );
   }
@@ -166,13 +170,13 @@ export function InvitationScreen() {
                 : null;
     return (
       <Screen>
+        <Button label={t('action.back')} variant="secondary" onPress={leave} />
         <AppText variant="title">{t('code.title')}</AppText>
         {text ? (
           <AppText accessibilityRole="alert">{text}</AppText>
         ) : (
           <RetryBlock onRetry={() => setAttempt((n) => n + 1)} />
         )}
-        <Button label={t('action.back')} variant="secondary" onPress={leave} />
       </Screen>
     );
   }
@@ -184,6 +188,7 @@ export function InvitationScreen() {
   const locked = busy || operationId !== null;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={leave} />
       <AppText variant="title">{t('inv.title', { trainer: name })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer: name, email: preview.trainerEmail })}</AppText>
       <AppText>{t('inv.intro', { trainer: name })}</AppText>

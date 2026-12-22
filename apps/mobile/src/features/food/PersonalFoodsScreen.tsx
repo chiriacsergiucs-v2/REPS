@@ -6,7 +6,6 @@ import {
   foodPersonalFoods,
   foodServings,
   validatePersonalFood,
-  type EnergyUnit,
   type PersonalFoodBasis,
   type PersonalFoodDraft,
   type PersonalFoodError,
@@ -15,21 +14,22 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, Loading, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
-import { useCallback, useRef, useState } from 'react';
-import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
+import { AppText, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { useCallback, useState } from 'react';
+import { pendingKey, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { FEATURE_F_030 } from '../feature-constants.ts';
-import { baseCommandMessage, type Note } from './forms.ts';
+import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { ServingControls } from './ServingControls.tsx';
-import { BASIS_KEY, energyText, UNIT_KEY } from './shared.ts';
+import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
+import { useHeldCommand } from './use-held-command.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 const EMPTY_DRAFT: PersonalFoodDraft = {
   name: '',
@@ -63,14 +63,21 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
   const [foods, reload] = useLoad(readFoods, { key: accountId, onUnauthenticated: strengthRoutes.signIn });
   const readServings = useCallback(() => foodServings.listServings({ accountId }), [accountId]);
   const [servingLoad, reloadServings] = useLoad(readServings, { key: FEATURE_F_030 ? accountId : null });
-  const servingRows = servingLoad.status === 'ready' ? servingLoad.value : [];
+  // A read that has not answered, or failed, is not "no servings" (QG-15).
+  const servingRows = servingLoad.status === 'ready' ? servingLoad.value : null;
   const [draft, setDraft] = useState<PersonalFoodDraft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<Partial<Record<PersonalFoodField, MessageKey>>>({});
-  const [message, setMessage] = useState<Note | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [unconfirmed, setUnconfirmed] = useState(false);
-  const inFlight = useRef(false);
-  const held = useRef<PersonalFoodInput | null>(null);
+  const { message, setMessage, busy, unconfirmed, submit } = useHeldCommand<PersonalFoodInput, PersonalFoodError>({
+    key: pendingKey(accountId, 'food_save_personal_food', 'new'),
+    send: (input, operationId) => foodPersonalFoods.savePersonalFood(input, { operationId, accountId }),
+    failMessage,
+    savedKey: 'food.personal.saved',
+    onSaved: () => {
+      setDraft(EMPTY_DRAFT);
+      setErrors({});
+      reload();
+    },
+  });
 
   const update = (next: Partial<PersonalFoodDraft>): void => {
     if (unconfirmed) return; // the values stay as sent until the answer is known
@@ -78,44 +85,19 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
     setDraft((d) => ({ ...d, ...next }));
   };
 
-  const send = async (input: PersonalFoodInput): Promise<void> => {
-    if (inFlight.current) return; // a double press never sends a second command
-    inFlight.current = true;
-    setBusy(true);
-    setMessage(null);
-    const done = await runWithPending(pendingKey(accountId, 'food_save_personal_food', 'new'), input, (operationId) =>
-      foodPersonalFoods.savePersonalFood(input, { operationId, accountId }),
-    );
-    inFlight.current = false;
-    setBusy(false);
-    if (!done.ok) {
-      if (done.error.kind === 'unconfirmed') {
-        setUnconfirmed(true); // Retry resends the same id and payload
-        return setMessage({ tone: 'error', text: t('food.form.unconfirmed') });
-      }
-      held.current = null;
-      setUnconfirmed(false);
-      return setMessage({ tone: 'error', text: t(failMessage(done.error)) });
-    }
-    held.current = null;
-    setUnconfirmed(false);
-    setDraft(EMPTY_DRAFT);
-    setErrors({});
-    setMessage({ tone: 'ok', text: t('food.personal.saved') });
-    reload();
-  };
-
-  const submit = (): void => {
-    if (unconfirmed && held.current) return void send(held.current);
+  const checkedInput = (): PersonalFoodInput | null => {
     const checked = validatePersonalFood(draft);
     if (!checked.ok) {
       setErrors(Object.fromEntries(checked.error.map((p) => [p.field, p.messageKey])));
-      return setMessage({ tone: 'error', text: t('food.personal.invalid') });
+      setMessage({ tone: 'error', text: t('food.personal.invalid') });
+      return null;
     }
     setErrors({});
-    if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
-    held.current = { ...checked.value, entryZone: zone };
-    void send(held.current);
+    if (!online) {
+      setMessage({ tone: 'error', text: t('error.offlineWrite') });
+      return null;
+    }
+    return { ...checked.value, entryZone: zone };
   };
 
   const error = (field: PersonalFoodField): { errorText?: string } => {
@@ -129,11 +111,12 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
       <AppText variant="title" accessibilityRole="header">
         {t('food.personal.title')}
       </AppText>
-      {foods.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {foods.status === 'loading' ? <LoadingLine /> : null}
       {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
       {foods.status === 'ready' && foods.value.length === 0 ? (
         <AppText color="muted">{t('food.personal.empty')}</AppText>
       ) : null}
+      {servingLoad.status === 'error' ? <RetryBlock error={servingLoad.error} onRetry={reloadServings} /> : null}
       {foods.status === 'ready'
         ? foods.value.map((food) => (
             <Surface key={food.id} style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>
@@ -147,7 +130,7 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
               {FEATURE_F_030 ? (
                 <ServingControls
                   food={food}
-                  list={servingRows.filter((row) => row.foodId === food.id)}
+                  list={servingRows?.filter((row) => row.foodId === food.id) ?? null}
                   accountId={accountId}
                   online={online}
                   onSaved={reloadServings}
@@ -204,7 +187,7 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
       <Button
         label={unconfirmed ? t('action.retry') : t('food.personal.save')}
         disabled={busy || draft.basis === null}
-        onPress={submit}
+        onPress={() => submit(checkedInput)}
       />
     </Screen>
   );

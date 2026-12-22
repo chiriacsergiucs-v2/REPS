@@ -1,15 +1,14 @@
-// The small building blocks the feature screens share (Task 709): a section, a multiline field, a note card, the loading
-// and retry lines and the signed-in guard; the choice group, checkbox, card and loading state are in @reps/ui-native, and
-// the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
+// The small building blocks the feature screens share (Task 709): a section, a row, a multiline field, the loading line
+// and the signed-in guard; the choice group, checkbox, card and spinner are in @reps/ui-native, the retry block is
+// `RetryBlock.tsx` and the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
-import { AppText, Button, CHECK_MARK, ErrorCaption, StatusBanner, Surface, useTheme } from '@reps/ui-native';
+import { AppText, ErrorCaption, Loading, useTheme } from '@reps/ui-native';
 import { Redirect } from 'expo-router';
 import { type ReactNode } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
 import { useSession } from '../session/session.tsx';
-import { readFailureText } from './read-failure.ts';
 
 /** The signed-in account of the session (Task 707), or a redirect to the sign-in route when there is none. */
 export function useAccountGuard(): { accountId: AccountId } | { redirect: ReactNode } {
@@ -31,50 +30,9 @@ export function Section({ title, children }: { title?: string; children: ReactNo
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  return <Surface style={{ gap: theme.spacing.space2, padding: theme.spacing.space4 }}>{children}</Surface>;
-}
-
 export function Row({ children }: { children: ReactNode }) {
   const theme = useTheme();
   return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>{children}</View>;
-}
-
-/** A yes/no choice with a label (a checkbox). */
-export function Toggle({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityLabel={label}
-      accessibilityState={{ checked }}
-      onPress={() => onChange(!checked)}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.spacing.space1,
-        minHeight: 44,
-        padding: theme.spacing.space2,
-        paddingHorizontal: theme.spacing.space4,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
-        borderColor: checked ? theme.colors.focus : theme.colors.controlBorder,
-        backgroundColor: theme.colors.surface200,
-      }}
-    >
-      {checked ? <AppText color="focus">{CHECK_MARK}</AppText> : null}
-      <AppText color={checked ? 'focus' : 'ink'}>{label}</AppText>
-    </Pressable>
-  );
 }
 
 /** A multiline text field (the kit's TextField is single line). */
@@ -132,16 +90,7 @@ export function NoteField({
   );
 }
 
+/** The one loading state of a section or a screen: the kit's spinner and "Se încarcă…". */
 export function LoadingLine() {
-  return <AppText color="muted">{t('state.loading')}</AppText>;
-}
-
-/** `error` is the failed read's value: a cut read shows its own message (Task 783), any other the generic error. */
-export function RetryLine({ onRetry, error }: { onRetry: () => void; error?: { readonly kind: string } }) {
-  return (
-    <View style={{ gap: 8 }}>
-      <StatusBanner tone="error" message={readFailureText(error)} />
-      <Button label={t('action.retry')} variant="secondary" onPress={onRetry} />
-    </View>
-  );
+  return <Loading label={t('state.loading')} />;
 }

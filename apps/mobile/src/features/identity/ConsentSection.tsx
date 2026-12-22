@@ -12,6 +12,7 @@ import { View } from 'react-native';
 import { newOperationId } from '../../platform/commands.ts';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { useAccount, useSession } from '../../session/session.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 /** The day in the device's zone; a zone the device does not name falls back to the pilot zone (D-490). */
 function dateText(instant: Instant): string {
@@ -58,7 +59,7 @@ export function ConsentSection() {
       <AppText variant="body" accessibilityRole="header">
         {t('account.consent.title')}
       </AppText>
-      {view.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {view.status === 'loading' ? <LoadingLine /> : null}
       {view.status === 'unknown' ? <AppText accessibilityRole="alert">{t('error.generic')}</AppText> : null}
       {status === 'none' ? <AppText>{t('account.consent.none')}</AppText> : null}
       {status === 'given' && latest ? (
@@ -78,7 +79,7 @@ export function ConsentSection() {
       {status === 'none' || status === 'withdrawn' ? (
         <Button label={t('consent.giveAgain')} variant="secondary" onPress={() => router.push('/consent')} />
       ) : null}
-      {done ? <StatusBanner message={t('account.consent.withdrawn.toast')} /> : null}
+      {done && status === 'withdrawn' ? <StatusBanner message={t('account.consent.withdrawn.toast')} /> : null}
       {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       <ConfirmDialog
         open={confirming}

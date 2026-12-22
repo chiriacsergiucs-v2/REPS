@@ -1,4 +1,4 @@
-// The signed-in routes (Task 707): the two tabs and the screens pushed over them. Each screen draws its own back button; the journal routes sit behind the health
+// The signed-in routes (Task 707): the five tabs and the screens pushed over them. Each screen draws its own back button; the journal routes sit behind the health
 // consent gate (D-494).
 import { useTheme } from '@reps/ui-native';
 import { Stack } from 'expo-router';

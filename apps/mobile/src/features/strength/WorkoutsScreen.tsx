@@ -15,7 +15,9 @@ import { SCHEDULE_HREF } from '../routes.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
+import { finishEffect, isFrozen } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
@@ -100,7 +102,7 @@ export function WorkoutsScreen() {
     if (started.error.kind === 'session_active') {
       const other = started.error.draft;
       Alert.alert(t('resume.title'), t('resume.body'), [
-        ...(other.status === 'unconfirmed'
+        ...(isFrozen(other)
           ? []
           : [{ text: t('active.discard'), style: 'destructive' as const, onPress: () => void discardOther(other) }]),
         { text: t('journal.resumeWorkout'), onPress: () => strengthRoutes.active() },
@@ -121,35 +123,23 @@ export function WorkoutsScreen() {
     setBusy(true);
     const outcome = await strengthData.finishDraft(frozen, { now: now(), online });
     setBusy(false);
-    switch (outcome.kind) {
-      case 'finished':
-      case 'already_confirmed':
-        setDraft(null);
-        return void strengthData
-          .listSessions(null, null, readSize.current)
-          .then((r) => setSessions(r.ok ? r.value : 'failed'));
-      case 'unconfirmed':
-        setDraft(outcome.draft);
-        return setMessage(t('active.unconfirmed'));
-      case 'unauthenticated':
-        // SM-3 row 18 (D-486): the draft stays frozen with its operation id; the person signs in again.
-        setDraft(outcome.draft);
-        return strengthRoutes.signIn();
-      case 'offline':
-        return setMessage(t('active.offlineFinish'));
-      case 'rejected':
-        setDraft(outcome.draft);
-        return setMessage(t(outcome.error.kind === 'consent_required' ? 'consent.required' : 'active.rejected'));
-      case 'storage_unavailable':
-        return setMessage(t('active.storageFailed'));
+    const effect = finishEffect(outcome);
+    if (effect.next === 'done') {
+      setDraft(null);
+      return void strengthData
+        .listSessions(null, null, readSize.current)
+        .then((r) => setSessions(r.ok ? r.value : 'failed'));
     }
+    if (effect.draft) setDraft(effect.draft);
+    if (effect.messageKey) setMessage(t(effect.messageKey));
+    if (effect.next === 'signIn') strengthRoutes.signIn();
   };
 
   const current = typeof draft === 'object' ? draft : null;
   return (
     <Screen scroll>
       <AppText variant="title">{t('workouts.title')}</AppText>
-      {draft === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
         <>
@@ -169,7 +159,7 @@ export function WorkoutsScreen() {
         <Button variant="secondary" label={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
       ) : null}
       <AppText variant="body">{t('workouts.history')}</AppText>
-      {sessions === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {sessions === 'loading' ? <LoadingLine /> : null}
       {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
       {Array.isArray(sessions)

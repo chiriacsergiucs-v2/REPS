@@ -10,11 +10,12 @@ import {
   type NutrientTotal,
 } from '@reps/domain-food';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Loading, Screen } from '@reps/ui-native';
+import { AppText, Button, ListRow, Screen } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const loadAnalysis = (from: CivilDate, to: CivilDate) => foodSeriesReads.getNutrientSeries(from, to);
 
@@ -44,7 +45,7 @@ function Analysis({ today }: { today: CivilDate }) {
         {t('food.analysis.title')}
       </AppText>
       <RangeControls range={range} today={today} showLabel={t('food.analysis.show')} />
-      {view.phase === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {view.phase === 'loading' ? <LoadingLine /> : null}
       {view.phase === 'empty' ? (
         <>
           <AppText>{rangeText(view.from, view.to)}</AppText>

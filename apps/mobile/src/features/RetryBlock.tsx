@@ -1,6 +1,6 @@
 // The retry block of a failed read (the native counterpart of the web's RetryBlock).
 import { t } from '@reps/i18n';
-import { AppText, Button, useTheme } from '@reps/ui-native';
+import { Button, StatusBanner, useTheme } from '@reps/ui-native';
 import { View } from 'react-native';
 import { readFailureText } from './read-failure.ts';
 
@@ -9,7 +9,7 @@ export function RetryBlock({ onRetry, text, error }: { onRetry: () => void; text
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <AppText accessibilityRole="alert">{text ?? readFailureText(error)}</AppText>
+      <StatusBanner tone="error" message={text ?? readFailureText(error)} />
       <Button label={t('action.retry')} variant="secondary" onPress={onRetry} />
     </View>
   );

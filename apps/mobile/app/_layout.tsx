@@ -55,8 +55,9 @@ function Routes() {
     <>
       <StatusBar style={statusBarStyle(theme)} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.surface100 } }}>
+        {/* "/" shows the welcome screen or the journal, so it is in neither group. */}
+        <Stack.Screen name="index" />
         <Stack.Protected guard={account === null}>
-          <Stack.Screen name="index" />
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
         {/* The privacy notice and About are open signed in and signed out (LEG-04, RT-34 and RT-35). */}

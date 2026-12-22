@@ -14,32 +14,20 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useTheme } from '@reps/ui-native';
-import { readFailureText } from '../read-failure.ts';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL, WEEKDAY_KEY } from './shared.ts';
 import { useLoad } from '../useLoad.ts';
+import { baseCommandMessage } from './forms.ts';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 
 function targetMessage(error: CommandError<TargetError>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'invalid':
-      return 'food.targets.invalid';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return 'error.generic';
-  }
+  return baseCommandMessage(error) ?? (error.kind === 'invalid' ? 'food.targets.invalid' : 'error.generic');
 }
 
 const dayText = (weekday: NutrientTarget['weekday']): string =>
@@ -83,7 +71,7 @@ export function TargetsSection({ accountId }: { accountId: AccountId }) {
       <AppText accessibilityRole="header" color="muted">
         {t('food.targets.title')}
       </AppText>
-      {failed ? <StatusBanner tone="error" message={readFailureText(failed.error)} /> : null}
+      {failed ? <RetryBlock error={failed.error} onRetry={reload} /> : null}
       {targets && targets.length === 0 ? <AppText color="muted">{t('food.targets.empty')}</AppText> : null}
       {targets?.map((target) => (
         <AppText key={target.id}>

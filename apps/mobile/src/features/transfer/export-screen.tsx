@@ -5,6 +5,7 @@
 // text. Online only. The food export (C-TR-10, C-TR-11) follows the workout export on the same screen
 // (food-export-section.tsx, Task 741) and leaves the same way.
 import { formatExportCsv, type ExportHeaders } from '@reps/domain-transfer';
+import { useRouter } from 'expo-router';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
 import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
@@ -30,6 +31,7 @@ export function ExportScreen() {
 }
 
 function ExportStep({ ctx }: { ctx: TransferContext }) {
+  const router = useRouter();
   const [state, setState] = useState<'checking' | 'idle' | 'preparing' | 'none' | 'failed' | 'done'>('checking');
 
   // UIAC-SCR055-02: with no confirmed session there is nothing to export (a read, not an export event).
@@ -54,6 +56,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={() => router.back()} />
       <AppText accessibilityRole="header" variant="title">
         {t('export.title')}
       </AppText>

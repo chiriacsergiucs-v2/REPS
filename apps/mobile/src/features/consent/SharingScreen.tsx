@@ -6,16 +6,7 @@
 import { CATEGORIES, consentData, type Category, type GrantState } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import type { OperationId, Uuid } from '@reps/shared/ids';
-import {
-  AppText,
-  Button,
-  ConfirmDialog,
-  Loading,
-  OfflineBanner,
-  Screen,
-  StatusBanner,
-  useTheme,
-} from '@reps/ui-native';
+import { AppText, Button, ConfirmDialog, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -24,7 +15,9 @@ import { useOnline } from '../../platform/network.ts';
 import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
-import { categoryName, formatDateTime, stateName } from './format.ts';
+import { formatDateTime } from '../date-time.ts';
+import { categoryName, stateName } from './format.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type RowState = 'idle' | 'requested' | 'failed' | 'offline';
 type Pending = { category: Category; to: GrantState };
@@ -59,19 +52,19 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
   if (connection.status === 'loading') {
     return (
       <Screen>
-        <Loading label={t('state.loading')} />
+        <LoadingLine />
       </Screen>
     );
   }
   if (connection.status === 'error') {
     return (
       <Screen>
+        {back}
         {connection.error.kind === 'not_found' ? (
           <AppText variant="title">{t('notFound.title')}</AppText>
         ) : (
           <RetryBlock onRetry={reloadConnection} error={connection.error} />
         )}
-        {back}
       </Screen>
     );
   }
@@ -80,8 +73,8 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
     // Only the owning client changes grants (AC-F002-04; the server refuses the trainer anyway).
     return (
       <Screen>
-        <AppText variant="title">{t('notFound.title')}</AppText>
         {back}
+        <AppText variant="title">{t('notFound.title')}</AppText>
       </Screen>
     );
   }
@@ -119,6 +112,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
 
   return (
     <Screen scroll>
+      {back}
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText variant="title">{t('sharing.title', { trainer })}</AppText>
       <AppText color="muted">{t('inv.identity', { trainer, email: c.trainerEmail })}</AppText>
@@ -151,7 +145,7 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         {t('sharing.endHint')}
       </AppText>
       <AppText accessibilityRole="header">{t('sharing.history')}</AppText>
-      {history.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {history.status === 'loading' ? <LoadingLine /> : null}
       {history.status === 'error' ? <RetryBlock onRetry={reloadHistory} error={history.error} /> : null}
       {history.status === 'ready' && history.value.length === 0 ? <AppText>{t('sharing.noHistory')}</AppText> : null}
       {history.status === 'ready'
@@ -165,7 +159,6 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
             </AppText>
           ))
         : null}
-      {back}
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? t(CONFIRM[confirming.category][confirming.to], { trainer }) : ''}

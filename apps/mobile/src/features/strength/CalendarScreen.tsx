@@ -13,6 +13,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { pluralText, setsText } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 /** Monday first (1 Jan 2024 is a Monday): the short name is shown, the full name is the header's accessibility name. */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map((d) => {
@@ -73,8 +74,9 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('calendar.title')}</AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <Button
           variant="secondary"
           label={t('date.prevMonth')}
@@ -87,7 +89,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
           onPress={() => strengthRoutes.setMonth(addMonths(month, 1))}
         />
       </View>
-      {days.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {days.status === 'loading' ? <LoadingLine /> : null}
       {days.status === 'error' ? (
         <>
           <StatusBanner tone="error" message={readFailureText(days.error, t('calendar.offlineNotLoaded'))} />
@@ -96,7 +98,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       ) : null}
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {list ? (
-        <View accessibilityRole="grid" style={{ gap: 4 }}>
+        <View accessibilityRole="grid" style={{ gap: theme.spacing.space1 }}>
           <View style={{ flexDirection: 'row' }}>
             {WEEKDAYS.map((w) => (
               <View key={w.long} accessible accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
@@ -107,12 +109,13 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
             ))}
           </View>
           {monthGrid(month).map((week, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 4 }}>
+            <View key={i} style={{ flexDirection: 'row', gap: theme.spacing.space1 }}>
               {week.map((date, j) => {
                 if (!date) return <View key={j} style={{ flex: 1 }} />;
                 const n = counts.get(date) ?? 0;
-                const label =
+                const day =
                   n > 0 ? pluralText(t('calendar.dayCount', { date: dayName(date), n: String(n) }), n) : dayName(date);
+                const label = date === today ? [day, t('date.today')].join(', ') : day;
                 return (
                   <Pressable
                     key={j}
@@ -146,9 +149,9 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
       ) : null}
       {list && !inMonth ? <AppText color="muted">{t('calendar.emptyMonth')}</AppText> : null}
       {chosen ? (
-        <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
+        <View style={{ gap: theme.spacing.space2 }} accessibilityLiveRegion="polite">
           <AppText variant="body">{formatCivilDate(chosen, 'long')}</AppText>
-          {sessions.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+          {sessions.status === 'loading' ? <LoadingLine /> : null}
           {sessions.status === 'error' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
           {sessions.status === 'ready' && sessions.value.length === 0 ? (
             <AppText>{t('calendar.noLogged')}</AppText>
@@ -165,7 +168,6 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
             : null}
         </View>
       ) : null}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
     </Screen>
   );
 }

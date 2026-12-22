@@ -6,7 +6,7 @@
 import { consentData, formatCode, type PendingInvitation } from '@reps/domain-consent';
 import { t } from '@reps/i18n';
 import type { OperationId } from '@reps/shared/ids';
-import { AppText, Button, ConfirmDialog, Loading, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, Button, ConfirmDialog, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -15,6 +15,7 @@ import { useAccount } from '../../session/session.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
 import { formatDay, reissueText } from './format.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const statusLine = (row: PendingInvitation): string =>
   `${t('pending.status')} · ${row.validity === 'expired' ? t('pending.expired') : t('pending.valid')}`;
@@ -31,6 +32,8 @@ export function PendingInvitationsScreen() {
   const [issued, setIssued] = useState<{ label: string; code: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState(false);
+  // The row whose reissue was answered from its receipt, which carries no code (D-410).
+  const [withheld, setWithheld] = useState<string | null>(null);
 
   // One operation id per pending action (a row and what is done to it), kept until a definitive answer (BR-019).
   const ops = useRef(new Map<string, OperationId>());
@@ -39,6 +42,7 @@ export function PendingInvitationsScreen() {
     setAsk(null);
     setFailed(false);
     setNotice(false);
+    setWithheld(null);
     const key = `${kind}:${row.id}`;
     const operationId = ops.current.get(key) ?? newOperationId();
     ops.current.set(key, operationId);
@@ -52,6 +56,9 @@ export function PendingInvitationsScreen() {
     if (result.ok) {
       if (kind === 'reissue' && result.value && 'code' in result.value) {
         setIssued({ label: row.label, code: result.value.code });
+      } else if (kind === 'reissue') {
+        setIssued(null); // the code on screen, if any, belongs to an earlier answer
+        setWithheld(row.id);
       }
       reload();
       return;
@@ -69,8 +76,10 @@ export function PendingInvitationsScreen() {
   };
 
   const rows = list.status === 'ready' ? list.value.filter((r) => !gone.has(r.id)) : [];
+  const withheldRow = rows.find((r) => r.id === withheld);
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       <AppText variant="title">{t('pending.title')}</AppText>
       {issued ? (
         <>
@@ -81,9 +90,20 @@ export function PendingInvitationsScreen() {
           <AppText color="muted">{t('invite.sendHint')}</AppText>
         </>
       ) : null}
+      {withheldRow ? (
+        <>
+          <AppText>{withheldRow.label}</AppText>
+          <AppText accessibilityRole="alert">{t('invite.withheld')}</AppText>
+          <Button
+            label={t('pending.reissue')}
+            accessibilityLabel={t('a11y.itemAction', { action: t('pending.reissue'), item: withheldRow.label })}
+            onPress={() => void run({ kind: 'reissue', row: withheldRow })}
+          />
+        </>
+      ) : null}
       {notice ? <StatusBanner message={t('pending.gone')} /> : null}
       {failed ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
-      {list.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {list.status === 'loading' ? <LoadingLine /> : null}
       {list.status === 'error' ? <RetryBlock onRetry={reload} error={list.error} /> : null}
       {list.status === 'ready' && rows.length === 0 ? <AppText color="muted">{t('pending.empty')}</AppText> : null}
       {rows.map((row) => (
@@ -100,7 +120,6 @@ export function PendingInvitationsScreen() {
         </View>
       ))}
       <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       <ConfirmDialog
         open={ask !== null}
         title={

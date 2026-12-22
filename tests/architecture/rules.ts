@@ -115,6 +115,12 @@ const describe = (i: Import) => `${i.from} imports '${i.specifier}'`;
 
 export type Violation = { rule: string; detail: string };
 
+/** The domain of a file in one of the mobile app's domain folders (apps/mobile/src/features/<domain>/), else null. */
+const mobileDomainOf = (path: string): string | null => {
+  const folder = /^apps\/mobile\/src\/features\/([^/]+)\//.exec(path)?.[1];
+  return folder !== undefined && (SRC_DOMAINS as readonly string[]).includes(folder) ? folder : null;
+};
+
 /** EN-1/EN-2 (matrix), EN-3 (public index), EN-4 (pure model), layer rules and folder names. */
 export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonly string[]> = MATRIX): Violation[] {
   const out: Violation[] = [];
@@ -227,6 +233,12 @@ export function checkBoundaries(tree: SourceTree, matrix: Record<string, readonl
         rule: 'layer',
         detail: `${describe(i)}: apps/web/src/ui-kit imports only apps/web/src/ui-kit, @reps/shared and @reps/i18n (RV2-022)`,
       });
+    }
+    // The mobile app's domain folders follow the same matrix; its other folders compose several domains.
+    const folder = mobileDomainOf(i.from);
+    const reached = to.kind === 'domain' ? to.domain : mobileDomainOf(target);
+    if (folder && reached && reached !== folder && !(matrix[folder] ?? []).includes(reached)) {
+      out.push({ rule: 'EN-1/EN-2', detail: `${describe(i)}: ${folder} → ${reached} is not a V1 TypeScript edge` });
     }
     if (from.kind === 'domain' && to.kind === 'domain' && to.domain !== from.domain) {
       if (!(matrix[from.domain] ?? []).includes(to.domain)) {

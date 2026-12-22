@@ -30,6 +30,8 @@ jest.mock('../../src/platform/commands.ts', () => ({
 jest.mock('../../src/features/transfer/resend.ts', () => ({ resendAndKeep: jest.fn(async () => undefined) }));
 jest.mock('@reps/domain-transfer', () => ({
   transferData: {
+    purgeImportRecordsExcept: jest.fn(async () => undefined),
+    readSentImport: jest.fn(async () => ({ ok: true, value: null })),
     discardImportDraft: jest.fn(async () => undefined),
     discardSentImport: jest.fn(async () => undefined),
   },
@@ -37,7 +39,6 @@ jest.mock('@reps/domain-transfer', () => ({
 }));
 jest.mock('../../src/platform/journal.ts', () => ({
   pendingKey: (...parts: string[]) => parts.join(':'),
-  newCommandId: () => '22222222-2222-4222-8222-222222222222',
   newId: () => '99999999-9999-4999-8999-999999999999',
   runWithPending: async (_key: string, _input: unknown, run: (operationId: string) => unknown) =>
     run('22222222-2222-4222-8222-222222222222'),

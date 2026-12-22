@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { readFailureText } from '../read-failure.ts';
 import { foodRoutes } from '../routes.ts';
 import { FEATURE_F_103 } from '../feature-constants.ts';
 import { MealSlotPicker } from './MealSlotPicker.tsx';
@@ -28,6 +29,7 @@ import {
   shortDate,
   UNIT_KEY,
 } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
   manual: 'food.route.label',
@@ -76,7 +78,11 @@ function NutrientList(props: { protein: Decimal | null; fat: Decimal | null; car
   );
 }
 
-type Load = { kind: 'loading' } | { kind: 'ready'; entry: FoodEntry } | { kind: 'missing' } | { kind: 'offline' };
+type Load =
+  | { kind: 'loading' }
+  | { kind: 'ready'; entry: FoodEntry }
+  | { kind: 'missing' }
+  | { kind: 'error'; error: { readonly kind: string } };
 
 export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const theme = useTheme();
@@ -85,6 +91,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
   const [stored, setStored] = useState<{ key: string; load: Load }>({ key: '', load: { kind: 'loading' } });
   const [copiedFrom, setCopiedFrom] = useState<{ key: string; entry: FoodEntry } | null>(null);
   const [message, setMessage] = useState<MessageKey | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const viewKey = `${accountId ?? ''}:${entryId}`;
   const load: Load = stored.key === viewKey ? stored.load : { kind: 'loading' };
 
@@ -95,7 +102,10 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     void foodData.getFoodEntry({ entryId, accountId }).then(async (found) => {
       if (!live) return;
       if (!found.ok) {
-        setStored({ key, load: found.error.kind === 'offline' ? { kind: 'offline' } : { kind: 'missing' } });
+        setStored({
+          key,
+          load: found.error.kind === 'not_found' ? { kind: 'missing' } : { kind: 'error', error: found.error },
+        });
         return;
       }
       setStored({ key, load: { kind: 'ready', entry: found.value } });
@@ -109,7 +119,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return () => {
       live = false;
     };
-  }, [accountId, entryId]);
+  }, [accountId, entryId, attempt]);
 
   if (accountId === null) return null;
   const entry = load.kind === 'ready' ? load.entry : null;
@@ -143,7 +153,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return (
       <Screen>
         <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <LoadingLine />
       </Screen>
     );
   }
@@ -151,10 +161,17 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return (
       <Screen>
         <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-        <StatusBanner
-          tone={load.kind === 'offline' ? 'info' : 'error'}
-          message={t(load.kind === 'offline' ? 'food.day.offlineNotLoaded' : 'food.detail.missing')}
-        />
+        {load.kind === 'error' && load.error.kind === 'offline' ? (
+          <StatusBanner message={t('food.day.offlineNotLoaded')} />
+        ) : (
+          <StatusBanner
+            tone="error"
+            message={load.kind === 'error' ? readFailureText(load.error) : t('food.detail.missing')}
+          />
+        )}
+        {load.kind === 'error' ? (
+          <Button variant="secondary" label={t('action.retry')} onPress={() => setAttempt((n) => n + 1)} />
+        ) : null}
         <Button variant="secondary" label={t('food.day.title')} onPress={() => foodRoutes.day(today)} />
       </Screen>
     );
@@ -230,7 +247,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
               onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
             />
           ) : null}
-          <Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
+          <Button variant="danger" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
         </View>
       )}
     </Screen>

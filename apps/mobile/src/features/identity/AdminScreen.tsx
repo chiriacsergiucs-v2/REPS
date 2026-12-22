@@ -14,8 +14,9 @@ import { useAppearance } from '../../platform/appearance.tsx';
 import { newOperationId } from '../../platform/features.ts';
 import { useOnline } from '../../platform/network.ts';
 import { useSession } from '../../session/session.tsx';
-import { LoadingLine, RetryLine, useAccountGuard } from '../ui.tsx';
+import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Status = 'saved' | 'stale' | 'denied' | 'failed';
 
@@ -35,6 +36,7 @@ function AdminGate({ accountId }: { accountId: AccountId }) {
 
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {allowed.status === 'loading' ? <LoadingLine /> : null}
       {admin ? <Settings accountId={accountId} /> : null}
@@ -43,7 +45,6 @@ function AdminGate({ accountId }: { accountId: AccountId }) {
           {t('notFound.title')}
         </AppText>
       ) : null}
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
     </Screen>
   );
 }
@@ -81,7 +82,7 @@ function Settings({ accountId }: { accountId: AccountId }) {
         {t('admin.title')}
       </AppText>
       {load.status === 'loading' ? <LoadingLine /> : null}
-      {load.status === 'error' ? <RetryLine onRetry={reload} error={load.error} /> : null}
+      {load.status === 'error' ? <RetryBlock onRetry={reload} error={load.error} /> : null}
       {settings ? (
         <>
           <AppText>{t('admin.intro')}</AppText>

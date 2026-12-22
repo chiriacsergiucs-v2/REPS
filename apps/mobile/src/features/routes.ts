@@ -4,7 +4,8 @@
 // shown only to a signed-in account. The screens navigate through the functions below:
 //  - the Food entry: `foodRoutes.day()` (the day of today, with its add and goals buttons);
 //  - the Workouts entry: `strengthRoutes.workouts()`.
-// When a screen meets `unauthenticated` it sends the person to `SIGN_IN_ROUTE`.
+// When a screen meets `unauthenticated` it calls `strengthRoutes.signIn`: the session ends (the handler the session
+// provider registers) and the person goes to `SIGN_IN_ROUTE`.
 // Task 709 adds the coaching and transfer routes, also under `app/(app)/`: `app/(app)/clients/*` (a trainer's client list,
 // a client's journal and a client's session) and `app/(app)/import/*` and `app/(app)/export.tsx` (the CSV import wizard and
 // the export). Linked from the shell: `CLIENTS_HREF` from Connections (shown to an account with a client relationship),
@@ -40,6 +41,16 @@ export const ROUTE_PATHS = {
 
 /** Where a screen sends a person whose session ended (Task 707's sign-in route). */
 export const SIGN_IN_ROUTE = '/sign-in';
+
+let endSession: () => void = () => undefined;
+
+/** The session provider's `sessionEnded`; returns the function that removes it. */
+export function setSessionEndedHandler(handler: () => void): () => void {
+  endSession = handler;
+  return () => {
+    if (endSession === handler) endSession = () => undefined;
+  };
+}
 
 export const foodRoutes = {
   day: (date?: CivilDate) => router.navigate({ pathname: ROUTE_PATHS.foodDay, params: date ? { date } : {} }),
@@ -79,7 +90,10 @@ export const strengthRoutes = {
   activity: () => router.push(ROUTE_PATHS.activity),
   /** Back to where the person came from, else the Workouts tab. */
   back: () => (router.canGoBack() ? router.back() : router.replace(ROUTE_PATHS.workouts)),
-  signIn: () => router.replace(SIGN_IN_ROUTE),
+  signIn: () => {
+    endSession();
+    router.replace(SIGN_IN_ROUTE);
+  },
 };
 
 // Task 721: the privacy notice (SCR-058) and About (SCR-059), open signed in and signed out (registry.ts).

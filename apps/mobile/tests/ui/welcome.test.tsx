@@ -7,6 +7,7 @@ const mockPush = jest.fn();
 let mockOnline = true;
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => mockOnline }));
+jest.mock('../../src/session/session.tsx', () => ({ useSession: () => ({ account: null }) }));
 
 import Welcome from '../../app/index.tsx';
 

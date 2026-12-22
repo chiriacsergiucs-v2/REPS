@@ -31,10 +31,11 @@ import { commandText, inputText } from './shared.ts';
 export function RenamePanel(props: {
   exercise: Exercise;
   onRenamed: (exercise: Exercise) => void;
+  onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, onRenamed, onClose } = props;
+  const { exercise, onRenamed, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const [text, setText] = useState(exercise.name);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +70,7 @@ export function RenamePanel(props: {
         label={t('rename.label')}
         value={text}
         autoCapitalize="sentences"
-        onChangeText={(v) => (setText(v), setError(null))}
+        onChangeText={(v) => (setText(v), setError(null), onInput())}
       />
       <AppText variant="caption" color="muted">
         {t('rename.history')}
@@ -98,10 +99,11 @@ export function ReminderPanel(props: {
   onChanged: (reminder: Reminder) => void;
   /** The reminder was removed: the screen offers Undo. */
   onRemoved: (reminder: Reminder) => void;
+  onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, reminder, onChanged, onRemoved, onClose } = props;
+  const { exercise, reminder, onChanged, onRemoved, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const live = reminder && reminder.deletedAt === null ? reminder : null;
   const [text, setText] = useState(live?.body ?? '');
@@ -154,7 +156,7 @@ export function ReminderPanel(props: {
       <AppText variant="caption" color="muted">
         {t('reminder.private')}
       </AppText>
-      <NoteField label={t('reminder.text')} value={text} minLines={3} onChangeText={setText} />
+      <NoteField label={t('reminder.text')} value={text} minLines={3} onChangeText={(v) => (setText(v), onInput())} />
       {error ? <StatusBanner tone="error" message={error} /> : null}
       <Button label={t('action.save')} disabled={busy} onPress={() => void save()} />
       {live ? (
@@ -172,10 +174,11 @@ export function PlatesPanel(props: {
   equipment: Equipment | null;
   initialTarget: { value: string; unit: LoadUnit | null };
   onSaved: (equipment: Equipment) => void;
+  onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { equipment, initialTarget, onSaved, onClose } = props;
+  const { equipment, initialTarget, onSaved, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const [unit, setUnit] = useState<LoadUnit | null>(equipment?.unit ?? initialTarget.unit);
   const [bar, setBar] = useState(equipment ? inputText(equipment.barMass) : '');
@@ -268,8 +271,18 @@ export function PlatesPanel(props: {
 
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <ChoiceGroup legend={t('set.unit')} value={unit} options={unitOptions} onChange={setUnit} />
-      <TextField label={t('plates.bar')} value={bar} keyboardType="decimal-pad" onChangeText={setBar} />
+      <ChoiceGroup
+        legend={t('set.unit')}
+        value={unit}
+        options={unitOptions}
+        onChange={(v) => (setUnit(v), onInput())}
+      />
+      <TextField
+        label={t('plates.bar')}
+        value={bar}
+        keyboardType="decimal-pad"
+        onChangeText={(v) => (setBar(v), onInput())}
+      />
       <ChoiceGroup
         legend={t('plates.collars')}
         value={collars}
@@ -277,14 +290,14 @@ export function PlatesPanel(props: {
           { value: 'yes', label: t('plates.collarsYes') },
           { value: 'no', label: t('plates.collarsNo') },
         ]}
-        onChange={setCollars}
+        onChange={(v) => (setCollars(v), onInput())}
       />
       {collars === 'yes' ? (
         <TextField
           label={t('plates.collarMass')}
           value={collarMass}
           keyboardType="decimal-pad"
-          onChangeText={setCollarMass}
+          onChangeText={(v) => (setCollarMass(v), onInput())}
         />
       ) : null}
       <AppText variant="caption" color="muted">
@@ -296,27 +309,38 @@ export function PlatesPanel(props: {
             label={t('plates.pairMass')}
             value={pair.mass}
             keyboardType="decimal-pad"
-            onChangeText={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p)))}
+            onChangeText={(v) => (
+              setPairs((all) => all.map((p, i) => (i === index ? { ...p, mass: v } : p))),
+              onInput()
+            )}
           />
           <TextField
             label={t('plates.pairCount')}
             value={pair.pairs}
             keyboardType="number-pad"
-            onChangeText={(v) => setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p)))}
+            onChangeText={(v) => (
+              setPairs((all) => all.map((p, i) => (i === index ? { ...p, pairs: v } : p))),
+              onInput()
+            )}
           />
           <Button
             variant="secondary"
             label={t('plates.removePair')}
-            onPress={() => setPairs((all) => all.filter((_, i) => i !== index))}
+            onPress={() => (setPairs((all) => all.filter((_, i) => i !== index)), onInput())}
           />
         </View>
       ))}
       <Button
         variant="secondary"
         label={t('plates.addPair')}
-        onPress={() => setPairs((all) => [...all, { mass: '', pairs: '' }])}
+        onPress={() => (setPairs((all) => [...all, { mass: '', pairs: '' }]), onInput())}
       />
-      <TextField label={t('plates.target')} value={target} keyboardType="decimal-pad" onChangeText={setTarget} />
+      <TextField
+        label={t('plates.target')}
+        value={target}
+        keyboardType="decimal-pad"
+        onChangeText={(v) => (setTarget(v), onInput())}
+      />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {result ? (
         <View accessibilityLiveRegion="polite" style={{ gap: theme.spacing.space1 }}>

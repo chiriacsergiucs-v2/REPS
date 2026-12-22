@@ -33,7 +33,7 @@ import {
 import type { OperationId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { AppText, Button, Checkbox, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
-import { usePreventRemove } from 'expo-router';
+import { useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
@@ -81,6 +81,7 @@ export function FoodEntryScreen({
 }) {
   const { accountId, online, today, zone } = useJournalContext();
   const journalDate = date ?? today;
+  const navigation = useNavigation();
   const [openedAt] = useState(() => Date.now());
   const [label, setLabel] = useState<LabelEntryDraft>(() => emptyLabel(journalDate, zone));
   const [energy, setEnergy] = useState<EnergyOnlyDraft>({
@@ -131,7 +132,8 @@ export function FoodEntryScreen({
 
   // Android back and the iOS swipe ask the same question as the Back button (usePreventRemove).
   const guarded = leave === null && (dirty || cycle.state.kind === 'unconfirmed');
-  const askToLeave = () => {
+  // `proceed` is where the person was going: the blocked action, or back for the Back button.
+  const askToLeave = (proceed: () => void = foodRoutes.back) => {
     if (cycle.state.kind === 'unconfirmed') {
       const day = dateOr((mode === 'label' ? label : energy).journalDate, today);
       return Alert.alert(t('food.form.leaveUnconfirmed'), undefined, [
@@ -141,10 +143,10 @@ export function FoodEntryScreen({
     }
     Alert.alert(t('food.form.discard.title'), undefined, [
       { text: t('food.form.keepEditing'), style: 'cancel' },
-      { text: t('food.form.discard'), style: 'destructive', onPress: () => setLeave(() => foodRoutes.back) },
+      { text: t('food.form.discard'), style: 'destructive', onPress: () => setLeave(() => proceed) },
     ]);
   };
-  usePreventRemove(guarded, askToLeave);
+  usePreventRemove(guarded, ({ data }) => askToLeave(() => navigation.dispatch(data.action)));
   // Declared after the guard, so the guard is already off when this navigates.
   useEffect(() => leave?.(), [leave]);
 
@@ -244,7 +246,7 @@ export function FoodEntryScreen({
   const conflict = cycle.conflict;
   return (
     <Screen scroll>
-      <Button variant="secondary" label={t('action.back')} onPress={guarded ? askToLeave : foodRoutes.back} />
+      <Button variant="secondary" label={t('action.back')} onPress={guarded ? () => askToLeave() : foodRoutes.back} />
       <AppText variant="title">{t(title)}</AppText>
       {sourceKind === 'replace' && loaded.kind === 'ready' ? (
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>

@@ -102,10 +102,11 @@ function RestTimerPanel(props: {
   exercise: Exercise;
   timer: RestTimer | null;
   onChanged: (timer: RestTimer) => void;
+  onInput: () => void;
   onClose: () => void;
 }) {
   const theme = useTheme();
-  const { exercise, timer, onChanged, onClose } = props;
+  const { exercise, timer, onChanged, onInput, onClose } = props;
   const { accountId } = useJournalContext();
   const seconds = timer?.durationSeconds ?? null;
   const [enabled, setEnabled] = useState(timer?.enabled ?? false);
@@ -139,12 +140,22 @@ function RestTimerPanel(props: {
 
   return (
     <View style={{ gap: theme.spacing.space2 }}>
-      <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
+      <Checkbox label={t('timer.enable')} checked={enabled} onChange={(v) => (setEnabled(v), onInput())} />
       <AppText variant="caption" color="muted">
         {t('timer.duration')}
       </AppText>
-      <TextField label={t('timer.minutes')} value={min} keyboardType="number-pad" onChangeText={setMin} />
-      <TextField label={t('timer.seconds')} value={sec} keyboardType="number-pad" onChangeText={setSec} />
+      <TextField
+        label={t('timer.minutes')}
+        value={min}
+        keyboardType="number-pad"
+        onChangeText={(v) => (setMin(v), onInput())}
+      />
+      <TextField
+        label={t('timer.seconds')}
+        value={sec}
+        keyboardType="number-pad"
+        onChangeText={(v) => (setSec(v), onInput())}
+      />
       {error ? <StatusBanner tone="error" message={error} /> : null}
       <Button label={t('action.save')} onPress={() => void save()} />
       <Button variant="secondary" label={t('action.close')} onPress={onClose} />
@@ -179,6 +190,8 @@ export function ActiveWorkoutScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const [typed, setTyped] = useState(false); // the open panel holds input that is not saved
+  const renamedNames = useRef(new Map<Uuid, string>()); // renames the draft may not have yet
   const [undo, setUndo] = useState<DraftSet | null>(null);
   const finishing = useRef(false); // set while the finish is sent: no write to the draft starts
   const saving = useRef(false); // a double press on "save set" saves one set
@@ -248,6 +261,20 @@ export function ActiveWorkoutScreen() {
     },
     [accountId],
   );
+
+  /** A rename answered while the finish is sent is written once the draft takes writes again. */
+  const applyRenames = useCallback(async () => {
+    if (renamedNames.current.size === 0) return;
+    await updateDraft((latest) => ({
+      ...latest,
+      sets: latest.sets.map((x) => {
+        const name = renamedNames.current.get(x.exerciseId);
+        return name === undefined ? x : { ...x, exerciseName: name };
+      }),
+    }));
+  }, [updateDraft]);
+
+  if (panel === null && typed) setTyped(false);
 
   if (accountId === null) return null;
   if (draft === 'loading')
@@ -353,6 +380,7 @@ export function ActiveWorkoutScreen() {
     setBusy(false);
     if ('draft' in effect && effect.draft) setDraft(effect.draft);
     if ('messageKey' in effect && effect.messageKey) setMessage(t(effect.messageKey));
+    await applyRenames();
     if (effect.next === 'signIn') strengthRoutes.signIn();
   };
 
@@ -516,13 +544,13 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!readOnly && panel ? (
-        <BottomSheet open title={panelTitle(panel)} onClose={() => setPanel(null)}>
+        <BottomSheet open title={panelTitle(panel)} onClose={() => setPanel(null)} closeOnBackdrop={!typed}>
           {panel?.kind === 'edit' ? (
             <View style={{ gap: theme.spacing.space2 }}>
               <SetFields
                 values={panel.values}
                 problems={panel.problems}
-                onChange={(values) => setPanel({ ...panel, values })}
+                onChange={(values) => (setTyped(true), setPanel({ ...panel, values }))}
               />
               <Button
                 label={t('action.saveChanges')}
@@ -559,6 +587,7 @@ export function ActiveWorkoutScreen() {
               onChanged={(timer) =>
                 setTimers((all) => [...all.filter((x) => x.exerciseId !== timer.exerciseId), timer])
               }
+              onInput={() => setTyped(true)}
               onClose={() => setPanel(null)}
             />
           ) : null}
@@ -573,21 +602,19 @@ export function ActiveWorkoutScreen() {
                 setRemovedReminder(reminder);
                 AccessibilityInfo.announceForAccessibility(t('reminder.removed'));
               }}
+              onInput={() => setTyped(true)}
               onClose={() => setPanel(null)}
             />
           ) : null}
           {panel?.kind === 'rename' ? (
             <RenamePanel
               exercise={panel.exercise}
+              onInput={() => setTyped(true)}
               onRenamed={(renamed) => {
                 setExercises((all) => all.map((e) => (e.id === renamed.id ? renamed : e)));
                 // The answer comes late: apply the name to the draft as it is now, never to the one on screen at the press.
-                void updateDraft((latest) => ({
-                  ...latest,
-                  sets: latest.sets.map((x) =>
-                    x.exerciseId === renamed.id ? { ...x, exerciseName: renamed.name } : x,
-                  ),
-                }));
+                renamedNames.current.set(renamed.id, renamed.name);
+                void applyRenames();
                 setCurrent((c) => (c?.id === renamed.id ? { id: renamed.id, name: renamed.name } : c));
                 setPanel(null);
               }}
@@ -599,6 +626,7 @@ export function ActiveWorkoutScreen() {
               equipment={equipment}
               initialTarget={{ value: form.load, unit: form.unit }}
               onSaved={setEquipment}
+              onInput={() => setTyped(true)}
               onClose={() => setPanel(null)}
             />
           ) : null}

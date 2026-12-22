@@ -165,15 +165,9 @@ The flows `welcome.yaml` and `sign-in.yaml` in `apps/mobile/.maestro` drive a de
 
 Built (code only; nothing here was run on a device):
 
-- Sign-in link while the app runs (Task 712): `src/platform/setup.ts` registers one `expo-linking` `url` listener
-  (`src/platform/links.ts`, removed by `stopLinkListener`). A `reps://` link (no host, root path) with `access_token` and
-  `refresh_token` in the fragment goes to `acceptSignInLink` in `@reps/backend`, the same adoption as the launch link
-  (`captureLaunchLink`), and the session provider shows the signed-in account. It is handled once: a second delivery of the
-  same link is ignored (a fingerprint, not the URL, is kept), the tokens live only in memory and are never logged, and a link
-  of another scheme, host or path is ignored. A link carrying an expired-link error changes nothing.
-  While an account is signed in the link is ignored before its tokens are adopted, because any app can open a `reps://`
-  address: a link must not swap the account, so the person signs out first. A link that started nothing (offline, expired)
-  may be tried again.
+- No sign-in by link (owner decision, 2026-12-22, mobile audit L-7): the app signs in by e-mail code. The backend door is
+  given no launch address and no redirect, and session tokens in a `reps://` address are not read, because any app can open
+  one and it would swap the account.
 - Invitation link (Task 722, Question 176): the invite screen shows the code and, when the build has `EXPO_PUBLIC_WEB_ORIGIN`,
   a "Trimite linkul" button that shares `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie#<token>` through the system share sheet (the
   web's format). `EXPO_PUBLIC_WEB_ORIGIN` is the web app's `<origin><base>` (for example `https://example.org/REPS`, https only,
@@ -184,9 +178,8 @@ Built (code only; nothing here was run on a device):
 
 Owner actions (not done, not claimed done):
 
-1. Hosted Supabase auth settings: add the `reps://` redirect URL (the value `Linking.createURL('')` gives in a release build) to
-   the allowed redirect URLs (Authentication, URL configuration), as in `docs/runbooks/hosted-auth-settings.md`. Until then the
-   sign-in e-mail's link does not open the app and neither the cold-start nor the warm-start handler is used.
+1. Hosted Supabase auth settings (`docs/runbooks/hosted-auth-settings.md`): the mobile app needs no `reps://` redirect
+   URL; if one was added for it, it can be removed. The e-mail must carry the code.
 2. Set `EXPO_PUBLIC_WEB_ORIGIN` in the EAS profiles that should offer the link (a public value).
 3. After Question 170 (store accounts and the application ids), associate the web domain with the app so the system hands
    `<EXPO_PUBLIC_WEB_ORIGIN>/invitatie` links to it instead of the browser:

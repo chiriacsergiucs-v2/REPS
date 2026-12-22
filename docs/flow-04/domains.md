@@ -162,7 +162,8 @@ discovery 6, commerce 9; total 90 (script, re-run 2026-12-09 after F-090 was add
 ### V1 TypeScript edges (FLOW 09 RV2-021)
 
 The table above lists domain edges, which the SQL schema also follows (EN-8). The TypeScript matrix used by EN-1 and
-EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accidental import fails.
+EN-2 is narrower: only imports that a V1 contract needs are allowed, so an accidental import fails. The mobile app's domain
+folders (`apps/mobile/src/features/<domain>`) follow the same matrix; its other folders compose several domains.
 
 | From | May import (V1) | Needed by |
 | --- | --- | --- |
@@ -298,10 +299,10 @@ REPS/
 │   │               ├── ui/                   import preview and confirmation, export
 │   │               └── index.ts
 │   └── mobile/                       the mobile app, package @reps/mobile (ADR-032, Task 705): one role-aware Expo app for Android and iPhone; app.json, app.config.ts, eas.json, metro.config.js, assets/
-│       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome), sign-in (e-mail code, Task 707), and the signed-in group (app)/ with the Conexiuni and Cont tabs and the consent, sharing, invitation, invite and pending screens
-│       ├── src/features/                 native screens of identity and consent (Task 707; call `@reps/domain-identity` and `@reps/domain-consent`, text through `t()`) and DateField.tsx, the one date field over @react-native-community/datetimepicker (Question 763)
+│       ├── app/                          Expo Router routes: _layout.tsx (platform set-up, theme, splash), index (signed-out welcome, or the journal when signed in), sign-in (e-mail code, Task 707), privacy, about, and the signed-in group (app)/ with the Jurnal, Mâncare, Antrenamente, Conexiuni and Cont tabs and the screens pushed over them
+│       ├── src/features/                 native screens per domain (identity, consent, food, strength, coaching, transfer), the composing ones (dashboard, overview, legal, settings) and what they share (ui.tsx, DateField.tsx, routes.ts); text through `t()`. A domain folder imports only its domain's matrix edges
 │       ├── src/session/                  the session and health-consent providers (restore, sign-in, sign-out, expiry, minimum version)
-│       └── src/platform/                 native services, no business rules: setup.ts, session-store.ts (expo-secure-store), network.ts, launch-url.ts, files.ts (CSV file pick and file share, Task 740), rest-alerts.ts (the rest timer's screen wake and rest-end haptic, expo-keep-awake and expo-haptics, Question 762), device-store.ts (AsyncStorage adapter of @reps/device); the only mobile code that imports @reps/backend or @reps/device
+│       └── src/platform/                 native services, no business rules: setup.ts, config.ts, session-store.ts (expo-secure-store), device-store.ts (AsyncStorage adapter of @reps/device), network.ts, links.ts (invitation links), web-origin.ts, files.ts (CSV file pick and file share, Task 740), rest-alerts.ts (screen wake and rest-end haptic, Question 762), appearance.tsx, commands.ts, features.ts, journal.ts, controller.ts, layouts.ts, random-uuid.ts; the only mobile code that imports @reps/backend or @reps/device
 ├── packages/                         source-only workspace packages (ADR-032; no build step, `exports` point at src/*.ts)
 │   ├── shared/                       @reps/shared: result, errors, ids, time, decimal (ADR-012, ADR-013) and logger, the one console writer (QG-05)
 │   ├── i18n/                         @reps/i18n: t(), typed Romanian key table, Intl formatting (ADR-014); imports shared

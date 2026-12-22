@@ -11,7 +11,7 @@ import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-tr
 import { AppText, Button, ListRow, useTheme } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { DayTotalsLines } from '../food/DayScreen.tsx';
 import { useJournalContext } from '../journal-context.ts';
@@ -21,6 +21,7 @@ import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
 import { RetryBlock } from '../RetryBlock.tsx';
+import { isFrozen } from '../strength/finish-effect.ts';
 
 function FoodToday() {
   const theme = useTheme();
@@ -51,19 +52,22 @@ function WorkoutStart() {
   const { accountId, now, zone } = useJournalContext();
   const [draft, reload] = useLoad(() => strengthData.loadDraft(accountId as AccountId), { key: accountId });
   const [message, setMessage] = useState<MessageKey | null>(null);
+  const starting = useRef(false); // a double press starts one workout
   if (draft.status === 'loading') return <LoadingLine />;
   if (draft.status === 'error') return <RetryBlock onRetry={reload} error={draft.error} />;
   if (draft.value) {
-    return draft.value.status === 'unconfirmed' ? (
+    return isFrozen(draft.value) ? (
       <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
     ) : (
       <Button label={t('journal.resumeWorkout')} onPress={() => strengthRoutes.active()} />
     );
   }
   const start = async () => {
-    if (!accountId) return;
+    if (!accountId || starting.current) return;
+    starting.current = true;
     setMessage(null);
     const started = await strengthData.startDraft({ accountId, now: now(), zone });
+    starting.current = false;
     if (started.ok) return strengthRoutes.active();
     // A draft started meanwhile: the Workouts tab offers continue or discard (BR-022).
     if (started.error.kind === 'session_active') return strengthRoutes.workouts();

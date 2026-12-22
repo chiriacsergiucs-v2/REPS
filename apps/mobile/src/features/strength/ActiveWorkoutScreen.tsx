@@ -32,9 +32,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
+import { FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { PlatesPanel, RenamePanel, ReminderPanel, restoreReminder } from './ExercisePanels.tsx';
+import { PreviousSetLabel } from './PreviousSetLabel.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, setSummary, shortDate } from './shared.ts';
 
@@ -454,6 +456,7 @@ export function ActiveWorkoutScreen() {
       {!frozen && current ? (
         <View style={{ gap: 8 }} accessibilityLabel={t('active.setForm', { exercise: current.name })}>
           <AppText>{current.name}</AppText>
+          {FEATURE_F_057 ? <PreviousSetLabel exerciseId={current.id} today={civilDateAt(now(), zone)} /> : null}
           <SetFields values={form} problems={problems} onChange={setForm} hint={prefillHint ?? undefined} />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />
           <Button variant="secondary" label={t('active.plates')} onPress={() => setPanel({ kind: 'plates' })} />

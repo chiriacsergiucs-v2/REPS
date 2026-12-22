@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { tMeals } from '@reps/i18n/w1food';
 import { pendingKey, runWithPending } from '@reps/backend';
-import type { FoodMealSlots, MealSlot } from '@reps/domain-food';
+import { readOrSeedMealSlots, type FoodMealSlots, type MealSlot } from '@reps/domain-food';
 import { Button, readFailureText, TextField } from '../../../ui-kit/index.ts';
 import { baseCommandMessage, type FoodContext } from './shared.ts';
 
@@ -49,16 +49,8 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   useEffect(() => {
     let live = true;
     const read = async (): Promise<void> => {
-      const listed = await mealSlots.listMealSlots({ accountId });
-      let next: Load = listed.ok ? { kind: 'ready', slots: listed.value } : { kind: 'error', error: listed.error };
-      if (listed.ok && listed.value.length === 0) {
-        const seeded = await runWithPending(
-          pendingKey(accountId, 'food_save_meal_slots', accountId, 'seed'),
-          {},
-          (operationId) => mealSlots.saveMealSlots({}, { operationId, accountId }),
-        );
-        next = seeded.ok ? { kind: 'ready', slots: seeded.value.slots } : { kind: 'error', error: seeded.error };
-      }
+      const found = await readOrSeedMealSlots(mealSlots, accountId);
+      const next: Load = found.ok ? { kind: 'ready', slots: found.value } : { kind: 'error', error: found.error };
       if (!live) return;
       setLoad(next);
       if (next.kind === 'ready') onSlots(next.slots);

@@ -14,7 +14,6 @@ import type {
   DayTotals,
   EnergyUnit,
   FoodEntry,
-  FoodEntryInput,
   FoodEntryRevision,
   FoodError,
   LabelEntryInput,
@@ -40,7 +39,7 @@ export type RepeatError = FoodError | Invalid<'dates'>;
 
 export interface FoodData {
   /** C-FO-01. */
-  saveFoodEntry(input: FoodEntryInput, opts: CommandOptions): FoodCommandResult<FoodEntry>;
+  saveFoodEntry(input: FoodEntryRevision, opts: CommandOptions): FoodCommandResult<FoodEntry>;
   /** C-FO-02; the slot and the time are changed only when given (ADR-036). */
   reviseFoodEntry(
     input: { entryId: Uuid; baseRevision: number; input: FoodEntryRevision },
@@ -278,7 +277,12 @@ export const foodData: FoodData = {
       { p_entry_id: entryId, p_base_revision: baseRevision, p_entry: input },
       opts,
     );
-    return revised.ok ? ok(toEntry(revised.value as EntryRow)) : revised;
+    if (revised.ok) return ok(toEntry(revised.value as EntryRow));
+    const error = revised.error as FoodError;
+    // The stale value carries the current entry in the same form as every other read.
+    return error.kind === 'stale_revision'
+      ? err({ ...error, current: toEntry(error.current as EntryRow) } as typeof revised.error)
+      : revised;
   },
   async deleteFoodEntry({ entryId, baseRevision }, opts) {
     const done = await runCommand<FoodEntry, FoodError>(

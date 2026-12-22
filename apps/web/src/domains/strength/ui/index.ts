@@ -15,3 +15,4 @@ export { finishStatusParts, type FinishStatusParts } from './finish-status.tsx';
 export { supersetParts } from './supersets.tsx';
 export { warmupParts } from './warmups.tsx';
 export type { StrengthContext, StrengthFeatures, StrengthNav, SupersetParts, WarmupParts } from './shared.tsx';
+export { previousSetParts, type PreviousSetParts } from './previous-set.tsx';

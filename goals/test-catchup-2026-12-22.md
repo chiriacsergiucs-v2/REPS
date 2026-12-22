@@ -126,3 +126,5 @@ Max loops: 5.
 - 2026-12-22: wave 1 merged, PR #430. Wave 2 written; rows now 84. Local stack started (Docker up after `dockerd`).
   Partly closed and narrowed: rows 782, 803, 807, 277, 158. Kept: row 699 (demo seed commits its own transaction).
   Defect, not fixed: `food_meal_ideas` accepts a NaN or Infinity energy limit (migration 20261231092500).
+- 2026-12-22: merged main (PRs #305, #335, #421, #431, #432; 13 new gap rows from #431, mostly meal slot and time,
+  they join W1 and M1). Rows now 97.

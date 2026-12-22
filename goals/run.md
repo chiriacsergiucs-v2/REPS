@@ -75,11 +75,16 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
    `docs/flow-10/`, also run `pnpm test:unit` before the push: the planning.json size bound, the scope closure and the
    domain-edge tests fail only there (three red CI runs in the run of 2026-12-21). The host keeps task evidence and
    history notes short for the same reason (`tests/research/plan-dashboard-data.test.ts` bound, 2 MB).
-6. **Run maker for each task**, then **run the batches in parallel** (one agent per batch, in its own worktree), each
-   batch with the `build` skill: plan, architecture check where the batch touches `supabase/`,
-   `src/platform` or a contract, implement, no new tests, gap rows, `pnpm docs:generate` once, the fast Local checks
-   once, one pull request titled `Task NN: <summary>` (or `Tasks NN, MM: <summary>`), watch `verify`, fix a red run at
-   its cause, merge when green.
+6. **Run maker for each task** using one agent inventory. Run independent batches in parallel, one agent per
+   worktree. Give workers the implementation steps of `build`, including architecture checks for `supabase/`,
+   `src/platform` and contracts. Return gap rows and planning fragments to the parent. Respect the fixed-branch
+   exception in goal-runner when the environment limits the run to one branch.
+   The parent integrates shared edits and step 7 before `pnpm docs:generate`. Run generation and the fast Local
+   checks once per integrated batch. Use the combined changed files for related tests and apply the unit rule above.
+   The parent owns publication, independent review coordination, CI recovery and merge under operating-model §4.
+   Open one ready pull request titled `Task NN: <summary>` or `Tasks NN, MM: <summary>` unless a draft is required.
+   Drafts run CI on open and synchronization. Before merge, verify that the tested head includes the current
+   base and has green `verify` for this PR and release mode. Recheck after a required base update.
 7. **Update the planning store** in the same pull request: each task's status (`done` with evidence: pull request and
    CI run; `partly done` with what is left as a new task), a history note, and the run plan.
    **Branch and events.** After a pull request merges, never reuse its branch name: start `claude/<topic>-<timestamp>`

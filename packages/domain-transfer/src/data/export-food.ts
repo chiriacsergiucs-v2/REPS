@@ -25,7 +25,7 @@ export async function readFoodExport(from: CivilDate, to: CivilDate): Promise<Re
   }
   const { entries, totals } = body.value;
   const dec = (v: Decimal | null): Decimal | null => (v === null ? null : canonical(v));
-  const canonicalEntry = (e: FoodEntry): FoodEntry => ({
+  const canonicalEntry = (e: FoodExport['entries'][number]): FoodExport['entries'][number] => ({
     ...e,
     labelEnergyValue: canonical(e.labelEnergyValue),
     energyValue: canonical(e.energyValue),

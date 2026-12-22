@@ -59,6 +59,7 @@ export {
   type NutrientDraft,
   type NutrientKey,
   type NutrientUnit,
+  PER_BASIS_FIELDS,
 } from './nutrients.ts';
 export {
   goalProgress,

@@ -39,6 +39,7 @@ export {
   formatAmount,
   goalProgress,
   NUTRIENT_KEYS,
+  PER_BASIS_FIELDS,
   resolveGoal,
   resolveTarget,
   validateGoalInput,

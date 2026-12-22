@@ -28,6 +28,23 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const titleId = useId();
+  const opener = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef(false);
+
+  // Closing the form returns focus to the button that opened it.
+  useEffect(() => {
+    if (draft !== null || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    opener.current?.querySelector('button')?.focus();
+  }, [draft]);
+
+  // A read that failed offline runs again when the connection is back.
+  const failedOffline = load.kind === 'error' && load.error.kind === 'offline';
+  const [wasOnline, setWasOnline] = useState(online);
+  if (wasOnline !== online) {
+    setWasOnline(online);
+    if (online && failedOffline) setAttempt(attempt + 1);
+  }
 
   useEffect(() => {
     let live = true;
@@ -68,6 +85,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
   const { slots } = load;
 
   const close = () => {
+    restoreFocus.current = true;
     setDraft(null);
     setFieldError(null);
   };
@@ -102,6 +120,7 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
     const error = done.error;
     if (error.kind === 'invalid' && 'index' in error && error.index !== undefined) {
       const key = error.code === 'too_long' ? 'food.meals.renameTooLong' : 'food.meals.renameRequired';
+      setMessage({ tone: 'error', text: tMeals(key) });
       return setFieldError({ index: error.index - 1, text: tMeals(key) });
     }
     if (error.kind === 'stale_revision') {
@@ -133,33 +152,37 @@ export function MealSlotsSection(props: MealSlotsSectionProps): ReactElement | n
             />
           ))}
           <div className="food__row">
-            <button type="submit" className="btn btn--primary" disabled={busy}>
-              <span className="btn__label">{tMeals('food.meals.renameSave')}</span>
-            </button>
-            <Button variant="secondary" onPress={close}>
+            <Button variant="primary" type="submit" busy={busy}>
+              {tMeals('food.meals.renameSave')}
+            </Button>
+            <Button
+              variant="secondary"
+              onPress={() => {
+                if (!inFlight.current) close();
+              }}
+            >
               {t('action.cancel')}
             </Button>
           </div>
         </form>
       ) : (
-        <Button
-          variant="secondary"
-          onPress={() => {
-            setMessage(null);
-            setDraft(slots.map((slot) => slot.label));
-          }}
-        >
-          {tMeals('food.meals.rename')}
-        </Button>
+        <div ref={opener}>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setMessage(null);
+              setDraft(slots.map((slot) => slot.label));
+            }}
+          >
+            {tMeals('food.meals.rename')}
+          </Button>
+        </div>
       )}
-      {message ? (
-        <p
-          role={message.tone === 'error' ? 'alert' : 'status'}
-          className={message.tone === 'error' ? 'field__error' : ''}
-        >
-          {message.text}
-        </p>
-      ) : null}
+      {/* Both regions stay mounted so a new message is announced. */}
+      <p role="status">{message?.tone === 'ok' ? message.text : ''}</p>
+      <p role="alert" className="field__error">
+        {message?.tone === 'error' ? message.text : ''}
+      </p>
     </section>
   );
 }

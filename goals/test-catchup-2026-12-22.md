@@ -132,3 +132,4 @@ Max loops: 5.
   Defects, not fixed: old client food rows show again on web after a re-share (`ClientFoodDayScreen.tsx:56-78`,
   BR-024, row 798 kept); a first superset cannot be made from the exercise menu (row 237, F-046 not shipped); SCR-072
   skips a heading level with a listed food.
+- 2026-12-22: merged main (PR #434, mobile audit wave 1; its new gap rows join M1). Rows now 80.

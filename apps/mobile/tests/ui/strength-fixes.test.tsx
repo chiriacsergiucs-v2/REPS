@@ -113,7 +113,11 @@ beforeEach(() => {
 describe('plate pair count', () => {
   const calculateWithCount = async (count: string) => {
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('active.plates') }));
     await fireEvent.press(screen.getAllByRole('radio', { name: 'kg' }).at(-1) as never);
     await fireEvent.changeText(await screen.findByLabelText(t('plates.bar')), '20');
@@ -173,6 +177,9 @@ describe('rename panel stale revision', () => {
   it('shows the conflict text, not the generic one', async () => {
     mockStrength.renameExercise = jest.fn(async () => err({ kind: 'stale_revision' }));
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.rename') }));
     await fireEvent.changeText(await screen.findByLabelText(t('rename.label')), 'Altceva');
     await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Surface } from './Surface.tsx';
 import { AppText } from './AppText.tsx';
+import { CHEVRON } from './marks.ts';
 import { useTheme } from './theme.tsx';
 
 export type ListRowProps = {
@@ -16,21 +17,21 @@ export type ListRowProps = {
   trailing?: ReactNode;
 };
 
-/** A card row with a title, an optional second line and an optional trailing element. */
+/**
+ * A card row with a title, an optional second line and an optional trailing element. A pressable row is named by both
+ * lines; the trailing element sits beside the pressable area, so a screen reader reaches it on its own.
+ */
 export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: ListRowProps) {
   const theme = useTheme();
-  const body = (
-    <>
-      <View style={{ flex: 1, gap: theme.spacing.space1 }}>
-        <AppText>{title}</AppText>
-        {subtitle ? (
-          <AppText variant="caption" color="muted">
-            {subtitle}
-          </AppText>
-        ) : null}
-      </View>
-      {trailing}
-    </>
+  const text = (
+    <View style={{ flex: 1, gap: theme.spacing.space1 }}>
+      <AppText>{title}</AppText>
+      {subtitle ? (
+        <AppText variant="caption" color="muted">
+          {subtitle}
+        </AppText>
+      ) : null}
+    </View>
   );
   const style = {
     flexDirection: 'row',
@@ -38,11 +39,27 @@ export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: Lis
     gap: theme.spacing.space2,
     padding: theme.spacing.space4,
   } as const;
-  return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} onLongPress={onLongPress}>
-      <Surface style={style}>{body}</Surface>
-    </Pressable>
-  ) : (
-    <Surface style={style}>{body}</Surface>
+  if (!onPress) {
+    return (
+      <Surface style={style}>
+        {text}
+        {trailing}
+      </Surface>
+    );
+  }
+  return (
+    <Surface style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={({ pressed }) => ({ ...style, flex: 1, minHeight: 44, opacity: pressed ? 0.6 : 1 })}
+      >
+        {text}
+        {trailing ? null : <AppText color="muted">{CHEVRON}</AppText>}
+      </Pressable>
+      {trailing ? <View style={{ paddingRight: theme.spacing.space4 }}>{trailing}</View> : null}
+    </Surface>
   );
 }

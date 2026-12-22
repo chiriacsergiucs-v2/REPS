@@ -106,7 +106,7 @@ describe('ListRow', () => {
   it('is a button with a second line and a trailing element when pressable', async () => {
     const onPress = jest.fn();
     await themed(<ListRow title="Antrenament" subtitle="Luni" onPress={onPress} trailing={<Text>3</Text>} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Antrenament' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Antrenament, Luni' }));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Luni')).toBeTruthy();
     expect(screen.getByText('3')).toBeTruthy();
@@ -124,11 +124,11 @@ describe('StatusBanner and OfflineBanner', () => {
     expect(ancestor(screen.getByText('Salvat'), (p) => p.accessibilityRole === 'alert')).toBeTruthy();
     expect(screen.getByText('Salvat')).toBeTruthy();
   });
-  it('the error tone uses the accent hairline', async () => {
+  it('the error tone uses the error hairline', async () => {
     await themed(<StatusBanner message="Eroare" tone="error" />, 'dark-solid');
     expect(
       flat(ancestor(screen.getByText('Eroare'), (p) => 'borderColor' in flat(p.style)).props.style).borderColor,
-    ).toBe('#fa114f');
+    ).toBe('#ff6b87');
   });
   it('the offline banner shows the message it is given', async () => {
     await themed(<OfflineBanner message="Fără conexiune" />);

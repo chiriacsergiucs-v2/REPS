@@ -27,11 +27,13 @@ export function TextField({ label, value, onChangeText, placeholder, errorText, 
       <TextInput
         {...input}
         accessibilityLabel={label}
+        accessibilityHint={errorText}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.muted}
         style={{
+          minHeight: 44,
           color: theme.colors.ink,
           fontSize: theme.text.body.fontSize,
           lineHeight: theme.text.body.lineHeight,
@@ -39,7 +41,7 @@ export function TextField({ label, value, onChangeText, placeholder, errorText, 
           paddingHorizontal: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.cardBorder,
+          borderColor: errorText ? theme.colors.accent : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
         }}
       />

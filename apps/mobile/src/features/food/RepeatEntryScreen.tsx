@@ -18,6 +18,7 @@ import { foodRoutes } from '../routes.ts';
 import { commandMessage, entryName } from './shared.ts';
 import { MissingEntry } from './EntryDetailScreen.tsx';
 import { useLoad } from '../useLoad.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const PROBLEM_KEY: Record<RepeatDateProblem, MessageKey> = {
   source_day: 'food.repeat.sameDay',
@@ -136,11 +137,7 @@ export function RepeatEntryScreen({ entryId }: { entryId: Uuid }) {
       <AppText accessibilityRole="header" variant="title">
         {t('food.repeat.title')}
       </AppText>
-      {entry ? (
-        <AppText color="muted">{entryName(entry)}</AppText>
-      ) : (
-        <AppText color="muted">{t('state.loading')}</AppText>
-      )}
+      {entry ? <AppText color="muted">{entryName(entry)}</AppText> : <LoadingLine />}
       <AppText>{t('food.repeat.intro', { max: String(REPEAT_MAX_DATES) })}</AppText>
       <DateField
         label={t('food.repeat.date')}

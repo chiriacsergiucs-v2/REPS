@@ -29,6 +29,7 @@ import {
   shortDate,
   UNIT_KEY,
 } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const ROUTE_KEY: Record<FoodEntry['route'], MessageKey> = {
   manual: 'food.route.label',
@@ -152,7 +153,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
     return (
       <Screen>
         <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <LoadingLine />
       </Screen>
     );
   }
@@ -246,7 +247,7 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
               onPress={() => foodRoutes.replace(entry.id, entry.journalDate)}
             />
           ) : null}
-          <Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
+          <Button variant="danger" label={t('action.delete')} onPress={() => confirmDelete(entry)} />
         </View>
       )}
     </Screen>

@@ -21,9 +21,7 @@ import {
   prefillCopy,
   readDecimal,
   validateFoodEntryInput,
-  type Basis,
   type EnergyOnlyDraft,
-  type EnergyUnit,
   type EntryDetailsDraft,
   type FoodEntry,
   type FoodField,
@@ -56,14 +54,16 @@ import {
   PREP_KEY,
   shortDate,
   UNIT_KEY,
+  UNITS,
+  BASES,
 } from './shared.ts';
 import { useSave } from './use-save.ts';
+import { ConflictPanel } from '../ConflictPanel.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 /** The saved entry a form starts from: edited, copied or replaced. */
 export type EntrySource = { kind: 'edit' | 'copy' | 'replace'; id: Uuid };
 
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
-const BASES: ReadonlyArray<Basis> = ['per_100_g', 'per_100_ml', 'per_serving'];
 const PREPS: ReadonlyArray<PreparationState> = ['not_stated', 'as_sold', 'prepared'];
 const MEASURES: ReadonlyArray<PortionMeasure> = ['g', 'mL', 'serving'];
 
@@ -250,13 +250,21 @@ export function FoodEntryScreen({
         <AppText color="muted">{t('food.form.replaces', { date: shortDate(loaded.entry.journalDate, today) })}</AppText>
       ) : null}
       {sourceDeleted ? <AppText color="muted">{t('food.form.sourceDeleted')}</AppText> : null}
-      {loaded.kind === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {loaded.kind === 'loading' ? <LoadingLine /> : null}
       {loaded.kind === 'missing' ? (
         <StatusBanner tone="error" message={t(loaded.offline ? 'food.day.offlineNotLoaded' : 'food.detail.missing')} />
       ) : null}
       {conflict ? (
-        <>
-          <StatusBanner tone="error" message={t('conflict.title')} />
+        <ConflictPanel
+          onReapply={onSave}
+          onDrop={() => {
+            if (conflict.route === 'energy_only') setEnergy(energyDraftOf(conflict));
+            else setLabel(draftFromEntry(conflict));
+            setLoaded({ kind: 'ready', entry: conflict });
+            setDetails({ mealSlotId: conflict.mealSlotId ?? null, time: entryTime(conflict) });
+            cycle.clearConflict();
+          }}
+        >
           <AppText>{[t('conflict.current'), energyText(conflict.energyValue, conflict.energyUnit)].join(': ')}</AppText>
           <AppText>
             {[
@@ -267,19 +275,7 @@ export function FoodEntryScreen({
                 : [energy.labelEnergyValue, energy.energyUnit ? t(UNIT_KEY[energy.energyUnit]) : ''].join(' '),
             ].join(': ')}
           </AppText>
-          <Button label={t('conflict.reapply')} onPress={onSave} />
-          <Button
-            variant="secondary"
-            label={t('conflict.drop')}
-            onPress={() => {
-              if (conflict.route === 'energy_only') setEnergy(energyDraftOf(conflict));
-              else setLabel(draftFromEntry(conflict));
-              setLoaded({ kind: 'ready', entry: conflict });
-              setDetails({ mealSlotId: conflict.mealSlotId ?? null, time: entryTime(conflict) });
-              cycle.clearConflict();
-            }}
-          />
-        </>
+        </ConflictPanel>
       ) : null}
       <TextField
         label={t(isLabel ? 'food.form.name' : 'food.energy.description')}

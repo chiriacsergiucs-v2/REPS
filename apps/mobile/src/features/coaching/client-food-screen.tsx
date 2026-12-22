@@ -7,22 +7,22 @@
 import { foodTrainerReads } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
-import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import type { CivilDate } from '@reps/shared/time';
+import { AppText, Button, ListRow, OfflineBanner, Screen, StatusBanner } from '@reps/ui-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
-import { energyText, entryName, portionText, shortDate } from '../food/shared.ts';
-import { LoadingLine, RetryLine, useAccountGuard } from '../ui.tsx';
+import { DayStepper } from '../food/DayStepper.tsx';
+import { entryName, entrySubtitle } from '../food/shared.ts';
+import { LoadingLine, useAccountGuard } from '../ui.tsx';
 import { clientLabel, todayHere } from './format.ts';
 import { TrainerGoalForm } from './TrainerGoalForm.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
 import { useLoad } from '../useLoad.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 export function ClientFoodDayScreen() {
   const guard = useAccountGuard();
-  const theme = useTheme();
   const router = useRouter();
   const online = useOnline();
   const { relationshipId } = useLocalSearchParams<{ relationshipId: string }>();
@@ -61,26 +61,19 @@ export function ClientFoodDayScreen() {
     return (
       <Screen>
         {back}
-        <RetryLine onRetry={reloadConn} error={conn.error} />
+        <RetryBlock onRetry={reloadConn} error={conn.error} />
       </Screen>
     );
   }
   const c = conn.value;
   return (
     <Screen scroll>
-      {online ? null : <OfflineBanner message={t('banner.offline')} />}
       {back}
+      {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <AppText accessibilityRole="header" variant="title">
         {t('tfood.title', { label: clientLabel(c) })}
       </AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
-        <Button variant="secondary" label={t('date.prevDay')} onPress={() => setDate(addDays(date, -1))} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText>{shortDate(date, today)}</AppText>
-        </View>
-        <Button variant="secondary" label={t('date.nextDay')} onPress={() => setDate(addDays(date, 1))} />
-      </View>
-      {date !== today ? <Button variant="secondary" label={t('date.today')} onPress={() => setDate(today)} /> : null}
+      <DayStepper date={date} today={today} onChange={setDate} />
       {!shared ? (
         <StatusBanner tone="error" message={t('error.denied')} />
       ) : !online ? (
@@ -88,23 +81,11 @@ export function ClientFoodDayScreen() {
       ) : load.status === 'loading' ? (
         <LoadingLine />
       ) : load.status === 'error' ? (
-        <RetryLine onRetry={reload} error={load.error} />
+        <RetryBlock onRetry={reload} error={load.error} />
       ) : load.value.length === 0 ? (
         <AppText color="muted">{t('food.day.empty')}</AppText>
       ) : (
-        load.value.map((entry) => (
-          <ListRow
-            key={entry.id}
-            title={entryName(entry)}
-            subtitle={[
-              portionText(entry),
-              energyText(entry.energyValue, entry.energyUnit),
-              entry.route === 'energy_only' ? t('food.entry.energyOnly') : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          />
-        ))
+        load.value.map((entry) => <ListRow key={entry.id} title={entryName(entry)} subtitle={entrySubtitle(entry)} />)
       )}
       {shared && online && clientId !== null ? (
         <TrainerGoalForm accountId={guard.accountId} clientId={clientId} today={today} online={online} />

@@ -15,6 +15,7 @@ import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad, type Load } from '../useLoad.ts';
 import { Part } from './Part.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 const RANGE_KEY = {
   7: 'charts.range.7',
@@ -42,7 +43,7 @@ function Series({ title, yLabel, points }: { title: string; yLabel: string; poin
   );
 }
 
-const loading = () => <AppText color="muted">{t('state.loading')}</AppText>;
+const loading = () => <LoadingLine />;
 const failed = (error: unknown, onRetry: () => void) => {
   const read = error as { kind: string };
   return <RetryBlock text={readFailureText(read, t('charts.loadFailed'))} onRetry={onRetry} />;

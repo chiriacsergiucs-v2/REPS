@@ -3,13 +3,14 @@
 // while the record loads the route's screen waits (the web shows it); when the read fails (offline) the route shows: the
 // server refuses every journal write without consent (F-003).
 import { t } from '@reps/i18n';
-import { Button, Loading, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { Button, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHealthConsent } from '../../session/health-consent.tsx';
 import { isJournalPath } from './journal-paths.ts';
+import { LoadingLine } from '../ui.tsx';
 
 export function ConsentGate({ children }: { children: ReactNode }) {
   const theme = useTheme();
@@ -55,7 +56,7 @@ function GatedScreen({ name, children }: { name: string; children: ReactNode }) 
   if (view.status === 'loading') {
     return (
       <Screen>
-        <Loading label={t('state.loading')} />
+        <LoadingLine />
       </Screen>
     );
   }

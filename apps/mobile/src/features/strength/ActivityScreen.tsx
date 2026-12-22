@@ -22,15 +22,16 @@ import {
 } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, ConfirmDialog, ListRow, Screen, StatusBanner, TextField, useTheme } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { NoteField } from '../ui.tsx';
+import { NoteField, LoadingLine } from '../ui.tsx';
 import { emptyValues, measuresText, toFormValues, typedText, valuesOf, type Values } from './activity-form.ts';
+import { ConflictPanel } from '../ConflictPanel.tsx';
 
 /** The text of a problem; a too-long problem names its limit (A10-8). */
 function problemMessage(problem: ActivityProblem): string {
@@ -77,6 +78,7 @@ function useActivityServer(): ActivityServer | null {
 }
 
 export function ActivityScreen() {
+  const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
   const server = useActivityServer();
   const [date, setDate] = useState<CivilDate>(today);
@@ -216,9 +218,10 @@ export function ActivityScreen() {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{tActivity('activity.title')}</AppText>
       <AppText>{tActivity('activity.intro')}</AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <Button variant="secondary" label={t('date.prevDay')} onPress={() => setDate(addDays(date, -1))} />
         <AppText accessibilityLiveRegion="polite">
           {formatCivilDate(date, date === today ? 'dayMonth' : 'long')}
@@ -234,14 +237,14 @@ export function ActivityScreen() {
         />
       ) : null}
       {form ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: theme.spacing.space2 }}>
           <AppText accessibilityRole="header">
             {tActivity(form.editing ? 'activity.form.editTitle' : 'activity.form.newTitle')}
           </AppText>
           <AppText variant="caption" color="muted">
             {tActivity('activity.field.date')}
           </AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.space2 }}>
             <Button
               variant="secondary"
               label={t('date.prevDay')}
@@ -310,31 +313,24 @@ export function ActivityScreen() {
             <StatusBanner tone="error" message={problemText('activityDate') ?? ''} />
           ) : null}
           {conflict ? (
-            <View style={{ gap: 8 }}>
-              <StatusBanner tone="error" message={t('conflict.title')} />
+            <ConflictPanel
+              onReapply={() => {
+                const next = { ...form, baseRevision: conflict.current.revision };
+                setForm(next);
+                setConflict(null);
+                void submit(next);
+              }}
+              onDrop={() => {
+                setConflict(null);
+                open(conflict.current);
+                reload();
+              }}
+            >
               <AppText>{t('conflict.current')}</AppText>
               <AppText>{[conflict.current.kind, measuresText(conflict.current)].filter(Boolean).join(' · ')}</AppText>
               <AppText>{t('conflict.mine')}</AppText>
               <AppText>{typedText(conflict.mine)}</AppText>
-              <Button
-                label={t('conflict.reapply')}
-                onPress={() => {
-                  const next = { ...form, baseRevision: conflict.current.revision };
-                  setForm(next);
-                  setConflict(null);
-                  void submit(next);
-                }}
-              />
-              <Button
-                variant="secondary"
-                label={t('conflict.drop')}
-                onPress={() => {
-                  setConflict(null);
-                  open(conflict.current);
-                  reload();
-                }}
-              />
-            </View>
+            </ConflictPanel>
           ) : null}
           {saveState.kind === 'saving' ? <AppText color="muted">{t('state.saving')}</AppText> : null}
           {saveState.kind === 'unconfirmed' ? <StatusBanner message={t('state.unconfirmed')} /> : null}
@@ -350,7 +346,7 @@ export function ActivityScreen() {
         </View>
       ) : null}
       <AppText accessibilityRole="header">{tActivity('activity.listTitle')}</AppText>
-      {entries.status === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {entries.status === 'loading' ? <LoadingLine /> : null}
       {entries.status === 'error' ? (
         <>
           <StatusBanner tone="error" message={tActivity('activity.loadFailed')} />
@@ -365,15 +361,14 @@ export function ActivityScreen() {
               title={entry.kind}
               subtitle={[measuresText(entry), entry.note ?? ''].filter(Boolean).join(' · ')}
               trailing={
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space2 }}>
                   <Button variant="secondary" label={t('action.edit')} onPress={() => open(entry)} />
-                  <Button variant="secondary" label={t('action.delete')} onPress={() => setConfirm(entry)} />
+                  <Button variant="danger" label={t('action.delete')} onPress={() => setConfirm(entry)} />
                 </View>
               }
             />
           ))
         : null}
-      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <ConfirmDialog
         open={confirm !== null}
         title={tActivity('activity.deleteTitle')}

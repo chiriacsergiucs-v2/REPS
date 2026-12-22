@@ -14,10 +14,11 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useOnline } from '../../platform/network.ts';
 import { clientFoodHref, clientSessionHref } from '../routes.ts';
-import { LoadingLine, RetryLine, Section, useAccountGuard } from '../ui.tsx';
+import { LoadingLine, Section, useAccountGuard } from '../ui.tsx';
 import { clientLabel, dayText, sharedText, todayHere } from './format.ts';
 import { PreparationNote } from './prep-note.tsx';
 import { useTrainerConnection } from './use-trainer-connection.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Rows =
   | { status: 'loading' }
@@ -42,21 +43,23 @@ export function ClientScreen() {
   if (conn.status === 'missing') {
     return (
       <Screen>
-        <StatusBanner tone="error" message={t('error.denied')} />
         <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <StatusBanner tone="error" message={t('error.denied')} />
       </Screen>
     );
   }
   if (conn.status === 'error') {
     return (
       <Screen>
-        <RetryLine onRetry={reload} error={conn.error} />
+        <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
+        <RetryBlock onRetry={reload} error={conn.error} />
       </Screen>
     );
   }
   const c = conn.value;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <View>
         <AppText accessibilityRole="header" variant="title">
@@ -147,7 +150,7 @@ function Workouts({ connection, online }: { connection: Connection; online: bool
       ) : rows.status === 'loading' ? (
         <LoadingLine />
       ) : rows.status === 'error' ? (
-        <RetryLine
+        <RetryBlock
           error={rows.error}
           onRetry={() => {
             setRows({ status: 'loading' });

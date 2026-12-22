@@ -18,11 +18,11 @@ import {
   type FoodGoal,
   type MealSlot,
 } from '@reps/domain-food';
-import { addDays, type CivilDate } from '@reps/shared/time';
+import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, MenuButton, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { AccessibilityInfo, Alert, View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
@@ -36,17 +36,20 @@ import { loadedDays } from './loaded-days.ts';
 import { MoreLinks } from './MoreLinks.tsx';
 import { WaterSection } from './WaterSection.tsx';
 import { uniqueNames } from '../unique-names.ts';
-import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
+import { DayStepper } from './DayStepper.tsx';
+import { commandMessage, energyText, entriesText, entryName, entrySubtitle } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 /** The day's energy lines: nothing numeric for a day with no entries (AC-F017-05). */
 export function DayTotalsLines({ totals }: { totals: DayTotals }) {
+  const theme = useTheme();
   const lines = formatDayTotals(totals);
   if (lines.length === 0) return null;
   const count = lines.reduce((n, line) => n + line.entryCount, 0);
   const kcal = lines.find((line) => line.unit === 'kcal');
   const kj = lines.find((line) => line.unit === 'kJ');
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: theme.spacing.space1 }}>
       <AppText>
         {kcal
           ? t('food.day.total', { kcal: kcal.displayTotal, entries: entriesText(count) })
@@ -85,7 +88,6 @@ type Load =
   | { kind: 'offline' };
 
 export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate: (date: CivilDate) => void }) {
-  const theme = useTheme();
   const { accountId, online, today } = useJournalContext();
   const shown = date ?? today;
   // The result is stored with the date and account it belongs to; another key reads as loading (no stale day).
@@ -153,6 +155,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
     );
     if (!deleted.ok) return setWriteError(t(commandMessage(deleted.error)));
     setUndo(deleted.value);
+    AccessibilityInfo.announceForAccessibility(t('food.deleted'));
     reload();
   };
 
@@ -171,14 +174,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   return (
     <Screen scroll>
       <AppText variant="title">{t('food.day.title')}</AppText>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }}>
-        <Button variant="secondary" label={t('date.prevDay')} onPress={() => onDate(addDays(shown, -1))} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText>{shortDate(shown, today)}</AppText>
-        </View>
-        <Button variant="secondary" label={t('date.nextDay')} onPress={() => onDate(addDays(shown, 1))} />
-      </View>
-      {shown !== today ? <Button variant="secondary" label={t('date.today')} onPress={() => onDate(today)} /> : null}
+      <DayStepper date={shown} today={today} onChange={onDate} />
       {day ? <DayTotalsLines totals={day.totals} /> : null}
       {day ? <GoalLines goals={goals} date={shown} totals={day.totals} /> : null}
       {day && day.entries.length > 0 ? (
@@ -205,7 +201,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
           trailing={<Button variant="secondary" label={t('action.undoDelete')} onPress={() => void restore(undo)} />}
         />
       ) : null}
-      {load.kind === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {load.kind === 'loading' ? <LoadingLine /> : null}
       {load.kind === 'error' ? (
         <>
           <StatusBanner tone="error" message={readFailureText(load.error)} />
@@ -216,15 +212,12 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
       {day?.entries.map((entry, index) => {
         const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
-        const meta = [entryTime(entry), slotLabel, portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
-          .filter(Boolean)
-          .join(' · ');
         const startMove = FEATURE_F_103 && slots.length > 0 ? () => setMoving(entry.id) : undefined;
         return (
           <Fragment key={entry.id}>
             <ListRow
               title={entryName(entry)}
-              subtitle={entry.route === 'energy_only' ? `${meta} · ${t('food.entry.energyOnly')}` : meta}
+              subtitle={entrySubtitle(entry, [entryTime(entry), slotLabel])}
               onPress={() => foodRoutes.entry(entry.id)}
               onLongPress={startMove}
               trailing={

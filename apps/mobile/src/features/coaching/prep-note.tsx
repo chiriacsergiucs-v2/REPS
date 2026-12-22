@@ -5,13 +5,14 @@
 import { checkText, coachingData, TEXT_MAX_LENGTH, type PreparationNote } from '@reps/domain-coaching';
 import { t } from '@reps/i18n';
 import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
-import { AppText, Button, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, StatusBanner, Card } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { newOperationId } from '../../platform/features.ts';
-import { Card, LoadingLine, NoteField, RetryLine, Row, Section } from '../ui.tsx';
+import { LoadingLine, NoteField, Row, Section } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import { blockedTextReason, commandText } from './text.ts';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 type Editor = {
   text: string;
@@ -153,7 +154,7 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
           </>
         ) : loaded.status === 'error' && !answer ? (
           // A failed read is not "no note": offering to pin here could replace the cue the server holds.
-          <RetryLine onRetry={reload} error={loaded.error} />
+          <RetryBlock onRetry={reload} error={loaded.error} />
         ) : pinned ? (
           <>
             <AppText>{pinned.body}</AppText>
@@ -162,7 +163,7 @@ export function PreparationNote({ accountId, relationshipId }: { accountId: Acco
             </AppText>
             <Row>
               <Button label={t('action.edit')} variant="secondary" onPress={open} />
-              <Button label={t('prep.delete')} variant="secondary" onPress={confirmRemove} />
+              <Button label={t('prep.delete')} variant="danger" onPress={confirmRemove} />
             </Row>
           </>
         ) : loaded.status !== 'loading' || answer ? (

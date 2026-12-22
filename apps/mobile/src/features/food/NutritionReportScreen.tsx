@@ -16,11 +16,12 @@ import {
 } from '@reps/domain-food';
 import { err, ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, Loading, Screen, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, Screen, Surface, useTheme } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
 import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, UNIT_KEY } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type ReportRows = { totals: DayTotals[]; macros: DayMacros[]; nutrients: DayNutrients[] };
 
@@ -72,7 +73,7 @@ function Report({ today }: { today: CivilDate }) {
       </AppText>
       <AppText>{t('food.report.intro')}</AppText>
       <RangeControls range={range} today={today} showLabel={t('food.report.show')} />
-      {view.phase === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {view.phase === 'loading' ? <LoadingLine /> : null}
       {view.phase === 'empty' ? (
         <>
           <AppText>{rangeText(view.from, view.to)}</AppText>

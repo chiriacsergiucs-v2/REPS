@@ -15,17 +15,14 @@ import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { useLoad } from '../useLoad.ts';
+import { baseCommandMessage } from './forms.ts';
 
 const HISTORY = 5;
 
 function fastMessage(error: CommandError<FastError>): MessageKey {
+  const shared = baseCommandMessage(error);
+  if (shared) return shared;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'stale_revision':
       return 'conflict.title';
     case 'already_open':
@@ -34,8 +31,6 @@ function fastMessage(error: CommandError<FastError>): MessageKey {
       return 'food.fasting.endBeforeStart';
     case 'not_open':
       return 'food.fasting.notOpen';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }
@@ -67,6 +62,7 @@ function EditForm(props: {
   onSave(startedAt: Instant, endedAt: Instant | null): void;
   onCancel(): void;
 }) {
+  const theme = useTheme();
   const { fast, zone } = props;
   const [start, setStart] = useState(toLocalInput(fast.startedAt, zone));
   const [end, setEnd] = useState(fast.endedAt ? toLocalInput(fast.endedAt, zone) : '');
@@ -82,7 +78,7 @@ function EditForm(props: {
     props.onSave(startedAt, endedAt);
   };
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <DateField
         mode="datetime"
         label={t('food.fasting.startedAt')}

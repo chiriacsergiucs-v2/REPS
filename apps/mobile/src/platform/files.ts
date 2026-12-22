@@ -5,7 +5,7 @@
 // reaches the network (EN-5): expo-file-system's upload and download tasks are never called. Logs carry a code only,
 // never a file name or content (QG-05).
 import * as DocumentPicker from 'expo-document-picker';
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { logUnexpected } from '@reps/shared/logger';
 
@@ -19,6 +19,29 @@ const CSV_TYPES = [
 ];
 
 export type PickedFile = { name: string; bytes: Uint8Array };
+
+/** Deletes a CSV in the app's cache; a failure leaves it for the system to clear. */
+function removeCopy(file: File): void {
+  try {
+    file.delete();
+  } catch {
+    logUnexpected({ source: 'transfer.files', code: 'cache_delete_failed' });
+  }
+}
+
+/**
+ * Removes the exported CSV files from the app's cache (at sign-out). Not done right after sharing: the receiving app may
+ * still be reading the file when the sheet closes.
+ */
+export function clearExportedCsvFiles(): void {
+  try {
+    for (const entry of new Directory(Paths.cache).list()) {
+      if (entry instanceof File && entry.name.endsWith('.csv')) removeCopy(entry);
+    }
+  } catch {
+    logUnexpected({ source: 'transfer.files', code: 'cache_list_failed' });
+  }
+}
 
 /**
  * Opens the system file picker for one CSV file and reads its bytes on this device (C-TR-01). Resolves `null` when the
@@ -34,7 +57,9 @@ export async function pickCsvFile(): Promise<PickedFile | null | 'unreadable'> {
     if (picked.canceled) return null;
     const asset = picked.assets[0];
     if (!asset) return null;
-    const bytes = await new File(asset.uri).bytes();
+    const copy = new File(asset.uri);
+    const bytes = await copy.bytes();
+    removeCopy(copy); // the picker's copy of the journal file is not needed once read
     return { name: asset.name, bytes };
   } catch {
     logUnexpected({ source: 'transfer.import', code: 'file_read_failed' });

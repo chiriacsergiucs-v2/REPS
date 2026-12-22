@@ -22,24 +22,12 @@ import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { AMOUNT_UNIT_KEY, mlText, NUTRIENT_LABEL, WEEKDAY_KEY } from './shared.ts';
 import { useLoad } from '../useLoad.ts';
+import { baseCommandMessage } from './forms.ts';
 
 const WEEKDAYS = ['', '1', '2', '3', '4', '5', '6', '7'] as const;
 
 function targetMessage(error: CommandError<TargetError>): MessageKey {
-  switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
-    case 'invalid':
-      return 'food.targets.invalid';
-    case 'consent_required':
-      return 'consent.required';
-    default:
-      return 'error.generic';
-  }
+  return baseCommandMessage(error) ?? (error.kind === 'invalid' ? 'food.targets.invalid' : 'error.generic');
 }
 
 const dayText = (weekday: NutrientTarget['weekday']): string =>

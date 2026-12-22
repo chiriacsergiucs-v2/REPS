@@ -13,13 +13,14 @@ import {
 } from '@reps/domain-food';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Loading, Screen, StatusBanner } from '@reps/ui-native';
+import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback } from 'react';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { energyText } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type Ideas =
   { kind: 'noGoal' } | { kind: 'ready'; result: MealIdeasResult } | { kind: 'refused'; error: MealIdeasError };
@@ -59,7 +60,7 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
         {t('food.ideas.title')}
       </AppText>
       <AppText>{t('food.ideas.intro')}</AppText>
-      {load.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}
       {ideas?.kind === 'noGoal' ? (
         <>

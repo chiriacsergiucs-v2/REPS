@@ -6,7 +6,6 @@ import {
   foodPersonalFoods,
   foodServings,
   validatePersonalFood,
-  type EnergyUnit,
   type PersonalFoodBasis,
   type PersonalFoodDraft,
   type PersonalFoodError,
@@ -15,7 +14,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { IanaZone } from '@reps/shared/time';
-import { AppText, Button, ChoiceGroup, Loading, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useState } from 'react';
 import { pendingKey, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -26,11 +25,11 @@ import { FEATURE_F_030 } from '../feature-constants.ts';
 import { baseCommandMessage } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { ServingControls } from './ServingControls.tsx';
-import { BASIS_KEY, energyText, UNIT_KEY } from './shared.ts';
+import { BASIS_KEY, energyText, UNIT_KEY, UNITS } from './shared.ts';
 import { useHeldCommand } from './use-held-command.ts';
+import { LoadingLine } from '../ui.tsx';
 
 const BASES: ReadonlyArray<PersonalFoodBasis> = ['per_100_g', 'per_100_ml'];
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
 
 const EMPTY_DRAFT: PersonalFoodDraft = {
   name: '',
@@ -112,7 +111,7 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
       <AppText variant="title" accessibilityRole="header">
         {t('food.personal.title')}
       </AppText>
-      {foods.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {foods.status === 'loading' ? <LoadingLine /> : null}
       {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
       {foods.status === 'ready' && foods.value.length === 0 ? (
         <AppText color="muted">{t('food.personal.empty')}</AppText>

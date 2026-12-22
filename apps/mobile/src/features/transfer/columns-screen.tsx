@@ -1,14 +1,8 @@
 // Import 2/5, columns (SCR-051, F-023 step 3, E2; SM-5 row 4; native). Each field is a choice over the file's columns, with
 // the first non-empty cell of the chosen column as an example (original text). The unit comes from a column or is one fixed
 // unit for every row (BR-039). "Continuă" is disabled until the required fields are mapped and says which are missing.
-import type { LoadUnit } from '@reps/domain-transfer';
-import { t, type MessageKey } from '@reps/i18n';
-import { AppText, ChoiceGroup } from '@reps/ui-native';
-import { useEffect } from 'react';
-import { View } from 'react-native';
-import { TextField } from '@reps/ui-native';
-import { columnName, useTransferContext, WizardActions, WizardPage, type TransferContext } from './shared.tsx';
 import {
+  type LoadUnit,
   headerOf,
   loadInterpretationOf,
   missingFields,
@@ -18,6 +12,17 @@ import {
   type LoadDraft,
   type MappingDraft,
 } from '@reps/domain-transfer';
+import { t, type MessageKey } from '@reps/i18n';
+import { AppText, ChoiceGroup, TextField, useTheme } from '@reps/ui-native';
+import { View } from 'react-native';
+import {
+  columnName,
+  useStepRedirect,
+  useTransferContext,
+  WizardActions,
+  WizardPage,
+  type TransferContext,
+} from './shared.tsx';
 import { useWizard } from './wizard-hooks.ts';
 
 type ColumnField = 'date' | 'exercise' | 'load' | 'reps' | 'setOrder' | 'session' | 'unitColumn';
@@ -47,9 +52,10 @@ function ColumnSelect({
   header: ReadonlyArray<string> | null;
   onChange: (column: number | null) => void;
 }) {
+  const theme = useTheme();
   const example = value === null ? '' : sample(value);
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: theme.spacing.space1 }}>
       <ChoiceGroup<string>
         layout="stack"
         legend={label}
@@ -78,9 +84,7 @@ export function ColumnsScreen() {
 function ColumnsStep({ ctx }: { ctx: TransferContext }) {
   const state = useWizard(ctx.accountId);
   const ready = stepReady(state, 2);
-  useEffect(() => {
-    if (!ready) ctx.nav.go(ctx.nav.file, { replace: true });
-  }, [ready, ctx.nav]);
+  useStepRedirect(ready, ctx.nav);
   const table = tableOf(state);
   if (!ready || !table) return null;
 
@@ -118,7 +122,11 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
   };
 
   return (
-    <WizardPage step={2} heading={t('import.mapTitle')}>
+    <WizardPage
+      step={2}
+      heading={t('import.mapTitle')}
+      back={state.phase === 'editing' ? () => ctx.nav.go(ctx.nav.file) : undefined}
+    >
       {select('date', 'import.field.date')}
       {select('exercise', 'import.field.exercise')}
       {select('load', 'import.field.load')}
@@ -181,13 +189,7 @@ function ColumnsStep({ ctx }: { ctx: TransferContext }) {
       {select('reps', 'import.field.reps')}
       {select('setOrder', 'import.field.order')}
       {select('session', 'import.field.session')}
-      <WizardActions
-        ctx={ctx}
-        state={state}
-        back={ctx.nav.file}
-        onContinue={() => ctx.nav.go(ctx.nav.exercises)}
-        blockedReason={message}
-      />
+      <WizardActions ctx={ctx} state={state} onContinue={() => ctx.nav.go(ctx.nav.exercises)} blockedReason={message} />
     </WizardPage>
   );
 }

@@ -3,7 +3,7 @@
 import { formatCountdown, restCountdown, type WorkoutDraft } from '@reps/domain-strength';
 import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
-import { AppText, Button } from '@reps/ui-native';
+import { AppText, Button, useTheme } from '@reps/ui-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRestEndHaptic, useScreenAwake } from '../../platform/rest-alerts.ts';
@@ -14,6 +14,7 @@ export function RestCountdown(props: {
   /** Absent while the draft is read-only. */
   onStop?: (() => void) | undefined;
 }) {
+  const theme = useTheme();
   const { run, now, onStop } = props;
   const [tick, setTick] = useState(() => now());
   useEffect(() => {
@@ -24,7 +25,7 @@ export function RestCountdown(props: {
   useScreenAwake(!countdown.done);
   useRestEndHaptic(countdown.done ? Date.parse(run.startedAt) + run.durationSeconds * 1000 : null, Date.parse(tick));
   return (
-    <View accessibilityRole="timer" style={{ gap: 8 }}>
+    <View accessibilityRole="timer" style={{ gap: theme.spacing.space2 }}>
       <AppText accessibilityLiveRegion={countdown.done ? 'polite' : 'none'}>
         {countdown.done ? t('timer.done') : t('timer.running', { time: formatCountdown(countdown.remainingSeconds) })}
       </AppText>

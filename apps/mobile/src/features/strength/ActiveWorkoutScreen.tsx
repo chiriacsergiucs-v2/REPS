@@ -36,9 +36,10 @@ import {
   Screen,
   StatusBanner,
   TextField,
+  useTheme,
 } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
 import { FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
@@ -50,6 +51,7 @@ import { PreviousSetLabel } from './PreviousSetLabel.tsx';
 import { RestCountdown } from './RestCountdown.tsx';
 import { EMPTY, SetFields, toForm, type FormValues } from './SetFields.tsx';
 import { commandText, setSummary, shortDate } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 /** C-ST-02 over the typed name: the exercises of the person, a search and the way to create one (online only). */
 function ExercisePicker(props: {
@@ -59,6 +61,7 @@ function ExercisePicker(props: {
   onCreated: (exercise: Exercise) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const { exercises, online, onPick, onCreated, onClose } = props;
   const { accountId } = useJournalContext();
   const [query, setQuery] = useState('');
@@ -78,7 +81,7 @@ function ExercisePicker(props: {
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <TextField label={t('picker.search')} value={query} autoCapitalize="none" onChangeText={setQuery} />
       {exercises.length === 0 && typed === '' ? <AppText color="muted">{t('picker.empty')}</AppText> : null}
       {typed !== '' && matches.length === 0 ? <AppText color="muted">{t('picker.noMatch')}</AppText> : null}
@@ -101,6 +104,7 @@ function RestTimerPanel(props: {
   onChanged: (timer: RestTimer) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const { exercise, timer, onChanged, onClose } = props;
   const { accountId } = useJournalContext();
   const seconds = timer?.durationSeconds ?? null;
@@ -134,7 +138,7 @@ function RestTimerPanel(props: {
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <Checkbox label={t('timer.enable')} checked={enabled} onChange={setEnabled} />
       <AppText variant="caption" color="muted">
         {t('timer.duration')}
@@ -158,6 +162,7 @@ type Panel =
   | null;
 
 export function ActiveWorkoutScreen() {
+  const theme = useTheme();
   const { accountId, online, now, zone } = useJournalContext();
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -248,12 +253,13 @@ export function ActiveWorkoutScreen() {
   if (draft === 'loading')
     return (
       <Screen>
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <LoadingLine />
       </Screen>
     );
   if (draft === 'unreadable') {
     return (
       <Screen>
+        <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
         <AppText variant="title">{t('active.title')}</AppText>
         <StatusBanner tone="error" message={t('workouts.draftUnreadable')} />
       </Screen>
@@ -262,7 +268,7 @@ export function ActiveWorkoutScreen() {
   if (draft === null)
     return (
       <Screen>
-        <AppText color="muted">{t('state.loading')}</AppText>
+        <LoadingLine />
       </Screen>
     );
   const active = draft;
@@ -273,6 +279,8 @@ export function ActiveWorkoutScreen() {
   const choose = async (exercise: Exercise) => {
     setPanel(null);
     setCurrent({ id: exercise.id, name: exercise.name });
+    // The set form opens further down the screen than the press.
+    AccessibilityInfo.announceForAccessibility(t('active.setForm', { exercise: exercise.name }));
     setProblems([]);
     const seq = ++chooseSeq.current;
     const prefill = await strengthData.resumePrefill(exercise.id, active);
@@ -317,6 +325,7 @@ export function ActiveWorkoutScreen() {
   const removeSet = async (set: DraftSet) => {
     if (!(await updateDraft((latest) => deleteSet(latest, set.id)))) return;
     setUndo(set);
+    AccessibilityInfo.announceForAccessibility(t('active.setDeleted'));
   };
 
   const restore = async (set: DraftSet) => {
@@ -390,6 +399,7 @@ export function ActiveWorkoutScreen() {
 
   return (
     <Screen scroll>
+      <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />
       <AppText variant="title">{t('active.title')}</AppText>
       {frozen ? <StatusBanner message={t('workouts.unconfirmedCard')} /> : null}
       {frozen ? <AppText>{t('active.unconfirmedReadOnly')}</AppText> : null}
@@ -403,7 +413,7 @@ export function ActiveWorkoutScreen() {
         />
       ) : null}
       {settingsFailed ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: theme.spacing.space2 }}>
           <StatusBanner tone="error" message={tAuditW3('active.settingsFailed')} />
           <Button
             variant="secondary"
@@ -420,7 +430,7 @@ export function ActiveWorkoutScreen() {
         const exercise = exerciseOf(exerciseId, exerciseName);
         const reminder = reminders.find((r) => r.exerciseId === exerciseId && r.deletedAt === null);
         return (
-          <View key={exerciseId} style={{ gap: 8 }}>
+          <View key={exerciseId} style={{ gap: theme.spacing.space2 }}>
             <AppText>{exercise.name}</AppText>
             {reminder ? <AppText color="muted">{t('reminder.cue', { text: reminder.body })}</AppText> : null}
             {reminder ? (
@@ -461,7 +471,7 @@ export function ActiveWorkoutScreen() {
                 />
               ))}
             {readOnly ? null : (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: theme.spacing.space2 }}>
                 {current?.id !== exerciseId ? (
                   <Button
                     variant="secondary"
@@ -494,7 +504,7 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!readOnly && current ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: theme.spacing.space2 }}>
           <AppText accessibilityRole="header" accessibilityLabel={t('active.setForm', { exercise: current.name })}>
             {current.name}
           </AppText>
@@ -508,7 +518,7 @@ export function ActiveWorkoutScreen() {
       {!readOnly && panel ? (
         <BottomSheet open title={panelTitle(panel)} onClose={() => setPanel(null)}>
           {panel?.kind === 'edit' ? (
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: theme.spacing.space2 }}>
               <SetFields
                 values={panel.values}
                 problems={panel.problems}
@@ -559,7 +569,10 @@ export function ActiveWorkoutScreen() {
               onChanged={(reminder) =>
                 setReminders((all) => [...all.filter((r) => r.exerciseId !== reminder.exerciseId), reminder])
               }
-              onRemoved={setRemovedReminder}
+              onRemoved={(reminder) => {
+                setRemovedReminder(reminder);
+                AccessibilityInfo.announceForAccessibility(t('reminder.removed'));
+              }}
               onClose={() => setPanel(null)}
             />
           ) : null}
@@ -623,7 +636,7 @@ export function ActiveWorkoutScreen() {
         disabled={busy || active.sets.length === 0}
         onPress={() => void finish()}
       />
-      {readOnly ? null : <Button variant="secondary" label={t('active.discard')} onPress={confirmDiscard} />}
+      {readOnly ? null : <Button variant="danger" label={t('active.discard')} onPress={confirmDiscard} />}
     </Screen>
   );
 }

@@ -8,7 +8,7 @@ import { t, type MessageKey } from '@reps/i18n';
 import { tWidgets } from '@reps/i18n/widgets';
 import { FOOD_TODAY, WORKOUT_START } from '@reps/shared/dashboard-specs';
 import { MY_CLIENTS, PENDING_INVITATIONS } from '@reps/shared/dashboard-specs-trainer';
-import { AppText, Button, ListRow } from '@reps/ui-native';
+import { AppText, Button, ListRow, useTheme } from '@reps/ui-native';
 import type { AccountId } from '@reps/shared/ids';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -17,11 +17,13 @@ import { DayTotalsLines } from '../food/DayScreen.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { clientHref, foodRoutes, strengthRoutes } from '../routes.ts';
 import { clientLabel, sharedText } from '../coaching/format.ts';
-import { LoadingLine, RetryLine } from '../ui.tsx';
+import { LoadingLine } from '../ui.tsx';
 import { useLoad } from '../useLoad.ts';
 import type { NativeViews } from './Host.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 function FoodToday() {
+  const theme = useTheme();
   const { accountId, today } = useJournalContext();
   const read = useCallback(
     () =>
@@ -32,9 +34,9 @@ function FoodToday() {
   );
   const [day, reload] = useLoad(read);
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       {day.status === 'loading' ? <LoadingLine /> : null}
-      {day.status === 'error' ? <RetryLine onRetry={reload} error={day.error} /> : null}
+      {day.status === 'error' ? <RetryBlock onRetry={reload} error={day.error} /> : null}
       {day.status === 'ready' && day.value.entries.length === 0 ? <AppText>{t('journal.food.empty')}</AppText> : null}
       {day.status === 'ready' ? <DayTotalsLines totals={day.value.totals} /> : null}
       <Button label={t('journal.addFood')} onPress={() => foodRoutes.addLabel(today)} />
@@ -45,11 +47,12 @@ function FoodToday() {
 
 /** CMP-134: start or resume. An unconfirmed or unreadable draft is handled on the Workouts tab. */
 function WorkoutStart() {
+  const theme = useTheme();
   const { accountId, now, zone } = useJournalContext();
   const [draft, reload] = useLoad(() => strengthData.loadDraft(accountId as AccountId), { key: accountId });
   const [message, setMessage] = useState<MessageKey | null>(null);
   if (draft.status === 'loading') return <LoadingLine />;
-  if (draft.status === 'error') return <RetryLine onRetry={reload} error={draft.error} />;
+  if (draft.status === 'error') return <RetryBlock onRetry={reload} error={draft.error} />;
   if (draft.value) {
     return draft.value.status === 'unconfirmed' ? (
       <Button label={t('nav.workouts')} onPress={() => strengthRoutes.workouts()} />
@@ -73,7 +76,7 @@ function WorkoutStart() {
     );
   };
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <Button label={t('journal.startWorkout')} onPress={() => void start()} />
       {message ? <AppText accessibilityRole="alert">{t(message)}</AppText> : null}
     </View>
@@ -81,22 +84,23 @@ function WorkoutStart() {
 }
 
 function MyClients() {
+  const theme = useTheme();
   const router = useRouter();
   const read = useCallback(() => consentData.listMyConnections(), []);
   const [connections, reload] = useLoad(read);
   if (connections.status === 'loading') return <LoadingLine />;
-  if (connections.status === 'error') return <RetryLine onRetry={reload} error={connections.error} />;
+  if (connections.status === 'error') return <RetryBlock onRetry={reload} error={connections.error} />;
   const clients = connections.value.filter((c) => c.myPosition === 'trainer');
   if (clients.length === 0) {
     return (
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: theme.spacing.space2 }}>
         <AppText>{t('conn.noClients')}</AppText>
         <Button label={t('conn.invite')} variant="secondary" onPress={() => router.push('/invite')} />
       </View>
     );
   }
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       {clients.map((c) => (
         <ListRow
           key={c.relationshipId}
@@ -114,7 +118,7 @@ function PendingInvitations() {
   const read = useCallback(() => consentData.listPendingInvitations(), []);
   const [pending, reload] = useLoad(read);
   if (pending.status === 'loading') return <LoadingLine />;
-  if (pending.status === 'error') return <RetryLine onRetry={reload} error={pending.error} />;
+  if (pending.status === 'error') return <RetryBlock onRetry={reload} error={pending.error} />;
   if (pending.value.length === 0) return <AppText>{tWidgets('trainerWidgets.pending.none')}</AppText>;
   return (
     <ListRow title={t('conn.pending', { n: String(pending.value.length) })} onPress={() => router.push('/pending')} />

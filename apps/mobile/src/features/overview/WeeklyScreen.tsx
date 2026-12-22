@@ -13,10 +13,11 @@ import { readFailureText } from '../read-failure.ts';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { Part } from './Part.tsx';
+import { LoadingLine } from '../ui.tsx';
 
 const count = (n: number): string => new Intl.NumberFormat(LOCALE).format(n);
 
-const loading = () => <AppText color="muted">{t('state.loading')}</AppText>;
+const loading = () => <LoadingLine />;
 const failed = (error: unknown, onRetry: () => void) => {
   const read = error as { kind: string };
   return <RetryBlock text={readFailureText(read, t('weekly.loadFailed'))} onRetry={onRetry} />;

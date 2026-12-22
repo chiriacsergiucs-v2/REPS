@@ -17,7 +17,7 @@ import {
 } from '@reps/domain-strength';
 import { parseDecimalRo, type Decimal } from '@reps/shared/decimal';
 import type { AccountId } from '@reps/shared/ids';
-import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useAnnounce } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, StatusBanner, TextField, useAnnounce, useTheme } from '@reps/ui-native';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -33,6 +33,7 @@ export function RenamePanel(props: {
   onRenamed: (exercise: Exercise) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const { exercise, onRenamed, onClose } = props;
   const { accountId } = useJournalContext();
   const [text, setText] = useState(exercise.name);
@@ -63,7 +64,7 @@ export function RenamePanel(props: {
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <TextField
         label={t('rename.label')}
         value={text}
@@ -99,6 +100,7 @@ export function ReminderPanel(props: {
   onRemoved: (reminder: Reminder) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const { exercise, reminder, onChanged, onRemoved, onClose } = props;
   const { accountId } = useJournalContext();
   const live = reminder && reminder.deletedAt === null ? reminder : null;
@@ -148,7 +150,7 @@ export function ReminderPanel(props: {
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <AppText variant="caption" color="muted">
         {t('reminder.private')}
       </AppText>
@@ -172,6 +174,7 @@ export function PlatesPanel(props: {
   onSaved: (equipment: Equipment) => void;
   onClose: () => void;
 }) {
+  const theme = useTheme();
   const { equipment, initialTarget, onSaved, onClose } = props;
   const { accountId } = useJournalContext();
   const [unit, setUnit] = useState<LoadUnit | null>(equipment?.unit ?? initialTarget.unit);
@@ -264,7 +267,7 @@ export function PlatesPanel(props: {
   useAnnounce(result ? resultLines(result).join(', ') : null);
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: theme.spacing.space2 }}>
       <ChoiceGroup legend={t('set.unit')} value={unit} options={unitOptions} onChange={setUnit} />
       <TextField label={t('plates.bar')} value={bar} keyboardType="decimal-pad" onChangeText={setBar} />
       <ChoiceGroup
@@ -288,7 +291,7 @@ export function PlatesPanel(props: {
         {t('plates.pairs')}
       </AppText>
       {pairs.map((pair, index) => (
-        <View key={index} style={{ gap: 8 }}>
+        <View key={index} style={{ gap: theme.spacing.space2 }}>
           <TextField
             label={t('plates.pairMass')}
             value={pair.mass}
@@ -316,7 +319,7 @@ export function PlatesPanel(props: {
       <TextField label={t('plates.target')} value={target} keyboardType="decimal-pad" onChangeText={setTarget} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {result ? (
-        <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+        <View accessibilityLiveRegion="polite" style={{ gap: theme.spacing.space1 }}>
           {resultLines(result).map((line) => (
             <AppText key={line}>{line}</AppText>
           ))}

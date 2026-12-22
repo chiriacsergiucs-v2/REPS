@@ -17,6 +17,7 @@ import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
 import { finishEffect, isFrozen } from './finish-effect.ts';
 import { setsText, shortDate } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 const PAGE = 20;
@@ -138,7 +139,7 @@ export function WorkoutsScreen() {
   return (
     <Screen scroll>
       <AppText variant="title">{t('workouts.title')}</AppText>
-      {draft === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {draft === 'loading' ? <LoadingLine /> : null}
       {draft === 'unreadable' ? <StatusBanner tone="error" message={t('workouts.draftUnreadable')} /> : null}
       {current && current.status === 'unconfirmed' ? (
         <>
@@ -158,7 +159,7 @@ export function WorkoutsScreen() {
         <Button variant="secondary" label={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
       ) : null}
       <AppText variant="body">{t('workouts.history')}</AppText>
-      {sessions === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
+      {sessions === 'loading' ? <LoadingLine /> : null}
       {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <AppText color="muted">{t('workouts.empty')}</AppText> : null}
       {Array.isArray(sessions)

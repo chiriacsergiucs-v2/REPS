@@ -2,50 +2,27 @@
 // nutrition grant stands (labelled as the trainer's), and the form to set the own goal. The save is confirmed before the list
 // changes (F-004). Amounts only: nothing is suggested, computed or prefilled, and no reference value is coded.
 import { t, type MessageKey } from '@reps/i18n';
-import {
-  foodData,
-  resolveGoal,
-  validateGoalInput,
-  type EnergyUnit,
-  type FoodGoal,
-  type GoalInput,
-} from '@reps/domain-food';
-import { AppText, Button, ChoiceGroup, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { foodData, resolveGoal, validateGoalInput, type FoodGoal, type GoalInput } from '@reps/domain-food';
+import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
-import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes } from '../routes.ts';
 import { TargetsSection } from './TargetsSection.tsx';
-import { energyText, UNIT_KEY } from './shared.ts';
-
-const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
-
-type Draft = {
-  energy: string;
-  unit: EnergyUnit | null;
-  proteinG: string;
-  fatG: string;
-  carbohydrateG: string;
-  effectiveFrom: string;
-};
+import { energyText } from './shared.ts';
+import { baseCommandMessage } from './forms.ts';
+import { emptyGoalDraft, GoalFields, type GoalDraft } from './GoalFields.tsx';
 
 /** The message of a failed goal command (QG-15). */
 function goalMessage(error: CommandError<{ kind: string }>): MessageKey {
+  const shared = baseCommandMessage(error);
+  if (shared) return shared;
   switch (error.kind) {
-    case 'offline':
-      return 'error.offlineWrite';
-    case 'unconfirmed':
-      return 'food.form.unconfirmed';
-    case 'unauthenticated':
-      return 'auth.expired';
     case 'denied':
       return 'error.denied';
     case 'invalid':
       return 'food.goals.invalid';
-    case 'consent_required':
-      return 'consent.required';
     default:
       return 'error.generic';
   }
@@ -56,14 +33,7 @@ export function GoalsScreen() {
   const [goals, setGoals] = useState<FoodGoal[] | null>(null);
   const [failed, setFailed] = useState<{ error: { readonly kind: string } } | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [draft, setDraft] = useState<Draft>({
-    energy: '',
-    unit: null,
-    proteinG: '',
-    fatG: '',
-    carbohydrateG: '',
-    effectiveFrom: today,
-  });
+  const [draft, setDraft] = useState<GoalDraft>(() => emptyGoalDraft(today));
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
@@ -83,7 +53,7 @@ export function GoalsScreen() {
   }, [attempt]);
 
   if (accountId === null) return null;
-  const update = (next: Partial<Draft>) => {
+  const update = (next: Partial<GoalDraft>) => {
     setSaved(false);
     setMessage(null);
     setDraft((d) => ({ ...d, ...next }));
@@ -120,42 +90,7 @@ export function GoalsScreen() {
       {trainer ? (
         <AppText>{t('food.goals.trainer', { energy: energyText(trainer.energy.value, trainer.energy.unit) })}</AppText>
       ) : null}
-      <TextField
-        label={t('food.goals.energy')}
-        value={draft.energy}
-        keyboardType="decimal-pad"
-        onChangeText={(energy) => update({ energy })}
-      />
-      <ChoiceGroup
-        legend={t('food.form.unit')}
-        value={draft.unit}
-        options={UNITS.map((u) => ({ value: u, label: t(UNIT_KEY[u]) }))}
-        onChange={(unit) => update({ unit })}
-      />
-      <TextField
-        label={t('food.goals.protein')}
-        value={draft.proteinG}
-        keyboardType="decimal-pad"
-        onChangeText={(proteinG) => update({ proteinG })}
-      />
-      <TextField
-        label={t('food.goals.carbs')}
-        value={draft.carbohydrateG}
-        keyboardType="decimal-pad"
-        onChangeText={(carbohydrateG) => update({ carbohydrateG })}
-      />
-      <TextField
-        label={t('food.goals.fat')}
-        value={draft.fatG}
-        keyboardType="decimal-pad"
-        onChangeText={(fatG) => update({ fatG })}
-      />
-      <DateField
-        label={t('food.goals.from')}
-        initial={today}
-        value={draft.effectiveFrom}
-        onChange={(effectiveFrom) => update({ effectiveFrom })}
-      />
+      <GoalFields draft={draft} today={today} onChange={update} />
       {message ? <StatusBanner tone="error" message={message} /> : null}
       {saved ? <StatusBanner message={t('food.goals.saved')} /> : null}
       <Button label={t('food.goals.save')} onPress={() => void submit()} />

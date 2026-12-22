@@ -15,6 +15,7 @@ import { newOperationId } from '../../platform/commands.ts';
 import { useOnline } from '../../platform/network.ts';
 import { webRoot } from '../../platform/web-origin.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
+import { RetryBlock } from '../RetryBlock.tsx';
 
 export function InviteScreen() {
   const router = useRouter();
@@ -35,18 +36,24 @@ export function InviteScreen() {
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
   const [withheld, setWithheld] = useState<Uuid | null>(null);
 
+  // A create waits for the profile: without it an account with no display name would invite without one (D-318).
+  const [profileError, setProfileError] = useState<{ kind: string } | null>(null);
+  const [profileAttempt, setProfileAttempt] = useState(0);
+
   useEffect(() => {
     let live = true;
     void identity.getMyProfile().then((profile) => {
-      if (live) setAskName(profile.ok ? (profile.value.displayName ?? '').trim() === '' : null);
+      if (!live) return;
+      if (profile.ok) setAskName((profile.value.displayName ?? '').trim() === '');
+      else setProfileError(profile.error);
     });
     return () => {
       live = false;
     };
-  }, [identity]);
+  }, [identity, profileAttempt]);
 
   const create = async () => {
-    if (busy) return;
+    if (busy || askName === null) return;
     const next: typeof errors = {};
     if (askName && name.trim() === '') next.name = t('invite.nameRequired');
     if (label.trim() === '') next.label = t('invite.labelRequired');
@@ -134,6 +141,7 @@ export function InviteScreen() {
   const nameLocked = busy || unconfirmed;
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       <AppText variant="title">{t('invite.title')}</AppText>
       {issued ? (
         <>
@@ -186,12 +194,20 @@ export function InviteScreen() {
           {errors.form ? <StatusBanner tone="error" message={errors.form} /> : null}
           <Button
             label={errors.form === t('state.unconfirmed') ? t('action.retry') : t('invite.create')}
-            disabled={busy}
+            disabled={busy || askName === null}
             onPress={() => void create()}
           />
+          {askName === null && profileError ? (
+            <RetryBlock
+              error={profileError}
+              onRetry={() => {
+                setProfileError(null);
+                setProfileAttempt((n) => n + 1);
+              }}
+            />
+          ) : null}
         </>
       )}
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
     </Screen>
   );
 }

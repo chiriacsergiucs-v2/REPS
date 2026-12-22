@@ -12,7 +12,7 @@ import {
 } from '@reps/domain-food';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { parseCivilDate, type CivilDate, type IanaZone } from '@reps/shared/time';
-import { AppText, Button, Checkbox, Loading, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
+import { AppText, Button, Checkbox, Screen, Surface, TextField, useTheme } from '@reps/ui-native';
 import { useCallback, useRef, useState } from 'react';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
@@ -24,6 +24,7 @@ import { DayTotalsLines } from './DayScreen.tsx';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { energyText, entriesText, entryName, portionText } from './shared.ts';
+import { LoadingLine } from '../ui.tsx';
 
 function failMessage(error: CommandError<{ kind: string }>): MessageKey {
   return baseCommandMessage(error) ?? (error.kind === 'not_found' ? 'food.detail.missing' : 'error.generic');
@@ -93,7 +94,7 @@ function SavedMeals(props: Common) {
       />
       <NoteLine note={status} />
       {dayAfterLog ? <DayTotalsLines totals={dayAfterLog.totals} /> : null}
-      {meals.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {meals.status === 'loading' ? <LoadingLine /> : null}
       {meals.status === 'error' ? <RetryBlock error={meals.error} onRetry={reload} /> : null}
       {meals.status === 'ready' && meals.value.length === 0 ? (
         <AppText color="muted">{t('food.savedMeal.empty')}</AppText>
@@ -175,7 +176,7 @@ function SaveSection({ accountId, online, today, date: initialDate, onSaved }: C
           setPicked(new Set());
         }}
       />
-      {load.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
+      {load.status === 'loading' ? <LoadingLine /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reloadDay} /> : null}
       {load.status === 'ready' && saveable.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
       {saveable.map((entry) => (

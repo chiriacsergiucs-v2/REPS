@@ -61,6 +61,7 @@ export function InvitationCodeScreen() {
 
   return (
     <Screen scroll>
+      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
       <AppText variant="title">{t('code.title')}</AppText>
       <TextField
         label={t('code.label')}
@@ -74,7 +75,6 @@ export function InvitationCodeScreen() {
         {...(error ? { errorText: error } : {})}
       />
       <Button label={busy ? t('state.loading') : t('action.continue')} disabled={busy} onPress={() => void submit()} />
-      <Button label={t('action.back')} variant="secondary" onPress={() => router.back()} />
     </Screen>
   );
 }

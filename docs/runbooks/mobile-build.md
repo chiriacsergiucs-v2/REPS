@@ -139,8 +139,7 @@ token and the Task 711 identifiers; none has been made.
 | `apps/mobile/eas.json` `submit.*.ios.ascAppId` | `[ASC_APP_ID]` |
 | `apps/mobile/assets/*.png` | Placeholder icon, adaptive icon, monochrome icon and splash mark generated from the token colours (a brand-green disc on the dark page colour); no artwork exists yet |
 
-Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the Supabase
-auth redirect URL for `reps://` (Task 712), the minimum supported OS versions (Question 171) and the native build number
+Also owner decisions that are not made here: the iOS export-compliance declaration (`usesNonExemptEncryption`), the minimum supported OS versions (Question 171) and the native build number
 against the server's minimum-version check (C-PL-05, D-450: the app sends the native build number, 0 when it is not a
 whole number).
 
@@ -149,8 +148,7 @@ whole number).
 Nothing here was run on a device, a simulator, EAS or a store: only the Metro bundles for both platforms, the type check
 and the lint. Unverified: the app starting on Android and iPhone; Hermes and `Intl` (`t()` uses `Intl.PluralRules` at load);
 `@supabase/supabase-js` in React Native (URL handling); `crypto.randomUUID` for operation ids (`newOperationId` in `@reps/backend` calls it; React Native does not define it in the installed Expo, Task 720); `expo-secure-store` value size for a session (an iOS 2048-byte note is not in the installed package's source or docs, whose changelog says the byte-limit warning was removed; unverified); the link from the
-sign-in email opening the app (the redirect URL is not allowed in the Supabase auth settings yet; the handler for a link
-that arrives while the app is running is built, Task 712, and untested on a device); EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
+EAS CLI honouring `EXPO_NO_TELEMETRY`; and the EAS profiles
 themselves.
 
 ## Coaching and transfer screens (Task 709)

@@ -63,7 +63,8 @@ export function SessionProvider({
   const resendWhenSupported = useCallback(
     (accountId: AccountId) => {
       void checkVersion().then((supported) => {
-        if (supported) void resendAndKeep(accountId);
+        // Not for an account that left while the version check ran.
+        if (supported && accountRef.current?.id === accountId) void resendAndKeep(accountId);
       });
     },
     [checkVersion],
@@ -95,6 +96,7 @@ export function SessionProvider({
   const dropExpired = useCallback(() => {
     accountRef.current = null;
     clearImportSession();
+    clearExportedCsvFiles(); // the exported journal files hold the leaver's data
     loadedDays.clear();
     setAccount(null);
     setExpired(true);
@@ -124,6 +126,8 @@ export function SessionProvider({
       setExpired(false);
       accountRef.current = toAccount(session);
       setAccount(accountRef.current);
+      // G-133 (D-472): an account that expired earlier in this run leaves no import records to the next one.
+      void transferData.purgeImportRecordsExcept(session.accountId);
       resendWhenSupported(session.accountId);
     },
     [resendWhenSupported],

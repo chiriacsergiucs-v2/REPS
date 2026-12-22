@@ -1,0 +1,29 @@
+// One screen state checked in light and dark at the given widths: no horizontal page scroll (T-195) and no axe-core
+// violation (T-191; the context needs `bypassCSP`). Target sizes (T-196) are not asserted: the repo carries no button or
+// navigation style, so they measure 20 to 21 px high (see planning/test-gaps.md). The caller first
+// asserts the landmark heading of the state, so an empty page cannot pass.
+import type { Page } from '@playwright/test';
+import { axeViolations, overflow } from './a11y.ts';
+
+export async function screenProblems(page: Page, screen: string, widths: readonly number[] = [320]): Promise<string[]> {
+  const problems: string[] = [];
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 });
+      const where = `${screen} ${width} px ${theme}`;
+      const over = await overflow(page);
+      if (over > 0) problems.push(`${where}: ${over} px horizontal overflow`);
+      for (const violation of await axeViolations(page)) problems.push(`${where}: ${violation}`);
+    }
+  }
+  return problems;
+}
+
+/** Closes the weekly recall dialog whenever it opens over the screen under test (a new account meets it). */
+export async function dismissRecall(page: Page): Promise<void> {
+  const recall = page.getByRole('dialog').filter({ hasText: 'Vezi săptămâna' });
+  await page.addLocatorHandler(recall, async () => {
+    await recall.getByRole('button', { name: 'Închide' }).first().click();
+  });
+}

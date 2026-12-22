@@ -82,6 +82,44 @@ describe('T-174 mobile area (Task 705)', () => {
   });
 });
 
+// Audit mobile W4 (L-19): the V1 domain matrix applies to apps/mobile/src/features/<domain>/ too.
+describe('T-174 domain matrix between mobile feature folders', () => {
+  const feature = (domain: string) => `apps/mobile/src/features/${domain}/thing.ts`;
+  const things = {
+    [feature('food')]: 'export const a = 1;',
+    [feature('strength')]: 'export const b = 1;',
+    [feature('coaching')]: 'export const c = 1;',
+    'packages/domain-strength/src/index.ts': 'export {};',
+  };
+
+  test('N: a folder reaching another domain folder or package outside the matrix is reported', () => {
+    for (const [file, specifier, edge] of [
+      ['apps/mobile/src/features/food/x.ts', '../strength/thing.ts', 'food → strength'],
+      ['apps/mobile/src/features/food/x.ts', '@reps/domain-strength', 'food → strength'],
+      // The matrix is one-way: coaching reaches strength, never the reverse.
+      ['apps/mobile/src/features/strength/x.ts', '../coaching/thing.ts', 'strength → coaching'],
+    ] as const) {
+      expect(details(plus({ ...things, [file]: `import '${specifier}';` })), `${file} → ${specifier}`).toEqual([
+        expect.stringContaining(`EN-1/EN-2: ${file} imports '${specifier}': ${edge} is not a V1 TypeScript edge`),
+      ]);
+    }
+  });
+
+  test('P: a matrix edge, the own folder and a composing folder are allowed', () => {
+    expect(
+      checkBoundaries(
+        plus({
+          ...things,
+          'apps/mobile/src/features/coaching/x.ts':
+            "import '../strength/thing.ts';\nimport '../food/thing.ts';\nimport '@reps/domain-strength';",
+          'apps/mobile/src/features/food/x.ts': "import './thing.ts';",
+          'apps/mobile/src/features/dashboard/x.ts': "import '../food/thing.ts';\nimport '../strength/thing.ts';",
+        }),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('T-174 packages/ui-native and packages/tokens (Task 705)', () => {
   test('N: @reps/ui-native importing @reps/i18n, @reps/backend or a domain is reported (text comes in through props)', () => {
     for (const specifier of ['@reps/i18n', '@reps/backend', '@reps/device', '@reps/shared/result']) {

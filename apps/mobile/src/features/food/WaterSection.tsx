@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { readFailureText } from '../read-failure.ts';
 import { mlText } from './shared.ts';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
@@ -51,13 +52,18 @@ export function WaterSection({
   const theme = useTheme();
   const { zone, online } = useJournalContext();
   // The result is stored with the date and account it belongs to; another key reads as loading.
-  const [stored, setStored] = useState<{ key: string; day: WaterDay | null } | null>(null);
+  const [stored, setStored] = useState<{
+    key: string;
+    day: WaterDay | null;
+    error?: { readonly kind: string };
+  } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [undo, setUndo] = useState<WaterEntry | null>(null);
   const key = `${accountId}:${date}`;
   const day = stored?.key === key ? stored.day : null;
+  const failed = stored?.key === key && stored.day === null ? stored : null;
   const reload = useCallback(() => {
     setAttempt((n) => n + 1);
     onChanged();
@@ -66,7 +72,7 @@ export function WaterSection({
   useEffect(() => {
     let live = true;
     void foodData.getWaterDay({ date, accountId }).then((result) => {
-      if (live) setStored({ key, day: result.ok ? result.value : null });
+      if (live) setStored(result.ok ? { key, day: result.value } : { key, day: null, error: result.error });
     });
     return () => {
       live = false;
@@ -131,6 +137,12 @@ export function WaterSection({
       <AppText accessibilityRole="header" color="muted">
         {t('food.water.title')}
       </AppText>
+      {failed ? (
+        <>
+          <StatusBanner tone="error" message={readFailureText(failed.error)} />
+          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
+        </>
+      ) : null}
       {day && day.entries.length > 0 ? <AppText>{t('food.water.total', { ml: mlText(day.totalMl) })}</AppText> : null}
       {WATER_QUICK_ML.map((ml) => (
         <Button

@@ -7,6 +7,7 @@ import { identityData, type IdentityData, type Session } from '@reps/domain-iden
 import { transferData } from '@reps/domain-transfer';
 import type { AccountId } from '@reps/shared/ids';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { loadedDays } from '../features/food/loaded-days.ts';
 import { resendAndKeep } from '../features/transfer/resend.ts';
 import { clearImportSession } from '@reps/domain-transfer';
 import { checkClientVersion } from '../platform/commands.ts';
@@ -80,6 +81,7 @@ export function SessionProvider({
         if (session === null && accountRef.current !== null && !leaving.current) {
           accountRef.current = null;
           clearImportSession();
+          loadedDays.clear();
           setAccount(null);
           setExpired(true);
         }
@@ -128,6 +130,7 @@ export function SessionProvider({
       leaving.current = false;
     }
     accountRef.current = null;
+    loadedDays.clear();
     setExpired(false);
     setUpdateRequired(false);
     setAccount(null);

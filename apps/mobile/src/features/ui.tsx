@@ -2,7 +2,7 @@
 // and retry lines and the signed-in guard; the choice group, checkbox, card and loading state are in @reps/ui-native, and
 // the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
-import { AppText, Button, StatusBanner, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, ErrorCaption, StatusBanner, Surface, useTheme } from '@reps/ui-native';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
@@ -121,11 +121,7 @@ export function NoteField({
           {hint}
         </AppText>
       ) : null}
-      {errorText ? (
-        <AppText variant="caption" color="accent">
-          {errorText}
-        </AppText>
-      ) : null}
+      {errorText ? <ErrorCaption text={errorText} /> : null}
     </View>
   );
 }

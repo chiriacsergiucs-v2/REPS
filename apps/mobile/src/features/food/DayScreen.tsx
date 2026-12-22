@@ -26,6 +26,7 @@ import { useRefocus } from '../use-refocus.ts';
 import { foodRoutes } from '../routes.ts';
 import { MacroTotals, NutrientTotals, TargetProgress } from './DaySections.tsx';
 import { FastingSection } from './FastingSection.tsx';
+import { loadedDays } from './loaded-days.ts';
 import { WaterSection } from './WaterSection.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
 
@@ -74,8 +75,6 @@ type Load =
   | { kind: 'ready'; day: FoodDay }
   | { kind: 'error'; error: { readonly kind: string } }
   | { kind: 'offline' };
-/** The last loaded day per date stays visible offline (F-017 E2, G-028); in memory for the run only. */
-const loadedDays = new Map<string, FoodDay>();
 
 export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate: (date: CivilDate) => void }) {
   const theme = useTheme();

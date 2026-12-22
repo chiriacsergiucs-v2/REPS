@@ -173,7 +173,7 @@ describe.each(WIDTHS)('Task 231 meal names at %i px', (width) => {
     expect(screen.getByText('Dimineața · Seara')).toBeTruthy();
   });
 
-  test('offline: the section is not shown when the names could not be read, and a save sends nothing', async () => {
+  test('offline: saving the meal names is blocked and sends nothing', async () => {
     const { save } = mealServer();
     const { user } = open(width, foodWithDetails());
     await rename(user);
@@ -247,6 +247,36 @@ describe.each(WIDTHS)('Task 204 meal and time at %i px', (width) => {
     await user.click(saveEntry());
     await waitFor(() => expect(food.entries.size).toBe(1));
     expect([...food.entries.values()][0]).toMatchObject({ mealSlotId: S2, eatenAt: '2026-12-08T17:00:00.000Z' });
+  });
+
+  test.each([
+    ['meal and time', '14:45', true],
+    ['time only', '14:45', false],
+    ['meal only', null, true],
+  ] as const)('the edit form revises %s and leaves the untouched value out', async (_name, time, meal) => {
+    mealServer();
+    const food = foodWithDetails();
+    const entry = seedEntry(food, {
+      mealSlotId: S1,
+      eatenAt: '2026-12-08T06:30:00.000Z',
+      entryZone: 'Europe/Bucharest',
+      labelEnergyValue: '100',
+      basis: 'per_100_g',
+      portionQuantity: '150',
+      portionMeasure: 'g',
+    });
+    const { user } = open(width, food, `/mancare/intrare/${entry.id}/editeaza`);
+    await waitFor(() => expect((timeField() as HTMLInputElement).value).toBe('08:30'));
+    const lunch = await chooseSlot();
+    if (time) fireEvent.change(timeField(), { target: { value: time } });
+    if (meal) await user.click(lunch);
+    await user.click(screen.getByRole('button', { name: t('action.saveChanges') }));
+    await waitFor(() => expect(revisions(food)).toHaveLength(1));
+    const sent = (revisions(food)[0]?.payload as { input: Record<string, unknown> }).input;
+    if (time) expect(sent.eatenAt).toBe('2026-12-08T12:45:00.000Z');
+    else expect(sent).not.toHaveProperty('eatenAt');
+    if (meal) expect(sent.mealSlotId).toBe(S2);
+    else expect(sent).not.toHaveProperty('mealSlotId');
   });
 
   const withEntry = () => {

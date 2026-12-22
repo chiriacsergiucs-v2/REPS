@@ -3,7 +3,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { expect, test, vi } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { t } from '@reps/i18n';
 import type { Instant } from '@reps/shared/time';
 import { tWidgets } from '../../../packages/i18n/src/ro-widgets.ts';
@@ -20,6 +20,14 @@ import { CLIENT } from '../setup.tsx';
 import { ZONE } from '../strength/strength-render.tsx';
 
 const NOW = '2026-12-08T10:00:00.000Z' as Instant;
+
+// The widgets show dates in the device zone.
+beforeAll(() => {
+  vi.stubEnv('TZ', 'Europe/Bucharest');
+});
+afterAll(() => {
+  vi.unstubAllEnvs();
+});
 
 test('ClientLastSession asks for one session of the pinned client', async () => {
   const world = trainerWorld();

@@ -7,6 +7,7 @@ export function Loading({ label }: { label: string }) {
   const theme = useTheme();
   return (
     <View
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       style={{ alignItems: 'center', gap: theme.spacing.space2 }}

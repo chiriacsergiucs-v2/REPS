@@ -5,7 +5,7 @@
 import { formatCivilDate, formatMonth, LOCALE, t } from '@reps/i18n';
 import { lastDayOf, monthGrid, sessionExerciseNames, strengthData, type CalendarDay } from '@reps/domain-strength';
 import { addMonths, type CivilDate, type CivilMonth } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, Button, CHECK_MARK, ListRow, Screen, StatusBanner, useAnnounce, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -49,6 +49,8 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   useEffect(() => {
     current.current = accountId;
   });
+
+  useAnnounce(chosen ? formatCivilDate(chosen, 'long') : null);
 
   if (accountId === null) return null;
   const list: CalendarDay[] | null = days.status === 'ready' ? days.value : null;
@@ -97,7 +99,7 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
         <View accessibilityRole="grid" style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row' }}>
             {WEEKDAYS.map((w) => (
-              <View key={w.long} accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
+              <View key={w.long} accessible accessibilityLabel={w.long} style={{ flex: 1, alignItems: 'center' }}>
                 <AppText variant="caption" color="muted">
                   {w.short}
                 </AppText>
@@ -125,11 +127,16 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
                       justifyContent: 'center',
                       borderRadius: theme.radius.md,
                       borderWidth: date === today || chosen === date ? 2 : 0,
-                      borderColor: theme.colors.brand,
+                      borderColor: theme.colors.focus,
                       backgroundColor: n > 0 ? theme.colors.surface200 : 'transparent',
                     }}
                   >
-                    <AppText color={n > 0 ? 'brand' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                    <AppText color={n > 0 ? 'focus' : 'ink'}>{String(Number(date.slice(8)))}</AppText>
+                    {chosen === date ? (
+                      <AppText variant="caption" color="focus">
+                        {CHECK_MARK}
+                      </AppText>
+                    ) : null}
                   </Pressable>
                 );
               })}

@@ -13,7 +13,7 @@ export default function TabsLayout() {
       screenLayout={consentScreenLayout}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.brand,
+        tabBarActiveTintColor: theme.colors.focus,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarStyle: { backgroundColor: theme.colors.surface200, borderTopColor: theme.colors.cardBorder },
       }}

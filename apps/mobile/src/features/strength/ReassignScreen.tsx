@@ -109,7 +109,7 @@ export function ReassignScreen({ exerciseId }: { exerciseId: Uuid }) {
     const flagged = stage.answer.sessionsWithNotes;
     return (
       <Layout>
-        <AppText accessibilityLiveRegion="polite">
+        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
           {pluralText(
             tReassign('strength.reassign.done', { n: String(stage.answer.changedSetCount) }),
             stage.answer.changedSetCount,

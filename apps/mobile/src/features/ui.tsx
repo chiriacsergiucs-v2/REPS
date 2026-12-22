@@ -2,7 +2,7 @@
 // and retry lines and the signed-in guard; the choice group, checkbox, card and loading state are in @reps/ui-native, and
 // the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
-import { AppText, Button, ErrorCaption, StatusBanner, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, CHECK_MARK, ErrorCaption, StatusBanner, Surface, useTheme } from '@reps/ui-native';
 import { Redirect } from 'expo-router';
 import { type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
@@ -59,15 +59,20 @@ export function Toggle({
       accessibilityState={{ checked }}
       onPress={() => onChange(!checked)}
       style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing.space1,
+        minHeight: 44,
         padding: theme.spacing.space2,
         paddingHorizontal: theme.spacing.space4,
         borderRadius: theme.radius.md,
         borderWidth: 1,
-        borderColor: checked ? theme.colors.brand : theme.colors.cardBorder,
+        borderColor: checked ? theme.colors.focus : theme.colors.controlBorder,
         backgroundColor: theme.colors.surface200,
       }}
     >
-      <AppText color={checked ? 'brand' : 'ink'}>{label}</AppText>
+      {checked ? <AppText color="focus">{CHECK_MARK}</AppText> : null}
+      <AppText color={checked ? 'focus' : 'ink'}>{label}</AppText>
     </Pressable>
   );
 }
@@ -100,6 +105,7 @@ export function NoteField({
         multiline
         textAlignVertical="top"
         accessibilityLabel={label}
+        accessibilityHint={errorText}
         value={value}
         editable={editable}
         onChangeText={onChangeText}
@@ -112,7 +118,7 @@ export function NoteField({
           padding: theme.spacing.space4,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: errorText ? theme.colors.accent : theme.colors.cardBorder,
+          borderColor: errorText ? theme.colors.accent : theme.colors.controlBorder,
           backgroundColor: theme.colors.surface200,
         }}
       />

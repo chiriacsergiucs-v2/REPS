@@ -118,12 +118,20 @@ describe('ActiveWorkoutScreen', () => {
     mockStrength.loadDraft = jest.fn(async () => ok(draft({ status: 'unconfirmed' })));
     await open(<ActiveWorkoutScreen />);
     expect(await screen.findByText(t('active.unconfirmedReadOnly'))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t('active.addSet') })).toBeNull();
+    expect(
+      screen.queryByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    ).toBeNull();
     expect(screen.getByRole('button', { name: t('action.retry') })).toBeTruthy();
   });
   it('refuses an invalid set and saves a valid one to the device draft', async () => {
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     await fillSet('80', '0');
     await fireEvent.press(screen.getByRole('button', { name: t('active.saveSet') }));
     expect(mockStrength.saveDraft).not.toHaveBeenCalled();
@@ -140,13 +148,18 @@ describe('ActiveWorkoutScreen', () => {
   it('says the set could not be saved when the device storage fails', async () => {
     mockStrength.saveDraft = jest.fn(async () => err({ kind: 'storage_unavailable' }));
     await open(<ActiveWorkoutScreen />);
-    await fireEvent.press(await screen.findByRole('button', { name: t('active.addSet') }));
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: t('a11y.itemAction', { action: t('active.addSet'), item: 'Genuflexiuni' }),
+      }),
+    );
     await fillSet('80', '8');
     await fireEvent.press(screen.getByRole('button', { name: t('active.saveSet') }));
     expect(await screen.findByText(t('active.storageFailed'))).toBeTruthy();
   });
   it('deletes a set and restores it from the draft with Undo', async () => {
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: /setul 1, .*Genuflexiuni$/ }));
     await fireEvent.press(await screen.findByRole('button', { name: t('active.deleteSet') }));
     await waitFor(() => expect(mockStrength.saveDraft).toHaveBeenCalledWith(expect.objectContaining({ sets: [] })));
     await fireEvent.press(await screen.findByRole('button', { name: t('action.undoDelete') }));
@@ -154,6 +167,7 @@ describe('ActiveWorkoutScreen', () => {
   });
   it('edits a set after checking the values', async () => {
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(await screen.findByRole('button', { name: /setul 1, .*Genuflexiuni$/ }));
     await fireEvent.press(await screen.findByRole('button', { name: t('active.editSet') }));
     await fireEvent.changeText(screen.getByLabelText(t('set.reps')), '6');
     await fireEvent.press(screen.getByRole('button', { name: t('action.saveChanges') }));
@@ -243,6 +257,9 @@ describe('ActiveWorkoutScreen', () => {
   it('renames an exercise and updates the sets of the draft', async () => {
     mockStrength.renameExercise = jest.fn(async () => ok({ id: EX, name: 'Back squat', revision: 2 }));
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.rename') }));
     await fireEvent.changeText(await screen.findByLabelText(t('rename.label')), 'Back squat');
     await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));
@@ -261,6 +278,9 @@ describe('ActiveWorkoutScreen', () => {
   it('says the name is taken when the server refuses a duplicate', async () => {
     mockStrength.renameExercise = jest.fn(async () => err({ kind: 'invalid', field: 'name', code: 'name_taken' }));
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.rename') }));
     await fireEvent.changeText(await screen.findByLabelText(t('rename.label')), 'Altceva');
     await fireEvent.press(screen.getByRole('button', { name: t('action.save') }));
@@ -274,6 +294,9 @@ describe('ActiveWorkoutScreen', () => {
       ok({ exerciseId: EX, body: 'Spatele drept', revision: 1, deletedAt: null }),
     );
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.restTimer') }));
     await fireEvent.press(await screen.findByRole('checkbox', { name: t('timer.enable') }));
     await fireEvent.changeText(screen.getByLabelText(t('timer.minutes')), '1');
@@ -284,6 +307,9 @@ describe('ActiveWorkoutScreen', () => {
         { exerciseId: EX, baseRevision: 0, enabled: true, durationSeconds: 90 },
         expect.objectContaining({ operationId: OP_ID }),
       ),
+    );
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
     );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.reminder') }));
     await fireEvent.changeText(await screen.findByLabelText(t('reminder.text')), 'Spatele drept');
@@ -299,6 +325,9 @@ describe('ActiveWorkoutScreen', () => {
   it('refuses a rest timer duration of zero', async () => {
     mockStrength.setRestTimer = jest.fn();
     await open(<ActiveWorkoutScreen />);
+    await fireEvent.press(
+      await screen.findByRole('button', { name: t('exercise.menu', { exercise: 'Genuflexiuni' }) }),
+    );
     await fireEvent.press(await screen.findByRole('button', { name: t('exercise.restTimer') }));
     await fireEvent.press(await screen.findByRole('checkbox', { name: t('timer.enable') }));
     await fireEvent.changeText(screen.getByLabelText(t('timer.minutes')), '0');

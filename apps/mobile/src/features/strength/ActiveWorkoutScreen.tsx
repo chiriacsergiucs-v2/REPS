@@ -27,7 +27,7 @@ import {
 } from '@reps/domain-strength';
 import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
-import { AppText, Button, Checkbox, ListRow, Screen, StatusBanner, TextField } from '@reps/ui-native';
+import { AppText, Button, Checkbox, ListRow, MenuButton, Screen, StatusBanner, TextField } from '@reps/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -377,20 +377,29 @@ export function ActiveWorkoutScreen() {
             ) : null}
             {active.sets
               .filter((s) => s.exerciseId === exerciseId)
-              .map((s) => (
+              .map((s, index) => (
                 <ListRow
                   key={s.id}
                   title={setSummary(s)}
                   trailing={
                     frozen ? undefined : (
-                      <View style={{ flexDirection: 'row', gap: 8 }}>
-                        <Button
-                          variant="secondary"
-                          label={t('active.editSet')}
-                          onPress={() => setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] })}
-                        />
-                        <Button variant="secondary" label={t('active.deleteSet')} onPress={() => void removeSet(s)} />
-                      </View>
+                      <MenuButton
+                        label={t('a11y.itemOptions', {
+                          item: t('a11y.setItem', {
+                            n: String(index + 1),
+                            summary: setSummary(s),
+                            exercise: exercise.name,
+                          }),
+                        })}
+                        closeLabel={t('action.close')}
+                        items={[
+                          {
+                            label: t('active.editSet'),
+                            onPress: () => setPanel({ kind: 'edit', set: s, values: toForm(s), problems: [] }),
+                          },
+                          { label: t('active.deleteSet'), tone: 'danger', onPress: () => void removeSet(s) },
+                        ]}
+                      />
                     )
                   }
                 />
@@ -398,27 +407,22 @@ export function ActiveWorkoutScreen() {
             {frozen ? null : (
               <View style={{ gap: 8 }}>
                 {current?.id !== exerciseId ? (
-                  <Button variant="secondary" label={t('active.addSet')} onPress={() => void choose(exercise)} />
+                  <Button
+                    variant="secondary"
+                    label={t('active.addSet')}
+                    accessibilityLabel={t('a11y.itemAction', { action: t('active.addSet'), item: exercise.name })}
+                    onPress={() => void choose(exercise)}
+                  />
                 ) : null}
-                <Button
-                  variant="secondary"
-                  label={t('exercise.restTimer')}
-                  onPress={() => setPanel({ kind: 'timer', exercise })}
-                />
-                <Button
-                  variant="secondary"
-                  label={t('exercise.reminder')}
-                  onPress={() => setPanel({ kind: 'reminder', exercise })}
-                />
-                <Button
-                  variant="secondary"
-                  label={t('exercise.rename')}
-                  onPress={() => setPanel({ kind: 'rename', exercise })}
-                />
-                <Button
-                  variant="secondary"
-                  label={t('exerciseHistory.title')}
-                  onPress={() => strengthRoutes.exerciseHistory(exercise.id)}
+                <MenuButton
+                  label={t('exercise.menu', { exercise: exercise.name })}
+                  closeLabel={t('action.close')}
+                  items={[
+                    { label: t('exercise.restTimer'), onPress: () => setPanel({ kind: 'timer', exercise }) },
+                    { label: t('exercise.reminder'), onPress: () => setPanel({ kind: 'reminder', exercise }) },
+                    { label: t('exercise.rename'), onPress: () => setPanel({ kind: 'rename', exercise }) },
+                    { label: t('exerciseHistory.title'), onPress: () => strengthRoutes.exerciseHistory(exercise.id) },
+                  ]}
                 />
               </View>
             )}
@@ -454,8 +458,10 @@ export function ActiveWorkoutScreen() {
       ) : null}
 
       {!frozen && current ? (
-        <View style={{ gap: 8 }} accessibilityLabel={t('active.setForm', { exercise: current.name })}>
-          <AppText>{current.name}</AppText>
+        <View style={{ gap: 8 }}>
+          <AppText accessibilityRole="header" accessibilityLabel={t('active.setForm', { exercise: current.name })}>
+            {current.name}
+          </AppText>
           {FEATURE_F_057 ? <PreviousSetLabel exerciseId={current.id} today={civilDateAt(now(), zone)} /> : null}
           <SetFields values={form} problems={problems} onChange={setForm} hint={prefillHint ?? undefined} />
           <Button label={t('active.saveSet')} onPress={() => void saveSet()} />

@@ -287,6 +287,7 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
           <Row>
             <Button
               label={t('action.edit')}
+              accessibilityLabel={t('a11y.itemAction', { action: t('action.edit'), item: formatDateTime(c.createdAt) })}
               variant="secondary"
               onPress={() => {
                 reset();
@@ -294,7 +295,15 @@ function ClientComments({ accountId, sessionId, audience }: Extract<SessionCoach
                 setOpen({ editing: c });
               }}
             />
-            <Button label={t('action.delete')} variant="secondary" onPress={() => remove(c)} />
+            <Button
+              label={t('action.delete')}
+              accessibilityLabel={t('a11y.itemAction', {
+                action: t('action.delete'),
+                item: formatDateTime(c.createdAt),
+              })}
+              variant="secondary"
+              onPress={() => remove(c)}
+            />
           </Row>
         </Card>
       ))}

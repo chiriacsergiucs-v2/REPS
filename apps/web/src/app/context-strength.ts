@@ -49,10 +49,19 @@ export function useStrengthContext(): StrengthContext | null {
         __FEATURE_F_054__ && __FEATURE_F_022__
           ? async (sessionIds) => {
               const counts = new Map<string, number>();
-              for (const sessionId of sessionIds) {
-                const found = await data.coaching.listSessionNotes({ sessionId });
-                if (!found.ok) return null;
-                counts.set(sessionId, found.value.length);
+              // Task 880: a few reads at a time; the first failed read ends it.
+              for (let i = 0; i < sessionIds.length; i += 6) {
+                const batch = sessionIds.slice(i, i + 6);
+                const read = await Promise.all(
+                  batch.map(async (sessionId) => ({
+                    sessionId,
+                    found: await data.coaching.listSessionNotes({ sessionId }),
+                  })),
+                );
+                for (const { sessionId, found } of read) {
+                  if (!found.ok) return null;
+                  counts.set(sessionId, found.value.length);
+                }
               }
               return counts;
             }

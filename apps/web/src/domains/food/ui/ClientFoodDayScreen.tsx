@@ -17,7 +17,7 @@ import {
   StatusTag,
 } from '../../../ui-kit/index.ts';
 import type { FoodTrainerReads } from '@reps/domain-food';
-import type { FoodEntry } from '@reps/domain-food/model';
+import { entryTime, type FoodEntry } from '@reps/domain-food/model';
 import { energyText, entryName, portionText } from './shared.ts';
 import type { TrainerGoalFormProps } from './TrainerGoalForm.tsx';
 
@@ -51,6 +51,8 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
   const load: Load = answer.key === key ? answer : { key, kind: 'loading' };
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   const title = t('tfood.title', { label });
+  // A denied or offline screen forgets the answer: a re-share or reconnect never shows the old rows (BR-024).
+  if ((!nutritionShared || !online) && answer.key !== '') setAnswer({ key: '', kind: 'loading' });
 
   useEffect(() => {
     document.title = `${title} · ${t('shell.wordmark')}`;
@@ -96,7 +98,9 @@ export function ClientFoodDayScreen(props: ClientFoodDayScreenProps): ReactEleme
             <li key={entry.id} className="food__entry">
               <ListRow
                 title={entryName(entry)}
-                meta={[portionText(entry), energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ')}
+                meta={[entryTime(entry), portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
+                  .filter(Boolean)
+                  .join(' · ')}
               />
               {entry.route === 'energy_only' ? <StatusTag tone="neutral" text={t('food.entry.energyOnly')} /> : null}
             </li>

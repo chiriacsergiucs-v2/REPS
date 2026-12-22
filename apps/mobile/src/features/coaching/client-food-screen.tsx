@@ -4,7 +4,7 @@
 // screen passes the server-confirmed nutrition state, so a category that is not shared (or was revoked) shows the denied
 // state and sends no entry request. Offline: nothing from cache (UI-D09, ADR-011). The result is stored with the client and
 // date it belongs to, so another day or client reads as loading. The trainer's goal form (F-093) shows under the entries while nutrition is shared and the phone is online.
-import { foodTrainerReads } from '@reps/domain-food';
+import { entryTime, foodTrainerReads } from '@reps/domain-food';
 import { t } from '@reps/i18n';
 import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
@@ -85,7 +85,9 @@ export function ClientFoodDayScreen() {
       ) : load.value.length === 0 ? (
         <AppText color="muted">{t('food.day.empty')}</AppText>
       ) : (
-        load.value.map((entry) => <ListRow key={entry.id} title={entryName(entry)} subtitle={entrySubtitle(entry)} />)
+        load.value.map((entry) => (
+          <ListRow key={entry.id} title={entryName(entry)} subtitle={entrySubtitle(entry, [entryTime(entry)])} />
+        ))
       )}
       {shared && online && clientId !== null ? (
         <TrainerGoalForm accountId={guard.accountId} clientId={clientId} today={today} online={online} />

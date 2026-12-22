@@ -7,6 +7,7 @@ import type { Decimal } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
 import { addDecimals, UNIT_ORDER } from './energy.ts';
+import { PER_BASIS_FIELDS } from './nutrients.ts';
 import type { EnergyUnit, FoodEntry, FoodField, LabelEntryInput } from './types.ts';
 
 /** A line holds the label values and the portion as an entry does (the date, zone and route belong to the log). */
@@ -69,19 +70,7 @@ export function savedMealLineFromEntry(entry: FoodEntry): SavedMealLineInput | n
   if (entry.portionQuantity === null || entry.portionMeasure === null) return null;
   const preparationState = entry.preparationState ?? 'not_stated';
   const optional = Object.fromEntries(
-    (
-      [
-        ['proteinPerBasis', entry.proteinPerBasis],
-        ['fatPerBasis', entry.fatPerBasis],
-        ['carbohydratePerBasis', entry.carbohydratePerBasis],
-        ['fibrePerBasis', entry.fibrePerBasis],
-        ['sugarsPerBasis', entry.sugarsPerBasis],
-        ['saltPerBasis', entry.saltPerBasis],
-        ['saturatedFatPerBasis', entry.saturatedFatPerBasis],
-        ['cholesterolPerBasis', entry.cholesterolPerBasis],
-        ['sodiumPerBasis', entry.sodiumPerBasis],
-      ] as const
-    ).filter(([, value]) => value !== null),
+    PER_BASIS_FIELDS.map((field) => [field, entry[field]] as const).filter(([, value]) => value !== null),
   );
   return {
     ...(entry.foodName === null ? {} : { foodName: entry.foodName }),

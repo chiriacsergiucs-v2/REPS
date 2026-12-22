@@ -51,6 +51,9 @@ export type EnergyOnlyInput = {
 };
 export type FoodEntryInput = LabelEntryInput | EnergyOnlyInput;
 
+/** Meal slot and entry time (ADR-036): a key left out keeps the stored value, null clears it. */
+export type FoodEntryRevision = FoodEntryInput & { mealSlotId?: Uuid | null; eatenAt?: Instant | null };
+
 export type FoodEntry = {
   id: Uuid;
   clientId: AccountId;
@@ -75,6 +78,10 @@ export type FoodEntry = {
   saturatedFatPerBasis: Decimal | null;
   cholesterolPerBasis: Decimal | null;
   sodiumPerBasis: Decimal | null;
+  /** The owner's meal slot (ADR-036); null or absent = none. The trainer read does not return it. */
+  mealSlotId?: Uuid | null;
+  /** When it was eaten (ADR-036); it never changes the journal date by itself. */
+  eatenAt?: Instant | null;
   journalDate: CivilDate;
   entryZone: IanaZone;
   copiedFrom: Uuid | null;
@@ -95,6 +102,8 @@ export type FoodField =
   | 'wholePortionConfirmed'
   | 'journalDate'
   | 'entryZone'
+  | 'mealSlotId'
+  | 'eatenAt'
   | NutrientKey;
 export type FoodInvalidCode =
   | 'required'
@@ -104,6 +113,8 @@ export type FoodInvalidCode =
   | 'measure_mismatch'
   | 'prepared_value_required'
   | 'unknown_zone'
+  | 'unknown'
+  | 'bad_time'
   | 'replaced';
 export type FoodError =
   Invalid<FoodField | 'route' | 'macros' | 'baseRevision'> | NotFound | StaleRevision<FoodEntry> | CommonCommandError;

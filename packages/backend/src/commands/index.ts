@@ -34,6 +34,8 @@ export type CommandName =
   // food saved meals (Task 147, 148) and routine suggestions (Task 195, 196)
   | 'food_save_saved_meal'
   | 'food_log_saved_meal'
+  // food meal slots (ADR-036, Tasks 202, 231)
+  | 'food_save_meal_slots'
   // food personal foods (Task 141, C-FO-60)
   | 'food_save_personal_food'
   | 'food_save_serving'

@@ -155,7 +155,10 @@ export function toSession(raw: RawSession): WorkoutSession {
 /** A read-only SQL function (invoker rights, RLS applies). */
 export async function read<T>(fn: string, args: Record<string, unknown>): Promise<Result<T, ReadError>> {
   const outcome: RpcOutcome = await callFunction(fn, args);
-  return outcome.kind === 'answer' ? ok(outcome.body as T) : err(readError(outcome));
+  if (outcome.kind !== 'answer') return err(readError(outcome));
+  // A bounded read refuses a bad limit with `{ ok: false }` (Task 875); it never reaches a list as data.
+  if ((outcome.body as { ok?: unknown } | null)?.ok === false) return err({ kind: 'unconfirmed' });
+  return ok(outcome.body as T);
 }
 
 async function rows<T>(table: string, columns: string): Promise<Result<T[], ReadError>> {

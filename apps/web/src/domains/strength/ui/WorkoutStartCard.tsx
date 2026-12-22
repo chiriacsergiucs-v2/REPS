@@ -5,11 +5,14 @@
 // meets a draft opens SCR-029 (BR-022, D-315).
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
+import type { Uuid } from '@reps/shared/ids';
 import { civilDateAt } from '@reps/shared/time';
 import { Button, LoadingState, StatusTag } from '../../../ui-kit/index.ts';
 import type { WorkoutDraft, WorkoutSession } from '@reps/domain-strength/model';
 import { ResumeOrDiscardDialog } from './ResumeOrDiscardDialog.tsx';
 import { Problem, setsText, shortDate, useUnreadNotes, type StrengthContext } from './shared.tsx';
+
+const READS_AT_ONCE = 6;
 
 type DraftState = WorkoutDraft | null | 'loading' | 'unreadable';
 
@@ -23,12 +26,11 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
   const today = civilDateAt(now(), zone);
 
   const unread = useUnreadNotes(ctx);
-  // Task 782: the card shows the newest session, so it reads one; only with unread notes does it read on to find the
-  // newest session that has one.
-  const readAll = unread.size > 0;
+  const [noted, setNoted] = useState<WorkoutSession | null>(null);
+  // Task 782: the card shows the newest session, so it reads one.
   const loadSessions = useCallback(
-    () => data.listSessions(null, null, readAll ? undefined : 1).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
-    [data, readAll],
+    () => data.listSessions(null, null, 1).then((r): WorkoutSession[] => (r.ok ? r.value : [])),
+    [data],
   );
 
   useEffect(() => {
@@ -46,6 +48,29 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
       live = false;
     };
   }, [loadSessions]);
+
+  // Task 880: the newest session with an unread note reads only the unread sessions, a few at a time, unless the newest
+  // session is one of them. A session that cannot be read is left out.
+  const newest = sessions[0];
+  useEffect(() => {
+    let live = true;
+    const find = async () => {
+      if (newest && unread.has(newest.id)) return newest;
+      const ids = [...unread.keys()] as Uuid[];
+      const found: WorkoutSession[] = [];
+      for (let i = 0; i < ids.length && live; i += READS_AT_ONCE) {
+        const read = await Promise.all(ids.slice(i, i + READS_AT_ONCE).map((id) => data.getSession(id)));
+        for (const r of read) if (r.ok) found.push(r.value);
+      }
+      // Newest first as C-ST-12: session date, then confirmation time (D-350).
+      found.sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.confirmedAt.localeCompare(a.confirmedAt));
+      return found[0] ?? null;
+    };
+    void find().then((found) => live && setNoted(found));
+    return () => {
+      live = false;
+    };
+  }, [data, unread, newest]);
 
   const start = async () => {
     setMessage(null);
@@ -99,7 +124,7 @@ export function WorkoutStartCard({ ctx }: { ctx: StrengthContext }): ReactElemen
 
   const current = typeof draft === 'object' ? draft : null;
   const last = sessions[0] ?? null;
-  const withNote = sessions.find((s) => unread.has(s.id)) ?? null; // newest first (C-ST-12)
+  const withNote = noted && unread.has(noted.id) ? noted : null;
   return (
     <div className="strength__card">
       {draft === 'loading' ? <LoadingState rows={1} /> : null}

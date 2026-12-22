@@ -18,6 +18,7 @@ import {
   LabelEntryScreen,
   MealIdeasLink,
   MealIdeasScreen,
+  MealSlotsSection,
   NutrientFields,
   NutrientTotals,
   NutritionReportScreen,
@@ -27,6 +28,7 @@ import {
   SavedMealScreen,
   SuggestionsCard,
   foodBudget,
+  foodMealSlots,
   foodPersonalFoods,
   foodServings,
   mealIdeasReads,
@@ -83,6 +85,10 @@ const IdeasSlot:
     ? (props) => <MealIdeasLink {...props} path={(date) => `${FOOD_PATHS.ideas}?data=${date}`} />
     : undefined;
 
+/** The meal names of the day view bound to their adapter (F-124, Task 231); undefined while F-124 is off. */
+const MealsSlot: ComponentType<Omit<ComponentProps<typeof MealSlotsSection>, 'mealSlots'>> | undefined =
+  __FEATURE_F_124__ ? (props) => <MealSlotsSection {...props} mealSlots={foodMealSlots} /> : undefined;
+
 function DayRoute({ date }: { date: string }): ReactElement | null {
   const ctx = useFoodContext();
   const day = dateParam(date);
@@ -103,6 +109,7 @@ function DayRoute({ date }: { date: string }): ReactElement | null {
       IdeasSlot={IdeasSlot}
       SuggestionsSlot={SuggestionsSlot}
       NetCarbsSlot={__FEATURE_F_094__ ? NetCarbsSlot : undefined}
+      MealsSlot={MealsSlot}
     />
   );
 }

@@ -34,6 +34,7 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
   const [draft, setDraft] = useState<WorkoutDraft | null | 'loading' | 'unreadable'>('loading');
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | 'failed'>('loading');
   const [shown, setShown] = useState(PAGE);
+  const [moreFailed, setMoreFailed] = useState(false);
   // Task 782: the read asks for the shown page and one more session, which tells whether "more" shows.
   const readSize = useRef(PAGE + 1);
   const [conflict, setConflict] = useState<WorkoutDraft | null>(null);
@@ -76,11 +77,21 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accountId]);
 
+  // Task 880: a failed next page keeps the loaded history; "Încearcă din nou" asks for the same page again.
   const showMore = async () => {
-    readSize.current = shown + PAGE + 1;
+    setMoreFailed(false);
+    const size = shown + PAGE + 1;
+    const found = await data.listSessions(null, null, size);
+    if (!found.ok) return setMoreFailed(true);
+    readSize.current = size;
+    setSessions(found.value);
+    setShown(size - 1);
+  };
+
+  const reloadHistory = async () => {
+    setSessions('loading');
     const found = await data.listSessions(null, null, readSize.current);
     setSessions(found.ok ? found.value : 'failed');
-    setShown((n) => n + PAGE);
   };
 
   const start = async () => {
@@ -168,7 +179,14 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
         {t('workouts.history')}
       </h2>
       {sessions === 'loading' ? <LoadingState rows={3} /> : null}
-      {sessions === 'failed' ? <p role="alert">{t('error.generic')}</p> : null}
+      {sessions === 'failed' ? (
+        <>
+          <p role="alert">{t('error.generic')}</p>
+          <Button variant="secondary" onPress={() => void reloadHistory()}>
+            {t('action.retry')}
+          </Button>
+        </>
+      ) : null}
       {Array.isArray(sessions) && sessions.length === 0 ? <EmptyState text={t('workouts.empty')} /> : null}
       {Array.isArray(sessions) && sessions.length > 0 ? (
         <ul className="strength__list">
@@ -184,9 +202,10 @@ export function WorkoutsScreen({ ctx }: { ctx: StrengthContext }): ReactElement 
           ))}
         </ul>
       ) : null}
+      {moreFailed ? <p role="alert">{t('error.generic')}</p> : null}
       {Array.isArray(sessions) && sessions.length > shown ? (
         <Button variant="secondary" onPress={() => void showMore()}>
-          {t('workouts.loadMore')}
+          {moreFailed ? t('action.retry') : t('workouts.loadMore')}
         </Button>
       ) : null}
       <ResumeOrDiscardDialog

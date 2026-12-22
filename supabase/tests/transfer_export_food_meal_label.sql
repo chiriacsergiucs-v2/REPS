@@ -2,7 +2,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(6);
+select plan(7);
 
 select tap.call(:c3, 'select public.food_save_meal_slots(gen_random_uuid(), ''{}''::jsonb)');
 create temp table s as select id from public.food_meal_slots where client_id = :c3 and label = 'Prânz';
@@ -30,6 +30,8 @@ select is(tap.meals(:c3) -> 'cu masa' ->> 'mealLabel', 'Prânz', 'an entry with 
 select is(tap.meals(:c3) -> 'doar ora', jsonb_build_object('eatenAt', tap.meals(:c3) #> '{doar ora,eatenAt}'),
   'an entry with only a time exports the time and no mealLabel');
 select is(tap.meals(:c3) -> 'fără', '{}'::jsonb, 'an entry without details exports neither');
+select is(tap.call(:t, 'select public.transfer_export_food(''2026-12-10'', ''2026-12-10'')') ->> 'ok', 'true',
+  'precondition: the trainer''s own export succeeds');
 select is(tap.meals(:t), '{}'::jsonb, 'T-010 a trainer with a nutrition grant exports none of the client''s meals');
 
 select tap.call(:c3, format('select public.food_save_meal_slots(gen_random_uuid(), %L::jsonb)', jsonb_build_object(

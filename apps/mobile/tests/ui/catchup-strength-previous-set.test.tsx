@@ -2,7 +2,7 @@
 // every build), so the flag is turned on here to reach the row.
 import { t } from '@reps/i18n';
 import { tPreviousSet } from '@reps/i18n/w4strength';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { EX, EX2, deferred, draft, draftSet, state, strength } from './catchup-strength-mocks.tsx';
 import { fakeIdentity, ok, err, renderInSession, session } from './harness.tsx';
 
@@ -85,8 +85,8 @@ describe('previous set label on the native set row', () => {
     await open();
     await choose('Genuflexiuni');
     await choose('Ramat');
-    slow.resolve(ok(previous('37.5')));
     await waitFor(() => expect(mockRead).toHaveBeenCalledWith(EX2, null));
+    await act(async () => slow.resolve(ok(previous('37.5'))));
     expect(anyLabel()).toBeNull();
   });
 });

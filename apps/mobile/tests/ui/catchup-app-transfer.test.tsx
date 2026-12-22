@@ -216,9 +216,13 @@ describe('a kept result of a resent import', () => {
 });
 
 describe('a later step without its data', () => {
-  it('returns to the file step only when it comes into focus', async () => {
+  it.each([
+    ['columns', <ColumnsScreen key="c" />],
+    ['exercises', <ExercisesScreen key="x" />],
+    ['preview', <PreviewScreen key="p" />],
+  ])('%s: returns to the file step only when it comes into focus', async (_name, element) => {
     setFocused(false);
-    await open(<ColumnsScreen />);
+    await open(element);
     await act(async () => undefined);
     expect(mockReplace).not.toHaveBeenCalled();
     await refocus();

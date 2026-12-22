@@ -30,7 +30,7 @@ import { View } from 'react-native';
 import { tReassign } from '@reps/i18n/reassign';
 import { router } from 'expo-router';
 import { useJournalContext } from '../journal-context.ts';
-import { FEATURE_F_054 } from '../overview/feature-constants.ts';
+import { FEATURE_F_054 } from '../feature-constants.ts';
 import { reassignHref, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { setSummary, shortDate } from './shared.ts';

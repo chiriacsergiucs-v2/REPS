@@ -147,7 +147,9 @@ function Routines(props: { accountId: AccountId; online: boolean; today: CivilDa
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.routine.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('food.routine.title')}
+      </AppText>
       <NoteLine note={message} />
       {form === null ? (
         <>

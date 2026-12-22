@@ -1,13 +1,20 @@
-// The signed-in routes (Task 707): the two tabs and the screens pushed over them. Each screen draws its own back button.
+// The signed-in routes (Task 707): the two tabs and the screens pushed over them. Each screen draws its own back button; the journal routes sit behind the health
+// consent gate (D-494).
 import { useTheme } from '@reps/ui-native';
 import { Stack } from 'expo-router';
+import { ConsentGate, consentScreenLayout } from '../../src/features/identity/ConsentGate.tsx';
 import { HealthConsentProvider } from '../../src/session/health-consent.tsx';
 
 export default function AppLayout() {
   const theme = useTheme();
   return (
     <HealthConsentProvider>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.surface100 } }} />
+      <ConsentGate>
+        <Stack
+          screenLayout={consentScreenLayout}
+          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.surface100 } }}
+        />
+      </ConsentGate>
     </HealthConsentProvider>
   );
 }

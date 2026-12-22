@@ -1,7 +1,7 @@
 // RT-42 SCR-066 /food/meals?date=YYYY-MM-DD (Task 896); closed like the web route when its feature constants are off.
 import { parseCivilDate } from '@reps/shared/time';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { FEATURE_F_017 } from '../../../src/features/food/feature-constants.ts';
+import { FEATURE_F_017 } from '../../../src/features/feature-constants.ts';
 import { SavedMealScreen } from '../../../src/features/food/SavedMealScreen.tsx';
 
 export default function Route() {

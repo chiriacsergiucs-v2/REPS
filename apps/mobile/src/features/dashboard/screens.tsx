@@ -8,7 +8,7 @@ import { tWidgets } from '@reps/i18n/widgets';
 import { AppText, ListRow, Screen } from '@reps/ui-native';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { FEATURE_F_017, FEATURE_F_018 } from '../overview/feature-constants.ts';
+import { FEATURE_F_017, FEATURE_F_018 } from '../feature-constants.ts';
 import { HISTORY_HREF, WEEKLY_HREF } from '../routes.ts';
 import { useAccountGuard } from '../ui.tsx';
 import { DashboardHost } from './Host.tsx';

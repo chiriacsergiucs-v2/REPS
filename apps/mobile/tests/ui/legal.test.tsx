@@ -9,9 +9,14 @@ const mockBack = jest.fn();
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 let mockCanGoBack = true;
-jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
-}));
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    useRouter: () => ({ back: mockBack, replace: mockReplace, push: mockPush, canGoBack: () => mockCanGoBack }),
+    useFocusEffect: (effect: () => (() => void) | undefined) => useEffect(effect, [effect]),
+    useLocalSearchParams: () => ({}),
+  };
+});
 jest.mock('../../src/platform/network.ts', () => ({ useOnline: () => true }));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),

@@ -40,7 +40,9 @@ function Analysis({ today }: { today: CivilDate }) {
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.analysis.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('food.analysis.title')}
+      </AppText>
       <RangeControls range={range} today={today} showLabel={t('food.analysis.show')} />
       {view.phase === 'loading' ? <Loading label={t('state.loading')} /> : null}
       {view.phase === 'empty' ? (

@@ -10,7 +10,7 @@ import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native'
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { FEATURE_F_018, FEATURE_F_108 } from '../overview/feature-constants.ts';
+import { FEATURE_F_018, FEATURE_F_108 } from '../feature-constants.ts';
 import { SCHEDULE_HREF } from '../routes.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';

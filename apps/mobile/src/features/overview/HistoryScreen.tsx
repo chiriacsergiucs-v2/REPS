@@ -6,7 +6,7 @@ import { enoughFoodData, foodSeriesReads, HISTORY_RANGES, type HistoryRange, typ
 import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
 import type { Decimal } from '@reps/shared/decimal';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, Screen, useTheme } from '@reps/ui-native';
+import { AppText, Button, ChoiceGroup, Screen, useTheme } from '@reps/ui-native';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useJournalContext } from '../journal-context.ts';
@@ -108,18 +108,16 @@ export function HistoryScreen() {
   if (accountId === null) return null;
   return (
     <Screen scroll>
-      <AppText variant="title">{t('charts.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('charts.title')}
+      </AppText>
       <AppText>{t('charts.intro')}</AppText>
-      <View accessibilityLabel={t('charts.range')} style={{ gap: 8 }}>
-        {HISTORY_RANGES.map((days) => (
-          <Button
-            key={days}
-            variant={days === range ? 'primary' : 'secondary'}
-            label={t(RANGE_KEY[days])}
-            onPress={() => setRange(days)}
-          />
-        ))}
-      </View>
+      <ChoiceGroup
+        legend={t('charts.range')}
+        value={String(range)}
+        options={HISTORY_RANGES.map((days) => ({ value: String(days), label: t(RANGE_KEY[days]) }))}
+        onChange={(value) => setRange(HISTORY_RANGES.find((days) => String(days) === value) ?? range)}
+      />
       <AppText accessibilityLiveRegion="polite">
         {t('charts.period', { from: formatCivilDate(from, 'short'), to: formatCivilDate(today, 'short') })}
       </AppText>

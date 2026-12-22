@@ -75,7 +75,9 @@ function SavedMeals(props: Common) {
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.savedMeal.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('food.savedMeal.title')}
+      </AppText>
       <DateField
         label={t('food.savedMeal.logTo')}
         value={logDate}

@@ -9,9 +9,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { FEATURE_F_009 } from '../overview/feature-constants.ts';
+import { FEATURE_F_009, FEATURE_F_126 } from '../feature-constants.ts';
 import { NOTIFICATIONS_HREF } from '../routes.ts';
 import { ABOUT_HREF, ACTIVITIES_HREF, ADMIN_HREF, EXPORT_HREF, IMPORT_HREF, PRIVACY_HREF } from '../routes.ts';
+import { useLoad } from '../useLoad.ts';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection } from './ConsentSection.tsx';
 
@@ -25,16 +26,10 @@ export function AccountScreen() {
   const [attempt, setAttempt] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [admin, setAdmin] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    void identity.isAdmin().then((answer) => {
-      if (live) setAdmin(answer.ok && answer.value);
-    });
-    return () => {
-      live = false;
-    };
-  }, [identity]);
+  // Read again on each focus; only an answer changes the row, so a failed refetch keeps a shown one.
+  const readAdmin = useCallback(() => identity.isAdmin(), [identity]);
+  const [adminLoad] = useLoad(readAdmin);
+  if (adminLoad.status === 'ready' && adminLoad.value !== admin) setAdmin(adminLoad.value);
 
   useEffect(() => {
     let live = true;
@@ -75,7 +70,9 @@ export function AccountScreen() {
       {FEATURE_F_009 ? (
         <ListRow title={t('account.notifications')} onPress={() => router.push(NOTIFICATIONS_HREF)} />
       ) : null}
-      <ListRow title={t('activitySource.accountLink')} onPress={() => router.push(ACTIVITIES_HREF)} />
+      {FEATURE_F_126 ? (
+        <ListRow title={t('activitySource.accountLink')} onPress={() => router.push(ACTIVITIES_HREF)} />
+      ) : null}
       {admin ? <ListRow title={t('account.admin')} onPress={() => router.push(ADMIN_HREF)} /> : null}
       <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
       <ListRow title={t('legal.aboutLink')} onPress={() => router.push(ABOUT_HREF)} />

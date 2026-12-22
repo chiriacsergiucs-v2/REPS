@@ -55,7 +55,9 @@ export function MealIdeasScreen({ date }: { date: CivilDate | null }) {
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.ideas.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('food.ideas.title')}
+      </AppText>
       <AppText>{t('food.ideas.intro')}</AppText>
       {load.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
       {load.status === 'error' ? <RetryBlock error={load.error} onRetry={reload} /> : null}

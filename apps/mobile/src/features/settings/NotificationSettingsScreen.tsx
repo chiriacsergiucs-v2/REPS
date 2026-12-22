@@ -4,7 +4,7 @@ import { t } from '@reps/i18n';
 import { tReminders } from '@reps/i18n/reminders';
 import { AppText, Button, ListRow, Screen } from '@reps/ui-native';
 import { router } from 'expo-router';
-import { FEATURE_F_040 } from '../overview/feature-constants.ts';
+import { FEATURE_F_040 } from '../feature-constants.ts';
 import { REMINDERS_HREF } from '../routes.ts';
 import { settingsBack } from './back.ts';
 

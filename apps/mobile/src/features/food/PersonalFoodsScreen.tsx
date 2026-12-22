@@ -22,7 +22,7 @@ import { useJournalContext } from '../journal-context.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { foodRoutes, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
-import { FEATURE_F_030 } from './feature-constants.ts';
+import { FEATURE_F_030 } from '../feature-constants.ts';
 import { baseCommandMessage, type Note } from './forms.ts';
 import { NoteLine } from './NoteLine.tsx';
 import { ServingControls } from './ServingControls.tsx';
@@ -126,7 +126,9 @@ function PersonalFoods({ accountId, online, zone }: { accountId: AccountId; onli
   return (
     <Screen scroll>
       <Button variant="secondary" label={t('action.back')} onPress={foodRoutes.back} />
-      <AppText variant="title">{t('food.personal.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('food.personal.title')}
+      </AppText>
       {foods.status === 'loading' ? <Loading label={t('state.loading')} /> : null}
       {foods.status === 'error' ? <RetryBlock error={foods.error} onRetry={reload} /> : null}
       {foods.status === 'ready' && foods.value.length === 0 ? (

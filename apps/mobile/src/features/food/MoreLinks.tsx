@@ -12,7 +12,7 @@ import {
   FEATURE_F_095,
   FEATURE_F_099,
   FEATURE_F_117,
-} from './feature-constants.ts';
+} from '../feature-constants.ts';
 
 type Link = { key: MessageKey; open: () => void; shown: boolean };
 

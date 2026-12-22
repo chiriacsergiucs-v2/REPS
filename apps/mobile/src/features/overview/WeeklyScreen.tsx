@@ -51,7 +51,9 @@ export function WeeklyScreen() {
   const atThisWeek = weekStart >= thisWeek;
   return (
     <Screen scroll>
-      <AppText variant="title">{t('weekly.title')}</AppText>
+      <AppText variant="title" accessibilityRole="header">
+        {t('weekly.title')}
+      </AppText>
       <AppText>{t('weekly.intro')}</AppText>
       <Button variant="secondary" label={t('weekly.previous')} onPress={() => setWeekStart(addDays(weekStart, -7))} />
       <Button

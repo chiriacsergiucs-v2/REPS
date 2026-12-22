@@ -307,7 +307,8 @@ describe('Session comments: delete and Undo operation ids', () => {
     );
     await screen.findByText(COMMENT.body);
   };
-  const del = async () => fireEvent.press(await screen.findByRole('button', { name: t('action.delete') }));
+  const del = async () =>
+    fireEvent.press(await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) }));
   const undo = async () => fireEvent.press(await screen.findByRole('button', { name: t('action.undoDelete') }));
 
   it('reuses the delete id after unconfirmed and offline answers, with the typed messages, then a fresh one', async () => {
@@ -378,7 +379,7 @@ describe('Session comments: delete and Undo operation ids', () => {
     let settle: (value: unknown) => void = () => undefined;
     setDeleted()?.mockImplementation(() => new Promise((resolve) => (settle = resolve)));
     await openComments();
-    const button = await screen.findByRole('button', { name: t('action.delete') });
+    const button = await screen.findByRole('button', { name: new RegExp(`^${t('action.delete')}: `) });
     await fireEvent.press(button);
     await fireEvent.press(button);
     expect(setDeleted()).toHaveBeenCalledTimes(1);

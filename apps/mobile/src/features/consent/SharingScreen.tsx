@@ -131,17 +131,13 @@ export function SharingScreen({ relationshipId }: { relationshipId: string }) {
         const to: GrantState = confirmed === 'shared' ? 'not_shared' : 'shared';
         const state = rows[category];
         return (
-          <View
-            key={category}
-            accessibilityRole="summary"
-            accessibilityLabel={categoryName(category)}
-            style={{ gap: theme.spacing.space2 }}
-          >
+          <View key={category} style={{ gap: theme.spacing.space2 }}>
             <AppText>{categoryName(category)}</AppText>
             <AppText color="muted">{state === 'requested' ? t('sharing.requested') : stateName(confirmed)}</AppText>
             {state === 'requested' ? null : (
               <Button
                 label={actionLabel(to)}
+                accessibilityLabel={t('a11y.itemAction', { action: actionLabel(to), item: categoryName(category) })}
                 variant={to === 'shared' ? 'secondary' : 'danger'}
                 onPress={() => setConfirming({ category, to })}
               />

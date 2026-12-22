@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { ErrorCaption } from './ErrorCaption.tsx';
+import { CHECK_MARK } from './marks.ts';
 import { useTheme } from './theme.tsx';
 
 export type ChoiceGroupProps<V extends string> = {
@@ -47,20 +48,28 @@ export function ChoiceGroup<V extends string>({
               key={option.value}
               accessibilityRole="radio"
               accessibilityLabel={option.label}
-              accessibilityState={{ selected, disabled }}
+              accessibilityHint={errorText}
+              accessibilityState={{ selected, checked: selected, disabled }}
               disabled={disabled}
               onPress={() => onChange(option.value)}
               style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: stack ? 'flex-start' : 'center',
+                gap: theme.spacing.space1,
+                minHeight: 44,
                 paddingVertical: theme.spacing.space2,
                 paddingHorizontal: theme.spacing.space4,
                 borderRadius: stack ? theme.radius.md : theme.radius.pill,
                 borderWidth: 1,
-                borderColor: selected ? theme.colors.brand : theme.colors.cardBorder,
+                borderColor: selected ? theme.colors.focus : theme.colors.controlBorder,
                 backgroundColor: selected && !stack ? theme.colors.brand : theme.colors.surface200,
                 opacity: disabled ? 0.4 : 1,
               }}
             >
-              <AppText color={selected ? (stack ? 'brand' : 'brandInk') : 'ink'}>{option.label}</AppText>
+              {/* The mark tells the chosen option apart without colour. */}
+              {selected ? <AppText color={stack ? 'focus' : 'brandInk'}>{CHECK_MARK}</AppText> : null}
+              <AppText color={selected ? (stack ? 'focus' : 'brandInk') : 'ink'}>{option.label}</AppText>
             </Pressable>
           );
         })}

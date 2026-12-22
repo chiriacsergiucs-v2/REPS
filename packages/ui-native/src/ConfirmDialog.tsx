@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
 import { Surface } from './Surface.tsx';
@@ -39,12 +39,19 @@ export function ConfirmDialog({
           backgroundColor: theme.colors.surface100,
         }}
       >
-        <View accessibilityViewIsModal>
-          <Surface style={{ gap: theme.spacing.space4, padding: theme.spacing.space6 }}>
-            <AppText variant="body">{title}</AppText>
-            {body ? <AppText color="muted">{body}</AppText> : null}
-            <Button label={confirmLabel} variant={tone === 'danger' ? 'danger' : 'primary'} onPress={onConfirm} />
-            <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
+        <View accessibilityViewIsModal onAccessibilityEscape={onCancel} style={{ maxHeight: '100%' }}>
+          <Surface style={{ flexShrink: 1 }}>
+            <ScrollView
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{ gap: theme.spacing.space4, padding: theme.spacing.space6 }}
+            >
+              <AppText accessibilityRole="header" variant="body">
+                {title}
+              </AppText>
+              {body ? <AppText color="muted">{body}</AppText> : null}
+              <Button label={confirmLabel} variant={tone === 'danger' ? 'danger' : 'primary'} onPress={onConfirm} />
+              <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
+            </ScrollView>
           </Surface>
         </View>
       </View>

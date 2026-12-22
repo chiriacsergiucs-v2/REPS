@@ -19,7 +19,7 @@ import {
   type MealSlot,
 } from '@reps/domain-food';
 import { addDays, type CivilDate } from '@reps/shared/time';
-import { AppText, Button, ListRow, Screen, StatusBanner, useTheme } from '@reps/ui-native';
+import { AppText, Button, ListRow, MenuButton, Screen, StatusBanner, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
@@ -35,6 +35,7 @@ import { FastingSection } from './FastingSection.tsx';
 import { loadedDays } from './loaded-days.ts';
 import { MoreLinks } from './MoreLinks.tsx';
 import { WaterSection } from './WaterSection.tsx';
+import { uniqueNames } from '../unique-names.ts';
 import { commandMessage, energyText, entriesText, entryName, portionText, shortDate } from './shared.ts';
 
 /** The day's energy lines: nothing numeric for a day with no entries (AC-F017-05). */
@@ -166,6 +167,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
   };
 
   const day = load.kind === 'ready' ? load.day : null;
+  const names = uniqueNames((day?.entries ?? []).map(entryName));
   return (
     <Screen scroll>
       <AppText variant="title">{t('food.day.title')}</AppText>
@@ -214,7 +216,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       ) : null}
       {load.kind === 'offline' ? <StatusBanner message={t('food.day.offlineNotLoaded')} /> : null}
       {day && day.entries.length === 0 ? <AppText color="muted">{t('food.day.empty')}</AppText> : null}
-      {day?.entries.map((entry) => {
+      {day?.entries.map((entry, index) => {
         const slotLabel = slots.find((slot) => slot.id === entry.mealSlotId)?.label;
         const meta = [entryTime(entry), slotLabel, portionText(entry), energyText(entry.energyValue, entry.energyUnit)]
           .filter(Boolean)
@@ -227,15 +229,19 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
               subtitle={entry.route === 'energy_only' ? `${meta} · ${t('food.entry.energyOnly')}` : meta}
               onPress={() => foodRoutes.entry(entry.id)}
               onLongPress={startMove}
-              trailing={<Button variant="secondary" label={t('action.delete')} onPress={() => confirmDelete(entry)} />}
+              trailing={
+                <MenuButton
+                  label={t('a11y.itemOptions', { item: names[index] ?? '' })}
+                  closeLabel={t('action.close')}
+                  items={[
+                    ...(startMove
+                      ? [{ label: tSlot('food.entry.slot.moveName', { name: entryName(entry) }), onPress: startMove }]
+                      : []),
+                    { label: t('action.delete'), tone: 'danger', onPress: () => confirmDelete(entry) },
+                  ]}
+                />
+              }
             />
-            {startMove ? (
-              <Button
-                variant="secondary"
-                label={tSlot('food.entry.slot.moveName', { name: entryName(entry) })}
-                onPress={startMove}
-              />
-            ) : null}
             {moving === entry.id ? (
               <MealMovePanel
                 accountId={accountId}

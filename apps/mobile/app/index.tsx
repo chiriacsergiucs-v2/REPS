@@ -12,10 +12,10 @@ export default function Welcome() {
   const online = useOnline();
   const theme = useTheme();
   return (
-    <Screen>
+    <Screen scroll>
       {online ? null : <OfflineBanner message={t('banner.offline')} />}
       <View style={{ flex: 1, justifyContent: 'center', gap: theme.spacing.space4 }}>
-        <AppText variant="display" color="brand">
+        <AppText variant="display" color="focus">
           {t('shell.wordmark')}
         </AppText>
         <AppText variant="title">{t('auth.title')}</AppText>

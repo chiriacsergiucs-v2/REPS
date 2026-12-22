@@ -57,8 +57,16 @@ export function FoodExportSection({ ctx, share }: { ctx: TransferContext; share:
         onPress={() => void send()}
         disabled={reason !== undefined || state === 'preparing'}
       />
-      {state === 'preparing' ? <AppText accessibilityLiveRegion="polite">{t('export.preparing')}</AppText> : null}
-      {state === 'none' ? <AppText accessibilityLiveRegion="polite">{tFood('exportFood.none')}</AppText> : null}
+      {state === 'preparing' ? (
+        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {t('export.preparing')}
+        </AppText>
+      ) : null}
+      {state === 'none' ? (
+        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {tFood('exportFood.none')}
+        </AppText>
+      ) : null}
       {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
     </>
   );

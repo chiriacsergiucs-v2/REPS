@@ -41,7 +41,7 @@ function ResultStep({ ctx }: { ctx: TransferContext }) {
 
   return (
     <WizardPage step={5} heading={t('import.doneTitle')}>
-      <AppText accessibilityLiveRegion="polite">
+      <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
         {t('import.doneSummary', { sets: String(result.importedCount), sessions: String(result.sessionIds.length) })}
       </AppText>
       <AppText>{t('import.notImported', { n: String(result.rowCount - result.importedCount) })}</AppText>

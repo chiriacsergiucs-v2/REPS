@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { useAnnounce } from './a11y.ts';
 import { AppText } from './AppText.tsx';
 import { Button } from './Button.tsx';
 import { KitStateView, READY, type KitState } from './KitState.tsx';
@@ -14,13 +15,22 @@ export type BannerProps = {
   disabled?: boolean;
 };
 
+const MARK = { info: 'ℹ', warn: '!', ok: '✓', error: '✕' } as const;
+
 /**
  * CMP-222 Banner (Task 754): a polite notice inside a card or section, with one optional action and a dismiss button.
  * StatusBanner stays the app shell's notice (offline, expired); the text says what happened, the tone only adds colour.
  */
 export function Banner({ tone, text, action, dismiss, state = READY, disabled = false }: BannerProps) {
   const theme = useTheme();
-  const edge = tone === 'ok' ? theme.colors.brand : tone === 'info' ? theme.colors.fresh : theme.colors.accent;
+  const edges = {
+    ok: theme.colors.brand,
+    info: theme.colors.fresh,
+    warn: theme.colors.accent,
+    error: theme.colors.error,
+  };
+  const edge = edges[tone];
+  useAnnounce(state.kind === 'ready' ? text : null);
   return (
     <View accessibilityLiveRegion="polite">
       <Surface
@@ -30,7 +40,14 @@ export function Banner({ tone, text, action, dismiss, state = READY, disabled = 
       >
         {state.kind === 'ready' ? (
           <>
-            <AppText variant="caption">{text}</AppText>
+            <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <AppText variant="caption">{MARK[tone]}</AppText>
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText variant="caption">{text}</AppText>
+              </View>
+            </View>
             {action || dismiss ? (
               <View style={{ flexDirection: 'row', gap: theme.spacing.space2 }}>
                 {action ? (

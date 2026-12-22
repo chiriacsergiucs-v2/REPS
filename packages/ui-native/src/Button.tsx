@@ -6,6 +6,8 @@ export type ButtonProps = {
   /** Already translated label. */
   label: string;
   onPress: () => void;
+  /** Already translated name for screen readers, when the visible label does not say which item it acts on. */
+  accessibilityLabel?: string;
   /**
    * `danger` is a card surface with an accent hairline and ink text (accent is not for body text, Task 818), for an
    * action that takes something away.
@@ -15,13 +17,19 @@ export type ButtonProps = {
 };
 
 /** A pill button: primary is the brand fill with its ink text, secondary is a card surface with a hairline. */
-export function Button({ label, onPress, variant = 'primary', disabled = false }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  accessibilityLabel = label,
+  variant = 'primary',
+  disabled = false,
+}: ButtonProps) {
   const theme = useTheme();
   const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -34,7 +42,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         borderRadius: theme.radius.pill,
         // A danger action keeps a colour cue with a thicker accent border, its label in ink (Task 818).
         borderWidth: primary ? 0 : variant === 'danger' ? 2 : 1,
-        borderColor: variant === 'danger' ? theme.colors.accent : theme.colors.cardBorder,
+        borderColor: variant === 'danger' ? theme.colors.accent : theme.colors.controlBorder,
         backgroundColor: primary ? theme.colors.brand : theme.colors.surface200,
         opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
       })}

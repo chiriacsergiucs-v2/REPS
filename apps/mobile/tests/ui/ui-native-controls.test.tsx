@@ -78,7 +78,13 @@ describe('Surface', () => {
     expect(screen.getByText('blur:66:dark')).toBeTruthy();
     const root = screen.getByText('inside').parent;
     const style = Object.assign({}, ...[root?.props.style].flat(Infinity).filter(Boolean));
-    expect(style).toMatchObject({ shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 15, overflow: 'hidden' });
+    expect(style).toMatchObject({ shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 15 });
+    // The card does not clip (iOS would cut the shadow off); the view around the glass layers does.
+    expect(style.overflow).toBeUndefined();
+    const clip = screen.getByText('blur:66:dark').parent;
+    expect(Object.assign({}, ...[clip?.props.style].flat(Infinity).filter(Boolean))).toMatchObject({
+      overflow: 'hidden',
+    });
   });
   it('uses the light tint in a light glass theme', async () => {
     await themed(

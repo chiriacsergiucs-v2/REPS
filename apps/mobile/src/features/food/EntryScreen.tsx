@@ -410,7 +410,7 @@ export function FoodEntryScreen({
           <AppText variant="caption" color="muted">
             {t('food.form.preview')}
           </AppText>
-          <AppText accessibilityLiveRegion="polite">{preview ?? t('food.form.previewEmpty')}</AppText>
+          <AppText>{preview ?? t('food.form.previewEmpty')}</AppText>
           <AppText accessibilityRole="header" color="muted">
             {t('food.nutrient.section')}
           </AppText>

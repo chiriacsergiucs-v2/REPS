@@ -55,10 +55,10 @@ Waves run in order; tasks inside a wave write disjoint test files. The parent al
 
 | ID | Title (rows) | Files | Needs | Example | Checks | Agent | Mech. | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 | Unit: shared and domain (L24-26, 28, 31, 39, 40, 43-46, 67, 74, 77, 113 unit, 114-116, 119, 121, 139, 140, 150, 152, 153 unit, 156, 157) | `tests/{shared,domains,platform,transfer}/**` | - | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | in review |
-| U2 | Unit: scripts and tooling (L37, 52, 61-65, 72, 117, 129, 144) | `tests/{ci,planning,platform}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | in review |
-| S1 | SQL: food (L27, 54-58, 104-109, 120, 133, 136, 137) | `supabase/tests/food_*.sql` | - | `supabase/tests/food_targets.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | todo |
-| S2 | SQL: strength, coaching, identity, consent, other (L38 sql, 60, 78 sql, 95, 118, 123, 125, 128, 131, 132, 141, 142, 148) | `supabase/tests/*.sql` except `food_*` | - | `supabase/tests/coaching_notes.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | todo |
+| U1 | Unit: shared and domain (L24-26, 28, 31, 39, 40, 43-46, 67, 74, 77, 113 unit, 114-116, 119, 121, 139, 140, 150, 152, 153 unit, 156, 157) | `tests/{shared,domains,platform,transfer}/**` | - | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | merged #430 |
+| U2 | Unit: scripts and tooling (L37, 52, 61-65, 72, 117, 129, 144) | `tests/{ci,planning,platform}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | merged #430 |
+| S1 | SQL: food (L27, 54-58, 104-109, 120, 133, 136, 137) | `supabase/tests/food_*.sql` | - | `supabase/tests/food_targets.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | in review |
+| S2 | SQL: strength, coaching, identity, consent, other (L38 sql, 60, 78 sql, 95, 118, 123, 125, 128, 131, 132, 141, 142, 148) | `supabase/tests/*.sql` except `food_*` | - | `supabase/tests/coaching_notes.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | in review |
 | W1 | Web UI: food and app (L29, 30, 48-50, 110, 111, 113 ui, 138, 147, 149 if food, 151) | `tests/{ui,find-it}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — jsdom tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
 | W2 | Web UI: strength, consent, coaching, rest (L32, 38 ui, 41, 42, 47, 51, 53, 68, 73, 100, 112, 127, 130, 131 ui, 134, 135, 143, 153 ui, 154) | `tests/{ui,find-it,research}/**` | W1 | unknown | C1, C2 | tdd-guide (sonnet) — jsdom tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
 | M1 | Mobile jest (L33-36, 75, 76, 78 jest, 97, 122, 145, 146, 155) | `apps/mobile/tests/**` | - | unknown | C3 | expo-react-native-expert (sonnet) — jest-expo — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
@@ -123,3 +123,6 @@ Max loops: 5.
 - 2026-12-22: merged main (PR #429, 16 new rows, mobile and native screens; they join M1). Review: Task 789 row put back,
   narrowed to the per-screen mappers (goes to W1). Low, not fixed: the fresh-lock case in `tests/ci/claim.test.ts`
   would also pass if the child were slow to start. Rows now 106.
+- 2026-12-22: wave 1 merged, PR #430. Wave 2 written; rows now 84. Local stack started (Docker up after `dockerd`).
+  Partly closed and narrowed: rows 782, 803, 807, 277, 158. Kept: row 699 (demo seed commits its own transaction).
+  Defect, not fixed: `food_meal_ideas` accepts a NaN or Infinity energy limit (migration 20261231092500).

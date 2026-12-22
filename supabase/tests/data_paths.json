@@ -38,6 +38,7 @@
     "food_meal_labels",
     "food_meal_slots",
     "food_entry_details",
+    "food_meal_targets",
     "food_personal_foods",
     "food_library_recipes",
     "food_library_recipe_steps",

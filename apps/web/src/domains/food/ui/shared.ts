@@ -25,7 +25,7 @@ export interface FoodNav {
   day(date: CivilDate): string;
   entry(id: Uuid): string;
   edit(id: Uuid): string;
-  add(params?: { date?: CivilDate; copy?: Uuid; replace?: Uuid }): string;
+  add(params?: { date?: CivilDate; copy?: Uuid; replace?: Uuid; meal?: Uuid }): string;
   energy(date?: CivilDate): string;
   /** SCR-066 Saved meals (RT-42), opened on a day. */
   meals(date?: CivilDate): string;

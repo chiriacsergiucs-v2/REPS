@@ -52,6 +52,7 @@ export {
   type SupersetGroup,
 } from './superset.ts';
 export { selectResumeSet } from './prefill.ts';
+export { previousSetLabel, type PreviousSet } from './previous-set.ts';
 export { EPLEY_MODEL, ESTIMATE_MAX_REPS, estimateForSet, estimateOneRepMax } from './estimate.ts';
 export { exerciseRecords } from './records.ts';
 export { exerciseProgress } from './progress.ts';

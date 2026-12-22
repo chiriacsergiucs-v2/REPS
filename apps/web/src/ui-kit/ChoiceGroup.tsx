@@ -9,6 +9,8 @@ export interface ChoiceGroupProps<V extends string> {
   value: V | null;
   options: ReadonlyArray<{ value: V; label: string }>;
   onChange: (v: V) => void;
+  /** Every option is inert, e.g. while the choice is being saved. */
+  disabled?: boolean;
   error?: string;
   appearance?: 'segmented' | 'radios';
 }
@@ -35,6 +37,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>): React
     <fieldset
       className={groupClass}
       role="radiogroup"
+      disabled={props.disabled}
       aria-describedby={error ? errorId : undefined}
       aria-invalid={error ? true : undefined}
     >

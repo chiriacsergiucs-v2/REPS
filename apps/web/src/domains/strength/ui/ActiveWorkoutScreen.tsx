@@ -46,6 +46,7 @@ import {
 import { ExercisePicker, PlatesDialog, ReminderDialog, RenameDialog, RestTimerDialog } from './dialogs.tsx';
 import { useWakeLock } from './useWakeLock.ts';
 import type { FinishStatusParts } from './finish-status.tsx';
+import type { PreviousSetParts } from './previous-set.tsx';
 import {
   inputText,
   newId,
@@ -114,6 +115,7 @@ export function ActiveWorkoutScreen({
   superset,
   warmup,
   finishStatus,
+  previousSet,
 }: {
   ctx: StrengthContext;
   /** F-046 parts, passed only by a build that enables it (T-201). */
@@ -122,6 +124,8 @@ export function ActiveWorkoutScreen({
   warmup?: WarmupParts | undefined;
   /** F-059 confirmation state (Task 247), passed only by a build that enables it (T-201). */
   finishStatus?: FinishStatusParts | undefined;
+  /** F-057 label (Task 201), passed only by a build that enables it (T-201). */
+  previousSet?: PreviousSetParts | undefined;
 }): ReactElement {
   const { data, accountId, nav, now, features } = ctx;
   const toast = useToast();
@@ -436,6 +440,7 @@ export function ActiveWorkoutScreen({
       {!frozen && current ? (
         <section className="strength__form" aria-label={t('active.setForm', { exercise: current.name })}>
           <h2>{current.name}</h2>
+          {previousSet ? <previousSet.Label exerciseId={current.id} today={civilDateAt(now(), ctx.zone)} /> : null}
           <SetFields
             values={form}
             problems={problems}

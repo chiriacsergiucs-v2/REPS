@@ -26,6 +26,7 @@ export function useFoodContext(): FoodContext | null {
         if (params.date) query.set('data', params.date);
         if (params.copy) query.set('copiaza', params.copy);
         if (params.replace) query.set('inlocuieste', params.replace);
+        if (params.meal) query.set('masa', params.meal);
         const text = query.toString();
         return text ? `${FOOD_PATHS.add}?${text}` : FOOD_PATHS.add;
       },

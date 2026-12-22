@@ -51,6 +51,9 @@ import {
 import { EnergyOnlyScreen } from './EnergyOnlyScreen.tsx';
 import type { NutrientFieldsProps } from './NutrientFields.tsx';
 import { pendingKey } from '@reps/backend';
+import { tSlot } from '@reps/i18n/w4food';
+import { entryDetails, entryTime, type EntryDetailsDraft } from '@reps/domain-food/model';
+import type { EntryDetailsFieldsProps } from './EntryDetailsFields.tsx';
 import { focusField, useFormLeave } from './form-leave.tsx';
 import { useSave } from './use-save.ts';
 
@@ -64,6 +67,10 @@ export interface LabelEntryScreenProps extends FoodContext {
   mode: LabelEntryMode;
   /** The optional nutrient fields (F-094), passed only when the feature is enabled (ADR-015). */
   NutrientsSlot?: ComponentType<NutrientFieldsProps> | undefined;
+  /** The meal and time fields (Task 204), passed only when enabled. */
+  DetailsSlot?: ComponentType<EntryDetailsFieldsProps> | undefined;
+  /** The meal a new entry was started from (F-038); changeable before saving. */
+  mealSlotId?: Uuid | null;
 }
 
 const UNITS: ReadonlyArray<EnergyUnit> = ['kcal', 'kJ'];
@@ -147,6 +154,8 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
   }, []);
   const initialDate = (mode.kind === 'new' || mode.kind === 'replace' ? mode.date : null) ?? today;
   const [draft, setDraft] = useState<LabelEntryDraft>(() => emptyDraft(initialDate, zone));
+  const [details, setDetails] = useState<EntryDetailsDraft>({ mealSlotId: props.mealSlotId ?? null, time: '' });
+  const [timeError, setTimeError] = useState<string>();
   const [source, setSource] = useState<Source>(mode.kind === 'new' ? { kind: 'none' } : { kind: 'loading' });
   const [copiedFromDate, setCopiedFromDate] = useState<CivilDate | null>(null);
   const [sourceDeleted, setSourceDeleted] = useState(false);
@@ -173,6 +182,7 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
       }
       const entry = found.value;
       setSource({ kind: 'ready', entry });
+      if (mode.kind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
       if (mode.kind === 'edit') setDraft(draftFromEntry(entry));
       if (mode.kind === 'copy') {
         const copy = prefillCopy(entry, today);
@@ -234,7 +244,13 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
     const elapsed = mode.kind === 'edit' ? {} : { elapsedMs: elapsedSince(openedAt.current) };
     const checked = validateFoodEntryInput(draft, elapsed);
     if (!checked.ok || checked.value.route === 'energy_only') return;
-    const input: LabelEntryInput = checked.value;
+    const extra = entryDetails(details, {
+      journalDate: checked.value.journalDate,
+      zone: checked.value.entryZone,
+      saved: (mode.kind === 'edit' || mode.kind === 'replace') && source.kind === 'ready' ? source.entry : null,
+    });
+    if (!extra.ok) return setTimeError(tSlot('food.entry.time.skipped'));
+    const input: LabelEntryInput & typeof extra.value = { ...checked.value, ...extra.value };
     const opts = (operationId: OperationId) => ({ operationId, accountId });
     if (mode.kind === 'edit' && source.kind === 'ready') {
       const base = cycle.conflict?.revision ?? source.entry.revision;
@@ -311,7 +327,11 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
             mine={preview ?? ''}
             onReapply={() => onSave()}
             onDrop={() => {
-              if (cycle.conflict) setDraft(draftFromEntry(cycle.conflict));
+              if (cycle.conflict) {
+                setDraft(draftFromEntry(cycle.conflict));
+                setSource({ kind: 'ready', entry: cycle.conflict });
+                setDetails({ mealSlotId: cycle.conflict.mealSlotId ?? null, time: entryTime(cycle.conflict) });
+              }
               cycle.clearConflict();
             }}
           />
@@ -454,6 +474,21 @@ export function LabelEntryScreen(props: LabelEntryScreenProps): ReactElement {
               onChange={(journalDate) => update({ journalDate })}
             />
           </div>
+          {props.DetailsSlot ? (
+            <props.DetailsSlot
+              accountId={accountId}
+              online={online}
+              value={details}
+              onChange={(next) => {
+                if (locked) return;
+                setDirty(true);
+                setTimeError(undefined);
+                setDetails(next);
+              }}
+              readOnly={locked}
+              timeError={timeError}
+            />
+          ) : null}
           <SaveStatus state={cycle.state} />
           {blockedNotice ? (
             <p role="alert" className="field__error">

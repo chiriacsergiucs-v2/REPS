@@ -10,12 +10,14 @@ export type ListRowProps = {
   subtitle?: string;
   /** A pressable row when set. */
   onPress?: () => void;
+  /** A held press on a pressable row; give the same action a visible control too (QG-16). */
+  onLongPress?: (() => void) | undefined;
   /** What sits at the row's end (a value, a chevron); the caller builds it. */
   trailing?: ReactNode;
 };
 
 /** A card row with a title, an optional second line and an optional trailing element. */
-export function ListRow({ title, subtitle, onPress, trailing }: ListRowProps) {
+export function ListRow({ title, subtitle, onPress, onLongPress, trailing }: ListRowProps) {
   const theme = useTheme();
   const body = (
     <>
@@ -37,7 +39,7 @@ export function ListRow({ title, subtitle, onPress, trailing }: ListRowProps) {
     padding: theme.spacing.space4,
   } as const;
   return onPress ? (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} onLongPress={onLongPress}>
       <Surface style={style}>{body}</Surface>
     </Pressable>
   ) : (

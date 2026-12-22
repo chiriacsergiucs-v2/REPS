@@ -16158,7 +16158,7 @@
       "title": "Show the labelled previous set on the set row",
       "epic": 57,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16183,8 +16183,13 @@
           "T-201"
         ]
       },
-      "evidence": "",
-      "history": [],
+      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 4. previous set labelled with its date on web and native; no routine name (no routine entity, Question 128). F-057 is not selected, so it is off in every build.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 4 (hand edit)."
+        }
+      ],
       "was": [
         "PT-262"
       ],
@@ -16267,7 +16272,7 @@
       "title": "Add the meal slot model and carry it through the food data adapter",
       "epic": 106,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           63
@@ -16286,11 +16291,15 @@
           "T-055"
         ]
       },
-      "evidence": "",
+      "evidence": "Goal run ready-2026-12-22 wave 4. Meal slot model and food data adapter.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-103 Meal category reassignment and entry timestamps selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 4 (hand edit)."
         }
       ],
       "was": [
@@ -16308,7 +16317,7 @@
       "title": "Add the slot selector, time field and long-press move with Romanian keys",
       "epic": 106,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -16333,11 +16342,15 @@
           "T-216"
         ]
       },
-      "evidence": "",
+      "evidence": "Built 2026-12-22: web and native meal and time fields on the entry forms, entry time in the day list, long-press move with a visible button, add-from-meal (F-038), migrations 20261231093500 and 20261231093600 (meal name and time in the food export); typecheck, lint, format, docs check, related vitest, mobile jest, SQL tests (only the known strength_exercises 15) and build pass locally. New tests deferred (planning/test-gaps.md). Not merged, not deployed, not verified on a device.",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-103 Meal category reassignment and entry timestamps selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "F-036 Optional time on a food entry and F-038 Start logging from a meal group selected into the approved scope (owner, C5); built. SCR-076 is not built: no acceptance item needs a separate page."
         }
       ],
       "was": [
@@ -16525,7 +16538,7 @@
       "title": "Add the meal targets table and set-target command",
       "epic": 125,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -16554,11 +16567,15 @@
           "T-204"
         ]
       },
-      "evidence": "",
+      "evidence": "Goal run ready-2026-12-22 wave 4. Meal targets table and set-target command (migration 20261231093400). No UI by scope; SQL tests deferred (D-729).",
       "history": [
         {
           "date": "2026-12-19",
           "note": "F-106 Meal-level calorie and macro targets selected into the approved scope (owner, epic scope pass, C5)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 4 (hand edit)."
         }
       ],
       "was": [
@@ -17619,7 +17636,7 @@
       "title": "Add the meal rename screen and Romanian keys",
       "epic": 188,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           52,
@@ -17641,7 +17658,7 @@
           "T-216"
         ]
       },
-      "evidence": "PARTIAL: PR #427 (merged 2026-12-22), CI run 51027895708. Rename section and labels built; a day-view entry shows a label only once a screen can assign a slot (acceptance 1).",
+      "evidence": "Goal run ready-2026-12-22 wave 4. Rename section, slot assignment from entry detail and labels on the day view, web and native. Not tried in a browser or on a device.",
       "history": [
         {
           "date": "2026-12-19",
@@ -17654,6 +17671,10 @@
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 1 (hand edit)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 4 (hand edit)."
         }
       ],
       "was": [
@@ -45029,6 +45050,87 @@
         {
           "date": "2026-12-22",
           "note": "Owner: the columns are a mapping, not a map. Added a branching tree of open features (all branches drawn, pan, zoom, chain highlight) as the default view."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 903,
+      "title": "Cover Optional time on a food entry by Task 204 (F-036 selected for it)",
+      "epic": 36,
+      "milestone": "v1",
+      "status": "done",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          204
+        ],
+        "legal": [],
+        "acceptance": [
+          "F-036 Optional time on a food entry is delivered by Task 204: the optional time on the entry forms and in the day list; no work of its own remains."
+        ],
+        "tests": []
+      },
+      "evidence": "Recorded because the scope check requires a selected feature to have a package or an epic with tasks (as Task 889): the optional time on the entry forms and in the day list. Built with Task 204, not merged or deployed.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Created when the owner selected F-036 and F-038 (scope change C5)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 904,
+      "title": "Carry meal and date from a meal group into food search and barcode logging (F-038)",
+      "epic": 38,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          204
+        ],
+        "legal": [],
+        "acceptance": [
+          "F-038 Start logging from a meal group: search and barcode logging opened from a meal carry that meal and date. The manual label path is delivered by Task 204."
+        ],
+        "tests": []
+      },
+      "evidence": "Partial: Task 204 carries meal and date into the manual label path only. Search and barcode carry-in are not built.",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Created when the owner selected F-036 and F-038 (scope change C5)."
+        }
+      ],
+      "was": [],
+      "sources": []
+    },
+    {
+      "number": 905,
+      "title": "Give the trainer the entry time of a food entry under consent (F-036 same time precision)",
+      "epic": 36,
+      "milestone": "v1",
+      "status": "todo",
+      "needs": {
+        "questions": [],
+        "tasks": [
+          204
+        ],
+        "legal": [],
+        "acceptance": [
+          "(1) A trainer with an active food consent sees the time of a client entry, with the same precision as the client. (2) Without consent, or after revocation, the read returns nothing (database-enforced, QG-13). (3) The meal stays owner-only. (4) ADR-036 is revised for this read before merge."
+        ],
+        "tests": []
+      },
+      "evidence": "",
+      "history": [
+        {
+          "date": "2026-12-22",
+          "note": "Owner decision 2026-12-22: the trainer sees the entry time (F-036 rule); the meal stays private."
         }
       ],
       "was": [],

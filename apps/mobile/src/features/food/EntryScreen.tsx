@@ -8,10 +8,13 @@
 // edited in the energy form), copy (C-FO-12, D-340: today's date, the source's inputs, `copiedFrom`), replace an
 // energy-only entry (C-FO-05, BR-013) and the optional nutrient fields (F-094). A stale revision shows the conflict choice.
 import { t, type MessageKey } from '@reps/i18n';
+import { tSlot } from '@reps/i18n/w4food';
 import {
   BASIS_MEASURE,
   computePortionEnergy,
   draftFromEntry,
+  entryDetails,
+  entryTime,
   foodData,
   NUTRIENT_KEYS,
   NUTRIENT_UNIT,
@@ -21,6 +24,7 @@ import {
   type Basis,
   type EnergyOnlyDraft,
   type EnergyUnit,
+  type EntryDetailsDraft,
   type FoodEntry,
   type FoodField,
   type LabelEntryDraft,
@@ -36,6 +40,8 @@ import { Alert } from 'react-native';
 import { pendingKey } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { DateField } from '../DateField.tsx';
+import { FEATURE_F_038, FEATURE_F_103 } from '../feature-constants.ts';
+import { EntryDetailsFields } from './EntryDetailsFields.tsx';
 import { foodRoutes } from '../routes.ts';
 import {
   AMOUNT_UNIT_KEY,
@@ -118,7 +124,10 @@ export function FoodEntryScreen({
   mode,
   date,
   source,
+  mealSlotId = null,
 }: {
+  /** The meal a new entry was started from (F-038). */
+  mealSlotId?: Uuid | null;
   mode: 'label' | 'energy';
   date: CivilDate | null;
   source?: EntrySource | undefined;
@@ -136,6 +145,11 @@ export function FoodEntryScreen({
     journalDate,
     entryZone: zone,
   });
+  const [details, setDetails] = useState<EntryDetailsDraft>({
+    mealSlotId: FEATURE_F_038 ? mealSlotId : null,
+    time: '',
+  });
+  const [timeError, setTimeError] = useState<string>();
   const [loaded, setLoaded] = useState<SourceLoad>(source ? { kind: 'loading' } : { kind: 'none' });
   const [copiedFromDate, setCopiedFromDate] = useState<CivilDate | null>(null);
   const [sourceDeleted, setSourceDeleted] = useState(false);
@@ -158,6 +172,7 @@ export function FoodEntryScreen({
       if (!found.ok) return setLoaded({ kind: 'missing', offline: found.error.kind === 'offline' });
       const entry = found.value;
       setLoaded({ kind: 'ready', entry });
+      if (sourceKind !== 'copy') setDetails({ mealSlotId: entry.mealSlotId ?? null, time: entryTime(entry) });
       if (sourceKind === 'edit') {
         if (entry.route === 'energy_only') setEnergy(energyDraftOf(entry));
         else setLabel(draftFromEntry(entry));
@@ -228,7 +243,13 @@ export function FoodEntryScreen({
       const first = Object.values(problems)[0];
       return setBlocked(first ?? 'error.generic');
     }
-    const input = checked.value;
+    const extra = entryDetails(details, {
+      journalDate: checked.value.journalDate,
+      zone: checked.value.entryZone,
+      saved: sourceKind === 'copy' ? null : entry,
+    });
+    if (!extra.ok) return setTimeError(tSlot('food.entry.time.skipped'));
+    const input = { ...checked.value, ...extra.value };
     const opts = (operationId: OperationId) => ({ operationId, accountId });
     if (editing) {
       // After a conflict the person chose to reapply: the new base is the current revision (BR-020).
@@ -309,6 +330,7 @@ export function FoodEntryScreen({
               if (conflict.route === 'energy_only') setEnergy(energyDraftOf(conflict));
               else setLabel(draftFromEntry(conflict));
               setLoaded({ kind: 'ready', entry: conflict });
+              setDetails({ mealSlotId: conflict.mealSlotId ?? null, time: entryTime(conflict) });
               cycle.clearConflict();
             }}
           />
@@ -421,6 +443,20 @@ export function FoodEntryScreen({
         onChange={(next) => update({ journalDate: next })}
         {...(dateProblem && showAll ? { errorText: dateProblem } : {})}
       />
+      {FEATURE_F_103 ? (
+        <EntryDetailsFields
+          accountId={accountId}
+          online={online}
+          value={details}
+          onChange={(next) => {
+            setDirty(true);
+            setTimeError(undefined);
+            setDetails(next);
+          }}
+          disabled={locked}
+          timeError={timeError}
+        />
+      ) : null}
       {blocked ? <StatusBanner tone="error" message={t(blocked)} /> : null}
       {cycle.state.kind === 'error' ? <StatusBanner tone="error" message={t(cycle.state.messageKey)} /> : null}
       {cycle.state.kind === 'saving' ? <StatusBanner message={t('state.saving')} /> : null}

@@ -6,14 +6,14 @@
 // Format: the comma variant the owner decided for exports on 2026-12-14 (OPEN-312, D-476, Question 16): RFC 4180
 // (comma, CRLF line ends, a field quoted when it holds a comma, quote, CR or LF, quotes doubled), ISO dates, decimal
 // point, UTF-8; the task source (PT-022) adds a byte-order mark first so a spreadsheet reads the file as UTF-8. Formula
-// cells (G-037, D-470, OWASP): a text cell (the food name and the header names) whose first character is `=`, `+`, `-`
+// cells (G-037, D-470, OWASP): a text cell (the food name, the meal name and the header names) whose first character is `=`, `+`, `-`
 // or `@` is written with a leading apostrophe. Decimal and date cells are written as stored (canonical decimals with a
 // point; an unknown value is an empty cell, never 0, BR-008). The header names are passed in, so the caller writes them
 // in the UI language (QG-07). Imports only the kernel and the food index types (EN-4; transfer → food, domains.md).
 //
 // Legal 31 (export rights, retention, legal basis) stays open; the owner acknowledged it on 2026-12-15 for this build.
 import type { Decimal } from '@reps/shared/decimal';
-import type { CivilDate } from '@reps/shared/time';
+import { wallClock, type CivilDate } from '@reps/shared/time';
 import type { EnergyUnit, FoodEntry } from '@reps/domain-food';
 import { cell, textCell } from './csv-cell.ts';
 
@@ -26,7 +26,8 @@ export type FoodExportTotal = {
 };
 
 /** The answer of C-TR-10 `exportFood`. */
-export type FoodExport = { entries: ReadonlyArray<FoodEntry>; totals: ReadonlyArray<FoodExportTotal> };
+export type FoodExportEntry = FoodEntry & { mealLabel?: string };
+export type FoodExport = { entries: ReadonlyArray<FoodExportEntry>; totals: ReadonlyArray<FoodExportTotal> };
 
 export const FOOD_EXPORT_COLUMNS = [
   'entryId',
@@ -49,6 +50,8 @@ export const FOOD_EXPORT_COLUMNS = [
   'sodiumPerBasis',
   'dayTotal',
   'dayEntryCount',
+  'eatenTime',
+  'mealLabel',
 ] as const;
 export type FoodExportColumn = (typeof FOOD_EXPORT_COLUMNS)[number];
 export type FoodExportHeaders = Record<FoodExportColumn, string>;
@@ -88,6 +91,9 @@ export function formatFoodExportCsv(
       sodiumPerBasis: opt(entry.sodiumPerBasis),
       dayTotal: total ? cell(total.totalUnrounded) : '',
       dayEntryCount: total ? cell(String(total.entryCount)) : '',
+      // The wall-clock time in the entry's zone, as entered (ADR-036); empty when none was.
+      eatenTime: entry.eatenAt ? cell(wallClock(entry.eatenAt, entry.entryZone).time) : '',
+      mealLabel: textCell(entry.mealLabel ?? ''),
     };
     lines.push(FOOD_EXPORT_COLUMNS.map((c) => row[c]));
   }

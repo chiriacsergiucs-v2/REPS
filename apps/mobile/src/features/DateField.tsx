@@ -15,12 +15,12 @@ import { AppText, Button, ErrorCaption, Surface, useTheme } from '@reps/ui-nativ
 import { useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 
-export type DateFieldMode = 'date' | 'datetime';
+export type DateFieldMode = 'date' | 'datetime' | 'time';
 
 export type DateFieldProps = {
   /** Already translated label; it is also the accessibility label. */
   label: string;
-  /** 'YYYY-MM-DD' (date) or 'YYYY-MM-DDTHH:MM' (datetime); empty or unreadable shows the pick prompt. */
+  /** 'YYYY-MM-DD' (date), 'HH:MM' (time) or 'YYYY-MM-DDTHH:MM' (datetime); empty or unreadable shows the pick prompt. */
   value: string;
   onChange: (value: string) => void;
   /** Where the picker opens when `value` is empty or unreadable, in the same format (usually today). */
@@ -40,6 +40,11 @@ function fieldsOf(value: string, mode: DateFieldMode): [number, number, number, 
   let date = text;
   let hour = 0;
   let minute = 0;
+  if (mode === 'time') {
+    const m = /^(\d{2}):(\d{2})$/.exec(text);
+    if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+    return [2000, 1, 1, Number(m[1]), Number(m[2])];
+  }
   if (mode === 'datetime') {
     const m = DATE_TIME.exec(text);
     if (!m) return null;
@@ -61,14 +66,17 @@ export function toPickerDate(value: string, mode: DateFieldMode): Date | null {
 
 /** The value for the picker's Date: its wall-clock fields in the device's calendar. */
 export function fromPickerDate(date: Date, mode: DateFieldMode): string {
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  if (mode === 'time') return time;
   const day = `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return mode === 'date' ? day : `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return mode === 'date' ? day : `${day}T${time}`;
 }
 
 /** The value as ro-RO text ("7 decembrie 2026", "07.12.2026, 18:30"), or null when it is unreadable. */
 export function dateFieldText(value: string, mode: DateFieldMode): string | null {
   const f = fieldsOf(value, mode);
   if (!f) return null;
+  if (mode === 'time') return `${pad(f[3])}:${pad(f[4])}`;
   const day = `${pad(f[0], 4)}-${pad(f[1])}-${pad(f[2])}`;
   if (mode === 'date') return formatCivilDate(day as Parameters<typeof formatCivilDate>[0], 'long');
   return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' }).format(
@@ -89,12 +97,23 @@ export function DateField({
   // The date shown in the iOS sheet while the person scrolls; null while the sheet is closed.
   const [draft, setDraft] = useState<Date | null>(null);
   const shown = dateFieldText(value, mode);
-  const prompt = mode === 'date' ? t('date.pick') : t('datePicker.pickDateTime');
+  const prompt = mode === 'date' ? t('date.pick') : mode === 'datetime' ? t('datePicker.pickDateTime') : label;
   const buttons = { positiveButton: { label: t('datePicker.done') }, negativeButton: { label: t('action.cancel') } };
 
   const open = () => {
     const start = toPickerDate(value, mode) ?? toPickerDate(initial, mode) ?? new Date(2000, 0, 1, 12);
     if (Platform.OS !== 'android') return setDraft(start);
+    if (mode === 'time') {
+      return DateTimePickerAndroid.open({
+        value: start,
+        mode: 'time',
+        is24Hour: true,
+        ...buttons,
+        onChange: (event: DateTimePickerEvent, time?: Date) => {
+          if (event.type === 'set' && time) onChange(fromPickerDate(time, 'time'));
+        },
+      });
+    }
     DateTimePickerAndroid.open({
       value: start,
       mode: 'date',

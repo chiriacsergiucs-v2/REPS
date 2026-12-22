@@ -84,6 +84,8 @@ export type CommandName =
   // strength schedule (Task 157, C-ST-43, C-ST-44)
   | 'strength_save_schedule_day'
   | 'strength_set_schedule_override'
+  // schedule override removal (Task 158)
+  | 'strength_remove_schedule_override'
   // transfer (WP-064)
   | 'transfer_import_batch'
   // transfer activity import and source preference (Tasks 274, 277; F-126, C-TR-13)

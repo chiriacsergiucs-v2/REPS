@@ -118,6 +118,9 @@ insert into tap.exposed_function values
 -- food meal slots (Task 202, ADR-036); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_slots(uuid,jsonb)');                     -- C-FO-68 (Task 202)
+-- schedule override removal (Task 158); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.strength_remove_schedule_override(uuid,integer,jsonb)'); -- C-ST-49 (Task 158)
 -- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)

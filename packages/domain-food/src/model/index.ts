@@ -6,6 +6,7 @@ export type {
   EnergyUnit,
   FoodEntry,
   FoodEntryInput,
+  FoodEntryRevision,
   FoodError,
   FoodField,
   LabelEntryInput,

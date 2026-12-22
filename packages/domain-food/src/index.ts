@@ -8,6 +8,7 @@ export type {
   EnergyUnit,
   FoodEntry,
   FoodEntryInput,
+  FoodEntryRevision,
   FoodError,
   LabelEntryInput,
   PreparationState,
@@ -87,6 +88,13 @@ export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadE
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export {
+  foodMealSlots,
+  type FoodMealSlots,
+  type MealSlot,
+  type MealSlotError,
+  type MealSlotSet,
+} from './data/meal-slots.ts';
 export {
   foodPersonalFoods,
   toPersonalFood,

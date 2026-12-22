@@ -10,10 +10,24 @@ import type { AccountId, OperationId, Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate, Instant } from '@reps/shared/time';
 import type { Fast, FastError } from '../model/fasting.ts';
-import type { DayTotals, EnergyUnit, FoodEntry, FoodEntryInput, FoodError, LabelEntryInput } from '../model/types.ts';
+import type {
+  DayTotals,
+  EnergyUnit,
+  FoodEntry,
+  FoodEntryInput,
+  FoodEntryRevision,
+  FoodError,
+  LabelEntryInput,
+} from '../model/types.ts';
 import type { WaterDay, WaterEntry, WaterEntryInput, WaterError } from '../model/water.ts';
 import type { FoodGoal, GoalError, GoalInput } from '../model/goals.ts';
-import type { DayNutrientLine, DayNutrients, NutrientKey } from '../model/nutrients.ts';
+import {
+  PER_BASIS_COLUMNS,
+  PER_BASIS_FIELDS,
+  type DayNutrientLine,
+  type DayNutrients,
+  type NutrientKey,
+} from '../model/nutrients.ts';
 import type { NutrientTarget, TargetError, TargetInput } from '../model/targets.ts';
 import type { DayMacroLine, DayMacros, MacroKey } from '../model/totals.ts';
 
@@ -27,9 +41,9 @@ export type RepeatError = FoodError | Invalid<'dates'>;
 export interface FoodData {
   /** C-FO-01. */
   saveFoodEntry(input: FoodEntryInput, opts: CommandOptions): FoodCommandResult<FoodEntry>;
-  /** C-FO-02. */
+  /** C-FO-02; the slot and the time are changed only when given (ADR-036). */
   reviseFoodEntry(
-    input: { entryId: Uuid; baseRevision: number; input: FoodEntryInput },
+    input: { entryId: Uuid; baseRevision: number; input: FoodEntryRevision },
     opts: CommandOptions,
   ): FoodCommandResult<FoodEntry>;
   /** C-FO-03. */
@@ -141,15 +155,7 @@ const ENTRY_COLUMNS = [
   'portionQuantity:portion_quantity::text',
   'portionMeasure:portion_measure',
   'energyValue:energy_value::text',
-  'proteinPerBasis:protein_per_basis::text',
-  'fatPerBasis:fat_per_basis::text',
-  'carbohydratePerBasis:carbohydrate_per_basis::text',
-  'fibrePerBasis:fibre_per_basis::text',
-  'sugarsPerBasis:sugars_per_basis::text',
-  'saltPerBasis:salt_per_basis::text',
-  'saturatedFatPerBasis:saturated_fat_per_basis::text',
-  'cholesterolPerBasis:cholesterol_per_basis::text',
-  'sodiumPerBasis:sodium_per_basis::text',
+  ...PER_BASIS_COLUMNS,
   'journalDate:journal_date',
   'entryZone:entry_zone',
   'copiedFrom:copied_from',
@@ -158,6 +164,8 @@ const ENTRY_COLUMNS = [
   'updatedAt:updated_at',
   'deletedAt:deleted_at',
   'revision',
+  'mealSlotId:meal_slot_id',
+  'eatenAt:eaten_at',
 ].join(',');
 const TOTAL_COLUMNS =
   'journalDate:journal_date,unit:energy_unit,totalUnrounded:total_unrounded::text,entryCount:entry_count';
@@ -242,15 +250,11 @@ export function toEntry(row: EntryRow): FoodEntry {
     labelEnergyValue: canonical(row.labelEnergyValue) as Decimal,
     energyValue: canonical(row.energyValue) as Decimal,
     portionQuantity: canonical(row.portionQuantity),
-    proteinPerBasis: canonical(row.proteinPerBasis),
-    fatPerBasis: canonical(row.fatPerBasis),
-    carbohydratePerBasis: canonical(row.carbohydratePerBasis),
-    fibrePerBasis: canonical(row.fibrePerBasis ?? null),
-    sugarsPerBasis: canonical(row.sugarsPerBasis ?? null),
-    saltPerBasis: canonical(row.saltPerBasis ?? null),
-    saturatedFatPerBasis: canonical(row.saturatedFatPerBasis ?? null),
-    cholesterolPerBasis: canonical(row.cholesterolPerBasis ?? null),
-    sodiumPerBasis: canonical(row.sodiumPerBasis ?? null),
+    ...(Object.fromEntries(PER_BASIS_FIELDS.map((field) => [field, canonical(row[field] ?? null)])) as Pick<
+      FoodEntry,
+      (typeof PER_BASIS_FIELDS)[number]
+    >),
+    ...(row.eatenAt ? { eatenAt: instant(row.eatenAt) } : {}),
   };
 }
 

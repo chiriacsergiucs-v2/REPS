@@ -55,8 +55,8 @@ Waves run in order; tasks inside a wave write disjoint test files. The parent al
 
 | ID | Title (rows) | Files | Needs | Example | Checks | Agent | Mech. | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| U1 | Unit: shared and domain (L24-26, 28, 31, 39, 40, 43-46, 67, 74, 77, 113 unit, 114-116, 119, 121, 139, 140, 150, 152, 153 unit, 156, 157) | `tests/{shared,domains,platform,transfer}/**` | - | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
-| U2 | Unit: scripts and tooling (L37, 52, 61-65, 72, 117, 129, 144) | `tests/{ci,planning,platform}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
+| U1 | Unit: shared and domain (L24-26, 28, 31, 39, 40, 43-46, 67, 74, 77, 113 unit, 114-116, 119, 121, 139, 140, 150, 152, 153 unit, 156, 157) | `tests/{shared,domains,platform,transfer}/**` | - | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | in review |
+| U2 | Unit: scripts and tooling (L37, 52, 61-65, 72, 117, 129, 144) | `tests/{ci,planning,platform}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — unit tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | in review |
 | S1 | SQL: food (L27, 54-58, 104-109, 120, 133, 136, 137) | `supabase/tests/food_*.sql` | - | `supabase/tests/food_targets.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | todo |
 | S2 | SQL: strength, coaching, identity, consent, other (L38 sql, 60, 78 sql, 95, 118, 123, 125, 128, 131, 132, 141, 142, 148) | `supabase/tests/*.sql` except `food_*` | - | `supabase/tests/coaching_notes.sql` | C4 | tdd-guide (sonnet) — SQL tests — .claude/agents; skills .claude/skills/test/SKILL.md, .claude/skills/supabase-postgres-best-practices/SKILL.md | no | todo |
 | W1 | Web UI: food and app (L29, 30, 48-50, 110, 111, 113 ui, 138, 147, 149 if food, 151) | `tests/{ui,find-it}/**` | U1 | unknown | C1, C2 | tdd-guide (sonnet) — jsdom tests — .claude/agents; skill .claude/skills/test/SKILL.md | no | todo |
@@ -117,3 +117,6 @@ Max loops: 5.
 - 2026-12-22: run started. Estimate (tokens, rough): sequential 2.5M, batched 1.8M (selected), parallel 2.8M.
 - Ruling: U1 and U2 run together on new files with distinct names — no shared file is written — cost if wrong: one
   rename.
+- 2026-12-22: wave 1 written. 33 rows removed (124 to 91). `pnpm test` 248 files, 2930 passed; C2 all exit 0 (Node 22
+  locally; CI runs 24). Kept: L69, L77, L113, L119, L153 (second half in W1, W2, M1), L152 (Task 881: the behaviour is
+  not built). L45: mobile food mapper not tested. L63: query text asserted, not run on Postgres.

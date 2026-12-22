@@ -11,8 +11,8 @@ const WIDTHS = [320, 390] as const;
 
 test('141 SCR-072 with a food in the list: no horizontal scroll, no axe violation', async ({ page }) => {
   test.setTimeout(120_000);
-  await dismissRecall(page);
   await signIn(page, freshEmail('g141'));
+  await dismissRecall(page);
   await page.goto('mancare/alimente-proprii');
   await expect(page.getByRole('heading', { level: 1, name: 'Alimente proprii' })).toBeVisible();
   await expect(page.getByText('Nu ai niciun aliment propriu încă')).toBeVisible();
@@ -32,8 +32,8 @@ test('141 SCR-072 with a food in the list: no horizontal scroll, no axe violatio
 
 test('315 SCR-090 without and with a day goal: no horizontal scroll, no axe violation', async ({ page }) => {
   test.setTimeout(120_000);
-  await dismissRecall(page);
   await signIn(page, freshEmail('g315'));
+  await dismissRecall(page);
   await page.goto('mancare/idei');
   await expect(page.getByRole('heading', { level: 1, name: 'Idei de mese' })).toBeVisible();
   await expect(page.getByText('Stabilește un obiectiv de energie', { exact: false })).toBeVisible();
@@ -53,8 +53,8 @@ test('204 meal and time on the entry form, the meal groups and the move panel: n
   page,
 }) => {
   test.setTimeout(180_000);
-  await dismissRecall(page);
   await signIn(page, freshEmail('g204'));
+  await dismissRecall(page);
   await page.goto('mancare');
   await page.getByRole('button', { name: 'Adaugă mâncare' }).click();
   await page.getByRole('link', { name: 'Introdu valorile de pe etichetă' }).click();

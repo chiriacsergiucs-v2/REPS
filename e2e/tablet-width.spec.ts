@@ -15,8 +15,8 @@ test('214 every route signed in at 768 and 820 px: no horizontal scroll and cont
 }) => {
   test.setTimeout(480_000);
   await page.setViewportSize({ width: 768, height: 1024 });
-  await dismissRecall(page);
   await signIn(page, freshEmail('tablet'));
+  await dismissRecall(page);
   const problems: string[] = [];
   for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme });
@@ -25,6 +25,8 @@ test('214 every route signed in at 768 and 820 px: no horizontal scroll and cont
       for (const path of ROUTE_PATHS) {
         await page.goto(path.replace(/^\//, ''));
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+        // The h1 can show before the data: wait until no loading line is left.
+        await expect(page.getByText('Se încarcă…', { exact: true }), path).toHaveCount(0);
         const where = `${path} ${width} px ${theme}`;
         const over = await overflow(page);
         if (over > 0) problems.push(`${where}: ${over} px horizontal overflow`);

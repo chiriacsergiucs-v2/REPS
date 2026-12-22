@@ -1,6 +1,6 @@
 // Row 833 (BR-019, A3-12): the dialogs of the active workout hold the operation id of a command whose answer is
 // unconfirmed, so the retry sends the same id; a definitive answer forgets it. SCR-024 create, SCR-025 plates,
-// SCR-026 rest timer, SCR-027 reminder (save, remove, undo) and SCR-028 rename.
+// SCR-026 rest timer, SCR-027 reminder (save, remove; not the undo retry) and SCR-028 rename.
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -113,7 +113,7 @@ describe('held operation id in the workout dialogs', () => {
     expect(calls.ids[2]).not.toBe(calls.ids[0]);
   });
 
-  test('SCR-027 reminder: save, remove and undo each retry with their own held id', async () => {
+  test('SCR-027 reminder: save and remove retry with their held id; undo takes its own id', async () => {
     const { strength } = workout();
     const saves = watch(strength, 'saveReminder');
     const removals = watch(strength, 'setReminderDeleted');

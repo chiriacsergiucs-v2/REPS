@@ -2,7 +2,7 @@
 // violation (T-191; the context needs `bypassCSP`). Target sizes (T-196) are not asserted: the repo carries no button or
 // navigation style, so they measure 20 to 21 px high (see planning/test-gaps.md). The caller first
 // asserts the landmark heading of the state, so an empty page cannot pass.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { axeViolations, overflow } from './a11y.ts';
 
 export async function screenProblems(page: Page, screen: string, widths: readonly number[] = [320]): Promise<string[]> {
@@ -20,10 +20,12 @@ export async function screenProblems(page: Page, screen: string, widths: readonl
   return problems;
 }
 
-/** Closes the weekly recall dialog whenever it opens over the screen under test (a new account meets it). */
+/**
+ * Closes the weekly recall dialog a new account meets right after sign-in. It waits for it, so it cannot open later over
+ * a screen under test, and until it is gone, so the dismissal is saved before the next page load.
+ */
 export async function dismissRecall(page: Page): Promise<void> {
   const recall = page.getByRole('dialog').filter({ hasText: 'Vezi săptămâna' });
-  await page.addLocatorHandler(recall, async () => {
-    await recall.getByRole('button', { name: 'Închide' }).first().click();
-  });
+  await recall.getByRole('button', { name: 'Închide' }).first().click();
+  await expect(recall).toBeHidden();
 }

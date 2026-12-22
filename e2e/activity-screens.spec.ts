@@ -14,8 +14,8 @@ test('276 277 the activity import steps and the imported list: no horizontal scr
   page,
 }) => {
   test.setTimeout(240_000);
-  await dismissRecall(page);
   await signIn(page, freshEmail('g276'));
+  await dismissRecall(page);
   await page.goto('cont/activitati');
   await expect(page.getByRole('heading', { level: 1, name: 'Activități importate' })).toBeVisible();
   await expect(page.getByText('Nu ai activități importate încă.')).toBeVisible();

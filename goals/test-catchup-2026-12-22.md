@@ -145,3 +145,5 @@ Max loops: 5.
   end-to-end tests passed locally against the built app. Product defects found by wave 5, not fixed: unstyled targets
   of about 20 px (navigation, "Personalizează", import inputs, recall dialog); activity preview overflows at 320 px.
   `e2e/layout.spec.ts` was not run and may fail on the same targets.
+- 2026-12-22: wave 5 review fixed (recall dialog closed right after sign-in; tablet sweep waits for the loading line).
+  Row 833 put back: a failed reminder Undo shows no error (`dialogs.tsx:182-184`), a defect. Rows now 41.

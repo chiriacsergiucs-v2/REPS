@@ -1,8 +1,8 @@
 // The health consent state of the signed-in account (WP-065; F-001; ADR-028, D-494; the native counterpart of
 // apps/web/src/app/HealthConsent.tsx). The server is the authority: it refuses every journal write without a current
 // consent (F-003). The app reads the latest record once per sign-in; a read that fails (offline, unconfirmed) does not
-// gate. No journal screen exists in the mobile app yet (Task 708), so nothing is gated here; the account section and the
-// consent step read and change the state.
+// gate. The journal routes are gated by features/identity/ConsentGate.tsx; the account section and the consent step read
+// and change the state.
 import { consentStatus, latestConsent, type ConsentStatus, type HealthConsent } from '@reps/domain-identity';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSession } from './session.tsx';

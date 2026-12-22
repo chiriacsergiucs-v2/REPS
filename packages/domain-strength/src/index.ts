@@ -15,6 +15,7 @@ export {
   type EquipmentTagServer,
   type FinishOutcome,
   type ReadError,
+  type ReassignAnswer,
   type RevisedSet,
   type StrengthData,
   type StrengthServer,

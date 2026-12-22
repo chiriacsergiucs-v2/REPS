@@ -44822,7 +44822,7 @@
       "title": "Native screens: nutrition report, saved meals, nutrient analysis, personal foods, meal ideas and routine items (parity with web SCR-064, 066, 067, 072, 090, 068)",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           856
@@ -44834,11 +44834,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 3. Six native screens; the report has no print action (needs a print module). SCR-068 closed like the web (F-031 not selected). Not run on a device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
         }
       ],
       "was": [],
@@ -44849,7 +44853,7 @@
       "title": "Native screens: weekly summary and history (web SCR-063, SCR-065)",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           856
@@ -44861,11 +44865,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 3. Native weekly summary and history; no save-as-picture and no charts (need a drawing package). Not run on a device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
         }
       ],
       "was": [],
@@ -44876,7 +44884,7 @@
       "title": "Native screens: notification and reminder settings (web /setari/notificari, /setari/mementouri)",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           856
@@ -44888,11 +44896,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Goal run ready-2026-12-22 wave 3. Native notification and reminder settings. Not run on a device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
         }
       ],
       "was": [],
@@ -44903,7 +44915,7 @@
       "title": "Native screens: training schedule and reassign sets (web SCR-081, SCR-070)",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           856
@@ -44915,11 +44927,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Goal run ready-2026-12-22 wave 3. Native schedule and reassign screens. Not run on a device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
         }
       ],
       "was": [],
@@ -44930,7 +44946,7 @@
       "title": "Native screens: activity file import (source, file, preview)",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "partly done",
       "needs": {
         "questions": [
           856
@@ -44942,11 +44958,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 3. Activity source list only; file import dropped by the owner 2026-12-22 (it needed a boundary-rule change). Not run on a device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
         }
       ],
       "was": [],
@@ -44957,7 +44977,7 @@
       "title": "Native admin screen (web SCR-061)",
       "epic": 1,
       "milestone": "v1",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [
           856
@@ -44969,11 +44989,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "Goal run ready-2026-12-22 wave 3. Native admin screen; the database decides admin rights. Not run on a device.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Created from the design critique of 2026-12-21 (goal goals/design-critique-2026-12-21.md)."
+        },
+        {
+          "date": "2026-12-22",
+          "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
         }
       ],
       "was": [],

@@ -120,3 +120,6 @@ Max loops: 5.
 - 2026-12-22: wave 1 written. 33 rows removed (124 to 91). `pnpm test` 248 files, 2930 passed; C2 all exit 0 (Node 22
   locally; CI runs 24). Kept: L69, L77, L113, L119, L153 (second half in W1, W2, M1), L152 (Task 881: the behaviour is
   not built). L45: mobile food mapper not tested. L63: query text asserted, not run on Postgres.
+- 2026-12-22: merged main (PR #429, 16 new rows, mobile and native screens; they join M1). Review: Task 789 row put back,
+  narrowed to the per-screen mappers (goes to W1). Low, not fixed: the fresh-lock case in `tests/ci/claim.test.ts`
+  would also pass if the child were slow to start. Rows now 106.

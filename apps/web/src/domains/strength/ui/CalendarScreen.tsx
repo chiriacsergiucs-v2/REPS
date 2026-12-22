@@ -32,20 +32,24 @@ function dayName(date: CivilDate): string {
 
 export function CalendarScreen({ ctx, month }: { ctx: StrengthContext; month: CivilMonth }): ReactElement {
   const { data, nav, now, zone } = ctx;
-  const [days, setDays] = useState<CalendarDay[] | 'loading' | 'failed' | 'truncated'>('loading');
+  // The answer is kept with its month: another month's answer reads as loading.
+  const [stored, setStored] = useState<{ month: CivilMonth; days: CalendarDay[] | 'failed' | 'truncated' } | null>(
+    null,
+  );
+  const days = stored?.month === month ? stored.days : 'loading';
   const [chosen, setChosen] = useState<CivilDate | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[] | 'loading' | null>(null);
   const today = civilDateAt(now(), zone);
 
   useEffect(() => {
     let live = true;
-    void data
-      .calendarDays()
-      .then((r) => live && setDays(r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed'));
+    void data.calendarDays(month).then((r) => {
+      if (live) setStored({ month, days: r.ok ? r.value : r.error.kind === 'truncated' ? 'truncated' : 'failed' });
+    });
     return () => {
       live = false;
     };
-  }, [data]);
+  }, [data, month]);
 
   useEffect(() => {
     if (!chosen) return;

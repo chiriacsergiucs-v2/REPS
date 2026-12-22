@@ -2,8 +2,7 @@
 // decimal places half away from zero, in the unit of the set. Pure and exact (D-408): scaled integers, no binary float.
 // A load of 0 or less, reps below 1 or above 12 (D-498) and a set excluded from comparison (D-346) have no estimate:
 // the answer is null and a caller never shows a zero. The estimate is a label beside the raw set, never a replacement.
-import type { Decimal } from '@reps/shared/decimal';
-import { compare, divideRounded, multiply } from './decimal-math.ts';
+import { compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { LoadUnit, OneRepMaxEstimate, PerformedSet } from './types.ts';
 
 /** The rep ceiling of the estimate (D-498, owner choice). */
@@ -18,9 +17,9 @@ export function estimateOneRepMax(input: {
 }): OneRepMaxEstimate | null {
   const { loadValue, loadUnit, reps } = input;
   if (!Number.isInteger(reps) || reps < 1 || reps > ESTIMATE_MAX_REPS) return null;
-  if (compare(loadValue, '0' as Decimal) <= 0) return null;
+  if (compareDecimals(loadValue, '0' as Decimal) <= 0) return null;
   // load x (30 + reps) / 30 is load x (1 + reps / 30) without an intermediate rounding.
-  const value = divideRounded(multiply(loadValue, String(30 + reps) as Decimal), '30' as Decimal, 2);
+  const value = divideRounded(multiplyDecimals(loadValue, String(30 + reps) as Decimal), '30' as Decimal, 2);
   return { value, unit: loadUnit, model: 'epley', version: 1 };
 }
 

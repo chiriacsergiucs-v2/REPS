@@ -3,8 +3,8 @@
 // the load hook is `useLoad.ts` (Task 786). The blocks here stay out of the kit until a later task moves them. Every visible string is
 // passed in already translated (QG-07).
 import { AppText, Button, ErrorCaption, StatusBanner, Surface, useTheme } from '@reps/ui-native';
-import { Redirect, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, type ReactNode } from 'react';
+import { Redirect } from 'expo-router';
+import { type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
@@ -137,16 +137,5 @@ export function RetryLine({ onRetry, error }: { onRetry: () => void; error?: { r
       <StatusBanner tone="error" message={readFailureText(error)} />
       <Button label={t('action.retry')} variant="secondary" onPress={onRetry} />
     </View>
-  );
-}
-
-/** Refetches when the screen comes back into focus (a revocation seen then removes the rows, BR-024); not on first focus. */
-export function useReloadOnFocus(reload: () => void): void {
-  const first = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      if (first.current) first.current = false;
-      else reload();
-    }, [reload]),
   );
 }

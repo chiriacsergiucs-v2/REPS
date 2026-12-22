@@ -1,6 +1,7 @@
 // food range reads (Task 135 report, Task 218 history; over Task 131 `food_daily_series`, C-FO-35): per journal date in
 // a civil range, the energy totals per unit and the macro totals as the database computed them (owner-only, unrounded
-// decimal text, a macro no entry carries is null, never 0), and the nutrient rows of the range from the owner-only view
+// decimal text; a macro no entry carries comes as null, is held here as '0' with `entriesWithValue` 0, and
+// `macroSummary` reads that as unknown, never 0), and the nutrient rows of the range from the owner-only view
 // `food_day_nutrients`. The device recomputes nothing (Task 218 AC 2). Kept apart from `FoodData` so the day screens and
 // their fakes are unchanged; the screens take it as a prop. An inverted range is a typed error from the function.
 import { callFunction, query, readError, type Truncated } from '@reps/backend';
@@ -44,11 +45,11 @@ export const foodSeriesReads: FoodSeriesReads = {
     const outcome = await callFunction('food_daily_series', { p_from: from, p_to: to });
     if (outcome.kind !== 'answer') return err(readError(outcome));
     const body = outcome.body as
-      { ok: true; value: { days: RawDay[] } } | { ok: false; error: { kind: string; field?: string } };
+      { ok: true; value: { days: RawDay[] } } | { ok: false; error: { kind: string; code?: string } };
     if (!body.ok) {
       return err(
         body.error.kind === 'invalid'
-          ? { kind: 'invalid', field: 'range', code: 'inverted' }
+          ? { kind: 'invalid', field: 'range', code: body.error.code === 'from_after_to' ? 'inverted' : 'required' }
           : { kind: 'unauthenticated' },
       );
     }

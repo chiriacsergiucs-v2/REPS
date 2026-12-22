@@ -13,15 +13,8 @@ export type {
   PortionMeasure,
   PreparationState,
 } from './types.ts';
-export {
-  addDecimals,
-  compareDecimals,
-  computePortionEnergy,
-  formatDayTotals,
-  formatEnergy,
-  multiplyDecimals,
-  roundHalfAwayFromZero,
-} from './energy.ts';
+export { addDecimals, compareDecimals, multiplyDecimals } from '@reps/shared/decimal';
+export { computePortionEnergy, formatDayTotals, formatEnergy, roundHalfAwayFromZero } from './energy.ts';
 export {
   BASIS_MEASURE,
   portionStateOf,

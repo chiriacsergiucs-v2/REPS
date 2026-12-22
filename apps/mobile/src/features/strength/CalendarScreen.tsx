@@ -33,8 +33,8 @@ export function CalendarScreen({ month }: { month: CivilMonth }) {
   const theme = useTheme();
   const { accountId, today } = useJournalContext();
   const [chosen, setChosen] = useState<CivilDate | null>(null);
-  const [days, reloadDays] = useLoad(() => strengthData.calendarDays(), {
-    key: accountId === null ? null : `${accountId}|calendar`,
+  const [days, reloadDays] = useLoad(() => strengthData.calendarDays(month), {
+    key: accountId === null ? null : `${accountId}|calendar|${month}`,
     onUnauthenticated: strengthRoutes.signIn,
   });
   const [sessions] = useLoad(() => strengthData.listSessions(chosen, chosen), {

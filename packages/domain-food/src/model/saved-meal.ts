@@ -3,10 +3,10 @@
 // figure per energy unit: kcal and kJ lines are never converted or added together (BR-003), each total is the exact
 // unrounded sum of its lines' energy (BR-006, D-408) and the screen rounds once. Out: no screen, no change to the day
 // total rules. Pure: imports only the kernel (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { addDecimals, type Decimal } from '@reps/shared/decimal';
 import type { CommonCommandError, Invalid, NotFound, StaleRevision } from '@reps/shared/errors';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { addDecimals, UNIT_ORDER } from './energy.ts';
+import { UNIT_ORDER } from './energy.ts';
 import { PER_BASIS_FIELDS } from './nutrients.ts';
 import type { EnergyUnit, FoodEntry, FoodField, LabelEntryInput } from './types.ts';
 

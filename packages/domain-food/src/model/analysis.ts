@@ -4,10 +4,9 @@
 // display; the count of entries without the nutrient is carried with each total (the incomplete count). An inverted
 // range is a typed error (QG-15). Out: no screen and no comparison to a reference intake (Question 99 names the source,
 // EFSA values by age and sex; no figure is entered in the repository). Pure: imports only the kernel (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { addDecimals, type Decimal } from '@reps/shared/decimal';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import { addDecimals } from './energy.ts';
 import { NUTRIENT_KEYS, type DayNutrients, type NutrientKey } from './nutrients.ts';
 
 export type NutrientTotal = {

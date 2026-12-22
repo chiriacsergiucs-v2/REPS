@@ -7,13 +7,12 @@
 import { useCallback, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId } from '@reps/shared/ids';
-import { ConfirmDialog, EmptyState, LoadingState, StatusTag, useToast } from '../../../ui-kit/index.ts';
+import { ConfirmDialog, EmptyState, LoadingState, StatusTag, useToast, useLoad } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import type { PendingInvitation } from '@reps/domain-consent/model';
 import { formatDay, reissueText } from './format.ts';
 import { InviteLinkPanel } from './InviteLinkPanel.tsx';
 import { RetryBlock, Title } from './parts.tsx';
-import { useLoad } from './useLoad.ts';
 
 export interface PendingInvitationsScreenProps {
   data: ConsentData;

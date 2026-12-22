@@ -168,7 +168,6 @@ export const roTransfer = {
   'activitySource.source.intro':
     'Alege sursa în care ai încredere. Activitățile ei apar primele în listă. Două surse nu se îmbină într-o singură activitate.',
   'activitySource.source.legend': 'Sursa preferată',
-  'activitySource.source.noSources': 'Sursele apar după primul import.',
   'activitySource.source.saved': 'Preferința este salvată.',
   'activitySource.source.failed': 'Preferința nu s-a salvat. Încearcă din nou.',
   'activitySource.source.needsOnline': 'Salvarea are nevoie de conexiune la internet.',

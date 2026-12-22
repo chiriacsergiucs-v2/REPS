@@ -193,8 +193,15 @@ const deviceStorage = {
     } catch {
       // Nothing was stored.
     }
+    if (key === SESSION_STORAGE_KEY) sessionRemoved?.();
   },
 };
+
+/** Set while a sign-out waits for the SDK to drop the local session. */
+let sessionRemoved: (() => void) | null = null;
+
+/** The longest sign-out waits for the SDK to drop the local session (it may first try to refresh an expired token). */
+export const SIGN_OUT_WAIT_MS = 1_000;
 
 /** True when this build has a backend (a url and a publishable key were handed to configureBackend); otherwise nothing is ever sent. */
 export function backendConfigured(): boolean {
@@ -412,17 +419,26 @@ export async function currentSession(): Promise<Result<BackendSession | null, Tr
 }
 
 /**
- * C-ID-04 transport: removes the session from this device first, then asks the server to revoke it (scope `local`:
- * this device's session only). Signing out never depends on the network (SCR-002 Offline state).
+ * C-ID-04 transport: removes the session from this device and asks the server to revoke it (scope `local`: this
+ * device's session only). Signing out never depends on the network (SCR-002 Offline state): the SDK drops the local
+ * session before it sends the revocation, so this returns as soon as it has, and the request goes on by itself.
  */
 export async function endSession(): Promise<void> {
   if (!backendConfigured()) return;
-  try {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const removed = new Promise<void>((resolve) => {
+    sessionRemoved = resolve;
+    timer = setTimeout(resolve, SIGN_OUT_WAIT_MS);
+  });
+  const revoked = (async () => {
     const api = await sdk();
     await api?.auth.signOut({ scope: 'local' });
-  } catch {
-    // The SDK removed the local session before sending; a lost revocation request changes nothing on this device.
-  }
+  })().catch(() => {
+    // A lost revocation request changes nothing on this device.
+  });
+  await Promise.race([removed, revoked]);
+  clearTimeout(timer);
+  sessionRemoved = null;
   try {
     deps.sessionStore.remove(SESSION_STORAGE_KEY);
   } catch {

@@ -27,8 +27,11 @@ import type { Uuid } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
 import { View } from 'react-native';
+import { tReassign } from '@reps/i18n/reassign';
+import { router } from 'expo-router';
 import { useJournalContext } from '../journal-context.ts';
-import { strengthRoutes } from '../routes.ts';
+import { FEATURE_F_054 } from '../overview/feature-constants.ts';
+import { reassignHref, strengthRoutes } from '../routes.ts';
 import { useLoad } from '../useLoad.ts';
 import { setSummary, shortDate } from './shared.ts';
 
@@ -168,6 +171,13 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: Uuid }) {
               />
             );
           })}
+          {FEATURE_F_054 ? (
+            <Button
+              variant="secondary"
+              label={tReassign('strength.reassign.link')}
+              onPress={() => router.push(reassignHref(exerciseId))}
+            />
+          ) : null}
         </>
       )}
       <Button variant="secondary" label={t('action.back')} onPress={strengthRoutes.back} />

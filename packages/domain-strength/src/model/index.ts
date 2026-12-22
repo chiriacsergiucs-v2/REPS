@@ -9,7 +9,7 @@ export {
   sessionExerciseNames,
   validateExerciseName,
 } from './exercise-name.ts';
-export { previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
+export { exerciseSetRows, previewReassign, type ReassignPreview, type ReassignRow } from './reassign.ts';
 export {
   validateEffort,
   validateSet,
@@ -80,4 +80,5 @@ export {
   type ScheduleWeekday,
   type WeekSchedule,
   type WeekViewDay,
+  scheduleProblemKey,
 } from './schedule.ts';

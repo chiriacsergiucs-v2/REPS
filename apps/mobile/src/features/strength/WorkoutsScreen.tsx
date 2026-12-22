@@ -7,8 +7,11 @@ import { t } from '@reps/i18n';
 import { tActivity } from '@reps/i18n/activity';
 import { sessionExerciseNames, strengthData, type WorkoutDraft, type WorkoutSession } from '@reps/domain-strength';
 import { AppText, Button, ListRow, Screen, StatusBanner } from '@reps/ui-native';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { FEATURE_F_018, FEATURE_F_108 } from '../overview/feature-constants.ts';
+import { SCHEDULE_HREF } from '../routes.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { useRefocus } from '../use-refocus.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -162,6 +165,9 @@ export function WorkoutsScreen() {
       {message ? <StatusBanner tone="error" message={message} /> : null}
       <Button variant="secondary" label={t('workouts.calendar')} onPress={() => strengthRoutes.calendar()} />
       <Button variant="secondary" label={tActivity('activity.link')} onPress={strengthRoutes.activity} />
+      {FEATURE_F_018 && FEATURE_F_108 ? (
+        <Button variant="secondary" label={t('schedule.title')} onPress={() => router.push(SCHEDULE_HREF)} />
+      ) : null}
       <AppText variant="body">{t('workouts.history')}</AppText>
       {sessions === 'loading' ? <AppText color="muted">{t('state.loading')}</AppText> : null}
       {sessions === 'failed' ? <StatusBanner tone="error" message={t('error.generic')} /> : null}

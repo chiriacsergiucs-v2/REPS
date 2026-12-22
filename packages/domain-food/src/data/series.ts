@@ -8,7 +8,7 @@ import { callFunction, query, readError, type Truncated } from '@reps/backend';
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
-import type { CivilDate } from '@reps/shared/time';
+import { addDays, type CivilDate } from '@reps/shared/time';
 import type { DayNutrientLine, DayNutrients, NutrientKey } from '../model/nutrients.ts';
 import type { DayMacroLine, DayMacros, MacroKey } from '../model/totals.ts';
 import type { DayTotals, EnergyUnit } from '../model/types.ts';
@@ -25,6 +25,20 @@ export interface FoodSeriesReads {
     from: CivilDate,
     to: CivilDate,
   ): Promise<Result<DayNutrients[], Unauthenticated | Transport | Truncated>>;
+}
+
+/** The ranges of the history screen (SCR-065, Question 111), in days. */
+export const HISTORY_RANGES = [7, 30, 90] as const;
+export type HistoryRange = (typeof HISTORY_RANGES)[number];
+
+/** Food is logged on at least 5 of the last 7 days of the window (Question 111); fewer is "not enough data". */
+export const MIN_LOGGED_DAYS = 5;
+export function enoughFoodData(days: ReadonlyArray<SeriesDay>, to: CivilDate): boolean {
+  const first = addDays(to, -6);
+  const logged = new Set(days.filter((d) => d.totals.lines.length > 0).map((d) => d.totals.journalDate));
+  let count = 0;
+  for (let i = 0; i < 7; i += 1) if (logged.has(addDays(first, i))) count += 1;
+  return count >= MIN_LOGGED_DAYS;
 }
 
 type RawDay = {

@@ -78,6 +78,7 @@ export {
 export { GTIN_LENGTHS, validateCode, type CodeError } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export {
+  analyseNutrients,
   composeNutritionReport,
   type NutrientTotal,
   type NutritionReport,
@@ -85,7 +86,16 @@ export {
   type ReportDay,
   type ReportError,
 } from './model/index.ts';
-export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadError } from './data/series.ts';
+export {
+  enoughFoodData,
+  foodSeriesReads,
+  HISTORY_RANGES,
+  MIN_LOGGED_DAYS,
+  type FoodSeriesReads,
+  type HistoryRange,
+  type SeriesDay,
+  type SeriesReadError,
+} from './data/series.ts';
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';

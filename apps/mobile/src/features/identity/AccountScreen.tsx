@@ -2,14 +2,16 @@
 // apps/web/src/domains/identity/ui/AccountScreen.tsx). The e-mail line comes from the profile read (C-ID-05) and falls
 // back to the session's address. Sign-out ends the session on this device and drops the account and every screen holding
 // server data (ADR-011). The import and export entries open the Task 709 screens; the appearance section, the privacy notice and About
-// entries are Task 721's; the admin entry is not in the mobile app yet.
+// entries are Task 721's. The admin entry shows only when the database says the account is an admin (Task 901).
 import { t } from '@reps/i18n';
 import { AppText, Button, ListRow, OfflineBanner, Screen } from '@reps/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useOnline } from '../../platform/network.ts';
 import { useAccount, useSession } from '../../session/session.tsx';
-import { ABOUT_HREF, EXPORT_HREF, IMPORT_HREF, PRIVACY_HREF } from '../routes.ts';
+import { FEATURE_F_009 } from '../overview/feature-constants.ts';
+import { NOTIFICATIONS_HREF } from '../routes.ts';
+import { ABOUT_HREF, ACTIVITIES_HREF, ADMIN_HREF, EXPORT_HREF, IMPORT_HREF, PRIVACY_HREF } from '../routes.ts';
 import { AppearanceSection } from './AppearanceSection.tsx';
 import { ConsentSection } from './ConsentSection.tsx';
 
@@ -22,6 +24,17 @@ export function AccountScreen() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  const [admin, setAdmin] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void identity.isAdmin().then((answer) => {
+      if (live) setAdmin(answer.ok && answer.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [identity]);
 
   useEffect(() => {
     let live = true;
@@ -59,6 +72,11 @@ export function AccountScreen() {
       <AppearanceSection />
       <ListRow title={t('account.import')} onPress={() => router.push(IMPORT_HREF)} />
       <ListRow title={t('account.export')} onPress={() => router.push(EXPORT_HREF)} />
+      {FEATURE_F_009 ? (
+        <ListRow title={t('account.notifications')} onPress={() => router.push(NOTIFICATIONS_HREF)} />
+      ) : null}
+      <ListRow title={t('activitySource.accountLink')} onPress={() => router.push(ACTIVITIES_HREF)} />
+      {admin ? <ListRow title={t('account.admin')} onPress={() => router.push(ADMIN_HREF)} /> : null}
       <ListRow title={t('legal.privacyLink')} onPress={() => router.push(PRIVACY_HREF)} />
       <ListRow title={t('legal.aboutLink')} onPress={() => router.push(ABOUT_HREF)} />
       <Button label={t('account.signOut')} variant="secondary" disabled={leaving} onPress={() => void leave()} />

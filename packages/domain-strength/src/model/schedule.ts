@@ -46,6 +46,34 @@ export type ScheduleField =
 export type ScheduleError =
   Invalid<ScheduleField> | NotFound | StaleRevision<ScheduleDay | ScheduleOverride | null> | CommonCommandError;
 
+/** The copy key of a schedule error, or null for a common command error the screen words itself. */
+export function scheduleProblemKey(error: { kind: string; field?: string; code?: string }) {
+  switch (error.kind) {
+    case 'invalid':
+      if (error.code === 'no_session') return 'schedule.error.noSession';
+      switch (error.field) {
+        case 'weekday':
+          return 'schedule.error.weekday';
+        case 'dayType':
+          return 'schedule.error.dayType';
+        case 'date':
+          return 'schedule.error.date';
+        case 'action':
+          return 'schedule.error.action';
+        case 'detail':
+          return 'schedule.error.detail';
+        default:
+          return 'error.generic';
+      }
+    case 'stale_revision':
+      return 'schedule.error.stale';
+    case 'operation_conflict':
+      return 'schedule.error.conflict';
+    default:
+      return null;
+  }
+}
+
 /** The ISO weekday of a civil date, Monday = 1 .. Sunday = 7. */
 export function weekdayOfDate(date: CivilDate): ScheduleWeekday {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();

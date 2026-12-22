@@ -12,6 +12,7 @@ import type { ScheduleServer } from '@reps/domain-strength';
 import {
   DAY_TYPES,
   OVERRIDE_ACTIONS,
+  scheduleProblemKey,
   validateScheduleOverride,
   weekStartOfDate,
   weekView,
@@ -30,30 +31,7 @@ type Sheet = { date: CivilDate; action: OverrideAction | null };
 
 /** The typed message of a schedule error (every kind of C-ST-43, C-ST-44 and the common ones). */
 export function scheduleErrorKey(error: ScheduleError | CommandError<ScheduleError>): MessageKey {
-  switch (error.kind) {
-    case 'invalid':
-      if (error.code === 'no_session') return 'schedule.error.noSession';
-      switch (error.field) {
-        case 'weekday':
-          return 'schedule.error.weekday';
-        case 'dayType':
-          return 'schedule.error.dayType';
-        case 'date':
-          return 'schedule.error.date';
-        case 'action':
-          return 'schedule.error.action';
-        case 'detail':
-          return 'schedule.error.detail';
-        default:
-          return 'error.generic';
-      }
-    case 'stale_revision':
-      return 'schedule.error.stale';
-    case 'operation_conflict':
-      return 'schedule.error.conflict';
-    default:
-      return baseCommandMessage(error) ?? 'error.generic';
-  }
+  return scheduleProblemKey(error) ?? baseCommandMessage(error as CommandError<ScheduleError>) ?? 'error.generic';
 }
 
 const dayHeadingId = (date: CivilDate) => `schedule-day-${date}`;

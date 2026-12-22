@@ -64,3 +64,121 @@ export function requestText(planning: Planning, p: PlanningIndex, pick: number[]
   });
   return [`design tasks ${list}`, ...lines].join('\n');
 }
+
+export type Edge = [from: number, to: number];
+export type Node = { f: Feature; x: number; y: number };
+export type Tree = { nodes: Node[]; edges: Edge[]; loose: Feature[]; width: number; height: number };
+export const NODE = { width: 210, height: 64, gapX: 70, gapY: 12, gapTree: 40 };
+
+/** Branches between open features: an open task of `from` is needed by an open task of `to`. */
+export function branches(all: Feature[]): Edge[] {
+  const owner = new Map(all.flatMap((f) => f.open.map((t) => [t.number, f.epic.number] as const)));
+  const seen = new Set<string>();
+  return all.flatMap((f) =>
+    f.open
+      .flatMap((t) => t.needs.tasks)
+      .flatMap((n): Edge[] => {
+        const from = owner.get(n);
+        const key = `${from}>${f.epic.number}`;
+        if (from === undefined || from === f.epic.number || seen.has(key)) return [];
+        seen.add(key);
+        return [[from, f.epic.number]];
+      }),
+  );
+}
+
+/** Every feature reachable from `start` along the edges, in one direction. */
+export function reach(edges: Edge[], start: number, direction: 'down' | 'up'): Set<number> {
+  const out = new Set<number>();
+  const queue = [start];
+  for (let n = queue.pop(); n !== undefined; n = queue.pop())
+    for (const [a, b] of edges) {
+      const [from, next] = direction === 'down' ? [a, b] : [b, a];
+      if (from === n && next !== start && !out.has(next)) {
+        out.add(next);
+        queue.push(next);
+      }
+    }
+  return out;
+}
+
+/** One bracket per connected group, largest first: a feature sits one round right of the deepest one it needs. */
+export function tree(all: Feature[]): Tree {
+  const open = all.filter((f) => f.open.length);
+  const edges = branches(open);
+  const byId = new Map(open.map((f) => [f.epic.number, f]));
+  const into = new Map<number, number[]>();
+  const out = new Map<number, number[]>();
+  for (const [a, b] of edges) {
+    out.set(a, [...(out.get(a) ?? []), b]);
+    into.set(b, [...(into.get(b) ?? []), a]);
+  }
+  const depth = new Map<number, number>();
+  const walking = new Set<number>();
+  const round = (n: number): number => {
+    const known = depth.get(n);
+    if (known !== undefined) return known;
+    walking.add(n);
+    // A loop between features (possible inside one milestone filter) is cut where it closes.
+    const d = Math.max(0, ...(into.get(n) ?? []).filter((m) => !walking.has(m)).map((m) => round(m) + 1));
+    walking.delete(n);
+    depth.set(n, d);
+    return d;
+  };
+  const linked = new Set(edges.flat());
+  const placed = new Set<number>();
+  const groups: number[][] = [];
+  for (const n of linked) {
+    if (placed.has(n)) continue;
+    const group = [n];
+    placed.add(n);
+    for (const m of group)
+      for (const k of [...(out.get(m) ?? []), ...(into.get(m) ?? [])])
+        if (!placed.has(k)) {
+          placed.add(k);
+          group.push(k);
+        }
+    groups.push(group);
+  }
+  groups.sort((a, b) => b.length - a.length);
+  const nodes: Node[] = [];
+  let top = 0;
+  let width = 0;
+  for (const group of groups) {
+    const rounds: number[][] = [];
+    for (const n of [...group].sort((a, b) => a - b)) (rounds[round(n)] ??= []).push(n);
+    const at = new Map<number, number>();
+    const spread = (list: number[]) => list.forEach((n, i) => at.set(n, i - (list.length - 1) / 2));
+    rounds.forEach(spread);
+    const mean = (ns: number[], own: number) =>
+      ns.length ? ns.reduce((sum, m) => sum + (at.get(m) ?? 0), 0) / ns.length : own;
+    // Barycentre sweeps, right then left, so that fewer branches cross.
+    for (let pass = 0; pass < 6; pass++) {
+      const forward = pass % 2 === 0;
+      for (const list of forward ? rounds : [...rounds].reverse()) {
+        const want = new Map(list.map((n) => [n, mean((forward ? into : out).get(n) ?? [], at.get(n) ?? 0)]));
+        list.sort((a, b) => (want.get(a) ?? 0) - (want.get(b) ?? 0));
+        spread(list);
+      }
+    }
+    const rows = Math.max(...rounds.map((r) => r.length));
+    const step = NODE.height + NODE.gapY;
+    rounds.forEach((list, column) =>
+      list.forEach((n, i) => {
+        const f = byId.get(n);
+        if (!f) return;
+        const x = column * (NODE.width + NODE.gapX);
+        nodes.push({ f, x, y: top + (i + (rows - list.length) / 2) * step });
+        width = Math.max(width, x + NODE.width);
+      }),
+    );
+    top += rows * step + NODE.gapTree;
+  }
+  return {
+    nodes,
+    edges,
+    loose: open.filter((f) => !linked.has(f.epic.number)),
+    width,
+    height: Math.max(0, top - NODE.gapTree),
+  };
+}

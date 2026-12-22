@@ -223,8 +223,8 @@ const table = {
   navMap: ['Hartă', 'Map'],
   mapTitle: ['Harta funcțiilor', 'Feature map'],
   mapLead: [
-    'Fiecare casetă este o funcție (epic). Apasă pe ea ca să vezi ce are nevoie și ce deblochează. „Gata” înseamnă starea din planificare, nu o verificare a codului.',
-    'Each box is a feature (epic). Select one to see what it needs and what it unlocks. "Done" is the status in the planning record, not a check of the code.',
+    'Fiecare casetă este o funcție (epic). Apasă pe ea ca să vezi tot lanțul pe care îl deschide și de ce are nevoie. „Gata” înseamnă starea din planificare, nu o verificare a codului.',
+    'Each box is a feature (epic). Select one to see the whole chain it opens and what it needs. "Done" is the status in the planning record, not a check of the code.',
   ],
   mapStored: [
     'Coloanele urmează planificarea din depozit; schimbările din acest browser nu mută casetele.',
@@ -255,6 +255,16 @@ const table = {
   mapCopyFailed: ['Nu s-a putut copia; selectează textul.', 'Could not copy; select the text.'],
   mapClear: ['Renunță la alegeri', 'Clear the picks'],
   mapClose: ['Închide', 'Close'],
+  mapTree: ['Arbore', 'Tree'],
+  mapList: ['Coloane', 'Columns'],
+  mapOpens: ['deschide {n}', 'opens {n}'],
+  mapZoomIn: ['Mărește', 'Zoom in'],
+  mapZoomOut: ['Micșorează', 'Zoom out'],
+  mapLoose: ['Fără legături', 'No links'],
+  mapTreeHint: [
+    'Fiecare ramură: stânga se face întâi, dreapta se deblochează. Trage ca să muți. {n} sarcini pot începe acum.',
+    'Each branch: left is done first, right is unlocked. Drag to move. {n} tasks can start now.',
+  ],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type CopyKey = keyof typeof table;

@@ -12,15 +12,15 @@ screen exists in the app; it does not say the screen matches its drawing.
 | Sign in, account, consent, privacy, about | yes | yes | none |
 | Journal home and dashboard | yes | yes | none |
 | Food day, add by label, energy only, entry, goals, repeat entry | yes | yes | none |
-| Nutrition report, saved meals, nutrient analysis, personal foods, meal ideas, routine items | yes | not found in `apps/mobile/app` | Task 896 |
-| Weekly summary, history | yes | not found | Task 897 |
-| Notification settings, reminder settings | yes | not found | Task 898 |
+| Nutrition report, saved meals, nutrient analysis, personal foods, meal ideas, routine items | yes | built (Task 896); no print action | Task 896 |
+| Weekly summary, history | yes | built (Task 897); no picture save, charts as value lists | Task 897 |
+| Notification settings, reminder settings | yes | built (Task 898) | Task 898 |
 | Workouts, active workout, session, calendar, activity, exercise history | yes | yes | none |
-| Training schedule, reassign sets | yes | not found | Task 899 |
-| Activity file import (source, file, preview) | yes | not found | Task 900 |
+| Training schedule, reassign sets | yes | built (Task 899) | Task 899 |
+| Activity file import (source, file, preview) | yes | partial (source list only) | none: phone file import dropped by the owner |
 | CSV import (5 steps), export | yes | yes | none |
 | Connections, invitations, sharing, trainer client pages | yes | yes | none |
-| Admin dashboard | yes | not found | Task 901 |
+| Admin dashboard | yes | yes | none |
 | Screens drawn for F-099 to F-138 with no code | not built | not built | the feature's own tasks |
 
 Not checked: that each native screen has the web's states, text keys and feature constants, and the dashboard widgets'

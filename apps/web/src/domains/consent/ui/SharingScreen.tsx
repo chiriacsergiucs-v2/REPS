@@ -6,12 +6,11 @@
 import { useCallback, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import type { AccountId, Uuid } from '@reps/shared/ids';
-import { Button, ConfirmDialog, LoadingState } from '../../../ui-kit/index.ts';
+import { Button, ConfirmDialog, LoadingState, useLoad } from '../../../ui-kit/index.ts';
 import { newConsentOperationId, type ConsentData } from '@reps/domain-consent/data';
 import { CATEGORIES, type Category, type Connection, type GrantState } from '@reps/domain-consent/model';
 import { categoryName, formatDateTime, stateName } from './format.ts';
 import { RetryBlock, Title } from './parts.tsx';
-import { useLoad } from './useLoad.ts';
 
 export interface SharingScreenProps {
   data: ConsentData;

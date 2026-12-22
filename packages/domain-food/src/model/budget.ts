@@ -4,11 +4,10 @@
 // week, it resets on Monday and nothing rolls into the next week. Dates are journal dates, never the device zone (ADR-013):
 // the caller passes the journal date of today. Only kcal counts against a kcal budget: kJ is shown apart and never
 // converted (BR-003, BR-012). The per-day figure uses the display rule of BR-006 (0 places, half away from zero).
-import type { Decimal } from '@reps/shared/decimal';
+import { addDecimals, compareDecimals, divideRounded, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import { addDays, parseCivilDate, type CivilDate } from '@reps/shared/time';
-import { addDecimals, compareDecimals, multiplyDecimals } from './energy.ts';
 import type { EnergyUnit } from './types.ts';
 
 export type WeekBudget = { energyKcal: Decimal; effectiveFrom: CivilDate; revision: number };
@@ -73,15 +72,7 @@ function negate(value: Decimal): Decimal {
 
 /** `remaining / days`, rounded to a whole number half away from zero, on the exact value (BR-006). */
 function perDay(remaining: Decimal, days: number): Decimal {
-  // The remaining is read as an exact scaled integer, so the division and the rounding are exact.
-  const [whole = '0', fraction = ''] = remaining.split('.');
-  const digits = BigInt(whole + fraction);
-  const scale = 10n ** BigInt(fraction.length);
-  const n = BigInt(days);
-  // digits / (scale * n), half away from zero (the remaining is not negative here).
-  const denominator = scale * n;
-  const rounded = (digits * 2n + denominator) / (denominator * 2n);
-  return rounded.toString() as Decimal;
+  return divideRounded(remaining, String(days) as Decimal, 0);
 }
 
 /** The Monday of the week that holds a journal date (D-334): the week the budget belongs to. */

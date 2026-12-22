@@ -6,10 +6,10 @@
 // day macro view computes them. A day sums the entries that have a result and counts the entries without one; the
 // setting that switches the view on is `food_settings.net_carbs_mode` (Task 303, C-FO-40). Does not store anything and does
 // not change the energy totals. Pure: imports only the kernel (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { addDecimals, compareDecimals, multiplyDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Uuid } from '@reps/shared/ids';
 import { err, ok, type Result } from '@reps/shared/result';
-import { addDecimals, compareDecimals, FACTOR, multiplyDecimals } from './energy.ts';
+import { FACTOR } from './energy.ts';
 import type { FoodEntry } from './types.ts';
 
 /** The result is `unknown` when carbohydrate or fibre is not known; `known` carries the exact unrounded value. */

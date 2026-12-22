@@ -99,7 +99,7 @@ describe.each(WIDTHS)('RepeatEntryDialog at %i px', (width) => {
     expect((within(dialog).getByLabelText(t('food.repeat.date')) as HTMLInputElement).readOnly).toBe(true);
     const add = within(dialog).getByRole('button', { name: t('food.repeat.add') });
     expect(add.getAttribute('aria-disabled')).toBe('true');
-    expect(within(dialog).getAllByText(t('food.repeat.limit')).length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText(t('food.repeat.limit', { max: '7' })).length).toBeGreaterThan(0);
     await user.click(add);
     expect(within(dialog).getAllByRole('listitem')).toHaveLength(7);
     // Removing one date frees the field again.

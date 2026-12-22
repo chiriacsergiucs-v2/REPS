@@ -35,3 +35,78 @@ export function canonicalDecimal(value: string): Decimal {
   const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
   return (trimmed === '-0' ? '0' : trimmed) as Decimal;
 }
+
+// Exact arithmetic on canonical decimals (D-408, Task 884): values are scaled BigInts, never binary floats.
+
+/** value = units / 10^scale */
+export type Scaled = { units: bigint; scale: number };
+
+const PARTS = /^(-?)(\d+)(?:\.(\d+))?$/;
+
+export function toScaled(value: Decimal): Scaled {
+  const m = PARTS.exec(value);
+  if (!m) throw new Error('not a canonical decimal (programming fault)');
+  const [, sign = '', whole = '', frac = ''] = m;
+  const units = BigInt(`${whole}${frac}`);
+  return { units: sign === '-' ? -units : units, scale: frac.length };
+}
+
+export function fromUnits(units: bigint, scale: number): Decimal {
+  const negative = units < 0n;
+  const digits = (negative ? -units : units).toString().padStart(scale + 1, '0');
+  const whole = digits.slice(0, digits.length - scale);
+  const frac = digits.slice(digits.length - scale).replace(/0+$/, '');
+  const text = frac ? `${whole}.${frac}` : whole;
+  return (negative && text !== '0' ? `-${text}` : text) as Decimal;
+}
+
+/** The value in units of 10^-scale; null when it has more fraction digits than `scale` (no silent rounding). */
+export function toUnits(value: Decimal, scale: number): bigint | null {
+  const s = toScaled(value);
+  if (s.scale > scale) return null;
+  return s.units * 10n ** BigInt(scale - s.scale);
+}
+
+/** Both values in units of the finer of their two scales. */
+function aligned(a: Decimal, b: Decimal): { l: bigint; r: bigint; scale: number } {
+  const x = toScaled(a);
+  const y = toScaled(b);
+  const scale = Math.max(x.scale, y.scale);
+  return { l: x.units * 10n ** BigInt(scale - x.scale), r: y.units * 10n ** BigInt(scale - y.scale), scale };
+}
+
+export function multiplyDecimals(a: Decimal, b: Decimal): Decimal {
+  const x = toScaled(a);
+  const y = toScaled(b);
+  return fromUnits(x.units * y.units, x.scale + y.scale);
+}
+
+export function addDecimals(a: Decimal, b: Decimal): Decimal {
+  const { l, r, scale } = aligned(a, b);
+  return fromUnits(l + r, scale);
+}
+
+/** Compares two decimals: -1, 0 or 1. */
+export function compareDecimals(a: Decimal, b: Decimal): number {
+  const { l, r } = aligned(a, b);
+  return l === r ? 0 : l < r ? -1 : 1;
+}
+
+/** numerator / denominator rounded to `places` decimals, half away from zero. */
+export function divideRounded(numerator: Decimal, denominator: Decimal, places: number): Decimal {
+  const n = toScaled(numerator);
+  const d = toScaled(denominator);
+  if (d.units === 0n) throw new Error('division by zero (programming fault)');
+  // value = (n.units / 10^n.scale) / (d.units / 10^d.scale); result units = value * 10^places
+  let num = n.units * 10n ** BigInt(d.scale + places);
+  let den = d.units * 10n ** BigInt(n.scale);
+  if (den < 0n) {
+    num = -num;
+    den = -den;
+  }
+  const negative = num < 0n;
+  const abs = negative ? -num : num;
+  const q = abs / den;
+  const rounded = (abs % den) * 2n >= den ? q + 1n : q;
+  return fromUnits(negative ? -rounded : rounded, places);
+}

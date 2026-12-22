@@ -15,6 +15,19 @@ export type ReassignPreview = {
   sessions: { id: Uuid; sessionDate: CivilDate }[];
 };
 
+/** The sets of one exercise the person can move, newest session first and, within a session, in set order. */
+export function exerciseSetRows(sessions: ReadonlyArray<WorkoutSession>, exerciseId: Uuid): ReassignRow[] {
+  return sessions
+    .filter((s) => s.deletedAt === null)
+    .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))
+    .flatMap((session) =>
+      session.sets
+        .filter((set) => set.exerciseId === exerciseId)
+        .sort((a, b) => a.position - b.position)
+        .map((set) => ({ session, set })),
+    );
+}
+
 export function previewReassign(input: {
   sessions: ReadonlyArray<WorkoutSession>;
   setIds: ReadonlySet<Uuid>;

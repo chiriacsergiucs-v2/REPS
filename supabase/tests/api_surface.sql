@@ -29,6 +29,7 @@ insert into tap.exposed_function values
   ('public.strength_list_sessions(date,date)'),                     -- C-ST-12 (WP-042)
   ('public.strength_list_sessions(date,date,integer)'),             -- C-ST-12 bounded (Task 782)
   ('public.strength_list_exercise_sessions(uuid,integer)'),         -- C-ST-12 one exercise (Task 782)
+  ('public.strength_previous_set(uuid,uuid)'),                      -- C-ST-48 (Task 200)
   ('public.strength_get_session(uuid)'),                            -- C-ST-13 (WP-042)
   ('public.strength_revise_session(uuid,uuid,integer,jsonb)'),      -- C-ST-09 (WP-042)
   ('public.strength_set_session_deleted(uuid,uuid,integer,boolean)'), -- C-ST-10 (WP-042)
@@ -114,6 +115,12 @@ insert into tap.exposed_function values
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)
+-- food meal slots (Task 202, ADR-036); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.food_save_meal_slots(uuid,jsonb)');                     -- C-FO-68 (Task 202)
+-- schedule override removal (Task 158); one statement of its own so domain lists do not collide.
+insert into tap.exposed_function values
+  ('public.strength_remove_schedule_override(uuid,integer,jsonb)'); -- C-ST-49 (Task 158)
 -- dashboard layouts (Task 756, F-098); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.identity_get_dashboard_layout(text)'),                    -- C-ID-13 (Task 756)

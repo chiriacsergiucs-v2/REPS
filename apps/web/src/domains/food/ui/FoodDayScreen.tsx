@@ -22,6 +22,7 @@ import {
 import { parseCivilDate, type CivilDate } from '@reps/shared/time';
 import { type DayTotals, type FoodEntry, formatDayTotals } from '@reps/domain-food/model';
 import type { FoodDay } from '@reps/domain-food/data';
+import type { MealSlot } from '@reps/domain-food';
 import { MacroTotals } from './MacroTotalsLazy.tsx';
 import { commandMessage, energyText, entriesText, entryName, portionText, type FoodContext } from './shared.ts';
 
@@ -53,6 +54,8 @@ export interface FoodDayScreenProps extends FoodContext {
   IdeasSlot?: ComponentType<FoodContext & { date: CivilDate }> | undefined;
   SuggestionsSlot?: ComponentType<FoodContext & { date: CivilDate; reloadKey: number; onChanged(): void }> | undefined;
   NetCarbsSlot?: ComponentType<FoodContext & { date: CivilDate; entries: ReadonlyArray<FoodEntry> }> | undefined;
+  /** The meal names and their rename form (Task 231), passed only when F-124 is enabled; entries show these labels. */
+  MealsSlot?: ComponentType<FoodContext & { onSlots(slots: ReadonlyArray<MealSlot>): void }> | undefined;
 }
 
 /** CMP-100 DayTotals: nothing numeric for a day with no entries (AC-F017-05). */
@@ -117,12 +120,13 @@ function EntryRow(props: {
   entry: FoodEntry;
   ctx: FoodContext;
   canCopy: boolean;
+  slotLabel: string | undefined;
   onDelete(entry: FoodEntry): void;
 }): ReactElement {
-  const { entry, ctx, canCopy, onDelete } = props;
+  const { entry, ctx, canCopy, slotLabel, onDelete } = props;
   const name = entryName(entry);
   const portion = portionText(entry);
-  const meta = [portion, energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ');
+  const meta = [slotLabel, portion, energyText(entry.energyValue, entry.energyUnit)].filter(Boolean).join(' · ');
   const items = [
     { label: t('action.edit'), onSelect: () => ctx.nav.go(ctx.nav.edit(entry.id)) },
     ...(canCopy ? [{ label: t('food.entry.copy'), onSelect: () => ctx.nav.go(ctx.nav.add({ copy: entry.id })) }] : []),
@@ -152,6 +156,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
   const [attempt, setAttempt] = useState(0);
   const [confirm, setConfirm] = useState<FoodEntry | null>(null);
   const [writeError, setWriteError] = useState<string | null>(null);
+  const [slots, setSlots] = useState<ReadonlyArray<MealSlot>>([]);
 
   useEffect(() => {
     document.title = `${t('food.day.title')} · ${t('shell.wordmark')}`;
@@ -280,6 +285,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
               entry={entry}
               ctx={props}
               canCopy={props.canCopy}
+              slotLabel={slots.find((slot) => slot.id === entry.mealSlotId)?.label}
               onDelete={(e) => {
                 setWriteError(null);
                 // Offline: refused before any request (D-345, UIAC-SCR011-05).
@@ -290,6 +296,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
           ))}
         </ul>
       ) : null}
+      {props.MealsSlot ? <props.MealsSlot {...props} onSlots={setSlots} /> : null}
       {props.WaterSlot ? <props.WaterSlot {...props} /> : null}
       {props.FastingSlot ? <props.FastingSlot {...props} /> : null}
       <ConfirmDialog

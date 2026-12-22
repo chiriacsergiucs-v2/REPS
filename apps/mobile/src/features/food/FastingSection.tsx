@@ -9,11 +9,12 @@ import type { AccountId } from '@reps/shared/ids';
 import { instantsAt, wallClock, type CivilDate, type IanaZone, type Instant } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, useTheme } from '@reps/ui-native';
 import { readFailureText } from '../read-failure.ts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { DateField } from '../DateField.tsx';
 import { useJournalContext } from '../journal-context.ts';
+import { useLoad } from '../useLoad.ts';
 
 const HISTORY = 5;
 
@@ -110,17 +111,13 @@ function EditForm(props: {
 export function FastingSection({ accountId }: { accountId: AccountId }) {
   const theme = useTheme();
   const { zone, online, now: clock } = useJournalContext();
-  // The result is stored with the account it belongs to (no other account's fasts).
-  const [stored, setStored] = useState<{ key: string; fasts: Fast[] | null; error?: { readonly kind: string } } | null>(
-    null,
-  );
-  const [attempt, setAttempt] = useState(0);
+  // The result is kept with the account it belongs to (no other account's fasts).
+  const [load, reload] = useLoad(() => foodData.getFasts(), { key: accountId });
   const [now, setNow] = useState<Instant>(clock);
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [editing, setEditing] = useState<Fast | null>(null);
-  const fasts = stored?.key === accountId ? stored.fasts : null;
-  const failed = stored?.key === accountId && stored.fasts === null ? stored : null;
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  const fasts = load.status === 'ready' ? load.value : null;
+  const failed = load.status === 'error' ? load : null;
   // The instant of a start or end held until the answer is definitive: after an unconfirmed answer the retry sends the
   // same payload under the held operation id (a new clock() would change it and the first write may have landed).
   const heldInstant = useRef(new Map<string, Instant>());
@@ -134,19 +131,6 @@ export function FastingSection({ accountId }: { accountId: AccountId }) {
   const settle = (key: string, error?: { readonly kind: string }) => {
     if (error?.kind !== 'unconfirmed') heldInstant.current.delete(key);
   };
-
-  useEffect(() => {
-    let live = true;
-    void foodData.getFasts().then((result) => {
-      if (live)
-        setStored(
-          result.ok ? { key: accountId, fasts: result.value } : { key: accountId, fasts: null, error: result.error },
-        );
-    });
-    return () => {
-      live = false;
-    };
-  }, [accountId, attempt]);
 
   // A minute is the display resolution (ADR-013).
   useEffect(() => {

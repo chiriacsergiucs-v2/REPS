@@ -1,45 +1,8 @@
-// What the coaching panels share: a server read held in the panel's own state (ADR-011: no global store, refetched on
-// focus), the ro-RO time text and the message of a command error. Every visible string goes through t() (QG-07).
-import { useCallback, useEffect, useState } from 'react';
+// What the coaching panels share: the ro-RO time text and the message of a command error. Every visible string goes
+// through t() (QG-07).
 import { LOCALE, t } from '@reps/i18n';
 import type { CommandError } from '@reps/backend';
-import type { Result } from '@reps/shared/result';
 import { checkText, TEXT_MAX_LENGTH, type CoachingError } from '@reps/domain-coaching/model';
-
-export type Load<T> =
-  { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: { readonly kind: string } };
-
-/** `read` must be stable (useCallback in the caller): a new function is a new read. */
-export function useLoad<T, E extends { readonly kind: string }>(
-  read: () => Promise<Result<T, E>>,
-): [Load<T>, () => void] {
-  const [state, setState] = useState<Load<T>>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let live = true;
-    void read().then((result) => {
-      if (!live) return;
-      // A refetch that fails after a read succeeded (offline focus refetch) keeps the panel it already shows.
-      setState((prev) =>
-        result.ok
-          ? { status: 'ready', value: result.value }
-          : prev.status === 'ready'
-            ? prev
-            : { status: 'error', error: result.error },
-      );
-    });
-    return () => {
-      live = false;
-    };
-  }, [read, attempt]);
-  useEffect(() => {
-    const onFocus = () => setAttempt((n) => n + 1);
-    window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
-  }, []);
-  const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return [state, reload];
-}
 
 /** "8 dec., 19:02" in the device's zone. */
 export function formatDateTime(instant: string): string {

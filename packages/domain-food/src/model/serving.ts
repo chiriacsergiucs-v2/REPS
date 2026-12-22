@@ -5,10 +5,9 @@
 // above 0 and the name is required; nothing is repaired or clamped (QG-15, ADR-012). The server (`food_save_serving`)
 // checks the name and the grams the same way but not the basis: `mass_only` is enforced here only, and the server
 // accepts grams for a per 100 mL food (debt on Task 194; needs a forward migration). Pure: imports only the kernel and the food model (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
-import { compareDecimals } from './energy.ts';
 import { personalFoodPortion, type PersonalFoodBasis, type PersonalFoodPortion } from './personal-food.ts';
 import type { EnergyUnit } from './types.ts';
 import { readDecimal } from './validate.ts';

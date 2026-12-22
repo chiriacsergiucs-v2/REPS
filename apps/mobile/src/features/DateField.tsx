@@ -11,7 +11,7 @@ import DateTimePicker, {
 } from '@react-native-community/datetimepicker';
 import { formatCivilDate, LOCALE, t } from '@reps/i18n';
 import { parseCivilDate } from '@reps/shared/time';
-import { AppText, Button, Surface, useTheme } from '@reps/ui-native';
+import { AppText, Button, ErrorCaption, Surface, useTheme } from '@reps/ui-native';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 
@@ -145,11 +145,7 @@ export function DateField({
       >
         <AppText color={shown ? 'ink' : 'muted'}>{shown ?? prompt}</AppText>
       </Pressable>
-      {errorText ? (
-        <AppText variant="caption" color="accent">
-          {errorText}
-        </AppText>
-      ) : null}
+      {errorText ? <ErrorCaption text={errorText} /> : null}
       {draft ? (
         <Modal visible transparent animationType="fade" onRequestClose={() => setDraft(null)}>
           <View

@@ -1133,3 +1133,224 @@ details.sec summary {
   font-size: 13px;
   color: var(--text-2);
 }
+/* the feature map */
+.map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(190px, 1fr));
+  gap: 36px;
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.map-col {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.map-box {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--ground);
+  padding: 4px 8px;
+}
+.map-box button {
+  flex: 1;
+  min-height: var(--target);
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.map-box input,
+.map-task input {
+  width: 20px;
+  height: 20px;
+  margin-top: 10px;
+}
+.map-box[data-mark='selected'] {
+  border: 2px solid var(--accent);
+  background: var(--accent-bg);
+}
+.map-box[data-mark='needs'] {
+  border-color: var(--mix);
+  background: var(--mix-bg);
+}
+.map-box[data-mark='unlocks'] {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+.map-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.map-lines path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.map-task {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.map-panel textarea {
+  width: 100%;
+  min-height: 90px;
+}
+.map-side {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  overflow: auto;
+}
+.map-side:empty {
+  display: none;
+}
+.map-side .panel {
+  background: var(--ground);
+}
+@media (min-width: 1000px) {
+  .map-layout:has(.map-side:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  .map-side {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+  }
+}
+@media (max-width: 999px) {
+  .map-layout:has(.map-side:not(:empty)) {
+    padding-bottom: 46vh;
+  }
+  .map-side {
+    position: fixed;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    z-index: 20;
+    max-height: 42vh;
+  }
+}
+/* the feature tree */
+.map-main {
+  min-width: 0;
+}
+.tree {
+  overflow: auto;
+  max-height: 75vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: grab;
+}
+.tree-canvas {
+  position: relative;
+  transform-origin: 0 0;
+}
+.tree-canvas svg {
+  position: absolute;
+  inset: 0;
+}
+.tree-canvas path {
+  fill: none;
+  stroke: var(--arrow);
+  stroke-width: 2;
+}
+.tree-canvas path[data-mark='lit'] {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.tree-canvas path[data-mark='dim'] {
+  opacity: 0.2;
+}
+.tree-node {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--ground);
+  padding: 2px 8px;
+  overflow: hidden;
+}
+.tree-canvas .tree-node {
+  position: absolute;
+}
+.tree-node input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.tree-node button {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target);
+  display: grid;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tree-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+.tree-node[data-state='ready'] {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+.tree-node[data-state='next'] {
+  border-color: var(--mix);
+  background: var(--mix-bg);
+}
+.tree-node[data-state='done'] {
+  border-style: dashed;
+}
+.tree-node[data-mark='selected'],
+.tree-node[data-mark='unlocks'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.tree-node[data-mark='selected'] {
+  border-width: 4px;
+}
+.tree-node[data-mark='needs'] {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+.tree-node[data-mark='other'] {
+  opacity: 0.35;
+}
+.tree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+.tree-grid .tree-node {
+  min-height: 64px;
+}

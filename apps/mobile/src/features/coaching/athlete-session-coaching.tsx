@@ -8,9 +8,10 @@
 import { commentAudience } from '@reps/domain-coaching';
 import { consentData, type Connection } from '@reps/domain-consent';
 import type { Uuid } from '@reps/shared/ids';
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useAccount } from '../../session/session.tsx';
 import { SessionCoaching, type CoachingFeatures } from './session-coaching.tsx';
+import { useLoad } from '../useLoad.ts';
 
 export type AthleteSessionCoachingProps = {
   /** The id of the athlete's own workout session on screen. */
@@ -21,16 +22,9 @@ export type AthleteSessionCoachingProps = {
 
 export function AthleteSessionCoaching({ sessionId, features }: AthleteSessionCoachingProps) {
   const account = useAccount();
-  const [connections, setConnections] = useState<Connection[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    void consentData.listMyConnections().then((found) => {
-      if (live) setConnections(found.ok ? found.value : []); // unread: no heading, only the client's own comments
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
+  const [read] = useLoad(useCallback(() => consentData.listMyConnections(), []));
+  // unread: no heading, only the client's own comments
+  const connections: Connection[] | null = read.status === 'ready' ? read.value : read.status === 'error' ? [] : null;
   if (connections === null) return null;
   return (
     <SessionCoaching

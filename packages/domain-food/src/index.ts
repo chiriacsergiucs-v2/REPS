@@ -8,6 +8,7 @@ export type {
   EnergyUnit,
   FoodEntry,
   FoodEntryInput,
+  FoodEntryRevision,
   FoodError,
   LabelEntryInput,
   PreparationState,
@@ -38,6 +39,7 @@ export {
   formatAmount,
   goalProgress,
   NUTRIENT_KEYS,
+  PER_BASIS_FIELDS,
   resolveGoal,
   resolveTarget,
   validateGoalInput,
@@ -76,6 +78,7 @@ export {
 export { GTIN_LENGTHS, validateCode, type CodeError } from './model/index.ts';
 export { foodData, type FoodData, type FoodDay, type RepeatError } from './data/index.ts';
 export {
+  analyseNutrients,
   composeNutritionReport,
   type NutrientTotal,
   type NutritionReport,
@@ -83,10 +86,26 @@ export {
   type ReportDay,
   type ReportError,
 } from './model/index.ts';
-export { foodSeriesReads, type FoodSeriesReads, type SeriesDay, type SeriesReadError } from './data/series.ts';
+export {
+  enoughFoodData,
+  foodSeriesReads,
+  HISTORY_RANGES,
+  MIN_LOGGED_DAYS,
+  type FoodSeriesReads,
+  type HistoryRange,
+  type SeriesDay,
+  type SeriesReadError,
+} from './data/series.ts';
 export { foodWeekReads, type FoodWeekReads, type WeekTotals } from './data/week.ts';
 export { foodTrainerReads, type FoodTrainerReads } from './data/trainer.ts';
 export { foodSavedMeals, type FoodSavedMeals } from './data/saved-meals.ts';
+export {
+  foodMealSlots,
+  type FoodMealSlots,
+  type MealSlot,
+  type MealSlotError,
+  type MealSlotSet,
+} from './data/meal-slots.ts';
 export {
   foodPersonalFoods,
   toPersonalFood,
@@ -198,3 +217,12 @@ export {
   type UnitMismatch,
 } from './model/index.ts';
 export { mealIdeasReads, toMealIdea, type MealIdeasReads } from './data/ideas.ts';
+// Story image content (Task 472, F-137): the chosen values of a day or a meal.
+export {
+  dayStory,
+  mealStory,
+  STORY_FIELDS,
+  type StoryContent,
+  type StoryField,
+  type StoryItem,
+} from './model/index.ts';

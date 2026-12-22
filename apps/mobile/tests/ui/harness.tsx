@@ -55,6 +55,7 @@ export function fakeIdentity(overrides: Partial<IdentityData> = {}): IdentityDat
     watchSession: () => () => undefined,
     getHealthConsents: async () => ok([]),
     getMyProfile: async () => ok({ email: session.email } as never),
+    isAdmin: async () => ok(false),
     ...overrides,
   };
 }

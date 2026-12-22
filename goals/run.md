@@ -32,7 +32,7 @@ Work is tracked in `planning/` (`planning/README.md`, D-728); this file only say
   a batch's agents are briefed from those passes.
 - Tests (D-729, §7.5): write and run no new unit, UI, end-to-end or SQL tests; each uncovered change gets a row in
   `planning/test-gaps.md` in the same pull request. An existing test a change breaks is fixed.
-- Merge (owner instruction 2026-12-15): merge each pull request as soon as `verify` is green on its head; never ask. The parent subscribes to every run pull request (`subscribe_pr_activity`) and acts on each CI event at once; a conflict or red check on one pull request never holds back another (goal-runner skill, Event-driven).
+- Merge (owner instruction 2026-12-15): merge each pull request as soon as `verify` is green on its head; never ask. The parent subscribes to every run pull request (`subscribe_pr_activity`) and acts on each CI event at once; a conflict or red check on one pull request never holds back another (goal-runner skill, Part 5 steps 2 and 5).
 - Progress log (owner, 2026-12-20): `docs/goal-progress.md` is updated in one pull request per wave, never one push per task.
 - Questions (D-728, §7.4): a task's open questions are asked in one batch; the owner may answer or proceed anyway.
   Ready tasks have none; a new one found during the work is added to the task and asked in the next batch.

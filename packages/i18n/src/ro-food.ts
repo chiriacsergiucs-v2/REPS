@@ -152,7 +152,7 @@ export const roFood = {
   'food.repeat.pickDate': 'Alege o zi.',
   'food.repeat.sameDay': 'Alege o altă zi decât cea a intrării.',
   'food.repeat.duplicate': 'Ziua este deja aleasă.',
-  'food.repeat.limit': 'Poți alege cel mult 7 zile.',
+  'food.repeat.limit': 'Poți alege cel mult {max} zile.',
   'food.repeat.chosen': 'Zile alese',
   'food.repeat.none': 'Nicio zi aleasă.',
   'food.repeat.remove': 'Elimină {date}',

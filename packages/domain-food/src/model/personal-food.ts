@@ -4,10 +4,10 @@
 // (QG-15, ADR-012). The per-portion result reuses `computePortionEnergy` (exact decimal arithmetic, RISK-019). The
 // server runs the same vectors (`food_save_personal_food`, T-057); this check never replaces it. No screen, no data
 // adapter, no recipes. Pure: imports only the kernel and the food model (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { compareDecimals, type Decimal } from '@reps/shared/decimal';
 import type { Invalid } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
-import { compareDecimals, computePortionEnergy } from './energy.ts';
+import { computePortionEnergy } from './energy.ts';
 import type { EnergyUnit } from './types.ts';
 import { readDecimal } from './validate.ts';
 

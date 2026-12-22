@@ -2,22 +2,17 @@
 // a typed whole number, delete with Undo until leaving. Owner-only; no goal, no advice. The save is confirmed before the
 // total changes. One operation id per amount and date, kept until a definitive answer (platform/journal).
 import { t, type MessageKey } from '@reps/i18n';
-import {
-  foodData,
-  validateWaterAmount,
-  WATER_QUICK_ML,
-  type WaterDay,
-  type WaterEntry,
-  type WaterError,
-} from '@reps/domain-food';
+import { foodData, validateWaterAmount, WATER_QUICK_ML, type WaterEntry, type WaterError } from '@reps/domain-food';
 import type { AccountId } from '@reps/shared/ids';
 import type { CivilDate } from '@reps/shared/time';
 import { AppText, Button, ListRow, StatusBanner, TextField, useTheme } from '@reps/ui-native';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { pendingKey, runWithPending, type CommandError } from '../../platform/journal.ts';
 import { useJournalContext } from '../journal-context.ts';
+import { readFailureText } from '../read-failure.ts';
 import { mlText } from './shared.ts';
+import { useLoad } from '../useLoad.ts';
 
 function waterMessage(error: CommandError<WaterError>): MessageKey {
   switch (error.kind) {
@@ -50,28 +45,17 @@ export function WaterSection({
 }) {
   const theme = useTheme();
   const { zone, online } = useJournalContext();
-  // The result is stored with the date and account it belongs to; another key reads as loading.
-  const [stored, setStored] = useState<{ key: string; day: WaterDay | null } | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  // The result is kept with the date and account it belongs to; another key reads as loading.
+  const [load, refetch] = useLoad(() => foodData.getWaterDay({ date, accountId }), { key: `${accountId}:${date}` });
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState<MessageKey | null>(null);
   const [undo, setUndo] = useState<WaterEntry | null>(null);
-  const key = `${accountId}:${date}`;
-  const day = stored?.key === key ? stored.day : null;
+  const day = load.status === 'ready' ? load.value : null;
+  const failed = load.status === 'error' ? load : null;
   const reload = useCallback(() => {
-    setAttempt((n) => n + 1);
+    refetch();
     onChanged();
-  }, [onChanged]);
-
-  useEffect(() => {
-    let live = true;
-    void foodData.getWaterDay({ date, accountId }).then((result) => {
-      if (live) setStored({ key, day: result.ok ? result.value : null });
-    });
-    return () => {
-      live = false;
-    };
-  }, [key, date, accountId, attempt]);
+  }, [refetch, onChanged]);
 
   const save = async (ml: number) => {
     setMessage(null);
@@ -131,6 +115,12 @@ export function WaterSection({
       <AppText accessibilityRole="header" color="muted">
         {t('food.water.title')}
       </AppText>
+      {failed ? (
+        <>
+          <StatusBanner tone="error" message={readFailureText(failed.error)} />
+          <Button variant="secondary" label={t('action.retry')} onPress={reload} />
+        </>
+      ) : null}
       {day && day.entries.length > 0 ? <AppText>{t('food.water.total', { ml: mlText(day.totalMl) })}</AppText> : null}
       {WATER_QUICK_ML.map((ml) => (
         <Button

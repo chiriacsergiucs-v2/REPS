@@ -21,6 +21,7 @@ import {
   TextField,
   useLeaveGuard,
   useToast,
+  useLoad,
 } from '../../../ui-kit/index.ts';
 import type { CoachingData } from '@reps/domain-coaching/data';
 import {
@@ -31,7 +32,7 @@ import {
   type SessionComment,
   type SessionNote,
 } from '@reps/domain-coaching/model';
-import { blockedTextReason, commandText, formatDateTime, useLoad } from './shared.ts';
+import { blockedTextReason, commandText, formatDateTime } from './shared.ts';
 
 export type CoachingFeatures = { notes: boolean; comments: boolean };
 

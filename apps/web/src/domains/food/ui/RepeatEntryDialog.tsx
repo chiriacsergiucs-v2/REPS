@@ -28,6 +28,9 @@ const PROBLEM_KEY: Record<RepeatDateProblem, MessageKey> = {
   too_many: 'food.repeat.limit',
 };
 
+const limitText = t('food.repeat.limit', { max: String(REPEAT_MAX_DATES) });
+const say = (key: MessageKey): string => (key === 'food.repeat.limit' ? limitText : t(key));
+
 function repeatMessage(error: CommandError<RepeatError>): MessageKey {
   if (error.kind === 'invalid' && error.field === 'dates') {
     if (error.code === 'too_many') return 'food.repeat.limit';
@@ -120,10 +123,10 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
           setPicked(value);
           setProblem(null);
         }}
-        {...(full ? { hint: t('food.repeat.limit') } : {})}
-        {...(problem ? { error: t(problem) } : {})}
+        {...(full ? { hint: limitText } : {})}
+        {...(problem ? { error: say(problem) } : {})}
       />
-      <Button variant="secondary" onPress={add} {...(full ? { blockedReason: t('food.repeat.limit') } : {})}>
+      <Button variant="secondary" onPress={add} {...(full ? { blockedReason: limitText } : {})}>
         {t('food.repeat.add')}
       </Button>
       <h3>{t('food.repeat.chosen')}</h3>
@@ -152,7 +155,7 @@ export function RepeatEntryDialog(props: RepeatEntryDialogProps): ReactElement |
       <output aria-live="polite">{dates.length === 0 ? '' : count}</output>
       {message ? (
         <p role="alert" className="field__error">
-          {t(message)}
+          {say(message)}
         </p>
       ) : null}
     </Dialog>

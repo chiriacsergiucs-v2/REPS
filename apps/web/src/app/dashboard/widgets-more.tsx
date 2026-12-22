@@ -91,7 +91,15 @@ export function WeekCalories(): ReactElement | null {
   );
 }
 
-function RepeatLast({ entry, ctx }: { entry: FoodEntry; ctx: NonNullable<ReturnType<typeof useFoodContext>> }) {
+function RepeatLast({
+  entry,
+  ctx,
+  reload,
+}: {
+  entry: FoodEntry;
+  ctx: NonNullable<ReturnType<typeof useFoodContext>>;
+  reload: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const food = entry.foodName ?? tWidgets('widgets.repeat.unnamed');
   return (
@@ -104,7 +112,10 @@ function RepeatLast({ entry, ctx }: { entry: FoodEntry; ctx: NonNullable<ReturnT
         open={open}
         entry={entry}
         onClose={() => setOpen(false)}
-        onRepeated={() => setOpen(false)}
+        onRepeated={() => {
+          setOpen(false);
+          reload();
+        }}
       />
     </>
   );
@@ -116,9 +127,13 @@ export function RepeatRecent(): ReactElement | null {
   if (!ctx) return null;
   return (
     <Loaded read={() => ctx.data.getFoodDay({ date: ctx.today, accountId: ctx.accountId })}>
-      {(day) => {
+      {(day, reload) => {
         const entry = day.entries[day.entries.length - 1];
-        return entry ? <RepeatLast entry={entry} ctx={ctx} /> : <EmptyState text={tWidgets('widgets.repeat.empty')} />;
+        return entry ? (
+          <RepeatLast entry={entry} ctx={ctx} reload={reload} />
+        ) : (
+          <EmptyState text={tWidgets('widgets.repeat.empty')} />
+        );
       }}
     </Loaded>
   );

@@ -180,10 +180,10 @@ describe('TargetProgress', () => {
     await waitFor(() => expect(mockFood.getNutrientTargets).toHaveBeenCalled());
     expect(screen.queryByText(t('food.targets.title'))).toBeNull();
   });
-  it('renders nothing when the targets cannot be read', async () => {
+  it('says so when the targets cannot be read', async () => {
     await renderInSession(<TargetProgress {...baseProps} />, identity());
-    await waitFor(() => expect(mockFood.getNutrientTargets).toHaveBeenCalled());
-    expect(screen.queryByText(t('food.targets.title'))).toBeNull();
+    expect(await screen.findByText(t('error.generic'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('action.retry') })).toBeTruthy();
   });
 });
 

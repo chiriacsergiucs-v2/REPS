@@ -11,6 +11,7 @@ import { Competitors, CatalogueDetail, RawDetail } from './views/Competitors.tsx
 import { EpicView } from './views/Epic.tsx';
 import { Export } from './views/Export.tsx';
 import { Legal, LegalDetail } from './views/Legal.tsx';
+import { MapView } from './views/Map.tsx';
 import { MilestoneDetail, Milestones } from './views/Milestones.tsx';
 import { QuestionDetail, Questions } from './views/Questions.tsx';
 import { ChapterView, LineView } from './views/Research.tsx';
@@ -18,6 +19,7 @@ import { TaskView } from './views/Task.tsx';
 
 const NAV = [
   ['/', 'navHome'],
+  ['/harta', 'navMap'],
   ['/intrebari', 'navQuestions'],
   ['/legal', 'navLegal'],
   ['/competitori', 'navCompetitors'],
@@ -25,6 +27,7 @@ const NAV = [
 
 function sectionOf(path: string): string {
   if (path === '/' || /^\/(etapa|epic|sarcina)\//.test(path)) return '/';
+  if (path === '/harta') return '/harta';
   if (path === '/intrebari' || path.startsWith('/intrebare/')) return '/intrebari';
   if (path === '/legal' || path.startsWith('/legal/')) return '/legal';
   if (/^\/(competitori|CAT-|RAW-|linie|capitol)/.test(path)) return '/competitori';
@@ -53,6 +56,7 @@ function Outlet(): ReactElement {
   const [, section = '', rest = ''] = /^\/([^/]+)\/?(.*)$/.exec(target) ?? [];
   if (target === '/') view = <Milestones />;
   else if (section === 'etapa' && rest) view = <MilestoneDetail id={rest} />;
+  else if (target === '/harta') view = <MapView params={params} />;
   else if (section === 'epic') view = <EpicView n={num(rest)} />;
   else if (section === 'sarcina') view = <TaskView n={num(rest)} />;
   else if (target === '/intrebari') view = <Questions params={params} />;

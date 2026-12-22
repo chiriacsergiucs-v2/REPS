@@ -6,7 +6,7 @@ import { canonicalDecimal as canonical, type Decimal } from '@reps/shared/decima
 import type { Invalid, Transport, Unauthenticated } from '@reps/shared/errors';
 import { err, ok, type Result } from '@reps/shared/result';
 import type { CivilDate } from '@reps/shared/time';
-import type { FoodEntry } from '@reps/domain-food';
+import { PER_BASIS_FIELDS, type FoodEntry } from '@reps/domain-food';
 import type { FoodExport } from '../model/index.ts';
 
 /** C-TR-10 refuses a range that is missing a bound or ends before it starts, as a typed value. */
@@ -30,15 +30,10 @@ export async function readFoodExport(from: CivilDate, to: CivilDate): Promise<Re
     labelEnergyValue: canonical(e.labelEnergyValue),
     energyValue: canonical(e.energyValue),
     portionQuantity: dec(e.portionQuantity),
-    proteinPerBasis: dec(e.proteinPerBasis),
-    fatPerBasis: dec(e.fatPerBasis),
-    carbohydratePerBasis: dec(e.carbohydratePerBasis),
-    fibrePerBasis: dec(e.fibrePerBasis ?? null),
-    sugarsPerBasis: dec(e.sugarsPerBasis ?? null),
-    saltPerBasis: dec(e.saltPerBasis ?? null),
-    saturatedFatPerBasis: dec(e.saturatedFatPerBasis ?? null),
-    cholesterolPerBasis: dec(e.cholesterolPerBasis ?? null),
-    sodiumPerBasis: dec(e.sodiumPerBasis ?? null),
+    ...(Object.fromEntries(PER_BASIS_FIELDS.map((field) => [field, dec(e[field] ?? null)])) as Pick<
+      FoodEntry,
+      (typeof PER_BASIS_FIELDS)[number]
+    >),
   });
   return ok({
     entries: entries.map(canonicalEntry),

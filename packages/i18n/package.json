@@ -8,9 +8,13 @@
     ".": "./src/index.ts",
     "./activity": "./src/ro-activity.ts",
     "./export-food": "./src/ro-export-food.ts",
+    "./w1food": "./src/ro-w1food.ts",
+    "./w2food": "./src/ro-w2food.ts",
+    "./w2mobile": "./src/ro-w2mobile.ts",
     "./reassign": "./src/ro-reassign.ts",
     "./reminders": "./src/ro-reminders.ts",
-    "./widgets": "./src/ro-widgets.ts"
+    "./widgets": "./src/ro-widgets.ts",
+    "./w2strength": "./src/ro-w2strength.ts"
   },
   "dependencies": {
     "@reps/shared": "workspace:*"

@@ -11,6 +11,7 @@ import { civilDateAt, type CivilDate } from '@reps/shared/time';
 import { tReassign } from '@reps/i18n/reassign';
 import { Button, Checkbox, ChoiceGroup, EmptyState, LoadingState } from '../../../ui-kit/index.ts';
 import {
+  exerciseSetRows,
   previewReassign,
   type Exercise,
   type PerformedSet,
@@ -111,15 +112,7 @@ export function ReassignScreen({ ctx, exerciseId }: { ctx: StrengthContext; exer
 
   const { sessions, exercises } = loaded;
   const source = exercises.find((e) => e.id === exerciseId);
-  const rows = sessions
-    .filter((s) => s.deletedAt === null)
-    .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate))
-    .flatMap((session) =>
-      session.sets
-        .filter((set) => set.exerciseId === exerciseId)
-        .sort((a, b) => a.position - b.position)
-        .map((set) => ({ session, set })),
-    );
+  const rows = exerciseSetRows(sessions, exerciseId);
   const nameOf = (id: Uuid): string => exercises.find((e) => e.id === id)?.name ?? '';
 
   if (stage.name === 'done') {

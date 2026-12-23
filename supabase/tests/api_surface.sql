@@ -119,6 +119,9 @@ insert into tap.exposed_function values
 -- food favourites (Task 258); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_set_favourite(uuid,jsonb,boolean)');               -- C-FO-74 (Task 258)
+-- food ratings (Task 267); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_set_rating(uuid,jsonb,numeric)');                  -- C-FO-76 (Task 267)
 -- food meal labels (Task 230); one statement of its own so domain lists do not collide.
 insert into tap.exposed_function values
   ('public.food_save_meal_labels(uuid,jsonb)');                    -- C-FO-55 (Task 230)

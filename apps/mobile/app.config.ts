@@ -11,6 +11,7 @@ import { parseControllerIdentity } from '@reps/shared/controller';
 import { parseWebRoot } from '@reps/shared/web-origin';
 import tokens from '@reps/tokens/tokens.json';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { AndroidConfig, withAndroidManifest } from 'expo/config-plugins';
 
 const CONTROLLER_SETTING = {
   name: 'EXPO_PUBLIC_CONTROLLER_NAME',
@@ -48,6 +49,20 @@ export function assertWebOriginSetting(env: Readonly<Record<string, string | und
     );
 }
 
+/**
+ * Question 771 (owner decision 2026-12-20): expo-notifications links the Firebase Messaging SDK, and only local
+ * notifications are used, so its auto-init (which would create a push token) is off in the Android manifest.
+ */
+const withFirebaseAutoInitOff = (config: ExpoConfig): ExpoConfig =>
+  withAndroidManifest(config, (mod) => {
+    AndroidConfig.Manifest.addMetaDataItemToMainApplication(
+      AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults),
+      'firebase_messaging_auto_init_enabled',
+      'false',
+    );
+    return mod;
+  });
+
 type ThemedValue = string | Record<string, string>;
 
 /** A colour of the default theme, dark glass, from tokens.json. */
@@ -62,7 +77,7 @@ function darkGlass(name: string): string {
 export default ({ config }: ConfigContext): ExpoConfig => {
   assertControllerSettings();
   assertWebOriginSetting();
-  return {
+  return withFirebaseAutoInitOff({
     ...(config as ExpoConfig),
     name: config.name ?? 'Reps',
     slug: config.slug ?? 'reps',
@@ -73,11 +88,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       ...(config.plugins ?? []),
+      // Local notifications only (Question 771): no push entitlement on iOS. Listed so the automatic plugin of the
+      // package, which adds it by default, does not run.
+      ['expo-notifications', { enableRemoteNotifications: false }],
       // The launch screen in the dark page colour with the mark; the first frame matches the app's first screen.
       [
         'expo-splash-screen',
         { backgroundColor: darkGlass('surface-100'), image: './assets/splash-icon.png', imageWidth: 200 },
       ],
     ],
-  };
+  });
 };

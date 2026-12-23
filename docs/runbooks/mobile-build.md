@@ -52,13 +52,16 @@ Question 173).
   `bundledNativeModules.json` names (`~58.0.3`, `~58.0.7`; 58.0.4 is the copy `expo` already installs), exact pins, MIT,
   no config plugin, no network, telemetry or analytics code in their sources; `expo-haptics` adds the Android
   `VIBRATE` permission (a normal permission, no prompt), `expo-keep-awake` adds none. A refusal from either is an
-  expected platform answer: nothing throws or is logged. NOT BUILT: the alert in the background and on a locked phone
-  (a local notification, Question 771): `expo-notifications` (58.1.12) links the Firebase Cloud Messaging SDK
-  (`firebase-messaging` 25.0.1 with `firebase-datatransport`, `firebase-installations`, `transport-backend-cct` and
-  Play services cloud messaging) into every Android build and adds `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`,
-  `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and `com.google.android.c2dm.permission.RECEIVE` even when only local
-  notifications are used; whether that SDK sends anything without a Firebase project cannot be shown from the repo, so
-  it is not added until the owner answers. Unverified on a device (Task 747).
+  expected platform answer: nothing throws or is logged. Background and locked phone (Question 771, owner decision 2026-12-20: local
+  notifications only): `expo-notifications` 58.1.12 (exact pin inside SDK 58's `~58.1.5`; MIT; no install script) schedules
+  one local notification at the rest end and cancels it on stop, finish, discard and sign-out. It adds `expo-application`,
+  `badgin` and `abort-controller` (MIT). Telemetry check (QG-08): the app never calls a push-token, topic or registration
+  API; the config plugin sets `enableRemoteNotifications: false` (no iOS push entitlement) and `app.config.ts` sets
+  `firebase_messaging_auto_init_enabled=false`. The package still links the Firebase Cloud Messaging SDK into Android
+  builds and adds `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE` and
+  `com.google.android.c2dm.permission.RECEIVE`; that nothing is sent is checked by a network capture on a build (Task 747).
+  Android: `SCHEDULE_EXACT_ALARM` is not requested, so the alarm is inexact and may arrive late, more so in Doze (not
+  measured; an owner decision). Unverified on a device (Task 747).
 
 ## Print, pictures and charts (Tasks 896, 897, 909)
 

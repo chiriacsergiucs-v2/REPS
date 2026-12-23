@@ -3,9 +3,12 @@
 import { renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import {
+  cancelRestEndNotification,
   REST_END_HAPTIC_WINDOW_MS,
+  REST_END_NOTIFICATION_ID,
   REST_TIMER_AWAKE_TAG,
   restEndHaptic,
+  scheduleRestEndNotification,
   useRestEndHaptic,
   useScreenAwake,
 } from '../../src/platform/rest-alerts.ts';
@@ -14,6 +17,12 @@ const keepAwake = jest.requireMock<{ activateKeepAwakeAsync: jest.Mock; deactiva
   'expo-keep-awake',
 );
 const haptics = jest.requireMock<{ notificationAsync: jest.Mock }>('expo-haptics');
+const notifications = jest.requireMock<{
+  getPermissionsAsync: jest.Mock;
+  requestPermissionsAsync: jest.Mock;
+  scheduleNotificationAsync: jest.Mock;
+  cancelScheduledNotificationAsync: jest.Mock;
+}>('expo-notifications');
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('rest alerts', () => {
@@ -87,5 +96,27 @@ describe('rest alerts', () => {
     state = 'active';
     await rerender({ ended: end + 10_000, now: end + 10_200 });
     expect(haptics.notificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('schedules one local alert at the end, asks only while it may and cancels after it', async () => {
+    const end = Date.now() + 60_000;
+    const scheduled = scheduleRestEndNotification(end);
+    const cancelled = cancelRestEndNotification();
+    expect(await scheduled).toBe(true);
+    await cancelled;
+    expect(notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        identifier: REST_END_NOTIFICATION_ID,
+        trigger: expect.objectContaining({ date: end }),
+      }),
+    );
+    expect(notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(REST_END_NOTIFICATION_ID);
+
+    notifications.scheduleNotificationAsync.mockClear();
+    notifications.getPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: false });
+    expect(await scheduleRestEndNotification(end)).toBe(false);
+    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(await scheduleRestEndNotification(Date.now() - 1)).toBe(false);
+    expect(notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });

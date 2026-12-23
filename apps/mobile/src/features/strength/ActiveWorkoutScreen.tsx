@@ -41,6 +41,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, View } from 'react-native';
 import { newId, pendingKey, runWithPending } from '../../platform/journal.ts';
+import { cancelRestEndNotification, useRestEndNotification } from '../../platform/rest-alerts.ts';
 import { FEATURE_F_057 } from '../feature-constants.ts';
 import { useJournalContext } from '../journal-context.ts';
 import { strengthRoutes } from '../routes.ts';
@@ -228,6 +229,20 @@ export function ActiveWorkoutScreen() {
     };
   }, [accountId, settingsAttempt]);
 
+  // F-048: the alert for a locked or background phone follows the draft's running rest.
+  const restRun = typeof draft === 'object' && draft !== null ? draft.restTimerRun : null;
+  useRestEndNotification(
+    typeof draft !== 'object' || draft === null
+      ? undefined
+      : restRun
+        ? Date.parse(restRun.startedAt) + restRun.durationSeconds * 1000
+        : null,
+  );
+  const leaveEnded = () => {
+    void cancelRestEndNotification();
+    strengthRoutes.afterFinish();
+  };
+
   /**
    * The one way the draft changes: the stored draft is read again, changed and written, one write at a time. Nothing is
    * written while the finish is sent, or to a draft whose finish may have been sent, or to one that is gone.
@@ -377,7 +392,7 @@ export function ActiveWorkoutScreen() {
     });
     // No draft: it was finished or discarded elsewhere.
     const effect = outcome ? finishEffect(outcome) : { next: 'done' as const };
-    if (effect.next === 'done') return strengthRoutes.afterFinish();
+    if (effect.next === 'done') return leaveEnded();
     finishing.current = false;
     setBusy(false);
     if ('draft' in effect && effect.draft) setDraft(effect.draft);
@@ -399,7 +414,7 @@ export function ActiveWorkoutScreen() {
       return setMessage(
         done.error.kind === 'unconfirmed' ? t('active.unconfirmedNoDiscard') : t('active.storageFailed'),
       );
-    strengthRoutes.afterFinish();
+    leaveEnded();
   };
 
   const confirmDiscard = () =>

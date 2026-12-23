@@ -1,17 +1,17 @@
-// The rest timer's native alerts while the app is in the foreground (F-048 Rest timer, AC-F048-05; Question 762, Tasks
-// 746 and 708): the screen stays awake while the countdown runs (expo-keep-awake) and the phone gives one haptic at the
-// rest end (expo-haptics). The web's useWakeLock is the model: a refusal or a missing native module is an expected
-// platform answer, so nothing throws and nothing is logged (QG-05, QG-15); the countdown is computed from its start
-// timestamp and stays right without either (AC-F048-04).
-//
-// NOT BUILT here: the alert in the background and on a locked phone (a local notification). expo-notifications links
-// the Firebase Cloud Messaging SDK into every Android build (firebase-messaging with firebase-datatransport,
-// firebase-installations and transport-backend-cct), so "no telemetry" cannot be shown from the repo; it is an open
-// question to the owner, not a dependency added on a guess (Question 762 follow-up, Task 746).
-import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+// The rest timer's native alerts (F-048 Rest timer, AC-F048-05; Questions 762 and 771, Tasks 746 and 708). In the
+// foreground: the screen stays awake while the countdown runs (expo-keep-awake) and the phone gives one haptic at the rest
+// end (expo-haptics). In the background and on a locked phone: one LOCAL notification scheduled at the end instant
+// (expo-notifications). Local only (owner decision, Question 771): no push token is ever asked for, no push API is called
+// and Firebase auto-init is off in the Android manifest (app.config.ts). No handler is set, so the system shows nothing
+// while the app is in the foreground. A refusal or a missing native module is an expected platform answer: nothing throws
+// and nothing is logged (QG-05, QG-15); the countdown is computed from its start timestamp and stays right without any of
+// it (AC-F048-04).
+import { t } from '@reps/i18n';
 import * as Haptics from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import * as Notifications from 'expo-notifications';
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 /** One tag for the rest timer, so its release never ends another holder's keep-awake. */
 export const REST_TIMER_AWAKE_TAG = 'reps-rest-timer';
@@ -57,4 +57,73 @@ export function useRestEndHaptic(endedAt: number | null, nowMs: number): void {
     if (nowMs - endedAt > REST_END_HAPTIC_WINDOW_MS) return;
     void restEndHaptic();
   }, [endedAt, nowMs]);
+}
+
+/** One identifier and one channel: a new rest replaces the scheduled alert, so at most one is ever pending. */
+export const REST_END_NOTIFICATION_ID = 'reps-rest-end';
+export const REST_END_CHANNEL_ID = 'reps-rest-timer';
+
+// Schedule and cancel run one at a time, in call order, so a cancel is never overtaken by an earlier schedule.
+let notificationQueue: Promise<unknown> = Promise.resolve();
+function inOrder<T>(work: () => Promise<T>): Promise<T> {
+  const next = notificationQueue.then(work, work);
+  notificationQueue = next.catch(() => undefined);
+  return next;
+}
+
+/** Asks once, when the first rest alert is wanted; a refusal is kept by the system and is not asked again. */
+async function mayNotify(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return true;
+  return current.canAskAgain && (await Notifications.requestPermissionsAsync()).granted;
+}
+
+/** The local alert at the rest end; false when the end has passed or the phone refuses. */
+export function scheduleRestEndNotification(endsAtMs: number): Promise<boolean> {
+  return inOrder(async () => {
+    try {
+      // Android 13 shows the permission prompt only once a channel exists.
+      if (Platform.OS === 'android')
+        await Notifications.setNotificationChannelAsync(REST_END_CHANNEL_ID, {
+          name: t('exercise.restTimer'),
+          importance: Notifications.AndroidImportance.HIGH,
+        });
+      if (!(await mayNotify()) || endsAtMs <= Date.now()) return false;
+      await Notifications.scheduleNotificationAsync({
+        identifier: REST_END_NOTIFICATION_ID,
+        content: { title: t('timer.done'), sound: 'default' },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: endsAtMs,
+          channelId: REST_END_CHANNEL_ID,
+        },
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Removes the pending alert: the rest was stopped, the workout finished or discarded, or the session ended. */
+export function cancelRestEndNotification(): Promise<void> {
+  return inOrder(async () => {
+    try {
+      await Notifications.cancelScheduledNotificationAsync(REST_END_NOTIFICATION_ID);
+    } catch {
+      // Nothing to cancel, or no native module: an expected answer.
+    }
+  });
+}
+
+/**
+ * Keeps the pending alert equal to the running rest: `endsAt` is its end (epoch ms), null when no rest runs, undefined
+ * while the draft is not read yet. The alert stays when the screen closes, because the rest goes on.
+ */
+export function useRestEndNotification(endsAt: number | null | undefined): void {
+  useEffect(() => {
+    if (endsAt === undefined) return;
+    if (endsAt === null || endsAt <= Date.now()) void cancelRestEndNotification();
+    else void scheduleRestEndNotification(endsAt);
+  }, [endsAt]);
 }

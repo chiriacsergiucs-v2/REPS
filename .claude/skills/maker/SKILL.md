@@ -11,6 +11,8 @@ Input: a goal file (its Tasks table), or a single task description.
 
 ## One agent inventory per run
 
+Use Builder's preloaded agent filenames and model hints to locate candidates. The index may be partial. Verify eligibility from agent definitions. Never rebuild project context here.
+
 Reuse the inventory only within the same run and checkout. Cover all declared agent sources, starting with `.claude/agents/`. Check for added, removed or edited agents, including uncommitted changes. Drop removed entries. Extract frontmatter for missing, changed or uncertain entries in one local pass. With no inventory, scan all declared sources once. For Markdown agents:
 
 ```sh
@@ -26,13 +28,13 @@ Keep name, description, tools, model and source in session for the caller and al
 ## Pick once per task
 
 1. Read the title, files, flow, mechanical tag, example and checks. Flag shared files and unknown scope for sequential work. Reuse a suitable existing pick unless the task or agent changed.
-2. Match by description, tools and role. Keep the default implementer unless another fits better. Use only actual agents, with `general-purpose` where available or the main session as fallback. A separate non-writer reviews the work. The implementer may fix its own failures.
+2. Match by description, tools and role. Keep the default implementer unless another fits better. Use only actual agents, with `general-purpose` where available or the main session as fallback. Reserve a separate non-writer with the required risk expertise for review. Check independence against all participating writers, including the parent and any replacement worker. Flag unmet coverage for Runner. Never assign a specialist based solely on model tier. The implementer may fix its own failures.
 3. Apply project requirements first. Respect concrete model pins. If a pin conflicts with the role or required capability, choose another eligible agent. For `inherit` or missing model, use the routing below when an explicit choice is supported. Otherwise record the actual fallback. A model listed here is a requested assignment, never proof of usage.
 4. Record `<agent> (<model>) — <reason> — <source>` and up to two relevant skill paths in the goal's agent fields only. Return one line per task with its pick and overlap flags. For a single description return the pick directly. Stop.
 
 ## Routing
 
-- **Inline** for tiny edits with an example when briefing costs more than doing them. Use deterministic tools for inventory, path checks and formatting.
+- **Inline** for tiny edits with an example when briefing costs more than doing them. Prefer existing deterministic tools for inventory, extraction, classification, path checks and formatting. Avoid a worker for a single reproducible command.
 - **Haiku** only for `mechanical: yes` work with 1–3 known, unshared files, an exact example, a cheap proof and no design, security, authorization or personal-data judgment. Recheck old tags against actual scope. Exclude reviewers, security decisions and any check's `Fix agent` even if pinned to Haiku. A failed Haiku task goes to Sonnet or the parent once.
 - **Sonnet** by default for bounded implementation, debugging, check fixes and independent review. Keep related tasks with one qualified worker when they share context.
-- **Opus** for project-mandated work, complex architecture, ambiguous cross-package contracts or unresolved high-impact trade-offs. Match the required expertise before increasing model cost.
+- **Opus** for project-mandated work, complex architecture, ambiguous cross-package contracts or unresolved high-impact trade-offs. Use this tier for difficult debugging after a bounded attempt leaves competing high-impact causes. Match the required expertise before increasing model cost.

@@ -188,6 +188,7 @@ A feature id in a reply is followed by its name, for example "F-017 Food journal
 - `documentation` — planning task status, matrix status and change management for a change
 - `release` — release candidate, rehearsals and the owner-approved deploy
 - `maker`, `goal-builder`, `goal-runner` — owner skills (D-733): pick a subagent per task; build a goal file when none matches; run a goal's tasks, goal files in `goals/<slug>.md`; `goal-improver` — measure and improve those skills with a dry run on a fixed benchmark (`.claude/skills/goal-improver/`); `cleanup-sweep` — read the project in areas into a Must/Should/Nice ledger with a route per row, then apply the safe rows after a boundary gate (`.claude/skills/cleanup-sweep/`)
+- `apf`, `apl`, `pick` — owner skills copied from `ai-config`; each runs only on its explicit command
 - Vendored third-party skills: listed with source and licence in `.claude/vendored-skills.json`; they rank below code
   and tests in Precedence (D-717)
 - `caveman` — terse reply voice, on by default through the SessionStart and UserPromptSubmit hooks, 70% cut; load the skill before the first reply and use it in every reply, status updates included; code, commits and docs stay plain

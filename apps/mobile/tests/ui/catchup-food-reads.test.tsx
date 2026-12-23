@@ -107,6 +107,9 @@ describe('failed food reads show the error and Retry', () => {
     await open(<FoodEntryScreen mode="label" date={null} source={{ kind, id: ENTRY_ID as never }} />);
     expect(await screen.findByText(t('error.generic'))).toBeTruthy();
     expect(screen.queryByText(t('food.detail.missing'))).toBeNull();
+    // Nothing can be saved without the source: it would become a new entry.
+    const save = screen.getByRole('button', { name: t(kind === 'edit' ? 'action.saveChanges' : 'food.form.save') });
+    expect(save.props.accessibilityState?.disabled).toBe(true);
     await retry();
     // A replacement form starts empty: the read shows as the line naming the replaced entry.
     const read =

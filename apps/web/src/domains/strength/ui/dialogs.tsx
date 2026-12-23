@@ -179,10 +179,12 @@ export function ReminderDialog(props: {
         ctx.data.setReminderDeleted({ exerciseId: exercise.id, baseRevision: removed.revision, deleted: false }, o),
       );
       if (back.ok) return onChanged(back.value);
+      // A definitive refusal (stale revision, missing) would fail again: retry only when the answer can change.
+      const retryable = ['offline', 'unconfirmed', 'unauthenticated'].includes(back.error.kind);
       toast.show({
         text: commandText(back.error),
         tone: 'info',
-        action: { label: t('action.retry'), onPress: () => void undo() },
+        ...(retryable ? { action: { label: t('action.retry'), onPress: () => void undo() } } : {}),
       });
     };
     toast.show({

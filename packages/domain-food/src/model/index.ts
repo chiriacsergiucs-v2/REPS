@@ -211,3 +211,4 @@ export {
   type ComparedField,
   type FieldDifference,
 } from './compare.ts';
+export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoint } from './trends.ts';

@@ -280,3 +280,6 @@ export {
 } from './data/favourites.ts';
 export { foodRatings, RATING_VALUES, type FoodRatings, type Rating } from './data/ratings.ts';
 export { foodRecent, type FoodRecent } from './data/recent.ts';
+// Trend (Task 132, F-125): moving average, best and worst day over the daily series.
+export { trendOf, type TargetDistance, type Trend, type TrendDay, type TrendPoint } from './model/index.ts';
+export { readFoodTrend, type TrendMeasure, type TrendRequest } from './data/trends.ts';

@@ -147,6 +147,30 @@ describe('held operation id in the workout dialogs', () => {
     expect(removals.ids[2]).not.toBe(removals.ids[0]);
   });
 
+  test('SCR-027 reminder undo with a lost answer shows the error; its retry reuses the undo id', async () => {
+    const { strength } = workout();
+    const calls = watch(strength, 'setReminderDeleted');
+    const { user } = renderStrength({ route: '/antrenamente/activ', strength });
+    await openSheet(user, 'exercise.reminder');
+    const sheet = await dialog(t('reminder.title', { exercise: NAME }));
+    await user.type(sheet.getByRole('textbox', { name: t('reminder.text') }), 'Spatele drept');
+    await user.click(sheet.getByRole('button', { name: t('action.save') }));
+    await closed();
+    await openSheet(user, 'exercise.reminder');
+    await user.click(
+      (await dialog(t('reminder.title', { exercise: NAME }))).getByRole('button', { name: t('reminder.remove') }),
+    );
+    await closed();
+    calls.lose();
+    await user.click(await screen.findByRole('button', { name: t('action.undoDelete') }));
+    await unconfirmed();
+    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    await screen.findByText(t('reminder.cue', { text: 'Spatele drept' }));
+    expect(calls.ids).toHaveLength(3);
+    expect(calls.ids[2]).toBe(calls.ids[1]);
+    expect(calls.ids[1]).not.toBe(calls.ids[0]);
+  });
+
   test('SCR-026 rest timer: the retry reuses the id', async () => {
     const { strength } = workout();
     const calls = watch(strength, 'setRestTimer');

@@ -29,6 +29,8 @@ export function RecallGate(): ReactElement | null {
     };
   }, [accountId, given, data, now]);
 
+  // The account question of a sign-in link comes first: no sheet of the current account over it.
+  if (data.signInLink?.waiting()) return null;
   if (!accountId || checked?.accountId !== accountId || !checked.due) return null;
   return (
     <Suspense fallback={null}>

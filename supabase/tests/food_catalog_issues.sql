@@ -134,8 +134,11 @@ select ok(tap.leads('public.food_catalog_issue_reports', 'client_id') and tap.le
 
 -- Bucket (Question 54): private, with an owner insert, select and delete policy on storage.objects (migration
 -- 20261231095300).
-select ok(tap.bucket_private(), 'the bucket food-catalog-issue-photos is private where storage is enabled');
-select ok(tap.bucket_policies(), 'the three owner policies on storage.objects exist where storage is enabled');
+-- Skipped, not passed, where the storage schema is absent (the CI stack): nothing is checked there.
+select case when to_regclass('storage.buckets') is null then skip('no storage schema on this stack', 1)
+  else ok(tap.bucket_private(), 'the bucket food-catalog-issue-photos is private') end;
+select case when to_regclass('storage.objects') is null then skip('no storage schema on this stack', 1)
+  else ok(tap.bucket_policies(), 'the three owner policies on storage.objects exist') end;
 
 select * from finish();
 rollback;

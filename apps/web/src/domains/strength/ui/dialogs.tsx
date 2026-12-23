@@ -70,7 +70,10 @@ export function ExercisePicker(props: {
 
   return (
     <Dialog title={t('picker.title')} open={open} onClose={onClose}>
-      {places ? <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} /> : null}
+      {/* No screen tags exercises yet: with none tagged the choice would change nothing, so it is not offered. */}
+      {places && exercises.some((e) => e.equipmentNeeded?.length) ? (
+        <places.Choice accountId={ctx.accountId} onTags={setPlaceTags} />
+      ) : null}
       <TextField label={t('picker.search')} value={text} onChange={(v) => (setText(v), setError(null))} />
       {exercises.length === 0 && text.trim() === '' ? <p>{t('picker.empty')}</p> : null}
       {matches.length > 0 ? (

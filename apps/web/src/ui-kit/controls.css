@@ -267,6 +267,10 @@ textarea.field__input {
   background: var(--raised);
   box-shadow: var(--glass-edge);
 }
+.menu[data-align='start'] {
+  right: auto;
+  left: 0;
+}
 .menu__item {
   min-height: var(--target);
   padding: var(--space-2) var(--space-4);

@@ -34,8 +34,8 @@
     linear-gradient(var(--surface-200), var(--surface-200)), color-mix(in srgb, var(--surface-100) 60%, transparent);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* The colour behind glass. The shares are held so low that muted, ok, warn and error text keeps 4.5:1 over it. */
-  --ambient-accent: color-mix(in srgb, var(--accent) 28%, transparent);
+  /* The colour behind glass, held low: over it text on a card keeps 4.5:1 and a control border 3:1. */
+  --ambient-accent: color-mix(in srgb, var(--accent) 20%, transparent);
   --ambient-brand: color-mix(in srgb, var(--brand) 14%, transparent);
   --ambient-fresh: color-mix(in srgb, var(--fresh) 14%, transparent);
 }

@@ -1,6 +1,6 @@
 // CMP-026 MenuButton: a button with aria-haspopup="menu"; arrow keys move between menuitems, Escape closes and
 // returns focus to the button (WAI-ARIA menu button pattern).
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Icon } from './Icon.tsx';
 
 export interface MenuButtonProps {
@@ -15,6 +15,13 @@ export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // The menu hangs from the button's right edge; a button near the left edge would push it off the screen.
+  const menuRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (menu && menu.getBoundingClientRect().left < 0) menu.dataset.align = 'start';
+  }, [open]);
 
   useEffect(() => {
     if (open) itemRefs.current[active]?.focus();
@@ -66,7 +73,7 @@ export function MenuButton({ label, items }: MenuButtonProps): ReactElement {
         <Icon name="more-vertical" />
       </button>
       {open ? (
-        <div id={menuId} role="menu" aria-label={label} className="menu" onKeyDown={onMenuKey}>
+        <div ref={menuRef} id={menuId} role="menu" aria-label={label} className="menu" onKeyDown={onMenuKey}>
           {items.map((item, index) => (
             <button
               key={item.label}

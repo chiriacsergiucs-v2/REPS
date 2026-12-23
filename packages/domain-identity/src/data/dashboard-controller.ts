@@ -131,14 +131,13 @@ export function createDashboardController(
   };
 
   /** A stored record as the user sees it: reconciled, then checked; a layout this build cannot show is the default. */
-  const apply = async (context: DashboardContext, record: DashboardLayoutRecord) => {
+  const apply = async (context: DashboardContext, record: DashboardLayoutRecord, fromRead = false) => {
     const { readRecord } = await loadSync();
     const grants = context.connections ? await context.connections() : [];
     // Connections unreadable: a pinned widget cannot be checked and a layout shown without it could be saved over the
     // stored one, so nothing is applied: the default stays, the revision stays unknown and a save answers with the
     // stored layout instead of overwriting it (AC-F098-08, AC-F098-12).
     if (grants === null) return;
-    revision = record.revision;
     const read = readRecord(record, {
       registry: context.registry,
       known: context.known,
@@ -147,6 +146,10 @@ export function createDashboardController(
       titleOf: context.titleOf,
       connections: grants,
     });
+    // A read that answers while an edit is open with another layout than the one the draft was copied from is left out:
+    // keeping the older revision makes the save answer stale_revision instead of overwriting it (AC-F098-08).
+    if (fromRead && snapshot.draft !== null && !sameData(snapshot.shown, read.layout)) return;
+    revision = record.revision;
     // The same layout read again keeps the shown object, so an unchanged read is not a change (see `set`).
     set({ shown: sameData(snapshot.shown, read.layout) ? snapshot.shown : read.layout, message: read.message });
   };
@@ -187,11 +190,11 @@ export function createDashboardController(
         const cached = local.ok ? local.value : null;
         if (cached) cache = cached;
         const copy = cached?.layouts[context.surface];
-        if (copy) await apply(context, copy);
+        if (copy) await apply(context, copy, true);
         const server = await context.identity.getDashboardLayout({ surface: context.surface });
         if (!live || !server.ok) return;
         if (server.value) {
-          await apply(context, server.value);
+          await apply(context, server.value, true);
           remember(context, server.value);
         }
       })().catch(() => {

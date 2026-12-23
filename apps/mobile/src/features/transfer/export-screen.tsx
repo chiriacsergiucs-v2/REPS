@@ -9,9 +9,10 @@ import { useRouter } from 'expo-router';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
 import { AppText, Button, Screen, StatusBanner } from '@reps/ui-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { shareCsvFile } from '../../platform/files.ts';
 import { FoodExportSection } from './food-export-section.tsx';
+import { JournalExportSection } from './journal-export-section.tsx';
 import { useTransferContext, type TransferContext } from './shared.tsx';
 
 const exportHeaders = (): ExportHeaders => ({
@@ -32,19 +33,10 @@ export function ExportScreen() {
 
 function ExportStep({ ctx }: { ctx: TransferContext }) {
   const router = useRouter();
-  const [state, setState] = useState<'checking' | 'idle' | 'preparing' | 'none' | 'failed' | 'done'>('checking');
+  const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
 
-  // UIAC-SCR055-02: with no confirmed session there is nothing to export (a read, not an export event).
-  useEffect(() => {
-    let live = true;
-    void ctx.data.listSessions(null, null, 1).then((r) => {
-      if (live) setState(r.ok && r.value.length === 0 ? 'none' : 'idle');
-    });
-    return () => {
-      live = false;
-    };
-  }, [ctx.data]);
-
+  // UIAC-SCR055-02: the export itself answers "none". No journal read comes first: without consent it would answer empty
+  // and hide the export, which stays open (ADR-044).
   const send = async () => {
     setState('preparing');
     const rows = await ctx.data.exportWorkouts();
@@ -62,7 +54,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
       </AppText>
       <AppText>{t('export.scope')}</AppText>
       <AppText>{t('export.leaves')}</AppText>
-      {state === 'none' || state === 'checking' ? null : (
+      {state === 'none' ? null : (
         <>
           {ctx.online ? null : <AppText color="muted">{t('export.needsOnline')}</AppText>}
           <Button
@@ -84,6 +76,7 @@ function ExportStep({ ctx }: { ctx: TransferContext }) {
       ) : null}
       {state === 'failed' ? <StatusBanner tone="error" message={t('export.failed')} /> : null}
       <FoodExportSection ctx={ctx} share={shareCsvFile} />
+      <JournalExportSection ctx={ctx} share={shareCsvFile} />
     </Screen>
   );
 }

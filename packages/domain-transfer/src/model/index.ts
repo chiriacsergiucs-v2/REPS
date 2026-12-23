@@ -34,6 +34,7 @@ export {
   type FoodExportHeaders,
   type FoodExportTotal,
 } from './export-food-csv.ts';
+export { formatJournalExport, journalIsEmpty, type JournalExport } from './export-journal.ts';
 export {
   parseImportDraft,
   parseSentImport,

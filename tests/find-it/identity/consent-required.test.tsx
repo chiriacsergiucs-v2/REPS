@@ -11,7 +11,6 @@ import { err } from '@reps/shared/result';
 import type { IanaZone, Instant } from '@reps/shared/time';
 import { clientRoute, renderTrainer, resetCoaching, trainerWorld } from '../coaching/coaching-render.tsx';
 import { fakeFood } from '../fakes/food.ts';
-import { fakeIdentity } from '../fakes/identity.ts';
 import { fakeStrength, type FakeStrength } from '../fakes/strength.ts';
 import { fakeTransfer } from '../fakes/transfer.ts';
 import { CLIENT, renderApp, WIDTHS } from '../setup.tsx';
@@ -58,12 +57,8 @@ describe.each(WIDTHS)('consent_required messages at %i px', (width) => {
   test('T-310 a water save refused for consent shows the consent message, not the generic error', async () => {
     const food = fakeFood();
     food.saveWaterEntry = vi.fn().mockResolvedValue(err({ kind: 'consent_required' }));
-    const { user } = renderApp({
-      route: '/mancare/2026-12-08',
-      width,
-      account: CLIENT,
-      data: { food, identity: fakeIdentity({ consent: 'withdrawn' }) },
-    });
+    // The client still holds a consent (withdrawn elsewhere after the last read); the server refuses the write.
+    const { user } = renderApp({ route: '/mancare/2026-12-08', width, account: CLIENT, data: { food } });
     expect(await screen.findByText(t('food.water.empty'))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: t('food.water.quick', { ml: '250' }) }));
     await waitFor(() =>

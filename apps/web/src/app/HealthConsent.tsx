@@ -1,21 +1,23 @@
 // The health consent state of the signed-in account and the consent gate in front of the journal routes (WP-065;
-// F-001 Accounts and sign-in; ADR-028, D-494). The server is the authority: it refuses every journal write without a
-// current consent (F-003). The shell reads the latest record once per sign-in to show the consent step before the
-// first journal use (AC-F001-05) and the withdrawn banner after a withdrawal (AC-F001-07). A read that fails (offline,
-// unconfirmed) does not gate: the journal opens and the server still decides each write.
+// F-001 Accounts and sign-in; ADR-028, ADR-044, D-494). The server is the authority: without a current consent it
+// refuses every journal write and gives the account none of its own journal data (F-003). The shell reads the latest
+// record at sign-in and again on each move to a journal route, and opens the consent step instead of the journal when
+// consent was never given or was withdrawn (AC-F001-05, AC-F001-07), so a refused read never shows as an empty journal.
+// A read that fails (offline, unconfirmed) does not gate: the server still decides each read and write.
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
 } from 'react';
 import { consentStatus, latestConsent, type HealthConsent } from '../domains/identity/index.ts';
-import { t } from '@reps/i18n';
-import { href, useRouter } from './router.tsx';
+import { readCache } from '../platform/read-cache/index.ts';
+import { useRouter } from './router.tsx';
 import { PATHS } from './routes.ts';
 import { useServices } from './services.tsx';
 
@@ -25,9 +27,14 @@ export type ConsentView =
   | { status: 'unknown' }
   | { status: 'none' | 'given' | 'withdrawn'; latest: HealthConsent | null };
 
-type ConsentApi = { view: ConsentView; set(consent: HealthConsent): void };
+/** `refresh` reads the record again, so a withdrawal made elsewhere is seen; it does nothing before the first answer. */
+type ConsentApi = { view: ConsentView; set(consent: HealthConsent): void; refresh(): void };
 
-const ConsentContext = createContext<ConsentApi>({ view: { status: 'unknown' }, set: () => undefined });
+const ConsentContext = createContext<ConsentApi>({
+  view: { status: 'unknown' },
+  set: () => undefined,
+  refresh: () => undefined,
+});
 
 export const CONSENT_PATH = PATHS.consent;
 
@@ -61,30 +68,49 @@ export function HealthConsentProvider({ children }: { children: ReactNode }): Re
     [held, accountId],
   );
 
-  useEffect(() => {
+  // Only the newest answer counts: a slow read never overwrites a later read or a confirmed answer.
+  const newest = useRef(0);
+  const answered = useRef<string | null>(null);
+  const read = useCallback(() => {
     if (!accountId) return;
-    let live = true;
-    void data.identity.getHealthConsents().then((read) => {
-      if (!live) return;
-      if (!read.ok) {
-        setHeld({ accountId, view: { status: 'unknown' } });
+    const request = ++newest.current;
+    void data.identity.getHealthConsents().then((found) => {
+      if (request !== newest.current) return;
+      const first = answered.current !== accountId;
+      answered.current = accountId;
+      if (!found.ok) {
+        // A failed re-read keeps what is known.
+        if (first) setHeld({ accountId, view: { status: 'unknown' } });
         return;
       }
-      const latest = latestConsent(read.value);
+      const latest = latestConsent(found.value);
+      // Without consent nothing loaded before may show again (ADR-044).
+      if (consentStatus(latest) !== 'given') readCache.clear();
       setHeld({ accountId, view: { status: consentStatus(latest), latest } });
     });
-    return () => {
-      live = false;
-    };
   }, [accountId, data]);
+
+  useEffect(() => {
+    read();
+    return () => {
+      newest.current += 1;
+    };
+  }, [read]);
+
+  const refresh = useCallback(() => {
+    if (answered.current === accountId) read();
+  }, [accountId, read]);
 
   const set = useCallback(
     (consent: HealthConsent) => {
+      newest.current += 1;
+      answered.current = accountId;
+      if (consentStatus(consent) !== 'given') readCache.clear();
       setHeld({ accountId, view: { status: consentStatus(consent), latest: consent } });
     },
     [accountId],
   );
-  const api = useMemo(() => ({ view, set }), [view, set]);
+  const api = useMemo(() => ({ view, set, refresh }), [view, set, refresh]);
   return <ConsentContext.Provider value={api}>{children}</ConsentContext.Provider>;
 }
 
@@ -99,16 +125,4 @@ export function ConsentRedirect(): null {
     navigate(`${CONSENT_PATH}?next=${encodeURIComponent(`${path}${search}`)}`, { replace: true });
   }, [path, search, navigate]);
   return null;
-}
-
-/** After a withdrawal: the journal stays readable and deletable; new entries are refused by the server (D-494). */
-export function ConsentWithdrawnBanner(): ReactElement {
-  return (
-    <div className="consent-banner" role="status">
-      <p>{t('consent.withdrawnBanner')}</p>
-      <a className="link" href={href(CONSENT_PATH)}>
-        {t('consent.giveAgain')}
-      </a>
-    </div>
-  );
 }

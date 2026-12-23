@@ -311,8 +311,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   - UIAC-SCR002-03: Given consent given on 1 December 2026, When "Retrage acordul" is pressed, Then a confirmation with
     `k:account.consent.withdrawBody` appears and nothing is sent; after confirming, "Acord retras pe 8 decembrie
     2026." and the "Dă din nou acordul" link are found (WP-065, AC-F001-07).
-  - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then `k:consent.withdrawnBanner` and the "Dă din
-    nou acordul" link (CMP-212) are found above the journal (AC-F001-07).
+  - UIAC-SCR002-04: Given a withdrawn consent, When the journal opens, Then the consent step (SCR-057) opens instead
+    (AC-F001-07, ADR-044).
   - UIAC-SCR002-05: Given a signed-in account at 390 and 1280 px, When "Cont" is opened, Then the links "Informare
     privind confidențialitatea" and "Despre Reps" are found; When "Despre Reps" is followed, Then SCR-059 opens.
 - **Health consent section (WP-065, CMP-211):** `h2` `k:account.consent.title` "Date de sănătate" (Health data) [A:2026-12-15]; one
@@ -320,9 +320,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   "Acord retras pe {date}." (Consent withdrawn on {date}.) [A:2026-12-15] or `k:account.consent.none` "Nu ai dat acordul." (You
   have not given consent.) [A:2026-12-15]; with a current consent CMP-010 `k:account.consent.withdraw` "Retrage acordul" (Withdraw
   consent) [A:2026-12-15] → CMP-013 `k:account.consent.withdrawTitle` "Retragi acordul?" (Withdraw consent?) [A:2026-12-15] with
-  `k:account.consent.withdrawBody` "Nu vei mai putea adăuga înregistrări în jurnal. Cele existente rămân până le ștergi
-  sau îți ștergi contul." (You will no longer be able to add journal entries. Existing ones stay until you delete them
-  or your account.) [A:2026-12-15]; then the toast `k:account.consent.withdrawn.toast` "Acordul a fost retras." (Consent
+  `k:account.consent.withdrawBody` "Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi." (You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them.) [A:2026-12-23]; then the toast `k:account.consent.withdrawn.toast` "Acordul a fost retras." (Consent
   withdrawn.) [A:2026-12-15]; otherwise the link `k:consent.giveAgain` "Dă din nou acordul" (Give consent again) [A:2026-12-15] to SCR-057.
 
 ## SCR-003 Page not found
@@ -2128,7 +2126,7 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 
 - **Objective:** ask for explicit consent to the processing of health data before the first journal use (WP-065,
   F-001; GDPR Art. 9(2)(a) as answered by the owner, D-487; ADR-028, D-494). The texts are approved by the owner
-  (2026-12-15, OA-13 consent texts, D-502; text version `ro-2026-12-15b`); the controller line carries the D-491
+  (2026-12-15, OA-13 consent texts, D-502; text version `ro-2026-12-15b`; withdrawal texts rewritten and approved 2026-12-23, `ro-2026-12-23`); the controller line carries the D-491
   placeholder until the firm's identity is set on release day (ADR-027, G-143).
 - **Features:** F-001. **Route:** RT-33. **Entry:** a journal route (`/jurnal`, `/mancare…`, `/antrenamente…`,
   `/cont/import…`) opened by an account with no consent record (with `next`); SCR-002 "Dă din nou acordul"; CMP-212.
@@ -2159,14 +2157,11 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
   2016/679, art. 9 alin. (2) lit. a)." (We use this data only to keep your journal and, if you choose, to show it to a
   trainer. The basis is your explicit consent under Article 9, paragraph 2, letter a of Regulation 2016/679.) [A:2026-12-15]; `k:consent.retention`
   "Datele rămân salvate până îți ștergi contul." (The data stays saved until you delete your account.) [A:2026-12-15];
-  `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele
-  existente rămân și le poți șterge." (You can withdraw consent at any time from Account. After withdrawing you can no
-  longer add entries; existing ones stay and you can delete them.) [A:2026-12-15]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
+  `k:consent.withdraw` "Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul." (You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again.) [A:2026-12-23]; `k:consent.controller` "Operator: {name} (denumire provizorie). Datele firmei vor fi afișate înainte de lansare." (Controller: {name}, a provisional name. The firm's details will be shown before launch.) [A:2026-12-15] while the firm name is the D-491 placeholder (`{name}` = REPS), then `k:consent.controllerNamed` "Operator: {name}." (Controller: {name}.) [A:2026-12-15] with the name from release settings (WP-083, D-502); `k:consent.agree` "Sunt de acord" (I agree) [A:2026-12-15]; `k:consent.notNow` "Nu acum" (Not
   now) [A:2026-12-15]; `k:consent.offline` "Acordul se poate da doar cu conexiune." (Consent can be given only when connected.) [A:2026-12-15];
   `k:consent.stale` "Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou." (The consent text has
-  changed. Reload the app to see the new text.) [A:2026-12-15]; banner `k:consent.withdrawnBanner` "Ai retras acordul pentru datele
-  de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele." (You withdrew consent for health data.
-  You can see and delete entries but cannot add others.) [A:2026-12-15]; on any journal screen (SCR-011..SCR-014,
+  changed. Reload the app to see the new text.) [A:2026-12-15]; a journal route opens this step after a
+  withdrawal too (ADR-044); on any journal screen (SCR-011..SCR-014,
   SCR-020, SCR-021, SCR-053, SCR-056) a write answered `consent_required` shows, where it failed, `k:consent.required` "Ai
   retras acordul pentru datele de sănătate. Dă din nou acordul din Cont ca să adaugi înregistrări." (You withdrew consent
   for health data. Give it again in Account to add entries.) [A:2026-12-15] (D-502, T-310).
@@ -2454,6 +2449,15 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **Layout:** `h1` `k:export.title` "Exportă antrenamentele (CSV)" (Export workouts, CSV) [P]; scope paragraph; warning
   paragraph; button `k:export.download` "Descarcă fișierul" (Download the file) [P].
 - **Components:** CMP-209, CMP-010.
+- **Whole journal (Task 908, ADR-044):** below the food export, `h2` `k:exportJournal.title` "Exportă tot jurnalul
+  (JSON)" (Export the whole journal, JSON) [A:2026-12-23]; `k:exportJournal.scope` "Fișierul conține jurnalul tău: antrenamente,
+  exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective,
+  rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile
+  săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces." (The file contains your journal: workouts, exercises and schedule, entered and imported activities,
+  food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos
+  sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access.) [A:2026-12-23]; button `k:exportJournal.download` "Descarcă tot jurnalul" (Download
+  the whole journal) [A:2026-12-23]; empty `k:exportJournal.none` "Nicio înregistrare de exportat" (No records to export) [A:2026-12-23].
+  Data: `exportJournal()` (C-TR-18), then `formatJournalExport` (C-TR-19). Open without health consent.
 - **Data dependencies:** `exportWorkouts()` (C-TR-07; the caller's own id) → `ExportRow[]`, then `formatExportCsv`
   (C-TR-08) on the device and a `Blob` download; the F-013 event is written server-side.
 - **State ownership:** local request state.
@@ -2476,8 +2480,8 @@ the denied, unconfirmed and conflict states of the screens above. F-013 emits no
 - **UIAC:**
   - UIAC-SCR055-01: Given the screen, When read, Then both the scope text and "După descărcare, fișierul nu mai este
     protejat de controalele de acces din Reps." are found before "Descarcă fișierul".
-  - UIAC-SCR055-02: Given no confirmed session, When opened, Then "Niciun antrenament de exportat" is found and no
-    download button exists.
+  - UIAC-SCR055-02: Given no confirmed session, When "Descarcă fișierul" is pressed, Then "Niciun antrenament de
+    exportat" is found and no download button exists (no journal read before the export, ADR-044).
 
 ## SCR-058 Privacy notice
 
@@ -3078,7 +3082,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `account.consent.none` | Nu ai dat acordul. | You have not given consent. | approved (owner, 2026-12-15) |
 | `account.consent.title` | Date de sănătate | Health data | approved (owner, 2026-12-15) |
 | `account.consent.withdraw` | Retrage acordul | Withdraw consent | approved (owner, 2026-12-15) |
-| `account.consent.withdrawBody` | Nu vei mai putea adăuga înregistrări în jurnal. Cele existente rămân până le ștergi sau îți ștergi contul. | You will no longer be able to add journal entries. Existing ones stay until you delete them or your account. | approved (owner, 2026-12-15) |
+| `account.consent.withdrawBody` | Nu vei mai putea adăuga sau vedea înregistrări în jurnal. Ele rămân salvate: le poți exporta, îți poți șterge contul sau poți da din nou acordul ca să le vezi. | You will no longer be able to add or see journal entries. They stay saved: you can export them, delete your account or give consent again to see them. | approved (owner, 2026-12-23) |
 | `account.consent.withdrawn` | Acord retras pe {date}. | Consent withdrawn on {date}. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawn.toast` | Acordul a fost retras. | Consent withdrawn. | approved (owner, 2026-12-15) |
 | `account.consent.withdrawTitle` | Retragi acordul? | Withdraw consent? | approved (owner, 2026-12-15) |
@@ -3241,8 +3245,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `consent.retention` | Datele rămân salvate până îți ștergi contul. | The data stays saved until you delete your account. | approved (owner, 2026-12-15) |
 | `consent.stale` | Textul acordului s-a schimbat. Reîncarcă aplicația ca să vezi textul nou. | The consent text has changed. Reload the app to see the new text. | approved (owner, 2026-12-15) |
 | `consent.title` | Acord pentru datele de sănătate | Consent for health data | approved (owner, 2026-12-15) |
-| `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga înregistrări; cele existente rămân și le poți șterge. | You can withdraw consent at any time from Account. After withdrawing you can no longer add entries; existing ones stay and you can delete them. | approved (owner, 2026-12-15) |
-| `consent.withdrawnBanner` | Ai retras acordul pentru datele de sănătate. Poți vedea și șterge înregistrările, dar nu poți adăuga altele. | You withdrew consent for health data. You can see and delete entries but cannot add others. | approved (owner, 2026-12-15) |
+| `consent.withdraw` | Poți retrage acordul oricând din Cont. După retragere nu mai poți adăuga sau vedea înregistrările; ele rămân salvate. Le poți exporta, îți poți șterge contul sau poți da din nou acordul. | You can withdraw consent at any time from Account. After withdrawing you can no longer add or see entries; they stay saved. You can export them, delete your account or give consent again. | approved (owner, 2026-12-23) |
 | `dashboard.action` | {action}: {widget} | {action}: {widget} | proposed copy |
 | `dashboard.add` | Adaugă un widget | Add a widget | proposed copy |
 | `dashboard.added` | Widget adăugat: {widget} | Widget added: {widget} | proposed copy |
@@ -3312,6 +3315,10 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `export.preparing` | Se pregătește fișierul… | Preparing the file… | proposed copy |
 | `export.scope` | Fișierul conține doar antrenamentele tale de forță încheiate: identificatorul antrenamentului, data, exercițiul, ordinea setului, greutatea, unitatea și repetările. Nu conține notițe, comentarii sau jurnalul de mâncare. | The file contains only your finished strength workouts: workout identifier, date, exercise, set order, load, unit and repetitions. It contains no notes, comments or food journal. | proposed copy |
 | `export.title` | Exportă antrenamentele (CSV) | Export workouts, CSV | proposed copy |
+| `exportJournal.download` | Descarcă tot jurnalul | Download the whole journal | approved (owner, 2026-12-23) |
+| `exportJournal.none` | Nicio înregistrare de exportat | No records to export | approved (owner, 2026-12-23) |
+| `exportJournal.scope` | Fișierul conține jurnalul tău: antrenamente, exerciții și program, activități introduse și importate, mâncare, alimente și rețete proprii, apă, posturi, obiective, rutine și setări. Nu conține înregistrările șterse, fotografiile trimise cu sesizările și check-in-urile săptămânale. Și nici obiectivele stabilite de un antrenor care nu mai are acces. | The file contains your journal: workouts, exercises and schedule, entered and imported activities, food, own foods and recipes, water, fasts, goals, routines and settings. It contains no deleted records, no photos sent with reports and no weekly check-ins. Nor goals set by a trainer who no longer has access. | approved (owner, 2026-12-23) |
+| `exportJournal.title` | Exportă tot jurnalul (JSON) | Export the whole journal, JSON | approved (owner, 2026-12-23) |
 | `food.add.energyOnly` | Doar energie | Energy only | proposed copy |
 | `food.add.label` | Introdu valorile de pe etichetă | Enter label values | proposed copy |
 | `food.basis.per100g` | la 100 g | per 100 g | proposed copy |
@@ -3818,7 +3825,7 @@ key, Romanian text, English meaning, source (`P` = proposed copy, `B:n` = baseli
 | `workouts.unconfirmedCard` | Antrenament neconfirmat | Unconfirmed workout | proposed copy |
 | `workouts.unconfirmedStartBlocked` | Poți începe alt antrenament după ce acesta este confirmat. | You can start another workout once this one is confirmed. | proposed copy |
 
-Total: 743 keys; 665 proposed copy, 68 approved by the owner, 10 observed in the baseline.
+Total: 746 keys; 665 proposed copy, 71 approved by the owner, 10 observed in the baseline.
 
 <!-- COPY-REGISTER:END -->
 

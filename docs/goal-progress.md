@@ -339,3 +339,7 @@ Owner answers (Questions 853 to 857): web rebuild as one epic but after the F-09
 | --- | --- |
 | 1 light themes and theme contrast | light glass and light solid for UI-139 and UI-147 to UI-186; `themes.py` contrast fix; all derived drawings regenerated (colours only outside the run's boards) |
 | 2 batch 1 | new boards UI-127, UI-187 to UI-190 |
+| 3 batch 2 | redraws of UI-002, UI-004 to UI-007 |
+| 4 batch 3 | redraws of UI-008, 010, 019, 029, 034 |
+| 5 batch 4 | redraws of UI-036, 040, 148, 152, 155 |
+| 6 batch 5 | UI-157, 166, 175 redrawn, UI-191 new; Task 895 closed |

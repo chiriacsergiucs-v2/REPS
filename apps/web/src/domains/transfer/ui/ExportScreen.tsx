@@ -3,7 +3,7 @@
 // device. The base format is the comma variant of docs/flow-10/owner-decisions.md, decided
 // 2026-12-14 (OPEN-312, D-476; model/export-csv.ts, EXPORT_FORMAT). Online only. Moved from src/domains/strength (G-038); unchanged
 // behaviour (the root class is now `export`, with the same rules in transfer.css).
-import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useState, type ReactElement } from 'react';
 import { t } from '@reps/i18n';
 import { civilDateAt } from '@reps/shared/time';
 import { Button } from '../../../ui-kit/index.ts';
@@ -13,6 +13,7 @@ import './transfer.css';
 
 // Task 98: the food section is its own chunk (start bundle budget, QG-18, D-481).
 const FoodExportSection = lazy(() => import('./FoodExportSection.tsx'));
+const JournalExportSection = lazy(() => import('./JournalExportSection.tsx'));
 
 const exportHeaders = (): ExportHeaders => ({
   sessionId: t('export.col.sessionId'),
@@ -27,7 +28,8 @@ const exportHeaders = (): ExportHeaders => ({
 export type { SaveFile };
 
 const browserSave: SaveFile = ({ fileName, text }) => {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const type = fileName.endsWith('.json') ? 'application/json' : 'text/csv;charset=utf-8';
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = fileName;
@@ -37,19 +39,10 @@ const browserSave: SaveFile = ({ fileName, text }) => {
 };
 
 export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext; save?: SaveFile }): ReactElement {
-  const [state, setState] = useState<'checking' | 'idle' | 'preparing' | 'none' | 'failed' | 'done'>('checking');
+  const [state, setState] = useState<'idle' | 'preparing' | 'none' | 'failed' | 'done'>('idle');
 
-  // UIAC-SCR055-02: with no confirmed session there is nothing to download (a read, not an export event).
-  useEffect(() => {
-    let live = true;
-    void ctx.data.listSessions(null, null, 1).then((r) => {
-      if (live) setState(r.ok && r.value.length === 0 ? 'none' : 'idle');
-    });
-    return () => {
-      live = false;
-    };
-  }, [ctx.data]);
-
+  // UIAC-SCR055-02: the export itself answers "none". No journal read comes first: without consent it would answer empty
+  // and hide the export, which stays open (ADR-044).
   const download = async () => {
     setState('preparing');
     const rows = await ctx.data.exportWorkouts();
@@ -66,7 +59,7 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
       </h1>
       <p>{t('export.scope')}</p>
       <p>{t('export.leaves')}</p>
-      {state === 'none' || state === 'checking' ? null : (
+      {state === 'none' ? null : (
         <Button
           variant="primary"
           busy={state === 'preparing'}
@@ -87,6 +80,7 @@ export function ExportScreen({ ctx, save = browserSave }: { ctx: TransferContext
       ) : null}
       <Suspense fallback={null}>
         <FoodExportSection ctx={ctx} save={save} />
+        <JournalExportSection ctx={ctx} save={save} />
       </Suspense>
     </section>
   );

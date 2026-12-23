@@ -271,6 +271,48 @@ describe('preparation note', () => {
   });
 });
 
+describe('a stale preparation note save (Task 709)', () => {
+  const stale = async (current: Record<string, unknown>) => {
+    mockCoaching.savePreparationNote = jest
+      .fn()
+      .mockResolvedValueOnce(err({ kind: 'stale_revision', current: note(current) }))
+      .mockResolvedValue(ok(note({ body: 'Textul meu', revision: 8 })));
+    await open(<PreparationNote accountId={ACCOUNT_ID} relationshipId={REL} />);
+    await fireEvent.press(await screen.findByRole('button', { name: t('prep.pin') }));
+    await fireEvent.changeText(screen.getByLabelText(t('prep.text')), 'Textul meu');
+    await fireEvent.press(button(t('action.save')));
+    await screen.findByText(t('conflict.current'));
+    expect(screen.getByDisplayValue('Textul meu')).toBeTruthy();
+  };
+
+  it('applies the typed text from the current revision with a new operation id', async () => {
+    await stale({ body: 'Notă mai nouă', revision: 7 });
+    await fireEvent.press(button(t('conflict.reapply')));
+    expect(await screen.findByText('Textul meu')).toBeTruthy();
+    const calls = mockCoaching.savePreparationNote?.mock.calls ?? [];
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.[0]).toEqual({ relationshipId: REL, baseRevision: 7, body: 'Textul meu' });
+    expect(calls[1]?.[1].operationId).not.toBe(calls[0]?.[1].operationId);
+  });
+
+  it('drops the typed text for the server cue, without a second save', async () => {
+    await stale({ body: 'Notă mai nouă', revision: 7 });
+    await fireEvent.press(button(t('conflict.drop')));
+    expect(screen.getByText('Notă mai nouă')).toBeTruthy();
+    expect(screen.queryByDisplayValue('Textul meu')).toBeNull();
+    expect(mockCoaching.savePreparationNote).toHaveBeenCalledTimes(1);
+  });
+
+  it('says the cue was deleted elsewhere, and dropping shows that state', async () => {
+    await stale({ hidden: true, revision: 7 });
+    expect(screen.getByText(t('prep.deleted'))).toBeTruthy();
+    await fireEvent.press(button(t('conflict.drop')));
+    expect(screen.queryByDisplayValue('Textul meu')).toBeNull();
+    expect(screen.getByText(t('prep.deleted'))).toBeTruthy();
+    expect(screen.getByRole('button', { name: t('action.undoDelete') })).toBeTruthy();
+  });
+});
+
 describe('editing another trainer note', () => {
   it('asks before the typed text is overwritten', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);

@@ -6,7 +6,7 @@
 -- batches and sessions are placed as the import would store them (FX-06).
 begin;
 \ir _helpers.psql
-select plan(25);
+select plan(29);
 
 select tap.new_account('e1980000-0000-4000-8000-0000000000a1', 'undo-owner@example.test');
 select tap.new_account('e1980000-0000-4000-8000-0000000000a2', 'undo-other@example.test');
@@ -116,6 +116,20 @@ select throws_ok($$ insert into public.transfer_import_rows (batch_id, row_numbe
 select lives_ok($$ insert into public.transfer_import_rows (batch_id, row_number, client_id, fingerprint, outcome,
   source_cells) values ('e1980000-0000-4000-8000-0000000000b3', 1, 'e1980000-0000-4000-8000-0000000000a1', 'undo-fp-new',
   'imported', '["a"]') $$, 'a new fingerprint is accepted, so the refusal above is the fingerprint and nothing else');
+
+-- Task 907 (ADR-044): without a current consent an undo is refused, writes no receipt and removes nothing.
+select tap.new_account_without_consent('e1980000-0000-4000-8000-0000000000a3', 'undo-noconsent@example.test');
+\set nc '''e1980000-0000-4000-8000-0000000000a3'''
+update public.identity_health_consents set withdrawn_at = now() where account_id = :o;
+update public.strength_sessions set deleted_at = null, revision = 1 where id = :s4;
+select is(tap.undo(:o, :b2, 'e1980000-0000-4000-8000-000000000020') #>> '{error,kind}', 'consent_required',
+  'Task 907 an undo after the consent is withdrawn answers consent_required');
+select is(tap.undo(:nc, :b2, 'e1980000-0000-4000-8000-000000000021') #>> '{error,kind}', 'consent_required',
+  'Task 907 an undo by a never-consented account answers consent_required');
+select is((select count(*) from public.platform_operations where operation_id in
+  ('e1980000-0000-4000-8000-000000000020', 'e1980000-0000-4000-8000-000000000021')), 0::bigint,
+  'Task 907 the refused undo writes no receipt');
+select is(tap.session_state(:s4), '{"deleted": false, "revision": 1}'::jsonb, 'Task 907 the refused undo removed nothing');
 
 select * from finish();
 rollback;

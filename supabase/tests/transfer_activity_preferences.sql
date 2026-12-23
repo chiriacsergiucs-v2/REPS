@@ -5,7 +5,7 @@
 begin;
 \ir _helpers.psql
 \ir _coaching_fixture.psql
-select plan(23);
+select plan(26);
 
 create function tap.setp(p_sub uuid, p_op uuid, p_kind text, p_source text) returns jsonb language sql as $$
   select tap.call(p_sub, format('select public.transfer_set_activity_source_preference(%L::uuid, %L, %L)', p_op, p_kind, p_source)) $$;
@@ -51,6 +51,15 @@ select is(tap.acts(:c4) #> '{1,distanceM}', '"1.5"'::jsonb, 'D-408 decimals are 
 select is(tap.acts(:t), '[]'::jsonb, 'T-010 the trainer lists no activity');
 select is(tap.prefs(:t), '[]'::jsonb, 'T-010 the trainer lists no preference');
 select is(tap.prefs(:c2), '[]'::jsonb, 'T-018 another athlete lists no preference of this one');
+
+-- Task 907 (ADR-044): without a current consent the preference is refused and writes no receipt.
+update public.identity_health_consents set withdrawn_at = now() where account_id = :c4;
+select is(tap.setp(:c4, '90700000-0000-4000-8000-000000000001', 'swim', 'Ceas') #>> '{error,kind}', 'consent_required',
+  'Task 907 a preference without consent answers consent_required');
+select is((select count(*) from public.platform_operations
+  where operation_id = '90700000-0000-4000-8000-000000000001'), 0::bigint, 'Task 907 the refusal writes no receipt');
+select is((select count(*) from public.transfer_activity_source_preferences where client_id = :c4
+  and activity_kind = 'swim'), 0::bigint, 'Task 907 no preference is stored');
 
 select * from finish();
 rollback;

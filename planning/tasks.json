@@ -39888,6 +39888,10 @@
         {
           "date": "2026-12-18",
           "note": "Share and open built; OS association waits for Question 170."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Defect fixed (found by the test catch-up, asked by the owner): after a signed-out invitation link, sign-in showed the journal instead of the invitation screen. The landing flag is now cleared when the screen is left (InvitationScreen.tsx); covered by apps/mobile/tests/ui/catchup-app-layout.test.tsx. Not checked on a device."
         }
       ],
       "was": [],

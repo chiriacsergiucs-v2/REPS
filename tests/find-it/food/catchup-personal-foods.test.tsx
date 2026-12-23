@@ -231,6 +231,18 @@ describe.each(WIDTHS)('F-030 serving controls at %i px', (width) => {
     await waitFor(() => expect(db.servings).toHaveLength(1));
   });
 
+  test('a failed servings read shows an error with retry, not the empty list (Task 194)', async () => {
+    one();
+    vi.mocked(foodServings.listServings).mockResolvedValueOnce(err({ kind: 'offline' }));
+    const { user } = open(width);
+    await screen.findByText('Ovăz');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.queryByText(t('food.serving.empty'))).toBeNull();
+    await user.click(screen.getByRole('button', { name: t('action.retry') }));
+    expect(await screen.findByText(t('food.serving.empty'))).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   test('T-201 with F-030 off the food is listed without serving controls', async () => {
     vi.stubGlobal('__FEATURE_F_030__', false);
     one();

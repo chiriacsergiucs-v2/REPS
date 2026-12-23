@@ -6,7 +6,6 @@
 // public settings and REPS_MAILPIT_URL (scripts/with-local-stack.mjs, CI S5); without a stack it is skipped.
 // REPS_SHOTS, when set, is a directory for the screenshots of each step.
 import { expect, test, type Page } from '@playwright/test';
-import { dismissRecall } from './support/screen-checks.ts';
 import { giveConsent, MAILPIT, signInHere } from './support/stack.ts';
 
 const SHOTS = process.env.REPS_SHOTS ?? '';
@@ -35,7 +34,6 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   await signInHere(trainer, trainerEmail);
   await giveConsent(trainer);
   await expect(trainer).toHaveURL(/\/REPS\/jurnal$/);
-  await dismissRecall(trainer);
   await trainer.goto('conexiuni');
   await expect(trainer.getByRole('heading', { level: 1, name: 'Conexiuni' })).toBeVisible();
   await trainer.getByRole('link', { name: 'Invită un client' }).click();
@@ -67,7 +65,6 @@ test('T-004 T-225 T-096 a trainer invites, the client accepts with nothing ticke
   await client.getByRole('button', { name: 'Accept invitația' }).click();
   await giveConsent(client);
   await expect(client).toHaveURL(/\/REPS\/jurnal$/);
-  await dismissRecall(client);
 
   // Client: the connection exists with nothing shared; share workouts, then revoke them.
   await client.goto('conexiuni');

@@ -3,8 +3,8 @@
 // server computes E (D-408) and the day totals come from the owner-only view (C-FO-06). Needs the stack's public
 // settings, as e2e/sign-in.spec.ts; without a stack the journey is skipped, with the reason in the report.
 // REPS_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
+import { smallTargets } from './support/a11y.ts';
 import { expect, test, type Page } from '@playwright/test';
-import { dismissRecall } from './support/screen-checks.ts';
 import { choose, MAILPIT, signIn } from './support/stack.ts';
 
 const SHOTS = process.env.REPS_SHOT_DIR ?? '';
@@ -22,7 +22,6 @@ test('T-045 T-060 T-126 a label entry and an energy-only entry show on the day w
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 390, height: 800 });
   await signIn(page, `e2e-food-${Date.now().toString(36)}@example.test`);
-  await dismissRecall(page);
 
   await page.goto('mancare');
   await expect(page).toHaveURL(/\/REPS\/mancare\/\d{4}-\d{2}-\d{2}$/);
@@ -60,5 +59,17 @@ test('T-045 T-060 T-126 a label entry and an energy-only entry show on the day w
   await expect(page.getByRole('heading', { level: 1, name: 'Iaurt natural' })).toBeVisible();
   await expect(page.getByText('necunoscut')).toHaveCount(3);
   await shot(page, 'entry');
+
+  // The weekly recall (F-121): none while last week was empty; a week later today's entries make it open.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.clock.setFixedTime(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await page.goto('jurnal');
+  const recall = page.getByRole('dialog').filter({ hasText: 'Vezi săptămâna' });
+  await expect(recall).toBeVisible();
+  expect(await smallTargets(page), 'weekly recall targets').toEqual([]);
+  await recall.getByRole('button', { name: 'Închide' }).first().click();
+  await expect(recall).toBeHidden();
+  // A screen title takes focus after navigation and shows no ring.
+  await expect(page.locator('h1')).toHaveCSS('outline-style', 'none');
   expect(errors).toEqual([]);
 });

@@ -2,7 +2,7 @@
 // and dark, with a real FIT file (built here byte by byte) decoded in the browser and imported into the local stack.
 import { expect, test } from '@playwright/test';
 import { fitFile } from './support/fit.ts';
-import { dismissRecall, screenProblems } from './support/screen-checks.ts';
+import { screenProblems } from './support/screen-checks.ts';
 import { freshEmail, MAILPIT, NEEDS_STACK, signIn } from './support/stack.ts';
 
 test.use({ bypassCSP: true, viewport: { width: 390, height: 844 } });
@@ -15,7 +15,6 @@ test('276 277 the activity import steps and the imported list: no horizontal scr
 }) => {
   test.setTimeout(240_000);
   await signIn(page, freshEmail('g276'));
-  await dismissRecall(page);
   await page.goto('cont/activitati');
   await expect(page.getByRole('heading', { level: 1, name: 'Activități importate' })).toBeVisible();
   await expect(page.getByText('Nu ai activități importate încă.')).toBeVisible();

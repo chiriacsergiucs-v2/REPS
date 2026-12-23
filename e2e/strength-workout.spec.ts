@@ -4,7 +4,6 @@
 // e2e/sign-in.spec.ts; without a stack the journey is skipped, with the reason in the report.
 // REPS_SHOT_DIR, when set, receives screenshots of the screens (evidence for a package report; nothing is compared).
 import { expect, test, type Page } from '@playwright/test';
-import { dismissRecall } from './support/screen-checks.ts';
 import { MAILPIT, signIn } from './support/stack.ts';
 
 const SHOTS = process.env.REPS_SHOT_DIR ?? '';
@@ -20,7 +19,6 @@ test('T-030 T-077 log a set, reload, finish and find the session at 390 px', asy
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 390, height: 800 });
   await signIn(page, `e2e-strength-${Date.now().toString(36)}@example.test`);
-  await dismissRecall(page);
 
   await page.goto('antrenamente');
   await expect(page.getByText('Niciun antrenament încheiat încă.')).toBeVisible();

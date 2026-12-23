@@ -108,6 +108,9 @@ insert into tap.exposed_function values
 insert into tap.exposed_function values
   ('public.food_search_catalog(text,integer)'),                   -- C-FO-72 (Task 248)
   ('public.food_lookup_gtin(text)');                              -- C-FO-73 (Task 252)
+-- food recent entries (Task 262); one statement of its own.
+insert into tap.exposed_function values
+  ('public.food_recent_entries(integer)');                         -- C-FO-79 (Task 262)
 -- servings and recipes (Tasks 193, 142); one statement of its own.
 insert into tap.exposed_function values
   ('public.food_save_serving(uuid,jsonb)'),                       -- C-FO-64 (Task 193)

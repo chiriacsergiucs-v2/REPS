@@ -13,7 +13,9 @@ export type PreparationState = 'as_sold' | 'prepared' | 'not_stated';
 export type PortionMeasure = 'g' | 'mL' | 'serving';
 
 export type LabelEntryInput = {
-  route: 'manual' | 'copy';
+  route: 'manual' | 'copy' | 'catalog';
+  /** Required with route `catalog`: the product whose values the person confirmed. */
+  catalogProductId?: Uuid;
   foodName?: string;
   labelEnergyValue: Decimal;
   energyUnit: EnergyUnit;
@@ -58,6 +60,8 @@ export type FoodEntry = {
   id: Uuid;
   clientId: AccountId;
   route: FoodEntryInput['route'];
+  /** Present only on a `catalog` entry whose product is still in the catalog. */
+  catalogProductId?: Uuid;
   foodName: string | null;
   labelEnergyValue: Decimal;
   energyUnit: EnergyUnit;

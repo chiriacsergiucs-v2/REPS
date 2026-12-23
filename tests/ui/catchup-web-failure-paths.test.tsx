@@ -54,7 +54,6 @@ afterEach(() => {
 describe('Task 795 transfer', () => {
   test('the export download URL is still alive after the click and revoked ten seconds later', async () => {
     const data = fakeTransfer(fakeStrength());
-    data.listSessions = async () => ({ ok: true, value: [{}] as never });
     data.exportWorkouts = async () => ({
       ok: true,
       value: [{ sessionId: 's', workoutDate: '2026-12-08', exercise: 'Genuflexiune' }] as never,

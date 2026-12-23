@@ -1,5 +1,5 @@
 // Rows 31 and 52 (Task 782), web half: the history reads a page and one more, "more" reads the next page, the export
-// screen reads one session; the exercise history, the reassign screen and the trainer's client screens ask only for
+// screen reads no session; the exercise history, the reassign screen and the trainer's client screens ask only for
 // what they show. The database half is supabase/tests/strength_bounded_reads.sql.
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -56,14 +56,12 @@ describe.each(WIDTHS)('bounded strength reads at %i px', (width) => {
     expect(screen.queryByRole('button', { name: t('workouts.loadMore') })).toBeNull();
   });
 
-  test('SCR-055 the export screen reads one session to know whether there is anything', async () => {
+  test('SCR-055 the export screen reads no session before the download (ADR-044)', async () => {
     const { strength } = seeded(3);
-    const transfer = fakeTransfer(strength);
-    const read = vi.spyOn(transfer, 'listSessions');
-    renderStrength({ route: '/cont/export', width, strength, data: { transfer } });
-    await screen.findByRole('heading', { level: 1, name: t('export.title') });
-    await waitFor(() => expect(read).toHaveBeenCalledWith(null, null, 1));
-    expect(read).toHaveBeenCalledTimes(1);
+    const read = vi.spyOn(strength, 'listSessions');
+    renderStrength({ route: '/cont/export', width, strength, data: { transfer: fakeTransfer(strength) } });
+    await screen.findByRole('button', { name: t('export.download') });
+    expect(read).not.toHaveBeenCalled();
   });
 
   test.each([

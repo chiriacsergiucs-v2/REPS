@@ -66,8 +66,9 @@ later features that only follow it do not count.
 | ADR-041 | `docs/adr/` | pending (Proposed 2026-12-21; not built; owner decision required) |
 | ADR-042 | `docs/adr/` | pending (Proposed 2026-12-21; not built; Task 766, then 767, 339 and 337) |
 | ADR-043 | `docs/adr/` | pending (Proposed 2026-12-22; not built; Task 888, then Task 142 acceptance 5) |
+| ADR-044 | `docs/adr-done/` | done (Task 906) |
 
-Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 were accepted by the owner on 2026-12-21. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). ADR-043 was added on 2026-12-22 (Task 888, Proposed; owner decision required). A new ADR takes the number after ADR-043.
+Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to ADR-037 were added on 2026-12-20; ADR-035 was accepted by the owner the same day, ADR-036 and ADR-037 were accepted by the owner on 2026-12-21. ADR-038 and ADR-039 were added on 2026-12-31 (Tasks 159 and 176, both Proposed). ADR-040 was added on 2026-12-21 (Task 107, Proposed). ADR-041 was added on 2026-12-21 (Proposed; owner decision required). ADR-042 was added on 2026-12-21 (Task 766, Proposed). ADR-043 was added on 2026-12-22 (Task 888, Proposed; owner decision required). A new ADR takes the number after ADR-043. ADR-044 was added on 2026-12-22 (Task 906, Accepted).
 
 ## Register
 
@@ -114,6 +115,7 @@ Totals on 2026-12-19: 34 ADRs; 22 done, 11 pending, 1 in progress. ADR-035 to AD
 | [ADR-041](ADR-041-app-shared-helper-home.md) | A legal home for helpers that web and mobile both need | Proposed (2026-12-21; owner decision required) | n/a | New source-only `@reps/app-core` for wording and host helpers that need `shared`, `i18n` and a backend or domain type; kernel and EN-4 unchanged |
 | [ADR-042](ADR-042-strength-routine-entity.md) | One routine entity in strength | Proposed (Task 766, 2026-12-21; not yet accepted) | n/a | One `strength` routine with owner, author and `source_routine_id`; a trainer plan is a routine whose author is not its owner; an athlete's edit makes a personal copy; no coaching plan table |
 | [ADR-043](ADR-043-recipe-and-serving-trainer-read.md) | Recipes and servings: trainer read | Proposed (Task 888, 2026-12-22; owner decision required) | n/a | Trainer with a nutrition grant reads recipes, ingredient lines and servings through `private.can_read`; children follow the parent row; owner-only until accepted | 009, 025, 035 |
+| [ADR-044](../adr-done/ADR-044-health-consent-on-journal-reads.md) | Health consent on journal reads | Accepted (owner, 2026-12-22) | n/a | Owner select policies and definer reads need a current consent; export, deletion and trainer reads unchanged | 009, 028 |
 
 Totals at the end of the first pass (2026-12-08): 22 decisions; 17 Accepted (autonomous), 5 Proposed (owner decision required), 0 Open as whole decisions. Since then the owner accepted all five (ADR-005, 008, 018, 020 on 2026-12-09; ADR-021 on 2026-12-15) and ADR-023..ADR-031 were added; current totals are in Lifecycle above. The
 late-entry date prompt left ADR-013 for OPEN-302 (revision 2026-12-08); ADR-014 is conditional on OPEN-326 (FLOW 09).

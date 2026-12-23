@@ -154,7 +154,8 @@ Invariants: one account per person, one account type (ADR-007); every journal re
 Invariants: at most one row with `withdrawn_at` null per account (the current consent); rows are kept after a
 withdrawal, and a new consent is a new row (Art. 7(1), D-494). Owner-only select; writes only through C-ID-07 and
 C-ID-08. Without a current consent every `food_*`, `strength_*` and `transfer_import_batch` command answers
-`consent_required`, except a delete (D-494).
+`consent_required`, except a delete (D-494). It is also required to read the account's own food, strength and import
+data (ADR-044, Task 906).
 
 ### Entity: AppSetting (`identity_app_settings`) and Admin (`private.admins`) — owner: identity (F-001; Task 694, ADR-031)
 
@@ -663,6 +664,11 @@ owner-only select policy; `private.health_consent_version()`, `private.has_healt
 `private.health_consent_subject(text, jsonb)`; `public.identity_give_health_consent(uuid, text)` (C-ID-07) and
 `public.identity_withdraw_health_consent(uuid)` (C-ID-08); and `private.op_begin` replaced so that the consent gate runs
 before a new receipt is written (D-494).
+
+Health consent on reads (Task 906, ADR-044, migration `20261231093900_health_consent_on_reads.sql`): the owner branch of
+the select policies on the `food_*`, `strength_*` and `transfer_*` tables with a `client_id`, and the definer reads
+`food_get_goals`, `food_week_progress`, `strength_get_week_schedule` and `food_client_entry_times`, need a current
+consent.
 
 Errors that are values (ADR-012, D-403) cover every input a function validates. Every command validates each field it
 writes before the insert (types, enumerations, ranges, nulls), so a constraint error is a programming fault. The raised

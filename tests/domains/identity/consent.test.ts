@@ -8,7 +8,7 @@ import type { Instant } from '@reps/shared/time';
 
 const record = (givenAt: string, withdrawnAt: string | null = null): HealthConsent => ({
   id: crypto.randomUUID() as Uuid,
-  textVersion: 'ro-2026-12-15b',
+  textVersion: 'ro-2026-12-23',
   givenAt: givenAt as Instant,
   withdrawnAt: withdrawnAt as Instant | null,
 });

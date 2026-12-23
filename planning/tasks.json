@@ -15856,11 +15856,15 @@
           "T-201"
         ]
       },
-      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked for the log action by a missing screen. Built: packages/domain-food/src/model/serving.ts (validateServing: name required, grams above 0, typed message keys; servingPortion: the energy of a serving is personalFoodPortion of its grams, the same exact result as typing the grams; a food per 100 mL is refused with mass_only, no volume-to-weight conversion), data/servings.ts (listServings over food_personal_servings under row-level security, saveServing over food_save_serving, command name added to @reps/backend), apps/web/src/domains/food/ui/ServingControls.tsx on the personal foods screen (list of servings with grams and energy, form with name and grams, one operation id across a retry, typed field errors), Romanian text in packages/i18n/src/ro-food-serving.ts (proposed wording), compile-time guard __FEATURE_F_030__ in the screen and the route wiring, bundle marker food-serving-title added to T-201. Not built: logging a count of a named serving in the journal, because no log action for a personal food exists (Tasks 141 and 315 built the list and the ideas only); that needs its own task and screen. A serving is tied to one food by the composite foreign key (Task 193). Pull request: goals/ready-2026-12-21c.md. Open: food_save_serving (Task 193) does not refuse a serving for a per 100 mL food, so mass_only is enforced in the model and screen only; a forward migration would close it. A failed read of the servings list shows as an empty list (the screen ignores the read error).",
+      "evidence": "PARTIAL: 3 of 4 acceptance items fully, blocked for the log action by a missing screen. Built: packages/domain-food/src/model/serving.ts (validateServing: name required, grams above 0, typed message keys; servingPortion: the energy of a serving is personalFoodPortion of its grams, the same exact result as typing the grams; a food per 100 mL is refused with mass_only, no volume-to-weight conversion), data/servings.ts (listServings over food_personal_servings under row-level security, saveServing over food_save_serving, command name added to @reps/backend), apps/web/src/domains/food/ui/ServingControls.tsx on the personal foods screen (list of servings with grams and energy, form with name and grams, one operation id across a retry, typed field errors), Romanian text in packages/i18n/src/ro-food-serving.ts (proposed wording), compile-time guard __FEATURE_F_030__ in the screen and the route wiring, bundle marker food-serving-title added to T-201. Not built: logging a count of a named serving in the journal, because no log action for a personal food exists (Tasks 141 and 315 built the list and the ideas only); that needs its own task and screen. A serving is tied to one food by the composite foreign key (Task 193). Pull request: goals/ready-2026-12-21c.md. 2026-12-23: migration 20261231094300 makes food_save_serving refuse a serving for a per 100 mL food (invalid foodId mass_only); a failed servings read shows an error with retry on the web (the phone already did). Local: typecheck, lint, unit, UI, mobile, build and SQL files pass (SQL baseline failure strength_exercises 15). Still open: the log action. Not merged, not deployed.",
       "history": [
         {
           "date": "2026-12-21",
           "note": "Built in goal run ready-2026-12-21c after the owner selected F-030 and F-012 (scope change C5); the log action is left open."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Server refusal for per 100 mL and failed-read retry built; the log action stays open."
         }
       ],
       "was": [
@@ -44490,11 +44494,15 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: PR #428. One hook per app; loaders whose behaviour the hook would drop keep their own.",
+      "evidence": "PARTIAL: PR #428. One hook per app. Checked 2026-12-23: the other mobile loaders keep their own because useLoad would drop behaviour: it reads again on every focus and replaces a shown answer with the error when a re-read fails; they keep the last good value, seed a form once, page, use the offline cache, clear on denial, or chain reads.",
       "history": [
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Remaining loaders checked; none moved, behaviour would change."
         }
       ],
       "was": [],
@@ -44565,11 +44573,15 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: PR #428. Done except the strength list and active-day reads, InvitationScreen effect deps, two Load copies and the cut-off test-gaps item; useZone and useDraftStart not found.",
+      "evidence": "PARTIAL: PR #428, then 2026-12-23: InvitationScreen effect depends on sharingHrefFor, not all props; History and week-parts use the ui-kit Load type (not merged). Not done: strength list and active-day reads (the sweep ledger is not in the repo, so the row cannot be identified); the test-gaps item (its text was cut off when the task was written); useZone and useDraftStart not found.",
       "history": [
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 2 (hand edit)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Effect deps and Load<T> copies done; two items cannot be identified."
         }
       ],
       "was": [],

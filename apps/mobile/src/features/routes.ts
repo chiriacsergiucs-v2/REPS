@@ -32,6 +32,8 @@ export const ROUTE_PATHS = {
   foodPersonalFoods: '/food/personal-foods',
   foodIdeas: '/food/ideas',
   foodRoutines: '/food/routines',
+  /** Task 909: the picture of a day or a meal (web RT-73, SCR-114). */
+  foodShare: '/food/share',
   workouts: '/strength',
   activeWorkout: '/strength/active',
   // Task 746: the rest of the strength screens, pushed over the Workouts tab.
@@ -65,6 +67,7 @@ export const foodRoutes = {
   personalFoods: () => router.push(ROUTE_PATHS.foodPersonalFoods),
   ideas: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodIdeas, params: { date } }),
   routines: () => router.push(ROUTE_PATHS.foodRoutines),
+  share: (date: CivilDate) => router.push({ pathname: ROUTE_PATHS.foodShare, params: { date } }),
   // Task 745: the entry detail, its edit, copy and replace (the label route with a mode param) and the repeat.
   entry: (id: string) => router.push({ pathname: ROUTE_PATHS.foodEntry, params: { id } }),
   edit: (id: string) => router.push({ pathname: ROUTE_PATHS.foodLabel, params: { edit: id } }),

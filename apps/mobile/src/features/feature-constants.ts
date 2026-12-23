@@ -24,3 +24,4 @@ export const FEATURE_F_108: boolean = true;
 export const FEATURE_F_117: boolean = true;
 export const FEATURE_F_124: boolean = true;
 export const FEATURE_F_126: boolean = true;
+export const FEATURE_F_137: boolean = true;

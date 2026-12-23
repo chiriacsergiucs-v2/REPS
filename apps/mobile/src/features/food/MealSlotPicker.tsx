@@ -12,7 +12,7 @@ import {
   type FoodEntry,
   type MealSlot,
 } from '@reps/domain-food';
-import type { AccountId } from '@reps/shared/ids';
+import type { AccountId, Uuid } from '@reps/shared/ids';
 import { Button, ChoiceGroup, StatusBanner } from '@reps/ui-native';
 import { useEffect, useRef, useState } from 'react';
 import { pendingKey, runWithPending } from '../../platform/journal.ts';
@@ -58,9 +58,12 @@ export function MealSlotPicker(props: {
     if (inFlight.current) return;
     setMessage(null);
     if (!online) return setMessage({ tone: 'error', text: t('error.offlineWrite') });
-    const chosen = slots.find((slot) => slot.id === value)?.id ?? null;
-    const checked = validateMealSlot(chosen, slots);
-    if (!checked.ok) return fail('food.meals.slotUnknown');
+    const checked = validateMealSlot(value === NONE ? null : (value as Uuid), slots);
+    if (!checked.ok) {
+      setPicked(null);
+      setAttempt((n) => n + 1);
+      return fail('food.meals.slotUnknown');
+    }
     // The meal it already has: nothing to write.
     if (checked.value === (entry.mealSlotId ?? null)) return setPicked(null);
     inFlight.current = true;

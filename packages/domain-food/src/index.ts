@@ -263,3 +263,10 @@ export {
   type ScanResult,
 } from './model/index.ts';
 export { catalogReads, toCatalogProduct, type CatalogReads } from './data/catalog.ts';
+export {
+  COMPARED_FIELDS,
+  compareFoods,
+  type ComparableFood,
+  type ComparedField,
+  type FieldDifference,
+} from './model/index.ts';

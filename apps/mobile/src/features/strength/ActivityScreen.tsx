@@ -199,7 +199,7 @@ export function ActivityScreen() {
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : t(commandMessage(done.error)));
     }
     reload();
-    setUndo(done.value);
+    setUndo({ ...entry, ...done.value });
     AccessibilityInfo.announceForAccessibility(tActivity('activity.deleted'));
   };
 

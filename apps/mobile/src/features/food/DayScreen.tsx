@@ -163,7 +163,7 @@ export function FoodDayScreen({ date, onDate }: { date: CivilDate | null; onDate
       (operationId) => foodData.deleteFoodEntry(input, { operationId, accountId }),
     );
     if (!deleted.ok) return setWriteError(t(commandMessage(deleted.error)));
-    setUndo(deleted.value);
+    setUndo({ ...entry, ...deleted.value });
     AccessibilityInfo.announceForAccessibility(t('food.deleted'));
     reload();
   };

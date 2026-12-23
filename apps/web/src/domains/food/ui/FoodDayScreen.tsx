@@ -259,7 +259,7 @@ export function FoodDayScreen(props: FoodDayScreenProps): ReactElement {
     toast.show({
       tone: 'info',
       text: t('food.deleted'),
-      action: { label: t('action.undoDelete'), onPress: () => void undo(deleted.value) },
+      action: { label: t('action.undoDelete'), onPress: () => void undo({ ...entry, ...deleted.value }) },
     });
     reload();
   };

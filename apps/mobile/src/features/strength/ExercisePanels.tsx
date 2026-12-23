@@ -146,8 +146,9 @@ export function ReminderPanel(props: {
     writing.current = false;
     setBusy(false);
     if (!done.ok) return fail(done.error);
-    onChanged(done.value);
-    onRemoved(done.value);
+    const removed = { ...live, ...done.value };
+    onChanged(removed);
+    onRemoved(removed);
     onClose();
   };
 

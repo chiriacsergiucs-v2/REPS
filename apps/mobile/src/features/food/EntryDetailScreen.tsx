@@ -139,7 +139,8 @@ export function FoodEntryDetailScreen({ entryId }: { entryId: Uuid }) {
           ? foodData.deleteFoodEntry(input, { operationId, accountId })
           : foodData.undoDeleteFoodEntry(input, { operationId, accountId }),
     );
-    if (result.ok) setStored({ key: viewKey, load: { kind: 'ready', entry: result.value } });
+    // Without a health consent the delete answers no record (ADR-044): the shown entry keeps its own values.
+    if (result.ok) setStored({ key: viewKey, load: { kind: 'ready', entry: { ...entryNow, ...result.value } } });
     else setMessage(commandMessage(result.error));
   };
 

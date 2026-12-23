@@ -13,6 +13,9 @@ import type { ActivityEntry, ActivityError, ActivityInput } from '../model/types
 import { canonicalDecimal as canonical } from '@reps/shared/decimal';
 import { type CommandOptions, type ReadError } from './server.ts';
 
+/** What a delete answers without a current health consent (ADR-044): the record is left out. */
+export type DeletedActivity = Pick<ActivityEntry, 'id' | 'deletedAt' | 'revision'>;
+
 export interface ActivityServer {
   /** C-ST-30: a new entry; a retry with the same operation id returns the first result. */
   logActivity(input: ActivityInput, opts: CommandOptions): Promise<Result<ActivityEntry, CommandError<ActivityError>>>;
@@ -25,7 +28,7 @@ export interface ActivityServer {
   setActivityDeleted(
     input: { activityId: Uuid; baseRevision: number; deleted: boolean },
     opts: CommandOptions,
-  ): Promise<Result<ActivityEntry, CommandError<ActivityError>>>;
+  ): Promise<Result<ActivityEntry | DeletedActivity, CommandError<ActivityError>>>;
   /**
    * C-ST-33: the owner's live entries between two civil dates, newest first. Both ends are required (A7-11): the
    * function answers every set of its entries as one value, so a caller always asks for a range, never the history.
@@ -63,14 +66,15 @@ export const backendActivityServer: ActivityServer = {
         opts,
       ),
     ),
-  setActivityDeleted: ({ activityId, baseRevision, deleted }, opts) =>
-    convert(
-      runCommand<RawActivity, ActivityError>(
-        SET_DELETED,
-        { p_activity_id: activityId, p_base_revision: baseRevision, p_deleted: deleted },
-        opts,
-      ),
-    ),
+  async setActivityDeleted({ activityId, baseRevision, deleted }, opts) {
+    const done = await runCommand<RawActivity | DeletedActivity, ActivityError>(
+      SET_DELETED,
+      { p_activity_id: activityId, p_base_revision: baseRevision, p_deleted: deleted },
+      opts,
+    );
+    if (!done.ok) return done;
+    return ok('distanceM' in done.value ? toActivity(done.value) : done.value);
+  },
   async listActivities(from, to) {
     // A read-only invoker function: row-level security returns the owner's rows only (ADR-009).
     const outcome = await callFunction('strength_list_activities', { p_from: from, p_to: to });

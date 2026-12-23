@@ -647,7 +647,8 @@ export function ActiveWorkoutScreen() {
                 void restoreReminder(accountId, removedReminder).then((back) => {
                   undoingReminder.current = false;
                   if (!back.ok) return setMessage(commandText(back.error));
-                  setReminders((all) => [...all.filter((r) => r.exerciseId !== back.value.exerciseId), back.value]);
+                  const restored = { ...removedReminder, ...back.value };
+                  setReminders((all) => [...all.filter((r) => r.exerciseId !== restored.exerciseId), restored]);
                   setRemovedReminder(null);
                 });
               }}

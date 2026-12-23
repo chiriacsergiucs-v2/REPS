@@ -156,7 +156,7 @@ export function SessionScreen({
     );
     if (!done.ok)
       return setMessage(done.error.kind === 'stale_revision' ? t('conflict.title') : commandText(done.error));
-    setDeleted(done.value);
+    setDeleted({ ...current, ...done.value });
     toast.show({
       text: t('session.deleted'),
       tone: 'info',
@@ -168,7 +168,7 @@ export function SessionScreen({
           ).then((back) => {
             if (back.ok) {
               setDeleted(null);
-              setSession(back.value);
+              setSession({ ...current, ...back.value });
             }
           }),
       },

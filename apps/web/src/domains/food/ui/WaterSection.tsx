@@ -122,7 +122,7 @@ export function WaterSection(props: FoodContext & { date: CivilDate }): ReactEle
     toast.show({
       tone: 'info',
       text: t('food.water.deleted'),
-      action: { label: t('action.undoDelete'), onPress: () => void undo(deleted.value) },
+      action: { label: t('action.undoDelete'), onPress: () => void undo({ ...entry, ...deleted.value }) },
     });
     reload();
   };

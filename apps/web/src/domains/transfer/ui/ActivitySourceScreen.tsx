@@ -84,6 +84,7 @@ export function ActivitySourceScreen({ ctx }: { ctx: ActivityContext }): ReactEl
               legend={t('activitySource.source.legend')}
               appearance="radios"
               value={ready.preferred}
+              disabled={save === 'saving'}
               options={sources.map((s) => ({ value: s, label: s }))}
               onChange={(source) => {
                 if (ctx.online) void choose(source);

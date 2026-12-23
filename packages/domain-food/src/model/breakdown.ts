@@ -9,9 +9,9 @@
 // (protein, fat) and docs/baseline/Reps-baseline.md [B:138] (carbohydrate). A caller may pass other factors; the
 // default is the recorded set. A day with kJ entries gets no share (D-302, Question 5: no kJ↔kcal conversion), a day
 // whose entries lack a macro gets shares only over the macros that have values and says so (`incomplete`), and a
-// missing macro is never read as 0 (BR-012). Arithmetic is exact (scaled BigInt), rounding is half away from zero, and
+// missing macro is never read as 0 (BR-012). Arithmetic is exact (kernel decimal maths), rounding is half away from zero, and
 // nothing is clamped or adjusted to sum to 100 (QG-15). Imports only the kernel and this model folder (EN-4).
-import type { Decimal } from '@reps/shared/decimal';
+import { divideRounded, type Decimal } from '@reps/shared/decimal';
 import { addDecimals, compareDecimals, multiplyDecimals } from './energy.ts';
 import { macroSummary, MACRO_KEYS, type DayMacros, type MacroKey, type MacroSummaryLine } from './totals.ts';
 import type { DayTotals } from './types.ts';
@@ -51,24 +51,9 @@ export type MacroBreakdown = {
   shares: { kind: 'shares'; values: MacroShare[] } | { kind: 'no_share'; reason: NoShareReason };
 };
 
-const DECIMAL = /^(\d+)(?:\.(\d+))?$/;
-
-/** A non-negative canonical decimal as n / 10^scale. */
-function scaled(value: Decimal): { n: bigint; scale: number } {
-  const m = DECIMAL.exec(value);
-  if (!m) throw new Error('not a non-negative canonical decimal (programming fault)');
-  const [, whole = '', frac = ''] = m;
-  return { n: BigInt(`${whole}${frac}`), scale: frac.length };
-}
-
 /** 100 × part / whole in whole percent, half away from zero (both non-negative, whole > 0), exact. */
 function percentOf(part: Decimal, whole: Decimal): number {
-  const p = scaled(part);
-  const w = scaled(whole);
-  const scale = Math.max(p.scale, w.scale);
-  const num = 100n * p.n * 10n ** BigInt(scale - p.scale);
-  const den = w.n * 10n ** BigInt(scale - w.scale);
-  return Number((2n * num + den) / (2n * den));
+  return Number(divideRounded(multiplyDecimals(part, '100' as Decimal), whole, 0));
 }
 
 /**

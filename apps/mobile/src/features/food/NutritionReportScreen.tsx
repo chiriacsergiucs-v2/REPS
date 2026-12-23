@@ -1,36 +1,29 @@
 // SCR-064 Nutrition report (web: food/ui/NutritionReportScreen.tsx; F-017): a range picker and a preview composed by the
-// model `composeNutritionReport` (unknown stays unknown, never 0; kcal and kJ stay apart). The web's print action is not
-// built here: it needs a print module the app does not have.
+// model `composeNutritionReport` (unknown stays unknown, never 0; kcal and kJ stay apart). Print hands the same report,
+// as HTML, to the system print dialog (report-html.ts, platform/print.ts), where it can also be saved as a PDF.
 import { formatCivilDate, t } from '@reps/i18n';
 import {
   composeNutritionReport,
   foodSeriesReads,
-  formatAmount,
   formatEnergy,
-  NUTRIENT_UNIT,
   type DayMacros,
   type DayNutrients,
   type DayTotals,
-  type MacroKey,
   type NutritionReport,
 } from '@reps/domain-food';
 import { err, ok } from '@reps/shared/result';
 import { addDays, type CivilDate } from '@reps/shared/time';
+import { useState } from 'react';
+import { printHtml } from '../../platform/print.ts';
+import { MACRO_COL, MACRO_ORDER, macroText, nutrientText, reportHtml } from './report-html.ts';
 import { AppText, Button, Screen, Surface, useTheme } from '@reps/ui-native';
 import { useJournalContext } from '../journal-context.ts';
 import { foodRoutes } from '../routes.ts';
 import { rangeText, RangeControls, useRangeLoad } from './range.tsx';
-import { AMOUNT_UNIT_KEY, NUTRIENT_LABEL, UNIT_KEY } from './shared.ts';
+import { UNIT_KEY } from './shared.ts';
 import { LoadingLine } from '../ui.tsx';
 
 type ReportRows = { totals: DayTotals[]; macros: DayMacros[]; nutrients: DayNutrients[] };
-
-const MACRO_COL = {
-  carbohydrate: 'food.report.col.carbohydrate',
-  protein: 'food.report.col.protein',
-  fat: 'food.report.col.fat',
-} as const satisfies Record<MacroKey, string>;
-const MACRO_ORDER: ReadonlyArray<MacroKey> = ['carbohydrate', 'protein', 'fat'];
 
 /** The owner's days of the range, the same two series reads as the web. */
 async function loadReport(from: CivilDate, to: CivilDate) {
@@ -106,40 +99,42 @@ function Preview({ report }: { report: NutritionReport }) {
               })}
             </AppText>
           ))}
-          {MACRO_ORDER.map((macro) => {
-            const line = day.macros.find((m) => m.macro === macro);
-            let text = t('food.report.unknown');
-            if (line && line.total !== null) {
-              const value = formatAmount(line.total);
-              text = line.entriesWithout > 0 ? t('food.report.incomplete', { value }) : value;
-            }
-            return <AppText key={macro}>{[t(MACRO_COL[macro]), text].join(': ')}</AppText>;
-          })}
+          {MACRO_ORDER.map((macro) => (
+            <AppText key={macro}>{[t(MACRO_COL[macro]), macroText(day, macro)].join(': ')}</AppText>
+          ))}
         </Surface>
       ))}
       {report.nutrients.length > 0 ? (
         <>
           <AppText accessibilityRole="header">{t('food.report.nutrientsHeading')}</AppText>
-          {report.nutrients.map((n) => {
-            const name = t(NUTRIENT_LABEL[n.nutrient]);
-            if (n.total === null)
-              return <AppText key={n.nutrient}>{t('food.report.nutrientUnknown', { nutrient: name })}</AppText>;
-            const line = t('food.report.nutrientLine', {
-              nutrient: name,
-              amount: formatAmount(n.total),
-              unit: t(AMOUNT_UNIT_KEY[NUTRIENT_UNIT[n.nutrient]]),
-            });
-            return (
-              <AppText key={n.nutrient}>
-                {n.incompleteCount > 0
-                  ? t('food.report.nutrientIncomplete', { line, n: String(n.incompleteCount) })
-                  : line}
-              </AppText>
-            );
-          })}
+          {report.nutrients.map((n) => (
+            <AppText key={n.nutrient}>{nutrientText(n)}</AppText>
+          ))}
         </>
       ) : null}
       <AppText color="muted">{t('food.report.note')}</AppText>
+      <PrintButton report={report} />
+    </>
+  );
+}
+
+function PrintButton({ report }: { report: NutritionReport }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const print = async () => {
+    setBusy(true);
+    setFailed(false);
+    setFailed(!(await printHtml(reportHtml(report))));
+    setBusy(false);
+  };
+  return (
+    <>
+      <Button variant="secondary" label={t('food.report.print')} disabled={busy} onPress={() => void print()} />
+      {failed ? (
+        <AppText color="muted" accessibilityRole="alert">
+          {t('error.generic')}
+        </AppText>
+      ) : null}
     </>
   );
 }

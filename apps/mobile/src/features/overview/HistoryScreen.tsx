@@ -1,6 +1,6 @@
 // The native history (SCR-065, F-017 and F-018; web: apps/web/src/app/routes/History.tsx): the athlete's own food and
-// workout history over 7, 30 or 90 days. The device recomputes no total. Each series is shown as the values of the web
-// chart's text table: a drawn graph needs a vector-drawing package the app does not have. Owner-only.
+// workout history over 7, 30 or 90 days. The device recomputes no total. Each series is a drawn line (LineChart.tsx)
+// with the values of the web chart's text table under it. Owner-only.
 import { formatCivilDate, formatDecimal, t, type MessageKey } from '@reps/i18n';
 import { enoughFoodData, foodSeriesReads, HISTORY_RANGES, type HistoryRange, type SeriesDay } from '@reps/domain-food';
 import { strengthSeriesReads, type StrengthDay } from '@reps/domain-strength';
@@ -14,6 +14,7 @@ import { readFailureText } from '../read-failure.ts';
 import { RetryBlock } from '../RetryBlock.tsx';
 import { strengthRoutes } from '../routes.ts';
 import { useLoad, type Load } from '../useLoad.ts';
+import { LineChart, type ChartPoint } from './LineChart.tsx';
 import { Part } from './Part.tsx';
 import { LoadingLine } from '../ui.tsx';
 
@@ -23,7 +24,7 @@ const RANGE_KEY = {
   90: 'charts.range.90',
 } as const satisfies Record<HistoryRange, MessageKey>;
 
-type Point = { label: string; value: string };
+type Point = ChartPoint & { text: string };
 
 function Series({ title, yLabel, points }: { title: string; yLabel: string; points: ReadonlyArray<Point> }) {
   const theme = useTheme();
@@ -33,10 +34,11 @@ function Series({ title, yLabel, points }: { title: string; yLabel: string; poin
       <AppText variant="caption" color="muted">
         {t('chart.axes', { y: yLabel, x: t('charts.x') })}
       </AppText>
+      <LineChart points={points} />
       {points.map((p, i) => (
         <View key={i} accessible style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <AppText>{p.label}</AppText>
-          <AppText>{p.value}</AppText>
+          <AppText>{p.text}</AppText>
         </View>
       ))}
     </View>
@@ -69,7 +71,8 @@ function FoodPart({ state, to, onRetry }: { state: Load<SeriesDay[], unknown>; t
           ? [
               {
                 label: formatCivilDate(d.totals.journalDate, 'dayMonth'),
-                value: formatDecimal(line.totalUnrounded, 0),
+                value: Number(line.totalUnrounded),
+                text: formatDecimal(line.totalUnrounded, 0),
               },
             ]
           : [];
@@ -88,7 +91,8 @@ function StrengthPart({ state, onRetry }: { state: Load<StrengthDay[], unknown>;
       yLabel={t('charts.strength.y')}
       points={state.value.map((d) => ({
         label: formatCivilDate(d.sessionDate, 'dayMonth'),
-        value: formatDecimal(String(d.setCount) as Decimal, 0),
+        value: d.setCount,
+        text: formatDecimal(String(d.setCount) as Decimal, 0),
       }))}
     />
   );

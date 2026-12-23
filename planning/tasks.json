@@ -44884,7 +44884,7 @@
       "title": "Native screens: nutrition report, saved meals, nutrient analysis, personal foods, meal ideas and routine items (parity with web SCR-064, 066, 067, 072, 090, 068)",
       "epic": 1,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           856
@@ -44896,7 +44896,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 3. Six native screens; the report has no print action (needs a print module). SCR-068 closed like the web (F-031 not selected). Not run on a device.",
+      "evidence": "Report print added: the report's HTML to the system print dialog (expo-print 58.0.9). The six screens from ready-2026-12-22. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44905,6 +44905,10 @@
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch C."
         }
       ],
       "was": [],
@@ -44915,7 +44919,7 @@
       "title": "Native screens: weekly summary and history (web SCR-063, SCR-065)",
       "epic": 1,
       "milestone": "v1",
-      "status": "partly done",
+      "status": "done",
       "needs": {
         "questions": [
           856
@@ -44927,7 +44931,7 @@
         ],
         "tests": []
       },
-      "evidence": "PARTIAL: Goal run ready-2026-12-22 wave 3. Native weekly summary and history; no save-as-picture and no charts (need a drawing package). Not run on a device.",
+      "evidence": "Weekly save-as-picture (react-native-view-shot 6.1.1, share sheet) and history line charts drawn with plain views. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device.",
       "history": [
         {
           "date": "2026-12-21",
@@ -44936,6 +44940,10 @@
         {
           "date": "2026-12-22",
           "note": "Goal run ready-2026-12-22 wave 3 (hand edit)."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch C."
         }
       ],
       "was": [],
@@ -45271,7 +45279,7 @@
       "title": "Story image screen on the phone",
       "epic": 170,
       "milestone": "v2",
-      "status": "todo",
+      "status": "done",
       "needs": {
         "questions": [],
         "tasks": [
@@ -45285,11 +45293,15 @@
         ],
         "tests": []
       },
-      "evidence": "",
+      "evidence": "SCR-114 at /food/share, behind the health consent, linked from the day view; same exclusions and revision handling as the web; shared as a PNG file, no separate download. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device.",
       "history": [
         {
           "date": "2026-12-23",
           "note": "Needs a library that makes a picture (react-native-view-shot, or react-native-svg); expo-sharing and expo-file-system are already there. Add with the libraries of Tasks 896 and 897."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Goal finish-ready-2026-12-23 batch C."
         }
       ],
       "was": [],

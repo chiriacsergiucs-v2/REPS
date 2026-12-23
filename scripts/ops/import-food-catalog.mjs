@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+// Food catalog import (Task 249, PT-501; F-005): streams the Open Food Facts CSV export, keeps the products sold in
+// Romania and upserts them in batches through private.food_catalog_upsert (migration 20261231094600).
+// Sources: Questions 24, 51 (text only, Romania-filtered, server-side, ODbL); the export and its field names are those
+// of https://world.openfoodfacts.org/data (tab-separated, UTF-8, header row; `countries_tags` comma separated).
+// Only the columns in COLUMNS are read, so contributor and user names (`creator`, `last_modified_by`, `owner`) never
+// leave the parser. Only counts are printed: never a product value or the database URL (QG-05, QG-12).
+//
+//   node scripts/ops/import-food-catalog.mjs [--dry-run] [--file <dump.csv.gz>]
+//
+// --dry-run counts and touches no database. Without it REPS_DB_URL is needed (database owner; psql on the PATH).
+// Upserts are idempotent per (source, source_code), so a failed run is simply run again. A product that left the dump
+// stays in the table.
+import { execFileSync } from 'node:child_process';
+import { createReadStream } from 'node:fs';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { StringDecoder } from 'node:string_decoder';
+import { createGunzip } from 'node:zlib';
+import { isMain } from '../lib/is-main.mjs';
+
+export const DUMP_URL = 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz';
+const BATCH_SIZE = 1000;
+// The export redirects to its object storage; no other host is followed.
+const HOSTS = new Set(['static.openfoodfacts.org', 'openfoodfacts-ds.s3.eu-west-3.amazonaws.com']);
+const MAX_LINE = 5_000_000;
+const UPSERT_TIMEOUT_MS = 120_000;
+/** Our field → the export's column. */
+const COLUMNS = {
+  code: 'code',
+  name: 'product_name',
+  countries: 'countries_tags',
+  energyKcalPer100g: 'energy-kcal_100g',
+  proteinPer100g: 'proteins_100g',
+  fatPer100g: 'fat_100g',
+  carbohydratePer100g: 'carbohydrates_100g',
+};
+const NUMBERS = ['energyKcalPer100g', 'proteinPer100g', 'fatPer100g', 'carbohydratePer100g'];
+// The table refuses a larger energy value (migration 20261231094400).
+const MAX_KCAL = 100000;
+
+export function columnIndexes(header) {
+  const names = header.split('\t');
+  return Object.fromEntries(
+    Object.entries(COLUMNS).map(([field, column]) => {
+      const index = names.indexOf(column);
+      if (index < 0) throw new ImportError(`the export has no column ${column}`);
+      return [field, index];
+    }),
+  );
+}
+
+class ImportError extends Error {}
+
+/**
+ * One data line → { row } to upsert, { skip: reason } or null (not sold in Romania). A nutrient the source leaves empty
+ * is null, never zero (BR-008); one the table would refuse is also null and counted in `invalid`.
+ */
+export function mapLine(line, indexes, width, fetchedAt) {
+  const cells = line.split('\t');
+  if (cells.length !== width) return { skip: 'malformed' };
+  if (!cells[indexes.countries].split(',').includes('en:romania')) return null;
+  const sourceCode = cells[indexes.code].trim();
+  if (!sourceCode || sourceCode.length > 200 || sourceCode.includes('\0')) return { skip: 'noCode' };
+  const name = cells[indexes.name].trim();
+  if (!name || [...name].length > 2000 || name.includes('\0')) return { skip: 'noName' };
+  const row = {
+    source: 'open_food_facts',
+    sourceCode,
+    name,
+    gtin: /^([0-9]{8}|[0-9]{12,14})$/.test(sourceCode) ? sourceCode : null,
+    fetchedAt,
+  };
+  let invalid = 0;
+  for (const field of NUMBERS) {
+    const text = cells[indexes[field]].trim();
+    const value = text === '' ? null : Number(text);
+    const max = field === 'energyKcalPer100g' ? MAX_KCAL : Number.MAX_VALUE;
+    const ok = value === null || (value >= 0 && value <= max);
+    if (!ok) invalid += 1;
+    row[field] = ok ? value : null;
+  }
+  return { row, invalid };
+}
+
+/** Lines split on "\n" only: a product text may hold U+2028, which node:readline would split on. */
+async function* linesOf(chunks) {
+  const decoder = new StringDecoder('utf8');
+  let rest = '';
+  for await (const chunk of chunks) {
+    const parts = (rest + decoder.write(chunk)).split('\n');
+    rest = parts.pop();
+    if (rest.length > MAX_LINE) throw new ImportError('a line of the export is longer than the limit');
+    yield* parts;
+  }
+  rest += decoder.end();
+  if (rest) yield rest;
+}
+
+/** Base64 keeps every product character out of the SQL text; `sqlstate` keeps row values out of error output. */
+function upsert(databaseUrl, rows) {
+  const data = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');
+  const sql = `select private.food_catalog_upsert(convert_from(decode('${data}', 'base64'), 'UTF8')::jsonb);`;
+  try {
+    const out = execFileSync('psql', [databaseUrl, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate'], {
+      input: sql,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+      timeout: UPSERT_TIMEOUT_MS,
+    });
+    return Number(out.trim());
+  } catch (error) {
+    // The thrown error carries the command line (with the URL), so only its code leaves this function.
+    const state = String(error.stderr ?? '').match(/ERROR:\s+([0-9A-Z]{5})/)?.[1];
+    throw new ImportError(`the upsert failed (${state ? `SQLSTATE ${state}` : `psql exit ${error.status ?? '?'}`})`);
+  }
+}
+
+async function source(file) {
+  if (file) return createReadStream(file);
+  let url = new URL(DUMP_URL);
+  let response;
+  for (let hops = 0; hops < 3; hops += 1) {
+    if (url.protocol !== 'https:' || !HOSTS.has(url.hostname))
+      throw new ImportError('the dump moved to an unlisted host');
+    response = await fetch(url, { headers: { 'user-agent': 'Reps-catalog-import/1.0' }, redirect: 'manual' });
+    const location = response.status >= 300 && response.status < 400 && response.headers.get('location');
+    if (!location) break;
+    url = new URL(location, url);
+  }
+  if (!response.ok) throw new ImportError(`the dump answered HTTP ${response.status}`);
+  return Readable.fromWeb(response.body);
+}
+
+export async function run({ file, dryRun, databaseUrl, counts = {} }) {
+  Object.assign(counts, {
+    products: 0,
+    romania: 0,
+    kept: 0,
+    withGtin: 0,
+    allFourNutrients: 0,
+    skippedNoName: 0,
+    skippedNoCode: 0,
+    malformedLines: 0,
+    invalidValuesSetToNull: 0,
+    duplicateCodesInBatch: 0,
+    written: 0,
+  });
+  const fetchedAt = new Date().toISOString();
+  // Keyed by code: one statement may not update the same row twice.
+  const batch = new Map();
+  const flush = () => {
+    if (batch.size && !dryRun) counts.written += upsert(databaseUrl, [...batch.values()]);
+    batch.clear();
+  };
+  const gunzip = createGunzip();
+  // A network or decompression error (a cut download included) destroys `gunzip`, so the loop below throws.
+  const feed = pipeline(await source(file), gunzip);
+  feed.catch(() => {});
+  let indexes;
+  let width;
+  for await (const line of linesOf(gunzip)) {
+    if (!indexes) {
+      indexes = columnIndexes(line);
+      width = line.split('\t').length;
+      continue;
+    }
+    counts.products += 1;
+    const mapped = mapLine(line, indexes, width, fetchedAt);
+    if (!mapped) continue;
+    if (mapped.skip === 'malformed') {
+      counts.malformedLines += 1;
+      continue;
+    }
+    counts.romania += 1;
+    if (mapped.skip) {
+      counts[mapped.skip === 'noName' ? 'skippedNoName' : 'skippedNoCode'] += 1;
+      continue;
+    }
+    const { row, invalid } = mapped;
+    counts.kept += 1;
+    counts.invalidValuesSetToNull += invalid;
+    if (row.gtin) counts.withGtin += 1;
+    if (NUMBERS.every((field) => row[field] !== null)) counts.allFourNutrients += 1;
+    if (batch.has(row.sourceCode)) counts.duplicateCodesInBatch += 1;
+    batch.set(row.sourceCode, row);
+    if (batch.size >= BATCH_SIZE) flush();
+  }
+  await feed;
+  flush();
+  if (!counts.kept) throw new ImportError('no Romanian product was found: the export or its format changed');
+  return counts;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  let dryRun = false;
+  let file;
+  while (args.length) {
+    const arg = args.shift();
+    if (arg === '--dry-run') dryRun = true;
+    else if (arg === '--file' && args.length) file = args.shift();
+    else {
+      console.error('usage: node scripts/ops/import-food-catalog.mjs [--dry-run] [--file <dump.csv.gz>]');
+      process.exit(2);
+    }
+  }
+  const databaseUrl = (process.env.REPS_DB_URL ?? '').trim();
+  if (!dryRun && !databaseUrl) {
+    console.error('::error::secret REPS_DB_URL is not set in this GitHub environment');
+    process.exit(2);
+  }
+  const counts = {};
+  try {
+    await run({ file, dryRun, databaseUrl, counts });
+    console.log(`${dryRun ? 'dry run, nothing written' : 'import done'}: ${JSON.stringify(counts)}`);
+  } catch (error) {
+    // Any other error text could quote the data, so only its code or name is printed.
+    console.error(
+      `::error::food catalog import: ${error instanceof ImportError ? error.message : (error.cause?.code ?? error.code ?? error.name)}`,
+    );
+    // Batches commit one by one, so a partial run says how far it got; running it again is safe.
+    console.error(`written before the failure: ${counts.written ?? 0}`);
+    process.exit(1);
+  }
+}
+
+if (isMain(import.meta.url)) await main();

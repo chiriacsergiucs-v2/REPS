@@ -1,0 +1,42 @@
+name: Food catalog import
+# Manual import of the Romanian part of the Open Food Facts export into the staging catalog (Task 249; Questions 24, 51).
+# Run by hand only, from main, in the `staging` GitHub environment (secret REPS_DB_URL); no production target exists.
+# Logs hold counts only (QG-05, QG-12). A dry run downloads and counts and does not receive the database URL.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Count only, write nothing
+        required: true
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: food-catalog-import
+  cancel-in-progress: false
+jobs:
+  import:
+    name: Import (staging)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Count only (dry run)
+        if: inputs.dry_run
+        run: node scripts/ops/import-food-catalog.mjs --dry-run
+      - name: Install the Postgres client
+        if: ${{ !inputs.dry_run }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Import
+        if: ${{ !inputs.dry_run }}
+        env:
+          REPS_DB_URL: ${{ secrets.REPS_DB_URL }}
+        run: node scripts/ops/import-food-catalog.mjs

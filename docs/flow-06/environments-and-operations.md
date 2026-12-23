@@ -50,7 +50,7 @@ Notes:
 
 Names in the GitHub environments `staging` and `production` (WP-080; the same name in both): variable
 `VITE_BACKEND_URL` (backend URL), variable `VITE_BACKEND_PUBLISHABLE_KEY` (publishable key), secret `REPS_DB_URL`
-(database connection for migrations). `.github/workflows/deploy.yml` and `db-migrate.yml` read only these and fail
+(database connection for migrations and the manual `food-catalog-import.yml`). `.github/workflows/deploy.yml` and `db-migrate.yml` read only these and fail
 closed when one is missing (`scripts/staging-checks.mjs`). The mailbox names are set with OA-08. The firm identity
 variables `VITE_CONTROLLER_NAME`, `VITE_CONTROLLER_CUI`, `VITE_CONTROLLER_REG_COM` and `VITE_CONTROLLER_CONTACT` are
 optional: both build workflows pass them, and unset ones give the marked placeholders (§10, ADR-027).

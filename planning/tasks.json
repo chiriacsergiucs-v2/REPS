@@ -18522,11 +18522,15 @@
           "T-181"
         ]
       },
-      "evidence": "Only the idempotent upsert private.food_catalog_upsert (migration 20261231094600), no API grant. Not built: the job that reads the Open Food Facts dump, maps its field names, drops contributor columns and calls it; it waits for a hosted project (Question 33) and field names checked against the dump. Local checks pass; new tests deferred (test-gaps). Not merged or deployed; not tried on a device or a hosted project; the catalog holds no data.",
+      "evidence": "Upsert private.food_catalog_upsert (migration 20261231094600) and the import job scripts/ops/import-food-catalog.mjs with the manual staging-only workflow .github/workflows/food-catalog-import.yml. Local run 2026-12-23 on the official CSV export into a scratch Postgres: 4981083 products read, 53375 en:romania, 46255 written, 7120 without a name skipped, 46206 with a GTIN, 13350 with all four nutrients; a second run left 46255 rows. New tests deferred (test-gaps). Not run on a hosted project (staging holds no catalog data until the workflow is run); not tried on a device.",
       "history": [
         {
           "date": "2026-12-23",
           "note": "Goal finish-ready-2026-12-23 batch D."
+        },
+        {
+          "date": "2026-12-23",
+          "note": "Import job built (dry run and two full local runs)."
         }
       ],
       "was": [

@@ -23,8 +23,6 @@ alter table public.food_entries
   add constraint food_entries_catalog_product_route check (catalog_product_id is null or route = 'catalog');
 create index food_entries_catalog_product on public.food_entries (catalog_product_id)
   where catalog_product_id is not null;
-create index food_entries_client_recent on public.food_entries (client_id, recorded_at desc, id desc)
-  where deleted_at is null;
 
 -- body of food_validate, as in 20261231092400_food_validate_nan_order.sql, with the route `catalog`
 create or replace function private.food_validate(p_entry jsonb, p_route text, out o_error jsonb, out o_energy numeric)
